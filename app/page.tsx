@@ -54,7 +54,7 @@ export default function LandingPage() {
               Powered by AI
             </div>
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl md:leading-tight">
-              Create viral faceless videos on autopilot
+              Grow your YouTube & TikTok views
             </h1>
             <p className="mt-5 text-lg text-muted-foreground sm:text-xl">
               Turn your ideas into AI-generated Shorts — script, voiceover, and
