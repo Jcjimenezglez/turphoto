@@ -208,7 +208,6 @@ export default function LandingPage() {
               </Link>
             </div>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-sm">
-              <span className="rounded-full border border-border bg-muted px-4 py-2 text-foreground">Trusted by 27,000+ creators</span>
               <span className="rounded-full border border-border bg-muted px-4 py-2 text-foreground">No camera required</span>
               <span className="rounded-full border border-border bg-muted px-4 py-2 text-foreground">Made for Shorts and TikTok</span>
             </div>
@@ -231,6 +230,54 @@ export default function LandingPage() {
                 </span>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Social proof: avatars + stars + Trusted by */}
+      <section className="w-full border-y border-border bg-muted/40 py-12 md:py-16">
+        <div className="container mx-auto max-w-6xl px-4 md:px-6">
+          <div className="flex flex-col items-center justify-center gap-6">
+            <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
+              <div className="flex -space-x-3 sm:-space-x-4">
+                {[
+                  { name: "Mimi+BG", bg: "8b5cf6" },
+                  { name: "Jose+Alberto", bg: "06b6d4" },
+                  { name: "Samuel+R", bg: "f59e0b" },
+                  { name: "Teacher+Susie", bg: "ec4899" },
+                  { name: "Javier+FM", bg: "10b981" },
+                  { name: "Alex+Creator", bg: "6366f1" },
+                ].map((avatar, i) => (
+                  <a
+                    key={avatar.name}
+                    href="#"
+                    className="relative block overflow-hidden rounded-[12px] border-2 border-card bg-muted shadow-md ring-2 ring-background transition-transform hover:z-10 hover:scale-105"
+                    style={{ zIndex: 6 - i }}
+                    aria-hidden
+                  >
+                    <img
+                      src={`https://ui-avatars.com/api/?name=${encodeURIComponent(avatar.name)}&size=80&background=${avatar.bg}&color=fff`}
+                      alt=""
+                      width={56}
+                      height={56}
+                      className="block h-12 w-12 object-cover sm:h-14 sm:w-14"
+                    />
+                  </a>
+                ))}
+              </div>
+              <div className="flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <Star
+                    key={i}
+                    className="h-5 w-5 fill-amber-400 text-amber-400 sm:h-6 sm:w-6"
+                    aria-hidden
+                  />
+                ))}
+              </div>
+            </div>
+            <p className="text-center text-base font-medium text-foreground sm:text-lg">
+              Trusted by 27,000+ creators
+            </p>
           </div>
         </div>
       </section>
