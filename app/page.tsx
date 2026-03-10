@@ -21,19 +21,19 @@ const HERO_VIDEOS = [
     title: "The Cleopatra Effect",
     label: "History",
     accent: "from-violet-400/80 via-fuchsia-300/60 to-orange-200",
-    position: "md:translate-y-10",
+    position: "lg:translate-y-8",
   },
   {
     title: "The saddest story on Everest",
     label: "Adventure",
     accent: "from-sky-300/80 via-cyan-200/70 to-indigo-100",
-    position: "md:-translate-y-6",
+    position: "lg:-translate-y-4",
   },
   {
     title: "The day Apollo 11 landed on the moon",
     label: "Space",
     accent: "from-amber-200 via-orange-300/70 to-rose-200",
-    position: "md:translate-y-14",
+    position: "lg:translate-y-10",
   },
 ];
 
@@ -114,29 +114,31 @@ function VideoMock({
   label,
   accent,
   position,
+  compact,
 }: {
   title: string;
   label: string;
   accent: string;
   position: string;
+  compact?: boolean;
 }) {
   return (
     <article
-      className={`float-medium card-hover ${position} relative w-full max-w-[220px] shrink-0 rounded-[2rem] border border-border/70 bg-card p-3 shadow-[0_30px_80px_-35px_rgba(15,23,42,0.28)]`}
+      className={`float-medium card-hover ${position} relative w-full shrink-0 rounded-[2rem] border border-border/70 bg-card p-3 shadow-[0_30px_80px_-35px_rgba(15,23,42,0.28)] ${compact ? "max-w-[160px] lg:max-w-[180px]" : "max-w-[220px]"}`}
     >
       <div className={`shine-border relative aspect-[9/16] overflow-hidden rounded-[1.4rem] bg-gradient-to-br ${accent}`}>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.82),transparent_45%)]" />
-        <div className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white">
+        <div className={`absolute rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-medium text-white ${compact ? "left-2 top-2" : "left-3 top-3 px-2.5 py-1 text-[11px]"}`}>
           {label}
         </div>
-        <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-border/60 bg-card p-3 shadow-lg">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground text-primary-foreground">
-              <Play className="h-4 w-4 fill-current" />
+        <div className={`absolute rounded-xl border border-border/60 bg-card p-2 shadow-lg ${compact ? "inset-x-2 bottom-2" : "inset-x-4 bottom-4 rounded-2xl p-3"}`}>
+          <div className={`flex items-center ${compact ? "gap-2" : "gap-3"}`}>
+            <div className={`flex shrink-0 items-center justify-center rounded-full bg-foreground text-primary-foreground ${compact ? "h-7 w-7" : "h-10 w-10"}`}>
+              <Play className={compact ? "h-3 w-3 fill-current" : "h-4 w-4 fill-current"} />
             </div>
             <div className="min-w-0">
-              <p className="line-clamp-2 text-sm font-semibold text-card-foreground">{title}</p>
-              <p className="mt-1 text-xs text-muted-foreground">AI video preview</p>
+              <p className={`line-clamp-2 font-semibold text-card-foreground ${compact ? "text-xs" : "text-sm"}`}>{title}</p>
+              <p className={`text-muted-foreground ${compact ? "text-[10px] mt-0.5" : "mt-1 text-xs"}`}>AI video preview</p>
             </div>
           </div>
         </div>
@@ -170,36 +172,40 @@ export default function LandingPage() {
 
       <section className="relative w-full pt-14 pb-20 md:pt-24 md:pb-28">
         <div className="container mx-auto max-w-6xl px-4 md:px-6">
-          <div className="mx-auto max-w-3xl text-center">
-            <div className="pulse-soft mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-muted/90 px-4 py-2 text-sm text-muted-foreground shadow-sm">
-              <Sparkles className="h-4 w-4 text-violet-500" />
-              Powered by AI
+          <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16">
+            {/* Left: content - stacked on mobile, left-aligned on desktop */}
+            <div className="mx-auto max-w-xl text-center lg:mx-0 lg:max-w-none lg:text-left">
+              <div className="pulse-soft mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-muted/90 px-4 py-2 text-sm text-muted-foreground shadow-sm">
+                <Sparkles className="h-4 w-4 text-violet-500" />
+                Powered by AI
+              </div>
+              <h1 className="text-balance text-5xl font-extrabold tracking-tight text-foreground sm:text-6xl lg:text-5xl xl:text-6xl xl:leading-[1.02]">
+                Grow your YouTube & TikTok views.
+              </h1>
+              <p className="mx-auto mt-6 max-w-xl text-balance text-lg leading-8 text-muted-foreground sm:text-xl lg:mx-0">
+                Create viral faceless videos on autopilot. Supervideo turns a simple
+                idea into script, visuals, voiceover, captions, and a vertical video
+                ready to publish.
+              </p>
+              <div className="mt-8 flex justify-center lg:justify-start">
+                <Link
+                  href="/sign-up"
+                  className={`${buttonVariants({ size: "lg" })} min-h-[48px] inline-flex items-center gap-2 px-8 shadow-lg shadow-black/10`}
+                  aria-label="Get started with Supervideo"
+                >
+                  Get Started
+                  <ArrowRight className="h-5 w-5" />
+                </Link>
+              </div>
             </div>
-            <h1 className="text-balance text-5xl font-extrabold tracking-tight text-foreground sm:text-6xl md:text-7xl md:leading-[1.02]">
-              Grow your YouTube & TikTok views.
-            </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-balance text-lg leading-8 text-muted-foreground sm:text-xl">
-              Create viral faceless videos on autopilot. Supervideo turns a simple
-              idea into script, visuals, voiceover, captions, and a vertical video
-              ready to publish.
-            </p>
-            <div className="mt-8 flex justify-center">
-              <Link
-                href="/sign-up"
-                className={`${buttonVariants({ size: "lg" })} min-h-[48px] inline-flex items-center gap-2 px-8 shadow-lg shadow-black/10`}
-                aria-label="Get started with Supervideo"
-              >
-                Get Started
-                <ArrowRight className="h-5 w-5" />
-              </Link>
-            </div>
-          </div>
 
-          <div className="mt-14 flex justify-center">
-            <div className="flex w-full flex-col items-center justify-center gap-6 md:flex-row md:gap-8">
-              {HERO_VIDEOS.map((video) => (
-                <VideoMock key={video.title} {...video} />
+            {/* Right: video mocks - hidden on small screens if preferred, or shown below on mobile */}
+            <div className="flex justify-center lg:justify-end">
+              <div className="flex w-full max-w-sm flex-col items-center justify-center gap-4 sm:flex-row sm:max-w-none lg:justify-end">
+{HERO_VIDEOS.map((video) => (
+                <VideoMock key={video.title} {...video} compact />
               ))}
+              </div>
             </div>
           </div>
         </div>
