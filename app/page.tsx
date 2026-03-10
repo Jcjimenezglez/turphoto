@@ -2,51 +2,96 @@ import { buttonVariants } from "@/lib/button-variants";
 import {
   Video,
   Mic,
-  Sparkles,
   Youtube,
   Smartphone,
   Zap,
-  Globe,
+  Music,
+  Sparkles,
 } from "lucide-react";
 
-const CATEGORIES = [
-  { id: "shorts", label: "YouTube Shorts" },
-  { id: "tiktok", label: "TikTok" },
-  { id: "faceless", label: "Faceless" },
-  { id: "storytelling", label: "Storytelling" },
-  { id: "educational", label: "Educational" },
+const EXAMPLE_VIDEOS = [
+  { title: "The Cleopatre Effect" },
+  { title: "The saddest story on Everest" },
+  { title: "The day Apollo 11 landed on the moon" },
 ];
 
-const TEMPLATES = [
-  { name: "History", icon: "📜" },
-  { name: "Science", icon: "🔬" },
-  { name: "True Crime", icon: "🕵️" },
-  { name: "Space", icon: "🚀" },
-  { name: "Adventure", icon: "🏔️" },
-  { name: "Mystery", icon: "🔮" },
+const VIDEO_TOPICS = [
+  { title: "Life with dinosaurs" },
+  { title: "The Story of Julius Caesar" },
+  { title: "The story of Cleopatra" },
+  { title: "Apollo 11 Moon Landing" },
+  { title: "Japanese Ink Style" },
+  { title: "Horror Story" },
+];
+
+const VIDEO_TYPES = [
+  {
+    id: "faceless",
+    title: "Faceless Stories",
+    desc: "Create viral faceless videos with AI-generated visuals and voiceovers. Perfect for YouTube Shorts and TikTok.",
+  },
+  {
+    id: "long",
+    title: "Long Form Videos",
+    desc: "Generate documentaries and educational content automatically.",
+  },
+  {
+    id: "asmr",
+    title: "AI ASMR",
+    desc: "Relaxing ASMR content with soothing AI voices.",
+  },
+];
+
+const FEATURES = [
+  {
+    icon: Youtube,
+    title: "Create Youtube Shorts",
+    desc: "Create Youtube Shorts with AI generated content. No need to record anything.",
+  },
+  {
+    icon: Smartphone,
+    title: "Create viral Tiktok videos",
+    desc: "Create Tiktok videos that go viral. No need to dance or lip sync.",
+  },
+  {
+    icon: Zap,
+    title: "Publish on Tiktok & Youtube",
+    desc: "Publish your videos directly from the app.",
+  },
+  {
+    icon: Sparkles,
+    title: "100% Powered by AI",
+    desc: "We use the latest & most powerful models to generate content that is relevant and engaging.",
+  },
+  {
+    icon: Mic,
+    title: "AI Generated Voiceovers",
+    desc: "We use the latest AI models to generate voiceovers for your videos.",
+  },
+  {
+    icon: Music,
+    title: "Background music",
+    desc: "Add background music to your videos. We have a library of 1000s of songs.",
+  },
 ];
 
 export default function LandingPage() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      {/* Hero - Vercel style */}
+      {/* Hero - StoryShort style */}
       <section className="w-full pt-16 pb-24 md:pt-24 md:pb-32">
         <div className="container mx-auto max-w-5xl px-4 md:px-6">
           <div className="mx-auto max-w-3xl text-center">
-            <a
-              href="#"
-              className="mb-8 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
+            <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-border bg-muted/50 px-4 py-1.5 text-sm text-muted-foreground">
               <Sparkles className="h-4 w-4" />
-              AI-Powered Video
-            </a>
+              Powered by AI
+            </div>
             <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl md:text-6xl md:leading-[1.1]">
-              Grow your YouTube & TikTok views
+              Create viral faceless videos on Auto-Pilot.
             </h1>
             <p className="mt-6 text-lg text-muted-foreground sm:text-xl">
-              Supervideo provides the AI tools to turn your ideas into viral
-              Shorts—script, voiceover, and visuals in one flow. No camera. No
-              editing.
+              Create AI Videos in minutes. Our AI creation tool creates viral AI
+              videos for you.
             </p>
             <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
               <span
@@ -57,208 +102,140 @@ export default function LandingPage() {
               >
                 Get Started
               </span>
-              <span
-                className={
-                  buttonVariants({ variant: "outline", size: "lg" }) +
-                  " min-h-[44px] w-full cursor-default px-8 sm:w-auto"
-                }
-              >
-                View Pricing
-              </span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Social proof bar */}
-      <section className="w-full border-y border-border bg-muted/30 py-6">
+      {/* Example videos - StoryShort style */}
+      <section className="w-full border-y border-border bg-muted/30 py-12 md:py-16">
         <div className="container mx-auto max-w-5xl px-4 md:px-6">
-          <div className="flex flex-wrap items-center justify-center gap-x-12 gap-y-4 text-center text-sm text-muted-foreground">
-            <span>Creators go from idea to video in minutes</span>
-            <span>95% faster than manual editing</span>
-            <span>Zero filming required</span>
-          </div>
-        </div>
-      </section>
-
-      {/* Category tabs - Vercel style horizontal scroll */}
-      <section className="w-full py-16 md:py-20">
-        <div className="container mx-auto max-w-5xl px-4 md:px-6">
-          <div className="flex gap-2 overflow-x-auto pb-4 md:justify-center md:overflow-visible">
-            {CATEGORIES.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                className={
-                  c.id === "shorts"
-                    ? "shrink-0 rounded-full border border-foreground bg-foreground px-4 py-2 text-sm font-medium text-background"
-                    : "shrink-0 rounded-full border border-border bg-transparent px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
-                }
+          <div className="flex gap-8 overflow-x-auto pb-4 md:justify-center">
+            {EXAMPLE_VIDEOS.map((v) => (
+              <div
+                key={v.title}
+                className="flex min-w-[200px] shrink-0 flex-col gap-3 md:min-w-0"
               >
-                {c.label}
-              </button>
+                <div className="relative aspect-[9/16] w-full overflow-hidden rounded-lg bg-muted">
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-border bg-background">
+                      <span className="text-2xl">▶</span>
+                    </div>
+                  </div>
+                </div>
+                <p className="text-center text-sm font-medium text-foreground">
+                  {v.title}
+                </p>
+              </div>
             ))}
           </div>
-          <div className="mt-12 max-w-2xl">
-            <h2 className="text-2xl font-semibold text-foreground md:text-3xl">
-              Built for YouTube Shorts
-            </h2>
-            <p className="mt-4 text-muted-foreground">
-              Get started with pre-built templates. Describe your topic in plain
-              English and AI generates the script, voiceover, visuals, and
-              captions—optimized for vertical short-form content.
-            </p>
-            <span
-              className={
-                buttonVariants({ variant: "link", size: "default" }) +
-                " mt-4 inline-flex cursor-default"
-              }
-            >
-              Create a Short →
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* Your videos, delivered */}
-      <section className="w-full border-t border-border bg-muted/30 py-20 md:py-28">
-        <div className="container mx-auto max-w-5xl px-4 md:px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-2xl font-semibold text-foreground md:text-3xl">
-              Your videos, delivered.
-            </h2>
-            <p className="mt-4 text-muted-foreground">
-              AI scripts, voiceover, and visuals included—so you can focus on
-              your ideas.
-            </p>
-          </div>
-          <div className="mt-12 flex flex-wrap items-center justify-center gap-6">
-            <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-3">
-              <Video className="h-6 w-6 text-foreground" />
-              <span className="font-medium text-foreground">Text-to-Video</span>
-            </div>
-            <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-3">
-              <Mic className="h-6 w-6 text-foreground" />
-              <span className="font-medium text-foreground">AI Voiceover</span>
-            </div>
-            <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-3">
-              <Youtube className="h-6 w-6 text-red-600" />
-              <span className="font-medium text-foreground">YouTube Shorts</span>
-            </div>
-            <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-3">
-              <Smartphone className="h-6 w-6 text-foreground" />
-              <span className="font-medium text-foreground">TikTok</span>
-            </div>
-            <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-3">
-              <Zap className="h-6 w-6 text-foreground" />
-              <span className="font-medium text-foreground">Auto-Captions</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Split headline - Scale without compromising */}
-      <section className="w-full py-20 md:py-28">
-        <div className="container mx-auto max-w-5xl px-4 md:px-6">
-          <h2 className="text-center text-2xl font-semibold leading-tight text-foreground md:text-4xl md:leading-tight">
-            Scale your{" "}
-            <a href="#" className="underline underline-offset-4 hover:no-underline">
-              channel
-            </a>{" "}
-            without compromising{" "}
-            <a href="#" className="underline underline-offset-4 hover:no-underline">
-              your privacy
-            </a>
-            .
-          </h2>
-        </div>
-      </section>
-
-      {/* Create once, publish everywhere */}
-      <section className="w-full border-t border-border bg-muted/30 py-20 md:py-28">
-        <div className="container mx-auto max-w-5xl px-4 md:px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-2xl font-semibold text-foreground md:text-4xl">
-              Create once, publish everywhere.
-            </h2>
-            <p className="mt-4 text-muted-foreground">
-              When you create a video in Supervideo, publish it to YouTube and
-              TikTok with one click.
-            </p>
-            <div className="mt-8 flex items-center justify-center gap-4">
-              <Globe className="h-12 w-12 text-muted-foreground" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Text-to-Video feature - Vercel code block style */}
-      <section className="w-full py-20 md:py-28">
-        <div className="container mx-auto max-w-5xl px-4 md:px-6">
-          <h2 className="text-2xl font-semibold text-foreground md:text-3xl">
-            Text-to-Video
-          </h2>
-          <p className="mt-4 max-w-xl text-muted-foreground">
-            Describe your idea. AI writes the script and generates the video.
-            Natural voiceover and captions included.
-          </p>
-          <div className="mt-8 overflow-hidden rounded-lg border border-border bg-muted/50">
-            <pre className="overflow-x-auto p-6 text-sm text-foreground md:p-8">
-              <code>{`// Type your topic
-"The day Apollo 11 landed on the moon"
-
-// AI generates everything
-→ Script
-→ Voiceover  
-→ Visuals
-→ Captions
-
-// Publish to YouTube & TikTok`}</code>
-            </pre>
-          </div>
-          <p className="mt-4 text-sm text-muted-foreground">
-            Works with any topic: history, science, true crime, adventure, and{" "}
-            <a href="#" className="underline hover:no-underline">
-              many more
-            </a>
-            .
+          <p className="mt-8 text-center text-sm text-muted-foreground">
+            Trusted by 27,000+ creators
           </p>
         </div>
       </section>
 
-      {/* Create your first video in seconds */}
-      <section className="w-full border-t border-border bg-muted/30 py-20 md:py-28">
+      {/* Create unique faceless videos */}
+      <section className="w-full py-16 md:py-24">
         <div className="container mx-auto max-w-5xl px-4 md:px-6">
           <h2 className="text-2xl font-semibold text-foreground md:text-4xl">
-            Create your first video in seconds.
+            Create unique faceless videos for every niche
           </h2>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-            <li className="flex items-start gap-3 text-muted-foreground">
-              <span className="text-foreground">✓</span>
-              No credit card required
-            </li>
-            <li className="flex items-start gap-3 text-muted-foreground">
-              <span className="text-foreground">✓</span>
-              Previews before publishing
-            </li>
-            <li className="flex items-start gap-3 text-muted-foreground">
-              <span className="text-foreground">✓</span>
-              Wide range of topics and styles
-            </li>
-            <li className="flex items-start gap-3 text-muted-foreground">
-              <span className="text-foreground">✓</span>
-              Publish to YouTube and TikTok
-            </li>
-          </ul>
-          <div className="mt-12 flex gap-4 overflow-x-auto pb-4">
-            {TEMPLATES.map((t) => (
+          <p className="mt-4 max-w-2xl text-muted-foreground">
+            From writing script to video generation, Supervideo can generate any
+            style of video in seconds.
+          </p>
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {VIDEO_TOPICS.map((t) => (
               <div
-                key={t.name}
-                className="flex min-w-[140px] shrink-0 flex-col items-center gap-3 rounded-lg border border-border bg-background p-6"
+                key={t.title}
+                className="rounded-lg border border-border bg-muted/30 px-6 py-4"
               >
-                <span className="text-2xl">{t.icon}</span>
-                <span className="text-sm font-medium text-foreground">
-                  {t.name}
+                <h3 className="font-medium text-foreground">{t.title}</h3>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Telling Stories has never been this easy */}
+      <section className="w-full border-t border-border bg-muted/30 py-16 md:py-24">
+        <div className="container mx-auto max-w-5xl px-4 md:px-6">
+          <h2 className="text-2xl font-semibold text-foreground md:text-4xl">
+            Telling Stories has never been this easy
+          </h2>
+          <p className="mt-4 max-w-2xl text-muted-foreground">
+            From writing script to creating video with voiceover and adding
+            captions, Supervideo does it all.
+          </p>
+          <div className="mt-12 overflow-hidden rounded-lg border border-border bg-background">
+            <div className="border-b border-border px-6 py-4">
+              <h3 className="font-medium text-foreground">
+                The most powerful Text to Video tool
+              </h3>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Generate a script with AI, choose a style, a voice and a
+                background and get a video in seconds.
+              </p>
+            </div>
+            <div className="p-6">
+              <div className="flex flex-wrap gap-4 text-sm">
+                <span className="rounded-md border border-border px-3 py-1.5 text-muted-foreground">
+                  Script
+                </span>
+                <span className="rounded-md border border-border px-3 py-1.5 text-muted-foreground">
+                  AI Voiceover
+                </span>
+                <span className="rounded-md border border-border px-3 py-1.5 text-muted-foreground">
+                  Beautiful captions
+                </span>
+                <span className="rounded-md border border-border px-3 py-1.5 text-muted-foreground">
+                  Background music
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Turn prompts into videos at ultra speed */}
+      <section className="w-full py-16 md:py-24">
+        <div className="container mx-auto max-w-5xl px-4 md:px-6">
+          <h2 className="text-center text-2xl font-semibold text-foreground md:text-4xl">
+            Turn prompts into videos at ultra speed
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl text-center text-muted-foreground">
+            What if you could create engaging videos for Tiktok and Youtube on
+            autopilot and then publish them daily without lifting a finger?
+          </p>
+        </div>
+      </section>
+
+      {/* Create Any Type of Video */}
+      <section className="w-full border-t border-border bg-muted/30 py-16 md:py-24">
+        <div className="container mx-auto max-w-5xl px-4 md:px-6">
+          <h2 className="text-2xl font-semibold text-foreground md:text-4xl">
+            Create Any Type of Video
+          </h2>
+          <p className="mt-4 max-w-2xl text-muted-foreground">
+            From short-form viral content to long documentaries, Supervideo
+            adapts to your creative vision.
+          </p>
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
+            {VIDEO_TYPES.map((t) => (
+              <div
+                key={t.id}
+                className="rounded-lg border border-border bg-background p-6"
+              >
+                <h3 className="font-semibold text-foreground">{t.title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{t.desc}</p>
+                <span
+                  className={
+                    buttonVariants({ variant: "link", size: "default" }) +
+                    " mt-4 inline-flex cursor-default"
+                  }
+                >
+                  Try it now →
                 </span>
               </div>
             ))}
@@ -266,31 +243,51 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Final CTA - Start Deploying style */}
-      <section className="w-full border-t border-border py-20 md:py-28">
+      {/* Creating viral faceless videos has never been so easy */}
+      <section className="w-full py-16 md:py-24">
         <div className="container mx-auto max-w-5xl px-4 md:px-6">
-          <div className="mx-auto max-w-xl text-center">
-            <h2 className="text-2xl font-semibold text-foreground md:text-3xl">
-              Start creating
+          <h2 className="text-center text-2xl font-semibold text-foreground md:text-4xl">
+            Creating viral faceless videos has never been so easy
+          </h2>
+          <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f) => (
+              <div key={f.title} className="flex gap-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50">
+                  <f.icon className="h-5 w-5 text-foreground" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-foreground">{f.title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{f.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-12 text-center text-sm text-muted-foreground">
+            And much more... Supervideo is constantly evolving. We are adding new
+            features every week.
+          </p>
+        </div>
+      </section>
+
+      {/* Say goodbye to boring videos */}
+      <section className="w-full border-t border-border bg-muted/30 py-20 md:py-28">
+        <div className="container mx-auto max-w-5xl px-4 md:px-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-2xl font-semibold text-foreground md:text-4xl">
+              Say goodbye to boring videos 👋
             </h2>
-            <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:justify-center">
-              <span
-                className={
-                  buttonVariants({ size: "lg" }) +
-                  " min-h-[44px] cursor-default px-8"
-                }
-              >
-                Get Started Free
-              </span>
-              <span
-                className={
-                  buttonVariants({ variant: "outline", size: "lg" }) +
-                  " min-h-[44px] cursor-default px-8"
-                }
-              >
-                View Pricing
-              </span>
-            </div>
+            <p className="mt-4 text-muted-foreground">
+              Get started with Supervideo today and start creating engaging
+              videos for Tiktok and Youtube on autopilot.
+            </p>
+            <span
+              className={
+                buttonVariants({ size: "lg" }) +
+                " mt-8 inline-flex min-h-[44px] cursor-default px-8"
+              }
+            >
+              Get Started
+            </span>
           </div>
         </div>
       </section>

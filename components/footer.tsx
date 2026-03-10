@@ -2,14 +2,14 @@ import Link from "next/link";
 
 const FOOTER_LINKS = {
   Product: [
-    { label: "Features", href: "#" },
     { label: "Pricing", href: "/pricing" },
-    { label: "Templates", href: "#" },
+    { label: "Tools", href: "#" },
+    { label: "Affiliate Program", href: "#" },
   ],
   Resources: [
-    { label: "Docs", href: "#" },
     { label: "Blog", href: "#" },
-    { label: "Help", href: "#" },
+    { label: "Contact", href: "#" },
+    { label: "Community", href: "#" },
   ],
 };
 
