@@ -16,14 +16,6 @@ import {
   Smartphone,
 } from "lucide-react";
 
-const CREATOR_NAMES = [
-  "MimiBG",
-  "JoseAlberto",
-  "Samuel Rondot",
-  "teachersusie97",
-  "Javiermfm",
-];
-
 const HERO_VIDEOS = [
   {
     title: "The Cleopatra Effect",
@@ -191,43 +183,22 @@ export default function LandingPage() {
               idea into script, visuals, voiceover, captions, and a vertical video
               ready to publish.
             </p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
+            <div className="mt-8 flex justify-center">
               <Link
                 href="/sign-up"
-                className={`${buttonVariants({ size: "lg" })} min-h-[48px] w-full px-8 shadow-lg shadow-black/10 sm:w-auto`}
+                className={`${buttonVariants({ size: "lg" })} min-h-[48px] inline-flex items-center gap-2 px-8 shadow-lg shadow-black/10`}
                 aria-label="Get started with Supervideo"
               >
                 Get Started
+                <ArrowRight className="h-5 w-5" />
               </Link>
-              <Link
-                href="/pricing"
-                className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[48px] w-full bg-muted/80 px-8 sm:w-auto`}
-                aria-label="View pricing plans"
-              >
-                View Pricing
-              </Link>
-            </div>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-sm">
-              <span className="rounded-full border border-border bg-muted px-4 py-2 text-foreground">No camera required</span>
-              <span className="rounded-full border border-border bg-muted px-4 py-2 text-foreground">Made for Shorts and TikTok</span>
             </div>
           </div>
 
-          <div className="mt-14 flex flex-col items-center gap-10">
+          <div className="mt-14 flex justify-center">
             <div className="flex w-full flex-col items-center justify-center gap-6 md:flex-row md:gap-8">
               {HERO_VIDEOS.map((video) => (
                 <VideoMock key={video.title} {...video} />
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              {CREATOR_NAMES.map((name) => (
-                <span
-                  key={name}
-                  className="rounded-full border border-border bg-muted px-4 py-2 text-sm text-foreground"
-                >
-                  {name}
-                </span>
               ))}
             </div>
           </div>
@@ -241,12 +212,12 @@ export default function LandingPage() {
             <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
               <div className="flex -space-x-3 sm:-space-x-4">
                 {[
-                  { name: "Mimi+BG", bg: "8b5cf6" },
-                  { name: "Jose+Alberto", bg: "06b6d4" },
-                  { name: "Samuel+R", bg: "f59e0b" },
-                  { name: "Teacher+Susie", bg: "ec4899" },
-                  { name: "Javier+FM", bg: "10b981" },
-                  { name: "Alex+Creator", bg: "6366f1" },
+                  { name: "Creator+1", bg: "8b5cf6" },
+                  { name: "Creator+2", bg: "06b6d4" },
+                  { name: "Creator+3", bg: "f59e0b" },
+                  { name: "Creator+4", bg: "ec4899" },
+                  { name: "Creator+5", bg: "10b981" },
+                  { name: "Creator+6", bg: "6366f1" },
                 ].map((avatar, i) => (
                   <a
                     key={avatar.name}
