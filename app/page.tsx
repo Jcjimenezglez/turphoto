@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { buttonVariants } from "@/lib/button-variants";
 import {
   Card,
@@ -62,25 +61,23 @@ export default function LandingPage() {
               visuals in one flow. No camera. No editing.
             </p>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:justify-center">
-              <Link
-                href="/sign-up"
+              <span
                 className={buttonVariants({
                   size: "lg",
                 }) +
-                  " min-h-[44px] w-full inline-flex items-center justify-center sm:w-auto"}
+                  " min-h-[44px] w-full inline-flex cursor-default items-center justify-center sm:w-auto"}
               >
                 Get Started
-              </Link>
-              <Link
-                href="/pricing"
+              </span>
+              <span
                 className={buttonVariants({
                   variant: "outline",
                   size: "lg",
                 }) +
-                  " min-h-[44px] w-full inline-flex items-center justify-center sm:w-auto"}
+                  " min-h-[44px] w-full inline-flex cursor-default items-center justify-center sm:w-auto"}
               >
                 View Pricing
-              </Link>
+              </span>
             </div>
             <p className="mt-6 text-sm text-muted-foreground">
               No credit card required · Free to try
@@ -224,13 +221,12 @@ export default function LandingPage() {
             <p className="mt-3 text-muted-foreground">
               Join creators building viral channels. No credit card required.
             </p>
-            <Link
-              href="/sign-up"
+            <span
               className={buttonVariants({ size: "lg" }) +
-                " mt-6 inline-flex min-h-[44px] items-center justify-center"}
+                " mt-6 inline-flex cursor-default min-h-[44px] items-center justify-center"}
             >
               Get Started Free
-            </Link>
+            </span>
           </div>
         </div>
       </section>
