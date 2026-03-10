@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -38,6 +39,7 @@ export default function RootLayout({
         >
           <Header />
           <main className="min-h-[calc(100vh-3.5rem)]">{children}</main>
+          <Footer />
           <Toaster />
         </ThemeProvider>
       </body>
