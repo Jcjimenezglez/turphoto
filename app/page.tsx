@@ -137,13 +137,13 @@ function VideoMock({
         <div className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white">
           {label}
         </div>
-        <div className="absolute inset-x-4 bottom-4 rounded-2xl bg-white/82 p-3 shadow-lg backdrop-blur">
+        <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-border/60 bg-card p-3 shadow-lg">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground text-background">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground text-primary-foreground">
               <Play className="h-4 w-4 fill-current" />
             </div>
             <div className="min-w-0">
-              <p className="line-clamp-2 text-sm font-semibold text-foreground">{title}</p>
+              <p className="line-clamp-2 text-sm font-semibold text-card-foreground">{title}</p>
               <p className="mt-1 text-xs text-muted-foreground">AI video preview</p>
             </div>
           </div>
@@ -179,7 +179,7 @@ export default function LandingPage() {
       <section className="relative w-full pt-14 pb-20 md:pt-24 md:pb-28">
         <div className="container mx-auto max-w-6xl px-4 md:px-6">
           <div className="mx-auto max-w-3xl text-center">
-            <div className="pulse-soft mb-6 inline-flex items-center gap-2 rounded-full border border-border/80 bg-white/75 px-4 py-2 text-sm text-muted-foreground shadow-sm backdrop-blur">
+            <div className="pulse-soft mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-muted/90 px-4 py-2 text-sm text-muted-foreground shadow-sm">
               <Sparkles className="h-4 w-4 text-violet-500" />
               Powered by AI
             </div>
@@ -201,16 +201,16 @@ export default function LandingPage() {
               </Link>
               <Link
                 href="/pricing"
-                className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[48px] w-full bg-white/75 px-8 backdrop-blur sm:w-auto`}
+                className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[48px] w-full bg-muted/80 px-8 sm:w-auto`}
                 aria-label="View pricing plans"
               >
                 View Pricing
               </Link>
             </div>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-sm text-muted-foreground">
-              <span className="rounded-full border border-border bg-white/70 px-4 py-2">Trusted by 27,000+ creators</span>
-              <span className="rounded-full border border-border bg-white/70 px-4 py-2">No camera required</span>
-              <span className="rounded-full border border-border bg-white/70 px-4 py-2">Made for Shorts and TikTok</span>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-sm">
+              <span className="rounded-full border border-border bg-muted px-4 py-2 text-foreground">Trusted by 27,000+ creators</span>
+              <span className="rounded-full border border-border bg-muted px-4 py-2 text-foreground">No camera required</span>
+              <span className="rounded-full border border-border bg-muted px-4 py-2 text-foreground">Made for Shorts and TikTok</span>
             </div>
           </div>
 
@@ -225,7 +225,7 @@ export default function LandingPage() {
               {CREATOR_NAMES.map((name) => (
                 <span
                   key={name}
-                  className="rounded-full border border-border/70 bg-white/75 px-4 py-2 text-sm text-muted-foreground backdrop-blur"
+                  className="rounded-full border border-border bg-muted px-4 py-2 text-sm text-foreground"
                 >
                   {name}
                 </span>
@@ -235,7 +235,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="w-full border-y border-border/70 bg-white/55 py-18 backdrop-blur">
+      <section className="w-full border-y border-border bg-muted/40 py-18">
         <div className="container mx-auto max-w-6xl px-4 md:px-6">
           <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
             <div>
@@ -319,7 +319,7 @@ export default function LandingPage() {
                       strong hook, cinematic visuals, and captions."
                     </p>
                   </div>
-                  <div className="rounded-[1.4rem] border border-border bg-white p-4 shadow-sm">
+                  <div className="rounded-[1.4rem] border border-border bg-muted/60 p-4 shadow-sm">
                     <div className="flex items-center justify-between">
                       <p className="font-semibold text-foreground">Script</p>
                       <span className="text-xs text-muted-foreground">AI is writing...</span>
@@ -332,19 +332,19 @@ export default function LandingPage() {
                     </div>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-3">
-                    <div className="rounded-[1.2rem] border border-border bg-white p-4">
+                    <div className="rounded-[1.2rem] border border-border bg-muted/60 p-4">
                       <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
                         Style
                       </p>
                       <p className="mt-2 text-sm font-medium text-foreground">Cinematic realism</p>
                     </div>
-                    <div className="rounded-[1.2rem] border border-border bg-white p-4">
+                    <div className="rounded-[1.2rem] border border-border bg-muted/60 p-4">
                       <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
                         Voice
                       </p>
                       <p className="mt-2 text-sm font-medium text-foreground">Josh, deep narration</p>
                     </div>
-                    <div className="rounded-[1.2rem] border border-border bg-white p-4">
+                    <div className="rounded-[1.2rem] border border-border bg-muted/60 p-4">
                       <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
                         Music
                       </p>
@@ -375,7 +375,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="w-full border-y border-border/70 bg-white/55 py-20 md:py-24">
+      <section className="w-full border-y border-border bg-muted/40 py-20 md:py-24">
         <div className="container mx-auto max-w-6xl px-4 md:px-6">
           <div className="grid gap-6 lg:grid-cols-3">
             <article className="card-hover rounded-[2rem] border border-border/70 bg-card p-6">
@@ -408,7 +408,7 @@ export default function LandingPage() {
                 {VOICES.map((voice, index) => (
                   <div
                     key={voice.name}
-                    className={`rounded-[1.2rem] border border-border bg-white p-4 ${index === 2 ? "shine-border" : ""}`}
+                    className={`rounded-[1.2rem] border border-border bg-muted/60 p-4 ${index === 2 ? "shine-border" : ""}`}
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div>
@@ -485,7 +485,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="w-full border-y border-border/70 bg-white/55 py-20 md:py-24">
+      <section className="w-full border-y border-border bg-muted/40 py-20 md:py-24">
         <div className="container mx-auto max-w-6xl px-4 md:px-6">
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
@@ -520,9 +520,9 @@ export default function LandingPage() {
 
       <section className="w-full py-22 md:py-28">
         <div className="container mx-auto max-w-5xl px-4 md:px-6">
-          <div className="shine-border relative overflow-hidden rounded-[2.4rem] border border-border/70 bg-gradient-to-br from-white to-slate-50 px-6 py-14 text-center shadow-[0_30px_90px_-45px_rgba(15,23,42,0.28)] md:px-12">
-            <div className="hero-orb left-6 top-6 h-28 w-28 bg-violet-200 opacity-60" />
-            <div className="hero-orb bottom-6 right-6 h-28 w-28 bg-sky-200 opacity-60" />
+          <div className="shine-border relative overflow-hidden rounded-[2.4rem] border border-border bg-card px-6 py-14 text-center shadow-lg md:px-12">
+            <div className="hero-orb left-6 top-6 h-28 w-28 bg-violet-200 opacity-50" />
+            <div className="hero-orb bottom-6 right-6 h-28 w-28 bg-sky-200 opacity-50" />
             <p className="relative text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               Say goodbye to boring videos
             </p>
@@ -536,14 +536,14 @@ export default function LandingPage() {
             <div className="relative mt-8 flex flex-col justify-center gap-4 sm:flex-row">
               <Link
                 href="/sign-up"
-                className={`${buttonVariants({ size: "lg" })} min-h-[48px] px-8 shadow-lg shadow-black/10`}
+                className={`${buttonVariants({ size: "lg" })} min-h-[48px] px-8 shadow-md`}
                 aria-label="Get started with Supervideo"
               >
                 Get Started
               </Link>
               <Link
                 href="/pricing"
-                className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[48px] bg-white/75 px-8`}
+                className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[48px] bg-muted/80 px-8`}
                 aria-label="View pricing plans"
               >
                 View Pricing
