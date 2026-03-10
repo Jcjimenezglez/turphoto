@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { buttonVariants } from "@/lib/button-variants";
 import {
   ArrowRight,
@@ -191,16 +192,20 @@ export default function LandingPage() {
               ready to publish.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <span
-                className={`${buttonVariants({ size: "lg" })} min-h-[48px] w-full cursor-default rounded-2xl px-8 shadow-lg shadow-black/10 sm:w-auto`}
+              <Link
+                href="/sign-up"
+                className={`${buttonVariants({ size: "lg" })} min-h-[48px] w-full px-8 shadow-lg shadow-black/10 sm:w-auto`}
+                aria-label="Get started with Supervideo"
               >
                 Get Started
-              </span>
-              <span
-                className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[48px] w-full cursor-default rounded-2xl bg-white/75 px-8 backdrop-blur sm:w-auto`}
+              </Link>
+              <Link
+                href="/pricing"
+                className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[48px] w-full bg-white/75 px-8 backdrop-blur sm:w-auto`}
+                aria-label="View pricing plans"
               >
                 View Pricing
-              </span>
+              </Link>
             </div>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-sm text-muted-foreground">
               <span className="rounded-full border border-border bg-white/70 px-4 py-2">Trusted by 27,000+ creators</span>
@@ -529,16 +534,20 @@ export default function LandingPage() {
               looking premium from the start.
             </p>
             <div className="relative mt-8 flex flex-col justify-center gap-4 sm:flex-row">
-              <span
-                className={`${buttonVariants({ size: "lg" })} min-h-[48px] cursor-default rounded-2xl px-8 shadow-lg shadow-black/10`}
+              <Link
+                href="/sign-up"
+                className={`${buttonVariants({ size: "lg" })} min-h-[48px] px-8 shadow-lg shadow-black/10`}
+                aria-label="Get started with Supervideo"
               >
                 Get Started
-              </span>
-              <span
-                className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[48px] cursor-default rounded-2xl bg-white/75 px-8`}
+              </Link>
+              <Link
+                href="/pricing"
+                className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[48px] bg-white/75 px-8`}
+                aria-label="View pricing plans"
               >
                 View Pricing
-              </span>
+              </Link>
             </div>
           </div>
         </div>

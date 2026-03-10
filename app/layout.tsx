@@ -3,13 +3,9 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
-import { Geist_Mono, Manrope } from "next/font/google";
+import { SkipLink } from "@/components/skip-link";
+import { Geist_Mono } from "next/font/google";
 import "./globals.css";
-
-const manrope = Manrope({
-  variable: "--font-manrope",
-  subsets: ["latin"],
-});
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -29,7 +25,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${manrope.variable} ${geistMono.variable} antialiased`}
+        className={`${geistMono.variable} antialiased`}
       >
         <ThemeProvider
           attribute="class"
@@ -37,8 +33,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <SkipLink />
           <Header />
-          <main className="min-h-[calc(100vh-3.5rem)]">{children}</main>
+          <main id="main-content" className="min-h-[calc(100vh-3.5rem)]" role="main">{children}</main>
           <Footer />
           <Toaster />
         </ThemeProvider>
