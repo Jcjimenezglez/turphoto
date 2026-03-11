@@ -36,6 +36,8 @@ import type { OutputQualityAssessment } from "@/lib/output-qa";
 import { cn } from "@/lib/utils";
 
 const TURO_MIN_PHOTOS = 12;
+const PREVIEW_WIDTH = 625;
+const PREVIEW_HEIGHT = 375;
 const TURO_OUT_WIDTH = 5000;
 const TURO_OUT_HEIGHT = 3000;
 const MAX_CONCURRENT_ENHANCE = 1;
@@ -1185,8 +1187,8 @@ export function CarPhotoUpload() {
                     </div>
                     <p className="text-[10px] text-muted-foreground">
                       {photo.width && photo.height
-                        ? `${photo.width}×${photo.height} input · download ${TURO_OUT_WIDTH}×${TURO_OUT_HEIGHT}`
-                        : "Download " + TURO_OUT_WIDTH + "×" + TURO_OUT_HEIGHT}
+                        ? `${photo.width}×${photo.height} input · preview ${PREVIEW_WIDTH}×${PREVIEW_HEIGHT} · download ${TURO_OUT_WIDTH}×${TURO_OUT_HEIGHT}`
+                        : `Preview ${PREVIEW_WIDTH}×${PREVIEW_HEIGHT} · download ${TURO_OUT_WIDTH}×${TURO_OUT_HEIGHT}`}
                       {photo.warnings?.length ? " · ⚠" : ""}
                     </p>
                     {photo.falStatus && (
