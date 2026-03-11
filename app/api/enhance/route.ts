@@ -148,6 +148,18 @@ export async function POST(req: Request) {
     let output = await runEdit(false);
     if (output.qa.decision === "retry") {
       output = await runEdit(true);
+      if (
+        output.qa.decision === "retry" &&
+        !output.qa.artifactFlags.includes("qa_skipped_timeout_guard")
+      ) {
+        return NextResponse.json(
+          {
+            error: `${output.qa.reason} Final QA guard rejected the edit because the second pass still needs another retry.`.trim(),
+            qa: output.qa,
+          },
+          { status: 422 }
+        );
+      }
       const finalQaBlockReason = getFinalQaBlockReason(output.qa, parsedAnalysis);
       if (finalQaBlockReason) {
         return NextResponse.json(

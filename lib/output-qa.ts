@@ -98,14 +98,24 @@ export async function runPhotoQa(options: {
       .filter((feature) => feature.severity !== "minor")
       .map((feature) => feature.label)
       .join(", ");
+    const structuredSummary = [
+      options.analysis?.materialProfile,
+      options.analysis?.wheelSpec,
+      options.analysis?.accessorySummary,
+      options.analysis?.vehiclePose,
+      options.analysis?.cameraProfile,
+      options.analysis?.reflectionProfile,
+    ]
+      .filter(Boolean)
+      .join(", ");
 
     const result = await fal.subscribe("openrouter/router/vision", {
       input: {
         image_urls: [originalDataUrl, enhancedDataUrl],
         prompt:
-          `You are comparing two images of the same car. Image 1 is the original upload. Image 2 is the edited output. Return JSON only with keys sameVehicleScore, sameModelScore, sameColorScore, sameCustomizationScore, customizationDiffs, backgroundMatchScore, artifactFlags, decision, reason. The original vehicle should remain the same ${options.analysis?.carLabel ?? "Tesla vehicle"}. Requested background: ${options.background}. Requested lighting: ${options.lighting}. Visible details to preserve: ${preserveSummary || "none listed"}. Be strict about preserving the entire visual identity of the vehicle: color tone, paint or wrap finish, gloss or matte level, sheen, material response, body shape, panel geometry, lights, wheels, trim, badges, accessories, tint, stance, and any visible custom modifications. Vehicle preservation is more important than background quality. A beautiful background cannot make up for a changed car. Use decision pass, pass_with_warning, retry, or fail. Fail if the car changed make/model or if critical visible customizations disappeared or were invented. Retry if the base vehicle is still right but important visual cues drifted, the background edit is weak, or the output quality is borderline. Pass_with_warning only when minor details drift.`,
+          `You are comparing two images of the same car. Image 1 is the original upload. Image 2 is the edited output. Return JSON only with keys sameVehicleScore, sameModelScore, sameColorScore, sameCustomizationScore, customizationDiffs, backgroundMatchScore, artifactFlags, decision, reason. sameVehicleScore, sameModelScore, sameColorScore, sameCustomizationScore, and backgroundMatchScore must be decimal numbers from 0 to 1, not 1 to 10. customizationDiffs and artifactFlags must be arrays of short strings. The original vehicle should remain the same ${options.analysis?.carLabel ?? "Tesla vehicle"}. Requested background: ${options.background}. Requested lighting: ${options.lighting}. Visible details to preserve: ${preserveSummary || "none listed"}. Structured cues to preserve: ${structuredSummary || "none listed"}. Be strict about preserving the entire visual identity of the vehicle: color tone, paint or wrap finish, gloss or matte level, sheen, material response, body shape, panel geometry, lights, wheels, trim, badges, accessories, tint, stance, motion state, crop, reflections, and any visible custom modifications. Vehicle preservation is more important than background quality. A beautiful background cannot make up for a changed car. Use decision pass, pass_with_warning, retry, or fail. Fail if the car changed make/model or if critical visible customizations disappeared or were invented. Retry if the base vehicle is still right but important visual cues drifted, the background edit is weak, or the output quality is borderline. Pass_with_warning only when minor details drift.`,
         system_prompt:
-          `Reply with valid JSON only. Be strict about preserving the uploaded car and every visible distinguishing cue. The current edit policy is ${policy.mode} and strict QA is ${policy.requireStrictQa ? "enabled" : "disabled"}. If the background is excellent but the car drifted, score the vehicle low and choose retry or fail.`,
+          `Reply with valid JSON only. Be strict about preserving the uploaded car and every visible distinguishing cue. The current edit policy is ${policy.mode} and strict QA is ${policy.requireStrictQa ? "enabled" : "disabled"}. If the background is excellent but the car drifted, score the vehicle low and choose retry or fail. All numeric scores must be decimals from 0 to 1.`,
         model: VISION_MODEL,
         temperature: 0,
         max_tokens: 320,

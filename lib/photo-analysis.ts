@@ -26,16 +26,27 @@ export type ViewAngle =
   | "interior"
   | "unknown";
 
+export type MotionState = "parked" | "moving" | "rolling_shot" | "unknown";
+
+export type CropState = "full_vehicle" | "tight_crop" | "partial_cutoff" | "occluded" | "unknown";
+
+export type SurfaceState = "dry" | "wet" | "rain_spots" | "dusty" | "road_spray" | "unknown";
+
 export type CustomFeatureSeverity = "critical" | "important" | "minor";
 
 export type QaDecision = "pass" | "pass_with_warning" | "retry" | "fail";
 
 export type CustomFeatureTag =
+  | "body_finish"
+  | "wheels"
   | "aftermarket_wheels"
   | "matte_wrap"
   | "gloss_wrap"
   | "roof_rack"
   | "roof_box"
+  | "glass"
+  | "trim"
+  | "accessories"
   | "tinted_windows"
   | "chrome_delete"
   | "spoiler"
@@ -68,7 +79,17 @@ export type PhotoAnalysis = {
   viewAngle: ViewAngle;
   editabilityScore: number;
   identityConfidence: number;
+  motionState: MotionState;
+  materialProfile: string | null;
+  wheelSpec: string | null;
+  accessorySummary: string | null;
+  vehiclePose: string | null;
+  cameraProfile: string | null;
+  cropState: CropState;
+  surfaceState: SurfaceState;
+  reflectionProfile: string | null;
   issues: string[];
+  riskFlags: string[];
   customFeatures: CustomFeature[];
   customFeatureConfidence: number;
   carLabel: string | null;
@@ -86,9 +107,20 @@ export type PhotoQa = {
   reason: string;
 };
 
-function clampScore(value: unknown, fallback: number) {
-  if (typeof value !== "number" || Number.isNaN(value)) return fallback;
-  return Math.min(1, Math.max(0, value));
+function normalizeScore(value: unknown, fallback: number) {
+  const numeric =
+    typeof value === "number"
+      ? value
+      : typeof value === "string"
+        ? Number(value.trim())
+        : Number.NaN;
+
+  if (!Number.isFinite(numeric)) return fallback;
+
+  if (numeric > 1 && numeric <= 10) return Math.min(1, Math.max(0, numeric / 10));
+  if (numeric > 10 && numeric <= 100) return Math.min(1, Math.max(0, numeric / 100));
+
+  return Math.min(1, Math.max(0, numeric));
 }
 
 function normalizeText(value: unknown): string | null {
@@ -107,11 +139,76 @@ function normalizeYear(value: unknown): number | null {
 }
 
 function normalizeIssueList(value: unknown): string[] {
+  if (typeof value === "string") {
+    const single = normalizeText(value);
+    return single ? [single] : [];
+  }
   if (!Array.isArray(value)) return [];
   return value
     .map((item) => normalizeText(item))
     .filter((item): item is string => Boolean(item))
     .slice(0, 8);
+}
+
+function normalizeMotionState(value: unknown): MotionState {
+  const v = normalizeText(value)?.toLowerCase().replace(/[\s-]+/g, "_");
+  switch (v) {
+    case "parked":
+    case "stationary":
+    case "static":
+      return "parked";
+    case "moving":
+    case "driving":
+    case "in_motion":
+      return "moving";
+    case "rolling_shot":
+    case "rolling":
+      return "rolling_shot";
+    default:
+      return "unknown";
+  }
+}
+
+function normalizeCropState(value: unknown): CropState {
+  const v = normalizeText(value)?.toLowerCase().replace(/[\s-]+/g, "_");
+  switch (v) {
+    case "full_vehicle":
+    case "full_car":
+      return "full_vehicle";
+    case "tight_crop":
+    case "tight":
+      return "tight_crop";
+    case "partial_cutoff":
+    case "cutoff":
+    case "cut_off":
+      return "partial_cutoff";
+    case "occluded":
+    case "obstructed":
+      return "occluded";
+    default:
+      return "unknown";
+  }
+}
+
+function normalizeSurfaceState(value: unknown): SurfaceState {
+  const v = normalizeText(value)?.toLowerCase().replace(/[\s-]+/g, "_");
+  switch (v) {
+    case "dry":
+      return "dry";
+    case "wet":
+      return "wet";
+    case "rain_spots":
+    case "rain_drops":
+    case "droplets":
+      return "rain_spots";
+    case "dusty":
+      return "dusty";
+    case "road_spray":
+    case "spray":
+      return "road_spray";
+    default:
+      return "unknown";
+  }
 }
 
 function normalizePhotoType(value: unknown): PhotoType {
@@ -198,12 +295,27 @@ function normalizeFeatureTag(value: unknown): CustomFeatureTag {
   switch (v) {
     case "aftermarket_wheels":
     case "wheels":
+      return "wheels";
+    case "wheel_spec":
+    case "wheel":
+      return "wheels";
+    case "aftermarket":
       return "aftermarket_wheels";
+    case "body_finish":
+    case "finish":
+    case "material":
+      return "body_finish";
     case "matte_wrap":
       return "matte_wrap";
     case "gloss_wrap":
     case "wrap":
       return "gloss_wrap";
+    case "glass":
+      return "glass";
+    case "trim":
+      return "trim";
+    case "accessories":
+      return "accessories";
     case "roof_rack":
       return "roof_rack";
     case "roof_box":
@@ -271,7 +383,7 @@ function normalizeCustomFeatures(value: unknown): CustomFeature[] {
         tag,
         label,
         severity: normalizeSeverity(record.severity),
-        confidence: clampScore(record.confidence, 0.7),
+        confidence: normalizeScore(record.confidence, 0.7),
       } satisfies CustomFeature;
     })
     .filter((item): item is CustomFeature => Boolean(item));
@@ -301,9 +413,19 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
     color: normalizeText(record.color),
     photoType: normalizePhotoType(record.photoType),
     viewAngle: normalizeViewAngle(record.viewAngle),
-    editabilityScore: clampScore(record.editabilityScore, 0.5),
-    identityConfidence: clampScore(record.identityConfidence, 0.5),
+    editabilityScore: normalizeScore(record.editabilityScore, 0.5),
+    identityConfidence: normalizeScore(record.identityConfidence, 0.5),
+    motionState: normalizeMotionState(record.motionState),
+    materialProfile: normalizeText(record.materialProfile),
+    wheelSpec: normalizeText(record.wheelSpec),
+    accessorySummary: normalizeText(record.accessorySummary),
+    vehiclePose: normalizeText(record.vehiclePose),
+    cameraProfile: normalizeText(record.cameraProfile),
+    cropState: normalizeCropState(record.cropState),
+    surfaceState: normalizeSurfaceState(record.surfaceState),
+    reflectionProfile: normalizeText(record.reflectionProfile),
     issues: normalizeIssueList(record.issues),
+    riskFlags: normalizeIssueList(record.riskFlags),
     customFeatures,
     customFeatureConfidence,
     carLabel:
@@ -324,12 +446,12 @@ export function normalizePhotoQa(raw: unknown): PhotoQa {
       : "fail";
 
   return {
-    sameVehicleScore: clampScore(record.sameVehicleScore, 0),
-    sameModelScore: clampScore(record.sameModelScore, 0),
-    sameColorScore: clampScore(record.sameColorScore, 0),
-    sameCustomizationScore: clampScore(record.sameCustomizationScore, 0),
+    sameVehicleScore: normalizeScore(record.sameVehicleScore, 0),
+    sameModelScore: normalizeScore(record.sameModelScore, 0),
+    sameColorScore: normalizeScore(record.sameColorScore, 0),
+    sameCustomizationScore: normalizeScore(record.sameCustomizationScore, 0),
     customizationDiffs: normalizeIssueList(record.customizationDiffs),
-    backgroundMatchScore: clampScore(record.backgroundMatchScore, 0),
+    backgroundMatchScore: normalizeScore(record.backgroundMatchScore, 0),
     artifactFlags: normalizeIssueList(record.artifactFlags),
     decision,
     reason: normalizeText(record.reason) ?? "QA failed",
@@ -344,8 +466,12 @@ export function getPrimaryPhotoAnalysis(analyses: Array<PhotoAnalysis | undefine
 
 export function buildPreserveSummary(analysis?: PhotoAnalysis | null) {
   if (!analysis) return [];
-  const summary = [analysis.carLabel]
-    .concat(analysis.customFeatures.filter((feature) => feature.severity !== "minor").map((feature) => feature.label))
+  const summary = [analysis.carLabel, analysis.materialProfile, analysis.wheelSpec, analysis.accessorySummary]
+    .concat(
+      analysis.customFeatures
+        .filter((feature) => feature.severity !== "minor")
+        .map((feature) => feature.label)
+    )
     .filter(Boolean);
-  return summary.slice(0, 4);
+  return Array.from(new Set(summary)).slice(0, 6);
 }

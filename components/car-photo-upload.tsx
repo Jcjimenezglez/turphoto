@@ -429,14 +429,16 @@ export function CarPhotoUpload() {
   };
 
   const downloadAll = async () => {
-    const enhanced = photos.filter((p) => p.enhanced && p.qa?.decision !== "fail");
+    const enhanced = photos.filter(
+      (p) => p.enhanced && p.qa?.decision !== "fail" && p.qa?.decision !== "retry"
+    );
     if (!enhanced.length) return;
     setDownloading(true);
     setError(null);
     try {
       for (let i = 0; i < photos.length; i++) {
         const p = photos[i];
-        if (p.qa?.decision === "fail") continue;
+        if (p.qa?.decision === "fail" || p.qa?.decision === "retry") continue;
         const url = p.enhanced || p.url;
         const shotId = TURO_SHOTS[Math.min(i, TURO_SHOTS.length - 1)];
         const fileName = `${filePrefix}_${shotId}.jpg`;
@@ -471,9 +473,14 @@ export function CarPhotoUpload() {
   const hasAnyEnhanced = photos.some((p) => p.enhanced);
   const allDone = photos.length > 0 && photos.every((p) => p.enhanced || p.pending);
   const needsMore = photos.length > 0 && photos.length < TURO_MIN_PHOTOS;
-  const failedQaCount = photos.filter((photo) => photo.qa?.decision === "fail").length;
+  const blockedQaCount = photos.filter(
+    (photo) => photo.qa?.decision === "fail" || photo.qa?.decision === "retry"
+  ).length;
   const readyToDownload = photos.filter(
-    (photo) => photo.enhanced && photo.qa?.decision !== "fail"
+    (photo) =>
+      photo.enhanced &&
+      photo.qa?.decision !== "fail" &&
+      photo.qa?.decision !== "retry"
   ).length;
   const comparePhoto =
     compareIndex !== null && photos[compareIndex]?.enhanced ? photos[compareIndex] : null;
@@ -822,7 +829,7 @@ export function CarPhotoUpload() {
                 variant="outline"
                 className="gap-3 h-14 px-6 text-base font-medium"
                 size="lg"
-                disabled={downloading || readyToDownload === 0 || failedQaCount > 0}
+                disabled={downloading || readyToDownload === 0 || blockedQaCount > 0}
               >
                 {downloading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -852,9 +859,9 @@ export function CarPhotoUpload() {
                 <ChevronRight className="h-4 w-4" />
               </Button>
             )}
-            {failedQaCount > 0 && (
+            {blockedQaCount > 0 && (
               <p className="text-sm text-amber-700">
-                {failedQaCount} photo{failedQaCount > 1 ? "s" : ""} need review before download.
+                {blockedQaCount} photo{blockedQaCount > 1 ? "s" : ""} need review before download.
               </p>
             )}
           </div>

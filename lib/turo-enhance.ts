@@ -67,6 +67,42 @@ function buildVisualPreservationInstruction(analysis?: PhotoAnalysis | null) {
     instruction += ` Keep the exact visible color and tone: ${analysis.color}.`;
   }
 
+  if (analysis.motionState !== "unknown") {
+    instruction += ` Preserve the original motion state: ${analysis.motionState.replaceAll("_", " ")}.`;
+  }
+
+  if (analysis.materialProfile) {
+    instruction += ` Preserve the original body material exactly: ${analysis.materialProfile}.`;
+  }
+
+  if (analysis.wheelSpec) {
+    instruction += ` Preserve the exact wheel setup: ${analysis.wheelSpec}.`;
+  }
+
+  if (analysis.accessorySummary) {
+    instruction += ` Preserve the exact accessory setup: ${analysis.accessorySummary}.`;
+  }
+
+  if (analysis.vehiclePose) {
+    instruction += ` Preserve the vehicle pose: ${analysis.vehiclePose}.`;
+  }
+
+  if (analysis.cameraProfile) {
+    instruction += ` Preserve the original camera geometry and lens feel: ${analysis.cameraProfile}.`;
+  }
+
+  if (analysis.cropState !== "unknown") {
+    instruction += ` Respect the original crop state: ${analysis.cropState.replaceAll("_", " ")}.`;
+  }
+
+  if (analysis.surfaceState !== "unknown") {
+    instruction += ` Keep the original surface/weather state: ${analysis.surfaceState.replaceAll("_", " ")}.`;
+  }
+
+  if (analysis.reflectionProfile) {
+    instruction += ` Preserve the reflection behavior: ${analysis.reflectionProfile}.`;
+  }
+
   instruction +=
     " Preserve the original paint or wrap material response exactly, including gloss level, matte level, satin sheen, metallic or pearlescent character, texture, contrast, and how reflections roll across the panels. Do not reinterpret the finish into a different material or a cleaner stock factory look.";
 
@@ -85,6 +121,40 @@ function buildVisualPreservationInstruction(analysis?: PhotoAnalysis | null) {
 
   instruction +=
     " Do not simplify, upgrade, normalize, or beautify the car into a different trim, cleaner body spec, fresher paint, different wheel design, or more generic showroom version.";
+
+  return instruction;
+}
+
+function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requireStrictQa: boolean, retryMode?: boolean) {
+  const warnings = [...(analysis?.issues ?? []), ...(analysis?.riskFlags ?? [])].slice(0, 6);
+  if (!warnings.length && !requireStrictQa && !retryMode) return "";
+
+  let instruction =
+    " Make the edit conservative and localized around the background only. Preserve the original car pixels, edges, reflections, stance, and visible details whenever possible.";
+
+  if (warnings.length) {
+    instruction += ` Known risk factors from the input: ${warnings.join(", ")}.`;
+  }
+
+  if (analysis?.motionState === "moving" || analysis?.motionState === "rolling_shot") {
+    instruction +=
+      " Keep the original motion cues, wheel blur, and any background motion blur consistent with the upload instead of turning it into a static parked vehicle.";
+  }
+
+  if (analysis?.cropState === "partial_cutoff" || analysis?.cropState === "occluded") {
+    instruction +=
+      " Do not invent missing body panels, wheels, or accessories where the upload is cropped or partially blocked.";
+  }
+
+  if (analysis?.surfaceState === "wet" || analysis?.surfaceState === "rain_spots" || analysis?.surfaceState === "road_spray") {
+    instruction +=
+      " Preserve wet-surface cues, droplets, and road spray instead of drying or cleaning them away.";
+  }
+
+  if (requireStrictQa && !retryMode) {
+    instruction +=
+      " This is a high-sensitivity first pass. Apply the same-car-above-all-else discipline now instead of waiting for a retry.";
+  }
 
   return instruction;
 }
@@ -112,13 +182,15 @@ export function buildEnhancePrompt(options: {
     ? ` Preserve these visible details exactly: ${preserveSummary.join(", ")}.`
     : "";
   const finishInstruction = buildVisualPreservationInstruction(options.analysis);
+  const riskInstruction = buildRiskInstruction(options.analysis, policy.requireStrictQa, options.retryMode);
   const photoTypeInstruction =
     options.analysis?.photoType && options.analysis.photoType !== "unknown"
       ? ` The uploaded image is a ${options.analysis.photoType} photo from a ${options.analysis.viewAngle.replaceAll("_", " ")} view.`
       : "";
-  const retryInstruction = options.retryMode
+  const shouldUseStrictPrompt = options.retryMode || policy.requireStrictQa || policy.preservationRisk !== "low";
+  const retryInstruction = shouldUseStrictPrompt
     ? " Stricter retry: same car above all else. Preserve the exact body shape, stance, lights, wheels, trim, glass, badges, accessories, paint or wrap finish, sheen, texture, and all visible customizations. If uncertain, make fewer changes. If preserving the requested scene would drift the vehicle, keep the vehicle and weaken the scene edit."
     : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction} ${style}${photoTypeInstruction}${customizations}${finishInstruction}${retryInstruction}${endReminder}`;
+  return `${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction} ${style}${photoTypeInstruction}${customizations}${finishInstruction}${riskInstruction}${retryInstruction}${endReminder}`;
 }
