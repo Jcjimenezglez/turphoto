@@ -10,7 +10,7 @@ import {
 } from "@/lib/photo-analysis";
  
 const MODEL = "fal-ai/nano-banana-2/edit";
-const PREVIEW_RESOLUTION = "2K";
+const PREVIEW_RESOLUTION = "4K";
 
 // The route now only submits jobs and polls their status/result.
 export const maxDuration = 60;
