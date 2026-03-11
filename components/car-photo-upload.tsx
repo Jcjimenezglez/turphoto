@@ -36,8 +36,8 @@ import type { OutputQualityAssessment } from "@/lib/output-qa";
 import { cn } from "@/lib/utils";
 
 const TURO_MIN_PHOTOS = 12;
-const PREVIEW_WIDTH = 625;
-const PREVIEW_HEIGHT = 375;
+const PREVIEW_WIDTH = 2500;
+const PREVIEW_HEIGHT = 1500;
 const TURO_OUT_WIDTH = 5000;
 const TURO_OUT_HEIGHT = 3000;
 const MAX_CONCURRENT_ENHANCE = 1;
