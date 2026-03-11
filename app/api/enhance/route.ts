@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { fal } from "@fal-ai/client";
 import { buildEnhancePrompt } from "@/lib/turo-enhance";
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
-import { normalizePhotoAnalysis } from "@/lib/photo-analysis";
+import { normalizePhotoAnalysis, type PhotoAnalysis, type PhotoQa } from "@/lib/photo-analysis";
 import { runPhotoQa } from "@/lib/output-qa";
 
 const MODEL = "fal-ai/nano-banana-2/edit";
@@ -13,6 +13,40 @@ const QA_MIN_REMAINING_MS = 25_000;
 
 // fal.ai edits can take well over a minute on 4K generations.
 export const maxDuration = 300;
+
+function hasCriticalCustomizations(analysis?: PhotoAnalysis | null) {
+  return Boolean(
+    analysis?.customFeatures.some((feature) => feature.severity === "critical" && feature.confidence >= 0.55)
+  );
+}
+
+function getFinalQaBlockReason(qa: PhotoQa, analysis?: PhotoAnalysis | null) {
+  if (qa.artifactFlags.includes("qa_skipped_timeout_guard")) return null;
+
+  const criticalCustomizations = hasCriticalCustomizations(analysis);
+  const minVehicleScore = criticalCustomizations ? 0.96 : 0.94;
+  const minModelScore = 0.95;
+  const minColorScore = criticalCustomizations ? 0.92 : 0.88;
+  const minCustomizationScore = criticalCustomizations ? 0.96 : 0.92;
+
+  if (qa.sameVehicleScore < minVehicleScore) {
+    return `Final QA guard rejected the edit because vehicle preservation scored ${qa.sameVehicleScore.toFixed(2)} and must be at least ${minVehicleScore.toFixed(2)}.`;
+  }
+
+  if (qa.sameModelScore < minModelScore) {
+    return `Final QA guard rejected the edit because model preservation scored ${qa.sameModelScore.toFixed(2)} and must be at least ${minModelScore.toFixed(2)}.`;
+  }
+
+  if (qa.sameColorScore < minColorScore) {
+    return `Final QA guard rejected the edit because color preservation scored ${qa.sameColorScore.toFixed(2)} and must be at least ${minColorScore.toFixed(2)}.`;
+  }
+
+  if (qa.sameCustomizationScore < minCustomizationScore) {
+    return `Final QA guard rejected the edit because customization preservation scored ${qa.sameCustomizationScore.toFixed(2)} and must be at least ${minCustomizationScore.toFixed(2)}.`;
+  }
+
+  return null;
+}
 
 /** Upload image to fal storage so fal.ai can reliably access it (avoids external URL fetch issues) */
 async function uploadToFalStorage(imageUrl: string): Promise<string> {
@@ -114,6 +148,16 @@ export async function POST(req: Request) {
     let output = await runEdit(false);
     if (output.qa.decision === "retry") {
       output = await runEdit(true);
+      const finalQaBlockReason = getFinalQaBlockReason(output.qa, parsedAnalysis);
+      if (finalQaBlockReason) {
+        return NextResponse.json(
+          {
+            error: `${output.qa.reason} ${finalQaBlockReason}`.trim(),
+            qa: output.qa,
+          },
+          { status: 422 }
+        );
+      }
     }
 
     if (output.qa.decision === "fail") {
