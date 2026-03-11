@@ -835,23 +835,14 @@ export function CarPhotoUpload() {
   };
 
   const downloadAll = async () => {
-    const enhanced = photos.filter(
-      (p) =>
-        p.enhanced &&
-        !p.qaPending &&
-        p.qa &&
-        p.betterThanInput !== false &&
-        p.qa.decision !== "fail" &&
-        p.qa.decision !== "retry"
-    );
+    const enhanced = photos.filter((p) => p.enhanced);
     if (!enhanced.length) return;
     setDownloading(true);
     setError(null);
     try {
       for (let i = 0; i < photos.length; i++) {
         const p = photos[i];
-        if (!p.qa || p.qaPending || p.betterThanInput === false) continue;
-        if (p.qa.decision === "fail" || p.qa.decision === "retry") continue;
+        if (!p.enhanced) continue;
         const url = p.enhanced || p.url;
         const shotId = TURO_SHOTS[Math.min(i, TURO_SHOTS.length - 1)];
         const fileName = `${filePrefix}_${shotId}.jpg`;
@@ -887,22 +878,7 @@ export function CarPhotoUpload() {
   const remainingToProcess = getPhotosToProcess(photos).length;
   const allDone = photos.length > 0 && remainingToProcess === 0;
   const needsMore = photos.length > 0 && photos.length < TURO_MIN_PHOTOS;
-  const blockedQaCount = photos.filter(
-    (photo) =>
-      photo.qaPending ||
-      photo.betterThanInput === false ||
-      photo.qa?.decision === "fail" ||
-      photo.qa?.decision === "retry"
-  ).length;
-  const readyToDownload = photos.filter(
-    (photo) =>
-      photo.enhanced &&
-      photo.qa &&
-      !photo.qaPending &&
-      photo.betterThanInput !== false &&
-      photo.qa?.decision !== "fail" &&
-      photo.qa?.decision !== "retry"
-  ).length;
+  const readyToDownload = photos.filter((photo) => photo.enhanced).length;
   const comparePhoto =
     compareIndex !== null && photos[compareIndex]?.enhanced ? photos[compareIndex] : null;
 
@@ -1351,11 +1327,6 @@ export function CarPhotoUpload() {
                 My sessions
                 <ChevronRight className="h-4 w-4" />
               </Button>
-            )}
-            {blockedQaCount > 0 && (
-              <p className="text-sm text-amber-700">
-                {blockedQaCount} photo{blockedQaCount > 1 ? "s" : ""} will be skipped from this download until review is complete.
-              </p>
             )}
           </div>
         )}
