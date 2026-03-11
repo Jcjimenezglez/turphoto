@@ -12,6 +12,63 @@ export type OutputQualityAssessment = {
   lightingRequestMet: boolean;
 };
 
+export function getFinalQaBlockReason(options: {
+  qa: PhotoQa;
+  analysis?: PhotoAnalysis | null;
+}) {
+  const { qa, analysis } = options;
+  if (qa.artifactFlags.includes("qa_skipped_timeout_guard")) return null;
+
+  const policy = getTeslaEditPolicy(analysis);
+  const hasCriticalCustomizations = Boolean(
+    analysis?.customFeatures.some((feature) => feature.severity === "critical" && feature.confidence >= 0.55)
+  );
+  const minVehicleScore = hasCriticalCustomizations ? 0.96 : 0.94;
+  const minModelScore = 0.95;
+  const minColorScore = hasCriticalCustomizations ? 0.92 : 0.88;
+  const minCustomizationScore =
+    hasCriticalCustomizations || policy.requireStrictQa ? 0.96 : 0.92;
+
+  if (qa.sameVehicleScore < minVehicleScore) {
+    return `Final QA guard rejected the edit because vehicle preservation scored ${qa.sameVehicleScore.toFixed(2)} and must be at least ${minVehicleScore.toFixed(2)}.`;
+  }
+
+  if (qa.sameModelScore < minModelScore) {
+    return `Final QA guard rejected the edit because model preservation scored ${qa.sameModelScore.toFixed(2)} and must be at least ${minModelScore.toFixed(2)}.`;
+  }
+
+  if (qa.sameColorScore < minColorScore) {
+    return `Final QA guard rejected the edit because color preservation scored ${qa.sameColorScore.toFixed(2)} and must be at least ${minColorScore.toFixed(2)}.`;
+  }
+
+  if (qa.sameCustomizationScore < minCustomizationScore) {
+    return `Final QA guard rejected the edit because customization preservation scored ${qa.sameCustomizationScore.toFixed(2)} and must be at least ${minCustomizationScore.toFixed(2)}.`;
+  }
+
+  return null;
+}
+
+export function getImprovementBlock(options: {
+  inputScore: number;
+  outputScore: number;
+  inputIsStrong: boolean;
+  skipComparison?: boolean;
+}) {
+  if (options.skipComparison) return null;
+  const delta = options.outputScore - options.inputScore;
+  if (delta >= 3) return null;
+
+  if (delta < 0) {
+    return `Output quality scored ${options.outputScore}/100 versus ${options.inputScore}/100 for the upload, so it is worse than the original.`;
+  }
+
+  if (options.inputIsStrong) {
+    return `The upload already scored ${options.inputScore}/100, so this result is not a meaningful improvement at ${options.outputScore}/100.`;
+  }
+
+  return `Output quality scored ${options.outputScore}/100, which is not a meaningful improvement over the upload score of ${options.inputScore}/100.`;
+}
+
 function mergeReasons(...parts: Array<string | null | undefined>) {
   return parts.map((part) => part?.trim()).filter(Boolean).join(" ");
 }

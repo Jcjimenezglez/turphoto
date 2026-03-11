@@ -91,6 +91,7 @@ type UploadedPhoto = {
   enhanced?: string;
   pending?: boolean;
   queued?: boolean;
+  qaPending?: boolean;
   shotId: string;
   width?: number;
   height?: number;
@@ -101,6 +102,8 @@ type UploadedPhoto = {
   outputQuality?: OutputQualityAssessment;
   policy?: EditPolicy;
   betterThanInput?: boolean;
+  falRequestId?: string;
+  falStatus?: string;
   error?: string;
 };
 
@@ -156,6 +159,8 @@ export function CarPhotoUpload() {
   const photosRef = useRef<UploadedPhoto[]>([]);
   const activeSetIdRef = useRef<string | null>(null);
   const persistQueueRef = useRef(Promise.resolve());
+  const pollingRequestIdsRef = useRef(new Set<string>());
+  const qaRunningRef = useRef(new Set<string>());
 
   useEffect(() => {
     photosRef.current = photos;
@@ -216,6 +221,7 @@ export function CarPhotoUpload() {
 
   const derivePhotoStatus = useCallback((photo: UploadedPhoto) => {
     if (photo.pending) return "processing";
+    if (photo.qaPending) return "processing";
     if (photo.queued) return "queued";
     if (photo.error) return "error";
     if (photo.qa?.decision === "fail" || photo.qa?.decision === "retry") return "needs_review";
@@ -245,6 +251,8 @@ export function CarPhotoUpload() {
       items.map((photo) => ({
         input_quality: getInputQuality(photo),
         output_quality: photo.outputQuality ?? null,
+        fal_request_id: photo.falRequestId ?? null,
+        fal_status: photo.falStatus ?? null,
         original_url: photo.url,
         enhanced_url: photo.enhanced ?? null,
         shot_id: photo.shotId,
@@ -333,12 +341,13 @@ export function CarPhotoUpload() {
     []
   );
 
-  const runEnhanceRequest = useCallback(
+  const submitEnhanceJob = useCallback(
     async (photo: UploadedPhoto) => {
       const res = await fetch("/api/enhance", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          action: "submit",
           imageUrl: photo.url,
           background,
           style,
@@ -353,34 +362,79 @@ export function CarPhotoUpload() {
       });
       const data = await readJsonResponse<{
         error?: string;
-        url?: string;
-        qa?: PhotoQa;
+        requestId?: string;
+        status?: string;
         inputQuality?: InputQualityAssessment;
-        outputQuality?: OutputQualityAssessment;
         policy?: EditPolicy;
-        betterThanInput?: boolean;
       }>(res);
       if (!res.ok) {
-        const error = new Error(data.error || "Error") as Error & {
-          partialUrl?: string;
-          partialQa?: PhotoQa;
-          inputQuality?: InputQualityAssessment;
-          outputQuality?: OutputQualityAssessment;
-          policy?: EditPolicy;
-          betterThanInput?: boolean;
-        };
-        error.partialUrl = data.url;
-        error.partialQa = data.qa;
-        error.inputQuality = data.inputQuality;
-        error.outputQuality = data.outputQuality;
-        error.policy = data.policy;
-        error.betterThanInput = data.betterThanInput;
-        throw error;
+        throw new Error(data.error || "Error");
       }
-      if (!data.url) throw new Error("The edit finished but no image URL came back.");
+      if (!data.requestId) throw new Error("The edit was queued without a request ID.");
       return data;
     },
     [background, lighting, primaryAnalysis, style]
+  );
+
+  const pollEnhanceJob = useCallback(async (requestId: string) => {
+    const res = await fetch("/api/enhance", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "status",
+        requestId,
+      }),
+    });
+    const data = await readJsonResponse<{
+      error?: string;
+      requestId?: string;
+      status?: string;
+      url?: string;
+    }>(res);
+    if (!res.ok) {
+      throw new Error(data.error || "Failed to read edit status.");
+    }
+    return data;
+  }, []);
+
+  const runQaRequest = useCallback(
+    async (photo: UploadedPhoto, enhancedUrl: string) => {
+      const res = await fetch("/api/qa-photo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          originalUrl: photo.url,
+          enhancedUrl,
+          analysis: photo.analysis ?? primaryAnalysis,
+          background,
+          lighting,
+          inputMeta: {
+            width: photo.width,
+            height: photo.height,
+            warnings: photo.warnings ?? [],
+          },
+        }),
+      });
+      const data = await readJsonResponse<{
+        error?: string;
+        qa?: PhotoQa;
+        outputQuality?: OutputQualityAssessment;
+        betterThanInput?: boolean;
+      }>(res);
+      if (!res.ok) {
+        const error = new Error(data.error || "QA failed") as Error & {
+          partialQa?: PhotoQa;
+          outputQuality?: OutputQualityAssessment;
+          betterThanInput?: boolean;
+        };
+        error.partialQa = data.qa;
+        error.outputQuality = data.outputQuality;
+        error.betterThanInput = data.betterThanInput;
+        throw error;
+      }
+      return data;
+    },
+    [background, lighting, primaryAnalysis]
   );
 
   const handleDrop = useCallback(
@@ -503,185 +557,270 @@ export function CarPhotoUpload() {
     [photos.length, uploading]
   );
 
+  const runQaForPhoto = useCallback(
+    async (index: number, enhancedUrl: string) => {
+      const current = photosRef.current[index];
+      const qaKey = current?.falRequestId ?? `${index}:${enhancedUrl}`;
+      if (!current || qaRunningRef.current.has(qaKey)) return;
+
+      qaRunningRef.current.add(qaKey);
+      const startedPhotos = updatePhotoAt(index, (photo) => ({
+        ...photo,
+        qaPending: true,
+      }));
+      void queuePhotoSetPersist(startedPhotos);
+
+      try {
+        const data = await runQaRequest(photosRef.current[index], enhancedUrl);
+        const completedPhotos = updatePhotoAt(index, (photo) => ({
+          ...photo,
+          qa: data.qa,
+          outputQuality: data.outputQuality,
+          betterThanInput: data.betterThanInput,
+          qaPending: false,
+          error: undefined,
+        }));
+        void queuePhotoSetPersist(completedPhotos);
+      } catch (qaError) {
+        const partialQa =
+          qaError instanceof Error && "partialQa" in qaError
+            ? (qaError as Error & { partialQa?: PhotoQa }).partialQa
+            : undefined;
+        const outputQuality =
+          qaError instanceof Error && "outputQuality" in qaError
+            ? (qaError as Error & { outputQuality?: OutputQualityAssessment }).outputQuality
+            : undefined;
+        const betterThanInput =
+          qaError instanceof Error && "betterThanInput" in qaError
+            ? (qaError as Error & { betterThanInput?: boolean }).betterThanInput
+            : undefined;
+        const failedPhotos = updatePhotoAt(index, (photo) => ({
+          ...photo,
+          qa: partialQa ?? photo.qa,
+          outputQuality: outputQuality ?? photo.outputQuality,
+          betterThanInput,
+          qaPending: false,
+          error: qaError instanceof Error ? qaError.message : `Photo ${index + 1} needs review.`,
+        }));
+        void queuePhotoSetPersist(failedPhotos);
+        setError(qaError instanceof Error ? qaError.message : `Photo ${index + 1} needs review.`);
+      } finally {
+        qaRunningRef.current.delete(qaKey);
+      }
+    },
+    [queuePhotoSetPersist, runQaRequest, updatePhotoAt]
+  );
+
+  const startNextQueuedJob = useCallback(async () => {
+    const snapshot = photosRef.current;
+    const activeJobs = snapshot.filter((photo) => photo.pending).length;
+    if (activeJobs >= MAX_CONCURRENT_ENHANCE) {
+      setProcessing(true);
+      return;
+    }
+
+    const nextIndex = snapshot.findIndex((photo) => photo.queued && !photo.pending && !photo.falRequestId);
+    if (nextIndex === -1) {
+      setProcessing(snapshot.some((photo) => photo.pending || photo.queued));
+      return;
+    }
+
+    setProcessing(true);
+    const startedPhotos = updatePhotoAt(nextIndex, (photo) => ({
+      ...photo,
+      queued: false,
+      pending: true,
+      qaPending: false,
+      qa: undefined,
+      outputQuality: undefined,
+      betterThanInput: undefined,
+      error: undefined,
+      falStatus: "SUBMITTING",
+      falRequestId: undefined,
+    }));
+    void queuePhotoSetPersist(startedPhotos);
+
+    try {
+      const data = await submitEnhanceJob(photosRef.current[nextIndex]);
+      const submittedPhotos = updatePhotoAt(nextIndex, (photo) => ({
+        ...photo,
+        pending: true,
+        queued: false,
+        falRequestId: data.requestId,
+        falStatus: data.status ?? "IN_QUEUE",
+        inputQuality: data.inputQuality ?? photo.inputQuality,
+        policy: data.policy ?? photo.policy,
+        error: undefined,
+      }));
+      void queuePhotoSetPersist(submittedPhotos);
+    } catch (submitError) {
+      const failedPhotos = updatePhotoAt(nextIndex, (photo) => ({
+        ...photo,
+        queued: false,
+        pending: false,
+        falRequestId: undefined,
+        falStatus: undefined,
+        error:
+          submitError instanceof Error
+            ? submitError.message
+            : `Photo ${nextIndex + 1} failed to start. Try again.`,
+      }));
+      void queuePhotoSetPersist(failedPhotos);
+      setError(
+        submitError instanceof Error
+          ? submitError.message
+          : `Photo ${nextIndex + 1} failed to start. Try again.`
+      );
+    }
+  }, [queuePhotoSetPersist, submitEnhanceJob, updatePhotoAt]);
+
+  useEffect(() => {
+    const hasQueueCapacity =
+      photos.some((photo) => photo.queued) &&
+      photos.filter((photo) => photo.pending).length < MAX_CONCURRENT_ENHANCE;
+
+    if (hasQueueCapacity) {
+      void startNextQueuedJob();
+      return;
+    }
+
+    setProcessing(photos.some((photo) => photo.pending || photo.queued));
+  }, [photos, startNextQueuedJob]);
+
+  useEffect(() => {
+    const activeJobs = photos
+      .map((photo, index) => ({ photo, index }))
+      .filter(({ photo }) => photo.pending && photo.falRequestId);
+
+    if (!activeJobs.length) return;
+
+    const poll = async ({ photo, index }: { photo: UploadedPhoto; index: number }) => {
+      if (!photo.falRequestId || pollingRequestIdsRef.current.has(photo.falRequestId)) return;
+
+      pollingRequestIdsRef.current.add(photo.falRequestId);
+      try {
+        const data = await pollEnhanceJob(photo.falRequestId);
+        if (data.status === "COMPLETED" && data.url) {
+          const completedPhotos = updatePhotoAt(index, (currentPhoto) => ({
+            ...currentPhoto,
+            enhanced: data.url,
+            pending: false,
+            queued: false,
+            qaPending: true,
+            error: undefined,
+            falStatus: "COMPLETED",
+          }));
+          void queuePhotoSetPersist(completedPhotos);
+          void runQaForPhoto(index, data.url);
+          return;
+        }
+
+        updatePhotoAt(index, (currentPhoto) =>
+          currentPhoto.falStatus === data.status
+            ? currentPhoto
+            : {
+                ...currentPhoto,
+                falStatus: data.status ?? currentPhoto.falStatus,
+              }
+        );
+      } catch (pollError) {
+        const message =
+          pollError instanceof Error
+            ? pollError.message
+            : `Photo ${index + 1} had a status check issue.`;
+        const terminalError = /failed|not found|cancel|invalid/i.test(message);
+        const failedPhotos = updatePhotoAt(index, (currentPhoto) => ({
+          ...currentPhoto,
+          pending: !terminalError,
+          queued: false,
+          falStatus: terminalError ? "ERROR" : currentPhoto.falStatus ?? "IN_PROGRESS",
+          error: terminalError ? message : `${message} Still checking the existing Fal job.`,
+        }));
+        void queuePhotoSetPersist(failedPhotos);
+        setError(terminalError ? message : `${message} Still checking the existing Fal job.`);
+      } finally {
+        if (photo.falRequestId) pollingRequestIdsRef.current.delete(photo.falRequestId);
+      }
+    };
+
+    const interval = window.setInterval(() => {
+      for (const activeJob of activeJobs) {
+        void poll(activeJob);
+      }
+    }, 4000);
+
+    for (const activeJob of activeJobs) {
+      void poll(activeJob);
+    }
+
+    return () => {
+      window.clearInterval(interval);
+    };
+  }, [photos, pollEnhanceJob, queuePhotoSetPersist, runQaForPhoto, updatePhotoAt]);
+
   const processOne = async (i: number) => {
     const current = photosRef.current[i];
     if (
       !current ||
       current.pending ||
-      processing ||
-      (!current.error && current.qa?.decision !== "retry" && current.qa?.decision !== "fail" && current.enhanced)
+      current.qaPending ||
+      (Boolean(current.falRequestId) &&
+        current.falStatus !== "COMPLETED" &&
+        current.falStatus !== "ERROR") ||
+      (!current.error &&
+        current.qa?.decision !== "retry" &&
+        current.qa?.decision !== "fail" &&
+        current.enhanced)
     ) {
       return;
     }
-    setError(null);
-    setProcessing(true);
-    try {
-      const queuedPhotos = updatePhotoAt(i, (photo) => ({
-        ...photo,
-        queued: false,
-        pending: true,
-        error: undefined,
-      }));
-      void queuePhotoSetPersist(queuedPhotos);
 
-      const data = await runEnhanceRequest(photosRef.current[i]);
-      const completedPhotos = updatePhotoAt(i, (photo) => ({
-        ...photo,
-        enhanced: data.url,
-        qa: data.qa,
-        inputQuality: data.inputQuality ?? photo.inputQuality,
-        outputQuality: data.outputQuality,
-        policy: data.policy,
-        betterThanInput: data.betterThanInput,
-        queued: false,
-        pending: false,
-        error: undefined,
-      }));
-      void queuePhotoSetPersist(completedPhotos);
-    } catch (e) {
-      const partialUrl = e instanceof Error && "partialUrl" in e ? (e as Error & { partialUrl?: string }).partialUrl : undefined;
-      const partialQa = e instanceof Error && "partialQa" in e ? (e as Error & { partialQa?: PhotoQa }).partialQa : undefined;
-      const inputQuality =
-        e instanceof Error && "inputQuality" in e
-          ? (e as Error & { inputQuality?: InputQualityAssessment }).inputQuality
-          : undefined;
-      const outputQuality =
-        e instanceof Error && "outputQuality" in e
-          ? (e as Error & { outputQuality?: OutputQualityAssessment }).outputQuality
-          : undefined;
-      const policy =
-        e instanceof Error && "policy" in e
-          ? (e as Error & { policy?: EditPolicy }).policy
-          : undefined;
-      const betterThanInput =
-        e instanceof Error && "betterThanInput" in e
-          ? (e as Error & { betterThanInput?: boolean }).betterThanInput
-          : undefined;
-      const failedPhotos = updatePhotoAt(i, (photo) => ({
-        ...photo,
-        enhanced: partialUrl ?? photo.enhanced,
-        qa: partialQa ?? photo.qa,
-        inputQuality: inputQuality ?? photo.inputQuality,
-        outputQuality: outputQuality ?? photo.outputQuality,
-        policy: policy ?? photo.policy,
-        betterThanInput,
-        queued: false,
-        pending: false,
-        error: e instanceof Error ? e.message : `Photo ${i + 1} failed. Try again.`,
-      }));
-      void queuePhotoSetPersist(failedPhotos);
-      setError(e instanceof Error ? e.message : `Photo ${i + 1} failed. Try again.`);
-    }
-    setProcessing(false);
+    setError(null);
+    const queuedPhotos = updatePhotoAt(i, (photo) => ({
+      ...photo,
+      queued: true,
+      pending: false,
+      qaPending: false,
+      qa: undefined,
+      outputQuality: undefined,
+      betterThanInput: undefined,
+      falRequestId: undefined,
+      falStatus: undefined,
+      error: undefined,
+    }));
+    void queuePhotoSetPersist(queuedPhotos);
   };
 
   const processAll = async () => {
-    if (!photos.length || processing) return;
+    if (!photos.length) return;
+
     setError(null);
-    setProcessing(true);
     const toProcess = getPhotosToProcess(photosRef.current);
     if (!toProcess.length) {
-      setProcessing(false);
+      setProcessing(photosRef.current.some((photo) => photo.pending || photo.queued));
       return;
     }
 
+    setProcessing(true);
     const queuedSet = replacePhotos(
       photosRef.current.map((photo, index) =>
         toProcess.some((item) => item.index === index)
-          ? { ...photo, queued: true, pending: false, error: undefined }
+          ? {
+              ...photo,
+              queued: true,
+              pending: false,
+              qaPending: false,
+              qa: undefined,
+              outputQuality: undefined,
+              betterThanInput: undefined,
+              falRequestId: undefined,
+              falStatus: undefined,
+              error: undefined,
+            }
           : photo
       )
     );
     await queuePhotoSetPersist(queuedSet);
-
-    const queue = [...toProcess.map((item) => item.index)];
-    const failed: number[] = [];
-
-    const worker = async () => {
-      while (queue.length) {
-        const index = queue.shift();
-        if (index === undefined) return;
-
-        const startedPhotos = updatePhotoAt(index, (photo) => ({
-          ...photo,
-          queued: false,
-          pending: true,
-          error: undefined,
-        }));
-        void queuePhotoSetPersist(startedPhotos);
-
-        try {
-          const data = await runEnhanceRequest(photosRef.current[index]);
-          const completedPhotos = updatePhotoAt(index, (photo) => ({
-            ...photo,
-            enhanced: data.url,
-            qa: data.qa,
-            inputQuality: data.inputQuality ?? photo.inputQuality,
-            outputQuality: data.outputQuality,
-            policy: data.policy,
-            betterThanInput: data.betterThanInput,
-            queued: false,
-            pending: false,
-            error: undefined,
-          }));
-          void queuePhotoSetPersist(completedPhotos);
-        } catch (workerError) {
-          const partialUrl =
-            workerError instanceof Error && "partialUrl" in workerError
-              ? (workerError as Error & { partialUrl?: string }).partialUrl
-              : undefined;
-          const partialQa =
-            workerError instanceof Error && "partialQa" in workerError
-              ? (workerError as Error & { partialQa?: PhotoQa }).partialQa
-              : undefined;
-          const inputQuality =
-            workerError instanceof Error && "inputQuality" in workerError
-              ? (workerError as Error & { inputQuality?: InputQualityAssessment }).inputQuality
-              : undefined;
-          const outputQuality =
-            workerError instanceof Error && "outputQuality" in workerError
-              ? (workerError as Error & { outputQuality?: OutputQualityAssessment }).outputQuality
-              : undefined;
-          const policy =
-            workerError instanceof Error && "policy" in workerError
-              ? (workerError as Error & { policy?: EditPolicy }).policy
-              : undefined;
-          const betterThanInput =
-            workerError instanceof Error && "betterThanInput" in workerError
-              ? (workerError as Error & { betterThanInput?: boolean }).betterThanInput
-              : undefined;
-          const failedPhotos = updatePhotoAt(index, (photo) => ({
-            ...photo,
-            enhanced: partialUrl ?? photo.enhanced,
-            qa: partialQa ?? photo.qa,
-            inputQuality: inputQuality ?? photo.inputQuality,
-            outputQuality: outputQuality ?? photo.outputQuality,
-            policy: policy ?? photo.policy,
-            betterThanInput,
-            queued: false,
-            pending: false,
-            error:
-              workerError instanceof Error
-                ? workerError.message
-                : `Photo ${index + 1} failed. Try again.`,
-          }));
-          void queuePhotoSetPersist(failedPhotos);
-          failed.push(index + 1);
-        }
-      }
-    };
-
-    await Promise.all(
-      Array.from({ length: Math.min(MAX_CONCURRENT_ENHANCE, queue.length || MAX_CONCURRENT_ENHANCE) }, () =>
-        worker()
-      )
-    );
-
-    await queuePhotoSetPersist(photosRef.current);
-    if (failed.length) {
-      setError(`Photo(s) ${failed.join(", ")} failed. Try again.`);
-    }
-    setProcessing(false);
   };
 
   const saveSet = async () => {
@@ -704,7 +843,13 @@ export function CarPhotoUpload() {
 
   const downloadAll = async () => {
     const enhanced = photos.filter(
-      (p) => p.enhanced && p.qa?.decision !== "fail" && p.qa?.decision !== "retry"
+      (p) =>
+        p.enhanced &&
+        !p.qaPending &&
+        p.qa &&
+        p.betterThanInput !== false &&
+        p.qa.decision !== "fail" &&
+        p.qa.decision !== "retry"
     );
     if (!enhanced.length) return;
     setDownloading(true);
@@ -712,7 +857,8 @@ export function CarPhotoUpload() {
     try {
       for (let i = 0; i < photos.length; i++) {
         const p = photos[i];
-        if (p.qa?.decision === "fail" || p.qa?.decision === "retry") continue;
+        if (!p.qa || p.qaPending || p.betterThanInput === false) continue;
+        if (p.qa.decision === "fail" || p.qa.decision === "retry") continue;
         const url = p.enhanced || p.url;
         const shotId = TURO_SHOTS[Math.min(i, TURO_SHOTS.length - 1)];
         const fileName = `${filePrefix}_${shotId}.jpg`;
@@ -749,11 +895,18 @@ export function CarPhotoUpload() {
   const allDone = photos.length > 0 && remainingToProcess === 0;
   const needsMore = photos.length > 0 && photos.length < TURO_MIN_PHOTOS;
   const blockedQaCount = photos.filter(
-    (photo) => photo.qa?.decision === "fail" || photo.qa?.decision === "retry"
+    (photo) =>
+      photo.qaPending ||
+      photo.betterThanInput === false ||
+      photo.qa?.decision === "fail" ||
+      photo.qa?.decision === "retry"
   ).length;
   const readyToDownload = photos.filter(
     (photo) =>
       photo.enhanced &&
+      photo.qa &&
+      !photo.qaPending &&
+      photo.betterThanInput !== false &&
       photo.qa?.decision !== "fail" &&
       photo.qa?.decision !== "retry"
   ).length;
@@ -1031,6 +1184,11 @@ export function CarPhotoUpload() {
                         <Loader2 className="h-8 w-8 animate-spin text-white" />
                       </div>
                     )}
+                    {photo.qaPending && !photo.pending && (
+                      <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
+                        Reviewing
+                      </div>
+                    )}
                     {photo.enhanced && !photo.pending && (
                       <div className="absolute top-2 right-2 rounded-full bg-emerald-500 p-1">
                         <Check className="h-3 w-3 text-white" />
@@ -1063,10 +1221,15 @@ export function CarPhotoUpload() {
                     </div>
                     <p className="text-[10px] text-muted-foreground">
                       {photo.width && photo.height
-                        ? `${photo.width}×${photo.height} → ${TURO_OUT_WIDTH}×${TURO_OUT_HEIGHT}`
-                        : "→ " + TURO_OUT_WIDTH + "×" + TURO_OUT_HEIGHT}
+                        ? `${photo.width}×${photo.height} input · download ${TURO_OUT_WIDTH}×${TURO_OUT_HEIGHT}`
+                        : "Download " + TURO_OUT_WIDTH + "×" + TURO_OUT_HEIGHT}
                       {photo.warnings?.length ? " · ⚠" : ""}
                     </p>
+                    {photo.falStatus && (
+                      <p className="text-[10px] text-muted-foreground">
+                        Fal job: {photo.falStatus.toLowerCase().replaceAll("_", " ")}
+                      </p>
+                    )}
                     <p className="text-[10px] text-muted-foreground">
                       Input score: {getInputQuality(photo).score}/100
                     </p>
@@ -1111,6 +1274,11 @@ export function CarPhotoUpload() {
                         QA: {photo.qa.decision.replaceAll("_", " ")}
                       </p>
                     )}
+                    {photo.qaPending && (
+                      <p className="text-[10px] text-muted-foreground">
+                        QA: reviewing output in background.
+                      </p>
+                    )}
                     {photo.outputQuality && (
                       <p
                         className={cn(
@@ -1131,7 +1299,9 @@ export function CarPhotoUpload() {
                         {photo.error}
                       </p>
                     )}
-                    {!photo.pending && (photo.error || photo.qa?.decision === "retry" || photo.qa?.decision === "fail") && (
+                    {!photo.pending &&
+                      !photo.qaPending &&
+                      (photo.error || photo.qa?.decision === "retry" || photo.qa?.decision === "fail") && (
                       <button
                         type="button"
                         onClick={(event) => {

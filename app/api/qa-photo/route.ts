@@ -1,34 +1,86 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
-import { runPhotoQa } from "@/lib/output-qa";
-import { normalizePhotoAnalysis } from "@/lib/photo-analysis";
+import {
+  deriveOutputQualityAssessment,
+  getFinalQaBlockReason,
+  getImprovementBlock,
+  runPhotoQa,
+} from "@/lib/output-qa";
+import {
+  deriveInputQualityAssessment,
+  normalizePhotoAnalysis,
+  type InputPhotoMeta,
+} from "@/lib/photo-analysis";
+import { getTeslaEditPolicy } from "@/lib/brand-policies";
 
 export async function POST(req: Request) {
   try {
     const { userId } = await auth();
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const { originalUrl, enhancedUrl, analysis, background, lighting } = (await req.json()) as {
+    const { originalUrl, enhancedUrl, analysis, background, lighting, inputMeta } = (await req.json()) as {
       originalUrl?: string;
       enhancedUrl?: string;
       analysis?: unknown;
       background?: string;
       lighting?: string;
+      inputMeta?: InputPhotoMeta;
     };
 
     if (!originalUrl || !enhancedUrl) {
       return NextResponse.json({ error: "originalUrl and enhancedUrl required" }, { status: 400 });
     }
 
+    const parsedAnalysis = analysis ? normalizePhotoAnalysis(analysis) : null;
+    const policy = getTeslaEditPolicy(parsedAnalysis);
+    const inputQuality = deriveInputQualityAssessment(parsedAnalysis, inputMeta);
     const qa = await runPhotoQa({
       originalUrl,
       enhancedUrl,
-      analysis: analysis ? normalizePhotoAnalysis(analysis) : null,
-      background: background ?? "miami_beach",
+      analysis: parsedAnalysis,
+      background: policy.allowBackgroundSwap ? (background ?? "miami_beach") : "none",
       lighting: lighting ?? "sunset",
     });
+    const outputQuality = deriveOutputQualityAssessment({
+      qa,
+      requestedBackground: background ?? "miami_beach",
+      requestedLighting: lighting ?? "sunset",
+      allowBackgroundSwap: policy.allowBackgroundSwap,
+    });
+    const betterThanInput = outputQuality.score > inputQuality.score;
+    const finalQaBlockReason = getFinalQaBlockReason({ qa, analysis: parsedAnalysis });
 
-    return NextResponse.json({ qa });
+    if (qa.decision === "fail" || (finalQaBlockReason && qa.decision !== "retry")) {
+      return NextResponse.json(
+        {
+          error: `${qa.reason}${finalQaBlockReason ? ` ${finalQaBlockReason}` : ""}`.trim(),
+          qa,
+          outputQuality,
+          betterThanInput,
+        },
+        { status: 422 }
+      );
+    }
+
+    const improvementBlock = getImprovementBlock({
+      inputScore: inputQuality.score,
+      outputScore: outputQuality.score,
+      inputIsStrong: inputQuality.isStrong,
+      skipComparison: qa.artifactFlags.includes("qa_error"),
+    });
+    if (improvementBlock) {
+      return NextResponse.json(
+        {
+          error: improvementBlock,
+          qa,
+          outputQuality,
+          betterThanInput: false,
+        },
+        { status: 422 }
+      );
+    }
+
+    return NextResponse.json({ qa, outputQuality, betterThanInput });
   } catch (err) {
     console.error("QA photo error:", err);
     return NextResponse.json(

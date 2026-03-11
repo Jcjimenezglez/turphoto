@@ -7,72 +7,26 @@ import {
   deriveInputQualityAssessment,
   normalizePhotoAnalysis,
   type InputPhotoMeta,
-  type PhotoAnalysis,
-  type PhotoQa,
 } from "@/lib/photo-analysis";
-import { deriveOutputQualityAssessment, runPhotoQa } from "@/lib/output-qa";
-
+ 
 const MODEL = "fal-ai/nano-banana-2/edit";
+const PREVIEW_RESOLUTION = "0.5K";
 
-const ROUTE_BUDGET_MS = 280_000;
-const QA_MIN_REMAINING_MS = 25_000;
+// The route now only submits jobs and polls their status/result.
+export const maxDuration = 60;
 
-// fal.ai edits can take well over a minute on 4K generations.
-export const maxDuration = 300;
-
-function hasCriticalCustomizations(analysis?: PhotoAnalysis | null) {
-  return Boolean(
-    analysis?.customFeatures.some((feature) => feature.severity === "critical" && feature.confidence >= 0.55)
-  );
+function getRequestId(value: unknown) {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  const requestId = record.requestId ?? record.request_id;
+  return typeof requestId === "string" && requestId.trim() ? requestId : null;
 }
 
-function getFinalQaBlockReason(qa: PhotoQa, analysis?: PhotoAnalysis | null) {
-  if (qa.artifactFlags.includes("qa_skipped_timeout_guard")) return null;
-
-  const criticalCustomizations = hasCriticalCustomizations(analysis);
-  const minVehicleScore = criticalCustomizations ? 0.96 : 0.94;
-  const minModelScore = 0.95;
-  const minColorScore = criticalCustomizations ? 0.92 : 0.88;
-  const minCustomizationScore = criticalCustomizations ? 0.96 : 0.92;
-
-  if (qa.sameVehicleScore < minVehicleScore) {
-    return `Final QA guard rejected the edit because vehicle preservation scored ${qa.sameVehicleScore.toFixed(2)} and must be at least ${minVehicleScore.toFixed(2)}.`;
-  }
-
-  if (qa.sameModelScore < minModelScore) {
-    return `Final QA guard rejected the edit because model preservation scored ${qa.sameModelScore.toFixed(2)} and must be at least ${minModelScore.toFixed(2)}.`;
-  }
-
-  if (qa.sameColorScore < minColorScore) {
-    return `Final QA guard rejected the edit because color preservation scored ${qa.sameColorScore.toFixed(2)} and must be at least ${minColorScore.toFixed(2)}.`;
-  }
-
-  if (qa.sameCustomizationScore < minCustomizationScore) {
-    return `Final QA guard rejected the edit because customization preservation scored ${qa.sameCustomizationScore.toFixed(2)} and must be at least ${minCustomizationScore.toFixed(2)}.`;
-  }
-
-  return null;
-}
-
-function getImprovementBlock(options: {
-  inputScore: number;
-  outputScore: number;
-  inputIsStrong: boolean;
-  skipComparison?: boolean;
-}) {
-  if (options.skipComparison) return null;
-  const delta = options.outputScore - options.inputScore;
-  if (delta >= 3) return null;
-
-  if (delta < 0) {
-    return `Output quality scored ${options.outputScore}/100 versus ${options.inputScore}/100 for the upload, so it is worse than the original.`;
-  }
-
-  if (options.inputIsStrong) {
-    return `The upload already scored ${options.inputScore}/100, so this result is not a meaningful improvement at ${options.outputScore}/100.`;
-  }
-
-  return `Output quality scored ${options.outputScore}/100, which is not a meaningful improvement over the upload score of ${options.inputScore}/100.`;
+function getQueueStatus(value: unknown) {
+  if (!value || typeof value !== "object") return "IN_QUEUE";
+  const record = value as Record<string, unknown>;
+  const status = record.status;
+  return typeof status === "string" && status.trim() ? status : "IN_QUEUE";
 }
 
 /** Upload image to fal storage so fal.ai can reliably access it (avoids external URL fetch issues) */
@@ -88,7 +42,6 @@ async function uploadToFalStorage(imageUrl: string): Promise<string> {
 }
 
 export async function POST(req: Request) {
-  const requestStartedAt = Date.now();
   try {
     const { userId } = await auth();
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -100,14 +53,58 @@ export async function POST(req: Request) {
       );
     }
 
-    const { imageUrl, background, style, lighting, analysis, inputMeta } = (await req.json()) as {
+    const {
+      action,
+      imageUrl,
+      background,
+      style,
+      lighting,
+      analysis,
+      inputMeta,
+      requestId,
+    } = (await req.json()) as {
+      action?: "submit" | "status";
       imageUrl: string;
       background?: string;
       style?: string;
       lighting?: string;
       analysis?: unknown;
       inputMeta?: InputPhotoMeta;
+      requestId?: string;
     };
+
+    if (action === "status") {
+      if (!requestId) {
+        return NextResponse.json({ error: "requestId required" }, { status: 400 });
+      }
+
+      const status = await fal.queue.status(MODEL, {
+        requestId,
+        logs: false,
+      });
+      const queueStatus = getQueueStatus(status);
+
+      if (queueStatus !== "COMPLETED") {
+        return NextResponse.json({
+          requestId,
+          status: queueStatus,
+        });
+      }
+
+      const result = await fal.queue.result(MODEL, { requestId });
+      const images = (result.data as { images?: { url: string }[] })?.images;
+      const url = images?.[0]?.url;
+      if (!url) {
+        return NextResponse.json({ error: "No image generated", requestId }, { status: 500 });
+      }
+
+      return NextResponse.json({
+        requestId,
+        status: "COMPLETED",
+        url,
+      });
+    }
+
     if (!imageUrl) {
       return NextResponse.json({ error: "imageUrl required" }, { status: 400 });
     }
@@ -118,132 +115,33 @@ export async function POST(req: Request) {
     const editLighting = lighting ?? "sunset";
     const policy = getTeslaEditPolicy(parsedAnalysis);
     const inputQuality = deriveInputQualityAssessment(parsedAnalysis, inputMeta);
-
-    // Upload to fal storage first so fal.ai can reliably access the image (Supabase URLs may be blocked)
     const falImageUrl = await uploadToFalStorage(imageUrl);
-
-    const runEdit = async (retryMode = false) => {
-      const prompt = buildEnhancePrompt({
-        background: editBackground,
-        style: editStyle,
-        lighting: editLighting,
-        analysis: parsedAnalysis,
-        retryMode,
-      });
-
-      const result = await fal.subscribe(MODEL, {
-        input: {
-          image_urls: [falImageUrl],
-          prompt,
-          resolution: "4K",
-          aspect_ratio: "3:2",
-        },
-      });
-
-      const images = (result.data as { images?: { url: string }[] })?.images;
-      const url = images?.[0]?.url;
-      if (!url) throw new Error("No image generated");
-
-      const elapsedMs = Date.now() - requestStartedAt;
-      const remainingBudgetMs = ROUTE_BUDGET_MS - elapsedMs;
-      if (remainingBudgetMs < QA_MIN_REMAINING_MS) {
-        return {
-          url,
-          qa: {
-            sameVehicleScore: 1,
-            sameModelScore: 1,
-            sameColorScore: 1,
-            sameCustomizationScore: 1,
-            customizationDiffs: ["QA skipped to avoid request timeout"],
-            backgroundMatchScore: 0.5,
-            lightingMatchScore: 0.5,
-            artifactFlags: ["qa_skipped_timeout_guard"],
-            decision: "pass_with_warning" as const,
-            reason: "Image generated successfully. QA skipped because processing took too long.",
-          },
-        };
-      }
-
-      const qa = await runPhotoQa({
-        originalUrl: imageUrl,
-        enhancedUrl: url,
-        analysis: parsedAnalysis,
-        background: policy.allowBackgroundSwap ? editBackground : "none",
-        lighting: editLighting,
-      });
-
-      return { url, qa };
-    };
-
-    const output = await runEdit(false);
-    const outputQuality = deriveOutputQualityAssessment({
-      qa: output.qa,
-      requestedBackground: editBackground,
-      requestedLighting: editLighting,
-      allowBackgroundSwap: policy.allowBackgroundSwap,
+    const prompt = buildEnhancePrompt({
+      background: editBackground,
+      style: editStyle,
+      lighting: editLighting,
+      analysis: parsedAnalysis,
+      retryMode: false,
     });
-
-    if (output.qa.decision === "fail") {
-      return NextResponse.json(
-        {
-          error: output.qa.reason,
-          qa: output.qa,
-          url: output.url,
-          policy,
-          inputQuality,
-          outputQuality,
-          betterThanInput: outputQuality.score > inputQuality.score,
-        },
-        { status: 422 }
-      );
-    }
-
-    const finalQaBlockReason = getFinalQaBlockReason(output.qa, parsedAnalysis);
-    if (finalQaBlockReason && output.qa.decision !== "retry") {
-      return NextResponse.json(
-        {
-          error: `${output.qa.reason} ${finalQaBlockReason}`.trim(),
-          qa: output.qa,
-          url: output.url,
-          policy,
-          inputQuality,
-          outputQuality,
-          betterThanInput: outputQuality.score > inputQuality.score,
-        },
-        { status: 422 }
-      );
-    }
-
-    const improvementBlock = getImprovementBlock({
-      inputScore: inputQuality.score,
-      outputScore: outputQuality.score,
-      inputIsStrong: inputQuality.isStrong,
-      skipComparison:
-        output.qa.artifactFlags.includes("qa_skipped_timeout_guard") ||
-        output.qa.artifactFlags.includes("qa_error"),
+    const job = await fal.queue.submit(MODEL, {
+      input: {
+        image_urls: [falImageUrl],
+        prompt,
+        resolution: PREVIEW_RESOLUTION,
+        aspect_ratio: "3:2",
+      },
     });
-    if (improvementBlock) {
-      return NextResponse.json(
-        {
-          error: improvementBlock,
-          qa: output.qa,
-          url: output.url,
-          policy,
-          inputQuality,
-          outputQuality,
-          betterThanInput: false,
-        },
-        { status: 422 }
-      );
+    const queuedRequestId = getRequestId(job);
+    if (!queuedRequestId) {
+      return NextResponse.json({ error: "Fal job did not return a request ID" }, { status: 500 });
     }
 
     return NextResponse.json({
-      url: output.url,
-      qa: output.qa,
+      requestId: queuedRequestId,
+      status: getQueueStatus(job),
       policy,
       inputQuality,
-      outputQuality,
-      betterThanInput: true,
+      previewResolution: PREVIEW_RESOLUTION,
     });
   } catch (err) {
     console.error("Enhance error:", err);
