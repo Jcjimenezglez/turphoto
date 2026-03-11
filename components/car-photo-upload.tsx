@@ -942,7 +942,7 @@ export function CarPhotoUpload() {
               )}
               {strongInputCount > 0 && (
                 <p className="text-amber-700">
-                  {strongInputCount} photo{strongInputCount > 1 ? "s are" : " is"} already scoring 90+ for Turo, so improvements may be limited.
+                  {strongInputCount} photo{strongInputCount > 1 ? "s look" : " looks"} Excellent already, so improvements may be limited.
                 </p>
               )}
             </>
@@ -1196,22 +1196,20 @@ export function CarPhotoUpload() {
                         Fal job: {photo.falStatus.toLowerCase().replaceAll("_", " ")}
                       </p>
                     )}
-                    <p className="text-[10px] text-muted-foreground">
-                      Input score: {getInputQuality(photo).score}/100
+                    <p
+                      className={cn(
+                        "text-[10px]",
+                        photo.outputQuality && photo.betterThanInput === false
+                          ? "text-amber-700"
+                          : "text-muted-foreground"
+                      )}
+                    >
+                      Turo quality check:{" "}
+                      {photo.outputQuality?.label ?? getInputQuality(photo).label}
                     </p>
-                    {photo.outputQuality && (
-                      <p
-                        className={cn(
-                          "text-[10px]",
-                          photo.betterThanInput === false ? "text-amber-700" : "text-muted-foreground"
-                        )}
-                      >
-                        Output score: {photo.outputQuality.score}/100
-                      </p>
-                    )}
-                    {getInputQuality(photo).isStrong && (
+                    {!photo.outputQuality && getInputQuality(photo).isStrong && (
                       <p className="text-[10px] text-amber-700">
-                        Strong upload: this photo is already near the practical quality ceiling.
+                        Excellent upload: this photo is already near the practical quality ceiling.
                       </p>
                     )}
                     {photo.qa && (

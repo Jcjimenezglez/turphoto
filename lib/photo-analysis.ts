@@ -116,9 +116,12 @@ export type InputPhotoMeta = {
 
 export type InputQualityAssessment = {
   score: number;
+  label: QualityLabel;
   reasons: string[];
   isStrong: boolean;
 };
+
+export type QualityLabel = "Bad" | "Needs work" | "Excellent";
 
 function normalizeScore(value: unknown, fallback: number) {
   const numeric =
@@ -509,6 +512,7 @@ export function deriveInputQualityAssessment(
   if (!analysis) {
     return {
       score: 25,
+      label: "Bad",
       reasons: ["Vehicle analysis unavailable, so quality confidence is limited."],
       isStrong: false,
     };
@@ -607,7 +611,14 @@ export function deriveInputQualityAssessment(
 
   return {
     score,
+    label: getQualityLabel(score),
     reasons: Array.from(new Set(reasons)).slice(0, 5),
-    isStrong: score >= 90,
+    isStrong: score >= 86,
   };
+}
+
+export function getQualityLabel(score: number): QualityLabel {
+  if (score >= 86) return "Excellent";
+  if (score >= 61) return "Needs work";
+  return "Bad";
 }

@@ -1,5 +1,11 @@
 import { fal } from "@fal-ai/client";
-import { normalizePhotoQa, type PhotoAnalysis, type PhotoQa } from "@/lib/photo-analysis";
+import {
+  getQualityLabel,
+  normalizePhotoQa,
+  type PhotoAnalysis,
+  type PhotoQa,
+  type QualityLabel,
+} from "@/lib/photo-analysis";
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
 import { imageUrlToJpegDataUrl } from "@/lib/vision-utils";
 
@@ -7,6 +13,7 @@ const VISION_MODEL = "google/gemini-2.5-flash";
 
 export type OutputQualityAssessment = {
   score: number;
+  label: QualityLabel;
   reasons: string[];
   backgroundRequestMet: boolean;
   lightingRequestMet: boolean;
@@ -196,6 +203,7 @@ export function deriveOutputQualityAssessment(options: {
 
   return {
     score,
+    label: getQualityLabel(score),
     reasons: Array.from(new Set(reasons)).slice(0, 5),
     backgroundRequestMet,
     lightingRequestMet,
