@@ -186,13 +186,6 @@ export function CarPhotoUpload() {
     () => photos.filter((photo) => getInputQuality(photo).isStrong).length,
     [getInputQuality, photos]
   );
-  const backgroundBlockedCount = useMemo(
-    () =>
-      background === "none"
-        ? 0
-        : photos.filter((photo) => photo.policy && !photo.policy.allowBackgroundSwap).length,
-    [background, photos]
-  );
 
   const userName = exportName.trim() || user?.firstName || "user";
   const filePrefix =
@@ -974,11 +967,6 @@ export function CarPhotoUpload() {
                   {strongInputCount} photo{strongInputCount > 1 ? "s are" : " is"} already scoring 90+ for Turo, so improvements may be limited.
                 </p>
               )}
-              {backgroundBlockedCount > 0 && (
-                <p className="text-amber-700">
-                  {backgroundBlockedCount} result{backgroundBlockedCount > 1 ? "s" : ""} fell back to cleanup-only because the crop or identity was too risky for a safe background swap.
-                </p>
-              )}
             </>
           )}
         </div>
@@ -1248,16 +1236,6 @@ export function CarPhotoUpload() {
                         Strong upload: this photo is already near the practical quality ceiling.
                       </p>
                     )}
-                    {photo.policy && (
-                      <p
-                        className={cn(
-                          "text-[10px]",
-                          photo.policy.allowBackgroundSwap ? "text-muted-foreground" : "text-amber-700"
-                        )}
-                      >
-                        Policy: {photo.policy.allowBackgroundSwap ? "background swap applied" : "cleanup only"}.
-                      </p>
-                    )}
                     {photo.qa && (
                       <p
                         className={cn(
@@ -1344,7 +1322,7 @@ export function CarPhotoUpload() {
                 variant="outline"
                 className="gap-3 h-14 px-6 text-base font-medium"
                 size="lg"
-                disabled={downloading || readyToDownload === 0 || blockedQaCount > 0}
+                disabled={downloading || readyToDownload === 0}
               >
                 {downloading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -1376,7 +1354,7 @@ export function CarPhotoUpload() {
             )}
             {blockedQaCount > 0 && (
               <p className="text-sm text-amber-700">
-                {blockedQaCount} photo{blockedQaCount > 1 ? "s" : ""} need review before download.
+                {blockedQaCount} photo{blockedQaCount > 1 ? "s" : ""} will be skipped from this download until review is complete.
               </p>
             )}
           </div>

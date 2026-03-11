@@ -72,56 +72,37 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
   if (!analysis) {
     return {
       brandFamily: "tesla",
-      mode: "cleanup_only",
-      allowBackgroundSwap: false,
+      mode: "background_replace",
+      allowBackgroundSwap: true,
       requireStrictQa: true,
       preservationRisk,
       preservationRiskScore,
       preserveChecklist: checklist,
-      reason: "No analysis available",
+      reason: "No analysis available, so use strict vehicle-preservation QA",
     };
   }
 
-  const teslaKnown = analysis.brandFamily === "tesla" && TESLA_MODELS.has(analysis.model);
   const criticalCustomizations = hasFeatureSeverity(analysis, "critical");
-  const interiorShot =
-    analysis.photoType !== "exterior" || analysis.viewAngle === "interior";
-  const identityUnknown = analysis.identityConfidence < 0.45;
-  const unrecoverableCrop =
-    analysis.cropState === "occluded" || analysis.cropState === "partial_cutoff";
-
-  if (!teslaKnown || interiorShot || identityUnknown || unrecoverableCrop) {
-    return {
-      brandFamily: "tesla",
-      mode: "cleanup_only",
-      allowBackgroundSwap: false,
-      requireStrictQa: true,
-      preservationRisk,
-      preservationRiskScore,
-      preserveChecklist: checklist,
-      reason: !teslaKnown
-        ? "Vehicle identity not confident enough"
-        : interiorShot
-          ? "Interior or non-exterior shot"
-          : identityUnknown
-            ? "Identity confidence too low for safe replacement"
-            : "Vehicle crop or occlusion is too severe for safe replacement",
-    };
-  }
+  const teslaKnown = analysis.brandFamily === "tesla" && TESLA_MODELS.has(analysis.model);
 
   return {
     brandFamily: "tesla",
     mode: "background_replace",
     allowBackgroundSwap: true,
     requireStrictQa:
-      criticalCustomizations || analysis.customFeatureConfidence >= 0.45 || preservationRisk !== "low",
+      !teslaKnown ||
+      criticalCustomizations ||
+      analysis.customFeatureConfidence >= 0.45 ||
+      preservationRisk !== "low",
     preservationRisk,
     preservationRiskScore,
     preserveChecklist: checklist,
-    reason: criticalCustomizations
-      ? "Exterior Tesla with critical customizations"
+    reason: !teslaKnown
+      ? "Proceed with requested background but keep strict vehicle-preservation QA"
+      : criticalCustomizations
+      ? "Requested background with strict preservation for visible customizations"
       : preservationRisk === "medium"
-        ? "Exterior Tesla suitable for cautious background replacement"
-      : "Exterior Tesla suitable for background replacement",
+        ? "Requested background with cautious preservation checks"
+      : "Requested background with standard preservation checks",
   };
 }
