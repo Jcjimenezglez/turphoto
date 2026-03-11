@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useMemo, useRef } from "react";
+import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
@@ -34,6 +34,7 @@ import { cn } from "@/lib/utils";
 const TURO_MIN_PHOTOS = 12;
 const TURO_OUT_WIDTH = 5000;
 const TURO_OUT_HEIGHT = 3000;
+const MAX_CONCURRENT_ENHANCE = 3;
 
 const TURO_SHOTS = [
   "front_3_4",
@@ -85,6 +86,7 @@ type UploadedPhoto = {
   url: string;
   enhanced?: string;
   pending?: boolean;
+  queued?: boolean;
   shotId: string;
   width?: number;
   height?: number;
@@ -143,6 +145,13 @@ export function CarPhotoUpload() {
   const [exportName, setExportName] = useState("");
   const [compareIndex, setCompareIndex] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const photosRef = useRef<UploadedPhoto[]>([]);
+  const activeSetIdRef = useRef<string | null>(null);
+  const persistQueueRef = useRef(Promise.resolve());
+
+  useEffect(() => {
+    photosRef.current = photos;
+  }, [photos]);
 
   const primaryAnalysis = useMemo(
     () => getPrimaryPhotoAnalysis(photos.map((photo) => photo.analysis)),
@@ -159,6 +168,158 @@ export function CarPhotoUpload() {
       .join("")
       .toLowerCase()
       .slice(0, 2) || "xx";
+
+  const replacePhotos = useCallback((nextPhotos: UploadedPhoto[]) => {
+    photosRef.current = nextPhotos;
+    setPhotos(nextPhotos);
+    return nextPhotos;
+  }, []);
+
+  const updatePhotoAt = useCallback(
+    (index: number, updater: (photo: UploadedPhoto) => UploadedPhoto) => {
+      const nextPhotos = photosRef.current.map((photo, photoIndex) =>
+        photoIndex === index ? updater(photo) : photo
+      );
+      return replacePhotos(nextPhotos);
+    },
+    [replacePhotos]
+  );
+
+  const derivePhotoStatus = useCallback((photo: UploadedPhoto) => {
+    if (photo.pending) return "processing";
+    if (photo.queued) return "queued";
+    if (photo.error) return "error";
+    if (photo.qa?.decision === "fail" || photo.qa?.decision === "retry") return "needs_review";
+    if (photo.enhanced) return "done";
+    return "queued";
+  }, []);
+
+  const deriveSetStatus = useCallback(
+    (items: UploadedPhoto[]) => {
+      const statuses = items.map(derivePhotoStatus);
+      if (statuses.some((status) => status === "processing" || status === "queued")) {
+        return "processing";
+      }
+      if (statuses.some((status) => status === "error" || status === "needs_review")) {
+        return "error";
+      }
+      if (statuses.some((status) => status === "done")) {
+        return "done";
+      }
+      return "draft";
+    },
+    [derivePhotoStatus]
+  );
+
+  const buildPhotosJson = useCallback(
+    (items: UploadedPhoto[]) =>
+      items.map((photo) => ({
+        original_url: photo.url,
+        enhanced_url: photo.enhanced ?? null,
+        shot_id: photo.shotId,
+        width: photo.width ?? null,
+        height: photo.height ?? null,
+        warnings: photo.warnings ?? [],
+        analysis: photo.analysis ?? null,
+        qa: photo.qa ?? null,
+        error: photo.error ?? null,
+        status: derivePhotoStatus(photo),
+        inputs: {
+          background,
+          lighting,
+          style,
+        },
+      })),
+    [background, derivePhotoStatus, lighting, style]
+  );
+
+  const persistPhotoSet = useCallback(
+    async (items: UploadedPhoto[], title?: string) => {
+      const payload = {
+        title: title ?? `Session ${new Date().toLocaleDateString()}`,
+        original_urls: items.map((photo) => photo.url),
+        enhanced_urls: items.filter((photo) => photo.enhanced).map((photo) => photo.enhanced!),
+        background_preset: background,
+        photos_json: buildPhotosJson(items),
+        status: deriveSetStatus(items),
+      };
+
+      if (activeSetIdRef.current) {
+        const res = await fetch(`/api/photo-sets/${activeSetIdRef.current}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error("Failed to update session");
+        return activeSetIdRef.current;
+      }
+
+      const res = await fetch("/api/photo-sets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await readJsonResponse<{ error?: string; set?: { id?: string } }>(res);
+      if (!res.ok || !data.set?.id) throw new Error(data.error || "Failed to create session");
+      activeSetIdRef.current = data.set.id;
+      return data.set.id;
+    },
+    [background, buildPhotosJson, deriveSetStatus]
+  );
+
+  const queuePhotoSetPersist = useCallback(
+    (items: UploadedPhoto[], title?: string) => {
+      persistQueueRef.current = persistQueueRef.current
+        .catch(() => undefined)
+        .then(async () => {
+          try {
+            await persistPhotoSet(items, title);
+          } catch (persistError) {
+            console.error("Photo set sync failed:", persistError);
+          }
+        });
+      return persistQueueRef.current;
+    },
+    [persistPhotoSet]
+  );
+
+  const getPhotosToProcess = useCallback(
+    (items: UploadedPhoto[]) =>
+      items
+        .map((photo, index) => ({ photo, index }))
+        .filter(
+          ({ photo }) =>
+            !photo.pending &&
+            (
+              !photo.enhanced ||
+              Boolean(photo.error) ||
+              photo.qa?.decision === "retry" ||
+              photo.qa?.decision === "fail"
+            )
+        ),
+    []
+  );
+
+  const runEnhanceRequest = useCallback(
+    async (photo: UploadedPhoto) => {
+      const res = await fetch("/api/enhance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          imageUrl: photo.url,
+          background,
+          style,
+          lighting,
+          analysis: photo.analysis ?? primaryAnalysis,
+        }),
+      });
+      const data = await readJsonResponse<{ error?: string; url?: string; qa?: PhotoQa }>(res);
+      if (!res.ok) throw new Error(data.error || "Error");
+      if (!data.url) throw new Error("The edit finished but no image URL came back.");
+      return data;
+    },
+    [background, lighting, primaryAnalysis, style]
+  );
 
   const handleDrop = useCallback(
     async (files: FileList | null) => {
@@ -273,43 +434,46 @@ export function CarPhotoUpload() {
   );
 
   const processOne = async (i: number) => {
-    if (photos[i]?.enhanced || photos[i]?.pending || processing) return;
+    const current = photosRef.current[i];
+    if (
+      !current ||
+      current.pending ||
+      processing ||
+      (!current.error && current.qa?.decision !== "retry" && current.qa?.decision !== "fail" && current.enhanced)
+    ) {
+      return;
+    }
     setError(null);
     setProcessing(true);
-    const updated = [...photos];
-    updated[i] = { ...updated[i], pending: true, error: undefined };
-    setPhotos([...updated]);
     try {
-      const res = await fetch("/api/enhance", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          imageUrl: photos[i].url,
-          background,
-          style,
-          lighting,
-          analysis: photos[i].analysis ?? primaryAnalysis,
-        }),
-      });
-      const data = await readJsonResponse<{ error?: string; url?: string; qa?: PhotoQa }>(res);
-      if (!res.ok) throw new Error(data.error || "Error");
-      if (!data.url) throw new Error("The edit finished but no image URL came back.");
-      updated[i] = {
-        ...updated[i],
+      const queuedPhotos = updatePhotoAt(i, (photo) => ({
+        ...photo,
+        queued: false,
+        pending: true,
+        error: undefined,
+      }));
+      void queuePhotoSetPersist(queuedPhotos);
+
+      const data = await runEnhanceRequest(photosRef.current[i]);
+      const completedPhotos = updatePhotoAt(i, (photo) => ({
+        ...photo,
         enhanced: data.url,
         qa: data.qa,
+        queued: false,
         pending: false,
         error: undefined,
-      };
+      }));
+      void queuePhotoSetPersist(completedPhotos);
     } catch (e) {
-      updated[i] = {
-        ...updated[i],
+      const failedPhotos = updatePhotoAt(i, (photo) => ({
+        ...photo,
+        queued: false,
         pending: false,
         error: e instanceof Error ? e.message : `Photo ${i + 1} failed. Try again.`,
-      };
+      }));
+      void queuePhotoSetPersist(failedPhotos);
       setError(e instanceof Error ? e.message : `Photo ${i + 1} failed. Try again.`);
     }
-    setPhotos([...updated]);
     setProcessing(false);
   };
 
@@ -317,71 +481,73 @@ export function CarPhotoUpload() {
     if (!photos.length || processing) return;
     setError(null);
     setProcessing(true);
-    const toProcess = photos
-      .map((p, i) => ({ ...p, index: i }))
-      .filter((p) => !p.enhanced);
-    setPhotos((prev) => {
-      const next = [...prev];
-      toProcess.forEach((p) => {
-        next[p.index] = { ...next[p.index], pending: true, error: undefined };
-      });
-      return next;
-    });
+    const toProcess = getPhotosToProcess(photosRef.current);
+    if (!toProcess.length) {
+      setProcessing(false);
+      return;
+    }
 
-    const results = await Promise.allSettled(
-      toProcess.map((p) =>
-        fetch("/api/enhance", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            imageUrl: p.url,
-            background,
-            style,
-            lighting,
-            analysis: p.analysis ?? primaryAnalysis,
-          }),
-        }).then(async (res) => {
-          const data = await readJsonResponse<{ error?: string; url?: string; qa?: PhotoQa }>(res);
-          if (!res.ok) throw new Error(data.error || "Error");
-          if (!data.url) throw new Error("The edit finished but no image URL came back.");
-          return { index: p.index, url: data.url, qa: data.qa as PhotoQa | undefined };
-        })
+    const queuedSet = replacePhotos(
+      photosRef.current.map((photo, index) =>
+        toProcess.some((item) => item.index === index)
+          ? { ...photo, queued: true, pending: false, error: undefined }
+          : photo
+      )
+    );
+    await queuePhotoSetPersist(queuedSet);
+
+    const queue = [...toProcess.map((item) => item.index)];
+    const failed: number[] = [];
+
+    const worker = async () => {
+      while (queue.length) {
+        const index = queue.shift();
+        if (index === undefined) return;
+
+        const startedPhotos = updatePhotoAt(index, (photo) => ({
+          ...photo,
+          queued: false,
+          pending: true,
+          error: undefined,
+        }));
+        void queuePhotoSetPersist(startedPhotos);
+
+        try {
+          const data = await runEnhanceRequest(photosRef.current[index]);
+          const completedPhotos = updatePhotoAt(index, (photo) => ({
+            ...photo,
+            enhanced: data.url,
+            qa: data.qa,
+            queued: false,
+            pending: false,
+            error: undefined,
+          }));
+          void queuePhotoSetPersist(completedPhotos);
+        } catch (workerError) {
+          const failedPhotos = updatePhotoAt(index, (photo) => ({
+            ...photo,
+            queued: false,
+            pending: false,
+            error:
+              workerError instanceof Error
+                ? workerError.message
+                : `Photo ${index + 1} failed. Try again.`,
+          }));
+          void queuePhotoSetPersist(failedPhotos);
+          failed.push(index + 1);
+        }
+      }
+    };
+
+    await Promise.all(
+      Array.from({ length: Math.min(MAX_CONCURRENT_ENHANCE, queue.length || MAX_CONCURRENT_ENHANCE) }, () =>
+        worker()
       )
     );
 
-    const failed: number[] = [];
-    setPhotos((prev) => {
-      const next = [...prev];
-      results.forEach((r, i) => {
-        const idx = toProcess[i].index;
-        if (r.status === "fulfilled") {
-          next[idx] = {
-            ...next[idx],
-            enhanced: r.value.url,
-            qa: r.value.qa,
-            pending: false,
-            error: undefined,
-          };
-        } else {
-          next[idx] = {
-            ...next[idx],
-            pending: false,
-            error:
-              r.reason instanceof Error
-                ? r.reason.message
-                : `Photo ${idx + 1} failed. Try again.`,
-          };
-          failed.push(idx + 1);
-        }
-      });
-      return next;
-    });
+    await queuePhotoSetPersist(photosRef.current);
     if (failed.length) {
-      const firstRejected = results.find((r) => r.status === "rejected");
-      const msg = firstRejected?.status === "rejected" && firstRejected.reason instanceof Error
-        ? firstRejected.reason.message
-        : `Photo(s) ${failed.join(", ")} failed. Try again.`;
-      setError(msg);
+      setError(`Photo(s) ${failed.join(", ")} failed. Try again.`);
     }
     setProcessing(false);
   };
@@ -392,34 +558,10 @@ export function CarPhotoUpload() {
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch("/api/photo-sets", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: `Session ${new Date().toLocaleDateString()}`,
-          original_urls: photos.map((p) => p.url),
-          enhanced_urls: enhanced,
-          background_preset: background,
-          photos_json: photos.map((photo) => ({
-            original_url: photo.url,
-            enhanced_url: photo.enhanced ?? null,
-            shot_id: photo.shotId,
-            width: photo.width ?? null,
-            height: photo.height ?? null,
-            warnings: photo.warnings ?? [],
-            analysis: photo.analysis ?? null,
-            qa: photo.qa ?? null,
-            error: photo.error ?? null,
-            inputs: {
-              background,
-              lighting,
-              style,
-            },
-          })),
-          status: enhanced.length ? "done" : "draft",
-        }),
-      });
-      if (!res.ok) throw new Error("Failed to save");
+      await persistPhotoSet(
+        photosRef.current.map((photo) => ({ ...photo, queued: false })),
+        `Session ${new Date().toLocaleDateString()}`
+      );
       router.push("/history");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to save");
@@ -471,7 +613,16 @@ export function CarPhotoUpload() {
   };
 
   const hasAnyEnhanced = photos.some((p) => p.enhanced);
-  const allDone = photos.length > 0 && photos.every((p) => p.enhanced || p.pending);
+  const allDone =
+    photos.length > 0 &&
+    photos.every(
+      (photo) =>
+        !photo.pending &&
+        !photo.queued &&
+        photo.qa?.decision !== "retry" &&
+        photo.qa?.decision !== "fail" &&
+        (!photo.error || Boolean(photo.enhanced))
+    );
   const needsMore = photos.length > 0 && photos.length < TURO_MIN_PHOTOS;
   const blockedQaCount = photos.filter(
     (photo) => photo.qa?.decision === "fail" || photo.qa?.decision === "retry"
@@ -736,6 +887,11 @@ export function CarPhotoUpload() {
                       alt={`Photo ${i + 1}`}
                       className="w-full h-full object-cover"
                     />
+                    {photo.queued && !photo.pending && (
+                      <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
+                        Queued
+                      </div>
+                    )}
                     {photo.pending && (
                       <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                         <Loader2 className="h-8 w-8 animate-spin text-white" />
@@ -797,6 +953,18 @@ export function CarPhotoUpload() {
                       <p className="text-[10px] text-destructive">
                         {photo.error}
                       </p>
+                    )}
+                    {!photo.pending && (photo.error || photo.qa?.decision === "retry" || photo.qa?.decision === "fail") && (
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          void processOne(i);
+                        }}
+                        className="text-[10px] font-medium text-foreground underline underline-offset-2"
+                      >
+                        Retry photo
+                      </button>
                     )}
                   </div>
                 </div>

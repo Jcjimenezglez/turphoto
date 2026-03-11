@@ -19,6 +19,7 @@ export async function PATCH(
     const { id } = await params;
     const body = (await _req.json()) as {
       title?: string;
+      original_urls?: string[];
       enhanced_urls?: string[];
       background_preset?: string;
       photos_json?: unknown[];
@@ -30,6 +31,7 @@ export async function PATCH(
 
     const updates: Record<string, unknown> = {};
     if (body.title !== undefined) updates.title = body.title;
+    if (body.original_urls !== undefined) updates.original_urls = body.original_urls;
     if (body.enhanced_urls !== undefined) updates.enhanced_urls = body.enhanced_urls;
     if (body.background_preset !== undefined)
       updates.background_preset = body.background_preset;
