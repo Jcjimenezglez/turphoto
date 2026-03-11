@@ -3,7 +3,7 @@ import Link from "next/link";
 const FOOTER_LINKS = {
   Product: [
     { label: "Pricing", href: "/pricing" },
-    { label: "Creator", href: "/create" },
+    { label: "Upload photos", href: "/create" },
     { label: "Affiliate Program", href: "#" },
   ],
   Resources: [
@@ -21,13 +21,12 @@ export function Footer() {
           <div className="space-y-4">
             <Link href="/" className="flex items-center gap-3 text-foreground">
               <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-foreground text-sm font-semibold text-background">
-                S
+                T
               </span>
-              <span className="font-semibold tracking-tight">Supervideo</span>
+              <span className="font-semibold tracking-tight">TurPhoto</span>
             </Link>
             <p className="max-w-xs text-sm text-muted-foreground">
-              Create faceless AI videos for YouTube Shorts and TikTok with script,
-              voiceover, visuals, captions, and publishing in one flow.
+              Professional car photos for Turo hosts. Upload, enhance, export—no photographer needed.
             </p>
           </div>
           <div>
@@ -61,16 +60,16 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <h3 className="text-sm font-medium text-foreground">Channels</h3>
+            <h3 className="text-sm font-medium text-foreground">For Turo hosts</h3>
             <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
-              <li>YouTube Shorts</li>
-              <li>TikTok</li>
-              <li>Faceless storytelling</li>
+              <li>Car photography</li>
+              <li>Turo listings</li>
+              <li>AI enhancement</li>
             </ul>
           </div>
         </div>
         <div className="mt-12 border-t border-border pt-8 text-sm text-muted-foreground">
-          © {new Date().getFullYear()} Supervideo. All rights reserved.
+          © {new Date().getFullYear()} TurPhoto. All rights reserved.
         </div>
       </div>
     </footer>

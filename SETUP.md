@@ -13,9 +13,12 @@ cp .env.example .env.local
 - API Keys → Copiar **Publishable key** y **Secret key**
 
 ### Supabase
-- Dashboard: https://supabase.com/dashboard
-- Project Settings → API → **Project URL** y **anon public key**
-- Project Settings → API → **service_role key** (solo para webhooks/server)
+- Dashboard: https://supabase.com/dashboard → tu proyecto
+- **Project Settings** (icono engranaje) → **API**
+- Copia:
+  - **Project URL** → `NEXT_PUBLIC_SUPABASE_URL`
+  - **anon** o **Publishable key** → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+  - **service_role** (click "Reveal" para verlo) → `SUPABASE_SERVICE_ROLE_KEY` — **imprescindible** para el backend (crear usuarios, videos, etc.)
 
 ### Stripe
 - Dashboard: https://dashboard.stripe.com

@@ -149,6 +149,14 @@
 }
 
 @layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
   .landing-grid {
     background-image:
       linear-gradient(to right, rgb(15 23 42 / 0.04) 1px, transparent 1px),

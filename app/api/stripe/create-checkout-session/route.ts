@@ -65,7 +65,7 @@ export async function POST(req: Request) {
       customer: customerId,
       mode: "subscription",
       line_items: [{ price: priceId, quantity: 1 }],
-      success_url: `${req.headers.get("origin")}/dashboard?success=true`,
+      success_url: `${req.headers.get("origin")}/history?success=true`,
       cancel_url: `${req.headers.get("origin")}/pricing?canceled=true`,
       client_reference_id: userId,
       subscription_data: {

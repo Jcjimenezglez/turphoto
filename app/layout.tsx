@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
+import { ClerkProvider } from "@clerk/nextjs";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
-import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
 import { SkipLink } from "@/components/skip-link";
 import { Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -13,8 +12,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Supervideo - Create viral AI videos for YouTube and TikTok",
-  description: "Create AI-powered videos for YouTube and TikTok on autopilot",
+  title: "TurPhoto - Professional car photos for Turo without a photographer",
+  description: "Upload driveway photos and get professional shots with premium backgrounds, ready for Turo",
 };
 
 export default function RootLayout({
@@ -26,19 +25,20 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body
         className={`${geistMono.variable} antialiased`}
+        suppressHydrationWarning
       >
+        <ClerkProvider>
         <ThemeProvider
           attribute="class"
-          defaultTheme="light"
-          enableSystem={false}
+          defaultTheme="system"
+          enableSystem
           disableTransitionOnChange
         >
           <SkipLink />
-          <Header />
-          <main id="main-content" className="min-h-[calc(100vh-3.5rem)]" role="main">{children}</main>
-          <Footer />
+          {children}
           <Toaster />
         </ThemeProvider>
+        </ClerkProvider>
       </body>
     </html>
   );
