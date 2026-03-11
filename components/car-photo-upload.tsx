@@ -34,7 +34,7 @@ import { cn } from "@/lib/utils";
 const TURO_MIN_PHOTOS = 12;
 const TURO_OUT_WIDTH = 5000;
 const TURO_OUT_HEIGHT = 3000;
-const MAX_CONCURRENT_ENHANCE = 3;
+const MAX_CONCURRENT_ENHANCE = 1;
 
 const TURO_SHOTS = [
   "front_3_4",
@@ -314,7 +314,15 @@ export function CarPhotoUpload() {
         }),
       });
       const data = await readJsonResponse<{ error?: string; url?: string; qa?: PhotoQa }>(res);
-      if (!res.ok) throw new Error(data.error || "Error");
+      if (!res.ok) {
+        const error = new Error(data.error || "Error") as Error & {
+          partialUrl?: string;
+          partialQa?: PhotoQa;
+        };
+        error.partialUrl = data.url;
+        error.partialQa = data.qa;
+        throw error;
+      }
       if (!data.url) throw new Error("The edit finished but no image URL came back.");
       return data;
     },
@@ -465,8 +473,12 @@ export function CarPhotoUpload() {
       }));
       void queuePhotoSetPersist(completedPhotos);
     } catch (e) {
+      const partialUrl = e instanceof Error && "partialUrl" in e ? (e as Error & { partialUrl?: string }).partialUrl : undefined;
+      const partialQa = e instanceof Error && "partialQa" in e ? (e as Error & { partialQa?: PhotoQa }).partialQa : undefined;
       const failedPhotos = updatePhotoAt(i, (photo) => ({
         ...photo,
+        enhanced: partialUrl ?? photo.enhanced,
+        qa: partialQa ?? photo.qa,
         queued: false,
         pending: false,
         error: e instanceof Error ? e.message : `Photo ${i + 1} failed. Try again.`,
@@ -524,8 +536,18 @@ export function CarPhotoUpload() {
           }));
           void queuePhotoSetPersist(completedPhotos);
         } catch (workerError) {
+          const partialUrl =
+            workerError instanceof Error && "partialUrl" in workerError
+              ? (workerError as Error & { partialUrl?: string }).partialUrl
+              : undefined;
+          const partialQa =
+            workerError instanceof Error && "partialQa" in workerError
+              ? (workerError as Error & { partialQa?: PhotoQa }).partialQa
+              : undefined;
           const failedPhotos = updatePhotoAt(index, (photo) => ({
             ...photo,
+            enhanced: partialUrl ?? photo.enhanced,
+            qa: partialQa ?? photo.qa,
             queued: false,
             pending: false,
             error:

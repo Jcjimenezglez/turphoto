@@ -149,7 +149,11 @@ export async function POST(req: Request) {
 
     if (output.qa.decision === "fail") {
       return NextResponse.json(
-        { error: output.qa.reason, qa: output.qa },
+        {
+          error: output.qa.reason,
+          qa: output.qa,
+          url: output.url,
+        },
         { status: 422 }
       );
     }
@@ -160,6 +164,7 @@ export async function POST(req: Request) {
         {
           error: `${output.qa.reason} ${finalQaBlockReason}`.trim(),
           qa: output.qa,
+          url: output.url,
         },
         { status: 422 }
       );
@@ -181,6 +186,10 @@ export async function POST(req: Request) {
         message = "Could not reach fal.ai. Check your connection.";
       if (message.includes("image") && message.toLowerCase().includes("url"))
         message = "fal.ai could not fetch the image. Try a different photo.";
+      if (message.toLowerCase().includes("downstream service error"))
+        message = "fal.ai provider error while generating the image. Wait a moment and retry this photo.";
+      if (message.toLowerCase().includes("internal server error"))
+        message = "The generation provider returned an internal error. Retry this photo.";
     }
 
     return NextResponse.json({ error: message }, { status: 500 });
