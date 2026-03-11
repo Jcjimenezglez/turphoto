@@ -102,9 +102,22 @@ export type PhotoQa = {
   sameCustomizationScore: number;
   customizationDiffs: string[];
   backgroundMatchScore: number;
+  lightingMatchScore: number;
   artifactFlags: string[];
   decision: QaDecision;
   reason: string;
+};
+
+export type InputPhotoMeta = {
+  width?: number | null;
+  height?: number | null;
+  warnings?: string[];
+};
+
+export type InputQualityAssessment = {
+  score: number;
+  reasons: string[];
+  isStrong: boolean;
 };
 
 function normalizeScore(value: unknown, fallback: number) {
@@ -452,6 +465,7 @@ export function normalizePhotoQa(raw: unknown): PhotoQa {
     sameCustomizationScore: normalizeScore(record.sameCustomizationScore, 0),
     customizationDiffs: normalizeIssueList(record.customizationDiffs),
     backgroundMatchScore: normalizeScore(record.backgroundMatchScore, 0),
+    lightingMatchScore: normalizeScore(record.lightingMatchScore, 0.5),
     artifactFlags: normalizeIssueList(record.artifactFlags),
     decision,
     reason: normalizeText(record.reason) ?? "QA failed",
@@ -474,4 +488,126 @@ export function buildPreserveSummary(analysis?: PhotoAnalysis | null) {
     )
     .filter(Boolean);
   return Array.from(new Set(summary)).slice(0, 6);
+}
+
+function clampPercent(value: number) {
+  return Math.min(100, Math.max(0, Math.round(value)));
+}
+
+function clampWeight(value: number, max: number) {
+  return Math.min(max, Math.max(0, value));
+}
+
+function matchesAny(items: string[], pattern: RegExp) {
+  return items.some((item) => pattern.test(item));
+}
+
+export function deriveInputQualityAssessment(
+  analysis?: PhotoAnalysis | null,
+  meta?: InputPhotoMeta | null
+): InputQualityAssessment {
+  if (!analysis) {
+    return {
+      score: 25,
+      reasons: ["Vehicle analysis unavailable, so quality confidence is limited."],
+      isStrong: false,
+    };
+  }
+
+  const warnings = meta?.warnings ?? [];
+  const issues = analysis.issues.map((issue) => issue.toLowerCase());
+  const riskFlags = analysis.riskFlags.map((flag) => flag.toLowerCase());
+  const combinedFlags = issues.concat(riskFlags);
+  const width = meta?.width ?? 0;
+  const height = meta?.height ?? 0;
+
+  let technicalScore = 35;
+  let framingScore = 25;
+  let backgroundScore = 20;
+  let editabilityScore = 20;
+  const reasons: string[] = [];
+
+  if (width > 0 && height > 0) {
+    if (width >= 5000 && height >= 3000) {
+      reasons.push("Meets Turo minimum resolution.");
+    } else {
+      technicalScore -= width < 3000 || height < 2000 ? 18 : 10;
+      reasons.push("Below Turo minimum export resolution.");
+    }
+    if (height > width) {
+      technicalScore -= 10;
+      reasons.push("Portrait framing is not accepted by Turo.");
+    }
+  }
+
+  if (warnings.includes("Small")) {
+    technicalScore -= 8;
+  }
+
+  if (analysis.photoType === "exterior" && analysis.viewAngle !== "unknown") {
+    reasons.push("Exterior angle is usable for a Turo listing.");
+  } else if (analysis.photoType === "exterior") {
+    framingScore -= 6;
+    reasons.push("Exterior angle is unclear for Turo framing.");
+  }
+
+  if (analysis.cropState === "full_vehicle") {
+    reasons.push("Vehicle framing is safe for Turo crops.");
+  } else if (analysis.cropState === "tight_crop") {
+    framingScore -= 8;
+    reasons.push("Vehicle is framed a bit tightly for Turo crop safety.");
+  } else if (analysis.cropState === "partial_cutoff") {
+    framingScore -= 14;
+    reasons.push("Vehicle is partially cut off, which hurts Turo framing.");
+  } else if (analysis.cropState === "occluded") {
+    framingScore -= 18;
+    reasons.push("Vehicle is occluded, which is poor for Turo listing quality.");
+  }
+
+  if (analysis.motionState === "moving" || analysis.motionState === "rolling_shot") {
+    framingScore -= 6;
+    reasons.push("Motion makes a clean Turo-style listing image harder.");
+  }
+
+  if (matchesAny(combinedFlags, /blur|grain|noise|out of focus|wide-angle|distortion/)) {
+    technicalScore -= 10;
+    reasons.push("Technical quality issues reduce Turo readiness.");
+  }
+
+  if (matchesAny(combinedFlags, /busy|distract|reflection|glare|parked cars|background/)) {
+    backgroundScore -= 8;
+    reasons.push("Background distractions reduce listing quality.");
+  }
+
+  if (analysis.reflectionProfile && /strong|busy|glare|tree|skyline/i.test(analysis.reflectionProfile)) {
+    backgroundScore -= 5;
+  }
+
+  if (analysis.surfaceState === "wet" || analysis.surfaceState === "rain_spots" || analysis.surfaceState === "road_spray") {
+    backgroundScore -= 3;
+    reasons.push("Surface/weather conditions make the image harder to cleanly present.");
+  }
+
+  editabilityScore = clampWeight(
+    analysis.editabilityScore * 10 + analysis.identityConfidence * 10,
+    20
+  );
+
+  if (analysis.identityConfidence < 0.8) {
+    reasons.push("Vehicle identity confidence is not perfect.");
+  }
+
+  const score = clampPercent(technicalScore + framingScore + backgroundScore + editabilityScore);
+
+  if (score >= 90) {
+    reasons.unshift("This upload is already very strong for Turo.");
+  } else if (score < 70) {
+    reasons.unshift("This upload has clear quality issues relative to Turo standards.");
+  }
+
+  return {
+    score,
+    reasons: Array.from(new Set(reasons)).slice(0, 5),
+    isStrong: score >= 90,
+  };
 }

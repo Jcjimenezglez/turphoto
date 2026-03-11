@@ -5,6 +5,13 @@ import { imageUrlToJpegDataUrl } from "@/lib/vision-utils";
 
 const VISION_MODEL = "google/gemini-2.5-flash";
 
+export type OutputQualityAssessment = {
+  score: number;
+  reasons: string[];
+  backgroundRequestMet: boolean;
+  lightingRequestMet: boolean;
+};
+
 function mergeReasons(...parts: Array<string | null | undefined>) {
   return parts.map((part) => part?.trim()).filter(Boolean).join(" ");
 }
@@ -76,6 +83,68 @@ function enforceVehicleFirstQa(qa: PhotoQa, analysis?: PhotoAnalysis | null) {
   return qa;
 }
 
+function clampPercent(value: number) {
+  return Math.min(100, Math.max(0, Math.round(value)));
+}
+
+export function deriveOutputQualityAssessment(options: {
+  qa: PhotoQa;
+  requestedBackground: string;
+  requestedLighting: string;
+  allowBackgroundSwap: boolean;
+}) {
+  const { qa, requestedBackground, requestedLighting, allowBackgroundSwap } = options;
+  const carPreservation =
+    qa.sameVehicleScore * 0.4 +
+    qa.sameCustomizationScore * 0.3 +
+    qa.sameColorScore * 0.15 +
+    qa.sameModelScore * 0.15;
+  const backgroundRequestMet =
+    requestedBackground === "none" ? true : allowBackgroundSwap && qa.backgroundMatchScore >= 0.7;
+  const lightingRequestMet = requestedLighting === "same" ? true : qa.lightingMatchScore >= 0.68;
+  const artifactPenalty = Math.min(1, qa.artifactFlags.length * 0.12);
+  const cleanlinessScore = Math.max(0, 1 - artifactPenalty);
+
+  const score = clampPercent(
+    carPreservation * 45 +
+      ((qa.backgroundMatchScore * 0.6 + qa.lightingMatchScore * 0.4) * 20) +
+      cleanlinessScore * 20 +
+      (1 - artifactPenalty) * 15
+  );
+
+  const reasons: string[] = [];
+  if (qa.sameVehicleScore >= 0.97 && qa.sameCustomizationScore >= 0.95) {
+    reasons.push("The car itself is preserved very faithfully.");
+  } else if (qa.sameVehicleScore < 0.94 || qa.sameCustomizationScore < 0.92) {
+    reasons.push("The output drifts from the uploaded car more than desired.");
+  }
+
+  if (requestedBackground !== "none") {
+    reasons.push(
+      backgroundRequestMet
+        ? "The requested background change was meaningfully achieved."
+        : "The requested background does not look close enough to the selected scene."
+    );
+  }
+
+  reasons.push(
+    lightingRequestMet
+      ? "The requested lighting direction is largely respected."
+      : "The requested lighting was not matched strongly enough."
+  );
+
+  if (qa.artifactFlags.length > 0) {
+    reasons.push("Artifacts or masking issues are still visible in the result.");
+  }
+
+  return {
+    score,
+    reasons: Array.from(new Set(reasons)).slice(0, 5),
+    backgroundRequestMet,
+    lightingRequestMet,
+  } satisfies OutputQualityAssessment;
+}
+
 function extractJson(output: string) {
   const trimmed = output.trim();
   const fenced = trimmed.match(/```json\s*([\s\S]*?)```/i) ?? trimmed.match(/```\s*([\s\S]*?)```/);
@@ -113,9 +182,9 @@ export async function runPhotoQa(options: {
       input: {
         image_urls: [originalDataUrl, enhancedDataUrl],
         prompt:
-          `You are comparing two images of the same car. Image 1 is the original upload. Image 2 is the edited output. Return JSON only with keys sameVehicleScore, sameModelScore, sameColorScore, sameCustomizationScore, customizationDiffs, backgroundMatchScore, artifactFlags, decision, reason. sameVehicleScore, sameModelScore, sameColorScore, sameCustomizationScore, and backgroundMatchScore must be decimal numbers from 0 to 1, not 1 to 10. customizationDiffs and artifactFlags must be arrays of short strings. The original vehicle should remain the same ${options.analysis?.carLabel ?? "Tesla vehicle"}. Requested background: ${options.background}. Requested lighting: ${options.lighting}. Visible details to preserve: ${preserveSummary || "none listed"}. Structured cues to preserve: ${structuredSummary || "none listed"}. Be strict about preserving the entire visual identity of the vehicle: color tone, paint or wrap finish, gloss or matte level, sheen, material response, body shape, panel geometry, lights, wheels, trim, badges, accessories, tint, stance, motion state, crop, reflections, and any visible custom modifications. Vehicle preservation is more important than background quality. A beautiful background cannot make up for a changed car. Use decision pass, pass_with_warning, retry, or fail. Fail if the car changed make/model or if critical visible customizations disappeared or were invented. Retry if the base vehicle is still right but important visual cues drifted, the background edit is weak, or the output quality is borderline. Pass_with_warning only when minor details drift.`,
+          `You are comparing two images of the same car. Image 1 is the original upload. Image 2 is the edited output. Return JSON only with keys sameVehicleScore, sameModelScore, sameColorScore, sameCustomizationScore, customizationDiffs, backgroundMatchScore, lightingMatchScore, artifactFlags, decision, reason. sameVehicleScore, sameModelScore, sameColorScore, sameCustomizationScore, backgroundMatchScore, and lightingMatchScore must be decimal numbers from 0 to 1, not 1 to 10. customizationDiffs and artifactFlags must be arrays of short strings. The original vehicle should remain the same ${options.analysis?.carLabel ?? "Tesla vehicle"}. Requested background: ${options.background}. Requested lighting: ${options.lighting}. Visible details to preserve: ${preserveSummary || "none listed"}. Structured cues to preserve: ${structuredSummary || "none listed"}. Be strict about preserving the entire visual identity of the vehicle: color tone, paint or wrap finish, gloss or matte level, sheen, material response, body shape, panel geometry, lights, wheels, trim, badges, accessories, tint, stance, motion state, crop, reflections, and any visible custom modifications. Vehicle preservation is more important than background quality. A beautiful background cannot make up for a changed car. Score lightingMatchScore based on whether the final image really looks like the requested lighting, not just whether it is attractive. Use decision pass, pass_with_warning, retry, or fail. Fail if the car changed make/model or if critical visible customizations disappeared or were invented. Retry if the base vehicle is still right but important visual cues drifted, the background edit is weak, the requested lighting is not met, or the output quality is borderline. Pass_with_warning only when minor details drift.`,
         system_prompt:
-          `Reply with valid JSON only. Be strict about preserving the uploaded car and every visible distinguishing cue. The current edit policy is ${policy.mode} and strict QA is ${policy.requireStrictQa ? "enabled" : "disabled"}. If the background is excellent but the car drifted, score the vehicle low and choose retry or fail. All numeric scores must be decimals from 0 to 1.`,
+          `Reply with valid JSON only. Be strict about preserving the uploaded car and every visible distinguishing cue. The current edit policy is ${policy.mode} and strict QA is ${policy.requireStrictQa ? "enabled" : "disabled"}. If the background is excellent but the car drifted, score the vehicle low and choose retry or fail. If the requested lighting was not achieved, score lightingMatchScore low. All numeric scores must be decimals from 0 to 1.`,
         model: VISION_MODEL,
         temperature: 0,
         max_tokens: 320,
@@ -132,6 +201,7 @@ export async function runPhotoQa(options: {
       sameCustomizationScore: 1,
       customizationDiffs: ["QA unavailable"],
       backgroundMatchScore: 0.5,
+      lightingMatchScore: 0.5,
       artifactFlags: ["qa_error"],
       decision: "pass_with_warning",
       reason:

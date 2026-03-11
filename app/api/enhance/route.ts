@@ -3,8 +3,14 @@ import { NextResponse } from "next/server";
 import { fal } from "@fal-ai/client";
 import { buildEnhancePrompt } from "@/lib/turo-enhance";
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
-import { normalizePhotoAnalysis, type PhotoAnalysis, type PhotoQa } from "@/lib/photo-analysis";
-import { runPhotoQa } from "@/lib/output-qa";
+import {
+  deriveInputQualityAssessment,
+  normalizePhotoAnalysis,
+  type InputPhotoMeta,
+  type PhotoAnalysis,
+  type PhotoQa,
+} from "@/lib/photo-analysis";
+import { deriveOutputQualityAssessment, runPhotoQa } from "@/lib/output-qa";
 
 const MODEL = "fal-ai/nano-banana-2/edit";
 
@@ -48,6 +54,27 @@ function getFinalQaBlockReason(qa: PhotoQa, analysis?: PhotoAnalysis | null) {
   return null;
 }
 
+function getImprovementBlock(options: {
+  inputScore: number;
+  outputScore: number;
+  inputIsStrong: boolean;
+  skipComparison?: boolean;
+}) {
+  if (options.skipComparison) return null;
+  const delta = options.outputScore - options.inputScore;
+  if (delta >= 3) return null;
+
+  if (delta < 0) {
+    return `Output quality scored ${options.outputScore}/100 versus ${options.inputScore}/100 for the upload, so it is worse than the original.`;
+  }
+
+  if (options.inputIsStrong) {
+    return `The upload already scored ${options.inputScore}/100, so this result is not a meaningful improvement at ${options.outputScore}/100.`;
+  }
+
+  return `Output quality scored ${options.outputScore}/100, which is not a meaningful improvement over the upload score of ${options.inputScore}/100.`;
+}
+
 /** Upload image to fal storage so fal.ai can reliably access it (avoids external URL fetch issues) */
 async function uploadToFalStorage(imageUrl: string): Promise<string> {
   const res = await fetch(imageUrl, {
@@ -73,12 +100,13 @@ export async function POST(req: Request) {
       );
     }
 
-    const { imageUrl, background, style, lighting, analysis } = (await req.json()) as {
+    const { imageUrl, background, style, lighting, analysis, inputMeta } = (await req.json()) as {
       imageUrl: string;
       background?: string;
       style?: string;
       lighting?: string;
       analysis?: unknown;
+      inputMeta?: InputPhotoMeta;
     };
     if (!imageUrl) {
       return NextResponse.json({ error: "imageUrl required" }, { status: 400 });
@@ -89,6 +117,7 @@ export async function POST(req: Request) {
     const editStyle = style ?? "turo";
     const editLighting = lighting ?? "sunset";
     const policy = getTeslaEditPolicy(parsedAnalysis);
+    const inputQuality = deriveInputQualityAssessment(parsedAnalysis, inputMeta);
 
     // Upload to fal storage first so fal.ai can reliably access the image (Supabase URLs may be blocked)
     const falImageUrl = await uploadToFalStorage(imageUrl);
@@ -127,6 +156,7 @@ export async function POST(req: Request) {
             sameCustomizationScore: 1,
             customizationDiffs: ["QA skipped to avoid request timeout"],
             backgroundMatchScore: 0.5,
+            lightingMatchScore: 0.5,
             artifactFlags: ["qa_skipped_timeout_guard"],
             decision: "pass_with_warning" as const,
             reason: "Image generated successfully. QA skipped because processing took too long.",
@@ -146,6 +176,12 @@ export async function POST(req: Request) {
     };
 
     const output = await runEdit(false);
+    const outputQuality = deriveOutputQualityAssessment({
+      qa: output.qa,
+      requestedBackground: editBackground,
+      requestedLighting: editLighting,
+      allowBackgroundSwap: policy.allowBackgroundSwap,
+    });
 
     if (output.qa.decision === "fail") {
       return NextResponse.json(
@@ -153,6 +189,10 @@ export async function POST(req: Request) {
           error: output.qa.reason,
           qa: output.qa,
           url: output.url,
+          policy,
+          inputQuality,
+          outputQuality,
+          betterThanInput: outputQuality.score > inputQuality.score,
         },
         { status: 422 }
       );
@@ -165,12 +205,46 @@ export async function POST(req: Request) {
           error: `${output.qa.reason} ${finalQaBlockReason}`.trim(),
           qa: output.qa,
           url: output.url,
+          policy,
+          inputQuality,
+          outputQuality,
+          betterThanInput: outputQuality.score > inputQuality.score,
         },
         { status: 422 }
       );
     }
 
-    return NextResponse.json({ url: output.url, qa: output.qa, policy });
+    const improvementBlock = getImprovementBlock({
+      inputScore: inputQuality.score,
+      outputScore: outputQuality.score,
+      inputIsStrong: inputQuality.isStrong,
+      skipComparison:
+        output.qa.artifactFlags.includes("qa_skipped_timeout_guard") ||
+        output.qa.artifactFlags.includes("qa_error"),
+    });
+    if (improvementBlock) {
+      return NextResponse.json(
+        {
+          error: improvementBlock,
+          qa: output.qa,
+          url: output.url,
+          policy,
+          inputQuality,
+          outputQuality,
+          betterThanInput: false,
+        },
+        { status: 422 }
+      );
+    }
+
+    return NextResponse.json({
+      url: output.url,
+      qa: output.qa,
+      policy,
+      inputQuality,
+      outputQuality,
+      betterThanInput: true,
+    });
   } catch (err) {
     console.error("Enhance error:", err);
 

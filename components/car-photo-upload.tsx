@@ -25,10 +25,14 @@ import {
 } from "lucide-react";
 import {
   buildPreserveSummary,
+  deriveInputQualityAssessment,
+  type InputQualityAssessment,
   getPrimaryPhotoAnalysis,
   type PhotoAnalysis,
   type PhotoQa,
 } from "@/lib/photo-analysis";
+import type { EditPolicy } from "@/lib/brand-policies";
+import type { OutputQualityAssessment } from "@/lib/output-qa";
 import { cn } from "@/lib/utils";
 
 const TURO_MIN_PHOTOS = 12;
@@ -93,6 +97,10 @@ type UploadedPhoto = {
   warnings?: string[];
   analysis?: PhotoAnalysis;
   qa?: PhotoQa;
+  inputQuality?: InputQualityAssessment;
+  outputQuality?: OutputQualityAssessment;
+  policy?: EditPolicy;
+  betterThanInput?: boolean;
   error?: string;
 };
 
@@ -136,7 +144,7 @@ export function CarPhotoUpload() {
   const [detectingCar, setDetectingCar] = useState(false);
   const [background, setBackground] = useState("miami_beach");
   const [lighting, setLighting] = useState("sunset");
-  const [style, setStyle] = useState("turo");
+  const style = "turo";
   const [uploading, setUploading] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -159,6 +167,27 @@ export function CarPhotoUpload() {
   );
   const detectedCar = primaryAnalysis?.carLabel ?? null;
   const preserveSummary = buildPreserveSummary(primaryAnalysis);
+  const getInputQuality = useCallback(
+    (photo: UploadedPhoto) =>
+      photo.inputQuality ??
+      deriveInputQualityAssessment(photo.analysis, {
+        width: photo.width,
+        height: photo.height,
+        warnings: photo.warnings,
+      }),
+    []
+  );
+  const strongInputCount = useMemo(
+    () => photos.filter((photo) => getInputQuality(photo).isStrong).length,
+    [getInputQuality, photos]
+  );
+  const backgroundBlockedCount = useMemo(
+    () =>
+      background === "none"
+        ? 0
+        : photos.filter((photo) => photo.policy && !photo.policy.allowBackgroundSwap).length,
+    [background, photos]
+  );
 
   const userName = exportName.trim() || user?.firstName || "user";
   const filePrefix =
@@ -214,6 +243,8 @@ export function CarPhotoUpload() {
   const buildPhotosJson = useCallback(
     (items: UploadedPhoto[]) =>
       items.map((photo) => ({
+        input_quality: getInputQuality(photo),
+        output_quality: photo.outputQuality ?? null,
         original_url: photo.url,
         enhanced_url: photo.enhanced ?? null,
         shot_id: photo.shotId,
@@ -222,6 +253,8 @@ export function CarPhotoUpload() {
         warnings: photo.warnings ?? [],
         analysis: photo.analysis ?? null,
         qa: photo.qa ?? null,
+        policy: photo.policy ?? null,
+        better_than_input: photo.betterThanInput ?? null,
         error: photo.error ?? null,
         status: derivePhotoStatus(photo),
         inputs: {
@@ -230,7 +263,7 @@ export function CarPhotoUpload() {
           style,
         },
       })),
-    [background, derivePhotoStatus, lighting, style]
+    [background, derivePhotoStatus, getInputQuality, lighting, style]
   );
 
   const persistPhotoSet = useCallback(
@@ -311,16 +344,37 @@ export function CarPhotoUpload() {
           style,
           lighting,
           analysis: photo.analysis ?? primaryAnalysis,
+          inputMeta: {
+            width: photo.width,
+            height: photo.height,
+            warnings: photo.warnings ?? [],
+          },
         }),
       });
-      const data = await readJsonResponse<{ error?: string; url?: string; qa?: PhotoQa }>(res);
+      const data = await readJsonResponse<{
+        error?: string;
+        url?: string;
+        qa?: PhotoQa;
+        inputQuality?: InputQualityAssessment;
+        outputQuality?: OutputQualityAssessment;
+        policy?: EditPolicy;
+        betterThanInput?: boolean;
+      }>(res);
       if (!res.ok) {
         const error = new Error(data.error || "Error") as Error & {
           partialUrl?: string;
           partialQa?: PhotoQa;
+          inputQuality?: InputQualityAssessment;
+          outputQuality?: OutputQualityAssessment;
+          policy?: EditPolicy;
+          betterThanInput?: boolean;
         };
         error.partialUrl = data.url;
         error.partialQa = data.qa;
+        error.inputQuality = data.inputQuality;
+        error.outputQuality = data.outputQuality;
+        error.policy = data.policy;
+        error.betterThanInput = data.betterThanInput;
         throw error;
       }
       if (!data.url) throw new Error("The edit finished but no image URL came back.");
@@ -420,7 +474,15 @@ export function CarPhotoUpload() {
                 setPhotos((prev) =>
                   prev.map((photo) =>
                     analysisByUrl.has(photo.url)
-                      ? { ...photo, analysis: analysisByUrl.get(photo.url) }
+                      ? {
+                          ...photo,
+                          analysis: analysisByUrl.get(photo.url),
+                          inputQuality: deriveInputQualityAssessment(analysisByUrl.get(photo.url), {
+                            width: photo.width,
+                            height: photo.height,
+                            warnings: photo.warnings,
+                          }),
+                        }
                       : photo
                   )
                 );
@@ -467,6 +529,10 @@ export function CarPhotoUpload() {
         ...photo,
         enhanced: data.url,
         qa: data.qa,
+        inputQuality: data.inputQuality ?? photo.inputQuality,
+        outputQuality: data.outputQuality,
+        policy: data.policy,
+        betterThanInput: data.betterThanInput,
         queued: false,
         pending: false,
         error: undefined,
@@ -475,10 +541,30 @@ export function CarPhotoUpload() {
     } catch (e) {
       const partialUrl = e instanceof Error && "partialUrl" in e ? (e as Error & { partialUrl?: string }).partialUrl : undefined;
       const partialQa = e instanceof Error && "partialQa" in e ? (e as Error & { partialQa?: PhotoQa }).partialQa : undefined;
+      const inputQuality =
+        e instanceof Error && "inputQuality" in e
+          ? (e as Error & { inputQuality?: InputQualityAssessment }).inputQuality
+          : undefined;
+      const outputQuality =
+        e instanceof Error && "outputQuality" in e
+          ? (e as Error & { outputQuality?: OutputQualityAssessment }).outputQuality
+          : undefined;
+      const policy =
+        e instanceof Error && "policy" in e
+          ? (e as Error & { policy?: EditPolicy }).policy
+          : undefined;
+      const betterThanInput =
+        e instanceof Error && "betterThanInput" in e
+          ? (e as Error & { betterThanInput?: boolean }).betterThanInput
+          : undefined;
       const failedPhotos = updatePhotoAt(i, (photo) => ({
         ...photo,
         enhanced: partialUrl ?? photo.enhanced,
         qa: partialQa ?? photo.qa,
+        inputQuality: inputQuality ?? photo.inputQuality,
+        outputQuality: outputQuality ?? photo.outputQuality,
+        policy: policy ?? photo.policy,
+        betterThanInput,
         queued: false,
         pending: false,
         error: e instanceof Error ? e.message : `Photo ${i + 1} failed. Try again.`,
@@ -530,6 +616,10 @@ export function CarPhotoUpload() {
             ...photo,
             enhanced: data.url,
             qa: data.qa,
+            inputQuality: data.inputQuality ?? photo.inputQuality,
+            outputQuality: data.outputQuality,
+            policy: data.policy,
+            betterThanInput: data.betterThanInput,
             queued: false,
             pending: false,
             error: undefined,
@@ -544,10 +634,30 @@ export function CarPhotoUpload() {
             workerError instanceof Error && "partialQa" in workerError
               ? (workerError as Error & { partialQa?: PhotoQa }).partialQa
               : undefined;
+          const inputQuality =
+            workerError instanceof Error && "inputQuality" in workerError
+              ? (workerError as Error & { inputQuality?: InputQualityAssessment }).inputQuality
+              : undefined;
+          const outputQuality =
+            workerError instanceof Error && "outputQuality" in workerError
+              ? (workerError as Error & { outputQuality?: OutputQualityAssessment }).outputQuality
+              : undefined;
+          const policy =
+            workerError instanceof Error && "policy" in workerError
+              ? (workerError as Error & { policy?: EditPolicy }).policy
+              : undefined;
+          const betterThanInput =
+            workerError instanceof Error && "betterThanInput" in workerError
+              ? (workerError as Error & { betterThanInput?: boolean }).betterThanInput
+              : undefined;
           const failedPhotos = updatePhotoAt(index, (photo) => ({
             ...photo,
             enhanced: partialUrl ?? photo.enhanced,
             qa: partialQa ?? photo.qa,
+            inputQuality: inputQuality ?? photo.inputQuality,
+            outputQuality: outputQuality ?? photo.outputQuality,
+            policy: policy ?? photo.policy,
+            betterThanInput,
             queued: false,
             pending: false,
             error:
@@ -704,6 +814,16 @@ export function CarPhotoUpload() {
               {preserveSummary.length > 0 && (
                 <p className="text-muted-foreground">
                   Preserve: {preserveSummary.join(", ")}
+                </p>
+              )}
+              {strongInputCount > 0 && (
+                <p className="text-amber-700">
+                  {strongInputCount} photo{strongInputCount > 1 ? "s are" : " is"} already scoring 90+ for Turo, so improvements may be limited.
+                </p>
+              )}
+              {backgroundBlockedCount > 0 && (
+                <p className="text-amber-700">
+                  {backgroundBlockedCount} result{backgroundBlockedCount > 1 ? "s" : ""} fell back to cleanup-only because the crop or identity was too risky for a safe background swap.
                 </p>
               )}
             </>
@@ -947,6 +1067,34 @@ export function CarPhotoUpload() {
                         : "→ " + TURO_OUT_WIDTH + "×" + TURO_OUT_HEIGHT}
                       {photo.warnings?.length ? " · ⚠" : ""}
                     </p>
+                    <p className="text-[10px] text-muted-foreground">
+                      Input score: {getInputQuality(photo).score}/100
+                    </p>
+                    {photo.outputQuality && (
+                      <p
+                        className={cn(
+                          "text-[10px]",
+                          photo.betterThanInput === false ? "text-amber-700" : "text-muted-foreground"
+                        )}
+                      >
+                        Output score: {photo.outputQuality.score}/100
+                      </p>
+                    )}
+                    {getInputQuality(photo).isStrong && (
+                      <p className="text-[10px] text-amber-700">
+                        Strong upload: this photo is already near the practical quality ceiling.
+                      </p>
+                    )}
+                    {photo.policy && (
+                      <p
+                        className={cn(
+                          "text-[10px]",
+                          photo.policy.allowBackgroundSwap ? "text-muted-foreground" : "text-amber-700"
+                        )}
+                      >
+                        Policy: {photo.policy.allowBackgroundSwap ? "background swap applied" : "cleanup only"}.
+                      </p>
+                    )}
                     {photo.qa && (
                       <p
                         className={cn(
@@ -961,6 +1109,21 @@ export function CarPhotoUpload() {
                         )}
                       >
                         QA: {photo.qa.decision.replaceAll("_", " ")}
+                      </p>
+                    )}
+                    {photo.outputQuality && (
+                      <p
+                        className={cn(
+                          "text-[10px]",
+                          photo.outputQuality.backgroundRequestMet && photo.outputQuality.lightingRequestMet
+                            ? "text-muted-foreground"
+                            : "text-amber-700"
+                        )}
+                      >
+                        Scene request:{" "}
+                        {photo.outputQuality.backgroundRequestMet ? "background ok" : "background weak"}
+                        {" · "}
+                        {photo.outputQuality.lightingRequestMet ? "lighting ok" : "lighting weak"}
                       </p>
                     )}
                     {photo.error && (

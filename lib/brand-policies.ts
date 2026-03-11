@@ -86,11 +86,11 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
   const criticalCustomizations = hasFeatureSeverity(analysis, "critical");
   const interiorShot =
     analysis.photoType !== "exterior" || analysis.viewAngle === "interior";
-  const lowConfidence = analysis.identityConfidence < 0.72;
-  const lowEditability = analysis.editabilityScore < 0.6;
-  const highRiskPhoto = preservationRisk === "high";
+  const identityUnknown = analysis.identityConfidence < 0.45;
+  const unrecoverableCrop =
+    analysis.cropState === "occluded" || analysis.cropState === "partial_cutoff";
 
-  if (!teslaKnown || interiorShot || lowConfidence || lowEditability || highRiskPhoto) {
+  if (!teslaKnown || interiorShot || identityUnknown || unrecoverableCrop) {
     return {
       brandFamily: "tesla",
       mode: "cleanup_only",
@@ -103,11 +103,9 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
         ? "Vehicle identity not confident enough"
         : interiorShot
           ? "Interior or non-exterior shot"
-          : lowConfidence
-            ? "Identity confidence too low"
-            : highRiskPhoto
-              ? "Photo is high risk for identity-preserving background swap"
-            : "Photo is risky for background swap",
+          : identityUnknown
+            ? "Identity confidence too low for safe replacement"
+            : "Vehicle crop or occlusion is too severe for safe replacement",
     };
   }
 
