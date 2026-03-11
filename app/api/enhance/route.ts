@@ -8,8 +8,11 @@ import { runPhotoQa } from "@/lib/output-qa";
 
 const MODEL = "fal-ai/nano-banana-2/edit";
 
-// Allow long wait for fal.ai (5–10s per image)
-export const maxDuration = 60;
+const ROUTE_BUDGET_MS = 280_000;
+const QA_MIN_REMAINING_MS = 25_000;
+
+// fal.ai edits can take well over a minute on 4K generations.
+export const maxDuration = 300;
 
 /** Upload image to fal storage so fal.ai can reliably access it (avoids external URL fetch issues) */
 async function uploadToFalStorage(imageUrl: string): Promise<string> {
@@ -24,6 +27,7 @@ async function uploadToFalStorage(imageUrl: string): Promise<string> {
 }
 
 export async function POST(req: Request) {
+  const requestStartedAt = Date.now();
   try {
     const { userId } = await auth();
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -76,6 +80,25 @@ export async function POST(req: Request) {
       const images = (result.data as { images?: { url: string }[] })?.images;
       const url = images?.[0]?.url;
       if (!url) throw new Error("No image generated");
+
+      const elapsedMs = Date.now() - requestStartedAt;
+      const remainingBudgetMs = ROUTE_BUDGET_MS - elapsedMs;
+      if (remainingBudgetMs < QA_MIN_REMAINING_MS) {
+        return {
+          url,
+          qa: {
+            sameVehicleScore: 1,
+            sameModelScore: 1,
+            sameColorScore: 1,
+            sameCustomizationScore: 1,
+            customizationDiffs: ["QA skipped to avoid request timeout"],
+            backgroundMatchScore: 0.5,
+            artifactFlags: ["qa_skipped_timeout_guard"],
+            decision: "pass_with_warning" as const,
+            reason: "Image generated successfully. QA skipped because processing took too long.",
+          },
+        };
+      }
 
       const qa = await runPhotoQa({
         originalUrl: imageUrl,

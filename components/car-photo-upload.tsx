@@ -94,6 +94,27 @@ type UploadedPhoto = {
   error?: string;
 };
 
+async function readJsonResponse<T>(res: Response): Promise<T> {
+  const text = await res.text();
+  if (!text) return {} as T;
+
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    const plainText = text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+
+    if (
+      plainText.includes("An error occurred") ||
+      plainText.toLowerCase().includes("function invocation") ||
+      plainText.toLowerCase().includes("timed out")
+    ) {
+      throw new Error("The edit finished too slowly and the server timed out. Try again.");
+    }
+
+    throw new Error(plainText || `Unexpected server response (${res.status})`);
+  }
+}
+
 function validateImage(
   width: number,
   height: number
@@ -270,8 +291,9 @@ export function CarPhotoUpload() {
           analysis: photos[i].analysis ?? primaryAnalysis,
         }),
       });
-      const data = await res.json();
+      const data = await readJsonResponse<{ error?: string; url?: string; qa?: PhotoQa }>(res);
       if (!res.ok) throw new Error(data.error || "Error");
+      if (!data.url) throw new Error("The edit finished but no image URL came back.");
       updated[i] = {
         ...updated[i],
         enhanced: data.url,
@@ -319,8 +341,9 @@ export function CarPhotoUpload() {
             analysis: p.analysis ?? primaryAnalysis,
           }),
         }).then(async (res) => {
-          const data = await res.json();
+          const data = await readJsonResponse<{ error?: string; url?: string; qa?: PhotoQa }>(res);
           if (!res.ok) throw new Error(data.error || "Error");
+          if (!data.url) throw new Error("The edit finished but no image URL came back.");
           return { index: p.index, url: data.url, qa: data.qa as PhotoQa | undefined };
         })
       )
