@@ -613,16 +613,8 @@ export function CarPhotoUpload() {
   };
 
   const hasAnyEnhanced = photos.some((p) => p.enhanced);
-  const allDone =
-    photos.length > 0 &&
-    photos.every(
-      (photo) =>
-        !photo.pending &&
-        !photo.queued &&
-        photo.qa?.decision !== "retry" &&
-        photo.qa?.decision !== "fail" &&
-        (!photo.error || Boolean(photo.enhanced))
-    );
+  const remainingToProcess = getPhotosToProcess(photos).length;
+  const allDone = photos.length > 0 && remainingToProcess === 0;
   const needsMore = photos.length > 0 && photos.length < TURO_MIN_PHOTOS;
   const blockedQaCount = photos.filter(
     (photo) => photo.qa?.decision === "fail" || photo.qa?.decision === "retry"
