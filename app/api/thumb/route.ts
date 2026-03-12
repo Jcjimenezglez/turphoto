@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
       .avif({ quality: 60, effort: 1 })
       .toBuffer();
 
-    return new NextResponse(avif, {
+    return new NextResponse(new Uint8Array(avif), {
       headers: {
         "Content-Type": "image/avif",
         "Cache-Control": "public, max-age=86400, s-maxage=86400",
