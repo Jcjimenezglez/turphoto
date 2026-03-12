@@ -4,7 +4,6 @@ import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Upload,
@@ -14,14 +13,9 @@ import {
   Check,
   Download,
   ChevronRight,
+  ChevronLeft,
   Camera,
   Sparkles,
-  DollarSign,
-  Clock,
-  Zap,
-  Sun,
-  SunMoon,
-  Lamp,
 } from "lucide-react";
 import {
   buildPreserveSummary,
@@ -62,31 +56,23 @@ const TURO_SHOTS = [
   "hero5",
 ];
 
-// Miami FL - visual cards (gradient placeholders; add photos to /public/miami-locations/)
-const BACKGROUND_OPTIONS = [
-  { id: "none", label: "Keep same", desc: "Just improve", gradient: "from-slate-500 to-slate-600", icon: "📷" },
-  { id: "south_beach", label: "South Beach", desc: "Art Deco, Ocean Dr", gradient: "from-pink-400 via-rose-300 to-amber-200", icon: "🏛️" },
-  { id: "rickenbacker", label: "Rickenbacker", desc: "Skyline, water", gradient: "from-sky-500 to-blue-600", icon: "🌉" },
-  { id: "brickell", label: "Brickell", desc: "Downtown towers", gradient: "from-indigo-600 to-slate-700", icon: "🏙️" },
-  { id: "venetian", label: "Venetian", desc: "Waterfront", gradient: "from-cyan-400 to-teal-600", icon: "🌊" },
-  { id: "old_cutler", label: "Old Cutler", desc: "Banyan trees", gradient: "from-emerald-600 to-green-800", icon: "🌳" },
-  { id: "miami_beach", label: "Miami Beach", desc: "Palms, ocean", gradient: "from-amber-400 via-orange-300 to-rose-300", icon: "☀️" },
-  { id: "studio", label: "Studio", desc: "White, clean", gradient: "from-neutral-200 to-neutral-300", icon: "⬜" },
-];
-
-const LIGHTING_OPTIONS = [
-  { id: "sunset", label: "Sunset", icon: Sun },
-  { id: "daytime", label: "Day", icon: Sun },
-  { id: "studio", label: "Studio", icon: Lamp },
-];
-
-const STEPS = [
-  { id: "upload", label: "Upload", icon: Upload },
-  { id: "place", label: "Place", icon: MapPin },
-  { id: "light", label: "Light", icon: SunMoon },
-  { id: "make", label: "Make pro", icon: Sparkles },
-  { id: "download", label: "Download", icon: Download },
-];
+import {
+  BACKGROUND_OPTIONS,
+  LIGHTING_OPTIONS,
+  STYLE_OPTIONS,
+} from "@/lib/create-options";
+import {
+  StepDots,
+  StepUpload,
+  StepBackground,
+  StepLighting,
+  StepStyle,
+  StepMake,
+  StepResults,
+  getStepIndex,
+  getStepFromIndex,
+  type WizardStep,
+} from "@/components/create-wizard";
 
 type UploadedPhoto = {
   url: string;
@@ -149,7 +135,8 @@ export function CarPhotoUpload() {
   const [detectingCar, setDetectingCar] = useState(false);
   const [background, setBackground] = useState("miami_beach");
   const [lighting, setLighting] = useState("sunset");
-  const style = "turo";
+  const [style, setStyle] = useState("turo");
+  const [currentStep, setCurrentStep] = useState<WizardStep>("upload");
   const [uploading, setUploading] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -167,6 +154,10 @@ export function CarPhotoUpload() {
   useEffect(() => {
     photosRef.current = photos;
   }, [photos]);
+
+  useEffect(() => {
+    if (photos.length > 0 && currentStep === "upload") setCurrentStep("background" as WizardStep);
+  }, [photos.length, currentStep]);
 
   const primaryAnalysis = useMemo(
     () => getPrimaryPhotoAnalysis(photos.map((photo) => photo.analysis)),
@@ -871,213 +862,116 @@ export function CarPhotoUpload() {
   const hasAnyEnhanced = photos.some((p) => p.enhanced);
   const remainingToProcess = getPhotosToProcess(photos).length;
   const allDone = photos.length > 0 && remainingToProcess === 0;
-  const needsMore = photos.length > 0 && photos.length < TURO_MIN_PHOTOS;
   const readyToDownload = photos.filter((photo) => photo.enhanced).length;
   const comparePhoto =
     compareIndex !== null && photos[compareIndex]?.enhanced ? photos[compareIndex] : null;
 
+  const stepIdx = getStepIndex(currentStep);
+  const canGoBack = stepIdx > 0;
+  const canGoNext =
+    (currentStep === "upload" && photos.length > 0) ||
+    (currentStep === "background" || currentStep === "light" || currentStep === "style") ||
+    (currentStep === "make" && photos.length > 0) ||
+    currentStep === "results";
+  const goBack = () => setCurrentStep(getStepFromIndex(stepIdx - 1));
+  const goNext = () => {
+    if (currentStep === "make" && hasAnyEnhanced) setCurrentStep("results");
+    else setCurrentStep(getStepFromIndex(stepIdx + 1));
+  };
+
   return (
     <div className="flex flex-1 flex-col min-h-0">
-      <div className="px-4 py-4 sm:px-6 border-b border-border/60 space-y-3">
-        <h1 className="text-lg font-semibold flex items-center gap-2">
-          <Camera className="h-5 w-5" />
-          Make your car photos pro
-        </h1>
-        {/* Step indicator */}
-        <div className="flex items-center justify-center gap-1 sm:gap-2 flex-wrap">
-          {STEPS.map((s, i) => {
-            const Icon = s.icon;
-            const active = photos.length > 0
-              ? (s.id === "upload" && true) ||
-                (s.id === "place" && photos.length > 0) ||
-                (s.id === "light" && photos.length > 0) ||
-                (s.id === "make" && photos.length > 0) ||
-                (s.id === "download" && hasAnyEnhanced)
-              : s.id === "upload";
-            return (
-              <div key={s.id} className="flex items-center gap-1">
-                <div
-                  className={cn(
-                    "flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium transition-colors",
-                    active ? "bg-foreground text-background" : "bg-muted/60 text-muted-foreground"
-                  )}
-                >
-                  <Icon className="h-3 w-3" />
-                  {s.label}
-                </div>
-                {i < STEPS.length - 1 && <ChevronRight className="h-3 w-3 text-muted-foreground/50" />}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Requirements - always visible */}
-        <div className="rounded-lg bg-muted/60 p-3 text-xs space-y-1">
-          <p className="font-medium text-foreground">Turo needs:</p>
-          <p className="text-muted-foreground">
-            Min {TURO_MIN_PHOTOS} photos · Horizontal · We deliver {TURO_OUT_WIDTH}×{TURO_OUT_HEIGHT} · JPEG
-          </p>
-          {photos.length > 0 && (
-            <>
-              <p className="text-muted-foreground">
-                You have {photos.length}. {needsMore ? `Add ${TURO_MIN_PHOTOS - photos.length} more for a full set.` : "Good."}
-              </p>
-              {(detectingCar || detectedCar) && (
-                <p className="text-muted-foreground">
-                  {detectingCar ? "Identifying vehicle…" : `Vehicle: ${detectedCar}`}
-                </p>
-              )}
-              {preserveSummary.length > 0 && (
-                <p className="text-muted-foreground">
-                  Preserve: {preserveSummary.join(", ")}
-                </p>
-              )}
-            </>
+      {/* Wizard header - minimal */}
+      <div className="px-4 py-3 sm:px-6 border-b border-border/60 flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex items-center gap-2 min-h-[44px]">
+          {canGoBack && (
+            <button
+              type="button"
+              onClick={goBack}
+              className="p-2 -ml-2 rounded-lg hover:bg-muted touch-manipulation"
+              aria-label="Back"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
           )}
+          <h1 className="text-base font-semibold flex items-center gap-2">
+            <Camera className="h-4 w-4" />
+            Make your photos pro
+          </h1>
         </div>
-
-        {/* Savings - always visible */}
-        <div className="flex flex-wrap gap-4 text-xs">
-          <span className="flex items-center gap-1.5 text-muted-foreground">
-            <DollarSign className="h-3.5 w-3.5" />
-            vs photographer: save $150–300
-          </span>
-          <span className="flex items-center gap-1.5 text-muted-foreground">
-            <Clock className="h-3.5 w-3.5" />
-            vs photographer: save 2–3 hours
-          </span>
-          <span className="flex items-center gap-1.5 text-muted-foreground">
-            <Zap className="h-3.5 w-3.5" />
-            No scheduling, no reshoots
-          </span>
-        </div>
+        <StepDots
+          currentStep={currentStep}
+          totalPhotos={photos.length}
+          hasAnyEnhanced={hasAnyEnhanced}
+        />
+        {canGoNext && currentStep !== "results" && (
+          <button
+            type="button"
+            onClick={goNext}
+            className="flex items-center gap-1 rounded-xl px-4 py-2 text-sm font-medium bg-foreground text-background hover:opacity-90 touch-manipulation min-h-[44px]"
+          >
+            Next
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        )}
       </div>
 
       <div className="flex-1 overflow-y-auto scrollbar-hide p-4 sm:p-6 space-y-6">
-        {/* Upload */}
-        <section
-          onDrop={(e) => {
-            e.preventDefault();
-            handleDrop(e.dataTransfer.files);
-          }}
-          onDragOver={(e) => e.preventDefault()}
-          className={cn(
-            "rounded-2xl border-2 border-dashed transition-colors",
-            "border-muted-foreground/30 hover:border-muted-foreground/50",
-            "bg-muted/30 p-8 flex flex-col items-center justify-center gap-3 min-h-[140px]",
-            uploading && "opacity-60 pointer-events-none"
-          )}
-        >
-          {uploading ? (
-            <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
-          ) : (
-            <Upload className="h-10 w-10 text-muted-foreground" />
-          )}
-          <p className="text-sm font-medium text-foreground">
-            {uploading ? "Adding..." : "Drop photos here or click"}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Horizontal · 1–17 photos
-          </p>
-          <div>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/avif,.jpg,.jpeg,.png,.webp,.avif"
-              multiple
-              className="sr-only"
-              onChange={(e) => {
-                const files = e.target.files;
-                if (files?.length) {
-                  handleDrop(files);
-                }
-                // Delay reset to avoid macOS/Chrome quirk where dialog reopens
-                setTimeout(() => {
-                  e.target.value = "";
-                }, 100);
-              }}
-            />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-2 rounded-xl border-2 border-border bg-background px-6 py-4 text-base font-medium hover:bg-muted transition-colors cursor-pointer min-h-[52px]"
-            >
-              <ImageIcon className="h-5 w-5" />
-              Pick photos
-            </button>
-          </div>
-        </section>
-
         {error && (
           <p className="text-sm text-destructive rounded-lg bg-destructive/10 px-4 py-2">
             {error}
           </p>
         )}
 
-        {/* Miami locations - visual cards */}
-        {photos.length > 0 && (
-          <section>
-            <h2 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-              <MapPin className="h-4 w-4" />
-              Pick Miami background
-            </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {BACKGROUND_OPTIONS.map((p) => (
-                <button
-                  key={p.id}
-                  onClick={() => setBackground(p.id)}
-                  className={cn(
-                    "rounded-xl border-2 overflow-hidden transition-all text-left min-h-[80px]",
-                    "flex flex-col justify-end p-3 bg-gradient-to-br",
-                    p.gradient,
-                    background === p.id
-                      ? "border-foreground ring-2 ring-foreground/30"
-                      : "border-border hover:border-muted-foreground/50",
-                    p.id === "none" || p.id === "studio"
-                      ? "text-foreground"
-                      : "text-white [&_span:last-child]:text-white/90"
-                  )}
-                >
-                  <span className="text-2xl mb-1">{p.icon}</span>
-                  <span className="block font-semibold text-sm">{p.label}</span>
-                  <span className="text-[11px]">{p.desc}</span>
-                </button>
-              ))}
-            </div>
-          </section>
+        {/* Step content - one at a time */}
+        {currentStep === "upload" && (
+          <StepUpload
+            onDrop={handleDrop}
+            onPickClick={() => fileInputRef.current?.click()}
+            uploading={uploading}
+            fileInputRef={fileInputRef}
+          />
+        )}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/avif,.jpg,.jpeg,.png,.webp,.avif"
+          multiple
+          className="sr-only"
+          aria-hidden
+          onChange={(e) => {
+            const files = e.target.files;
+            if (files?.length) handleDrop(files);
+            setTimeout(() => { e.target.value = ""; }, 100);
+          }}
+        />
+
+        {currentStep === "background" && photos.length > 0 && (
+          <StepBackground
+            options={BACKGROUND_OPTIONS}
+            selected={background}
+            onSelect={setBackground}
+          />
         )}
 
-        {/* Lighting */}
-        {photos.length > 0 && (
-          <section>
-            <h2 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-              <SunMoon className="h-4 w-4" />
-              Lighting
-            </h2>
-            <div className="flex flex-wrap gap-3">
-              {LIGHTING_OPTIONS.map((p) => {
-                const Icon = p.icon;
-                return (
-                  <button
-                    key={p.id}
-                    onClick={() => setLighting(p.id)}
-                    className={cn(
-                      "flex items-center gap-2 rounded-xl border-2 px-5 py-4 text-sm font-medium transition-all min-h-[52px]",
-                      lighting === p.id
-                        ? "border-foreground bg-foreground text-background"
-                        : "border-border bg-muted/50 hover:bg-muted"
-                    )}
-                  >
-                    <Icon className="h-5 w-5" />
-                    {p.label}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
+        {currentStep === "light" && photos.length > 0 && (
+          <StepLighting
+            options={LIGHTING_OPTIONS}
+            selected={lighting}
+            onSelect={setLighting}
+          />
         )}
 
-        {/* Photo grid */}
+        {currentStep === "style" && photos.length > 0 && (
+          <StepStyle
+            options={STYLE_OPTIONS}
+            selected={style}
+            onSelect={setStyle}
+          />
+        )}
+
+        {(currentStep === "make" || currentStep === "results") && photos.length > 0 && (
+          <>
         {photos.length > 0 && (
           <section>
             <h2 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
@@ -1155,33 +1049,9 @@ export function CarPhotoUpload() {
                           {photo.analysis.make} {photo.analysis.modelLabel}
                         </span>
                       )}
-                      {photo.analysis?.viewAngle !== "unknown" && (
-                        <span className="rounded-full bg-background/70 px-2 py-0.5 text-[10px] text-muted-foreground">
-                          {photo.analysis?.viewAngle.replaceAll("_", " ")}
-                        </span>
-                      )}
-                      {photo.analysis?.customFeatures
-                        ?.filter((feature) => feature.severity !== "minor")
-                        .slice(0, 2)
-                        .map((feature) => (
-                          <span
-                            key={feature.tag}
-                            className="rounded-full bg-background/70 px-2 py-0.5 text-[10px] text-muted-foreground"
-                          >
-                            {feature.label}
-                          </span>
-                        ))}
                     </div>
-                    <p className="text-[10px] text-muted-foreground">
-                      {photo.width && photo.height
-                        ? `${photo.width}×${photo.height} input · preview ${PREVIEW_WIDTH}×${PREVIEW_HEIGHT} · download ${TURO_OUT_WIDTH}×${TURO_OUT_HEIGHT}`
-                        : `Preview ${PREVIEW_WIDTH}×${PREVIEW_HEIGHT} · download ${TURO_OUT_WIDTH}×${TURO_OUT_HEIGHT}`}
-                      {photo.warnings?.length ? " · ⚠" : ""}
-                    </p>
-                    {photo.falStatus && (
-                      <p className="text-[10px] text-muted-foreground">
-                        Fal job: {photo.falStatus.toLowerCase().replaceAll("_", " ")}
-                      </p>
+                    {photo.qaPending && (
+                      <p className="text-[10px] text-muted-foreground">Reviewing…</p>
                     )}
                     {photo.outputQuality && (
                       <p
@@ -1190,45 +1060,28 @@ export function CarPhotoUpload() {
                           photo.betterThanInput === false ? "text-amber-700" : "text-muted-foreground"
                         )}
                       >
-                        Turo quality check: {photo.outputQuality.score}/100 ({photo.outputQuality.label})
+                        {photo.outputQuality.score}/100
                       </p>
                     )}
-                    {photo.qa && (
-                      <p
-                        className={cn(
-                          "text-[10px] font-medium",
-                          photo.qa.decision === "pass"
-                            ? "text-emerald-600"
-                            : photo.qa.decision === "pass_with_warning"
-                              ? "text-amber-600"
-                              : photo.qa.decision === "retry"
-                                ? "text-sky-600"
-                                : "text-destructive"
-                        )}
-                      >
-                        QA: {photo.qa.decision.replaceAll("_", " ")}
-                      </p>
-                    )}
-                    {photo.qaPending && (
-                      <p className="text-[10px] text-muted-foreground">
-                        QA: reviewing output in background.
-                      </p>
-                    )}
-                    {photo.outputQuality && (
-                      <p
-                        className={cn(
-                          "text-[10px]",
-                          photo.outputQuality.backgroundRequestMet && photo.outputQuality.lightingRequestMet
-                            ? "text-muted-foreground"
-                            : "text-amber-700"
-                        )}
-                      >
-                        Scene request:{" "}
-                        {photo.outputQuality.backgroundRequestMet ? "background ok" : "background weak"}
-                        {" · "}
-                        {photo.outputQuality.lightingRequestMet ? "lighting ok" : "lighting weak"}
-                      </p>
-                    )}
+                    <div className="hidden md:block space-y-0.5">
+                      {photo.analysis?.viewAngle && photo.analysis.viewAngle !== "unknown" && (
+                        <span className="rounded-full bg-background/70 px-2 py-0.5 text-[10px] text-muted-foreground">
+                          {photo.analysis.viewAngle.replaceAll("_", " ")}
+                        </span>
+                      )}
+                      {photo.falStatus && (
+                        <p className="text-[10px] text-muted-foreground">
+                          Fal: {photo.falStatus.toLowerCase().replaceAll("_", " ")}
+                        </p>
+                      )}
+                      {photo.outputQuality && (
+                        <p className="text-[10px] text-muted-foreground">
+                          {photo.outputQuality.backgroundRequestMet ? "BG ok" : "BG weak"}
+                          {" · "}
+                          {photo.outputQuality.lightingRequestMet ? "light ok" : "light weak"}
+                        </p>
+                      )}
+                    </div>
                     {photo.error && (
                       <p className="text-[10px] text-destructive">
                         {photo.error}
@@ -1247,9 +1100,9 @@ export function CarPhotoUpload() {
                           event.stopPropagation();
                           void processOne(i);
                         }}
-                        className="text-[10px] font-medium text-foreground underline underline-offset-2"
+                        className="text-[10px] font-medium text-foreground underline underline-offset-2 touch-manipulation min-h-[32px]"
                       >
-                        Regenerate photo
+                        Regenerate
                       </button>
                     )}
                   </div>
@@ -1259,61 +1112,27 @@ export function CarPhotoUpload() {
           </section>
         )}
 
-        {/* Actions - one big Make pro CTA */}
-        {photos.length > 0 && (
-          <div className="flex flex-col sm:flex-row flex-wrap gap-4">
-            {!allDone && (
-              <Button
-                onClick={processAll}
-                disabled={processing}
-                className="gap-3 h-14 px-8 text-base font-semibold"
-                size="lg"
-              >
-                {processing ? (
-                  <Loader2 className="h-6 w-6 animate-spin" />
-                ) : (
-                  <Sparkles className="h-6 w-6" />
-                )}
-                {processing ? "Making your photos pro..." : "Make pro"}
-              </Button>
+            {currentStep === "make" && (
+              <StepMake
+                photoCount={photos.length}
+                onMakePro={processAll}
+                onViewResults={hasAnyEnhanced ? () => setCurrentStep("results") : undefined}
+                processing={processing}
+                allDone={allDone}
+                hasAnyEnhanced={hasAnyEnhanced}
+              />
             )}
-            {hasAnyEnhanced && (
-              <Button
-                onClick={downloadAll}
-                variant="outline"
-                className="gap-3 h-14 px-6 text-base font-medium"
-                size="lg"
-                disabled={downloading || readyToDownload === 0}
-              >
-                {downloading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Download className="h-4 w-4" />
-                )}
-                {downloading ? "Preparing..." : `Download ${TURO_OUT_WIDTH}×${TURO_OUT_HEIGHT} JPEG`}
-              </Button>
+            {currentStep === "results" && (
+              <StepResults
+                readyCount={readyToDownload}
+                onDownload={downloadAll}
+                onSave={saveSet}
+                onHistory={() => router.push("/history")}
+                downloading={downloading}
+                saving={saving}
+              />
             )}
-            <Button
-              variant={hasAnyEnhanced ? "default" : "outline"}
-              onClick={saveSet}
-              disabled={saving}
-              className="gap-2"
-              size="lg"
-            >
-              {saving ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Download className="h-4 w-4" />
-              )}
-              Save
-            </Button>
-            {hasAnyEnhanced && (
-              <Button variant="ghost" onClick={() => router.push("/history")} size="lg">
-                My sessions
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            )}
-          </div>
+          </>
         )}
       </div>
     </div>

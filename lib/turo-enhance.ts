@@ -17,22 +17,39 @@ export const SAME_CAR_PRIORITY =
 export const TURO_BASE_PROMPT =
   "Professional automotive photography. Vehicle centered, flat horizon, no wide-angle distortion, sharp focus, no grain, consistent color. Controlled reflections that match the original vehicle finish. Background free of distractions.";
 
-// Miami FL - real locations
+// Miami FL - real locations (base + sub-views)
 export const BACKGROUNDS: Record<string, string> = {
   none: "Keep the existing background. Only improve: remove noise, sharpen, warm color grading. Do not change the location.",
   south_beach: "South Beach Miami Art Deco, Ocean Drive, pastel historic buildings, palm trees. Iconic Miami.",
+  south_beach_ocean_drive: "South Beach Miami, Ocean Drive, Art Deco facades, pastel buildings, palm-lined street.",
+  south_beach_beachfront: "South Beach Miami, beachfront, ocean and sand, palm trees, coastal vibe.",
   rickenbacker: "Rickenbacker Causeway Miami, panoramic skyline over water, elevated bridge, Biscayne Bay.",
+  rickenbacker_skyline: "Rickenbacker Causeway, Miami skyline from bridge, water below, dramatic urban view.",
+  rickenbacker_water: "Rickenbacker area, calm water view, Biscayne Bay, Miami skyline in distance.",
   brickell: "Brickell Miami, modern high-rises, urban skyline, blue hour. Downtown Miami.",
+  brickell_skyline: "Brickell Miami, downtown towers, blue hour skyline, urban high-rises.",
+  brickell_street: "Brickell Miami, street level, modern buildings, urban downtown feel.",
   venetian: "Venetian Causeway Miami, waterfront estates, calm water views.",
+  venetian_waterfront: "Venetian Causeway, waterfront estate, calm water, luxury Miami feel.",
   old_cutler: "Old Cutler Road Miami, tunnel of ancient banyan trees, Coral Gables. Scenic nature.",
+  old_cutler_tunnel: "Old Cutler Road, tunnel of banyan trees, lush green canopy, Coral Gables.",
   miami_beach: "Miami Beach, palm trees, ocean, golden hour sunset. Classic tropical Florida.",
+  miami_beach_palms: "Miami Beach, palm trees, tropical ocean view, golden hour.",
+  miami_beach_boardwalk: "Miami Beach, boardwalk, palms, ocean, classic Florida coastal.",
   studio: "Professional studio white background, clean automotive product shot.",
+  studio_white: "Professional studio, white seamless background, clean automotive product shot.",
+  studio_grey: "Professional studio, grey seamless background, neutral automotive product shot.",
 };
 
-// Lighting presets - what a pro would choose
+// Lighting presets - pro automotive choices
 export const LIGHTING: Record<string, string> = {
   sunset: "Golden hour sunset lighting, warm orange and amber tones, soft long shadows, dramatic sky.",
   daytime: "Bright soft daylight, mild overcast feel, even exposure, no harsh shadows.",
+  golden_hour: "Golden hour warmth, post-sunrise or pre-sunset, soft directional light, flattering on cars.",
+  blue_hour: "Blue hour, cool urban twilight, before sunrise or after sunset, serene moody tones.",
+  overcast: "Overcast daylight, soft even shadows, minimal harsh contrast, diffused natural light.",
+  night: "Night city lighting, urban lights, illuminated buildings, dramatic night automotive shot.",
+  dawn: "Dawn lighting, soft morning light, subtle mist or haze, gentle sunrise tones.",
   studio: "Soft even studio lighting, no shadows, professional product shot look.",
 };
 
