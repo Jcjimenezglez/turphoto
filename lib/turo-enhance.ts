@@ -6,6 +6,43 @@
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
 import { buildPreserveSummary, type PhotoAnalysis } from "@/lib/photo-analysis";
 
+/** Pick best location per Turo: interiors → studio, exteriors → iconic Miami beach. */
+export function pickBestLocation(analysis?: { photoType?: string } | null): string {
+  if (!analysis) return "miami_beach";
+  const photoType = (analysis.photoType ?? "").toLowerCase();
+  const isInterior = ["interior", "dashboard", "trunk", "seats"].includes(photoType);
+  return isInterior ? "studio" : "miami_beach";
+}
+
+/** Decide if reflections should be reduced: only in critical cases when they obscure the car. */
+export function shouldReduceReflections(analysis?: { reflectionProfile?: string | null } | null): boolean {
+  if (!analysis?.reflectionProfile) return false;
+  const r = analysis.reflectionProfile.toLowerCase();
+  return /excessive|obscures|obscuring|blocks|overwhelming|unreadable|cannot see/i.test(r);
+}
+
+/** Pick best lighting per Turo: "sunrise, sunset, or total shade" + interiors → soft studio. */
+export function pickBestLighting(analysis?: { photoType?: string; reflectionProfile?: string | null; materialProfile?: string | null } | null): string {
+  if (!analysis) return "sunset";
+
+  const photoType = (analysis.photoType ?? "").toLowerCase();
+  const isInterior = ["interior", "dashboard", "trunk", "seats"].includes(photoType);
+
+  if (isInterior) return "studio";
+
+  const reflection = (analysis.reflectionProfile ?? "").toLowerCase();
+  const hasStrongReflections = /strong|busy|glare|ceiling|overhead|strip|skylight/i.test(reflection);
+
+  if (hasStrongReflections) return "overcast";
+
+  const material = (analysis.materialProfile ?? "").toLowerCase();
+  const isMatte = /matte|satin|flat/i.test(material);
+
+  if (isMatte) return "overcast";
+
+  return "sunset";
+}
+
 // Task: BACKGROUND REPLACEMENT ONLY. The car stays exactly as in the photo.
 export const TURO_PRESERVE =
   "TASK: Replace ONLY the background. The car in the photo must stay IDENTICAL. Do NOT replace, change, or swap the vehicle. Keep the exact same car—same make, model, body, color. Do not generate a Lucid, Mercedes, or any other brand. Only change the background and environment behind the car.";
@@ -36,6 +73,22 @@ export const BACKGROUNDS: Record<string, string> = {
   miami_beach: "Miami Beach, palm trees, ocean, golden hour sunset. Classic tropical Florida.",
   miami_beach_palms: "Miami Beach, palm trees, tropical ocean view, golden hour.",
   miami_beach_boardwalk: "Miami Beach, boardwalk, palms, ocean, classic Florida coastal.",
+  wynwood: "Wynwood Miami, colorful street art mural wall, urban graffiti backdrop. Iconic arts district.",
+  wynwood_mural: "Wynwood Miami, bold mural artwork, vibrant painted wall, street art background.",
+  key_biscayne: "Key Biscayne Miami, coastal road, palms, ocean view, Crandon Park vibe. Tropical island.",
+  key_biscayne_lighthouse: "Key Biscayne, Bill Baggs lighthouse area, ocean, historic tower, coastal road.",
+  coconut_grove: "Coconut Grove Miami, marina, sailboats, waterfront, tropical greenery. Laid-back luxury.",
+  coconut_grove_marina: "Coconut Grove, marina dock, boats, calm water, yacht club feel.",
+  macarthur: "MacArthur Causeway Miami, bridge over water, Miami skyline, Biscayne Bay. Urban causeway.",
+  macarthur_skyline: "MacArthur Causeway, panoramic skyline from bridge, water, downtown view.",
+  design_district: "Miami Design District, modern architecture, luxury boutiques, clean lines. Contemporary urban.",
+  little_havana: "Little Havana Miami, Calle Ocho, colorful Latin culture, palm trees, domino park vibe.",
+  bayside: "Bayside Miami, marina, downtown skyline across water, boats. Waterfront marketplace.",
+  museum_park: "Museum Park Miami, Pérez Art Museum area, modern waterfront, bay views. Cultural district.",
+  brickell_key: "Brickell Key Miami, island, water views, skyline from island, luxury condo backdrop.",
+  virginia_key: "Virginia Key Miami, beach road, dunes, ocean, natural coast. Quiet tropical.",
+  collins_ave: "Collins Avenue Miami Beach, palm-lined oceanfront boulevard, Art Deco hotels, classic Florida.",
+  downtown_miami: "Downtown Miami, government center, city hall area, urban towers. Different from Brickell.",
   studio: "Professional studio white background, clean automotive product shot.",
   studio_white: "Professional studio, white seamless background, clean automotive product shot.",
   studio_grey: "Professional studio, grey seamless background, neutral automotive product shot.",
@@ -44,7 +97,7 @@ export const BACKGROUNDS: Record<string, string> = {
 // Lighting presets - pro automotive choices
 export const LIGHTING: Record<string, string> = {
   sunset: "Golden hour sunset lighting, warm orange and amber tones, soft long shadows, dramatic sky.",
-  daytime: "Bright soft daylight, mild overcast feel, even exposure, no harsh shadows.",
+  daytime: "Bright midday sun, high in the sky, clear daylight, natural shadows underneath the car.",
   golden_hour: "Golden hour warmth, post-sunrise or pre-sunset, soft directional light, flattering on cars.",
   blue_hour: "Blue hour, cool urban twilight, before sunrise or after sunset, serene moody tones.",
   overcast: "Overcast daylight, soft even shadows, minimal harsh contrast, diffused natural light.",
@@ -196,8 +249,8 @@ function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requir
 
 export function buildEnhancePrompt(options: {
   background: string;
-  style: string;
   lighting?: string;
+  style?: string;
   analysis?: PhotoAnalysis | null;
   retryMode?: boolean;
 }): string {
@@ -208,11 +261,16 @@ export function buildEnhancePrompt(options: {
     ? `TASK: ${policy.allowBackgroundSwap ? "BACKGROUND REPLACEMENT" : "LIGHT CLEANUP"} ONLY. The car in this photo is a ${car}. Keep this EXACT vehicle—do NOT replace it with a Lucid, Mercedes, BMW, or any other car.`
     : TURO_PRESERVE;
   const bg = BACKGROUNDS[options.background] ?? BACKGROUNDS.miami_beach;
-  const style = STYLES[options.style] ?? STYLES.turo;
-  const lighting = options.lighting ? LIGHTING[options.lighting] ?? LIGHTING.sunset : LIGHTING.sunset;
+  const style = STYLES[options.style ?? "turo"] ?? STYLES.turo;
+  const lightingKey = options.lighting === "auto" ? pickBestLighting(options.analysis) : (options.lighting ?? "sunset");
+  const lighting = LIGHTING[lightingKey] ?? LIGHTING.sunset;
   const policyInstruction = policy.allowBackgroundSwap
     ? bg
     : "Keep the existing background. Only improve lighting, color, sharpness, and cleanup. Do not replace the environment.";
+  const reduceReflections = shouldReduceReflections(options.analysis);
+  const reflectionInstruction = reduceReflections
+    ? " Reduce reflections on the vehicle body and glass as if using a polarizing filter—cleaner paint, less glare, professional automotive product shot feel. Do not remove all reflections; keep subtle highlights that match the new environment."
+    : "";
   const customizations = preserveSummary.length
     ? ` Preserve these visible details exactly: ${preserveSummary.join(", ")}.`
     : "";
@@ -227,5 +285,5 @@ export function buildEnhancePrompt(options: {
     ? " Stricter retry: same car above all else. Preserve the exact body shape, stance, lights, wheels, trim, glass, badges, accessories, paint or wrap finish, sheen, texture, and all visible customizations. If uncertain, make fewer changes. If preserving the requested scene would drift the vehicle, keep the vehicle and weaken the scene edit."
     : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction} ${style}${photoTypeInstruction}${customizations}${finishInstruction}${riskInstruction}${retryInstruction}${endReminder}`;
+  return `${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${reflectionInstruction} ${style}${photoTypeInstruction}${customizations}${finishInstruction}${riskInstruction}${retryInstruction}${endReminder}`;
 }

@@ -29,8 +29,9 @@ function getQueueStatus(value: unknown) {
   return typeof status === "string" && status.trim() ? status : "IN_QUEUE";
 }
 
-/** Upload image to fal storage so fal.ai can reliably access it (avoids external URL fetch issues) */
-async function uploadToFalStorage(imageUrl: string): Promise<string> {
+/** Upload image to fal storage so fal.ai can reliably access it. Skip if already a fal.media URL. */
+async function resolveFalImageUrl(imageUrl: string): Promise<string> {
+  if (imageUrl.includes("fal.media")) return imageUrl;
   const res = await fetch(imageUrl, {
     headers: { "User-Agent": "TurPhoto/1.0" },
     signal: AbortSignal.timeout(15000),
@@ -57,7 +58,6 @@ export async function POST(req: Request) {
       action,
       imageUrl,
       background,
-      style,
       lighting,
       analysis,
       inputMeta,
@@ -66,7 +66,6 @@ export async function POST(req: Request) {
       action?: "submit" | "status";
       imageUrl: string;
       background?: string;
-      style?: string;
       lighting?: string;
       analysis?: unknown;
       inputMeta?: InputPhotoMeta;
@@ -111,14 +110,12 @@ export async function POST(req: Request) {
 
     const parsedAnalysis = analysis ? normalizePhotoAnalysis(analysis) : null;
     const editBackground = background ?? "miami_beach";
-    const editStyle = style ?? "turo";
     const editLighting = lighting ?? "sunset";
     const policy = getTeslaEditPolicy(parsedAnalysis);
     const inputQuality = deriveInputQualityAssessment(parsedAnalysis, inputMeta);
-    const falImageUrl = await uploadToFalStorage(imageUrl);
+    const falImageUrl = await resolveFalImageUrl(imageUrl);
     const prompt = buildEnhancePrompt({
       background: editBackground,
-      style: editStyle,
       lighting: editLighting,
       analysis: parsedAnalysis,
       retryMode: false,

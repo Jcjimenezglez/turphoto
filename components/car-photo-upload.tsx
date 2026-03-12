@@ -1,21 +1,13 @@
 "use client";
 
 import { useState, useCallback, useMemo, useRef, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
-import { BeforeAfterSlider } from "@/components/before-after-slider";
-import { Input } from "@/components/ui/input";
 import {
-  Upload,
-  Image as ImageIcon,
   Loader2,
-  MapPin,
-  Check,
-  Download,
-  ChevronRight,
-  ChevronLeft,
-  Camera,
-  Sparkles,
+  Plus,
+  Trash2,
+  ImagePlus,
 } from "lucide-react";
 import {
   buildPreserveSummary,
@@ -25,11 +17,16 @@ import {
   type PhotoAnalysis,
   type PhotoQa,
 } from "@/lib/photo-analysis";
+import { pickBestLighting, pickBestLocation } from "@/lib/turo-enhance";
 import type { EditPolicy } from "@/lib/brand-policies";
 import type { OutputQualityAssessment } from "@/lib/output-qa";
+import { useAddPhotos } from "@/contexts/add-photos-context";
+import { useToolHeader } from "@/contexts/tool-header-context";
 import { cn } from "@/lib/utils";
 
 const TURO_MIN_PHOTOS = 12;
+const MAX_PHOTOS = 15;
+const UPLOAD_BATCH_SIZE = 5;
 const PREVIEW_WIDTH = 2500;
 const PREVIEW_HEIGHT = 1500;
 const TURO_OUT_WIDTH = 5000;
@@ -57,22 +54,16 @@ const TURO_SHOTS = [
 ];
 
 import {
-  BACKGROUND_OPTIONS,
-  LIGHTING_OPTIONS,
-  STYLE_OPTIONS,
+  TURO_BACKGROUND_OPTIONS,
+  TURO_LIGHTING_OPTIONS,
 } from "@/lib/create-options";
 import {
-  StepDots,
-  StepUpload,
-  StepBackground,
-  StepLighting,
-  StepStyle,
+  LocationPickerTrigger,
+  LightingPickerTrigger,
   StepMake,
-  StepResults,
-  getStepIndex,
-  getStepFromIndex,
-  type WizardStep,
 } from "@/components/create-wizard";
+import { PhotoGuideTrigger } from "@/components/photo-guide-trigger";
+import { ResultsSection } from "@/components/results-section";
 
 type UploadedPhoto = {
   url: string;
@@ -80,6 +71,7 @@ type UploadedPhoto = {
   pending?: boolean;
   queued?: boolean;
   qaPending?: boolean;
+  uploading?: boolean;
   shotId: string;
   width?: number;
   height?: number;
@@ -128,36 +120,160 @@ function validateImage(
   return { warnings: w, isPortrait };
 }
 
+export type CreateView = "home" | "edition" | "loading" | "results";
+
 export function CarPhotoUpload() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user } = useUser();
+  const addPhotos = useAddPhotos();
+  const toolHeader = useToolHeader();
   const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
+  const [view, setView] = useState<CreateView>("home");
   const [detectingCar, setDetectingCar] = useState(false);
-  const [background, setBackground] = useState("miami_beach");
-  const [lighting, setLighting] = useState("sunset");
-  const [style, setStyle] = useState("turo");
-  const [currentStep, setCurrentStep] = useState<WizardStep>("upload");
+  const [background, setBackground] = useState("auto");
+  const [lighting, setLighting] = useState("auto");
   const [uploading, setUploading] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [exportName, setExportName] = useState("");
   const [compareIndex, setCompareIndex] = useState<number | null>(null);
+  const [carouselIndex, setCarouselIndex] = useState(0);
+  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const replaceIndexRef = useRef<number | null>(null);
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const justHidOverlayRef = useRef(false);
   const photosRef = useRef<UploadedPhoto[]>([]);
   const activeSetIdRef = useRef<string | null>(null);
   const persistQueueRef = useRef(Promise.resolve());
+  const persistFnRef = useRef<
+    (items: UploadedPhoto[], title?: string) => Promise<unknown>
+  >(() => Promise.resolve());
   const pollingRequestIdsRef = useRef(new Set<string>());
   const qaRunningRef = useRef(new Set<string>());
+  const [processingIndices, setProcessingIndices] = useState<number[]>([]);
+  const [processingStartTime, setProcessingStartTime] = useState<number | null>(null);
 
   useEffect(() => {
     photosRef.current = photos;
   }, [photos]);
 
+  // Hide Change/Remove when clicking/tapping anywhere except those buttons
   useEffect(() => {
-    if (photos.length > 0 && currentStep === "upload") setCurrentStep("background" as WizardStep);
-  }, [photos.length, currentStep]);
+    if (selectedPhotoIndex === null) return;
+    const hide = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as Element;
+      if (target.closest("[data-photo-action]")) return;
+      justHidOverlayRef.current = true;
+      setSelectedPhotoIndex(null);
+      setTimeout(() => { justHidOverlayRef.current = false; }, 150);
+    };
+    const opts = { capture: true };
+    document.addEventListener("mousedown", hide, opts);
+    document.addEventListener("touchstart", hide, { ...opts, passive: true });
+    return () => {
+      document.removeEventListener("mousedown", hide, opts);
+      document.removeEventListener("touchstart", hide, opts);
+    };
+  }, [selectedPhotoIndex]);
+
+  const updateCarouselIndex = useCallback(() => {
+    const el = carouselRef.current;
+    if (!el || photos.length <= 1) return;
+    const slideWidth = el.offsetWidth;
+    const idx = Math.round(el.scrollLeft / slideWidth);
+    setCarouselIndex(Math.min(idx, photos.length - 1));
+  }, [photos.length]);
+
+
+  useEffect(() => {
+    if (!addPhotos) return;
+    const trigger = () => fileInputRef.current?.click();
+    addPhotos.registerTrigger(trigger);
+    return () => addPhotos.registerTrigger(null);
+  }, [addPhotos]);
+
+  useEffect(() => {
+    if (searchParams.get("add") === "1") {
+      router.replace("/create");
+      fileInputRef.current?.click();
+    }
+  }, [searchParams, router]);
+
+  // Reset to home when photos cleared (e.g. upload error)
+  useEffect(() => {
+    if (photos.length === 0 && view !== "home") {
+      setView("home");
+    }
+  }, [photos.length, view]);
+
+  // Sync tool header based on view (toolHeader excluded to avoid render loop)
+  useEffect(() => {
+    const setState = toolHeader?.setHeaderState;
+    if (!setState) return;
+    if (view === "edition") {
+      setState({
+        type: "edition",
+        onClose: () => {
+          setPhotos([]);
+          setView("home");
+        },
+      });
+      return () => setState({ type: "default" });
+    }
+    if (view === "loading") {
+      setState({ type: "loading", onStop: stopProcessing });
+      return () => setState({ type: "default" });
+    }
+    if (view === "results") {
+      setState({
+        type: "results",
+        onClose: () => {
+          const items = photosRef.current;
+          if (items.length > 0 && items.some((p) => p.enhanced)) {
+            void persistFnRef.current(items, `Session ${new Date().toLocaleDateString()}`);
+          }
+          setView("home");
+          setPhotos([]);
+        },
+        onShare: async () => {
+          const url = typeof window !== "undefined" ? window.location.href : "";
+          const enhanced = photos.find((p) => p.enhanced)?.enhanced;
+          if (typeof navigator !== "undefined" && navigator.share) {
+            try {
+              if (enhanced) {
+                const res = await fetch(enhanced);
+                const blob = await res.blob();
+                const file = new File([blob], "turphoto-enhanced.jpg", { type: blob.type });
+                await navigator.share({
+                  title: "TurPhoto",
+                  text: "Check out my enhanced car photos!",
+                  files: [file],
+                });
+              } else {
+                await navigator.share({
+                  title: "TurPhoto",
+                  text: "Check out my enhanced car photos!",
+                  url,
+                });
+              }
+            } catch (err) {
+              if ((err as Error).name !== "AbortError" && navigator.clipboard) {
+                await navigator.clipboard.writeText(url);
+              }
+            }
+          } else if (typeof navigator !== "undefined" && navigator.clipboard) {
+            await navigator.clipboard.writeText(url);
+          }
+        },
+      });
+      return () => setState({ type: "default" });
+    }
+    setState({ type: "default" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- toolHeader causes render loop if in deps
+  }, [view, photos]);
 
   const primaryAnalysis = useMemo(
     () => getPrimaryPhotoAnalysis(photos.map((photo) => photo.analysis)),
@@ -176,14 +292,27 @@ export function CarPhotoUpload() {
     []
   );
 
-  const userName = exportName.trim() || user?.firstName || "user";
-  const filePrefix =
-    userName
-      .split(/\s+/)
-      .map((s) => s[0])
-      .join("")
-      .toLowerCase()
-      .slice(0, 2) || "xx";
+  const filePrefix = useMemo(() => {
+    const first = user?.firstName?.trim() ?? "";
+    const last = user?.lastName?.trim() ?? "";
+    const email = user?.emailAddresses?.[0]?.emailAddress ?? "";
+    if (first && last) {
+      return `${first[0]}${last}`.toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+    if (first) {
+      return first.slice(0, 2).toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+    if (email) {
+      const local = email.split("@")[0] ?? "";
+      const parts = local.split(/[.\-_]/).filter(Boolean);
+      if (parts.length >= 2) {
+        return `${parts[0][0]}${parts[parts.length - 1]}`.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8);
+      }
+      const clean = local.replace(/[^a-z0-9]/gi, "");
+      return clean.slice(0, 4).toLowerCase();
+    }
+    return "xx";
+  }, [user]);
 
   const replacePhotos = useCallback((nextPhotos: UploadedPhoto[]) => {
     photosRef.current = nextPhotos;
@@ -199,6 +328,126 @@ export function CarPhotoUpload() {
       return replacePhotos(nextPhotos);
     },
     [replacePhotos]
+  );
+
+  const removePhoto = useCallback(
+    (index: number) => {
+      const next = photosRef.current.filter((_, i) => i !== index);
+      replacePhotos(next);
+      setCompareIndex((prev) =>
+        prev === null ? null : prev === index ? null : prev > index ? prev - 1 : prev
+      );
+      setCarouselIndex((prev) => {
+        if (prev > index) return prev - 1;
+        if (prev === index && next.length > 0) return Math.min(prev, next.length - 1);
+        return prev;
+      });
+    },
+    [replacePhotos]
+  );
+
+  const handleReplaceAtIndex = useCallback(
+    async (files: FileList | null, index: number) => {
+      if (!files?.length || uploading) return;
+      const file = files[0];
+      if (!file.type.startsWith("image/")) {
+        setError("Pick a photo");
+        return;
+      }
+      setError(null);
+      setUploading(true);
+
+      const oldPhoto = photosRef.current[index];
+      const placeholder: UploadedPhoto = {
+        url: URL.createObjectURL(file),
+        shotId: TURO_SHOTS[Math.min(index, TURO_SHOTS.length - 1)],
+        width: 0 as number | undefined,
+        height: 0 as number | undefined,
+        warnings: [] as string[],
+        uploading: true,
+      };
+
+      updatePhotoAt(index, () => placeholder);
+
+      const formData = new FormData();
+      formData.append("files", file);
+
+      try {
+        const res = await fetch("/api/upload", { method: "POST", body: formData });
+        if (!res.ok) {
+          const j = await res.json().catch(() => ({}));
+          throw new Error(j.error || `Error ${res.status}`);
+        }
+        const { urls } = await res.json();
+        if (!urls?.length) throw new Error("Upload failed");
+
+        if (placeholder.url.startsWith("blob:")) URL.revokeObjectURL(placeholder.url);
+
+        updatePhotoAt(index, (p) => ({ ...p, url: urls[0], uploading: false }));
+
+        if (compareIndex === index) setCompareIndex(null);
+
+        void (async () => {
+          setDetectingCar(true);
+          const photo = photosRef.current[index];
+          if (!photo) return;
+          let width = 0, height = 0, warnings: string[] = [];
+          try {
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            await new Promise<void>((resolve) => {
+              const t = setTimeout(resolve, 3000);
+              img.onload = () => {
+                clearTimeout(t);
+                width = img.naturalWidth;
+                height = img.naturalHeight;
+                resolve();
+              };
+              img.onerror = () => { clearTimeout(t); resolve(); };
+              img.src = photo.url;
+            });
+            if (width && height) {
+              const v = validateImage(width, height);
+              if (v.isPortrait) warnings = ["Use horizontal"];
+              else warnings = v.warnings;
+            }
+          } catch { /* ignore */ }
+          updatePhotoAt(index, (p) => ({ ...p, width, height, warnings }));
+          try {
+            const detRes = await fetch("/api/detect-car", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ imageUrls: [photo.url] }),
+            });
+            if (detRes.ok) {
+              const { analyses } = (await detRes.json()) as { analyses?: PhotoAnalysis[] };
+              if (analyses?.[0]) {
+                updatePhotoAt(index, (p) => ({
+                  ...p,
+                  analysis: analyses[0],
+                  inputQuality: deriveInputQualityAssessment(analyses[0], {
+                    width: photo.width,
+                    height: photo.height,
+                    warnings: photo.warnings,
+                  }),
+                }));
+              }
+            }
+          } catch { /* ignore */ }
+          finally {
+            setDetectingCar(false);
+          }
+        })();
+      } catch (e) {
+        if (placeholder.url.startsWith("blob:")) URL.revokeObjectURL(placeholder.url);
+        updatePhotoAt(index, () => oldPhoto);
+        setError(e instanceof Error ? e.message : "Replace failed");
+      } finally {
+        setUploading(false);
+        replaceIndexRef.current = null;
+      }
+    },
+    [uploading, updatePhotoAt, compareIndex]
   );
 
   const derivePhotoStatus = useCallback((photo: UploadedPhoto) => {
@@ -250,10 +499,9 @@ export function CarPhotoUpload() {
         inputs: {
           background,
           lighting,
-          style,
         },
       })),
-    [background, derivePhotoStatus, getInputQuality, lighting, style]
+    [background, derivePhotoStatus, getInputQuality, lighting]
   );
 
   const persistPhotoSet = useCallback(
@@ -306,6 +554,8 @@ export function CarPhotoUpload() {
     [persistPhotoSet]
   );
 
+  persistFnRef.current = queuePhotoSetPersist;
+
   const getPhotosToProcess = useCallback(
     (items: UploadedPhoto[]) =>
       items
@@ -323,16 +573,30 @@ export function CarPhotoUpload() {
     []
   );
 
+  const hasAnyEnhanced = photos.some((p) => p.enhanced);
+  const remainingToProcess = getPhotosToProcess(photos).length;
+  const allDone = photos.length > 0 && remainingToProcess === 0;
+
+  // Transition loading -> results when done
+  useEffect(() => {
+    if (view === "loading" && allDone && hasAnyEnhanced) {
+      setView("results");
+    }
+  }, [view, allDone, hasAnyEnhanced]);
+
   const submitEnhanceJob = useCallback(
     async (photo: UploadedPhoto) => {
+      const resolvedBackground =
+        background === "auto"
+          ? pickBestLocation(photo.analysis ?? primaryAnalysis)
+          : background;
       const res = await fetch("/api/enhance", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "submit",
           imageUrl: photo.url,
-          background,
-          style,
+          background: resolvedBackground,
           lighting,
           analysis: photo.analysis ?? primaryAnalysis,
           inputMeta: {
@@ -355,7 +619,7 @@ export function CarPhotoUpload() {
       if (!data.requestId) throw new Error("The edit was queued without a request ID.");
       return data;
     },
-    [background, lighting, primaryAnalysis, style]
+    [background, lighting, primaryAnalysis]
   );
 
   const pollEnhanceJob = useCallback(async (requestId: string) => {
@@ -381,6 +645,10 @@ export function CarPhotoUpload() {
 
   const runQaRequest = useCallback(
     async (photo: UploadedPhoto, enhancedUrl: string) => {
+      const resolvedBackground =
+        background === "auto"
+          ? pickBestLocation(photo.analysis ?? primaryAnalysis)
+          : background;
       const res = await fetch("/api/qa-photo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -388,8 +656,8 @@ export function CarPhotoUpload() {
           originalUrl: photo.url,
           enhancedUrl,
           analysis: photo.analysis ?? primaryAnalysis,
-          background,
-          lighting,
+          background: resolvedBackground,
+          lighting: lighting === "auto" ? pickBestLighting(photo.analysis ?? primaryAnalysis) : lighting,
           inputMeta: {
             width: photo.width,
             height: photo.height,
@@ -423,120 +691,202 @@ export function CarPhotoUpload() {
     async (files: FileList | null) => {
       if (!files?.length || uploading) return;
       setError(null);
+
+      const toAdd = Array.from(files).filter((f) => f.type.startsWith("image/"));
+      if (toAdd.length === 0) {
+        setError("Pick photos only");
+        return;
+      }
+
+      const currentCount = photosRef.current.length;
+      const slotsLeft = Math.max(0, MAX_PHOTOS - currentCount);
+      if (slotsLeft === 0) {
+        setError(`Maximum ${MAX_PHOTOS} photos.`);
+        return;
+      }
+
+      if (toAdd.length > slotsLeft) {
+        setError(`Select up to ${slotsLeft} photos. You selected ${toAdd.length}.`);
+        return;
+      }
+
+      const filesToUpload = toAdd;
+      const countBeforeAdd = currentCount;
+
+      // Optimistic: show photos immediately with local blob URLs
+      const placeholderPhotos: UploadedPhoto[] = filesToUpload.map((file, i) => {
+        const idx = countBeforeAdd + i;
+        const shotId = TURO_SHOTS[Math.min(idx, TURO_SHOTS.length - 1)];
+        return {
+          url: URL.createObjectURL(file),
+          shotId,
+          width: 0 as number | undefined,
+          height: 0 as number | undefined,
+          warnings: [] as string[],
+          uploading: true,
+        };
+      });
+
+      setPhotos((p) => [...p, ...placeholderPhotos]);
+      setView("edition");
       setUploading(true);
+
       try {
-        const toAdd = Array.from(files).filter((f) => f.type.startsWith("image/"));
-        if (toAdd.length === 0) {
-          setError("Pick photos only");
-          setUploading(false);
-          return;
+        const allUrls: string[] = [];
+
+        for (let offset = 0; offset < filesToUpload.length; offset += UPLOAD_BATCH_SIZE) {
+          const batch = filesToUpload.slice(offset, offset + UPLOAD_BATCH_SIZE);
+          const formData = new FormData();
+          batch.forEach((f) => formData.append("files", f));
+
+          const res = await fetch("/api/upload", { method: "POST", body: formData });
+          if (!res.ok) {
+            const j = await res.json().catch(() => ({}));
+            throw new Error(j.error || `Error ${res.status}`);
+          }
+          const { urls } = await res.json();
+          if (!urls?.length && batch.length > 0) {
+            throw new Error("No photos were added. Try JPG or PNG.");
+          }
+          allUrls.push(...urls);
+
+          setPhotos((prev) => {
+            const updated = [...prev];
+            for (let i = 0; i < urls.length; i++) {
+              const idx = countBeforeAdd + offset + i;
+              if (updated[idx]) {
+                updated[idx] = { ...updated[idx]!, url: urls[i], uploading: false };
+              }
+            }
+            return updated;
+          });
         }
 
-        const formData = new FormData();
-        toAdd.slice(0, 17 - photos.length).forEach((f) => formData.append("files", f));
-
-        const res = await fetch("/api/upload", {
-          method: "POST",
-          body: formData,
+        placeholderPhotos.forEach((p) => {
+          if (p.url.startsWith("blob:")) URL.revokeObjectURL(p.url);
         });
-        if (!res.ok) {
-          const j = await res.json().catch(() => ({}));
-          throw new Error(j.error || `Error ${res.status}`);
-        }
-        const { urls } = await res.json();
-        if (!urls?.length && toAdd.length > 0) {
-          setError("No photos were added. Try JPG or PNG.");
-          setUploading(false);
-          return;
-        }
+        setUploading(false);
 
-        const newPhotos: UploadedPhoto[] = [];
-        let skippedPortrait = 0;
-        for (let i = 0; i < urls.length; i++) {
-          const u = urls[i];
-          const idx = photos.length + newPhotos.length;
-          const shotId = TURO_SHOTS[Math.min(idx, TURO_SHOTS.length - 1)];
-          let width = 0,
-            height = 0,
-            warnings: string[] = [];
-          try {
-            const img = new Image();
-            img.crossOrigin = "anonymous";
-            await new Promise<void>((res) => {
-              const t = setTimeout(res, 3000);
-              img.onload = () => {
-                clearTimeout(t);
-                width = img.naturalWidth;
-                height = img.naturalHeight;
-                res();
+        if (allUrls.length > 0) {
+          void (async () => {
+            setDetectingCar(true);
+            const newPhotos: UploadedPhoto[] = allUrls.map((url, i) => {
+              const idx = countBeforeAdd + i;
+              return {
+                url,
+                shotId: TURO_SHOTS[Math.min(idx, TURO_SHOTS.length - 1)],
+                width: 0 as number | undefined,
+                height: 0 as number | undefined,
+                warnings: [] as string[],
               };
-              img.onerror = () => {
-                clearTimeout(t);
-                res();
-              };
-              img.src = u;
             });
-            if (width && height) {
-              const v = validateImage(width, height);
-              if (v.isPortrait) {
-                skippedPortrait++;
-                continue;
-              }
-              warnings = v.warnings;
+            const withDimensions = await Promise.all(
+              newPhotos.map(async (photo) => {
+                let width = 0,
+                  height = 0,
+                  warnings: string[] = [];
+                try {
+                  const img = new Image();
+                  img.crossOrigin = "anonymous";
+                  await new Promise<void>((resolve) => {
+                    const t = setTimeout(resolve, 3000);
+                    img.onload = () => {
+                      clearTimeout(t);
+                      width = img.naturalWidth;
+                      height = img.naturalHeight;
+                      resolve();
+                    };
+                    img.onerror = () => {
+                      clearTimeout(t);
+                      resolve();
+                    };
+                    img.src = photo.url;
+                  });
+                  if (width && height) {
+                    const v = validateImage(width, height);
+                    if (v.isPortrait) {
+                      warnings = ["Use horizontal"];
+                    } else {
+                      warnings = v.warnings;
+                    }
+                  }
+                } catch {
+                  /* ignore */
+                }
+                return { ...photo, width, height, warnings };
+              })
+            );
+            const toAddFiltered = withDimensions.filter((p) => !p.warnings?.includes("Use horizontal"));
+            const skippedPortrait = withDimensions.length - toAddFiltered.length;
+            if (skippedPortrait > 0) {
+              setError(`${skippedPortrait} vertical skipped. Use horizontal.`);
             }
-          } catch {
-            /* skip */
-          }
-          newPhotos.push({ url: u, shotId, width, height, warnings });
-        }
-        setPhotos((p) => [...p, ...newPhotos]);
-        if (skippedPortrait > 0) {
-          setError(`${skippedPortrait} vertical skipped. Use horizontal.`);
-        }
-        if (newPhotos.length > 0) {
-          setDetectingCar(true);
-          try {
-            const detRes = await fetch("/api/detect-car", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ imageUrls: newPhotos.map((photo) => photo.url) }),
-            });
-            if (detRes.ok) {
-              const { analyses } = (await detRes.json()) as { analyses?: PhotoAnalysis[] };
-              if (analyses?.length) {
-                const analysisByUrl = new Map(
-                  newPhotos.map((photo, index) => [photo.url, analyses[index]])
-                );
-                setPhotos((prev) =>
-                  prev.map((photo) =>
-                    analysisByUrl.has(photo.url)
-                      ? {
-                          ...photo,
-                          analysis: analysisByUrl.get(photo.url),
-                          inputQuality: deriveInputQualityAssessment(analysisByUrl.get(photo.url), {
-                            width: photo.width,
-                            height: photo.height,
-                            warnings: photo.warnings,
-                          }),
-                        }
-                      : photo
-                  )
-                );
+            setPhotos((prev) =>
+              prev
+                .filter((p) => !withDimensions.some((w) => w.url === p.url && w.warnings?.includes("Use horizontal")))
+                .map((photo) => {
+                  const u = withDimensions.find((w) => w.url === photo.url);
+                  return u ? { ...photo, width: u.width, height: u.height, warnings: u.warnings } : photo;
+                })
+            );
+            try {
+              const detRes = await fetch("/api/detect-car", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ imageUrls: toAddFiltered.map((photo) => photo.url) }),
+              });
+              if (detRes.ok) {
+                const { analyses } = (await detRes.json()) as { analyses?: PhotoAnalysis[] };
+                if (analyses?.length) {
+                  const analysisByUrl = new Map(
+                    toAddFiltered.map((photo, index) => [photo.url, analyses[index]])
+                  );
+                  setPhotos((prev) =>
+                    prev.map((photo) =>
+                      analysisByUrl.has(photo.url)
+                        ? {
+                            ...photo,
+                            analysis: analysisByUrl.get(photo.url),
+                            inputQuality: deriveInputQualityAssessment(analysisByUrl.get(photo.url), {
+                              width: photo.width,
+                              height: photo.height,
+                              warnings: photo.warnings,
+                            }),
+                          }
+                        : photo
+                    )
+                  );
+                }
               }
+            } catch {
+              /* ignore */
+            } finally {
+              setDetectingCar(false);
             }
-          } catch {
-            /* ignore */
-          } finally {
-            setDetectingCar(false);
-          }
+          })();
         }
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Upload failed");
+        placeholderPhotos.forEach((p) => {
+          if (p.url.startsWith("blob:")) URL.revokeObjectURL(p.url);
+        });
+        const successfulFromBatch = photosRef.current
+          .slice(countBeforeAdd, countBeforeAdd + filesToUpload.length)
+          .filter((p) => !p.uploading).length;
+        const failedCount = Math.max(0, filesToUpload.length - successfulFromBatch);
+        const totalKept = photosRef.current.filter((p) => !p.uploading).length;
+        setPhotos((prev) => prev.filter((p) => !p.uploading));
+        const errMsg = e instanceof Error ? e.message : "Upload failed";
+        const isNetworkError = /failed to fetch|network error|load failed/i.test(errMsg);
+        setError(
+          totalKept > 0 && isNetworkError && failedCount > 0
+            ? `Network error. ${totalKept} photos ready. Add the remaining ${failedCount} again.`
+            : errMsg
+        );
       } finally {
         setUploading(false);
       }
     },
-    [photos.length, uploading]
+    [uploading]
   );
 
   const runQaForPhoto = useCallback(
@@ -582,10 +932,10 @@ export function CarPhotoUpload() {
           outputQuality: outputQuality ?? photo.outputQuality,
           betterThanInput,
           qaPending: false,
-          error: qaError instanceof Error ? qaError.message : `Photo ${index + 1} needs review.`,
+          error: `Photo ${index + 1} needs review.`,
         }));
         void queuePhotoSetPersist(failedPhotos);
-        setError(qaError instanceof Error ? qaError.message : `Photo ${index + 1} needs review.`);
+        setError(`Photo ${index + 1} needs review.`);
       } finally {
         qaRunningRef.current.delete(qaKey);
       }
@@ -776,10 +1126,18 @@ export function CarPhotoUpload() {
     const toProcess = getPhotosToProcess(photosRef.current);
     if (!toProcess.length) {
       setProcessing(photosRef.current.some((photo) => photo.pending || photo.queued));
+      if (photosRef.current.some((p) => p.enhanced)) {
+        setProcessingIndices([]);
+        setProcessingStartTime(null);
+      }
       return;
     }
 
+    setProcessingIndices(toProcess.map((t) => t.index));
+    setProcessingStartTime(Date.now());
     setProcessing(true);
+    setView("loading");
+
     const queuedSet = replacePhotos(
       photosRef.current.map((photo, index) =>
         toProcess.some((item) => item.index === index)
@@ -800,6 +1158,18 @@ export function CarPhotoUpload() {
     );
     await queuePhotoSetPersist(queuedSet);
   };
+
+  const stopProcessing = useCallback(() => {
+    const cleared = photosRef.current.map((p) =>
+      p.queued ? { ...p, queued: false } : p
+    );
+    replacePhotos(cleared);
+    void queuePhotoSetPersist(cleared);
+    setProcessing(false);
+    setProcessingIndices([]);
+    setProcessingStartTime(null);
+    setView("edition");
+  }, [queuePhotoSetPersist, replacePhotos]);
 
   const saveSet = async () => {
     const enhanced = photos.filter((p) => p.enhanced).map((p) => p.enhanced!);
@@ -859,281 +1229,271 @@ export function CarPhotoUpload() {
     }
   };
 
-  const hasAnyEnhanced = photos.some((p) => p.enhanced);
-  const remainingToProcess = getPhotosToProcess(photos).length;
-  const allDone = photos.length > 0 && remainingToProcess === 0;
-  const readyToDownload = photos.filter((photo) => photo.enhanced).length;
-  const comparePhoto =
-    compareIndex !== null && photos[compareIndex]?.enhanced ? photos[compareIndex] : null;
-
-  const stepIdx = getStepIndex(currentStep);
-  const canGoBack = stepIdx > 0;
-  const canGoNext =
-    (currentStep === "upload" && photos.length > 0) ||
-    (currentStep === "background" || currentStep === "light" || currentStep === "style") ||
-    (currentStep === "make" && photos.length > 0) ||
-    currentStep === "results";
-  const goBack = () => setCurrentStep(getStepFromIndex(stepIdx - 1));
-  const goNext = () => {
-    if (currentStep === "make" && hasAnyEnhanced) setCurrentStep("results");
-    else setCurrentStep(getStepFromIndex(stepIdx + 1));
-  };
-
   return (
     <div className="flex flex-1 flex-col min-h-0">
-      {/* Wizard header - minimal */}
-      <div className="px-4 py-3 sm:px-6 border-b border-border/60 flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-2 min-h-[44px]">
-          {canGoBack && (
-            <button
-              type="button"
-              onClick={goBack}
-              className="p-2 -ml-2 rounded-lg hover:bg-muted touch-manipulation"
-              aria-label="Back"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-          )}
-          <h1 className="text-base font-semibold flex items-center gap-2">
-            <Camera className="h-4 w-4" />
-            Make your photos pro
-          </h1>
-        </div>
-        <StepDots
-          currentStep={currentStep}
-          totalPhotos={photos.length}
-          hasAnyEnhanced={hasAnyEnhanced}
-        />
-        {canGoNext && currentStep !== "results" && (
-          <button
-            type="button"
-            onClick={goNext}
-            className="flex items-center gap-1 rounded-xl px-4 py-2 text-sm font-medium bg-foreground text-background hover:opacity-90 touch-manipulation min-h-[44px]"
-          >
-            Next
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        )}
-      </div>
-
-      <div className="flex-1 overflow-y-auto scrollbar-hide p-4 sm:p-6 space-y-6">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/avif,.jpg,.jpeg,.png,.webp,.avif"
+        multiple
+        className="sr-only"
+        aria-hidden
+        onChange={(e) => {
+          const files = e.target.files;
+          if (!files?.length) return;
+          const idx = replaceIndexRef.current;
+          if (idx !== null) {
+            replaceIndexRef.current = null;
+            handleReplaceAtIndex(files, idx);
+          } else {
+            handleDrop(files);
+          }
+          setTimeout(() => { (e.target as HTMLInputElement).value = ""; }, 100);
+        }}
+      />
+      <div
+        className="flex-1 min-h-0 flex flex-col overflow-hidden"
+        onDrop={(e) => {
+          e.preventDefault();
+          handleDrop(e.dataTransfer.files);
+        }}
+        onDragOver={(e) => e.preventDefault()}
+      >
         {error && (
-          <p className="text-sm text-destructive rounded-lg bg-destructive/10 px-4 py-2">
+          <p className="text-sm text-destructive rounded-lg bg-destructive/10 px-4 py-2 mx-3 mt-2 sm:mx-4 sm:mt-4 shrink-0">
             {error}
           </p>
         )}
 
-        {/* Step content - one at a time */}
-        {currentStep === "upload" && (
-          <StepUpload
-            onDrop={handleDrop}
-            onPickClick={() => fileInputRef.current?.click()}
-            uploading={uploading}
-            fileInputRef={fileInputRef}
-          />
-        )}
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/avif,.jpg,.jpeg,.png,.webp,.avif"
-          multiple
-          className="sr-only"
-          aria-hidden
-          onChange={(e) => {
-            const files = e.target.files;
-            if (files?.length) handleDrop(files);
-            setTimeout(() => { e.target.value = ""; }, 100);
-          }}
-        />
-
-        {currentStep === "background" && photos.length > 0 && (
-          <StepBackground
-            options={BACKGROUND_OPTIONS}
-            selected={background}
-            onSelect={setBackground}
-          />
-        )}
-
-        {currentStep === "light" && photos.length > 0 && (
-          <StepLighting
-            options={LIGHTING_OPTIONS}
-            selected={lighting}
-            onSelect={setLighting}
-          />
-        )}
-
-        {currentStep === "style" && photos.length > 0 && (
-          <StepStyle
-            options={STYLE_OPTIONS}
-            selected={style}
-            onSelect={setStyle}
-          />
-        )}
-
-        {(currentStep === "make" || currentStep === "results") && photos.length > 0 && (
+        {view === "home" ? (
+          <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide px-3 py-4 sm:px-4 sm:py-6">
+            <div className="flex min-h-[50vh] flex-col items-center justify-center px-6">
+              <p className="text-center text-muted-foreground text-sm">
+                Use <strong className="text-foreground">Add Photo</strong> below to select images
+              </p>
+            </div>
+          </div>
+        ) : view === "edition" ? (
           <>
-        {photos.length > 0 && (
-          <section>
-            <h2 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-              <Sparkles className="h-4 w-4" />
-              Your photos ({photos.length})
-            </h2>
-            {comparePhoto && compareIndex !== null && (
-              <div className="mb-4 space-y-2">
-                <BeforeAfterSlider
-                  beforeSrc={comparePhoto.url}
-                  afterSrc={comparePhoto.enhanced!}
-                  beforeLabel="Original"
-                  afterLabel="Edited"
-                  className="max-w-3xl"
+            <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide px-3 py-4 sm:px-4 sm:py-6">
+            <section className="flex flex-col gap-2.5">
+              <div className="flex items-center justify-between gap-2 mb-0">
+                <div className="flex flex-col items-start gap-0 min-w-0 flex-1 text-left">
+                  <span className="text-sm text-muted-foreground">Photos {photos.length}/{MAX_PHOTOS}</span>
+                  <PhotoGuideTrigger
+                    photos={photos.map((p) => ({ url: p.url, analysis: p.analysis }))}
+                    className="text-left"
+                  />
+                </div>
+                {photos.length < MAX_PHOTOS && (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploading}
+                    className="shrink-0 rounded-[12px] border border-border bg-muted/50 px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors touch-manipulation disabled:opacity-50 inline-flex items-center gap-1.5"
+                  >
+                    <Plus className="h-4 w-4" />
+                    Add more
+                  </button>
+                )}
+              </div>
+
+            <div>
+            {photos.length === 1 ? (
+              <>
+              <div
+                className="overflow-x-hidden -mx-3 sm:mx-0 cursor-pointer"
+                onClick={() => {
+                if (justHidOverlayRef.current) return;
+                if (selectedPhotoIndex === 0) return;
+                setSelectedPhotoIndex(0);
+              }}
+              >
+                <div className="relative aspect-[4/3] w-[calc(100vw+4px)] max-w-[calc(100dvw+4px)] left-1/2 -translate-x-1/2 sm:w-full sm:max-w-full sm:left-0 sm:translate-x-0 sm:rounded-[12px] overflow-hidden">
+                <img
+                  src={photos[0]!.url}
+                  alt="Car photo"
+                  className="w-[calc(100%+2px)] max-w-none h-full object-cover object-center"
                 />
-                <p className="text-xs text-muted-foreground text-center">
-                  Reviewing photo {compareIndex + 1}
-                </p>
+                {selectedPhotoIndex === 0 && (
+                  <div
+                    className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40"
+                    onClick={() => setSelectedPhotoIndex(null)}
+                  >
+                    <button
+                      type="button"
+                      data-photo-action
+                      onClick={(e) => { e.stopPropagation(); replaceIndexRef.current = 0; fileInputRef.current?.click(); }}
+                      disabled={uploading || photos[0]?.uploading}
+                      className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-foreground hover:bg-white shadow-lg"
+                    >
+                      <ImagePlus className="h-4 w-4" />
+                      Change
+                    </button>
+                    <button
+                      type="button"
+                      data-photo-action
+                      onClick={(e) => { e.stopPropagation(); removePhoto(0); }}
+                      disabled={uploading}
+                      className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-destructive hover:bg-white shadow-lg"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Remove
+                    </button>
+                  </div>
+                )}
+                {photos[0]!.uploading && (
+                  <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
+                    Uploading...
+                  </div>
+                )}
+                {photos[0]!.queued && !photos[0]!.pending && !photos[0]!.uploading && (
+                  <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
+                    Queued
+                  </div>
+                )}
+                {photos[0]!.pending && (
+                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                    <Loader2 className="h-8 w-8 animate-spin text-white" />
+                  </div>
+                )}
+                </div>
+              </div>
+              </>
+) : (
+              <div className="-mx-3 sm:mx-0 min-w-0">
+                <div
+                  ref={carouselRef}
+                  onScroll={updateCarouselIndex}
+                  className="flex overflow-x-auto snap-x snap-mandatory gap-0 scrollbar-hide w-full min-w-full"
+                  style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+                >
+                  {photos.map((photo, i) => (
+                    <div
+                      key={i}
+                      onClick={() => {
+                      if (justHidOverlayRef.current) return;
+                      if (selectedPhotoIndex === i) return;
+                      setSelectedPhotoIndex(i);
+                    }}
+                      className="relative flex-shrink-0 w-[100vw] min-w-[100vw] sm:w-full sm:min-w-0 aspect-[4/3] snap-center cursor-pointer overflow-hidden"
+                    >
+                      <img
+                        src={photo.url}
+                        alt={`Photo ${i + 1}`}
+                        className="w-[calc(100%+2px)] max-w-none h-full object-cover object-center"
+                      />
+                      {selectedPhotoIndex === i && (
+                        <div
+                          className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40"
+                          onClick={() => setSelectedPhotoIndex(null)}
+                        >
+                          <button
+                            type="button"
+                            data-photo-action
+                            onClick={(e) => { e.stopPropagation(); replaceIndexRef.current = i; fileInputRef.current?.click(); }}
+                            disabled={uploading || photo.uploading}
+                            className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-foreground hover:bg-white shadow-lg"
+                          >
+                            <ImagePlus className="h-4 w-4" />
+                            Change
+                          </button>
+                          <button
+                            type="button"
+                            data-photo-action
+                            onClick={(e) => { e.stopPropagation(); removePhoto(i); setSelectedPhotoIndex(null); setCompareIndex(null); }}
+                            disabled={uploading}
+                            className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-destructive hover:bg-white shadow-lg"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                            Remove
+                          </button>
+                        </div>
+                      )}
+                      {photo.uploading && (
+                        <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
+                          Uploading...
+                        </div>
+                      )}
+                      {photo.queued && !photo.pending && !photo.uploading && (
+                        <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
+                          Queued
+                        </div>
+                      )}
+                      {photo.pending && (
+                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                          <Loader2 className="h-8 w-8 animate-spin text-white" />
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <div className="flex justify-center gap-1.5 pt-2">
+                  {photos.map((_, dot) => (
+                    <span
+                      key={dot}
+                      className={cn(
+                        "h-1.5 rounded-full transition-all",
+                        dot === carouselIndex ? "w-4 bg-foreground" : "w-1.5 bg-muted-foreground/40"
+                      )}
+                    />
+                  ))}
+                </div>
               </div>
             )}
-            <div className="flex gap-2 mb-3">
-              <Input
-                placeholder="Your initials (e.g. John = jh)"
-                value={exportName}
-                onChange={(e) => setExportName(e.target.value)}
-                className="max-w-[200px]"
-              />
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-              {photos.map((photo, i) => (
-                <div
-                  key={i}
-                  onClick={() => setCompareIndex(i)}
-                  className={cn(
-                    "rounded-xl border overflow-hidden bg-muted/30 cursor-pointer transition-colors",
-                    compareIndex === i && photo.enhanced ? "ring-2 ring-foreground/30" : "",
-                    photo.qa?.decision === "fail"
-                      ? "border-destructive/60"
-                      : photo.warnings?.length
-                        ? "border-amber-500/50"
-                        : "border-border"
-                  )}
-                >
-                  <div className="relative aspect-[3/2]">
-                    <img
-                      src={photo.enhanced || photo.url}
-                      alt={`Photo ${i + 1}`}
-                      className="w-full h-full object-cover"
-                    />
-                    {photo.queued && !photo.pending && (
-                      <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
-                        Queued
-                      </div>
-                    )}
-                    {photo.pending && (
-                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                        <Loader2 className="h-8 w-8 animate-spin text-white" />
-                      </div>
-                    )}
-                    {photo.qaPending && !photo.pending && (
-                      <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
-                        Reviewing
-                      </div>
-                    )}
-                    {photo.enhanced && !photo.pending && (
-                      <div className="absolute top-2 right-2 rounded-full bg-emerald-500 p-1">
-                        <Check className="h-3 w-3 text-white" />
-                      </div>
-                    )}
-                  </div>
-                  <div className="p-2 space-y-1">
-                    <div className="flex flex-wrap gap-1">
-                      {photo.analysis?.modelLabel && (
-                        <span className="rounded-full bg-background/90 px-2 py-0.5 text-[10px] font-medium">
-                          {photo.analysis.make} {photo.analysis.modelLabel}
-                        </span>
-                      )}
-                    </div>
-                    {photo.qaPending && (
-                      <p className="text-[10px] text-muted-foreground">Reviewing…</p>
-                    )}
-                    {photo.outputQuality && (
-                      <p
-                        className={cn(
-                          "text-[10px]",
-                          photo.betterThanInput === false ? "text-amber-700" : "text-muted-foreground"
-                        )}
-                      >
-                        {photo.outputQuality.score}/100
-                      </p>
-                    )}
-                    <div className="hidden md:block space-y-0.5">
-                      {photo.analysis?.viewAngle && photo.analysis.viewAngle !== "unknown" && (
-                        <span className="rounded-full bg-background/70 px-2 py-0.5 text-[10px] text-muted-foreground">
-                          {photo.analysis.viewAngle.replaceAll("_", " ")}
-                        </span>
-                      )}
-                      {photo.falStatus && (
-                        <p className="text-[10px] text-muted-foreground">
-                          Fal: {photo.falStatus.toLowerCase().replaceAll("_", " ")}
-                        </p>
-                      )}
-                      {photo.outputQuality && (
-                        <p className="text-[10px] text-muted-foreground">
-                          {photo.outputQuality.backgroundRequestMet ? "BG ok" : "BG weak"}
-                          {" · "}
-                          {photo.outputQuality.lightingRequestMet ? "light ok" : "light weak"}
-                        </p>
-                      )}
-                    </div>
-                    {photo.error && (
-                      <p className="text-[10px] text-destructive">
-                        {photo.error}
-                      </p>
-                    )}
-                    {!photo.pending &&
-                      !photo.qaPending &&
-                      !photo.queued &&
-                      (photo.enhanced ||
-                        photo.error ||
-                        photo.falStatus === "ERROR" ||
-                        Boolean(photo.qa)) && (
-                      <button
-                        type="button"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          void processOne(i);
-                        }}
-                        className="text-[10px] font-medium text-foreground underline underline-offset-2 touch-manipulation min-h-[32px]"
-                      >
-                        Regenerate
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+            </section>
 
-            {currentStep === "make" && (
+            <section className="flex flex-col gap-4 pt-4 pb-4">
+              <div className="flex flex-col sm:flex-row flex-wrap gap-2">
+              <LocationPickerTrigger
+                options={TURO_BACKGROUND_OPTIONS}
+                selected={background}
+                onSelect={setBackground}
+              />
+              <LightingPickerTrigger
+                options={TURO_LIGHTING_OPTIONS}
+                selected={lighting}
+                onSelect={setLighting}
+              />
+              </div>
+            </section>
+            </div>
+            <div className="flex-shrink-0 p-4 border-t border-border bg-background">
               <StepMake
                 photoCount={photos.length}
                 onMakePro={processAll}
-                onViewResults={hasAnyEnhanced ? () => setCurrentStep("results") : undefined}
+                onViewResults={undefined}
                 processing={processing}
+                uploading={uploading}
                 allDone={allDone}
                 hasAnyEnhanced={hasAnyEnhanced}
               />
-            )}
-            {currentStep === "results" && (
-              <StepResults
-                readyCount={readyToDownload}
-                onDownload={downloadAll}
-                onSave={saveSet}
-                onHistory={() => router.push("/history")}
-                downloading={downloading}
-                saving={saving}
-              />
-            )}
+            </div>
           </>
-        )}
+        ) : view === "loading" || view === "results" ? (
+          <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide px-3 py-4 sm:px-4 sm:py-6">
+            <ResultsSection
+              photos={photos}
+              processingIndices={processingIndices}
+              processing={processing}
+              processingStartTime={processingStartTime}
+              onStop={stopProcessing}
+              onDownload={downloadAll}
+              downloading={downloading}
+              locationLabel={
+                background === "auto"
+                  ? (TURO_BACKGROUND_OPTIONS.find((o) => o.id === pickBestLocation(primaryAnalysis))?.label ?? "Miami Beach")
+                  : (TURO_BACKGROUND_OPTIONS.find((o) => o.id === background)?.label ?? background)
+              }
+              lightingLabel={
+                lighting === "auto"
+                  ? (TURO_LIGHTING_OPTIONS.find((o) => o.id === pickBestLighting(primaryAnalysis))?.label ?? "Sunset")
+                  : (TURO_LIGHTING_OPTIONS.find((o) => o.id === lighting)?.label ?? lighting)
+              }
+            />
+          </div>
+        ) : null}
       </div>
     </div>
   );

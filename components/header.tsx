@@ -17,7 +17,7 @@ export function Header() {
           <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-foreground text-sm font-semibold text-background shadow-sm" aria-hidden="true">
             T
           </span>
-          <span className="text-lg font-semibold tracking-tight">TurPhoto</span>
+          <span className="text-[20px] font-bold tracking-tight">TurPhoto</span>
         </Link>
         <nav className="hidden items-center gap-6 md:flex" aria-label="Main navigation">
           <Link href="/pricing" className="text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-[12px] px-2 py-1">
@@ -25,7 +25,7 @@ export function Header() {
           </Link>
           <Show when="signed-in">
             <Link href="/history" className="text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-[12px] px-2 py-1">
-              My sessions
+              History
             </Link>
             <Link href="/create" className="text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-[12px] px-2 py-1">
               Upload photos

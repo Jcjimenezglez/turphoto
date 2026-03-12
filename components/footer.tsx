@@ -20,10 +20,10 @@ export function Footer() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-4">
             <Link href="/" className="flex items-center gap-3 text-foreground">
-              <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-foreground text-sm font-semibold text-background">
+              <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-primary text-sm font-semibold text-primary-foreground">
                 T
               </span>
-              <span className="font-semibold tracking-tight">TurPhoto</span>
+              <span className="text-[20px] font-bold tracking-tight">TurPhoto</span>
             </Link>
             <p className="max-w-xs text-sm text-muted-foreground">
               Professional car photos for Turo hosts. Upload, enhance, export—no photographer needed.

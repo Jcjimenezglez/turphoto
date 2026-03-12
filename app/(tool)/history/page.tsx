@@ -5,6 +5,8 @@ import { getOrCreateUser } from "@/lib/supabase/user";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ImageIcon, Plus } from "lucide-react";
 
+const HISTORY_RETENTION_DAYS = 7;
+
 export default async function HistoryPage() {
   const { userId } = await auth();
   if (!userId) redirect("/sign-in");
@@ -12,18 +14,22 @@ export default async function HistoryPage() {
   const user = await getOrCreateUser(userId);
   const supabase = createAdminClient();
 
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - HISTORY_RETENTION_DAYS);
+
   const { data: sets } = await supabase
     .from("photo_sets")
     .select("id, title, original_urls, enhanced_urls, background_preset, status, created_at")
     .eq("user_id", user.id)
+    .gte("created_at", cutoff.toISOString())
     .order("created_at", { ascending: false });
 
   return (
     <div className="flex flex-1 flex-col min-h-0">
       <div className="px-4 py-4 sm:px-6 border-b border-border/60">
-        <h1 className="text-lg font-semibold">My sessions</h1>
+        <h1 className="text-lg font-semibold">History</h1>
         <p className="text-sm text-muted-foreground mt-0.5">
-          Enhanced photos for Turo
+          Your improved photos for Turo from the last {HISTORY_RETENTION_DAYS} days.
         </p>
       </div>
       <div className="flex-1 overflow-y-auto scrollbar-hide">
@@ -31,7 +37,7 @@ export default async function HistoryPage() {
           <div className="flex flex-col items-center justify-center gap-4 px-4 py-12">
             <ImageIcon className="h-12 w-12 text-muted-foreground" />
             <p className="text-sm text-muted-foreground text-center">
-              No sessions yet
+              No improved photos yet
             </p>
             <Link
               href="/create"
@@ -43,10 +49,11 @@ export default async function HistoryPage() {
           </div>
         ) : (
           <div className="py-2">
-            {(sets ?? []).map((set) => {
+            {(sets ?? []).map((set, i) => {
               const thumb =
                 set.enhanced_urls?.[0] || set.original_urls?.[0];
               const count = set.enhanced_urls?.length ?? set.original_urls?.length ?? 0;
+              const isAboveFold = i < 5;
               return (
                 <Link
                   key={set.id}
@@ -56,9 +63,12 @@ export default async function HistoryPage() {
                   <div className="h-12 w-12 shrink-0 rounded-lg overflow-hidden bg-muted">
                     {thumb ? (
                       <img
-                        src={thumb}
+                        src={`/api/thumb?url=${encodeURIComponent(thumb)}`}
                         alt=""
                         className="h-full w-full object-cover"
+                        loading={isAboveFold ? "eager" : "lazy"}
+                        fetchPriority={isAboveFold ? "high" : "low"}
+                        decoding="async"
                       />
                     ) : (
                       <div className="h-full w-full flex items-center justify-center">

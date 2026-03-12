@@ -1,14 +1,23 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { fal } from "@fal-ai/client";
 
 // Allow larger uploads for images
 export const maxDuration = 60;
+
+const IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "webp", "avif"]);
 
 export async function POST(req: Request) {
   try {
     const { userId } = await auth();
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+    if (!process.env.FAL_KEY) {
+      return NextResponse.json(
+        { error: "FAL_KEY not set. Add it to your environment." },
+        { status: 500 }
+      );
+    }
 
     const formData = await req.formData();
     const files = formData.getAll("files") as File[];
@@ -20,56 +29,29 @@ export async function POST(req: Request) {
       );
     }
 
-    const supabase = createAdminClient();
-    const bucket = "photos";
     const paths: string[] = [];
 
-    const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"];
-
-    // Ensure bucket exists and supports avif (create or update)
-    const { data: buckets } = await supabase.storage.listBuckets();
-    const bucketExists = buckets?.some((b) => b.name === bucket);
-    if (!bucketExists) {
-      await supabase.storage.createBucket(bucket, {
-        public: true,
-        fileSizeLimit: "10MB",
-        allowedMimeTypes,
-      });
-    } else {
-      await supabase.storage.updateBucket(bucket, {
-        public: true,
-        fileSizeLimit: "10MB",
-        allowedMimeTypes,
-      });
-    }
-
-    const imageExts = new Set(["jpg", "jpeg", "png", "webp", "avif"]);
     for (let i = 0; i < files.length; i++) {
       const f = files[i];
       const ext = (f.name.split(".").pop() || "").toLowerCase();
-      const isImage = f.type.startsWith("image/") || imageExts.has(ext);
+      const isImage = f.type.startsWith("image/") || IMAGE_EXTS.has(ext);
       if (!isImage) continue;
-      const path = `${userId}/${Date.now()}-${i}.${ext || "jpg"}`;
 
-      const { error } = await supabase.storage
-        .from(bucket)
-        .upload(path, f, { upsert: false, contentType: f.type });
+      const url = await fal.storage.upload(f);
+      paths.push(url);
+    }
 
-      if (error) {
-        console.error("Upload error:", error);
-        return NextResponse.json(
-          { error: error.message || "Upload failed" },
-          { status: 500 }
-        );
-      }
-
-      const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(path);
-      paths.push(urlData.publicUrl);
+    if (!paths.length) {
+      return NextResponse.json(
+        { error: "No valid image files" },
+        { status: 400 }
+      );
     }
 
     return NextResponse.json({ urls: paths });
   } catch (err) {
     console.error("Upload error:", err);
-    return NextResponse.json({ error: "Internal error" }, { status: 500 });
+    const msg = err instanceof Error ? err.message : "Upload failed";
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

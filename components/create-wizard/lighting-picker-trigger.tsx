@@ -1,0 +1,124 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { Sun, ChevronRight, ArrowLeft } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { StepLighting } from "./step-lighting";
+import { useMediaQuery } from "@/lib/use-media-query";
+import type { LightingOption } from "@/lib/create-options";
+
+export function LightingPickerTrigger({
+  options,
+  selected,
+  onSelect,
+  className,
+}: {
+  options: LightingOption[];
+  selected: string;
+  onSelect: (id: string) => void;
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const isDesktop = useMediaQuery("(min-width: 768px)");
+
+  const handleBack = () => {
+    if (isDesktop) {
+      setOpen(false);
+    } else {
+      setClosing(true);
+    }
+  };
+
+  const handleAnimationEnd = () => {
+    if (closing) {
+      setOpen(false);
+      setClosing(false);
+    }
+  };
+
+  const selectedOption = options.find((o) => o.id === selected);
+  const label = selectedOption?.label ?? "Lighting";
+
+  const handleSelect = (id: string) => {
+    onSelect(id);
+    if (isDesktop) {
+      setOpen(false);
+    } else {
+      setClosing(true);
+    }
+  };
+
+  useEffect(() => {
+    if (open && !isDesktop) {
+      document.body.style.overflow = "hidden";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open, isDesktop]);
+
+  const pickerContent = (
+    <StepLighting
+      options={options}
+      selected={selected}
+      onSelect={handleSelect}
+    />
+  );
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={cn(
+          "flex items-center gap-3 p-[12px] text-left transition-colors min-h-[48px] touch-manipulation w-full sm:w-auto hover:text-foreground text-muted-foreground",
+          className
+        )}
+      >
+        <Sun className="h-6 w-6 shrink-0" />
+        <div className="flex-1 min-w-0">
+          <span className="block text-xs font-medium text-muted-foreground">
+            Lighting
+          </span>
+          <span className="block text-sm font-semibold truncate">{label}</span>
+        </div>
+        <ChevronRight className="h-5 w-5 shrink-0" />
+      </button>
+
+      {isDesktop ? (
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto">
+            {pickerContent}
+          </DialogContent>
+        </Dialog>
+      ) : (
+        open && (
+          <div
+            className={cn(
+              "fixed inset-0 z-50 flex flex-col bg-background",
+              closing ? "picker-slide-out-right" : "picker-slide-in-right"
+            )}
+            onAnimationEnd={handleAnimationEnd}
+          >
+            <header className="flex shrink-0 items-center gap-3 border-b border-border px-4 py-3">
+              <button
+                type="button"
+                onClick={handleBack}
+                className="-ml-1 flex h-10 w-10 items-center justify-center rounded-[12px] hover:bg-muted"
+                aria-label="Back"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </button>
+              <h2 className="text-base font-semibold">Pick lighting</h2>
+            </header>
+            <div className="flex-1 min-h-0 overflow-y-auto p-4">
+              {pickerContent}
+            </div>
+          </div>
+        )
+      )}
+    </>
+  );
+}

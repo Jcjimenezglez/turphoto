@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 
-const WIZARD_STEPS = ["upload", "background", "light", "style", "make", "results"] as const;
+const WIZARD_STEPS = ["upload", "photos_list", "background", "light", "make", "results"] as const;
 export type WizardStep = (typeof WIZARD_STEPS)[number];
 
 export function getStepIndex(step: WizardStep): number {

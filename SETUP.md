@@ -1,8 +1,8 @@
-# Setup Supervideo
+# Setup TurPhoto
 
-## 1. Variables de entorno
+## 1. Environment variables
 
-Copia `.env.example` a `.env.local` y completa con tus keys:
+Copy `.env.example` to `.env.local` and fill in your keys:
 
 ```bash
 cp .env.example .env.local
@@ -10,27 +10,27 @@ cp .env.example .env.local
 
 ### Clerk
 - Dashboard: https://dashboard.clerk.com
-- API Keys → Copiar **Publishable key** y **Secret key**
+- API Keys → Copy **Publishable key** and **Secret key**
 
 ### Supabase
-- Dashboard: https://supabase.com/dashboard → tu proyecto
-- **Project Settings** (icono engranaje) → **API**
-- Copia:
+- Dashboard: https://supabase.com/dashboard → your project
+- **Project Settings** (gear icon) → **API**
+- Copy:
   - **Project URL** → `NEXT_PUBLIC_SUPABASE_URL`
-  - **anon** o **Publishable key** → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-  - **service_role** (click "Reveal" para verlo) → `SUPABASE_SERVICE_ROLE_KEY` — **imprescindible** para el backend (crear usuarios, videos, etc.)
+  - **anon** or **Publishable key** → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+  - **service_role** (click "Reveal" to see it) → `SUPABASE_SERVICE_ROLE_KEY` — **required** for the backend
 
 ### Stripe
 - Dashboard: https://dashboard.stripe.com
-- Developers → API keys → **Publishable key** y **Secret key**
-- Crear productos (Starter $39, Growth $69, Influencer $129) → Copiar **Price ID** de cada uno
-- Developers → Webhooks → Add endpoint → `https://tu-dominio.vercel.app/api/webhooks/stripe` → Eventos: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` → Copiar **Signing secret**
+- Developers → API keys → **Publishable key** and **Secret key**
+- Create products (Starter $39, Growth $69, Influencer $129) → Copy **Price ID** for each
+- Developers → Webhooks → Add endpoint → `https://your-domain.vercel.app/api/webhooks/stripe` → Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` → Copy **Signing secret**
 
-## 2. Migración Supabase
+## 2. Supabase migration
 
-En Supabase SQL Editor, ejecuta el contenido de `supabase/migrations/001_initial_schema.sql`.
+In Supabase SQL Editor, run the contents of `supabase/migrations/001_initial_schema.sql`.
 
-O con CLI:
+Or with CLI:
 ```bash
 npx supabase link --project-ref TU_PROJECT_REF
 npx supabase db push
@@ -38,10 +38,10 @@ npx supabase db push
 
 ## 3. Vercel
 
-1. Sube el código a GitHub (si aún no)
-2. Ve a https://vercel.com/new
-3. Importa el repositorio Supervideo
-4. Añade todas las variables de entorno
+1. Push your code to GitHub (if not yet)
+2. Go to https://vercel.com/new
+3. Import the TurPhoto repository
+4. Add all environment variables
 5. Deploy
 
-Para desarrollo local: `npm run dev`
+For local development: `npm run dev`

@@ -1,6 +1,6 @@
 "use client";
 
-import { Upload, Image as ImageIcon, Loader2 } from "lucide-react";
+import { Loader2, Image as ImageIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function StepUpload({
@@ -17,8 +17,7 @@ export function StepUpload({
   return (
     <div
       className={cn(
-        "flex flex-1 flex-col items-center justify-center gap-6 p-6 min-h-[280px]",
-        "rounded-2xl border-2 border-dashed border-muted-foreground/30 transition-colors",
+        "flex flex-1 flex-col items-center justify-center min-h-[200px]",
         uploading && "opacity-60 pointer-events-none"
       )}
       onDrop={(e) => {
@@ -28,23 +27,24 @@ export function StepUpload({
       onDragOver={(e) => e.preventDefault()}
     >
       {uploading ? (
-        <Loader2 className="h-14 w-14 animate-spin text-muted-foreground" aria-hidden />
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-hidden />
       ) : (
-        <Upload className="h-14 w-14 text-muted-foreground" aria-hidden />
+        <>
+          <p className="hidden md:block text-sm text-muted-foreground">
+            Drag photos or tap below
+          </p>
+          <button
+            type="button"
+            onClick={onPickClick}
+            disabled={uploading}
+            className="hidden md:inline-flex items-center gap-2 rounded-[12px] bg-primary text-primary-foreground px-5 py-3 text-sm font-medium hover:opacity-90 mt-4 min-h-[48px] touch-manipulation"
+            aria-label="Pick photos"
+          >
+            <ImageIcon className="h-5 w-5" />
+            Pick photos
+          </button>
+        </>
       )}
-      <p className="text-base font-medium text-foreground">
-        {uploading ? "Adding..." : "Drop photos or tap below"}
-      </p>
-      <p className="text-sm text-muted-foreground">Horizontal · 1–17 photos</p>
-      <button
-        type="button"
-        onClick={onPickClick}
-        disabled={uploading}
-        className="inline-flex items-center gap-3 rounded-2xl border-2 border-border bg-background px-8 py-5 text-base font-medium hover:bg-muted transition-colors min-h-[52px] touch-manipulation"
-      >
-        <ImageIcon className="h-6 w-6" />
-        Pick photos
-      </button>
     </div>
   );
 }

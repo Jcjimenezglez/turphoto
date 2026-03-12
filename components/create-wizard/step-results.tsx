@@ -28,7 +28,7 @@ export function StepResults({
           onClick={onDownload}
           disabled={downloading || readyCount === 0}
           className={cn(
-            "inline-flex items-center justify-center gap-3 rounded-2xl border-2 border-border px-8 py-5 text-base font-medium min-h-[56px] touch-manipulation",
+            "inline-flex items-center justify-center gap-3 rounded-[12px] border-2 border-border px-8 py-5 text-base font-medium min-h-[56px] touch-manipulation",
             "hover:bg-muted transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           )}
         >
@@ -46,7 +46,7 @@ export function StepResults({
           onClick={onSave}
           disabled={saving}
           className={cn(
-            "inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-4 text-sm font-medium min-h-[48px] touch-manipulation",
+            "inline-flex items-center justify-center gap-2 rounded-[12px] px-6 py-4 text-sm font-medium min-h-[48px] touch-manipulation",
             "bg-foreground text-background hover:opacity-90 disabled:opacity-60"
           )}
         >
@@ -55,9 +55,9 @@ export function StepResults({
         <button
           type="button"
           onClick={onHistory}
-          className="inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-4 text-sm font-medium min-h-[48px] touch-manipulation text-muted-foreground hover:text-foreground"
+          className="inline-flex items-center justify-center gap-2 rounded-[12px] px-6 py-4 text-sm font-medium min-h-[48px] touch-manipulation text-muted-foreground hover:text-foreground"
         >
-          My sessions
+          History
           <ChevronRight className="h-4 w-4" />
         </button>
       </div>

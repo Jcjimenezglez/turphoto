@@ -14,8 +14,8 @@ type Props = {
 export function BeforeAfterSlider({
   beforeSrc,
   afterSrc,
-  beforeLabel = "Before",
-  afterLabel = "After",
+  beforeLabel = "Original",
+  afterLabel = "Improved",
   className,
 }: Props) {
   const [position, setPosition] = useState(50);
@@ -67,23 +67,23 @@ export function BeforeAfterSlider({
   return (
     <div
       ref={containerRef}
-      className={cn("relative aspect-[4/3] w-full max-w-2xl mx-auto overflow-hidden rounded-2xl border border-border shadow-xl", className)}
+      className={cn("relative aspect-[4/3] w-full max-w-2xl mx-auto overflow-hidden rounded-[12px] border border-border shadow-xl", className)}
     >
-      {/* Before (background) */}
+      {/* Improved (right side - background) */}
       <img
-        src={beforeSrc}
-        alt={beforeLabel}
+        src={afterSrc}
+        alt={afterLabel}
         className="absolute inset-0 w-full h-full object-cover"
         draggable={false}
       />
-      {/* After (clipped) */}
+      {/* Original (left side - clipped overlay) */}
       <div
         className="absolute inset-0 overflow-hidden"
         style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
       >
         <img
-          src={afterSrc}
-          alt={afterLabel}
+          src={beforeSrc}
+          alt={beforeLabel}
           className="absolute inset-0 w-full h-full object-cover object-[left_top]"
           style={{ width: "100%" }}
           draggable={false}
@@ -114,7 +114,7 @@ export function BeforeAfterSlider({
           </svg>
         </div>
       </div>
-      {/* Labels - hide when the visible area for that side is too small */}
+      {/* Labels - left = Original, right = Improved */}
       <span
         className="absolute left-3 top-3 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white z-20 transition-opacity"
         style={{ opacity: position > 15 ? 1 : 0 }}
