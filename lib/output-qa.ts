@@ -25,6 +25,22 @@ export function getFinalQaBlockReason(options: {
 }) {
   const { qa, analysis } = options;
   if (qa.artifactFlags.includes("qa_skipped_timeout_guard")) return null;
+  if (
+    hasArtifactFlag(
+      qa,
+      /deform|warped|warp|morph|stretched|squashed|bad proportions|proportion drift|perspective drift|view drift|angle drift|wrong angle|pose drift|geometry/i
+    )
+  ) {
+    return "Final QA guard rejected the edit because the vehicle geometry, stance, or camera angle drifted from the upload.";
+  }
+  if (
+    hasArtifactFlag(
+      qa,
+      /reflection.*decal|reflection.*graphic|reflection.*logo|reflection.*text|reflected light.*graphic|overhead light.*graphic|painted graphic|drawn on body|trunk graphic/i
+    )
+  ) {
+    return "Final QA guard rejected the edit because reflected lighting was turned into an artificial body graphic or marking.";
+  }
 
   const policy = getTeslaEditPolicy(analysis);
   const hasCriticalCustomizations = Boolean(
@@ -76,6 +92,10 @@ export function getImprovementBlock(options: {
   return `Output quality scored ${options.outputScore}/100, which is not a meaningful improvement over the upload score of ${options.inputScore}/100.`;
 }
 
+function hasArtifactFlag(qa: PhotoQa, pattern: RegExp) {
+  return qa.artifactFlags.some((flag) => pattern.test(flag));
+}
+
 function mergeReasons(...parts: Array<string | null | undefined>) {
   return parts.map((part) => part?.trim()).filter(Boolean).join(" ");
 }
@@ -88,6 +108,36 @@ function enforceVehicleFirstQa(qa: PhotoQa, analysis?: PhotoAnalysis | null) {
   const strictCustomizationThreshold = hasCriticalCustomizations || policy.requireStrictQa ? 0.9 : 0.82;
   const customizationRetryThreshold = hasCriticalCustomizations || policy.requireStrictQa ? 0.96 : 0.9;
   const backgroundIsExcellent = qa.backgroundMatchScore >= 0.85;
+  const hasGeometryDrift = hasArtifactFlag(
+    qa,
+    /deform|warped|warp|morph|stretched|squashed|bad proportions|proportion drift|perspective drift|view drift|angle drift|wrong angle|pose drift|geometry/i
+  );
+  const hasReflectionMisread = hasArtifactFlag(
+    qa,
+    /reflection.*decal|reflection.*graphic|reflection.*logo|reflection.*text|reflected light.*graphic|overhead light.*graphic|painted graphic|drawn on body|trunk graphic/i
+  );
+
+  if (hasGeometryDrift) {
+    return {
+      ...qa,
+      decision: "fail" as const,
+      reason: mergeReasons(
+        qa.reason,
+        "Vehicle-first QA override: the edited output changed the vehicle geometry, proportions, stance, or camera angle."
+      ),
+    };
+  }
+
+  if (hasReflectionMisread) {
+    return {
+      ...qa,
+      decision: "retry" as const,
+      reason: mergeReasons(
+        qa.reason,
+        "Vehicle-first QA override: reflected lighting was misread as a graphic or permanent body marking."
+      ),
+    };
+  }
 
   if (qa.sameVehicleScore < 0.88 || qa.sameModelScore < 0.9) {
     return {
@@ -247,9 +297,9 @@ export async function runPhotoQa(options: {
       input: {
         image_urls: [originalDataUrl, enhancedDataUrl],
         prompt:
-          `You are comparing two images of the same car. Image 1 is the original upload. Image 2 is the edited output. Return JSON only with keys sameVehicleScore, sameModelScore, sameColorScore, sameCustomizationScore, customizationDiffs, backgroundMatchScore, lightingMatchScore, artifactFlags, decision, reason. sameVehicleScore, sameModelScore, sameColorScore, sameCustomizationScore, backgroundMatchScore, and lightingMatchScore must be decimal numbers from 0 to 1, not 1 to 10. customizationDiffs and artifactFlags must be arrays of short strings. The original vehicle should remain the same ${options.analysis?.carLabel ?? "Tesla vehicle"}. Requested background: ${options.background}. Requested lighting: ${options.lighting}. Visible details to preserve: ${preserveSummary || "none listed"}. Structured cues to preserve: ${structuredSummary || "none listed"}. Be strict about preserving the entire visual identity of the vehicle: color tone, paint or wrap finish, gloss or matte level, sheen, material response, body shape, panel geometry, lights, wheels, trim, badges, accessories, tint, stance, motion state, crop, reflections, and any visible custom modifications. Vehicle preservation is more important than background quality. A beautiful background cannot make up for a changed car. Score lightingMatchScore based on whether the final image really looks like the requested lighting, not just whether it is attractive. Use decision pass, pass_with_warning, retry, or fail. Fail if the car changed make/model or if critical visible customizations disappeared or were invented. Retry if the base vehicle is still right but important visual cues drifted, the background edit is weak, the requested lighting is not met, or the output quality is borderline. Pass_with_warning only when minor details drift.`,
+          `You are comparing two images of the same car. Image 1 is the original upload. Image 2 is the edited output. Return JSON only with keys sameVehicleScore, sameModelScore, sameColorScore, sameCustomizationScore, customizationDiffs, backgroundMatchScore, lightingMatchScore, artifactFlags, decision, reason. sameVehicleScore, sameModelScore, sameColorScore, sameCustomizationScore, backgroundMatchScore, and lightingMatchScore must be decimal numbers from 0 to 1, not 1 to 10. customizationDiffs and artifactFlags must be arrays of short strings. The original vehicle should remain the same ${options.analysis?.carLabel ?? "Tesla vehicle"}. Requested background: ${options.background}. Requested lighting: ${options.lighting}. Visible details to preserve: ${preserveSummary || "none listed"}. Structured cues to preserve: ${structuredSummary || "none listed"}. Be strict about preserving the entire visual identity of the vehicle: color tone, paint or wrap finish, gloss or matte level, sheen, material response, body shape, panel geometry, lights, wheels, trim, badges, accessories, tint, stance, motion state, crop, reflections, and any visible custom modifications. Vehicle preservation is more important than background quality. A beautiful background cannot make up for a changed car. Score lightingMatchScore based on whether the final image really looks like the requested lighting, not just whether it is attractive. Explicitly check whether the edited image changed the camera or view angle, altered the vehicle proportions or stance, widened or narrowed the body, warped panels or wheels, or turned reflected light into text, decals, logos, or body graphics. Treat bright geometric patterns on glossy paint or glass as reflections unless they are clearly real graphics in the original. Use artifact flags like pose_drift, angle_drift, geometry_deformation, warped_panels, reflection_became_graphic, or reflection_became_text when relevant. Use decision pass, pass_with_warning, retry, or fail. Fail if the car changed make/model, if geometry or perspective drift is obvious, or if critical visible customizations disappeared or were invented. Retry if the base vehicle is still right but important visual cues drifted, reflected lighting was misinterpreted, the background edit is weak, the requested lighting is not met, or the output quality is borderline. Pass_with_warning only when minor details drift.`,
         system_prompt:
-          `Reply with valid JSON only. Be strict about preserving the uploaded car and every visible distinguishing cue. The current edit policy is ${policy.mode} and strict QA is ${policy.requireStrictQa ? "enabled" : "disabled"}. If the background is excellent but the car drifted, score the vehicle low and choose retry or fail. If the requested lighting was not achieved, score lightingMatchScore low. All numeric scores must be decimals from 0 to 1.`,
+          `Reply with valid JSON only. Be strict about preserving the uploaded car and every visible distinguishing cue. The current edit policy is ${policy.mode} and strict QA is ${policy.requireStrictQa ? "enabled" : "disabled"}. If the background is excellent but the car drifted, score the vehicle low and choose retry or fail. If the requested lighting was not achieved, score lightingMatchScore low. If the output changes the viewing angle, stance, geometry, or interprets reflected light as a permanent vehicle graphic, choose retry or fail and include the artifact in artifactFlags. All numeric scores must be decimals from 0 to 1.`,
         model: VISION_MODEL,
         temperature: 0,
         max_tokens: 320,

@@ -91,6 +91,10 @@ function buildVisualPreservationInstruction(analysis?: PhotoAnalysis | null) {
     instruction += ` Preserve the original camera geometry and lens feel: ${analysis.cameraProfile}.`;
   }
 
+  if (analysis.viewAngle !== "unknown") {
+    instruction += ` Keep the exact viewing angle classification: ${analysis.viewAngle.replaceAll("_", " ")}.`;
+  }
+
   if (analysis.cropState !== "unknown") {
     instruction += ` Respect the original crop state: ${analysis.cropState.replaceAll("_", " ")}.`;
   }
@@ -105,6 +109,10 @@ function buildVisualPreservationInstruction(analysis?: PhotoAnalysis | null) {
 
   instruction +=
     " Preserve the original paint or wrap material response exactly, including gloss level, matte level, satin sheen, metallic or pearlescent character, texture, contrast, and how reflections roll across the panels. Do not reinterpret the finish into a different material or a cleaner stock factory look.";
+  instruction +=
+    " Keep the car's true body proportions, wheel size, width, height, stance, and perspective exactly as uploaded. Do not rotate the vehicle, widen it, narrow it, stretch panels, change the front-to-rear proportion, or convert a front view into a three-quarter or other camera angle.";
+  instruction +=
+    " Treat bright lines, ceiling strips, skylight shapes, trees, and other high-contrast patterns on glossy paint or glass as environmental reflections, not decals, vinyl graphics, text, logos, artwork, or body graphics. If the scene changes, update those reflections so they remain physically plausible reflections of the new environment instead of copying them as painted shapes on the vehicle.";
 
   if (isCybertruck) {
     instruction +=
@@ -149,6 +157,16 @@ function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requir
   if (analysis?.surfaceState === "wet" || analysis?.surfaceState === "rain_spots" || analysis?.surfaceState === "road_spray") {
     instruction +=
       " Preserve wet-surface cues, droplets, and road spray instead of drying or cleaning them away.";
+  }
+
+  if (analysis?.reflectionProfile && /strong|busy|glare|ceiling|overhead|strip|light bar|skylight/i.test(analysis.reflectionProfile)) {
+    instruction +=
+      " The upload contains strong reflected light patterns on the vehicle. Read them as lighting/reflection cues only. Never turn them into paint, decals, trunk graphics, text, or permanent markings on the body.";
+  }
+
+  if (analysis?.viewAngle !== "unknown" || analysis?.vehiclePose || analysis?.cameraProfile) {
+    instruction +=
+      " Lock the original pose and camera viewpoint. Do not change the viewpoint class, rotate the car toward another angle, or alter its perspective to make the composition more dramatic.";
   }
 
   if (requireStrictQa && !retryMode) {
