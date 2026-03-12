@@ -184,10 +184,6 @@ export function CarPhotoUpload() {
       }),
     []
   );
-  const strongInputCount = useMemo(
-    () => photos.filter((photo) => getInputQuality(photo).isStrong).length,
-    [getInputQuality, photos]
-  );
 
   const userName = exportName.trim() || user?.firstName || "user";
   const filePrefix =
@@ -761,11 +757,7 @@ export function CarPhotoUpload() {
       current.qaPending ||
       (Boolean(current.falRequestId) &&
         current.falStatus !== "COMPLETED" &&
-        current.falStatus !== "ERROR") ||
-      (!current.error &&
-        current.qa?.decision !== "retry" &&
-        current.qa?.decision !== "fail" &&
-        current.enhanced)
+        current.falStatus !== "ERROR")
     ) {
       return;
     }
@@ -938,11 +930,6 @@ export function CarPhotoUpload() {
               {preserveSummary.length > 0 && (
                 <p className="text-muted-foreground">
                   Preserve: {preserveSummary.join(", ")}
-                </p>
-              )}
-              {strongInputCount > 0 && (
-                <p className="text-amber-700">
-                  {strongInputCount} photo{strongInputCount > 1 ? "s look" : " looks"} Excellent already, so improvements may be limited.
                 </p>
               )}
             </>
@@ -1196,20 +1183,14 @@ export function CarPhotoUpload() {
                         Fal job: {photo.falStatus.toLowerCase().replaceAll("_", " ")}
                       </p>
                     )}
-                    <p
-                      className={cn(
-                        "text-[10px]",
-                        photo.outputQuality && photo.betterThanInput === false
-                          ? "text-amber-700"
-                          : "text-muted-foreground"
-                      )}
-                    >
-                      Turo quality check:{" "}
-                      {photo.outputQuality?.label ?? getInputQuality(photo).label}
-                    </p>
-                    {!photo.outputQuality && getInputQuality(photo).isStrong && (
-                      <p className="text-[10px] text-amber-700">
-                        Excellent upload: this photo is already near the practical quality ceiling.
+                    {photo.outputQuality && (
+                      <p
+                        className={cn(
+                          "text-[10px]",
+                          photo.betterThanInput === false ? "text-amber-700" : "text-muted-foreground"
+                        )}
+                      >
+                        Turo quality check: {photo.outputQuality.score}/100 ({photo.outputQuality.label})
                       </p>
                     )}
                     {photo.qa && (
@@ -1255,7 +1236,11 @@ export function CarPhotoUpload() {
                     )}
                     {!photo.pending &&
                       !photo.qaPending &&
-                      (photo.error || photo.qa?.decision === "retry" || photo.qa?.decision === "fail") && (
+                      !photo.queued &&
+                      (photo.enhanced ||
+                        photo.error ||
+                        photo.falStatus === "ERROR" ||
+                        Boolean(photo.qa)) && (
                       <button
                         type="button"
                         onClick={(event) => {
@@ -1264,7 +1249,7 @@ export function CarPhotoUpload() {
                         }}
                         className="text-[10px] font-medium text-foreground underline underline-offset-2"
                       >
-                        Retry photo
+                        Regenerate photo
                       </button>
                     )}
                   </div>
