@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import sharp from "sharp";
 
-/** Session list thumbnail: AVIF, ~50% dimensions (48px) vs full-res for bandwidth savings */
-const THUMB_SIZE = 48;
+/** History list thumbnails: 128px, AVIF Q50, effort 1 */
+const THUMB_SIZE = 128;
 
 export async function GET(req: NextRequest) {
   try {
@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
     const buffer = Buffer.from(await res.arrayBuffer());
     const avif = await sharp(buffer)
       .resize(THUMB_SIZE, THUMB_SIZE, { fit: "cover" })
-      .avif({ quality: 60, effort: 1 })
+      .avif({ quality: 50, effort: 1 })
       .toBuffer();
 
     return new NextResponse(new Uint8Array(avif), {

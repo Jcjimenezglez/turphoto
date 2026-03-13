@@ -63,7 +63,7 @@ export default async function HistoryPage() {
                   <div className="h-12 w-12 shrink-0 rounded-lg overflow-hidden bg-muted">
                     {thumb ? (
                       <img
-                        src={`/api/thumb?url=${encodeURIComponent(thumb)}`}
+                        src={`/api/thumb?url=${encodeURIComponent(thumb)}&v=5`}
                         alt=""
                         className="h-full w-full object-cover"
                         loading={isAboveFold ? "eager" : "lazy"}
