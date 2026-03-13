@@ -20,13 +20,13 @@ export function Footer() {
       <div className="container mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-16">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-4">
-            <Link href="/" className="flex items-center gap-3 text-foreground">
+            <Link href="/" className="flex items-center gap-2 text-foreground">
               <Image
                 src="/isotipo.png"
                 alt=""
-                width={36}
-                height={36}
-                className="h-9 w-9 object-contain"
+                width={44}
+                height={44}
+                className="h-11 w-11 object-contain"
               />
               <span className="text-[20px] font-bold tracking-tight">Shoturo</span>
             </Link>

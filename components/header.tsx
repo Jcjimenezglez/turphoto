@@ -42,15 +42,15 @@ export function Header() {
       <div className="container flex h-16 items-center justify-between px-4 md:px-6">
         <Link
           href="/"
-          className="flex items-center gap-3 text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-[12px]"
+          className="flex items-center gap-2 text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-[12px]"
           aria-label="Shoturo - Home"
         >
           <Image
             src="/isotipo.png"
             alt=""
-            width={36}
-            height={36}
-            className="h-9 w-9 object-contain"
+            width={44}
+            height={44}
+            className="h-11 w-11 object-contain"
             priority
           />
           <span className="text-[20px] font-bold tracking-tight">Shoturo</span>

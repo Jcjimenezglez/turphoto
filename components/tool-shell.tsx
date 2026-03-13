@@ -72,9 +72,9 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
                 <Image
                   src="/isotipo.png"
                   alt=""
-                  width={36}
-                  height={36}
-                  className="h-9 w-9 object-contain"
+                  width={40}
+                  height={40}
+                  className="h-10 w-10 object-contain"
                 />
               </Link>
             ) : (
