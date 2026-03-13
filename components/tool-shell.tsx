@@ -1,11 +1,14 @@
 "use client";
 
-import { X, ArrowLeft } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { UserButton } from "@clerk/nextjs";
+import { X, ArrowLeft, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToolHeader } from "@/contexts/tool-header-context";
 import { BottomNav } from "@/components/bottom-nav";
 
 export function ToolShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const toolHeader = useToolHeader();
   const headerState = toolHeader?.headerState ?? { type: "default" as const };
 
@@ -14,47 +17,67 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
     headerState.type === "loading" ||
     headerState.type === "results";
 
+  const defaultTitle =
+    pathname === "/history" ? "History" : pathname?.startsWith("/history/") ? "" : pathname === "/create" ? "Create" : "";
+
   return (
     <div className="flex h-dvh sm:h-screen flex-col bg-background">
-      {showTopBar && (
-        <header className="flex h-14 shrink-0 items-center justify-between px-3 sm:px-4 w-full bg-background border-b border-border pt-[env(safe-area-inset-top)]">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="min-w-[48px] min-h-[48px] touch-manipulation"
-            aria-label={headerState.type === "edition" ? "Close" : headerState.type === "loading" ? "Back" : "Exit"}
-            onClick={() => {
-              if (headerState.type === "edition") headerState.onClose();
-              if (headerState.type === "loading") headerState.onStop();
-              if (headerState.type === "results") headerState.onClose();
-            }}
-          >
-            {headerState.type === "loading" ? (
-              <ArrowLeft className="h-5 w-5" />
-            ) : (
-              <X className="h-5 w-5" />
-            )}
-          </Button>
-          <div className="flex-1 px-2 text-left min-w-0">
-            {"title" in headerState && headerState.title ? (
-              <p className="truncate text-sm font-medium text-foreground">
-                {headerState.title}
-              </p>
-            ) : null}
-          </div>
-          {headerState.type === "results" && (
+      <header className="flex h-14 shrink-0 items-center justify-between pl-4 pr-3 sm:px-4 w-full bg-background border-b border-border pt-[env(safe-area-inset-top)]">
+        {showTopBar ? (
+          <>
             <Button
-              variant="outline"
-              size="sm"
-              className="text-sm font-medium"
-              aria-label="Share"
-              onClick={headerState.onShare}
+              variant="ghost"
+              size="icon"
+              className="min-w-[48px] min-h-[48px] touch-manipulation text-foreground"
+              aria-label={headerState.type === "edition" ? "Close" : headerState.type === "loading" ? "Back" : "Exit"}
+              onClick={() => {
+                if (headerState.type === "edition") headerState.onClose();
+                if (headerState.type === "loading") headerState.onStop();
+                if (headerState.type === "results") headerState.onClose();
+              }}
             >
-              Share
+              {headerState.type === "loading" ? (
+                <ArrowLeft className="h-5 w-5 text-muted-foreground" />
+              ) : (
+                <X className="h-5 w-5 text-muted-foreground" />
+              )}
             </Button>
-          )}
-        </header>
-      )}
+            <div className="flex-1 px-2 text-left min-w-0">
+              {"title" in headerState && headerState.title ? (
+                <p className="truncate text-sm font-medium text-foreground">
+                  {headerState.title}
+                </p>
+              ) : null}
+            </div>
+            {(headerState.type === "edition" || headerState.type === "results") &&
+              "onEditTitle" in headerState &&
+              headerState.onEditTitle ? (
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-9 w-9 shrink-0 text-foreground"
+                aria-label="Edit title"
+                onClick={headerState.onEditTitle}
+              >
+                <Pencil className="h-4 w-4 text-muted-foreground" />
+              </Button>
+            ) : null}
+          </>
+        ) : defaultTitle ? (
+          <>
+            <p className="truncate text-sm font-medium text-foreground flex-1 min-w-0">{defaultTitle}</p>
+            {pathname === "/create" && (
+              <div className="shrink-0 pl-2">
+                <UserButton
+                  appearance={{
+                    elements: { avatarBox: "h-9 w-9" },
+                  }}
+                />
+              </div>
+            )}
+          </>
+        ) : null}
+      </header>
 
       <main className="flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden relative">
         {children}

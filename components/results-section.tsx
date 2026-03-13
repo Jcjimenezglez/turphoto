@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Loader2, Download, Square } from "lucide-react";
+import { Loader2, Download, Square, Share } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { cn } from "@/lib/utils";
 
@@ -63,6 +63,7 @@ export function ResultsSection({
   locationLabel,
   lightingLabel,
   hideDownloadButton,
+  onShare,
 }: {
   photos: UploadedPhoto[];
   processingIndices: number[];
@@ -74,6 +75,7 @@ export function ResultsSection({
   locationLabel: string;
   lightingLabel: string;
   hideDownloadButton?: boolean;
+  onShare?: () => void;
 }) {
   const [viewMode, setViewMode] = useState<"comparison" | "original" | "enhanced">("comparison");
   const [timeProgress, setTimeProgress] = useState(0);
@@ -157,7 +159,7 @@ export function ResultsSection({
             className="flex items-center gap-2 rounded-[12px] border border-border bg-muted/50 px-4 py-2.5 text-sm font-medium hover:bg-muted transition-colors"
             aria-label="Stop"
           >
-            <Square className="h-3.5 w-3.5 fill-current" />
+            <Square className="h-3.5 w-3.5 fill-current text-muted-foreground" />
             Stop
           </button>
         </div>
@@ -186,13 +188,25 @@ export function ResultsSection({
                   className="flex items-center gap-2 rounded-[12px] border border-border bg-background px-4 py-2 text-sm font-medium hover:bg-muted transition-colors"
                   aria-label="Stop"
                 >
-                  <Square className="h-3.5 w-3.5 fill-current" />
+                  <Square className="h-3.5 w-3.5 fill-current text-muted-foreground" />
                   Stop
                 </button>
               </div>
             </div>
           ) : null}
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-1.5">
+            <p className="text-xs font-medium text-foreground/70 uppercase tracking-wide">
+              Scene details
+            </p>
+            <p className="text-sm text-foreground">
+              <span className="font-semibold">Location:</span> <span className="font-normal text-foreground/90">{locationLabel}</span>
+            </p>
+            <p className="text-sm text-foreground">
+              <span className="font-semibold">Light:</span> <span className="font-normal text-foreground/90">{lightingLabel}</span>
+            </p>
+          </div>
+
+          <div className="flex gap-2 mt-4">
             {(["comparison", "original", "enhanced"] as const).map((mode) => (
               <button
                 key={mode}
@@ -202,21 +216,12 @@ export function ResultsSection({
                   "rounded-full px-4 py-2 text-sm font-medium transition-colors",
                   viewMode === mode
                     ? "bg-foreground text-background"
-                    : "bg-muted/50 text-muted-foreground hover:bg-muted"
+                    : "bg-muted/50 text-foreground hover:bg-muted"
                 )}
               >
                 {mode === "comparison" ? "Compare" : mode === "original" ? "Original" : "Improved"}
               </button>
             ))}
-          </div>
-
-          <div className="flex flex-col gap-1 text-sm text-muted-foreground">
-            <p>
-              <strong className="text-foreground font-medium">Location:</strong> {locationLabel}
-            </p>
-            <p>
-              <strong className="text-foreground font-medium">Light:</strong> {lightingLabel}
-            </p>
           </div>
 
           {enhancedPhotos.length === 1 ? (
@@ -236,7 +241,7 @@ export function ResultsSection({
               <div className="flex flex-col gap-5">
                 {enhancedPhotos.map((p) => (
                   <div key={p.index} className="space-y-2">
-                    <p className="text-xs text-muted-foreground text-center">
+                    <p className="text-xs text-foreground text-center">
                       {formatPhotoLabel(p, p.index)}
                     </p>
                     <ResultPhotoView
@@ -251,7 +256,7 @@ export function ResultsSection({
           )}
 
           {!hideDownloadButton && (
-            <div className="flex-shrink-0 pt-4">
+            <div className="flex-shrink-0 pt-4 space-y-3">
               <button
                 type="button"
                 onClick={onDownload}
@@ -268,6 +273,16 @@ export function ResultsSection({
                   </>
                 )}
               </button>
+              {onShare && (
+                <button
+                  type="button"
+                  onClick={onShare}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-[12px] border border-border px-4 py-3 text-sm font-medium text-foreground hover:bg-muted transition-colors touch-manipulation"
+                >
+                  <Share className="h-4 w-4 text-foreground" />
+                  Share
+                </button>
+              )}
             </div>
           )}
         </div>

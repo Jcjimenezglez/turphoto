@@ -130,3 +130,21 @@ export const TURO_LIGHTING_OPTIONS: LightingOption[] = [
     .filter((o): o is NonNullable<typeof o> => o != null),
 ];
 
+const LIGHTING_DISPLAY_ID_MAP: Record<string, string> = {
+  dawn: "dawn",
+  daytime: "daytime",
+  golden_hour: "sunset",
+  sunset: "sunset",
+  blue_hour: "sunset",
+  night: "sunset",
+  overcast: "overcast",
+  studio: "studio",
+};
+
+export function getLightingDisplayLabel(lightingId: string | null | undefined): string {
+  if (!lightingId || lightingId === AUTO_LIGHTING_ID) return "Pick for me";
+  const normalizedId = LIGHTING_DISPLAY_ID_MAP[lightingId] ?? lightingId;
+  const opt = TURO_LIGHTING_OPTIONS.find((o) => o.id === normalizedId);
+  return opt?.label ?? "Sunset";
+}
+

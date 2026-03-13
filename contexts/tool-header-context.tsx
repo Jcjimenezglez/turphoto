@@ -10,9 +10,9 @@ import {
 
 export type ToolHeaderState =
   | { type: "default" }
-  | { type: "edition"; onClose: () => void; title?: string | null }
+  | { type: "edition"; onClose: () => void; onEditTitle?: () => void; title?: string | null }
   | { type: "loading"; onStop: () => void; title?: string | null }
-  | { type: "results"; onClose: () => void; onShare: () => void; title?: string | null };
+  | { type: "results"; onClose: () => void; onEditTitle?: () => void; title?: string | null };
 
 const ToolHeaderContext = createContext<{
   headerState: ToolHeaderState;

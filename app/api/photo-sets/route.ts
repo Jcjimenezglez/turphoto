@@ -64,7 +64,9 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "Failed to load sessions" }, { status: 500 });
     }
 
-    return NextResponse.json({ sets: data ?? [] });
+    const raw = (data ?? []) as { enhanced_urls?: string[] | null }[];
+    const sets = raw.filter((s) => (s.enhanced_urls?.length ?? 0) > 0);
+    return NextResponse.json({ sets });
   } catch (err) {
     console.error("GET photo-sets error:", err);
     return NextResponse.json({ error: "Internal error" }, { status: 500 });

@@ -33,8 +33,8 @@ function setCachedSet(id: string, set: PhotoSet) {
 
 export function HistoryDetailView({ id }: { id: string }) {
   const router = useRouter();
-  const [set, setSet] = useState<PhotoSet | null>(() => getCachedSet(id));
-  const [loading, setLoading] = useState(!getCachedSet(id));
+  const [set, setSet] = useState<PhotoSet | null>(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
   const fetchSet = useCallback(async () => {
@@ -53,9 +53,13 @@ export function HistoryDetailView({ id }: { id: string }) {
   }, [id]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    const cached = getCachedSet(id);
+    if (cached) {
+      setSet(cached);
+      setLoading(false);
+    }
     fetchSet();
-  }, [fetchSet]);
+  }, [id, fetchSet]);
 
   if (error) {
     return (

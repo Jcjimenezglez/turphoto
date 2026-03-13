@@ -47,6 +47,8 @@ export type CropState = "full_vehicle" | "tight_crop" | "partial_cutoff" | "occl
 
 export type SurfaceState = "dry" | "wet" | "rain_spots" | "dusty" | "road_spray" | "unknown";
 
+export type FacingDirection = "left" | "right" | "straight" | "unknown";
+
 export type CustomFeatureSeverity = "critical" | "important" | "minor";
 
 export type QaDecision = "pass" | "pass_with_warning" | "retry" | "fail";
@@ -95,6 +97,7 @@ export type PhotoAnalysis = {
   photoType: PhotoType;
   viewAngle: ViewAngle;
   shotType: ShotType;
+  facingDirection: FacingDirection;
   editabilityScore: number;
   identityConfidence: number;
   motionState: MotionState;
@@ -250,6 +253,26 @@ function normalizeSurfaceState(value: unknown): SurfaceState {
     case "road_spray":
     case "spray":
       return "road_spray";
+    default:
+      return "unknown";
+  }
+}
+
+function normalizeFacingDirection(value: unknown): FacingDirection {
+  const v = normalizeText(value)?.toLowerCase().replace(/[\s-]+/g, "_");
+  switch (v) {
+    case "left":
+    case "facing_left":
+    case "points_left":
+      return "left";
+    case "right":
+    case "facing_right":
+    case "points_right":
+      return "right";
+    case "straight":
+    case "center":
+    case "head_on":
+      return "straight";
     default:
       return "unknown";
   }
@@ -499,6 +522,14 @@ function titleCaseTag(tag: string) {
     .join(" ");
 }
 
+function containsBareMetalClaim(value: string | null | undefined) {
+  return /\bstainless(?:\s+steel)?\b|\bunpainted\b|\bbare metal\b|\braw metal\b/i.test(value ?? "");
+}
+
+function containsCoatedFinishCue(value: string | null | undefined) {
+  return /\bmatte\b|\bsatin\b|\bgloss\b|\bglossy\b|\bwrap\b|\bwrapped\b|\bppf\b|\bfilm\b|\bcoated\b|\bpaint(?:ed)?\b/i.test(value ?? "");
+}
+
 function normalizeCustomFeatures(value: unknown): CustomFeature[] {
   if (!Array.isArray(value)) return [];
   return value
@@ -517,9 +548,93 @@ function normalizeCustomFeatures(value: unknown): CustomFeature[] {
     .filter((item): item is CustomFeature => Boolean(item));
 }
 
+function sanitizeAnalysisColor(
+  color: string | null,
+  model: TeslaModel,
+  materialProfile: string | null,
+  customFeatures: CustomFeature[],
+  reflectionProfile: string | null
+) {
+  if (!color) return null;
+  const stripped = color
+    .replace(/\s*\((?:unpainted|bare metal|raw metal|stainless(?:\s+steel)?)\)\s*/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const sanitized = stripped || null;
+  if (!sanitized) return null;
+  if (model !== "cybertruck") return sanitized;
+
+  const featureText = customFeatures.map((feature) => feature.label).join(" ");
+  const hasBareMetal = containsBareMetalClaim(sanitized);
+  const hasCoatedCue =
+    containsCoatedFinishCue(materialProfile) ||
+    containsCoatedFinishCue(featureText) ||
+    customFeatures.some((feature) => feature.tag === "matte_wrap" || feature.tag === "gloss_wrap");
+  const hasWarmMetallicName = /\bbronze\b|\bcopper\b|\bgold\b|\bamber\b|\bchampagne\b/i.test(sanitized);
+  const hasStrongWarmReflection =
+    hasWarmMetallicName &&
+    /\bwarm\b|\bgolden\b|\bsunset\b|\bstrong\b|\bbusy\b|\bskyline\b|\btree\b|\bglare\b/i.test(reflectionProfile ?? "");
+
+  if (hasBareMetal && hasCoatedCue) return null;
+  if (hasBareMetal) return null;
+  if (model === "cybertruck" && hasWarmMetallicName && hasCoatedCue) return null;
+  if (model === "cybertruck" && hasStrongWarmReflection) return null;
+  return sanitized;
+}
+
+function sanitizeMaterialProfile(
+  materialProfile: string | null,
+  model: TeslaModel,
+  color: string | null,
+  customFeatures: CustomFeature[]
+) {
+  if (!materialProfile) return null;
+  if (model !== "cybertruck") return materialProfile;
+
+  const featureText = customFeatures.map((feature) => feature.label).join(" ");
+  const hasBareMetal = containsBareMetalClaim(materialProfile);
+  const hasCoatedCue =
+    containsCoatedFinishCue(color) ||
+    containsCoatedFinishCue(featureText) ||
+    customFeatures.some((feature) => feature.tag === "matte_wrap" || feature.tag === "gloss_wrap");
+
+  if (!hasBareMetal || !hasCoatedCue) return materialProfile;
+
+  const finishFeature = customFeatures.find((feature) =>
+    containsCoatedFinishCue(feature.label) ||
+    feature.tag === "matte_wrap" ||
+    feature.tag === "gloss_wrap" ||
+    feature.tag === "body_finish"
+  );
+
+  return finishFeature?.label ?? "custom finish with natural reflections";
+}
+
 function buildCarLabel(make: string | null, model: TeslaModel, yearGuess: number | null, color: string | null) {
   const parts = [make, formatTeslaModel(model), yearGuess ? String(yearGuess) : null, color].filter(Boolean);
   return parts.length ? parts.join(" ") : null;
+}
+
+export function getSafeCarLabel(input: {
+  make?: string | null;
+  model?: TeslaModel | string | null;
+  modelLabel?: string | null;
+  yearGuess?: number | null;
+  color?: string | null;
+  carLabel?: string | null;
+} | null | undefined) {
+  if (!input) return null;
+  const rawCarLabel = normalizeText(input.carLabel);
+  if (rawCarLabel && !containsBareMetalClaim(rawCarLabel)) return rawCarLabel;
+
+  const make = normalizeText(input.make);
+  const model =
+    typeof input.model === "string" ? normalizeTeslaModel(input.model) : (input.model ?? "unknown");
+  const modelLabel = normalizeText(input.modelLabel) ?? formatTeslaModel(model);
+  const yearGuess = input.yearGuess ?? null;
+  const color = normalizeText(input.color);
+  const rebuilt = [make, modelLabel, yearGuess ? String(yearGuess) : null, color].filter(Boolean).join(" ");
+  return rebuilt || rawCarLabel || null;
 }
 
 export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
@@ -535,35 +650,42 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
   const photoType = normalizePhotoType(record.photoType);
   const viewAngle = normalizeViewAngle(record.viewAngle);
   const shotType = normalizeShotType(record.shotType);
+  const reflectionProfile = normalizeText(record.reflectionProfile);
+  const rawColor = normalizeText(record.color);
+  const rawMaterialProfile = normalizeText(record.materialProfile);
+  const color = sanitizeAnalysisColor(rawColor, model, rawMaterialProfile, customFeatures, reflectionProfile);
+  const materialProfile = sanitizeMaterialProfile(rawMaterialProfile, model, color, customFeatures);
+  const yearGuess = normalizeYear(record.yearGuess);
 
   return {
     brandFamily: inferBrandFamily(make, model),
     make,
     model,
     modelLabel: formatTeslaModel(model),
-    yearGuess: normalizeYear(record.yearGuess),
-    color: normalizeText(record.color),
+    yearGuess,
+    color,
     photoType,
     viewAngle,
     shotType: shotType === "unknown" ? inferLegacyShotType(photoType, viewAngle) : shotType,
+    facingDirection: normalizeFacingDirection(record.facingDirection),
     editabilityScore: normalizeScore(record.editabilityScore, 0.5),
     identityConfidence: normalizeScore(record.identityConfidence, 0.5),
     motionState: normalizeMotionState(record.motionState),
-    materialProfile: normalizeText(record.materialProfile),
+    materialProfile,
     wheelSpec: normalizeText(record.wheelSpec),
     accessorySummary: normalizeText(record.accessorySummary),
     vehiclePose: normalizeText(record.vehiclePose),
     cameraProfile: normalizeText(record.cameraProfile),
     cropState: normalizeCropState(record.cropState),
     surfaceState: normalizeSurfaceState(record.surfaceState),
-    reflectionProfile: normalizeText(record.reflectionProfile),
+    reflectionProfile,
     issues: normalizeIssueList(record.issues),
     riskFlags: normalizeIssueList(record.riskFlags),
     customFeatures,
     customFeatureConfidence,
     carLabel:
       normalizeText(record.carLabel) ??
-      buildCarLabel(make, model, normalizeYear(record.yearGuess), normalizeText(record.color)),
+      buildCarLabel(make, model, yearGuess, color),
   };
 }
 
@@ -654,6 +776,7 @@ export function mergePhotoWithCanonicalAnalysis(
   const model = canonical.model !== "unknown" ? canonical.model : analysis.model;
   const yearGuess = canonical.yearGuess ?? analysis.yearGuess;
   const color = canonical.color ?? analysis.color;
+  const materialProfile = analysis.materialProfile ?? canonical.materialProfile;
   const carLabel = buildCarLabel(make, model, yearGuess, color);
 
   return {
@@ -665,8 +788,9 @@ export function mergePhotoWithCanonicalAnalysis(
     yearGuess,
     color,
     shotType: analysis.shotType !== "unknown" ? analysis.shotType : canonical.shotType,
+    facingDirection: analysis.facingDirection !== "unknown" ? analysis.facingDirection : canonical.facingDirection,
     identityConfidence: Math.max(analysis.identityConfidence, Math.min(0.98, canonical.identityConfidence * 0.98)),
-    materialProfile: analysis.materialProfile ?? canonical.materialProfile,
+    materialProfile,
     wheelSpec: analysis.wheelSpec ?? canonical.wheelSpec,
     accessorySummary: analysis.accessorySummary ?? canonical.accessorySummary,
     customFeatures,
@@ -706,9 +830,9 @@ export function buildPreserveSummary(analysis?: PhotoAnalysis | null) {
           /logo|badge|emblem|wordmark|manufacturer/i.test(feature.label))
     )
     .map((feature) => feature.label);
-  const summary = [analysis.carLabel]
+  const summary = [getSafeCarLabel(analysis)]
     .concat(priorityFeatureLabels)
-    .concat([analysis.materialProfile, analysis.wheelSpec, analysis.accessorySummary])
+    .concat([analysis.materialProfile, analysis.wheelSpec, analysis.accessorySummary, analysis.facingDirection !== "unknown" ? `facing ${analysis.facingDirection}` : null])
     .concat(
       analysis.customFeatures
         .filter((feature) => feature.severity !== "minor")

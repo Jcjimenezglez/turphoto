@@ -73,18 +73,18 @@ export function LocationPickerTrigger({
         type="button"
         onClick={() => setOpen(true)}
         className={cn(
-          "flex items-center gap-3 p-[12px] text-left transition-colors min-h-[48px] touch-manipulation w-full sm:w-auto hover:text-foreground text-muted-foreground",
+          "flex items-center gap-3 p-[12px] text-left transition-colors min-h-[48px] touch-manipulation w-full sm:w-auto text-foreground hover:bg-muted/50 rounded-[12px]",
           className
         )}
       >
-        <MapPin className="h-6 w-6 shrink-0" />
+        <MapPin className="h-6 w-6 shrink-0 text-muted-foreground" />
         <div className="flex-1 min-w-0">
-          <span className="block text-xs font-medium text-muted-foreground">
+          <span className="block text-sm font-semibold text-foreground">
             Location
           </span>
-          <span className="block text-sm font-semibold truncate">{label}</span>
+          <span className="block text-sm font-normal text-foreground truncate">{label}</span>
         </div>
-        <ChevronRight className="h-5 w-5 shrink-0" />
+        <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
       </button>
 
       {isDesktop ? (
@@ -109,7 +109,7 @@ export function LocationPickerTrigger({
                 className="-ml-1 flex h-10 w-10 items-center justify-center rounded-[12px] hover:bg-muted"
                 aria-label="Back"
               >
-                <ArrowLeft className="h-5 w-5" />
+                <ArrowLeft className="h-5 w-5 text-muted-foreground" />
               </button>
               <h2 className="text-base font-semibold">Pick location</h2>
             </header>

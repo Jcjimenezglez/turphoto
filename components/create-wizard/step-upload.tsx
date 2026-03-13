@@ -30,7 +30,7 @@ export function StepUpload({
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-hidden />
       ) : (
         <>
-          <p className="hidden md:block text-sm text-muted-foreground">
+          <p className="hidden md:block text-sm text-foreground">
             Drag photos or tap below
           </p>
           <button

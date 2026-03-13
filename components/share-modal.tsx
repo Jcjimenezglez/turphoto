@@ -64,6 +64,7 @@ export function ShareModal({ open, onOpenChange, shareUrl }: ShareModalProps) {
                 readOnly
                 value={shareUrl}
                 className="flex-1 font-mono text-xs truncate"
+                tabIndex={-1}
                 onClick={(e) => (e.target as HTMLInputElement).select()}
               />
               <Button

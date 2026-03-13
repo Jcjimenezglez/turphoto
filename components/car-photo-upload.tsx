@@ -9,11 +9,13 @@ import {
   Plus,
   Trash2,
   ImagePlus,
+  Share,
 } from "lucide-react";
 import {
   deriveInputQualityAssessment,
   formatTeslaModel,
   getCanonicalBatchAnalysis,
+  getSafeCarLabel,
   type InputQualityAssessment,
   getPrimaryPhotoAnalysis,
   mergePhotoWithCanonicalAnalysis,
@@ -78,6 +80,7 @@ const TURO_SHOTS = [
 ];
 
 import {
+  getLightingDisplayLabel,
   TURO_BACKGROUND_OPTIONS,
   TURO_LIGHTING_OPTIONS,
 } from "@/lib/create-options";
@@ -207,6 +210,9 @@ export function CarPhotoUpload() {
   const [manualIdentityError, setManualIdentityError] = useState<string | null>(null);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [customSessionTitle, setCustomSessionTitle] = useState<string | null>(null);
+  const [editTitleOpen, setEditTitleOpen] = useState(false);
+  const [editTitleInputValue, setEditTitleInputValue] = useState("");
   const [compareIndex, setCompareIndex] = useState<number | null>(null);
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
@@ -225,6 +231,7 @@ export function CarPhotoUpload() {
   >(async () => "");
   const pollingRequestIdsRef = useRef(new Set<string>());
   const qaRunningRef = useRef(new Set<string>());
+  const processingSessionRef = useRef(0);
   const sceneAnchorRef = useRef<SceneAnchor | null>(null);
   const [processingIndices, setProcessingIndices] = useState<number[]>([]);
   const [processingStartTime, setProcessingStartTime] = useState<number | null>(null);
@@ -234,6 +241,7 @@ export function CarPhotoUpload() {
     activeSetIdRef.current = null;
     pollingRequestIdsRef.current.clear();
     qaRunningRef.current.clear();
+    processingSessionRef.current = 0;
     sceneAnchorRef.current = null;
     setPhotos([]);
     setView("home");
@@ -443,13 +451,47 @@ export function CarPhotoUpload() {
   const currentCarTitle = useMemo(
     () =>
       photos
-        .map((photo) => resolvePhotoAnalysis(photo)?.carLabel)
+        .map((photo) => getSafeCarLabel(resolvePhotoAnalysis(photo)))
         .find((label): label is string => Boolean(label)) ??
-      canonicalBatchAnalysis?.carLabel ??
-      primaryAnalysis?.carLabel ??
+      getSafeCarLabel(canonicalBatchAnalysis) ??
+      getSafeCarLabel(primaryAnalysis) ??
       null,
     [canonicalBatchAnalysis, photos, primaryAnalysis, resolvePhotoAnalysis]
   );
+
+  const displayTitle = customSessionTitle ?? currentCarTitle;
+
+  const handleShare = useCallback(async () => {
+    const items = photosRef.current;
+    const hasEnhanced = items.some((p) => p.enhanced);
+    if (!hasEnhanced) return;
+    let setId = activeSetIdRef.current;
+    if (!setId) {
+      try {
+        setId = await persistPhotoSetRef.current(items, displayTitle ?? undefined);
+      } catch (e) {
+        console.error("Persist for share failed:", e);
+        return;
+      }
+    }
+    const base = typeof window !== "undefined" ? window.location.origin : "";
+    const url = `${base}/share/${setId}`;
+    setShareUrl(url);
+    setShareModalOpen(true);
+  }, [displayTitle]);
+
+  const openEditTitle = useCallback(() => {
+    setEditTitleInputValue(displayTitle ?? "");
+    setEditTitleOpen(true);
+  }, [displayTitle]);
+
+  const saveEditTitle = useCallback(() => {
+    const trimmed = editTitleInputValue.trim();
+    if (trimmed) {
+      setCustomSessionTitle(trimmed);
+      setEditTitleOpen(false);
+    }
+  }, [editTitleInputValue]);
 
   // Sync tool header based on view (toolHeader excluded to avoid render loop)
   useEffect(() => {
@@ -458,69 +500,44 @@ export function CarPhotoUpload() {
     if (view === "edition") {
       setState({
         type: "edition",
-        title: currentCarTitle,
+        title: displayTitle,
         onClose: () => {
+          setCustomSessionTitle(null);
           setPhotos([]);
           setView("home");
         },
+        onEditTitle: openEditTitle,
       });
       return () => setState({ type: "default" });
     }
     if (view === "loading") {
-      setState({ type: "loading", title: currentCarTitle, onStop: stopProcessing });
+      setState({ type: "loading", title: displayTitle, onStop: stopProcessing });
       return () => setState({ type: "default" });
     }
     if (view === "results") {
       setState({
         type: "results",
-        title: currentCarTitle,
+        title: displayTitle,
         onClose: () => {
+          if (photosRef.current.some((photo) => photo.pending || photo.queued || photo.qaPending)) {
+            void stopProcessing();
+            return;
+          }
           const items = photosRef.current;
           if (items.length > 0 && items.some((p) => p.enhanced)) {
             void persistFnRef.current(items, `Session ${new Date().toLocaleDateString()}`);
           }
+          setCustomSessionTitle(null);
           setView("home");
           setPhotos([]);
         },
-        onShare: async () => {
-          const items = photosRef.current;
-          const hasEnhanced = items.some((p) => p.enhanced);
-          if (!hasEnhanced) return;
-          let setId = activeSetIdRef.current;
-          if (!setId) {
-            try {
-              setId = await persistPhotoSetRef.current(items, currentCarTitle ?? undefined);
-            } catch (e) {
-              console.error("Persist for share failed:", e);
-              return;
-            }
-          }
-          const base = typeof window !== "undefined" ? window.location.origin : "";
-          const url = `${base}/share/${setId}`;
-          setShareUrl(url);
-          setShareModalOpen(true);
-        },
+        onEditTitle: openEditTitle,
       });
       return () => setState({ type: "default" });
     }
     setState({ type: "default" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- toolHeader causes render loop if in deps
-  }, [currentCarTitle, view, photos]);
-
-  useEffect(() => {
-    if (view !== "loading" || !processing) return;
-    const handler = () => {
-      const ids = photosRef.current
-        .filter((p) => (p.queued || p.pending) && p.falRequestId)
-        .map((p) => p.falRequestId!);
-      if (ids.length > 0 && typeof navigator?.sendBeacon === "function") {
-        const payload = JSON.stringify({ action: "cancel", requestIds: ids });
-        navigator.sendBeacon("/api/enhance", new Blob([payload], { type: "application/json" }));
-      }
-    };
-    window.addEventListener("pagehide", handler);
-    return () => window.removeEventListener("pagehide", handler);
-  }, [view, processing]);
+  }, [displayTitle, view, photos, openEditTitle]);
 
   const filePrefix = useMemo(() => {
     const first = user?.firstName?.trim() ?? "";
@@ -798,6 +815,85 @@ export function CarPhotoUpload() {
 
   persistFnRef.current = queuePhotoSetPersist;
   persistPhotoSetRef.current = persistPhotoSet;
+
+  const cancelFalJobs = useCallback(async (requestIds: string[], keepalive = false) => {
+    if (!requestIds.length) return;
+
+    const payload = JSON.stringify({ action: "cancel", requestIds });
+
+    if (keepalive) {
+      try {
+        await fetch("/api/enhance", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: payload,
+          keepalive: true,
+        });
+        return;
+      } catch {
+        // Fall back to sendBeacon when keepalive fetch is unavailable.
+      }
+
+      if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+        navigator.sendBeacon(
+          "/api/enhance",
+          new Blob([payload], { type: "application/json" })
+        );
+      }
+      return;
+    }
+
+    await fetch("/api/enhance", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: payload,
+    });
+  }, []);
+
+  const clearProcessingUiState = useCallback((items: UploadedPhoto[]) => {
+    pollingRequestIdsRef.current.clear();
+    qaRunningRef.current.clear();
+
+    const cleared = items.map((photo) => {
+      if (!(photo.pending || photo.queued || photo.qaPending || photo.falRequestId)) {
+        return photo;
+      }
+
+      return {
+        ...photo,
+        queued: false,
+        pending: false,
+        qaPending: false,
+        falRequestId: undefined,
+        falStatus: undefined,
+        error: undefined,
+      };
+    });
+
+    setDetectingCar(false);
+    setProcessing(false);
+    setProcessingIndices([]);
+    setProcessingStartTime(null);
+
+    return cleared;
+  }, []);
+
+  useEffect(() => {
+    if (!processing) return;
+    const handler = () => {
+      const ids = photosRef.current
+        .filter((p) => (p.queued || p.pending) && p.falRequestId)
+        .map((p) => p.falRequestId!);
+      processingSessionRef.current += 1;
+      void cancelFalJobs(ids, true);
+    };
+    window.addEventListener("pagehide", handler);
+    window.addEventListener("beforeunload", handler);
+    return () => {
+      window.removeEventListener("pagehide", handler);
+      window.removeEventListener("beforeunload", handler);
+    };
+  }, [cancelFalJobs, processing]);
 
   const getPhotosToProcess = useCallback(
     (items: UploadedPhoto[]) =>
@@ -1164,6 +1260,7 @@ export function CarPhotoUpload() {
 
   const runQaForPhoto = useCallback(
     async (index: number, enhancedUrl: string) => {
+      const sessionId = processingSessionRef.current;
       const current = photosRef.current[index];
       const qaKey = current?.falRequestId ?? `${index}:${enhancedUrl}`;
       if (!current || qaRunningRef.current.has(qaKey)) return;
@@ -1177,6 +1274,7 @@ export function CarPhotoUpload() {
 
       try {
         const data = await runQaRequest(photosRef.current[index], enhancedUrl);
+        if (sessionId !== processingSessionRef.current) return;
         const photoAfterQa = photosRef.current[index];
         if (photoAfterQa) {
           maybeSetSceneAnchor(photoAfterQa, enhancedUrl, data.qa);
@@ -1191,6 +1289,7 @@ export function CarPhotoUpload() {
         }));
         void queuePhotoSetPersist(completedPhotos);
       } catch (qaError) {
+        if (sessionId !== processingSessionRef.current) return;
         const partialQa =
           qaError instanceof Error && "partialQa" in qaError
             ? (qaError as Error & { partialQa?: PhotoQa }).partialQa
@@ -1220,6 +1319,7 @@ export function CarPhotoUpload() {
   );
 
   const startNextQueuedJob = useCallback(async () => {
+    const sessionId = processingSessionRef.current;
     const snapshot = photosRef.current;
     const activeJobs = snapshot.filter((photo) => photo.pending).length;
     if (activeJobs >= MAX_CONCURRENT_ENHANCE) {
@@ -1250,6 +1350,10 @@ export function CarPhotoUpload() {
 
     try {
       const data = await submitEnhanceJob(photosRef.current[nextIndex]);
+      if (sessionId !== processingSessionRef.current) {
+        await cancelFalJobs(data.requestId ? [data.requestId] : []);
+        return;
+      }
       const submittedPhotos = updatePhotoAt(nextIndex, (photo) => ({
         ...photo,
         pending: true,
@@ -1262,6 +1366,7 @@ export function CarPhotoUpload() {
       }));
       void queuePhotoSetPersist(submittedPhotos);
     } catch (submitError) {
+      if (sessionId !== processingSessionRef.current) return;
       const failedPhotos = updatePhotoAt(nextIndex, (photo) => ({
         ...photo,
         queued: false,
@@ -1280,7 +1385,7 @@ export function CarPhotoUpload() {
           : `Photo ${nextIndex + 1} failed to start. Try again.`
       );
     }
-  }, [queuePhotoSetPersist, submitEnhanceJob, updatePhotoAt]);
+  }, [cancelFalJobs, queuePhotoSetPersist, submitEnhanceJob, updatePhotoAt]);
 
   useEffect(() => {
     const hasQueueCapacity =
@@ -1305,9 +1410,11 @@ export function CarPhotoUpload() {
     const poll = async ({ photo, index }: { photo: UploadedPhoto; index: number }) => {
       if (!photo.falRequestId || pollingRequestIdsRef.current.has(photo.falRequestId)) return;
 
+      const sessionId = processingSessionRef.current;
       pollingRequestIdsRef.current.add(photo.falRequestId);
       try {
         const data = await pollEnhanceJob(photo.falRequestId);
+        if (sessionId !== processingSessionRef.current) return;
         if (data.status === "COMPLETED" && data.url) {
           const completedPhotos = updatePhotoAt(index, (currentPhoto) => ({
             ...currentPhoto,
@@ -1332,6 +1439,7 @@ export function CarPhotoUpload() {
               }
         );
       } catch (pollError) {
+        if (sessionId !== processingSessionRef.current) return;
         const message =
           pollError instanceof Error
             ? pollError.message
@@ -1398,6 +1506,7 @@ export function CarPhotoUpload() {
   const processAll = async () => {
     if (!photos.length) return;
 
+    processingSessionRef.current += 1;
     setError(null);
     const singlePhotoPromptTarget = getSinglePhotoIdentityPromptTarget(photosRef.current);
     if (singlePhotoPromptTarget) {
@@ -1441,30 +1550,20 @@ export function CarPhotoUpload() {
   };
 
   const stopProcessing = useCallback(async () => {
+    processingSessionRef.current += 1;
     const ids = photosRef.current
       .filter((p) => (p.queued || p.pending) && p.falRequestId)
       .map((p) => p.falRequestId!);
-    if (ids.length > 0) {
-      try {
-        await fetch("/api/enhance", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "cancel", requestIds: ids }),
-        });
-      } catch (e) {
-        console.warn("Cancel fal.ai jobs failed:", e);
-      }
+    try {
+      await cancelFalJobs(ids);
+    } catch (e) {
+      console.warn("Cancel fal.ai jobs failed:", e);
     }
-    const cleared = photosRef.current.map((p) =>
-      p.queued ? { ...p, queued: false } : p
-    );
+    const cleared = clearProcessingUiState(photosRef.current);
     replacePhotos(cleared);
     void queuePhotoSetPersist(cleared);
-    setProcessing(false);
-    setProcessingIndices([]);
-    setProcessingStartTime(null);
     setView("edition");
-  }, [queuePhotoSetPersist, replacePhotos]);
+  }, [cancelFalJobs, clearProcessingUiState, queuePhotoSetPersist, replacePhotos]);
 
   const saveSet = async () => {
     const enhanced = photos.filter((p) => p.enhanced).map((p) => p.enhanced!);
@@ -1490,7 +1589,7 @@ export function CarPhotoUpload() {
     setDownloading(true);
     setError(null);
     try {
-      const archiveBaseName = sanitizeDownloadName(currentCarTitle, "TurPhoto Export");
+      const archiveBaseName = sanitizeDownloadName(displayTitle, "TurPhoto Export");
       if (enhanced.length > 1) {
         const res = await fetch("/api/export-turo", {
           method: "POST",
@@ -1558,7 +1657,7 @@ export function CarPhotoUpload() {
         accept="image/jpeg,image/png,image/webp,image/avif,.jpg,.jpeg,.png,.webp,.avif"
         multiple
         className="sr-only"
-        aria-hidden
+        tabIndex={-1}
         onChange={(e) => {
           const files = e.target.files;
           if (!files?.length) return;
@@ -1600,7 +1699,7 @@ export function CarPhotoUpload() {
             <section className="flex flex-col" style={{ gap: "calc(var(--spacing) * 3.5)" }}>
               <div className="flex items-center justify-between gap-2 mb-0">
                 <div className="flex flex-col items-start gap-0 min-w-0 flex-1 text-left">
-                  <span className="text-sm text-muted-foreground">Photos {photos.length}/{MAX_PHOTOS}</span>
+                  <span className="text-sm text-foreground">Photos {photos.length}/{MAX_PHOTOS}</span>
                   <PhotoGuideTrigger
                     photos={photos.map((p) => ({ url: p.url, analysis: p.analysis }))}
                     className="text-left"
@@ -1613,7 +1712,7 @@ export function CarPhotoUpload() {
                     disabled={uploading}
                     className="shrink-0 rounded-[12px] border border-border bg-muted/50 px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors touch-manipulation disabled:opacity-50 inline-flex items-center gap-1.5"
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus className="h-4 w-4 text-muted-foreground" />
                     Add more
                   </button>
                 )}
@@ -1826,14 +1925,14 @@ export function CarPhotoUpload() {
                 }
                 lightingLabel={
                   lighting === "auto"
-                    ? (TURO_LIGHTING_OPTIONS.find((o) => o.id === pickBestLighting(canonicalBatchAnalysis ?? primaryAnalysis))?.label ?? "Sunset")
-                    : (TURO_LIGHTING_OPTIONS.find((o) => o.id === lighting)?.label ?? lighting)
+                    ? getLightingDisplayLabel(pickBestLighting(canonicalBatchAnalysis ?? primaryAnalysis))
+                    : getLightingDisplayLabel(lighting)
                 }
                 hideDownloadButton
               />
             </div>
             {photos.some((p) => p.enhanced) && (
-              <div className="flex-shrink-0 p-4 border-t border-border bg-background">
+              <div className="flex-shrink-0 p-4 border-t border-border bg-background space-y-3">
                 <button
                   type="button"
                   onClick={downloadAll}
@@ -1849,6 +1948,14 @@ export function CarPhotoUpload() {
                       Download
                     </>
                   )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-[12px] border border-border px-4 py-3 text-sm font-medium text-foreground hover:bg-muted transition-colors touch-manipulation"
+                >
+                  <Share className="h-4 w-4" />
+                  Share
                 </button>
               </div>
             )}
@@ -1940,6 +2047,22 @@ export function CarPhotoUpload() {
         }}
         shareUrl={shareUrl}
       />
+      <Dialog open={editTitleOpen} onOpenChange={setEditTitleOpen}>
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-md" showCloseButton>
+          <DialogHeader>
+            <DialogTitle>Edit title</DialogTitle>
+          </DialogHeader>
+          <Input
+            value={editTitleInputValue}
+            onChange={(e) => setEditTitleInputValue(e.target.value)}
+            placeholder="Session title"
+            className="font-mono"
+          />
+          <DialogFooter>
+            <Button onClick={saveEditTitle}>Save</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

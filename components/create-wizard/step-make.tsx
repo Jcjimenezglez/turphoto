@@ -32,7 +32,7 @@ export function StepMake({
       {!allDone && (
         <div className="flex flex-col gap-2">
           {showReason ? (
-            <p className="text-xs text-left text-muted-foreground">
+            <p className="text-xs text-left text-foreground">
               {showReason}
             </p>
           ) : null}
@@ -58,10 +58,10 @@ export function StepMake({
         <button
           type="button"
           onClick={onViewResults}
-          className="inline-flex items-center justify-center gap-2 rounded-[12px] px-6 py-4 text-sm font-medium min-h-[48px] touch-manipulation border-2 border-border hover:bg-muted"
+          className="inline-flex items-center justify-center gap-2 rounded-[12px] px-6 py-4 text-sm font-medium min-h-[48px] touch-manipulation border-2 border-border hover:bg-muted text-foreground"
         >
           View results
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight className="h-4 w-4 text-muted-foreground" />
         </button>
       )}
     </div>

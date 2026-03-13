@@ -6,6 +6,7 @@
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
 import {
   buildPreserveSummary,
+  getSafeCarLabel,
   type PhotoAnalysis,
   type SceneAnchor,
 } from "@/lib/photo-analysis";
@@ -33,7 +34,7 @@ function pickStableOption(options: readonly string[], seed: string, fallback: st
 
 function buildLocationSeed(analysis?: Partial<PhotoAnalysis> | null) {
   return [
-    analysis?.carLabel,
+    getSafeCarLabel(analysis),
     analysis?.photoType,
     analysis?.viewAngle,
     analysis?.shotType,
@@ -111,13 +112,6 @@ export function pickBestLocation(analysis?: Partial<PhotoAnalysis> | null): stri
   );
 }
 
-/** Decide if reflections should be reduced: only in critical cases when they obscure the car. */
-export function shouldReduceReflections(analysis?: { reflectionProfile?: string | null } | null): boolean {
-  if (!analysis?.reflectionProfile) return false;
-  const r = analysis.reflectionProfile.toLowerCase();
-  return /excessive|obscures|obscuring|blocks|overwhelming|unreadable|cannot see/i.test(r);
-}
-
 /** Pick best lighting per Turo: varied by scene/material/risk, not always sunset. */
 export function pickBestLighting(
   analysis?: Partial<PhotoAnalysis> | null
@@ -129,22 +123,13 @@ export function pickBestLighting(
 
   if (isInterior) return "studio";
 
-  const reflection = (analysis.reflectionProfile ?? "").toLowerCase();
-  const hasStrongReflections = /strong|busy|glare|ceiling|overhead|strip|skylight/i.test(reflection);
-
   if (
-    hasStrongReflections ||
     analysis.surfaceState === "wet" ||
     analysis.surfaceState === "rain_spots" ||
     analysis.surfaceState === "road_spray"
   ) {
-    return "overcast";
+    return "daytime";
   }
-
-  const material = (analysis.materialProfile ?? "").toLowerCase();
-  const isMatte = /matte|satin|flat/i.test(material);
-
-  if (isMatte) return "overcast";
 
   const seed = buildLocationSeed(analysis);
   const cues = [
@@ -174,11 +159,11 @@ export const TURO_PRESERVE =
   "TASK: Replace ONLY the background. The car in the photo must stay IDENTICAL. Do NOT replace, change, or swap the vehicle. Keep the exact same car—same make, model, body, color. Do not generate a Lucid, Mercedes, or any other brand. Only change the background and environment behind the car.";
 
 export const SAME_CAR_PRIORITY =
-  "PRIMARY RULE: SAME CAR ABOVE ALL ELSE. The uploaded vehicle is the anchor of the image and is non-negotiable. Do not redesign, restyle, idealize, clean up into a stock version, or reinterpret any part of the vehicle. If any requested background, lighting, or style change would alter the vehicle even slightly, reduce the edit strength and preserve the car instead. It is better to keep more of the original photo than to change the car. Never trade vehicle accuracy for a prettier scene.";
+  "PRIMARY RULE: SAME CAR ABOVE ALL ELSE. The uploaded vehicle is the anchor of the image and is non-negotiable. Do not redesign, restyle, idealize, clean up into a stock version, or reinterpret any part of the vehicle. Do not polish the paint, flatten gloss, reduce environmental reflections, remove glare patterns that belong to the real finish, or make the vehicle look cleaner or newer than the upload. If any requested background, lighting, or style change would alter the vehicle even slightly, reduce the edit strength and preserve the car instead. It is better to keep more of the original photo than to change the car. Never trade vehicle accuracy for a prettier scene.";
 
 // Pro: soft lighting, flat horizon, sharp, no grain
 export const TURO_BASE_PROMPT =
-  "Professional automotive photography. Vehicle centered, flat horizon, no wide-angle distortion, sharp focus, no grain, consistent color. Controlled reflections that match the original vehicle finish. Background free of distractions.";
+  "Professional automotive photography. Vehicle centered, flat horizon, no wide-angle distortion, sharp focus, no grain, consistent color. Preserve the vehicle's original finish, gloss or matte level, metallic or stainless response, and environmental reflections exactly; only update those reflections as needed to stay physically plausible for the new location and lighting. Background free of distractions.";
 
 // Miami FL - real locations (base + sub-views)
 export const BACKGROUNDS: Record<string, string> = {
@@ -305,6 +290,10 @@ function buildVisualPreservationInstruction(analysis?: PhotoAnalysis | null) {
     instruction += ` Keep the exact viewing angle classification: ${analysis.viewAngle.replaceAll("_", " ")}.`;
   }
 
+  if (analysis.facingDirection !== "unknown") {
+    instruction += ` Keep the vehicle facing ${analysis.facingDirection} in the frame. Do not mirror, flip, or reverse the car's left-right direction.`;
+  }
+
   if (analysis.cropState !== "unknown") {
     instruction += ` Respect the original crop state: ${analysis.cropState.replaceAll("_", " ")}.`;
   }
@@ -373,7 +362,7 @@ function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requir
 
   if (analysis?.reflectionProfile && /strong|busy|glare|ceiling|overhead|strip|light bar|skylight/i.test(analysis.reflectionProfile)) {
     instruction +=
-      " The upload contains strong reflected light patterns on the vehicle. Read them as lighting/reflection cues only. Never turn them into paint, decals, trunk graphics, text, or permanent markings on the body.";
+      " The upload contains strong reflected light patterns on the vehicle. Read them as lighting/reflection cues only. Never turn them into paint, decals, trunk graphics, text, or permanent markings on the body, and do not clean them away, de-glare them globally, or flatten the original finish.";
   }
 
   if (
@@ -395,6 +384,10 @@ function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requir
       " Lock the original pose and camera viewpoint. Do not change the viewpoint class, rotate the car toward another angle, or alter its perspective to make the composition more dramatic.";
   }
 
+  if (analysis?.facingDirection !== "unknown") {
+    instruction += ` Preserve left-right orientation exactly: the vehicle must keep facing ${analysis?.facingDirection}. Never mirror or reverse the car.`;
+  }
+
   if (requireStrictQa && !retryMode) {
     instruction +=
       " This is a high-sensitivity first pass. Apply the same-car-above-all-else discipline now instead of waiting for a retry.";
@@ -410,7 +403,7 @@ function buildSceneAnchorInstruction(sceneAnchor?: SceneAnchor | null, analysis?
     sceneAnchor.analysis?.shotType && sceneAnchor.analysis.shotType !== "unknown"
       ? sceneAnchor.analysis.shotType.replaceAll("_", " ")
       : "approved exterior";
-  const anchorCar = sceneAnchor.analysis?.carLabel?.trim();
+  const anchorCar = getSafeCarLabel(sceneAnchor.analysis);
 
   return ` Match the established session scene from the first approved exterior result. Keep the same location family and environmental identity as that anchor: similar skyline and building arrangement, palm or foliage presence, horizon behavior, pavement or water relationship, and overall time-of-day feel. Reuse the same requested background preset (${sceneAnchor.background}) and lighting direction (${sceneAnchor.lighting}) as the anchor ${anchorShot}.${anchorCar ? ` The anchor scene was established around the same ${anchorCar}.` : ""} Keep the scene consistent while preserving this upload's own camera angle, crop, and vehicle position.`;
 }
@@ -424,7 +417,7 @@ export function buildEnhancePrompt(options: {
   retryMode?: boolean;
 }): string {
   const policy = getTeslaEditPolicy(options.analysis);
-  const car = options.analysis?.carLabel?.trim();
+  const car = getSafeCarLabel(options.analysis);
   const preserveSummary = buildPreserveSummary(options.analysis);
   const preserve = car
     ? `TASK: ${policy.allowBackgroundSwap ? "BACKGROUND REPLACEMENT" : "LIGHT CLEANUP"} ONLY. The car in this photo is a ${car}. Keep this EXACT vehicle—do NOT replace it with a Lucid, Mercedes, BMW, or any other car.`
@@ -436,10 +429,6 @@ export function buildEnhancePrompt(options: {
   const policyInstruction = policy.allowBackgroundSwap
     ? bg
     : "Keep the existing background. Only improve lighting, color, sharpness, and cleanup. Do not replace the environment.";
-  const reduceReflections = shouldReduceReflections(options.analysis);
-  const reflectionInstruction = reduceReflections
-    ? " Reduce reflections on the vehicle body and glass as if using a polarizing filter—cleaner paint, less glare, professional automotive product shot feel. Do not remove all reflections; keep subtle highlights that match the new environment."
-    : "";
   const customizations = preserveSummary.length
     ? ` Preserve these visible details exactly: ${preserveSummary.join(", ")}.`
     : "";
@@ -450,10 +439,14 @@ export function buildEnhancePrompt(options: {
     options.analysis?.photoType && options.analysis.photoType !== "unknown"
       ? ` The uploaded image is a ${options.analysis.photoType} photo from a ${options.analysis.viewAngle.replaceAll("_", " ")} view.`
       : "";
+  const facingInstruction =
+    options.analysis?.facingDirection && options.analysis.facingDirection !== "unknown"
+      ? ` The front of the vehicle points ${options.analysis.facingDirection} in the frame and must stay that way.`
+      : "";
   const shouldUseStrictPrompt = options.retryMode || policy.requireStrictQa || policy.preservationRisk !== "low";
   const retryInstruction = shouldUseStrictPrompt
     ? " Stricter retry: same car above all else. Preserve the exact body shape, stance, lights, wheels, trim, glass, badges, logos, emblems, accessories, paint or wrap finish, sheen, texture, and all visible customizations. Keep small brand marks readable and in the same location. If uncertain, make fewer changes. If preserving the requested scene would drift the vehicle, keep the vehicle and weaken the scene edit."
     : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${reflectionInstruction}${sceneAnchorInstruction} ${style}${photoTypeInstruction}${customizations}${finishInstruction}${riskInstruction}${retryInstruction}${endReminder}`;
+  return `${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction} ${style}${photoTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${riskInstruction}${retryInstruction}${endReminder}`;
 }

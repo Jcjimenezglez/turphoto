@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { UserButton } from "@clerk/nextjs";
-import { Plus, History, Home, Settings } from "lucide-react";
+import { Plus, History, Home } from "lucide-react";
 import { useAddPhotos } from "@/contexts/add-photos-context";
 import { useToolHeader } from "@/contexts/tool-header-context";
 import { cn } from "@/lib/utils";
@@ -38,27 +37,13 @@ export function BottomNav() {
       <Link
         href="/create"
         className={cn(
-          "flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[48px] rounded-[12px] touch-manipulation transition-colors",
-          "text-muted-foreground hover:text-foreground hover:bg-muted/50",
-          pathname === "/create" && "text-foreground"
+          "flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[48px] rounded-[12px] touch-manipulation transition-colors text-foreground hover:bg-muted/50",
+          pathname === "/create" && "bg-muted/30"
         )}
         aria-label="Home"
       >
-        <Home className="h-6 w-6" />
-        <span className="text-[10px] font-medium">Home</span>
-      </Link>
-
-      <Link
-        href="/history"
-        className={cn(
-          "flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[48px] rounded-[12px] touch-manipulation transition-colors",
-          "text-muted-foreground hover:text-foreground hover:bg-muted/50",
-          pathname === "/history" && "text-foreground"
-        )}
-        aria-label="History"
-      >
-        <History className="h-6 w-6" />
-        <span className="text-[10px] font-medium">History</span>
+        <Home className={cn("h-6 w-6", pathname === "/create" ? "text-foreground" : "text-muted-foreground")} />
+        <span className="text-[10px] font-medium text-foreground">Home</span>
       </Link>
 
       <button
@@ -71,28 +56,16 @@ export function BottomNav() {
       </button>
 
       <Link
-        href="/settings"
+        href="/history"
         className={cn(
-          "flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[48px] rounded-[12px] touch-manipulation transition-colors",
-          "text-muted-foreground hover:text-foreground hover:bg-muted/50",
-          pathname === "/settings" && "text-foreground"
+          "flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[48px] rounded-[12px] touch-manipulation transition-colors text-foreground hover:bg-muted/50",
+          pathname?.startsWith("/history") && "bg-muted/30"
         )}
-        aria-label="Settings"
+        aria-label="History"
       >
-        <Settings className="h-6 w-6" />
-        <span className="text-[10px] font-medium">Settings</span>
+        <History className={cn("h-6 w-6", pathname?.startsWith("/history") ? "text-foreground" : "text-muted-foreground")} />
+        <span className="text-[10px] font-medium text-foreground">History</span>
       </Link>
-
-      <div className="flex flex-col items-center justify-center min-w-[64px] min-h-[48px]">
-        <UserButton
-          appearance={{
-            elements: {
-              avatarBox: "h-10 w-10",
-            },
-          }}
-        />
-        <span className="text-[10px] font-medium text-muted-foreground mt-0.5">Avatar</span>
-      </div>
     </nav>
   );
 }

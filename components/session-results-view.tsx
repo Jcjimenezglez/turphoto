@@ -7,9 +7,19 @@ import { ResultsSection } from "@/components/results-section";
 import { useToolHeader } from "@/contexts/tool-header-context";
 import { ShareModal } from "@/components/share-modal";
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import {
+  getLightingDisplayLabel,
   TURO_BACKGROUND_OPTIONS,
-  TURO_LIGHTING_OPTIONS,
 } from "@/lib/create-options";
+import { getSafeCarLabel } from "@/lib/photo-analysis";
 const TURO_SHOT_IDS = [
   "front_3_4", "rear_3_4", "front", "passengerside", "rear", "driverside",
   "fromfrontdoor", "frontseats", "dashboardbackseat", "dashboardcloseup",
@@ -26,6 +36,11 @@ type PhotoSet = {
     shot_id?: string;
     inputs?: { background?: string; lighting?: string };
     analysis?: {
+      make?: string | null;
+      model?: string | null;
+      modelLabel?: string | null;
+      yearGuess?: number | null;
+      color?: string | null;
       carLabel?: string | null;
       shotType?: string | null;
       viewAngle?: string | null;
@@ -33,6 +48,11 @@ type PhotoSet = {
     } | null;
     set_context?: {
       canonical_analysis?: {
+        make?: string | null;
+        model?: string | null;
+        modelLabel?: string | null;
+        yearGuess?: number | null;
+        color?: string | null;
         carLabel?: string | null;
       } | null;
     } | null;
@@ -47,16 +67,11 @@ function sanitizeDownloadName(value: string | undefined, fallback: string) {
   return clean || fallback;
 }
 
-function getLocationLabel(preset: string | null): string {
-  if (!preset || preset === "auto") return "Pick for me";
-  const opt = TURO_BACKGROUND_OPTIONS.find((o) => o.id === preset);
-  return opt?.label ?? preset;
-}
-
-function getLightingLabel(lightingId: string | undefined): string {
-  if (!lightingId || lightingId === "auto") return "Pick for me";
-  const opt = TURO_LIGHTING_OPTIONS.find((o) => o.id === lightingId);
-  return opt?.label ?? lightingId;
+function getLocationLabel(preset: string | null, resolvedFromInputs?: string | null): string {
+  const toUse = preset && preset !== "auto" ? preset : resolvedFromInputs;
+  if (!toUse || toUse === "auto") return "Pick for me";
+  const opt = TURO_BACKGROUND_OPTIONS.find((o) => o.id === toUse);
+  return opt?.label ?? toUse;
 }
 
 export function SessionResultsView({ set }: { set: PhotoSet }) {
@@ -65,6 +80,15 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
   const toolHeader = useToolHeader();
   const [downloading, setDownloading] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [editTitleOpen, setEditTitleOpen] = useState(false);
+  const [displayTitle, setDisplayTitle] = useState<string>(
+    () =>
+      getSafeCarLabel(set.photos_json?.[0]?.set_context?.canonical_analysis) ??
+      getSafeCarLabel(set.photos_json?.find((photo) => photo.analysis)?.analysis) ??
+      set.title ??
+      "TurPhoto Export"
+  );
+  const [editInputValue, setEditInputValue] = useState("");
   const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/share/${set.id}` : "";
 
   const photos = set.original_urls.map((url, i) => ({
@@ -79,9 +103,10 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
       : undefined,
   }));
 
-  const locationLabel = getLocationLabel(set.background_preset);
+  const resolvedBackground = set.photos_json?.[0]?.inputs?.background;
   const lightingId = set.photos_json?.[0]?.inputs?.lighting;
-  const lightingLabel = getLightingLabel(lightingId);
+  const locationLabel = getLocationLabel(set.background_preset, resolvedBackground);
+  const lightingLabel = getLightingDisplayLabel(lightingId);
 
   const filePrefix = (() => {
     const first = user?.firstName?.trim() ?? "";
@@ -95,14 +120,7 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
     }
     return "session";
   })();
-  const archiveBaseName =
-    sanitizeDownloadName(
-      set.photos_json?.[0]?.set_context?.canonical_analysis?.carLabel ??
-        set.photos_json?.find((photo) => photo.analysis?.carLabel)?.analysis?.carLabel ??
-        set.title ??
-        undefined,
-      "TurPhoto Export"
-    );
+  const archiveBaseName = sanitizeDownloadName(displayTitle, "TurPhoto Export");
 
   const onDownload = useCallback(async () => {
     const enhanced = photos.filter((p) => p.enhanced);
@@ -167,18 +185,35 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
     }
   }, [archiveBaseName, filePrefix, photos, set.photos_json]);
 
+  const saveEditedTitle = useCallback(async () => {
+    const trimmed = editInputValue.trim();
+    if (!trimmed) return;
+    const res = await fetch(`/api/photo-sets/${set.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: trimmed }),
+    });
+    if (res.ok) {
+      setDisplayTitle(trimmed);
+      setEditTitleOpen(false);
+    }
+  }, [editInputValue, set.id]);
+
   useEffect(() => {
     const setState = toolHeader?.setHeaderState;
     if (!setState) return;
     setState({
       type: "results",
-      title: archiveBaseName,
+      title: displayTitle,
       onClose: () => router.push("/history"),
-      onShare: () => setShareModalOpen(true),
+      onEditTitle: () => {
+        setEditInputValue(displayTitle);
+        setEditTitleOpen(true);
+      },
     });
     return () => setState({ type: "default" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- photos from set is stable; setHeaderState identity causes loop
-  }, [set.id]);
+  }, [set.id, displayTitle]);
 
   if (photos.filter((p) => p.enhanced).length === 0) {
     return (
@@ -208,6 +243,7 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
           downloading={downloading}
           locationLabel={locationLabel}
           lightingLabel={lightingLabel}
+          onShare={() => setShareModalOpen(true)}
         />
       </div>
       <ShareModal
@@ -215,6 +251,22 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
         onOpenChange={setShareModalOpen}
         shareUrl={shareUrl || null}
       />
+      <Dialog open={editTitleOpen} onOpenChange={setEditTitleOpen}>
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-md" showCloseButton>
+          <DialogHeader>
+            <DialogTitle>Edit title</DialogTitle>
+          </DialogHeader>
+          <Input
+            value={editInputValue}
+            onChange={(e) => setEditInputValue(e.target.value)}
+            placeholder="Session title"
+            className="font-mono"
+          />
+          <DialogFooter>
+            <Button onClick={saveEditedTitle}>Save</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

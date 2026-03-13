@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { ImageIcon, Plus } from "lucide-react";
+import { getSafeCarLabel } from "@/lib/photo-analysis";
 
 const CACHE_KEY = "turphoto-history-list";
 const CACHE_MAX_AGE_MS = 2 * 60 * 1000; // 2 minutes - list changes more often than detail
@@ -30,8 +31,8 @@ function getDisplayTitleFromPhotosJson(photosJson: PhotoJsonEntry[] | null | und
     const analysis = p?.set_context?.canonical_analysis ?? p?.analysis;
     if (!analysis) continue;
     const make = analysis.make?.trim();
-    const carLabel = analysis.carLabel?.trim();
-    if (carLabel && known(make) && !/^unknown\b/i.test(carLabel)) return carLabel;
+    const safeCarLabel = getSafeCarLabel(analysis);
+    if (safeCarLabel && known(make) && !/^unknown\b/i.test(safeCarLabel)) return safeCarLabel;
     const modelRaw = analysis.model;
     const modelLabel = analysis.modelLabel?.trim();
     if (known(make)) {
@@ -70,8 +71,8 @@ function setCachedList(sets: PhotoSet[]) {
 }
 
 export function HistoryListView() {
-  const [sets, setSets] = useState<PhotoSet[] | null>(() => getCachedList());
-  const [loading, setLoading] = useState(!getCachedList());
+  const [sets, setSets] = useState<PhotoSet[] | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const fetchList = useCallback(async () => {
     const res = await fetch(`/api/photo-sets?days=${HISTORY_RETENTION_DAYS}`);
@@ -87,39 +88,38 @@ export function HistoryListView() {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    const cached = getCachedList();
+    if (cached?.length) {
+      setSets(cached);
+      setLoading(false);
+    }
     fetchList();
   }, [fetchList]);
 
-  if (loading && !sets?.length) {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-12">
-        <div className="h-10 w-10 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        <p className="text-sm text-muted-foreground">Loading...</p>
-      </div>
-    );
-  }
-
   return (
     <div className="flex flex-1 flex-col min-h-0">
-      <div className="px-4 py-4 sm:px-6 border-b border-border/60">
-        <h1 className="text-lg font-semibold">History</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">
+      <div className="px-4 py-3 sm:px-6 border-b border-border/60 shrink-0">
+        <p className="text-sm text-foreground">
           Your improved photos for Turo from the last {HISTORY_RETENTION_DAYS} days.
         </p>
       </div>
-      <div className="flex-1 overflow-y-auto scrollbar-hide">
-        {(sets ?? []).length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-4 px-4 py-12">
+      <div className="flex-1 overflow-y-auto scrollbar-hide min-h-0">
+        {loading && !sets?.length ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-12 min-h-[200px]">
+            <div className="h-10 w-10 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+            <p className="text-sm text-foreground">Loading...</p>
+          </div>
+        ) : (sets ?? []).length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-4 px-4 py-12 min-h-[200px]">
             <ImageIcon className="h-12 w-12 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground text-center">
+            <p className="text-sm text-foreground text-center">
               No improved photos yet
             </p>
             <Link
               href="/create"
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-4 py-2 text-sm font-medium hover:bg-muted transition-colors"
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4 text-muted-foreground" />
               Upload photos
             </Link>
           </div>
@@ -132,12 +132,16 @@ export function HistoryListView() {
               const photosJson = set.photos_json;
               const displayTitle = getDisplayTitleFromPhotosJson(photosJson);
               const photoLabel = count === 1 ? "photo" : "photos";
-              const formattedDate = new Date(set.created_at).toLocaleDateString();
+              const formattedDate = new Date(set.created_at).toLocaleDateString("en-US", {
+                month: "numeric",
+                day: "numeric",
+                year: "numeric",
+              });
               return (
                 <Link
                   key={set.id}
                   href={`/history/${set.id}`}
-                  className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors border-b border-border/40 last:border-0"
+                  className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors border-b border-border/40 last:border-0 text-foreground"
                 >
                   <div className="h-12 w-12 shrink-0 rounded-lg overflow-hidden bg-muted">
                     {thumb ? (
@@ -156,8 +160,8 @@ export function HistoryListView() {
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium truncate">{displayTitle}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm font-medium truncate text-foreground">{displayTitle}</p>
+                    <p className="text-xs text-foreground/80">
                       {count} {photoLabel} · {formattedDate}
                     </p>
                   </div>

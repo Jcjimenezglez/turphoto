@@ -38,7 +38,7 @@ export function StepBackground({
 
   return (
     <div className="flex flex-1 flex-col gap-4 text-left">
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-foreground">
         Use “Pick for me” and we&apos;ll pick the best location for your car, or pick the one you think fits best.
       </p>
       <div className="relative">
@@ -61,7 +61,7 @@ export function StepBackground({
               "shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap",
               activeFilter === f
                 ? "bg-foreground text-background"
-                : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
+                : "bg-muted/50 text-foreground hover:bg-muted"
             )}
           >
             {LOCATION_FILTER_LABELS[f]}
@@ -80,17 +80,17 @@ export function StepBackground({
                 "flex items-center justify-start gap-2.5 rounded-[12px] border-2 px-6 py-4 text-sm font-medium text-left transition-all min-h-[52px] touch-manipulation",
                 selected === p.id
                   ? "border-foreground bg-foreground text-background"
-                  : "border-border bg-muted/50 hover:bg-muted"
+                  : "border-border bg-muted/50 hover:bg-muted text-foreground"
               )}
             >
-              <Icon className="h-5 w-5 shrink-0" />
+              <Icon className="h-5 w-5 shrink-0 text-muted-foreground" />
               {p.label}
             </button>
           );
         })}
       </div>
       {filtered.length === 0 && (
-        <p className="text-sm text-muted-foreground">No locations match your search.</p>
+        <p className="text-sm text-foreground">No locations match your search.</p>
       )}
     </div>
   );
