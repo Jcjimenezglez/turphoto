@@ -93,7 +93,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
         ) : null}
       </header>
 
-      <main className="flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden relative">
+      <main id="main-content" className="flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden relative" role="main">
         {children}
       </main>
 

@@ -1,0 +1,45 @@
+diff --git a/node_modules/@base-ui/react/esm/floating-ui-react/components/FloatingFocusManager.js b/node_modules/@base-ui/react/esm/floating-ui-react/components/FloatingFocusManager.js
+index 005ae07..423cebe 100644
+--- a/node_modules/@base-ui/react/esm/floating-ui-react/components/FloatingFocusManager.js
++++ b/node_modules/@base-ui/react/esm/floating-ui-react/components/FloatingFocusManager.js
+@@ -18,7 +18,7 @@ import { createChangeEventDetails } from "../../utils/createBaseUIEventDetails.j
+ import { REASONS } from "../../utils/reasons.js";
+ import { createAttribute } from "../utils/createAttribute.js";
+ import { enqueueFocus } from "../utils/enqueueFocus.js";
+-import { markOthers } from "../utils/markOthers.js";
++import { markOthers, supportsInert } from "../utils/markOthers.js";
+ import { usePortalContext } from "./FloatingPortal.js";
+ import { useFloatingTree } from "./FloatingTree.js";
+ import { CLICK_TRIGGER_IDENTIFIER } from "../../utils/constants.js";
+@@ -365,7 +365,8 @@ export function FloatingFocusManager(props) {
+     const ancestors = tree ? getNodeAncestors(tree.nodesRef.current, getNodeId()) : [];
+     const rootAncestorComboboxDomReference = ancestors.find(node => isTypeableCombobox(node.context?.elements.domReference || null))?.context?.elements.domReference;
+     const insideElements = [floating, rootAncestorComboboxDomReference, ...portalNodes, startDismissButtonRef.current, endDismissButtonRef.current, beforeGuardRef.current, afterGuardRef.current, portalContext?.beforeOutsideRef.current, portalContext?.afterOutsideRef.current, resolveRef(previousFocusableElement), resolveRef(nextFocusableElement), isUntrappedTypeableCombobox ? domReference : null].filter(x => x != null);
+-    return markOthers(insideElements, modal || isUntrappedTypeableCombobox);
++    const shouldHide = modal || isUntrappedTypeableCombobox;
++    return markOthers(insideElements, shouldHide && !supportsInert(), shouldHide && supportsInert());
+   }, [open, disabled, domReference, floating, modal, orderRef, portalContext, isUntrappedTypeableCombobox, tree, getNodeId, nextFocusableElement, previousFocusableElement]);
+ 
+   // Focus the initial element when the floating element opens.
+diff --git a/node_modules/@base-ui/react/floating-ui-react/components/FloatingFocusManager.js b/node_modules/@base-ui/react/floating-ui-react/components/FloatingFocusManager.js
+index 284b2e7..685bd7c 100644
+--- a/node_modules/@base-ui/react/floating-ui-react/components/FloatingFocusManager.js
++++ b/node_modules/@base-ui/react/floating-ui-react/components/FloatingFocusManager.js
+@@ -25,6 +25,7 @@ var _reasons = require("../../utils/reasons");
+ var _createAttribute = require("../utils/createAttribute");
+ var _enqueueFocus = require("../utils/enqueueFocus");
+ var _markOthers = require("../utils/markOthers");
++var supportsInert = _markOthers.supportsInert;
+ var _FloatingPortal = require("./FloatingPortal");
+ var _FloatingTree = require("./FloatingTree");
+ var _constants = require("../../utils/constants");
+@@ -371,7 +372,8 @@ function FloatingFocusManager(props) {
+     const ancestors = tree ? (0, _utils.getNodeAncestors)(tree.nodesRef.current, getNodeId()) : [];
+     const rootAncestorComboboxDomReference = ancestors.find(node => (0, _utils.isTypeableCombobox)(node.context?.elements.domReference || null))?.context?.elements.domReference;
+     const insideElements = [floating, rootAncestorComboboxDomReference, ...portalNodes, startDismissButtonRef.current, endDismissButtonRef.current, beforeGuardRef.current, afterGuardRef.current, portalContext?.beforeOutsideRef.current, portalContext?.afterOutsideRef.current, (0, _resolveRef.resolveRef)(previousFocusableElement), (0, _resolveRef.resolveRef)(nextFocusableElement), isUntrappedTypeableCombobox ? domReference : null].filter(x => x != null);
+-    return (0, _markOthers.markOthers)(insideElements, modal || isUntrappedTypeableCombobox);
++    var shouldHide = modal || isUntrappedTypeableCombobox;
++    return (0, _markOthers.markOthers)(insideElements, shouldHide && !supportsInert(), shouldHide && supportsInert());
+   }, [open, disabled, domReference, floating, modal, orderRef, portalContext, isUntrappedTypeableCombobox, tree, getNodeId, nextFocusableElement, previousFocusableElement]);
+ 
+   // Focus the initial element when the floating element opens.
