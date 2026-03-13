@@ -57,7 +57,7 @@ const GENERIC_GENERATION_ERROR =
   "We couldn't process this photo right now. Please try again.";
 const GENERIC_INPUT_ERROR =
   "We couldn't process this photo. Try a different image or try again.";
-const ACTIVE_CREATE_SET_ID_KEY = "turphoto-active-create-set-id";
+const ACTIVE_CREATE_SET_ID_KEY = "shoturo-active-create-set-id";
 const TURO_SHOTS = [
   "front_3_4",
   "rear_3_4",
@@ -1919,7 +1919,7 @@ export function CarPhotoUpload() {
     setDownloading(true);
     setError(null);
     try {
-      const archiveBaseName = sanitizeDownloadName(displayTitle, "TurPhoto Export");
+      const archiveBaseName = sanitizeDownloadName(displayTitle, "Shoturo Export");
       if (enhanced.length > 1) {
         const res = await fetch("/api/export-turo", {
           method: "POST",

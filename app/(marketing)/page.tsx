@@ -121,7 +121,7 @@ export default function LandingPage() {
               ))}
             </div>
             <p className="text-base font-medium text-foreground sm:text-lg">
-              Photographers: $150–300/session. TurPhoto: from $30/mo.
+              Photographers: $150–300/session. Shoturo: from $30/mo.
             </p>
             <p className="text-sm text-muted-foreground max-w-xl">
               One extra booking per year pays for itself. Pro quality at a fraction of the cost.
@@ -141,7 +141,7 @@ export default function LandingPage() {
             </h2>
             <p className="mt-5 text-lg leading-8 text-muted-foreground">
               Photographers charge $150–300 per session. Every fleet change or minor damage means starting over.
-              With TurPhoto: upload, pick a background, enhance—done. No reshoots, no scheduling.
+              With Shoturo: upload, pick a background, enhance—done. No reshoots, no scheduling.
             </p>
           </div>
           <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-4">

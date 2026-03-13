@@ -17,7 +17,7 @@ function sanitizeDownloadName(value: string | undefined, fallback: string) {
 
 async function buildExportJpeg(imageUrl: string) {
   const res = await fetch(imageUrl, {
-    headers: { "User-Agent": "TurPhoto/1.0" },
+    headers: { "User-Agent": "Shoturo/1.0" },
     signal: AbortSignal.timeout(30000),
   });
   if (!res.ok) throw new Error(`Failed to fetch: ${res.status}`);
@@ -57,7 +57,7 @@ export async function POST(req: Request) {
         compression: "DEFLATE",
         compressionOptions: { level: 6 },
       });
-      const safeArchiveName = sanitizeDownloadName(archiveName, "turphoto-export.zip");
+      const safeArchiveName = sanitizeDownloadName(archiveName, "shoturo-export.zip");
       return new NextResponse(new Uint8Array(archive), {
         headers: {
           "Content-Type": "application/zip",

@@ -90,7 +90,7 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
       getSafeCarLabel(set.photos_json?.[0]?.set_context?.canonical_analysis) ??
       getSafeCarLabel(set.photos_json?.find((photo) => photo.analysis)?.analysis) ??
       set.title ??
-      "TurPhoto Export"
+      "Shoturo Export"
   );
   const [editInputValue, setEditInputValue] = useState("");
   const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/share/${set.id}` : "";
@@ -125,7 +125,7 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
     }
     return "session";
   })();
-  const archiveBaseName = sanitizeDownloadName(displayTitle, "TurPhoto Export");
+  const archiveBaseName = sanitizeDownloadName(displayTitle, "Shoturo Export");
 
   const onDownload = useCallback(async () => {
     const enhanced = photos.filter((p) => p.enhanced);

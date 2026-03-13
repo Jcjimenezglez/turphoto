@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Setup TurPhoto DB: create storage bucket + photo_sets table.
+ * Setup Shoturo DB: create storage bucket + photo_sets table.
  * Requires: .env.local with Supabase vars + DATABASE_URL (from Supabase Dashboard → Database → Connection string)
  */
 
@@ -70,7 +70,7 @@ async function runMigration() {
 }
 
 async function main() {
-  console.log("TurPhoto DB setup...\n");
+  console.log("Shoturo DB setup...\n");
   await createBucket();
   await runMigration();
   console.log("\n✅ Done");

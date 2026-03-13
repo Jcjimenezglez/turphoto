@@ -67,7 +67,7 @@ export function PublicResultsView({ set }: { set: PhotoSet }) {
           href="/"
           className="text-sm font-medium text-primary hover:underline"
         >
-          Go to TurPhoto
+          Go to Shoturo
         </Link>
       </div>
     );

@@ -103,7 +103,7 @@ export function ShareModal({ open, onOpenChange, shareUrl }: ShareModalProps) {
                   X
                 </a>
                 <a
-                  href={`mailto:?subject=${encodeURIComponent("TurPhoto - Check out my enhanced car photos")}&body=${encodeURIComponent("Check out my enhanced car photos!\n\n" + shareUrl)}`}
+                  href={`mailto:?subject=${encodeURIComponent("Shoturo - Check out my enhanced car photos")}&body=${encodeURIComponent("Check out my enhanced car photos!\n\n" + shareUrl)}`}
                   className="inline-flex items-center justify-center gap-2 rounded-[12px] border border-border bg-muted/50 px-4 py-2.5 text-sm font-medium hover:bg-muted transition-colors"
                 >
                   <Mail className="h-5 w-5" />

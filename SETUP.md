@@ -1,4 +1,4 @@
-# Setup TurPhoto
+# Setup Shoturo
 
 ## 1. Environment variables
 
@@ -46,7 +46,7 @@ npx supabase db push
 
 1. Push your code to GitHub (if not yet)
 2. Go to https://vercel.com/new
-3. Import the TurPhoto repository
+3. Import the Shoturo repository
 4. Add all environment variables
 5. Deploy
 

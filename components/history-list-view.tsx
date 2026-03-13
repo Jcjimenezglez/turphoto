@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ImageIcon, Plus } from "lucide-react";
 import { getSafeCarLabel } from "@/lib/photo-analysis";
 
-const CACHE_KEY = "turphoto-history-list";
+const CACHE_KEY = "shoturo-history-list";
 const CACHE_MAX_AGE_MS = 2 * 60 * 1000; // 2 minutes - list changes more often than detail
 const HISTORY_RETENTION_DAYS = 7;
 

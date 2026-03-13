@@ -23,7 +23,7 @@ export function Footer() {
               <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-primary text-sm font-semibold text-primary-foreground">
                 T
               </span>
-              <span className="text-[20px] font-bold tracking-tight">TurPhoto</span>
+              <span className="text-[20px] font-bold tracking-tight">Shoturo</span>
             </Link>
             <p className="max-w-xs text-sm text-muted-foreground">
               Professional car photos for Turo hosts. Upload, enhance, export—no photographer needed.
@@ -69,7 +69,7 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-12 border-t border-border pt-8 text-sm text-muted-foreground">
-          © {new Date().getFullYear()} TurPhoto. All rights reserved.
+          © {new Date().getFullYear()} Shoturo. All rights reserved.
         </div>
       </div>
     </footer>

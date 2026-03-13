@@ -40,7 +40,7 @@ function getQueueStatus(value: unknown) {
 async function resolveFalImageUrl(imageUrl: string): Promise<string> {
   if (imageUrl.includes("fal.media")) return imageUrl;
   const res = await fetch(imageUrl, {
-    headers: { "User-Agent": "TurPhoto/1.0" },
+    headers: { "User-Agent": "Shoturo/1.0" },
     signal: AbortSignal.timeout(15000),
   });
   if (!res.ok) throw new Error(`Could not fetch image: ${res.status}`);
