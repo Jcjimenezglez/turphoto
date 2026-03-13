@@ -7,6 +7,34 @@ import { ImageIcon, Plus } from "lucide-react";
 
 const HISTORY_RETENTION_DAYS = 7;
 
+type PhotoJsonEntry = {
+  set_context?: { canonical_analysis?: { make?: string; model?: string; modelLabel?: string; carLabel?: string } };
+  analysis?: { make?: string; model?: string; modelLabel?: string; carLabel?: string };
+};
+
+function getDisplayTitleFromPhotosJson(photosJson: PhotoJsonEntry[] | null | undefined): string {
+  const known = (v: unknown) => v != null && String(v).trim().toLowerCase() !== "unknown";
+  for (const p of photosJson ?? []) {
+    const analysis = p?.set_context?.canonical_analysis ?? p?.analysis;
+    if (!analysis) continue;
+    const make = analysis.make?.trim();
+    const carLabel = analysis.carLabel?.trim();
+    if (carLabel && known(make) && !/^unknown\b/i.test(carLabel)) return carLabel;
+    const modelRaw = analysis.model;
+    const modelLabel = analysis.modelLabel?.trim();
+    if (known(make)) {
+      const modelStr =
+        modelLabel ??
+        (typeof modelRaw === "string" && known(modelRaw)
+          ? modelRaw.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+          : null);
+      if (modelStr) return `${make} ${modelStr}`;
+      return make ?? "Untitled";
+    }
+  }
+  return "Untitled";
+}
+
 export default async function HistoryPage() {
   const { userId } = await auth();
   if (!userId) redirect("/sign-in");
@@ -54,13 +82,8 @@ export default async function HistoryPage() {
                 set.enhanced_urls?.[0] || set.original_urls?.[0];
               const count = set.enhanced_urls?.length ?? set.original_urls?.length ?? 0;
               const isAboveFold = i < 5;
-              const photosJson = set.photos_json as Array<{ set_context?: { canonical_analysis?: { carLabel?: string } }; analysis?: { carLabel?: string } }> | null | undefined;
-              const firstPhoto = photosJson?.[0];
-              const carLabel =
-                firstPhoto?.set_context?.canonical_analysis?.carLabel ??
-                firstPhoto?.analysis?.carLabel ??
-                null;
-              const displayTitle = carLabel?.trim() || "Untitled";
+              const photosJson = set.photos_json as PhotoJsonEntry[] | null | undefined;
+              const displayTitle = getDisplayTitleFromPhotosJson(photosJson);
               const photoLabel = count === 1 ? "photo" : "photos";
               const formattedDate = new Date(set.created_at).toLocaleDateString();
               return (

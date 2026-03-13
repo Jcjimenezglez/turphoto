@@ -66,8 +66,9 @@ export async function POST(req: Request) {
       sceneAnchor,
       inputMeta,
       requestId,
+      requestIds,
     } = (await req.json()) as {
-      action?: "submit" | "status";
+      action?: "submit" | "status" | "cancel";
       imageUrl: string;
       background?: string;
       lighting?: string;
@@ -76,7 +77,16 @@ export async function POST(req: Request) {
       sceneAnchor?: unknown;
       inputMeta?: InputPhotoMeta;
       requestId?: string;
+      requestIds?: string[];
     };
+
+    if (action === "cancel") {
+      const ids = Array.isArray(requestIds) ? requestIds : requestId ? [requestId] : [];
+      await Promise.allSettled(
+        ids.map((id) => fal.queue.cancel(MODEL, { requestId: id }))
+      );
+      return NextResponse.json({ cancelled: ids.length });
+    }
 
     if (action === "status") {
       if (!requestId) {

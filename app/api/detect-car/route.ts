@@ -13,7 +13,36 @@ function extractJson(output: string) {
   const trimmed = output.trim();
   const fenced = trimmed.match(/```json\s*([\s\S]*?)```/i) ?? trimmed.match(/```\s*([\s\S]*?)```/);
   const candidate = fenced?.[1] ?? trimmed;
-  return JSON.parse(candidate) as unknown;
+  try {
+    return JSON.parse(candidate) as unknown;
+  } catch {
+    const extractString = (key: string) => {
+      const match = candidate.match(new RegExp(`"${key}"\\s*:\\s*"([^"]*)"`, "i"));
+      return match?.[1] ?? null;
+    };
+    const extractNumber = (key: string) => {
+      const match = candidate.match(new RegExp(`"${key}"\\s*:\\s*(-?\\d+(?:\\.\\d+)?)`, "i"));
+      return match ? Number(match[1]) : null;
+    };
+
+    return {
+      make: extractString("make"),
+      model: extractString("model"),
+      yearGuess: extractNumber("yearGuess"),
+      color: extractString("color"),
+      photoType: extractString("photoType"),
+      viewAngle: extractString("viewAngle"),
+      shotType: extractString("shotType"),
+      editabilityScore: extractNumber("editabilityScore"),
+      identityConfidence: extractNumber("identityConfidence"),
+      motionState: extractString("motionState"),
+      cropState: extractString("cropState"),
+      surfaceState: extractString("surfaceState"),
+      issues: [],
+      riskFlags: [],
+      customFeatures: [],
+    } as const;
+  }
 }
 
 async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
@@ -22,12 +51,12 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
     input: {
       image_urls: [imageDataUrl],
       prompt:
-        'Analyze this uploaded vehicle photo and return JSON only with these keys: make, model, yearGuess, color, photoType, viewAngle, shotType, editabilityScore, identityConfidence, motionState, materialProfile, wheelSpec, accessorySummary, vehiclePose, cameraProfile, cropState, surfaceState, reflectionProfile, issues, riskFlags, customFeatures. The MVP target is Tesla family only, so be precise between Model 3, Model Y, Model S, Model X, Cybertruck, and Roadster. motionState must be parked, moving, rolling_shot, or unknown. cropState must be full_vehicle, tight_crop, partial_cutoff, occluded, or unknown. surfaceState must be dry, wet, rain_spots, dusty, road_spray, or unknown. photoType must be one of exterior, interior, dashboard, trunk, seats, unknown. viewAngle must be one of front, front_three_quarter, side, rear, rear_three_quarter, interior, unknown. shotType must be one of front_3_4, rear_3_4, front, rear, passenger_side, driver_side, view_from_front_door, front_seats, back_seats_from_front_side, dashboard_mid_backseat, dashboard_closeup, trunk, unknown. Use shotType to classify exact Turo-style framing whenever possible: distinguish driver side vs passenger side, dashboard close-up vs dashboard from mid-backseat, front seats vs back seats, and view from front door. If the image is ambiguous, use unknown instead of guessing. customFeatures must be an array of objects with tag, label, severity, confidence. Preferred tags include body_finish, wheels, aftermarket_wheels, glass, trim, accessories, matte_wrap, gloss_wrap, roof_rack, roof_box, tinted_windows, chrome_delete, spoiler, body_kit, badge_change, logo, emblem, caliper_color, ride_height_change, mud_flaps, mirror_caps, wheel_covers, decal, accessory, unknown. Labels should describe the exact visible appearance, not generic categories. Include any distinctive visual cue that should survive editing: wrap or paint treatment, gloss level, matte or satin quality, metallic or pearlescent character, chrome or brushed surfaces, wheel style, tint, badges, emblems, logos, accessories, trim pieces, stance, or other custom body details. If visible, capture manufacturer emblems, wordmarks, wheel-center logos, steering-wheel logos, trunk badges, grille badges, and seat embroidery with their placement and appearance, such as "front fascia Tesla wordmark badge", "steering-wheel Tesla emblem", or "Porsche crest on headrest". Do not invent logos that are not clearly visible. In reflectionProfile, describe the actual reflection behavior and reflection sources on paint and glass, such as overhead strip lights, skylights, trees, skyline, or garage lighting. Do not mistake reflected light patterns for decals, logos, vinyl graphics, printed art, or body graphics unless they are physically attached to the vehicle. issues and riskFlags must list anything likely to cause a bad first edit, such as strong reflections, wet pavement, wheel cut-off, motion blur, foreground obstruction, low light, hard masking edges, pose drift risk, perspective distortion, or reflected light that could be misread as vehicle graphics. editabilityScore and identityConfidence must be decimals from 0 to 1.',
+        'Analyze this uploaded vehicle photo and return JSON only with these keys: make, model, yearGuess, color, photoType, viewAngle, shotType, editabilityScore, identityConfidence, motionState, materialProfile, wheelSpec, accessorySummary, vehiclePose, cameraProfile, cropState, surfaceState, reflectionProfile, issues, riskFlags, customFeatures. The MVP target is Tesla family only, so be precise between Model 3, Model Y, Model S, Model X, Cybertruck, and Roadster. motionState must be parked, moving, rolling_shot, or unknown. cropState must be full_vehicle, tight_crop, partial_cutoff, occluded, or unknown. surfaceState must be dry, wet, rain_spots, dusty, road_spray, or unknown. photoType must be one of exterior, interior, dashboard, trunk, seats, unknown. viewAngle must be one of front, front_three_quarter, side, rear, rear_three_quarter, interior, unknown. shotType must be one of front_3_4, rear_3_4, front, rear, passenger_side, driver_side, view_from_front_door, front_seats, back_seats_from_front_side, dashboard_mid_backseat, dashboard_closeup, trunk, unknown. Use shotType to classify exact Turo-style framing whenever possible. If the image is ambiguous, use unknown instead of guessing. materialProfile, wheelSpec, accessorySummary, vehiclePose, cameraProfile, and reflectionProfile must each be a short single string, never an object or array. issues and riskFlags must be short arrays with at most 4 items each. customFeatures must be an array of objects with only tag, label, severity, confidence. Keep all text concise so the full JSON stays small and never gets truncated. editabilityScore and identityConfidence must be decimals from 0 to 1.',
       system_prompt:
         "You are an automotive image analyst. Reply with valid JSON only. Focus on preserving the uploaded vehicle exactly as shown, including motion vs parked state, body finish, color tone, wheels, trim, accessories, stance, crop, reflections, material response, exact camera/view angle, and small brand identity details like badges, logos, emblems, and seat embroidery when visible. Also classify the most specific Turo shot type you can from the image. Treat bright or geometric light patterns on dark glossy paint as environmental reflections unless there is clear evidence they are permanent graphics on the vehicle. If unsure, use unknown instead of guessing.",
       model: VISION_MODEL,
       temperature: 0,
-      max_tokens: 400,
+      max_tokens: 900,
     },
   });
 

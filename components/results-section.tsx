@@ -23,8 +23,13 @@ const LOADING_BENEFITS = [
   "4K resolution for Turo-quality listings",
   "Meets Turo photo guidelines automatically",
   "More bookings with professional car photos",
-  "Miami locations chosen for your car",
+  "Location and lighting chosen for your car",
   "Lighting optimized for each shot",
+  "Professional backgrounds that match your vehicle",
+  "Consistent style across all photos",
+  "Turo-ready export in one click",
+  "Preserving logos, badges, and custom details",
+  "Optimizing reflections and material appearance",
 ];
 
 function estimateProgressDurationMs(totalProcessing: number) {
@@ -57,6 +62,7 @@ export function ResultsSection({
   downloading,
   locationLabel,
   lightingLabel,
+  hideDownloadButton,
 }: {
   photos: UploadedPhoto[];
   processingIndices: number[];
@@ -67,6 +73,7 @@ export function ResultsSection({
   downloading: boolean;
   locationLabel: string;
   lightingLabel: string;
+  hideDownloadButton?: boolean;
 }) {
   const [viewMode, setViewMode] = useState<"comparison" | "original" | "enhanced">("comparison");
   const [timeProgress, setTimeProgress] = useState(0);
@@ -98,7 +105,7 @@ export function ResultsSection({
     if (!isLoading) return;
     const id = setInterval(() => {
       setBenefitIndex((i) => (i + 1) % LOADING_BENEFITS.length);
-    }, 3000);
+    }, 5500);
     return () => clearInterval(id);
   }, [isLoading]);
 
@@ -112,10 +119,6 @@ export function ResultsSection({
 
   return (
     <section className="flex flex-col gap-4 flex-1 min-h-0">
-      <h2 className="text-base font-semibold text-foreground shrink-0">
-        {isLoading && !hasPartialResults ? "Improving your photos…" : "Results"}
-      </h2>
-
       {showLoadingOnly ? (
         <div className="flex flex-col items-center gap-6 py-8 rounded-[12px] bg-muted/30 border border-border">
           <div className="relative">
@@ -159,7 +162,7 @@ export function ResultsSection({
           </button>
         </div>
       ) : (
-        <div className="flex min-h-full flex-col gap-4">
+        <div className="flex flex-1 flex-col gap-4 min-h-0">
           {isLoading ? (
             <div className="flex items-center justify-between gap-4 rounded-[12px] border border-border bg-muted/30 px-4 py-3">
               <div className="min-w-0">
@@ -207,8 +210,17 @@ export function ResultsSection({
             ))}
           </div>
 
+          <div className="flex flex-col gap-1 text-sm text-muted-foreground">
+            <p>
+              <strong className="text-foreground font-medium">Location:</strong> {locationLabel}
+            </p>
+            <p>
+              <strong className="text-foreground font-medium">Light:</strong> {lightingLabel}
+            </p>
+          </div>
+
           {enhancedPhotos.length === 1 ? (
-            <div className="flex flex-1 flex-col gap-3">
+            <div className="flex flex-1 flex-col gap-3 min-h-0">
               <ResultPhotoView
                 photo={{
                   url: enhancedPhotos[0]!.url,
@@ -216,18 +228,11 @@ export function ResultsSection({
                   index: enhancedPhotos[0]!.index,
                 }}
                 viewMode={viewMode}
+                isLoading={isLoading}
               />
-              <div className="flex flex-col gap-1 text-sm text-muted-foreground">
-                <p>
-                  <strong className="text-foreground font-medium">Location:</strong> {locationLabel}
-                </p>
-                <p>
-                  <strong className="text-foreground font-medium">Light:</strong> {lightingLabel}
-                </p>
-              </div>
             </div>
           ) : (
-            <div className="flex flex-1 flex-col gap-4">
+            <div className="flex flex-1 flex-col gap-4 min-h-0 overflow-y-auto">
               <div className="flex flex-col gap-5">
                 {enhancedPhotos.map((p) => (
                   <div key={p.index} className="space-y-2">
@@ -237,37 +242,34 @@ export function ResultsSection({
                     <ResultPhotoView
                       photo={{ url: p.url, enhanced: p.enhanced!, index: p.index, analysis: p.analysis }}
                       viewMode={viewMode}
+                      isLoading={isLoading}
                     />
                   </div>
                 ))}
               </div>
-              <div className="flex flex-col gap-1 text-sm text-muted-foreground">
-                <p>
-                  <strong className="text-foreground font-medium">Location:</strong> {locationLabel}
-                </p>
-                <p>
-                  <strong className="text-foreground font-medium">Light:</strong> {lightingLabel}
-                </p>
-              </div>
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={onDownload}
-            disabled={downloading || enhancedPhotos.length === 0}
-            className={cn(
-              "mt-auto sticky bottom-0 w-full inline-flex items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold min-h-[56px] touch-manipulation bg-background",
-              "bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
-            )}
-          >
-            {downloading ? "Preparing…" : (
-              <>
-                <Download className="h-5 w-5" />
-                Download
-              </>
-            )}
-          </button>
+          {!hideDownloadButton && (
+            <div className="flex-shrink-0 pt-4">
+              <button
+                type="button"
+                onClick={onDownload}
+                disabled={downloading || enhancedPhotos.length === 0}
+                className={cn(
+                  "w-full inline-flex items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold min-h-[56px] touch-manipulation",
+                  "bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+                )}
+              >
+                {downloading ? "Preparing…" : (
+                  <>
+                    <Download className="h-5 w-5" />
+                    Download
+                  </>
+                )}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </section>
@@ -277,9 +279,11 @@ export function ResultsSection({
 function ResultPhotoView({
   photo,
   viewMode,
+  isLoading,
 }: {
   photo: { url: string; enhanced: string; index: number; analysis?: UploadedPhoto["analysis"] };
   viewMode: "comparison" | "original" | "enhanced";
+  isLoading?: boolean;
 }) {
   const [enhancedLoaded, setEnhancedLoaded] = useState(false);
   const isOriginal = viewMode === "original";
@@ -289,8 +293,11 @@ function ResultPhotoView({
       {viewMode === "comparison" ? (
         <>
           {!enhancedLoaded && (
-            <div className="absolute inset-0 flex items-center justify-center bg-muted/50">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-muted/50">
               <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
+              {isLoading && (
+                <p className="text-sm text-muted-foreground">Finishing the last details</p>
+              )}
             </div>
           )}
           <img src={photo.enhanced} alt="" className="sr-only" onLoad={() => setEnhancedLoaded(true)} />
@@ -309,8 +316,11 @@ function ResultPhotoView({
       ) : (
         <>
           {!enhancedLoaded && (
-            <div className="absolute inset-0 flex items-center justify-center bg-muted/50">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-muted/50">
               <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
+              {isLoading && (
+                <p className="text-sm text-muted-foreground">Finishing the last details</p>
+              )}
             </div>
           )}
           <img

@@ -353,6 +353,15 @@ function inferLegacyShotType(photoType: PhotoType, viewAngle: ViewAngle): ShotTy
 
 export function normalizeTeslaModel(value: unknown): TeslaModel {
   const v = normalizeText(value)?.toLowerCase().replace(/[\s-]+/g, "_");
+  if (!v) return "unknown";
+
+  if (/cyber_?truck|truck/.test(v)) return "cybertruck";
+  if (/roadster/.test(v)) return "roadster";
+  if (/model_?3|tesla_?3/.test(v)) return "model_3";
+  if (/model_?y|tesla_?y/.test(v)) return "model_y";
+  if (/model_?s|tesla_?s/.test(v)) return "model_s";
+  if (/model_?x|tesla_?x/.test(v)) return "model_x";
+
   switch (v) {
     case "model_3":
     case "tesla_model_3":

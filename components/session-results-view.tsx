@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { ResultsSection } from "@/components/results-section";
 import { useToolHeader } from "@/contexts/tool-header-context";
+import { ShareModal } from "@/components/share-modal";
 import {
   TURO_BACKGROUND_OPTIONS,
   TURO_LIGHTING_OPTIONS,
@@ -63,6 +64,8 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
   const { user } = useUser();
   const toolHeader = useToolHeader();
   const [downloading, setDownloading] = useState(false);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/share/${set.id}` : "";
 
   const photos = set.original_urls.map((url, i) => ({
     url,
@@ -171,36 +174,7 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
       type: "results",
       title: archiveBaseName,
       onClose: () => router.push("/history"),
-      onShare: async () => {
-        const url = typeof window !== "undefined" ? window.location.href : "";
-        const enhanced = photos.find((p) => p.enhanced)?.enhanced;
-        if (typeof navigator !== "undefined" && navigator.share) {
-          try {
-            if (enhanced) {
-              const res = await fetch(enhanced);
-              const blob = await res.blob();
-              const file = new File([blob], "turphoto-enhanced.jpg", { type: blob.type });
-              await navigator.share({
-                title: "TurPhoto",
-                text: "Check out my enhanced car photos!",
-                files: [file],
-              });
-            } else {
-              await navigator.share({
-                title: "TurPhoto",
-                text: "Check out my enhanced car photos!",
-                url,
-              });
-            }
-          } catch (err) {
-            if ((err as Error).name !== "AbortError" && navigator.clipboard) {
-              await navigator.clipboard.writeText(url);
-            }
-          }
-        } else if (typeof navigator !== "undefined" && navigator.clipboard) {
-          await navigator.clipboard.writeText(url);
-        }
-      },
+      onShare: () => setShareModalOpen(true),
     });
     return () => setState({ type: "default" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- photos from set is stable; setHeaderState identity causes loop
@@ -222,18 +196,25 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
   }
 
   return (
-    <div className="flex flex-1 flex-col min-h-0 overflow-hidden px-4 sm:px-6 py-4">
-      <ResultsSection
-        photos={photos}
-        processingIndices={[]}
-        processing={false}
-        processingStartTime={null}
-        onStop={() => {}}
-        onDownload={onDownload}
-        downloading={downloading}
-        locationLabel={locationLabel}
-        lightingLabel={lightingLabel}
+    <>
+      <div className="flex flex-1 flex-col min-h-0 overflow-hidden px-4 sm:px-6 py-4">
+        <ResultsSection
+          photos={photos}
+          processingIndices={[]}
+          processing={false}
+          processingStartTime={null}
+          onStop={() => {}}
+          onDownload={onDownload}
+          downloading={downloading}
+          locationLabel={locationLabel}
+          lightingLabel={lightingLabel}
+        />
+      </div>
+      <ShareModal
+        open={shareModalOpen}
+        onOpenChange={setShareModalOpen}
+        shareUrl={shareUrl || null}
       />
-    </div>
+    </>
   );
 }

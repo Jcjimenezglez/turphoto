@@ -4,6 +4,7 @@ import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import {
+  Download,
   Loader2,
   Plus,
   Trash2,
@@ -36,6 +37,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ShareModal } from "@/components/share-modal";
 import { Input } from "@/components/ui/input";
 
 const TURO_MIN_PHOTOS = 12;
@@ -203,6 +205,8 @@ export function CarPhotoUpload() {
   const [error, setError] = useState<string | null>(null);
   const [manualIdentityPrompt, setManualIdentityPrompt] = useState<ManualIdentityPromptState | null>(null);
   const [manualIdentityError, setManualIdentityError] = useState<string | null>(null);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [compareIndex, setCompareIndex] = useState<number | null>(null);
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
@@ -216,6 +220,9 @@ export function CarPhotoUpload() {
   const persistFnRef = useRef<
     (items: UploadedPhoto[], title?: string) => Promise<unknown>
   >(() => Promise.resolve());
+  const persistPhotoSetRef = useRef<
+    (items: UploadedPhoto[], title?: string) => Promise<string>
+  >(async () => "");
   const pollingRequestIdsRef = useRef(new Set<string>());
   const qaRunningRef = useRef(new Set<string>());
   const sceneAnchorRef = useRef<SceneAnchor | null>(null);
@@ -435,11 +442,11 @@ export function CarPhotoUpload() {
 
   const currentCarTitle = useMemo(
     () =>
-      canonicalBatchAnalysis?.carLabel ??
-      primaryAnalysis?.carLabel ??
       photos
         .map((photo) => resolvePhotoAnalysis(photo)?.carLabel)
         .find((label): label is string => Boolean(label)) ??
+      canonicalBatchAnalysis?.carLabel ??
+      primaryAnalysis?.carLabel ??
       null,
     [canonicalBatchAnalysis, photos, primaryAnalysis, resolvePhotoAnalysis]
   );
@@ -476,34 +483,22 @@ export function CarPhotoUpload() {
           setPhotos([]);
         },
         onShare: async () => {
-          const url = typeof window !== "undefined" ? window.location.href : "";
-          const enhanced = photos.find((p) => p.enhanced)?.enhanced;
-          if (typeof navigator !== "undefined" && navigator.share) {
+          const items = photosRef.current;
+          const hasEnhanced = items.some((p) => p.enhanced);
+          if (!hasEnhanced) return;
+          let setId = activeSetIdRef.current;
+          if (!setId) {
             try {
-              if (enhanced) {
-                const res = await fetch(enhanced);
-                const blob = await res.blob();
-                const file = new File([blob], "turphoto-enhanced.jpg", { type: blob.type });
-                await navigator.share({
-                  title: "TurPhoto",
-                  text: "Check out my enhanced car photos!",
-                  files: [file],
-                });
-              } else {
-                await navigator.share({
-                  title: "TurPhoto",
-                  text: "Check out my enhanced car photos!",
-                  url,
-                });
-              }
-            } catch (err) {
-              if ((err as Error).name !== "AbortError" && navigator.clipboard) {
-                await navigator.clipboard.writeText(url);
-              }
+              setId = await persistPhotoSetRef.current(items, currentCarTitle ?? undefined);
+            } catch (e) {
+              console.error("Persist for share failed:", e);
+              return;
             }
-          } else if (typeof navigator !== "undefined" && navigator.clipboard) {
-            await navigator.clipboard.writeText(url);
           }
+          const base = typeof window !== "undefined" ? window.location.origin : "";
+          const url = `${base}/share/${setId}`;
+          setShareUrl(url);
+          setShareModalOpen(true);
         },
       });
       return () => setState({ type: "default" });
@@ -511,6 +506,21 @@ export function CarPhotoUpload() {
     setState({ type: "default" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- toolHeader causes render loop if in deps
   }, [currentCarTitle, view, photos]);
+
+  useEffect(() => {
+    if (view !== "loading" || !processing) return;
+    const handler = () => {
+      const ids = photosRef.current
+        .filter((p) => (p.queued || p.pending) && p.falRequestId)
+        .map((p) => p.falRequestId!);
+      if (ids.length > 0 && typeof navigator?.sendBeacon === "function") {
+        const payload = JSON.stringify({ action: "cancel", requestIds: ids });
+        navigator.sendBeacon("/api/enhance", new Blob([payload], { type: "application/json" }));
+      }
+    };
+    window.addEventListener("pagehide", handler);
+    return () => window.removeEventListener("pagehide", handler);
+  }, [view, processing]);
 
   const filePrefix = useMemo(() => {
     const first = user?.firstName?.trim() ?? "";
@@ -787,6 +797,7 @@ export function CarPhotoUpload() {
   );
 
   persistFnRef.current = queuePhotoSetPersist;
+  persistPhotoSetRef.current = persistPhotoSet;
 
   const getPhotosToProcess = useCallback(
     (items: UploadedPhoto[]) =>
@@ -1429,7 +1440,21 @@ export function CarPhotoUpload() {
     await queuePhotoSetPersist(queuedSet);
   };
 
-  const stopProcessing = useCallback(() => {
+  const stopProcessing = useCallback(async () => {
+    const ids = photosRef.current
+      .filter((p) => (p.queued || p.pending) && p.falRequestId)
+      .map((p) => p.falRequestId!);
+    if (ids.length > 0) {
+      try {
+        await fetch("/api/enhance", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "cancel", requestIds: ids }),
+        });
+      } catch (e) {
+        console.warn("Cancel fal.ai jobs failed:", e);
+      }
+    }
     const cleared = photosRef.current.map((p) =>
       p.queued ? { ...p, queued: false } : p
     );
@@ -1653,6 +1678,11 @@ export function CarPhotoUpload() {
                     <Loader2 className="h-8 w-8 animate-spin text-white" />
                   </div>
                 )}
+                {detectingCar && !photos[0]!.uploading && !photos[0]!.pending && (
+                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                    <span className="text-white text-center text-sm font-medium">Analyzing your photo...</span>
+                  </div>
+                )}
                 </div>
               </div>
               </>
@@ -1721,6 +1751,11 @@ export function CarPhotoUpload() {
                           <Loader2 className="h-8 w-8 animate-spin text-white" />
                         </div>
                       )}
+                      {i === 0 && detectingCar && !photo.uploading && !photo.pending && (
+                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                          <span className="text-white text-center text-sm font-medium">Analyzing your photo...</span>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -1763,32 +1798,60 @@ export function CarPhotoUpload() {
                 processing={processing}
                 uploading={uploading}
                 disabledReason={getSinglePhotoPendingAnalysisReason(photos)}
+                disabledReasonDisplay={
+                  getSinglePhotoPendingAnalysisReason(photos) === "Analyzing your photo..."
+                    ? ""
+                    : getSinglePhotoPendingAnalysisReason(photos)
+                }
                 allDone={allDone}
                 hasAnyEnhanced={hasAnyEnhanced}
               />
             </div>
           </>
         ) : view === "loading" || view === "results" ? (
-          <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide px-3 py-4 sm:px-4 sm:py-6">
-            <ResultsSection
-              photos={photos}
-              processingIndices={processingIndices}
-              processing={processing}
-              processingStartTime={processingStartTime}
-              onStop={stopProcessing}
-              onDownload={downloadAll}
-              downloading={downloading}
-              locationLabel={
-                background === "auto"
-                  ? (TURO_BACKGROUND_OPTIONS.find((o) => o.id === pickBestLocation(canonicalBatchAnalysis ?? primaryAnalysis))?.label ?? "Miami Beach")
-                  : (TURO_BACKGROUND_OPTIONS.find((o) => o.id === background)?.label ?? background)
-              }
-              lightingLabel={
-                lighting === "auto"
-                  ? (TURO_LIGHTING_OPTIONS.find((o) => o.id === pickBestLighting(canonicalBatchAnalysis ?? primaryAnalysis))?.label ?? "Sunset")
-                  : (TURO_LIGHTING_OPTIONS.find((o) => o.id === lighting)?.label ?? lighting)
-              }
-            />
+          <div className="flex flex-1 flex-col min-h-0">
+            <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide px-3 py-4 sm:px-4 sm:py-6">
+              <ResultsSection
+                photos={photos}
+                processingIndices={processingIndices}
+                processing={processing}
+                processingStartTime={processingStartTime}
+                onStop={stopProcessing}
+                onDownload={downloadAll}
+                downloading={downloading}
+                locationLabel={
+                  background === "auto"
+                    ? (TURO_BACKGROUND_OPTIONS.find((o) => o.id === pickBestLocation(canonicalBatchAnalysis ?? primaryAnalysis))?.label ?? "Miami Beach")
+                    : (TURO_BACKGROUND_OPTIONS.find((o) => o.id === background)?.label ?? background)
+                }
+                lightingLabel={
+                  lighting === "auto"
+                    ? (TURO_LIGHTING_OPTIONS.find((o) => o.id === pickBestLighting(canonicalBatchAnalysis ?? primaryAnalysis))?.label ?? "Sunset")
+                    : (TURO_LIGHTING_OPTIONS.find((o) => o.id === lighting)?.label ?? lighting)
+                }
+                hideDownloadButton
+              />
+            </div>
+            {photos.some((p) => p.enhanced) && (
+              <div className="flex-shrink-0 p-4 border-t border-border bg-background">
+                <button
+                  type="button"
+                  onClick={downloadAll}
+                  disabled={downloading || !photos.some((p) => p.enhanced)}
+                  className={cn(
+                    "w-full inline-flex items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold min-h-[56px] touch-manipulation",
+                    "bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+                  )}
+                >
+                  {downloading ? "Preparing…" : (
+                    <>
+                      <Download className="h-5 w-5" />
+                      Download
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
           </div>
         ) : null}
       </div>
@@ -1866,6 +1929,17 @@ export function CarPhotoUpload() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <ShareModal
+        open={shareModalOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            setShareModalOpen(false);
+            setShareUrl(null);
+          }
+        }}
+        shareUrl={shareUrl}
+      />
     </div>
   );
 }

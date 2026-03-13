@@ -10,6 +10,7 @@ export function StepMake({
   processing,
   uploading,
   disabledReason,
+  disabledReasonDisplay,
   allDone,
   hasAnyEnhanced,
 }: {
@@ -19,15 +20,22 @@ export function StepMake({
   processing: boolean;
   uploading?: boolean;
   disabledReason?: string | null;
+  disabledReasonDisplay?: string | null;
   allDone: boolean;
   hasAnyEnhanced: boolean;
 }) {
   const isDisabled = processing || uploading || Boolean(disabledReason);
+  const showReason = disabledReasonDisplay ?? disabledReason;
 
   return (
     <div className="flex flex-1 flex-col gap-4">
       {!allDone && (
         <div className="flex flex-col gap-2">
+          {showReason ? (
+            <p className="text-xs text-left text-muted-foreground">
+              {showReason}
+            </p>
+          ) : null}
           <button
             type="button"
             onClick={onMakePro}
@@ -44,11 +52,6 @@ export function StepMake({
             )}
             {processing ? "Improving..." : uploading ? "Uploading..." : "Improve photos"}
           </button>
-          {disabledReason ? (
-            <p className="text-xs text-center text-muted-foreground">
-              {disabledReason}
-            </p>
-          ) : null}
         </div>
       )}
       {hasAnyEnhanced && onViewResults && (

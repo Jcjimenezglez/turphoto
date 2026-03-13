@@ -1,6 +1,6 @@
 "use client";
 
-import { X, Square } from "lucide-react";
+import { X, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToolHeader } from "@/contexts/tool-header-context";
 import { BottomNav } from "@/components/bottom-nav";
@@ -22,7 +22,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
             variant="ghost"
             size="icon"
             className="min-w-[48px] min-h-[48px] touch-manipulation"
-            aria-label={headerState.type === "edition" ? "Close" : headerState.type === "loading" ? "Stop" : headerState.type === "results" ? "Exit" : "Back"}
+            aria-label={headerState.type === "edition" ? "Close" : headerState.type === "loading" ? "Back" : "Exit"}
             onClick={() => {
               if (headerState.type === "edition") headerState.onClose();
               if (headerState.type === "loading") headerState.onStop();
@@ -30,12 +30,12 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
             }}
           >
             {headerState.type === "loading" ? (
-              <Square className="h-5 w-5" />
+              <ArrowLeft className="h-5 w-5" />
             ) : (
               <X className="h-5 w-5" />
             )}
           </Button>
-          <div className="flex-1 px-2 text-center">
+          <div className="flex-1 px-2 text-left min-w-0">
             {"title" in headerState && headerState.title ? (
               <p className="truncate text-sm font-medium text-foreground">
                 {headerState.title}
@@ -44,7 +44,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
           </div>
           {headerState.type === "results" && (
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               className="text-sm font-medium"
               aria-label="Share"
