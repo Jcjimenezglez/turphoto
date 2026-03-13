@@ -60,7 +60,7 @@ export default async function HistoryPage() {
                 firstPhoto?.set_context?.canonical_analysis?.carLabel ??
                 firstPhoto?.analysis?.carLabel ??
                 null;
-              const displayTitle = carLabel?.trim() || set.title || "Untitled";
+              const displayTitle = carLabel?.trim() || "Untitled";
               const photoLabel = count === 1 ? "photo" : "photos";
               const formattedDate = new Date(set.created_at).toLocaleDateString();
               return (
