@@ -19,7 +19,7 @@ export default async function HistoryPage() {
 
   const { data: sets } = await supabase
     .from("photo_sets")
-    .select("id, title, original_urls, enhanced_urls, background_preset, status, created_at")
+    .select("id, title, original_urls, enhanced_urls, background_preset, status, created_at, photos_json")
     .eq("user_id", user.id)
     .gte("created_at", cutoff.toISOString())
     .order("created_at", { ascending: false });
@@ -54,6 +54,15 @@ export default async function HistoryPage() {
                 set.enhanced_urls?.[0] || set.original_urls?.[0];
               const count = set.enhanced_urls?.length ?? set.original_urls?.length ?? 0;
               const isAboveFold = i < 5;
+              const photosJson = set.photos_json as Array<{ set_context?: { canonical_analysis?: { carLabel?: string } }; analysis?: { carLabel?: string } }> | null | undefined;
+              const firstPhoto = photosJson?.[0];
+              const carLabel =
+                firstPhoto?.set_context?.canonical_analysis?.carLabel ??
+                firstPhoto?.analysis?.carLabel ??
+                null;
+              const displayTitle = carLabel?.trim() || set.title || "Untitled";
+              const photoLabel = count === 1 ? "photo" : "photos";
+              const formattedDate = new Date(set.created_at).toLocaleDateString();
               return (
                 <Link
                   key={set.id}
@@ -78,10 +87,10 @@ export default async function HistoryPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium truncate">
-                      {set.title || "Untitled"}
+                      {displayTitle}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {count} photos · {new Date(set.created_at).toLocaleDateString()}
+                      {count} {photoLabel} · {formattedDate}
                     </p>
                   </div>
                 </Link>
