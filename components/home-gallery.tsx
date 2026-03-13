@@ -10,15 +10,63 @@ const MOBILE_ROW_PATTERN: ("w" | "s" | "ww" | "ss" | 2)[] = [
   "w", "s", 2, "ww", "ss", 2, "w", "s", "ww", 2, "s", "w", "ss", 2, "ww", "ss",
 ];
 
+function GalleryImage({
+  url,
+  className,
+  useCover,
+  loading,
+  fetchPriority,
+  sizes,
+}: {
+  url: string;
+  className?: string;
+  useCover: boolean;
+  loading: "eager" | "lazy";
+  fetchPriority: "high" | "low";
+  sizes: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "group overflow-hidden rounded-2xl bg-muted/30 w-full min-w-0",
+        "ring-1 ring-black/[0.04] dark:ring-white/[0.06]",
+        "transition-all duration-300 ease-out",
+        "hover:ring-black/[0.08] hover:dark:ring-white/[0.1]",
+        "hover:shadow-lg hover:shadow-black/5 dark:hover:shadow-black/20",
+        "hover:-translate-y-0.5",
+        className
+      )}
+    >
+      <img
+        src={url}
+        alt=""
+        className={cn(
+          "block w-full h-full transition-transform duration-500 ease-out group-hover:scale-[1.02]",
+          useCover ? "object-cover object-center" : "h-auto object-contain"
+        )}
+        loading={loading}
+        fetchPriority={fetchPriority}
+        decoding="async"
+        sizes={sizes}
+      />
+    </div>
+  );
+}
+
 export function HomeGallery() {
   const images = HOME_GALLERY_IMAGES;
 
   if (images.length === 0) {
     return (
-      <div className="flex min-h-[50vh] flex-col items-center justify-center px-6">
-        <p className="text-center text-muted-foreground text-sm">
-          Use <strong className="text-foreground">Add Photo</strong> below to select images
-        </p>
+      <div className="w-full max-w-4xl mx-auto">
+        <h2 className="text-[40px] font-black text-foreground mb-4 text-center">
+          Car photos that get trips.
+        </h2>
+        <div className="flex min-h-[50vh] flex-col items-center justify-center px-6">
+          <p className="text-center text-muted-foreground text-sm">
+            Use <strong className="text-foreground">Add Photo</strong> below to select images
+          </p>
+        </div>
       </div>
     );
   }
@@ -36,8 +84,12 @@ export function HomeGallery() {
   }
 
   return (
-    <div className="w-full max-w-4xl mx-auto sm:columns-3 sm:gap-3 sm:block">
-      <div className="flex flex-col gap-2 sm:hidden w-full">
+    <div className="w-full max-w-4xl mx-auto">
+      <h2 className="text-[40px] font-black text-foreground mb-4 text-center">
+        Car photos that get trips.
+      </h2>
+      {/* Mobile: controlled layout with varied aspect ratios */}
+      <div className="flex flex-col gap-3 sm:hidden w-full">
         {rows.map((row, rowIdx) => {
           const isTwoCols = row.aspect === 2;
           const cellAspect =
@@ -48,53 +100,42 @@ export function HomeGallery() {
                 : "";
           const useCover = !isTwoCols;
           return (
-          <div
-            key={rowIdx}
-            className={cn(
-              "grid gap-2 w-full items-start",
-              isTwoCols ? "grid-cols-2" : "grid-cols-1"
-            )}
-          >
-            {row.urls.map((url, i) => (
-              <div
-                key={`${rowIdx}-${i}`}
-                className={cn(
-                  "overflow-hidden rounded-xl bg-muted/50 w-full min-w-0",
-                  cellAspect
-                )}
-              >
-                <img
-                  src={url}
-                  alt=""
-                  className={cn(
-                    "block w-full h-full",
-                    useCover ? "object-cover object-center" : "h-auto object-contain"
-                  )}
+            <div
+              key={rowIdx}
+              className={cn(
+                "grid gap-3 w-full items-stretch",
+                isTwoCols ? "grid-cols-2" : "grid-cols-1"
+              )}
+            >
+              {row.urls.map((url, i) => (
+                <GalleryImage
+                  key={`${rowIdx}-${i}`}
+                  url={url}
+                  className={cellAspect}
+                  useCover={useCover}
                   loading={rowIdx < 4 ? "eager" : "lazy"}
                   fetchPriority={rowIdx < 2 ? "high" : "low"}
-                  decoding="async"
                   sizes={isTwoCols ? "(max-width: 640px) 50vw, 33vw" : "100vw"}
                 />
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
           );
         })}
       </div>
-      <div className="hidden sm:block columns-3 gap-3" style={{ columnFill: "balance" as const }}>
+      {/* Desktop: masonry with consistent gaps */}
+      <div
+        className="hidden sm:block columns-3 gap-4"
+        style={{ columnFill: "balance" as const }}
+      >
         {images.map((url, i) => (
-          <div key={i} className="break-inside-avoid mb-3">
-            <div className="overflow-hidden rounded-xl bg-muted/50">
-              <img
-                src={url}
-                alt=""
-                className="w-full h-auto block object-contain align-top"
-                loading={i < 12 ? "eager" : "lazy"}
-                fetchPriority={i < 6 ? "high" : "low"}
-                decoding="async"
-                sizes="33vw"
-              />
-            </div>
+          <div key={i} className="break-inside-avoid mb-4">
+            <GalleryImage
+              url={url}
+              useCover={false}
+              loading={i < 12 ? "eager" : "lazy"}
+              fetchPriority={i < 6 ? "high" : "low"}
+              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            />
           </div>
         ))}
       </div>

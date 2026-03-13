@@ -65,7 +65,16 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
           </>
         ) : defaultTitle ? (
           <>
-            <p className="truncate text-sm font-medium text-foreground flex-1 min-w-0">{defaultTitle}</p>
+            {pathname === "/create" ? (
+              <span
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-foreground text-sm font-semibold text-background shadow-sm"
+                aria-hidden="true"
+              >
+                T
+              </span>
+            ) : (
+              <p className="truncate text-sm font-medium text-foreground flex-1 min-w-0">{defaultTitle}</p>
+            )}
             {pathname === "/create" && (
               <div className="shrink-0 pl-2">
                 <UserButton
