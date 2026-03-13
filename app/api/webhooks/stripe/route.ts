@@ -7,9 +7,9 @@ import { normalizePlanFromPriceId } from "@/lib/billing-server";
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
 const CREDITS_BY_PLAN: Record<string, number> = {
-  starter: 40,
-  growth: 120,
-  influencer: 240,
+  starter: 50,
+  growth: 150,
+  influencer: 400,
 };
 
 export async function POST(req: Request) {
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
         const firstItem = subscription.items.data[0];
         const priceId = firstItem?.price.id;
         const plan = normalizePlanFromPriceId(priceId || "");
-        const credits = CREDITS_BY_PLAN[plan] ?? 40;
+        const credits = CREDITS_BY_PLAN[plan] ?? 50;
         const periodEnd = firstItem?.current_period_end
           ? new Date(firstItem.current_period_end * 1000).toISOString()
           : null;

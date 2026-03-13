@@ -24,8 +24,8 @@ export function normalizePlanFromPriceId(priceId: string): BillingPlanKey {
   }
 
   const fallback = normalizedPriceId.toLowerCase();
-  if (fallback.includes("starter") || fallback.includes("host")) return "starter";
-  if (fallback.includes("growth") || fallback.includes("fleet")) return "growth";
-  if (fallback.includes("influencer") || fallback.includes("pro")) return "influencer";
+  if (fallback.includes("starter")) return "starter";
+  if (fallback.includes("growth") || fallback.includes("pro")) return "growth";
+  if (fallback.includes("influencer") || fallback.includes("agency")) return "influencer";
   return "starter";
 }

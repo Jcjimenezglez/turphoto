@@ -82,7 +82,7 @@ export default function PricingPage() {
           Simple pricing. No surprises.
         </h1>
         <p className="mt-2 text-muted-foreground">
-          Photographers charge $150–300/session. Get pro-quality photos from $30/mo.
+          Photographers charge $150–300/session. Get pro-quality photos from $39/mo.
         </p>
         <div className="mt-6 inline-flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-4 py-2 text-sm">
           <Shield className="h-4 w-4 text-emerald-500" />
@@ -108,11 +108,7 @@ export default function PricingPage() {
               <ul className="mt-2 space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-emerald-500 shrink-0" />
-                  {plan.sets} sessions / month
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
-                  Up to {plan.photos} enhanced photos
+                  {plan.photos} images / month
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-emerald-500 shrink-0" />

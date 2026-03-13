@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Show, UserButton, useUser } from "@clerk/nextjs";
 import { buttonVariants } from "@/lib/button-variants";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -42,11 +43,16 @@ export function Header() {
         <Link
           href="/"
           className="flex items-center gap-3 text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-[12px]"
-          aria-label="Home"
+          aria-label="Shoturo - Home"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-foreground text-sm font-semibold text-background shadow-sm" aria-hidden="true">
-            T
-          </span>
+          <Image
+            src="/isotipo.png"
+            alt=""
+            width={36}
+            height={36}
+            className="h-9 w-9 object-contain"
+            priority
+          />
           <span className="text-[20px] font-bold tracking-tight">Shoturo</span>
         </Link>
         <nav className="hidden items-center gap-6 md:flex" aria-label="Main navigation">

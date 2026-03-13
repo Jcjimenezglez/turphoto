@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 const FOOTER_LINKS = {
   Product: [
@@ -20,9 +21,13 @@ export function Footer() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-4">
             <Link href="/" className="flex items-center gap-3 text-foreground">
-              <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-primary text-sm font-semibold text-primary-foreground">
-                T
-              </span>
+              <Image
+                src="/isotipo.png"
+                alt=""
+                width={36}
+                height={36}
+                className="h-9 w-9 object-contain"
+              />
               <span className="text-[20px] font-bold tracking-tight">Shoturo</span>
             </Link>
             <p className="max-w-xs text-sm text-muted-foreground">

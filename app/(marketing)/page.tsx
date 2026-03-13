@@ -71,7 +71,7 @@ export default function LandingPage() {
                 className={`${buttonVariants({ size: "lg" })} min-h-[48px] inline-flex items-center justify-center gap-2 px-8 shadow-lg shadow-black/10`}
                 aria-label="Get started free"
               >
-                Get Started — From $30/mo
+                Get Started — From $39/mo
                 <ArrowRight className="h-5 w-5" />
               </Link>
               <Link
@@ -121,7 +121,7 @@ export default function LandingPage() {
               ))}
             </div>
             <p className="text-base font-medium text-foreground sm:text-lg">
-              Photographers: $150–300/session. Shoturo: from $30/mo.
+              Photographers: $150–300/session. Shoturo: from $39/mo.
             </p>
             <p className="text-sm text-muted-foreground max-w-xl">
               One extra booking per year pays for itself. Pro quality at a fraction of the cost.
@@ -200,7 +200,7 @@ export default function LandingPage() {
                 className={`${buttonVariants({ size: "lg" })} min-h-[48px] px-8 shadow-md`}
                 aria-label="Get started"
               >
-                Get Started — From $30/mo
+                Get Started — From $39/mo
               </Link>
               <Link
                 href="/pricing"

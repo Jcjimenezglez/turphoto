@@ -1,6 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import Image from "next/image";
+import Link from "next/link";
 import { UserButton } from "@clerk/nextjs";
 import { X, ArrowLeft, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -66,12 +68,15 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
         ) : defaultTitle ? (
           <>
             {pathname === "/create" ? (
-              <span
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-foreground text-sm font-semibold text-background shadow-sm"
-                aria-hidden="true"
-              >
-                T
-              </span>
+              <Link href="/" className="flex shrink-0" aria-label="Shoturo">
+                <Image
+                  src="/isotipo.png"
+                  alt=""
+                  width={36}
+                  height={36}
+                  className="h-9 w-9 object-contain"
+                />
+              </Link>
             ) : (
               <p className="truncate text-sm font-medium text-foreground flex-1 min-w-0">{defaultTitle}</p>
             )}
