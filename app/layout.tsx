@@ -9,7 +9,6 @@ export const metadata: Metadata = {
   title: "Shoturo - Professional car photos for Turo without a photographer",
   description: "Upload driveway photos and get professional shots with premium backgrounds, ready for Turo",
   icons: {
-    icon: "/isotipo.png",
     apple: "/isotipo.png",
   },
 };
