@@ -23,6 +23,36 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+export async function GET(
+  _req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { userId } = await auth();
+    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+    const { id } = await params;
+    const user = await getOrCreateUser(userId);
+    const supabase = createAdminClient();
+
+    const { data: set, error } = await supabase
+      .from("photo_sets")
+      .select("id, title, original_urls, enhanced_urls, background_preset, photos_json, created_at")
+      .eq("id", id)
+      .eq("user_id", user.id)
+      .single();
+
+    if (error || !set) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({ set });
+  } catch (err) {
+    console.error("GET photo-sets error:", err);
+    return NextResponse.json({ error: "Internal error" }, { status: 500 });
+  }
+}
+
 export async function PATCH(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }

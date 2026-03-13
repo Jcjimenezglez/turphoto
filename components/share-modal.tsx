@@ -1,6 +1,8 @@
 "use client";
 
-import { Copy, Mail } from "lucide-react";
+import { useState } from "react";
+import { createPortal } from "react-dom";
+import { Copy, Mail, MessageCircle } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -18,14 +20,37 @@ type ShareModalProps = {
 };
 
 export function ShareModal({ open, onOpenChange, shareUrl }: ShareModalProps) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    if (!shareUrl) return;
+    navigator.clipboard?.writeText(shareUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2500);
+  };
+
   return (
     <Dialog
       open={open}
-      onOpenChange={(open) => {
-        if (!open) onOpenChange(false);
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) {
+          setCopied(false);
+        }
+        onOpenChange(nextOpen);
       }}
     >
-      <DialogContent className="w-[calc(100vw-2rem)] max-w-md" showCloseButton>
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-md border border-border" showCloseButton>
+        {typeof document !== "undefined" &&
+          copied &&
+          createPortal(
+            <div
+              className="fixed left-1/2 top-4 -translate-x-1/2 z-[9999] whitespace-nowrap rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-black shadow-lg ring-1 ring-foreground/10 animate-in fade-in-0 slide-in-from-top-2 duration-200"
+              role="status"
+            >
+              Link copied successfully!
+            </div>,
+            document.body
+          )}
         <DialogHeader>
           <DialogTitle>Share results</DialogTitle>
           <DialogDescription>
@@ -45,9 +70,7 @@ export function ShareModal({ open, onOpenChange, shareUrl }: ShareModalProps) {
                 variant="outline"
                 size="icon"
                 className="shrink-0"
-                onClick={() => {
-                  navigator.clipboard?.writeText(shareUrl);
-                }}
+                onClick={handleCopy}
                 aria-label="Copy link"
               >
                 <Copy className="h-4 w-4" />
@@ -84,6 +107,13 @@ export function ShareModal({ open, onOpenChange, shareUrl }: ShareModalProps) {
                 >
                   <Mail className="h-5 w-5" />
                   Email
+                </a>
+                <a
+                  href={`sms:?body=${encodeURIComponent("Check out my enhanced car photos! " + shareUrl)}`}
+                  className="inline-flex items-center justify-center gap-2 rounded-[12px] border border-border bg-[#0A84FF]/10 px-4 py-2.5 text-sm font-medium text-[#0A84FF] hover:bg-[#0A84FF]/20 transition-colors"
+                >
+                  <MessageCircle className="h-5 w-5" />
+                  iMessage
                 </a>
               </div>
             </div>

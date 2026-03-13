@@ -293,7 +293,7 @@ function ResultPhotoView({
       {viewMode === "comparison" ? (
         <>
           {!enhancedLoaded && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-muted/50">
+            <div className="absolute inset-0 bg-muted/50 flex flex-col items-center justify-center gap-2">
               <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
               {isLoading && (
                 <p className="text-sm text-muted-foreground">Finishing the last details</p>
@@ -316,7 +316,7 @@ function ResultPhotoView({
       ) : (
         <>
           {!enhancedLoaded && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-muted/50">
+            <div className="absolute inset-0 bg-muted/50 flex flex-col items-center justify-center gap-2">
               <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
               {isLoading && (
                 <p className="text-sm text-muted-foreground">Finishing the last details</p>

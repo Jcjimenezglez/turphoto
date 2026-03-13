@@ -1597,7 +1597,7 @@ export function CarPhotoUpload() {
         ) : view === "edition" ? (
           <>
             <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide px-3 py-4 sm:px-4 sm:py-6">
-            <section className="flex flex-col gap-2.5">
+            <section className="flex flex-col" style={{ gap: "calc(var(--spacing) * 3.5)" }}>
               <div className="flex items-center justify-between gap-2 mb-0">
                 <div className="flex flex-col items-start gap-0 min-w-0 flex-1 text-left">
                   <span className="text-sm text-muted-foreground">Photos {photos.length}/{MAX_PHOTOS}</span>

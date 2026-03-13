@@ -23,13 +23,20 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export async function GET() {
+const HISTORY_RETENTION_DAYS = 7;
+
+export async function GET(req: Request) {
   try {
     const { userId } = await auth();
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const user = await getOrCreateUser(userId);
     const supabase = createAdminClient();
+
+    const { searchParams } = new URL(req.url);
+    const days = parseInt(searchParams.get("days") ?? String(HISTORY_RETENTION_DAYS), 10);
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - Math.min(Math.max(days, 1), 30));
 
     let data: Record<string, unknown>[] | null = null;
     let error: { message?: string; details?: string } | null = null;
@@ -38,6 +45,7 @@ export async function GET() {
       .from("photo_sets")
       .select("id, title, original_urls, enhanced_urls, background_preset, photos_json, status, created_at")
       .eq("user_id", user.id)
+      .gte("created_at", cutoff.toISOString())
       .order("created_at", { ascending: false })
       .limit(50));
 
@@ -46,6 +54,7 @@ export async function GET() {
         .from("photo_sets")
         .select("id, title, original_urls, enhanced_urls, background_preset, status, created_at")
         .eq("user_id", user.id)
+        .gte("created_at", cutoff.toISOString())
         .order("created_at", { ascending: false })
         .limit(50));
     }

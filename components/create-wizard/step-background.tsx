@@ -39,7 +39,7 @@ export function StepBackground({
   return (
     <div className="flex flex-1 flex-col gap-4 text-left">
       <p className="text-sm text-muted-foreground">
-        Use “Pick for me” and we'll pick the best location for your car, or pick the one you think fits best.
+        Use “Pick for me” and we&apos;ll pick the best location for your car, or pick the one you think fits best.
       </p>
       <div className="relative">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
