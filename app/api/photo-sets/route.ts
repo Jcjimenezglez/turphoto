@@ -8,6 +8,21 @@ function isMissingPhotosJsonColumn(error: { message?: string; details?: string }
   return message.includes("photos_json");
 }
 
+function isTransientSupabaseEdgeError(error: { message?: string; details?: string } | null) {
+  const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
+  return (
+    message.includes("520") ||
+    message.includes("522") ||
+    message.includes("524") ||
+    message.includes("web server is returning an unknown error") ||
+    message.includes("cloudflare")
+  );
+}
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export async function GET() {
   try {
     const { userId } = await auth();
@@ -77,19 +92,27 @@ export async function POST(req: Request) {
       status: body.status ?? "draft",
     };
 
-    let { data, error } = await supabase
-      .from("photo_sets")
-      .insert(insertWithPhotosJson)
-      .select()
-      .single();
+    let data: Record<string, unknown> | null = null;
+    let error: { message?: string; details?: string } | null = null;
 
-    if (error && isMissingPhotosJsonColumn(error)) {
-      const { photos_json: _photosJson, ...legacyInsert } = insertWithPhotosJson;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
       ({ data, error } = await supabase
         .from("photo_sets")
-        .insert(legacyInsert)
+        .insert(insertWithPhotosJson)
         .select()
         .single());
+      if (!error) break;
+      if (isMissingPhotosJsonColumn(error)) {
+        const { photos_json: _photosJson, ...legacyInsert } = insertWithPhotosJson;
+        ({ data, error } = await supabase
+          .from("photo_sets")
+          .insert(legacyInsert)
+          .select()
+          .single());
+        if (!error) break;
+      }
+      if (!isTransientSupabaseEdgeError(error) || attempt === 2) break;
+      await sleep(300 * (attempt + 1));
     }
 
     if (error) {

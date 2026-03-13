@@ -10,9 +10,15 @@ type UploadedPhoto = {
   enhanced?: string;
   pending?: boolean;
   queued?: boolean;
+  analysis?: {
+    viewAngle?: string;
+    shotType?: string;
+    photoType?: string;
+  } | null;
 };
 
-const PROGRESS_DURATION_MS = 200_000;
+const BASE_PROGRESS_DURATION_MS = 120_000;
+const EXTRA_IMAGE_PROGRESS_DURATION_MS = 150_000;
 const LOADING_BENEFITS = [
   "4K resolution for Turo-quality listings",
   "Meets Turo photo guidelines automatically",
@@ -20,6 +26,26 @@ const LOADING_BENEFITS = [
   "Miami locations chosen for your car",
   "Lighting optimized for each shot",
 ];
+
+function estimateProgressDurationMs(totalProcessing: number) {
+  return BASE_PROGRESS_DURATION_MS + Math.max(0, totalProcessing - 1) * EXTRA_IMAGE_PROGRESS_DURATION_MS;
+}
+
+function formatPhotoLabel(photo: UploadedPhoto, index: number) {
+  const raw =
+    photo.analysis?.shotType && photo.analysis.shotType !== "unknown"
+      ? photo.analysis.shotType
+      : photo.analysis?.viewAngle && photo.analysis.viewAngle !== "unknown"
+        ? photo.analysis.viewAngle
+        : photo.analysis?.photoType && photo.analysis.photoType !== "unknown"
+          ? photo.analysis.photoType
+          : null;
+
+  if (!raw) return `Photo ${index + 1}`;
+  return raw
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
 
 export function ResultsSection({
   photos,
@@ -54,21 +80,19 @@ export function ResultsSection({
   const doneCount =
     totalProcessing > 0 ? processingIndices.filter((i) => photos[i]?.enhanced).length : 0;
   const isLoading = processing && totalProcessing > 0;
+  const progressDurationMs = estimateProgressDurationMs(totalProcessing || 1);
 
   useEffect(() => {
-    if (!isLoading || processingStartTime == null) {
-      setTimeProgress(100);
-      return;
-    }
+    if (!isLoading || processingStartTime == null) return;
     const tick = () => {
       const elapsed = Date.now() - processingStartTime;
-      const pct = Math.min(100, Math.round((elapsed / PROGRESS_DURATION_MS) * 100));
+      const pct = Math.min(100, Math.round((elapsed / progressDurationMs) * 100));
       setTimeProgress(pct);
     };
     tick();
     const id = setInterval(tick, 500);
     return () => clearInterval(id);
-  }, [isLoading, processingStartTime]);
+  }, [isLoading, processingStartTime, progressDurationMs]);
 
   useEffect(() => {
     if (!isLoading) return;
@@ -79,6 +103,9 @@ export function ResultsSection({
   }, [isLoading]);
 
   const progressPercent = isLoading ? timeProgress : 100;
+  const showDelayedMessage = isLoading && progressPercent >= 100;
+  const hasPartialResults = enhancedPhotos.length > 0;
+  const showLoadingOnly = isLoading && !hasPartialResults;
 
   // Section only shows when processing or has results
   if (!isLoading && enhancedPhotos.length === 0) return null;
@@ -86,10 +113,10 @@ export function ResultsSection({
   return (
     <section className="flex flex-col gap-4 flex-1 min-h-0">
       <h2 className="text-base font-semibold text-foreground shrink-0">
-        {isLoading ? "Improving your photos…" : "Results"}
+        {isLoading && !hasPartialResults ? "Improving your photos…" : "Results"}
       </h2>
 
-      {isLoading ? (
+      {showLoadingOnly ? (
         <div className="flex flex-col items-center gap-6 py-8 rounded-[12px] bg-muted/30 border border-border">
           <div className="relative">
             <svg className="h-24 w-24 -rotate-90" viewBox="0 0 100 100">
@@ -113,6 +140,11 @@ export function ResultsSection({
           <p className="text-sm text-muted-foreground text-center px-4 max-w-xs">
             {LOADING_BENEFITS[benefitIndex]}
           </p>
+          {showDelayedMessage ? (
+            <p className="text-xs text-muted-foreground text-center px-4 max-w-xs">
+              This is taking longer than usual. Your remaining photos are still processing.
+            </p>
+          ) : null}
           {totalProcessing > 1 && (
             <p className="text-xs text-muted-foreground">{doneCount} of {totalProcessing} images</p>
           )}
@@ -127,7 +159,36 @@ export function ResultsSection({
           </button>
         </div>
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex min-h-full flex-col gap-4">
+          {isLoading ? (
+            <div className="flex items-center justify-between gap-4 rounded-[12px] border border-border bg-muted/30 px-4 py-3">
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">
+                  Processing remaining photos
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {doneCount} of {totalProcessing} images complete
+                </p>
+                {showDelayedMessage ? (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    This is taking longer than usual. Your remaining photos are still processing.
+                  </p>
+                ) : null}
+              </div>
+              <div className="flex items-center gap-3 shrink-0">
+                <span className="text-sm font-semibold tabular-nums">{progressPercent}%</span>
+                <button
+                  type="button"
+                  onClick={onStop}
+                  className="flex items-center gap-2 rounded-[12px] border border-border bg-background px-4 py-2 text-sm font-medium hover:bg-muted transition-colors"
+                  aria-label="Stop"
+                >
+                  <Square className="h-3.5 w-3.5 fill-current" />
+                  Stop
+                </button>
+              </div>
+            </div>
+          ) : null}
           <div className="flex gap-2">
             {(["comparison", "original", "enhanced"] as const).map((mode) => (
               <button
@@ -147,7 +208,7 @@ export function ResultsSection({
           </div>
 
           {enhancedPhotos.length === 1 ? (
-            <div className="space-y-3">
+            <div className="flex flex-1 flex-col gap-3">
               <ResultPhotoView
                 photo={{
                   url: enhancedPhotos[0]!.url,
@@ -166,18 +227,17 @@ export function ResultsSection({
               </div>
             </div>
           ) : (
-            <div className="space-y-4">
-              <div
-                className="flex overflow-x-auto snap-x snap-mandatory gap-4 scrollbar-hide -mx-3 sm:mx-0 px-3 sm:px-0"
-                style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-              >
+            <div className="flex flex-1 flex-col gap-4">
+              <div className="flex flex-col gap-5">
                 {enhancedPhotos.map((p) => (
-                  <div key={p.index} className="flex-shrink-0 w-[min(100%,280px)] snap-center">
+                  <div key={p.index} className="space-y-2">
+                    <p className="text-xs text-muted-foreground text-center">
+                      {formatPhotoLabel(p, p.index)}
+                    </p>
                     <ResultPhotoView
-                      photo={{ url: p.url, enhanced: p.enhanced!, index: p.index }}
+                      photo={{ url: p.url, enhanced: p.enhanced!, index: p.index, analysis: p.analysis }}
                       viewMode={viewMode}
                     />
-                    <p className="text-xs text-muted-foreground text-center mt-2">Photo {p.index + 1}</p>
                   </div>
                 ))}
               </div>
@@ -197,7 +257,7 @@ export function ResultsSection({
             onClick={onDownload}
             disabled={downloading || enhancedPhotos.length === 0}
             className={cn(
-              "w-full inline-flex items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold min-h-[56px] touch-manipulation",
+              "mt-auto sticky bottom-0 w-full inline-flex items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold min-h-[56px] touch-manipulation bg-background",
               "bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
             )}
           >
@@ -218,7 +278,7 @@ function ResultPhotoView({
   photo,
   viewMode,
 }: {
-  photo: { url: string; enhanced: string; index: number };
+  photo: { url: string; enhanced: string; index: number; analysis?: UploadedPhoto["analysis"] };
   viewMode: "comparison" | "original" | "enhanced";
 }) {
   const [enhancedLoaded, setEnhancedLoaded] = useState(false);

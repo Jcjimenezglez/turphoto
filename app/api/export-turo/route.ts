@@ -1,43 +1,80 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import JSZip from "jszip";
 import sharp from "sharp";
 
 // Turo requirements: min 5000px wide, 3000px tall, JPEG max quality
 const TURO_MIN_WIDTH = 5000;
 const TURO_MIN_HEIGHT = 3000;
 
+function sanitizeDownloadName(value: string | undefined, fallback: string) {
+  const clean = (value ?? "")
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return clean || fallback;
+}
+
+async function buildExportJpeg(imageUrl: string) {
+  const res = await fetch(imageUrl, {
+    headers: { "User-Agent": "TurPhoto/1.0" },
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!res.ok) throw new Error(`Failed to fetch: ${res.status}`);
+
+  const buffer = Buffer.from(await res.arrayBuffer());
+  const image = sharp(buffer);
+
+  return image
+    .resize(TURO_MIN_WIDTH, TURO_MIN_HEIGHT, { fit: "outside" })
+    .jpeg({ quality: 95 })
+    .toBuffer();
+}
+
 export async function POST(req: Request) {
   try {
     const { userId } = await auth();
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const { imageUrl, fileName } = (await req.json()) as {
-      imageUrl: string;
-      fileName: string;
+    const { imageUrl, fileName, images, archiveName } = (await req.json()) as {
+      imageUrl?: string;
+      fileName?: string;
+      images?: Array<{ imageUrl: string; fileName?: string }>;
+      archiveName?: string;
     };
+    if (Array.isArray(images) && images.length > 1) {
+      const zip = new JSZip();
+      await Promise.all(
+        images.map(async (item, index) => {
+          const jpeg = await buildExportJpeg(item.imageUrl);
+          const safeName = sanitizeDownloadName(item.fileName, `photo-${index + 1}.jpg`);
+          zip.file(safeName.endsWith(".jpg") ? safeName : `${safeName}.jpg`, jpeg);
+        })
+      );
+      const archive = await zip.generateAsync({
+        type: "nodebuffer",
+        compression: "DEFLATE",
+        compressionOptions: { level: 6 },
+      });
+      const safeArchiveName = sanitizeDownloadName(archiveName, "turphoto-export.zip");
+      return new NextResponse(new Uint8Array(archive), {
+        headers: {
+          "Content-Type": "application/zip",
+          "Content-Disposition": `attachment; filename="${safeArchiveName.endsWith(".zip") ? safeArchiveName : `${safeArchiveName}.zip`}"`,
+        },
+      });
+    }
+
     if (!imageUrl) {
       return NextResponse.json({ error: "imageUrl required" }, { status: 400 });
     }
-
-    const res = await fetch(imageUrl, {
-      headers: { "User-Agent": "TurPhoto/1.0" },
-      signal: AbortSignal.timeout(30000),
-    });
-    if (!res.ok) throw new Error(`Failed to fetch: ${res.status}`);
-
-    const buffer = Buffer.from(await res.arrayBuffer());
-    const image = sharp(buffer);
-
-    // Turo: min 5000×3000. Use "outside" to upscale while keeping aspect ratio.
-    const jpeg = await image
-      .resize(TURO_MIN_WIDTH, TURO_MIN_HEIGHT, { fit: "outside" })
-      .jpeg({ quality: 95 })
-      .toBuffer();
+    const jpeg = await buildExportJpeg(imageUrl);
+    const safeFileName = sanitizeDownloadName(fileName, "photo.jpg");
 
     return new NextResponse(new Blob([new Uint8Array(jpeg)]), {
       headers: {
         "Content-Type": "image/jpeg",
-        "Content-Disposition": `attachment; filename="${fileName || "photo.jpg"}"`,
+        "Content-Disposition": `attachment; filename="${safeFileName.endsWith(".jpg") ? safeFileName : `${safeFileName}.jpg`}"`,
       },
     });
   } catch (err) {

@@ -10,12 +10,105 @@ import {
   type SceneAnchor,
 } from "@/lib/photo-analysis";
 
-/** Pick best location per Turo: interiors → studio, exteriors → iconic Miami beach. */
-export function pickBestLocation(analysis?: { photoType?: string } | null): string {
-  if (!analysis) return "miami_beach";
+const LOCATION_GROUPS = {
+  ocean: ["south_beach", "key_biscayne", "virginia_key", "collins_ave", "miami_beach_boardwalk"],
+  urban: ["brickell", "design_district", "wynwood", "downtown_miami", "museum_park"],
+  nature: ["old_cutler", "virginia_key", "key_biscayne", "old_cutler_tunnel"],
+  bridge: ["rickenbacker", "macarthur", "venetian", "rickenbacker_skyline"],
+  marina: ["coconut_grove", "bayside", "venetian_waterfront", "coconut_grove_marina"],
+} as const;
+
+function hashString(value: string) {
+  let hash = 0;
+  for (let i = 0; i < value.length; i += 1) {
+    hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+}
+
+function pickStableOption(options: readonly string[], seed: string, fallback: string) {
+  if (!options.length) return fallback;
+  return options[hashString(seed) % options.length] ?? fallback;
+}
+
+function buildLocationSeed(analysis?: Partial<PhotoAnalysis> | null) {
+  return [
+    analysis?.carLabel,
+    analysis?.photoType,
+    analysis?.viewAngle,
+    analysis?.shotType,
+    analysis?.color,
+    analysis?.surfaceState,
+    analysis?.motionState,
+  ]
+    .filter(Boolean)
+    .join("|");
+}
+
+/** Pick best location per Turo: interiors → studio, exteriors → varied Miami scenes. */
+export function pickBestLocation(analysis?: Partial<PhotoAnalysis> | null): string {
+  if (!analysis) return "south_beach";
   const photoType = (analysis.photoType ?? "").toLowerCase();
   const isInterior = ["interior", "dashboard", "trunk", "seats"].includes(photoType);
-  return isInterior ? "studio" : "miami_beach";
+  if (isInterior) return "studio";
+
+  const cues = [
+    analysis.viewAngle,
+    analysis.shotType,
+    analysis.reflectionProfile,
+    analysis.materialProfile,
+    ...(analysis.riskFlags ?? []),
+    ...(analysis.issues ?? []),
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  const seed = buildLocationSeed(analysis);
+
+  if (analysis.motionState === "moving" || analysis.motionState === "rolling_shot") {
+    return pickStableOption(LOCATION_GROUPS.bridge, seed, "rickenbacker");
+  }
+
+  if (
+    analysis.surfaceState === "wet" ||
+    analysis.surfaceState === "rain_spots" ||
+    analysis.surfaceState === "road_spray" ||
+    /wet pavement|skyline|city|high-rise|urban|downtown|parking garage/i.test(cues)
+  ) {
+    return pickStableOption(
+      [...LOCATION_GROUPS.urban, ...LOCATION_GROUPS.bridge],
+      seed,
+      "brickell"
+    );
+  }
+
+  if (/boat|marina|dock|yacht|bay/i.test(cues)) {
+    return pickStableOption(LOCATION_GROUPS.marina, seed, "coconut_grove");
+  }
+
+  if (/tree|banyan|green|park|nature|foliage/i.test(cues)) {
+    return pickStableOption(LOCATION_GROUPS.nature, seed, "old_cutler");
+  }
+
+  if (
+    analysis.viewAngle === "front_three_quarter" ||
+    analysis.viewAngle === "rear_three_quarter" ||
+    analysis.shotType === "front_3_4" ||
+    analysis.shotType === "rear_3_4"
+  ) {
+    return pickStableOption(
+      [...LOCATION_GROUPS.ocean, ...LOCATION_GROUPS.urban, ...LOCATION_GROUPS.bridge],
+      seed,
+      "south_beach"
+    );
+  }
+
+  return pickStableOption(
+    [...LOCATION_GROUPS.ocean, ...LOCATION_GROUPS.urban, ...LOCATION_GROUPS.nature],
+    seed,
+    "south_beach"
+  );
 }
 
 /** Decide if reflections should be reduced: only in critical cases when they obscure the car. */
@@ -25,9 +118,11 @@ export function shouldReduceReflections(analysis?: { reflectionProfile?: string 
   return /excessive|obscures|obscuring|blocks|overwhelming|unreadable|cannot see/i.test(r);
 }
 
-/** Pick best lighting per Turo: "sunrise, sunset, or total shade" + interiors → soft studio. */
-export function pickBestLighting(analysis?: { photoType?: string; reflectionProfile?: string | null; materialProfile?: string | null } | null): string {
-  if (!analysis) return "sunset";
+/** Pick best lighting per Turo: varied by scene/material/risk, not always sunset. */
+export function pickBestLighting(
+  analysis?: Partial<PhotoAnalysis> | null
+): string {
+  if (!analysis) return "golden_hour";
 
   const photoType = (analysis.photoType ?? "").toLowerCase();
   const isInterior = ["interior", "dashboard", "trunk", "seats"].includes(photoType);
@@ -37,14 +132,41 @@ export function pickBestLighting(analysis?: { photoType?: string; reflectionProf
   const reflection = (analysis.reflectionProfile ?? "").toLowerCase();
   const hasStrongReflections = /strong|busy|glare|ceiling|overhead|strip|skylight/i.test(reflection);
 
-  if (hasStrongReflections) return "overcast";
+  if (
+    hasStrongReflections ||
+    analysis.surfaceState === "wet" ||
+    analysis.surfaceState === "rain_spots" ||
+    analysis.surfaceState === "road_spray"
+  ) {
+    return "overcast";
+  }
 
   const material = (analysis.materialProfile ?? "").toLowerCase();
   const isMatte = /matte|satin|flat/i.test(material);
 
   if (isMatte) return "overcast";
 
-  return "sunset";
+  const seed = buildLocationSeed(analysis);
+  const cues = [
+    analysis.viewAngle,
+    analysis.shotType,
+    analysis.color,
+    analysis.materialProfile,
+    ...(analysis.riskFlags ?? []),
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  if (analysis.motionState === "moving" || /city|skyline|urban|downtown/i.test(cues)) {
+    return pickStableOption(["daytime", "blue_hour", "golden_hour"], seed, "daytime");
+  }
+
+  if (/black|dark|grey|gray|silver|stainless/i.test(cues)) {
+    return pickStableOption(["daytime", "golden_hour", "blue_hour"], seed, "daytime");
+  }
+
+  return pickStableOption(["golden_hour", "daytime", "dawn", "sunset"], seed, "golden_hour");
 }
 
 // Task: BACKGROUND REPLACEMENT ONLY. The car stays exactly as in the photo.
@@ -122,6 +244,16 @@ function buildVisualPreservationInstruction(analysis?: PhotoAnalysis | null) {
 
   const relevantFeatures = analysis.customFeatures.filter((feature) => feature.confidence >= 0.55);
   const featureLabels = relevantFeatures.map((feature) => feature.label).slice(0, 5);
+  const identityMarks = relevantFeatures
+    .filter(
+      (feature) =>
+        feature.tag === "logo" ||
+        feature.tag === "emblem" ||
+        feature.tag === "badge_change" ||
+        /logo|badge|emblem|wordmark|crest/i.test(feature.label)
+    )
+    .map((feature) => feature.label)
+    .slice(0, 4);
   const finishLabels = relevantFeatures
     .filter((feature) =>
       /matte|gloss|glossy|satin|sheen|metallic|pearlescent|brushed|stainless|chrome|paint|wrap|finish/i.test(
@@ -135,7 +267,7 @@ function buildVisualPreservationInstruction(analysis?: PhotoAnalysis | null) {
   if (!featureLabels.length && !analysis.color && !isCybertruck) return "";
 
   let instruction =
-    " Preserve the vehicle's exact visual identity from the upload: body shape, stance, panel proportions, lights, wheels, trim, glass, badges, accessories, and all visible customizations.";
+    " Preserve the vehicle's exact visual identity from the upload: body shape, stance, panel proportions, lights, wheels, trim, glass, badges, logos, emblems, accessories, and all visible customizations.";
 
   if (analysis.color) {
     instruction += ` Keep the exact visible color and tone: ${analysis.color}.`;
@@ -155,6 +287,10 @@ function buildVisualPreservationInstruction(analysis?: PhotoAnalysis | null) {
 
   if (analysis.accessorySummary) {
     instruction += ` Preserve the exact accessory setup: ${analysis.accessorySummary}.`;
+  }
+
+  if (identityMarks.length) {
+    instruction += ` Preserve these visible brand identifiers exactly: ${identityMarks.join(", ")}. Keep their shape, placement, scale, finish, and legibility unchanged.`;
   }
 
   if (analysis.vehiclePose) {
@@ -185,6 +321,8 @@ function buildVisualPreservationInstruction(analysis?: PhotoAnalysis | null) {
     " Preserve the original paint or wrap material response exactly, including gloss level, matte level, satin sheen, metallic or pearlescent character, texture, contrast, and how reflections roll across the panels. Do not reinterpret the finish into a different material or a cleaner stock factory look.";
   instruction +=
     " Keep the car's true body proportions, wheel size, width, height, stance, and perspective exactly as uploaded. Do not rotate the vehicle, widen it, narrow it, stretch panels, change the front-to-rear proportion, or convert a front view into a three-quarter or other camera angle.";
+  instruction +=
+    " Preserve all visible badges, logos, emblems, wheel-center marks, steering-wheel marks, seat embroidery, and trunk or grille wordmarks exactly as photographed. Do not blur them away, simplify them, replace them, move them, or invent cleaner stock versions.";
   instruction +=
     " Treat bright lines, ceiling strips, skylight shapes, trees, and other high-contrast patterns on glossy paint or glass as environmental reflections, not decals, vinyl graphics, text, logos, artwork, or body graphics. If the scene changes, update those reflections so they remain physically plausible reflections of the new environment instead of copying them as painted shapes on the vehicle.";
 
@@ -236,6 +374,20 @@ function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requir
   if (analysis?.reflectionProfile && /strong|busy|glare|ceiling|overhead|strip|light bar|skylight/i.test(analysis.reflectionProfile)) {
     instruction +=
       " The upload contains strong reflected light patterns on the vehicle. Read them as lighting/reflection cues only. Never turn them into paint, decals, trunk graphics, text, or permanent markings on the body.";
+  }
+
+  if (
+    analysis?.customFeatures.some(
+      (feature) =>
+        feature.confidence >= 0.55 &&
+        (feature.tag === "logo" ||
+          feature.tag === "emblem" ||
+          feature.tag === "badge_change" ||
+          /logo|badge|emblem|wordmark|crest/i.test(feature.label))
+    )
+  ) {
+    instruction +=
+      " Small brand identifiers are visible in the upload. Protect them aggressively: they must stay readable, in the same place, and on the same surfaces after the edit.";
   }
 
   if (analysis?.viewAngle !== "unknown" || analysis?.vehiclePose || analysis?.cameraProfile) {
@@ -300,7 +452,7 @@ export function buildEnhancePrompt(options: {
       : "";
   const shouldUseStrictPrompt = options.retryMode || policy.requireStrictQa || policy.preservationRisk !== "low";
   const retryInstruction = shouldUseStrictPrompt
-    ? " Stricter retry: same car above all else. Preserve the exact body shape, stance, lights, wheels, trim, glass, badges, accessories, paint or wrap finish, sheen, texture, and all visible customizations. If uncertain, make fewer changes. If preserving the requested scene would drift the vehicle, keep the vehicle and weaken the scene edit."
+    ? " Stricter retry: same car above all else. Preserve the exact body shape, stance, lights, wheels, trim, glass, badges, logos, emblems, accessories, paint or wrap finish, sheen, texture, and all visible customizations. Keep small brand marks readable and in the same location. If uncertain, make fewer changes. If preserving the requested scene would drift the vehicle, keep the vehicle and weaken the scene edit."
     : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
   return `${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${reflectionInstruction}${sceneAnchorInstruction} ${style}${photoTypeInstruction}${customizations}${finishInstruction}${riskInstruction}${retryInstruction}${endReminder}`;

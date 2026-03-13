@@ -21,8 +21,30 @@ type PhotoSet = {
   original_urls: string[];
   enhanced_urls: string[] | null;
   background_preset: string | null;
-  photos_json?: Array<{ inputs?: { background?: string; lighting?: string } }>;
+  photos_json?: Array<{
+    shot_id?: string;
+    inputs?: { background?: string; lighting?: string };
+    analysis?: {
+      carLabel?: string | null;
+      shotType?: string | null;
+      viewAngle?: string | null;
+      photoType?: string | null;
+    } | null;
+    set_context?: {
+      canonical_analysis?: {
+        carLabel?: string | null;
+      } | null;
+    } | null;
+  }>;
 };
+
+function sanitizeDownloadName(value: string | undefined, fallback: string) {
+  const clean = (value ?? "")
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return clean || fallback;
+}
 
 function getLocationLabel(preset: string | null): string {
   if (!preset || preset === "auto") return "Pick for me";
@@ -45,6 +67,13 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
   const photos = set.original_urls.map((url, i) => ({
     url,
     enhanced: set.enhanced_urls?.[i] ?? undefined,
+    analysis: set.photos_json?.[i]?.analysis
+      ? {
+          viewAngle: set.photos_json[i]?.analysis?.viewAngle ?? undefined,
+          shotType: set.photos_json[i]?.analysis?.shotType ?? undefined,
+          photoType: set.photos_json[i]?.analysis?.photoType ?? undefined,
+        }
+      : undefined,
   }));
 
   const locationLabel = getLocationLabel(set.background_preset);
@@ -63,12 +92,48 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
     }
     return "session";
   })();
+  const archiveBaseName =
+    sanitizeDownloadName(
+      set.photos_json?.[0]?.set_context?.canonical_analysis?.carLabel ??
+        set.photos_json?.find((photo) => photo.analysis?.carLabel)?.analysis?.carLabel ??
+        set.title ??
+        undefined,
+      "TurPhoto Export"
+    );
 
   const onDownload = useCallback(async () => {
     const enhanced = photos.filter((p) => p.enhanced);
     if (!enhanced.length) return;
     setDownloading(true);
     try {
+      if (enhanced.length > 1) {
+        const res = await fetch("/api/export-turo", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            archiveName: `${archiveBaseName}.zip`,
+            images: photos
+              .map((p, i) => ({ photo: p, index: i }))
+              .filter(({ photo }) => photo.enhanced)
+              .map(({ photo, index }) => {
+                const shotId = set.photos_json?.[index]?.shot_id ?? TURO_SHOT_IDS[Math.min(index, TURO_SHOT_IDS.length - 1)];
+                return {
+                  imageUrl: photo.enhanced,
+                  fileName: `${filePrefix}_${shotId}.jpg`,
+                };
+              }),
+          }),
+        });
+        if (!res.ok) throw new Error("Failed to export ZIP");
+        const blob = await res.blob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${archiveBaseName}.zip`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        return;
+      }
+
       for (let i = 0; i < photos.length; i++) {
         const p = photos[i];
         if (!p.enhanced) continue;
@@ -97,13 +162,14 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
     } finally {
       setDownloading(false);
     }
-  }, [photos, filePrefix]);
+  }, [archiveBaseName, filePrefix, photos, set.photos_json]);
 
   useEffect(() => {
     const setState = toolHeader?.setHeaderState;
     if (!setState) return;
     setState({
       type: "results",
+      title: archiveBaseName,
       onClose: () => router.push("/history"),
       onShare: async () => {
         const url = typeof window !== "undefined" ? window.location.href : "";

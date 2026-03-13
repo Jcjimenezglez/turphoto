@@ -27,6 +27,17 @@ function hasFeatureSeverity(analysis: PhotoAnalysis, severity: CustomFeatureSeve
   return analysis.customFeatures.some((feature) => feature.severity === severity && feature.confidence >= 0.55);
 }
 
+function hasVisibleBrandCue(analysis: PhotoAnalysis) {
+  return analysis.customFeatures.some(
+    (feature) =>
+      feature.confidence >= 0.55 &&
+      (feature.tag === "logo" ||
+        feature.tag === "emblem" ||
+        feature.tag === "badge_change" ||
+        /logo|badge|emblem|wordmark|crest/i.test(feature.label))
+  );
+}
+
 function clamp(value: number) {
   return Math.min(1, Math.max(0, value));
 }
@@ -42,6 +53,7 @@ function inferPreservationRisk(analysis?: PhotoAnalysis | null) {
 
   if (hasFeatureSeverity(analysis, "critical")) score += 0.18;
   if (analysis.customFeatureConfidence >= 0.45) score += 0.08;
+  if (hasVisibleBrandCue(analysis)) score += 0.1;
   if (analysis.motionState === "moving" || analysis.motionState === "rolling_shot") score += 0.12;
   if (analysis.cropState === "tight_crop") score += 0.08;
   if (analysis.cropState === "partial_cutoff") score += 0.16;
@@ -83,6 +95,7 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
   }
 
   const criticalCustomizations = hasFeatureSeverity(analysis, "critical");
+  const visibleBrandCue = hasVisibleBrandCue(analysis);
   const teslaKnown = analysis.brandFamily === "tesla" && TESLA_MODELS.has(analysis.model);
 
   return {
@@ -92,6 +105,7 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
     requireStrictQa:
       !teslaKnown ||
       criticalCustomizations ||
+      visibleBrandCue ||
       analysis.customFeatureConfidence >= 0.45 ||
       preservationRisk !== "low",
     preservationRisk,
@@ -101,6 +115,8 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
       ? "Proceed with requested background but keep strict vehicle-preservation QA"
       : criticalCustomizations
       ? "Requested background with strict preservation for visible customizations"
+      : visibleBrandCue
+      ? "Requested background with strict preservation for visible brand identifiers"
       : preservationRisk === "medium"
         ? "Requested background with cautious preservation checks"
       : "Requested background with standard preservation checks",

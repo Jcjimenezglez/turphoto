@@ -8,6 +8,21 @@ function isMissingPhotosJsonColumn(error: { message?: string; details?: string }
   return message.includes("photos_json");
 }
 
+function isTransientSupabaseEdgeError(error: { message?: string; details?: string } | null) {
+  const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
+  return (
+    message.includes("520") ||
+    message.includes("522") ||
+    message.includes("524") ||
+    message.includes("web server is returning an unknown error") ||
+    message.includes("cloudflare")
+  );
+}
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export async function PATCH(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -42,23 +57,31 @@ export async function PATCH(
       return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
     }
 
-    let { data, error } = await supabase
-      .from("photo_sets")
-      .update(updates)
-      .eq("id", id)
-      .eq("user_id", user.id)
-      .select()
-      .single();
+    let data: Record<string, unknown> | null = null;
+    let error: { message?: string; details?: string } | null = null;
 
-    if (error && isMissingPhotosJsonColumn(error) && "photos_json" in updates) {
-      const { photos_json: _photosJson, ...legacyUpdates } = updates;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
       ({ data, error } = await supabase
         .from("photo_sets")
-        .update(legacyUpdates)
+        .update(updates)
         .eq("id", id)
         .eq("user_id", user.id)
         .select()
         .single());
+      if (!error) break;
+      if (error && isMissingPhotosJsonColumn(error) && "photos_json" in updates) {
+        const { photos_json: _photosJson, ...legacyUpdates } = updates;
+        ({ data, error } = await supabase
+          .from("photo_sets")
+          .update(legacyUpdates)
+          .eq("id", id)
+          .eq("user_id", user.id)
+          .select()
+          .single());
+        if (!error) break;
+      }
+      if (!isTransientSupabaseEdgeError(error) || attempt === 2) break;
+      await sleep(300 * (attempt + 1));
     }
 
     if (error) {

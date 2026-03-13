@@ -35,7 +35,13 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
               <X className="h-5 w-5" />
             )}
           </Button>
-          <div className="flex-1" />
+          <div className="flex-1 px-2 text-center">
+            {"title" in headerState && headerState.title ? (
+              <p className="truncate text-sm font-medium text-foreground">
+                {headerState.title}
+              </p>
+            ) : null}
+          </div>
           {headerState.type === "results" && (
             <Button
               variant="ghost"

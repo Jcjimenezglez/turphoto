@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import {
   deriveInputQualityAssessment,
+  formatTeslaModel,
   getCanonicalBatchAnalysis,
   type InputQualityAssessment,
   getPrimaryPhotoAnalysis,
@@ -18,6 +19,7 @@ import {
   type PhotoAnalysis,
   type PhotoQa,
   type SceneAnchor,
+  type TeslaModel,
 } from "@/lib/photo-analysis";
 import { pickBestLighting, pickBestLocation } from "@/lib/turo-enhance";
 import type { EditPolicy } from "@/lib/brand-policies";
@@ -25,6 +27,16 @@ import type { OutputQualityAssessment } from "@/lib/output-qa";
 import { useAddPhotos } from "@/contexts/add-photos-context";
 import { useToolHeader } from "@/contexts/tool-header-context";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 
 const TURO_MIN_PHOTOS = 12;
 const MAX_PHOTOS = 15;
@@ -34,6 +46,14 @@ const PREVIEW_HEIGHT = 1500;
 const TURO_OUT_WIDTH = 5000;
 const TURO_OUT_HEIGHT = 3000;
 const MAX_CONCURRENT_ENHANCE = 1;
+const TESLA_MODEL_OPTIONS: TeslaModel[] = [
+  "model_3",
+  "model_y",
+  "model_s",
+  "model_x",
+  "cybertruck",
+  "roadster",
+];
 
 const TURO_SHOTS = [
   "front_3_4",
@@ -87,6 +107,16 @@ type UploadedPhoto = {
   falRequestId?: string;
   falStatus?: string;
   error?: string;
+  manualIdentity?: {
+    make: string;
+    model: TeslaModel;
+  };
+};
+
+type ManualIdentityPromptState = {
+  photoUrl: string;
+  make: string;
+  model: TeslaModel;
 };
 
 async function readJsonResponse<T>(res: Response): Promise<T> {
@@ -124,6 +154,37 @@ function validateImage(
 
 export type CreateView = "home" | "edition" | "loading" | "results";
 
+function isUnknownMake(make: string | null | undefined) {
+  return !make || make.trim().toLowerCase() === "unknown";
+}
+
+function isUnknownModel(model: TeslaModel | null | undefined) {
+  return !model || model === "unknown";
+}
+
+function buildManualCarLabel(
+  make: string | null | undefined,
+  model: TeslaModel,
+  yearGuess: number | null | undefined,
+  color: string | null | undefined
+) {
+  const parts = [
+    make?.trim() || null,
+    formatTeslaModel(model),
+    yearGuess ? String(yearGuess) : null,
+    color ?? null,
+  ].filter(Boolean);
+  return parts.length ? parts.join(" ") : null;
+}
+
+function sanitizeDownloadName(value: string | null | undefined, fallback: string) {
+  const clean = (value ?? "")
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return clean || fallback;
+}
+
 export function CarPhotoUpload() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -140,6 +201,8 @@ export function CarPhotoUpload() {
   const [saving, setSaving] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [manualIdentityPrompt, setManualIdentityPrompt] = useState<ManualIdentityPromptState | null>(null);
+  const [manualIdentityError, setManualIdentityError] = useState<string | null>(null);
   const [compareIndex, setCompareIndex] = useState<number | null>(null);
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
@@ -158,6 +221,29 @@ export function CarPhotoUpload() {
   const sceneAnchorRef = useRef<SceneAnchor | null>(null);
   const [processingIndices, setProcessingIndices] = useState<number[]>([]);
   const [processingStartTime, setProcessingStartTime] = useState<number | null>(null);
+
+  useEffect(() => {
+    photosRef.current = [];
+    activeSetIdRef.current = null;
+    pollingRequestIdsRef.current.clear();
+    qaRunningRef.current.clear();
+    sceneAnchorRef.current = null;
+    setPhotos([]);
+    setView("home");
+    setDetectingCar(false);
+    setUploading(false);
+    setProcessing(false);
+    setSaving(false);
+    setDownloading(false);
+    setError(null);
+    setManualIdentityPrompt(null);
+    setManualIdentityError(null);
+    setCompareIndex(null);
+    setCarouselIndex(0);
+    setSelectedPhotoIndex(null);
+    setProcessingIndices([]);
+    setProcessingStartTime(null);
+  }, []);
 
   useEffect(() => {
     photosRef.current = photos;
@@ -218,6 +304,146 @@ export function CarPhotoUpload() {
     }
   }, [photos.length, view]);
 
+  const primaryAnalysis = useMemo(
+    () => getPrimaryPhotoAnalysis(photos.map((photo) => photo.analysis)),
+    [photos]
+  );
+  const canonicalBatchAnalysis = useMemo(
+    () => getCanonicalBatchAnalysis(photos.map((photo) => photo.analysis)),
+    [photos]
+  );
+  const resolvePhotoAnalysis = useCallback(
+    (photo: UploadedPhoto) => {
+      const merged = mergePhotoWithCanonicalAnalysis(photo.analysis, canonicalBatchAnalysis);
+      const manualIdentity = photo.manualIdentity;
+      if (!merged || !manualIdentity) return merged;
+
+      const make = manualIdentity.make.trim() || merged.make;
+      const model = manualIdentity.model;
+
+      return {
+        ...merged,
+        brandFamily:
+          make?.trim().toLowerCase() === "tesla" || model !== "unknown"
+            ? "tesla"
+            : merged.brandFamily,
+        make,
+        model,
+        modelLabel: formatTeslaModel(model) ?? merged.modelLabel,
+        carLabel: buildManualCarLabel(make, model, merged.yearGuess, merged.color) ?? merged.carLabel,
+      };
+    },
+    [canonicalBatchAnalysis]
+  );
+  const resolveBackgroundForPhoto = useCallback(
+    (photo: UploadedPhoto, analysis?: PhotoAnalysis | null) => {
+      const resolvedAnalysis = analysis ?? resolvePhotoAnalysis(photo);
+      const anchor = sceneAnchorRef.current;
+      if (anchor && resolvedAnalysis?.photoType === "exterior") return anchor.background;
+      return background === "auto" ? pickBestLocation(resolvedAnalysis) : background;
+    },
+    [background, resolvePhotoAnalysis]
+  );
+  const resolveLightingForPhoto = useCallback(
+    (photo: UploadedPhoto, analysis?: PhotoAnalysis | null) => {
+      const resolvedAnalysis = analysis ?? resolvePhotoAnalysis(photo);
+      const anchor = sceneAnchorRef.current;
+      if (anchor && resolvedAnalysis?.photoType === "exterior") return anchor.lighting;
+      return lighting === "auto" ? pickBestLighting(resolvedAnalysis) : lighting;
+    },
+    [lighting, resolvePhotoAnalysis]
+  );
+
+  const openManualIdentityPrompt = useCallback(
+    (photoUrl: string, analysis?: PhotoAnalysis | null) => {
+      const existingPhoto = photosRef.current.find((photo) => photo.url === photoUrl);
+      const existingManual = existingPhoto?.manualIdentity;
+      setManualIdentityError(null);
+      setError(null);
+      setManualIdentityPrompt({
+        photoUrl,
+        make:
+          existingManual?.make ??
+          (!isUnknownMake(analysis?.make) ? String(analysis?.make).trim() : "Tesla"),
+        model:
+          existingManual?.model ??
+          (!isUnknownModel(analysis?.model) ? analysis!.model : "unknown"),
+      });
+    },
+    []
+  );
+
+  const getSinglePhotoIdentityPromptTarget = useCallback(
+    (items: UploadedPhoto[]) => {
+      if (items.length !== 1) return null;
+      const [photo] = items;
+      if (!photo || photo.uploading || detectingCar) return null;
+
+      const analysis = resolvePhotoAnalysis(photo);
+      const makeUnknown = isUnknownMake(analysis?.make);
+      const modelUnknown = isUnknownModel(analysis?.model);
+      return makeUnknown && modelUnknown ? photo : null;
+    },
+    [detectingCar, resolvePhotoAnalysis]
+  );
+
+  const getSinglePhotoPendingAnalysisReason = useCallback(
+    (items: UploadedPhoto[]) => {
+      if (items.length !== 1) return null;
+      return detectingCar ? "Analyzing your photo..." : null;
+    },
+    [detectingCar]
+  );
+
+  const saveManualIdentity = useCallback(() => {
+    if (!manualIdentityPrompt) return;
+
+    const make = manualIdentityPrompt.make.trim();
+    if (!make) {
+      setManualIdentityError("Enter the car make.");
+      return;
+    }
+    if (manualIdentityPrompt.model === "unknown") {
+      setManualIdentityError("Select the car model.");
+      return;
+    }
+
+    const photoIndex = photosRef.current.findIndex((photo) => photo.url === manualIdentityPrompt.photoUrl);
+    if (photoIndex === -1) {
+      setManualIdentityPrompt(null);
+      setManualIdentityError(null);
+      return;
+    }
+
+    const nextPhotos = photosRef.current.map((photo, index) =>
+      index === photoIndex
+        ? {
+            ...photo,
+            manualIdentity: {
+              make,
+              model: manualIdentityPrompt.model,
+            },
+          }
+        : photo
+    );
+    photosRef.current = nextPhotos;
+    setPhotos(nextPhotos);
+    setManualIdentityPrompt(null);
+    setManualIdentityError(null);
+    setError(null);
+  }, [manualIdentityPrompt]);
+
+  const currentCarTitle = useMemo(
+    () =>
+      canonicalBatchAnalysis?.carLabel ??
+      primaryAnalysis?.carLabel ??
+      photos
+        .map((photo) => resolvePhotoAnalysis(photo)?.carLabel)
+        .find((label): label is string => Boolean(label)) ??
+      null,
+    [canonicalBatchAnalysis, photos, primaryAnalysis, resolvePhotoAnalysis]
+  );
+
   // Sync tool header based on view (toolHeader excluded to avoid render loop)
   useEffect(() => {
     const setState = toolHeader?.setHeaderState;
@@ -225,6 +451,7 @@ export function CarPhotoUpload() {
     if (view === "edition") {
       setState({
         type: "edition",
+        title: currentCarTitle,
         onClose: () => {
           setPhotos([]);
           setView("home");
@@ -233,12 +460,13 @@ export function CarPhotoUpload() {
       return () => setState({ type: "default" });
     }
     if (view === "loading") {
-      setState({ type: "loading", onStop: stopProcessing });
+      setState({ type: "loading", title: currentCarTitle, onStop: stopProcessing });
       return () => setState({ type: "default" });
     }
     if (view === "results") {
       setState({
         type: "results",
+        title: currentCarTitle,
         onClose: () => {
           const items = photosRef.current;
           if (items.length > 0 && items.some((p) => p.enhanced)) {
@@ -282,55 +510,7 @@ export function CarPhotoUpload() {
     }
     setState({ type: "default" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- toolHeader causes render loop if in deps
-  }, [view, photos]);
-
-  const primaryAnalysis = useMemo(
-    () => getPrimaryPhotoAnalysis(photos.map((photo) => photo.analysis)),
-    [photos]
-  );
-  const canonicalBatchAnalysis = useMemo(
-    () => getCanonicalBatchAnalysis(photos.map((photo) => photo.analysis)),
-    [photos]
-  );
-  const resolvePhotoAnalysis = useCallback(
-    (photo: UploadedPhoto) => mergePhotoWithCanonicalAnalysis(photo.analysis, canonicalBatchAnalysis),
-    [canonicalBatchAnalysis]
-  );
-  const resolveBackgroundForPhoto = useCallback(
-    (photo: UploadedPhoto, analysis?: PhotoAnalysis | null) => {
-      const resolvedAnalysis = analysis ?? resolvePhotoAnalysis(photo);
-      const anchor = sceneAnchorRef.current;
-      if (anchor && resolvedAnalysis?.photoType === "exterior") return anchor.background;
-      return background === "auto" ? pickBestLocation(resolvedAnalysis) : background;
-    },
-    [background, resolvePhotoAnalysis]
-  );
-  const resolveLightingForPhoto = useCallback(
-    (photo: UploadedPhoto, analysis?: PhotoAnalysis | null) => {
-      const resolvedAnalysis = analysis ?? resolvePhotoAnalysis(photo);
-      const anchor = sceneAnchorRef.current;
-      if (anchor && resolvedAnalysis?.photoType === "exterior") return anchor.lighting;
-      return lighting === "auto" ? pickBestLighting(resolvedAnalysis) : lighting;
-    },
-    [lighting, resolvePhotoAnalysis]
-  );
-  const getSinglePhotoIdentityBlockReason = useCallback(
-    (items: UploadedPhoto[]) => {
-      if (items.length !== 1) return null;
-
-      const [photo] = items;
-      if (!photo || photo.uploading || detectingCar) return null;
-
-      const analysis = resolvePhotoAnalysis(photo);
-      const hasKnownIdentity = Boolean(analysis?.make) && analysis?.model !== "unknown";
-      const hasReliableIdentity = (analysis?.identityConfidence ?? 0) >= 0.55;
-
-      if (hasKnownIdentity && hasReliableIdentity) return null;
-
-      return "We couldn't confidently identify the car from this single photo. Upload a clearer 3/4 exterior photo so we can identify the vehicle before editing.";
-    },
-    [detectingCar, resolvePhotoAnalysis]
-  );
+  }, [currentCarTitle, view, photos]);
 
   const filePrefix = useMemo(() => {
     const first = user?.firstName?.trim() ?? "";
@@ -462,15 +642,19 @@ export function CarPhotoUpload() {
             if (detRes.ok) {
               const { analyses } = (await detRes.json()) as { analyses?: PhotoAnalysis[] };
               if (analyses?.[0]) {
+                const analysis = analyses[0];
                 updatePhotoAt(index, (p) => ({
                   ...p,
-                  analysis: analyses[0],
-                  inputQuality: deriveInputQualityAssessment(analyses[0], {
+                  analysis,
+                  inputQuality: deriveInputQualityAssessment(analysis, {
                     width: photo.width,
                     height: photo.height,
                     warnings: photo.warnings,
                   }),
                 }));
+                if (isUnknownMake(analysis.make) && isUnknownModel(analysis.model)) {
+                  queueMicrotask(() => openManualIdentityPrompt(photo.url, analysis));
+                }
               }
             }
           } catch { /* ignore */ }
@@ -625,12 +809,12 @@ export function CarPhotoUpload() {
   const remainingToProcess = getPhotosToProcess(photos).length;
   const allDone = photos.length > 0 && remainingToProcess === 0;
 
-  // Transition loading -> results when done
+  // Show results as soon as the first image is ready.
   useEffect(() => {
-    if (view === "loading" && allDone && hasAnyEnhanced) {
+    if (view === "loading" && hasAnyEnhanced) {
       setView("results");
     }
-  }, [view, allDone, hasAnyEnhanced]);
+  }, [view, hasAnyEnhanced]);
 
   const submitEnhanceJob = useCallback(
     async (photo: UploadedPhoto) => {
@@ -906,6 +1090,12 @@ export function CarPhotoUpload() {
                         : photo
                     )
                   );
+                  if (toAddFiltered.length === 1) {
+                    const analysis = analyses[0];
+                    if (analysis && (isUnknownMake(analysis.make) && isUnknownModel(analysis.model))) {
+                      queueMicrotask(() => openManualIdentityPrompt(toAddFiltered[0]!.url, analysis));
+                    }
+                  }
                 }
               }
             } catch {
@@ -1008,10 +1198,9 @@ export function CarPhotoUpload() {
           outputQuality: outputQuality ?? photo.outputQuality,
           betterThanInput,
           qaPending: false,
-          error: `Photo ${index + 1} needs review.`,
+          error: undefined,
         }));
         void queuePhotoSetPersist(failedPhotos);
-        setError(`Photo ${index + 1} needs review.`);
       } finally {
         qaRunningRef.current.delete(qaKey);
       }
@@ -1199,9 +1388,9 @@ export function CarPhotoUpload() {
     if (!photos.length) return;
 
     setError(null);
-    const singlePhotoBlockReason = getSinglePhotoIdentityBlockReason(photosRef.current);
-    if (singlePhotoBlockReason) {
-      setError(singlePhotoBlockReason);
+    const singlePhotoPromptTarget = getSinglePhotoIdentityPromptTarget(photosRef.current);
+    if (singlePhotoPromptTarget) {
+      openManualIdentityPrompt(singlePhotoPromptTarget.url, singlePhotoPromptTarget.analysis);
       return;
     }
     const toProcess = getPhotosToProcess(photosRef.current);
@@ -1276,6 +1465,32 @@ export function CarPhotoUpload() {
     setDownloading(true);
     setError(null);
     try {
+      const archiveBaseName = sanitizeDownloadName(currentCarTitle, "TurPhoto Export");
+      if (enhanced.length > 1) {
+        const res = await fetch("/api/export-turo", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            archiveName: `${archiveBaseName}.zip`,
+            images: photos
+              .map((photo, index) => ({ photo, index }))
+              .filter(({ photo }) => photo.enhanced)
+              .map(({ photo, index }) => ({
+                imageUrl: photo.enhanced,
+                fileName: `${filePrefix}_${TURO_SHOTS[Math.min(index, TURO_SHOTS.length - 1)]}.jpg`,
+              })),
+          }),
+        });
+        if (!res.ok) throw new Error("Failed to export ZIP");
+        const blob = await res.blob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${archiveBaseName}.zip`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        return;
+      }
+
       for (let i = 0; i < photos.length; i++) {
         const p = photos[i];
         if (!p.enhanced) continue;
@@ -1547,7 +1762,7 @@ export function CarPhotoUpload() {
                 onViewResults={undefined}
                 processing={processing}
                 uploading={uploading}
-                disabledReason={getSinglePhotoIdentityBlockReason(photos)}
+                disabledReason={getSinglePhotoPendingAnalysisReason(photos)}
                 allDone={allDone}
                 hasAnyEnhanced={hasAnyEnhanced}
               />
@@ -1577,6 +1792,80 @@ export function CarPhotoUpload() {
           </div>
         ) : null}
       </div>
+      <Dialog
+        open={Boolean(manualIdentityPrompt)}
+        onOpenChange={(open) => {
+          if (open) return;
+          setManualIdentityPrompt(null);
+          setManualIdentityError(null);
+        }}
+      >
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-md" showCloseButton={false}>
+          <DialogHeader>
+            <DialogTitle>Confirm car make and model</DialogTitle>
+            <DialogDescription>
+              We couldn&apos;t recognize this car confidently. Tell us the make and model so we can edit the right vehicle.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-medium text-foreground" htmlFor="manual-car-make">
+                Make
+              </label>
+              <Input
+                id="manual-car-make"
+                value={manualIdentityPrompt?.make ?? ""}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setManualIdentityPrompt((current) =>
+                    current
+                      ? {
+                          ...current,
+                          make: value,
+                        }
+                      : current
+                  );
+                }}
+                placeholder="Tesla"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-medium text-foreground" htmlFor="manual-car-model">
+                Model
+              </label>
+              <select
+                id="manual-car-model"
+                value={manualIdentityPrompt?.model ?? "unknown"}
+                onChange={(e) => {
+                  const value = e.target.value as TeslaModel;
+                  setManualIdentityPrompt((current) =>
+                    current
+                      ? {
+                          ...current,
+                          model: value,
+                        }
+                      : current
+                  );
+                }}
+                className="h-10 rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <option value="unknown">Select a model</option>
+                {TESLA_MODEL_OPTIONS.map((model) => (
+                  <option key={model} value={model}>
+                    {formatTeslaModel(model)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {manualIdentityError ? (
+              <p className="text-sm text-destructive">{manualIdentityError}</p>
+            ) : null}
+          </div>
+          <DialogFooter>
+            <Button onClick={saveManualIdentity}>Save</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

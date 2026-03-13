@@ -67,6 +67,8 @@ export type CustomFeatureTag =
   | "spoiler"
   | "body_kit"
   | "badge_change"
+  | "logo"
+  | "emblem"
   | "caliper_color"
   | "ride_height_change"
   | "mud_flaps"
@@ -441,6 +443,14 @@ function normalizeFeatureTag(value: unknown): CustomFeatureTag {
     case "badge_change":
     case "badges":
       return "badge_change";
+    case "logo":
+    case "brand_logo":
+    case "manufacturer_logo":
+      return "logo";
+    case "emblem":
+    case "badge":
+    case "manufacturer_badge":
+      return "emblem";
     case "caliper_color":
       return "caliper_color";
     case "ride_height_change":
@@ -677,7 +687,19 @@ export function normalizeSceneAnchor(raw: unknown): SceneAnchor | null {
 
 export function buildPreserveSummary(analysis?: PhotoAnalysis | null) {
   if (!analysis) return [];
-  const summary = [analysis.carLabel, analysis.materialProfile, analysis.wheelSpec, analysis.accessorySummary]
+  const priorityFeatureLabels = analysis.customFeatures
+    .filter(
+      (feature) =>
+        feature.confidence >= 0.55 &&
+        (feature.tag === "logo" ||
+          feature.tag === "emblem" ||
+          feature.tag === "badge_change" ||
+          /logo|badge|emblem|wordmark|manufacturer/i.test(feature.label))
+    )
+    .map((feature) => feature.label);
+  const summary = [analysis.carLabel]
+    .concat(priorityFeatureLabels)
+    .concat([analysis.materialProfile, analysis.wheelSpec, analysis.accessorySummary])
     .concat(
       analysis.customFeatures
         .filter((feature) => feature.severity !== "minor")

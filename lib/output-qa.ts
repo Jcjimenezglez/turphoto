@@ -39,13 +39,14 @@ export function getFinalQaBlockReason(options: {
   if (
     hasArtifactFlag(
       qa,
-      /reflection.*decal|reflection.*graphic|reflection.*logo|reflection.*text|reflected light.*graphic|overhead light.*graphic|painted graphic|drawn on body|trunk graphic/i
+      /reflection.*decal|reflection.*graphic|reflection.*logo|reflection.*text|reflected light.*graphic|overhead light.*graphic|painted graphic|drawn on body|trunk graphic|missing badge|wrong badge|missing logo|wrong logo|missing emblem|wrong emblem|blurred badge|blurred logo|badge drift|logo drift|emblem drift/i
     )
   ) {
-    return "Final QA guard rejected the edit because reflected lighting was turned into an artificial body graphic or marking.";
+    return "Final QA guard rejected the edit because reflected lighting or a visible badge/logo/emblem was changed unnaturally.";
   }
 
   const policy = getTeslaEditPolicy(analysis);
+  const hasBrandCue = hasVisibleBrandCue(analysis);
   const hasCriticalCustomizations = Boolean(
     analysis?.customFeatures.some((feature) => feature.severity === "critical" && feature.confidence >= 0.55)
   );
@@ -53,7 +54,7 @@ export function getFinalQaBlockReason(options: {
   const minModelScore = 0.95;
   const minColorScore = hasCriticalCustomizations ? 0.92 : 0.88;
   const minCustomizationScore =
-    hasCriticalCustomizations || policy.requireStrictQa ? 0.96 : 0.92;
+    hasCriticalCustomizations || hasBrandCue || policy.requireStrictQa ? 0.96 : 0.92;
 
   if (qa.sameVehicleScore < minVehicleScore) {
     return `Final QA guard rejected the edit because vehicle preservation scored ${qa.sameVehicleScore.toFixed(2)} and must be at least ${minVehicleScore.toFixed(2)}.`;
@@ -99,17 +100,31 @@ function hasArtifactFlag(qa: PhotoQa, pattern: RegExp) {
   return qa.artifactFlags.some((flag) => pattern.test(flag));
 }
 
+function hasVisibleBrandCue(analysis?: PhotoAnalysis | null) {
+  return Boolean(
+    analysis?.customFeatures.some(
+      (feature) =>
+        feature.confidence >= 0.55 &&
+        (feature.tag === "logo" ||
+          feature.tag === "emblem" ||
+          feature.tag === "badge_change" ||
+          /logo|badge|emblem|wordmark|crest/i.test(feature.label))
+    )
+  );
+}
+
 function mergeReasons(...parts: Array<string | null | undefined>) {
   return parts.map((part) => part?.trim()).filter(Boolean).join(" ");
 }
 
 function enforceVehicleFirstQa(qa: PhotoQa, analysis?: PhotoAnalysis | null) {
   const policy = getTeslaEditPolicy(analysis);
+  const hasBrandCue = hasVisibleBrandCue(analysis);
   const hasCriticalCustomizations = Boolean(
     analysis?.customFeatures.some((feature) => feature.severity === "critical" && feature.confidence >= 0.55)
   );
-  const strictCustomizationThreshold = hasCriticalCustomizations || policy.requireStrictQa ? 0.9 : 0.82;
-  const customizationRetryThreshold = hasCriticalCustomizations || policy.requireStrictQa ? 0.96 : 0.9;
+  const strictCustomizationThreshold = hasCriticalCustomizations || hasBrandCue || policy.requireStrictQa ? 0.9 : 0.82;
+  const customizationRetryThreshold = hasCriticalCustomizations || hasBrandCue || policy.requireStrictQa ? 0.96 : 0.9;
   const backgroundIsExcellent = qa.backgroundMatchScore >= 0.85;
   const sceneIsDrifting = qa.sceneConsistencyScore < 0.62;
   const hasGeometryDrift = hasArtifactFlag(
@@ -119,6 +134,10 @@ function enforceVehicleFirstQa(qa: PhotoQa, analysis?: PhotoAnalysis | null) {
   const hasReflectionMisread = hasArtifactFlag(
     qa,
     /reflection.*decal|reflection.*graphic|reflection.*logo|reflection.*text|reflected light.*graphic|overhead light.*graphic|painted graphic|drawn on body|trunk graphic/i
+  );
+  const hasBrandMarkDrift = hasArtifactFlag(
+    qa,
+    /missing badge|wrong badge|missing logo|wrong logo|missing emblem|wrong emblem|blurred badge|blurred logo|badge drift|logo drift|emblem drift/i
   );
 
   if (hasGeometryDrift) {
@@ -139,6 +158,17 @@ function enforceVehicleFirstQa(qa: PhotoQa, analysis?: PhotoAnalysis | null) {
       reason: mergeReasons(
         qa.reason,
         "Vehicle-first QA override: reflected lighting was misread as a graphic or permanent body marking."
+      ),
+    };
+  }
+
+  if (hasBrandMarkDrift) {
+    return {
+      ...qa,
+      decision: hasBrandCue ? ("fail" as const) : ("retry" as const),
+      reason: mergeReasons(
+        qa.reason,
+        "Vehicle-first QA override: a visible badge, logo, or emblem was lost, changed, or became unreadable."
       ),
     };
   }
@@ -331,9 +361,9 @@ export async function runPhotoQa(options: {
       input: {
         image_urls: imageUrls,
         prompt:
-          `You are comparing images from the same car session. Image 1 is the original upload. Image 2 is the edited output.${anchorDataUrl ? " Image 3 is the first approved exterior output from the same batch and is the session scene anchor." : ""} Return JSON only with keys sameVehicleScore, sameModelScore, sameColorScore, sameCustomizationScore, customizationDiffs, backgroundMatchScore, lightingMatchScore, sceneConsistencyScore, artifactFlags, decision, reason. sameVehicleScore, sameModelScore, sameColorScore, sameCustomizationScore, backgroundMatchScore, lightingMatchScore, and sceneConsistencyScore must be decimal numbers from 0 to 1, not 1 to 10. customizationDiffs and artifactFlags must be arrays of short strings. The original vehicle should remain the same ${mergedAnalysis?.carLabel ?? "Tesla vehicle"}. Requested background: ${options.background}. Requested lighting: ${options.lighting}.${parsedSceneAnchor ? ` Session anchor background: ${parsedSceneAnchor.background}. Session anchor lighting: ${parsedSceneAnchor.lighting}.` : ""} Visible details to preserve: ${preserveSummary || "none listed"}. Structured cues to preserve: ${structuredSummary || "none listed"}. Be strict about preserving the entire visual identity of the vehicle: color tone, paint or wrap finish, gloss or matte level, sheen, material response, body shape, panel geometry, lights, wheels, trim, badges, accessories, tint, stance, motion state, crop, reflections, and any visible custom modifications. Vehicle preservation is more important than background quality. A beautiful background cannot make up for a changed car. Score lightingMatchScore based on whether the final image really looks like the requested lighting, not just whether it is attractive.${anchorDataUrl ? " Score sceneConsistencyScore based on whether Image 2 stays in the same visual location family and batch look as Image 3: similar building or skyline arrangement, foliage and environmental elements, horizon behavior, pavement or water relationship, and overall scene identity. The framing can shift because the car angle changes, but it should still feel like the same established location and lighting treatment. Use scene_anchor_drift in artifactFlags if it does not." : " If no anchor image is provided, set sceneConsistencyScore to 1."} Explicitly check whether the edited image changed the camera or view angle, altered the vehicle proportions or stance, widened or narrowed the body, warped panels or wheels, or turned reflected light into text, decals, logos, or body graphics. Treat bright geometric patterns on glossy paint or glass as reflections unless they are clearly real graphics in the original. Use artifact flags like pose_drift, angle_drift, geometry_deformation, warped_panels, reflection_became_graphic, reflection_became_text, or scene_anchor_drift when relevant. Use decision pass, pass_with_warning, retry, or fail. Fail if the car changed make/model, if geometry or perspective drift is obvious, or if critical visible customizations disappeared or were invented. Retry if the base vehicle is still right but important visual cues drifted, reflected lighting was misinterpreted, the background edit is weak, the scene drifts from the anchor, the requested lighting is not met, or the output quality is borderline. Pass_with_warning only when minor details drift.`,
+          `You are comparing images from the same car session. Image 1 is the original upload. Image 2 is the edited output.${anchorDataUrl ? " Image 3 is the first approved exterior output from the same batch and is the session scene anchor." : ""} Return JSON only with keys sameVehicleScore, sameModelScore, sameColorScore, sameCustomizationScore, customizationDiffs, backgroundMatchScore, lightingMatchScore, sceneConsistencyScore, artifactFlags, decision, reason. sameVehicleScore, sameModelScore, sameColorScore, sameCustomizationScore, backgroundMatchScore, lightingMatchScore, and sceneConsistencyScore must be decimal numbers from 0 to 1, not 1 to 10. customizationDiffs and artifactFlags must be arrays of short strings. The original vehicle should remain the same ${mergedAnalysis?.carLabel ?? "Tesla vehicle"}. Requested background: ${options.background}. Requested lighting: ${options.lighting}.${parsedSceneAnchor ? ` Session anchor background: ${parsedSceneAnchor.background}. Session anchor lighting: ${parsedSceneAnchor.lighting}.` : ""} Visible details to preserve: ${preserveSummary || "none listed"}. Structured cues to preserve: ${structuredSummary || "none listed"}. Be strict about preserving the entire visual identity of the vehicle: color tone, paint or wrap finish, gloss or matte level, sheen, material response, body shape, panel geometry, lights, wheels, trim, badges, logos, emblems, accessories, tint, stance, motion state, crop, reflections, and any visible custom modifications. Vehicle preservation is more important than background quality. A beautiful background cannot make up for a changed car. Score lightingMatchScore based on whether the final image really looks like the requested lighting, not just whether it is attractive.${anchorDataUrl ? " Score sceneConsistencyScore based on whether Image 2 stays in the same visual location family and batch look as Image 3: similar building or skyline arrangement, foliage and environmental elements, horizon behavior, pavement or water relationship, and overall scene identity. The framing can shift because the car angle changes, but it should still feel like the same established location and lighting treatment. Use scene_anchor_drift in artifactFlags if it does not." : " If no anchor image is provided, set sceneConsistencyScore to 1."} Explicitly check whether the edited image changed the camera or view angle, altered the vehicle proportions or stance, widened or narrowed the body, warped panels or wheels, turned reflected light into text, decals, logos, or body graphics, or removed/changed visible badges, logos, emblems, wheel-center marks, steering-wheel marks, trunk wordmarks, or seat embroidery. Treat bright geometric patterns on glossy paint or glass as reflections unless they are clearly real graphics in the original. Use artifact flags like pose_drift, angle_drift, geometry_deformation, warped_panels, reflection_became_graphic, reflection_became_text, missing_badge, wrong_badge, missing_logo, wrong_logo, missing_emblem, wrong_emblem, badge_drift, logo_drift, emblem_drift, blurred_badge, blurred_logo, or scene_anchor_drift when relevant. Use decision pass, pass_with_warning, retry, or fail. Fail if the car changed make/model, if geometry or perspective drift is obvious, or if critical visible customizations or brand marks disappeared or were invented. Retry if the base vehicle is still right but important visual cues drifted, reflected lighting was misinterpreted, the background edit is weak, the scene drifts from the anchor, the requested lighting is not met, or the output quality is borderline. Pass_with_warning only when minor details drift.`,
         system_prompt:
-          `Reply with valid JSON only. Be strict about preserving the uploaded car and every visible distinguishing cue. The current edit policy is ${policy.mode} and strict QA is ${policy.requireStrictQa ? "enabled" : "disabled"}. If the background is excellent but the car drifted, score the vehicle low and choose retry or fail. If the requested lighting was not achieved, score lightingMatchScore low. If an anchor image is provided and the output looks like a different location family or different established batch scene, score sceneConsistencyScore low and include scene_anchor_drift in artifactFlags. If the output changes the viewing angle, stance, geometry, or interprets reflected light as a permanent vehicle graphic, choose retry or fail and include the artifact in artifactFlags. All numeric scores must be decimals from 0 to 1.`,
+          `Reply with valid JSON only. Be strict about preserving the uploaded car and every visible distinguishing cue. The current edit policy is ${policy.mode} and strict QA is ${policy.requireStrictQa ? "enabled" : "disabled"}. If the background is excellent but the car drifted, score the vehicle low and choose retry or fail. If the requested lighting was not achieved, score lightingMatchScore low. If an anchor image is provided and the output looks like a different location family or different established batch scene, score sceneConsistencyScore low and include scene_anchor_drift in artifactFlags. If the output changes the viewing angle, stance, geometry, interprets reflected light as a permanent vehicle graphic, or changes/removes visible badges, logos, or emblems, choose retry or fail and include the artifact in artifactFlags. All numeric scores must be decimals from 0 to 1.`,
         model: VISION_MODEL,
         temperature: 0,
         max_tokens: 320,
