@@ -1,6 +1,6 @@
-import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { fal } from "@fal-ai/client";
+import { requireToolApiAccess } from "@/lib/tool-access";
 
 // Allow larger uploads for images
 export const maxDuration = 60;
@@ -9,8 +9,9 @@ const IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "webp", "avif"]);
 
 export async function POST(req: Request) {
   try {
-    const { userId } = await auth();
-    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const access = await requireToolApiAccess();
+    if (access instanceof NextResponse) return access;
+    void access;
 
     if (!process.env.FAL_KEY) {
       return NextResponse.json(

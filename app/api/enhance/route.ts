@@ -1,4 +1,3 @@
-import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { fal } from "@fal-ai/client";
 import { buildEnhancePrompt, normalizeLightingPresetId } from "@/lib/turo-enhance";
@@ -10,6 +9,7 @@ import {
   normalizeSceneAnchor,
   type InputPhotoMeta,
 } from "@/lib/photo-analysis";
+import { requireToolApiAccess } from "@/lib/tool-access";
  
 const MODEL = "fal-ai/nano-banana-2/edit";
 const PREVIEW_RESOLUTION = "4K";
@@ -51,8 +51,9 @@ async function resolveFalImageUrl(imageUrl: string): Promise<string> {
 
 export async function POST(req: Request) {
   try {
-    const { userId } = await auth();
-    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const access = await requireToolApiAccess();
+    if (access instanceof NextResponse) return access;
+    void access;
 
     if (!process.env.FAL_KEY) {
       return NextResponse.json(

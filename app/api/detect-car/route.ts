@@ -1,4 +1,3 @@
-import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { fal } from "@fal-ai/client";
 import {
@@ -6,6 +5,7 @@ import {
   type PhotoAnalysis,
 } from "@/lib/photo-analysis";
 import { imageUrlToJpegDataUrl } from "@/lib/vision-utils";
+import { requireToolApiAccess } from "@/lib/tool-access";
 
 const VISION_MODEL = "google/gemini-2.5-flash";
 
@@ -67,8 +67,9 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
 
 export async function POST(req: Request) {
   try {
-    const { userId } = await auth();
-    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const access = await requireToolApiAccess();
+    if (access instanceof NextResponse) return access;
+    void access;
 
     if (!process.env.FAL_KEY) {
       return NextResponse.json(

@@ -11,6 +11,12 @@ cp .env.example .env.local
 ### Clerk
 - Dashboard: https://dashboard.clerk.com
 - API Keys → Copy **Publishable key** and **Secret key**
+- For production, use the **live/production** Clerk instance keys in Vercel, not development keys
+- Configure production redirect URLs and domains to include:
+  - `https://shoturo.com`
+  - `https://shoturo.com/sign-in`
+  - `https://shoturo.com/sign-up`
+  - `https://shoturo.com/pricing`
 
 ### Supabase
 - Dashboard: https://supabase.com/dashboard → your project

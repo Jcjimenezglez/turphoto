@@ -1,7 +1,6 @@
-import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
-import { getOrCreateUser } from "@/lib/supabase/user";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireToolApiAccess } from "@/lib/tool-access";
 
 function isMissingPhotosJsonColumn(error: { message?: string; details?: string } | null) {
   const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
@@ -27,10 +26,8 @@ const HISTORY_RETENTION_DAYS = 7;
 
 export async function GET(req: Request) {
   try {
-    const { userId } = await auth();
-    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-    const user = await getOrCreateUser(userId);
+    const access = await requireToolApiAccess();
+    if (access instanceof NextResponse) return access;
     const supabase = createAdminClient();
 
     const { searchParams } = new URL(req.url);
@@ -44,7 +41,7 @@ export async function GET(req: Request) {
     ({ data, error } = await supabase
       .from("photo_sets")
       .select("id, title, original_urls, enhanced_urls, background_preset, photos_json, status, created_at")
-      .eq("user_id", user.id)
+      .eq("user_id", access.userId)
       .gte("created_at", cutoff.toISOString())
       .order("created_at", { ascending: false })
       .limit(50));
@@ -53,7 +50,7 @@ export async function GET(req: Request) {
       ({ data, error } = await supabase
         .from("photo_sets")
         .select("id, title, original_urls, enhanced_urls, background_preset, status, created_at")
-        .eq("user_id", user.id)
+        .eq("user_id", access.userId)
         .gte("created_at", cutoff.toISOString())
         .order("created_at", { ascending: false })
         .limit(50));
@@ -75,8 +72,8 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const { userId } = await auth();
-    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const access = await requireToolApiAccess();
+    if (access instanceof NextResponse) return access;
 
     const body = (await req.json()) as {
       title?: string;
@@ -90,11 +87,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "original_urls required" }, { status: 400 });
     }
 
-    const user = await getOrCreateUser(userId);
     const supabase = createAdminClient();
 
     const insertWithPhotosJson = {
-      user_id: user.id,
+      user_id: access.userId,
       title: body.title || "Untitled set",
       original_urls: body.original_urls,
       enhanced_urls: body.enhanced_urls ?? [],
@@ -114,7 +110,8 @@ export async function POST(req: Request) {
         .single());
       if (!error) break;
       if (isMissingPhotosJsonColumn(error)) {
-        const { photos_json: _photosJson, ...legacyInsert } = insertWithPhotosJson;
+        const { photos_json, ...legacyInsert } = insertWithPhotosJson;
+        void photos_json;
         ({ data, error } = await supabase
           .from("photo_sets")
           .insert(legacyInsert)

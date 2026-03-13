@@ -27,18 +27,18 @@ export default function RootLayout({
         className="antialiased"
         suppressHydrationWarning
       >
-        <ClerkProvider>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <div id="portal-root" />
-          <SkipLink />
-          {children}
-          <Toaster />
-        </ThemeProvider>
+        <ClerkProvider signInForceRedirectUrl="/pricing" signUpForceRedirectUrl="/pricing">
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
+            <div id="portal-root" />
+            <SkipLink />
+            {children}
+            <Toaster />
+          </ThemeProvider>
         </ClerkProvider>
       </body>
     </html>

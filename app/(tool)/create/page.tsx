@@ -1,10 +1,7 @@
-import { auth } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
 import { CarPhotoUpload } from "@/components/car-photo-upload";
+import { requireToolPageAccess } from "@/lib/tool-access";
 
 export default async function CreatePage() {
-  const { userId } = await auth();
-  if (!userId) redirect("/sign-in");
-
+  await requireToolPageAccess();
   return <CarPhotoUpload />;
 }

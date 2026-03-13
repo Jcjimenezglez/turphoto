@@ -1,13 +1,11 @@
-import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { HistoryDetailView } from "@/components/history-detail-view";
+import { requireToolPageAccess } from "@/lib/tool-access";
 
 type Props = { params: Promise<{ id: string }> };
 
 export default async function PhotoSetDetailPage({ params }: Props) {
-  const { userId } = await auth();
-  if (!userId) redirect("/sign-in");
-
+  await requireToolPageAccess();
   const { id } = await params;
   if (!id) redirect("/history");
 

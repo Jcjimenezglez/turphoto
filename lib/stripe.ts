@@ -1,7 +1,19 @@
 import Stripe from "stripe";
 
-const key = process.env.STRIPE_SECRET_KEY || "sk_test_placeholder";
-export const stripe = new Stripe(key, {
-  apiVersion: "2026-02-25.clover",
-  typescript: true,
-});
+let stripeClient: Stripe | null = null;
+
+export function getStripe() {
+  if (stripeClient) return stripeClient;
+
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) {
+    throw new Error("STRIPE_SECRET_KEY is required");
+  }
+
+  stripeClient = new Stripe(key, {
+    apiVersion: "2026-02-25.clover",
+    typescript: true,
+  });
+
+  return stripeClient;
+}

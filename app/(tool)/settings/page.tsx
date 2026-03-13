@@ -1,10 +1,7 @@
-import { auth } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
+import { requireToolPageAccess } from "@/lib/tool-access";
 
 export default async function SettingsPage() {
-  const { userId } = await auth();
-  if (!userId) redirect("/sign-in");
-
+  await requireToolPageAccess();
   return (
     <div className="flex flex-1 flex-col min-h-0">
       <div className="px-4 py-4 sm:px-6 border-b border-border/60">

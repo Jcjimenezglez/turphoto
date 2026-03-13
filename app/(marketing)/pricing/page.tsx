@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useUser } from "@clerk/nextjs";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,38 +13,47 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Check, Loader2, Shield } from "lucide-react";
-
-// Pricing: fal.ai $0.08/img @ 1K. 5X markup: Host $30, Fleet $90, Pro $180
-// 2K=1.5x, 4K=2x. Update Stripe price IDs to match.
-const PLANS = [
-  {
-    name: "Host",
-    price: 30,
-    sets: 5,
-    photos: 75,
-    priceId: process.env.NEXT_PUBLIC_STRIPE_STARTER_PRICE_ID ?? "price_starter",
-    featured: false,
-  },
-  {
-    name: "Fleet",
-    price: 90,
-    sets: 15,
-    photos: 225,
-    priceId: process.env.NEXT_PUBLIC_STRIPE_GROWTH_PRICE_ID ?? "price_growth",
-    featured: true,
-  },
-  {
-    name: "Pro",
-    price: 180,
-    sets: 30,
-    photos: 450,
-    priceId: process.env.NEXT_PUBLIC_STRIPE_INFLUENCER_PRICE_ID ?? "price_influencer",
-    featured: false,
-  },
-];
+import { BILLING_PLANS } from "@/lib/billing";
 
 export default function PricingPage() {
+  const router = useRouter();
+  const { isLoaded, isSignedIn } = useUser();
   const [loading, setLoading] = useState<string | null>(null);
+  const [hasToolAccess, setHasToolAccess] = useState(false);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    if (!isSignedIn) {
+      setHasToolAccess(false);
+      return;
+    }
+
+    let cancelled = false;
+    const loadAccess = async () => {
+      try {
+        const res = await fetch("/api/me", { cache: "no-store" });
+        const data = (await res.json()) as { user?: { hasAccess?: boolean } | null };
+        if (!cancelled) {
+          setHasToolAccess(Boolean(data.user?.hasAccess));
+        }
+      } catch {
+        if (!cancelled) setHasToolAccess(false);
+      }
+    };
+
+    void loadAccess();
+    return () => {
+      cancelled = true;
+    };
+  }, [isLoaded, isSignedIn]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("success") === "true" && hasToolAccess) {
+      router.replace("/create?success=true");
+    }
+  }, [hasToolAccess, router]);
 
   async function handleSubscribe(priceId: string) {
     setLoading(priceId);
@@ -80,7 +91,7 @@ export default function PricingPage() {
       </div>
 
       <div className="mx-auto mt-10 grid max-w-5xl gap-6 md:grid-cols-3">
-        {PLANS.map((plan) => (
+        {BILLING_PLANS.map((plan) => (
           <Card
             key={plan.name}
             className={plan.featured ? "border-primary ring-2 ring-primary/20" : ""}
@@ -117,10 +128,24 @@ export default function PricingPage() {
               <Button
                 className="w-full min-h-[44px]"
                 variant={plan.featured ? "default" : "outline"}
-                disabled={!!loading}
-                onClick={() => handleSubscribe(plan.priceId)}
+                disabled={!!loading || (isSignedIn && !plan.publicPriceId)}
+                onClick={() => {
+                  if (!isSignedIn) {
+                    router.push("/sign-up");
+                    return;
+                  }
+                  if (hasToolAccess) {
+                    router.push("/create");
+                    return;
+                  }
+                  void handleSubscribe(plan.publicPriceId);
+                }}
               >
-                {loading === plan.priceId ? (
+                {!isSignedIn ? (
+                  "Get started"
+                ) : hasToolAccess ? (
+                  "Go to tool"
+                ) : loading === plan.publicPriceId ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   "Subscribe"

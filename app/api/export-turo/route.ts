@@ -1,7 +1,7 @@
-import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import JSZip from "jszip";
 import sharp from "sharp";
+import { requireToolApiAccess } from "@/lib/tool-access";
 
 // Turo requirements: min 5000px wide, 3000px tall, JPEG max quality
 const TURO_MIN_WIDTH = 5000;
@@ -33,8 +33,9 @@ async function buildExportJpeg(imageUrl: string) {
 
 export async function POST(req: Request) {
   try {
-    const { userId } = await auth();
-    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const access = await requireToolApiAccess();
+    if (access instanceof NextResponse) return access;
+    void access;
 
     const { imageUrl, fileName, images, archiveName } = (await req.json()) as {
       imageUrl?: string;

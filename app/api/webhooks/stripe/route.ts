@@ -1,28 +1,20 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import Stripe from "stripe";
-import { stripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { normalizePlanFromPriceId } from "@/lib/billing-server";
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
 const CREDITS_BY_PLAN: Record<string, number> = {
   starter: 40,
   growth: 120,
   influencer: 240,
-  ultra: 500,
 };
-
-function planFromPriceId(priceId: string): string {
-  const id = priceId.toLowerCase();
-  if (id.includes("starter")) return "starter";
-  if (id.includes("growth")) return "growth";
-  if (id.includes("influencer")) return "influencer";
-  if (id.includes("ultra")) return "ultra";
-  return "starter";
-}
 
 export async function POST(req: Request) {
   try {
+    const stripe = getStripe();
     const body = await req.text();
     const headersList = await headers();
     const signature = headersList.get("stripe-signature");
@@ -44,8 +36,6 @@ export async function POST(req: Request) {
     switch (event.type) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
-        const clerkUserId = session.client_reference_id || session.subscription ? 
-          (session.subscription as string) : null;
 
         if (session.customer && session.subscription) {
           const sub = await stripe.subscriptions.retrieve(session.subscription as string);
@@ -72,7 +62,7 @@ export async function POST(req: Request) {
         const clerkId = metadata?.clerk_user_id;
         const firstItem = subscription.items.data[0];
         const priceId = firstItem?.price.id;
-        const plan = planFromPriceId(priceId || "");
+        const plan = normalizePlanFromPriceId(priceId || "");
         const credits = CREDITS_BY_PLAN[plan] ?? 40;
         const periodEnd = firstItem?.current_period_end
           ? new Date(firstItem.current_period_end * 1000).toISOString()
@@ -101,6 +91,11 @@ export async function POST(req: Request) {
               await supabase
                 .from("users")
                 .update({ plan, credits })
+                .eq("id", user.id);
+            } else {
+              await supabase
+                .from("users")
+                .update({ plan })
                 .eq("id", user.id);
             }
           }

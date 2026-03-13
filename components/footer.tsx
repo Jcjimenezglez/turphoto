@@ -3,7 +3,7 @@ import Link from "next/link";
 const FOOTER_LINKS = {
   Product: [
     { label: "Pricing", href: "/pricing" },
-    { label: "Upload photos", href: "/create" },
+    { label: "Get started", href: "/pricing" },
     { label: "Affiliate Program", href: "#" },
   ],
   Resources: [

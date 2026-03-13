@@ -1,7 +1,6 @@
-import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
-import { getOrCreateUser } from "@/lib/supabase/user";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireToolApiAccess } from "@/lib/tool-access";
 
 function isMissingPhotosJsonColumn(error: { message?: string; details?: string } | null) {
   const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
@@ -28,18 +27,17 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { userId } = await auth();
-    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const access = await requireToolApiAccess();
+    if (access instanceof NextResponse) return access;
 
     const { id } = await params;
-    const user = await getOrCreateUser(userId);
     const supabase = createAdminClient();
 
     const { data: set, error } = await supabase
       .from("photo_sets")
       .select("id, title, original_urls, enhanced_urls, background_preset, photos_json, status, created_at")
       .eq("id", id)
-      .eq("user_id", user.id)
+      .eq("user_id", access.userId)
       .single();
 
     if (error || !set) {
@@ -58,8 +56,8 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { userId } = await auth();
-    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const access = await requireToolApiAccess();
+    if (access instanceof NextResponse) return access;
 
     const { id } = await params;
     const body = (await _req.json()) as {
@@ -71,7 +69,6 @@ export async function PATCH(
       status?: string;
     };
 
-    const user = await getOrCreateUser(userId);
     const supabase = createAdminClient();
 
     const updates: Record<string, unknown> = {};
@@ -95,7 +92,7 @@ export async function PATCH(
         .from("photo_sets")
         .update(updates)
         .eq("id", id)
-        .eq("user_id", user.id)
+          .eq("user_id", access.userId)
         .select()
         .single());
       if (!error) break;
@@ -106,7 +103,7 @@ export async function PATCH(
           .from("photo_sets")
           .update(legacyUpdates)
           .eq("id", id)
-          .eq("user_id", user.id)
+          .eq("user_id", access.userId)
           .select()
           .single());
         if (!error) break;

@@ -1,7 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
-import { getOrCreateUser } from "@/lib/supabase/user";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getToolAccessForClerkUser } from "@/lib/tool-access";
 
 export async function GET() {
   try {
@@ -10,21 +9,19 @@ export async function GET() {
       return NextResponse.json({ user: null, subscription: null });
     }
 
-    const user = await getOrCreateUser(userId);
-    const supabase = createAdminClient();
-
-    const { data: sub } = await supabase
-      .from("subscriptions")
-      .select("status, current_period_end")
-      .eq("user_id", user.id)
-      .single();
+    const access = await getToolAccessForClerkUser(userId);
 
     return NextResponse.json({
-      user: { id: user.id },
-      subscription: sub
+      user: {
+        id: access.userId,
+        credits: access.credits,
+        plan: access.plan,
+        hasAccess: access.hasAccess,
+      },
+      subscription: access.subscriptionStatus
         ? {
-            status: sub.status,
-            currentPeriodEnd: sub.current_period_end,
+            status: access.subscriptionStatus,
+            currentPeriodEnd: access.currentPeriodEnd,
           }
         : null,
     });

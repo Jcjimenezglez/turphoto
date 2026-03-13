@@ -1,10 +1,12 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
-import { stripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getAllowedStripePriceIds } from "@/lib/billing-server";
 
 export async function POST(req: Request) {
   try {
+    const stripe = getStripe();
     const { userId } = await auth();
     if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -15,13 +17,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Missing priceId" }, { status: 400 });
     }
 
-    const allowedPrices = [
-      process.env.STRIPE_STARTER_PRICE_ID,
-      process.env.STRIPE_GROWTH_PRICE_ID,
-      process.env.STRIPE_INFLUENCER_PRICE_ID,
-    ].filter(Boolean);
+    const allowedPrices = getAllowedStripePriceIds();
 
-    if (allowedPrices.length && !allowedPrices.includes(priceId)) {
+    if (!allowedPrices.length) {
+      return NextResponse.json({ error: "Stripe prices are not configured" }, { status: 500 });
+    }
+
+    if (!allowedPrices.includes(priceId)) {
       return NextResponse.json({ error: "Invalid price" }, { status: 400 });
     }
 
@@ -65,7 +67,7 @@ export async function POST(req: Request) {
       customer: customerId,
       mode: "subscription",
       line_items: [{ price: priceId, quantity: 1 }],
-      success_url: `${req.headers.get("origin")}/history?success=true`,
+      success_url: `${req.headers.get("origin")}/pricing?success=true`,
       cancel_url: `${req.headers.get("origin")}/pricing?canceled=true`,
       client_reference_id: userId,
       subscription_data: {
