@@ -59,7 +59,7 @@ export async function POST(req: Request) {
     const betterThanInput = outputQuality.score > inputQuality.score;
     const finalQaBlockReason = getFinalQaBlockReason({ qa, analysis: mergedAnalysis });
 
-    if (qa.decision === "fail" || qa.decision === "retry" || (finalQaBlockReason && qa.decision !== "retry")) {
+    if (qa.decision === "fail" || qa.decision === "retry" || Boolean(finalQaBlockReason)) {
       return NextResponse.json(
         {
           error: `${qa.reason}${finalQaBlockReason ? ` ${finalQaBlockReason}` : ""}`.trim(),
