@@ -14,6 +14,11 @@ import {
 const MODEL = "fal-ai/nano-banana-2/edit";
 const PREVIEW_RESOLUTION = "4K";
 
+const GENERIC_GENERATION_ERROR =
+  "We couldn't process this photo right now. Please try again.";
+const GENERIC_INPUT_ERROR =
+  "We couldn't process this photo. Try a different image or try again.";
+
 // The route now only submits jobs and polls their status/result.
 export const maxDuration = 60;
 
@@ -121,7 +126,7 @@ export async function POST(req: Request) {
     }
 
     if (!imageUrl) {
-      return NextResponse.json({ error: "imageUrl required" }, { status: 400 });
+      return NextResponse.json({ error: GENERIC_INPUT_ERROR }, { status: 400 });
     }
 
     const parsedAnalysis = analysis ? normalizePhotoAnalysis(analysis) : null;
@@ -150,7 +155,8 @@ export async function POST(req: Request) {
     });
     const queuedRequestId = getRequestId(job);
     if (!queuedRequestId) {
-      return NextResponse.json({ error: "Fal job did not return a request ID" }, { status: 500 });
+      console.error("Enhance error: missing request ID from provider");
+      return NextResponse.json({ error: GENERIC_GENERATION_ERROR }, { status: 500 });
     }
 
     return NextResponse.json({
@@ -163,22 +169,17 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error("Enhance error:", err);
 
-    let message = "Failed to enhance image";
+    let message = GENERIC_GENERATION_ERROR;
     if (err instanceof Error) {
-      message = err.message;
-      // User-friendly messages for common fal errors
-      if (message.includes("401") || message.includes("Unauthorized"))
-        message = "FAL_KEY invalid or missing. Check your fal.ai API key.";
-      if (message.includes("402") || message.includes("payment"))
-        message = "fal.ai quota or payment issue. Check your fal.ai account.";
-      if (message.includes("fetch") || message.includes("ENOTFOUND") || message.includes("ECONNREFUSED"))
-        message = "Could not reach fal.ai. Check your connection.";
-      if (message.includes("image") && message.toLowerCase().includes("url"))
-        message = "fal.ai could not fetch the image. Try a different photo.";
-      if (message.toLowerCase().includes("downstream service error"))
-        message = "fal.ai provider error while generating the image. Wait a moment and retry this photo.";
-      if (message.toLowerCase().includes("internal server error"))
-        message = "The generation provider returned an internal error. Retry this photo.";
+      const rawMessage = err.message.toLowerCase();
+      if (
+        rawMessage.includes("image") ||
+        rawMessage.includes("url") ||
+        rawMessage.includes("unprocessable entity") ||
+        rawMessage.includes("error validating the input")
+      ) {
+        message = GENERIC_INPUT_ERROR;
+      }
     }
 
     return NextResponse.json({ error: message }, { status: 500 });

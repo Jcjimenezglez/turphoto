@@ -22,7 +22,7 @@ import {
   type PhotoAnalysis,
   type PhotoQa,
   type SceneAnchor,
-  type TeslaModel,
+  type VehicleModel,
 } from "@/lib/photo-analysis";
 import { pickBestLighting, pickBestLocation } from "@/lib/turo-enhance";
 import type { EditPolicy } from "@/lib/brand-policies";
@@ -50,15 +50,10 @@ const PREVIEW_HEIGHT = 1500;
 const TURO_OUT_WIDTH = 5000;
 const TURO_OUT_HEIGHT = 3000;
 const MAX_CONCURRENT_ENHANCE = 1;
-const TESLA_MODEL_OPTIONS: TeslaModel[] = [
-  "model_3",
-  "model_y",
-  "model_s",
-  "model_x",
-  "cybertruck",
-  "roadster",
-];
-
+const GENERIC_GENERATION_ERROR =
+  "We couldn't process this photo right now. Please try again.";
+const GENERIC_INPUT_ERROR =
+  "We couldn't process this photo. Try a different image or try again.";
 const TURO_SHOTS = [
   "front_3_4",
   "rear_3_4",
@@ -114,14 +109,14 @@ type UploadedPhoto = {
   error?: string;
   manualIdentity?: {
     make: string;
-    model: TeslaModel;
+    model: VehicleModel;
   };
 };
 
 type ManualIdentityPromptState = {
   photoUrl: string;
   make: string;
-  model: TeslaModel;
+  model: VehicleModel;
 };
 
 async function readJsonResponse<T>(res: Response): Promise<T> {
@@ -163,13 +158,13 @@ function isUnknownMake(make: string | null | undefined) {
   return !make || make.trim().toLowerCase() === "unknown";
 }
 
-function isUnknownModel(model: TeslaModel | null | undefined) {
+function isUnknownModel(model: VehicleModel | null | undefined) {
   return !model || model === "unknown";
 }
 
 function buildManualCarLabel(
   make: string | null | undefined,
-  model: TeslaModel,
+  model: VehicleModel,
   yearGuess: number | null | undefined,
   color: string | null | undefined
 ) {
@@ -180,6 +175,21 @@ function buildManualCarLabel(
     color ?? null,
   ].filter(Boolean);
   return parts.length ? parts.join(" ") : null;
+}
+
+function getUserFacingGenerationError(error: unknown, fallback?: string) {
+  const message = error instanceof Error ? error.message.toLowerCase() : "";
+  if (
+    message.includes("unprocessable entity") ||
+    message.includes("error validating the input") ||
+    (message.includes("image") && message.includes("url"))
+  ) {
+    return GENERIC_INPUT_ERROR;
+  }
+  if (message.includes("failed to read edit status")) {
+    return GENERIC_GENERATION_ERROR;
+  }
+  return fallback ?? GENERIC_GENERATION_ERROR;
 }
 
 function sanitizeDownloadName(value: string | null | undefined, fallback: string) {
@@ -339,9 +349,11 @@ export function CarPhotoUpload() {
       return {
         ...merged,
         brandFamily:
-          make?.trim().toLowerCase() === "tesla" || model !== "unknown"
+          make?.trim().toLowerCase() === "tesla"
             ? "tesla"
-            : merged.brandFamily,
+            : make?.trim()
+              ? "other"
+              : merged.brandFamily,
         make,
         model,
         modelLabel: formatTeslaModel(model) ?? merged.modelLabel,
@@ -379,7 +391,7 @@ export function CarPhotoUpload() {
         photoUrl,
         make:
           existingManual?.make ??
-          (!isUnknownMake(analysis?.make) ? String(analysis?.make).trim() : "Tesla"),
+          (!isUnknownMake(analysis?.make) ? String(analysis?.make).trim() : ""),
         model:
           existingManual?.model ??
           (!isUnknownModel(analysis?.model) ? analysis!.model : "unknown"),
@@ -418,8 +430,8 @@ export function CarPhotoUpload() {
       setManualIdentityError("Enter the car make.");
       return;
     }
-    if (manualIdentityPrompt.model === "unknown") {
-      setManualIdentityError("Select the car model.");
+    if (!manualIdentityPrompt.model.trim() || manualIdentityPrompt.model === "unknown") {
+      setManualIdentityError("Enter the car model.");
       return;
     }
 
@@ -1367,23 +1379,20 @@ export function CarPhotoUpload() {
       void queuePhotoSetPersist(submittedPhotos);
     } catch (submitError) {
       if (sessionId !== processingSessionRef.current) return;
+      const userMessage = getUserFacingGenerationError(
+        submitError,
+        `Photo ${nextIndex + 1} could not be processed. Try again.`
+      );
       const failedPhotos = updatePhotoAt(nextIndex, (photo) => ({
         ...photo,
         queued: false,
         pending: false,
         falRequestId: undefined,
         falStatus: undefined,
-        error:
-          submitError instanceof Error
-            ? submitError.message
-            : `Photo ${nextIndex + 1} failed to start. Try again.`,
+        error: userMessage,
       }));
       void queuePhotoSetPersist(failedPhotos);
-      setError(
-        submitError instanceof Error
-          ? submitError.message
-          : `Photo ${nextIndex + 1} failed to start. Try again.`
-      );
+      setError(userMessage);
     }
   }, [cancelFalJobs, queuePhotoSetPersist, submitEnhanceJob, updatePhotoAt]);
 
@@ -1444,16 +1453,22 @@ export function CarPhotoUpload() {
           pollError instanceof Error
             ? pollError.message
             : `Photo ${index + 1} had a status check issue.`;
-        const terminalError = /failed|not found|cancel|invalid/i.test(message);
+        const terminalError = /failed|not found|cancel|invalid|couldn't process this photo/i.test(
+          getUserFacingGenerationError(pollError, message)
+        );
+        const userMessage = getUserFacingGenerationError(
+          pollError,
+          `Photo ${index + 1} could not be completed. Try again.`
+        );
         const failedPhotos = updatePhotoAt(index, (currentPhoto) => ({
           ...currentPhoto,
           pending: !terminalError,
           queued: false,
           falStatus: terminalError ? "ERROR" : currentPhoto.falStatus ?? "IN_PROGRESS",
-          error: terminalError ? message : `${message} Still checking the existing Fal job.`,
+          error: terminalError ? userMessage : undefined,
         }));
         void queuePhotoSetPersist(failedPhotos);
-        setError(terminalError ? message : `${message} Still checking the existing Fal job.`);
+        if (terminalError) setError(userMessage);
       } finally {
         if (photo.falRequestId) pollingRequestIdsRef.current.delete(photo.falRequestId);
       }
@@ -1996,18 +2011,18 @@ export function CarPhotoUpload() {
                       : current
                   );
                 }}
-                placeholder="Tesla"
+                placeholder="BMW"
               />
             </div>
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium text-foreground" htmlFor="manual-car-model">
                 Model
               </label>
-              <select
+              <Input
                 id="manual-car-model"
-                value={manualIdentityPrompt?.model ?? "unknown"}
+                value={manualIdentityPrompt?.model ?? ""}
                 onChange={(e) => {
-                  const value = e.target.value as TeslaModel;
+                  const value = e.target.value;
                   setManualIdentityPrompt((current) =>
                     current
                       ? {
@@ -2017,15 +2032,8 @@ export function CarPhotoUpload() {
                       : current
                   );
                 }}
-                className="h-10 rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
-                <option value="unknown">Select a model</option>
-                {TESLA_MODEL_OPTIONS.map((model) => (
-                  <option key={model} value={model}>
-                    {formatTeslaModel(model)}
-                  </option>
-                ))}
-              </select>
+                placeholder="M4 Competition"
+              />
             </div>
             {manualIdentityError ? (
               <p className="text-sm text-destructive">{manualIdentityError}</p>

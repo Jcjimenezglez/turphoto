@@ -253,9 +253,13 @@ function buildVisualPreservationInstruction(analysis?: PhotoAnalysis | null) {
 
   let instruction =
     " Preserve the vehicle's exact visual identity from the upload: body shape, stance, panel proportions, lights, wheels, trim, glass, badges, logos, emblems, accessories, and all visible customizations.";
+  instruction +=
+    " Preserve model-defining details exactly, including the front fascia, grille or intake openings, headlight and taillight shapes, hood lines, bumper surfacing, fender vents, mirror shape, window outline, door cuts, side skirts, wheel design, tire profile, and body creases.";
 
   if (analysis.color) {
     instruction += ` Keep the exact visible color and tone: ${analysis.color}.`;
+  } else {
+    instruction += " Keep the exact uploaded body tone without renaming or reinterpreting it from the new lighting.";
   }
 
   if (analysis.motionState !== "unknown") {
@@ -308,6 +312,8 @@ function buildVisualPreservationInstruction(analysis?: PhotoAnalysis | null) {
 
   instruction +=
     " Preserve the original paint or wrap material response exactly, including gloss level, matte level, satin sheen, metallic or pearlescent character, texture, contrast, and how reflections roll across the panels. Do not reinterpret the finish into a different material or a cleaner stock factory look.";
+  instruction +=
+    " Do not let warm sunset or skyline reflections turn the body tone into bronze, copper, gold, amber, or champagne if the upload did not already look that way. Do not flatten a matte or satin reflective finish into raw stainless steel or a brighter metallic finish.";
   instruction +=
     " Keep the car's true body proportions, wheel size, width, height, stance, and perspective exactly as uploaded. Do not rotate the vehicle, widen it, narrow it, stretch panels, change the front-to-rear proportion, or convert a front view into a three-quarter or other camera angle.";
   instruction +=

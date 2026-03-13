@@ -1,13 +1,7 @@
-export type BrandFamily = "tesla" | "unknown";
+export type BrandFamily = "tesla" | "other" | "unknown";
 
-export type TeslaModel =
-  | "model_3"
-  | "model_y"
-  | "model_s"
-  | "model_x"
-  | "cybertruck"
-  | "roadster"
-  | "unknown";
+export type VehicleModel = string;
+export type TeslaModel = VehicleModel;
 
 export type PhotoType =
   | "exterior"
@@ -90,7 +84,7 @@ export type CustomFeature = {
 export type PhotoAnalysis = {
   brandFamily: BrandFamily;
   make: string | null;
-  model: TeslaModel;
+  model: VehicleModel;
   modelLabel: string | null;
   yearGuess: number | null;
   color: string | null;
@@ -374,7 +368,15 @@ function inferLegacyShotType(photoType: PhotoType, viewAngle: ViewAngle): ShotTy
   return "unknown";
 }
 
-export function normalizeTeslaModel(value: unknown): TeslaModel {
+function normalizeGenericModel(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "") || "unknown";
+}
+
+export function normalizeTeslaModel(value: unknown): VehicleModel {
   const v = normalizeText(value)?.toLowerCase().replace(/[\s-]+/g, "_");
   if (!v) return "unknown";
 
@@ -405,11 +407,11 @@ export function normalizeTeslaModel(value: unknown): TeslaModel {
     case "tesla_roadster":
       return "roadster";
     default:
-      return "unknown";
+      return normalizeGenericModel(v);
   }
 }
 
-export function formatTeslaModel(model: TeslaModel): string | null {
+export function formatTeslaModel(model: VehicleModel): string | null {
   switch (model) {
     case "model_3":
       return "Model 3";
@@ -424,12 +426,19 @@ export function formatTeslaModel(model: TeslaModel): string | null {
     case "roadster":
       return "Roadster";
     default:
-      return null;
+      return model && model !== "unknown"
+        ? model
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, (char) => char.toUpperCase())
+        : null;
   }
 }
 
-function inferBrandFamily(make: string | null, model: TeslaModel): BrandFamily {
-  if ((make && make.toLowerCase() === "tesla") || model !== "unknown") return "tesla";
+function inferBrandFamily(make: string | null, model: VehicleModel): BrandFamily {
+  if ((make && make.toLowerCase() === "tesla") || ["model_3", "model_y", "model_s", "model_x", "cybertruck", "roadster"].includes(model)) {
+    return "tesla";
+  }
+  if ((make && make.trim()) || (model && model !== "unknown")) return "other";
   return "unknown";
 }
 
@@ -530,6 +539,14 @@ function containsCoatedFinishCue(value: string | null | undefined) {
   return /\bmatte\b|\bsatin\b|\bgloss\b|\bglossy\b|\bwrap\b|\bwrapped\b|\bppf\b|\bfilm\b|\bcoated\b|\bpaint(?:ed)?\b/i.test(value ?? "");
 }
 
+function hasWarmMetallicTone(value: string | null | undefined) {
+  return /\bbronze\b|\bcopper\b|\bgold\b|\bamber\b|\bchampagne\b/i.test(value ?? "");
+}
+
+function hasReflectiveMatteCue(value: string | null | undefined) {
+  return /\bmatte\b|\bsatin\b|\blow sheen\b|\bsoft sheen\b|\breflective matte\b|\bmatte with reflections\b/i.test(value ?? "");
+}
+
 function normalizeCustomFeatures(value: unknown): CustomFeature[] {
   if (!Array.isArray(value)) return [];
   return value
@@ -550,7 +567,7 @@ function normalizeCustomFeatures(value: unknown): CustomFeature[] {
 
 function sanitizeAnalysisColor(
   color: string | null,
-  model: TeslaModel,
+  model: VehicleModel,
   materialProfile: string | null,
   customFeatures: CustomFeature[],
   reflectionProfile: string | null
@@ -570,21 +587,27 @@ function sanitizeAnalysisColor(
     containsCoatedFinishCue(materialProfile) ||
     containsCoatedFinishCue(featureText) ||
     customFeatures.some((feature) => feature.tag === "matte_wrap" || feature.tag === "gloss_wrap");
-  const hasWarmMetallicName = /\bbronze\b|\bcopper\b|\bgold\b|\bamber\b|\bchampagne\b/i.test(sanitized);
+  const hasWarmMetallicName = hasWarmMetallicTone(sanitized);
   const hasStrongWarmReflection =
     hasWarmMetallicName &&
     /\bwarm\b|\bgolden\b|\bsunset\b|\bstrong\b|\bbusy\b|\bskyline\b|\btree\b|\bglare\b/i.test(reflectionProfile ?? "");
+  const looksReflectiveButNotBodyColor =
+    hasWarmMetallicName &&
+    /\breflection|reflections|reflective|skyline|trees|glass|glare|highlight|environment\b/i.test(
+      reflectionProfile ?? ""
+    );
 
   if (hasBareMetal && hasCoatedCue) return null;
   if (hasBareMetal) return null;
-  if (model === "cybertruck" && hasWarmMetallicName && hasCoatedCue) return null;
+  if (model === "cybertruck" && hasWarmMetallicName) return null;
+  if (model === "cybertruck" && looksReflectiveButNotBodyColor) return null;
   if (model === "cybertruck" && hasStrongWarmReflection) return null;
   return sanitized;
 }
 
 function sanitizeMaterialProfile(
   materialProfile: string | null,
-  model: TeslaModel,
+  model: VehicleModel,
   color: string | null,
   customFeatures: CustomFeature[]
 ) {
@@ -597,27 +620,32 @@ function sanitizeMaterialProfile(
     containsCoatedFinishCue(color) ||
     containsCoatedFinishCue(featureText) ||
     customFeatures.some((feature) => feature.tag === "matte_wrap" || feature.tag === "gloss_wrap");
+  const matteReflectiveFeature = customFeatures.find((feature) =>
+    hasReflectiveMatteCue(feature.label) ||
+    feature.tag === "matte_wrap" ||
+    (feature.tag === "body_finish" && /matte|satin/i.test(feature.label))
+  );
 
   if (!hasBareMetal || !hasCoatedCue) return materialProfile;
 
-  const finishFeature = customFeatures.find((feature) =>
+  const finishFeature = matteReflectiveFeature ?? customFeatures.find((feature) =>
     containsCoatedFinishCue(feature.label) ||
     feature.tag === "matte_wrap" ||
     feature.tag === "gloss_wrap" ||
     feature.tag === "body_finish"
   );
 
-  return finishFeature?.label ?? "custom finish with natural reflections";
+  return finishFeature?.label ?? "matte or satin custom finish with environmental reflections";
 }
 
-function buildCarLabel(make: string | null, model: TeslaModel, yearGuess: number | null, color: string | null) {
+function buildCarLabel(make: string | null, model: VehicleModel, yearGuess: number | null, color: string | null) {
   const parts = [make, formatTeslaModel(model), yearGuess ? String(yearGuess) : null, color].filter(Boolean);
   return parts.length ? parts.join(" ") : null;
 }
 
 export function getSafeCarLabel(input: {
   make?: string | null;
-  model?: TeslaModel | string | null;
+  model?: VehicleModel | string | null;
   modelLabel?: string | null;
   yearGuess?: number | null;
   color?: string | null;

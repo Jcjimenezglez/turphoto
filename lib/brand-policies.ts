@@ -4,7 +4,7 @@ export type EditMode = "background_replace" | "cleanup_only";
 export type PreservationRisk = "low" | "medium" | "high";
 
 export type EditPolicy = {
-  brandFamily: "tesla";
+  brandFamily: "tesla" | "other";
   mode: EditMode;
   allowBackgroundSwap: boolean;
   requireStrictQa: boolean;
@@ -83,7 +83,7 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
 
   if (!analysis) {
     return {
-      brandFamily: "tesla",
+      brandFamily: "other",
       mode: "background_replace",
       allowBackgroundSwap: true,
       requireStrictQa: true,
@@ -99,7 +99,7 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
   const teslaKnown = analysis.brandFamily === "tesla" && TESLA_MODELS.has(analysis.model);
 
   return {
-    brandFamily: "tesla",
+    brandFamily: analysis.brandFamily === "tesla" ? "tesla" : "other",
     mode: "background_replace",
     allowBackgroundSwap: true,
     requireStrictQa:
