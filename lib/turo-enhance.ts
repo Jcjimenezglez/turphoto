@@ -4,7 +4,11 @@
  */
 
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
-import { buildPreserveSummary, type PhotoAnalysis } from "@/lib/photo-analysis";
+import {
+  buildPreserveSummary,
+  type PhotoAnalysis,
+  type SceneAnchor,
+} from "@/lib/photo-analysis";
 
 /** Pick best location per Turo: interiors → studio, exteriors → iconic Miami beach. */
 export function pickBestLocation(analysis?: { photoType?: string } | null): string {
@@ -247,11 +251,24 @@ function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requir
   return instruction;
 }
 
+function buildSceneAnchorInstruction(sceneAnchor?: SceneAnchor | null, analysis?: PhotoAnalysis | null) {
+  if (!sceneAnchor || analysis?.photoType !== "exterior") return "";
+
+  const anchorShot =
+    sceneAnchor.analysis?.shotType && sceneAnchor.analysis.shotType !== "unknown"
+      ? sceneAnchor.analysis.shotType.replaceAll("_", " ")
+      : "approved exterior";
+  const anchorCar = sceneAnchor.analysis?.carLabel?.trim();
+
+  return ` Match the established session scene from the first approved exterior result. Keep the same location family and environmental identity as that anchor: similar skyline and building arrangement, palm or foliage presence, horizon behavior, pavement or water relationship, and overall time-of-day feel. Reuse the same requested background preset (${sceneAnchor.background}) and lighting direction (${sceneAnchor.lighting}) as the anchor ${anchorShot}.${anchorCar ? ` The anchor scene was established around the same ${anchorCar}.` : ""} Keep the scene consistent while preserving this upload's own camera angle, crop, and vehicle position.`;
+}
+
 export function buildEnhancePrompt(options: {
   background: string;
   lighting?: string;
   style?: string;
   analysis?: PhotoAnalysis | null;
+  sceneAnchor?: SceneAnchor | null;
   retryMode?: boolean;
 }): string {
   const policy = getTeslaEditPolicy(options.analysis);
@@ -276,6 +293,7 @@ export function buildEnhancePrompt(options: {
     : "";
   const finishInstruction = buildVisualPreservationInstruction(options.analysis);
   const riskInstruction = buildRiskInstruction(options.analysis, policy.requireStrictQa, options.retryMode);
+  const sceneAnchorInstruction = buildSceneAnchorInstruction(options.sceneAnchor, options.analysis);
   const photoTypeInstruction =
     options.analysis?.photoType && options.analysis.photoType !== "unknown"
       ? ` The uploaded image is a ${options.analysis.photoType} photo from a ${options.analysis.viewAngle.replaceAll("_", " ")} view.`
@@ -285,5 +303,5 @@ export function buildEnhancePrompt(options: {
     ? " Stricter retry: same car above all else. Preserve the exact body shape, stance, lights, wheels, trim, glass, badges, accessories, paint or wrap finish, sheen, texture, and all visible customizations. If uncertain, make fewer changes. If preserving the requested scene would drift the vehicle, keep the vehicle and weaken the scene edit."
     : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${reflectionInstruction} ${style}${photoTypeInstruction}${customizations}${finishInstruction}${riskInstruction}${retryInstruction}${endReminder}`;
+  return `${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${reflectionInstruction}${sceneAnchorInstruction} ${style}${photoTypeInstruction}${customizations}${finishInstruction}${riskInstruction}${retryInstruction}${endReminder}`;
 }

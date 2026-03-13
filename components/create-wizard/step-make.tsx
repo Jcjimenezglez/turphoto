@@ -9,6 +9,7 @@ export function StepMake({
   onViewResults,
   processing,
   uploading,
+  disabledReason,
   allDone,
   hasAnyEnhanced,
 }: {
@@ -17,28 +18,38 @@ export function StepMake({
   onViewResults?: () => void;
   processing: boolean;
   uploading?: boolean;
+  disabledReason?: string | null;
   allDone: boolean;
   hasAnyEnhanced: boolean;
 }) {
+  const isDisabled = processing || uploading || Boolean(disabledReason);
+
   return (
     <div className="flex flex-1 flex-col gap-4">
       {!allDone && (
-        <button
-          type="button"
-          onClick={onMakePro}
-          disabled={processing || uploading}
-          className={cn(
-            "inline-flex items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold min-h-[56px] touch-manipulation w-full",
-            "bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed"
-          )}
-        >
-          {processing ? (
-            <Loader2 className="h-6 w-6 animate-spin" />
-          ) : (
-            <Sparkles className="h-6 w-6" />
-          )}
-          {processing ? "Improving..." : uploading ? "Uploading..." : "Improve photos"}
-        </button>
+        <div className="flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={onMakePro}
+            disabled={isDisabled}
+            className={cn(
+              "inline-flex items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold min-h-[56px] touch-manipulation w-full",
+              "bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed"
+            )}
+          >
+            {processing ? (
+              <Loader2 className="h-6 w-6 animate-spin" />
+            ) : (
+              <Sparkles className="h-6 w-6" />
+            )}
+            {processing ? "Improving..." : uploading ? "Uploading..." : "Improve photos"}
+          </button>
+          {disabledReason ? (
+            <p className="text-xs text-center text-muted-foreground">
+              {disabledReason}
+            </p>
+          ) : null}
+        </div>
       )}
       {hasAnyEnhanced && onViewResults && (
         <button

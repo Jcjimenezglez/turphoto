@@ -10,12 +10,14 @@ import {
   ImagePlus,
 } from "lucide-react";
 import {
-  buildPreserveSummary,
   deriveInputQualityAssessment,
+  getCanonicalBatchAnalysis,
   type InputQualityAssessment,
   getPrimaryPhotoAnalysis,
+  mergePhotoWithCanonicalAnalysis,
   type PhotoAnalysis,
   type PhotoQa,
+  type SceneAnchor,
 } from "@/lib/photo-analysis";
 import { pickBestLighting, pickBestLocation } from "@/lib/turo-enhance";
 import type { EditPolicy } from "@/lib/brand-policies";
@@ -153,12 +155,19 @@ export function CarPhotoUpload() {
   >(() => Promise.resolve());
   const pollingRequestIdsRef = useRef(new Set<string>());
   const qaRunningRef = useRef(new Set<string>());
+  const sceneAnchorRef = useRef<SceneAnchor | null>(null);
   const [processingIndices, setProcessingIndices] = useState<number[]>([]);
   const [processingStartTime, setProcessingStartTime] = useState<number | null>(null);
 
   useEffect(() => {
     photosRef.current = photos;
   }, [photos]);
+
+  useEffect(() => {
+    if (photos.length === 0) {
+      sceneAnchorRef.current = null;
+    }
+  }, [photos.length]);
 
   // Hide Change/Remove when clicking/tapping anywhere except those buttons
   useEffect(() => {
@@ -279,17 +288,48 @@ export function CarPhotoUpload() {
     () => getPrimaryPhotoAnalysis(photos.map((photo) => photo.analysis)),
     [photos]
   );
-  const detectedCar = primaryAnalysis?.carLabel ?? null;
-  const preserveSummary = buildPreserveSummary(primaryAnalysis);
-  const getInputQuality = useCallback(
-    (photo: UploadedPhoto) =>
-      photo.inputQuality ??
-      deriveInputQualityAssessment(photo.analysis, {
-        width: photo.width,
-        height: photo.height,
-        warnings: photo.warnings,
-      }),
-    []
+  const canonicalBatchAnalysis = useMemo(
+    () => getCanonicalBatchAnalysis(photos.map((photo) => photo.analysis)),
+    [photos]
+  );
+  const resolvePhotoAnalysis = useCallback(
+    (photo: UploadedPhoto) => mergePhotoWithCanonicalAnalysis(photo.analysis, canonicalBatchAnalysis),
+    [canonicalBatchAnalysis]
+  );
+  const resolveBackgroundForPhoto = useCallback(
+    (photo: UploadedPhoto, analysis?: PhotoAnalysis | null) => {
+      const resolvedAnalysis = analysis ?? resolvePhotoAnalysis(photo);
+      const anchor = sceneAnchorRef.current;
+      if (anchor && resolvedAnalysis?.photoType === "exterior") return anchor.background;
+      return background === "auto" ? pickBestLocation(resolvedAnalysis) : background;
+    },
+    [background, resolvePhotoAnalysis]
+  );
+  const resolveLightingForPhoto = useCallback(
+    (photo: UploadedPhoto, analysis?: PhotoAnalysis | null) => {
+      const resolvedAnalysis = analysis ?? resolvePhotoAnalysis(photo);
+      const anchor = sceneAnchorRef.current;
+      if (anchor && resolvedAnalysis?.photoType === "exterior") return anchor.lighting;
+      return lighting === "auto" ? pickBestLighting(resolvedAnalysis) : lighting;
+    },
+    [lighting, resolvePhotoAnalysis]
+  );
+  const getSinglePhotoIdentityBlockReason = useCallback(
+    (items: UploadedPhoto[]) => {
+      if (items.length !== 1) return null;
+
+      const [photo] = items;
+      if (!photo || photo.uploading || detectingCar) return null;
+
+      const analysis = resolvePhotoAnalysis(photo);
+      const hasKnownIdentity = Boolean(analysis?.make) && analysis?.model !== "unknown";
+      const hasReliableIdentity = (analysis?.identityConfidence ?? 0) >= 0.55;
+
+      if (hasKnownIdentity && hasReliableIdentity) return null;
+
+      return "We couldn't confidently identify the car from this single photo. Upload a clearer 3/4 exterior photo so we can identify the vehicle before editing.";
+    },
+    [detectingCar, resolvePhotoAnalysis]
   );
 
   const filePrefix = useMemo(() => {
@@ -480,7 +520,11 @@ export function CarPhotoUpload() {
   const buildPhotosJson = useCallback(
     (items: UploadedPhoto[]) =>
       items.map((photo) => ({
-        input_quality: getInputQuality(photo),
+        input_quality: deriveInputQualityAssessment(resolvePhotoAnalysis(photo), {
+          width: photo.width,
+          height: photo.height,
+          warnings: photo.warnings,
+        }),
         output_quality: photo.outputQuality ?? null,
         fal_request_id: photo.falRequestId ?? null,
         fal_status: photo.falStatus ?? null,
@@ -490,18 +534,22 @@ export function CarPhotoUpload() {
         width: photo.width ?? null,
         height: photo.height ?? null,
         warnings: photo.warnings ?? [],
-        analysis: photo.analysis ?? null,
+        analysis: resolvePhotoAnalysis(photo),
         qa: photo.qa ?? null,
         policy: photo.policy ?? null,
         better_than_input: photo.betterThanInput ?? null,
         error: photo.error ?? null,
         status: derivePhotoStatus(photo),
         inputs: {
-          background,
-          lighting,
+          background: resolveBackgroundForPhoto(photo),
+          lighting: resolveLightingForPhoto(photo),
+        },
+        set_context: {
+          canonical_analysis: canonicalBatchAnalysis,
+          scene_anchor: sceneAnchorRef.current,
         },
       })),
-    [background, derivePhotoStatus, getInputQuality, lighting]
+    [canonicalBatchAnalysis, derivePhotoStatus, resolveBackgroundForPhoto, resolveLightingForPhoto, resolvePhotoAnalysis]
   );
 
   const persistPhotoSet = useCallback(
@@ -586,10 +634,9 @@ export function CarPhotoUpload() {
 
   const submitEnhanceJob = useCallback(
     async (photo: UploadedPhoto) => {
-      const resolvedBackground =
-        background === "auto"
-          ? pickBestLocation(photo.analysis ?? primaryAnalysis)
-          : background;
+      const resolvedAnalysis = resolvePhotoAnalysis(photo);
+      const resolvedBackground = resolveBackgroundForPhoto(photo, resolvedAnalysis);
+      const resolvedLighting = resolveLightingForPhoto(photo, resolvedAnalysis);
       const res = await fetch("/api/enhance", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -597,8 +644,10 @@ export function CarPhotoUpload() {
           action: "submit",
           imageUrl: photo.url,
           background: resolvedBackground,
-          lighting,
-          analysis: photo.analysis ?? primaryAnalysis,
+          lighting: resolvedLighting,
+          analysis: resolvedAnalysis,
+          canonicalAnalysis: canonicalBatchAnalysis,
+          sceneAnchor: sceneAnchorRef.current,
           inputMeta: {
             width: photo.width,
             height: photo.height,
@@ -619,7 +668,7 @@ export function CarPhotoUpload() {
       if (!data.requestId) throw new Error("The edit was queued without a request ID.");
       return data;
     },
-    [background, lighting, primaryAnalysis]
+    [canonicalBatchAnalysis, resolveBackgroundForPhoto, resolveLightingForPhoto, resolvePhotoAnalysis]
   );
 
   const pollEnhanceJob = useCallback(async (requestId: string) => {
@@ -645,19 +694,20 @@ export function CarPhotoUpload() {
 
   const runQaRequest = useCallback(
     async (photo: UploadedPhoto, enhancedUrl: string) => {
-      const resolvedBackground =
-        background === "auto"
-          ? pickBestLocation(photo.analysis ?? primaryAnalysis)
-          : background;
+      const resolvedAnalysis = resolvePhotoAnalysis(photo);
+      const resolvedBackground = resolveBackgroundForPhoto(photo, resolvedAnalysis);
+      const resolvedLighting = resolveLightingForPhoto(photo, resolvedAnalysis);
       const res = await fetch("/api/qa-photo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           originalUrl: photo.url,
           enhancedUrl,
-          analysis: photo.analysis ?? primaryAnalysis,
+          analysis: resolvedAnalysis,
+          canonicalAnalysis: canonicalBatchAnalysis,
+          sceneAnchor: sceneAnchorRef.current,
           background: resolvedBackground,
-          lighting: lighting === "auto" ? pickBestLighting(photo.analysis ?? primaryAnalysis) : lighting,
+          lighting: resolvedLighting,
           inputMeta: {
             width: photo.width,
             height: photo.height,
@@ -684,7 +734,7 @@ export function CarPhotoUpload() {
       }
       return data;
     },
-    [background, lighting, primaryAnalysis]
+    [canonicalBatchAnalysis, resolveBackgroundForPhoto, resolveLightingForPhoto, resolvePhotoAnalysis]
   );
 
   const handleDrop = useCallback(
@@ -889,6 +939,28 @@ export function CarPhotoUpload() {
     [uploading]
   );
 
+  const maybeSetSceneAnchor = useCallback(
+    (photo: UploadedPhoto, enhancedUrl: string, qa?: PhotoQa) => {
+      if (sceneAnchorRef.current) return false;
+
+      const resolvedAnalysis = resolvePhotoAnalysis(photo);
+      if (!resolvedAnalysis || resolvedAnalysis.photoType !== "exterior") return false;
+      if (qa && (qa.decision === "retry" || qa.decision === "fail")) return false;
+      if (qa && qa.sameVehicleScore < 0.94) return false;
+
+      sceneAnchorRef.current = {
+        enhancedUrl,
+        originalUrl: photo.url,
+        background: resolveBackgroundForPhoto(photo, resolvedAnalysis),
+        lighting: resolveLightingForPhoto(photo, resolvedAnalysis),
+        analysis: resolvedAnalysis,
+        shotId: photo.shotId,
+      };
+      return true;
+    },
+    [resolveBackgroundForPhoto, resolveLightingForPhoto, resolvePhotoAnalysis]
+  );
+
   const runQaForPhoto = useCallback(
     async (index: number, enhancedUrl: string) => {
       const current = photosRef.current[index];
@@ -904,6 +976,10 @@ export function CarPhotoUpload() {
 
       try {
         const data = await runQaRequest(photosRef.current[index], enhancedUrl);
+        const photoAfterQa = photosRef.current[index];
+        if (photoAfterQa) {
+          maybeSetSceneAnchor(photoAfterQa, enhancedUrl, data.qa);
+        }
         const completedPhotos = updatePhotoAt(index, (photo) => ({
           ...photo,
           qa: data.qa,
@@ -940,7 +1016,7 @@ export function CarPhotoUpload() {
         qaRunningRef.current.delete(qaKey);
       }
     },
-    [queuePhotoSetPersist, runQaRequest, updatePhotoAt]
+    [maybeSetSceneAnchor, queuePhotoSetPersist, runQaRequest, updatePhotoAt]
   );
 
   const startNextQueuedJob = useCallback(async () => {
@@ -1123,6 +1199,11 @@ export function CarPhotoUpload() {
     if (!photos.length) return;
 
     setError(null);
+    const singlePhotoBlockReason = getSinglePhotoIdentityBlockReason(photosRef.current);
+    if (singlePhotoBlockReason) {
+      setError(singlePhotoBlockReason);
+      return;
+    }
     const toProcess = getPhotosToProcess(photosRef.current);
     if (!toProcess.length) {
       setProcessing(photosRef.current.some((photo) => photo.pending || photo.queued));
@@ -1466,6 +1547,7 @@ export function CarPhotoUpload() {
                 onViewResults={undefined}
                 processing={processing}
                 uploading={uploading}
+                disabledReason={getSinglePhotoIdentityBlockReason(photos)}
                 allDone={allDone}
                 hasAnyEnhanced={hasAnyEnhanced}
               />
@@ -1483,12 +1565,12 @@ export function CarPhotoUpload() {
               downloading={downloading}
               locationLabel={
                 background === "auto"
-                  ? (TURO_BACKGROUND_OPTIONS.find((o) => o.id === pickBestLocation(primaryAnalysis))?.label ?? "Miami Beach")
+                  ? (TURO_BACKGROUND_OPTIONS.find((o) => o.id === pickBestLocation(canonicalBatchAnalysis ?? primaryAnalysis))?.label ?? "Miami Beach")
                   : (TURO_BACKGROUND_OPTIONS.find((o) => o.id === background)?.label ?? background)
               }
               lightingLabel={
                 lighting === "auto"
-                  ? (TURO_LIGHTING_OPTIONS.find((o) => o.id === pickBestLighting(primaryAnalysis))?.label ?? "Sunset")
+                  ? (TURO_LIGHTING_OPTIONS.find((o) => o.id === pickBestLighting(canonicalBatchAnalysis ?? primaryAnalysis))?.label ?? "Sunset")
                   : (TURO_LIGHTING_OPTIONS.find((o) => o.id === lighting)?.label ?? lighting)
               }
             />

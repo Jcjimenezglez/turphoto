@@ -5,7 +5,9 @@ import { buildEnhancePrompt } from "@/lib/turo-enhance";
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
 import {
   deriveInputQualityAssessment,
+  mergePhotoWithCanonicalAnalysis,
   normalizePhotoAnalysis,
+  normalizeSceneAnchor,
   type InputPhotoMeta,
 } from "@/lib/photo-analysis";
  
@@ -60,6 +62,8 @@ export async function POST(req: Request) {
       background,
       lighting,
       analysis,
+      canonicalAnalysis,
+      sceneAnchor,
       inputMeta,
       requestId,
     } = (await req.json()) as {
@@ -68,6 +72,8 @@ export async function POST(req: Request) {
       background?: string;
       lighting?: string;
       analysis?: unknown;
+      canonicalAnalysis?: unknown;
+      sceneAnchor?: unknown;
       inputMeta?: InputPhotoMeta;
       requestId?: string;
     };
@@ -109,15 +115,19 @@ export async function POST(req: Request) {
     }
 
     const parsedAnalysis = analysis ? normalizePhotoAnalysis(analysis) : null;
+    const parsedCanonicalAnalysis = canonicalAnalysis ? normalizePhotoAnalysis(canonicalAnalysis) : null;
+    const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
+    const parsedSceneAnchor = normalizeSceneAnchor(sceneAnchor);
     const editBackground = background ?? "miami_beach";
     const editLighting = lighting ?? "sunset";
-    const policy = getTeslaEditPolicy(parsedAnalysis);
-    const inputQuality = deriveInputQualityAssessment(parsedAnalysis, inputMeta);
+    const policy = getTeslaEditPolicy(mergedAnalysis);
+    const inputQuality = deriveInputQualityAssessment(mergedAnalysis, inputMeta);
     const falImageUrl = await resolveFalImageUrl(imageUrl);
     const prompt = buildEnhancePrompt({
       background: editBackground,
       lighting: editLighting,
-      analysis: parsedAnalysis,
+      analysis: mergedAnalysis,
+      sceneAnchor: parsedSceneAnchor,
       retryMode: false,
     });
     const job = await fal.queue.submit(MODEL, {

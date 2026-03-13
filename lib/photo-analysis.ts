@@ -26,6 +26,21 @@ export type ViewAngle =
   | "interior"
   | "unknown";
 
+export type ShotType =
+  | "front_3_4"
+  | "rear_3_4"
+  | "front"
+  | "rear"
+  | "passenger_side"
+  | "driver_side"
+  | "view_from_front_door"
+  | "front_seats"
+  | "back_seats_from_front_side"
+  | "dashboard_mid_backseat"
+  | "dashboard_closeup"
+  | "trunk"
+  | "unknown";
+
 export type MotionState = "parked" | "moving" | "rolling_shot" | "unknown";
 
 export type CropState = "full_vehicle" | "tight_crop" | "partial_cutoff" | "occluded" | "unknown";
@@ -77,6 +92,7 @@ export type PhotoAnalysis = {
   color: string | null;
   photoType: PhotoType;
   viewAngle: ViewAngle;
+  shotType: ShotType;
   editabilityScore: number;
   identityConfidence: number;
   motionState: MotionState;
@@ -103,9 +119,19 @@ export type PhotoQa = {
   customizationDiffs: string[];
   backgroundMatchScore: number;
   lightingMatchScore: number;
+  sceneConsistencyScore: number;
   artifactFlags: string[];
   decision: QaDecision;
   reason: string;
+};
+
+export type SceneAnchor = {
+  enhancedUrl: string;
+  originalUrl?: string | null;
+  background: string;
+  lighting: string;
+  analysis: PhotoAnalysis | null;
+  shotId?: string | null;
 };
 
 export type InputPhotoMeta = {
@@ -254,6 +280,73 @@ function normalizeViewAngle(value: unknown): ViewAngle {
     default:
       return "unknown";
   }
+}
+
+function normalizeShotType(value: unknown): ShotType {
+  const v = normalizeText(value)?.toLowerCase().replace(/['’]/g, "").replace(/[\s-]+/g, "_");
+  switch (v) {
+    case "front_3_4":
+    case "front_three_quarter":
+    case "front_three_quarter_angle":
+      return "front_3_4";
+    case "rear_3_4":
+    case "rear_three_quarter":
+    case "rear_three_quarter_angle":
+      return "rear_3_4";
+    case "front":
+      return "front";
+    case "rear":
+      return "rear";
+    case "passenger_side":
+    case "passengers_side":
+    case "passengerside":
+    case "right_side":
+      return "passenger_side";
+    case "driver_side":
+    case "drivers_side":
+    case "driverside":
+    case "left_side":
+      return "driver_side";
+    case "view_from_front_door":
+    case "from_front_door":
+    case "front_door_view":
+      return "view_from_front_door";
+    case "front_seats":
+    case "frontseat":
+    case "front_seat":
+      return "front_seats";
+    case "back_seats_from_front_side":
+    case "back_seats":
+    case "rear_seats_from_front_side":
+    case "rear_seats":
+      return "back_seats_from_front_side";
+    case "dashboard_mid_backseat":
+    case "dashboard_from_mid_backseat":
+    case "dashboard_backseat":
+      return "dashboard_mid_backseat";
+    case "dashboard_closeup":
+    case "dashboard_close_up":
+    case "dashboard_close":
+      return "dashboard_closeup";
+    case "trunk":
+      return "trunk";
+    default:
+      return "unknown";
+  }
+}
+
+function inferLegacyShotType(photoType: PhotoType, viewAngle: ViewAngle): ShotType {
+  if (photoType === "trunk") return "trunk";
+  if (photoType === "dashboard") return "dashboard_mid_backseat";
+  if (photoType === "seats") return "front_seats";
+  if (photoType === "interior") return "view_from_front_door";
+  if (photoType === "exterior") {
+    if (viewAngle === "front_three_quarter") return "front_3_4";
+    if (viewAngle === "rear_three_quarter") return "rear_3_4";
+    if (viewAngle === "front") return "front";
+    if (viewAngle === "rear") return "rear";
+  }
+  return "unknown";
 }
 
 export function normalizeTeslaModel(value: unknown): TeslaModel {
@@ -420,6 +513,10 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
       ? customFeatures.reduce((total, feature) => total + feature.confidence, 0) / customFeatures.length
       : 0;
 
+  const photoType = normalizePhotoType(record.photoType);
+  const viewAngle = normalizeViewAngle(record.viewAngle);
+  const shotType = normalizeShotType(record.shotType);
+
   return {
     brandFamily: inferBrandFamily(make, model),
     make,
@@ -427,8 +524,9 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
     modelLabel: formatTeslaModel(model),
     yearGuess: normalizeYear(record.yearGuess),
     color: normalizeText(record.color),
-    photoType: normalizePhotoType(record.photoType),
-    viewAngle: normalizeViewAngle(record.viewAngle),
+    photoType,
+    viewAngle,
+    shotType: shotType === "unknown" ? inferLegacyShotType(photoType, viewAngle) : shotType,
     editabilityScore: normalizeScore(record.editabilityScore, 0.5),
     identityConfidence: normalizeScore(record.identityConfidence, 0.5),
     motionState: normalizeMotionState(record.motionState),
@@ -469,6 +567,7 @@ export function normalizePhotoQa(raw: unknown): PhotoQa {
     customizationDiffs: normalizeIssueList(record.customizationDiffs),
     backgroundMatchScore: normalizeScore(record.backgroundMatchScore, 0),
     lightingMatchScore: normalizeScore(record.lightingMatchScore, 0.5),
+    sceneConsistencyScore: normalizeScore(record.sceneConsistencyScore, 1),
     artifactFlags: normalizeIssueList(record.artifactFlags),
     decision,
     reason: normalizeText(record.reason) ?? "QA failed",
@@ -479,6 +578,101 @@ export function getPrimaryPhotoAnalysis(analyses: Array<PhotoAnalysis | undefine
   return analyses
     .filter((analysis): analysis is PhotoAnalysis => Boolean(analysis))
     .sort((a, b) => b.identityConfidence - a.identityConfidence)[0] ?? null;
+}
+
+export function getCanonicalBatchAnalysis(analyses: Array<PhotoAnalysis | undefined>) {
+  const candidates = analyses.filter((analysis): analysis is PhotoAnalysis => Boolean(analysis));
+  if (!candidates.length) return null;
+
+  return (
+    [...candidates].sort((a, b) => {
+      const exteriorBonus = (analysis: PhotoAnalysis) => (analysis.photoType === "exterior" ? 1 : 0);
+      const modelBonus = (analysis: PhotoAnalysis) => (analysis.model !== "unknown" ? 1 : 0);
+      const shotBonus = (analysis: PhotoAnalysis) => (analysis.shotType !== "unknown" ? 1 : 0);
+      const featuresBonus = (analysis: PhotoAnalysis) => analysis.customFeatures.length;
+
+      return (
+        exteriorBonus(b) - exteriorBonus(a) ||
+        modelBonus(b) - modelBonus(a) ||
+        shotBonus(b) - shotBonus(a) ||
+        b.identityConfidence - a.identityConfidence ||
+        b.editabilityScore - a.editabilityScore ||
+        featuresBonus(b) - featuresBonus(a)
+      );
+    })[0] ?? null
+  );
+}
+
+function mergeFeatureLists(primary: CustomFeature[], secondary: CustomFeature[]) {
+  const merged = [...primary];
+  const seen = new Set(primary.map((feature) => `${feature.tag}:${feature.label.toLowerCase()}`));
+
+  for (const feature of secondary) {
+    const key = `${feature.tag}:${feature.label.toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(feature);
+  }
+
+  return merged;
+}
+
+function averageFeatureConfidence(features: CustomFeature[]) {
+  if (!features.length) return 0;
+  return features.reduce((total, feature) => total + feature.confidence, 0) / features.length;
+}
+
+export function mergePhotoWithCanonicalAnalysis(
+  analysis: PhotoAnalysis | null | undefined,
+  canonical: PhotoAnalysis | null | undefined
+) {
+  if (!analysis && !canonical) return null;
+  if (!analysis) return canonical ?? null;
+  if (!canonical) return analysis;
+
+  const customFeatures = mergeFeatureLists(analysis.customFeatures, canonical.customFeatures);
+  const make = canonical.make ?? analysis.make;
+  const model = canonical.model !== "unknown" ? canonical.model : analysis.model;
+  const yearGuess = canonical.yearGuess ?? analysis.yearGuess;
+  const color = canonical.color ?? analysis.color;
+  const carLabel = buildCarLabel(make, model, yearGuess, color);
+
+  return {
+    ...analysis,
+    brandFamily: canonical.brandFamily !== "unknown" ? canonical.brandFamily : analysis.brandFamily,
+    make,
+    model,
+    modelLabel: formatTeslaModel(model) ?? canonical.modelLabel ?? analysis.modelLabel,
+    yearGuess,
+    color,
+    shotType: analysis.shotType !== "unknown" ? analysis.shotType : canonical.shotType,
+    identityConfidence: Math.max(analysis.identityConfidence, Math.min(0.98, canonical.identityConfidence * 0.98)),
+    materialProfile: analysis.materialProfile ?? canonical.materialProfile,
+    wheelSpec: analysis.wheelSpec ?? canonical.wheelSpec,
+    accessorySummary: analysis.accessorySummary ?? canonical.accessorySummary,
+    customFeatures,
+    customFeatureConfidence: averageFeatureConfidence(customFeatures),
+    carLabel,
+  } satisfies PhotoAnalysis;
+}
+
+export function normalizeSceneAnchor(raw: unknown): SceneAnchor | null {
+  if (!raw || typeof raw !== "object") return null;
+  const record = raw as Record<string, unknown>;
+  const enhancedUrl = normalizeText(record.enhancedUrl);
+  const background = normalizeText(record.background);
+  const lighting = normalizeText(record.lighting);
+
+  if (!enhancedUrl || !background || !lighting) return null;
+
+  return {
+    enhancedUrl,
+    originalUrl: normalizeText(record.originalUrl),
+    background,
+    lighting,
+    analysis: record.analysis ? normalizePhotoAnalysis(record.analysis) : null,
+    shotId: normalizeText(record.shotId),
+  };
 }
 
 export function buildPreserveSummary(analysis?: PhotoAnalysis | null) {

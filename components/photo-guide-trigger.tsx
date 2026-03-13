@@ -4,29 +4,45 @@ import { useState, useEffect, useMemo } from "react";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-
 import { useMediaQuery } from "@/lib/use-media-query";
 import type { PhotoAnalysis } from "@/lib/photo-analysis";
+import { TURO_REQUIRED_SHOTS } from "@/lib/turo-shots";
 
 type GuidePhoto = { url: string; analysis?: PhotoAnalysis };
 
-const EXTERIOR_SHOTS = [
-  { id: "front_3_4", label: "Front 3/4 angle" },
-  { id: "rear_3_4", label: "Rear 3/4 angle" },
-  { id: "front", label: "Front" },
-  { id: "rear", label: "Rear" },
-  { id: "passengerside", label: "Passenger's side" },
-  { id: "driverside", label: "Driver's side" },
-] as const;
+const EXTERIOR_SHOTS = TURO_REQUIRED_SHOTS.filter((shot) => shot.group === "exterior");
+const INTERIOR_SHOTS = TURO_REQUIRED_SHOTS.filter((shot) => shot.group === "interior");
 
-const INTERIOR_SHOTS = [
-  { id: "fromfrontdoor", label: "View from front door" },
-  { id: "frontseats", label: "Front seats" },
-  { id: "backseats", label: "Back seats, from front side" },
-  { id: "dashboardbackseat", label: "Dashboard, from mid-backseat" },
-  { id: "dashboardcloseup", label: "Dashboard, close-up" },
-  { id: "trunk", label: "Trunk" },
-] as const;
+function matchesShotId(analysis: PhotoAnalysis, slotId: string) {
+  switch (slotId) {
+    case "front_3_4":
+      return analysis.shotType === "front_3_4" || (analysis.photoType === "exterior" && analysis.viewAngle === "front_three_quarter");
+    case "rear_3_4":
+      return analysis.shotType === "rear_3_4" || (analysis.photoType === "exterior" && analysis.viewAngle === "rear_three_quarter");
+    case "front":
+      return analysis.shotType === "front" || (analysis.photoType === "exterior" && analysis.viewAngle === "front");
+    case "rear":
+      return analysis.shotType === "rear" || (analysis.photoType === "exterior" && analysis.viewAngle === "rear");
+    case "passengerside":
+      return analysis.shotType === "passenger_side";
+    case "driverside":
+      return analysis.shotType === "driver_side";
+    case "fromfrontdoor":
+      return analysis.shotType === "view_from_front_door" || analysis.photoType === "interior";
+    case "frontseats":
+      return analysis.shotType === "front_seats";
+    case "backseats":
+      return analysis.shotType === "back_seats_from_front_side";
+    case "dashboardbackseat":
+      return analysis.shotType === "dashboard_mid_backseat";
+    case "dashboardcloseup":
+      return analysis.shotType === "dashboard_closeup";
+    case "trunk":
+      return analysis.shotType === "trunk" || analysis.photoType === "trunk";
+    default:
+      return false;
+  }
+}
 
 function assignPhotosToSlots(
   photos: GuidePhoto[],
@@ -82,23 +98,15 @@ function fillEmptySlotsWithRemainingPhotos(
   return { exterior: ext, interior: int };
 }
 
-const EXTERIOR_MATCHES = [
-  { id: "front_3_4", match: (a: PhotoAnalysis) => a.viewAngle === "front_three_quarter" && a.photoType === "exterior" },
-  { id: "rear_3_4", match: (a: PhotoAnalysis) => a.viewAngle === "rear_three_quarter" && a.photoType === "exterior" },
-  { id: "front", match: (a: PhotoAnalysis) => a.viewAngle === "front" && a.photoType === "exterior" },
-  { id: "rear", match: (a: PhotoAnalysis) => a.viewAngle === "rear" && a.photoType === "exterior" },
-  { id: "passengerside", match: (a: PhotoAnalysis) => a.viewAngle === "side" && a.photoType === "exterior" },
-  { id: "driverside", match: (a: PhotoAnalysis) => a.viewAngle === "side" && a.photoType === "exterior" },
-];
+const EXTERIOR_MATCHES = EXTERIOR_SHOTS.map((shot) => ({
+  id: shot.id,
+  match: (analysis: PhotoAnalysis) => matchesShotId(analysis, shot.id),
+}));
 
-const INTERIOR_MATCHES = [
-  { id: "fromfrontdoor", match: (a: PhotoAnalysis) => a.photoType === "interior" },
-  { id: "frontseats", match: (a: PhotoAnalysis) => a.photoType === "seats" },
-  { id: "backseats", match: (a: PhotoAnalysis) => a.photoType === "seats" },
-  { id: "dashboardbackseat", match: (a: PhotoAnalysis) => a.photoType === "dashboard" },
-  { id: "dashboardcloseup", match: (a: PhotoAnalysis) => a.photoType === "dashboard" },
-  { id: "trunk", match: (a: PhotoAnalysis) => a.photoType === "trunk" },
-];
+const INTERIOR_MATCHES = INTERIOR_SHOTS.map((shot) => ({
+  id: shot.id,
+  match: (analysis: PhotoAnalysis) => matchesShotId(analysis, shot.id),
+}));
 
 function GuideContent({ photos }: { photos: GuidePhoto[] }) {
   const { exteriorUrls, interiorUrls } = useMemo(() => {

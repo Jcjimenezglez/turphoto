@@ -30,6 +30,8 @@ export const TURO_REQUIRED_SHOTS: TuroShot[] = [
   { id: "hero1", label: "Extra 1", group: "extras" },
   { id: "hero2", label: "Extra 2", group: "extras" },
   { id: "hero3", label: "Extra 3", group: "extras" },
+  { id: "hero4", label: "Extra 4", group: "extras" },
+  { id: "hero5", label: "Extra 5", group: "extras" },
 ];
 
 // Turo lighting: "shooting at sunrise, sunset, or total shade"

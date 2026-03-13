@@ -8,7 +8,9 @@ import {
 } from "@/lib/output-qa";
 import {
   deriveInputQualityAssessment,
+  mergePhotoWithCanonicalAnalysis,
   normalizePhotoAnalysis,
+  normalizeSceneAnchor,
   type InputPhotoMeta,
 } from "@/lib/photo-analysis";
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
@@ -18,10 +20,12 @@ export async function POST(req: Request) {
     const { userId } = await auth();
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const { originalUrl, enhancedUrl, analysis, background, lighting, inputMeta } = (await req.json()) as {
+    const { originalUrl, enhancedUrl, analysis, canonicalAnalysis, sceneAnchor, background, lighting, inputMeta } = (await req.json()) as {
       originalUrl?: string;
       enhancedUrl?: string;
       analysis?: unknown;
+      canonicalAnalysis?: unknown;
+      sceneAnchor?: unknown;
       background?: string;
       lighting?: string;
       inputMeta?: InputPhotoMeta;
@@ -32,14 +36,19 @@ export async function POST(req: Request) {
     }
 
     const parsedAnalysis = analysis ? normalizePhotoAnalysis(analysis) : null;
-    const policy = getTeslaEditPolicy(parsedAnalysis);
-    const inputQuality = deriveInputQualityAssessment(parsedAnalysis, inputMeta);
+    const parsedCanonicalAnalysis = canonicalAnalysis ? normalizePhotoAnalysis(canonicalAnalysis) : null;
+    const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
+    const parsedSceneAnchor = normalizeSceneAnchor(sceneAnchor);
+    const policy = getTeslaEditPolicy(mergedAnalysis);
+    const inputQuality = deriveInputQualityAssessment(mergedAnalysis, inputMeta);
     const qa = await runPhotoQa({
       originalUrl,
       enhancedUrl,
       analysis: parsedAnalysis,
+      canonicalAnalysis: parsedCanonicalAnalysis,
       background: policy.allowBackgroundSwap ? (background ?? "miami_beach") : "none",
       lighting: lighting ?? "sunset",
+      sceneAnchor: parsedSceneAnchor,
     });
     const outputQuality = deriveOutputQualityAssessment({
       qa,
@@ -48,9 +57,9 @@ export async function POST(req: Request) {
       allowBackgroundSwap: policy.allowBackgroundSwap,
     });
     const betterThanInput = outputQuality.score > inputQuality.score;
-    const finalQaBlockReason = getFinalQaBlockReason({ qa, analysis: parsedAnalysis });
+    const finalQaBlockReason = getFinalQaBlockReason({ qa, analysis: mergedAnalysis });
 
-    if (qa.decision === "fail" || (finalQaBlockReason && qa.decision !== "retry")) {
+    if (qa.decision === "fail" || qa.decision === "retry" || (finalQaBlockReason && qa.decision !== "retry")) {
       return NextResponse.json(
         {
           error: `${qa.reason}${finalQaBlockReason ? ` ${finalQaBlockReason}` : ""}`.trim(),
