@@ -1,7 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { fal } from "@fal-ai/client";
-import { buildEnhancePrompt } from "@/lib/turo-enhance";
+import { buildEnhancePrompt, normalizeLightingPresetId } from "@/lib/turo-enhance";
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
 import {
   deriveInputQualityAssessment,
@@ -134,7 +134,7 @@ export async function POST(req: Request) {
     const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
     const parsedSceneAnchor = normalizeSceneAnchor(sceneAnchor);
     const editBackground = background ?? "miami_beach";
-    const editLighting = lighting ?? "sunset";
+    const editLighting = normalizeLightingPresetId(lighting ?? "sunset");
     const policy = getTeslaEditPolicy(mergedAnalysis);
     const inputQuality = deriveInputQualityAssessment(mergedAnalysis, inputMeta);
     const falImageUrl = await resolveFalImageUrl(imageUrl);

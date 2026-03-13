@@ -100,7 +100,7 @@ export function HistoryListView() {
     <div className="flex flex-1 flex-col min-h-0">
       <div className="px-4 py-3 sm:px-6 border-b border-border/60 shrink-0">
         <p className="text-sm text-foreground">
-          Your improved photos for Turo from the last {HISTORY_RETENTION_DAYS} days.
+          Your improved photos from the last {HISTORY_RETENTION_DAYS} days.
         </p>
       </div>
       <div className="flex-1 overflow-y-auto scrollbar-hide min-h-0">

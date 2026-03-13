@@ -31,7 +31,7 @@ export function BottomNav() {
 
   return (
     <nav
-      className="flex shrink-0 items-center justify-around h-16 px-4 pb-[env(safe-area-inset-bottom)] bg-background border-t border-border"
+      className="relative z-50 flex shrink-0 items-center justify-around h-16 px-4 pb-[env(safe-area-inset-bottom)] bg-background border-t border-border"
       aria-label="Main navigation"
     >
       <Link

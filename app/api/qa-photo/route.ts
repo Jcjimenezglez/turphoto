@@ -6,6 +6,7 @@ import {
   getImprovementBlock,
   runPhotoQa,
 } from "@/lib/output-qa";
+import { normalizeLightingPresetId } from "@/lib/turo-enhance";
 import {
   deriveInputQualityAssessment,
   mergePhotoWithCanonicalAnalysis,
@@ -41,19 +42,20 @@ export async function POST(req: Request) {
     const parsedSceneAnchor = normalizeSceneAnchor(sceneAnchor);
     const policy = getTeslaEditPolicy(mergedAnalysis);
     const inputQuality = deriveInputQualityAssessment(mergedAnalysis, inputMeta);
+    const normalizedLighting = normalizeLightingPresetId(lighting ?? "sunset");
     const qa = await runPhotoQa({
       originalUrl,
       enhancedUrl,
       analysis: parsedAnalysis,
       canonicalAnalysis: parsedCanonicalAnalysis,
       background: policy.allowBackgroundSwap ? (background ?? "miami_beach") : "none",
-      lighting: lighting ?? "sunset",
+      lighting: normalizedLighting,
       sceneAnchor: parsedSceneAnchor,
     });
     const outputQuality = deriveOutputQualityAssessment({
       qa,
       requestedBackground: background ?? "miami_beach",
-      requestedLighting: lighting ?? "sunset",
+      requestedLighting: normalizedLighting,
       allowBackgroundSwap: policy.allowBackgroundSwap,
     });
     const betterThanInput = outputQuality.score > inputQuality.score;

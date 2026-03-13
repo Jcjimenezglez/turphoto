@@ -19,6 +19,9 @@ import {
   type InputQualityAssessment,
   getPrimaryPhotoAnalysis,
   mergePhotoWithCanonicalAnalysis,
+  normalizePhotoAnalysis,
+  normalizePhotoQa,
+  normalizeSceneAnchor,
   type PhotoAnalysis,
   type PhotoQa,
   type SceneAnchor,
@@ -54,6 +57,7 @@ const GENERIC_GENERATION_ERROR =
   "We couldn't process this photo right now. Please try again.";
 const GENERIC_INPUT_ERROR =
   "We couldn't process this photo. Try a different image or try again.";
+const ACTIVE_CREATE_SET_ID_KEY = "turphoto-active-create-set-id";
 const TURO_SHOTS = [
   "front_3_4",
   "rear_3_4",
@@ -86,6 +90,7 @@ import {
 } from "@/components/create-wizard";
 import { PhotoGuideTrigger } from "@/components/photo-guide-trigger";
 import { ResultsSection } from "@/components/results-section";
+import { HomeGallery } from "@/components/home-gallery";
 
 type UploadedPhoto = {
   url: string;
@@ -118,6 +123,66 @@ type ManualIdentityPromptState = {
   make: string;
   model: VehicleModel;
 };
+
+type ResolvedSessionScene = {
+  background: string | null;
+  lighting: string | null;
+  source: "manual" | "anchor" | "fallback";
+  sourcePhotoUrl?: string | null;
+  locked: boolean;
+};
+
+type PersistedPhotoEntry = {
+  original_url?: string | null;
+  enhanced_url?: string | null;
+  shot_id?: string | null;
+  width?: number | null;
+  height?: number | null;
+  warnings?: string[] | null;
+  analysis?: unknown;
+  qa?: unknown;
+  policy?: EditPolicy | null;
+  input_quality?: InputQualityAssessment | null;
+  output_quality?: OutputQualityAssessment | null;
+  better_than_input?: boolean | null;
+  fal_request_id?: string | null;
+  fal_status?: string | null;
+  error?: string | null;
+  status?: string | null;
+  set_context?: {
+    scene_anchor?: unknown;
+    resolved_scene?: Partial<ResolvedSessionScene> | null;
+  } | null;
+};
+
+type PersistedPhotoSet = {
+  id: string;
+  title?: string | null;
+  status?: string | null;
+  background_preset?: string | null;
+  original_urls: string[];
+  enhanced_urls?: string[] | null;
+  photos_json?: PersistedPhotoEntry[] | null;
+};
+
+function getStoredActiveCreateSetId() {
+  if (typeof window === "undefined") return null;
+  try {
+    return localStorage.getItem(ACTIVE_CREATE_SET_ID_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function setStoredActiveCreateSetId(id: string | null) {
+  if (typeof window === "undefined") return;
+  try {
+    if (id) localStorage.setItem(ACTIVE_CREATE_SET_ID_KEY, id);
+    else localStorage.removeItem(ACTIVE_CREATE_SET_ID_KEY);
+  } catch {
+    // ignore localStorage issues
+  }
+}
 
 async function readJsonResponse<T>(res: Response): Promise<T> {
   const text = await res.text();
@@ -243,8 +308,11 @@ export function CarPhotoUpload() {
   const qaRunningRef = useRef(new Set<string>());
   const processingSessionRef = useRef(0);
   const sceneAnchorRef = useRef<SceneAnchor | null>(null);
+  const resolvedSessionSceneRef = useRef<ResolvedSessionScene | null>(null);
+  const didHydrateActiveCreateSessionRef = useRef(false);
   const [processingIndices, setProcessingIndices] = useState<number[]>([]);
   const [processingStartTime, setProcessingStartTime] = useState<number | null>(null);
+  const [resolvedSessionSceneState, setResolvedSessionSceneState] = useState<ResolvedSessionScene | null>(null);
 
   useEffect(() => {
     photosRef.current = [];
@@ -253,6 +321,7 @@ export function CarPhotoUpload() {
     qaRunningRef.current.clear();
     processingSessionRef.current = 0;
     sceneAnchorRef.current = null;
+    resolvedSessionSceneRef.current = null;
     setPhotos([]);
     setView("home");
     setDetectingCar(false);
@@ -268,6 +337,108 @@ export function CarPhotoUpload() {
     setSelectedPhotoIndex(null);
     setProcessingIndices([]);
     setProcessingStartTime(null);
+    setResolvedSessionSceneState(null);
+    let cancelled = false;
+    const restoreActiveCreateSession = async () => {
+      const storedSetId = getStoredActiveCreateSetId();
+      if (!storedSetId) {
+        didHydrateActiveCreateSessionRef.current = true;
+        return;
+      }
+      try {
+        const res = await fetch(`/api/photo-sets/${storedSetId}`, { cache: "no-store" });
+        if (!res.ok) {
+          setStoredActiveCreateSetId(null);
+          return;
+        }
+        const data = (await res.json()) as { set?: PersistedPhotoSet };
+        const set = data.set;
+        if (!set) {
+          setStoredActiveCreateSetId(null);
+          return;
+        }
+        const entries = set.photos_json ?? [];
+        const restoredPhotos: UploadedPhoto[] = set.original_urls.map((originalUrl, index) => {
+          const entry = entries[index];
+          const falStatus = entry?.fal_status ?? undefined;
+          const enhancedUrl = entry?.enhanced_url ?? set.enhanced_urls?.[index] ?? undefined;
+          const pending =
+            Boolean(entry?.fal_request_id) &&
+            falStatus !== "COMPLETED" &&
+            falStatus !== "ERROR" &&
+            !enhancedUrl;
+          const qaPending = Boolean(enhancedUrl) && !entry?.qa && entry?.status === "processing";
+          return {
+            url: entry?.original_url ?? originalUrl,
+            enhanced: enhancedUrl,
+            pending,
+            queued: entry?.status === "queued",
+            qaPending,
+            shotId: entry?.shot_id ?? TURO_SHOTS[Math.min(index, TURO_SHOTS.length - 1)],
+            width: entry?.width ?? undefined,
+            height: entry?.height ?? undefined,
+            warnings: entry?.warnings ?? undefined,
+            analysis: entry?.analysis ? normalizePhotoAnalysis(entry.analysis) : undefined,
+            qa: entry?.qa ? normalizePhotoQa(entry.qa) : undefined,
+            inputQuality: entry?.input_quality ?? undefined,
+            outputQuality: entry?.output_quality ?? undefined,
+            policy: entry?.policy ?? undefined,
+            betterThanInput:
+              typeof entry?.better_than_input === "boolean" ? entry.better_than_input : undefined,
+            falRequestId: entry?.fal_request_id ?? undefined,
+            falStatus,
+            error: entry?.error ?? undefined,
+          };
+        });
+        const hasActiveWork =
+          set.status === "processing" ||
+          restoredPhotos.some((photo) => photo.pending || photo.queued || photo.qaPending);
+        if (!hasActiveWork) {
+          setStoredActiveCreateSetId(null);
+          return;
+        }
+        if (cancelled) return;
+        activeSetIdRef.current = set.id;
+        photosRef.current = restoredPhotos;
+        setPhotos(restoredPhotos);
+        setCustomSessionTitle(set.title ?? null);
+        sceneAnchorRef.current = normalizeSceneAnchor(
+          entries.find((entry) => entry?.set_context?.scene_anchor)?.set_context?.scene_anchor
+        );
+        const restoredResolvedScene =
+          entries.find((entry) => entry?.set_context?.resolved_scene)?.set_context?.resolved_scene ?? null;
+        if (restoredResolvedScene?.background && restoredResolvedScene?.lighting) {
+          const nextResolvedScene: ResolvedSessionScene = {
+            background: restoredResolvedScene.background,
+            lighting: restoredResolvedScene.lighting,
+            source: restoredResolvedScene.source ?? "anchor",
+            sourcePhotoUrl: restoredResolvedScene.sourcePhotoUrl ?? null,
+            locked: Boolean(restoredResolvedScene.locked ?? true),
+          };
+          resolvedSessionSceneRef.current = nextResolvedScene;
+          setResolvedSessionSceneState(nextResolvedScene);
+        }
+        setProcessingIndices(
+          restoredPhotos
+            .map((photo, index) => ({ photo, index }))
+            .filter(({ photo }) => photo.pending || photo.queued || photo.qaPending)
+            .map(({ index }) => index)
+        );
+        setProcessingStartTime(Date.now());
+        const hasEnhanced = restoredPhotos.some((photo) => photo.enhanced);
+        const hasProcessing = restoredPhotos.some((photo) => photo.pending || photo.queued || photo.qaPending);
+        setProcessing(hasProcessing);
+        setView(hasEnhanced ? "results" : hasProcessing ? "loading" : "edition");
+      } catch {
+        setStoredActiveCreateSetId(null);
+      } finally {
+        didHydrateActiveCreateSessionRef.current = true;
+      }
+    };
+    void restoreActiveCreateSession();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -275,8 +446,11 @@ export function CarPhotoUpload() {
   }, [photos]);
 
   useEffect(() => {
-    if (photos.length === 0) {
+    if (didHydrateActiveCreateSessionRef.current && photos.length === 0) {
       sceneAnchorRef.current = null;
+      resolvedSessionSceneRef.current = null;
+      setResolvedSessionSceneState(null);
+      setStoredActiveCreateSetId(null);
     }
   }, [photos.length]);
 
@@ -362,20 +536,63 @@ export function CarPhotoUpload() {
     },
     [canonicalBatchAnalysis]
   );
+  const setResolvedSessionScene = useCallback((scene: ResolvedSessionScene | null) => {
+    resolvedSessionSceneRef.current = scene;
+    setResolvedSessionSceneState(scene);
+  }, []);
+  const buildResolvedSessionScene = useCallback(
+    (partial?: Partial<ResolvedSessionScene> & Pick<ResolvedSessionScene, "source">) => {
+      const current = resolvedSessionSceneRef.current;
+      const nextBackground = background === "auto" ? partial?.background ?? current?.background ?? null : background;
+      const nextLighting = lighting === "auto" ? partial?.lighting ?? current?.lighting ?? null : lighting;
+      const locked = Boolean(nextBackground) && Boolean(nextLighting);
+      return {
+        background: nextBackground,
+        lighting: nextLighting,
+        source: partial?.source ?? current?.source ?? "fallback",
+        sourcePhotoUrl: partial?.sourcePhotoUrl ?? current?.sourcePhotoUrl ?? null,
+        locked,
+      } satisfies ResolvedSessionScene;
+    },
+    [background, lighting]
+  );
+  const hasLockedSessionScene = useCallback(() => {
+    const scene = buildResolvedSessionScene({ source: resolvedSessionSceneRef.current?.source ?? "fallback" });
+    return scene.locked;
+  }, [buildResolvedSessionScene]);
+  const lockSessionSceneFromAnalysis = useCallback(
+    (
+      analysis: PhotoAnalysis | null | undefined,
+      source: ResolvedSessionScene["source"],
+      sourcePhotoUrl?: string | null
+    ) => {
+      setResolvedSessionScene(
+        buildResolvedSessionScene({
+          background: background === "auto" ? pickBestLocation(analysis) : undefined,
+          lighting: lighting === "auto" ? pickBestLighting(analysis) : undefined,
+          source,
+          sourcePhotoUrl: sourcePhotoUrl ?? null,
+        })
+      );
+    },
+    [background, buildResolvedSessionScene, lighting, setResolvedSessionScene]
+  );
   const resolveBackgroundForPhoto = useCallback(
     (photo: UploadedPhoto, analysis?: PhotoAnalysis | null) => {
+      const resolvedScene = resolvedSessionSceneRef.current;
+      if (background !== "auto") return background;
+      if (resolvedScene?.background) return resolvedScene.background;
       const resolvedAnalysis = analysis ?? resolvePhotoAnalysis(photo);
-      const anchor = sceneAnchorRef.current;
-      if (anchor && resolvedAnalysis?.photoType === "exterior") return anchor.background;
       return background === "auto" ? pickBestLocation(resolvedAnalysis) : background;
     },
     [background, resolvePhotoAnalysis]
   );
   const resolveLightingForPhoto = useCallback(
     (photo: UploadedPhoto, analysis?: PhotoAnalysis | null) => {
+      const resolvedScene = resolvedSessionSceneRef.current;
+      if (lighting !== "auto") return lighting;
+      if (resolvedScene?.lighting) return resolvedScene.lighting;
       const resolvedAnalysis = analysis ?? resolvePhotoAnalysis(photo);
-      const anchor = sceneAnchorRef.current;
-      if (anchor && resolvedAnalysis?.photoType === "exterior") return anchor.lighting;
       return lighting === "auto" ? pickBestLighting(resolvedAnalysis) : lighting;
     },
     [lighting, resolvePhotoAnalysis]
@@ -514,6 +731,7 @@ export function CarPhotoUpload() {
         type: "edition",
         title: displayTitle,
         onClose: () => {
+          setStoredActiveCreateSetId(null);
           setCustomSessionTitle(null);
           setPhotos([]);
           setView("home");
@@ -539,6 +757,7 @@ export function CarPhotoUpload() {
           if (items.length > 0 && items.some((p) => p.enhanced)) {
             void persistFnRef.current(items, `Session ${new Date().toLocaleDateString()}`);
           }
+          setStoredActiveCreateSetId(null);
           setCustomSessionTitle(null);
           setView("home");
           setPhotos([]);
@@ -770,6 +989,7 @@ export function CarPhotoUpload() {
         set_context: {
           canonical_analysis: canonicalBatchAnalysis,
           scene_anchor: sceneAnchorRef.current,
+          resolved_scene: resolvedSessionSceneRef.current,
         },
       })),
     [canonicalBatchAnalysis, derivePhotoStatus, resolveBackgroundForPhoto, resolveLightingForPhoto, resolvePhotoAnalysis]
@@ -777,13 +997,14 @@ export function CarPhotoUpload() {
 
   const persistPhotoSet = useCallback(
     async (items: UploadedPhoto[], title?: string) => {
+      const nextStatus = deriveSetStatus(items);
       const payload = {
         title: title ?? `Session ${new Date().toLocaleDateString()}`,
         original_urls: items.map((photo) => photo.url),
         enhanced_urls: items.filter((photo) => photo.enhanced).map((photo) => photo.enhanced!),
         background_preset: background,
         photos_json: buildPhotosJson(items),
-        status: deriveSetStatus(items),
+        status: nextStatus,
       };
 
       if (activeSetIdRef.current) {
@@ -793,6 +1014,7 @@ export function CarPhotoUpload() {
           body: JSON.stringify(payload),
         });
         if (!res.ok) throw new Error("Failed to update session");
+        setStoredActiveCreateSetId(items.length > 0 ? activeSetIdRef.current : null);
         return activeSetIdRef.current;
       }
 
@@ -804,6 +1026,7 @@ export function CarPhotoUpload() {
       const data = await readJsonResponse<{ error?: string; set?: { id?: string } }>(res);
       if (!res.ok || !data.set?.id) throw new Error(data.error || "Failed to create session");
       activeSetIdRef.current = data.set.id;
+      setStoredActiveCreateSetId(items.length > 0 || nextStatus === "processing" ? data.set.id : null);
       return data.set.id;
     },
     [background, buildPhotosJson, deriveSetStatus]
@@ -927,6 +1150,35 @@ export function CarPhotoUpload() {
   const hasAnyEnhanced = photos.some((p) => p.enhanced);
   const remainingToProcess = getPhotosToProcess(photos).length;
   const allDone = photos.length > 0 && remainingToProcess === 0;
+  const getEffectiveSessionScene = useCallback(() => {
+    if (resolvedSessionSceneState?.background && resolvedSessionSceneState?.lighting) {
+      return resolvedSessionSceneState;
+    }
+    const firstExterior =
+      photos.find((photo) => resolvePhotoAnalysis(photo)?.photoType === "exterior") ??
+      photos[0] ??
+      null;
+    if (!firstExterior) return null;
+    const resolvedAnalysis = resolvePhotoAnalysis(firstExterior);
+    return buildResolvedSessionScene({
+      background: background === "auto" ? pickBestLocation(resolvedAnalysis) : undefined,
+      lighting: lighting === "auto" ? pickBestLighting(resolvedAnalysis) : undefined,
+      source: "fallback",
+      sourcePhotoUrl: firstExterior.url,
+    });
+  }, [
+    background,
+    buildResolvedSessionScene,
+    lighting,
+    photos,
+    resolvePhotoAnalysis,
+    resolvedSessionSceneState,
+  ]);
+  const effectiveSessionScene = getEffectiveSessionScene();
+  const resolvedSessionBackground =
+    background === "auto" ? (effectiveSessionScene?.background ?? null) : background;
+  const resolvedSessionLighting =
+    lighting === "auto" ? (effectiveSessionScene?.lighting ?? null) : lighting;
 
   // Show results as soon as the first image is ready.
   useEffect(() => {
@@ -1257,17 +1509,27 @@ export function CarPhotoUpload() {
       if (qa && (qa.decision === "retry" || qa.decision === "fail")) return false;
       if (qa && qa.sameVehicleScore < 0.94) return false;
 
+      const anchorBackground = resolveBackgroundForPhoto(photo, resolvedAnalysis);
+      const anchorLighting = resolveLightingForPhoto(photo, resolvedAnalysis);
       sceneAnchorRef.current = {
         enhancedUrl,
         originalUrl: photo.url,
-        background: resolveBackgroundForPhoto(photo, resolvedAnalysis),
-        lighting: resolveLightingForPhoto(photo, resolvedAnalysis),
+        background: anchorBackground,
+        lighting: anchorLighting,
         analysis: resolvedAnalysis,
         shotId: photo.shotId,
       };
+      setResolvedSessionScene(
+        buildResolvedSessionScene({
+          background: anchorBackground,
+          lighting: anchorLighting,
+          source: "anchor",
+          sourcePhotoUrl: photo.url,
+        })
+      );
       return true;
     },
-    [resolveBackgroundForPhoto, resolveLightingForPhoto, resolvePhotoAnalysis]
+    [buildResolvedSessionScene, resolveBackgroundForPhoto, resolveLightingForPhoto, resolvePhotoAnalysis, setResolvedSessionScene]
   );
 
   const runQaForPhoto = useCallback(
@@ -1338,11 +1600,26 @@ export function CarPhotoUpload() {
       setProcessing(true);
       return;
     }
-
-    const nextIndex = snapshot.findIndex((photo) => photo.queued && !photo.pending && !photo.falRequestId);
-    if (nextIndex === -1) {
+    const queuedCandidates = snapshot
+      .map((photo, index) => ({ photo, index }))
+      .filter(({ photo }) => photo.queued && !photo.pending && !photo.falRequestId);
+    if (!queuedCandidates.length) {
       setProcessing(snapshot.some((photo) => photo.pending || photo.queued));
       return;
+    }
+    const waitingForSessionScene =
+      (background === "auto" || lighting === "auto") &&
+      !hasLockedSessionScene() &&
+      snapshot.some((photo) => photo.qaPending);
+    if (waitingForSessionScene) {
+      setProcessing(true);
+      return;
+    }
+    let nextIndex = queuedCandidates[0]!.index;
+    if ((background === "auto" || lighting === "auto") && !hasLockedSessionScene()) {
+      nextIndex =
+        queuedCandidates.find(({ photo }) => resolvePhotoAnalysis(photo)?.photoType === "exterior")?.index ??
+        queuedCandidates[0]!.index;
     }
 
     setProcessing(true);
@@ -1394,7 +1671,16 @@ export function CarPhotoUpload() {
       void queuePhotoSetPersist(failedPhotos);
       setError(userMessage);
     }
-  }, [cancelFalJobs, queuePhotoSetPersist, submitEnhanceJob, updatePhotoAt]);
+  }, [
+    background,
+    cancelFalJobs,
+    hasLockedSessionScene,
+    lighting,
+    queuePhotoSetPersist,
+    resolvePhotoAnalysis,
+    submitEnhanceJob,
+    updatePhotoAt,
+  ]);
 
   useEffect(() => {
     const hasQueueCapacity =
@@ -1489,6 +1775,16 @@ export function CarPhotoUpload() {
     };
   }, [photos, pollEnhanceJob, queuePhotoSetPersist, runQaForPhoto, updatePhotoAt]);
 
+  useEffect(() => {
+    const qaJobs = photos
+      .map((photo, index) => ({ photo, index }))
+      .filter(({ photo }) => photo.qaPending && photo.enhanced);
+    if (!qaJobs.length) return;
+    for (const { photo, index } of qaJobs) {
+      void runQaForPhoto(index, photo.enhanced!);
+    }
+  }, [photos, runQaForPhoto]);
+
   const processOne = async (i: number) => {
     const current = photosRef.current[i];
     if (
@@ -1542,6 +1838,24 @@ export function CarPhotoUpload() {
     setProcessingStartTime(Date.now());
     setProcessing(true);
     setView("loading");
+    sceneAnchorRef.current = null;
+    const firstExterior = toProcess.find((item) => resolvePhotoAnalysis(item.photo)?.photoType === "exterior");
+    if (background === "auto" || lighting === "auto") {
+      lockSessionSceneFromAnalysis(
+        canonicalBatchAnalysis ??
+          resolvePhotoAnalysis(firstExterior?.photo ?? toProcess[0]!.photo),
+        "fallback",
+        (firstExterior?.photo ?? toProcess[0]!.photo).url
+      );
+    } else {
+      setResolvedSessionScene({
+        background,
+        lighting,
+        source: "manual",
+        sourcePhotoUrl: null,
+        locked: true,
+      });
+    }
 
     const queuedSet = replacePhotos(
       photosRef.current.map((photo, index) =>
@@ -1590,6 +1904,7 @@ export function CarPhotoUpload() {
         photosRef.current.map((photo) => ({ ...photo, queued: false })),
         `Session ${new Date().toLocaleDateString()}`
       );
+      setStoredActiveCreateSetId(null);
       router.push("/history");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to save");
@@ -1702,11 +2017,7 @@ export function CarPhotoUpload() {
 
         {view === "home" ? (
           <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide px-3 py-4 sm:px-4 sm:py-6">
-            <div className="flex min-h-[50vh] flex-col items-center justify-center px-6">
-              <p className="text-center text-muted-foreground text-sm">
-                Use <strong className="text-foreground">Add Photo</strong> below to select images
-              </p>
-            </div>
+            <HomeGallery />
           </div>
         ) : view === "edition" ? (
           <>
@@ -1934,14 +2245,15 @@ export function CarPhotoUpload() {
                 onDownload={downloadAll}
                 downloading={downloading}
                 locationLabel={
-                  background === "auto"
-                    ? (TURO_BACKGROUND_OPTIONS.find((o) => o.id === pickBestLocation(canonicalBatchAnalysis ?? primaryAnalysis))?.label ?? "Miami Beach")
-                    : (TURO_BACKGROUND_OPTIONS.find((o) => o.id === background)?.label ?? background)
+                  resolvedSessionBackground
+                    ? (TURO_BACKGROUND_OPTIONS.find((o) => o.id === resolvedSessionBackground)?.label ??
+                      resolvedSessionBackground)
+                    : "Pick for me"
                 }
                 lightingLabel={
-                  lighting === "auto"
-                    ? getLightingDisplayLabel(pickBestLighting(canonicalBatchAnalysis ?? primaryAnalysis))
-                    : getLightingDisplayLabel(lighting)
+                  resolvedSessionLighting
+                    ? getLightingDisplayLabel(resolvedSessionLighting)
+                    : "Pick for me"
                 }
                 hideDownloadButton
               />

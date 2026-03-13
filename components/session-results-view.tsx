@@ -55,6 +55,10 @@ type PhotoSet = {
         color?: string | null;
         carLabel?: string | null;
       } | null;
+      resolved_scene?: {
+        background?: string | null;
+        lighting?: string | null;
+      } | null;
     } | null;
   }>;
 };
@@ -103,8 +107,9 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
       : undefined,
   }));
 
-  const resolvedBackground = set.photos_json?.[0]?.inputs?.background;
-  const lightingId = set.photos_json?.[0]?.inputs?.lighting;
+  const resolvedScene = set.photos_json?.find((photo) => photo.set_context?.resolved_scene)?.set_context?.resolved_scene;
+  const resolvedBackground = resolvedScene?.background ?? set.photos_json?.[0]?.inputs?.background;
+  const lightingId = resolvedScene?.lighting ?? set.photos_json?.[0]?.inputs?.lighting;
   const locationLabel = getLocationLabel(set.background_preset, resolvedBackground);
   const lightingLabel = getLightingDisplayLabel(lightingId);
 

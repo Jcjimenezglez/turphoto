@@ -37,7 +37,7 @@ export async function GET(
 
     const { data: set, error } = await supabase
       .from("photo_sets")
-      .select("id, title, original_urls, enhanced_urls, background_preset, photos_json, created_at")
+      .select("id, title, original_urls, enhanced_urls, background_preset, photos_json, status, created_at")
       .eq("id", id)
       .eq("user_id", user.id)
       .single();
@@ -100,7 +100,8 @@ export async function PATCH(
         .single());
       if (!error) break;
       if (error && isMissingPhotosJsonColumn(error) && "photos_json" in updates) {
-        const { photos_json: _photosJson, ...legacyUpdates } = updates;
+        const legacyUpdates = { ...updates };
+        delete legacyUpdates.photos_json;
         ({ data, error } = await supabase
           .from("photo_sets")
           .update(legacyUpdates)

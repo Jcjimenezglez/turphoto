@@ -46,6 +46,14 @@ function buildLocationSeed(analysis?: Partial<PhotoAnalysis> | null) {
     .join("|");
 }
 
+export function normalizeLightingPresetId(lightingId: string | null | undefined) {
+  if (!lightingId) return "sunset";
+  if (lightingId === "golden_hour" || lightingId === "blue_hour" || lightingId === "night") {
+    return "sunset";
+  }
+  return lightingId;
+}
+
 /** Pick best location per Turo: interiors → studio, exteriors → varied Miami scenes. */
 export function pickBestLocation(analysis?: Partial<PhotoAnalysis> | null): string {
   if (!analysis) return "south_beach";
@@ -116,7 +124,7 @@ export function pickBestLocation(analysis?: Partial<PhotoAnalysis> | null): stri
 export function pickBestLighting(
   analysis?: Partial<PhotoAnalysis> | null
 ): string {
-  if (!analysis) return "golden_hour";
+  if (!analysis) return "sunset";
 
   const photoType = (analysis.photoType ?? "").toLowerCase();
   const isInterior = ["interior", "dashboard", "trunk", "seats"].includes(photoType);
@@ -144,14 +152,14 @@ export function pickBestLighting(
     .toLowerCase();
 
   if (analysis.motionState === "moving" || /city|skyline|urban|downtown/i.test(cues)) {
-    return pickStableOption(["daytime", "blue_hour", "golden_hour"], seed, "daytime");
+    return pickStableOption(["daytime", "sunset"], seed, "daytime");
   }
 
   if (/black|dark|grey|gray|silver|stainless/i.test(cues)) {
-    return pickStableOption(["daytime", "golden_hour", "blue_hour"], seed, "daytime");
+    return pickStableOption(["daytime", "sunset"], seed, "daytime");
   }
 
-  return pickStableOption(["golden_hour", "daytime", "dawn", "sunset"], seed, "golden_hour");
+  return pickStableOption(["sunset", "daytime", "dawn"], seed, "sunset");
 }
 
 // Task: BACKGROUND REPLACEMENT ONLY. The car stays exactly as in the photo.
@@ -174,15 +182,15 @@ export const BACKGROUNDS: Record<string, string> = {
   rickenbacker: "Rickenbacker Causeway Miami, panoramic skyline over water, elevated bridge, Biscayne Bay.",
   rickenbacker_skyline: "Rickenbacker Causeway, Miami skyline from bridge, water below, dramatic urban view.",
   rickenbacker_water: "Rickenbacker area, calm water view, Biscayne Bay, Miami skyline in distance.",
-  brickell: "Brickell Miami, modern high-rises, urban skyline, blue hour. Downtown Miami.",
-  brickell_skyline: "Brickell Miami, downtown towers, blue hour skyline, urban high-rises.",
+  brickell: "Brickell Miami, modern high-rises, urban skyline. Downtown Miami.",
+  brickell_skyline: "Brickell Miami, downtown towers, urban high-rises.",
   brickell_street: "Brickell Miami, street level, modern buildings, urban downtown feel.",
   venetian: "Venetian Causeway Miami, waterfront estates, calm water views.",
   venetian_waterfront: "Venetian Causeway, waterfront estate, calm water, luxury Miami feel.",
   old_cutler: "Old Cutler Road Miami, tunnel of ancient banyan trees, Coral Gables. Scenic nature.",
   old_cutler_tunnel: "Old Cutler Road, tunnel of banyan trees, lush green canopy, Coral Gables.",
-  miami_beach: "Miami Beach, palm trees, ocean, golden hour sunset. Classic tropical Florida.",
-  miami_beach_palms: "Miami Beach, palm trees, tropical ocean view, golden hour.",
+  miami_beach: "Miami Beach, palm trees, ocean. Classic tropical Florida.",
+  miami_beach_palms: "Miami Beach, palm trees, tropical ocean view.",
   miami_beach_boardwalk: "Miami Beach, boardwalk, palms, ocean, classic Florida coastal.",
   wynwood: "Wynwood Miami, colorful street art mural wall, urban graffiti backdrop. Iconic arts district.",
   wynwood_mural: "Wynwood Miami, bold mural artwork, vibrant painted wall, street art background.",
@@ -411,7 +419,7 @@ function buildSceneAnchorInstruction(sceneAnchor?: SceneAnchor | null, analysis?
       : "approved exterior";
   const anchorCar = getSafeCarLabel(sceneAnchor.analysis);
 
-  return ` Match the established session scene from the first approved exterior result. Keep the same location family and environmental identity as that anchor: similar skyline and building arrangement, palm or foliage presence, horizon behavior, pavement or water relationship, and overall time-of-day feel. Reuse the same requested background preset (${sceneAnchor.background}) and lighting direction (${sceneAnchor.lighting}) as the anchor ${anchorShot}.${anchorCar ? ` The anchor scene was established around the same ${anchorCar}.` : ""} Keep the scene consistent while preserving this upload's own camera angle, crop, and vehicle position.`;
+  return ` Match the established session scene from the first approved exterior result as closely as possible. Keep the same location identity as that anchor: same skyline side and building massing, same water-versus-pavement relationship, same foliage type and density, same horizon height, same road or curb character, and the same overall scene placement. Reuse the same requested background preset (${sceneAnchor.background}) and the same lighting preset (${sceneAnchor.lighting}) as the anchor ${anchorShot}.${anchorCar ? ` The anchor scene was established around the same ${anchorCar}.` : ""} Match the anchor's warmth versus coolness, time-of-day color temperature, shadow softness, and highlight behavior. Do not reinterpret this session into a warmer, cooler, or different location variant. Keep the scene consistent while preserving this upload's own camera angle, crop, and vehicle position.`;
 }
 
 export function buildEnhancePrompt(options: {
@@ -430,7 +438,9 @@ export function buildEnhancePrompt(options: {
     : TURO_PRESERVE;
   const bg = BACKGROUNDS[options.background] ?? BACKGROUNDS.miami_beach;
   const style = STYLES[options.style ?? "turo"] ?? STYLES.turo;
-  const lightingKey = options.lighting === "auto" ? pickBestLighting(options.analysis) : (options.lighting ?? "sunset");
+  const requestedLighting = normalizeLightingPresetId(options.lighting);
+  const lightingKey =
+    requestedLighting === "auto" ? pickBestLighting(options.analysis) : requestedLighting ?? "sunset";
   const lighting = LIGHTING[lightingKey] ?? LIGHTING.sunset;
   const policyInstruction = policy.allowBackgroundSwap
     ? bg

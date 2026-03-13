@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { SessionResultsView } from "@/components/session-results-view";
 
 const CACHE_KEY_PREFIX = "turphoto-set-";
-const CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+const CACHE_MAX_AGE_MS = 60 * 1000; // 1 minute while session metadata is still settling
 
 type PhotoSet = Parameters<typeof SessionResultsView>[0]["set"];
 
@@ -38,7 +38,7 @@ export function HistoryDetailView({ id }: { id: string }) {
   const [error, setError] = useState(false);
 
   const fetchSet = useCallback(async () => {
-    const res = await fetch(`/api/photo-sets/${id}`);
+    const res = await fetch(`/api/photo-sets/${id}`, { cache: "no-store" });
     if (!res.ok) {
       setError(true);
       setLoading(false);
