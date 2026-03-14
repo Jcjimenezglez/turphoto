@@ -20,15 +20,14 @@ export function Footer() {
       <div className="container mx-auto max-w-6xl px-4 py-12 md:px-8 md:py-20 lg:max-w-7xl lg:py-24">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-4">
-            <Link href="/" className="flex items-center gap-2 text-foreground">
+            <Link href="/" className="flex items-center text-foreground">
               <Image
-                src="/isotipo.png"
-                alt=""
-                width={44}
+                src="/logotipo.png"
+                alt="Shoturo"
+                width={140}
                 height={44}
-                className="h-11 w-11 object-contain"
+                className="h-11 w-auto object-contain object-left"
               />
-              <span className="text-[20px] font-bold tracking-tight">Shoturo</span>
             </Link>
             <p className="max-w-xs text-sm text-muted-foreground">
               Professional car photos for Turo hosts. Upload, enhance, export—no photographer needed.

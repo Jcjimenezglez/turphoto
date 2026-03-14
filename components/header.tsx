@@ -40,18 +40,17 @@ export function Header() {
       <div className="container flex h-16 items-center justify-between px-4 md:px-8 lg:px-10">
         <Link
           href="/"
-          className="flex items-center gap-2 text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-[12px]"
+          className="flex items-center text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-[12px]"
           aria-label="Shoturo - Home"
         >
           <Image
-            src="/isotipo.png"
-            alt=""
-            width={44}
+            src="/logotipo.png"
+            alt="Shoturo"
+            width={140}
             height={44}
-            className="h-11 w-11 object-contain"
+            className="h-11 w-auto object-contain object-left"
             priority
           />
-          <span className="text-[20px] font-bold tracking-tight">Shoturo</span>
         </Link>
         <nav className="hidden items-center gap-8 md:flex lg:gap-10" aria-label="Main navigation">
           <Link href="/pricing" className="text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-[12px] px-2 py-1">
