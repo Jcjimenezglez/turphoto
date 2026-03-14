@@ -61,8 +61,8 @@ export default function LandingPage() {
                 <BeforeAfterSlider
                   beforeSrc="/demo/before.png"
                   afterSrc="/demo/after.png"
-                  beforeLabel="Original"
-                  afterLabel="Improved"
+                  beforeLabel="Driveway"
+                  afterLabel="Miami"
                 />
               )}
             </div>
