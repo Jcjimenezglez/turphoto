@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Create Stripe products and prices in TEST mode only (no webhook).
+ * Create Stripe products and prices in TEST mode only (one-time credit packages).
  * Run: STRIPE_SECRET_KEY=sk_test_xxx node scripts/setup-stripe-test-products.mjs
  */
 
@@ -20,38 +20,40 @@ if (!secretKey.startsWith("sk_test_")) {
 const stripe = new Stripe(secretKey);
 
 const PLANS = [
-  { name: "Starter", price: 3900, key: "starter" },
-  { name: "Pro", price: 9900, key: "growth" },
-  { name: "Agency", price: 29900, key: "influencer" },
+  { name: "Casual host", price: 2999, key: "casualHost", credits: 35 },
+  { name: "Semi-pro", price: 8999, key: "semiPro", credits: 100 },
+  { name: "Fleet", price: 21999, key: "fleet", credits: 250 },
+  { name: "Large fleet", price: 49999, key: "largeFleet", credits: 600 },
 ];
 
 async function main() {
-  console.log("Creating Stripe TEST products and prices...\n");
+  console.log("Creating Stripe TEST products and prices (one-time)...\n");
 
   const priceIds = {};
 
   for (const plan of PLANS) {
     const product = await stripe.products.create({
       name: plan.name,
-      description: `Shoturo ${plan.name} plan - monthly subscription`,
+      description: `Shoturo ${plan.name} - ${plan.credits} image credits`,
     });
     const price = await stripe.prices.create({
       product: product.id,
       unit_amount: plan.price,
       currency: "usd",
-      recurring: { interval: "month" },
     });
     priceIds[plan.key] = price.id;
-    console.log(`✓ ${plan.name}: ${price.id}`);
+    console.log(`✓ ${plan.name} (${plan.credits} credits): ${price.id}`);
   }
 
   console.log("\n--- Update these in Vercel ---\n");
-  console.log(`STRIPE_STARTER_PRICE_ID=${priceIds.starter}`);
-  console.log(`STRIPE_GROWTH_PRICE_ID=${priceIds.growth}`);
-  console.log(`STRIPE_INFLUENCER_PRICE_ID=${priceIds.influencer}`);
-  console.log(`NEXT_PUBLIC_STRIPE_STARTER_PRICE_ID=${priceIds.starter}`);
-  console.log(`NEXT_PUBLIC_STRIPE_GROWTH_PRICE_ID=${priceIds.growth}`);
-  console.log(`NEXT_PUBLIC_STRIPE_INFLUENCER_PRICE_ID=${priceIds.influencer}`);
+  console.log(`STRIPE_CASUAL_HOST_PRICE_ID=${priceIds.casualHost}`);
+  console.log(`STRIPE_SEMIPRO_PRICE_ID=${priceIds.semiPro}`);
+  console.log(`STRIPE_FLEET_PRICE_ID=${priceIds.fleet}`);
+  console.log(`STRIPE_LARGE_FLEET_PRICE_ID=${priceIds.largeFleet}`);
+  console.log(`NEXT_PUBLIC_STRIPE_CASUAL_HOST_PRICE_ID=${priceIds.casualHost}`);
+  console.log(`NEXT_PUBLIC_STRIPE_SEMIPRO_PRICE_ID=${priceIds.semiPro}`);
+  console.log(`NEXT_PUBLIC_STRIPE_FLEET_PRICE_ID=${priceIds.fleet}`);
+  console.log(`NEXT_PUBLIC_STRIPE_LARGE_FLEET_PRICE_ID=${priceIds.largeFleet}`);
 }
 
 main().catch((err) => {

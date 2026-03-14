@@ -56,7 +56,7 @@ export default function PricingPage() {
     }
   }, [hasToolAccess, router]);
 
-  async function handleSubscribe(priceId: string) {
+  async function handlePurchase(priceId: string) {
     setLoading(priceId);
     try {
       const res = await fetch("/api/stripe/create-checkout-session", {
@@ -82,15 +82,15 @@ export default function PricingPage() {
           Simple pricing. No surprises.
         </h1>
         <p className="mt-4 text-muted-foreground md:text-lg lg:text-xl">
-          Photographers charge $150–300/session. Get pro-quality photos from $39/mo.
+          Photographers charge $150–300/session. Get pro-quality photos from $29.99.
         </p>
         <div className="mt-8 inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-muted/50 px-5 py-3 text-sm md:text-base">
           <Shield className="h-4 w-4 text-emerald-500 shrink-0" />
-          <span>30-day money-back guarantee · Cancel anytime</span>
+          <span>30-day money-back guarantee · One-time purchase. No recurring charges.</span>
         </div>
       </div>
 
-      <div className="mx-auto mt-14 grid w-full gap-6 md:grid-cols-3 lg:gap-8">
+      <div className="mx-auto mt-14 grid w-full gap-6 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
         {BILLING_PLANS.map((plan) => (
           <Card
             key={plan.name}
@@ -106,12 +106,12 @@ export default function PricingPage() {
               <CardTitle>{plan.name}</CardTitle>
               <CardDescription>
                 <span className="text-2xl font-bold text-foreground">${plan.price}</span>
-                <span className="text-muted-foreground">/mo</span>
+                <span className="text-muted-foreground"> one-time</span>
               </CardDescription>
               <ul className="mt-2 space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-emerald-500 shrink-0" />
-                  {plan.photos} images / month
+                  {plan.credits} image credits
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-emerald-500 shrink-0" />
@@ -137,7 +137,7 @@ export default function PricingPage() {
                     router.push("/");
                     return;
                   }
-                  void handleSubscribe(plan.publicPriceId);
+                  void handlePurchase(plan.publicPriceId);
                 }}
               >
                 {!isSignedIn ? (
@@ -147,7 +147,7 @@ export default function PricingPage() {
                 ) : loading === plan.publicPriceId ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  "Subscribe"
+                  `Get ${plan.credits} credits`
                 )}
               </Button>
             </CardFooter>
@@ -155,7 +155,7 @@ export default function PricingPage() {
         ))}
       </div>
       <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">
-        One extra booking per year pays for your subscription. Better photos drive more rentals and higher daily rates.
+        One extra booking per year pays for your package. Better photos drive more rentals and higher daily rates.
       </p>
     </div>
   );

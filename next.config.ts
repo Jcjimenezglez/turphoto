@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   images: {
     localPatterns: [
       { pathname: "/logotipo.png" },
+      { pathname: "/testimonials/**" },
     ],
   },
   async redirects() {

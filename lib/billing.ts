@@ -1,45 +1,54 @@
-export type BillingPlanKey = "starter" | "growth" | "influencer";
+export type BillingPlanKey = "casualHost" | "semiPro" | "fleet" | "largeFleet";
 
 export type BillingPlan = {
   key: BillingPlanKey;
   name: string;
   price: number;
-  sets: number;
-  photos: number;
+  credits: number;
   publicPriceId: string;
   featured: boolean;
 };
 
 export const BILLING_PLANS: BillingPlan[] = [
   {
-    key: "starter",
-    name: "Starter",
-    price: 39,
-    sets: 5,
-    photos: 50,
-    publicPriceId: process.env.NEXT_PUBLIC_STRIPE_STARTER_PRICE_ID ?? "",
+    key: "casualHost",
+    name: "Casual host",
+    price: 29.99,
+    credits: 35,
+    publicPriceId: process.env.NEXT_PUBLIC_STRIPE_CASUAL_HOST_PRICE_ID ?? "",
     featured: false,
   },
   {
-    key: "growth",
-    name: "Pro",
-    price: 99,
-    sets: 15,
-    photos: 150,
-    publicPriceId: process.env.NEXT_PUBLIC_STRIPE_GROWTH_PRICE_ID ?? "",
+    key: "semiPro",
+    name: "Semi-pro",
+    price: 89.99,
+    credits: 100,
+    publicPriceId: process.env.NEXT_PUBLIC_STRIPE_SEMIPRO_PRICE_ID ?? "",
     featured: true,
   },
   {
-    key: "influencer",
-    name: "Agency",
-    price: 299,
-    sets: 40,
-    photos: 400,
-    publicPriceId: process.env.NEXT_PUBLIC_STRIPE_INFLUENCER_PRICE_ID ?? "",
+    key: "fleet",
+    name: "Fleet",
+    price: 219.99,
+    credits: 250,
+    publicPriceId: process.env.NEXT_PUBLIC_STRIPE_FLEET_PRICE_ID ?? "",
+    featured: false,
+  },
+  {
+    key: "largeFleet",
+    name: "Large fleet",
+    price: 499.99,
+    credits: 600,
+    publicPriceId: process.env.NEXT_PUBLIC_STRIPE_LARGE_FLEET_PRICE_ID ?? "",
     featured: false,
   },
 ];
 
 export function hasToolEntitlement(subscriptionStatus: string | null | undefined, credits: number | null | undefined) {
   return subscriptionStatus === "active" || (credits ?? 0) > 0;
+}
+
+export function getCreditsByPlanKey(planKey: BillingPlanKey): number {
+  const plan = BILLING_PLANS.find((p) => p.key === planKey);
+  return plan?.credits ?? 35;
 }

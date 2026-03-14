@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { UserMenu } from "@/components/user-menu";
+import { CreditsBadge } from "@/components/credits-badge";
 import { X, ArrowLeft, Pencil, Plus, History, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToolHeader, type ToolHeaderState } from "@/contexts/tool-header-context";
@@ -35,6 +36,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
 
       {/* Desktop: collapsed sidebar (hidden on Edit, Loading, Results) */}
         {!showTopBar && (
+        <>
         <aside className="hidden md:flex md:w-16 md:shrink-0 md:flex-col md:border-r md:border-border md:bg-muted/30">
         <div className="flex flex-col min-h-0 flex-1 py-4 px-2 items-center">
           <nav className="flex flex-col gap-3 items-center w-full" aria-label="Tool navigation">
@@ -81,10 +83,14 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </aside>
+        <div className="hidden md:block absolute top-4 right-4 z-10">
+          <CreditsBadge />
+        </div>
+        </>
         )}
 
       {/* Main content area */}
-      <div className="flex flex-1 flex-col min-h-0 min-w-0 overflow-hidden">
+      <div className="flex flex-1 flex-col min-h-0 min-w-0 overflow-hidden relative">
         {/* Desktop: top bar when in loading only (edition and results Close in image area) */}
         {showTopBar && headerState.type === "loading" && (
           <header className="hidden md:flex h-14 shrink-0 items-center justify-between px-4 w-full bg-background border-b border-border">
@@ -165,7 +171,10 @@ function MobileDefaultHeader() {
         <Image src="/logotipo.png?v=3" alt="Shoturo" width={110} height={35} className="h-[35px] w-[110px] object-contain object-left" />
       </Link>
       <div className="flex-1" />
-      <UserMenu avatarClassName="h-9 w-9" />
+      <div className="flex items-center gap-8 shrink-0">
+        <CreditsBadge />
+        <UserMenu avatarClassName="h-9 w-9" />
+      </div>
     </>
   );
 }

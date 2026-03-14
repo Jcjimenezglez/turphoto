@@ -4,12 +4,18 @@ import Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizePlanFromPriceId } from "@/lib/billing-server";
+import { getCreditsByPlanKey } from "@/lib/billing";
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
-const CREDITS_BY_PLAN: Record<string, number> = {
+const CREDITS_BY_PLAN_LEGACY: Record<string, number> = {
   starter: 50,
   growth: 150,
   influencer: 400,
+};
+const LEGACY_PRICE_IDS: Record<string, string | undefined> = {
+  starter: process.env.STRIPE_STARTER_PRICE_ID,
+  growth: process.env.STRIPE_GROWTH_PRICE_ID,
+  influencer: process.env.STRIPE_INFLUENCER_PRICE_ID,
 };
 
 export async function POST(req: Request) {
@@ -36,20 +42,49 @@ export async function POST(req: Request) {
     switch (event.type) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
+        const clerkId = (session.metadata as { clerk_user_id?: string })?.clerk_user_id || session.client_reference_id;
 
-        if (session.customer && session.subscription) {
-          const sub = await stripe.subscriptions.retrieve(session.subscription as string);
-          const metadata = sub.metadata as { clerk_user_id?: string; supabase_user_id?: string };
-          const clerkId = metadata?.clerk_user_id || session.client_reference_id;
+        if (session.customer && clerkId) {
+          await supabase.from("users").upsert(
+            {
+              clerk_user_id: clerkId,
+              stripe_customer_id: session.customer as string,
+            },
+            { onConflict: "clerk_user_id" }
+          );
+        }
 
-          if (clerkId) {
-            await supabase.from("users").upsert(
-              {
-                clerk_user_id: clerkId,
-                stripe_customer_id: session.customer as string,
-              },
-              { onConflict: "clerk_user_id" }
-            );
+        // One-time payment: add credits
+        if (session.payment_status === "paid" && session.mode === "payment") {
+          const planKey = (session.metadata as { plan_key?: string })?.plan_key;
+          let creditsToAdd = planKey ? getCreditsByPlanKey(planKey as Parameters<typeof getCreditsByPlanKey>[0]) : 0;
+
+          if (creditsToAdd === 0 && session.line_items?.data?.[0]?.price?.id) {
+            const priceId = session.line_items.data[0].price!.id;
+            const derivedPlan = normalizePlanFromPriceId(priceId);
+            creditsToAdd = getCreditsByPlanKey(derivedPlan);
+          }
+
+          if (creditsToAdd > 0 && clerkId) {
+            const { data: user } = await supabase
+              .from("users")
+              .select("id, credits")
+              .eq("clerk_user_id", clerkId)
+              .single();
+
+            if (user) {
+              const newCredits = (user.credits ?? 0) + creditsToAdd;
+              const planKeyForUpdate = planKey || (session.line_items?.data?.[0]?.price?.id
+                ? normalizePlanFromPriceId(session.line_items.data[0].price!.id)
+                : null);
+              await supabase
+                .from("users")
+                .update({
+                  credits: newCredits,
+                  ...(planKeyForUpdate && { plan: planKeyForUpdate }),
+                })
+                .eq("id", user.id);
+            }
           }
         }
         break;
@@ -61,9 +96,17 @@ export async function POST(req: Request) {
         const metadata = subscription.metadata as { clerk_user_id?: string; supabase_user_id?: string };
         const clerkId = metadata?.clerk_user_id;
         const firstItem = subscription.items.data[0];
-        const priceId = firstItem?.price.id;
-        const plan = normalizePlanFromPriceId(priceId || "");
-        const credits = CREDITS_BY_PLAN[plan] ?? 50;
+        const priceId = firstItem?.price.id ?? "";
+        let plan: string;
+        let credits: number;
+        const legacyMatch = Object.entries(LEGACY_PRICE_IDS).find(([, id]) => id && id === priceId);
+        if (legacyMatch) {
+          plan = legacyMatch[0];
+          credits = CREDITS_BY_PLAN_LEGACY[plan] ?? 50;
+        } else {
+          plan = normalizePlanFromPriceId(priceId);
+          credits = getCreditsByPlanKey(plan as Parameters<typeof getCreditsByPlanKey>[0]);
+        }
         const periodEnd = firstItem?.current_period_end
           ? new Date(firstItem.current_period_end * 1000).toISOString()
           : null;

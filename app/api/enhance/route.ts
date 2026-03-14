@@ -10,6 +10,7 @@ import {
   type InputPhotoMeta,
 } from "@/lib/photo-analysis";
 import { requireToolApiAccess } from "@/lib/tool-access";
+import { createAdminClient } from "@/lib/supabase/admin";
  
 const MODEL = "fal-ai/nano-banana-2/edit";
 const PREVIEW_RESOLUTION = "4K";
@@ -53,7 +54,6 @@ export async function POST(req: Request) {
   try {
     const access = await requireToolApiAccess();
     if (access instanceof NextResponse) return access;
-    void access;
 
     if (!process.env.FAL_KEY) {
       return NextResponse.json(
@@ -110,6 +110,49 @@ export async function POST(req: Request) {
           requestId,
           status: queueStatus,
         });
+      }
+
+      const supabase = createAdminClient();
+
+      const { data: existingCharge } = await supabase
+        .from("enhance_charges")
+        .select("id")
+        .eq("request_id", requestId)
+        .maybeSingle();
+
+      if (!existingCharge) {
+        const { error: insertError } = await supabase
+          .from("enhance_charges")
+          .insert({ user_id: access.userId, request_id: requestId });
+
+        if (!insertError) {
+          const { data: user } = await supabase
+            .from("users")
+            .select("credits")
+            .eq("id", access.userId)
+            .single();
+
+          if (user) {
+            const currentCredits = user.credits ?? 0;
+            if (currentCredits <= 0) {
+              return NextResponse.json(
+                { error: "No credits remaining. Purchase more to continue.", requestId },
+                { status: 402 }
+              );
+            }
+            const { error: updateError } = await supabase
+              .from("users")
+              .update({ credits: currentCredits - 1 })
+              .eq("id", access.userId);
+            if (updateError) {
+              console.error("Credit deduction failed:", updateError);
+              return NextResponse.json(
+                { error: "Failed to deduct credit", requestId },
+                { status: 500 }
+              );
+            }
+          }
+        }
       }
 
       const result = await fal.queue.result(MODEL, { requestId });

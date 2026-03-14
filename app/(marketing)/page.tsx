@@ -1,7 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import { buttonVariants } from "@/lib/button-variants";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
-import { TESTIMONIALS } from "@/lib/landing-testimonials";
+import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 import {
   ArrowRight,
   Camera,
@@ -39,7 +40,7 @@ export default function LandingPage() {
                 className={`${buttonVariants({ size: "lg" })} min-h-[52px] inline-flex items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20`}
                 aria-label="Get started free"
               >
-                Get More Trips — From $39/mo
+                Get More Trips — From $29.99 one-time
                 <ArrowRight className="h-5 w-5" />
               </Link>
             </div>
@@ -91,7 +92,7 @@ export default function LandingPage() {
               {[1, 2, 3, 4, 5].map((i) => (
                 <Star key={i} className="h-5 w-5 fill-amber-400 text-amber-400" aria-hidden />
               ))}
-              <span className="ml-2 text-sm font-medium text-muted-foreground">Trusted by Turo hosts</span>
+              <span className="ml-2 text-sm font-medium text-muted-foreground">{TESTIMONIAL_RATING} — Trusted by Turo hosts</span>
             </div>
             <h2 className="text-2xl font-bold text-foreground md:text-4xl">
               What hosts are saying
@@ -105,9 +106,27 @@ export default function LandingPage() {
               >
                 <Quote className="h-8 w-8 text-muted-foreground/40 mb-4" />
                 <p className="text-foreground leading-relaxed">"{t.quote}"</p>
-                <footer className="mt-4">
-                  <cite className="not-italic font-semibold text-foreground">{t.name}</cite>
-                  <span className="text-muted-foreground"> — {t.role}</span>
+                <footer className="mt-4 flex items-center gap-3">
+                  <Image
+                    src={t.avatar}
+                    alt=""
+                    width={40}
+                    height={40}
+                    className="h-10 w-10 rounded-full object-cover"
+                  />
+                  <div>
+                    <cite className="not-italic">
+                      <Link
+                        href={t.turoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-foreground hover:underline"
+                      >
+                        {t.name}
+                      </Link>
+                    </cite>
+                    <span className="text-muted-foreground"> — {t.role}</span>
+                  </div>
                 </footer>
               </blockquote>
             ))}
@@ -147,7 +166,7 @@ export default function LandingPage() {
         <div className="container mx-auto max-w-3xl px-4 md:px-8 text-center">
           <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">The offer</p>
           <h2 className="mt-4 text-2xl font-bold text-foreground md:text-4xl">
-            Professional photos for your fleet. From $39/mo.
+            Professional photos for your fleet. From $29.99 one-time.
           </h2>
           <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
             <li className="inline-flex items-center gap-2">
@@ -165,7 +184,7 @@ export default function LandingPage() {
               className={`${buttonVariants({ size: "lg" })} min-h-[52px] px-10`}
               aria-label="Get started"
             >
-              Get More Trips — From $39/mo
+              Get More Trips — From $29.99 one-time
             </Link>
             <Link
               href="/pricing"

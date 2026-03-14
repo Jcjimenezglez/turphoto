@@ -34,7 +34,7 @@ cp .env.example .env.local
 ### Stripe
 - Dashboard: https://dashboard.stripe.com
 - Developers → API keys → **Publishable key** and **Secret key**
-- Create products (Starter $39, Growth $69, Influencer $129) → Copy **Price ID** for each
+- Create one-time credit packages using `scripts/setup-stripe-test-products.mjs` (test) or `scripts/setup-stripe-live-products.mjs` (live) → Copy the printed **Price ID** for each plan
 - Developers → Webhooks:
   - **Local dev**: Add endpoint `https://your-ngrok-or-tunnel-url.ngrok.io/api/webhooks/stripe` (or use Stripe CLI: `stripe listen --forward-to localhost:3000/api/webhooks/stripe`)
   - **Production**: Add endpoint `https://your-domain.vercel.app/api/webhooks/stripe` → Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` → Copy **Signing secret**

@@ -2,7 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getAllowedStripePriceIds } from "@/lib/billing-server";
+import { getAllowedStripePriceIds, normalizePlanFromPriceId } from "@/lib/billing-server";
 
 export async function POST(req: Request) {
   try {
@@ -63,15 +63,18 @@ export async function POST(req: Request) {
         .eq("id", user.id);
     }
 
+    const planKey = normalizePlanFromPriceId(priceId);
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
-      mode: "subscription",
+      mode: "payment",
       line_items: [{ price: priceId, quantity: 1 }],
       success_url: `${req.headers.get("origin")}/pricing?success=true`,
       cancel_url: `${req.headers.get("origin")}/pricing?canceled=true`,
       client_reference_id: userId,
-      subscription_data: {
-        metadata: { clerk_user_id: userId, supabase_user_id: user.id },
+      metadata: {
+        clerk_user_id: userId,
+        supabase_user_id: user.id,
+        plan_key: planKey,
       },
     });
 

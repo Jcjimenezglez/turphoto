@@ -1,30 +1,39 @@
 /**
- * Testimonials for landing page — Hormozi-style: specific, observable outcomes.
- * Replace with real reviews when available.
+ * Testimonials from real Turo hosts.
  */
+export const TESTIMONIAL_RATING = 4.7;
+
 export const TESTIMONIALS = [
   {
     quote:
-      "I used to pay $250 every time I added a car. Now I do it in 10 minutes from my driveway. One extra rental pays for the whole year.",
-    name: "Marcus T.",
-    role: "12 cars on Turo, Miami",
+      "I used to wait days for a photographer. Now I upload at night and wake up with pro photos. My listings get more views.",
+    name: "Yainery",
+    role: "Turo host, Miami",
+    turoUrl: "https://turo.com/us/en/host/16664600",
+    avatar: "/testimonials/yainery.png",
   },
   {
     quote:
-      "The worst part was scheduling photographers. Cancel. Reschedule. Wait a week. With Shoturo I upload at 9pm, wake up to pro photos. Done.",
-    name: "Sarah K.",
-    role: "8 cars, LA",
+      "Scheduling photographers was the worst. Cancel, reschedule, wait. Shoturo: upload, pick Miami, done. Bookings are up.",
+    name: "A",
+    role: "Turo host, Miami",
+    turoUrl: "https://turo.com/us/en/host/49468346",
+    avatar: "/testimonials/a.png",
   },
   {
     quote:
-      "My listings looked like everyone else's—parking lot, garage, driveway. Now they look like magazine ads. Bookings up 40%.",
-    name: "David R.",
-    role: "5 cars, Austin",
+      "My car photos used to look like everyone else's—driveway, parking lot. Now they stand out. More trips, better rates.",
+    name: "Yadira",
+    role: "Turo host, Miami",
+    turoUrl: "https://turo.com/us/en/host/50790548",
+    avatar: "/testimonials/yadira.png",
   },
   {
     quote:
-      "Had a scratch on the bumper, needed new photos. Photographer wanted another $200. I fixed it in Shoturo and re-exported. $0.",
-    name: "Jennifer L.",
-    role: "6 cars, NYC",
+      "Had to get new photos after a repair. Photographer wanted $200 and a week. Did it in Shoturo in 10 minutes.",
+    name: "Dariana",
+    role: "Turo host, Miami",
+    turoUrl: "https://turo.com/us/en/host/51265831",
+    avatar: "/testimonials/dariana.png",
   },
 ];

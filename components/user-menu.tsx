@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useClerk, useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import {
@@ -15,13 +16,30 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
   const { user, isLoaded } = useUser();
   const { openUserProfile, signOut } = useClerk();
   const router = useRouter();
+  const [credits, setCredits] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!isLoaded || !user) return;
+    let cancelled = false;
+    fetch("/api/me", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data: { user?: { credits?: number } | null }) => {
+        if (!cancelled) setCredits(data.user?.credits ?? null);
+      })
+      .catch(() => {
+        if (!cancelled) setCredits(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isLoaded, user]);
 
   if (!isLoaded || !user) return null;
 
   const name = user.fullName ?? user.firstName ?? user.emailAddresses[0]?.emailAddress ?? "Account";
   const email = user.primaryEmailAddress?.emailAddress ?? "";
 
-  async function handleManageSubscription() {
+  async function handleBilling() {
     try {
       const res = await fetch("/api/stripe/create-portal-session", { method: "POST" });
       const data = await res.json();
@@ -64,13 +82,18 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
           {email && (
             <p className="text-xs text-muted-foreground truncate">{email}</p>
           )}
+          {credits !== null && (
+            <p className="text-xs text-muted-foreground mt-1">
+              {credits} credits left
+            </p>
+          )}
         </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => openUserProfile()}>
           Account
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={handleManageSubscription}>
-          Manage Subscription
+        <DropdownMenuItem onClick={handleBilling}>
+          Billing
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => router.push("/pricing")}>
           Pricing
