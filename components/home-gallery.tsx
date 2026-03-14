@@ -152,19 +152,26 @@ export function HomeGallery() {
           );
         })}
       </div>
-      {/* Desktop: 4 columns grid, Tesla destacado 2x2, misma gap que mobile */}
+      {/* Desktop: 4 columns grid, posiciones custom para imágenes destacadas */}
       <div className="hidden sm:grid sm:grid-cols-4 sm:gap-3 sm:grid-flow-dense w-full">
         {HOME_GALLERY_ENTRIES.slice(0, 20).map((entry, i) => {
           const isFeatured = entry.span === "2x2";
+          const g = entry.grid;
+          const isWide = isFeatured || (g?.colSpan ?? 0) > 1;
+          const gridStyle =
+            g || isFeatured
+              ? {
+                  gridColumn: g ? `${g.colStart} / span ${g.colSpan}` : "span 2",
+                  gridRow: g?.rowStart ? `${g.rowStart} / span ${g.rowSpan ?? 1}` : isFeatured ? "span 2" : undefined,
+                }
+              : undefined;
           return (
             <LazyMount
               key={i}
               eager={i < 8}
               rootMargin="700px"
-              className={cn(
-                "w-full min-w-0",
-                isFeatured ? "col-span-2 row-span-2" : "aspect-[4/3]"
-              )}
+              className={cn("w-full min-w-0", !g && !isFeatured && "aspect-[4/3]")}
+              style={gridStyle}
               fallback={<GalleryPlaceholder className="aspect-[4/3] w-full h-full" />}
             >
               <GalleryImage
@@ -174,7 +181,7 @@ export function HomeGallery() {
                 loading={i < 8 ? "eager" : "lazy"}
                 fetchPriority={i < 4 ? "high" : "low"}
                 sizes={
-                  isFeatured
+                  isWide
                     ? "(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw"
                     : "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                 }

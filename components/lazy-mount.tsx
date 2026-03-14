@@ -6,6 +6,7 @@ type LazyMountProps = {
   children: ReactNode;
   fallback?: ReactNode;
   className?: string;
+  style?: React.CSSProperties;
   rootMargin?: string;
   eager?: boolean;
 };
@@ -14,6 +15,7 @@ export function LazyMount({
   children,
   fallback = null,
   className,
+  style,
   rootMargin = "400px",
   eager = false,
 }: LazyMountProps) {
@@ -40,7 +42,7 @@ export function LazyMount({
   }, [eager, isMounted, rootMargin]);
 
   return (
-    <div ref={containerRef} className={className}>
+    <div ref={containerRef} className={className} style={style}>
       {isMounted ? children : fallback}
     </div>
   );
