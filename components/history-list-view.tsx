@@ -101,7 +101,8 @@ export function HistoryListView() {
   return (
     <div className="flex flex-1 flex-col min-h-0">
       <div className="px-4 py-3 sm:px-6 border-b border-border/60 shrink-0">
-        <p className="text-sm text-foreground">
+        <h1 className="text-lg font-semibold text-foreground">History</h1>
+        <p className="text-sm text-foreground mt-0.5">
           Your improved photos from the last {HISTORY_RETENTION_DAYS} days.
         </p>
       </div>

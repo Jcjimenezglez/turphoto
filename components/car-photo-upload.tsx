@@ -2415,11 +2415,11 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
                 setSelectedPhotoIndex(0);
               }}
               >
-                <div className="relative aspect-[4/3] w-full max-h-[45vh] sm:max-w-4xl sm:max-h-none md:aspect-auto md:max-w-full md:max-h-full md:h-full overflow-hidden">
+                <div className="relative w-fit max-w-full overflow-hidden">
                 <img
                   src={photos[0]!.url}
                   alt="Car photo"
-                  className="w-full h-auto md:h-full object-contain object-center rounded-none"
+                  className="block max-h-[45vh] sm:max-h-none md:max-h-[70vh] w-auto max-w-full object-contain object-center rounded-none"
                   loading="eager"
                   fetchPriority="high"
                   decoding="async"
@@ -2623,11 +2623,11 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
                     setSelectedPhotoIndex(0);
                   }}
                 >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden">
+                  <div className="relative w-fit max-w-full overflow-hidden">
                     <img
                       src={photos[0]!.url}
                       alt="Car photo"
-                      className="h-full w-full object-contain object-center rounded-none"
+                      className="block max-h-[70vh] w-auto max-w-full object-contain object-center rounded-none"
                       loading="eager"
                       fetchPriority="high"
                       decoding="async"
@@ -2691,12 +2691,12 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
                       setSelectedPhotoIndex(carouselIndex);
                     }}
                   >
-                    <div className="relative aspect-[4/3] w-full overflow-hidden">
+                    <div className="relative w-fit max-w-full overflow-hidden">
                       {shouldLoadCarouselAsset(carouselIndex, carouselIndex) ? (
                         <img
                           src={photos[carouselIndex]?.url ?? photos[0]!.url}
                           alt={`Photo ${(carouselIndex ?? 0) + 1}`}
-                          className="h-full w-full object-contain object-center rounded-none"
+                          className="block max-h-[70vh] w-auto max-w-full object-contain object-center rounded-none"
                           loading="eager"
                           fetchPriority="high"
                           decoding="async"

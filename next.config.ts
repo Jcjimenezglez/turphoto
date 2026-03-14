@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/dashboard", destination: "/home", permanent: true },
       { source: "/create", destination: "/home", permanent: true },
+      { source: "/settings", destination: "/home", permanent: true },
     ];
   },
   async rewrites() {
