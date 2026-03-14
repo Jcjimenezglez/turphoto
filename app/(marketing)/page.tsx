@@ -31,7 +31,7 @@ export default function LandingPage() {
               Get more Turo trips. Better photos, no photographer needed.
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">
-              Upload photos. We add backgrounds. Your listing looks better. More bookings.
+              Upload car photos. We add backgrounds. Your listing stands out. More trips.
             </p>
             <div className="mt-8 flex justify-center">
               <Link
