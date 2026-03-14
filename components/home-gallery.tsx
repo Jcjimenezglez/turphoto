@@ -157,7 +157,7 @@ export function HomeGallery() {
       </div>
       {/* Desktop: 4 columns grid, posiciones custom para imágenes destacadas */}
       <div className="hidden sm:grid sm:grid-cols-4 sm:gap-3 sm:grid-flow-dense w-full">
-        {HOME_GALLERY_ENTRIES.slice(0, 20).map((entry, i) => {
+        {HOME_GALLERY_ENTRIES.slice(0, 21).map((entry, i) => {
           const isFeatured = entry.span === "2x2";
           const g = entry.grid;
           const isWide = isFeatured || (g?.colSpan ?? 0) > 1;

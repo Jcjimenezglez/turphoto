@@ -39,6 +39,7 @@ const GALLERY_ENTRIES: {
   { url: "/gallery/ju_front-45ccc87b-4347-470d-952a-9530dd9cd7c2.png" },
   { url: "/gallery/ju_rear_3_4-438773e0-1961-4364-85f4-7f84a66b934b.png" },
   { url: "/gallery/ju_front_3_4-6f111867-8d65-44bd-adad-1cd526c48310.png" },
+  { url: "/gallery/ju_front_3_4-5bb17b02-35a6-46fe-9169-16ae92622c9a.webp", grid: { colStart: 4, colSpan: 1, rowStart: 6 } },
 ];
 
 const makeOrder = (m: string | undefined) =>
