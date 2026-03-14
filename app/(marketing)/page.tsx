@@ -100,13 +100,14 @@ export default function LandingPage() {
             </p>
           </div>
           <div className="max-w-4xl mx-auto lg:max-w-5xl">
-          <BeforeAfterSlider
-            beforeSrc="/demo/before.png"
-            afterSrc="/demo/after.png"
-            beforeLabel="Original"
-            afterLabel="Improved"
-            className="lg:rounded-2xl lg:shadow-2xl"
-          />
+            <div className="aspect-[4/3] overflow-hidden rounded-none border border-border shadow-xl lg:rounded-2xl lg:shadow-2xl">
+              <BeforeAfterSlider
+                beforeSrc="/demo/before.png"
+                afterSrc="/demo/after.png"
+                beforeLabel="Original"
+                afterLabel="Improved"
+              />
+            </div>
           </div>
         </div>
       </section>

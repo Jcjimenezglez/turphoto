@@ -59,7 +59,11 @@ export function BeforeAfterSlider({
     [flushVisualPosition]
   );
 
-  const stopDragging = useCallback(() => {
+  function handlePointerMove(e: PointerEvent) {
+    handleMove(e.clientX);
+  }
+
+  function stopDragging() {
     window.removeEventListener("pointermove", handlePointerMove);
     window.removeEventListener("pointerup", stopDragging);
     window.removeEventListener("pointercancel", stopDragging);
@@ -72,12 +76,7 @@ export function BeforeAfterSlider({
       applyVisualPosition(pendingXRef.current);
     }
     if (latestXRef.current !== null) setPosition(latestXRef.current);
-  }, [applyVisualPosition]);
-
-  const handlePointerMove = useCallback(
-    (e: PointerEvent) => handleMove(e.clientX),
-    [handleMove]
-  );
+  }
 
   const handlePointerDown = (e: React.PointerEvent) => {
     e.preventDefault();
@@ -100,12 +99,12 @@ export function BeforeAfterSlider({
         window.cancelAnimationFrame(rafRef.current);
       }
     };
-  }, [handlePointerMove, stopDragging]);
+  }, [handleMove, handlePointerMove, stopDragging]);
 
   return (
     <div
       ref={containerRef}
-      className={cn("relative aspect-[4/3] w-full min-w-0 max-w-full overflow-hidden rounded-none border border-border shadow-xl md:max-w-2xl md:mx-auto", className)}
+      className={cn("relative h-full w-full min-w-0 overflow-hidden rounded-none", className)}
     >
       {/* Improved (right side - background) */}
       <img

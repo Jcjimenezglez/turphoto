@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAddPhotos } from "@/contexts/add-photos-context";
 
 /**
@@ -10,6 +10,7 @@ import { useAddPhotos } from "@/contexts/add-photos-context";
  */
 export function AddPhotosTrigger() {
   const router = useRouter();
+  const pathname = usePathname();
   const addPhotos = useAddPhotos();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -25,8 +26,9 @@ export function AddPhotosTrigger() {
     if (!files?.length) return;
     const fileList = Array.from(files).filter((f) => f.type.startsWith("image/"));
     if (fileList.length === 0) return;
-    const handled = addPhotos?.handleFilesSelected(fileList);
-    if (!handled) router.push("/home?edit=1");
+    const origin = pathname?.startsWith("/history") ? "history" : "home";
+    const handled = addPhotos?.handleFilesSelected(fileList, origin);
+    if (!handled) router.push("/home");
     setTimeout(() => { (e.target as HTMLInputElement).value = ""; }, 100);
   };
 

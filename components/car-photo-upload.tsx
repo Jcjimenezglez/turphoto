@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useMemo, useRef, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { fal } from "@fal-ai/client";
 import {
@@ -340,9 +340,6 @@ function sanitizeDownloadName(value: string | null | undefined, fallback: string
 
 export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } = {}) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const addIntent = searchParams.get("add");
-  const editIntent = searchParams.get("edit");
   const { user } = useUser();
   const addPhotos = useAddPhotos();
   const toolHeader = useToolHeader();
@@ -385,6 +382,7 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
   const sceneAnchorRef = useRef<SceneAnchor | null>(null);
   const resolvedSessionSceneRef = useRef<ResolvedSessionScene | null>(null);
   const didHydrateActiveCreateSessionRef = useRef(false);
+  const handledPendingSelectionRef = useRef(false);
   const [processingIndices, setProcessingIndices] = useState<number[]>([]);
   const [processingStartTime, setProcessingStartTime] = useState<number | null>(null);
   const [resolvedSessionSceneState, setResolvedSessionSceneState] = useState<ResolvedSessionScene | null>(null);
@@ -397,6 +395,8 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
     processingSessionRef.current = 0;
     sceneAnchorRef.current = null;
     resolvedSessionSceneRef.current = null;
+    didHydrateActiveCreateSessionRef.current = false;
+    handledPendingSelectionRef.current = false;
     setPhotos([]);
     setView("home");
     setDetectingCar(false);
@@ -413,25 +413,36 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
     setProcessingIndices([]);
     setProcessingStartTime(null);
     setResolvedSessionSceneState(null);
+  }, []);
+
+  useEffect(() => {
+    if (didHydrateActiveCreateSessionRef.current) return;
+    if (handledPendingSelectionRef.current) return;
+    if (addPhotos?.peekPendingSelection()?.files.length) return;
+
     let cancelled = false;
+
     const restoreActiveCreateSession = async () => {
       const storedSetId = getStoredActiveCreateSetId();
       if (!storedSetId) {
         didHydrateActiveCreateSessionRef.current = true;
         return;
       }
+
       try {
         const res = await fetch(`/api/photo-sets/${storedSetId}`, { cache: "no-store" });
         if (!res.ok) {
           setStoredActiveCreateSetId(null);
           return;
         }
+
         const data = (await res.json()) as { set?: PersistedPhotoSet };
         const set = data.set;
         if (!set) {
           setStoredActiveCreateSetId(null);
           return;
         }
+
         const entries = set.photos_json ?? [];
         const restoredPhotos: UploadedPhoto[] = set.original_urls.map((originalUrl, index) => {
           const entry = entries[index];
@@ -443,6 +454,7 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
             falStatus !== "ERROR" &&
             !enhancedUrl;
           const qaPending = Boolean(enhancedUrl) && !entry?.qa && entry?.status === "processing";
+
           return {
             url: entry?.original_url ?? originalUrl,
             enhanced: enhancedUrl,
@@ -465,6 +477,7 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
             error: entry?.error ?? undefined,
           };
         });
+
         const hasActiveWork =
           set.status === "processing" ||
           restoredPhotos.some((photo) => photo.pending || photo.queued || photo.qaPending);
@@ -473,10 +486,12 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
           return;
         }
         if (cancelled) return;
+
         activeSetIdRef.current = set.id;
         photosRef.current = restoredPhotos;
         setPhotos(restoredPhotos);
         setCustomSessionTitle(set.title ?? null);
+        addPhotos?.setDraftOrigin("home");
         sceneAnchorRef.current = normalizeSceneAnchor(
           entries.find((entry) => entry?.set_context?.scene_anchor)?.set_context?.scene_anchor
         );
@@ -510,11 +525,13 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
         didHydrateActiveCreateSessionRef.current = true;
       }
     };
+
     void restoreActiveCreateSession();
+
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [addPhotos]);
 
   useEffect(() => {
     photosRef.current = photos;
@@ -528,6 +545,21 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
       setStoredActiveCreateSetId(null);
     }
   }, [photos.length]);
+
+  useEffect(() => {
+    if (!addPhotos) return;
+
+    const nextStage =
+      processing ? "processing" :
+      uploading ? "uploading" :
+      view === "results" ? "results" :
+      view === "edition" || photos.length > 0 ? "editing" :
+      "idle";
+
+    if (addPhotos.draftStage !== nextStage) {
+      addPhotos.setDraftStage(nextStage);
+    }
+  }, [addPhotos, photos.length, processing, uploading, view]);
 
   // Hide Change/Remove when clicking/tapping anywhere except those buttons
   useEffect(() => {
@@ -570,10 +602,10 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
 
   // If upload fails and no photos remain, fall back to the gallery view.
   useEffect(() => {
-    if (!createOnly && photos.length === 0 && view !== "home" && editIntent !== "1") {
+    if (!createOnly && photos.length === 0 && view !== "home" && addPhotos?.draftStage === "idle") {
       setView("home");
     }
-  }, [createOnly, editIntent, photos.length, view]);
+  }, [addPhotos?.draftStage, createOnly, photos.length, view]);
 
   const primaryAnalysis = useMemo(
     () => getPrimaryPhotoAnalysis(photos.map((photo) => photo.analysis)),
@@ -801,8 +833,14 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
     const handleClose = () => {
       setStoredActiveCreateSetId(null);
       setCustomSessionTitle(null);
+      addPhotos?.clearDraft();
       setPhotos([]);
-      router.back();
+      setView("home");
+      if (addPhotos?.draftOrigin === "history") {
+        router.push("/history");
+        return;
+      }
+      router.push("/home");
     };
 
     if (view === "edition") {
@@ -847,7 +885,7 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
     }
     setState({ type: "default" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- toolHeader causes render loop if in deps
-  }, [displayTitle, view, photos, openEditTitle, router]);
+  }, [addPhotos, displayTitle, view, photos, openEditTitle, router]);
 
   const filePrefix = useMemo(() => {
     const first = user?.firstName?.trim() ?? "";
@@ -1367,6 +1405,7 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
     async (files: FileList | null) => {
       if (!files?.length || uploading) return;
       setError(null);
+      addPhotos?.setDraftStage("editing");
 
       const toAdd = Array.from(files).filter((f) => f.type.startsWith("image/"));
       if (toAdd.length === 0) {
@@ -1402,10 +1441,6 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
           uploading: true,
         };
       });
-
-      if (view === "home" && searchParams.get("edit") !== "1") {
-        router.push("/home?edit=1");
-      }
 
       setPhotos((p) => [...p, ...placeholderPhotos]);
       setView("edition");
@@ -1564,8 +1599,21 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
         setUploading(false);
       }
     },
-    [router, searchParams, uploading, view]
+    [addPhotos, uploading]
   );
+
+  useEffect(() => {
+    if (handledPendingSelectionRef.current) return;
+    const selection = addPhotos?.consumePendingSelection();
+    if (!selection?.files.length) return;
+
+    handledPendingSelectionRef.current = true;
+    didHydrateActiveCreateSessionRef.current = true;
+    addPhotos?.setDraftOrigin(selection.origin);
+    addPhotos?.setDraftStage("editing");
+    setView("edition");
+    void handleDrop(createFileList(selection.files));
+  }, [addPhotos, handleDrop]);
 
   useEffect(() => {
     if (!addPhotos) return;
@@ -1575,27 +1623,6 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
     addPhotos.registerFileHandler(handler);
     return () => addPhotos.registerFileHandler(null);
   }, [addPhotos, handleDrop]);
-
-  useEffect(() => {
-    const pending = addPhotos?.consumePendingFiles();
-    if (pending?.length) {
-      setView("edition");
-      handleDrop(createFileList(pending));
-    }
-  }, [addPhotos, handleDrop]);
-
-  useEffect(() => {
-    if (addIntent === "1") {
-      router.replace("/home");
-      addPhotos?.invokeAddPhotos();
-    }
-  }, [addIntent, router, addPhotos]);
-
-  useEffect(() => {
-    if (editIntent === "1") {
-      setView("edition");
-    }
-  }, [editIntent]);
 
   const maybeSetSceneAnchor = useCallback(
     (photo: UploadedPhoto, enhancedUrl: string, qa?: PhotoQa) => {

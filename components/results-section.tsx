@@ -80,6 +80,14 @@ function DesktopStage({
   );
 }
 
+function ResultsMediaFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="relative aspect-[4/3] w-full min-w-0 max-w-full overflow-hidden bg-transparent md:max-w-[1020px] xl:max-w-[1140px]">
+      {children}
+    </div>
+  );
+}
+
 export function ResultsSection({
   photos,
   processingIndices,
@@ -118,7 +126,8 @@ export function ResultsSection({
   const enhancedPhotos = photos
     .map((p, i) => ({ ...p, index: i }))
     .filter((p) => p.enhanced);
-  const activeEnhancedPhoto = enhancedPhotos[carouselIndex] ?? enhancedPhotos[0] ?? null;
+  const activeCarouselIndex = Math.min(carouselIndex, Math.max(0, enhancedPhotos.length - 1));
+  const activeEnhancedPhoto = enhancedPhotos[activeCarouselIndex] ?? enhancedPhotos[0] ?? null;
 
   const scrollCarouselTo = useCallback((index: number) => {
     const target = Math.max(0, Math.min(index, enhancedPhotos.length - 1));
@@ -150,10 +159,6 @@ export function ResultsSection({
     }, 5500);
     return () => clearInterval(id);
   }, [isLoading]);
-
-  useEffect(() => {
-    setCarouselIndex((i) => Math.min(i, Math.max(0, enhancedPhotos.length - 1)));
-  }, [enhancedPhotos.length]);
 
   const progressPercent = isLoading ? timeProgress : 100;
   const showDelayedMessage = isLoading && progressPercent >= 100;
@@ -210,7 +215,7 @@ export function ResultsSection({
       ) : (
         <div className="flex flex-1 flex-col md:flex-row min-h-0 overflow-hidden">
           {/* Left: Images + Mobile controls. Mobile: scroll area + Download/Share fixed at bottom */}
-          <div className="relative flex flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden md:items-center md:justify-center md:self-stretch md:p-2 md:bg-muted md:rounded-[12px] md:overflow-hidden">
+          <div className="relative flex flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden md:items-center md:justify-center md:self-stretch md:p-2 md:bg-muted md:overflow-hidden">
             {onClose && !isLoading && (
               <button
                 type="button"
@@ -285,6 +290,7 @@ export function ResultsSection({
               <div className="flex flex-1 flex-col gap-3 min-h-0 min-w-0 overflow-hidden md:flex md:items-center md:justify-center">
                 <div className="min-w-0 w-full md:hidden">
                   <ResultPhotoView
+                    key={`${enhancedPhotos[0]!.index}-${viewMode}`}
                     photo={{
                       url: enhancedPhotos[0]!.url,
                       enhanced: enhancedPhotos[0]!.enhanced!,
@@ -297,6 +303,7 @@ export function ResultsSection({
                 </div>
                 <DesktopStage>
                   <ResultPhotoView
+                    key={`${enhancedPhotos[0]!.index}-${viewMode}`}
                     photo={{
                       url: enhancedPhotos[0]!.url,
                       enhanced: enhancedPhotos[0]!.enhanced!,
@@ -327,6 +334,7 @@ export function ResultsSection({
                         }
                       >
                         <ResultPhotoView
+                          key={`${p.index}-${viewMode}`}
                           photo={{ url: p.url, enhanced: p.enhanced!, index: p.index, analysis: p.analysis }}
                           viewMode={viewMode}
                           isLoading={isLoading}
@@ -338,13 +346,14 @@ export function ResultsSection({
                 </div>
                 {/* Desktop: carousel with left/right buttons */}
                 <DesktopStage
-                  onPrev={() => scrollCarouselTo(carouselIndex - 1)}
-                  onNext={() => scrollCarouselTo(carouselIndex + 1)}
-                  showPrev={carouselIndex > 0}
-                  showNext={carouselIndex < enhancedPhotos.length - 1}
+                  onPrev={() => scrollCarouselTo(activeCarouselIndex - 1)}
+                  onNext={() => scrollCarouselTo(activeCarouselIndex + 1)}
+                  showPrev={activeCarouselIndex > 0}
+                  showNext={activeCarouselIndex < enhancedPhotos.length - 1}
                 >
                   {activeEnhancedPhoto ? (
                     <ResultPhotoView
+                      key={`${activeEnhancedPhoto.index}-${viewMode}`}
                       photo={{
                         url: activeEnhancedPhoto.url,
                         enhanced: activeEnhancedPhoto.enhanced!,
@@ -364,7 +373,7 @@ export function ResultsSection({
                         key={dot}
                         className={cn(
                           "h-1.5 rounded-full transition-all",
-                          dot === carouselIndex ? "w-4 bg-foreground" : "w-1.5 bg-muted-foreground/60"
+                          dot === activeCarouselIndex ? "w-4 bg-foreground" : "w-1.5 bg-muted-foreground/60"
                         )}
                       />
                     ))}
@@ -548,14 +557,14 @@ function ResultPhotoView({
   const imageFetchPriority = eager ? "high" : "low";
 
   return (
-    <div className="relative aspect-[4/3] w-full min-w-0 max-w-full overflow-hidden bg-transparent md:max-w-[1020px] xl:max-w-[1140px]">
+    <ResultsMediaFrame>
       {viewMode === "comparison" ? (
         <BeforeAfterSlider
           beforeSrc={photo.url}
           afterSrc={photo.enhanced}
           beforeLabel="Original"
           afterLabel="Improved"
-          className="!max-w-none !mx-0 !border-0 !shadow-none"
+          className="h-full w-full"
           imageLoading={imageLoading}
         />
       ) : isOriginal ? (
@@ -590,6 +599,6 @@ function ResultPhotoView({
           />
         </>
       )}
-    </div>
+    </ResultsMediaFrame>
   );
 }
