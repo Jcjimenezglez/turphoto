@@ -31,7 +31,7 @@ export default function LandingPage() {
               Get more Turo trips. Better photos, no photographer needed.
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">
-              Upload photos from your driveway or garage. We add Miami, LA, sunset, studio backgrounds. Your Turo listing looks pro. More views, more trips. From $39/mo.
+              Upload photos from your driveway or garage. We add Miami backgrounds now—more locations coming soon. Your Turo listing looks pro. More views, more trips. From $39/mo.
             </p>
             <div className="mt-8 flex justify-center">
               <Link
@@ -128,7 +128,7 @@ export default function LandingPage() {
           <div className="grid gap-6 md:grid-cols-3">
             {[
               { icon: Upload, title: "Upload", desc: "1–15 photos. Driveway, garage, anywhere." },
-              { icon: Sparkles, title: "Pick background", desc: "Miami, LA, NYC, Austin, sunset, studio." },
+              { icon: Sparkles, title: "Pick background", desc: "Miami now. LA, NYC, Austin, and more coming soon." },
               { icon: Camera, title: "Export", desc: "Turo-ready format. Upload directly." },
             ].map((f) => (
               <article key={f.title} className="rounded-xl border border-border bg-card p-6">
