@@ -41,33 +41,33 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
             <span className="text-lg font-bold tracking-tight text-foreground">Shoturo</span>
           </Link>
           <nav className="flex flex-col gap-1" aria-label="Tool navigation">
-            <Link
-              href="/create"
-              className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors",
-                pathname === "/create"
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
-              )}
-            >
-              <Home className="h-5 w-5 shrink-0" />
-              Create
-            </Link>
             <button
               type="button"
               onClick={() => addPhotos?.invokeAddPhotos?.()}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors text-left w-full"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-primary text-primary-foreground hover:opacity-90 transition-opacity text-left w-full"
               aria-label="Add photos"
             >
               <Plus className="h-5 w-5 shrink-0" />
               Add photos
             </button>
             <Link
+              href="/create"
+              className={cn(
+                "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors",
+                pathname === "/create"
+                  ? "bg-muted text-foreground"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              )}
+            >
+              <Home className="h-5 w-5 shrink-0" />
+              Home
+            </Link>
+            <Link
               href="/history"
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors",
                 pathname?.startsWith("/history")
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-muted text-foreground"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               )}
             >
@@ -79,7 +79,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors",
                 pathname === "/settings"
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-muted text-foreground"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               )}
             >
