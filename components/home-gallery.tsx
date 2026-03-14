@@ -63,13 +63,18 @@ function GalleryImage({
   );
 }
 
-export function HomeGallery() {
-  const images = HOME_GALLERY_IMAGES;
+type HomeGalleryProps = {
+  /** When true, hide logo and empty state (for landing page examples). */
+  variant?: "home" | "landing";
+};
 
-  if (images.length === 0) {
+export function HomeGallery({ variant = "home" }: HomeGalleryProps) {
+  const images = HOME_GALLERY_IMAGES;
+  const isLanding = variant === "landing";
+
+  if (images.length === 0 && !isLanding) {
     return (
       <div className="w-full max-w-4xl mx-auto">
-        {/* Desktop: logo centered above empty state */}
         <div className="hidden sm:flex justify-center mb-6 lg:mb-8">
           <Image
             src="/logotipo.png?v=3"
@@ -88,6 +93,8 @@ export function HomeGallery() {
     );
   }
 
+  if (images.length === 0 && isLanding) return null;
+
   const rows: { urls: string[]; aspect: "w" | "s" | "ww" | "ss" | 2 }[] = [];
   let idx = 0;
   let patternIndex = 0;
@@ -102,16 +109,17 @@ export function HomeGallery() {
 
   return (
     <div className="w-full max-w-4xl mx-auto lg:max-w-5xl xl:max-w-6xl">
-      {/* Desktop: logo centered above gallery */}
-      <div className="hidden sm:flex justify-center mb-6 lg:mb-8">
-        <Image
-          src="/logotipo.png?v=3"
-          alt="Shoturo"
-          width={110}
-          height={35}
-          className="h-[35px] w-[110px] object-contain"
-        />
-      </div>
+      {!isLanding && (
+        <div className="hidden sm:flex justify-center mb-6 lg:mb-8">
+          <Image
+            src="/logotipo.png?v=3"
+            alt="Shoturo"
+            width={110}
+            height={35}
+            className="h-[35px] w-[110px] object-contain"
+          />
+        </div>
+      )}
       {/* Mobile: controlled layout with varied aspect ratios */}
       <div className="flex flex-col gap-3 sm:hidden w-full">
         {rows.map((row, rowIdx) => {
