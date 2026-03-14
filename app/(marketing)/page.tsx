@@ -316,6 +316,9 @@ export default function LandingPage() {
               </div>
             </article>
           </div>
+          <p className="mt-8 text-center text-sm text-muted-foreground">
+            33 locations and counting. More coming soon.
+          </p>
         </div>
       </section>
 
