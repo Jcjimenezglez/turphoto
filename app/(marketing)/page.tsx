@@ -5,7 +5,9 @@ import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { HomeGallery } from "@/components/home-gallery";
 import { PricingCards } from "@/components/pricing-cards";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
-import { ArrowRight, ChevronDown, Quote, Star } from "lucide-react";
+import { ArrowRight, Quote, Star } from "lucide-react";
+import { LandingFaqs } from "@/components/landing-faqs";
+import { LandingCta } from "@/components/landing-cta";
 
 /** Poner ruta (ej. /demo/hero.mp4) para usar video en vez de before/after */
 const HERO_VIDEO_SRC: string | null = null;
@@ -340,127 +342,10 @@ export default function LandingPage() {
       </section>
 
       {/* 6. FAQs */}
-      <section id="faqs" className="w-full py-16 md:py-20">
-        <div className="container mx-auto max-w-2xl px-4 md:px-8">
-          <div className="mx-auto max-w-2xl text-center mb-12">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">FAQs</p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              Frequently asked questions
-            </h2>
-          </div>
-          <div className="space-y-2">
-            <details className="group rounded-xl border border-border bg-card px-6 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
-                How does Shoturo work?
-                <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
-              </summary>
-              <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
-                Upload your car photos from your driveway or garage. Choose a background and lighting. Shoturo uses AI to replace the background and enhance the image to professional quality. Export in Turo-ready format and upload directly to your listing.
-              </p>
-            </details>
-            <details className="group rounded-xl border border-border bg-card px-6 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
-                Do I need a photographer?
-                <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
-              </summary>
-              <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
-                No. Shoturo replaces the need for a professional photographer. You can shoot your car with a phone in your driveway and get professional-quality photos with Miami or other location backgrounds.
-              </p>
-            </details>
-            <details className="group rounded-xl border border-border bg-card px-6 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
-                Will renters notice the background was changed?
-                <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
-              </summary>
-              <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
-                The AI keeps your car identical—same color, angles, and details—and swaps only the scene behind it. The result looks like a pro shoot on location. Renters see a polished listing that stands out in search.
-              </p>
-            </details>
-            <details className="group rounded-xl border border-border bg-card px-6 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
-                Can I use photos taken with my phone?
-                <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
-              </summary>
-              <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
-                Yes. Clear phone photos work great. Avoid blurry or heavily cropped shots. Good lighting and a clean view of the car from the sides, front, or three-quarter angle give the best results.
-              </p>
-            </details>
-            <details className="group rounded-xl border border-border bg-card px-6 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
-                Does it work with any car?
-                <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
-              </summary>
-              <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
-                Yes. Sedans, SUVs, sports cars, trucks—any vehicle. The AI preserves your car&apos;s exact make, model, color, and details. Custom wheels, wraps, and accessories stay intact.
-              </p>
-            </details>
-            <details className="group rounded-xl border border-border bg-card px-6 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
-                How long does each photo take?
-                <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
-              </summary>
-              <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
-                Usually under a minute per photo. You can process several at once. Results are optimized for web and look great on Turo&apos;s listing pages.
-              </p>
-            </details>
-            <details className="group rounded-xl border border-border bg-card px-6 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
-                How many photos can I process?
-                <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
-              </summary>
-              <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
-                Each plan includes a set number of image credits. One credit = one enhanced photo. You can buy more credits anytime. Credits don&apos;t expire.
-              </p>
-            </details>
-            <details className="group rounded-xl border border-border bg-card px-6 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
-                Can I try different backgrounds for the same photo?
-                <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
-              </summary>
-              <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
-                Yes. Each retry with a new background or lighting uses one credit. You can experiment until you get the look you want—sunset at the beach, urban skyline, or scenic causeway.
-              </p>
-            </details>
-            <details className="group rounded-xl border border-border bg-card px-6 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
-                Do better photos actually get more rentals?
-                <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
-              </summary>
-              <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
-                Yes. Listings with pro-quality photos get more views, higher conversion, and often command better daily rates. One extra trip per year typically covers the cost of your photo package.
-              </p>
-            </details>
-            <details className="group rounded-xl border border-border bg-card px-6 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
-                What if I&apos;m not happy with the result?
-                <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
-              </summary>
-              <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
-                You can retry different backgrounds and lighting for the same photo. If you have issues, reach out to our support and we&apos;ll help you get the best results.
-              </p>
-            </details>
-          </div>
-        </div>
-      </section>
+      <LandingFaqs />
 
       {/* 7. CTA */}
-      <section id="resources" className="w-full py-20 md:py-28">
-        <div className="container mx-auto max-w-3xl px-4 md:px-8 text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Get started</p>
-          <h2 className="mt-4 text-2xl font-bold text-foreground md:text-4xl">
-            Get pro photos that win more trips. One-time purchase, no subscription.
-          </h2>
-          <div className="mt-10 flex justify-center">
-            <Link
-              href="/sign-up"
-              className={`${buttonVariants({ size: "lg" })} min-h-[52px] px-10`}
-              aria-label="Get started"
-            >
-              Get More Trips
-            </Link>
-          </div>
-        </div>
-      </section>
+      <LandingCta />
     </div>
   );
 }

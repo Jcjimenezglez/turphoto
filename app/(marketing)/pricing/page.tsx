@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { Shield } from "lucide-react";
 import { PricingCards } from "@/components/pricing-cards";
+import { LandingFaqs } from "@/components/landing-faqs";
+import { LandingCta } from "@/components/landing-cta";
 
 export default function PricingPage() {
   const router = useRouter();
@@ -39,7 +40,7 @@ export default function PricingPage() {
   }, [hasToolAccess, router]);
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-6xl flex-col justify-center px-4 py-12 md:px-8 md:py-20 lg:max-w-7xl lg:py-24">
+    <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8 md:py-20 lg:max-w-7xl lg:py-24">
       <div className="mx-auto max-w-3xl text-center">
         <h1 className="text-3xl font-bold tracking-tight md:text-5xl lg:text-6xl">
           Simple pricing. No surprises.
@@ -59,11 +60,9 @@ export default function PricingPage() {
       <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">
         One extra booking per year pays for your package. Better photos drive more rentals and higher daily rates.
       </p>
-      <p className="mx-auto mt-4 text-center">
-        <Link href="/#faqs" className="text-sm font-medium text-primary hover:underline">
-          View FAQs
-        </Link>
-      </p>
+
+      <LandingFaqs />
+      <LandingCta />
     </div>
   );
 }
