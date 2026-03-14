@@ -2402,8 +2402,8 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
                       </button>
                     )}
                   </div>
-                  {/* Left: Image area */}
-                  <div className="relative flex-none md:flex-1 md:min-h-0 md:min-w-0 min-w-0">
+                  {/* Left: Image area — DesktopEditorStage goes inside on desktop */}
+                  <div className="relative flex flex-1 min-h-0 min-w-0 flex-col overflow-hidden md:items-center md:justify-center md:self-stretch md:p-2 md:bg-muted md:overflow-hidden">
             <div className="w-full md:hidden">
             {photos.length === 1 ? (
               <>

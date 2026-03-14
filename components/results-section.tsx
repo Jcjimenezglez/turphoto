@@ -38,21 +38,28 @@ function estimateProgressDurationMs(totalProcessing: number) {
   return BASE_PROGRESS_DURATION_MS + Math.max(0, totalProcessing - 1) * EXTRA_IMAGE_PROGRESS_DURATION_MS;
 }
 
+function getDisplayImageSrc(src: string, width = 2200, quality = 72) {
+  if (!src.startsWith("http")) return src;
+  return `/api/image-preview?url=${encodeURIComponent(src)}&w=${width}&q=${quality}`;
+}
+
 function DesktopStage({
   children,
   onPrev,
   onNext,
   showPrev,
   showNext,
+  className,
 }: {
   children: React.ReactNode;
   onPrev?: () => void;
   onNext?: () => void;
   showPrev?: boolean;
   showNext?: boolean;
+  className?: string;
 }) {
   return (
-    <div className="relative hidden md:flex flex-1 self-stretch min-h-0 items-center justify-center bg-muted/70 px-16 py-5 lg:px-24 lg:py-6 xl:px-28">
+    <div className={cn("relative flex-1 self-stretch min-h-0 min-w-0 flex items-center justify-center bg-muted/70 px-16 py-5 lg:px-24 lg:py-6 xl:px-28", className)}>
       {showPrev && onPrev && (
         <button
           type="button"
@@ -73,7 +80,7 @@ function DesktopStage({
           <ChevronRight className="h-6 w-6" />
         </button>
       )}
-      <div className="flex w-full max-w-[1020px] min-h-0 flex-col items-center justify-center xl:max-w-[1140px]">
+      <div className="flex w-full min-w-0 max-w-[1020px] min-h-0 flex-col items-center justify-center xl:max-w-[1140px]">
         {children}
       </div>
     </div>
@@ -102,8 +109,33 @@ function DesktopCompareViewer({
   imageLoading: "eager" | "lazy";
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const beforeClipRef = useRef<HTMLDivElement>(null); // Original: muestra 0 → position%
+  const afterClipRef = useRef<HTMLDivElement>(null);  // Improved: muestra position% → 100%
+  const dividerRef = useRef<HTMLDivElement>(null);
+  const handleRef = useRef<HTMLDivElement>(null);
+  const labelBeforeRef = useRef<HTMLSpanElement>(null);
+  const labelAfterRef = useRef<HTMLSpanElement>(null);
+  const latestXRef = useRef<number | null>(50);
+  const pendingXRef = useRef<number | null>(null);
+  const rafRef = useRef<number | null>(null);
   const [position, setPosition] = useState(50);
-  const [dragging, setDragging] = useState(false);
+
+  const applyVisualPosition = useCallback((x: number) => {
+    if (beforeClipRef.current) beforeClipRef.current.style.clipPath = `inset(0 ${100 - x}% 0 0)`;
+    if (afterClipRef.current) afterClipRef.current.style.clipPath = `inset(0 0 0 ${x}%)`;
+    if (dividerRef.current) dividerRef.current.style.left = `${x}%`;
+    if (handleRef.current) handleRef.current.style.left = `${x}%`;
+    if (labelBeforeRef.current) labelBeforeRef.current.style.opacity = x > 12 ? "1" : "0";
+    if (labelAfterRef.current) labelAfterRef.current.style.opacity = x < 88 ? "1" : "0";
+  }, []);
+
+  const flushVisualPosition = useCallback(() => {
+    rafRef.current = null;
+    if (pendingXRef.current === null) return;
+    const next = pendingXRef.current;
+    latestXRef.current = next;
+    applyVisualPosition(next);
+  }, [applyVisualPosition]);
 
   const updatePosition = useCallback((clientX: number) => {
     const container = containerRef.current;
@@ -113,54 +145,105 @@ function DesktopCompareViewer({
     if (rect.width <= 0) return;
 
     const next = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
-    setPosition(next);
-  }, []);
+    pendingXRef.current = next;
+    if (rafRef.current === null) {
+      rafRef.current = window.requestAnimationFrame(flushVisualPosition);
+    }
+  }, [flushVisualPosition]);
 
-  const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setDragging(true);
-    e.currentTarget.setPointerCapture(e.pointerId);
+  const stopDragging = useCallback(() => {
+    window.removeEventListener("pointermove", handlePointerMove);
+    window.removeEventListener("pointerup", stopDragging);
+    window.removeEventListener("pointercancel", stopDragging);
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (pendingXRef.current !== null) {
+      latestXRef.current = pendingXRef.current;
+      applyVisualPosition(pendingXRef.current);
+      setPosition(pendingXRef.current);
+    }
+  }, [applyVisualPosition]);
+
+  const handlePointerMove = useCallback((e: PointerEvent) => {
     updatePosition(e.clientX);
   }, [updatePosition]);
 
-  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging) return;
+  const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
     updatePosition(e.clientX);
-  }, [dragging, updatePosition]);
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("pointerup", stopDragging, { once: true });
+    window.addEventListener("pointercancel", stopDragging, { once: true });
+  }, [handlePointerMove, stopDragging, updatePosition]);
 
-  const handlePointerEnd = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    setDragging(false);
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    }
-  }, []);
+  const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
+    let next = position;
+
+    if (e.key === "ArrowLeft") next = Math.max(0, position - 5);
+    else if (e.key === "ArrowRight") next = Math.min(100, position + 5);
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = 100;
+    else return;
+
+    e.preventDefault();
+    pendingXRef.current = next;
+    latestXRef.current = next;
+    setPosition(next);
+    applyVisualPosition(next);
+  }, [applyVisualPosition, position]);
+
+  useEffect(() => {
+    latestXRef.current = position;
+    applyVisualPosition(position);
+  }, [applyVisualPosition, position]);
+
+  useEffect(() => {
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", stopDragging);
+      window.removeEventListener("pointercancel", stopDragging);
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, [handlePointerMove, stopDragging]);
 
   return (
     <div
       ref={containerRef}
-      className="relative hidden h-full w-full select-none overflow-hidden bg-black/5 md:block"
+      className="relative hidden h-full w-full select-none overflow-hidden bg-black/5 md:block md:touch-none"
       onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerEnd}
-      onPointerCancel={handlePointerEnd}
       role="slider"
       aria-label={`Compare before and after: ${Math.round(position)}%`}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(position)}
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
     >
-      <img
-        src={afterSrc}
-        alt={afterLabel}
-        className="absolute inset-0 h-full w-full object-cover"
-        loading={imageLoading}
-        fetchPriority={imageLoading === "eager" ? "high" : "low"}
-        decoding="async"
-        draggable={false}
-      />
+      {/* Improved: fija, recorte muestra position% → 100% (derecha) */}
       <div
-        className="absolute inset-y-0 left-0 overflow-hidden"
-        style={{ width: `${position}%` }}
+        ref={afterClipRef}
+        className="absolute inset-0 will-change-[clip-path]"
+        style={{ clipPath: `inset(0 0 0 ${position}%)` }}
+      >
+        <img
+          src={afterSrc}
+          alt={afterLabel}
+          className="absolute inset-0 h-full w-full object-cover"
+          loading={imageLoading}
+          fetchPriority={imageLoading === "eager" ? "high" : "low"}
+          decoding="async"
+          draggable={false}
+        />
+      </div>
+      {/* Original: fija, recorte muestra 0 → position% (izquierda) */}
+      <div
+        ref={beforeClipRef}
+        className="absolute inset-0 will-change-[clip-path]"
+        style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
       >
         <img
           src={beforeSrc}
@@ -173,22 +256,26 @@ function DesktopCompareViewer({
         />
       </div>
       <div
-        className="absolute inset-y-0 z-10 w-px bg-white/90 shadow-[0_0_0_1px_rgba(0,0,0,0.08)]"
+        ref={dividerRef}
+        className="absolute inset-y-0 z-10 w-px bg-white/90 shadow-[0_0_0_1px_rgba(0,0,0,0.08)] will-change-[left]"
         style={{ left: `${position}%`, transform: "translateX(-0.5px)" }}
       />
       <div
-        className="absolute top-1/2 z-20 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 shadow-lg backdrop-blur"
+        ref={handleRef}
+        className="absolute top-1/2 z-20 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 shadow-lg backdrop-blur will-change-[left]"
         style={{ left: `${position}%` }}
       >
         <img src="/icon.png" alt="" className="h-5 w-5 object-contain" aria-hidden />
       </div>
       <span
+        ref={labelBeforeRef}
         className="absolute left-4 top-4 z-20 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white transition-opacity"
         style={{ opacity: position > 12 ? 1 : 0 }}
       >
         {beforeLabel}
       </span>
       <span
+        ref={labelAfterRef}
         className="absolute right-4 top-4 z-20 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white transition-opacity"
         style={{ opacity: position < 88 ? 1 : 0 }}
       >
@@ -336,10 +423,62 @@ export function ResultsSection({
                 <X className="h-4 w-4" />
               </button>
             )}
+            {/* Desktop: carousel/comparison — direct child, fills container, same dimensions as Original/Improved */}
+            {enhancedPhotos.length === 1 ? (
+              <DesktopStage className="hidden md:flex">
+                <ResultPhotoView
+                  key={`${enhancedPhotos[0]!.index}-${viewMode}`}
+                  photo={{
+                    url: enhancedPhotos[0]!.url,
+                    enhanced: enhancedPhotos[0]!.enhanced!,
+                    index: enhancedPhotos[0]!.index,
+                  }}
+                  viewMode={viewMode}
+                  isLoading={isLoading}
+                  eager
+                />
+              </DesktopStage>
+            ) : (
+              <DesktopStage
+                className="hidden md:flex"
+                onPrev={() => scrollCarouselTo(activeCarouselIndex - 1)}
+                onNext={() => scrollCarouselTo(activeCarouselIndex + 1)}
+                showPrev={activeCarouselIndex > 0}
+                showNext={activeCarouselIndex < enhancedPhotos.length - 1}
+              >
+                {activeEnhancedPhoto ? (
+                  <ResultPhotoView
+                    key={`${activeEnhancedPhoto.index}-${viewMode}`}
+                    photo={{
+                      url: activeEnhancedPhoto.url,
+                      enhanced: activeEnhancedPhoto.enhanced!,
+                      index: activeEnhancedPhoto.index,
+                      analysis: activeEnhancedPhoto.analysis,
+                    }}
+                    viewMode={viewMode}
+                    isLoading={isLoading}
+                    eager
+                  />
+                ) : (
+                  <div className="aspect-[4/3] w-full max-w-[1020px] bg-muted/30 xl:max-w-[1140px]" aria-hidden />
+                )}
+                <div className="flex justify-center gap-1.5 pt-2 flex-shrink-0 pb-2" aria-label="Photo navigation">
+                  {enhancedPhotos.map((_, dot) => (
+                    <span
+                      key={dot}
+                      className={cn(
+                        "h-1.5 rounded-full transition-all",
+                        dot === activeCarouselIndex ? "w-4 bg-foreground" : "w-1.5 bg-muted-foreground/60"
+                      )}
+                    />
+                  ))}
+                </div>
+              </DesktopStage>
+            )}
             {/* Mobile: scrollable content (Scene details, progress, images) */}
-            <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden scrollbar-hide md:flex md:items-center md:justify-center md:overflow-hidden">
+            <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden scrollbar-hide md:hidden">
             {/* Mobile: Scene details + pills below header */}
-            <div className="flex flex-col md:hidden shrink-0 border-b border-border">
+            <div className="flex flex-col shrink-0 border-b border-border">
               <div className="p-4 flex flex-col gap-1.5">
                 <p className="text-xs font-medium text-foreground/70 uppercase tracking-wide">Scene details</p>
                 <p className="text-sm text-foreground">
@@ -397,99 +536,46 @@ export function ResultsSection({
               </div>
             ) : null}
             {enhancedPhotos.length === 1 ? (
-              <div className="flex flex-1 flex-col gap-3 min-h-0 min-w-0 overflow-hidden md:flex md:items-center md:justify-center">
-                <div className="min-w-0 w-full md:hidden">
-                  <ResultPhotoView
-                    key={`${enhancedPhotos[0]!.index}-${viewMode}`}
-                    photo={{
-                      url: enhancedPhotos[0]!.url,
-                      enhanced: enhancedPhotos[0]!.enhanced!,
-                      index: enhancedPhotos[0]!.index,
-                    }}
-                    viewMode={viewMode}
-                    isLoading={isLoading}
-                    eager
-                  />
-                </div>
-                <DesktopStage>
-                  <ResultPhotoView
-                    key={`${enhancedPhotos[0]!.index}-${viewMode}`}
-                    photo={{
-                      url: enhancedPhotos[0]!.url,
-                      enhanced: enhancedPhotos[0]!.enhanced!,
-                      index: enhancedPhotos[0]!.index,
-                    }}
-                    viewMode={viewMode}
-                    isLoading={isLoading}
-                    eager
-                  />
-                </DesktopStage>
+              <div className="min-w-0 w-full flex-1 min-h-0 overflow-hidden">
+                <ResultPhotoView
+                  key={`${enhancedPhotos[0]!.index}-${viewMode}`}
+                  photo={{
+                    url: enhancedPhotos[0]!.url,
+                    enhanced: enhancedPhotos[0]!.enhanced!,
+                    index: enhancedPhotos[0]!.index,
+                  }}
+                  viewMode={viewMode}
+                  isLoading={isLoading}
+                  eager
+                />
               </div>
             ) : (
-              <>
-                {/* Mobile: vertical scroll (original layout) */}
-                <div className="flex flex-1 flex-col gap-4 min-h-0 min-w-0 overflow-y-auto md:hidden">
-                  <div className="flex flex-col gap-5 min-w-0">
-                    {enhancedPhotos.map((p, listIndex) => (
-                      <LazyMount
-                        key={p.index}
-                        className="min-w-0"
-                        eager={listIndex === 0}
-                        rootMargin="500px"
-                        fallback={
-                          <div
-                            className="aspect-[4/3] w-full rounded-none border border-border bg-muted/30"
-                            aria-hidden
-                          />
-                        }
-                      >
-                        <ResultPhotoView
-                          key={`${p.index}-${viewMode}`}
-                          photo={{ url: p.url, enhanced: p.enhanced!, index: p.index, analysis: p.analysis }}
-                          viewMode={viewMode}
-                          isLoading={isLoading}
-                          eager={listIndex === 0}
+              <div className="flex flex-1 flex-col gap-4 min-h-0 min-w-0 overflow-y-auto">
+                <div className="flex flex-col gap-5 min-w-0">
+                  {enhancedPhotos.map((p, listIndex) => (
+                    <LazyMount
+                      key={p.index}
+                      className="min-w-0"
+                      eager={listIndex === 0}
+                      rootMargin="500px"
+                      fallback={
+                        <div
+                          className="aspect-[4/3] w-full rounded-none border border-border bg-muted/30"
+                          aria-hidden
                         />
-                      </LazyMount>
-                    ))}
-                  </div>
-                </div>
-                {/* Desktop: carousel with left/right buttons */}
-                <DesktopStage
-                  onPrev={() => scrollCarouselTo(activeCarouselIndex - 1)}
-                  onNext={() => scrollCarouselTo(activeCarouselIndex + 1)}
-                  showPrev={activeCarouselIndex > 0}
-                  showNext={activeCarouselIndex < enhancedPhotos.length - 1}
-                >
-                  {activeEnhancedPhoto ? (
-                    <ResultPhotoView
-                      key={`${activeEnhancedPhoto.index}-${viewMode}`}
-                      photo={{
-                        url: activeEnhancedPhoto.url,
-                        enhanced: activeEnhancedPhoto.enhanced!,
-                        index: activeEnhancedPhoto.index,
-                        analysis: activeEnhancedPhoto.analysis,
-                      }}
-                      viewMode={viewMode}
-                      isLoading={isLoading}
-                      eager
-                    />
-                  ) : (
-                    <div className="aspect-[4/3] w-full max-w-[980px] bg-muted/30 xl:max-w-[1100px]" aria-hidden />
-                  )}
-                  <div className="flex justify-center gap-1.5 pt-2 flex-shrink-0 pb-2" aria-label="Photo navigation">
-                    {enhancedPhotos.map((_, dot) => (
-                      <span
-                        key={dot}
-                        className={cn(
-                          "h-1.5 rounded-full transition-all",
-                          dot === activeCarouselIndex ? "w-4 bg-foreground" : "w-1.5 bg-muted-foreground/60"
-                        )}
+                      }
+                    >
+                      <ResultPhotoView
+                        key={`${p.index}-${viewMode}`}
+                        photo={{ url: p.url, enhanced: p.enhanced!, index: p.index, analysis: p.analysis }}
+                        viewMode={viewMode}
+                        isLoading={isLoading}
+                        eager={listIndex === 0}
                       />
-                    ))}
-                  </div>
-                </DesktopStage>
-              </>
+                    </LazyMount>
+                  ))}
+                </div>
+              </div>
             )}
             </div>
             {/* Mobile: Download/Share - fixed at bottom */}
@@ -665,6 +751,8 @@ function ResultPhotoView({
   const isOriginal = viewMode === "original";
   const imageLoading = eager ? "eager" : "lazy";
   const imageFetchPriority = eager ? "high" : "low";
+  const originalDisplaySrc = getDisplayImageSrc(photo.url);
+  const enhancedDisplaySrc = getDisplayImageSrc(photo.enhanced);
 
   return (
     <ResultsMediaFrame>
@@ -672,8 +760,8 @@ function ResultPhotoView({
         <>
           <div className="h-full w-full md:hidden">
             <BeforeAfterSlider
-              beforeSrc={photo.url}
-              afterSrc={photo.enhanced}
+              beforeSrc={originalDisplaySrc}
+              afterSrc={enhancedDisplaySrc}
               beforeLabel="Original"
               afterLabel="Improved"
               className="h-full w-full"
@@ -681,8 +769,8 @@ function ResultPhotoView({
             />
           </div>
           <DesktopCompareViewer
-            beforeSrc={photo.url}
-            afterSrc={photo.enhanced}
+            beforeSrc={originalDisplaySrc}
+            afterSrc={enhancedDisplaySrc}
             beforeLabel="Original"
             afterLabel="Improved"
             imageLoading={imageLoading}
@@ -690,7 +778,7 @@ function ResultPhotoView({
         </>
       ) : isOriginal ? (
         <img
-          src={photo.url}
+          src={originalDisplaySrc}
           alt="Original"
           className="w-full h-full object-cover"
           loading={imageLoading}
@@ -710,7 +798,7 @@ function ResultPhotoView({
             </div>
           )}
           <img
-            src={photo.enhanced}
+            src={enhancedDisplaySrc}
             alt="Improved"
             className={cn("w-full h-full object-cover", !enhancedLoaded && "opacity-0 absolute")}
             loading={imageLoading}
