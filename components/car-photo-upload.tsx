@@ -3,6 +3,7 @@
 import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
+import { fal } from "@fal-ai/client";
 import {
   Download,
   Loader2,
@@ -51,7 +52,7 @@ import { Input } from "@/components/ui/input";
 
 const TURO_MIN_PHOTOS = 12;
 const MAX_PHOTOS = 15;
-const UPLOAD_BATCH_SIZE = 2;
+const UPLOAD_BATCH_SIZE = 5;
 const PREVIEW_WIDTH = 2500;
 const PREVIEW_HEIGHT = 1500;
 const TURO_OUT_WIDTH = 5000;
@@ -81,6 +82,10 @@ const TURO_SHOTS = [
   "hero4",
   "hero5",
 ];
+
+fal.config({
+  proxyUrl: "/api/fal/proxy",
+});
 
 import {
   getLightingDisplayLabel,
@@ -502,6 +507,13 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
     setCarouselIndex(target);
   }, [photos.length]);
 
+  // If upload fails and no photos remain, fall back to the gallery view.
+  useEffect(() => {
+    if (!createOnly && photos.length === 0 && view !== "home") {
+      setView("home");
+    }
+  }, [createOnly, photos.length, view]);
+
   const primaryAnalysis = useMemo(
     () => getPrimaryPhotoAnalysis(photos.map((photo) => photo.analysis)),
     [photos]
@@ -853,21 +865,13 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
 
       updatePhotoAt(index, () => placeholder);
 
-      const formData = new FormData();
-      formData.append("files", file);
-
       try {
-        const res = await fetch("/api/upload", { method: "POST", body: formData });
-        if (!res.ok) {
-          const j = await res.json().catch(() => ({}));
-          throw new Error(j.error || `Error ${res.status}`);
-        }
-        const { urls } = await res.json();
-        if (!urls?.length) throw new Error("Upload failed");
+        const uploadedUrl = await fal.storage.upload(file);
+        if (!uploadedUrl) throw new Error("Upload failed");
 
         if (placeholder.url.startsWith("blob:")) URL.revokeObjectURL(placeholder.url);
 
-        updatePhotoAt(index, (p) => ({ ...p, url: urls[0], uploading: false }));
+        updatePhotoAt(index, (p) => ({ ...p, url: uploadedUrl, uploading: false }));
 
         if (compareIndex === index) setCompareIndex(null);
 
@@ -1351,18 +1355,7 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
 
         for (let offset = 0; offset < filesToUpload.length; offset += UPLOAD_BATCH_SIZE) {
           const batch = filesToUpload.slice(offset, offset + UPLOAD_BATCH_SIZE);
-          const formData = new FormData();
-          batch.forEach((f) => formData.append("files", f));
-
-          const res = await fetch("/api/upload", { method: "POST", body: formData });
-          if (!res.ok) {
-            if (res.status === 413) {
-              throw new Error("These photos are too large to upload together. Try fewer photos at once.");
-            }
-            const j = await res.json().catch(() => ({}));
-            throw new Error(j.error || `Error ${res.status}`);
-          }
-          const { urls } = await res.json();
+          const urls = await Promise.all(batch.map((file) => fal.storage.upload(file)));
           if (!urls?.length && batch.length > 0) {
             throw new Error("No photos were added. Try JPG or PNG.");
           }
@@ -2059,7 +2052,7 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
           <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide px-3 py-4 sm:px-4 sm:py-6">
             <HomeGallery />
           </div>
-        ) : view === "edition" && photos.length === 0 ? (
+        ) : view === "edition" && createOnly && photos.length === 0 ? (
           <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-6 px-4 py-12">
             <p className="text-sm text-muted-foreground text-center max-w-xs">
               Select photos to enhance
