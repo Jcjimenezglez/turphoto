@@ -22,7 +22,7 @@ const GALLERY_ENTRIES: {
   grid?: DesktopGridPlacement;
 }[] = [
   { url: "/gallery/ju_front_3_4-e43a1093-01cb-4a52-91a9-8829d055da07.png", row: 0 },
-  { url: "/gallery/ju_front_3_4-09196378-9198-4b77-b466-69b539dfe67e.png", row: 1, span: "2x2", grid: { rowStart: 1, colSpan: 2, rowSpan: 2 } },
+  { url: "/gallery/ju_front_3_4-09196378-9198-4b77-b466-69b539dfe67e.png", row: 1, span: "2x2", grid: { colStart: 2, colSpan: 2, rowStart: 1, rowSpan: 2 } },
   { url: "/gallery/ju_rear_3_4-8198bbc5-425c-4a63-b0a4-1198c67d5163.png", make: "cybertruck" },
   { url: "/gallery/ju_rear_3_4-4180b3ad-2064-455d-a973-132d4db03716.png", make: "tesla", grid: { colSpan: 1, rowSpan: 2, sizePx: [279, 430.5] } },
   { url: "/gallery/ju_front-4cd9012f-3137-4015-aca1-c0b7978f05b8.png", make: "tesla" },
