@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { LazyMount } from "@/components/lazy-mount";
 import { cn } from "@/lib/utils";
-import { HOME_GALLERY_IMAGES } from "@/lib/home-gallery-images";
+import { HOME_GALLERY_IMAGES, HOME_GALLERY_ENTRIES } from "@/lib/home-gallery-images";
 
 const GALLERY_MAX_ROWS = 30;
 
@@ -152,26 +152,36 @@ export function HomeGallery() {
           );
         })}
       </div>
-      {/* Desktop: 4 columns x 5 rows grid (20 images), same gap as mobile (gap-3) */}
-      <div className="hidden sm:grid sm:grid-cols-4 sm:gap-3 w-full">
-        {images.slice(0, 20).map((url, i) => (
-          <LazyMount
-            key={i}
-            eager={i < 8}
-            rootMargin="700px"
-            className="w-full aspect-[4/3] min-w-0"
-            fallback={<GalleryPlaceholder className="aspect-[4/3]" />}
-          >
-            <GalleryImage
-              url={url}
-              className="h-full"
-              useCover={true}
-              loading={i < 8 ? "eager" : "lazy"}
-              fetchPriority={i < 4 ? "high" : "low"}
-              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-            />
-          </LazyMount>
-        ))}
+      {/* Desktop: 4 columns grid, Tesla destacado 2x2, misma gap que mobile */}
+      <div className="hidden sm:grid sm:grid-cols-4 sm:gap-3 sm:grid-flow-dense w-full">
+        {HOME_GALLERY_ENTRIES.slice(0, 20).map((entry, i) => {
+          const isFeatured = entry.span === "2x2";
+          return (
+            <LazyMount
+              key={i}
+              eager={i < 8}
+              rootMargin="700px"
+              className={cn(
+                "w-full min-w-0",
+                isFeatured ? "col-span-2 row-span-2" : "aspect-[4/3]"
+              )}
+              fallback={<GalleryPlaceholder className="aspect-[4/3] w-full h-full" />}
+            >
+              <GalleryImage
+                url={entry.url}
+                className="h-full"
+                useCover={true}
+                loading={i < 8 ? "eager" : "lazy"}
+                fetchPriority={i < 4 ? "high" : "low"}
+                sizes={
+                  isFeatured
+                    ? "(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw"
+                    : "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                }
+              />
+            </LazyMount>
+          );
+        })}
       </div>
     </div>
   );

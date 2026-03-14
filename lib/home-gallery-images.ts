@@ -3,9 +3,9 @@
  * Use `make` to prioritize: "cybertruck" first, then "tesla", then others.
  * Order preserves variation (no 2+ same shot type adjacent).
  */
-const GALLERY_ENTRIES: { url: string; row?: number; make?: "cybertruck" | "tesla" }[] = [
+const GALLERY_ENTRIES: { url: string; row?: number; make?: "cybertruck" | "tesla"; span?: "2x2" }[] = [
   { url: "/gallery/ju_front_3_4-e43a1093-01cb-4a52-91a9-8829d055da07.png", row: 0 },
-  { url: "/gallery/ju_front_3_4-09196378-9198-4b77-b466-69b539dfe67e.png", row: 1 },
+  { url: "/gallery/ju_front_3_4-09196378-9198-4b77-b466-69b539dfe67e.png", row: 1, span: "2x2" },
   { url: "/gallery/ju_rear_3_4-8198bbc5-425c-4a63-b0a4-1198c67d5163.png", make: "cybertruck" },
   { url: "/gallery/ju_rear_3_4-4180b3ad-2064-455d-a973-132d4db03716.png", make: "tesla" },
   { url: "/gallery/ju_front-4cd9012f-3137-4015-aca1-c0b7978f05b8.png", make: "tesla" },
@@ -26,11 +26,16 @@ const GALLERY_ENTRIES: { url: string; row?: number; make?: "cybertruck" | "tesla
 const makeOrder = (m: string | undefined) =>
   m === "cybertruck" ? 0 : m === "tesla" ? 1 : 2;
 
-export const HOME_GALLERY_IMAGES: string[] = [...GALLERY_ENTRIES].sort(
+const sorted = [...GALLERY_ENTRIES].sort(
   (a, b) => {
     if (a.row !== undefined && b.row !== undefined) return a.row - b.row;
     if (a.row !== undefined) return -1;
     if (b.row !== undefined) return 1;
     return makeOrder(a.make) - makeOrder(b.make);
   }
-).map((e) => e.url);
+);
+
+export const HOME_GALLERY_IMAGES: string[] = sorted.map((e) => e.url);
+export const HOME_GALLERY_ENTRIES: { url: string; span?: "2x2" }[] = sorted.map(
+  (e) => ({ url: e.url, span: e.span })
+);
