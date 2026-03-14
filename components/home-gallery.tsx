@@ -23,6 +23,7 @@ function GalleryImage({
   loading,
   fetchPriority,
   sizes,
+  flip,
 }: {
   url: string;
   className?: string;
@@ -30,6 +31,7 @@ function GalleryImage({
   loading: "eager" | "lazy";
   fetchPriority: "high" | "low";
   sizes: string;
+  flip?: boolean;
 }) {
   return (
     <div
@@ -48,7 +50,8 @@ function GalleryImage({
         alt=""
         className={cn(
           "block w-full h-full transition-transform duration-500 ease-out group-hover:scale-[1.02]",
-          useCover ? "object-cover object-center" : "h-auto object-contain"
+          useCover ? "object-cover object-center" : "h-auto object-contain",
+          flip && "scale-x-[-1]"
         )}
         loading={loading}
         fetchPriority={fetchPriority}
@@ -197,6 +200,7 @@ export function HomeGallery() {
                 useCover={true}
                 loading={i < 8 ? "eager" : "lazy"}
                 fetchPriority={i < 4 ? "high" : "low"}
+                flip={entry.flip}
                 sizes={
                   isWide
                     ? "(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw"
