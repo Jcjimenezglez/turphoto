@@ -3,11 +3,14 @@ import "server-only";
 import type { BillingPlanKey } from "@/lib/billing";
 import { getCreditsByPlanKey } from "@/lib/billing";
 
-const SERVER_PRICE_IDS: Record<string, string | undefined> = {
+const PLAN_PRICE_IDS: Record<BillingPlanKey, string | undefined> = {
   casualHost: process.env.STRIPE_CASUAL_HOST_PRICE_ID,
   semiPro: process.env.STRIPE_SEMIPRO_PRICE_ID,
   fleet: process.env.STRIPE_FLEET_PRICE_ID,
   largeFleet: process.env.STRIPE_LARGE_FLEET_PRICE_ID,
+};
+
+const CREDIT_PACK_PRICE_IDS: Record<string, string | undefined> = {
   credit25: process.env.STRIPE_25_CREDITS_PRICE_ID,
   credit50: process.env.STRIPE_50_CREDITS_PRICE_ID,
   credit100: process.env.STRIPE_100_CREDITS_PRICE_ID,
@@ -22,7 +25,7 @@ const CREDITS_BY_PRICE_ID: Array<{ priceId: string; credits: number }> = [
 ].filter((x) => x.priceId);
 
 export function getAllowedStripePriceIds() {
-  return Object.values(SERVER_PRICE_IDS).filter(
+  return [...Object.values(PLAN_PRICE_IDS), ...Object.values(CREDIT_PACK_PRICE_IDS)].filter(
     (value): value is string => typeof value === "string" && value.trim().length > 0
   );
 }
@@ -36,10 +39,12 @@ export function getCreditsByPriceId(priceId: string): number {
   return getCreditsByPlanKey(planKey);
 }
 
-export function normalizePlanFromPriceId(priceId: string): BillingPlanKey | string {
+export function normalizePlanFromPriceId(priceId: string): BillingPlanKey {
   const normalizedPriceId = priceId.trim();
 
-  for (const [planKey, configuredPriceId] of Object.entries(SERVER_PRICE_IDS)) {
+  for (const [planKey, configuredPriceId] of Object.entries(PLAN_PRICE_IDS) as Array<
+    [BillingPlanKey, string | undefined]
+  >) {
     if (configuredPriceId && configuredPriceId === normalizedPriceId) {
       return planKey;
     }
