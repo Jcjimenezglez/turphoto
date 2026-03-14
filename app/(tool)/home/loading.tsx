@@ -23,10 +23,10 @@ export default function HomeLoading() {
         {/* Desktop: masonry skeleton */}
         <div className="hidden sm:block columns-3 gap-4 lg:columns-4 lg:gap-6">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
-            <div key={i} className="break-inside-avoid mb-4">
+            <div key={i} className="break-inside-avoid mb-4 w-full">
               <div
                 className={cn(
-                  "rounded-2xl bg-muted/40 animate-pulse",
+                  "rounded-2xl bg-muted/40 animate-pulse w-full",
                   i % 2 === 0 ? "aspect-[4/3]" : "aspect-[3/4]"
                 )}
               />

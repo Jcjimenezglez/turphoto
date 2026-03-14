@@ -2112,6 +2112,7 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
         multiple
         className="sr-only"
         tabIndex={-1}
+        aria-label="Select photos to upload"
         onChange={(e) => {
           const files = e.target.files;
           if (!files?.length) return;

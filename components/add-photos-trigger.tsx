@@ -40,7 +40,7 @@ export function AddPhotosTrigger() {
       multiple
       className="sr-only"
       tabIndex={-1}
-      aria-hidden
+      aria-label="Select photos to add"
       onChange={handleChange}
     />
   );

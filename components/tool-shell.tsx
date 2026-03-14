@@ -25,7 +25,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-dvh sm:h-screen flex-col md:flex-row bg-background">
       {/* Mobile: top header */}
-      <header className="flex md:hidden h-14 shrink-0 items-center justify-between px-4 w-full bg-background border-b border-border pt-[env(safe-area-inset-top)]">
+      <header className="flex md:hidden h-14 min-h-14 shrink-0 items-center justify-between px-4 w-full bg-background border-b border-border pt-[env(safe-area-inset-top)]">
         {showTopBar ? (
           <MobileTopBar headerState={headerState as Exclude<ToolHeaderState, { type: "default" }>} pathname={pathname} />
         ) : (

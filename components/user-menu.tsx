@@ -59,7 +59,7 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[220px]">
-        <div className="px-2 py-2">
+        <div className="px-2 py-2 min-w-[200px]">
           <p className="text-sm font-medium text-foreground truncate">{name}</p>
           {email && (
             <p className="text-xs text-muted-foreground truncate">{email}</p>

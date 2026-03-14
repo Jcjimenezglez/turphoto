@@ -165,13 +165,15 @@ export function HomeGallery() {
             className="break-inside-avoid mb-4"
             fallback={<GalleryPlaceholder className={i % 2 === 0 ? "aspect-[4/3]" : "aspect-[3/4]"} />}
           >
-            <GalleryImage
-              url={url}
-              useCover={false}
-              loading={i < 2 ? "eager" : "lazy"}
-              fetchPriority={i < 2 ? "high" : "low"}
-              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            />
+            <div className={cn("w-full", i % 2 === 0 ? "aspect-[4/3]" : "aspect-[3/4]")}>
+              <GalleryImage
+                url={url}
+                useCover={false}
+                loading={i < 2 ? "eager" : "lazy"}
+                fetchPriority={i < 2 ? "high" : "low"}
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+              />
+            </div>
           </LazyMount>
         ))}
       </div>
