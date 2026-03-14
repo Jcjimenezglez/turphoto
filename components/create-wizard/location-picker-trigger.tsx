@@ -107,7 +107,7 @@ export function LocationPickerTrigger({
               <button
                 type="button"
                 onClick={handleBack}
-                className="-ml-1 flex h-10 w-10 items-center justify-center rounded-[12px] hover:bg-muted"
+                className="-ml-1 flex min-w-[36px] min-h-[36px] items-center justify-center rounded-[12px] hover:bg-muted touch-manipulation"
                 aria-label="Back"
               >
                 <ArrowLeft className="h-5 w-5 text-muted-foreground" />

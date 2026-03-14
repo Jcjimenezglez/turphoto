@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { LazyMount } from "@/components/lazy-mount";
 import { cn } from "@/lib/utils";
 import { HOME_GALLERY_IMAGES } from "@/lib/home-gallery-images";
 
@@ -10,6 +11,10 @@ const GALLERY_MAX_ROWS = 30;
 const MOBILE_ROW_PATTERN: ("w" | "s" | "ww" | "ss" | 2)[] = [
   "w", "s", 2, "ww", "ss", 2, "w", "s", "ww", 2, "s", "w", "ss", 2, "ww", "ss",
 ];
+
+function GalleryPlaceholder({ className }: { className?: string }) {
+  return <div className={cn("w-full rounded-2xl bg-muted/40 animate-pulse", className)} aria-hidden />;
+}
 
 function GalleryImage({
   url,
@@ -49,6 +54,7 @@ function GalleryImage({
         fetchPriority={fetchPriority}
         decoding="async"
         sizes={sizes}
+        draggable={false}
       />
     </div>
   );
@@ -115,12 +121,21 @@ export function HomeGallery() {
                 : "";
           const useCover = !isTwoCols;
           return (
-            <div
+            <LazyMount
               key={rowIdx}
+              eager={rowIdx < 2}
+              rootMargin="600px"
               className={cn(
                 "grid gap-3 w-full items-stretch",
                 isTwoCols ? "grid-cols-2" : "grid-cols-1"
               )}
+              fallback={
+                <>
+                  {row.urls.map((_, i) => (
+                    <GalleryPlaceholder key={`${rowIdx}-${i}`} className={cellAspect || "aspect-[4/3]"} />
+                  ))}
+                </>
+              }
             >
               {row.urls.map((url, i) => (
                 <GalleryImage
@@ -128,12 +143,12 @@ export function HomeGallery() {
                   url={url}
                   className={cellAspect}
                   useCover={useCover}
-                  loading={rowIdx < 4 ? "eager" : "lazy"}
-                  fetchPriority={rowIdx < 2 ? "high" : "low"}
+                  loading={rowIdx === 0 ? "eager" : "lazy"}
+                  fetchPriority={rowIdx === 0 ? "high" : "low"}
                   sizes={isTwoCols ? "(max-width: 640px) 50vw, 33vw" : "100vw"}
                 />
               ))}
-            </div>
+            </LazyMount>
           );
         })}
       </div>
@@ -143,15 +158,21 @@ export function HomeGallery() {
         style={{ columnFill: "balance" as const }}
       >
         {images.map((url, i) => (
-          <div key={i} className="break-inside-avoid mb-4">
+          <LazyMount
+            key={i}
+            eager={i < 4}
+            rootMargin="700px"
+            className="break-inside-avoid mb-4"
+            fallback={<GalleryPlaceholder className={i % 2 === 0 ? "aspect-[4/3]" : "aspect-[3/4]"} />}
+          >
             <GalleryImage
               url={url}
               useCover={false}
-              loading={i < 12 ? "eager" : "lazy"}
-              fetchPriority={i < 6 ? "high" : "low"}
+              loading={i < 2 ? "eager" : "lazy"}
+              fetchPriority={i < 2 ? "high" : "low"}
               sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             />
-          </div>
+          </LazyMount>
         ))}
       </div>
     </div>

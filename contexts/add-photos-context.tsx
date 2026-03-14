@@ -12,6 +12,9 @@ import {
 type AddPhotosTrigger = (() => void) | null;
 type FileHandler = ((files: File[]) => void) | null;
 
+// Keep selected files alive even if the provider remounts during route changes.
+let pendingFilesStore: File[] | null = null;
+
 const AddPhotosContext = createContext<{
   invokeAddPhotos: () => void;
   registerTrigger: (fn: AddPhotosTrigger) => void;
@@ -40,11 +43,13 @@ export function AddPhotosProvider({ children }: { children: ReactNode }) {
 
   const setPendingFiles = useCallback((files: File[]) => {
     pendingFilesRef.current = files;
+    pendingFilesStore = files;
   }, []);
 
   const consumePendingFiles = useCallback(() => {
-    const files = pendingFilesRef.current;
+    const files = pendingFilesRef.current ?? pendingFilesStore;
     pendingFilesRef.current = null;
+    pendingFilesStore = null;
     return files;
   }, []);
 
@@ -54,6 +59,7 @@ export function AddPhotosProvider({ children }: { children: ReactNode }) {
       return true;
     }
     pendingFilesRef.current = files;
+    pendingFilesStore = files;
     return false;
   }, []);
 

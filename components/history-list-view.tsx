@@ -3,11 +3,13 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { ImageIcon, Plus } from "lucide-react";
+import { LazyMount } from "@/components/lazy-mount";
 import { getSafeCarLabel } from "@/lib/photo-analysis";
 
 const CACHE_KEY = "shoturo-history-list";
 const CACHE_MAX_AGE_MS = 2 * 60 * 1000; // 2 minutes - list changes more often than detail
 const HISTORY_RETENTION_DAYS = 7;
+const HISTORY_EAGER_ITEMS = 2;
 
 type PhotoJsonEntry = {
   set_context?: { canonical_analysis?: { make?: string; model?: string; modelLabel?: string; carLabel?: string } };
@@ -128,7 +130,7 @@ export function HistoryListView() {
             {(sets ?? []).map((set, i) => {
               const thumb = set.enhanced_urls?.[0] || set.original_urls?.[0];
               const count = set.enhanced_urls?.length ?? set.original_urls?.length ?? 0;
-              const isAboveFold = i < 5;
+              const isAboveFold = i < 2;
               const photosJson = set.photos_json;
               const displayTitle = getDisplayTitleFromPhotosJson(photosJson);
               const photoLabel = count === 1 ? "photo" : "photos";
@@ -138,34 +140,50 @@ export function HistoryListView() {
                 year: "numeric",
               });
               return (
-                <Link
+                <LazyMount
                   key={set.id}
-                  href={`/history/${set.id}`}
-                  className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors border-b border-border/40 last:border-0 text-foreground"
-                >
-                  <div className="h-12 w-12 shrink-0 rounded-lg overflow-hidden bg-muted">
-                    {thumb ? (
-                      <img
-                        src={`/api/thumb?url=${encodeURIComponent(thumb)}&v=5`}
-                        alt=""
-                        className="h-full w-full object-cover"
-                        loading={isAboveFold ? "eager" : "lazy"}
-                        fetchPriority={isAboveFold ? "high" : "low"}
-                        decoding="async"
-                      />
-                    ) : (
-                      <div className="h-12 w-12 flex items-center justify-center">
-                        <ImageIcon className="h-6 w-6 text-muted-foreground" />
+                  eager={i < HISTORY_EAGER_ITEMS}
+                  rootMargin="500px"
+                  fallback={
+                    <div className="flex items-center gap-3 px-4 py-3 border-b border-border/40 last:border-0">
+                      <div className="h-12 w-12 shrink-0 rounded-lg bg-muted/70 animate-pulse" />
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <div className="h-3 w-32 rounded bg-muted/70 animate-pulse" />
+                        <div className="h-3 w-24 rounded bg-muted/50 animate-pulse" />
                       </div>
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium truncate text-foreground">{displayTitle}</p>
-                    <p className="text-xs text-foreground/80">
-                      {count} {photoLabel} · {formattedDate}
-                    </p>
-                  </div>
-                </Link>
+                    </div>
+                  }
+                >
+                  <Link
+                    href={`/history/${set.id}`}
+                    prefetch={false}
+                    className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors border-b border-border/40 last:border-0 text-foreground"
+                    style={{ contentVisibility: "auto", containIntrinsicSize: "72px" }}
+                  >
+                    <div className="h-12 w-12 shrink-0 rounded-lg overflow-hidden bg-muted">
+                      {thumb ? (
+                        <img
+                          src={`/api/thumb?url=${encodeURIComponent(thumb)}&v=5`}
+                          alt=""
+                          className="h-full w-full object-cover"
+                          loading={isAboveFold ? "eager" : "lazy"}
+                          fetchPriority={isAboveFold ? "high" : "low"}
+                          decoding="async"
+                        />
+                      ) : (
+                        <div className="h-12 w-12 flex items-center justify-center">
+                          <ImageIcon className="h-6 w-6 text-muted-foreground" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium truncate text-foreground">{displayTitle}</p>
+                      <p className="text-xs text-foreground/80">
+                        {count} {photoLabel} · {formattedDate}
+                      </p>
+                    </div>
+                  </Link>
+                </LazyMount>
               );
             })}
           </div>

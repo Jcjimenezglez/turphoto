@@ -83,6 +83,64 @@ const TURO_SHOTS = [
   "hero5",
 ];
 
+function shouldLoadCarouselAsset(index: number, activeIndex: number, radius = 1) {
+  return Math.abs(index - activeIndex) <= radius;
+}
+
+function DesktopEditorStage({
+  children,
+  onBack,
+  onPrev,
+  onNext,
+  showPrev,
+  showNext,
+}: {
+  children: React.ReactNode;
+  onBack?: () => void;
+  onPrev?: () => void;
+  onNext?: () => void;
+  showPrev?: boolean;
+  showNext?: boolean;
+}) {
+  return (
+    <div className="relative hidden md:flex flex-1 self-stretch min-h-0 items-center justify-center bg-muted/70 px-16 py-5 lg:px-24 lg:py-6 xl:px-28">
+      {onBack && (
+        <button
+          type="button"
+          onClick={onBack}
+          className="absolute left-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-[12px] border border-border bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background"
+          aria-label="Back"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+      )}
+      {showPrev && onPrev && (
+        <button
+          type="button"
+          onClick={onPrev}
+          className="absolute left-5 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-black/10 bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background"
+          aria-label="Previous photo"
+        >
+          <ChevronLeft className="h-6 w-6" />
+        </button>
+      )}
+      {showNext && onNext && (
+        <button
+          type="button"
+          onClick={onNext}
+          className="absolute right-5 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-black/10 bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background"
+          aria-label="Next photo"
+        >
+          <ChevronRight className="h-6 w-6" />
+        </button>
+      )}
+      <div className="flex w-full max-w-[1020px] min-h-0 flex-col items-center justify-center xl:max-w-[1140px]">
+        {children}
+      </div>
+    </div>
+  );
+}
+
 fal.config({
   proxyUrl: "/api/fal/proxy",
 });
@@ -500,19 +558,22 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
 
   const scrollCarouselTo = useCallback((index: number) => {
     const el = carouselRef.current;
-    if (!el || photos.length <= 1) return;
-    const slideWidth = el.offsetWidth;
     const target = Math.max(0, Math.min(index, photos.length - 1));
+    if (!el || photos.length <= 1) {
+      setCarouselIndex(target);
+      return;
+    }
+    const slideWidth = el.offsetWidth;
     el.scrollTo({ left: target * slideWidth, behavior: "smooth" });
     setCarouselIndex(target);
   }, [photos.length]);
 
   // If upload fails and no photos remain, fall back to the gallery view.
   useEffect(() => {
-    if (!createOnly && photos.length === 0 && view !== "home") {
+    if (!createOnly && photos.length === 0 && view !== "home" && editIntent !== "1") {
       setView("home");
     }
-  }, [createOnly, photos.length, view]);
+  }, [createOnly, editIntent, photos.length, view]);
 
   const primaryAnalysis = useMemo(
     () => getPrimaryPhotoAnalysis(photos.map((photo) => photo.analysis)),
@@ -1517,7 +1578,10 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
 
   useEffect(() => {
     const pending = addPhotos?.consumePendingFiles();
-    if (pending?.length) handleDrop(createFileList(pending));
+    if (pending?.length) {
+      setView("edition");
+      handleDrop(createFileList(pending));
+    }
   }, [addPhotos, handleDrop]);
 
   useEffect(() => {
@@ -2069,11 +2133,229 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
         ) : view === "edition" ? (
           <>
             <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
-              {/* Desktop: 2-column. Mobile: vertical scroll */}
-              <div className="flex-1 min-h-0 overflow-y-auto md:overflow-hidden scrollbar-hide px-4 py-4 md:px-0 md:py-0 md:flex md:flex-1 md:min-w-0">
+              {/* Mobile: single scroll area */}
+              <div className="flex flex-1 min-h-0 flex-col overflow-y-auto scrollbar-hide py-4 md:hidden">
+                <div className="flex items-center justify-between gap-2 px-4">
+                  <div className="flex flex-col items-start gap-0 min-w-0 flex-1 text-left">
+                    <span className="text-sm text-foreground">Photos {photos.length}/{MAX_PHOTOS}</span>
+                    <PhotoGuideTrigger
+                      photos={photos.map((p) => ({ url: p.url, analysis: p.analysis }))}
+                      className="text-left"
+                    />
+                  </div>
+                  {photos.length < MAX_PHOTOS && (
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={uploading}
+                      className="shrink-0 rounded-[12px] border border-border bg-muted/50 px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors touch-manipulation disabled:opacity-50 inline-flex items-center gap-1.5"
+                    >
+                      <Plus className="h-4 w-4 text-muted-foreground" />
+                      Add more
+                    </button>
+                  )}
+                </div>
+                <div className="pt-4 flex justify-center">
+                  {photos.length === 1 ? (
+                    <div
+                      className="relative w-fit max-w-full overflow-hidden cursor-pointer"
+                      onClick={() => {
+                        if (justHidOverlayRef.current) return;
+                        if (selectedPhotoIndex === 0) return;
+                        setSelectedPhotoIndex(0);
+                      }}
+                    >
+                        <img
+                          src={photos[0]!.url}
+                          alt="Car photo"
+                          className="block max-h-[45vh] w-auto max-w-full object-contain object-center rounded-none"
+                          loading="eager"
+                          fetchPriority="high"
+                          decoding="async"
+                        />
+                        {selectedPhotoIndex === 0 && (
+                          <div
+                            className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40"
+                            onClick={() => setSelectedPhotoIndex(null)}
+                          >
+                            <button
+                              type="button"
+                              data-photo-action
+                              onClick={(e) => { e.stopPropagation(); replaceIndexRef.current = 0; fileInputRef.current?.click(); }}
+                              disabled={uploading || photos[0]?.uploading}
+                              className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-foreground hover:bg-white shadow-lg"
+                            >
+                              <ImagePlus className="h-4 w-4" />
+                              Change
+                            </button>
+                            <button
+                              type="button"
+                              data-photo-action
+                              onClick={(e) => { e.stopPropagation(); removePhoto(0); }}
+                              disabled={uploading}
+                              className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-destructive hover:bg-white shadow-lg"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                              Remove
+                            </button>
+                          </div>
+                        )}
+                        {photos[0]!.uploading && (
+                          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                            <span className="text-white text-center text-sm font-medium">Uploading photos...</span>
+                          </div>
+                        )}
+                        {photos[0]!.queued && !photos[0]!.pending && !photos[0]!.uploading && (
+                          <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
+                            Queued
+                          </div>
+                        )}
+                        {photos[0]!.pending && (
+                          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                            <Loader2 className="h-8 w-8 animate-spin text-white" />
+                          </div>
+                        )}
+                        {detectingCar && !photos[0]!.uploading && !photos[0]!.pending && (
+                          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                            <span className="text-white text-center text-sm font-medium">Analyzing your photos...</span>
+                          </div>
+                        )}
+                    </div>
+                  ) : (
+                    <div className="relative">
+                      <div
+                        ref={carouselRef}
+                        onScroll={updateCarouselIndex}
+                        className="flex overflow-x-auto snap-x snap-mandatory gap-0 scrollbar-hide w-full min-w-full"
+                        style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+                      >
+                        {photos.map((photo, i) => (
+                          <div
+                            key={i}
+                            onClick={() => {
+                              if (justHidOverlayRef.current) return;
+                              if (selectedPhotoIndex === i) return;
+                              setSelectedPhotoIndex(i);
+                            }}
+                            className={cn(
+                              "relative flex-shrink-0 snap-center cursor-pointer overflow-hidden",
+                              "w-full min-w-full aspect-[4/3] max-h-[50vh]"
+                            )}
+                          >
+                            {shouldLoadCarouselAsset(i, carouselIndex) ? (
+                              <img
+                                src={photo.url}
+                                alt={`Photo ${i + 1}`}
+                                className="w-full h-auto object-contain object-center rounded-none"
+                                loading={i === carouselIndex ? "eager" : "lazy"}
+                                fetchPriority={i === carouselIndex ? "high" : "low"}
+                                decoding="async"
+                              />
+                            ) : (
+                              <div className="h-full w-full bg-muted/30" aria-hidden />
+                            )}
+                            {selectedPhotoIndex === i && (
+                              <div
+                                className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40"
+                                onClick={() => setSelectedPhotoIndex(null)}
+                              >
+                                <button
+                                  type="button"
+                                  data-photo-action
+                                  onClick={(e) => { e.stopPropagation(); replaceIndexRef.current = i; fileInputRef.current?.click(); }}
+                                  disabled={uploading || photo.uploading}
+                                  className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-foreground hover:bg-white shadow-lg"
+                                >
+                                  <ImagePlus className="h-4 w-4" />
+                                  Change
+                                </button>
+                                <button
+                                  type="button"
+                                  data-photo-action
+                                  onClick={(e) => { e.stopPropagation(); removePhoto(i); setSelectedPhotoIndex(null); setCompareIndex(null); }}
+                                  disabled={uploading}
+                                  className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-destructive hover:bg-white shadow-lg"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                  Remove
+                                </button>
+                              </div>
+                            )}
+                            {photo.uploading && (
+                              <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                                <span className="text-white text-center text-sm font-medium">Uploading photos...</span>
+                              </div>
+                            )}
+                            {photo.queued && !photo.pending && !photo.uploading && (
+                              <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
+                                Queued
+                              </div>
+                            )}
+                            {photo.pending && (
+                              <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                                <Loader2 className="h-8 w-8 animate-spin text-white" />
+                              </div>
+                            )}
+                            {i === 0 && detectingCar && !photo.uploading && !photo.pending && (
+                              <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                                <span className="text-white text-center text-sm font-medium">Analyzing your photos...</span>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                      <div className="flex justify-center gap-1.5 pt-2" aria-label="Photo navigation">
+                        {photos.map((_, dot) => (
+                          <span
+                            key={dot}
+                            className={cn(
+                              "h-1.5 rounded-full transition-all",
+                              dot === carouselIndex ? "w-4 bg-foreground" : "w-1.5 bg-muted-foreground/60"
+                            )}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-col gap-4 px-4 pt-4 pb-4">
+                  <div className="flex flex-col sm:flex-row flex-wrap gap-2">
+                    <LocationPickerTrigger
+                      options={TURO_BACKGROUND_OPTIONS}
+                      selected={background}
+                      onSelect={setBackground}
+                    />
+                    <LightingPickerTrigger
+                      options={TURO_LIGHTING_OPTIONS}
+                      selected={lighting}
+                      onSelect={setLighting}
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="flex-shrink-0 p-4 border-t border-border bg-background md:hidden">
+                <StepMake
+                    photoCount={photos.length}
+                    onMakePro={processAll}
+                    onViewResults={undefined}
+                    processing={processing}
+                    uploading={uploading}
+                    disabledReason={getSinglePhotoPendingAnalysisReason(photos)}
+                    disabledReasonDisplay={
+                      getSinglePhotoPendingAnalysisReason(photos) === "Analyzing your photo..."
+                        ? ""
+                        : getSinglePhotoPendingAnalysisReason(photos)
+                    }
+                    allDone={allDone}
+                    hasAnyEnhanced={hasAnyEnhanced}
+                  />
+                </div>
+
+              {/* Desktop: 2-column */}
+              <div className="hidden md:flex md:flex-1 md:min-w-0 md:overflow-hidden">
                 <div className="flex flex-col md:flex-row md:flex-1 md:min-h-0 md:min-w-0 gap-4 md:gap-0">
-                  {/* Mobile only: Photos + Add more (above image) */}
-                  <div className="flex md:hidden items-center justify-between gap-2">
+                  {/* Mobile block 1: Photos + Add more */}
+                  <div className="flex md:hidden items-center justify-between gap-2 px-4">
                     <div className="flex flex-col items-start gap-0 min-w-0 flex-1 text-left">
                       <span className="text-sm text-foreground">Photos {photos.length}/{MAX_PHOTOS}</span>
                       <PhotoGuideTrigger
@@ -2094,19 +2376,8 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
                     )}
                   </div>
                   {/* Left: Image area */}
-                  <div className="relative md:flex-1 md:min-h-0 md:min-w-0 md:flex md:items-center md:justify-center md:p-2 md:bg-muted md:rounded-none md:overflow-hidden min-w-0">
-            {/* Desktop: Close button top-left */}
-            {toolHeader?.headerState && "onClose" in toolHeader.headerState && (
-              <button
-                type="button"
-                onClick={() => { const s = toolHeader?.headerState; if (s && "onClose" in s) s.onClose(); }}
-                className="hidden md:flex absolute left-4 top-4 z-20 items-center justify-center rounded-[12px] bg-white h-10 w-10 text-foreground shadow-md hover:bg-white/90 transition-colors"
-                aria-label="Back"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-            )}
-            <div className="w-full md:h-full md:flex md:items-center md:justify-center">
+                  <div className="relative flex-none md:flex-1 md:min-h-0 md:min-w-0 min-w-0">
+            <div className="w-full md:hidden">
             {photos.length === 1 ? (
               <>
               <div
@@ -2117,11 +2388,14 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
                 setSelectedPhotoIndex(0);
               }}
               >
-                <div className="relative aspect-[4/3] w-full sm:max-w-4xl md:aspect-auto md:max-w-full md:max-h-full md:h-full overflow-hidden">
+                <div className="relative aspect-[4/3] w-full max-h-[45vh] sm:max-w-4xl sm:max-h-none md:aspect-auto md:max-w-full md:max-h-full md:h-full overflow-hidden">
                 <img
                   src={photos[0]!.url}
                   alt="Car photo"
-                  className="w-full h-full object-contain object-center rounded-none"
+                  className="w-full h-auto md:h-full object-contain object-center rounded-none"
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
                 />
                 {selectedPhotoIndex === 0 && (
                   <div
@@ -2151,8 +2425,8 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
                   </div>
                 )}
                 {photos[0]!.uploading && (
-                  <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
-                    Uploading...
+                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                    <span className="text-white text-center text-sm font-medium">Uploading photos...</span>
                   </div>
                 )}
                 {photos[0]!.queued && !photos[0]!.pending && !photos[0]!.uploading && (
@@ -2167,7 +2441,7 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
                 )}
                 {detectingCar && !photos[0]!.uploading && !photos[0]!.pending && (
                   <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                    <span className="text-white text-center text-sm font-medium">Analyzing your photo...</span>
+                    <span className="text-white text-center text-sm font-medium">Analyzing your photos...</span>
                   </div>
                 )}
                 </div>
@@ -2215,15 +2489,22 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
                     }}
                       className={cn(
                         "relative flex-shrink-0 snap-center cursor-pointer overflow-hidden",
-                        "w-full min-w-full sm:w-full sm:min-w-0 aspect-[4/3]",
-                        "md:h-full md:min-w-full md:w-full md:aspect-[4/3]"
+                        "w-full min-w-full sm:w-full sm:min-w-0 aspect-[4/3] max-h-[50vh] sm:max-h-none",
+                        "md:h-full md:min-w-full md:w-full md:aspect-[4/3] md:max-h-none"
                       )}
                     >
-                      <img
-                        src={photo.url}
-                        alt={`Photo ${i + 1}`}
-                        className="w-full h-full object-contain object-center rounded-none"
-                      />
+                      {shouldLoadCarouselAsset(i, carouselIndex) ? (
+                        <img
+                          src={photo.url}
+                          alt={`Photo ${i + 1}`}
+                          className="w-full h-auto md:h-full object-contain object-center rounded-none"
+                          loading={i === carouselIndex ? "eager" : "lazy"}
+                          fetchPriority={i === carouselIndex ? "high" : "low"}
+                          decoding="async"
+                        />
+                      ) : (
+                        <div className="h-full w-full bg-muted/30" aria-hidden />
+                      )}
                       {selectedPhotoIndex === i && (
                         <div
                           className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40"
@@ -2252,8 +2533,8 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
                         </div>
                       )}
                       {photo.uploading && (
-                        <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
-                          Uploading...
+                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                          <span className="text-white text-center text-sm font-medium">Uploading photos...</span>
                         </div>
                       )}
                       {photo.queued && !photo.pending && !photo.uploading && (
@@ -2268,7 +2549,7 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
                       )}
                       {i === 0 && detectingCar && !photo.uploading && !photo.pending && (
                         <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                          <span className="text-white text-center text-sm font-medium">Analyzing your photo...</span>
+                          <span className="text-white text-center text-sm font-medium">Analyzing your photos...</span>
                         </div>
                       )}
                     </div>
@@ -2287,6 +2568,178 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
                 </div>
               </div>
             )}
+            </div>
+            <DesktopEditorStage
+              onBack={
+                toolHeader?.headerState && "onClose" in toolHeader.headerState
+                  ? () => {
+                      const s = toolHeader?.headerState;
+                      if (s && "onClose" in s) s.onClose();
+                    }
+                  : undefined
+              }
+              onPrev={() => scrollCarouselTo(carouselIndex - 1)}
+              onNext={() => scrollCarouselTo(carouselIndex + 1)}
+              showPrev={photos.length > 1 && carouselIndex > 0}
+              showNext={photos.length > 1 && carouselIndex < photos.length - 1}
+            >
+              {photos.length === 0 ? (
+                <div className="flex aspect-[4/3] w-full items-center justify-center bg-muted/30">
+                  <p className="text-sm text-muted-foreground">Select photos to edit</p>
+                </div>
+              ) : photos.length === 1 ? (
+                <div
+                  className="w-full overflow-x-hidden cursor-pointer"
+                  onClick={() => {
+                    if (justHidOverlayRef.current) return;
+                    if (selectedPhotoIndex === 0) return;
+                    setSelectedPhotoIndex(0);
+                  }}
+                >
+                  <div className="relative aspect-[4/3] w-full overflow-hidden">
+                    <img
+                      src={photos[0]!.url}
+                      alt="Car photo"
+                      className="h-full w-full object-contain object-center rounded-none"
+                      loading="eager"
+                      fetchPriority="high"
+                      decoding="async"
+                    />
+                    {selectedPhotoIndex === 0 && (
+                      <div
+                        className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40"
+                        onClick={() => setSelectedPhotoIndex(null)}
+                      >
+                        <button
+                          type="button"
+                          data-photo-action
+                          onClick={(e) => { e.stopPropagation(); replaceIndexRef.current = 0; fileInputRef.current?.click(); }}
+                          disabled={uploading || photos[0]?.uploading}
+                          className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-foreground hover:bg-white shadow-lg"
+                        >
+                          <ImagePlus className="h-4 w-4" />
+                          Change
+                        </button>
+                        <button
+                          type="button"
+                          data-photo-action
+                          onClick={(e) => { e.stopPropagation(); removePhoto(0); }}
+                          disabled={uploading}
+                          className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-destructive hover:bg-white shadow-lg"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          Remove
+                        </button>
+                      </div>
+                    )}
+                    {photos[0]!.uploading && (
+                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                        <span className="text-white text-center text-sm font-medium">Uploading photos...</span>
+                      </div>
+                    )}
+                    {photos[0]!.queued && !photos[0]!.pending && !photos[0]!.uploading && (
+                      <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
+                        Queued
+                      </div>
+                    )}
+                    {photos[0]!.pending && (
+                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                        <Loader2 className="h-8 w-8 animate-spin text-white" />
+                      </div>
+                    )}
+                    {detectingCar && !photos[0]!.uploading && !photos[0]!.pending && (
+                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                        <span className="text-white text-center text-sm font-medium">Analyzing your photos...</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div
+                    className="relative w-full overflow-hidden cursor-pointer"
+                    onClick={() => {
+                      if (justHidOverlayRef.current) return;
+                      if (selectedPhotoIndex === carouselIndex) return;
+                      setSelectedPhotoIndex(carouselIndex);
+                    }}
+                  >
+                    <div className="relative aspect-[4/3] w-full overflow-hidden">
+                      {shouldLoadCarouselAsset(carouselIndex, carouselIndex) ? (
+                        <img
+                          src={photos[carouselIndex]?.url ?? photos[0]!.url}
+                          alt={`Photo ${(carouselIndex ?? 0) + 1}`}
+                          className="h-full w-full object-contain object-center rounded-none"
+                          loading="eager"
+                          fetchPriority="high"
+                          decoding="async"
+                        />
+                      ) : (
+                        <div className="h-full w-full bg-muted/30" aria-hidden />
+                      )}
+                      {selectedPhotoIndex === carouselIndex && (
+                        <div
+                          className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40"
+                          onClick={() => setSelectedPhotoIndex(null)}
+                        >
+                          <button
+                            type="button"
+                            data-photo-action
+                            onClick={(e) => { e.stopPropagation(); replaceIndexRef.current = carouselIndex; fileInputRef.current?.click(); }}
+                            disabled={uploading || photos[carouselIndex]?.uploading}
+                            className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-foreground hover:bg-white shadow-lg"
+                          >
+                            <ImagePlus className="h-4 w-4" />
+                            Change
+                          </button>
+                          <button
+                            type="button"
+                            data-photo-action
+                            onClick={(e) => { e.stopPropagation(); removePhoto(carouselIndex); setSelectedPhotoIndex(null); setCompareIndex(null); }}
+                            disabled={uploading}
+                            className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-destructive hover:bg-white shadow-lg"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                            Remove
+                          </button>
+                        </div>
+                      )}
+                      {photos[carouselIndex]?.uploading && (
+                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                          <span className="text-white text-center text-sm font-medium">Uploading photos...</span>
+                        </div>
+                      )}
+                      {photos[carouselIndex] && photos[carouselIndex]!.queued && !photos[carouselIndex]!.pending && !photos[carouselIndex]!.uploading && (
+                        <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
+                          Queued
+                        </div>
+                      )}
+                      {photos[carouselIndex]?.pending && (
+                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                          <Loader2 className="h-8 w-8 animate-spin text-white" />
+                        </div>
+                      )}
+                      {carouselIndex === 0 && detectingCar && !photos[carouselIndex]?.uploading && !photos[carouselIndex]?.pending && (
+                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                          <span className="text-white text-center text-sm font-medium">Analyzing your photos...</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex justify-center gap-1.5 pt-2 md:flex-shrink-0 md:pb-2" aria-label="Photo navigation">
+                    {photos.map((_, dot) => (
+                      <span
+                        key={dot}
+                        className={cn(
+                          "h-1.5 rounded-full transition-all",
+                          dot === carouselIndex ? "w-4 bg-foreground" : "w-1.5 bg-muted-foreground/60"
+                        )}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+            </DesktopEditorStage>
             </div>
             </div>
 
@@ -2358,40 +2811,6 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
                     </div>
                   </div>
                 </div>
-              </div>
-
-              {/* Mobile only: Location + Lighting (below image) */}
-              <div className="flex flex-col gap-4 pt-2 pb-4 md:hidden">
-                <div className="flex flex-col sm:flex-row flex-wrap gap-2">
-                  <LocationPickerTrigger
-                    options={TURO_BACKGROUND_OPTIONS}
-                    selected={background}
-                    onSelect={setBackground}
-                  />
-                  <LightingPickerTrigger
-                    options={TURO_LIGHTING_OPTIONS}
-                    selected={lighting}
-                    onSelect={setLighting}
-                  />
-                </div>
-              </div>
-            </div>
-            <div className="flex-shrink-0 p-4 border-t border-border bg-background md:hidden">
-              <StepMake
-                photoCount={photos.length}
-                onMakePro={processAll}
-                onViewResults={undefined}
-                processing={processing}
-                uploading={uploading}
-                disabledReason={getSinglePhotoPendingAnalysisReason(photos)}
-                disabledReasonDisplay={
-                  getSinglePhotoPendingAnalysisReason(photos) === "Analyzing your photo..."
-                    ? ""
-                    : getSinglePhotoPendingAnalysisReason(photos)
-                }
-                allDone={allDone}
-                hasAnyEnhanced={hasAnyEnhanced}
-              />
             </div>
           </>
         ) : view === "loading" || view === "results" ? (
@@ -2400,7 +2819,7 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
               "flex-1 min-h-0 flex flex-col min-w-0",
               processing && !photos.some((p) => p.enhanced)
                 ? "p-0 overflow-y-auto scrollbar-hide"
-                : "px-3 py-4 sm:px-4 sm:py-6 md:px-0 md:py-0 md:overflow-hidden overflow-y-auto scrollbar-hide"
+                : "overflow-hidden p-0"
             )}>
               <ResultsSection
                 photos={photos}
@@ -2432,34 +2851,6 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
                 }
               />
             </div>
-            {photos.some((p) => p.enhanced) && (
-              <div className="flex-shrink-0 p-4 border-t border-border bg-background space-y-3 md:hidden">
-                <button
-                  type="button"
-                  onClick={downloadAll}
-                  disabled={downloading || !photos.some((p) => p.enhanced)}
-                  className={cn(
-                    "w-full inline-flex items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold min-h-[56px] touch-manipulation",
-                    "bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
-                  )}
-                >
-                  {downloading ? "Preparing…" : (
-                    <>
-                      <Download className="h-5 w-5" />
-                      Download
-                    </>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-[12px] border border-border px-4 py-3 text-sm font-medium text-foreground hover:bg-muted transition-colors touch-manipulation"
-                >
-                  <Share className="h-4 w-4" />
-                  Share
-                </button>
-              </div>
-            )}
           </div>
         ) : null}
       </div>

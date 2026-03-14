@@ -27,7 +27,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
       {/* Mobile: top header */}
       <header className="flex md:hidden h-14 shrink-0 items-center justify-between px-4 w-full bg-background border-b border-border pt-[env(safe-area-inset-top)]">
         {showTopBar ? (
-          <MobileTopBar headerState={headerState as Exclude<ToolHeaderState, { type: "default" }>} />
+          <MobileTopBar headerState={headerState as Exclude<ToolHeaderState, { type: "default" }>} pathname={pathname} />
         ) : (
           <MobileDefaultHeader />
         )}
@@ -121,21 +121,26 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function MobileTopBar({ headerState }: { headerState: Exclude<ToolHeaderState, { type: "default" }> }) {
+function MobileTopBar({ headerState, pathname }: { headerState: Exclude<ToolHeaderState, { type: "default" }>; pathname: string }) {
+  const isResultsFromHome = headerState.type === "results" && pathname === "/home";
   return (
     <>
       <Button
         variant="ghost"
         size="icon"
-        className="min-w-[48px] min-h-[48px] touch-manipulation text-foreground"
-        aria-label={headerState.type === "edition" ? "Back" : headerState.type === "loading" ? "Back" : "Back"}
+        className="min-w-[36px] min-h-[36px] touch-manipulation text-foreground md:min-w-[48px] md:min-h-[48px]"
+        aria-label={isResultsFromHome ? "Close" : headerState.type === "edition" ? "Back" : headerState.type === "loading" ? "Back" : "Back"}
         onClick={() => {
           if (headerState.type === "edition") headerState.onClose();
           if (headerState.type === "loading") headerState.onStop();
           if (headerState.type === "results") headerState.onClose();
         }}
       >
-        <ArrowLeft className="h-5 w-5 text-muted-foreground" />
+        {isResultsFromHome ? (
+          <X className="h-5 w-5 text-muted-foreground" />
+        ) : (
+          <ArrowLeft className="h-5 w-5 text-muted-foreground" />
+        )}
       </Button>
       <div className="flex-1 px-2 text-left min-w-0">
         {"title" in headerState && headerState.title ? (

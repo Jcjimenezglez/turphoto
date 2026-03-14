@@ -237,7 +237,7 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
 
   return (
     <>
-      <div className="flex flex-1 flex-col min-h-0 overflow-hidden px-4 sm:px-6 py-4">
+      <div className="flex flex-1 flex-col min-h-0 overflow-hidden p-0">
         <ResultsSection
           photos={photos}
           processingIndices={[]}

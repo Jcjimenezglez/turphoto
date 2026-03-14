@@ -12,22 +12,44 @@ export async function POST(req: Request) {
     }
 
     const supabase = createAdminClient();
-    const { data: user } = await supabase
+    let { data: user, error } = await supabase
       .from("users")
-      .select("stripe_customer_id")
+      .select("id, stripe_customer_id")
       .eq("clerk_user_id", userId)
       .single();
 
-    if (!user?.stripe_customer_id) {
-      return NextResponse.json(
-        { error: "No subscription found" },
-        { status: 400 }
-      );
+    if (error && error.code !== "PGRST116") {
+      console.error("Stripe portal DB error:", error);
+      return NextResponse.json({ error: "Database error" }, { status: 500 });
     }
 
+    if (!user) {
+      const { data: newUser, error: insertError } = await supabase
+        .from("users")
+        .insert({ clerk_user_id: userId })
+        .select("id")
+        .single();
+
+      if (insertError || !newUser) {
+        console.error("Stripe portal user create:", insertError);
+        return NextResponse.json({ error: "Failed to create user" }, { status: 500 });
+      }
+      user = { id: newUser.id, stripe_customer_id: null };
+    }
+
+    let customerId = user.stripe_customer_id;
+    if (!customerId) {
+      const customer = await stripe.customers.create({
+        metadata: { clerk_user_id: userId, supabase_user_id: user.id },
+      });
+      customerId = customer.id;
+      await supabase.from("users").update({ stripe_customer_id: customerId }).eq("id", user.id);
+    }
+
+    const origin = req.headers.get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
     const session = await stripe.billingPortal.sessions.create({
-      customer: user.stripe_customer_id,
-      return_url: `${req.headers.get("origin")}/settings`,
+      customer: customerId,
+      return_url: `${origin}/settings`,
     });
 
     return NextResponse.json({ url: session.url });

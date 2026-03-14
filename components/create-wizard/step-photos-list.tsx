@@ -25,7 +25,7 @@ export function StepPhotosList({
           <button
             type="button"
             onClick={onBack}
-            className="md:hidden p-2 -ml-2 rounded-lg hover:bg-muted touch-manipulation"
+            className="md:hidden min-w-[36px] min-h-[36px] flex items-center justify-center -ml-2 rounded-lg hover:bg-muted touch-manipulation"
             aria-label="Back"
           >
             <ChevronLeft className="h-5 w-5" />
