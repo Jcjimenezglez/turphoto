@@ -17,9 +17,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Check, Loader2, Shield } from "lucide-react";
+import { Loader2, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { BILLING_PLANS } from "@/lib/billing";
+import { CREDIT_TOP_UP_PLANS } from "@/lib/credit-packs";
 
 type CreditsBadgeProps = {
   className?: string;
@@ -88,91 +88,45 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
         {credits} image{credits !== 1 ? "s" : ""}
       </Button>
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Buy more image credits</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mt-4 items-stretch">
-            {BILLING_PLANS.map((plan) => (
-              <div key={plan.key} className="relative">
-                {plan.featured && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 z-10 text-xs font-medium text-primary bg-background px-3 py-1 rounded-full border border-primary ring-1 ring-primary/20">
-                    Most popular
-                  </span>
-                )}
-                <Card
-                  className={cn(
-                    plan.featured ? "border-primary ring-2 ring-primary/20" : "",
-                    "flex h-full"
-                  )}
-                >
-                <CardHeader className="pb-2 flex-1">
-                  <CardTitle className="text-base">{plan.name}</CardTitle>
-                  <CardDescription>
-                    <span className="text-xl font-bold text-foreground">
-                      ${plan.price}
-                    </span>
-                    <span className="text-muted-foreground"> one-time</span>
-                  </CardDescription>
-                  <ul className="mt-1 space-y-1 text-sm text-muted-foreground">
-                    <li className="flex items-center gap-2">
-                      <Check className="h-3 w-3 text-emerald-500 shrink-0" />
-                      {plan.credits} image credits
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="h-3 w-3 text-emerald-500 shrink-0" />
-                      33 location backgrounds
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="h-3 w-3 text-emerald-500 shrink-0" />
-                      4 climates
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="h-3 w-3 text-emerald-500 shrink-0" />
-                      4K images
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="h-3 w-3 text-emerald-500 shrink-0" />
-                      Vehicle preservation
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="h-3 w-3 text-emerald-500 shrink-0" />
-                      No watermark
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="h-3 w-3 text-emerald-500 shrink-0" />
-                      Email support
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="h-3 w-3 text-emerald-500 shrink-0" />
-                      Turo-ready export
-                    </li>
-                  </ul>
-                </CardHeader>
-                <CardFooter className="pt-2 mt-auto">
-                  <Button
-                    className="w-full"
-                    variant={plan.featured ? "default" : "outline"}
-                    size="sm"
-                    disabled={!!loading || !plan.publicPriceId}
-                    onClick={() => void handlePurchase(plan.publicPriceId)}
-                  >
-                    {loading === plan.publicPriceId ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      `Get ${plan.credits} credits`
-                    )}
-                  </Button>
-                </CardFooter>
-              </Card>
+          <div className="grid gap-4 grid-cols-2 mt-4 items-stretch">
+            {CREDIT_TOP_UP_PLANS.map((pack) => (
+              <div key={pack.key}>
+                <Card className="flex h-full">
+                  <CardHeader className="pb-2 flex-1">
+                    <CardTitle className="text-base">{pack.credits} images</CardTitle>
+                    <CardDescription className="border-b border-border pb-2 space-y-0">
+                      <span className="block text-xl font-bold text-foreground">
+                        ${pack.price}
+                      </span>
+                      <span className="block text-sm text-muted-foreground">one-time</span>
+                    </CardDescription>
+                  </CardHeader>
+                  <CardFooter className="pt-2 mt-auto">
+                    <Button
+                      className="w-full"
+                      variant="outline"
+                      size="sm"
+                      disabled={!!loading || !pack.publicPriceId}
+                      onClick={() => void handlePurchase(pack.publicPriceId)}
+                    >
+                      {loading === pack.publicPriceId ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        `Get ${pack.credits} credits`
+                      )}
+                    </Button>
+                  </CardFooter>
+                </Card>
               </div>
             ))}
           </div>
           <div className="flex items-center gap-2 mt-4 pt-4 border-t border-border">
             <Shield className="h-4 w-4 text-emerald-500 shrink-0" />
-            <span className="text-sm text-muted-foreground">
-              30-day money-back guarantee · One-time purchase
-            </span>
+            <span className="text-sm text-muted-foreground">One-time purchase</span>
           </div>
         </DialogContent>
       </Dialog>

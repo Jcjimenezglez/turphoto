@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { normalizePlanFromPriceId } from "@/lib/billing-server";
+import { normalizePlanFromPriceId, getCreditsByPriceId } from "@/lib/billing-server";
 import { getCreditsByPlanKey } from "@/lib/billing";
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
@@ -56,13 +56,16 @@ export async function POST(req: Request) {
 
         // One-time payment: add credits
         if (session.payment_status === "paid" && session.mode === "payment") {
-          const planKey = (session.metadata as { plan_key?: string })?.plan_key;
-          let creditsToAdd = planKey ? getCreditsByPlanKey(planKey as Parameters<typeof getCreditsByPlanKey>[0]) : 0;
+          const priceId = session.line_items?.data?.[0]?.price?.id;
+          let creditsToAdd = priceId ? getCreditsByPriceId(priceId) : 0;
 
-          if (creditsToAdd === 0 && session.line_items?.data?.[0]?.price?.id) {
-            const priceId = session.line_items.data[0].price!.id;
-            const derivedPlan = normalizePlanFromPriceId(priceId);
-            creditsToAdd = getCreditsByPlanKey(derivedPlan);
+          if (creditsToAdd === 0) {
+            const planKey = (session.metadata as { plan_key?: string })?.plan_key;
+            creditsToAdd = planKey ? getCreditsByPlanKey(planKey as Parameters<typeof getCreditsByPlanKey>[0]) : 0;
+            if (creditsToAdd === 0 && priceId) {
+              const derivedPlan = normalizePlanFromPriceId(priceId);
+              creditsToAdd = getCreditsByPlanKey(derivedPlan as Parameters<typeof getCreditsByPlanKey>[0]);
+            }
           }
 
           if (creditsToAdd > 0 && clerkId) {
@@ -74,9 +77,9 @@ export async function POST(req: Request) {
 
             if (user) {
               const newCredits = (user.credits ?? 0) + creditsToAdd;
-              const planKeyForUpdate = planKey || (session.line_items?.data?.[0]?.price?.id
-                ? normalizePlanFromPriceId(session.line_items.data[0].price!.id)
-                : null);
+              const planKeyForUpdate =
+                (session.metadata as { plan_key?: string })?.plan_key ||
+                (priceId ? normalizePlanFromPriceId(priceId) : null);
               await supabase
                 .from("users")
                 .update({

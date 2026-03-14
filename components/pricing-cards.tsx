@@ -1,0 +1,148 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useUser } from "@clerk/nextjs";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardFooter,
+} from "@/components/ui/card";
+import { Check, Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { BILLING_PLANS } from "@/lib/billing";
+
+export function PricingCards() {
+  const router = useRouter();
+  const { isLoaded, isSignedIn } = useUser();
+  const [loading, setLoading] = useState<string | null>(null);
+  const [hasToolAccess, setHasToolAccess] = useState(false);
+
+  useEffect(() => {
+    if (!isLoaded || !isSignedIn) {
+      setHasToolAccess(false);
+      return;
+    }
+    let cancelled = false;
+    fetch("/api/me", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data: { user?: { hasAccess?: boolean } | null }) => {
+        if (!cancelled) setHasToolAccess(Boolean(data.user?.hasAccess));
+      })
+      .catch(() => {
+        if (!cancelled) setHasToolAccess(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isLoaded, isSignedIn]);
+
+  async function handlePurchase(priceId: string) {
+    setLoading(priceId);
+    try {
+      const res = await fetch("/api/stripe/create-checkout-session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ priceId }),
+      });
+      const data = await res.json();
+      if (data.url) window.location.href = data.url;
+      else throw new Error(data.error || "Something went wrong");
+    } catch {
+      setLoading(null);
+    }
+  }
+
+  return (
+    <div className="grid w-full gap-6 md:grid-cols-2 lg:grid-cols-4 lg:gap-8 items-stretch">
+      {BILLING_PLANS.map((plan) => (
+        <div key={plan.name} className="relative">
+          {plan.featured && (
+            <span className="absolute -top-3 left-1/2 -translate-x-1/2 z-10 text-xs font-medium text-primary bg-background px-3 py-1 rounded-full border border-primary ring-1 ring-primary/20">
+              Most popular
+            </span>
+          )}
+          <Card
+            className={cn(
+              plan.featured ? "border-primary ring-2 ring-primary/20" : "",
+              "lg:p-1 flex h-full"
+            )}
+          >
+            <CardHeader className="lg:pt-8 lg:px-8 flex-1">
+              <CardTitle>{plan.name}</CardTitle>
+              <CardDescription className="border-b border-border pb-2 space-y-0">
+                <span className="block text-2xl font-bold text-foreground">${plan.price}</span>
+                <span className="block text-sm text-muted-foreground">one-time</span>
+              </CardDescription>
+              <ul className="mt-2 space-y-2 text-sm text-muted-foreground">
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                  {plan.credits} image credits
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                  33 location backgrounds
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                  4 climates
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                  4K images
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                  Vehicle preservation
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                  No watermark
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                  Email support
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                  Turo-ready export
+                </li>
+              </ul>
+            </CardHeader>
+            <CardFooter className="lg:px-8 lg:pb-8 mt-auto">
+              <Button
+                className="w-full min-h-[44px]"
+                variant={plan.featured ? "default" : "outline"}
+                disabled={!!loading || (isSignedIn && !plan.publicPriceId)}
+                onClick={() => {
+                  if (!isSignedIn) {
+                    router.push("/sign-up");
+                    return;
+                  }
+                  if (hasToolAccess) {
+                    router.push("/");
+                    return;
+                  }
+                  void handlePurchase(plan.publicPriceId);
+                }}
+              >
+                {!isSignedIn ? (
+                  "Get started"
+                ) : hasToolAccess ? (
+                  "Go to homepage"
+                ) : loading === plan.publicPriceId ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  `Get ${plan.credits} credits`
+                )}
+              </Button>
+            </CardFooter>
+          </Card>
+        </div>
+      ))}
+    </div>
+  );
+}

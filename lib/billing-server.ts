@@ -1,13 +1,25 @@
 import "server-only";
 
 import type { BillingPlanKey } from "@/lib/billing";
+import { getCreditsByPlanKey } from "@/lib/billing";
 
-const SERVER_PRICE_IDS: Record<BillingPlanKey, string | undefined> = {
+const SERVER_PRICE_IDS: Record<string, string | undefined> = {
   casualHost: process.env.STRIPE_CASUAL_HOST_PRICE_ID,
   semiPro: process.env.STRIPE_SEMIPRO_PRICE_ID,
   fleet: process.env.STRIPE_FLEET_PRICE_ID,
   largeFleet: process.env.STRIPE_LARGE_FLEET_PRICE_ID,
+  credit25: process.env.STRIPE_25_CREDITS_PRICE_ID,
+  credit50: process.env.STRIPE_50_CREDITS_PRICE_ID,
+  credit100: process.env.STRIPE_100_CREDITS_PRICE_ID,
+  credit150: process.env.STRIPE_150_CREDITS_PRICE_ID,
 };
+
+const CREDITS_BY_PRICE_ID: Array<{ priceId: string; credits: number }> = [
+  { priceId: process.env.STRIPE_25_CREDITS_PRICE_ID!, credits: 25 },
+  { priceId: process.env.STRIPE_50_CREDITS_PRICE_ID!, credits: 50 },
+  { priceId: process.env.STRIPE_100_CREDITS_PRICE_ID!, credits: 100 },
+  { priceId: process.env.STRIPE_150_CREDITS_PRICE_ID!, credits: 150 },
+].filter((x) => x.priceId);
 
 export function getAllowedStripePriceIds() {
   return Object.values(SERVER_PRICE_IDS).filter(
@@ -15,10 +27,19 @@ export function getAllowedStripePriceIds() {
   );
 }
 
-export function normalizePlanFromPriceId(priceId: string): BillingPlanKey {
+/** Returns credits for any valid price ID (main plans + credit packs). */
+export function getCreditsByPriceId(priceId: string): number {
+  const id = priceId.trim();
+  const creditMatch = CREDITS_BY_PRICE_ID.find((x) => x.priceId === id);
+  if (creditMatch) return creditMatch.credits;
+  const planKey = normalizePlanFromPriceId(id);
+  return getCreditsByPlanKey(planKey);
+}
+
+export function normalizePlanFromPriceId(priceId: string): BillingPlanKey | string {
   const normalizedPriceId = priceId.trim();
 
-  for (const [planKey, configuredPriceId] of Object.entries(SERVER_PRICE_IDS) as Array<[BillingPlanKey, string | undefined]>) {
+  for (const [planKey, configuredPriceId] of Object.entries(SERVER_PRICE_IDS)) {
     if (configuredPriceId && configuredPriceId === normalizedPriceId) {
       return planKey;
     }

@@ -2,14 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { buttonVariants } from "@/lib/button-variants";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
+import { PricingCards } from "@/components/pricing-cards";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 import {
   ArrowRight,
   Camera,
-  Check,
-  MapPin,
+  ChevronDown,
   Quote,
-  Shield,
   Sparkles,
   Star,
   Upload,
@@ -40,7 +39,7 @@ export default function LandingPage() {
                 className={`${buttonVariants({ size: "lg" })} min-h-[52px] inline-flex items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20`}
                 aria-label="Get started free"
               >
-                Get More Trips — From $29.99 one-time
+                Get More Trips
                 <ArrowRight className="h-5 w-5" />
               </Link>
             </div>
@@ -84,8 +83,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 3. TESTIMONIALS — Prioritized (Hormozi: social proof first) */}
-      <section className="relative w-full py-16 md:py-24 lg:py-28">
+      {/* 3. TESTIMONIALS — What hosts are saying */}
+      <section id="testimonials" className="relative w-full py-16 md:py-24 lg:py-28">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
             <div className="inline-flex items-center gap-1 mb-4">
@@ -146,7 +145,7 @@ export default function LandingPage() {
           <div className="grid gap-6 md:grid-cols-3">
             {[
               { icon: Upload, title: "Upload", desc: "1–15 photos. Driveway, garage, anywhere." },
-              { icon: Sparkles, title: "Pick background", desc: "Miami now. LA, NYC, Austin, and more coming soon." },
+              { icon: Sparkles, title: "Pick Location", desc: "Miami now. LA, NYC, Austin, and more coming soon." },
               { icon: Camera, title: "Export", desc: "Turo-ready format. Upload directly." },
             ].map((f) => (
               <article key={f.title} className="rounded-xl border border-border bg-card p-6">
@@ -161,36 +160,87 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 5. THE OFFER — Clear + Guarantee + CTA */}
+      {/* 5. PRICING — Plan cards */}
+      <section id="pricing" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+          <div className="mx-auto max-w-2xl text-center mb-12">
+            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Pricing</p>
+            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+              Simple pricing. No surprises.
+            </h2>
+            <p className="mt-4 text-muted-foreground">One-time purchase. No recurring charges.</p>
+          </div>
+          <PricingCards />
+          <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">
+            One extra booking per year pays for your package. Better photos drive more rentals and higher daily rates.
+          </p>
+        </div>
+      </section>
+
+      {/* 6. FAQs */}
+      <section id="faqs" className="w-full py-16 md:py-20">
+        <div className="container mx-auto max-w-2xl px-4 md:px-8">
+          <div className="mx-auto max-w-2xl text-center mb-12">
+            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">FAQs</p>
+            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+              Frequently asked questions
+            </h2>
+          </div>
+          <div className="space-y-2">
+            <details className="group rounded-xl border border-border bg-card px-6 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
+                How does Shoturo work?
+                <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
+                Upload your car photos from your driveway or garage. Choose a background and lighting. Shoturo uses AI to replace the background and enhance the image to professional quality. Export in Turo-ready format and upload directly to your listing.
+              </p>
+            </details>
+            <details className="group rounded-xl border border-border bg-card px-6 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
+                Do I need a photographer?
+                <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
+                No. Shoturo replaces the need for a professional photographer. You can shoot your car with a phone in your driveway and get professional-quality photos with Miami or other location backgrounds.
+              </p>
+            </details>
+            <details className="group rounded-xl border border-border bg-card px-6 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
+                How many photos can I process?
+                <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
+                Each plan includes a set number of image credits. One credit = one enhanced photo. You can buy more credits anytime. Credits don&apos;t expire.
+              </p>
+            </details>
+            <details className="group rounded-xl border border-border bg-card px-6 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
+                What if I&apos;m not happy with the result?
+                <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
+                You can retry different backgrounds and lighting for the same photo. If you have issues, reach out to our support and we&apos;ll help you get the best results.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. CTA */}
       <section id="resources" className="w-full py-20 md:py-28">
         <div className="container mx-auto max-w-3xl px-4 md:px-8 text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">The offer</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Get started</p>
           <h2 className="mt-4 text-2xl font-bold text-foreground md:text-4xl">
-            Professional photos for your fleet. From $29.99 one-time.
+            Get pro photos that win more trips. One-time purchase, no subscription.
           </h2>
-          <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-            <li className="inline-flex items-center gap-2">
-              <Check className="h-4 w-4 text-emerald-500" />
-              Cancel anytime
-            </li>
-            <li className="inline-flex items-center gap-2">
-              <Shield className="h-4 w-4 text-emerald-500" />
-              30-day money-back guarantee
-            </li>
-          </ul>
-          <div className="mt-10 flex flex-col sm:flex-row justify-center gap-4">
+          <div className="mt-10 flex justify-center">
             <Link
               href="/sign-up"
               className={`${buttonVariants({ size: "lg" })} min-h-[52px] px-10`}
               aria-label="Get started"
             >
-              Get More Trips — From $29.99 one-time
-            </Link>
-            <Link
-              href="/pricing"
-              className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[52px] px-10`}
-            >
-              View Pricing
+              Get More Trips
             </Link>
           </div>
         </div>

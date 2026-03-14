@@ -171,7 +171,7 @@ function MobileDefaultHeader() {
         <Image src="/logotipo.png?v=3" alt="Shoturo" width={110} height={35} className="h-[35px] w-[110px] object-contain object-left" />
       </Link>
       <div className="flex-1" />
-      <div className="flex items-center gap-8 shrink-0">
+      <div className="flex items-center gap-4 shrink-0">
         <CreditsBadge />
         <UserMenu avatarClassName="h-9 w-9" />
       </div>
