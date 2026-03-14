@@ -75,11 +75,10 @@ export default function LandingPage() {
         <div className="container mx-auto max-w-3xl px-4 md:px-8 text-center">
           <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">The problem</p>
           <h2 className="mt-3 text-2xl font-bold text-foreground md:text-3xl">
-            Photographers charge $150–300 per session.
+            Scheduling. Waiting. Rescheduling.
           </h2>
           <p className="mt-4 text-muted-foreground leading-relaxed">
-            Every new car, every scratch repair, every season—you book again. Schedule. Wait. Reschedule.
-            One extra booking per year and Shoturo pays for itself.
+            Every new car, every scratch repair, every season—you book a photographer again. Wait days or weeks. Reschedule when life happens. Plus $150–300 per session. Shoturo: upload now, done in minutes.
           </p>
         </div>
       </section>
