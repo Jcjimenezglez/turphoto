@@ -5,8 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { Show, UserButton, useUser } from "@clerk/nextjs";
 import { buttonVariants } from "@/lib/button-variants";
-import { ThemeToggle } from "@/components/theme-toggle";
-
 export function Header() {
   const { isLoaded, isSignedIn } = useUser();
   const [hasToolAccess, setHasToolAccess] = useState(false);
@@ -73,7 +71,6 @@ export function Header() {
           </Show>
         </nav>
         <div className="flex items-center gap-2">
-          <ThemeToggle />
           <Show when="signed-in">
             <UserButton />
           </Show>

@@ -33,8 +33,9 @@ export default function RootLayout({
         <ClerkProvider signInForceRedirectUrl="/pricing" signUpForceRedirectUrl="/pricing">
           <ThemeProvider
             attribute="class"
-            defaultTheme="system"
-            enableSystem
+            defaultTheme="light"
+            forcedTheme="light"
+            enableSystem={false}
             disableTransitionOnChange
           >
             <div id="portal-root" />
