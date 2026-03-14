@@ -26,16 +26,26 @@ export default function LandingPage() {
       {/* 1. HERO — Hook + See the difference (before/after) + CTA */}
       <section className="relative w-full pt-14 pb-16 md:pt-20 md:pb-20 lg:pt-24 lg:pb-24">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
-          <div className="text-center mb-10 lg:mb-12">
+          <div className="text-center mb-8 lg:mb-10">
             <h1 className="text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
               Pro car photos. No photographer.
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">
               Upload driveway photos. Get Turo-ready shots with premium backgrounds. From $39/mo.
             </p>
+            <div className="mt-8 flex justify-center">
+              <Link
+                href="/sign-up"
+                className={`${buttonVariants({ size: "lg" })} min-h-[52px] inline-flex items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20`}
+                aria-label="Get started free"
+              >
+                Get Started — From $39/mo
+                <ArrowRight className="h-5 w-5" />
+              </Link>
+            </div>
           </div>
           {/* See the difference — video o imagen en hero */}
-          <div className="max-w-4xl mx-auto mb-10 lg:mb-12">
+          <div className="max-w-4xl mx-auto">
             <p className="text-center text-sm font-semibold uppercase tracking-widest text-muted-foreground mb-4">
               See the difference
             </p>
@@ -59,19 +69,6 @@ export default function LandingPage() {
                 />
               )}
             </div>
-          </div>
-          <div className="flex flex-col sm:flex-row justify-center gap-4 text-center">
-            <Link
-              href="/sign-up"
-              className={`${buttonVariants({ size: "lg" })} min-h-[52px] inline-flex items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20`}
-              aria-label="Get started free"
-            >
-              Get Started — From $39/mo
-              <ArrowRight className="h-5 w-5" />
-            </Link>
-            <Link href="/pricing" className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[52px] px-10`}>
-              Compare plans
-            </Link>
           </div>
         </div>
       </section>
