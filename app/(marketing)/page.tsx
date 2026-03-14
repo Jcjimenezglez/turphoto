@@ -14,22 +14,53 @@ import {
   Upload,
 } from "lucide-react";
 
+/** Poner ruta (ej. /demo/hero.mp4) para usar video en vez de before/after */
+const HERO_VIDEO_SRC: string | null = null;
+
 export default function LandingPage() {
   return (
     <div className="landing-grid relative min-h-screen overflow-hidden bg-background">
       <div className="hero-orb left-[-8rem] top-24 h-72 w-72 bg-cyan-200" />
       <div className="hero-orb right-[-6rem] top-32 h-80 w-80 bg-amber-200" />
 
-      {/* 1. HERO — Simple hook + CTA */}
-      <section className="relative w-full pt-14 pb-12 md:pt-24 md:pb-16">
-        <div className="container mx-auto max-w-4xl px-4 md:px-8 text-center">
-          <h1 className="text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-            Pro car photos. No photographer.
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">
-            Upload driveway photos. Get Turo-ready shots with premium backgrounds. From $39/mo.
-          </p>
-          <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
+      {/* 1. HERO — Hook + See the difference (before/after) + CTA */}
+      <section className="relative w-full pt-14 pb-16 md:pt-20 md:pb-20 lg:pt-24 lg:pb-24">
+        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+          <div className="text-center mb-10 lg:mb-12">
+            <h1 className="text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+              Pro car photos. No photographer.
+            </h1>
+            <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">
+              Upload driveway photos. Get Turo-ready shots with premium backgrounds. From $39/mo.
+            </p>
+          </div>
+          {/* See the difference — video o imagen en hero */}
+          <div className="max-w-4xl mx-auto mb-10 lg:mb-12">
+            <p className="text-center text-sm font-semibold uppercase tracking-widest text-muted-foreground mb-4">
+              See the difference
+            </p>
+            <div className="aspect-[4/3] overflow-hidden rounded-xl border border-border shadow-2xl lg:rounded-2xl bg-muted/30">
+              {HERO_VIDEO_SRC ? (
+                <video
+                  src={HERO_VIDEO_SRC}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="h-full w-full object-cover"
+                  aria-label="Demostración de Shoturo"
+                />
+              ) : (
+                <BeforeAfterSlider
+                  beforeSrc="/demo/before.png"
+                  afterSrc="/demo/after.png"
+                  beforeLabel="Original"
+                  afterLabel="Improved"
+                />
+              )}
+            </div>
+          </div>
+          <div className="flex flex-col sm:flex-row justify-center gap-4 text-center">
             <Link
               href="/sign-up"
               className={`${buttonVariants({ size: "lg" })} min-h-[52px] inline-flex items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20`}
@@ -91,29 +122,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 4. PROOF — Before/After */}
-      <section id="use-cases" className="relative w-full py-16 md:py-20 lg:py-24">
-        <div className="container mx-auto max-w-5xl px-4 md:px-8">
-          <div className="mx-auto max-w-xl text-center mb-10">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">See the difference</p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              Driveway → Pro shot. One click.
-            </h2>
-          </div>
-          <div className="max-w-4xl mx-auto">
-            <div className="aspect-[4/3] overflow-hidden rounded-lg border border-border shadow-xl">
-              <BeforeAfterSlider
-                beforeSrc="/demo/before.png"
-                afterSrc="/demo/after.png"
-                beforeLabel="Original"
-                afterLabel="Improved"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. WHAT YOU GET — Simple list */}
+      {/* 4. WHAT YOU GET — Simple list */}
       <section id="product" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
@@ -140,7 +149,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 6. THE OFFER — Clear + Guarantee + CTA */}
+      {/* 5. THE OFFER — Clear + Guarantee + CTA */}
       <section id="resources" className="w-full py-20 md:py-28">
         <div className="container mx-auto max-w-3xl px-4 md:px-8 text-center">
           <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">The offer</p>
