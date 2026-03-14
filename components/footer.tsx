@@ -17,7 +17,7 @@ export function Footer() {
               />
             </Link>
             <p className="max-w-xs text-sm text-muted-foreground">
-              Professional car photos for Turo hosts. Upload, enhance, export—no photographer needed.
+              Pro car photos for Turo. Upload from your driveway, enhance with AI, export listing-ready—no photographer needed.
             </p>
           </div>
           <nav className="flex flex-col gap-2" aria-label="Footer navigation">
