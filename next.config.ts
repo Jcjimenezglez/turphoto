@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      { source: "/dashboard", destination: "/home", permanent: true },
+      { source: "/create", destination: "/home", permanent: true },
+    ];
+  },
   async rewrites() {
     return [
       { source: "/sitemap.xml", destination: "/sitemap" },

@@ -13,6 +13,7 @@ export function StepMake({
   disabledReasonDisplay,
   allDone,
   hasAnyEnhanced,
+  fullWidth,
 }: {
   photoCount: number;
   onMakePro: () => void;
@@ -23,6 +24,7 @@ export function StepMake({
   disabledReasonDisplay?: string | null;
   allDone: boolean;
   hasAnyEnhanced: boolean;
+  fullWidth?: boolean;
 }) {
   const isDisabled = processing || uploading || Boolean(disabledReason);
   const showReason = disabledReasonDisplay ?? disabledReason;
@@ -30,9 +32,9 @@ export function StepMake({
   return (
     <div className="flex flex-1 flex-col gap-4">
       {!allDone && (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col items-center gap-2">
           {showReason ? (
-            <p className="text-xs text-left text-foreground">
+            <p className="text-xs text-left text-foreground w-full sm:w-auto">
               {showReason}
             </p>
           ) : null}
@@ -41,7 +43,8 @@ export function StepMake({
             onClick={onMakePro}
             disabled={isDisabled}
             className={cn(
-              "inline-flex items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold min-h-[56px] touch-manipulation w-full",
+              "inline-flex items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold min-h-[56px] touch-manipulation",
+              fullWidth ? "w-full" : "w-full sm:w-auto sm:min-w-[200px] sm:max-w-[320px]",
               "bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed"
             )}
           >

@@ -86,7 +86,7 @@ export default function LandingPage() {
       </section>
 
       {/* Before / After comparison - drag to reveal */}
-      <section className="relative w-full py-20 md:py-28 lg:py-32">
+      <section id="use-cases" className="relative w-full py-20 md:py-28 lg:py-32">
         <div className="container mx-auto max-w-6xl px-4 md:px-8 lg:max-w-7xl">
           <div className="mx-auto max-w-2xl text-center mb-12 lg:mb-16">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground md:text-base">
@@ -133,7 +133,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="w-full border-y border-border bg-muted/40 py-20 md:py-24 lg:py-28">
+      <section id="product" className="w-full border-y border-border bg-muted/40 py-20 md:py-24 lg:py-28">
         <div className="container mx-auto max-w-6xl px-4 md:px-8 lg:max-w-7xl">
           <div className="mx-auto max-w-3xl text-center lg:max-w-4xl">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground md:text-base">
@@ -168,7 +168,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="w-full py-24 md:py-32 lg:py-36">
+      <section id="resources" className="w-full py-24 md:py-32 lg:py-36">
         <div className="container mx-auto max-w-5xl px-4 md:px-8 lg:max-w-6xl">
           <div className="shine-border relative overflow-hidden rounded-[2.4rem] border border-border bg-card px-6 py-14 text-center shadow-lg md:px-16 md:py-20">
             <div className="hero-orb left-6 top-6 h-28 w-28 bg-cyan-200 opacity-50" />

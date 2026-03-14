@@ -67,13 +67,13 @@ export function BeforeAfterSlider({
   return (
     <div
       ref={containerRef}
-      className={cn("relative aspect-[4/3] w-full max-w-2xl mx-auto overflow-hidden rounded-[12px] border border-border shadow-xl", className)}
+      className={cn("relative aspect-[4/3] w-full max-w-2xl mx-auto overflow-hidden rounded-none border border-border shadow-xl", className)}
     >
       {/* Improved (right side - background) */}
       <img
         src={afterSrc}
         alt={afterLabel}
-        className="absolute inset-0 w-full h-full object-cover"
+        className="absolute inset-0 w-full h-full object-contain"
         draggable={false}
       />
       {/* Original (left side - clipped overlay) */}
@@ -84,7 +84,7 @@ export function BeforeAfterSlider({
         <img
           src={beforeSrc}
           alt={beforeLabel}
-          className="absolute inset-0 w-full h-full object-cover object-[left_top]"
+          className="absolute inset-0 w-full h-full object-contain object-[left_top]"
           style={{ width: "100%" }}
           draggable={false}
         />
@@ -114,9 +114,9 @@ export function BeforeAfterSlider({
           </svg>
         </div>
       </div>
-      {/* Labels - left = Original, right = Improved */}
+      {/* Labels - left = Original (offset right on desktop to avoid Close button), right = Improved */}
       <span
-        className="absolute left-3 top-3 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white z-20 transition-opacity"
+        className="absolute left-3 top-3 md:left-14 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white z-20 transition-opacity"
         style={{ opacity: position > 15 ? 1 : 0 }}
       >
         {beforeLabel}

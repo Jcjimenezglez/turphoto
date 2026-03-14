@@ -68,7 +68,7 @@ export function StepBackground({
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-2 gap-3 overflow-y-auto pb-2">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 overflow-y-auto pb-2">
         {filtered.map((p) => {
           const Icon = p.icon;
           return (

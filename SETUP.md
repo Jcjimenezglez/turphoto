@@ -58,3 +58,15 @@ npx supabase db push
 5. Deploy
 
 For local development: `npm run dev`
+
+## 4. Acceso al tool en localhost
+
+En producción entras al tool porque tu usuario tiene suscripción o créditos. En localhost, Clerk suele usar claves de **desarrollo** (usuario distinto al de producción), así que no tienes acceso por defecto.
+
+Para poder entrar al tool en localhost sin suscripción, añade a `.env.local`:
+
+```
+DEV_TOOL_BYPASS=true
+```
+
+Reinicia el servidor (`npm run dev`) y podrás acceder a `/home`, `/history`, etc.

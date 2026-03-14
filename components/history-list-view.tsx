@@ -116,7 +116,7 @@ export function HistoryListView() {
               No improved photos yet
             </p>
             <Link
-              href="/create"
+              href="/home"
               className="inline-flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
             >
               <Plus className="h-4 w-4 text-muted-foreground" />

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Plus, History, Home } from "lucide-react";
 import { useAddPhotos } from "@/contexts/add-photos-context";
 import { useToolHeader } from "@/contexts/tool-header-context";
@@ -9,10 +9,8 @@ import { cn } from "@/lib/utils";
 
 export function BottomNav() {
   const pathname = usePathname();
-  const router = useRouter();
   const addPhotos = useAddPhotos();
   const toolHeader = useToolHeader();
-  const isCreate = pathname === "/create";
 
   const hideNav =
     toolHeader?.headerState?.type === "edition" ||
@@ -20,11 +18,7 @@ export function BottomNav() {
     toolHeader?.headerState?.type === "results";
 
   const handleAddPhoto = () => {
-    if (isCreate) {
-      addPhotos?.invokeAddPhotos();
-    } else {
-      router.push("/create?add=1");
-    }
+    addPhotos?.invokeAddPhotos();
   };
 
   if (hideNav) return null;
@@ -35,21 +29,21 @@ export function BottomNav() {
       aria-label="Main navigation"
     >
       <Link
-        href="/create"
+        href="/home"
         className={cn(
           "flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[48px] rounded-[12px] touch-manipulation transition-colors text-foreground hover:bg-muted/50",
-          pathname === "/create" && "bg-muted/30"
+          pathname === "/home" && "bg-muted/30"
         )}
         aria-label="Home"
       >
-        <Home className={cn("h-6 w-6", pathname === "/create" ? "text-foreground" : "text-muted-foreground")} />
+        <Home className={cn("h-6 w-6", pathname === "/home" ? "text-foreground" : "text-muted-foreground")} />
         <span className="text-[10px] font-medium text-foreground">Home</span>
       </Link>
 
       <button
         type="button"
         onClick={handleAddPhoto}
-        className="flex items-center justify-center min-w-[56px] min-h-[56px] -mt-4 rounded-2xl touch-manipulation bg-primary text-primary-foreground hover:opacity-90 transition-opacity shadow-lg"
+        className="flex items-center justify-center min-w-[56px] min-h-[56px] -mt-4 rounded-[100px] touch-manipulation bg-primary text-primary-foreground hover:opacity-90 transition-opacity shadow-lg"
         aria-label="Add Photo"
       >
         <Plus className="h-7 w-7" />

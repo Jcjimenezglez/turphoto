@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Sun, ChevronRight, ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { StepLighting } from "./step-lighting";
 import { useMediaQuery } from "@/lib/use-media-query";
 import type { LightingOption } from "@/lib/create-options";
@@ -90,6 +90,7 @@ export function LightingPickerTrigger({
       {isDesktop ? (
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto">
+            <DialogTitle className="text-base font-semibold">Pick lighting</DialogTitle>
             {pickerContent}
           </DialogContent>
         </Dialog>

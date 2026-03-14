@@ -24,9 +24,9 @@ export function Footer() {
               <Image
                 src="/logotipo.png"
                 alt="Shoturo"
-                width={70}
-                height={22}
-                className="h-[22px] w-auto object-contain object-left"
+                width={110}
+                height={35}
+                className="h-[35px] w-[110px] object-contain object-left"
               />
             </Link>
             <p className="max-w-xs text-sm text-muted-foreground">

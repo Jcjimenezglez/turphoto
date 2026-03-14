@@ -1,0 +1,88 @@
+"use client";
+
+import { useClerk, useUser } from "@clerk/nextjs";
+import { useRouter } from "next/navigation";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
+
+export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
+  const { user, isLoaded } = useUser();
+  const { openUserProfile, signOut } = useClerk();
+  const router = useRouter();
+
+  if (!isLoaded || !user) return null;
+
+  const name = user.fullName ?? user.firstName ?? user.emailAddresses[0]?.emailAddress ?? "Account";
+  const email = user.primaryEmailAddress?.emailAddress ?? "";
+
+  async function handleManageSubscription() {
+    try {
+      const res = await fetch("/api/stripe/create-portal-session", { method: "POST" });
+      const data = await res.json();
+      if (data.url) window.location.href = data.url;
+    } catch {
+      router.push("/pricing");
+    }
+  }
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className={cn(
+          "flex rounded-full ring-offset-background focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+          avatarClassName ?? "h-9 w-9"
+        )}
+        aria-label="User menu"
+      >
+        {user.imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={user.imageUrl}
+            alt={name}
+            className={cn("rounded-full object-cover", avatarClassName ?? "h-9 w-9")}
+          />
+        ) : (
+          <div
+            className={cn(
+              "flex items-center justify-center rounded-full bg-muted text-muted-foreground text-sm font-medium",
+              avatarClassName ?? "h-9 w-9"
+            )}
+          >
+            {(name?.[0] ?? "?").toUpperCase()}
+          </div>
+        )}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-[220px]">
+        <div className="px-2 py-2">
+          <p className="text-sm font-medium text-foreground truncate">{name}</p>
+          {email && (
+            <p className="text-xs text-muted-foreground truncate">{email}</p>
+          )}
+        </div>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => openUserProfile()}>
+          Account
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={handleManageSubscription}>
+          Manage Subscription
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => router.push("/pricing")}>
+          Pricing
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          variant="destructive"
+          onClick={() => signOut({ redirectUrl: "/" })}
+        >
+          Sign out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

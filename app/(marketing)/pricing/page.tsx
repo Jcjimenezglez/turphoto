@@ -52,7 +52,7 @@ export default function PricingPage() {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     if (params.get("success") === "true" && hasToolAccess) {
-      router.replace("/create?success=true");
+      router.replace("/home?success=true");
     }
   }, [hasToolAccess, router]);
 
@@ -76,21 +76,21 @@ export default function PricingPage() {
   }
 
   return (
-    <div className="container px-4 py-12 md:py-20 lg:py-24 md:px-8">
-      <div className="mx-auto max-w-3xl text-center lg:max-w-4xl">
+    <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-6xl flex-col justify-center px-4 py-12 md:px-8 md:py-20 lg:max-w-7xl lg:py-24">
+      <div className="mx-auto max-w-3xl text-center">
         <h1 className="text-3xl font-bold tracking-tight md:text-5xl lg:text-6xl">
           Simple pricing. No surprises.
         </h1>
         <p className="mt-4 text-muted-foreground md:text-lg lg:text-xl">
           Photographers charge $150–300/session. Get pro-quality photos from $39/mo.
         </p>
-        <div className="mt-8 inline-flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-5 py-3 text-sm md:text-base">
-          <Shield className="h-4 w-4 text-emerald-500" />
+        <div className="mt-8 inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-muted/50 px-5 py-3 text-sm md:text-base">
+          <Shield className="h-4 w-4 text-emerald-500 shrink-0" />
           <span>30-day money-back guarantee · Cancel anytime</span>
         </div>
       </div>
 
-      <div className="mx-auto mt-14 grid max-w-5xl gap-6 md:grid-cols-3 lg:gap-8 lg:max-w-6xl">
+      <div className="mx-auto mt-14 grid w-full gap-6 md:grid-cols-3 lg:gap-8">
         {BILLING_PLANS.map((plan) => (
           <Card
             key={plan.name}
@@ -134,7 +134,7 @@ export default function PricingPage() {
                     return;
                   }
                   if (hasToolAccess) {
-                    router.push("/create");
+                    router.push("/");
                     return;
                   }
                   void handleSubscribe(plan.publicPriceId);
@@ -143,7 +143,7 @@ export default function PricingPage() {
                 {!isSignedIn ? (
                   "Get started"
                 ) : hasToolAccess ? (
-                  "Go to tool"
+                  "Go to homepage"
                 ) : loading === plan.publicPriceId ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (

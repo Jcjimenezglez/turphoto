@@ -10,6 +10,10 @@ import {
   Trash2,
   ImagePlus,
   Share,
+  Pencil,
+  ChevronLeft,
+  ChevronRight,
+  X,
 } from "lucide-react";
 import {
   deriveInputQualityAssessment,
@@ -165,6 +169,12 @@ type PersistedPhotoSet = {
   photos_json?: PersistedPhotoEntry[] | null;
 };
 
+function createFileList(files: File[]): FileList {
+  const dt = new DataTransfer();
+  files.forEach((f) => dt.items.add(f));
+  return dt.files;
+}
+
 function getStoredActiveCreateSetId() {
   if (typeof window === "undefined") return null;
   try {
@@ -265,14 +275,16 @@ function sanitizeDownloadName(value: string | null | undefined, fallback: string
   return clean || fallback;
 }
 
-export function CarPhotoUpload() {
+export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const addIntent = searchParams.get("add");
+  const editIntent = searchParams.get("edit");
   const { user } = useUser();
   const addPhotos = useAddPhotos();
   const toolHeader = useToolHeader();
   const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
-  const [view, setView] = useState<CreateView>("home");
+  const [view, setView] = useState<CreateView>(createOnly ? "edition" : "home");
   const [detectingCar, setDetectingCar] = useState(false);
   const [background, setBackground] = useState("auto");
   const [lighting, setLighting] = useState("auto");
@@ -481,27 +493,21 @@ export function CarPhotoUpload() {
     setCarouselIndex(Math.min(idx, photos.length - 1));
   }, [photos.length]);
 
+  const scrollCarouselTo = useCallback((index: number) => {
+    const el = carouselRef.current;
+    if (!el || photos.length <= 1) return;
+    const slideWidth = el.offsetWidth;
+    const target = Math.max(0, Math.min(index, photos.length - 1));
+    el.scrollTo({ left: target * slideWidth, behavior: "smooth" });
+    setCarouselIndex(target);
+  }, [photos.length]);
 
+  // Reset to home when photos cleared (e.g. upload error) - only when not in create-only mode
   useEffect(() => {
-    if (!addPhotos) return;
-    const trigger = () => fileInputRef.current?.click();
-    addPhotos.registerTrigger(trigger);
-    return () => addPhotos.registerTrigger(null);
-  }, [addPhotos]);
-
-  useEffect(() => {
-    if (searchParams.get("add") === "1") {
-      router.replace("/create");
-      fileInputRef.current?.click();
-    }
-  }, [searchParams, router]);
-
-  // Reset to home when photos cleared (e.g. upload error)
-  useEffect(() => {
-    if (photos.length === 0 && view !== "home") {
+    if (!createOnly && photos.length === 0 && view !== "home") {
       setView("home");
     }
-  }, [photos.length, view]);
+  }, [createOnly, photos.length, view]);
 
   const primaryAnalysis = useMemo(
     () => getPrimaryPhotoAnalysis(photos.map((photo) => photo.analysis)),
@@ -726,22 +732,32 @@ export function CarPhotoUpload() {
   useEffect(() => {
     const setState = toolHeader?.setHeaderState;
     if (!setState) return;
+    const handleClose = () => {
+      setStoredActiveCreateSetId(null);
+      setCustomSessionTitle(null);
+      setPhotos([]);
+      router.back();
+    };
+
     if (view === "edition") {
       setState({
         type: "edition",
         title: displayTitle,
-        onClose: () => {
-          setStoredActiveCreateSetId(null);
-          setCustomSessionTitle(null);
-          setPhotos([]);
-          setView("home");
-        },
+        onClose: handleClose,
         onEditTitle: openEditTitle,
       });
       return () => setState({ type: "default" });
     }
     if (view === "loading") {
-      setState({ type: "loading", title: displayTitle, onStop: stopProcessing });
+      setState({
+        type: "loading",
+        title: displayTitle,
+        onStop: stopProcessing,
+        onClose: () => {
+          stopProcessing();
+          handleClose();
+        },
+      });
       return () => setState({ type: "default" });
     }
     if (view === "results") {
@@ -757,10 +773,7 @@ export function CarPhotoUpload() {
           if (items.length > 0 && items.some((p) => p.enhanced)) {
             void persistFnRef.current(items, `Session ${new Date().toLocaleDateString()}`);
           }
-          setStoredActiveCreateSetId(null);
-          setCustomSessionTitle(null);
-          setView("home");
-          setPhotos([]);
+          handleClose();
         },
         onEditTitle: openEditTitle,
       });
@@ -768,7 +781,7 @@ export function CarPhotoUpload() {
     }
     setState({ type: "default" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- toolHeader causes render loop if in deps
-  }, [displayTitle, view, photos, openEditTitle]);
+  }, [displayTitle, view, photos, openEditTitle, router]);
 
   const filePrefix = useMemo(() => {
     const first = user?.firstName?.trim() ?? "";
@@ -1332,6 +1345,10 @@ export function CarPhotoUpload() {
         };
       });
 
+      if (view === "home" && searchParams.get("edit") !== "1") {
+        router.push("/home?edit=1");
+      }
+
       setPhotos((p) => [...p, ...placeholderPhotos]);
       setView("edition");
       setUploading(true);
@@ -1497,8 +1514,35 @@ export function CarPhotoUpload() {
         setUploading(false);
       }
     },
-    [uploading]
+    [router, searchParams, uploading, view]
   );
+
+  useEffect(() => {
+    if (!addPhotos) return;
+    const handler = (files: File[]) => {
+      if (files?.length) handleDrop(createFileList(files));
+    };
+    addPhotos.registerFileHandler(handler);
+    return () => addPhotos.registerFileHandler(null);
+  }, [addPhotos, handleDrop]);
+
+  useEffect(() => {
+    const pending = addPhotos?.consumePendingFiles();
+    if (pending?.length) handleDrop(createFileList(pending));
+  }, [addPhotos, handleDrop]);
+
+  useEffect(() => {
+    if (addIntent === "1") {
+      router.replace("/home");
+      addPhotos?.invokeAddPhotos();
+    }
+  }, [addIntent, router, addPhotos]);
+
+  useEffect(() => {
+    if (editIntent === "1") {
+      setView("edition");
+    }
+  }, [editIntent]);
 
   const maybeSetSceneAnchor = useCallback(
     (photo: UploadedPhoto, enhancedUrl: string, qa?: PhotoQa) => {
@@ -2010,7 +2054,7 @@ export function CarPhotoUpload() {
         onDragOver={(e) => e.preventDefault()}
       >
         {error && (
-          <p className="text-sm text-destructive rounded-lg bg-destructive/10 px-4 py-2 mx-3 mt-2 sm:mx-4 sm:mt-4 shrink-0">
+          <p className="text-sm text-destructive rounded-lg bg-destructive/10 px-4 py-2 mx-4 mt-2 shrink-0">
             {error}
           </p>
         )}
@@ -2019,47 +2063,76 @@ export function CarPhotoUpload() {
           <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide px-3 py-4 sm:px-4 sm:py-6">
             <HomeGallery />
           </div>
+        ) : view === "edition" && createOnly && photos.length === 0 ? (
+          <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-6 px-4 py-12">
+            <p className="text-sm text-muted-foreground text-center max-w-xs">
+              Select photos to enhance
+            </p>
+            <button
+              type="button"
+              onClick={() => addPhotos?.invokeAddPhotos()}
+              className="flex items-center justify-center gap-2 rounded-[12px] bg-primary text-primary-foreground px-6 py-3 text-sm font-medium hover:opacity-90 transition-opacity"
+            >
+              <Plus className="h-5 w-5" />
+              Add photos
+            </button>
+          </div>
         ) : view === "edition" ? (
           <>
-            <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide px-3 py-4 sm:px-4 sm:py-6">
-            <section className="flex flex-col" style={{ gap: "calc(var(--spacing) * 3.5)" }}>
-              <div className="flex items-center justify-between gap-2 mb-0">
-                <div className="flex flex-col items-start gap-0 min-w-0 flex-1 text-left">
-                  <span className="text-sm text-foreground">Photos {photos.length}/{MAX_PHOTOS}</span>
-                  <PhotoGuideTrigger
-                    photos={photos.map((p) => ({ url: p.url, analysis: p.analysis }))}
-                    className="text-left"
-                  />
-                </div>
-                {photos.length < MAX_PHOTOS && (
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={uploading}
-                    className="shrink-0 rounded-[12px] border border-border bg-muted/50 px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors touch-manipulation disabled:opacity-50 inline-flex items-center gap-1.5"
-                  >
-                    <Plus className="h-4 w-4 text-muted-foreground" />
-                    Add more
-                  </button>
-                )}
-              </div>
-
-            <div>
+            <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
+              {/* Desktop: 2-column. Mobile: vertical scroll */}
+              <div className="flex-1 min-h-0 overflow-y-auto md:overflow-hidden scrollbar-hide px-4 py-4 md:px-0 md:py-0 md:flex md:flex-1 md:min-w-0">
+                <div className="flex flex-col md:flex-row md:flex-1 md:min-h-0 md:min-w-0 gap-4 md:gap-0">
+                  {/* Mobile only: Photos + Add more (above image) */}
+                  <div className="flex md:hidden items-center justify-between gap-2">
+                    <div className="flex flex-col items-start gap-0 min-w-0 flex-1 text-left">
+                      <span className="text-sm text-foreground">Photos {photos.length}/{MAX_PHOTOS}</span>
+                      <PhotoGuideTrigger
+                        photos={photos.map((p) => ({ url: p.url, analysis: p.analysis }))}
+                        className="text-left"
+                      />
+                    </div>
+                    {photos.length < MAX_PHOTOS && (
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={uploading}
+                        className="shrink-0 rounded-[12px] border border-border bg-muted/50 px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors touch-manipulation disabled:opacity-50 inline-flex items-center gap-1.5"
+                      >
+                        <Plus className="h-4 w-4 text-muted-foreground" />
+                        Add more
+                      </button>
+                    )}
+                  </div>
+                  {/* Left: Image area */}
+                  <div className="relative md:flex-1 md:min-h-0 md:min-w-0 md:flex md:items-center md:justify-center md:p-2 md:bg-muted md:rounded-none md:overflow-hidden min-w-0">
+            {/* Desktop: Close button top-left */}
+            {toolHeader?.headerState && "onClose" in toolHeader.headerState && (
+              <button
+                type="button"
+                onClick={() => { const s = toolHeader?.headerState; if (s && "onClose" in s) s.onClose(); }}
+                className="hidden md:flex absolute left-4 top-4 z-20 items-center justify-center rounded-[12px] bg-white h-10 w-10 text-foreground shadow-md hover:bg-white/90 transition-colors"
+                aria-label="Back"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+            )}
+            <div className="w-full md:h-full md:flex md:items-center md:justify-center">
             {photos.length === 1 ? (
               <>
               <div
-                className="overflow-x-hidden -mx-3 sm:mx-0 cursor-pointer"
+                className="overflow-x-hidden cursor-pointer"
                 onClick={() => {
                 if (justHidOverlayRef.current) return;
                 if (selectedPhotoIndex === 0) return;
                 setSelectedPhotoIndex(0);
               }}
               >
-                <div className="relative aspect-[4/3] w-[calc(100vw+4px)] max-w-[calc(100dvw+4px)] left-1/2 -translate-x-1/2 sm:w-full sm:max-w-full sm:left-0 sm:translate-x-0 sm:rounded-[12px] overflow-hidden">
+                <div className="relative aspect-[4/3] w-full sm:max-w-4xl md:aspect-auto md:max-w-full md:max-h-full md:h-full overflow-hidden">
                 <img
                   src={photos[0]!.url}
                   alt="Car photo"
-                  className="w-[calc(100%+2px)] max-w-none h-full object-cover object-center"
+                  className="w-full h-full object-contain object-center rounded-none"
                 />
                 {selectedPhotoIndex === 0 && (
                   <div
@@ -2112,11 +2185,35 @@ export function CarPhotoUpload() {
               </div>
               </>
 ) : (
-              <div className="-mx-3 sm:mx-0 min-w-0">
+              <div className="relative sm:mx-auto sm:min-w-0 sm:max-w-4xl md:mx-0 md:max-w-full md:max-h-full md:w-full md:h-full md:flex md:flex-col md:items-center md:justify-center md:min-h-0">
+                {photos.length > 1 && (
+                  <>
+                    {carouselIndex > 0 && (
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); scrollCarouselTo(carouselIndex - 1); }}
+                        className="hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 z-10 h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
+                        aria-label="Previous photo"
+                      >
+                        <ChevronLeft className="h-6 w-6" />
+                      </button>
+                    )}
+                    {carouselIndex < photos.length - 1 && (
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); scrollCarouselTo(carouselIndex + 1); }}
+                        className="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 z-10 h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
+                        aria-label="Next photo"
+                      >
+                        <ChevronRight className="h-6 w-6" />
+                      </button>
+                    )}
+                  </>
+                )}
                 <div
                   ref={carouselRef}
                   onScroll={updateCarouselIndex}
-                  className="flex overflow-x-auto snap-x snap-mandatory gap-0 scrollbar-hide w-full min-w-full"
+                  className="flex overflow-x-auto snap-x snap-mandatory gap-0 scrollbar-hide w-full min-w-full md:flex-1 md:min-h-0 md:overflow-x-auto"
                   style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
                 >
                   {photos.map((photo, i) => (
@@ -2127,12 +2224,16 @@ export function CarPhotoUpload() {
                       if (selectedPhotoIndex === i) return;
                       setSelectedPhotoIndex(i);
                     }}
-                      className="relative flex-shrink-0 w-[100vw] min-w-[100vw] sm:w-full sm:min-w-0 aspect-[4/3] snap-center cursor-pointer overflow-hidden"
+                      className={cn(
+                        "relative flex-shrink-0 snap-center cursor-pointer overflow-hidden",
+                        "w-full min-w-full sm:w-full sm:min-w-0 aspect-[4/3]",
+                        "md:h-full md:min-w-full md:w-full md:aspect-[4/3]"
+                      )}
                     >
                       <img
                         src={photo.url}
                         alt={`Photo ${i + 1}`}
-                        className="w-[calc(100%+2px)] max-w-none h-full object-cover object-center"
+                        className="w-full h-full object-contain object-center rounded-none"
                       />
                       {selectedPhotoIndex === i && (
                         <div
@@ -2184,13 +2285,13 @@ export function CarPhotoUpload() {
                     </div>
                   ))}
                 </div>
-                <div className="flex justify-center gap-1.5 pt-2">
+                <div className="flex justify-center gap-1.5 pt-2 md:flex-shrink-0 md:pb-2" aria-label="Photo navigation">
                   {photos.map((_, dot) => (
                     <span
                       key={dot}
                       className={cn(
                         "h-1.5 rounded-full transition-all",
-                        dot === carouselIndex ? "w-4 bg-foreground" : "w-1.5 bg-muted-foreground/40"
+                        dot === carouselIndex ? "w-4 bg-foreground" : "w-1.5 bg-muted-foreground/60"
                       )}
                     />
                   ))}
@@ -2198,24 +2299,95 @@ export function CarPhotoUpload() {
               </div>
             )}
             </div>
-            </section>
-
-            <section className="flex flex-col gap-4 pt-4 pb-4">
-              <div className="flex flex-col sm:flex-row flex-wrap gap-2">
-              <LocationPickerTrigger
-                options={TURO_BACKGROUND_OPTIONS}
-                selected={background}
-                onSelect={setBackground}
-              />
-              <LightingPickerTrigger
-                options={TURO_LIGHTING_OPTIONS}
-                selected={lighting}
-                onSelect={setLighting}
-              />
-              </div>
-            </section>
             </div>
-            <div className="flex-shrink-0 p-4 border-t border-border bg-background">
+
+                  {/* Right: Controls (desktop only) */}
+                  <div className="hidden md:flex md:w-[340px] md:shrink-0 md:flex-col md:border-l md:border-border md:bg-background md:overflow-hidden">
+                    <div className="flex flex-1 flex-col min-h-0 overflow-y-auto">
+                      <div className="px-4 py-4 border-b border-border">
+                        <div className="flex items-center justify-between gap-2 min-w-0">
+                          <p className="truncate text-sm font-medium text-foreground flex-1">{displayTitle ?? "Untitled"}</p>
+                          <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" aria-label="Edit title" onClick={openEditTitle}>
+                            <Pencil className="h-4 w-4 text-muted-foreground" />
+                          </Button>
+                        </div>
+                      </div>
+                      <div className="px-4 py-4 border-b border-border">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex flex-col items-start gap-0 min-w-0 flex-1 text-left">
+                            <span className="text-sm text-foreground">Photos {photos.length}/{MAX_PHOTOS}</span>
+                            <PhotoGuideTrigger
+                              photos={photos.map((p) => ({ url: p.url, analysis: p.analysis }))}
+                              className="text-left"
+                            />
+                          </div>
+                          {photos.length < MAX_PHOTOS && (
+                            <button
+                              type="button"
+                              onClick={() => fileInputRef.current?.click()}
+                              disabled={uploading}
+                              className="shrink-0 rounded-[12px] border border-border bg-muted/50 px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors touch-manipulation disabled:opacity-50 inline-flex items-center gap-1.5"
+                            >
+                              <Plus className="h-4 w-4 text-muted-foreground" />
+                              Add more
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex flex-col border-b border-border">
+                        <LocationPickerTrigger
+                          options={TURO_BACKGROUND_OPTIONS}
+                          selected={background}
+                          onSelect={setBackground}
+                          className="rounded-none border-b border-border px-4 py-4"
+                        />
+                        <LightingPickerTrigger
+                          options={TURO_LIGHTING_OPTIONS}
+                          selected={lighting}
+                          onSelect={setLighting}
+                          className="rounded-none px-4 py-4"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex-shrink-0 px-4 py-4 border-t border-border">
+                      <StepMake
+                        photoCount={photos.length}
+                        onMakePro={processAll}
+                        onViewResults={undefined}
+                        processing={processing}
+                        uploading={uploading}
+                        disabledReason={getSinglePhotoPendingAnalysisReason(photos)}
+                        disabledReasonDisplay={
+                          getSinglePhotoPendingAnalysisReason(photos) === "Analyzing your photo..."
+                            ? ""
+                            : getSinglePhotoPendingAnalysisReason(photos)
+                        }
+                        allDone={allDone}
+                        hasAnyEnhanced={hasAnyEnhanced}
+                        fullWidth
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Mobile only: Location + Lighting (below image) */}
+              <div className="flex flex-col gap-4 pt-2 pb-4 md:hidden">
+                <div className="flex flex-col sm:flex-row flex-wrap gap-2">
+                  <LocationPickerTrigger
+                    options={TURO_BACKGROUND_OPTIONS}
+                    selected={background}
+                    onSelect={setBackground}
+                  />
+                  <LightingPickerTrigger
+                    options={TURO_LIGHTING_OPTIONS}
+                    selected={lighting}
+                    onSelect={setLighting}
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="flex-shrink-0 p-4 border-t border-border bg-background md:hidden">
               <StepMake
                 photoCount={photos.length}
                 onMakePro={processAll}
@@ -2235,7 +2407,12 @@ export function CarPhotoUpload() {
           </>
         ) : view === "loading" || view === "results" ? (
           <div className="flex flex-1 flex-col min-h-0">
-            <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide px-3 py-4 sm:px-4 sm:py-6">
+            <div className={cn(
+              "flex-1 min-h-0 flex flex-col min-w-0",
+              processing && !photos.some((p) => p.enhanced)
+                ? "p-0 overflow-y-auto scrollbar-hide"
+                : "px-3 py-4 sm:px-4 sm:py-6 md:px-0 md:py-0 md:overflow-hidden overflow-y-auto scrollbar-hide"
+            )}>
               <ResultsSection
                 photos={photos}
                 processingIndices={processingIndices}
@@ -2255,11 +2432,19 @@ export function CarPhotoUpload() {
                     ? getLightingDisplayLabel(resolvedSessionLighting)
                     : "Pick for me"
                 }
-                hideDownloadButton
+                onShare={handleShare}
+                title={displayTitle}
+                onEditTitle={openEditTitle}
+                onClose={
+                  (() => {
+                    const s = toolHeader?.headerState;
+                    return s && "onClose" in s ? () => (s as { onClose: () => void }).onClose() : undefined;
+                  })()
+                }
               />
             </div>
             {photos.some((p) => p.enhanced) && (
-              <div className="flex-shrink-0 p-4 border-t border-border bg-background space-y-3">
+              <div className="flex-shrink-0 p-4 border-t border-border bg-background space-y-3 md:hidden">
                 <button
                   type="button"
                   onClick={downloadAll}

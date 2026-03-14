@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { HOME_GALLERY_IMAGES } from "@/lib/home-gallery-images";
 
@@ -59,9 +60,16 @@ export function HomeGallery() {
   if (images.length === 0) {
     return (
       <div className="w-full max-w-4xl mx-auto">
-        <h2 className="text-[40px] font-black text-foreground mb-4 text-center">
-          Car photos that get trips.
-        </h2>
+        {/* Desktop: logo centered above empty state */}
+        <div className="hidden sm:flex justify-center mb-6 lg:mb-8">
+          <Image
+            src="/logotipo.png"
+            alt="Shoturo"
+            width={110}
+            height={35}
+            className="h-[35px] w-[110px] object-contain"
+          />
+        </div>
         <div className="flex min-h-[50vh] flex-col items-center justify-center px-6">
           <p className="text-center text-muted-foreground text-sm">
             Use <strong className="text-foreground">Add Photo</strong> below to select images
@@ -85,9 +93,16 @@ export function HomeGallery() {
 
   return (
     <div className="w-full max-w-4xl mx-auto lg:max-w-5xl xl:max-w-6xl">
-      <h2 className="text-[40px] font-black text-foreground mb-4 text-center md:text-5xl lg:text-6xl lg:mb-6">
-        Car photos that get trips.
-      </h2>
+      {/* Desktop: logo centered above gallery */}
+      <div className="hidden sm:flex justify-center mb-6 lg:mb-8">
+        <Image
+          src="/logotipo.png"
+          alt="Shoturo"
+          width={110}
+          height={35}
+          className="h-[35px] w-[110px] object-contain"
+        />
+      </div>
       {/* Mobile: controlled layout with varied aspect ratios */}
       <div className="flex flex-col gap-3 sm:hidden w-full">
         {rows.map((row, rowIdx) => {

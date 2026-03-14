@@ -249,6 +249,12 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
           locationLabel={locationLabel}
           lightingLabel={lightingLabel}
           onShare={() => setShareModalOpen(true)}
+          title={displayTitle}
+          onEditTitle={() => {
+            setEditInputValue(displayTitle);
+            setEditTitleOpen(true);
+          }}
+          onClose={() => router.push("/history")}
         />
       </div>
       <ShareModal

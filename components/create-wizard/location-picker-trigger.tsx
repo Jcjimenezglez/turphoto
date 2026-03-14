@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { MapPin, ChevronRight, ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { StepBackground } from "./step-background";
 import { useMediaQuery } from "@/lib/use-media-query";
 import type { LocationPickerOption } from "@/lib/create-options";
@@ -89,7 +89,8 @@ export function LocationPickerTrigger({
 
       {isDesktop ? (
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogContent className="sm:max-w-2xl md:max-w-3xl max-h-[85vh] overflow-y-auto p-4">
+            <DialogTitle className="text-base font-semibold">Pick location</DialogTitle>
             {pickerContent}
           </DialogContent>
         </Dialog>
