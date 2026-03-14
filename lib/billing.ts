@@ -32,7 +32,7 @@ export const BILLING_PLANS: BillingPlan[] = [
   {
     key: "fleet",
     name: "Fleet",
-    description: "10–20 cars. Refresh listings seasonally or after repairs.",
+    description: "10–29 cars. Refresh listings seasonally or after repairs.",
     price: 219.99,
     credits: 250,
     publicPriceId: process.env.NEXT_PUBLIC_STRIPE_FLEET_PRICE_ID ?? "",
