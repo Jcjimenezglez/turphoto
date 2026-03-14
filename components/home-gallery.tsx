@@ -162,8 +162,12 @@ export function HomeGallery() {
             g || isFeatured
               ? {
                   ...(g?.sizePx && { width: g.sizePx[0], height: g.sizePx[1] }),
-                  gridColumn: g ? `${g.colStart} / span ${g.colSpan}` : "span 2",
-                  gridRow: g?.rowStart ? `${g.rowStart} / span ${g.rowSpan ?? 1}` : isFeatured ? "span 2" : undefined,
+                  gridColumn: g
+                    ? g.colStart !== undefined
+                      ? `${g.colStart} / span ${g.colSpan}`
+                      : `span ${g.colSpan}`
+                    : "span 2",
+                  gridRow: g?.rowStart ? `${g.rowStart} / span ${g.rowSpan ?? 1}` : g?.rowSpan ? `span ${g.rowSpan}` : isFeatured ? "span 2" : undefined,
                 }
               : undefined;
           const aspectClass =
