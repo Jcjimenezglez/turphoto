@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Loader2, Download, Square, Share, Pencil, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { Button } from "@/components/ui/button";
@@ -84,6 +84,116 @@ function ResultsMediaFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative aspect-[4/3] w-full min-w-0 max-w-full overflow-hidden bg-transparent md:max-w-[1020px] xl:max-w-[1140px]">
       {children}
+    </div>
+  );
+}
+
+function DesktopCompareViewer({
+  beforeSrc,
+  afterSrc,
+  beforeLabel = "Original",
+  afterLabel = "Improved",
+  imageLoading,
+}: {
+  beforeSrc: string;
+  afterSrc: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+  imageLoading: "eager" | "lazy";
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState(50);
+  const [dragging, setDragging] = useState(false);
+
+  const updatePosition = useCallback((clientX: number) => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const rect = container.getBoundingClientRect();
+    if (rect.width <= 0) return;
+
+    const next = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+    setPosition(next);
+  }, []);
+
+  const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+    updatePosition(e.clientX);
+  }, [updatePosition]);
+
+  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragging) return;
+    updatePosition(e.clientX);
+  }, [dragging, updatePosition]);
+
+  const handlePointerEnd = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    setDragging(false);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative hidden h-full w-full select-none overflow-hidden bg-black/5 md:block"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+      role="slider"
+      aria-label={`Compare before and after: ${Math.round(position)}%`}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(position)}
+    >
+      <img
+        src={afterSrc}
+        alt={afterLabel}
+        className="absolute inset-0 h-full w-full object-cover"
+        loading={imageLoading}
+        fetchPriority={imageLoading === "eager" ? "high" : "low"}
+        decoding="async"
+        draggable={false}
+      />
+      <div
+        className="absolute inset-y-0 left-0 overflow-hidden"
+        style={{ width: `${position}%` }}
+      >
+        <img
+          src={beforeSrc}
+          alt={beforeLabel}
+          className="absolute inset-0 h-full w-full object-cover"
+          loading={imageLoading}
+          fetchPriority={imageLoading === "eager" ? "high" : "low"}
+          decoding="async"
+          draggable={false}
+        />
+      </div>
+      <div
+        className="absolute inset-y-0 z-10 w-px bg-white/90 shadow-[0_0_0_1px_rgba(0,0,0,0.08)]"
+        style={{ left: `${position}%`, transform: "translateX(-0.5px)" }}
+      />
+      <div
+        className="absolute top-1/2 z-20 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 shadow-lg backdrop-blur"
+        style={{ left: `${position}%` }}
+      >
+        <img src="/icon.png" alt="" className="h-5 w-5 object-contain" aria-hidden />
+      </div>
+      <span
+        className="absolute left-4 top-4 z-20 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white transition-opacity"
+        style={{ opacity: position > 12 ? 1 : 0 }}
+      >
+        {beforeLabel}
+      </span>
+      <span
+        className="absolute right-4 top-4 z-20 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white transition-opacity"
+        style={{ opacity: position < 88 ? 1 : 0 }}
+      >
+        {afterLabel}
+      </span>
     </div>
   );
 }
@@ -559,14 +669,25 @@ function ResultPhotoView({
   return (
     <ResultsMediaFrame>
       {viewMode === "comparison" ? (
-        <BeforeAfterSlider
-          beforeSrc={photo.url}
-          afterSrc={photo.enhanced}
-          beforeLabel="Original"
-          afterLabel="Improved"
-          className="h-full w-full"
-          imageLoading={imageLoading}
-        />
+        <>
+          <div className="h-full w-full md:hidden">
+            <BeforeAfterSlider
+              beforeSrc={photo.url}
+              afterSrc={photo.enhanced}
+              beforeLabel="Original"
+              afterLabel="Improved"
+              className="h-full w-full"
+              imageLoading={imageLoading}
+            />
+          </div>
+          <DesktopCompareViewer
+            beforeSrc={photo.url}
+            afterSrc={photo.enhanced}
+            beforeLabel="Original"
+            afterLabel="Improved"
+            imageLoading={imageLoading}
+          />
+        </>
       ) : isOriginal ? (
         <img
           src={photo.url}
