@@ -13,7 +13,7 @@ const MOBILE_ROW_PATTERN: ("w" | "s" | "ww" | "ss" | 2)[] = [
 ];
 
 function GalleryPlaceholder({ className }: { className?: string }) {
-  return <div className={cn("w-full rounded-2xl bg-muted/40 animate-pulse", className)} aria-hidden />;
+  return <div className={cn("w-full rounded-none bg-muted/40 animate-pulse", className)} aria-hidden />;
 }
 
 function GalleryImage({
@@ -34,7 +34,7 @@ function GalleryImage({
   return (
     <div
       className={cn(
-        "group overflow-hidden rounded-2xl bg-muted/30 w-full min-w-0",
+        "group overflow-hidden rounded-none bg-muted/30 w-full min-w-0",
         "ring-1 ring-black/[0.04] dark:ring-white/[0.06]",
         "transition-all duration-300 ease-out",
         "hover:ring-black/[0.08] hover:dark:ring-white/[0.1]",
@@ -152,28 +152,24 @@ export function HomeGallery() {
           );
         })}
       </div>
-      {/* Desktop: masonry with consistent gaps */}
-      <div
-        className="hidden sm:block columns-3 gap-4 lg:columns-4 lg:gap-6"
-        style={{ columnFill: "balance" as const }}
-      >
-        {images.map((url, i) => (
+      {/* Desktop: 4 columns x 5 rows grid (20 images), same gap as mobile (gap-3) */}
+      <div className="hidden sm:grid sm:grid-cols-4 sm:gap-3 w-full">
+        {images.slice(0, 20).map((url, i) => (
           <LazyMount
             key={i}
-            eager={i < 4}
+            eager={i < 8}
             rootMargin="700px"
-            className="break-inside-avoid mb-4"
-            fallback={<GalleryPlaceholder className={i % 2 === 0 ? "aspect-[4/3]" : "aspect-[3/4]"} />}
+            className="w-full aspect-[4/3] min-w-0"
+            fallback={<GalleryPlaceholder className="aspect-[4/3]" />}
           >
-            <div className={cn("w-full", i % 2 === 0 ? "aspect-[4/3]" : "aspect-[3/4]")}>
-              <GalleryImage
-                url={url}
-                useCover={false}
-                loading={i < 2 ? "eager" : "lazy"}
-                fetchPriority={i < 2 ? "high" : "low"}
-                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-              />
-            </div>
+            <GalleryImage
+              url={url}
+              className="h-full"
+              useCover={true}
+              loading={i < 8 ? "eager" : "lazy"}
+              fetchPriority={i < 4 ? "high" : "low"}
+              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+            />
           </LazyMount>
         ))}
       </div>

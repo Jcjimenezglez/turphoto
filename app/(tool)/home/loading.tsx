@@ -14,23 +14,16 @@ export default function HomeLoading() {
             <div
               key={i}
               className={cn(
-                "rounded-2xl bg-muted/40 animate-pulse",
+                "rounded-none bg-muted/40 animate-pulse",
                 i % 3 === 0 ? "aspect-[3/1]" : i % 3 === 1 ? "aspect-square" : "h-24"
               )}
             />
           ))}
         </div>
-        {/* Desktop: masonry skeleton */}
-        <div className="hidden sm:block columns-3 gap-4 lg:columns-4 lg:gap-6">
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
-            <div key={i} className="break-inside-avoid mb-4 w-full">
-              <div
-                className={cn(
-                  "rounded-2xl bg-muted/40 animate-pulse w-full",
-                  i % 2 === 0 ? "aspect-[4/3]" : "aspect-[3/4]"
-                )}
-              />
-            </div>
+        {/* Desktop: 4 cols grid skeleton */}
+        <div className="hidden sm:grid sm:grid-cols-4 sm:gap-3 w-full">
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => (
+            <div key={i} className="w-full aspect-[4/3] rounded-none bg-muted/40 animate-pulse" />
           ))}
         </div>
       </div>
