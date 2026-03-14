@@ -12,7 +12,12 @@ cp .env.example .env.local
 - Dashboard: https://dashboard.clerk.com
 - API Keys → Copy **Publishable key** and **Secret key**
 - For production, use the **live/production** Clerk instance keys in Vercel, not development keys
-- Configure production redirect URLs and domains to include:
+- **Local development** — Configure redirect URLs and domains to include:
+  - `http://localhost:3000`
+  - `http://localhost:3000/sign-in`
+  - `http://localhost:3000/sign-up`
+  - `http://localhost:3000/pricing`
+- **Production** — Add:
   - `https://shoturo.com`
   - `https://shoturo.com/sign-in`
   - `https://shoturo.com/sign-up`
@@ -30,7 +35,9 @@ cp .env.example .env.local
 - Dashboard: https://dashboard.stripe.com
 - Developers → API keys → **Publishable key** and **Secret key**
 - Create products (Starter $39, Growth $69, Influencer $129) → Copy **Price ID** for each
-- Developers → Webhooks → Add endpoint → `https://your-domain.vercel.app/api/webhooks/stripe` → Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` → Copy **Signing secret**
+- Developers → Webhooks:
+  - **Local dev**: Add endpoint `https://your-ngrok-or-tunnel-url.ngrok.io/api/webhooks/stripe` (or use Stripe CLI: `stripe listen --forward-to localhost:3000/api/webhooks/stripe`)
+  - **Production**: Add endpoint `https://your-domain.vercel.app/api/webhooks/stripe` → Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` → Copy **Signing secret**
 
 ## 2. Supabase migration
 
