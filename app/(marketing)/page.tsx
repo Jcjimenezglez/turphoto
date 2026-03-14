@@ -369,11 +369,65 @@ export default function LandingPage() {
             </details>
             <details className="group rounded-xl border border-border bg-card px-6 py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
+                Will renters notice the background was changed?
+                <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
+                The AI keeps your car identical—same color, angles, and details—and swaps only the scene behind it. The result looks like a pro shoot on location. Renters see a polished listing that stands out in search.
+              </p>
+            </details>
+            <details className="group rounded-xl border border-border bg-card px-6 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
+                Can I use photos taken with my phone?
+                <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
+                Yes. Clear phone photos work great. Avoid blurry or heavily cropped shots. Good lighting and a clean view of the car from the sides, front, or three-quarter angle give the best results.
+              </p>
+            </details>
+            <details className="group rounded-xl border border-border bg-card px-6 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
+                Does it work with any car?
+                <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
+                Yes. Sedans, SUVs, sports cars, trucks—any vehicle. The AI preserves your car&apos;s exact make, model, color, and details. Custom wheels, wraps, and accessories stay intact.
+              </p>
+            </details>
+            <details className="group rounded-xl border border-border bg-card px-6 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
+                How long does each photo take?
+                <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
+                Usually under a minute per photo. You can process several at once. Results are optimized for web and look great on Turo&apos;s listing pages.
+              </p>
+            </details>
+            <details className="group rounded-xl border border-border bg-card px-6 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
                 How many photos can I process?
                 <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
               </summary>
               <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
                 Each plan includes a set number of image credits. One credit = one enhanced photo. You can buy more credits anytime. Credits don&apos;t expire.
+              </p>
+            </details>
+            <details className="group rounded-xl border border-border bg-card px-6 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
+                Can I try different backgrounds for the same photo?
+                <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
+                Yes. Each retry with a new background or lighting uses one credit. You can experiment until you get the look you want—sunset at the beach, urban skyline, or scenic causeway.
+              </p>
+            </details>
+            <details className="group rounded-xl border border-border bg-card px-6 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
+                Do better photos actually get more rentals?
+                <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
+                Yes. Listings with pro-quality photos get more views, higher conversion, and often command better daily rates. One extra trip per year typically covers the cost of your photo package.
               </p>
             </details>
             <details className="group rounded-xl border border-border bg-card px-6 py-4">
