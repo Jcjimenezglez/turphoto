@@ -31,7 +31,7 @@ export default function LandingPage() {
               Get more Turo trips. Better photos, no photographer needed.
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">
-              Upload photos from your driveway or garage. We add Miami backgrounds now—more locations coming soon. Your Turo listing looks pro. More views, more trips. From $39/mo.
+              Upload photos from your driveway or garage. Miami backgrounds now—more locations coming soon. Better photos improve your Turo listing SEO and help you rank higher in search.
             </p>
             <div className="mt-8 flex justify-center">
               <Link
