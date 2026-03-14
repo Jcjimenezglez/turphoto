@@ -165,14 +165,24 @@ export function HomeGallery() {
                   gridRow: g?.rowStart ? `${g.rowStart} / span ${g.rowSpan ?? 1}` : isFeatured ? "span 2" : undefined,
                 }
               : undefined;
+          const aspectClass =
+            g?.aspect === "3/1"
+              ? "aspect-[3/1]"
+              : !g && !isFeatured
+                ? "aspect-[4/3]"
+                : "";
           return (
             <LazyMount
               key={i}
               eager={i < 8}
               rootMargin="700px"
-              className={cn("w-full min-w-0", !g && !isFeatured && "aspect-[4/3]")}
+              className={cn("w-full min-w-0", aspectClass)}
               style={gridStyle}
-              fallback={<GalleryPlaceholder className="aspect-[4/3] w-full h-full" />}
+              fallback={
+                <GalleryPlaceholder
+                  className={cn(aspectClass || "aspect-[4/3]", "w-full h-full")}
+                />
+              }
             >
               <GalleryImage
                 url={entry.url}
