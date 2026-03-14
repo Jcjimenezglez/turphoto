@@ -37,7 +37,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
       <aside className="hidden md:flex md:w-16 md:shrink-0 md:flex-col md:border-r md:border-border md:bg-muted/30">
         <div className="flex flex-col min-h-0 flex-1 py-4 px-2 items-center">
           <Link href="/" className="flex items-center justify-center p-2 shrink-0" aria-label="Shoturo">
-            <Image src="/isotipo.png" alt="" width={32} height={32} className="h-8 w-8 object-contain" />
+            <Image src="/icon.png" alt="" width={32} height={32} className="h-8 w-8 object-contain rounded-lg" />
           </Link>
           <div className="my-3 w-8 border-t border-border shrink-0" aria-hidden />
           <nav className="flex flex-col gap-1 items-center w-full" aria-label="Tool navigation">
@@ -183,7 +183,7 @@ function MobileDefaultHeader() {
   return (
     <>
       <Link href="/" className="flex shrink-0" aria-label="Shoturo">
-        <Image src="/isotipo.png" alt="" width={40} height={40} className="h-10 w-10 object-contain" />
+        <Image src="/icon.png" alt="" width={40} height={40} className="h-10 w-10 object-contain rounded-lg" />
       </Link>
       <div className="flex-1" />
       <UserButton appearance={{ elements: { avatarBox: "h-9 w-9" } }} />
