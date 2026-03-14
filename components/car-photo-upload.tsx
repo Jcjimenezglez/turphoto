@@ -51,7 +51,7 @@ import { Input } from "@/components/ui/input";
 
 const TURO_MIN_PHOTOS = 12;
 const MAX_PHOTOS = 15;
-const UPLOAD_BATCH_SIZE = 5;
+const UPLOAD_BATCH_SIZE = 2;
 const PREVIEW_WIDTH = 2500;
 const PREVIEW_HEIGHT = 1500;
 const TURO_OUT_WIDTH = 5000;
@@ -501,13 +501,6 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
     el.scrollTo({ left: target * slideWidth, behavior: "smooth" });
     setCarouselIndex(target);
   }, [photos.length]);
-
-  // Reset to home when photos cleared (e.g. upload error) - only when not in create-only mode
-  useEffect(() => {
-    if (!createOnly && photos.length === 0 && view !== "home") {
-      setView("home");
-    }
-  }, [createOnly, photos.length, view]);
 
   const primaryAnalysis = useMemo(
     () => getPrimaryPhotoAnalysis(photos.map((photo) => photo.analysis)),
@@ -1363,6 +1356,9 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
 
           const res = await fetch("/api/upload", { method: "POST", body: formData });
           if (!res.ok) {
+            if (res.status === 413) {
+              throw new Error("These photos are too large to upload together. Try fewer photos at once.");
+            }
             const j = await res.json().catch(() => ({}));
             throw new Error(j.error || `Error ${res.status}`);
           }
@@ -2063,7 +2059,7 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
           <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide px-3 py-4 sm:px-4 sm:py-6">
             <HomeGallery />
           </div>
-        ) : view === "edition" && createOnly && photos.length === 0 ? (
+        ) : view === "edition" && photos.length === 0 ? (
           <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-6 px-4 py-12">
             <p className="text-sm text-muted-foreground text-center max-w-xs">
               Select photos to enhance
