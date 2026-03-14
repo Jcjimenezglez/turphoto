@@ -35,10 +35,11 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
 
       {/* Desktop: collapsed sidebar (icon-only, always closed) */}
       <aside className="hidden md:flex md:w-16 md:shrink-0 md:flex-col md:border-r md:border-border md:bg-muted/30">
-        <div className="flex flex-col min-h-0 flex-1 py-4 px-2 items-center gap-1">
-          <Link href="/" className="flex items-center justify-center p-2 rounded-xl hover:bg-muted transition-colors" aria-label="Shoturo">
+        <div className="flex flex-col min-h-0 flex-1 py-4 px-2 items-center">
+          <Link href="/" className="flex items-center justify-center p-2 shrink-0" aria-label="Shoturo">
             <Image src="/isotipo.png" alt="" width={32} height={32} className="h-8 w-8 object-contain" />
           </Link>
+          <div className="my-3 w-8 border-t border-border shrink-0" aria-hidden />
           <nav className="flex flex-col gap-1 items-center w-full" aria-label="Tool navigation">
             <button
               type="button"
