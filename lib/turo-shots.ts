@@ -36,3 +36,31 @@ export const TURO_REQUIRED_SHOTS: TuroShot[] = [
 
 // Turo lighting: "shooting at sunrise, sunset, or total shade"
 export const TURO_LIGHTING_IDS = ["sunset", "dawn", "overcast", "studio"] as const;
+
+/**
+ * Turo export filename format: {first initial}{last name}_{photo name}.jpg
+ * Maps internal shot IDs to Turo-expected export names.
+ */
+export const TURO_EXPORT_SHOT_NAMES: Record<string, string> = {
+  front_3_4: "frontangle",
+  rear_3_4: "rearangle",
+  front: "front",
+  driverside: "driverside",
+  rear: "rear",
+  passengerside: "passengerside",
+  fromfrontdoor: "fromfrontdoor",
+  frontseats: "frontseats",
+  dashboardbackseat: "dashboardbackseat",
+  dashboardcloseup: "dashboardcloseup",
+  backseats: "backseats",
+  trunk: "trunk",
+  hero1: "hero1",
+  hero2: "hero2",
+  hero3: "hero3",
+  hero4: "hero4",
+  hero5: "hero5",
+};
+
+export function getTuroExportShotName(shotId: string): string {
+  return TURO_EXPORT_SHOT_NAMES[shotId] ?? shotId;
+}

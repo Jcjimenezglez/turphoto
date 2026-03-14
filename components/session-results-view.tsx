@@ -20,6 +20,8 @@ import {
   TURO_BACKGROUND_OPTIONS,
 } from "@/lib/create-options";
 import { getSafeCarLabel } from "@/lib/photo-analysis";
+import { getTuroExportShotName } from "@/lib/turo-shots";
+
 const TURO_SHOT_IDS = [
   "front_3_4", "rear_3_4", "front", "passengerside", "rear", "driverside",
   "fromfrontdoor", "frontseats", "dashboardbackseat", "dashboardcloseup",
@@ -114,14 +116,18 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
   const lightingLabel = getLightingDisplayLabel(lightingId);
 
   const filePrefix = (() => {
-    const first = user?.firstName?.trim() ?? "";
-    const last = user?.lastName?.trim() ?? "";
+    const first = (user?.firstName ?? "").trim();
+    const last = (user?.lastName ?? "").trim();
     const email = user?.emailAddresses?.[0]?.emailAddress ?? "";
-    if (first && last) return `${first[0]}${last}`.toLowerCase().replace(/[^a-z0-9]/g, "");
-    if (first) return first.slice(0, 2).toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (first && last) {
+      const initial = first[0]!.toLowerCase();
+      const lastClean = last.toLowerCase().replace(/[^a-z0-9]/g, "");
+      return `${initial}${lastClean}` || "session";
+    }
+    if (first) return first.slice(0, 2).toLowerCase().replace(/[^a-z0-9]/g, "") || "session";
     if (email) {
-      const local = email.split("@")[0] ?? "";
-      return local.slice(0, 2).toLowerCase().replace(/[^a-z0-9]/g, "") || "session";
+      const local = (email.split("@")[0] ?? "").replace(/[^a-z0-9]/gi, "");
+      return local.slice(0, 6).toLowerCase() || "session";
     }
     return "session";
   })();
@@ -143,9 +149,10 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
               .filter(({ photo }) => photo.enhanced)
               .map(({ photo, index }) => {
                 const shotId = set.photos_json?.[index]?.shot_id ?? TURO_SHOT_IDS[Math.min(index, TURO_SHOT_IDS.length - 1)];
+                const exportName = getTuroExportShotName(shotId);
                 return {
                   imageUrl: photo.enhanced,
-                  fileName: `${filePrefix}_${shotId}.jpg`,
+                  fileName: `${filePrefix}_${exportName}.jpg`,
                 };
               }),
           }),
@@ -165,7 +172,8 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
         if (!p.enhanced) continue;
         const url = p.enhanced;
         const shotId = TURO_SHOT_IDS[Math.min(i, TURO_SHOT_IDS.length - 1)];
-        const fileName = `${filePrefix}_${shotId}.jpg`;
+        const exportName = getTuroExportShotName(shotId);
+        const fileName = `${filePrefix}_${exportName}.jpg`;
         const res = await fetch("/api/export-turo", {
           method: "POST",
           headers: { "Content-Type": "application/json" },

@@ -90,19 +90,21 @@ export default function PricingPage() {
         </div>
       </div>
 
-      <div className="mx-auto mt-14 grid w-full gap-6 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+      <div className="mx-auto mt-14 grid w-full gap-6 md:grid-cols-2 lg:grid-cols-4 lg:gap-8 items-stretch">
         {BILLING_PLANS.map((plan) => (
-          <Card
-            key={plan.name}
-            className={cn(
-              plan.featured ? "border-primary ring-2 ring-primary/20" : "",
-              "lg:p-1"
+          <div key={plan.name} className="relative">
+            {plan.featured && (
+              <span className="absolute -top-3 left-1/2 -translate-x-1/2 z-10 text-xs font-medium text-primary bg-background px-3 py-1 rounded-full border border-primary ring-1 ring-primary/20">
+                Most popular
+              </span>
             )}
-          >
-            <CardHeader className="lg:pt-8 lg:px-8">
-              {plan.featured && (
-                <span className="text-xs font-medium text-primary">Most popular</span>
+            <Card
+              className={cn(
+                plan.featured ? "border-primary ring-2 ring-primary/20" : "",
+                "lg:p-1 flex h-full"
               )}
+            >
+            <CardHeader className="lg:pt-8 lg:px-8 flex-1">
               <CardTitle>{plan.name}</CardTitle>
               <CardDescription>
                 <span className="text-2xl font-bold text-foreground">${plan.price}</span>
@@ -115,7 +117,27 @@ export default function PricingPage() {
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-emerald-500 shrink-0" />
-                  7 professional backgrounds
+                  33 location backgrounds
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                  4 climates
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                  4K images
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                  Vehicle preservation
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                  No watermark
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                  Email support
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-emerald-500 shrink-0" />
@@ -123,7 +145,7 @@ export default function PricingPage() {
                 </li>
               </ul>
             </CardHeader>
-            <CardFooter className="lg:px-8 lg:pb-8">
+            <CardFooter className="lg:px-8 lg:pb-8 mt-auto">
               <Button
                 className="w-full min-h-[44px]"
                 variant={plan.featured ? "default" : "outline"}
@@ -152,6 +174,7 @@ export default function PricingPage() {
               </Button>
             </CardFooter>
           </Card>
+          </div>
         ))}
       </div>
       <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">

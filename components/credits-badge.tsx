@@ -92,20 +92,21 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
           <DialogHeader>
             <DialogTitle>Buy more image credits</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mt-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mt-4 items-stretch">
             {BILLING_PLANS.map((plan) => (
-              <Card
-                key={plan.key}
-                className={cn(
-                  plan.featured ? "border-primary ring-2 ring-primary/20" : ""
+              <div key={plan.key} className="relative">
+                {plan.featured && (
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 z-10 text-xs font-medium text-primary bg-background px-3 py-1 rounded-full border border-primary ring-1 ring-primary/20">
+                    Most popular
+                  </span>
                 )}
-              >
-                <CardHeader className="pb-2">
-                  {plan.featured && (
-                    <span className="text-xs font-medium text-primary">
-                      Most popular
-                    </span>
+                <Card
+                  className={cn(
+                    plan.featured ? "border-primary ring-2 ring-primary/20" : "",
+                    "flex h-full"
                   )}
+                >
+                <CardHeader className="pb-2 flex-1">
                   <CardTitle className="text-base">{plan.name}</CardTitle>
                   <CardDescription>
                     <span className="text-xl font-bold text-foreground">
@@ -120,7 +121,27 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-3 w-3 text-emerald-500 shrink-0" />
-                      7 professional backgrounds
+                      33 location backgrounds
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-3 w-3 text-emerald-500 shrink-0" />
+                      4 climates
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-3 w-3 text-emerald-500 shrink-0" />
+                      4K images
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-3 w-3 text-emerald-500 shrink-0" />
+                      Vehicle preservation
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-3 w-3 text-emerald-500 shrink-0" />
+                      No watermark
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-3 w-3 text-emerald-500 shrink-0" />
+                      Email support
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-3 w-3 text-emerald-500 shrink-0" />
@@ -128,7 +149,7 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
                     </li>
                   </ul>
                 </CardHeader>
-                <CardFooter className="pt-2">
+                <CardFooter className="pt-2 mt-auto">
                   <Button
                     className="w-full"
                     variant={plan.featured ? "default" : "outline"}
@@ -144,6 +165,7 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
                   </Button>
                 </CardFooter>
               </Card>
+              </div>
             ))}
           </div>
           <div className="flex items-center gap-2 mt-4 pt-4 border-t border-border">

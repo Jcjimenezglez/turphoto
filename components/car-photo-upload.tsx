@@ -33,6 +33,7 @@ import {
   type VehicleModel,
 } from "@/lib/photo-analysis";
 import { pickBestLighting, pickBestLocation } from "@/lib/turo-enhance";
+import { getTuroExportShotName } from "@/lib/turo-shots";
 import type { EditPolicy } from "@/lib/brand-policies";
 import type { OutputQualityAssessment } from "@/lib/output-qa";
 import { useAddPhotos } from "@/contexts/add-photos-context";
@@ -888,23 +889,20 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
   }, [addPhotos, displayTitle, view, photos, openEditTitle, router]);
 
   const filePrefix = useMemo(() => {
-    const first = user?.firstName?.trim() ?? "";
-    const last = user?.lastName?.trim() ?? "";
+    const first = (user?.firstName ?? "").trim();
+    const last = (user?.lastName ?? "").trim();
     const email = user?.emailAddresses?.[0]?.emailAddress ?? "";
     if (first && last) {
-      return `${first[0]}${last}`.toLowerCase().replace(/[^a-z0-9]/g, "");
+      const initial = first[0]!.toLowerCase();
+      const lastClean = last.toLowerCase().replace(/[^a-z0-9]/g, "");
+      return `${initial}${lastClean}` || "xx";
     }
     if (first) {
-      return first.slice(0, 2).toLowerCase().replace(/[^a-z0-9]/g, "");
+      return first.slice(0, 2).toLowerCase().replace(/[^a-z0-9]/g, "") || "xx";
     }
     if (email) {
-      const local = email.split("@")[0] ?? "";
-      const parts = local.split(/[.\-_]/).filter(Boolean);
-      if (parts.length >= 2) {
-        return `${parts[0][0]}${parts[parts.length - 1]}`.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8);
-      }
-      const clean = local.replace(/[^a-z0-9]/gi, "");
-      return clean.slice(0, 4).toLowerCase();
+      const local = (email.split("@")[0] ?? "").replace(/[^a-z0-9]/gi, "");
+      return local.slice(0, 6).toLowerCase() || "xx";
     }
     return "xx";
   }, [user]);
@@ -2053,10 +2051,14 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
             images: photos
               .map((photo, index) => ({ photo, index }))
               .filter(({ photo }) => photo.enhanced)
-              .map(({ photo, index }) => ({
-                imageUrl: photo.enhanced,
-                fileName: `${filePrefix}_${TURO_SHOTS[Math.min(index, TURO_SHOTS.length - 1)]}.jpg`,
-              })),
+              .map(({ photo, index }) => {
+                const shotId = photo.shotId ?? TURO_SHOTS[Math.min(index, TURO_SHOTS.length - 1)];
+                const exportName = getTuroExportShotName(shotId);
+                return {
+                  imageUrl: photo.enhanced,
+                  fileName: `${filePrefix}_${exportName}.jpg`,
+                };
+              }),
           }),
         });
         if (!res.ok) throw new Error("Failed to export ZIP");
@@ -2073,8 +2075,9 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
         const p = photos[i];
         if (!p.enhanced) continue;
         const url = p.enhanced || p.url;
-        const shotId = TURO_SHOTS[Math.min(i, TURO_SHOTS.length - 1)];
-        const fileName = `${filePrefix}_${shotId}.jpg`;
+        const shotId = p.shotId ?? TURO_SHOTS[Math.min(i, TURO_SHOTS.length - 1)];
+        const exportName = getTuroExportShotName(shotId);
+        const fileName = `${filePrefix}_${exportName}.jpg`;
 
         const res = await fetch("/api/export-turo", {
           method: "POST",
