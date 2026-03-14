@@ -161,6 +161,7 @@ export function HomeGallery() {
           const gridStyle =
             g || isFeatured
               ? {
+                  ...(g?.widthPx && { width: g.widthPx }),
                   gridColumn: g ? `${g.colStart} / span ${g.colSpan}` : "span 2",
                   gridRow: g?.rowStart ? `${g.rowStart} / span ${g.rowSpan ?? 1}` : isFeatured ? "span 2" : undefined,
                 }

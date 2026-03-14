@@ -10,6 +10,8 @@ export type DesktopGridPlacement = {
   rowSpan?: number;
   /** Aspect horizontal como en mobile (ej. "3/1") para 2 cols x 1 fila */
   aspect?: "3/1";
+  /** Ancho fijo en px (ej. 209.25) */
+  widthPx?: number;
 };
 
 const GALLERY_ENTRIES: {
@@ -25,14 +27,14 @@ const GALLERY_ENTRIES: {
   { url: "/gallery/ju_rear_3_4-4180b3ad-2064-455d-a973-132d4db03716.png", make: "tesla" },
   { url: "/gallery/ju_front-4cd9012f-3137-4015-aca1-c0b7978f05b8.png", make: "tesla" },
   { url: "/gallery/ju_rear_3_4-e6d49fe1-2689-4a44-a1ce-6253ae3caf3d.png", make: "tesla" },
-  { url: "/gallery/ju_front_3_4-d7cce60d-313d-4a1e-a2bd-06494d9d490d.png", grid: { colStart: 2, colSpan: 2, aspect: "3/1" } },
+  { url: "/gallery/ju_front_3_4-d7cce60d-313d-4a1e-a2bd-06494d9d490d.png", grid: { colStart: 2, colSpan: 2, aspect: "3/1", widthPx: 209.25 } },
   { url: "/gallery/ju_rear_3_4-00cbbdf9-81bd-4f25-afd1-13446bb3d47c.png" },
   { url: "/gallery/ju_front_3_4-790d63e0-3d75-4d42-b4e8-3728616ce480.png" },
   { url: "/gallery/ju_front-e807f23d-7b05-49ab-ac22-c8fcc2ff941d.png" },
   { url: "/gallery/ju_rear_3_4-0f701937-83d0-4208-bfde-01cec7066917.png" },
   { url: "/gallery/ju_front_3_4-02941ee2-920d-4ca6-8cd8-1b9b74ee2ed3.png", grid: { colStart: 3, colSpan: 2, rowStart: 4, rowSpan: 2 } },
   { url: "/gallery/ju_rear_3_4-d13c8527-0ec7-45b3-8e8e-f441b03fc99c.png" },
-  { url: "/gallery/ju_front_3_4-26c39404-a86d-4387-b6bb-c7a50466b841.png", grid: { colStart: 1, colSpan: 2, aspect: "3/1" } },
+  { url: "/gallery/ju_front_3_4-26c39404-a86d-4387-b6bb-c7a50466b841.png", grid: { colStart: 1, colSpan: 2, aspect: "3/1", widthPx: 209.25 } },
   { url: "/gallery/ju_front-45ccc87b-4347-470d-952a-9530dd9cd7c2.png" },
   { url: "/gallery/ju_rear_3_4-438773e0-1961-4364-85f4-7f84a66b934b.png" },
   { url: "/gallery/ju_front_3_4-6f111867-8d65-44bd-adad-1cd526c48310.png" },
