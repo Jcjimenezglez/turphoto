@@ -20,7 +20,6 @@ export default function PricingPage() {
   const { isLoaded, isSignedIn } = useUser();
   const [loading, setLoading] = useState<string | null>(null);
   const [hasToolAccess, setHasToolAccess] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -58,7 +57,6 @@ export default function PricingPage() {
 
   async function handleSubscribe(priceId: string) {
     setLoading(priceId);
-    setError(null);
     try {
       const res = await fetch("/api/stripe/create-checkout-session", {
         method: "POST",
@@ -71,9 +69,7 @@ export default function PricingPage() {
       } else {
         throw new Error(data.error || "Something went wrong");
       }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Something went wrong";
-      setError(msg);
+    } catch {
       setLoading(null);
     }
   }
@@ -92,12 +88,6 @@ export default function PricingPage() {
           <span>30-day money-back guarantee · Cancel anytime</span>
         </div>
       </div>
-
-      {error && (
-        <div className="mx-auto mt-6 max-w-2xl rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-          {error}
-        </div>
-      )}
 
       <div className="mx-auto mt-10 grid max-w-5xl gap-6 md:grid-cols-3">
         {BILLING_PLANS.map((plan) => (
