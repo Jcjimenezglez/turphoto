@@ -46,9 +46,9 @@ export function Header() {
           <Image
             src="/logotipo.png"
             alt="Shoturo"
-            width={140}
-            height={44}
-            className="h-11 w-auto object-contain object-left"
+            width={70}
+            height={22}
+            className="h-[22px] w-auto object-contain object-left"
             priority
           />
         </Link>
