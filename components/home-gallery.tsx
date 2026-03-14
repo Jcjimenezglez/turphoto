@@ -69,7 +69,7 @@ export function HomeGallery() {
         {/* Desktop: logo centered above empty state */}
         <div className="hidden sm:flex justify-center mb-6 lg:mb-8">
           <Image
-            src="/logotipo.png"
+            src="/logotipo.png?v=3"
             alt="Shoturo"
             width={110}
             height={35}
@@ -102,7 +102,7 @@ export function HomeGallery() {
       {/* Desktop: logo centered above gallery */}
       <div className="hidden sm:flex justify-center mb-6 lg:mb-8">
         <Image
-          src="/logotipo.png"
+          src="/logotipo.png?v=3"
           alt="Shoturo"
           width={110}
           height={35}

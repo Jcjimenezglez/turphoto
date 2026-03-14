@@ -23,7 +23,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <meta name="google-site-verification" content="ZDh1JUwgcIsCFWAIKdRvb6QoUxxRJtouoMWGnWweBXw" />
-        <link rel="icon" href="/icon.png?v=2" type="image/png" />
+        <link rel="icon" href="/icon.png?v=3" type="image/png" />
         <link
           href="https://api.fontshare.com/css?f[]=general-sans@400,500,600,700&display=swap"
           rel="stylesheet"

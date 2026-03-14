@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  images: {
+    localPatterns: [
+      { pathname: "/logotipo.png" },
+    ],
+  },
   async redirects() {
     return [
       { source: "/dashboard", destination: "/home", permanent: true },

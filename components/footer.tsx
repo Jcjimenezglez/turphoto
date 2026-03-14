@@ -22,7 +22,7 @@ export function Footer() {
           <div className="space-y-4">
             <Link href="/" className="flex items-center text-foreground">
               <Image
-                src="/logotipo.png"
+                src="/logotipo.png?v=3"
                 alt="Shoturo"
                 width={110}
                 height={35}

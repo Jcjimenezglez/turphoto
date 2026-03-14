@@ -162,7 +162,7 @@ function MobileDefaultHeader() {
   return (
     <>
       <Link href="/" className="flex shrink-0 items-center" aria-label="Shoturo">
-        <Image src="/logotipo.png" alt="Shoturo" width={110} height={35} className="h-[35px] w-[110px] object-contain object-left" />
+        <Image src="/logotipo.png?v=3" alt="Shoturo" width={110} height={35} className="h-[35px] w-[110px] object-contain object-left" />
       </Link>
       <div className="flex-1" />
       <UserMenu avatarClassName="h-9 w-9" />

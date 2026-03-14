@@ -38,7 +38,7 @@ export function Header() {
             aria-label="Shoturo - Home"
           >
             <Image
-              src="/logotipo.png"
+              src="/logotipo.png?v=3"
               alt="Shoturo"
               width={110}
               height={35}
