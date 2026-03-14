@@ -161,17 +161,19 @@ export function HomeGallery() {
           const gridStyle =
             g || isFeatured
               ? {
-                  ...(g?.widthPx && { width: g.widthPx }),
+                  ...(g?.sizePx && { width: g.sizePx[0], height: g.sizePx[1] }),
                   gridColumn: g ? `${g.colStart} / span ${g.colSpan}` : "span 2",
                   gridRow: g?.rowStart ? `${g.rowStart} / span ${g.rowSpan ?? 1}` : isFeatured ? "span 2" : undefined,
                 }
               : undefined;
           const aspectClass =
-            g?.aspect === "3/1"
-              ? "aspect-[3/1]"
-              : !g && !isFeatured
-                ? "aspect-[4/3]"
-                : "";
+            g?.sizePx
+              ? ""
+              : g?.aspect === "3/1"
+                ? "aspect-[3/1]"
+                : !g && !isFeatured
+                  ? "aspect-[4/3]"
+                  : "";
           return (
             <LazyMount
               key={i}
