@@ -151,7 +151,7 @@ export function BeforeAfterSlider({
       {/* Labels - left = Original (hidden when slider near left), right = Improved (hidden when slider near right) */}
       <span
         ref={labelBeforeRef}
-        className="absolute left-0 top-0 rounded-md rounded-tl-none rounded-bl-none bg-black/60 px-3 py-2 text-xs font-medium text-white z-20 transition-opacity duration-150"
+        className="absolute left-3 top-3 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white z-20 transition-opacity duration-150"
         style={{ opacity: position > 15 ? 1 : 0 }}
       >
         {beforeLabel}
