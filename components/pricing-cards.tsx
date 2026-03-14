@@ -68,14 +68,15 @@ export function PricingCards() {
           <Card
             className={cn(
               plan.featured ? "border-primary ring-2 ring-primary/20" : "",
-              "lg:p-1 flex h-full"
+              "flex h-full px-2"
             )}
           >
-            <CardHeader className="lg:pt-8 lg:px-8 flex-1">
+            <CardHeader className="pt-6 pb-4 px-0 flex-1">
               <CardTitle>{plan.name}</CardTitle>
               <CardDescription className="border-b border-border pb-2 space-y-0">
                 <span className="block text-2xl font-bold text-foreground">${plan.price}</span>
                 <span className="block text-sm text-muted-foreground">one-time</span>
+                <span className="block text-sm text-muted-foreground mt-1">{plan.description}</span>
               </CardDescription>
               <ul className="mt-2 space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-center gap-2">
@@ -112,7 +113,7 @@ export function PricingCards() {
                 </li>
               </ul>
             </CardHeader>
-            <CardFooter className="lg:px-8 lg:pb-8 mt-auto">
+            <CardFooter className="px-0 pb-6 mt-auto">
               <Button
                 className="w-full min-h-[44px]"
                 variant={plan.featured ? "default" : "outline"}
