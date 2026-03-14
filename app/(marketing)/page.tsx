@@ -39,7 +39,7 @@ export default function LandingPage() {
                 className={`${buttonVariants({ size: "lg" })} min-h-[52px] inline-flex items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20`}
                 aria-label="Get started free"
               >
-                Get Started — From $39/mo
+                Get More Trips — From $39/mo
                 <ArrowRight className="h-5 w-5" />
               </Link>
             </div>
@@ -166,7 +166,7 @@ export default function LandingPage() {
               className={`${buttonVariants({ size: "lg" })} min-h-[52px] px-10`}
               aria-label="Get started"
             >
-              Get Started — From $39/mo
+              Get More Trips — From $39/mo
             </Link>
             <Link
               href="/pricing"
