@@ -5,7 +5,7 @@ import { useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { Shield } from "lucide-react";
 import { PricingCards } from "@/components/pricing-cards";
-import { LandingFaqs } from "@/components/landing-faqs";
+import { PricingFaqs } from "@/components/pricing-faqs";
 import { LandingCta } from "@/components/landing-cta";
 
 export default function PricingPage() {
@@ -61,7 +61,7 @@ export default function PricingPage() {
         One extra booking per year pays for your package. Better photos drive more rentals and higher daily rates.
       </p>
 
-      <LandingFaqs />
+      <PricingFaqs />
       <LandingCta />
     </div>
   );
