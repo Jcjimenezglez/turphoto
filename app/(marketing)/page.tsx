@@ -28,10 +28,10 @@ export default function LandingPage() {
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="text-center mb-8 lg:mb-10">
             <h1 className="text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              Good car photos. No photographer needed.
+              We add backgrounds to your car photos. No photographer needed.
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">
-              Upload photos of your car. We add the backgrounds. Done.
+              Upload photos. We add Miami, LA, sunset, studio—any background. Done.
             </p>
             <div className="mt-8 flex justify-center">
               <Link
