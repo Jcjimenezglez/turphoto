@@ -7,6 +7,12 @@ alwaysApply: true
 
 El proyecto está conectado a Vercel con Git: cada push a `main` activa un deploy automático a producción.
 
+## Siempre commit y deploy tras cambios
+
+**Después de hacer cambios en el código, siempre haz commit y push a main para desplegar a producción.**
+
+Flujo: `git add -A` → `git commit -m "mensaje descriptivo"` → `git push origin main`
+
 ## Regla importante: no doble deploy
 
 **Nunca ejecutes `vercel --prod` después de hacer push a main.**
