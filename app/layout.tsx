@@ -21,6 +21,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <meta name="google-site-verification" content="ZDh1JUwgcIsCFWAIKdRvb6QoUxxRJtouoMWGnWweBXw" />
         <link
           href="https://api.fontshare.com/css?f[]=general-sans@400,500,600,700&display=swap"
           rel="stylesheet"
