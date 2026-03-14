@@ -33,64 +33,64 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
         )}
       </header>
 
-      {/* Desktop: sidebar left */}
-      <aside className="hidden md:flex md:w-60 md:shrink-0 md:flex-col md:border-r md:border-border md:bg-muted/30">
-        <div className="flex flex-col min-h-0 flex-1 py-4 px-3">
-          <Link href="/" className="flex items-center gap-2 px-3 py-2 mb-6" aria-label="Shoturo">
-            <Image src="/isotipo.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" />
-            <span className="text-lg font-bold tracking-tight text-foreground">Shoturo</span>
+      {/* Desktop: collapsed sidebar (icon-only, always closed) */}
+      <aside className="hidden md:flex md:w-16 md:shrink-0 md:flex-col md:border-r md:border-border md:bg-muted/30">
+        <div className="flex flex-col min-h-0 flex-1 py-4 px-2 items-center gap-1">
+          <Link href="/" className="flex items-center justify-center p-2 rounded-xl hover:bg-muted transition-colors" aria-label="Shoturo">
+            <Image src="/isotipo.png" alt="" width={32} height={32} className="h-8 w-8 object-contain" />
           </Link>
-          <nav className="flex flex-col gap-1" aria-label="Tool navigation">
+          <nav className="flex flex-col gap-1 items-center w-full" aria-label="Tool navigation">
             <button
               type="button"
               onClick={() => addPhotos?.invokeAddPhotos?.()}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-primary text-primary-foreground hover:opacity-90 transition-opacity text-left w-full"
+              className="flex items-center justify-center w-12 h-12 rounded-xl bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
               aria-label="Add photos"
+              title="Add photos"
             >
-              <Plus className="h-5 w-5 shrink-0" />
-              Add photos
+              <Plus className="h-5 w-5" />
             </button>
             <Link
               href="/create"
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors",
+                "flex items-center justify-center w-12 h-12 rounded-xl transition-colors",
                 pathname === "/create"
                   ? "bg-muted text-foreground"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               )}
+              aria-label="Home"
+              title="Home"
             >
-              <Home className="h-5 w-5 shrink-0" />
-              Home
+              <Home className="h-5 w-5" />
             </Link>
             <Link
               href="/history"
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors",
+                "flex items-center justify-center w-12 h-12 rounded-xl transition-colors",
                 pathname?.startsWith("/history")
                   ? "bg-muted text-foreground"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               )}
+              aria-label="History"
+              title="History"
             >
-              <History className="h-5 w-5 shrink-0" />
-              History
+              <History className="h-5 w-5" />
             </Link>
             <Link
               href="/settings"
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors",
+                "flex items-center justify-center w-12 h-12 rounded-xl transition-colors",
                 pathname === "/settings"
                   ? "bg-muted text-foreground"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               )}
+              aria-label="Settings"
+              title="Settings"
             >
-              <Settings className="h-5 w-5 shrink-0" />
-              Settings
+              <Settings className="h-5 w-5" />
             </Link>
           </nav>
-          <div className="mt-auto pt-4 border-t border-border">
-            <div className="flex items-center gap-2 px-3 py-2">
-              <UserButton appearance={{ elements: { avatarBox: "h-9 w-9" } }} />
-            </div>
+          <div className="mt-auto pt-4 border-t border-border w-full flex justify-center">
+            <UserButton appearance={{ elements: { avatarBox: "h-9 w-9" } }} />
           </div>
         </div>
       </aside>
