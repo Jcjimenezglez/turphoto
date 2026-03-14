@@ -44,11 +44,8 @@ export default function LandingPage() {
               </Link>
             </div>
           </div>
-          {/* See the difference — video o imagen en hero */}
+          {/* Video o imagen en hero */}
           <div className="max-w-4xl mx-auto">
-            <p className="text-center text-sm font-semibold uppercase tracking-widest text-muted-foreground mb-4">
-              See the difference
-            </p>
             <div className="aspect-[4/3] overflow-hidden rounded-xl border border-border shadow-2xl lg:rounded-2xl bg-muted/30">
               {HERO_VIDEO_SRC ? (
                 <video
