@@ -84,8 +84,8 @@ export function HomeGallery() {
   }
 
   return (
-    <div className="w-full max-w-4xl mx-auto">
-      <h2 className="text-[40px] font-black text-foreground mb-4 text-center">
+    <div className="w-full max-w-4xl mx-auto lg:max-w-5xl xl:max-w-6xl">
+      <h2 className="text-[40px] font-black text-foreground mb-4 text-center md:text-5xl lg:text-6xl lg:mb-6">
         Car photos that get trips.
       </h2>
       {/* Mobile: controlled layout with varied aspect ratios */}
@@ -124,7 +124,7 @@ export function HomeGallery() {
       </div>
       {/* Desktop: masonry with consistent gaps */}
       <div
-        className="hidden sm:block columns-3 gap-4"
+        className="hidden sm:block columns-3 gap-4 lg:columns-4 lg:gap-6"
         style={{ columnFill: "balance" as const }}
       >
         {images.map((url, i) => (

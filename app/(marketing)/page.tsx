@@ -41,21 +41,21 @@ export default function LandingPage() {
       <div className="hero-orb left-[-8rem] top-24 h-72 w-72 bg-cyan-200" />
       <div className="hero-orb right-[-6rem] top-32 h-80 w-80 bg-amber-200" />
 
-      <section className="relative w-full pt-14 pb-20 md:pt-24 md:pb-28">
-        <div className="container mx-auto max-w-4xl px-4 md:px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <div className="pulse-soft mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-muted/90 px-4 py-2 text-sm text-muted-foreground shadow-sm">
+      <section className="relative w-full pt-14 pb-20 md:pt-28 md:pb-32 lg:pt-32 lg:pb-36">
+        <div className="container mx-auto max-w-5xl px-4 md:px-8 lg:max-w-6xl">
+          <div className="mx-auto max-w-3xl text-center lg:max-w-4xl">
+            <div className="pulse-soft mb-8 inline-flex items-center gap-2 rounded-full border border-border bg-muted/90 px-5 py-2.5 text-sm text-muted-foreground shadow-sm md:text-base">
               <Sparkles className="h-4 w-4 text-cyan-500" />
               AI car photography for Turo hosts
             </div>
-            <h1 className="text-balance text-5xl font-extrabold tracking-tight text-foreground sm:text-6xl xl:text-6xl xl:leading-[1.02]">
+            <h1 className="text-balance text-5xl font-extrabold tracking-tight text-foreground sm:text-6xl lg:text-7xl xl:leading-[1.05]">
               Professional car photos without a photographer.
             </h1>
-            <p className="mx-auto mt-6 max-w-xl text-balance text-lg leading-8 text-muted-foreground sm:text-xl">
+            <p className="mx-auto mt-8 max-w-2xl text-balance text-lg leading-8 text-muted-foreground sm:text-xl lg:text-2xl lg:leading-9">
               Upload driveway photos. Get pro-grade shots with premium backgrounds.
               Export ready for your listing—no equipment or experience needed.
             </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+            <div className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm text-muted-foreground md:text-base">
               <span className="inline-flex items-center gap-1.5">
                 <Check className="h-4 w-4 text-emerald-500" />
                 Cancel anytime
@@ -65,10 +65,10 @@ export default function LandingPage() {
                 30-day money-back guarantee
               </span>
             </div>
-            <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
+            <div className="mt-10 flex flex-col sm:flex-row justify-center gap-4 lg:gap-6">
               <Link
                 href="/sign-up"
-                className={`${buttonVariants({ size: "lg" })} min-h-[48px] inline-flex items-center justify-center gap-2 px-8 shadow-lg shadow-black/10`}
+                className={`${buttonVariants({ size: "lg" })} min-h-[52px] inline-flex items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20 lg:min-h-[56px] lg:px-12 lg:text-lg`}
                 aria-label="Get started free"
               >
                 Get Started — From $39/mo
@@ -76,7 +76,7 @@ export default function LandingPage() {
               </Link>
               <Link
                 href="/pricing"
-                className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[48px] px-8`}
+                className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[52px] px-10 text-base lg:min-h-[56px] lg:px-12 lg:text-lg`}
               >
                 Compare plans
               </Link>
@@ -86,30 +86,33 @@ export default function LandingPage() {
       </section>
 
       {/* Before / After comparison - drag to reveal */}
-      <section className="relative w-full py-16 md:py-24">
-        <div className="container mx-auto max-w-6xl px-4 md:px-6">
-          <div className="mx-auto max-w-2xl text-center mb-10">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+      <section className="relative w-full py-20 md:py-28 lg:py-32">
+        <div className="container mx-auto max-w-6xl px-4 md:px-8 lg:max-w-7xl">
+          <div className="mx-auto max-w-2xl text-center mb-12 lg:mb-16">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground md:text-base">
               Before & after
             </p>
-            <h2 className="mt-4 text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+            <h2 className="mt-4 text-2xl font-bold tracking-tight text-foreground md:text-4xl lg:text-5xl">
               Drag to compare
             </h2>
-            <p className="mt-3 text-muted-foreground">
+            <p className="mt-3 text-muted-foreground md:text-lg">
               Driveway photo → professional shot. One click.
             </p>
           </div>
+          <div className="max-w-4xl mx-auto lg:max-w-5xl">
           <BeforeAfterSlider
             beforeSrc="/demo/before.png"
             afterSrc="/demo/after.png"
             beforeLabel="Original"
             afterLabel="Improved"
+            className="lg:rounded-2xl lg:shadow-2xl"
           />
+          </div>
         </div>
       </section>
 
-      <section className="w-full border-y border-border bg-muted/40 py-12 md:py-16">
-        <div className="container mx-auto max-w-4xl px-4 md:px-6">
+      <section className="w-full border-y border-border bg-muted/40 py-16 md:py-20 lg:py-24">
+        <div className="container mx-auto max-w-4xl px-4 md:px-8">
           <div className="flex flex-col items-center justify-center gap-6 text-center">
             <div className="flex items-center gap-1">
               {[1, 2, 3, 4, 5].map((i) => (
@@ -130,25 +133,25 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="w-full border-y border-border bg-muted/40 py-18">
-        <div className="container mx-auto max-w-6xl px-4 md:px-6">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+      <section className="w-full border-y border-border bg-muted/40 py-20 md:py-24 lg:py-28">
+        <div className="container mx-auto max-w-6xl px-4 md:px-8 lg:max-w-7xl">
+          <div className="mx-auto max-w-3xl text-center lg:max-w-4xl">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground md:text-base">
               The opportunity
             </p>
-            <h2 className="mt-4 text-balance text-3xl font-bold tracking-tight text-foreground md:text-5xl">
+            <h2 className="mt-4 text-balance text-3xl font-bold tracking-tight text-foreground md:text-5xl lg:text-6xl">
               Better photos = more bookings and higher rates.
             </h2>
-            <p className="mt-5 text-lg leading-8 text-muted-foreground">
+            <p className="mt-5 text-lg leading-8 text-muted-foreground md:text-xl">
               Photographers charge $150–300 per session. Every fleet change or minor damage means starting over.
               With Shoturo: upload, pick a background, enhance—done. No reshoots, no scheduling.
             </p>
           </div>
-          <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-14 grid gap-6 md:grid-cols-2 xl:grid-cols-4 xl:gap-8">
             {FEATURES.map((f) => (
               <article
                 key={f.title}
-                className="card-hover rounded-[1.8rem] border border-border/70 bg-card p-6"
+                className="card-hover rounded-[1.8rem] border border-border/70 bg-card p-6 lg:p-8"
               >
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-foreground">
                   <f.icon className="h-5 w-5" />
@@ -165,15 +168,15 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="w-full py-22 md:py-28">
-        <div className="container mx-auto max-w-5xl px-4 md:px-6">
-          <div className="shine-border relative overflow-hidden rounded-[2.4rem] border border-border bg-card px-6 py-14 text-center shadow-lg md:px-12">
+      <section className="w-full py-24 md:py-32 lg:py-36">
+        <div className="container mx-auto max-w-5xl px-4 md:px-8 lg:max-w-6xl">
+          <div className="shine-border relative overflow-hidden rounded-[2.4rem] border border-border bg-card px-6 py-14 text-center shadow-lg md:px-16 md:py-20">
             <div className="hero-orb left-6 top-6 h-28 w-28 bg-cyan-200 opacity-50" />
             <div className="hero-orb bottom-6 right-6 h-28 w-28 bg-amber-200 opacity-50" />
             <p className="relative text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               The offer
             </p>
-            <h2 className="relative mt-4 text-balance text-3xl font-bold tracking-tight text-foreground md:text-5xl">
+            <h2 className="relative mt-4 text-balance text-3xl font-bold tracking-tight text-foreground md:text-5xl lg:text-6xl">
               Professional photos for your fleet. No photographer.
             </h2>
             <p className="relative mx-auto mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
@@ -194,17 +197,17 @@ export default function LandingPage() {
                 No reshoots or scheduling
               </li>
             </ul>
-            <div className="relative mt-10 flex flex-col justify-center gap-4 sm:flex-row">
+            <div className="relative mt-12 flex flex-col justify-center gap-4 sm:flex-row lg:gap-6">
               <Link
                 href="/sign-up"
-                className={`${buttonVariants({ size: "lg" })} min-h-[48px] px-8 shadow-md`}
+                className={`${buttonVariants({ size: "lg" })} min-h-[52px] px-10 shadow-md lg:min-h-[56px] lg:px-12 lg:text-lg`}
                 aria-label="Get started"
               >
                 Get Started — From $39/mo
               </Link>
               <Link
                 href="/pricing"
-                className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[48px] bg-muted/80 px-8`}
+                className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[52px] bg-muted/80 px-10 lg:min-h-[56px] lg:px-12 lg:text-lg`}
                 aria-label="View pricing"
               >
                 View Pricing

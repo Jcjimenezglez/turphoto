@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Check, Loader2, Shield } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { BILLING_PLANS } from "@/lib/billing";
 
 export default function PricingPage() {
@@ -75,27 +76,30 @@ export default function PricingPage() {
   }
 
   return (
-    <div className="container px-4 py-12 md:py-16 md:px-6">
-      <div className="mx-auto max-w-3xl text-center">
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
+    <div className="container px-4 py-12 md:py-20 lg:py-24 md:px-8">
+      <div className="mx-auto max-w-3xl text-center lg:max-w-4xl">
+        <h1 className="text-3xl font-bold tracking-tight md:text-5xl lg:text-6xl">
           Simple pricing. No surprises.
         </h1>
-        <p className="mt-2 text-muted-foreground">
+        <p className="mt-4 text-muted-foreground md:text-lg lg:text-xl">
           Photographers charge $150–300/session. Get pro-quality photos from $39/mo.
         </p>
-        <div className="mt-6 inline-flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-4 py-2 text-sm">
+        <div className="mt-8 inline-flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-5 py-3 text-sm md:text-base">
           <Shield className="h-4 w-4 text-emerald-500" />
           <span>30-day money-back guarantee · Cancel anytime</span>
         </div>
       </div>
 
-      <div className="mx-auto mt-10 grid max-w-5xl gap-6 md:grid-cols-3">
+      <div className="mx-auto mt-14 grid max-w-5xl gap-6 md:grid-cols-3 lg:gap-8 lg:max-w-6xl">
         {BILLING_PLANS.map((plan) => (
           <Card
             key={plan.name}
-            className={plan.featured ? "border-primary ring-2 ring-primary/20" : ""}
+            className={cn(
+              plan.featured ? "border-primary ring-2 ring-primary/20" : "",
+              "lg:p-1"
+            )}
           >
-            <CardHeader>
+            <CardHeader className="lg:pt-8 lg:px-8">
               {plan.featured && (
                 <span className="text-xs font-medium text-primary">Most popular</span>
               )}
@@ -119,7 +123,7 @@ export default function PricingPage() {
                 </li>
               </ul>
             </CardHeader>
-            <CardFooter>
+            <CardFooter className="lg:px-8 lg:pb-8">
               <Button
                 className="w-full min-h-[44px]"
                 variant={plan.featured ? "default" : "outline"}
