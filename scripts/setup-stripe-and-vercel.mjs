@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 1. Create Stripe products/prices (plans + credit packs)
+ * 1. Create Stripe products/prices (photo packages + add-ons)
  * 2. Add env vars to Vercel production
  *
  * Run with Vercel env (recommended):
@@ -47,7 +47,7 @@ async function main() {
   for (const plan of PLANS) {
     const product = await stripe.products.create({
       name: plan.name,
-      description: `Shoturo ${plan.name} - ${plan.credits} image credits`,
+      description: `Shoturo one-time photo package - ${plan.credits} edited photos`,
     });
     const price = await stripe.prices.create({
       product: product.id,
@@ -56,14 +56,15 @@ async function main() {
     });
     const varName = `STRIPE_${plan.key}_PRICE_ID`;
     envVars.push({ name: varName, value: price.id });
-    console.log(`✓ ${plan.name} (${plan.credits} credits): ${price.id}`);
+    envVars.push({ name: `NEXT_PUBLIC_${varName}`, value: price.id });
+    console.log(`✓ ${plan.name} (${plan.credits} photos): ${price.id}`);
   }
 
-  // Credit packs
+  // Add-ons
   for (const pack of CREDIT_PACKS) {
     const product = await stripe.products.create({
-      name: `${pack.credits} image credits`,
-      description: `Shoturo credit pack - ${pack.credits} image credits`,
+      name: `${pack.credits} more photos`,
+      description: `Shoturo one-time add-on - ${pack.credits} more edited photos`,
     });
     const price = await stripe.prices.create({
       product: product.id,
@@ -72,7 +73,8 @@ async function main() {
     });
     const varName = `STRIPE_${pack.key}_PRICE_ID`;
     envVars.push({ name: varName, value: price.id });
-    console.log(`✓ ${pack.credits} credits ($${(pack.price / 100).toFixed(2)}): ${price.id}`);
+    envVars.push({ name: `NEXT_PUBLIC_${varName}`, value: price.id });
+    console.log(`✓ ${pack.credits} more photos ($${(pack.price / 100).toFixed(2)}): ${price.id}`);
   }
 
   console.log("\n--- Adding to Vercel Production ---\n");

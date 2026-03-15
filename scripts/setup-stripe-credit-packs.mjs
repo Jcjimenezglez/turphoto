@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Create Stripe products for credit top-up packs (25, 50, 100, 150).
- * Pricing: ~5x on cost (6 img/$1) → ~$0.83/img.
+ * Create Stripe products for one-time add-ons (25, 50, 100, 150 more photos).
+ * Pricing: one-time add-ons for customers who need more edits later.
  * Run: STRIPE_SECRET_KEY=sk_test_xxx node scripts/setup-stripe-credit-packs.mjs
  */
 
@@ -24,12 +24,12 @@ const PACKS = [
 
 async function main() {
   const keyPrefix = secretKey.startsWith("sk_live_") ? "LIVE" : "TEST";
-  console.log(`Creating Stripe ${keyPrefix} credit pack products...\n`);
+  console.log(`Creating Stripe ${keyPrefix} add-on products...\n`);
 
   for (const pack of PACKS) {
     const product = await stripe.products.create({
-      name: `${pack.credits} image credits`,
-      description: `Shoturo credit pack - ${pack.credits} image credits`,
+      name: `${pack.credits} more photos`,
+      description: `Shoturo one-time add-on - ${pack.credits} more edited photos`,
     });
     const price = await stripe.prices.create({
       product: product.id,
@@ -37,7 +37,7 @@ async function main() {
       currency: "usd",
     });
     const envKey = `STRIPE_${pack.credits}_CREDITS_PRICE_ID`;
-    console.log(`✓ ${pack.credits} credits ($${(pack.price / 100).toFixed(2)}): ${price.id}`);
+    console.log(`✓ ${pack.credits} more photos ($${(pack.price / 100).toFixed(2)}): ${price.id}`);
     console.log(`  ${envKey}=${price.id}`);
     console.log(`  NEXT_PUBLIC_${envKey}=${price.id}`);
     console.log();

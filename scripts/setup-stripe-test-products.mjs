@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Create Stripe products and prices in TEST mode only (one-time credit packages).
+ * Create Stripe products and prices in TEST mode only (one-time photo packages).
  * Run: STRIPE_SECRET_KEY=sk_test_xxx node scripts/setup-stripe-test-products.mjs
  */
 
@@ -27,14 +27,14 @@ const PLANS = [
 ];
 
 async function main() {
-  console.log("Creating Stripe TEST products and prices (one-time)...\n");
+  console.log("Creating Stripe TEST photo packages (one-time)...\n");
 
   const priceIds = {};
 
   for (const plan of PLANS) {
     const product = await stripe.products.create({
       name: plan.name,
-      description: `Shoturo ${plan.name} - ${plan.credits} image credits`,
+      description: `Shoturo one-time photo package - ${plan.credits} edited photos`,
     });
     const price = await stripe.prices.create({
       product: product.id,
@@ -42,7 +42,7 @@ async function main() {
       currency: "usd",
     });
     priceIds[plan.key] = price.id;
-    console.log(`✓ ${plan.name} (${plan.credits} credits): ${price.id}`);
+    console.log(`✓ ${plan.name} (${plan.credits} photos): ${price.id}`);
   }
 
   console.log("\n--- Update these in Vercel ---\n");

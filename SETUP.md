@@ -34,7 +34,9 @@ cp .env.example .env.local
 ### Stripe
 - Dashboard: https://dashboard.stripe.com
 - Developers → API keys → **Publishable key** and **Secret key**
-- Create one-time credit packages using `scripts/setup-stripe-test-products.mjs` (test) or `scripts/setup-stripe-live-products.mjs` (live) → Copy the printed **Price ID** for each plan
+- Create one-time photo packages using `scripts/setup-stripe-test-products.mjs` (test) or `scripts/setup-stripe-live-products.mjs` (live)
+- Create one-time add-ons using `scripts/setup-stripe-credit-packs.mjs`
+- Copy the printed **Price ID** values into the matching `STRIPE_*` and `NEXT_PUBLIC_STRIPE_*` variables
 - Developers → Webhooks:
   - **Local dev**: Add endpoint `https://your-ngrok-or-tunnel-url.ngrok.io/api/webhooks/stripe` (or use Stripe CLI: `stripe listen --forward-to localhost:3000/api/webhooks/stripe`)
   - **Production**: Add endpoint `https://your-domain.vercel.app/api/webhooks/stripe` → Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` → Copy **Signing secret**
@@ -59,14 +61,8 @@ npx supabase db push
 
 For local development: `npm run dev`
 
-## 4. Acceso al tool en localhost
+## 4. Access in localhost
 
-En producción entras al tool porque tu usuario tiene suscripción o créditos. En localhost, Clerk suele usar claves de **desarrollo** (usuario distinto al de producción), así que no tienes acceso por defecto.
+In production, access is based on real purchases and remaining photos. In localhost, Clerk often uses a separate development instance, so your local user might not match production purchase records.
 
-Para poder entrar al tool en localhost sin suscripción, añade a `.env.local`:
-
-```
-DEV_TOOL_BYPASS=true
-```
-
-Reinicia el servidor (`npm run dev`) y podrás acceder a `/home`, `/history`, etc.
+Use a paid or provisioned local test user when validating the full flow.
