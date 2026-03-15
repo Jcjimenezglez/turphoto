@@ -393,7 +393,7 @@ const USA_CITY_PAGES: UsaCityPage[] = Object.entries(CITY_CONFIG).map(([slug, ci
   summary: city.summary,
   heroDescription: city.heroDescription,
   primaryKeyword: city.primaryKeyword,
-  featuredLocationSlugs: city.featuredLocationSlugs,
+  featuredLocationSlugs: [...city.featuredLocationSlugs],
   locationSlugs: USA_LOCATION_PAGES.filter((page) => page.citySlug === slug).map((page) => page.slug),
 }));
 
