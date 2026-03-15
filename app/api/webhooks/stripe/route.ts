@@ -3,8 +3,9 @@ import { headers } from "next/headers";
 import Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { normalizePlanFromPriceId, getCreditsByPriceId } from "@/lib/billing-server";
+import { normalizePlanFromPriceId } from "@/lib/billing-server";
 import { getCreditsByPlanKey } from "@/lib/billing";
+import { fulfillPaidCheckoutSession } from "@/lib/checkout-fulfillment";
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
 const CREDITS_BY_PLAN_LEGACY: Record<string, number> = {
@@ -42,53 +43,8 @@ export async function POST(req: Request) {
     switch (event.type) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
-        const clerkId = (session.metadata as { clerk_user_id?: string })?.clerk_user_id || session.client_reference_id;
-
-        if (session.customer && clerkId) {
-          await supabase.from("users").upsert(
-            {
-              clerk_user_id: clerkId,
-              stripe_customer_id: session.customer as string,
-            },
-            { onConflict: "clerk_user_id" }
-          );
-        }
-
-        // One-time payment: add credits
         if (session.payment_status === "paid" && session.mode === "payment") {
-          const priceId = session.line_items?.data?.[0]?.price?.id;
-          let creditsToAdd = priceId ? getCreditsByPriceId(priceId) : 0;
-
-          if (creditsToAdd === 0) {
-            const planKey = (session.metadata as { plan_key?: string })?.plan_key;
-            creditsToAdd = planKey ? getCreditsByPlanKey(planKey as Parameters<typeof getCreditsByPlanKey>[0]) : 0;
-            if (creditsToAdd === 0 && priceId) {
-              const derivedPlan = normalizePlanFromPriceId(priceId);
-              creditsToAdd = getCreditsByPlanKey(derivedPlan as Parameters<typeof getCreditsByPlanKey>[0]);
-            }
-          }
-
-          if (creditsToAdd > 0 && clerkId) {
-            const { data: user } = await supabase
-              .from("users")
-              .select("id, credits")
-              .eq("clerk_user_id", clerkId)
-              .single();
-
-            if (user) {
-              const newCredits = (user.credits ?? 0) + creditsToAdd;
-              const planKeyForUpdate =
-                (session.metadata as { plan_key?: string })?.plan_key ||
-                (priceId ? normalizePlanFromPriceId(priceId) : null);
-              await supabase
-                .from("users")
-                .update({
-                  credits: newCredits,
-                  ...(planKeyForUpdate && { plan: planKeyForUpdate }),
-                })
-                .eq("id", user.id);
-            }
-          }
+          await fulfillPaidCheckoutSession(session);
         }
         break;
       }

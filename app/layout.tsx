@@ -33,7 +33,7 @@ export default function RootLayout({
         className="antialiased"
         suppressHydrationWarning
       >
-        <ClerkProvider signInForceRedirectUrl="/pricing" signUpForceRedirectUrl="/pricing">
+        <ClerkProvider signInForceRedirectUrl="/home" signUpForceRedirectUrl="/pricing">
           <ThemeProvider
             attribute="class"
             defaultTheme="light"

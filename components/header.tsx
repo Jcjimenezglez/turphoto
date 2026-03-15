@@ -12,19 +12,17 @@ export function Header() {
   const [hasToolAccess, setHasToolAccess] = useState(false);
 
   useEffect(() => {
-    if (!isLoaded || !isSignedIn) {
-      setHasToolAccess(false);
-      return;
-    }
     let cancelled = false;
-    fetch("/api/me", { cache: "no-store" })
-      .then((res) => res.json())
-      .then((data: { user?: { hasAccess?: boolean } | null }) => {
-        if (!cancelled) setHasToolAccess(Boolean(data.user?.hasAccess));
-      })
-      .catch(() => {
-        if (!cancelled) setHasToolAccess(false);
-      });
+    if (isLoaded && isSignedIn) {
+      fetch("/api/me", { cache: "no-store" })
+        .then((res) => res.json())
+        .then((data: { user?: { hasAccess?: boolean } | null }) => {
+          if (!cancelled) setHasToolAccess(Boolean(data.user?.hasAccess));
+        })
+        .catch(() => {
+          if (!cancelled) setHasToolAccess(false);
+        });
+    }
     return () => { cancelled = true; };
   }, [isLoaded, isSignedIn]);
 
@@ -74,8 +72,8 @@ export function Header() {
             <Link href="/sign-in" className="text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-[12px] px-2 py-1">
               Login
             </Link>
-            <Link href="/sign-up" className={`${buttonVariants({ size: "sm" })} px-4`} aria-label="Get started">
-              Get Started
+            <Link href="/pricing" className={`${buttonVariants({ size: "sm" })} px-4`} aria-label="See pricing">
+              See Pricing
             </Link>
           </Show>
         </div>

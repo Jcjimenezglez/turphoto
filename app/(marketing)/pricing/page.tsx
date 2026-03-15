@@ -1,43 +1,8 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { useUser } from "@clerk/nextjs";
-import { useRouter } from "next/navigation";
 import { Shield } from "lucide-react";
 import { PricingCards } from "@/components/pricing-cards";
 import { PricingFaqs } from "@/components/pricing-faqs";
 
 export default function PricingPage() {
-  const router = useRouter();
-  const { isLoaded, isSignedIn } = useUser();
-  const [hasToolAccess, setHasToolAccess] = useState(false);
-
-  useEffect(() => {
-    if (!isLoaded) return;
-    if (!isSignedIn) {
-      setHasToolAccess(false);
-      return;
-    }
-    let cancelled = false;
-    fetch("/api/me", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((data: { user?: { hasAccess?: boolean } | null }) => {
-        if (!cancelled) setHasToolAccess(Boolean(data.user?.hasAccess));
-      })
-      .catch(() => {
-        if (!cancelled) setHasToolAccess(false);
-      });
-    return () => { cancelled = true; };
-  }, [isLoaded, isSignedIn]);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("success") === "true" && hasToolAccess) {
-      router.replace("/home?success=true");
-    }
-  }, [hasToolAccess, router]);
-
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8 md:py-20 lg:max-w-7xl lg:py-24">
       <div className="mx-auto max-w-3xl text-center">

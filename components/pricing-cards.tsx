@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -34,7 +33,6 @@ type CreditPackFromApi = {
 };
 
 export function PricingCards() {
-  const router = useRouter();
   const { isLoaded, isSignedIn } = useUser();
   const [loading, setLoading] = useState<string | null>(null);
   const [hasToolAccess, setHasToolAccess] = useState(false);
@@ -215,20 +213,14 @@ export function PricingCards() {
               <Button
                 className="w-full min-h-[44px]"
                 variant={plan.featured ? "default" : "outline"}
-                disabled={!!loading}
+                disabled={!!loading || !plan.priceId?.trim()}
                 onClick={() => {
-                  if (!isSignedIn) {
-                    router.push("/sign-up");
-                    return;
-                  }
                   if (plan.priceId?.trim()) {
                     void handlePurchase(plan.priceId);
                   }
                 }}
               >
-                {!isSignedIn ? (
-                  "Get started"
-                ) : loading === plan.priceId ? (
+                {loading === plan.priceId ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   `Get ${plan.name}`

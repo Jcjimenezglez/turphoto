@@ -12,7 +12,7 @@ export async function POST(req: Request) {
     }
 
     const supabase = createAdminClient();
-    let { data: user, error } = await supabase
+    const { data: existingUser, error } = await supabase
       .from("users")
       .select("id, stripe_customer_id")
       .eq("clerk_user_id", userId)
@@ -22,6 +22,8 @@ export async function POST(req: Request) {
       console.error("Stripe portal DB error:", error);
       return NextResponse.json({ error: "Database error" }, { status: 500 });
     }
+
+    let user = existingUser;
 
     if (!user) {
       const { data: newUser, error: insertError } = await supabase

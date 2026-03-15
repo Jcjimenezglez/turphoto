@@ -24,10 +24,28 @@ const CREDITS_BY_PRICE_ID: Array<{ priceId: string; credits: number }> = [
   { priceId: process.env.STRIPE_150_CREDITS_PRICE_ID!, credits: 150 },
 ].filter((x) => x.priceId);
 
-export function getAllowedStripePriceIds() {
-  return [...Object.values(PLAN_PRICE_IDS), ...Object.values(CREDIT_PACK_PRICE_IDS)].filter(
+export function getPlanStripePriceIds() {
+  return Object.values(PLAN_PRICE_IDS).filter(
     (value): value is string => typeof value === "string" && value.trim().length > 0
   );
+}
+
+export function getCreditPackStripePriceIds() {
+  return Object.values(CREDIT_PACK_PRICE_IDS).filter(
+    (value): value is string => typeof value === "string" && value.trim().length > 0
+  );
+}
+
+export function getAllowedStripePriceIds() {
+  return [...getPlanStripePriceIds(), ...getCreditPackStripePriceIds()];
+}
+
+export function isPlanPriceId(priceId: string) {
+  return getPlanStripePriceIds().includes(priceId.trim());
+}
+
+export function isCreditPackPriceId(priceId: string) {
+  return getCreditPackStripePriceIds().includes(priceId.trim());
 }
 
 /** Returns credits for any valid price ID (main plans + credit packs). */

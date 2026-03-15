@@ -98,7 +98,7 @@ export default function LandingPage() {
                 className="rounded-2xl border border-border bg-card p-6 md:p-8"
               >
                 <Quote className="h-8 w-8 text-muted-foreground/40 mb-4" />
-                <p className="italic text-foreground leading-relaxed">"{t.quote}"</p>
+                <p className="italic text-foreground leading-relaxed">&ldquo;{t.quote}&rdquo;</p>
                 <footer className="mt-4 flex items-center gap-3">
                   <Image
                     src={t.avatar}
