@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { getUsaSitePaths } from "@/lib/seo/usa-pseo";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
-const PAGES = [
+const STATIC_PAGES = [
   { path: "", priority: "1.0", changefreq: "weekly" },
   { path: "pricing", priority: "0.9", changefreq: "weekly" },
   { path: "product", priority: "0.9", changefreq: "weekly" },
@@ -14,9 +15,15 @@ const PAGES = [
 ];
 
 export async function GET() {
+  const pseoPages = getUsaSitePaths().map((path) => ({
+    path: path.replace(/^\//, ""),
+    priority: path.includes("/usa/miami/") ? "0.8" : "0.7",
+    changefreq: "weekly",
+  }));
+  const pages = [...STATIC_PAGES, ...pseoPages];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${PAGES.map(
+${pages.map(
   (p) => `  <url>
     <loc>${BASE_URL}/${p.path}</loc>
     <lastmod>${new Date().toISOString().split("T")[0]}</lastmod>

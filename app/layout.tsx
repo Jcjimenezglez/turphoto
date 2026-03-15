@@ -6,6 +6,7 @@ import "./globals.css";
 
 const GOOGLE_ADS_ID = "AW-17981379200";
 const GA4_MEASUREMENT_ID = "G-RBPQ0XHD7P";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -14,8 +15,21 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Shoturo - Professional car photos for Turo without a photographer",
   description: "Upload driveway photos and get professional shots with premium backgrounds, ready for Turo",
+  openGraph: {
+    title: "Shoturo - Professional car photos for Turo without a photographer",
+    description: "Upload driveway photos and get professional shots with premium backgrounds, ready for Turo",
+    url: SITE_URL,
+    siteName: "Shoturo",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Shoturo - Professional car photos for Turo without a photographer",
+    description: "Upload driveway photos and get professional shots with premium backgrounds, ready for Turo",
+  },
   icons: {
     icon: "/icon.png",
     apple: "/icon.png",

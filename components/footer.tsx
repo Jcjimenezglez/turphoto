@@ -28,6 +28,18 @@ export function Footer() {
               Product
             </Link>
             <Link
+              href="/usa/miami"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Miami Locations
+            </Link>
+            <Link
+              href="/usa/turo-photo-checklist"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Turo Checklist
+            </Link>
+            <Link
               href="/testimonials"
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >

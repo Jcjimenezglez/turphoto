@@ -330,6 +330,17 @@ export default function LandingPage() {
           <p className="mt-8 text-center text-sm text-muted-foreground">
             33 locations across Miami and beyond. More cities coming soon.
           </p>
+          <p className="mt-3 text-center text-sm text-muted-foreground">
+            Explore the full{" "}
+            <Link href="/usa/miami" className="text-foreground underline underline-offset-4">
+              Miami location hub
+            </Link>{" "}
+            or review the{" "}
+            <Link href="/usa/turo-photo-checklist" className="text-foreground underline underline-offset-4">
+              USA Turo photo checklist
+            </Link>
+            .
+          </p>
         </div>
       </section>
 

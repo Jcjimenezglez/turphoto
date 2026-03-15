@@ -1,0 +1,401 @@
+import Image from "next/image";
+import Link from "next/link";
+import { Quote, Star } from "lucide-react";
+import type { ReactNode } from "react";
+import { BeforeAfterSlider } from "@/components/before-after-slider";
+import { LandingCta } from "@/components/landing-cta";
+import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import { TESTIMONIALS, TESTIMONIAL_RATING } from "@/lib/landing-testimonials";
+import { LANDING_CORE_STEPS, LANDING_PAIN_COPY } from "@/lib/seo/landing-content";
+import type { SeoExample, SeoFaqItem, SeoLink } from "@/lib/seo/usa-pseo";
+
+type BreadcrumbItem = {
+  label: string;
+  href?: string;
+};
+
+type Props = {
+  kicker: string;
+  title: string;
+  description: string;
+  breadcrumbItems: BreadcrumbItem[];
+  overviewTitle: string;
+  overviewBody: string[];
+  highlightItems?: string[];
+  examplesKicker?: string;
+  examplesTitle: string;
+  examples: SeoExample[];
+  internalLinksTitle?: string;
+  internalLinks?: SeoLink[];
+  resourceLinks?: SeoLink[];
+  faqItems: SeoFaqItem[];
+  children?: ReactNode;
+};
+
+function JsonLd({ data }: { data: Record<string, unknown> }) {
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+    />
+  );
+}
+
+function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
+  return (
+    <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
+      <ol className="flex flex-wrap items-center gap-2">
+        {items.map((item, index) => (
+          <li key={`${item.label}-${index}`} className="flex items-center gap-2">
+            {item.href ? (
+              <Link href={item.href} className="hover:text-foreground hover:underline">
+                {item.label}
+              </Link>
+            ) : (
+              <span className="text-foreground">{item.label}</span>
+            )}
+            {index < items.length - 1 ? <span>/</span> : null}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+function ExampleCard({ example }: { example: SeoExample }) {
+  const content = (
+    <article className="overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="border-b border-border p-6">
+        <h3 className="font-semibold text-foreground">{example.title}</h3>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{example.description}</p>
+      </div>
+      {example.beforeImage && example.afterImage ? (
+        <div className="aspect-[4/3] overflow-hidden">
+          <BeforeAfterSlider
+            beforeSrc={example.beforeImage}
+            afterSrc={example.afterImage}
+            beforeLabel="Original"
+            afterLabel="Improved"
+            sizes="(min-width: 1024px) 720px, 100vw"
+          />
+        </div>
+      ) : example.afterImage ? (
+        <div className="relative aspect-[4/3] overflow-hidden">
+          <Image
+            src={example.afterImage}
+            alt={example.alt ?? example.title}
+            fill
+            className="object-cover"
+            sizes="(min-width: 1024px) 720px, 100vw"
+          />
+        </div>
+      ) : (
+        <div className="flex min-h-52 items-center justify-center bg-muted/40 p-8 text-center text-sm text-muted-foreground">
+          This landing uses the same USA-first location framework as Shoturo&apos;s main site and can scale with new city assets over time.
+        </div>
+      )}
+    </article>
+  );
+
+  if (!example.href) return content;
+
+  return (
+    <Link href={example.href} className="block transition-transform hover:-translate-y-0.5">
+      {content}
+    </Link>
+  );
+}
+
+function FaqSection({ items }: { items: SeoFaqItem[] }) {
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+
+  return (
+    <section id="faqs" className="w-full py-16 md:py-20">
+      <JsonLd data={faqJsonLd} />
+      <div className="container mx-auto max-w-2xl px-4 md:px-8">
+        <div className="mb-12 text-center">
+          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">FAQs</p>
+          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+            Frequently asked questions
+          </h2>
+        </div>
+        <div className="space-y-2">
+          {items.map((item) => (
+            <details
+              key={item.question}
+              className="group rounded-xl border border-border bg-card px-6 py-4"
+            >
+              <summary className="cursor-pointer list-none font-medium text-foreground">
+                {item.question}
+              </summary>
+              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function LinkGrid({
+  title,
+  links,
+}: {
+  title: string;
+  links: SeoLink[];
+}) {
+  if (!links.length) return null;
+
+  return (
+    <div>
+      <h3 className="text-lg font-semibold text-foreground">{title}</h3>
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        {links.map((link) => {
+          const body = (
+            <div className="rounded-xl border border-border bg-card p-5">
+              <p className="font-medium text-foreground">{link.label}</p>
+              {link.description ? (
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  {link.description}
+                </p>
+              ) : null}
+            </div>
+          );
+
+          return link.external ? (
+            <a
+              key={link.href}
+              href={link.href}
+              target="_blank"
+              rel="noreferrer"
+              className="block transition-transform hover:-translate-y-0.5"
+            >
+              {body}
+            </a>
+          ) : (
+            <Link key={link.href} href={link.href} className="block transition-transform hover:-translate-y-0.5">
+              {body}
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function UsaSeoPageTemplate({
+  kicker,
+  title,
+  description,
+  breadcrumbItems,
+  overviewTitle,
+  overviewBody,
+  highlightItems = [],
+  examplesKicker = "Examples",
+  examplesTitle,
+  examples,
+  internalLinksTitle = "Explore related USA pages",
+  internalLinks = [],
+  resourceLinks = [],
+  faqItems,
+  children,
+}: Props) {
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbItems.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.label,
+      item: item.href ? `https://shoturo.com${item.href}` : undefined,
+    })),
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <JsonLd data={breadcrumbJsonLd} />
+
+      <section className="relative w-full pb-16 pt-24 md:pb-20 md:pt-28 lg:pb-24 lg:pt-32">
+        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+          <div className="mx-auto max-w-4xl">
+            <Breadcrumbs items={breadcrumbItems} />
+            <div className="text-center">
+              <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+                {kicker}
+              </p>
+              <h1 className="mt-4 text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+                {title}
+              </h1>
+              <p className="mx-auto mt-6 max-w-3xl text-base leading-relaxed text-muted-foreground md:text-lg">
+                {description}
+              </p>
+              <div className="mt-8 flex justify-center">
+                <MarketingCtaLink
+                  className="inline-flex min-h-[52px] items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20"
+                  size="lg"
+                  showArrow
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="relative w-full py-16 md:py-24 lg:py-28">
+        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            <div className="mb-4 inline-flex items-center gap-1">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <Star key={i} className="h-5 w-5 fill-amber-400 text-amber-400" aria-hidden />
+              ))}
+              <span className="ml-2 text-sm font-medium text-muted-foreground">
+                {TESTIMONIAL_RATING} — Trusted by Turo hosts and car owners
+              </span>
+            </div>
+            <h2 className="text-2xl font-bold text-foreground md:text-4xl">
+              Proof that Shoturo works in the real world
+            </h2>
+          </div>
+          <div className="grid gap-6 md:grid-cols-2">
+            {TESTIMONIALS.slice(0, 2).map((testimonial) => (
+              <blockquote
+                key={testimonial.turoUrl}
+                className="rounded-2xl border border-border bg-card p-6 md:p-8"
+              >
+                <Quote className="mb-4 h-8 w-8 text-muted-foreground/40" />
+                <p className="leading-relaxed text-foreground">&ldquo;{testimonial.quote}&rdquo;</p>
+                <footer className="mt-4 text-sm text-muted-foreground">
+                  <a href={testimonial.turoUrl} target="_blank" rel="noreferrer" className="font-semibold text-foreground hover:underline">
+                    {testimonial.name}
+                  </a>
+                  <span> — {testimonial.role}</span>
+                </footer>
+              </blockquote>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="w-full border-y border-border bg-muted/30 py-12 md:py-16">
+        <div className="container mx-auto max-w-3xl px-4 text-center md:px-8">
+          <h2 className="text-2xl font-bold text-foreground md:text-3xl">
+            {LANDING_PAIN_COPY.title}
+          </h2>
+          <p className="mt-4 leading-relaxed text-muted-foreground">{LANDING_PAIN_COPY.body}</p>
+        </div>
+      </section>
+
+      <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+        <div className="container mx-auto max-w-5xl px-4 md:px-8">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+              Why this page matters
+            </p>
+            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+              {overviewTitle}
+            </h2>
+          </div>
+          <div className="mt-10 rounded-2xl border border-border bg-card p-6 md:p-8">
+            <div className="space-y-4 text-sm leading-relaxed text-muted-foreground md:text-base">
+              {overviewBody.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+            {highlightItems.length ? (
+              <ul className="mt-6 grid gap-3 md:grid-cols-2">
+                {highlightItems.map((item) => (
+                  <li
+                    key={item}
+                    className="rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm text-foreground"
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+              {examplesKicker}
+            </p>
+            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+              {examplesTitle}
+            </h2>
+          </div>
+          <div className="grid gap-8">
+            {examples.map((example) => (
+              <ExampleCard key={`${example.title}-${example.href ?? "inline"}`} example={example} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+        <div className="container mx-auto max-w-5xl px-4 md:px-8">
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+              What you get
+            </p>
+            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+              No equipment. No experience. No reshoots.
+            </h2>
+          </div>
+          <div className="grid gap-8">
+            {LANDING_CORE_STEPS.map((step) => (
+              <article
+                key={step.title}
+                className="overflow-hidden rounded-xl border border-border bg-card"
+              >
+                <div className="border-b border-border p-6 pb-4">
+                  <h3 className="font-semibold text-foreground">{step.title}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{step.description}</p>
+                </div>
+                <Image
+                  src={step.imageMobile}
+                  alt={step.alt}
+                  width={800}
+                  height={600}
+                  className="block h-auto w-full object-cover md:hidden"
+                />
+                <Image
+                  src={step.image}
+                  alt={step.alt}
+                  width={800}
+                  height={600}
+                  className="hidden h-auto w-full object-cover md:block"
+                />
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="w-full py-16 md:py-20">
+        <div className="container mx-auto max-w-5xl space-y-10 px-4 md:px-8">
+          <LinkGrid title={internalLinksTitle} links={internalLinks} />
+          <LinkGrid title="Helpful resources" links={resourceLinks} />
+        </div>
+      </section>
+
+      {children}
+      <FaqSection items={faqItems} />
+      <LandingCta />
+    </div>
+  );
+}

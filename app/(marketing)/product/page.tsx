@@ -6,26 +6,8 @@ import { ProductFaqs } from "@/components/product-faqs";
 import { LandingCta } from "@/components/landing-cta";
 import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
-
-const LOCATION_EXAMPLES = [
-  { name: "Rickenbacker Causeway", desc: "Bridge to Key Biscayne with Miami skyline across the bay. Day lighting.", after: "/locations/rickenbacker-improved.png" },
-  { name: "MacArthur Causeway", desc: "Bridge across Biscayne Bay. Miami skyline, turquoise water, boats. Day lighting.", after: "/locations/macarthur-causeway-improved.png" },
-  { name: "Key Biscayne", desc: "Island park. Palm trees, turquoise ocean, tropical beachfront. Day lighting.", after: "/locations/key-biscayne-improved.png" },
-  { name: "Old Cutler Road", desc: "Coral Gables. Scenic tree-lined road with iconic banyan canopy. Day lighting.", after: "/locations/old-cutler-improved.png" },
-  { name: "Miami Beach", desc: "Ocean, palms, iconic beachfront. Sunset lighting.", after: "/locations/miami-beach-improved.png" },
-  { name: "Wynwood", desc: "Arts district. Colorful street art murals, cobblestone streets. Day lighting.", after: "/locations/wynwood-improved.png" },
-  { name: "Design District", desc: "Miami. Modern architecture, luxury retail. Cloudy lighting.", after: "/locations/design-district-improved.png" },
-];
-
-const WHAT_YOU_GET = [
-  { title: "Upload", desc: "Add 1–15 photos from your driveway or garage. Set location and lighting.", img: "/what-you-get/upload.png", imgMobile: "/what-you-get/upload-mobile.png", alt: "Upload your car photos" },
-  { title: "Pick Location", desc: "Choose a background or use Pick for me. Ocean view, urban, marina, and more.", img: "/what-you-get/pick-location.png", imgMobile: "/what-you-get/pick-location-mobile.png", alt: "Pick location for your car" },
-  { title: "Pick Lighting", desc: "Day, sunrise, sunset, cloudy, or indoor. Or let us pick the best for your car.", img: "/what-you-get/pick-lighting.png", imgMobile: "/what-you-get/pick-lighting-mobile.png", alt: "Pick lighting" },
-  { title: "Export", desc: "Turo-ready format in one click. Download or share.", img: "/what-you-get/export.png", imgMobile: "/what-you-get/export-mobile.png", alt: "Turo-ready export" },
-  { title: "Compare", desc: "Slide between original and improved to see the transformation.", img: "/what-you-get/compare-view.png", imgMobile: "/what-you-get/compare-view-mobile.png", alt: "Compare original vs improved" },
-  { title: "Original", desc: "Your photo as shot—driveway, garage, or anywhere.", img: "/what-you-get/original.png", imgMobile: "/what-you-get/original-mobile.png", alt: "Original photo" },
-  { title: "Improved", desc: "Pro background, better lighting. Ready for your listing, sale, or inventory.", img: "/what-you-get/improved.png", imgMobile: "/what-you-get/improved-mobile.png", alt: "Improved photo" },
-];
+import { LANDING_CORE_STEPS } from "@/lib/seo/landing-content";
+import { getUsaLocationExamples } from "@/lib/seo/usa-pseo";
 
 export const metadata: Metadata = {
   title: "Shoturo — AI Car Photo Editor. See How It Works.",
@@ -34,6 +16,8 @@ export const metadata: Metadata = {
 };
 
 export default function ProductPage() {
+  const locationExamples = getUsaLocationExamples("miami");
+
   return (
     <div className="min-h-screen bg-background">
       {/* Examples gallery */}
@@ -61,14 +45,14 @@ export default function ProductPage() {
             </div>
           </div>
           <div className="grid gap-8 grid-cols-1">
-            {WHAT_YOU_GET.map((item) => (
+            {LANDING_CORE_STEPS.map((item) => (
               <article key={item.title} className="rounded-xl border border-border bg-card overflow-hidden">
                 <div className="p-6 pb-4 border-b border-border">
                   <h3 className="font-semibold text-foreground">{item.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{item.desc}</p>
+                  <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>
                 </div>
-                <Image src={item.imgMobile} alt={item.alt} width={800} height={600} className="w-full h-auto object-cover block md:hidden" />
-                <Image src={item.img} alt={item.alt} width={800} height={600} className="w-full h-auto object-cover hidden md:block" />
+                <Image src={item.imageMobile} alt={item.alt} width={800} height={600} className="w-full h-auto object-cover block md:hidden" />
+                <Image src={item.image} alt={item.alt} width={800} height={600} className="w-full h-auto object-cover hidden md:block" />
               </article>
             ))}
           </div>
@@ -88,15 +72,15 @@ export default function ProductPage() {
             </div>
           </div>
           <div className="grid gap-8 grid-cols-1">
-            {LOCATION_EXAMPLES.map((loc) => (
-              <article key={loc.name} className="rounded-xl border border-border bg-card overflow-hidden">
+            {locationExamples.map((loc) => (
+              <article key={loc.title} className="rounded-xl border border-border bg-card overflow-hidden">
                 <div className="p-6 pb-4 border-b border-border">
-                  <h3 className="font-semibold text-foreground">{loc.name}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{loc.desc}</p>
+                  <h3 className="font-semibold text-foreground">{loc.title}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{loc.description}</p>
                 </div>
                 <Image
-                  src={loc.after}
-                  alt={`${loc.name} background example`}
+                  src={loc.afterImage ?? "/locations/miami-beach-improved.png"}
+                  alt={loc.alt ?? `${loc.title} background example`}
                   width={1200}
                   height={900}
                   className="w-full h-auto object-cover"
@@ -107,6 +91,17 @@ export default function ProductPage() {
           </div>
           <p className="mt-8 text-center text-sm text-muted-foreground">
             33 locations across Miami and beyond. More cities coming soon.
+          </p>
+          <p className="mt-3 text-center text-sm text-muted-foreground">
+            Browse the{" "}
+            <Link href="/usa/miami" className="text-foreground underline underline-offset-4">
+              Miami location hub
+            </Link>{" "}
+            or use the{" "}
+            <Link href="/usa/turo-photo-checklist" className="text-foreground underline underline-offset-4">
+              USA Turo photo checklist
+            </Link>{" "}
+            before planning a full listing refresh.
           </p>
         </div>
       </section>
