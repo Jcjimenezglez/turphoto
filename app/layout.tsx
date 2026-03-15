@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Inter } from "next/font/google";
 import { SkipLink } from "@/components/skip-link";
 import "./globals.css";
+
+const GOOGLE_ADS_ID = "AW-17981379200";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -30,6 +33,18 @@ export default function RootLayout({
         <link rel="icon" href="/icon.png?v=3" type="image/png" />
       </head>
       <body className="antialiased">
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`}
+          strategy="afterInteractive"
+        />
+        <Script id="google-ads" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', '${GOOGLE_ADS_ID}');
+          `}
+        </Script>
         <div id="portal-root" />
         <SkipLink />
         {children}
