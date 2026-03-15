@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -13,13 +14,45 @@ import {
 } from "@/components/ui/card";
 import { Check, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { BILLING_PLANS } from "@/lib/billing";
+import { buttonVariants } from "@/lib/button-variants";
+
+type PlanFromApi = {
+  key: string;
+  name: string;
+  description: string;
+  price: number;
+  credits: number;
+  featured: boolean;
+  priceId: string;
+};
+
+type CreditPackFromApi = {
+  key: string;
+  credits: number;
+  price: number;
+  priceId: string;
+};
 
 export function PricingCards() {
   const router = useRouter();
   const { isLoaded, isSignedIn } = useUser();
   const [loading, setLoading] = useState<string | null>(null);
   const [hasToolAccess, setHasToolAccess] = useState(false);
+  const [plans, setPlans] = useState<PlanFromApi[]>([]);
+  const [creditPacks, setCreditPacks] = useState<CreditPackFromApi[]>([]);
+
+  useEffect(() => {
+    fetch("/api/pricing-config")
+      .then((r) => r.json())
+      .then((data: { plans?: PlanFromApi[]; creditPacks?: CreditPackFromApi[] }) => {
+        setPlans(data.plans ?? []);
+        setCreditPacks(data.creditPacks ?? []);
+      })
+      .catch(() => {
+        setPlans([]);
+        setCreditPacks([]);
+      });
+  }, []);
 
   useEffect(() => {
     if (!isLoaded || !isSignedIn) {
@@ -41,6 +74,7 @@ export function PricingCards() {
   }, [isLoaded, isSignedIn]);
 
   async function handlePurchase(priceId: string) {
+    if (!priceId?.trim()) return;
     setLoading(priceId);
     try {
       const res = await fetch("/api/stripe/create-checkout-session", {
@@ -56,10 +90,74 @@ export function PricingCards() {
     }
   }
 
+  const plansAvailable = plans.length > 0;
+  const creditPacksAvailable = creditPacks.length > 0;
+
+  // Users with access: show credit packs + Go to Home
+  if (isLoaded && isSignedIn && hasToolAccess) {
+    return (
+      <div className="space-y-12">
+        <div className="flex flex-col items-center gap-6">
+          <h2 className="text-xl font-semibold text-foreground">Add more credits</h2>
+          <p className="text-sm text-muted-foreground">You have access. Top up your image credits anytime.</p>
+          <Link
+            href="/home"
+            className={cn(buttonVariants({ size: "lg" }), "min-h-[44px] px-8")}
+          >
+            Go to Home
+          </Link>
+        </div>
+        {creditPacksAvailable && (
+          <div className="grid w-full gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {creditPacks.map((pack) => (
+              <Card key={pack.key} className="flex h-full px-2">
+                <CardHeader className="pt-6 pb-4 px-0 flex-1">
+                  <CardTitle>{pack.credits} image credits</CardTitle>
+                  <CardDescription className="border-b border-border pb-2 space-y-0">
+                    <span className="block text-2xl font-bold text-foreground">${pack.price}</span>
+                    <span className="block text-sm text-muted-foreground">one-time</span>
+                  </CardDescription>
+                </CardHeader>
+                <CardFooter className="px-0 pb-6 mt-auto">
+                  <Button
+                    className="w-full min-h-[44px]"
+                    variant="outline"
+                    disabled={!!loading || !pack.priceId?.trim()}
+                    onClick={() => void handlePurchase(pack.priceId)}
+                  >
+                    {loading === pack.priceId ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      `Get ${pack.credits} credits`
+                    )}
+                  </Button>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        )}
+        {!creditPacksAvailable && (
+          <p className="text-center text-sm text-muted-foreground">
+            Credit top-ups can be purchased from the app.
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  // Users without access: show plans
+  if (!plansAvailable) {
+    return (
+      <div className="py-12 text-center">
+        <p className="text-muted-foreground">Loading pricing...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="grid w-full gap-6 md:grid-cols-2 lg:grid-cols-4 lg:gap-8 items-stretch">
-      {BILLING_PLANS.map((plan) => (
-        <div key={plan.name} className="relative">
+      {plans.map((plan) => (
+        <div key={plan.key} className="relative">
           {plan.featured && (
             <span className="absolute -top-3 left-1/2 -translate-x-1/2 z-10 text-xs font-medium text-primary bg-background px-3 py-1 rounded-full border border-primary ring-1 ring-primary/20">
               Most popular
@@ -117,24 +215,20 @@ export function PricingCards() {
               <Button
                 className="w-full min-h-[44px]"
                 variant={plan.featured ? "default" : "outline"}
-                disabled={!!loading || (isSignedIn && !plan.publicPriceId)}
+                disabled={!!loading}
                 onClick={() => {
                   if (!isSignedIn) {
                     router.push("/sign-up");
                     return;
                   }
-                  if (hasToolAccess) {
-                    router.push("/home");
-                    return;
+                  if (plan.priceId?.trim()) {
+                    void handlePurchase(plan.priceId);
                   }
-                  void handlePurchase(plan.publicPriceId);
                 }}
               >
                 {!isSignedIn ? (
                   "Get started"
-                ) : hasToolAccess ? (
-                  "Go to Home"
-                ) : loading === plan.publicPriceId ? (
+                ) : loading === plan.priceId ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   `Get ${plan.name}`

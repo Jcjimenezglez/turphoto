@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/dialog";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
@@ -20,6 +19,8 @@ import {
 import { Loader2, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CREDIT_TOP_UP_PLANS } from "@/lib/credit-packs";
+
+type CreditPackWithPriceId = { key: string; credits: number; price: number; priceId: string };
 
 type CreditsBadgeProps = {
   className?: string;
@@ -31,6 +32,7 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
   const [hasAccess, setHasAccess] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [loading, setLoading] = useState<string | null>(null);
+  const [packsWithPriceIds, setPacksWithPriceIds] = useState<CreditPackWithPriceId[]>([]);
 
   useEffect(() => {
     if (!isLoaded || !isSignedIn) return;
@@ -53,6 +55,16 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
       cancelled = true;
     };
   }, [isLoaded, isSignedIn, modalOpen]);
+
+  useEffect(() => {
+    if (!modalOpen) return;
+    fetch("/api/pricing-config")
+      .then((r) => r.json())
+      .then((data: { creditPacks?: CreditPackWithPriceId[] }) => {
+        setPacksWithPriceIds(data.creditPacks ?? []);
+      })
+      .catch(() => setPacksWithPriceIds([]));
+  }, [modalOpen]);
 
   async function handlePurchase(priceId: string) {
     setLoading(priceId);
@@ -93,7 +105,7 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
             <DialogTitle>Buy more image credits</DialogTitle>
           </DialogHeader>
           <div className="grid gap-4 grid-cols-2 mt-4 items-stretch">
-            {CREDIT_TOP_UP_PLANS.map((pack) => (
+            {(packsWithPriceIds.length ? packsWithPriceIds : CREDIT_TOP_UP_PLANS.map((p) => ({ ...p, priceId: p.publicPriceId }))).map((pack) => (
               <div key={pack.key}>
                 <Card className="flex h-full">
                   <CardHeader className="pb-2 flex-1">
@@ -110,10 +122,10 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
                       className="w-full"
                       variant="outline"
                       size="sm"
-                      disabled={!!loading || !pack.publicPriceId}
-                      onClick={() => void handlePurchase(pack.publicPriceId)}
+                      disabled={!!loading || !pack.priceId?.trim()}
+                      onClick={() => void handlePurchase(pack.priceId)}
                     >
-                      {loading === pack.publicPriceId ? (
+                      {loading === pack.priceId ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
                         `Get ${pack.credits} credits`
