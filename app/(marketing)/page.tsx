@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { buttonVariants } from "@/lib/button-variants";
+import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { MarketingPricingPreview } from "@/components/marketing-pricing-preview";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 import { ArrowRight, Quote, Star } from "lucide-react";
@@ -39,7 +40,7 @@ export default function LandingPage() {
             </div>
           </div>
           {/* Video o imagen en hero */}
-          <div className="hidden sm:block max-w-4xl mx-auto">
+          <div className="max-w-4xl mx-auto">
             <div className="aspect-[4/3] overflow-hidden rounded-xl border border-border shadow-2xl lg:rounded-2xl bg-muted/30">
               {HERO_VIDEO_SRC ? (
                 <video
@@ -52,15 +53,14 @@ export default function LandingPage() {
                   aria-label="Demostración de Shoturo"
                 />
               ) : (
-                <Image
-                  src="/demo/before.png"
-                  alt="Improved Turo-ready car photo"
-                  width={1200}
-                  height={900}
+                <BeforeAfterSlider
+                  beforeSrc="/demo/after.png"
+                  afterSrc="/demo/before.png"
+                  beforeLabel="Photo uploaded"
+                  afterLabel="Photo improved"
+                  imageLoading="eager"
                   priority
-                  fetchPriority="high"
                   sizes="(min-width: 1024px) 896px, 100vw"
-                  className="h-full w-full object-cover"
                 />
               )}
             </div>
@@ -227,49 +227,98 @@ export default function LandingPage() {
                 <h3 className="font-semibold text-foreground">Rickenbacker Causeway</h3>
                 <p className="mt-2 text-sm text-muted-foreground">Bridge to Key Biscayne with Miami skyline across the bay. Day lighting.</p>
               </div>
-              <Image src="/locations/rickenbacker-improved.png" alt="Rickenbacker Causeway background example" width={1200} height={900} className="w-full h-auto object-cover" sizes="(min-width: 1024px) 960px, 100vw" />
+              <div className="aspect-[4/3] overflow-hidden">
+                <BeforeAfterSlider
+                  beforeSrc="/locations/rickenbacker-original.png"
+                  afterSrc="/locations/rickenbacker-improved.png"
+                  beforeLabel="Original"
+                  afterLabel="Improved"
+                />
+              </div>
             </article>
             <article className="rounded-xl border border-border bg-card overflow-hidden">
               <div className="p-6 pb-4 border-b border-border">
                 <h3 className="font-semibold text-foreground">MacArthur Causeway</h3>
                 <p className="mt-2 text-sm text-muted-foreground">Bridge across Biscayne Bay. Miami skyline, turquoise water, boats. Day lighting.</p>
               </div>
-              <Image src="/locations/macarthur-causeway-improved.png" alt="MacArthur Causeway background example" width={1200} height={900} className="w-full h-auto object-cover" sizes="(min-width: 1024px) 960px, 100vw" />
+              <div className="aspect-[4/3] overflow-hidden">
+                <BeforeAfterSlider
+                  beforeSrc="/locations/macarthur-causeway-original.png"
+                  afterSrc="/locations/macarthur-causeway-improved.png"
+                  beforeLabel="Original"
+                  afterLabel="Improved"
+                />
+              </div>
             </article>
             <article className="rounded-xl border border-border bg-card overflow-hidden">
               <div className="p-6 pb-4 border-b border-border">
                 <h3 className="font-semibold text-foreground">Key Biscayne</h3>
                 <p className="mt-2 text-sm text-muted-foreground">Island park. Palm trees, turquoise ocean, tropical beachfront. Day lighting.</p>
               </div>
-              <Image src="/locations/key-biscayne-improved.png" alt="Key Biscayne background example" width={1200} height={900} className="w-full h-auto object-cover" sizes="(min-width: 1024px) 960px, 100vw" />
+              <div className="aspect-[4/3] overflow-hidden">
+                <BeforeAfterSlider
+                  beforeSrc="/locations/key-biscayne-original.png"
+                  afterSrc="/locations/key-biscayne-improved.png"
+                  beforeLabel="Original"
+                  afterLabel="Improved"
+                />
+              </div>
             </article>
             <article className="rounded-xl border border-border bg-card overflow-hidden">
               <div className="p-6 pb-4 border-b border-border">
                 <h3 className="font-semibold text-foreground">Old Cutler Road</h3>
                 <p className="mt-2 text-sm text-muted-foreground">Coral Gables. Scenic tree-lined road with iconic banyan canopy. Day lighting.</p>
               </div>
-              <Image src="/locations/old-cutler-improved.png" alt="Old Cutler Road background example" width={1200} height={900} className="w-full h-auto object-cover" sizes="(min-width: 1024px) 960px, 100vw" />
+              <div className="aspect-[4/3] overflow-hidden">
+                <BeforeAfterSlider
+                  beforeSrc="/locations/old-cutler-original.png"
+                  afterSrc="/locations/old-cutler-improved.png"
+                  beforeLabel="Original"
+                  afterLabel="Improved"
+                />
+              </div>
             </article>
             <article className="rounded-xl border border-border bg-card overflow-hidden">
               <div className="p-6 pb-4 border-b border-border">
                 <h3 className="font-semibold text-foreground">Miami Beach</h3>
                 <p className="mt-2 text-sm text-muted-foreground">Ocean, palms, iconic beachfront. Sunset lighting.</p>
               </div>
-              <Image src="/locations/miami-beach-improved.png" alt="Miami Beach background example" width={1200} height={900} className="w-full h-auto object-cover" sizes="(min-width: 1024px) 960px, 100vw" />
+              <div className="aspect-[4/3] overflow-hidden">
+                <BeforeAfterSlider
+                  beforeSrc="/locations/miami-beach-original.png"
+                  afterSrc="/locations/miami-beach-improved.png"
+                  beforeLabel="Original"
+                  afterLabel="Improved"
+                />
+              </div>
             </article>
             <article className="rounded-xl border border-border bg-card overflow-hidden">
               <div className="p-6 pb-4 border-b border-border">
                 <h3 className="font-semibold text-foreground">Wynwood</h3>
                 <p className="mt-2 text-sm text-muted-foreground">Arts district. Colorful street art murals, cobblestone streets. Day lighting.</p>
               </div>
-              <Image src="/locations/wynwood-improved.png" alt="Wynwood background example" width={1200} height={900} className="w-full h-auto object-cover" sizes="(min-width: 1024px) 960px, 100vw" />
+              <div className="aspect-[4/3] overflow-hidden">
+                <BeforeAfterSlider
+                  beforeSrc="/locations/wynwood-original.png"
+                  afterSrc="/locations/wynwood-improved.png"
+                  beforeLabel="Original"
+                  afterLabel="Improved"
+                />
+              </div>
             </article>
             <article className="rounded-xl border border-border bg-card overflow-hidden">
               <div className="p-6 pb-4 border-b border-border">
                 <h3 className="font-semibold text-foreground">Design District</h3>
                 <p className="mt-2 text-sm text-muted-foreground">Miami. Modern architecture, luxury retail. Cloudy lighting.</p>
               </div>
-              <Image src="/locations/design-district-improved.png" alt="Design District background example" width={1200} height={900} className="w-full h-auto object-cover" sizes="(min-width: 1024px) 960px, 100vw" />
+              <div className="aspect-[4/3] overflow-hidden">
+                <BeforeAfterSlider
+                  beforeSrc="/locations/design-district-original.png"
+                  afterSrc="/locations/design-district-improved.png"
+                  beforeLabel="Original"
+                  afterLabel="Improved"
+                />
+              </div>
             </article>
           </div>
           <p className="mt-8 text-center text-sm text-muted-foreground">
