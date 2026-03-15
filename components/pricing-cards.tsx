@@ -14,6 +14,7 @@ import {
 import { Check, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/lib/button-variants";
+import { BuyMorePhotosForm } from "@/components/buy-more-photos-form";
 
 type PlanFromApi = {
   key: string;
@@ -25,30 +26,20 @@ type PlanFromApi = {
   priceId: string;
 };
 
-type CreditPackFromApi = {
-  key: string;
-  credits: number;
-  price: number;
-  priceId: string;
-};
-
 export function PricingCards() {
   const { isLoaded, isSignedIn } = useUser();
   const [loading, setLoading] = useState<string | null>(null);
   const [hasToolAccess, setHasToolAccess] = useState(false);
   const [plans, setPlans] = useState<PlanFromApi[]>([]);
-  const [creditPacks, setCreditPacks] = useState<CreditPackFromApi[]>([]);
 
   useEffect(() => {
     fetch("/api/pricing-config")
       .then((r) => r.json())
-      .then((data: { plans?: PlanFromApi[]; creditPacks?: CreditPackFromApi[] }) => {
+      .then((data: { plans?: PlanFromApi[] }) => {
         setPlans(data.plans ?? []);
-        setCreditPacks(data.creditPacks ?? []);
       })
       .catch(() => {
         setPlans([]);
-        setCreditPacks([]);
       });
   }, []);
 
@@ -89,9 +80,8 @@ export function PricingCards() {
   }
 
   const plansAvailable = plans.length > 0;
-  const creditPacksAvailable = creditPacks.length > 0;
 
-  // Users with access: show credit packs + Go to Home
+  // Users with access: show buy-more form + Go to Home
   if (isLoaded && isSignedIn && hasToolAccess) {
     return (
       <div className="space-y-12">
@@ -107,42 +97,19 @@ export function PricingCards() {
             Go to Home
           </Link>
         </div>
-        {creditPacksAvailable && (
-          <div className="grid w-full gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {creditPacks.map((pack) => (
-              <Card key={pack.key} className="flex h-full px-4">
-                <CardHeader className="pt-6 pb-4 px-0 flex-1">
-                  <CardTitle>{pack.credits} more photos</CardTitle>
-                  <CardDescription className="border-b border-border pb-2 space-y-0">
-                    <span className="block text-2xl font-bold text-foreground">${pack.price}</span>
-                    <span className="block text-sm text-muted-foreground mt-1">
-                      Add more edits without creating a new account.
-                    </span>
-                  </CardDescription>
-                </CardHeader>
-                <CardFooter className="px-0 pb-6 mt-auto">
-                  <Button
-                    className="w-full min-h-[44px]"
-                    variant="default"
-                    disabled={!!loading || !pack.priceId?.trim()}
-                    onClick={() => void handlePurchase(pack.priceId)}
-                  >
-                    {loading === pack.priceId ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      `Buy ${pack.credits} photos`
-                    )}
-                  </Button>
-                </CardFooter>
-              </Card>
-            ))}
-          </div>
-        )}
-        {!creditPacksAvailable && (
-          <p className="text-center text-sm text-muted-foreground">
-            Add-on packages can be purchased from the app.
-          </p>
-        )}
+        <Card className="mx-auto w-full max-w-2xl px-4">
+          <CardHeader className="pt-6 px-0">
+            <CardTitle>Buy more photos</CardTitle>
+            <CardDescription>
+              Keep your account and history. Choose the exact number of additional photos you want.
+            </CardDescription>
+          </CardHeader>
+          <CardFooter className="px-0 pb-6">
+            <div className="w-full">
+              <BuyMorePhotosForm compact />
+            </div>
+          </CardFooter>
+        </Card>
       </div>
     );
   }

@@ -6,6 +6,7 @@ import { Quote, Star } from "lucide-react";
 import { buttonVariants } from "@/lib/button-variants";
 import { TestimonialsFaqs } from "@/components/testimonials-faqs";
 import { LandingCta } from "@/components/landing-cta";
+import { MarketingCtaLink } from "@/components/marketing-cta-link";
 
 export const metadata: Metadata = {
   title: "Shoturo Reviews — What Car Owners Are Saying",
@@ -29,13 +30,7 @@ export default function TestimonialsPage() {
               What car owners are saying
             </h1>
             <div className="mt-6">
-              <Link
-                href="/pricing"
-                className={buttonVariants({ size: "lg" })}
-                aria-label="Choose a package"
-              >
-                Choose a package
-              </Link>
+              <MarketingCtaLink size="lg" />
             </div>
           </div>
           <div className="grid gap-6 md:grid-cols-2">

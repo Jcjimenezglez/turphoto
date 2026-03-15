@@ -5,6 +5,7 @@ import { buttonVariants } from "@/lib/button-variants";
 import { ProductFaqs } from "@/components/product-faqs";
 import { LandingCta } from "@/components/landing-cta";
 import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
+import { MarketingCtaLink } from "@/components/marketing-cta-link";
 
 const LOCATION_EXAMPLES = [
   { name: "Rickenbacker Causeway", desc: "Bridge to Key Biscayne with Miami skyline across the bay. Day lighting.", after: "/locations/rickenbacker-improved.png" },
@@ -56,13 +57,7 @@ export default function ProductPage() {
               No equipment. No experience. No reshoots.
             </h2>
             <div className="mt-6">
-              <Link
-                href="/pricing"
-                className={buttonVariants({ size: "lg" })}
-                aria-label="Choose a package"
-              >
-                Choose a package
-              </Link>
+              <MarketingCtaLink size="lg" />
             </div>
           </div>
           <div className="grid gap-8 grid-cols-1">
@@ -89,13 +84,7 @@ export default function ProductPage() {
               Professional backgrounds for your car
             </h2>
             <div className="mt-6">
-              <Link
-                href="/pricing"
-                className={buttonVariants({ size: "lg" })}
-                aria-label="Choose a package"
-              >
-                Choose a package
-              </Link>
+              <MarketingCtaLink size="lg" />
             </div>
           </div>
           <div className="grid gap-8 grid-cols-1">

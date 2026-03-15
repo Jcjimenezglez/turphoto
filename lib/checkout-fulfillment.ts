@@ -38,6 +38,14 @@ async function getCheckoutPriceId(session: Stripe.Checkout.Session) {
   return lineItems.data[0]?.price?.id?.trim() ?? null;
 }
 
+function getCustomCreditsFromMetadata(session: Stripe.Checkout.Session) {
+  const rawValue = session.metadata?.custom_credits?.trim();
+  if (!rawValue) return null;
+
+  const parsed = Number.parseInt(rawValue, 10);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
 async function getCheckoutEmail(session: Stripe.Checkout.Session) {
   const directEmail = session.customer_details?.email?.trim() || session.customer_email?.trim();
   if (directEmail) return directEmail;
@@ -154,6 +162,7 @@ export async function fulfillPaidCheckoutSession(session: Stripe.Checkout.Sessio
     throw new Error("Checkout session is not ready for fulfillment");
   }
 
+  const customCredits = getCustomCreditsFromMetadata(session);
   const priceId = await getCheckoutPriceId(session);
   if (!priceId) {
     throw new Error("Missing Stripe price ID for checkout session");
@@ -188,9 +197,10 @@ export async function fulfillPaidCheckoutSession(session: Stripe.Checkout.Sessio
     throw new Error(existingFulfillment.error.message || "Failed to load checkout fulfillment");
   }
 
-  const purchaseType: CheckoutPurchaseType = isPlanPriceId(priceId) ? "plan" : "credit_pack";
+  const purchaseType: CheckoutPurchaseType =
+    customCredits !== null || !isPlanPriceId(priceId) ? "credit_pack" : "plan";
   const planKey = purchaseType === "plan" ? normalizePlanFromPriceId(priceId) : null;
-  const creditsGranted = getCreditsByPriceId(priceId);
+  const creditsGranted = customCredits ?? getCreditsByPriceId(priceId);
 
   if (!existingFulfillment.data) {
     const { error: claimError } = await supabase.from("checkout_fulfillments").insert({

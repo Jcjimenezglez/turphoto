@@ -39,16 +39,6 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
   const name = user.fullName ?? user.firstName ?? user.emailAddresses[0]?.emailAddress ?? "Account";
   const email = user.primaryEmailAddress?.emailAddress ?? "";
 
-  async function handleBilling() {
-    try {
-      const res = await fetch("/api/stripe/create-portal-session", { method: "POST" });
-      const data = await res.json();
-      if (data.url) window.location.href = data.url;
-    } catch {
-      router.push("/pricing");
-    }
-  }
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -92,7 +82,7 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
         <DropdownMenuItem onClick={() => openUserProfile()}>
           Account
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={handleBilling}>
+        <DropdownMenuItem onClick={() => router.push("/billing")}>
           Billing
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => router.push("/pricing")}>

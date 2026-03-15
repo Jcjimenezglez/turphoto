@@ -11,16 +11,11 @@ import {
 } from "@/components/ui/dialog";
 import {
   Card,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
+  CardContent,
 } from "@/components/ui/card";
-import { Loader2, Shield } from "lucide-react";
+import { Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { CREDIT_TOP_UP_PLANS } from "@/lib/credit-packs";
-
-type CreditPackWithPriceId = { key: string; credits: number; price: number; priceId: string };
+import { BuyMorePhotosForm } from "@/components/buy-more-photos-form";
 
 type CreditsBadgeProps = {
   className?: string;
@@ -31,8 +26,6 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
   const [credits, setCredits] = useState<number | null>(null);
   const [hasAccess, setHasAccess] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
-  const [loading, setLoading] = useState<string | null>(null);
-  const [packsWithPriceIds, setPacksWithPriceIds] = useState<CreditPackWithPriceId[]>([]);
 
   useEffect(() => {
     if (!isLoaded || !isSignedIn) return;
@@ -56,35 +49,6 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
     };
   }, [isLoaded, isSignedIn, modalOpen]);
 
-  useEffect(() => {
-    if (!modalOpen) return;
-    fetch("/api/pricing-config")
-      .then((r) => r.json())
-      .then((data: { creditPacks?: CreditPackWithPriceId[] }) => {
-        setPacksWithPriceIds(data.creditPacks ?? []);
-      })
-      .catch(() => setPacksWithPriceIds([]));
-  }, [modalOpen]);
-
-  async function handlePurchase(priceId: string) {
-    setLoading(priceId);
-    try {
-      const res = await fetch("/api/stripe/create-checkout-session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ priceId }),
-      });
-      const data = await res.json();
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        throw new Error(data.error || "Something went wrong");
-      }
-    } catch {
-      setLoading(null);
-    }
-  }
-
   if (!isLoaded || !isSignedIn || credits === null) return null;
   if (!hasAccess) return null;
 
@@ -102,39 +66,17 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
         <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Add more photos</DialogTitle>
+            <DialogTitle>Buy more photos</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 grid-cols-2 mt-4 items-stretch">
-            {(packsWithPriceIds.length ? packsWithPriceIds : CREDIT_TOP_UP_PLANS.map((p) => ({ ...p, priceId: p.publicPriceId }))).map((pack) => (
-              <div key={pack.key}>
-                <Card className="flex h-full">
-                  <CardHeader className="pb-2 flex-1">
-                    <CardTitle className="text-base">{pack.credits} more photos</CardTitle>
-                    <CardDescription className="border-b border-border pb-2 space-y-0">
-                      <span className="block text-xl font-bold text-foreground">
-                        ${pack.price}
-                      </span>
-                    </CardDescription>
-                  </CardHeader>
-                  <CardFooter className="pt-2 mt-auto">
-                    <Button
-                      className="w-full"
-                      variant="default"
-                      size="sm"
-                      disabled={!!loading || !pack.priceId?.trim()}
-                      onClick={() => void handlePurchase(pack.priceId)}
-                    >
-                      {loading === pack.priceId ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        `Buy ${pack.credits} photos`
-                      )}
-                    </Button>
-                  </CardFooter>
-                </Card>
-              </div>
-            ))}
-          </div>
+          <Card className="mt-4">
+            <CardContent className="pt-6">
+              <BuyMorePhotosForm
+                title="Buy more photos"
+                description="Keep your account and history. Choose exactly how many additional edited photos you want."
+                compact
+              />
+            </CardContent>
+          </Card>
           <div className="flex items-center gap-2 mt-4 pt-4 border-t border-border">
             <Shield className="h-4 w-4 text-emerald-500 shrink-0" />
             <span className="text-sm text-muted-foreground">No subscription</span>

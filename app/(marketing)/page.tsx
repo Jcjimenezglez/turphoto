@@ -9,6 +9,8 @@ import { ArrowRight, Quote, Star } from "lucide-react";
 import { LandingFaqs } from "@/components/landing-faqs";
 import { LandingCta } from "@/components/landing-cta";
 import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
+import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import { HideWhenHasToolAccess } from "@/components/hide-when-has-tool-access";
 
 /** Poner ruta (ej. /demo/hero.mp4) para usar video en vez de before/after */
 const HERO_VIDEO_SRC: string | null = null;
@@ -36,14 +38,11 @@ export default function LandingPage() {
               Upload any car photo. Get professional shots with perfect lighting and clean backgrounds - in under 2 minutes. No photographer. No equipment. No reshoots.
             </p>
             <div className="mt-8 flex justify-center">
-              <Link
-                href="/pricing"
-                className={`${buttonVariants({ size: "lg" })} min-h-[52px] inline-flex items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20`}
-                aria-label="Choose a package"
-              >
-                Choose a package
-                <ArrowRight className="h-5 w-5" />
-              </Link>
+              <MarketingCtaLink
+                className="min-h-[52px] inline-flex items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20"
+                size="lg"
+                showArrow
+              />
             </div>
           </div>
           {/* Video o imagen en hero */}
@@ -335,21 +334,23 @@ export default function LandingPage() {
       </section>
 
       {/* 5. PRICING — Plan cards */}
-      <section id="pricing" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
-        <div className="container mx-auto max-w-6xl px-4 md:px-8">
-          <div className="mx-auto max-w-2xl text-center mb-12">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Pricing</p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              Simple pricing. No surprises.
-            </h2>
-            <p className="mt-4 text-muted-foreground">No subscription. No recurring charges.</p>
+      <HideWhenHasToolAccess>
+        <section id="pricing" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+          <div className="container mx-auto max-w-6xl px-4 md:px-8">
+            <div className="mx-auto max-w-2xl text-center mb-12">
+              <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Pricing</p>
+              <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+                Simple pricing. No surprises.
+              </h2>
+              <p className="mt-4 text-muted-foreground">No subscription. No recurring charges.</p>
+            </div>
+            <MarketingPricingPreview />
+            <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">
+              One extra booking per year pays for your package. Better photos drive more rentals and higher daily rates.
+            </p>
           </div>
-          <MarketingPricingPreview />
-          <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">
-            One extra booking per year pays for your package. Better photos drive more rentals and higher daily rates.
-          </p>
-        </div>
-      </section>
+        </section>
+      </HideWhenHasToolAccess>
 
       {/* 6. FAQs */}
       <LandingFaqs />

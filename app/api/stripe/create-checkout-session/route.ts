@@ -3,20 +3,23 @@ import { NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isCreditPackPriceId, isPlanPriceId, normalizePlanFromPriceId } from "@/lib/billing-server";
+import { getCustomCreditsAmountCents, isValidCustomCredits } from "@/lib/credit-packs";
 
 export async function POST(req: Request) {
   try {
     const stripe = getStripe();
     const { userId } = await auth();
-    const { priceId } = await req.json();
-    if (!priceId) {
+    const { priceId, customCredits } = await req.json();
+    if (!priceId && customCredits === undefined) {
       return NextResponse.json({ error: "Missing priceId" }, { status: 400 });
     }
 
-    const normalizedPriceId = String(priceId).trim();
+    const normalizedPriceId = typeof priceId === "string" ? priceId.trim() : "";
+    const requestedCredits = Number.parseInt(String(customCredits ?? ""), 10);
+    const hasCustomCredits = Number.isFinite(requestedCredits);
     const origin = req.headers.get("origin") ?? new URL(req.url).origin;
 
-    if (isPlanPriceId(normalizedPriceId)) {
+    if (normalizedPriceId && isPlanPriceId(normalizedPriceId)) {
       const planKey = normalizePlanFromPriceId(normalizedPriceId);
       const session = await stripe.checkout.sessions.create({
         mode: "payment",
@@ -35,10 +38,6 @@ export async function POST(req: Request) {
       });
 
       return NextResponse.json({ url: session.url });
-    }
-
-    if (!isCreditPackPriceId(normalizedPriceId)) {
-      return NextResponse.json({ error: "Invalid price" }, { status: 400 });
     }
 
     if (!userId) {
@@ -81,10 +80,33 @@ export async function POST(req: Request) {
         .eq("id", user.id);
     }
 
+    const creditPackPriceId = normalizedPriceId && isCreditPackPriceId(normalizedPriceId)
+      ? normalizedPriceId
+      : null;
+    const customCreditsCount = hasCustomCredits && isValidCustomCredits(requestedCredits)
+      ? requestedCredits
+      : null;
+
+    if (!creditPackPriceId && customCreditsCount === null) {
+      return NextResponse.json({ error: "Invalid credit purchase" }, { status: 400 });
+    }
+
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       mode: "payment",
-      line_items: [{ price: normalizedPriceId, quantity: 1 }],
+      line_items: creditPackPriceId
+        ? [{ price: creditPackPriceId, quantity: 1 }]
+        : [{
+            price_data: {
+              currency: "usd",
+              product_data: {
+                name: `${customCreditsCount} Shoturo photo credits`,
+                description: `${customCreditsCount} additional edited photos for your Shoturo account.`,
+              },
+              unit_amount: getCustomCreditsAmountCents(customCreditsCount!),
+            },
+            quantity: 1,
+          }],
       allow_promotion_codes: true,
       success_url: `${origin}/home?credits_purchased=true`,
       cancel_url: `${origin}/home`,
@@ -93,7 +115,8 @@ export async function POST(req: Request) {
         clerk_user_id: userId,
         supabase_user_id: user.id,
         purchase_type: "credit_pack",
-        price_id: normalizedPriceId,
+        price_id: creditPackPriceId ?? `custom_credits_${customCreditsCount}`,
+        ...(customCreditsCount !== null ? { custom_credits: String(customCreditsCount) } : {}),
       },
     });
 
