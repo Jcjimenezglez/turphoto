@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +11,8 @@ type Props = {
   afterLabel?: string;
   className?: string;
   imageLoading?: "eager" | "lazy";
+  priority?: boolean;
+  sizes?: string;
 };
 
 export function BeforeAfterSlider({
@@ -19,6 +22,8 @@ export function BeforeAfterSlider({
   afterLabel = "Improved",
   className,
   imageLoading = "lazy",
+  priority = false,
+  sizes = "100vw",
 }: Props) {
   const [position, setPosition] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -107,13 +112,14 @@ export function BeforeAfterSlider({
       className={cn("relative h-full w-full min-w-0 overflow-hidden rounded-none", className)}
     >
       {/* Improved (right side - background) */}
-      <img
+      <Image
         src={afterSrc}
         alt={afterLabel}
-        className="absolute inset-0 w-full h-full object-cover"
+        fill
+        className="absolute inset-0 object-cover"
         loading={imageLoading}
-        fetchPriority={imageLoading === "eager" ? "high" : "low"}
-        decoding="async"
+        priority={priority}
+        sizes={sizes}
         draggable={false}
       />
       {/* Original (left side - clipped overlay) */}
@@ -122,15 +128,18 @@ export function BeforeAfterSlider({
         className="absolute inset-y-0 left-0 overflow-hidden will-change-[width]"
         style={{ width: `${position}%` }}
       >
-        <img
-          src={beforeSrc}
-          alt={beforeLabel}
-          className="absolute inset-0 w-full h-full object-cover object-[left_top]"
-          loading={imageLoading}
-          fetchPriority={imageLoading === "eager" ? "high" : "low"}
-          decoding="async"
-          draggable={false}
-        />
+        <div className="relative h-full w-full">
+          <Image
+            src={beforeSrc}
+            alt={beforeLabel}
+            fill
+            className="absolute inset-0 object-cover object-[left_top]"
+            loading={imageLoading}
+            priority={priority}
+            sizes={sizes}
+            draggable={false}
+          />
+        </div>
       </div>
       {/* Slider handle - full area clickable (w-12 matches visible circle) */}
       <div
@@ -145,7 +154,7 @@ export function BeforeAfterSlider({
         aria-label={`Compare before and after: ${Math.round(position)}%`}
       >
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white border-2 border-border shadow-lg flex items-center justify-center pointer-events-none">
-          <img src="/icon.png" alt="" className="w-5 h-5 object-contain" aria-hidden />
+          <Image src="/icon.png" alt="" width={20} height={20} className="w-5 h-5 object-contain" aria-hidden />
         </div>
       </div>
       {/* Labels - left = Original (hidden when slider near left), right = Improved (hidden when slider near right) */}

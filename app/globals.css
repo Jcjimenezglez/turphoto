@@ -48,7 +48,7 @@
 }
 
 :root {
-  --font-sans: "General Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   /* Turo palette */
   --background: #FFFFFF;
   --foreground: #131215;

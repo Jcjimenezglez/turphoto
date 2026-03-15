@@ -21,7 +21,7 @@ function GalleryImage({
   className,
   useCover,
   loading,
-  fetchPriority,
+  priority,
   sizes,
   flip,
 }: {
@@ -29,14 +29,14 @@ function GalleryImage({
   className?: string;
   useCover: boolean;
   loading: "eager" | "lazy";
-  fetchPriority: "high" | "low";
+  priority: boolean;
   sizes: string;
   flip?: boolean;
 }) {
   return (
     <div
       className={cn(
-        "group overflow-hidden rounded-none bg-muted/30 w-full min-w-0",
+        "group relative overflow-hidden rounded-none bg-muted/30 w-full min-w-0",
         "ring-1 ring-black/[0.04] dark:ring-white/[0.06]",
         "transition-all duration-300 ease-out",
         "hover:ring-black/[0.08] hover:dark:ring-white/[0.1]",
@@ -45,17 +45,17 @@ function GalleryImage({
         className
       )}
     >
-      <img
+      <Image
         src={url}
         alt=""
+        fill
         className={cn(
-          "block w-full h-full transition-transform duration-500 ease-out group-hover:scale-[1.02]",
+          "block transition-transform duration-500 ease-out group-hover:scale-[1.02]",
           useCover ? "object-cover object-center" : "h-auto object-contain",
           flip && "scale-x-[-1]"
         )}
         loading={loading}
-        fetchPriority={fetchPriority}
-        decoding="async"
+        priority={priority}
         sizes={sizes}
         draggable={false}
       />
@@ -134,8 +134,8 @@ export function HomeGallery({ variant = "home" }: HomeGalleryProps) {
           return (
             <LazyMount
               key={rowIdx}
-              eager={rowIdx < 2}
-              rootMargin="600px"
+              eager={rowIdx === 0}
+              rootMargin="250px"
               className={cn(
                 "grid gap-3 w-full items-stretch",
                 isTwoCols ? "grid-cols-2" : "grid-cols-1"
@@ -154,8 +154,8 @@ export function HomeGallery({ variant = "home" }: HomeGalleryProps) {
                   url={url}
                   className={cellAspect}
                   useCover={useCover}
-                  loading={rowIdx === 0 ? "eager" : "lazy"}
-                  fetchPriority={rowIdx === 0 ? "high" : "low"}
+                  loading={rowIdx === 0 && i === 0 ? "eager" : "lazy"}
+                  priority={rowIdx === 0 && i === 0}
                   sizes={isTwoCols ? "(max-width: 640px) 50vw, 33vw" : "100vw"}
                 />
               ))}
@@ -192,8 +192,8 @@ export function HomeGallery({ variant = "home" }: HomeGalleryProps) {
           return (
             <LazyMount
               key={i}
-              eager={i < 8}
-              rootMargin="700px"
+              eager={i < 2}
+              rootMargin="250px"
               className={cn("w-full min-w-0", aspectClass)}
               style={gridStyle}
               fallback={
@@ -206,8 +206,8 @@ export function HomeGallery({ variant = "home" }: HomeGalleryProps) {
                 url={entry.url}
                 className="h-full"
                 useCover={true}
-                loading={i < 8 ? "eager" : "lazy"}
-                fetchPriority={i < 4 ? "high" : "low"}
+                loading={i < 2 ? "eager" : "lazy"}
+                priority={i === 0}
                 flip={entry.flip}
                 sizes={
                   isWide

@@ -123,14 +123,14 @@ export function PricingCards() {
                 <CardFooter className="px-0 pb-6 mt-auto">
                   <Button
                     className="w-full min-h-[44px]"
-                    variant="outline"
+                    variant="default"
                     disabled={!!loading || !pack.priceId?.trim()}
                     onClick={() => void handlePurchase(pack.priceId)}
                   >
                     {loading === pack.priceId ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                      `Add ${pack.credits} photos`
+                      `Buy ${pack.credits} photos`
                     )}
                   </Button>
                 </CardFooter>

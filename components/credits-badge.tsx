@@ -119,7 +119,7 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
                   <CardFooter className="pt-2 mt-auto">
                     <Button
                       className="w-full"
-                      variant="outline"
+                      variant="default"
                       size="sm"
                       disabled={!!loading || !pack.priceId?.trim()}
                       onClick={() => void handlePurchase(pack.priceId)}
@@ -127,7 +127,7 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
                       {loading === pack.priceId ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
-                        `Add ${pack.credits} photos`
+                        `Buy ${pack.credits} photos`
                       )}
                     </Button>
                   </CardFooter>

@@ -1,13 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { buttonVariants } from "@/lib/button-variants";
-import { BeforeAfterSlider } from "@/components/before-after-slider";
-import { HomeGallery } from "@/components/home-gallery";
-import { PricingCards } from "@/components/pricing-cards";
+import { MarketingPricingPreview } from "@/components/marketing-pricing-preview";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 import { ArrowRight, Quote, Star } from "lucide-react";
 import { LandingFaqs } from "@/components/landing-faqs";
 import { LandingCta } from "@/components/landing-cta";
+import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
 
 /** Poner ruta (ej. /demo/hero.mp4) para usar video en vez de before/after */
 const HERO_VIDEO_SRC: string | null = null;
@@ -15,8 +14,8 @@ const HERO_VIDEO_SRC: string | null = null;
 export default function LandingPage() {
   return (
     <div className="landing-grid relative min-h-screen overflow-hidden bg-background">
-      <div className="hero-orb left-[-8rem] top-24 h-72 w-72 bg-cyan-200" />
-      <div className="hero-orb right-[-6rem] top-32 h-80 w-80 bg-amber-200" />
+      <div className="hero-orb hidden md:block left-[-8rem] top-24 h-72 w-72 bg-cyan-200" />
+      <div className="hero-orb hidden md:block right-[-6rem] top-32 h-80 w-80 bg-amber-200" />
 
       {/* 1. HERO — Hook + See the difference (before/after) + CTA */}
       <section className="relative w-full pt-14 pb-16 md:pt-20 md:pb-20 lg:pt-24 lg:pb-24">
@@ -25,7 +24,7 @@ export default function LandingPage() {
             <h1 className="text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
               Get more Turo trips.
             </h1>
-            <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">
+            <p className="mx-auto mt-6 max-w-lg text-base text-muted-foreground md:max-w-xl md:text-lg">
               Upload photos of your car from your driveway or garage. Use them to improve the SEO of your Turo listing and help you rank higher in search results.
             </p>
             <div className="mt-8 flex justify-center">
@@ -40,7 +39,7 @@ export default function LandingPage() {
             </div>
           </div>
           {/* Video o imagen en hero */}
-          <div className="max-w-4xl mx-auto">
+          <div className="hidden sm:block max-w-4xl mx-auto">
             <div className="aspect-[4/3] overflow-hidden rounded-xl border border-border shadow-2xl lg:rounded-2xl bg-muted/30">
               {HERO_VIDEO_SRC ? (
                 <video
@@ -53,11 +52,15 @@ export default function LandingPage() {
                   aria-label="Demostración de Shoturo"
                 />
               ) : (
-                <BeforeAfterSlider
-                  beforeSrc="/demo/after.png"
-                  afterSrc="/demo/before.png"
-                  beforeLabel="Photo uploaded"
-                  afterLabel="Photo improved"
+                <Image
+                  src="/demo/before.png"
+                  alt="Improved Turo-ready car photo"
+                  width={1200}
+                  height={900}
+                  priority
+                  fetchPriority="high"
+                  sizes="(min-width: 1024px) 896px, 100vw"
+                  className="h-full w-full object-cover"
                 />
               )}
             </div>
@@ -65,19 +68,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 2. PAIN — The problem (Hormozi: agitate before solution) */}
-      <section className="w-full border-y border-border bg-muted/30 py-12 md:py-16">
-        <div className="container mx-auto max-w-3xl px-4 md:px-8 text-center">
-          <h2 className="text-2xl font-bold text-foreground md:text-3xl">
-            Scheduling. Waiting. Rescheduling.
-          </h2>
-          <p className="mt-4 text-muted-foreground leading-relaxed">
-            Every new car, every scratch repair, every season—you book a photographer again. Wait days or weeks. Reschedule when life happens. Plus $150–300 per session. Shoturo: upload now, done in minutes.
-          </p>
-        </div>
-      </section>
-
-      {/* 3. TESTIMONIALS — What hosts are saying */}
+      {/* 2. TESTIMONIALS — What hosts are saying */}
       <section id="testimonials" className="relative w-full py-16 md:py-24 lg:py-28">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
@@ -127,7 +118,19 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 3b. EXAMPLES — Gallery from /home */}
+      {/* 2b. PAIN — The problem (moved below the hero fold for mobile LCP) */}
+      <section className="w-full border-y border-border bg-muted/30 py-12 md:py-16">
+        <div className="container mx-auto max-w-3xl px-4 md:px-8 text-center">
+          <h2 className="text-2xl font-bold text-foreground md:text-3xl">
+            Scheduling. Waiting. Rescheduling.
+          </h2>
+          <p className="mt-4 text-muted-foreground leading-relaxed">
+            Every new car, every scratch repair, every season-you book a photographer again. Wait days or weeks. Reschedule when life happens. Plus $150-300 per session. Shoturo: upload now, done in minutes.
+          </p>
+        </div>
+      </section>
+
+      {/* 3. EXAMPLES — Gallery from /home */}
       <section id="examples" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
@@ -135,7 +138,7 @@ export default function LandingPage() {
               See what Shoturo can do
             </h2>
           </div>
-          <HomeGallery variant="landing" />
+          <DeferredHomeGallery />
         </div>
       </section>
 
@@ -224,98 +227,49 @@ export default function LandingPage() {
                 <h3 className="font-semibold text-foreground">Rickenbacker Causeway</h3>
                 <p className="mt-2 text-sm text-muted-foreground">Bridge to Key Biscayne with Miami skyline across the bay. Day lighting.</p>
               </div>
-              <div className="aspect-[4/3] overflow-hidden">
-                <BeforeAfterSlider
-                  beforeSrc="/locations/rickenbacker-original.png"
-                  afterSrc="/locations/rickenbacker-improved.png"
-                  beforeLabel="Original"
-                  afterLabel="Improved"
-                />
-              </div>
+              <Image src="/locations/rickenbacker-improved.png" alt="Rickenbacker Causeway background example" width={1200} height={900} className="w-full h-auto object-cover" sizes="(min-width: 1024px) 960px, 100vw" />
             </article>
             <article className="rounded-xl border border-border bg-card overflow-hidden">
               <div className="p-6 pb-4 border-b border-border">
                 <h3 className="font-semibold text-foreground">MacArthur Causeway</h3>
                 <p className="mt-2 text-sm text-muted-foreground">Bridge across Biscayne Bay. Miami skyline, turquoise water, boats. Day lighting.</p>
               </div>
-              <div className="aspect-[4/3] overflow-hidden">
-                <BeforeAfterSlider
-                  beforeSrc="/locations/macarthur-causeway-original.png"
-                  afterSrc="/locations/macarthur-causeway-improved.png"
-                  beforeLabel="Original"
-                  afterLabel="Improved"
-                />
-              </div>
+              <Image src="/locations/macarthur-causeway-improved.png" alt="MacArthur Causeway background example" width={1200} height={900} className="w-full h-auto object-cover" sizes="(min-width: 1024px) 960px, 100vw" />
             </article>
             <article className="rounded-xl border border-border bg-card overflow-hidden">
               <div className="p-6 pb-4 border-b border-border">
                 <h3 className="font-semibold text-foreground">Key Biscayne</h3>
                 <p className="mt-2 text-sm text-muted-foreground">Island park. Palm trees, turquoise ocean, tropical beachfront. Day lighting.</p>
               </div>
-              <div className="aspect-[4/3] overflow-hidden">
-                <BeforeAfterSlider
-                  beforeSrc="/locations/key-biscayne-original.png"
-                  afterSrc="/locations/key-biscayne-improved.png"
-                  beforeLabel="Original"
-                  afterLabel="Improved"
-                />
-              </div>
+              <Image src="/locations/key-biscayne-improved.png" alt="Key Biscayne background example" width={1200} height={900} className="w-full h-auto object-cover" sizes="(min-width: 1024px) 960px, 100vw" />
             </article>
             <article className="rounded-xl border border-border bg-card overflow-hidden">
               <div className="p-6 pb-4 border-b border-border">
                 <h3 className="font-semibold text-foreground">Old Cutler Road</h3>
                 <p className="mt-2 text-sm text-muted-foreground">Coral Gables. Scenic tree-lined road with iconic banyan canopy. Day lighting.</p>
               </div>
-              <div className="aspect-[4/3] overflow-hidden">
-                <BeforeAfterSlider
-                  beforeSrc="/locations/old-cutler-original.png"
-                  afterSrc="/locations/old-cutler-improved.png"
-                  beforeLabel="Original"
-                  afterLabel="Improved"
-                />
-              </div>
+              <Image src="/locations/old-cutler-improved.png" alt="Old Cutler Road background example" width={1200} height={900} className="w-full h-auto object-cover" sizes="(min-width: 1024px) 960px, 100vw" />
             </article>
             <article className="rounded-xl border border-border bg-card overflow-hidden">
               <div className="p-6 pb-4 border-b border-border">
                 <h3 className="font-semibold text-foreground">Miami Beach</h3>
                 <p className="mt-2 text-sm text-muted-foreground">Ocean, palms, iconic beachfront. Sunset lighting.</p>
               </div>
-              <div className="aspect-[4/3] overflow-hidden">
-                <BeforeAfterSlider
-                  beforeSrc="/locations/miami-beach-original.png"
-                  afterSrc="/locations/miami-beach-improved.png"
-                  beforeLabel="Original"
-                  afterLabel="Improved"
-                />
-              </div>
+              <Image src="/locations/miami-beach-improved.png" alt="Miami Beach background example" width={1200} height={900} className="w-full h-auto object-cover" sizes="(min-width: 1024px) 960px, 100vw" />
             </article>
             <article className="rounded-xl border border-border bg-card overflow-hidden">
               <div className="p-6 pb-4 border-b border-border">
                 <h3 className="font-semibold text-foreground">Wynwood</h3>
                 <p className="mt-2 text-sm text-muted-foreground">Arts district. Colorful street art murals, cobblestone streets. Day lighting.</p>
               </div>
-              <div className="aspect-[4/3] overflow-hidden">
-                <BeforeAfterSlider
-                  beforeSrc="/locations/wynwood-original.png"
-                  afterSrc="/locations/wynwood-improved.png"
-                  beforeLabel="Original"
-                  afterLabel="Improved"
-                />
-              </div>
+              <Image src="/locations/wynwood-improved.png" alt="Wynwood background example" width={1200} height={900} className="w-full h-auto object-cover" sizes="(min-width: 1024px) 960px, 100vw" />
             </article>
             <article className="rounded-xl border border-border bg-card overflow-hidden">
               <div className="p-6 pb-4 border-b border-border">
                 <h3 className="font-semibold text-foreground">Design District</h3>
                 <p className="mt-2 text-sm text-muted-foreground">Miami. Modern architecture, luxury retail. Cloudy lighting.</p>
               </div>
-              <div className="aspect-[4/3] overflow-hidden">
-                <BeforeAfterSlider
-                  beforeSrc="/locations/design-district-original.png"
-                  afterSrc="/locations/design-district-improved.png"
-                  beforeLabel="Original"
-                  afterLabel="Improved"
-                />
-              </div>
+              <Image src="/locations/design-district-improved.png" alt="Design District background example" width={1200} height={900} className="w-full h-auto object-cover" sizes="(min-width: 1024px) 960px, 100vw" />
             </article>
           </div>
           <p className="mt-8 text-center text-sm text-muted-foreground">
@@ -334,7 +288,7 @@ export default function LandingPage() {
             </h2>
             <p className="mt-4 text-muted-foreground">No subscription. No recurring charges.</p>
           </div>
-          <PricingCards />
+          <MarketingPricingPreview />
           <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">
             One extra booking per year pays for your package. Better photos drive more rentals and higher daily rates.
           </p>

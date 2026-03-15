@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
-import { ClerkProvider } from "@clerk/nextjs";
-import { ThemeProvider } from "@/components/theme-provider";
-import { Toaster } from "@/components/ui/sonner";
+import { Inter } from "next/font/google";
 import { SkipLink } from "@/components/skip-link";
 import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Shoturo - Professional car photos for Turo without a photographer",
@@ -20,33 +24,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={inter.variable}>
       <head>
         <meta name="google-site-verification" content="ZDh1JUwgcIsCFWAIKdRvb6QoUxxRJtouoMWGnWweBXw" />
         <link rel="icon" href="/icon.png?v=3" type="image/png" />
-        <link
-          href="https://api.fontshare.com/css?f[]=general-sans@400,500,600,700&display=swap"
-          rel="stylesheet"
-        />
       </head>
-      <body
-        className="antialiased"
-        suppressHydrationWarning
-      >
-        <ClerkProvider signInForceRedirectUrl="/home" signUpForceRedirectUrl="/pricing">
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="light"
-            forcedTheme="light"
-            enableSystem={false}
-            disableTransitionOnChange
-          >
-            <div id="portal-root" />
-            <SkipLink />
-            {children}
-            <Toaster />
-          </ThemeProvider>
-        </ClerkProvider>
+      <body className="antialiased">
+        <div id="portal-root" />
+        <SkipLink />
+        {children}
       </body>
     </html>
   );

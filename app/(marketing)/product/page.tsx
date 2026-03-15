@@ -1,19 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BeforeAfterSlider } from "@/components/before-after-slider";
-import { HomeGallery } from "@/components/home-gallery";
 import { buttonVariants } from "@/lib/button-variants";
 import { ProductFaqs } from "@/components/product-faqs";
 import { LandingCta } from "@/components/landing-cta";
+import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
 
 const LOCATION_EXAMPLES = [
-  { name: "Rickenbacker Causeway", desc: "Bridge to Key Biscayne with Miami skyline across the bay. Day lighting.", before: "/locations/rickenbacker-original.png", after: "/locations/rickenbacker-improved.png" },
-  { name: "MacArthur Causeway", desc: "Bridge across Biscayne Bay. Miami skyline, turquoise water, boats. Day lighting.", before: "/locations/macarthur-causeway-original.png", after: "/locations/macarthur-causeway-improved.png" },
-  { name: "Key Biscayne", desc: "Island park. Palm trees, turquoise ocean, tropical beachfront. Day lighting.", before: "/locations/key-biscayne-original.png", after: "/locations/key-biscayne-improved.png" },
-  { name: "Old Cutler Road", desc: "Coral Gables. Scenic tree-lined road with iconic banyan canopy. Day lighting.", before: "/locations/old-cutler-original.png", after: "/locations/old-cutler-improved.png" },
-  { name: "Miami Beach", desc: "Ocean, palms, iconic beachfront. Sunset lighting.", before: "/locations/miami-beach-original.png", after: "/locations/miami-beach-improved.png" },
-  { name: "Wynwood", desc: "Arts district. Colorful street art murals, cobblestone streets. Day lighting.", before: "/locations/wynwood-original.png", after: "/locations/wynwood-improved.png" },
-  { name: "Design District", desc: "Miami. Modern architecture, luxury retail. Cloudy lighting.", before: "/locations/design-district-original.png", after: "/locations/design-district-improved.png" },
+  { name: "Rickenbacker Causeway", desc: "Bridge to Key Biscayne with Miami skyline across the bay. Day lighting.", after: "/locations/rickenbacker-improved.png" },
+  { name: "MacArthur Causeway", desc: "Bridge across Biscayne Bay. Miami skyline, turquoise water, boats. Day lighting.", after: "/locations/macarthur-causeway-improved.png" },
+  { name: "Key Biscayne", desc: "Island park. Palm trees, turquoise ocean, tropical beachfront. Day lighting.", after: "/locations/key-biscayne-improved.png" },
+  { name: "Old Cutler Road", desc: "Coral Gables. Scenic tree-lined road with iconic banyan canopy. Day lighting.", after: "/locations/old-cutler-improved.png" },
+  { name: "Miami Beach", desc: "Ocean, palms, iconic beachfront. Sunset lighting.", after: "/locations/miami-beach-improved.png" },
+  { name: "Wynwood", desc: "Arts district. Colorful street art murals, cobblestone streets. Day lighting.", after: "/locations/wynwood-improved.png" },
+  { name: "Design District", desc: "Miami. Modern architecture, luxury retail. Cloudy lighting.", after: "/locations/design-district-improved.png" },
 ];
 
 const WHAT_YOU_GET = [
@@ -37,7 +36,7 @@ export default function ProductPage() {
               See what Shoturo can do
             </h1>
           </div>
-          <HomeGallery variant="landing" />
+          <DeferredHomeGallery />
         </div>
       </section>
 
@@ -99,14 +98,14 @@ export default function ProductPage() {
                   <h3 className="font-semibold text-foreground">{loc.name}</h3>
                   <p className="mt-2 text-sm text-muted-foreground">{loc.desc}</p>
                 </div>
-                <div className="aspect-[4/3] overflow-hidden">
-                  <BeforeAfterSlider
-                    beforeSrc={loc.before}
-                    afterSrc={loc.after}
-                    beforeLabel="Original"
-                    afterLabel="Improved"
-                  />
-                </div>
+                <Image
+                  src={loc.after}
+                  alt={`${loc.name} background example`}
+                  width={1200}
+                  height={900}
+                  className="w-full h-auto object-cover"
+                  sizes="(min-width: 1024px) 960px, 100vw"
+                />
               </article>
             ))}
           </div>

@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   images: {
     localPatterns: [
       { pathname: "/logotipo.png" },
+      { pathname: "/icon.png" },
+      { pathname: "/demo/**" },
+      { pathname: "/gallery/**" },
+      { pathname: "/locations/**" },
       { pathname: "/testimonials/**" },
       { pathname: "/what-you-get/**" },
     ],
