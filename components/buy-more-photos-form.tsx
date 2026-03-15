@@ -70,6 +70,8 @@ export function BuyMorePhotosForm({
     }
   }
 
+  const isValid = parsedQuantity !== null && isValidCustomCredits(parsedQuantity);
+
   return (
     <div className="space-y-4">
       <div className="space-y-1">
@@ -79,46 +81,40 @@ export function BuyMorePhotosForm({
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-        <div className="space-y-2">
-          <label htmlFor="custom-photo-quantity" className="text-sm font-medium text-foreground">
-            Number of photos
-          </label>
-          <Input
-            id="custom-photo-quantity"
-            type="number"
-            min={MIN_CUSTOM_CREDITS}
-            max={MAX_CUSTOM_CREDITS}
-            step={1}
-            inputMode="numeric"
-            value={quantity}
-            onChange={(event) => setQuantity(event.target.value)}
-            placeholder={`${MIN_CUSTOM_CREDITS}`}
-            className="h-11"
-            aria-invalid={error ? "true" : "false"}
-          />
-          <p className="text-xs text-muted-foreground">
-            Min {MIN_CUSTOM_CREDITS}. Max {MAX_CUSTOM_CREDITS}. ${(
-              CUSTOM_CREDIT_PRICE_PER_PHOTO_CENTS / 100
-            ).toFixed(2)} per photo.
-          </p>
+      <div className="space-y-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+          <div className="flex-1 min-w-0">
+            <label htmlFor="custom-photo-quantity" className="text-sm font-medium text-foreground">
+              Number of photos
+            </label>
+            <Input
+              id="custom-photo-quantity"
+              type="number"
+              min={MIN_CUSTOM_CREDITS}
+              max={MAX_CUSTOM_CREDITS}
+              step={1}
+              inputMode="numeric"
+              value={quantity}
+              onChange={(event) => setQuantity(event.target.value)}
+              placeholder={`${MIN_CUSTOM_CREDITS}`}
+              className="mt-1.5 h-11"
+              aria-invalid={error ? "true" : "false"}
+            />
+          </div>
+          {isValid && (
+            <div className="text-lg font-semibold text-foreground sm:self-end sm:pb-1">
+              ${totalPrice.toFixed(2)}
+            </div>
+          )}
         </div>
 
         <Button
-          className={compact ? "min-h-[44px] w-full sm:w-auto px-6" : "min-h-[44px] w-full sm:w-auto px-8"}
+          className="w-full min-h-[44px]"
           onClick={() => void handleCheckout()}
           disabled={loading}
         >
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : buttonLabel}
         </Button>
-      </div>
-
-      <div className="rounded-xl border border-border bg-muted/30 px-4 py-3">
-        <p className="text-sm font-medium text-foreground">
-          {parsedQuantity !== null && isValidCustomCredits(parsedQuantity)
-            ? `${parsedQuantity} photos for $${totalPrice.toFixed(2)}`
-            : "Enter a valid quantity to see your total"}
-        </p>
       </div>
 
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
