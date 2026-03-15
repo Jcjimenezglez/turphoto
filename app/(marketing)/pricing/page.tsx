@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { Shield } from "lucide-react";
 import { PricingCards } from "@/components/pricing-cards";
 import { PricingFaqs } from "@/components/pricing-faqs";
-import { LandingCta } from "@/components/landing-cta";
 
 export default function PricingPage() {
   const router = useRouter();
@@ -43,10 +42,10 @@ export default function PricingPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8 md:py-20 lg:max-w-7xl lg:py-24">
       <div className="mx-auto max-w-3xl text-center">
         <h1 className="text-3xl font-bold tracking-tight md:text-5xl lg:text-6xl">
-          Simple pricing. No surprises.
+          Pro photos for your Turo fleet
         </h1>
         <p className="mt-4 text-muted-foreground md:text-lg lg:text-xl">
-          Photographers charge $150–300/session. Get pro-quality photos from $29.99.
+          Skip the photographer. One-time plans from $29.99—no subscription, no scheduling, no $150–300 per session.
         </p>
         <div className="mt-8 inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-muted/50 px-5 py-3 text-sm md:text-base">
           <Shield className="h-4 w-4 text-emerald-500 shrink-0" />
@@ -62,7 +61,6 @@ export default function PricingPage() {
       </p>
 
       <PricingFaqs />
-      <LandingCta />
     </div>
   );
 }

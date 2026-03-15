@@ -65,7 +65,7 @@ export function Header() {
                 href="/home"
                 className={buttonVariants({ variant: "default", size: "sm" })}
               >
-                Dashboard
+                Home
               </Link>
             )}
             <UserMenu avatarClassName="h-9 w-9" />

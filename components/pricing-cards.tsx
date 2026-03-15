@@ -124,7 +124,7 @@ export function PricingCards() {
                     return;
                   }
                   if (hasToolAccess) {
-                    router.push("/");
+                    router.push("/home");
                     return;
                   }
                   void handlePurchase(plan.publicPriceId);
@@ -133,11 +133,11 @@ export function PricingCards() {
                 {!isSignedIn ? (
                   "Get started"
                 ) : hasToolAccess ? (
-                  "Go to homepage"
+                  "Go to Home"
                 ) : loading === plan.publicPriceId ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  `Get ${plan.credits} credits`
+                  `Get ${plan.name}`
                 )}
               </Button>
             </CardFooter>
