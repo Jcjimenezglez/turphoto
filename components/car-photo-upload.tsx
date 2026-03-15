@@ -2185,8 +2185,17 @@ export function CarPhotoUpload({
         )}
 
         {view === "home" ? (
-          <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide px-3 py-4 sm:px-4 sm:py-6">
-            <HomeGallery />
+          <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide">
+            <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+              <div className="container mx-auto max-w-6xl px-4 md:px-8">
+                <div className="mx-auto max-w-2xl text-center mb-12">
+                  <h2 className="text-2xl font-bold text-foreground md:text-4xl">
+                    See what Shoturo can do
+                  </h2>
+                </div>
+                <HomeGallery variant="landing" />
+              </div>
+            </section>
           </div>
         ) : view === "edition" && createOnly && photos.length === 0 ? (
           <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-6 px-4 py-12">
