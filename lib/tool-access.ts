@@ -48,9 +48,8 @@ export async function getToolAccessForClerkUser(clerkUserId: string): Promise<To
   const credits = userRecord.credits ?? 0;
   const subscriptionStatus = subscription?.status ?? null;
 
-  // En localhost: permite acceder al tool sin suscripción (añade DEV_TOOL_BYPASS=true en .env.local)
-  const devBypass =
-    process.env.NODE_ENV === "development" && process.env.DEV_TOOL_BYPASS === "true";
+  // Solo tiene acceso con créditos > 0 o suscripción activa. Sin créditos no puede usar Improve photos.
+  const hasAccess = hasToolEntitlement(subscriptionStatus, credits);
 
   return {
     clerkUserId,
@@ -59,7 +58,7 @@ export async function getToolAccessForClerkUser(clerkUserId: string): Promise<To
     plan: userRecord.plan ?? null,
     subscriptionStatus,
     currentPeriodEnd: subscription?.current_period_end ?? null,
-    hasAccess: devBypass || hasToolEntitlement(subscriptionStatus, credits),
+    hasAccess,
   };
 }
 
