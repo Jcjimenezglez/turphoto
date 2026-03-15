@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { buttonVariants } from "@/lib/button-variants";
@@ -12,6 +13,12 @@ import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
 /** Poner ruta (ej. /demo/hero.mp4) para usar video en vez de before/after */
 const HERO_VIDEO_SRC: string | null = null;
 
+export const metadata: Metadata = {
+  title: "Shoturo — AI Car Photo Editor. Professional Car Photos in Minutes.",
+  description:
+    "Upload your car photo and get professional-quality results in under 2 minutes. AI background replacement and lighting enhancement for Turo hosts, car sellers, and dealerships.",
+};
+
 export default function LandingPage() {
   return (
     <div className="landing-grid relative min-h-screen overflow-hidden bg-background">
@@ -23,10 +30,10 @@ export default function LandingPage() {
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="text-center mb-8 lg:mb-10">
             <h1 className="text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              Get more Turo trips.
+              Fire your car photographer.
             </h1>
             <p className="mx-auto mt-6 max-w-lg text-base text-muted-foreground md:max-w-xl md:text-lg">
-              Upload photos of your car from your driveway or garage. Use them to improve the SEO of your Turo listing and help you rank higher in search results.
+              Upload any car photo. Get professional shots with perfect lighting and clean backgrounds - in under 2 minutes. No photographer. No equipment. No reshoots.
             </p>
             <div className="mt-8 flex justify-center">
               <Link
@@ -76,10 +83,10 @@ export default function LandingPage() {
               {[1, 2, 3, 4, 5].map((i) => (
                 <Star key={i} className="h-5 w-5 fill-amber-400 text-amber-400" aria-hidden />
               ))}
-              <span className="ml-2 text-sm font-medium text-muted-foreground">{TESTIMONIAL_RATING} — Trusted by Turo hosts</span>
+              <span className="ml-2 text-sm font-medium text-muted-foreground">{TESTIMONIAL_RATING} — Trusted by Turo hosts and car owners</span>
             </div>
             <h2 className="text-2xl font-bold text-foreground md:text-4xl">
-              What hosts are saying
+              What car owners are saying
             </h2>
           </div>
           <div className="grid gap-6 md:grid-cols-2">
@@ -203,7 +210,7 @@ export default function LandingPage() {
             <article className="rounded-xl border border-border bg-card overflow-hidden">
               <div className="p-6 pb-4 border-b border-border">
                 <h3 className="font-semibold text-foreground">Improved</h3>
-                <p className="mt-2 text-sm text-muted-foreground">Pro background, better lighting. Ready for your Turo listing.</p>
+                <p className="mt-2 text-sm text-muted-foreground">Pro background, better lighting. Ready for your listing, sale, or inventory.</p>
               </div>
               <Image src="/what-you-get/improved-mobile.png" alt="Improved photo" width={800} height={600} className="w-full h-auto object-cover block md:hidden" />
               <Image src="/what-you-get/improved.png" alt="Improved photo" width={800} height={600} className="w-full h-auto object-cover hidden md:block" />
@@ -218,7 +225,7 @@ export default function LandingPage() {
           <div className="mx-auto max-w-2xl text-center mb-12">
             <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Location examples</p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              Miami backgrounds for your car
+              Professional backgrounds for your car
             </h2>
           </div>
           <div className="grid gap-8 grid-cols-1">
@@ -322,7 +329,7 @@ export default function LandingPage() {
             </article>
           </div>
           <p className="mt-8 text-center text-sm text-muted-foreground">
-            33 locations and counting. More coming soon.
+            33 locations across Miami and beyond. More cities coming soon.
           </p>
         </div>
       </section>

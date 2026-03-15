@@ -4,12 +4,12 @@ const FAQ_ITEMS = [
   {
     question: "How does Shoturo work?",
     answer:
-      "Upload your car photos from your driveway or garage. Choose a background and lighting. Shoturo uses AI to replace the background and enhance the image to professional quality. Export in Turo-ready format and upload directly to your listing.",
+      "Shoturo is an AI car photo editor built for fast automotive photography results. Upload your car photo from your driveway or garage, choose a look, and Shoturo handles car background replacement and lighting enhancement automatically. You get polished images in minutes, ready to export and use. Works for Turo listings, private car sales, and dealership inventory.",
   },
   {
     question: "Do I need a photographer?",
     answer:
-      "No. Shoturo replaces the need for a professional photographer. You can shoot your car with a phone in your driveway and get professional-quality photos with Miami or other location backgrounds.",
+      "No. Our AI car photo editor helps you skip the cost and delay of a traditional photo shoot. You can take a photo with your phone and get results that look like professional automotive photography without hiring a photographer or setting up extra equipment.",
   },
   {
     question: "Will renters notice the background was changed?",
@@ -24,7 +24,7 @@ const FAQ_ITEMS = [
   {
     question: "Does it work with any car?",
     answer:
-      "Yes. Sedans, SUVs, sports cars, trucks—any vehicle. The AI preserves your car's exact make, model, color, and details. Custom wheels, wraps, and accessories stay intact.",
+      "Yes. Sedans, SUVs, sports cars, trucks - any vehicle. Our AI car background replacement preserves your car's make, model, color, and details while improving the scene behind it. Custom wheels, wraps, and accessories stay intact.",
   },
   {
     question: "How long does each photo take?",
@@ -44,7 +44,12 @@ const FAQ_ITEMS = [
   {
     question: "Do better photos actually get more rentals?",
     answer:
-      "Yes. Listings with pro-quality photos get more views, higher conversion, and often command better daily rates. One extra trip per year typically covers the cost of your package.",
+      "Yes. Professional car photos and well-edited car photos usually get more attention, build trust faster, and improve conversion on listing platforms. One extra trip per year can often cover the cost of your package.",
+  },
+  {
+    question: "Can I use Shoturo for selling my car?",
+    answer:
+      "Yes. Shoturo helps you create professional car listing photos with a car photo editor for private sales, so your vehicle looks polished on Facebook Marketplace, CarGurus, and similar sites. Better photos help cars sell faster and can support a stronger asking price.",
   },
   {
     question: "What if I'm not happy with the result?",

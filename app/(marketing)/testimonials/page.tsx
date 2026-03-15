@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
@@ -5,6 +6,10 @@ import { Quote, Star } from "lucide-react";
 import { buttonVariants } from "@/lib/button-variants";
 import { TestimonialsFaqs } from "@/components/testimonials-faqs";
 import { LandingCta } from "@/components/landing-cta";
+
+export const metadata: Metadata = {
+  title: "Shoturo Reviews — What Car Owners Are Saying",
+};
 
 export default function TestimonialsPage() {
   return (
@@ -17,11 +22,11 @@ export default function TestimonialsPage() {
                 <Star key={i} className="h-5 w-5 fill-amber-400 text-amber-400" aria-hidden />
               ))}
               <span className="ml-2 text-sm font-medium text-muted-foreground">
-                {TESTIMONIAL_RATING} — Trusted by Turo hosts
+                {TESTIMONIAL_RATING} — Trusted by Turo hosts and car owners
               </span>
             </div>
             <h1 className="text-3xl font-bold text-foreground md:text-4xl">
-              What hosts are saying
+              What car owners are saying
             </h1>
             <div className="mt-6">
               <Link

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { buttonVariants } from "@/lib/button-variants";
@@ -22,8 +23,14 @@ const WHAT_YOU_GET = [
   { title: "Export", desc: "Turo-ready format in one click. Download or share.", img: "/what-you-get/export.png", imgMobile: "/what-you-get/export-mobile.png", alt: "Turo-ready export" },
   { title: "Compare", desc: "Slide between original and improved to see the transformation.", img: "/what-you-get/compare-view.png", imgMobile: "/what-you-get/compare-view-mobile.png", alt: "Compare original vs improved" },
   { title: "Original", desc: "Your photo as shot—driveway, garage, or anywhere.", img: "/what-you-get/original.png", imgMobile: "/what-you-get/original-mobile.png", alt: "Original photo" },
-  { title: "Improved", desc: "Pro background, better lighting. Ready for your Turo listing.", img: "/what-you-get/improved.png", imgMobile: "/what-you-get/improved-mobile.png", alt: "Improved photo" },
+  { title: "Improved", desc: "Pro background, better lighting. Ready for your listing, sale, or inventory.", img: "/what-you-get/improved.png", imgMobile: "/what-you-get/improved-mobile.png", alt: "Improved photo" },
 ];
+
+export const metadata: Metadata = {
+  title: "Shoturo — AI Car Photo Editor. See How It Works.",
+  description:
+    "See how Shoturo replaces car photo backgrounds and enhances lighting with AI. Professional automotive photography results in minutes. No photographer needed.",
+};
 
 export default function ProductPage() {
   return (
@@ -33,7 +40,7 @@ export default function ProductPage() {
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
             <h1 className="text-3xl font-bold text-foreground md:text-4xl">
-              See what Shoturo can do
+              See what Shoturo can do for your car photos
             </h1>
           </div>
           <DeferredHomeGallery />
@@ -79,7 +86,7 @@ export default function ProductPage() {
           <div className="mx-auto max-w-2xl text-center mb-12">
             <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Location examples</p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              Miami backgrounds for your car
+              Professional backgrounds for your car
             </h2>
             <div className="mt-6">
               <Link
@@ -110,7 +117,7 @@ export default function ProductPage() {
             ))}
           </div>
           <p className="mt-8 text-center text-sm text-muted-foreground">
-            33 locations and counting. More coming soon.
+            33 locations across Miami and beyond. More cities coming soon.
           </p>
         </div>
       </section>

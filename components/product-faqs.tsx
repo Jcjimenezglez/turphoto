@@ -4,12 +4,12 @@ const PRODUCT_FAQ_ITEMS = [
   {
     question: "How does Shoturo work?",
     answer:
-      "Upload your car photos from your driveway or garage. Choose a background and lighting. Shoturo uses AI to replace the background and enhance the image to professional quality. Export in Turo-ready format and upload directly to your listing.",
+      "Shoturo is an AI car photo editor that turns a simple driveway shot into a polished listing image. Upload your car photo, choose a background and lighting style, and Shoturo handles car background replacement and enhancement automatically. Export the finished image in minutes.",
   },
   {
     question: "Do I need a photographer or equipment?",
     answer:
-      "No. Shoturo replaces the need for a professional photographer. You can shoot your car with a phone in your driveway and get professional-quality photos with Miami or other location backgrounds.",
+      "No. Shoturo gives you results that look like professional automotive photography without booking a photographer or buying gear. Simple car photo editing starts with a phone photo, and the AI handles the rest.",
   },
   {
     question: "What locations and lighting can I choose?",
@@ -29,7 +29,7 @@ const PRODUCT_FAQ_ITEMS = [
   {
     question: "Does it work with any car?",
     answer:
-      "Yes. Sedans, SUVs, sports cars, trucks—any vehicle. The AI preserves your car's exact make, model, color, and details. Custom wheels, wraps, and accessories stay intact.",
+      "Yes. This automotive photo editor works with sedans, SUVs, sports cars, trucks, and more. Our vehicle photo editing keeps your car's make, model, color, and custom details intact while improving the presentation around it.",
   },
   {
     question: "How long does each photo take?",
@@ -44,7 +44,7 @@ const PRODUCT_FAQ_ITEMS = [
   {
     question: "What's the export format?",
     answer:
-      "Turo-ready format in one click. Download or share. Images are 4K, no watermark, and ready to upload directly to your listing.",
+      "Export is ready in one click for listings, sales pages, or inventory uploads. Your files are delivered as professional car photos in 4K car photography quality, with no watermark, so they are ready to share or publish right away.",
   },
   {
     question: "What if I'm not happy with the result?",
