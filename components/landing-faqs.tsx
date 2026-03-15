@@ -44,7 +44,7 @@ const FAQ_ITEMS = [
   {
     question: "Do better photos actually get more rentals?",
     answer:
-      "Yes. Listings with pro-quality photos get more views, higher conversion, and often command better daily rates. One extra trip per year typically covers the cost of your photo package.",
+      "Yes. Listings with pro-quality photos get more views, higher conversion, and often command better daily rates. One extra trip per year typically covers the cost of your package.",
   },
   {
     question: "What if I'm not happy with the result?",

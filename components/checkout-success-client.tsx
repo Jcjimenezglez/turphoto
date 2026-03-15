@@ -81,7 +81,7 @@ export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
                 <span>{state.email}</span>
               </div>
               <p className="mt-2 text-sm text-muted-foreground">
-                Use this one-time secure link to enter the tool and start editing photos.
+                Use this secure link to enter the tool and start editing photos.
               </p>
             </div>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">

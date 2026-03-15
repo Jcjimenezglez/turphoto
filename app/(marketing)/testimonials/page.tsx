@@ -1,0 +1,78 @@
+import Image from "next/image";
+import Link from "next/link";
+import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
+import { Quote, Star } from "lucide-react";
+import { buttonVariants } from "@/lib/button-variants";
+import { TestimonialsFaqs } from "@/components/testimonials-faqs";
+import { LandingCta } from "@/components/landing-cta";
+
+export default function TestimonialsPage() {
+  return (
+    <div className="min-h-screen bg-background">
+      <section className="relative w-full pt-24 pb-16 md:pt-28 md:pb-20 lg:pt-32 lg:pb-24">
+        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+          <div className="mx-auto max-w-2xl text-center mb-12">
+            <div className="inline-flex items-center gap-1 mb-4">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <Star key={i} className="h-5 w-5 fill-amber-400 text-amber-400" aria-hidden />
+              ))}
+              <span className="ml-2 text-sm font-medium text-muted-foreground">
+                {TESTIMONIAL_RATING} — Trusted by Turo hosts
+              </span>
+            </div>
+            <h1 className="text-3xl font-bold text-foreground md:text-4xl">
+              What hosts are saying
+            </h1>
+            <div className="mt-6">
+              <Link
+                href="/pricing"
+                className={buttonVariants({ size: "lg" })}
+                aria-label="Choose a package"
+              >
+                Choose a package
+              </Link>
+            </div>
+          </div>
+          <div className="grid gap-6 md:grid-cols-2">
+            {TESTIMONIALS.map((t, i) => (
+              <blockquote
+                key={i}
+                className="rounded-2xl border border-border bg-card p-6 md:p-8"
+              >
+                <Quote className="h-8 w-8 text-muted-foreground/40 mb-4" />
+                <p className="italic text-foreground leading-relaxed">
+                  &ldquo;{t.quote}&rdquo;
+                </p>
+                <footer className="mt-4 flex items-center gap-3">
+                  <Image
+                    src={t.avatar}
+                    alt=""
+                    width={40}
+                    height={40}
+                    className="h-10 w-10 rounded-full object-cover"
+                  />
+                  <div>
+                    <cite className="not-italic">
+                      <Link
+                        href={t.turoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-foreground hover:underline"
+                      >
+                        {t.name}
+                      </Link>
+                    </cite>
+                    <span className="text-muted-foreground"> — {t.role}</span>
+                  </div>
+                </footer>
+              </blockquote>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <TestimonialsFaqs />
+      <LandingCta />
+    </div>
+  );
+}

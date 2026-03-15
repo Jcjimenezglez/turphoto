@@ -17,21 +17,39 @@ export function Footer() {
               />
             </Link>
             <p className="max-w-xs text-sm text-muted-foreground">
-              Pro car photos for Turo. Upload from your driveway, enhance with AI, export listing-ready—no photographer needed.
+              Professional car photos for your Turo listing. Upload from your driveway, enhance with AI, export Turo-ready. No photographer, no equipment, no reshoots.
             </p>
           </div>
           <nav className="flex flex-col gap-2" aria-label="Footer navigation">
             <Link
+              href="/product"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Product
+            </Link>
+            <Link
+              href="/testimonials"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Testimonials
+            </Link>
+            <Link
               href="/pricing"
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              Pricing
+              Packages
             </Link>
             <Link
-              href="/sign-up"
+              href="/privacy"
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              Get started
+              Privacy
+            </Link>
+            <Link
+              href="/terms"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Terms
             </Link>
           </nav>
         </div>

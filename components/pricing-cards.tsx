@@ -110,12 +110,11 @@ export function PricingCards() {
         {creditPacksAvailable && (
           <div className="grid w-full gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {creditPacks.map((pack) => (
-              <Card key={pack.key} className="flex h-full px-2">
+              <Card key={pack.key} className="flex h-full px-4">
                 <CardHeader className="pt-6 pb-4 px-0 flex-1">
                   <CardTitle>{pack.credits} more photos</CardTitle>
                   <CardDescription className="border-b border-border pb-2 space-y-0">
                     <span className="block text-2xl font-bold text-foreground">${pack.price}</span>
-                    <span className="block text-sm text-muted-foreground">one-time</span>
                     <span className="block text-sm text-muted-foreground mt-1">
                       Add more edits without creating a new account.
                     </span>
@@ -141,7 +140,7 @@ export function PricingCards() {
         )}
         {!creditPacksAvailable && (
           <p className="text-center text-sm text-muted-foreground">
-            Add-on photo packages can be purchased from the app.
+            Add-on packages can be purchased from the app.
           </p>
         )}
       </div>
@@ -152,7 +151,7 @@ export function PricingCards() {
   if (!plansAvailable) {
     return (
       <div className="py-12 text-center">
-        <p className="text-muted-foreground">Loading photo packages...</p>
+        <p className="text-muted-foreground">Loading packages...</p>
       </div>
     );
   }
@@ -169,14 +168,13 @@ export function PricingCards() {
           <Card
             className={cn(
               plan.featured ? "border-primary ring-2 ring-primary/20" : "",
-              "flex h-full px-2"
+              "flex h-full px-4"
             )}
           >
             <CardHeader className="pt-6 pb-4 px-0 flex-1">
               <CardTitle>{plan.name}</CardTitle>
               <CardDescription className="border-b border-border pb-2 space-y-0">
                 <span className="block text-2xl font-bold text-foreground">${plan.price}</span>
-                <span className="block text-sm text-muted-foreground">one-time</span>
                 <span className="block text-sm text-muted-foreground mt-1">{plan.description}</span>
               </CardDescription>
               <ul className="mt-2 space-y-2 text-sm text-muted-foreground">
@@ -228,7 +226,7 @@ export function PricingCards() {
                 {loading === plan.priceId ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  `Choose ${plan.name}`
+                  `Buy ${plan.name} package`
                 )}
               </Button>
             </CardFooter>

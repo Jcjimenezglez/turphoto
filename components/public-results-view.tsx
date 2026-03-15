@@ -89,10 +89,10 @@ export function PublicResultsView({ set }: { set: PhotoSet }) {
       />
       <div className="flex-shrink-0 pt-4 border-t border-border">
         <Link
-          href="/sign-up"
+          href="/pricing"
           className="block w-full text-center rounded-[12px] border border-border bg-muted/50 px-8 py-4 text-sm font-medium hover:bg-muted transition-colors"
         >
-          Sign up to create your own enhanced car photos
+          Choose a package to create your own enhanced car photos
         </Link>
       </div>
     </div>

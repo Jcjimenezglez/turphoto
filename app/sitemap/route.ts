@@ -5,6 +5,10 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 const PAGES = [
   { path: "", priority: "1.0", changefreq: "weekly" },
   { path: "pricing", priority: "0.9", changefreq: "weekly" },
+  { path: "product", priority: "0.9", changefreq: "weekly" },
+  { path: "testimonials", priority: "0.9", changefreq: "weekly" },
+  { path: "privacy", priority: "0.3", changefreq: "monthly" },
+  { path: "terms", priority: "0.3", changefreq: "monthly" },
   { path: "sign-in", priority: "0.5", changefreq: "monthly" },
   { path: "sign-up", priority: "0.5", changefreq: "monthly" },
 ];

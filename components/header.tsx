@@ -47,12 +47,12 @@ export function Header() {
         </div>
         <nav className="hidden items-center justify-center gap-6 md:flex lg:gap-8" aria-label="Main navigation">
           <Link href="/pricing" className="text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-[12px] px-2 py-1">
-            Pricing
+            Packages
           </Link>
-          <Link href="/#testimonials" className="text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-[12px] px-2 py-1">
+          <Link href="/testimonials" className="text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-[12px] px-2 py-1">
             Testimonials
           </Link>
-          <Link href="/#product" className="text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-[12px] px-2 py-1">
+          <Link href="/product" className="text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-[12px] px-2 py-1">
             Product
           </Link>
         </nav>
@@ -72,8 +72,8 @@ export function Header() {
             <Link href="/sign-in" className="text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-[12px] px-2 py-1">
               Login
             </Link>
-            <Link href="/pricing" className={`${buttonVariants({ size: "sm" })} px-4`} aria-label="See pricing">
-              See Pricing
+            <Link href="/pricing" className={`${buttonVariants({ size: "sm" })} px-4`} aria-label="Choose a package">
+              Choose a package
             </Link>
           </Show>
         </div>

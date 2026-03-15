@@ -114,7 +114,6 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
                       <span className="block text-xl font-bold text-foreground">
                         ${pack.price}
                       </span>
-                      <span className="block text-sm text-muted-foreground">one-time</span>
                     </CardDescription>
                   </CardHeader>
                   <CardFooter className="pt-2 mt-auto">
@@ -138,7 +137,7 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
           </div>
           <div className="flex items-center gap-2 mt-4 pt-4 border-t border-border">
             <Shield className="h-4 w-4 text-emerald-500 shrink-0" />
-            <span className="text-sm text-muted-foreground">One-time purchase, no subscription</span>
+            <span className="text-sm text-muted-foreground">No subscription</span>
           </div>
         </DialogContent>
       </Dialog>

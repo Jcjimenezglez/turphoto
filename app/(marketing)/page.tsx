@@ -26,15 +26,15 @@ export default function LandingPage() {
               Get more Turo trips.
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">
-              Upload photos from your driveway or garage. Better photos improve your Turo listing SEO and help you rank higher in search.
+              Upload photos of your car from your driveway or garage. Use them to improve the SEO of your Turo listing and help you rank higher in search results.
             </p>
             <div className="mt-8 flex justify-center">
               <Link
-                href="/sign-up"
+                href="/pricing"
                 className={`${buttonVariants({ size: "lg" })} min-h-[52px] inline-flex items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20`}
-                aria-label="Get started free"
+                aria-label="Choose a package"
               >
-                Get More Trips
+                Choose a package
                 <ArrowRight className="h-5 w-5" />
               </Link>
             </div>
@@ -332,7 +332,7 @@ export default function LandingPage() {
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
               Simple pricing. No surprises.
             </h2>
-            <p className="mt-4 text-muted-foreground">One-time purchase. No recurring charges.</p>
+            <p className="mt-4 text-muted-foreground">No subscription. No recurring charges.</p>
           </div>
           <PricingCards />
           <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">

@@ -2,7 +2,7 @@ import { ChevronDown } from "lucide-react";
 
 const PRICING_FAQ_ITEMS = [
   {
-    question: "How do photo packages work?",
+    question: "How do packages work?",
     answer:
       "One paid photo = one finished edit. When you buy a package, it adds a set number of photos to your account. Use them whenever you need. Each new edit or retry uses one photo.",
   },
@@ -17,9 +17,9 @@ const PRICING_FAQ_ITEMS = [
       "Yes. If you run out, just add more photos. You keep access to your account, history, and previous edits even at 0.",
   },
   {
-    question: "Is this a subscription or one-time purchase?",
+    question: "Is this a subscription?",
     answer:
-      "One-time purchase. No monthly fee, no auto-renewal, and no subscription pressure.",
+      "No. No monthly fee, no auto-renewal, and no subscription pressure.",
   },
   {
     question: "What payment methods do you accept?",
