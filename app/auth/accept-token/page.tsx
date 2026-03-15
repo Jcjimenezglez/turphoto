@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useClerk, useSignIn } from "@clerk/nextjs";
+import { useSignIn } from "@clerk/nextjs/legacy";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { buttonVariants } from "@/lib/button-variants";
 
@@ -11,11 +11,10 @@ type State =
   | { status: "loading" }
   | { status: "error"; message: string };
 
-export default function AcceptTokenPage() {
+function AcceptTokenContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { isLoaded, signIn } = useSignIn();
-  const { setActive } = useClerk();
+  const { isLoaded, setActive, signIn } = useSignIn();
   const [state, setState] = useState<State>({ status: "loading" });
 
   useEffect(() => {
@@ -26,7 +25,7 @@ export default function AcceptTokenPage() {
       return;
     }
 
-    if (!isLoaded || !signIn) {
+    if (!isLoaded || !signIn || !setActive) {
       return;
     }
 
@@ -110,5 +109,27 @@ export default function AcceptTokenPage() {
         </p>
       </div>
     </main>
+  );
+}
+
+export default function AcceptTokenPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <Loader2 className="h-6 w-6 animate-spin" />
+            </div>
+            <h1 className="mt-5 text-2xl font-bold text-foreground">Opening Shoturo</h1>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              Signing you in and taking you to your dashboard.
+            </p>
+          </div>
+        </main>
+      }
+    >
+      <AcceptTokenContent />
+    </Suspense>
   );
 }
