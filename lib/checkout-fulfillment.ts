@@ -266,6 +266,6 @@ export async function createCheckoutAccessLink(sessionId: string) {
 
   return {
     email: fulfillment.email,
-    accessUrl: signInToken.url,
+    accessUrl: `/auth/accept-token?token=${encodeURIComponent(signInToken.token)}`,
   };
 }

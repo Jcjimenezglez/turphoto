@@ -23,7 +23,7 @@ export const BILLING_PLANS: BillingPlan[] = [
   {
     key: "semiPro",
     name: "Semi-pro",
-    description: "3–9 cars. Experiment with different Miami backdrops.",
+    description: "3–9 cars. Experiment with different city backdrops.",
     price: 89.99,
     credits: 100,
     publicPriceId: process.env.NEXT_PUBLIC_STRIPE_SEMIPRO_PRICE_ID ?? "",
