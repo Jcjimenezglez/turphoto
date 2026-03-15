@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { Camera, CheckCircle2, ClipboardList, ExternalLink, Sparkles } from "lucide-react";
 import { UsaSeoPageTemplate } from "@/components/usa-pseo/page-template";
 import {
   getUsaEvergreenInternalLinks,
@@ -40,6 +42,16 @@ export default function UsaTuroPhotoChecklistPage() {
     interior: TURO_REQUIRED_SHOTS.filter((shot) => shot.group === "interior"),
     extras: TURO_REQUIRED_SHOTS.filter((shot) => shot.group === "extras"),
   };
+  const guidePreviewShots = [
+    groupedShots.exterior.find((shot) => shot.id === "front_3_4"),
+    groupedShots.exterior.find((shot) => shot.id === "rear_3_4"),
+    groupedShots.exterior.find((shot) => shot.id === "driverside"),
+    groupedShots.exterior.find((shot) => shot.id === "passengerside"),
+    groupedShots.interior.find((shot) => shot.id === "fromfrontdoor"),
+    groupedShots.interior.find((shot) => shot.id === "dashboardcloseup"),
+    groupedShots.interior.find((shot) => shot.id === "backseats"),
+    groupedShots.interior.find((shot) => shot.id === "trunk"),
+  ].filter((shot): shot is (typeof groupedShots.exterior)[number] => shot != null);
 
   return (
     <UsaSeoPageTemplate
@@ -106,35 +118,73 @@ export default function UsaTuroPhotoChecklistPage() {
                 href={TURO_REQUIREMENTS_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="text-sm font-medium text-foreground underline underline-offset-4"
+                className="inline-flex items-center gap-2 text-sm font-medium text-foreground underline underline-offset-4"
               >
+                <ExternalLink className="h-4 w-4" />
                 Read the official Turo USA requirements
               </a>
             </div>
           </div>
 
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {guidePreviewShots.map((shot) => (
+              <article key={shot.id} className="overflow-hidden rounded-2xl border border-border bg-card">
+                <div className="relative aspect-[4/3]">
+                  <Image
+                    src={`/photo-guide/${shot.id}.png`}
+                    alt={shot.label}
+                    fill
+                    className="object-cover"
+                    sizes="(min-width: 1024px) 280px, 50vw"
+                  />
+                </div>
+                <div className="p-4">
+                  <p className="text-sm font-medium text-foreground">{shot.label}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             <div className="rounded-2xl border border-border bg-card p-6">
-              <h3 className="font-semibold text-foreground">Exterior</h3>
+              <div className="flex items-center gap-2">
+                <Camera className="h-4 w-4 text-primary" />
+                <h3 className="font-semibold text-foreground">Exterior</h3>
+              </div>
               <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
                 {groupedShots.exterior.map((shot) => (
-                  <li key={shot.id}>{shot.label}</li>
+                  <li key={shot.id} className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <span>{shot.label}</span>
+                  </li>
                 ))}
               </ul>
             </div>
             <div className="rounded-2xl border border-border bg-card p-6">
-              <h3 className="font-semibold text-foreground">Interior</h3>
+              <div className="flex items-center gap-2">
+                <ClipboardList className="h-4 w-4 text-primary" />
+                <h3 className="font-semibold text-foreground">Interior</h3>
+              </div>
               <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
                 {groupedShots.interior.map((shot) => (
-                  <li key={shot.id}>{shot.label}</li>
+                  <li key={shot.id} className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <span>{shot.label}</span>
+                  </li>
                 ))}
               </ul>
             </div>
             <div className="rounded-2xl border border-border bg-card p-6">
-              <h3 className="font-semibold text-foreground">Extra shots</h3>
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-primary" />
+                <h3 className="font-semibold text-foreground">Extra shots</h3>
+              </div>
               <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
                 {groupedShots.extras.map((shot) => (
-                  <li key={shot.id}>{shot.label}</li>
+                  <li key={shot.id} className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <span>{shot.label}</span>
+                  </li>
                 ))}
               </ul>
             </div>

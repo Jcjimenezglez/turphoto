@@ -1,6 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Quote, Star } from "lucide-react";
+import {
+  BookOpen,
+  CheckCircle2,
+  ExternalLink,
+  Images,
+  MapPinned,
+  Quote,
+  Star,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { LandingCta } from "@/components/landing-cta";
@@ -66,8 +74,15 @@ function ExampleCard({ example }: { example: SeoExample }) {
   const content = (
     <article className="overflow-hidden rounded-2xl border border-border bg-card">
       <div className="border-b border-border p-6">
-        <h3 className="font-semibold text-foreground">{example.title}</h3>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{example.description}</p>
+        <div className="flex items-start gap-3">
+          <div className="mt-0.5 rounded-full bg-primary/10 p-2 text-primary">
+            <Images className="h-4 w-4" />
+          </div>
+          <div>
+            <h3 className="font-semibold text-foreground">{example.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{example.description}</p>
+          </div>
+        </div>
       </div>
       {example.beforeImage && example.afterImage ? (
         <div className="aspect-[4/3] overflow-hidden">
@@ -164,12 +179,19 @@ function LinkGrid({
         {links.map((link) => {
           const body = (
             <div className="rounded-xl border border-border bg-card p-5">
-              <p className="font-medium text-foreground">{link.label}</p>
-              {link.description ? (
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {link.description}
-                </p>
-              ) : null}
+              <div className="flex items-start gap-3">
+                <div className="mt-0.5 rounded-full bg-primary/10 p-2 text-primary">
+                  {link.external ? <ExternalLink className="h-4 w-4" /> : <BookOpen className="h-4 w-4" />}
+                </div>
+                <div>
+                  <p className="font-medium text-foreground">{link.label}</p>
+                  {link.description ? (
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                      {link.description}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
             </div>
           );
 
@@ -268,18 +290,27 @@ export function UsaSeoPageTemplate({
             </h2>
           </div>
           <div className="grid gap-6 md:grid-cols-2">
-            {TESTIMONIALS.slice(0, 2).map((testimonial) => (
+            {TESTIMONIALS.map((testimonial) => (
               <blockquote
                 key={testimonial.turoUrl}
                 className="rounded-2xl border border-border bg-card p-6 md:p-8"
               >
                 <Quote className="mb-4 h-8 w-8 text-muted-foreground/40" />
                 <p className="leading-relaxed text-foreground">&ldquo;{testimonial.quote}&rdquo;</p>
-                <footer className="mt-4 text-sm text-muted-foreground">
-                  <a href={testimonial.turoUrl} target="_blank" rel="noreferrer" className="font-semibold text-foreground hover:underline">
-                    {testimonial.name}
-                  </a>
-                  <span> — {testimonial.role}</span>
+                <footer className="mt-4 flex items-center gap-3 text-sm text-muted-foreground">
+                  <Image
+                    src={testimonial.avatar}
+                    alt=""
+                    width={44}
+                    height={44}
+                    className="h-11 w-11 rounded-full object-cover"
+                  />
+                  <div>
+                    <a href={testimonial.turoUrl} target="_blank" rel="noreferrer" className="font-semibold text-foreground hover:underline">
+                      {testimonial.name}
+                    </a>
+                    <div>{testimonial.role}</div>
+                  </div>
                 </footer>
               </blockquote>
             ))}
@@ -317,9 +348,10 @@ export function UsaSeoPageTemplate({
                 {highlightItems.map((item) => (
                   <li
                     key={item}
-                    className="rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm text-foreground"
+                    className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm text-foreground"
                   >
-                    {item}
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <span>{item}</span>
                   </li>
                 ))}
               </ul>
@@ -363,8 +395,15 @@ export function UsaSeoPageTemplate({
                 className="overflow-hidden rounded-xl border border-border bg-card"
               >
                 <div className="border-b border-border p-6 pb-4">
-                  <h3 className="font-semibold text-foreground">{step.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{step.description}</p>
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5 rounded-full bg-primary/10 p-2 text-primary">
+                      <MapPinned className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-foreground">{step.title}</h3>
+                      <p className="mt-2 text-sm text-muted-foreground">{step.description}</p>
+                    </div>
+                  </div>
                 </div>
                 <Image
                   src={step.imageMobile}
