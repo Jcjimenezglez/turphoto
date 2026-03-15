@@ -96,8 +96,10 @@ export function PricingCards() {
     return (
       <div className="space-y-12">
         <div className="flex flex-col items-center gap-6">
-          <h2 className="text-xl font-semibold text-foreground">Add more credits</h2>
-          <p className="text-sm text-muted-foreground">You have access. Top up your image credits anytime.</p>
+          <h2 className="text-xl font-semibold text-foreground">Add more photos</h2>
+          <p className="text-sm text-muted-foreground">
+            Keep your account and history. Buy more photos anytime when you need a new batch of edits.
+          </p>
           <Link
             href="/home"
             className={cn(buttonVariants({ size: "lg" }), "min-h-[44px] px-8")}
@@ -110,10 +112,13 @@ export function PricingCards() {
             {creditPacks.map((pack) => (
               <Card key={pack.key} className="flex h-full px-2">
                 <CardHeader className="pt-6 pb-4 px-0 flex-1">
-                  <CardTitle>{pack.credits} image credits</CardTitle>
+                  <CardTitle>{pack.credits} more photos</CardTitle>
                   <CardDescription className="border-b border-border pb-2 space-y-0">
                     <span className="block text-2xl font-bold text-foreground">${pack.price}</span>
                     <span className="block text-sm text-muted-foreground">one-time</span>
+                    <span className="block text-sm text-muted-foreground mt-1">
+                      Add more edits without creating a new account.
+                    </span>
                   </CardDescription>
                 </CardHeader>
                 <CardFooter className="px-0 pb-6 mt-auto">
@@ -126,7 +131,7 @@ export function PricingCards() {
                     {loading === pack.priceId ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                      `Get ${pack.credits} credits`
+                      `Add ${pack.credits} photos`
                     )}
                   </Button>
                 </CardFooter>
@@ -136,7 +141,7 @@ export function PricingCards() {
         )}
         {!creditPacksAvailable && (
           <p className="text-center text-sm text-muted-foreground">
-            Credit top-ups can be purchased from the app.
+            Add-on photo packages can be purchased from the app.
           </p>
         )}
       </div>
@@ -147,7 +152,7 @@ export function PricingCards() {
   if (!plansAvailable) {
     return (
       <div className="py-12 text-center">
-        <p className="text-muted-foreground">Loading pricing...</p>
+        <p className="text-muted-foreground">Loading photo packages...</p>
       </div>
     );
   }
@@ -177,7 +182,7 @@ export function PricingCards() {
               <ul className="mt-2 space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-emerald-500 shrink-0" />
-                  {plan.credits} image credits
+                  {plan.credits} edited photos
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-emerald-500 shrink-0" />
@@ -223,7 +228,7 @@ export function PricingCards() {
                 {loading === plan.priceId ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  `Get ${plan.name}`
+                  `Choose ${plan.name}`
                 )}
               </Button>
             </CardFooter>

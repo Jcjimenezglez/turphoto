@@ -95,21 +95,21 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
         size="sm"
         className={cn("shrink-0 font-medium", className)}
         onClick={() => setModalOpen(true)}
-        aria-label={`${credits} images remaining. Buy more.`}
+        aria-label={`${credits} photos left. Add more.`}
       >
-        {credits} image{credits !== 1 ? "s" : ""}
+        {credits} photo{credits !== 1 ? "s" : ""} left
       </Button>
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
         <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Buy more image credits</DialogTitle>
+            <DialogTitle>Add more photos</DialogTitle>
           </DialogHeader>
           <div className="grid gap-4 grid-cols-2 mt-4 items-stretch">
             {(packsWithPriceIds.length ? packsWithPriceIds : CREDIT_TOP_UP_PLANS.map((p) => ({ ...p, priceId: p.publicPriceId }))).map((pack) => (
               <div key={pack.key}>
                 <Card className="flex h-full">
                   <CardHeader className="pb-2 flex-1">
-                    <CardTitle className="text-base">{pack.credits} images</CardTitle>
+                    <CardTitle className="text-base">{pack.credits} more photos</CardTitle>
                     <CardDescription className="border-b border-border pb-2 space-y-0">
                       <span className="block text-xl font-bold text-foreground">
                         ${pack.price}
@@ -128,7 +128,7 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
                       {loading === pack.priceId ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
-                        `Get ${pack.credits} credits`
+                        `Add ${pack.credits} photos`
                       )}
                     </Button>
                   </CardFooter>
@@ -138,7 +138,7 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
           </div>
           <div className="flex items-center gap-2 mt-4 pt-4 border-t border-border">
             <Shield className="h-4 w-4 text-emerald-500 shrink-0" />
-            <span className="text-sm text-muted-foreground">One-time purchase</span>
+            <span className="text-sm text-muted-foreground">One-time purchase, no subscription</span>
           </div>
         </DialogContent>
       </Dialog>

@@ -34,12 +34,12 @@ const FAQ_ITEMS = [
   {
     question: "How many photos can I process?",
     answer:
-      "Each plan includes a set number of image credits. One credit = one enhanced photo. You can buy more credits anytime. Credits don't expire.",
+      "Each package includes a set number of photos. One photo = one finished edit. You can add more anytime, and your remaining photos do not expire.",
   },
   {
     question: "Can I try different backgrounds for the same photo?",
     answer:
-      "Yes. Each retry with a new background or lighting uses one credit. You can experiment until you get the look you want—sunset at the beach, urban skyline, or scenic causeway.",
+      "Yes. Each retry with a new background or lighting uses one photo. You can experiment until you get the look you want, whether that is sunset at the beach, an urban skyline, or a scenic causeway.",
   },
   {
     question: "Do better photos actually get more rentals?",

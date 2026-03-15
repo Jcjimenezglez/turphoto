@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useMemo, useRef, useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { fal } from "@fal-ai/client";
@@ -137,6 +138,28 @@ function DesktopEditorStage({
       )}
       <div className="flex w-full max-w-[1020px] min-h-0 flex-col items-center justify-center xl:max-w-[1140px]">
         {children}
+      </div>
+    </div>
+  );
+}
+
+function OutOfPhotosNotice({ remainingPhotos }: { remainingPhotos: number }) {
+  return (
+    <div className="rounded-[16px] border border-border bg-muted/40 p-4">
+      <div className="flex flex-col gap-3">
+        <div>
+          <p className="text-sm font-medium text-foreground">You are out of photos</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {remainingPhotos} photos left. You can still access your history and saved edits, but you
+            need more photos to run new edits.
+          </p>
+        </div>
+        <Link
+          href="/pricing"
+          className="inline-flex min-h-[40px] w-full items-center justify-center rounded-[12px] border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+        >
+          Add more photos
+        </Link>
       </div>
     </div>
   );
@@ -339,7 +362,15 @@ function sanitizeDownloadName(value: string | null | undefined, fallback: string
   return clean || fallback;
 }
 
-export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } = {}) {
+export function CarPhotoUpload({
+  createOnly = false,
+  remainingPhotos = 0,
+  canGenerate = true,
+}: {
+  createOnly?: boolean;
+  remainingPhotos?: number;
+  canGenerate?: boolean;
+} = {}) {
   const router = useRouter();
   const { user } = useUser();
   const addPhotos = useAddPhotos();
@@ -1257,6 +1288,12 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
   const hasAnyEnhanced = photos.some((p) => p.enhanced);
   const remainingToProcess = getPhotosToProcess(photos).length;
   const allDone = photos.length > 0 && remainingToProcess === 0;
+  const singlePhotoPendingAnalysisReason = getSinglePhotoPendingAnalysisReason(photos);
+  const generationDisabledReason = !canGenerate
+    ? "You are out of photos. Add more to continue."
+    : singlePhotoPendingAnalysisReason;
+  const generationDisabledReasonDisplay =
+    generationDisabledReason === "Analyzing your photo..." ? "" : generationDisabledReason;
   const getEffectiveSessionScene = useCallback(() => {
     if (resolvedSessionSceneState?.background && resolvedSessionSceneState?.lighting) {
       return resolvedSessionSceneState;
@@ -1938,6 +1975,10 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
 
   const processAll = async () => {
     if (!photos.length) return;
+    if (!canGenerate) {
+      setError("You are out of photos. Add more from pricing to continue.");
+      return;
+    }
 
     processingSessionRef.current += 1;
     setError(null);
@@ -2365,18 +2406,15 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
                 </div>
               </div>
               <div className="flex-shrink-0 p-4 border-t border-border bg-background md:hidden">
+                  {!canGenerate && <OutOfPhotosNotice remainingPhotos={remainingPhotos} />}
                 <StepMake
                     photoCount={photos.length}
                     onMakePro={processAll}
                     onViewResults={undefined}
                     processing={processing}
                     uploading={uploading}
-                    disabledReason={getSinglePhotoPendingAnalysisReason(photos)}
-                    disabledReasonDisplay={
-                      getSinglePhotoPendingAnalysisReason(photos) === "Analyzing your photo..."
-                        ? ""
-                        : getSinglePhotoPendingAnalysisReason(photos)
-                    }
+                    disabledReason={generationDisabledReason}
+                    disabledReasonDisplay={generationDisabledReasonDisplay}
                     allDone={allDone}
                     hasAnyEnhanced={hasAnyEnhanced}
                   />
@@ -2823,18 +2861,19 @@ export function CarPhotoUpload({ createOnly = false }: { createOnly?: boolean } 
                       </div>
                     </div>
                     <div className="flex-shrink-0 px-4 py-4 border-t border-border">
+                      {!canGenerate && (
+                        <div className="mb-4">
+                          <OutOfPhotosNotice remainingPhotos={remainingPhotos} />
+                        </div>
+                      )}
                       <StepMake
                         photoCount={photos.length}
                         onMakePro={processAll}
                         onViewResults={undefined}
                         processing={processing}
                         uploading={uploading}
-                        disabledReason={getSinglePhotoPendingAnalysisReason(photos)}
-                        disabledReasonDisplay={
-                          getSinglePhotoPendingAnalysisReason(photos) === "Analyzing your photo..."
-                            ? ""
-                            : getSinglePhotoPendingAnalysisReason(photos)
-                        }
+                        disabledReason={generationDisabledReason}
+                        disabledReasonDisplay={generationDisabledReasonDisplay}
                         allDone={allDone}
                         hasAnyEnhanced={hasAnyEnhanced}
                         fullWidth

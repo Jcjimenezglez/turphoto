@@ -14,6 +14,7 @@ export type ToolAccess = {
   plan: string | null;
   subscriptionStatus: string | null;
   currentPeriodEnd: string | null;
+  canGenerate: boolean;
   hasAccess: boolean;
 };
 
@@ -21,7 +22,11 @@ export async function getToolAccessForClerkUser(clerkUserId: string): Promise<To
   const user = await getOrCreateUser(clerkUserId);
   const supabase = createAdminClient();
 
-  const [{ data: userRecord, error: userError }, { data: subscription, error: subscriptionError }] =
+  const [
+    { data: userRecord, error: userError },
+    { data: subscription, error: subscriptionError },
+    { data: fulfillments, error: fulfillmentError },
+  ] =
     await Promise.all([
       supabase
         .from("users")
@@ -33,6 +38,11 @@ export async function getToolAccessForClerkUser(clerkUserId: string): Promise<To
         .select("status, current_period_end")
         .eq("user_id", user.id)
         .single(),
+      supabase
+        .from("checkout_fulfillments")
+        .select("stripe_session_id")
+        .eq("user_id", user.id)
+        .limit(1),
     ]);
 
   if (userError || !userRecord) {
@@ -45,11 +55,18 @@ export async function getToolAccessForClerkUser(clerkUserId: string): Promise<To
     throw new Error(subscriptionError.message || "Failed to load subscription access");
   }
 
+  if (fulfillmentError) {
+    console.error("Tool access fulfillment lookup error:", fulfillmentError);
+    throw new Error(fulfillmentError.message || "Failed to load checkout access");
+  }
+
   const credits = userRecord.credits ?? 0;
   const subscriptionStatus = subscription?.status ?? null;
+  const hasPreviousPurchase = Boolean(userRecord.plan) || credits > 0 || (fulfillments?.length ?? 0) > 0;
 
-  // Solo tiene acceso con créditos > 0 o suscripción activa. Sin créditos no puede usar Improve photos.
-  const hasAccess = hasToolEntitlement(subscriptionStatus, credits);
+  // hasAccess = account access. canGenerate = permission to spend remaining balance.
+  const canGenerate = hasToolEntitlement(subscriptionStatus, credits);
+  const hasAccess = subscriptionStatus === "active" || hasPreviousPurchase;
 
   return {
     clerkUserId,
@@ -58,6 +75,7 @@ export async function getToolAccessForClerkUser(clerkUserId: string): Promise<To
     plan: userRecord.plan ?? null,
     subscriptionStatus,
     currentPeriodEnd: subscription?.current_period_end ?? null,
+    canGenerate,
     hasAccess,
   };
 }
@@ -80,7 +98,7 @@ export async function requireToolApiAccess() {
   const access = await getToolAccessForClerkUser(userId);
   if (!access.hasAccess) {
     return NextResponse.json(
-      { error: "An active subscription or available credits are required." },
+      { error: "A previous purchase is required." },
       { status: 403 }
     );
   }

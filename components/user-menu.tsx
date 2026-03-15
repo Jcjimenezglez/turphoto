@@ -84,7 +84,7 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
           )}
           {credits !== null && (
             <p className="text-xs text-muted-foreground mt-1">
-              {credits} credits left
+              {credits} photos left
             </p>
           )}
         </div>

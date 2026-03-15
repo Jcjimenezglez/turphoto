@@ -136,7 +136,7 @@ export async function POST(req: Request) {
             const currentCredits = user.credits ?? 0;
             if (currentCredits <= 0) {
               return NextResponse.json(
-                { error: "No credits remaining. Purchase more to continue.", requestId },
+                { error: "No photos remaining. Add more to continue.", requestId },
                 { status: 402 }
               );
             }
@@ -147,7 +147,7 @@ export async function POST(req: Request) {
             if (updateError) {
               console.error("Credit deduction failed:", updateError);
               return NextResponse.json(
-                { error: "Failed to deduct credit", requestId },
+                { error: "Failed to deduct photo balance", requestId },
                 { status: 500 }
               );
             }
@@ -171,6 +171,13 @@ export async function POST(req: Request) {
 
     if (!imageUrl) {
       return NextResponse.json({ error: GENERIC_INPUT_ERROR }, { status: 400 });
+    }
+
+    if (!access.canGenerate) {
+      return NextResponse.json(
+        { error: "No photos remaining. Add more to continue." },
+        { status: 402 }
+      );
     }
 
     const parsedAnalysis = analysis ? normalizePhotoAnalysis(analysis) : null;

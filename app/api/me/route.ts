@@ -16,6 +16,7 @@ export async function GET() {
         id: access.userId,
         credits: access.credits,
         plan: access.plan,
+        canGenerate: access.canGenerate,
         hasAccess: access.hasAccess,
       },
       subscription: access.subscriptionStatus

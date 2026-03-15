@@ -2,24 +2,24 @@ import { ChevronDown } from "lucide-react";
 
 const PRICING_FAQ_ITEMS = [
   {
-    question: "How do credits work?",
+    question: "How do photo packages work?",
     answer:
-      "One credit = one enhanced photo. When you buy a plan, you get a set number of credits. Use them whenever you need—each time you enhance a photo or retry with a different background, one credit is used.",
+      "One paid photo = one finished edit. When you buy a package, it adds a set number of photos to your account. Use them whenever you need. Each new edit or retry uses one photo.",
   },
   {
-    question: "Do credits expire?",
+    question: "Do my photos expire?",
     answer:
-      "No. Your credits never expire. Buy once, use whenever you need—whether that's next week or next year.",
+      "No. Your remaining photos stay on your account until you use them.",
   },
   {
-    question: "Can I buy more credits later?",
+    question: "Can I buy more photos later?",
     answer:
-      "Yes. You can add credit packs anytime. If you run out, purchase more without losing access to your account or previous work.",
+      "Yes. If you run out, just add more photos. You keep access to your account, history, and previous edits even at 0.",
   },
   {
     question: "Is this a subscription or one-time purchase?",
     answer:
-      "One-time purchase. Pay once, own your credits. No monthly fees, no auto-renewal, no surprises.",
+      "One-time purchase. No monthly fee, no auto-renewal, and no subscription pressure.",
   },
   {
     question: "What payment methods do you accept?",
@@ -27,9 +27,9 @@ const PRICING_FAQ_ITEMS = [
       "We use Stripe for secure checkout. All major credit and debit cards (Visa, Mastercard, Amex) are accepted.",
   },
   {
-    question: "Which plan is best for one car?",
+    question: "Which package is best for one car?",
     answer:
-      "Casual host (35 credits) or Semi-pro (100 credits) work great for a single listing. Most hosts need 10–15 photos per car. Semi-pro gives you room to experiment with different backgrounds.",
+      "Casual host is enough for most single listings. If you want extra room for retries, alternate backgrounds, or a second vehicle, Semi-pro is the safer choice.",
   },
   {
     question: "How many photos do I need for a Turo listing?",
@@ -47,9 +47,9 @@ const PRICING_FAQ_ITEMS = [
       "No travel, no scheduling, no equipment. You shoot with your phone. Our AI does the heavy lifting. That saves time and cost—typically $150–300 per photographer session—so you get pro results for a fraction of the price.",
   },
   {
-    question: "Can I use credits across multiple cars?",
+    question: "Can I use my photos across multiple cars?",
     answer:
-      "Yes. Credits are account-level. Use them for any car you list on Turo—one vehicle or a full fleet.",
+      "Yes. Your remaining photos live on your account, so you can use them for one car or spread them across your whole fleet.",
   },
 ];
 
