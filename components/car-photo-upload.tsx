@@ -3034,6 +3034,7 @@ export function CarPhotoUpload({
                 processingIndices={processingIndices}
                 processing={processing}
                 processingStartTime={processingStartTime}
+                error={error}
                 onStop={stopProcessing}
                 onDownload={downloadAll}
                 downloading={downloading}

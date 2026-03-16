@@ -27,6 +27,9 @@ export const GENERIC_GENERATION_ERROR =
   "We couldn't process this photo right now. Please try again.";
 export const GENERIC_INPUT_ERROR =
   "We couldn't process this photo. Try a different image or try again.";
+const PROVIDER_SUBMIT_TIMEOUT_MS = 15_000;
+const PROVIDER_STATUS_TIMEOUT_MS = 8_000;
+const PROVIDER_RESULT_TIMEOUT_MS = 12_000;
 
 export type SubmitEnhanceParams = {
   imageUrl: string;
@@ -118,6 +121,23 @@ export function isTransientProviderError(error: unknown) {
   );
 }
 
+async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> {
+  let timeoutId: ReturnType<typeof setTimeout> | null = null;
+
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error(message)), timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+    }
+  }
+}
+
 export async function chargeCompletedEnhance(params: {
   userId: string;
   requestId: string;
@@ -207,14 +227,18 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     sceneAnchor: parsedSceneAnchor,
     retryMode: false,
   });
-  const job = await fal.queue.submit(MODEL, {
-    input: {
-      image_urls: [falImageUrl],
-      prompt,
-      resolution: PREVIEW_RESOLUTION,
-      aspect_ratio: "3:2",
-    },
-  });
+  const job = await withTimeout(
+    fal.queue.submit(MODEL, {
+      input: {
+        image_urls: [falImageUrl],
+        prompt,
+        resolution: PREVIEW_RESOLUTION,
+        aspect_ratio: "3:2",
+      },
+    }),
+    PROVIDER_SUBMIT_TIMEOUT_MS,
+    "Provider submit timed out"
+  );
   const requestId = getRequestId(job);
   if (!requestId) {
     throw new Error(GENERIC_GENERATION_ERROR);
@@ -233,10 +257,33 @@ export async function getEnhanceJobStatus(params: {
   requestId: string;
   userId: string;
 }): Promise<EnhanceStatusResult> {
-  const status = await fal.queue.status(MODEL, {
-    requestId: params.requestId,
-    logs: true,
-  });
+  let status;
+  try {
+    status = await withTimeout(
+      fal.queue.status(MODEL, {
+        requestId: params.requestId,
+        logs: true,
+      }),
+      PROVIDER_STATUS_TIMEOUT_MS,
+      "Provider status timed out"
+    );
+  } catch (error) {
+    if (isTransientProviderError(error)) {
+      return {
+        requestId: params.requestId,
+        status: "IN_PROGRESS",
+      };
+    }
+
+    return {
+      requestId: params.requestId,
+      status: "FAILED",
+      error:
+        error instanceof Error && error.message.trim()
+          ? error.message
+          : GENERIC_GENERATION_ERROR,
+    };
+  }
   const queueStatus = getQueueStatus(status);
 
   if (isTerminalQueueStatus(queueStatus)) {
@@ -256,7 +303,11 @@ export async function getEnhanceJobStatus(params: {
 
   let result;
   try {
-    result = await fal.queue.result(MODEL, { requestId: params.requestId });
+    result = await withTimeout(
+      fal.queue.result(MODEL, { requestId: params.requestId }),
+      PROVIDER_RESULT_TIMEOUT_MS,
+      "Provider result timed out"
+    );
   } catch (error) {
     if (isTransientProviderError(error)) {
       return {

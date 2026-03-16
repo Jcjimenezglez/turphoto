@@ -290,6 +290,7 @@ export function ResultsSection({
   processingIndices,
   processing,
   processingStartTime,
+  error,
   onStop,
   onDownload,
   downloading,
@@ -305,6 +306,7 @@ export function ResultsSection({
   processingIndices: number[];
   processing: boolean;
   processingStartTime: number | null;
+  error?: string | null;
   onStop: () => void;
   onDownload: () => void;
   downloading: boolean;
@@ -395,6 +397,11 @@ export function ResultsSection({
             <p className="text-xs text-muted-foreground text-center px-4 max-w-xs">
               This is taking longer than usual. Your remaining photos are still processing.
             </p>
+          ) : null}
+          {error ? (
+            <div className="mx-4 max-w-md rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-3 text-center text-sm text-destructive">
+              {error}
+            </div>
           ) : null}
           {totalProcessing > 1 && (
             <p className="text-xs text-muted-foreground">{doneCount} of {totalProcessing} images</p>
@@ -518,6 +525,11 @@ export function ResultsSection({
                   {showDelayedMessage ? (
                     <p className="mt-1 text-xs text-muted-foreground">
                       This is taking longer than usual. Your remaining photos are still processing.
+                    </p>
+                  ) : null}
+                  {error ? (
+                    <p className="mt-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                      {error}
                     </p>
                   ) : null}
                 </div>
@@ -651,6 +663,11 @@ export function ResultsSection({
                               Taking longer than usual…
                             </p>
                           )}
+                          {error ? (
+                            <p className="mt-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                              {error}
+                            </p>
+                          ) : null}
                         </div>
                       </div>
                       <div className="flex items-center justify-between gap-3">
