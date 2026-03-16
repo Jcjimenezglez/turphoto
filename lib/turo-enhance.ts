@@ -163,7 +163,7 @@ export const TURO_PRESERVE =
   "TASK: Replace ONLY the background. The car in the photo must stay IDENTICAL. Do NOT replace, change, or swap the vehicle. Keep the exact same car—same make, model, body, color. Do not generate a Lucid, Mercedes, or any other brand. Only change the background and environment behind the car.";
 
 export const SAME_CAR_PRIORITY =
-  "PRIMARY RULE: SAME CAR ABOVE ALL ELSE. The uploaded vehicle is the anchor of the image and is non-negotiable. Do not redesign, restyle, idealize, clean up into a stock version, or reinterpret any part of the vehicle. Do not polish the paint, flatten gloss, reduce environmental reflections, remove glare patterns that belong to the real finish, or make the vehicle look cleaner or newer than the upload. If any requested background, lighting, or style change would alter the vehicle even slightly, reduce the edit strength and preserve the car instead. It is better to keep more of the original photo than to change the car. Never trade vehicle accuracy for a prettier scene.";
+  "PRIMARY RULE: SAME CAR ABOVE ALL ELSE. The uploaded vehicle is the anchor of the image and is non-negotiable. Do not redesign, restyle, idealize, clean up into a stock version, or reinterpret any part of the vehicle. Do not polish the paint, flatten gloss, reduce environmental reflections, remove glare patterns that belong to the real finish, or make the vehicle look cleaner or newer than the upload. If any requested background, lighting, or style change would alter the vehicle even slightly, reduce the edit strength and preserve the car instead. It is better to keep more of the original photo than to change the car. Never trade vehicle accuracy for a prettier scene. CRITICAL: Any white grille, white lower bumper, white front fascia, or white honeycomb mesh on the front must stay WHITE—never paint these sections with the body color. The body color must match the upload exactly (e.g. bright lime green must not become dull pear green).";
 
 // Pro: soft lighting, flat horizon, sharp, no grain
 export const TURO_BASE_PROMPT =
@@ -239,20 +239,27 @@ function buildVisualPreservationInstruction(analysis?: PhotoAnalysis | null) {
     " Preserve model-defining details exactly, including the front fascia, grille or intake openings, headlight and taillight shapes, hood lines, bumper surfacing, fender vents, mirror shape, window outline, door cuts, side skirts, wheel design, tire profile, and body creases.";
 
   if (analysis.color) {
-    instruction += ` Keep the exact visible color and tone: ${analysis.color}. Do not shift to a different shade (e.g. lime green to pear green, racing red to burgundy).`;
+    const colorLower = analysis.color.toLowerCase();
+    instruction += ` Keep the exact visible color and tone: ${analysis.color}.`;
+    if (/lime\s*green|bright\s*green|vivid\s*green|electric\s*green/i.test(colorLower)) {
+      instruction +=
+        " This is bright lime green (similar to #81D930)—keep it that vibrant. Do NOT shift to pear green (#A2B73C), muted green, or yellowish-green.";
+    } else {
+      instruction += " Do not shift to a different shade (e.g. lime green to pear green, racing red to burgundy).";
+    }
   } else {
     instruction += " Keep the exact uploaded body tone without renaming or reinterpreting it from the new lighting.";
   }
 
+  instruction +=
+    " MANDATORY: White grille, white lower bumper, white front fascia, white honeycomb mesh, and any white trim on the front must stay WHITE. Never paint these with the body color.";
+
   if (isTwoTone || whiteTrimLabels.length) {
     instruction +=
-      " Preserve two-tone paint and white sections exactly. Keep white grille, white lower bumper, white front fascia, and any white trim or body panels WHITE. Do not paint white sections with the body color or tint them green, grey, or any other color.";
+      " Preserve two-tone paint and white sections exactly. Do not tint white sections green, grey, or any other color.";
     if (whiteTrimLabels.length) {
-      instruction += ` Specifically preserve these white/contrast sections: ${whiteTrimLabels.join(", ")}.`;
+      instruction += ` Specifically preserve: ${whiteTrimLabels.join(", ")}.`;
     }
-  } else {
-    instruction +=
-      " If the vehicle has any white grille, bumper, or front fascia sections that contrast with the body, keep them white. Do not paint white trim or mesh with the body color.";
   }
 
   if (analysis.motionState !== "unknown") {
