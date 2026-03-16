@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useSignIn } from "@clerk/nextjs";
+import { useClerk, useSignIn } from "@clerk/nextjs";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { buttonVariants } from "@/lib/button-variants";
 
@@ -14,7 +14,8 @@ type State =
 function AcceptTokenContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { isLoaded, setActive, signIn } = useSignIn();
+  const clerk = useClerk();
+  const { signIn } = useSignIn();
   const [state, setState] = useState<State>({ status: "loading" });
 
   useEffect(() => {
@@ -25,25 +26,24 @@ function AcceptTokenContent() {
       return;
     }
 
-    if (!isLoaded || !signIn || !setActive) {
-      return;
-    }
-
     let cancelled = false;
 
     const completeAccess = async () => {
       try {
-        const signInAttempt = await signIn.create({
-          strategy: "ticket",
+        const { error } = await signIn.ticket({
           ticket: token,
         });
 
-        if (signInAttempt.status !== "complete" || !signInAttempt.createdSessionId) {
+        if (error) {
+          throw new Error(error.longMessage || error.message || "Your access link is not ready yet. Please try again or log in manually.");
+        }
+
+        if (signIn.status !== "complete" || !signIn.createdSessionId) {
           throw new Error("Your access link is not ready yet. Please try again or log in manually.");
         }
 
-        await setActive({
-          session: signInAttempt.createdSessionId,
+        await clerk.setActive({
+          session: signIn.createdSessionId,
           navigate: async ({ session, decorateUrl }) => {
             if (cancelled) return;
 
@@ -73,7 +73,7 @@ function AcceptTokenContent() {
     return () => {
       cancelled = true;
     };
-  }, [isLoaded, router, searchParams, setActive, signIn]);
+  }, [clerk, router, searchParams, signIn]);
 
   if (state.status === "error") {
     return (
