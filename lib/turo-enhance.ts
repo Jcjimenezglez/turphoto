@@ -5,19 +5,15 @@
 
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
 import {
+  LOCATION_GROUPS,
+  LOCATION_PROMPTS,
+} from "@/lib/location-catalog";
+import {
   buildPreserveSummary,
   getSafeCarLabel,
   type PhotoAnalysis,
   type SceneAnchor,
 } from "@/lib/photo-analysis";
-
-const LOCATION_GROUPS = {
-  ocean: ["south_beach", "key_biscayne", "virginia_key", "collins_ave", "miami_beach_boardwalk"],
-  urban: ["brickell", "design_district", "wynwood", "downtown_miami", "museum_park"],
-  nature: ["old_cutler", "virginia_key", "key_biscayne", "old_cutler_tunnel"],
-  bridge: ["rickenbacker", "macarthur", "venetian", "rickenbacker_skyline"],
-  marina: ["coconut_grove", "bayside", "venetian_waterfront", "coconut_grove_marina"],
-} as const;
 
 function hashString(value: string) {
   let hash = 0;
@@ -175,40 +171,7 @@ export const TURO_BASE_PROMPT =
 
 // Miami FL - real locations (base + sub-views)
 export const BACKGROUNDS: Record<string, string> = {
-  none: "Keep the existing background. Only improve: remove noise, sharpen, warm color grading. Do not change the location.",
-  south_beach: "South Beach Miami Art Deco, Ocean Drive, pastel historic buildings, palm trees. Iconic Miami.",
-  south_beach_ocean_drive: "South Beach Miami, Ocean Drive, Art Deco facades, pastel buildings, palm-lined street.",
-  south_beach_beachfront: "South Beach Miami, beachfront, ocean and sand, palm trees, coastal vibe.",
-  rickenbacker: "Rickenbacker Causeway Miami, panoramic skyline over water, elevated bridge, Biscayne Bay.",
-  rickenbacker_skyline: "Rickenbacker Causeway, Miami skyline from bridge, water below, dramatic urban view.",
-  rickenbacker_water: "Rickenbacker area, calm water view, Biscayne Bay, Miami skyline in distance.",
-  brickell: "Brickell Miami, modern high-rises, urban skyline. Downtown Miami.",
-  brickell_skyline: "Brickell Miami, downtown towers, urban high-rises.",
-  brickell_street: "Brickell Miami, street level, modern buildings, urban downtown feel.",
-  venetian: "Venetian Causeway Miami, waterfront estates, calm water views.",
-  venetian_waterfront: "Venetian Causeway, waterfront estate, calm water, luxury Miami feel.",
-  old_cutler: "Old Cutler Road Miami, tunnel of ancient banyan trees, Coral Gables. Scenic nature.",
-  old_cutler_tunnel: "Old Cutler Road, tunnel of banyan trees, lush green canopy, Coral Gables.",
-  miami_beach: "Miami Beach, palm trees, ocean. Classic tropical Florida.",
-  miami_beach_palms: "Miami Beach, palm trees, tropical ocean view.",
-  miami_beach_boardwalk: "Miami Beach, boardwalk, palms, ocean, classic Florida coastal.",
-  wynwood: "Wynwood Miami, colorful street art mural wall, urban graffiti backdrop. Iconic arts district.",
-  wynwood_mural: "Wynwood Miami, bold mural artwork, vibrant painted wall, street art background.",
-  key_biscayne: "Key Biscayne Miami, coastal road, palms, ocean view, Crandon Park vibe. Tropical island.",
-  key_biscayne_lighthouse: "Key Biscayne, Bill Baggs lighthouse area, ocean, historic tower, coastal road.",
-  coconut_grove: "Coconut Grove Miami, marina, sailboats, waterfront, tropical greenery. Laid-back luxury.",
-  coconut_grove_marina: "Coconut Grove, marina dock, boats, calm water, yacht club feel.",
-  macarthur: "MacArthur Causeway Miami, bridge over water, Miami skyline, Biscayne Bay. Urban causeway.",
-  macarthur_skyline: "MacArthur Causeway, panoramic skyline from bridge, water, downtown view.",
-  design_district: "Miami Design District, modern architecture, luxury boutiques, clean lines. Contemporary urban.",
-  little_havana: "Little Havana Miami, Calle Ocho, colorful Latin culture, palm trees, domino park vibe.",
-  bayside: "Bayside Miami, marina, downtown skyline across water, boats. Waterfront marketplace.",
-  museum_park: "Museum Park Miami, Pérez Art Museum area, modern waterfront, bay views. Cultural district.",
-  brickell_key: "Brickell Key Miami, island, water views, skyline from island, luxury condo backdrop.",
-  virginia_key: "Virginia Key Miami, beach road, dunes, ocean, natural coast. Quiet tropical.",
-  collins_ave: "Collins Avenue Miami Beach, palm-lined oceanfront boulevard, Art Deco hotels, classic Florida.",
-  downtown_miami: "Downtown Miami, government center, city hall area, urban towers. Different from Brickell.",
-  studio: "Professional studio white background, clean automotive product shot.",
+  ...LOCATION_PROMPTS,
   studio_white: "Professional studio, white seamless background, clean automotive product shot.",
   studio_grey: "Professional studio, grey seamless background, neutral automotive product shot.",
 };
@@ -255,9 +218,20 @@ function buildVisualPreservationInstruction(analysis?: PhotoAnalysis | null) {
     )
     .map((feature) => feature.label)
     .slice(0, 3);
+  const whiteTrimLabels = relevantFeatures
+    .filter(
+      (feature) =>
+        feature.tag === "trim" ||
+        /white\s+(grille|bumper|fascia|lower\s+grille|front|v-shaped|band)/i.test(feature.label) ||
+        /two-?tone|two\s+tone/i.test(feature.label)
+    )
+    .map((feature) => feature.label)
+    .slice(0, 5);
+  const isTwoTone =
+    analysis.color && /two-?tone|and\s+white|white\s+and|\+\s*white/i.test(analysis.color);
   const isCybertruck = analysis.model === "cybertruck";
 
-  if (!featureLabels.length && !analysis.color && !isCybertruck) return "";
+  if (!featureLabels.length && !analysis.color && !isCybertruck && !whiteTrimLabels.length) return "";
 
   let instruction =
     " Preserve the vehicle's exact visual identity from the upload: body shape, stance, panel proportions, lights, wheels, trim, glass, badges, logos, emblems, accessories, and all visible customizations.";
@@ -265,9 +239,20 @@ function buildVisualPreservationInstruction(analysis?: PhotoAnalysis | null) {
     " Preserve model-defining details exactly, including the front fascia, grille or intake openings, headlight and taillight shapes, hood lines, bumper surfacing, fender vents, mirror shape, window outline, door cuts, side skirts, wheel design, tire profile, and body creases.";
 
   if (analysis.color) {
-    instruction += ` Keep the exact visible color and tone: ${analysis.color}.`;
+    instruction += ` Keep the exact visible color and tone: ${analysis.color}. Do not shift to a different shade (e.g. lime green to pear green, racing red to burgundy).`;
   } else {
     instruction += " Keep the exact uploaded body tone without renaming or reinterpreting it from the new lighting.";
+  }
+
+  if (isTwoTone || whiteTrimLabels.length) {
+    instruction +=
+      " Preserve two-tone paint and white sections exactly. Keep white grille, white lower bumper, white front fascia, and any white trim or body panels WHITE. Do not paint white sections with the body color or tint them green, grey, or any other color.";
+    if (whiteTrimLabels.length) {
+      instruction += ` Specifically preserve these white/contrast sections: ${whiteTrimLabels.join(", ")}.`;
+    }
+  } else {
+    instruction +=
+      " If the vehicle has any white grille, bumper, or front fascia sections that contrast with the body, keep them white. Do not paint white trim or mesh with the body color.";
   }
 
   if (analysis.motionState !== "unknown") {
