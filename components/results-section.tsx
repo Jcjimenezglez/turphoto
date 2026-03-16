@@ -5,6 +5,7 @@ import { Loader2, Download, Square, Share, Pencil, ChevronLeft, ChevronRight, X 
 import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { Button } from "@/components/ui/button";
 import { PhotoGuideTrigger } from "@/components/photo-guide-trigger";
+import { normalizePhotoAnalysis } from "@/lib/photo-analysis";
 import { LazyMount } from "@/components/lazy-mount";
 import { cn } from "@/lib/utils";
 
@@ -488,7 +489,7 @@ export function ResultsSection({
             <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden scrollbar-hide md:hidden">
             <div className="flex flex-col shrink-0 border-b border-border px-4 py-3 md:hidden">
               <PhotoGuideTrigger
-                photos={photos.map((p) => ({ url: p.url, analysis: p.analysis ?? undefined }))}
+                photos={photos.map((p) => ({ url: p.url, analysis: p.analysis ? normalizePhotoAnalysis(p.analysis) : undefined }))}
               />
             </div>
             {/* Mobile: Scene details + pills below header */}
@@ -645,7 +646,7 @@ export function ResultsSection({
                     )}
                   </div>
                   <PhotoGuideTrigger
-                    photos={photos.map((p) => ({ url: p.url, analysis: p.analysis ?? undefined }))}
+                    photos={photos.map((p) => ({ url: p.url, analysis: p.analysis ? normalizePhotoAnalysis(p.analysis) : undefined }))}
                     className="mt-2 block"
                   />
                 </div>
