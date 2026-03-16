@@ -83,7 +83,7 @@ export async function GET(req: Request) {
       photos_json?: unknown[] | null;
       status?: string | null;
     }>;
-    const sets = raw.filter((set) => getEnhancedCount(set) > 0 || set.status === "processing" || set.status === "error");
+    const sets = raw.filter((set) => getEnhancedCount(set) > 0);
     return NextResponse.json({ sets });
   } catch (err) {
     console.error("GET photo-sets error:", err);

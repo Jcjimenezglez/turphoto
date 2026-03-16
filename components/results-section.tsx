@@ -20,7 +20,7 @@ type UploadedPhoto = {
 };
 
 const BASE_PROGRESS_DURATION_MS = 120_000;
-const EXTRA_IMAGE_PROGRESS_DURATION_MS = 150_000;
+const EXTRA_IMAGE_PROGRESS_DURATION_MS = 180_000;
 const LOADING_BENEFITS = [
   "4K resolution for Turo-quality listings",
   "Meets Turo photo guidelines automatically",

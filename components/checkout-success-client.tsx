@@ -16,20 +16,12 @@ export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
           Congratulations
         </h1>
         <p className="mt-4 text-base text-muted-foreground md:text-lg">
-          Your package is ready. Start improving your photos in Shoturo.
+          Your payment was successful and your account is ready. Tap below to start editing your photos.
         </p>
-        <div className="mt-8 space-y-4">
-          <p className="text-sm text-muted-foreground">
-            Your payment was successful and your account is ready. Tap below to start editing your photos.
-          </p>
+        <div className="mt-8">
           <Link href="/home" className={`${buttonVariants({ size: "lg" })} min-h-[52px] px-8`}>
-            Go to Home
+            Start Shoturo
           </Link>
-          {sessionId ? (
-            <p className="text-xs text-muted-foreground">
-              Purchase reference: <span className="font-mono">{sessionId}</span>
-            </p>
-          ) : null}
         </div>
       </div>
     </main>
