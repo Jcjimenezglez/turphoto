@@ -65,6 +65,7 @@ const GENERIC_GENERATION_ERROR =
 const GENERIC_INPUT_ERROR =
   "We couldn't process this photo. Try a different image or try again.";
 const ACTIVE_CREATE_SET_ID_KEY = "shoturo-active-create-set-id";
+const QUEUED_JOB_WATCHDOG_MS = 4000;
 const TURO_SHOTS = [
   "front_3_4",
   "rear_3_4",
@@ -361,6 +362,23 @@ function getUserFacingGenerationError(error: unknown, fallback?: string) {
     return GENERIC_GENERATION_ERROR;
   }
   return fallback ?? GENERIC_GENERATION_ERROR;
+}
+
+function isTerminalGenerationErrorMessage(message: string) {
+  const normalized = message.toLowerCase();
+  return (
+    normalized.includes("failed") ||
+    normalized.includes("not found") ||
+    normalized.includes("cancel") ||
+    normalized.includes("invalid") ||
+    normalized.includes("couldn't process this photo") ||
+    normalized.includes("no photos remaining") ||
+    normalized.includes("out of photos") ||
+    normalized.includes("unauthorized") ||
+    normalized.includes("previous purchase is required") ||
+    normalized.includes("failed to deduct photo balance") ||
+    normalized.includes("your photo balance changed")
+  );
 }
 
 function sanitizeDownloadName(value: string | null | undefined, fallback: string) {
@@ -1340,6 +1358,16 @@ export function CarPhotoUpload({
     }
   }, [view, hasAnyEnhanced]);
 
+  useEffect(() => {
+    if (view !== "loading") return;
+    if (processing) return;
+
+    const hasErrors = photos.some((photo) => Boolean(photo.error));
+    if (!hasErrors) return;
+
+    setView(hasAnyEnhanced ? "results" : "edition");
+  }, [hasAnyEnhanced, photos, processing, view]);
+
   const submitEnhanceJob = useCallback(
     async (photo: UploadedPhoto) => {
       const resolvedAnalysis = resolvePhotoAnalysis(photo);
@@ -1864,6 +1892,21 @@ export function CarPhotoUpload({
   }, [photos, startNextQueuedJob]);
 
   useEffect(() => {
+    if (!processing) return;
+    if (!photos.some((photo) => photo.queued && !photo.pending && !photo.falRequestId)) return;
+
+    const interval = window.setInterval(() => {
+      if (photosRef.current.some((photo) => photo.queued && !photo.pending && !photo.falRequestId)) {
+        void startNextQueuedJob();
+      }
+    }, QUEUED_JOB_WATCHDOG_MS);
+
+    return () => {
+      window.clearInterval(interval);
+    };
+  }, [processing, photos, startNextQueuedJob]);
+
+  useEffect(() => {
     const activeJobs = photos
       .map((photo, index) => ({ photo, index }))
       .filter(({ photo }) => photo.pending && photo.falRequestId);
@@ -1924,13 +1967,11 @@ export function CarPhotoUpload({
           pollError instanceof Error
             ? pollError.message
             : `Photo ${index + 1} had a status check issue.`;
-        const terminalError = /failed|not found|cancel|invalid|couldn't process this photo/i.test(
-          getUserFacingGenerationError(pollError, message)
-        );
         const userMessage = getUserFacingGenerationError(
           pollError,
           `Photo ${index + 1} could not be completed. Try again.`
         );
+        const terminalError = isTerminalGenerationErrorMessage(userMessage) || isTerminalGenerationErrorMessage(message);
         const failedPhotos = updatePhotoAt(index, (currentPhoto) => ({
           ...currentPhoto,
           pending: !terminalError,
