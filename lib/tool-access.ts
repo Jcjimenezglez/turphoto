@@ -24,7 +24,6 @@ export async function getToolAccessForClerkUser(clerkUserId: string): Promise<To
 
   const [
     { data: userRecord, error: userError },
-    { data: subscription, error: subscriptionError },
     { data: fulfillments, error: fulfillmentError },
     { data: claimedPurchases, error: claimedPurchasesError },
   ] =
@@ -33,11 +32,6 @@ export async function getToolAccessForClerkUser(clerkUserId: string): Promise<To
         .from("users")
         .select("credits, plan")
         .eq("id", user.id)
-        .single(),
-      supabase
-        .from("subscriptions")
-        .select("status, current_period_end")
-        .eq("user_id", user.id)
         .single(),
       supabase
         .from("checkout_fulfillments")
@@ -57,11 +51,6 @@ export async function getToolAccessForClerkUser(clerkUserId: string): Promise<To
     throw new Error(userError?.message || "Failed to load user access");
   }
 
-  if (subscriptionError && subscriptionError.code !== "PGRST116") {
-    console.error("Tool access subscription lookup error:", subscriptionError);
-    throw new Error(subscriptionError.message || "Failed to load subscription access");
-  }
-
   if (fulfillmentError) {
     console.error("Tool access fulfillment lookup error:", fulfillmentError);
     throw new Error(fulfillmentError.message || "Failed to load checkout access");
@@ -73,7 +62,6 @@ export async function getToolAccessForClerkUser(clerkUserId: string): Promise<To
   }
 
   const credits = userRecord.credits ?? 0;
-  const subscriptionStatus = subscription?.status ?? null;
   const hasPreviousPurchase =
     Boolean(userRecord.plan) ||
     credits > 0 ||
@@ -81,16 +69,16 @@ export async function getToolAccessForClerkUser(clerkUserId: string): Promise<To
     (claimedPurchases?.length ?? 0) > 0;
 
   // hasAccess = account access. canGenerate = permission to spend remaining balance.
-  const canGenerate = hasToolEntitlement(subscriptionStatus, credits);
-  const hasAccess = subscriptionStatus === "active" || hasPreviousPurchase;
+  const canGenerate = hasToolEntitlement(null, credits);
+  const hasAccess = hasPreviousPurchase;
 
   return {
     clerkUserId,
     userId: user.id,
     credits,
     plan: userRecord.plan ?? null,
-    subscriptionStatus,
-    currentPeriodEnd: subscription?.current_period_end ?? null,
+    subscriptionStatus: null,
+    currentPeriodEnd: null,
     canGenerate,
     hasAccess,
   };

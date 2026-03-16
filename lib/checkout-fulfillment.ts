@@ -114,6 +114,10 @@ export type CheckoutClaimResult =
 const ACCESS_FINALIZING_MESSAGE = "We're still finalizing your purchase. Please try again in a moment.";
 const ACCESS_SUPPORT_MESSAGE = "We couldn't finish setting up your purchase automatically. Please sign in or contact support.";
 
+function logCheckoutEvent(event: string, details: Record<string, unknown>) {
+  console.info("[checkout-fulfillment]", { event, ...details });
+}
+
 export class CheckoutAccessError extends Error {
   readonly code: string;
   readonly stage: CheckoutAccessStage;
@@ -658,10 +662,26 @@ export async function claimCheckoutPurchase(sessionId: string, clerkUserId: stri
   const currentEmails = clerkUser.emailAddresses.map((item) => normalizeEmail(item.emailAddress)).filter(Boolean);
   const now = new Date().toISOString();
 
+  logCheckoutEvent("claim_started", {
+    sessionId,
+    clerkUserId,
+    purchaseType: record.purchaseType,
+    planKey: record.planKey,
+    claimStatus: record.claimStatus,
+    checkoutEmail: record.checkoutEmail,
+    currentEmail,
+    initiatedClerkUserId: record.initiatedClerkUserId,
+  });
+
   if (record.claimStatus === "claimed") {
     if (record.claimedClerkUserId === clerkUserId) {
       const grantResult = await grantPurchaseToUser(record, { clerkUserId, email: currentEmail });
       if (grantResult.status === "already_claimed") {
+        logCheckoutEvent("claim_already_owned_by_current_user_conflict", {
+          sessionId,
+          clerkUserId,
+          claimedEmail: grantResult.email,
+        });
         return {
           status: "already_claimed",
           sessionId,
@@ -669,6 +689,12 @@ export async function claimCheckoutPurchase(sessionId: string, clerkUserId: stri
           claimedEmail: grantResult.email,
         };
       }
+      logCheckoutEvent("claim_regranted_to_current_user", {
+        sessionId,
+        clerkUserId,
+        userId: grantResult.userId,
+        accountEmail: grantResult.email,
+      });
       return {
         status: "claimed",
         sessionId,
@@ -678,6 +704,12 @@ export async function claimCheckoutPurchase(sessionId: string, clerkUserId: stri
       };
     }
 
+    logCheckoutEvent("claim_rejected_already_claimed", {
+      sessionId,
+      clerkUserId,
+      claimedClerkUserId: record.claimedClerkUserId,
+      claimedEmail: record.claimedEmail,
+    });
     return {
       status: "already_claimed",
       sessionId,
@@ -693,6 +725,14 @@ export async function claimCheckoutPurchase(sessionId: string, clerkUserId: stri
 
   if (!initiatedMatch && !emailMatch) {
     const mismatchReason = getClaimMismatchReason(record, currentEmail);
+    logCheckoutEvent("claim_needs_review_email_mismatch", {
+      sessionId,
+      clerkUserId,
+      checkoutEmail: record.checkoutEmail,
+      currentEmail,
+      initiatedMatch,
+      emailMatch,
+    });
     await updateCheckoutPurchaseRow(sessionId, {
       claim_status: "needs_review",
       last_claim_attempt_at: now,
@@ -718,6 +758,13 @@ export async function claimCheckoutPurchase(sessionId: string, clerkUserId: stri
 
   const grantResult = await grantPurchaseToUser(record, { clerkUserId, email: currentEmail });
   if (grantResult.status === "already_claimed") {
+    logCheckoutEvent("claim_conflict_other_account", {
+      sessionId,
+      clerkUserId,
+      checkoutEmail: record.checkoutEmail,
+      currentEmail,
+      claimedEmail: grantResult.email,
+    });
     await updateCheckoutPurchaseRow(sessionId, {
       claim_status: "needs_review",
       last_claim_attempt_at: now,
@@ -758,6 +805,18 @@ export async function claimCheckoutPurchase(sessionId: string, clerkUserId: stri
     }),
   });
 
+  logCheckoutEvent("claim_succeeded", {
+    sessionId,
+    clerkUserId,
+    userId: grantResult.userId,
+    checkoutEmail: record.checkoutEmail,
+    accountEmail: grantResult.email,
+    purchaseType: record.purchaseType,
+    planKey: record.planKey,
+    creditsGranted: record.creditsGranted,
+    matchType: emailMatch ? "email_match" : "initiated_account_match",
+  });
+
   return {
     status: "claimed",
     sessionId,
@@ -773,6 +832,15 @@ export async function getCheckoutPurchaseStatus(
 ): Promise<CheckoutPurchaseStatus> {
   const record = await ensureCheckoutPurchaseRecordBySessionId(sessionId);
 
+  logCheckoutEvent("status_loaded", {
+    sessionId,
+    currentClerkUserId: currentClerkUserId ?? null,
+    claimStatus: record.claimStatus,
+    purchaseType: record.purchaseType,
+    planKey: record.planKey,
+    isClaimedByCurrentUser: Boolean(currentClerkUserId && record.claimedClerkUserId === currentClerkUserId),
+  });
+
   return {
     sessionId: record.sessionId,
     checkoutEmail: record.checkoutEmail,
@@ -786,7 +854,17 @@ export async function getCheckoutPurchaseStatus(
 }
 
 export async function recordCheckoutPurchaseFromWebhook(session: Stripe.Checkout.Session) {
-  return ensureCheckoutPurchaseRecord(session);
+  const record = await ensureCheckoutPurchaseRecord(session);
+  logCheckoutEvent("purchase_recorded_from_webhook", {
+    sessionId: record.sessionId,
+    purchaseType: record.purchaseType,
+    planKey: record.planKey,
+    paymentStatus: record.paymentStatus,
+    initiatedClerkUserId: record.initiatedClerkUserId,
+    checkoutEmail: record.checkoutEmail,
+    creditsGranted: record.creditsGranted,
+  });
+  return record;
 }
 
 export async function createCheckoutAccessLink(sessionId: string) {

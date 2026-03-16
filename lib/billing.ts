@@ -49,8 +49,8 @@ export const BILLING_PLANS: BillingPlan[] = [
   },
 ];
 
-export function hasToolEntitlement(subscriptionStatus: string | null | undefined, credits: number | null | undefined) {
-  return subscriptionStatus === "active" || (credits ?? 0) > 0;
+export function hasToolEntitlement(_subscriptionStatus: string | null | undefined, credits: number | null | undefined) {
+  return (credits ?? 0) > 0;
 }
 
 export function getCreditsByPlanKey(planKey: BillingPlanKey): number {

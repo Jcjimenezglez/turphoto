@@ -20,7 +20,10 @@ export async function GET(req: Request) {
 
     const { userId } = await auth();
     const status = await getCheckoutPurchaseStatus(sessionId, userId ?? null);
-    return NextResponse.json(status);
+    return NextResponse.json({
+      ...status,
+      checkoutEmail: userId ? status.checkoutEmail : null,
+    });
   } catch (error) {
     if (error instanceof CheckoutAccessError) {
       console.error("Checkout purchase-status error:", {

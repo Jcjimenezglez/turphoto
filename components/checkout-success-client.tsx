@@ -115,6 +115,22 @@ export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
   useEffect(() => {
     if (!sessionId) return;
 
+    const purchase = "purchase" in state ? state.purchase : null;
+    console.info("[checkout-success-client]", {
+      sessionId,
+      state: state.status,
+      isLoaded,
+      isSignedIn,
+      claimStatus: purchase?.claimStatus ?? null,
+      isClaimedByCurrentUser: purchase?.isClaimedByCurrentUser ?? null,
+      purchaseType: purchase?.purchaseType ?? null,
+      planKey: purchase?.planKey ?? null,
+    });
+  }, [isLoaded, isSignedIn, sessionId, state]);
+
+  useEffect(() => {
+    if (!sessionId) return;
+
     let cancelled = false;
     claimAttemptedRef.current = null;
 
@@ -250,6 +266,12 @@ export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
         if (cancelled) return;
 
         if (data.status === "claimed") {
+          console.info("[checkout-success-client]", {
+            sessionId,
+            event: "claim_succeeded",
+            redirectUrl: data.redirectUrl,
+            accountEmail: data.accountEmail,
+          });
           setState({
             status: "claimed",
             purchase: state.purchase,
@@ -261,6 +283,12 @@ export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
         }
 
         if (data.status === "needs_review") {
+          console.warn("[checkout-success-client]", {
+            sessionId,
+            event: "claim_needs_review",
+            reason: data.reason,
+            accountEmail: data.accountEmail,
+          });
           setState({
             status: "needs_review",
             purchase: state.purchase,
@@ -270,12 +298,22 @@ export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
           return;
         }
 
+        console.warn("[checkout-success-client]", {
+          sessionId,
+          event: "claim_already_claimed",
+          claimedEmail: data.claimedEmail,
+        });
         setState({
           status: "already_claimed",
           purchase: state.purchase,
           claimedEmail: data.claimedEmail,
         });
       } catch (error) {
+        console.error("[checkout-success-client]", {
+          sessionId,
+          event: "claim_failed",
+          error: error instanceof Error ? error.message : String(error),
+        });
         if (!cancelled) {
           setState({
             status: "error",
@@ -459,7 +497,7 @@ export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
 
         {state.status === "error" ? (
           <div className="mt-8 rounded-xl border border-amber-200 bg-amber-50 p-4 text-left text-sm text-amber-900">
-            <p className="font-medium">We received your payment, but we couldn't finish the claim flow automatically.</p>
+            <p className="font-medium">We received your payment, but we couldn&apos;t finish the claim flow automatically.</p>
             <p className="mt-2">{state.message}</p>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
               <button

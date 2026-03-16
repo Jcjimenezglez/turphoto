@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useUser } from "@clerk/nextjs";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -27,6 +28,7 @@ type PlanFromApi = {
 };
 
 export function PricingCards() {
+  const router = useRouter();
   const { isLoaded, isSignedIn } = useUser();
   const [loading, setLoading] = useState<string | null>(null);
   const [hasToolAccess, setHasToolAccess] = useState(false);
@@ -44,10 +46,7 @@ export function PricingCards() {
   }, []);
 
   useEffect(() => {
-    if (!isLoaded || !isSignedIn) {
-      setHasToolAccess(false);
-      return;
-    }
+    if (!isLoaded || !isSignedIn) return;
     let cancelled = false;
     fetch("/api/me", { cache: "no-store" })
       .then((r) => r.json())
@@ -66,14 +65,13 @@ export function PricingCards() {
     if (!priceId?.trim()) return;
     setLoading(priceId);
     try {
-      const res = await fetch("/api/stripe/create-checkout-session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ priceId }),
-      });
-      const data = await res.json();
-      if (data.url) window.location.href = data.url;
-      else throw new Error(data.error || "Something went wrong");
+      const target = `/checkout/start?price_id=${encodeURIComponent(priceId)}`;
+      if (!isLoaded) return;
+      if (!isSignedIn) {
+        router.push(`/sign-up?checkout_price_id=${encodeURIComponent(priceId)}`);
+        return;
+      }
+      router.push(target);
     } catch {
       setLoading(null);
     }

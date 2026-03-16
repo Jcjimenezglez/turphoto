@@ -2,6 +2,23 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
+function getEnhancedCount(set: {
+  enhanced_urls?: unknown;
+  photos_json?: unknown;
+}) {
+  if (Array.isArray(set.photos_json)) {
+    const photoJsonCount = set.photos_json.filter((entry) => {
+      if (!entry || typeof entry !== "object") return false;
+      const enhancedUrl = (entry as { enhanced_url?: unknown }).enhanced_url;
+      return typeof enhancedUrl === "string" && enhancedUrl.trim().length > 0;
+    }).length;
+    if (photoJsonCount > 0) return photoJsonCount;
+  }
+
+  if (!Array.isArray(set.enhanced_urls)) return 0;
+  return set.enhanced_urls.filter((url) => typeof url === "string" && url.trim().length > 0).length;
+}
+
 function isMissingPhotosJsonColumn(error: { message?: string; details?: string } | null) {
   const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
   return message.includes("photos_json");
@@ -61,8 +78,12 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "Failed to load sessions" }, { status: 500 });
     }
 
-    const raw = (data ?? []) as { enhanced_urls?: string[] | null }[];
-    const sets = raw.filter((s) => (s.enhanced_urls?.length ?? 0) > 0);
+    const raw = (data ?? []) as Array<{
+      enhanced_urls?: string[] | null;
+      photos_json?: unknown[] | null;
+      status?: string | null;
+    }>;
+    const sets = raw.filter((set) => getEnhancedCount(set) > 0 || set.status === "processing" || set.status === "error");
     return NextResponse.json({ sets });
   } catch (err) {
     console.error("GET photo-sets error:", err);

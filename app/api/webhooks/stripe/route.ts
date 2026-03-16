@@ -3,21 +3,9 @@ import { headers } from "next/headers";
 import Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { normalizePlanFromPriceId } from "@/lib/billing-server";
-import { getCreditsByPlanKey } from "@/lib/billing";
 import { recordCheckoutPurchaseFromWebhook } from "@/lib/checkout-fulfillment";
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
-const CREDITS_BY_PLAN_LEGACY: Record<string, number> = {
-  starter: 50,
-  growth: 150,
-  influencer: 400,
-};
-const LEGACY_PRICE_IDS: Record<string, string | undefined> = {
-  starter: process.env.STRIPE_STARTER_PRICE_ID,
-  growth: process.env.STRIPE_GROWTH_PRICE_ID,
-  influencer: process.env.STRIPE_INFLUENCER_PRICE_ID,
-};
 
 export async function POST(req: Request) {
   try {
@@ -56,16 +44,6 @@ export async function POST(req: Request) {
         const clerkId = metadata?.clerk_user_id;
         const firstItem = subscription.items.data[0];
         const priceId = firstItem?.price.id ?? "";
-        let plan: string;
-        let credits: number;
-        const legacyMatch = Object.entries(LEGACY_PRICE_IDS).find(([, id]) => id && id === priceId);
-        if (legacyMatch) {
-          plan = legacyMatch[0];
-          credits = CREDITS_BY_PLAN_LEGACY[plan] ?? 50;
-        } else {
-          plan = normalizePlanFromPriceId(priceId);
-          credits = getCreditsByPlanKey(plan as Parameters<typeof getCreditsByPlanKey>[0]);
-        }
         const periodEnd = firstItem?.current_period_end
           ? new Date(firstItem.current_period_end * 1000).toISOString()
           : null;
@@ -88,18 +66,6 @@ export async function POST(req: Request) {
               },
               { onConflict: "user_id" }
             );
-
-            if (subscription.status === "active") {
-              await supabase
-                .from("users")
-                .update({ plan, credits })
-                .eq("id", user.id);
-            } else {
-              await supabase
-                .from("users")
-                .update({ plan })
-                .eq("id", user.id);
-            }
           }
         }
         break;
@@ -131,11 +97,6 @@ export async function POST(req: Request) {
               .from("subscriptions")
               .delete()
               .eq("user_id", user.id);
-
-            await supabase
-              .from("users")
-              .update({ plan: null, credits: 0 })
-              .eq("id", user.id);
           }
         }
         break;

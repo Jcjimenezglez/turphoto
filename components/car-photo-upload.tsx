@@ -257,6 +257,48 @@ type PersistedPhotoSet = {
   photos_json?: PersistedPhotoEntry[] | null;
 };
 
+type PersistedPhotoJob = {
+  photo_index: number;
+  status?: string | null;
+  request_id?: string | null;
+  provider_status?: string | null;
+  enhanced_url?: string | null;
+  error?: string | null;
+  qa?: unknown;
+  input_quality?: InputQualityAssessment | null;
+  output_quality?: OutputQualityAssessment | null;
+  policy?: EditPolicy | null;
+  better_than_input?: boolean | null;
+};
+
+function applyPersistedJobsToPhotos(photos: UploadedPhoto[], jobs: PersistedPhotoJob[] | undefined) {
+  if (!jobs?.length) return photos;
+  const jobsByIndex = new Map(jobs.map((job) => [job.photo_index, job]));
+
+  return photos.map((photo, index) => {
+    const job = jobsByIndex.get(index);
+    if (!job) return photo;
+
+    const nextStatus = job.status ?? null;
+    return {
+      ...photo,
+      enhanced: job.enhanced_url ?? photo.enhanced,
+      pending: nextStatus === "submitting" || nextStatus === "provider_pending" || nextStatus === "result_pending",
+      queued: nextStatus === "queued",
+      qaPending: false,
+      falRequestId: job.request_id ?? undefined,
+      falStatus: job.provider_status ?? undefined,
+      error: job.error ?? undefined,
+      qa: job.qa ? normalizePhotoQa(job.qa) : photo.qa,
+      inputQuality: job.input_quality ?? photo.inputQuality,
+      outputQuality: job.output_quality ?? photo.outputQuality,
+      policy: job.policy ?? photo.policy,
+      betterThanInput:
+        typeof job.better_than_input === "boolean" ? job.better_than_input : photo.betterThanInput,
+    };
+  });
+}
+
 function createFileList(files: File[]): FileList {
   const dt = new DataTransfer();
   files.forEach((f) => dt.items.add(f));
@@ -495,7 +537,7 @@ export function CarPhotoUpload({
           return;
         }
 
-        const data = (await res.json()) as { set?: PersistedPhotoSet };
+        const data = (await res.json()) as { set?: PersistedPhotoSet; jobs?: PersistedPhotoJob[] };
         const set = data.set;
         if (!set) {
           setStoredActiveCreateSetId(null);
@@ -537,9 +579,10 @@ export function CarPhotoUpload({
           };
         });
 
+        const hydratedPhotos = applyPersistedJobsToPhotos(restoredPhotos, data.jobs);
         const hasActiveWork =
           set.status === "processing" ||
-          restoredPhotos.some((photo) => photo.pending || photo.queued || photo.qaPending);
+          hydratedPhotos.some((photo) => photo.pending || photo.queued || photo.qaPending);
         if (!hasActiveWork) {
           setStoredActiveCreateSetId(null);
           return;
@@ -547,8 +590,8 @@ export function CarPhotoUpload({
         if (cancelled) return;
 
         activeSetIdRef.current = set.id;
-        photosRef.current = restoredPhotos;
-        setPhotos(restoredPhotos);
+        photosRef.current = hydratedPhotos;
+        setPhotos(hydratedPhotos);
         setCustomSessionTitle(set.title ?? null);
         addPhotos?.setDraftOrigin("home");
         sceneAnchorRef.current = normalizeSceneAnchor(
@@ -568,14 +611,14 @@ export function CarPhotoUpload({
           setResolvedSessionSceneState(nextResolvedScene);
         }
         setProcessingIndices(
-          restoredPhotos
+          hydratedPhotos
             .map((photo, index) => ({ photo, index }))
             .filter(({ photo }) => photo.pending || photo.queued || photo.qaPending)
             .map(({ index }) => index)
         );
         setProcessingStartTime(Date.now());
-        const hasEnhanced = restoredPhotos.some((photo) => photo.enhanced);
-        const hasProcessing = restoredPhotos.some((photo) => photo.pending || photo.queued || photo.qaPending);
+        const hasEnhanced = hydratedPhotos.some((photo) => photo.enhanced);
+        const hasProcessing = hydratedPhotos.some((photo) => photo.pending || photo.queued || photo.qaPending);
         setProcessing(hasProcessing);
         setView(hasEnhanced ? "results" : hasProcessing ? "loading" : "edition");
       } catch {
@@ -1411,6 +1454,107 @@ export function CarPhotoUpload({
     return data;
   }, []);
 
+  const syncServerPhotoJobs = useCallback(async () => {
+    const photoSetId = activeSetIdRef.current;
+    if (!photoSetId) return [];
+
+    const res = await fetch(`/api/photo-jobs?photo_set_id=${encodeURIComponent(photoSetId)}`, {
+      cache: "no-store",
+    });
+    const data = await readJsonResponse<{ jobs?: PersistedPhotoJob[]; error?: string }>(res);
+    if (!res.ok) {
+      throw new Error(data.error || "Failed to refresh edit jobs.");
+    }
+
+    const nextPhotos = applyPersistedJobsToPhotos(photosRef.current, data.jobs);
+    replacePhotos(nextPhotos);
+
+    const nextProcessingIndices = nextPhotos
+      .map((photo, index) => ({ photo, index }))
+      .filter(({ photo }) => photo.pending || photo.queued || photo.qaPending)
+      .map(({ index }) => index);
+    const hasProcessing = nextProcessingIndices.length > 0;
+    setProcessingIndices(nextProcessingIndices);
+    setProcessing(hasProcessing);
+    if (hasProcessing) {
+      setProcessingStartTime((previous) => previous ?? Date.now());
+    } else {
+      setProcessingStartTime(null);
+    }
+
+    const terminalErrors = nextPhotos
+      .map((photo) => photo.error)
+      .filter((message): message is string => Boolean(message));
+    setError(terminalErrors[0] ?? null);
+
+    return data.jobs ?? [];
+  }, [replacePhotos]);
+
+  const enqueueServerPhotoJobs = useCallback(
+    async (indices: number[]) => {
+      const photoSetId = activeSetIdRef.current;
+      if (!photoSetId || indices.length === 0) return;
+
+      const payload = indices
+        .map((index) => {
+          const photo = photosRef.current[index];
+          if (!photo) return null;
+          const resolvedAnalysis = resolvePhotoAnalysis(photo);
+          return {
+            photoIndex: index,
+            shotId: photo.shotId,
+            originalUrl: photo.url,
+            background: resolveBackgroundForPhoto(photo, resolvedAnalysis),
+            lighting: resolveLightingForPhoto(photo, resolvedAnalysis),
+            analysis: resolvedAnalysis,
+            canonicalAnalysis: canonicalBatchAnalysis,
+            sceneAnchor: sceneAnchorRef.current,
+            inputMeta: {
+              width: photo.width,
+              height: photo.height,
+              warnings: photo.warnings ?? [],
+            },
+          };
+        })
+        .filter(Boolean) as Array<{
+        photoIndex: number;
+        shotId: string;
+        originalUrl: string;
+        background: string | null;
+        lighting: string | null;
+        analysis: PhotoAnalysis | null;
+        canonicalAnalysis: PhotoAnalysis | null;
+        sceneAnchor: SceneAnchor | null;
+        inputMeta: { width?: number; height?: number; warnings?: string[] };
+      }>;
+
+      if (!payload.length) return;
+
+      const res = await fetch("/api/photo-jobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "enqueue",
+          photoSetId,
+          jobs: payload,
+        }),
+      });
+      const data = await readJsonResponse<{ error?: string }>(res);
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to start edit jobs.");
+      }
+
+      await syncServerPhotoJobs();
+    },
+    [
+      canonicalBatchAnalysis,
+      resolveBackgroundForPhoto,
+      resolveLightingForPhoto,
+      resolvePhotoAnalysis,
+      syncServerPhotoJobs,
+    ]
+  );
+
   const runQaRequest = useCallback(
     async (photo: UploadedPhoto, enhancedUrl: string) => {
       const resolvedAnalysis = resolvePhotoAnalysis(photo);
@@ -1772,7 +1916,6 @@ export function CarPhotoUpload({
   );
 
   const startNextQueuedJob = useCallback(async () => {
-    const sessionId = processingSessionRef.current;
     const snapshot = photosRef.current;
     const activeJobs = snapshot.filter((photo) => photo.pending).length;
     if (activeJobs >= MAX_CONCURRENT_ENHANCE) {
@@ -1817,24 +1960,8 @@ export function CarPhotoUpload({
     void queuePhotoSetPersist(startedPhotos);
 
     try {
-      const data = await submitEnhanceJob(photosRef.current[nextIndex]);
-      if (sessionId !== processingSessionRef.current) {
-        await cancelFalJobs(data.requestId ? [data.requestId] : []);
-        return;
-      }
-      const submittedPhotos = updatePhotoAt(nextIndex, (photo) => ({
-        ...photo,
-        pending: true,
-        queued: false,
-        falRequestId: data.requestId,
-        falStatus: data.status ?? "IN_QUEUE",
-        inputQuality: data.inputQuality ?? photo.inputQuality,
-        policy: data.policy ?? photo.policy,
-        error: undefined,
-      }));
-      void queuePhotoSetPersist(submittedPhotos);
+      await enqueueServerPhotoJobs([nextIndex]);
     } catch (submitError) {
-      if (sessionId !== processingSessionRef.current) return;
       const userMessage = getUserFacingGenerationError(
         submitError,
         `Photo ${nextIndex + 1} could not be processed. Try again.`
@@ -1855,9 +1982,9 @@ export function CarPhotoUpload({
     cancelFalJobs,
     hasLockedSessionScene,
     lighting,
+    enqueueServerPhotoJobs,
     queuePhotoSetPersist,
     resolvePhotoAnalysis,
-    submitEnhanceJob,
     updatePhotoAt,
   ]);
 
@@ -1890,109 +2017,35 @@ export function CarPhotoUpload({
   }, [processing, photos, startNextQueuedJob]);
 
   useEffect(() => {
-    const activeJobs = photos
-      .map((photo, index) => ({ photo, index }))
-      .filter(({ photo }) => photo.pending && photo.falRequestId);
+    if (!activeSetIdRef.current) return;
+    if (!photos.some((photo) => photo.pending || photo.queued || photo.qaPending)) return;
 
-    if (!activeJobs.length) return;
+    let cancelled = false;
 
-    const poll = async ({ photo, index }: { photo: UploadedPhoto; index: number }) => {
-      if (!photo.falRequestId || pollingRequestIdsRef.current.has(photo.falRequestId)) return;
-
-      const sessionId = processingSessionRef.current;
-      pollingRequestIdsRef.current.add(photo.falRequestId);
+    const refresh = async () => {
       try {
-        const data = await pollEnhanceJob(photo.falRequestId);
-        if (sessionId !== processingSessionRef.current) return;
-        if (data.status === "COMPLETED" && data.url) {
-          const completedPhotos = updatePhotoAt(index, (currentPhoto) => ({
-            ...currentPhoto,
-            enhanced: data.url,
-            pending: false,
-            queued: false,
-            qaPending: true,
-            error: undefined,
-            falStatus: "COMPLETED",
-          }));
-          void queuePhotoSetPersist(completedPhotos);
-          void runQaForPhoto(index, data.url);
-          return;
-        }
-
-        if (data.status === "FAILED" || data.status === "CANCELLED" || data.status === "ERROR") {
+        await syncServerPhotoJobs();
+      } catch (error) {
+        if (!cancelled) {
           const userMessage = getUserFacingGenerationError(
-            new Error(data.error || ""),
-            `Photo ${index + 1} could not be completed. Try again.`
+            error,
+            "We couldn't refresh your edit progress. Try again."
           );
-          const failedPhotos = updatePhotoAt(index, (currentPhoto) => ({
-            ...currentPhoto,
-            pending: false,
-            queued: false,
-            falStatus: "ERROR",
-            error: userMessage,
-          }));
-          void queuePhotoSetPersist(failedPhotos);
           setError(userMessage);
-          return;
         }
-
-        updatePhotoAt(index, (currentPhoto) =>
-          currentPhoto.falStatus === data.status
-            ? currentPhoto
-            : {
-                ...currentPhoto,
-                falStatus: data.status ?? currentPhoto.falStatus,
-              }
-        );
-      } catch (pollError) {
-        if (sessionId !== processingSessionRef.current) return;
-        const message =
-          pollError instanceof Error
-            ? pollError.message
-            : `Photo ${index + 1} had a status check issue.`;
-        const userMessage = getUserFacingGenerationError(
-          pollError,
-          `Photo ${index + 1} could not be completed. Try again.`
-        );
-        const terminalError = isTerminalGenerationErrorMessage(userMessage) || isTerminalGenerationErrorMessage(message);
-        const failedPhotos = updatePhotoAt(index, (currentPhoto) => ({
-          ...currentPhoto,
-          pending: !terminalError,
-          queued: false,
-          falStatus: terminalError ? "ERROR" : currentPhoto.falStatus ?? "IN_PROGRESS",
-          error: terminalError ? userMessage : undefined,
-        }));
-        void queuePhotoSetPersist(failedPhotos);
-        if (terminalError) setError(userMessage);
-      } finally {
-        if (photo.falRequestId) pollingRequestIdsRef.current.delete(photo.falRequestId);
       }
     };
 
+    void refresh();
     const interval = window.setInterval(() => {
-      for (const activeJob of activeJobs) {
-        void poll(activeJob);
-      }
+      void refresh();
     }, 4000);
 
-    for (const activeJob of activeJobs) {
-      void poll(activeJob);
-    }
-
     return () => {
+      cancelled = true;
       window.clearInterval(interval);
     };
-  }, [photos, pollEnhanceJob, queuePhotoSetPersist, runQaForPhoto, updatePhotoAt]);
-
-  useEffect(() => {
-    const qaJobs = photos
-      .map((photo, index) => ({ photo, index }))
-      .filter(({ photo }) => photo.qaPending && photo.enhanced);
-    if (!qaJobs.length) return;
-    for (const { photo, index } of qaJobs) {
-      void runQaForPhoto(index, photo.enhanced!);
-    }
-  }, [photos, runQaForPhoto]);
+  }, [photos, syncServerPhotoJobs]);
 
   const processOne = async (i: number) => {
     const current = photosRef.current[i];
@@ -2095,11 +2148,22 @@ export function CarPhotoUpload({
 
   const stopProcessing = useCallback(async () => {
     processingSessionRef.current += 1;
-    const ids = photosRef.current
-      .filter((p) => (p.queued || p.pending) && p.falRequestId)
-      .map((p) => p.falRequestId!);
     try {
-      await cancelFalJobs(ids);
+      if (activeSetIdRef.current) {
+        await fetch("/api/photo-jobs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "cancel",
+            photoSetId: activeSetIdRef.current,
+          }),
+        });
+      } else {
+        const ids = photosRef.current
+          .filter((p) => (p.queued || p.pending) && p.falRequestId)
+          .map((p) => p.falRequestId!);
+        await cancelFalJobs(ids);
+      }
     } catch (e) {
       console.warn("Cancel fal.ai jobs failed:", e);
     }

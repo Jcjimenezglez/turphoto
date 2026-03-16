@@ -35,6 +35,7 @@ type PhotoSet = {
   enhanced_urls: string[] | null;
   background_preset: string | null;
   photos_json?: Array<{
+    enhanced_url?: string | null;
     shot_id?: string;
     inputs?: { background?: string; lighting?: string };
     analysis?: {
@@ -99,7 +100,7 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
 
   const photos = set.original_urls.map((url, i) => ({
     url,
-    enhanced: set.enhanced_urls?.[i] ?? undefined,
+    enhanced: set.photos_json?.[i]?.enhanced_url ?? set.enhanced_urls?.[i] ?? undefined,
     analysis: set.photos_json?.[i]?.analysis
       ? {
           viewAngle: set.photos_json[i]?.analysis?.viewAngle ?? undefined,

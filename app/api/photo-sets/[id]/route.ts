@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { listPhotoJobsForSet, syncPhotoJobsForSet } from "@/lib/photo-jobs";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
 function isMissingPhotosJsonColumn(error: { message?: string; details?: string } | null) {
@@ -33,6 +34,8 @@ export async function GET(
     const { id } = await params;
     const supabase = createAdminClient();
 
+    await syncPhotoJobsForSet(id, access.userId);
+
     const { data: set, error } = await supabase
       .from("photo_sets")
       .select("id, title, original_urls, enhanced_urls, background_preset, photos_json, status, created_at")
@@ -44,7 +47,9 @@ export async function GET(
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ set });
+    const jobs = await listPhotoJobsForSet(id, access.userId);
+
+    return NextResponse.json({ set, jobs });
   } catch (err) {
     console.error("GET photo-sets error:", err);
     return NextResponse.json({ error: "Internal error" }, { status: 500 });

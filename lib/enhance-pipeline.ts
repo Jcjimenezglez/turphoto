@@ -1,0 +1,385 @@
+import "server-only";
+
+import { fal } from "@fal-ai/client";
+import { buildEnhancePrompt, normalizeLightingPresetId } from "@/lib/turo-enhance";
+import { getTeslaEditPolicy } from "@/lib/brand-policies";
+import {
+  deriveInputQualityAssessment,
+  mergePhotoWithCanonicalAnalysis,
+  normalizePhotoAnalysis,
+  normalizeSceneAnchor,
+  type InputPhotoMeta,
+  type PhotoQa,
+} from "@/lib/photo-analysis";
+import {
+  deriveOutputQualityAssessment,
+  getFinalQaBlockReason,
+  getImprovementBlock,
+  runPhotoQa,
+  type OutputQualityAssessment,
+} from "@/lib/output-qa";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export const MODEL = "fal-ai/nano-banana-2/edit";
+export const PREVIEW_RESOLUTION = "4K";
+export const RESULT_PENDING_STATUS = "RESULT_PENDING";
+export const GENERIC_GENERATION_ERROR =
+  "We couldn't process this photo right now. Please try again.";
+export const GENERIC_INPUT_ERROR =
+  "We couldn't process this photo. Try a different image or try again.";
+
+export type SubmitEnhanceParams = {
+  imageUrl: string;
+  background?: string;
+  lighting?: string;
+  analysis?: unknown;
+  canonicalAnalysis?: unknown;
+  sceneAnchor?: unknown;
+  inputMeta?: InputPhotoMeta;
+};
+
+export type EnhanceStatusResult =
+  | { requestId: string; status: string; url?: undefined; error?: undefined }
+  | { requestId: string; status: typeof RESULT_PENDING_STATUS; url?: undefined; error?: undefined }
+  | { requestId: string; status: "FAILED" | "CANCELLED"; url?: undefined; error: string }
+  | { requestId: string; status: "COMPLETED"; url: string; error?: undefined };
+
+export type QaValidationResult =
+  | {
+      accepted: true;
+      qa: PhotoQa;
+      outputQuality: OutputQualityAssessment;
+      betterThanInput: boolean;
+    }
+  | {
+      accepted: false;
+      error: string;
+      qa: PhotoQa;
+      outputQuality: OutputQualityAssessment;
+      betterThanInput: boolean;
+    };
+
+export function getRequestId(value: unknown) {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  const requestId = record.requestId ?? record.request_id;
+  return typeof requestId === "string" && requestId.trim() ? requestId : null;
+}
+
+export function getQueueStatus(value: unknown) {
+  if (!value || typeof value !== "object") return "IN_QUEUE";
+  const record = value as Record<string, unknown>;
+  const status = record.status;
+  return typeof status === "string" && status.trim() ? status : "IN_QUEUE";
+}
+
+export function getProviderErrorMessage(value: unknown) {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  const directError = record.error;
+  if (typeof directError === "string" && directError.trim()) {
+    return directError.trim();
+  }
+  if (directError && typeof directError === "object") {
+    const nestedError = (directError as Record<string, unknown>).message;
+    if (typeof nestedError === "string" && nestedError.trim()) {
+      return nestedError.trim();
+    }
+  }
+  const logs = record.logs;
+  if (Array.isArray(logs)) {
+    for (let index = logs.length - 1; index >= 0; index -= 1) {
+      const item = logs[index];
+      if (!item || typeof item !== "object") continue;
+      const message = (item as Record<string, unknown>).message;
+      if (typeof message === "string" && message.trim()) {
+        return message.trim();
+      }
+    }
+  }
+  return null;
+}
+
+export function isTerminalQueueStatus(status: string) {
+  return status === "FAILED" || status === "CANCELLED";
+}
+
+export function isTransientProviderError(error: unknown) {
+  const message = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
+  return (
+    message.includes("downstream service unavailable") ||
+    message.includes("service unavailable") ||
+    message.includes("temporar") ||
+    message.includes("timed out") ||
+    message.includes("timeout") ||
+    message.includes("fetch failed") ||
+    message.includes("try again") ||
+    message.includes("rate limit")
+  );
+}
+
+export async function chargeCompletedEnhance(params: {
+  userId: string;
+  requestId: string;
+}) {
+  const supabase = createAdminClient();
+
+  const { data: existingCharge, error: existingChargeError } = await supabase
+    .from("enhance_charges")
+    .select("id")
+    .eq("request_id", params.requestId)
+    .maybeSingle();
+
+  if (existingChargeError) {
+    throw new Error(existingChargeError.message || "Failed to load enhance charge");
+  }
+
+  if (existingCharge) {
+    return;
+  }
+
+  const { data: user, error: userError } = await supabase
+    .from("users")
+    .select("credits")
+    .eq("id", params.userId)
+    .single();
+
+  if (userError || !user) {
+    throw new Error(userError?.message || "Failed to load user credits");
+  }
+
+  const currentCredits = user.credits ?? 0;
+  if (currentCredits <= 0) {
+    throw new Error("No photos remaining. Add more to continue.");
+  }
+
+  const { error: insertError } = await supabase
+    .from("enhance_charges")
+    .insert({ user_id: params.userId, request_id: params.requestId });
+
+  if (insertError) {
+    if (insertError.code === "23505") return;
+    throw new Error(insertError.message || "Failed to record enhance charge");
+  }
+
+  const { data: updatedUser, error: updateError } = await supabase
+    .from("users")
+    .update({ credits: currentCredits - 1 })
+    .eq("id", params.userId)
+    .eq("credits", currentCredits)
+    .select("id")
+    .maybeSingle();
+
+  if (updateError || !updatedUser) {
+    await supabase.from("enhance_charges").delete().eq("request_id", params.requestId);
+    throw new Error("Your photo balance changed while this image was finishing. Please try again.");
+  }
+}
+
+async function resolveFalImageUrl(imageUrl: string): Promise<string> {
+  if (imageUrl.includes("fal.media")) return imageUrl;
+  const res = await fetch(imageUrl, {
+    headers: { "User-Agent": "Shoturo/1.0" },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) throw new Error(`Could not fetch image: ${res.status}`);
+  const blob = await res.blob();
+  const file = new File([blob], "car.jpg", { type: blob.type || "image/jpeg" });
+  return fal.storage.upload(file);
+}
+
+export async function submitEnhanceJob(params: SubmitEnhanceParams) {
+  const parsedAnalysis = params.analysis ? normalizePhotoAnalysis(params.analysis) : null;
+  const parsedCanonicalAnalysis = params.canonicalAnalysis
+    ? normalizePhotoAnalysis(params.canonicalAnalysis)
+    : null;
+  const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
+  const parsedSceneAnchor = normalizeSceneAnchor(params.sceneAnchor);
+  const editBackground = params.background ?? "miami_beach";
+  const editLighting = normalizeLightingPresetId(params.lighting ?? "sunset");
+  const policy = getTeslaEditPolicy(mergedAnalysis);
+  const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
+  const falImageUrl = await resolveFalImageUrl(params.imageUrl);
+  const prompt = buildEnhancePrompt({
+    background: editBackground,
+    lighting: editLighting,
+    analysis: mergedAnalysis,
+    sceneAnchor: parsedSceneAnchor,
+    retryMode: false,
+  });
+  const job = await fal.queue.submit(MODEL, {
+    input: {
+      image_urls: [falImageUrl],
+      prompt,
+      resolution: PREVIEW_RESOLUTION,
+      aspect_ratio: "3:2",
+    },
+  });
+  const requestId = getRequestId(job);
+  if (!requestId) {
+    throw new Error(GENERIC_GENERATION_ERROR);
+  }
+
+  return {
+    requestId,
+    status: getQueueStatus(job),
+    policy,
+    inputQuality,
+    previewResolution: PREVIEW_RESOLUTION,
+  };
+}
+
+export async function getEnhanceJobStatus(params: {
+  requestId: string;
+  userId: string;
+}): Promise<EnhanceStatusResult> {
+  const status = await fal.queue.status(MODEL, {
+    requestId: params.requestId,
+    logs: true,
+  });
+  const queueStatus = getQueueStatus(status);
+
+  if (isTerminalQueueStatus(queueStatus)) {
+    return {
+      requestId: params.requestId,
+      status: queueStatus,
+      error: getProviderErrorMessage(status) ?? GENERIC_GENERATION_ERROR,
+    };
+  }
+
+  if (queueStatus !== "COMPLETED") {
+    return {
+      requestId: params.requestId,
+      status: queueStatus,
+    };
+  }
+
+  let result;
+  try {
+    result = await fal.queue.result(MODEL, { requestId: params.requestId });
+  } catch (error) {
+    if (isTransientProviderError(error)) {
+      return {
+        requestId: params.requestId,
+        status: RESULT_PENDING_STATUS,
+      };
+    }
+
+    return {
+      requestId: params.requestId,
+      status: "FAILED",
+      error:
+        error instanceof Error && error.message.trim()
+          ? error.message
+          : GENERIC_GENERATION_ERROR,
+    };
+  }
+
+  const images = (result.data as { images?: { url: string }[] })?.images;
+  const url = images?.[0]?.url;
+  if (!url) {
+    return {
+      requestId: params.requestId,
+      status: "FAILED",
+      error: "The provider finished but did not return an image.",
+    };
+  }
+
+  await chargeCompletedEnhance({
+    userId: params.userId,
+    requestId: params.requestId,
+  });
+
+  return {
+    requestId: params.requestId,
+    status: "COMPLETED",
+    url,
+  };
+}
+
+export async function validateEnhancedPhoto(params: {
+  originalUrl: string;
+  enhancedUrl: string;
+  analysis?: unknown;
+  canonicalAnalysis?: unknown;
+  sceneAnchor?: unknown;
+  background?: string;
+  lighting?: string;
+  inputMeta?: InputPhotoMeta;
+}): Promise<QaValidationResult> {
+  const parsedAnalysis = params.analysis ? normalizePhotoAnalysis(params.analysis) : null;
+  const parsedCanonicalAnalysis = params.canonicalAnalysis
+    ? normalizePhotoAnalysis(params.canonicalAnalysis)
+    : null;
+  const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
+  const parsedSceneAnchor = normalizeSceneAnchor(params.sceneAnchor);
+  const policy = getTeslaEditPolicy(mergedAnalysis);
+  const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
+  const normalizedLighting = normalizeLightingPresetId(params.lighting ?? "sunset");
+  const qa = await runPhotoQa({
+    originalUrl: params.originalUrl,
+    enhancedUrl: params.enhancedUrl,
+    analysis: parsedAnalysis,
+    canonicalAnalysis: parsedCanonicalAnalysis,
+    background: policy.allowBackgroundSwap ? params.background ?? "miami_beach" : "none",
+    lighting: normalizedLighting,
+    sceneAnchor: parsedSceneAnchor,
+  });
+  const outputQuality = deriveOutputQualityAssessment({
+    qa,
+    requestedBackground: params.background ?? "miami_beach",
+    requestedLighting: normalizedLighting,
+    allowBackgroundSwap: policy.allowBackgroundSwap,
+  });
+  const betterThanInput = outputQuality.score > inputQuality.score;
+  const finalQaBlockReason = getFinalQaBlockReason({ qa, analysis: mergedAnalysis });
+
+  if (qa.decision === "fail" || qa.decision === "retry" || Boolean(finalQaBlockReason)) {
+    return {
+      accepted: false,
+      error: `${qa.reason}${finalQaBlockReason ? ` ${finalQaBlockReason}` : ""}`.trim(),
+      qa,
+      outputQuality,
+      betterThanInput,
+    };
+  }
+
+  const improvementBlock = getImprovementBlock({
+    inputScore: inputQuality.score,
+    outputScore: outputQuality.score,
+    inputIsStrong: inputQuality.isStrong,
+    skipComparison: qa.artifactFlags.includes("qa_error"),
+  });
+  if (improvementBlock) {
+    return {
+      accepted: false,
+      error: improvementBlock,
+      qa,
+      outputQuality,
+      betterThanInput: false,
+    };
+  }
+
+  return {
+    accepted: true,
+    qa,
+    outputQuality,
+    betterThanInput,
+  };
+}
+
+export function getGenericEnhanceError(error: unknown) {
+  if (error instanceof Error) {
+    const rawMessage = error.message.toLowerCase();
+    if (
+      rawMessage.includes("image") ||
+      rawMessage.includes("url") ||
+      rawMessage.includes("unprocessable entity") ||
+      rawMessage.includes("error validating the input")
+    ) {
+      return GENERIC_INPUT_ERROR;
+    }
+  }
+
+  return GENERIC_GENERATION_ERROR;
+}

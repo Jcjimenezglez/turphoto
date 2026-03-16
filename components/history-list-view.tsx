@@ -12,6 +12,7 @@ const HISTORY_RETENTION_DAYS = 7;
 const HISTORY_EAGER_ITEMS = 2;
 
 type PhotoJsonEntry = {
+  enhanced_url?: string | null;
   set_context?: { canonical_analysis?: { make?: string; model?: string; modelLabel?: string; carLabel?: string } };
   analysis?: { make?: string; model?: string; modelLabel?: string; carLabel?: string };
 };
@@ -72,9 +73,18 @@ function setCachedList(sets: PhotoSet[]) {
   }
 }
 
+function getEnhancedUrls(set: PhotoSet) {
+  const photoJsonUrls = (set.photos_json ?? [])
+    .map((entry) => entry?.enhanced_url ?? null)
+    .filter((url): url is string => Boolean(url));
+
+  if (photoJsonUrls.length > 0) return photoJsonUrls;
+  return (set.enhanced_urls ?? []).filter((url): url is string => Boolean(url));
+}
+
 export function HistoryListView() {
-  const [sets, setSets] = useState<PhotoSet[] | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [sets, setSets] = useState<PhotoSet[] | null>(() => getCachedList());
+  const [loading, setLoading] = useState(() => !getCachedList()?.length);
 
   const fetchList = useCallback(async () => {
     const res = await fetch(`/api/photo-sets?days=${HISTORY_RETENTION_DAYS}`);
@@ -90,12 +100,13 @@ export function HistoryListView() {
   }, []);
 
   useEffect(() => {
-    const cached = getCachedList();
-    if (cached?.length) {
-      setSets(cached);
-      setLoading(false);
-    }
-    fetchList();
+    const timeoutId = window.setTimeout(() => {
+      void fetchList();
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
   }, [fetchList]);
 
   return (
@@ -129,8 +140,9 @@ export function HistoryListView() {
         ) : (
           <div className="py-2">
             {(sets ?? []).map((set, i) => {
-              const thumb = set.enhanced_urls?.[0] || set.original_urls?.[0];
-              const count = set.enhanced_urls?.length ?? set.original_urls?.length ?? 0;
+              const enhancedUrls = getEnhancedUrls(set);
+              const thumb = enhancedUrls[0] || set.original_urls?.[0];
+              const count = enhancedUrls.length || set.original_urls?.length || 0;
               const isAboveFold = i < 2;
               const photosJson = set.photos_json;
               const displayTitle = getDisplayTitleFromPhotosJson(photosJson);

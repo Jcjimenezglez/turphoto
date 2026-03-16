@@ -1,0 +1,129 @@
+import { NextResponse } from "next/server";
+import { fal } from "@fal-ai/client";
+import { requireToolApiAccess } from "@/lib/tool-access";
+import {
+  cancelPhotoJobsForSet,
+  enqueuePhotoJobs,
+  listPhotoJobsForSet,
+  syncPhotoJobsForSet,
+  type StartPhotoJobInput,
+} from "@/lib/photo-jobs";
+import { type InputPhotoMeta } from "@/lib/photo-analysis";
+import { MODEL } from "@/lib/enhance-pipeline";
+
+type PhotoJobRequest = {
+  action?: "enqueue" | "cancel";
+  photoSetId?: string;
+  jobs?: Array<{
+    photoIndex?: number;
+    shotId?: string | null;
+    originalUrl?: string;
+    background?: string | null;
+    lighting?: string | null;
+    analysis?: unknown;
+    canonicalAnalysis?: unknown;
+    sceneAnchor?: unknown;
+    inputMeta?: InputPhotoMeta | null;
+  }>;
+};
+
+function logPhotoJobsApiEvent(event: string, details: Record<string, unknown>) {
+  console.info("[photo-jobs-api]", { event, ...details });
+}
+
+export async function GET(req: Request) {
+  try {
+    const access = await requireToolApiAccess();
+    if (access instanceof NextResponse) return access;
+
+    const { searchParams } = new URL(req.url);
+    const photoSetId = searchParams.get("photo_set_id")?.trim();
+    if (!photoSetId) {
+      return NextResponse.json({ error: "photo_set_id required" }, { status: 400 });
+    }
+
+    logPhotoJobsApiEvent("get_jobs_requested", {
+      photoSetId,
+      userId: access.userId,
+    });
+    const jobs = await syncPhotoJobsForSet(photoSetId, access.userId);
+    return NextResponse.json({ jobs });
+  } catch (error) {
+    console.error("GET photo-jobs error:", error);
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Failed to load photo jobs" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const access = await requireToolApiAccess();
+    if (access instanceof NextResponse) return access;
+
+    const body = (await req.json()) as PhotoJobRequest;
+    const photoSetId = body.photoSetId?.trim();
+    if (!photoSetId) {
+      return NextResponse.json({ error: "photoSetId required" }, { status: 400 });
+    }
+
+    if (body.action === "cancel") {
+      logPhotoJobsApiEvent("cancel_requested", {
+        photoSetId,
+        userId: access.userId,
+      });
+      const existingJobs = await listPhotoJobsForSet(photoSetId, access.userId);
+      await Promise.allSettled(
+        existingJobs
+          .filter((job) => job.request_id)
+          .map((job) => fal.queue.cancel(MODEL, { requestId: job.request_id as string }))
+      );
+      await cancelPhotoJobsForSet(photoSetId, access.userId);
+      const jobs = await listPhotoJobsForSet(photoSetId, access.userId);
+      return NextResponse.json({ jobs });
+    }
+
+    const inputs: StartPhotoJobInput[] = (body.jobs ?? []).flatMap((job) => {
+      if (typeof job.photoIndex !== "number" || !job.originalUrl?.trim()) {
+        return [];
+      }
+
+      return [{
+        photoIndex: job.photoIndex,
+        shotId: job.shotId ?? null,
+        originalUrl: job.originalUrl.trim(),
+        background: job.background ?? null,
+        lighting: job.lighting ?? null,
+        analysis: job.analysis,
+        canonicalAnalysis: job.canonicalAnalysis,
+        sceneAnchor: job.sceneAnchor,
+        inputMeta: job.inputMeta ?? null,
+      }];
+    });
+
+    if (!inputs.length) {
+      return NextResponse.json({ error: "At least one job is required" }, { status: 400 });
+    }
+
+    logPhotoJobsApiEvent("enqueue_requested", {
+      photoSetId,
+      userId: access.userId,
+      photoIndexes: inputs.map((job) => job.photoIndex),
+      totalJobs: inputs.length,
+    });
+    const jobs = await enqueuePhotoJobs({
+      photoSetId,
+      userId: access.userId,
+      jobs: inputs,
+    });
+
+    return NextResponse.json({ jobs });
+  } catch (error) {
+    console.error("POST photo-jobs error:", error);
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Failed to update photo jobs" },
+      { status: 500 }
+    );
+  }
+}

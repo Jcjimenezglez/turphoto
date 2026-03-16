@@ -4,6 +4,8 @@ type Props = {
   searchParams: Promise<{
     reason?: string;
     checkout_session_id?: string;
+    checkout_price_id?: string;
+    checkout_custom_credits?: string;
   }>;
 };
 
@@ -23,14 +25,22 @@ export default async function SignInPage({ searchParams }: Props) {
   const params = await searchParams;
   const helperMessage = getHelperMessage(params.reason?.trim());
   const sessionId = params.checkout_session_id?.trim();
-  const redirectUrl = sessionId ? `/checkout/success?session_id=${encodeURIComponent(sessionId)}` : "/home";
+  const checkoutPriceId = params.checkout_price_id?.trim();
+  const checkoutCustomCredits = params.checkout_custom_credits?.trim();
+  const redirectUrl = sessionId
+    ? `/checkout/success?session_id=${encodeURIComponent(sessionId)}`
+    : checkoutPriceId
+      ? `/checkout/start?price_id=${encodeURIComponent(checkoutPriceId)}`
+      : checkoutCustomCredits
+        ? `/checkout/start?custom_credits=${encodeURIComponent(checkoutCustomCredits)}`
+        : "/home";
 
   return (
     <main className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center p-4" id="main-content">
       <div className="flex w-full max-w-md flex-col gap-4">
-        {sessionId ? (
+        {sessionId || checkoutPriceId || checkoutCustomCredits ? (
           <div className="rounded-2xl border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-            Sign in with the account you want to use for this purchase, then we&apos;ll finish linking it to your dashboard.
+            Sign in with the account you want to use for this purchase, then we&apos;ll continue from the same checkout flow automatically.
           </div>
         ) : null}
         {helperMessage ? (
