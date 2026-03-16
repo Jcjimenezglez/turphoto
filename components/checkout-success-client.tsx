@@ -8,6 +8,7 @@ import { CheckCircle2, Loader2, Mail } from "lucide-react";
 import { buttonVariants } from "@/lib/button-variants";
 
 const STATUS_RETRY_DELAYS_MS = [0, 1500, 2500, 4000];
+const CLAIM_HINT_AFTER_MS = 8000;
 
 type PurchaseStatusResponse = {
   sessionId: string;
@@ -98,6 +99,8 @@ export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
   );
   const [requestNonce, setRequestNonce] = useState(0);
   const claimAttemptedRef = useRef<string | null>(null);
+  const [claimingStartedAt, setClaimingStartedAt] = useState<number | null>(null);
+  const [claimingElapsedMs, setClaimingElapsedMs] = useState(0);
   const [state, setState] = useState<CheckoutSuccessState>(() =>
     sessionId
       ? {
@@ -194,6 +197,26 @@ export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
   }, [requestNonce, sessionId]);
 
   useEffect(() => {
+    if (state.status !== "claiming") {
+      setClaimingStartedAt(null);
+      setClaimingElapsedMs(0);
+      return;
+    }
+
+    const startedAt = Date.now();
+    setClaimingStartedAt(startedAt);
+    setClaimingElapsedMs(0);
+
+    const intervalId = window.setInterval(() => {
+      setClaimingElapsedMs(Date.now() - startedAt);
+    }, 500);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [state.status]);
+
+  useEffect(() => {
     if (!isLoaded || !isSignedIn) return;
     if (state.status !== "awaiting_auth") return;
     if (state.purchase.isClaimedByCurrentUser) {
@@ -272,6 +295,11 @@ export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
     };
   }, [isLoaded, isSignedIn, router, sessionId, state]);
 
+  const showingClaimingHint =
+    state.status === "claiming" && (claimingStartedAt !== null || claimingElapsedMs >= CLAIM_HINT_AFTER_MS);
+  const showingExtendedClaimingHint =
+    state.status === "claiming" && claimingElapsedMs >= CLAIM_HINT_AFTER_MS;
+
   return (
     <main className="min-h-[calc(100vh-4rem)] px-4 py-16 md:px-8 md:py-24">
       <div className="mx-auto max-w-2xl rounded-2xl border border-border bg-card p-8 text-center shadow-sm md:p-12">
@@ -330,7 +358,39 @@ export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
         ) : null}
 
         {state.status === "claiming" ? (
-          <p className="mt-8 text-sm text-muted-foreground">{state.message}</p>
+          <div className="mt-8 space-y-4">
+            <div className="rounded-xl border border-border bg-muted/40 p-4 text-left">
+              <p className="text-sm font-medium text-foreground">{state.message}</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                This usually takes a few seconds. You can stay on this page while we finish linking your purchase.
+              </p>
+              {showingClaimingHint ? (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  If you already logged in and this still looks stuck, try refreshing the claim or sign in again with the same email used for checkout.
+                </p>
+              ) : null}
+            </div>
+            {showingExtendedClaimingHint ? (
+              <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+                <button
+                  type="button"
+                  onClick={() => setRequestNonce((current) => current + 1)}
+                  className={`${buttonVariants({ size: "lg" })} min-h-[48px] px-6`}
+                >
+                  Refresh claim
+                </button>
+                <Link
+                  href={signInHref}
+                  className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[48px] px-6`}
+                >
+                  Log in again
+                </Link>
+              </div>
+            ) : null}
+            <p className="text-xs text-muted-foreground">
+              Purchase reference: <span className="font-mono">{sessionId}</span>
+            </p>
+          </div>
         ) : null}
 
         {state.status === "claimed" ? (
