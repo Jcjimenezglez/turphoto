@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
@@ -112,14 +111,13 @@ export function BeforeAfterSlider({
       className={cn("relative h-full w-full min-w-0 overflow-hidden rounded-none", className)}
     >
       {/* Improved (right side - background) */}
-      <Image
+      <img
         src={afterSrc}
         alt={afterLabel}
-        fill
         className="absolute inset-0 object-cover"
         loading={imageLoading}
-        priority={priority}
-        sizes={sizes}
+        fetchPriority={priority ? "high" : "auto"}
+        decoding="async"
         draggable={false}
       />
       {/* Original (left side - clipped overlay) */}
@@ -129,14 +127,13 @@ export function BeforeAfterSlider({
         style={{ width: `${position}%` }}
       >
         <div className="relative h-full w-full">
-          <Image
+          <img
             src={beforeSrc}
             alt={beforeLabel}
-            fill
             className="absolute inset-0 object-cover object-[left_top]"
             loading={imageLoading}
-            priority={priority}
-            sizes={sizes}
+            fetchPriority={priority ? "high" : "auto"}
+            decoding="async"
             draggable={false}
           />
         </div>
@@ -154,7 +151,7 @@ export function BeforeAfterSlider({
         aria-label={`Compare before and after: ${Math.round(position)}%`}
       >
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white border-2 border-border shadow-lg flex items-center justify-center pointer-events-none">
-          <Image src="/icon.png" alt="" width={20} height={20} className="w-5 h-5 object-contain" aria-hidden />
+          <img src="/icon.png" alt="" className="w-5 h-5 object-contain" aria-hidden />
         </div>
       </div>
       {/* Labels - left = Original (hidden when slider near left), right = Improved (hidden when slider near right) */}
