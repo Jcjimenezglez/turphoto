@@ -2110,6 +2110,7 @@ export function CarPhotoUpload({
 
     processingSessionRef.current += 1;
     setError(null);
+    setStoredActiveCreateSetId(null);
     const singlePhotoPromptTarget = getSinglePhotoIdentityPromptTarget(photosRef.current);
     if (singlePhotoPromptTarget) {
       openManualIdentityPrompt(singlePhotoPromptTarget.url, singlePhotoPromptTarget.analysis);
