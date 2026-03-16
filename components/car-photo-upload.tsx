@@ -544,6 +544,20 @@ export function CarPhotoUpload({
           return;
         }
 
+        // Do not let a late restore clobber a newer live editing session.
+        const latestStoredSetId = getStoredActiveCreateSetId();
+        const alreadyWorkingOnAnotherSet =
+          Boolean(activeSetIdRef.current) && activeSetIdRef.current !== storedSetId;
+        const alreadyHasLiveDraft = photosRef.current.length > 0;
+        if (
+          cancelled ||
+          latestStoredSetId !== storedSetId ||
+          alreadyWorkingOnAnotherSet ||
+          alreadyHasLiveDraft
+        ) {
+          return;
+        }
+
         const entries = set.photos_json ?? [];
         const restoredPhotos: UploadedPhoto[] = set.original_urls.map((originalUrl, index) => {
           const entry = entries[index];
