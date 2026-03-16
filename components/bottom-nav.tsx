@@ -31,13 +31,13 @@ export function BottomNav() {
       <Link
         href="/home"
         className={cn(
-          "flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[48px] rounded-[12px] touch-manipulation transition-colors text-foreground hover:bg-muted/50",
-          pathname === "/home" && "bg-muted/30"
+          "flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[48px] rounded-[12px] touch-manipulation transition-colors hover:bg-muted/50",
+          pathname === "/home" ? "text-foreground bg-muted/30" : "text-muted-foreground"
         )}
         aria-label="Home"
       >
-        <Home className={cn("h-6 w-6", pathname === "/home" ? "text-foreground" : "text-muted-foreground")} />
-        <span className="text-[10px] font-medium text-foreground">Home</span>
+        <Home className="h-6 w-6" strokeWidth={pathname === "/home" ? 2.5 : 2} />
+        <span className={cn("text-[10px]", pathname === "/home" ? "font-semibold" : "font-medium")}>Home</span>
       </Link>
 
       <button
@@ -52,13 +52,13 @@ export function BottomNav() {
       <Link
         href="/history"
         className={cn(
-          "flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[48px] rounded-[12px] touch-manipulation transition-colors text-foreground hover:bg-muted/50",
-          pathname?.startsWith("/history") && "bg-muted/30"
+          "flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[48px] rounded-[12px] touch-manipulation transition-colors hover:bg-muted/50",
+          pathname?.startsWith("/history") ? "text-foreground bg-muted/30" : "text-muted-foreground"
         )}
         aria-label="History"
       >
-        <History className={cn("h-6 w-6", pathname?.startsWith("/history") ? "text-foreground" : "text-muted-foreground")} />
-        <span className="text-[10px] font-medium text-foreground">History</span>
+        <History className="h-6 w-6" strokeWidth={pathname?.startsWith("/history") ? 2.5 : 2} />
+        <span className={cn("text-[10px]", pathname?.startsWith("/history") ? "font-semibold" : "font-medium")}>History</span>
       </Link>
     </nav>
   );

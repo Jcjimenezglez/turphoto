@@ -60,8 +60,8 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
               aria-label="Home"
               title="Home"
             >
-              <Home className="h-5 w-5 shrink-0" />
-              <span className="text-[10px] font-medium truncate w-full text-center">Home</span>
+              <Home className="h-5 w-5 shrink-0" strokeWidth={pathname === "/home" ? 2.5 : 2} />
+              <span className={cn("text-[10px] truncate w-full text-center", pathname === "/home" ? "font-semibold" : "font-medium")}>Home</span>
             </Link>
             <Link
               href="/history"
@@ -74,8 +74,8 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
               aria-label="History"
               title="History"
             >
-              <History className="h-5 w-5 shrink-0" />
-              <span className="text-[10px] font-medium truncate w-full text-center">History</span>
+              <History className="h-5 w-5 shrink-0" strokeWidth={pathname?.startsWith("/history") ? 2.5 : 2} />
+              <span className={cn("text-[10px] truncate w-full text-center", pathname?.startsWith("/history") ? "font-semibold" : "font-medium")}>History</span>
             </Link>
           </nav>
           <div className="mt-auto pt-4 border-t border-border w-full flex justify-center">
