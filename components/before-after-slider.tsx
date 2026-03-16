@@ -26,7 +26,8 @@ export function BeforeAfterSlider({
 }: Props) {
   const [position, setPosition] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
-  const overlayRef = useRef<HTMLDivElement>(null);
+  const beforeClipRef = useRef<HTMLDivElement>(null);
+  const afterClipRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<HTMLDivElement>(null);
   const labelBeforeRef = useRef<HTMLSpanElement>(null);
   const labelAfterRef = useRef<HTMLSpanElement>(null);
@@ -35,7 +36,8 @@ export function BeforeAfterSlider({
   const rafRef = useRef<number | null>(null);
 
   const applyVisualPosition = useCallback((x: number) => {
-    if (overlayRef.current) overlayRef.current.style.width = `${x}%`;
+    if (beforeClipRef.current) beforeClipRef.current.style.clipPath = `inset(0 ${100 - x}% 0 0)`;
+    if (afterClipRef.current) afterClipRef.current.style.clipPath = `inset(0 0 0 ${x}%)`;
     if (handleRef.current) handleRef.current.style.left = `${x}%`;
     if (labelBeforeRef.current) labelBeforeRef.current.style.opacity = x > 15 ? "1" : "0";
     if (labelAfterRef.current) labelAfterRef.current.style.opacity = x < 85 ? "1" : "0";
@@ -110,35 +112,36 @@ export function BeforeAfterSlider({
       ref={containerRef}
       className={cn("relative h-full w-full min-w-0 overflow-hidden rounded-none", className)}
     >
-      {/* Improved (right side - background) */}
-      <img
-        src={afterSrc}
-        alt={afterLabel}
-        className="absolute inset-0 object-cover"
-        loading={imageLoading}
-        fetchPriority={priority ? "high" : "auto"}
-        decoding="async"
-        draggable={false}
-      />
-      {/* Original (left side - clipped overlay) */}
       <div
-        ref={overlayRef}
-        className="absolute inset-y-0 left-0 overflow-hidden will-change-[width]"
-        style={{ width: `${position}%` }}
+        ref={afterClipRef}
+        className="absolute inset-0 will-change-[clip-path]"
+        style={{ clipPath: `inset(0 0 0 ${position}%)` }}
       >
-        <div className="relative h-full w-full">
-          <img
-            src={beforeSrc}
-            alt={beforeLabel}
-            className="absolute inset-0 object-cover object-[left_top]"
-            loading={imageLoading}
-            fetchPriority={priority ? "high" : "auto"}
-            decoding="async"
-            draggable={false}
-          />
-        </div>
+        <img
+          src={afterSrc}
+          alt={afterLabel}
+          className="absolute inset-0 h-full w-full object-cover"
+          loading={imageLoading}
+          fetchPriority={priority ? "high" : "auto"}
+          decoding="async"
+          draggable={false}
+        />
       </div>
-      {/* Slider handle - full area clickable (w-12 matches visible circle) */}
+      <div
+        ref={beforeClipRef}
+        className="absolute inset-0 will-change-[clip-path]"
+        style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
+      >
+        <img
+          src={beforeSrc}
+          alt={beforeLabel}
+          className="absolute inset-0 h-full w-full object-cover"
+          loading={imageLoading}
+          fetchPriority={priority ? "high" : "auto"}
+          decoding="async"
+          draggable={false}
+        />
+      </div>
       <div
         ref={handleRef}
         className="absolute top-0 bottom-0 z-10 flex w-12 min-w-12 -translate-x-1/2 cursor-ew-resize items-center justify-center touch-none select-none"
