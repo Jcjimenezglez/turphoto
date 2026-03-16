@@ -18,7 +18,7 @@ export default async function SharePage({ params }: Props) {
   if (error || !set || !set.enhanced_urls?.length) notFound();
 
   return (
-    <div className="flex flex-1 flex-col min-h-0 w-full max-w-2xl mx-auto">
+    <div className="flex flex-1 flex-col min-h-0 w-full mx-auto">
       <PublicResultsView set={set} />
     </div>
   );
