@@ -2193,9 +2193,9 @@ export function CarPhotoUpload({
                   <NextImage
                     src="/logotipo.png?v=3"
                     alt="Shoturo"
-                    width={200}
-                    height={64}
-                    className="h-12 w-auto object-contain md:h-16"
+                    width={100}
+                    height={32}
+                    className="h-6 w-auto object-contain md:h-8"
                   />
                 </div>
                 <HomeGallery variant="landing" />
