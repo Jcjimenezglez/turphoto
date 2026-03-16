@@ -1,4 +1,6 @@
+import { auth } from "@clerk/nextjs/server";
 import Script from "next/script";
+import { claimCheckoutPurchase } from "@/lib/checkout-fulfillment";
 import { CheckoutSuccessClient } from "@/components/checkout-success-client";
 
 type Props = {
@@ -12,6 +14,19 @@ const GOOGLE_ADS_CONVERSION_ID = "AW-17981379200/L35eCIHssYkcEIClmP5C";
 export default async function CheckoutSuccessPage({ searchParams }: Props) {
   const params = await searchParams;
   const sessionId = params.session_id?.trim() ?? "";
+  const { userId } = await auth();
+
+  if (sessionId && userId) {
+    try {
+      await claimCheckoutPurchase(sessionId, userId);
+    } catch (error) {
+      console.error("Checkout success finalize failed:", {
+        sessionId,
+        clerkUserId: userId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
 
   return (
     <>

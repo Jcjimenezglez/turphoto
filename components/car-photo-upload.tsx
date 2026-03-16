@@ -1259,6 +1259,18 @@ export function CarPhotoUpload({
   persistFnRef.current = queuePhotoSetPersist;
   persistPhotoSetRef.current = persistPhotoSet;
 
+  const ensureActivePhotoSetId = useCallback(
+    async (items: UploadedPhoto[]) => {
+      if (activeSetIdRef.current) return activeSetIdRef.current;
+
+      const setId = await persistPhotoSetRef.current(items, displayTitle ?? undefined);
+      activeSetIdRef.current = setId;
+      setStoredActiveCreateSetId(setId);
+      return setId;
+    },
+    [displayTitle]
+  );
+
   const cancelFalJobs = useCallback(async (requestIds: string[], keepalive = false) => {
     if (!requestIds.length) return;
 
@@ -1492,7 +1504,7 @@ export function CarPhotoUpload({
 
   const enqueueServerPhotoJobs = useCallback(
     async (indices: number[]) => {
-      const photoSetId = activeSetIdRef.current;
+      const photoSetId = await ensureActivePhotoSetId(photosRef.current);
       if (!photoSetId || indices.length === 0) return;
 
       const payload = indices
@@ -1548,6 +1560,7 @@ export function CarPhotoUpload({
     },
     [
       canonicalBatchAnalysis,
+      ensureActivePhotoSetId,
       resolveBackgroundForPhoto,
       resolveLightingForPhoto,
       resolvePhotoAnalysis,
