@@ -470,6 +470,7 @@ export function CarPhotoUpload({
   const justHidOverlayRef = useRef(false);
   const photosRef = useRef<UploadedPhoto[]>([]);
   const activeSetIdRef = useRef<string | null>(null);
+  const bulkEnqueuedSetIdRef = useRef<string | null>(null);
   const persistQueueRef = useRef(Promise.resolve());
   const persistFnRef = useRef<
     (items: UploadedPhoto[], title?: string) => Promise<unknown>
@@ -2013,11 +2014,13 @@ export function CarPhotoUpload({
   ]);
 
   useEffect(() => {
+    const serverHasFullQueue =
+      bulkEnqueuedSetIdRef.current && bulkEnqueuedSetIdRef.current === activeSetIdRef.current;
     const hasQueueCapacity =
       photos.some((photo) => photo.queued) &&
       photos.filter((photo) => photo.pending).length < MAX_CONCURRENT_ENHANCE;
 
-    if (hasQueueCapacity) {
+    if (hasQueueCapacity && !serverHasFullQueue) {
       void startNextQueuedJob();
       return;
     }
@@ -2028,6 +2031,9 @@ export function CarPhotoUpload({
   useEffect(() => {
     if (!processing) return;
     if (!photos.some((photo) => photo.queued && !photo.pending && !photo.falRequestId)) return;
+    const serverHasFullQueue =
+      bulkEnqueuedSetIdRef.current && bulkEnqueuedSetIdRef.current === activeSetIdRef.current;
+    if (serverHasFullQueue) return;
 
     const interval = window.setInterval(() => {
       if (photosRef.current.some((photo) => photo.queued && !photo.pending && !photo.falRequestId)) {
@@ -2063,7 +2069,7 @@ export function CarPhotoUpload({
     void refresh();
     const interval = window.setInterval(() => {
       void refresh();
-    }, 4000);
+    }, 2000);
 
     return () => {
       cancelled = true;
@@ -2110,6 +2116,8 @@ export function CarPhotoUpload({
 
     processingSessionRef.current += 1;
     setError(null);
+    activeSetIdRef.current = null;
+    bulkEnqueuedSetIdRef.current = null;
     setStoredActiveCreateSetId(null);
     const singlePhotoPromptTarget = getSinglePhotoIdentityPromptTarget(photosRef.current);
     if (singlePhotoPromptTarget) {
@@ -2168,7 +2176,20 @@ export function CarPhotoUpload({
       )
     );
     await queuePhotoSetPersist(queuedSet);
-    void startNextQueuedJob();
+    try {
+      await enqueueServerPhotoJobs(toProcess.map((t) => t.index));
+      bulkEnqueuedSetIdRef.current = activeSetIdRef.current;
+    } catch (enqueueError) {
+      const userMessage = getUserFacingGenerationError(
+        enqueueError,
+        "Could not start processing. Try again."
+      );
+      setError(userMessage);
+      setView("edition");
+      const cleared = clearProcessingUiState(photosRef.current);
+      replacePhotos(cleared);
+      void queuePhotoSetPersist(cleared);
+    }
   };
 
   const stopProcessing = useCallback(async () => {
@@ -2195,6 +2216,7 @@ export function CarPhotoUpload({
     const cleared = clearProcessingUiState(photosRef.current);
     replacePhotos(cleared);
     void queuePhotoSetPersist(cleared);
+    bulkEnqueuedSetIdRef.current = null;
     setView("edition");
   }, [cancelFalJobs, clearProcessingUiState, queuePhotoSetPersist, replacePhotos]);
 
