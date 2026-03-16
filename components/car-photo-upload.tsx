@@ -1278,23 +1278,6 @@ export function CarPhotoUpload({
     return cleared;
   }, []);
 
-  useEffect(() => {
-    if (!processing) return;
-    const handler = () => {
-      const ids = photosRef.current
-        .filter((p) => (p.queued || p.pending) && p.falRequestId)
-        .map((p) => p.falRequestId!);
-      processingSessionRef.current += 1;
-      void cancelFalJobs(ids, true);
-    };
-    window.addEventListener("pagehide", handler);
-    window.addEventListener("beforeunload", handler);
-    return () => {
-      window.removeEventListener("pagehide", handler);
-      window.removeEventListener("beforeunload", handler);
-    };
-  }, [cancelFalJobs, processing]);
-
   const getPhotosToProcess = useCallback(
     (items: UploadedPhoto[]) =>
       items
