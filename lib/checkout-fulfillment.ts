@@ -11,17 +11,108 @@ type CheckoutAccessStage =
   | "stripe_session_lookup"
   | "payment_state"
   | "price_resolution"
-  | "clerk_user"
   | "email_resolution"
+  | "purchase_record"
+  | "claim_state"
+  | "claim_mismatch"
+  | "clerk_user"
   | "supabase_user"
   | "fulfillment_lookup"
-  | "fulfillment_claim"
   | "credit_grant"
-  | "fulfillment_mark"
-  | "token_creation";
+  | "fulfillment_mark";
+type CheckoutClaimStatus = "unclaimed" | "claimed" | "needs_review";
 
-const ACCESS_FINALIZING_MESSAGE = "We're still finalizing your access. Please try again in a moment.";
-const ACCESS_SUPPORT_MESSAGE = "We couldn't finish setting up your access automatically. Please log in or contact support.";
+type ClaimEvent = {
+  at: string;
+  type: string;
+  email?: string | null;
+  clerkUserId?: string | null;
+  detail?: string | null;
+};
+
+type CheckoutPurchaseClaimRow = {
+  stripe_session_id: string;
+  stripe_customer_id: string | null;
+  initiated_clerk_user_id: string | null;
+  checkout_email: string | null;
+  price_id: string;
+  purchase_type: CheckoutPurchaseType;
+  plan_key: string | null;
+  credits_granted: number;
+  payment_status: string;
+  claim_status: CheckoutClaimStatus;
+  claimed_clerk_user_id: string | null;
+  claimed_user_id: string | null;
+  claimed_email: string | null;
+  fulfilled_at: string | null;
+  claimed_at: string | null;
+  last_claim_attempt_at: string | null;
+  last_claim_attempt_email: string | null;
+  claim_review_reason: string | null;
+  claim_events: ClaimEvent[] | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CheckoutPurchaseRecord = {
+  sessionId: string;
+  stripeCustomerId: string | null;
+  initiatedClerkUserId: string | null;
+  checkoutEmail: string | null;
+  priceId: string;
+  purchaseType: CheckoutPurchaseType;
+  planKey: string | null;
+  creditsGranted: number;
+  paymentStatus: string;
+  claimStatus: CheckoutClaimStatus;
+  claimedClerkUserId: string | null;
+  claimedUserId: string | null;
+  claimedEmail: string | null;
+  fulfilledAt: string | null;
+  claimedAt: string | null;
+  lastClaimAttemptAt: string | null;
+  lastClaimAttemptEmail: string | null;
+  claimReviewReason: string | null;
+  claimEvents: ClaimEvent[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CheckoutPurchaseStatus = {
+  sessionId: string;
+  checkoutEmail: string | null;
+  purchaseType: CheckoutPurchaseType;
+  planKey: string | null;
+  creditsGranted: number;
+  claimStatus: CheckoutClaimStatus;
+  claimReviewReason: string | null;
+  isClaimedByCurrentUser: boolean;
+};
+
+export type CheckoutClaimResult =
+  | {
+      status: "claimed";
+      sessionId: string;
+      checkoutEmail: string | null;
+      accountEmail: string | null;
+      redirectUrl: string;
+    }
+  | {
+      status: "needs_review";
+      sessionId: string;
+      checkoutEmail: string | null;
+      accountEmail: string | null;
+      reason: string;
+    }
+  | {
+      status: "already_claimed";
+      sessionId: string;
+      checkoutEmail: string | null;
+      claimedEmail: string | null;
+    };
+
+const ACCESS_FINALIZING_MESSAGE = "We're still finalizing your purchase. Please try again in a moment.";
+const ACCESS_SUPPORT_MESSAGE = "We couldn't finish setting up your purchase automatically. Please sign in or contact support.";
 
 export class CheckoutAccessError extends Error {
   readonly code: string;
@@ -66,7 +157,7 @@ function inferRetryable(stage: CheckoutAccessStage, message: string) {
     return true;
   }
 
-  return !["price_resolution", "email_resolution"].includes(stage);
+  return !["price_resolution", "email_resolution", "claim_mismatch"].includes(stage);
 }
 
 function wrapCheckoutAccessError(
@@ -91,15 +182,9 @@ function wrapCheckoutAccessError(
   });
 }
 
-export type CheckoutFulfillmentResult = {
-  clerkUserId: string;
-  userId: string;
-  email: string;
-  priceId: string;
-  purchaseType: CheckoutPurchaseType;
-  planKey: string | null;
-  creditsGranted: number;
-};
+function normalizeEmail(email?: string | null) {
+  return typeof email === "string" ? email.trim().toLowerCase() : null;
+}
 
 function getPrimaryEmail(user: {
   primaryEmailAddressId: string | null;
@@ -110,6 +195,40 @@ function getPrimaryEmail(user: {
     user.emailAddresses[0]?.emailAddress ??
     null
   );
+}
+
+function toClaimEvents(value: ClaimEvent[] | null | unknown): ClaimEvent[] {
+  return Array.isArray(value) ? (value as ClaimEvent[]) : [];
+}
+
+function appendClaimEvent(existing: ClaimEvent[] | null | unknown, event: ClaimEvent) {
+  return [...toClaimEvents(existing), event].slice(-20);
+}
+
+function mapRowToPurchaseRecord(row: CheckoutPurchaseClaimRow): CheckoutPurchaseRecord {
+  return {
+    sessionId: row.stripe_session_id,
+    stripeCustomerId: row.stripe_customer_id,
+    initiatedClerkUserId: row.initiated_clerk_user_id,
+    checkoutEmail: row.checkout_email,
+    priceId: row.price_id,
+    purchaseType: row.purchase_type,
+    planKey: row.plan_key,
+    creditsGranted: row.credits_granted,
+    paymentStatus: row.payment_status,
+    claimStatus: row.claim_status,
+    claimedClerkUserId: row.claimed_clerk_user_id,
+    claimedUserId: row.claimed_user_id,
+    claimedEmail: row.claimed_email,
+    fulfilledAt: row.fulfilled_at,
+    claimedAt: row.claimed_at,
+    lastClaimAttemptAt: row.last_claim_attempt_at,
+    lastClaimAttemptEmail: row.last_claim_attempt_email,
+    claimReviewReason: row.claim_review_reason,
+    claimEvents: toClaimEvents(row.claim_events),
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
 }
 
 async function getCheckoutPriceId(session: Stripe.Checkout.Session) {
@@ -144,44 +263,230 @@ async function getCheckoutEmail(session: Stripe.Checkout.Session) {
   return null;
 }
 
-async function findOrCreateClerkUser(params: {
-  clerkUserId?: string | null;
-  email?: string | null;
-}) {
+async function resolveCheckoutPurchase(session: Stripe.Checkout.Session) {
+  const isSettledPayment = session.payment_status === "paid" || session.payment_status === "no_payment_required";
+  if (session.mode !== "payment" || !isSettledPayment) {
+    throw new CheckoutAccessError({
+      message: `Checkout session is not ready for fulfillment (${session.payment_status})`,
+      code: "session_not_ready",
+      stage: "payment_state",
+      retryable: true,
+      statusCode: 409,
+      publicMessage: ACCESS_FINALIZING_MESSAGE,
+      retryAfterMs: 4000,
+    });
+  }
+
+  let priceId: string | null;
+  try {
+    priceId = await getCheckoutPriceId(session);
+  } catch (error) {
+    throw wrapCheckoutAccessError("price_resolution", error, {
+      code: "price_lookup_failed",
+      retryable: false,
+      statusCode: 422,
+      publicMessage: ACCESS_SUPPORT_MESSAGE,
+    });
+  }
+
+  if (!priceId) {
+    throw new CheckoutAccessError({
+      message: "Missing Stripe price ID for checkout session",
+      code: "price_missing",
+      stage: "price_resolution",
+      retryable: false,
+      statusCode: 422,
+      publicMessage: ACCESS_SUPPORT_MESSAGE,
+    });
+  }
+
+  const checkoutEmail = await getCheckoutEmail(session);
+  const customCredits = getCustomCreditsFromMetadata(session);
+  const purchaseType: CheckoutPurchaseType =
+    customCredits !== null || !isPlanPriceId(priceId) ? "credit_pack" : "plan";
+
+  if (!checkoutEmail && purchaseType === "plan") {
+    throw new CheckoutAccessError({
+      message: "Unable to resolve buyer email after checkout",
+      code: "email_unavailable",
+      stage: "email_resolution",
+      retryable: false,
+      statusCode: 422,
+      publicMessage: ACCESS_SUPPORT_MESSAGE,
+    });
+  }
+
+  return {
+    sessionId: session.id,
+    stripeCustomerId: typeof session.customer === "string" ? session.customer : null,
+    initiatedClerkUserId: session.metadata?.clerk_user_id?.trim() || null,
+    checkoutEmail,
+    priceId,
+    purchaseType,
+    planKey: purchaseType === "plan" ? normalizePlanFromPriceId(priceId) : null,
+    creditsGranted: customCredits ?? getCreditsByPriceId(priceId),
+    paymentStatus: session.payment_status,
+  };
+}
+
+async function getCheckoutSession(sessionId: string) {
+  const stripe = getStripe();
+
+  try {
+    return await stripe.checkout.sessions.retrieve(sessionId);
+  } catch (error) {
+    throw wrapCheckoutAccessError("stripe_session_lookup", error, {
+      code: "session_lookup_failed",
+    });
+  }
+}
+
+async function loadCheckoutPurchaseRow(sessionId: string) {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("checkout_purchase_claims")
+    .select("*")
+    .eq("stripe_session_id", sessionId)
+    .maybeSingle();
+
+  if (error) {
+    throw wrapCheckoutAccessError("purchase_record", error, {
+      code: "purchase_record_lookup_failed",
+    });
+  }
+
+  return (data as CheckoutPurchaseClaimRow | null) ?? null;
+}
+
+async function updateCheckoutPurchaseRow(
+  sessionId: string,
+  values: Record<string, unknown>
+): Promise<CheckoutPurchaseRecord> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("checkout_purchase_claims")
+    .update({
+      ...values,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("stripe_session_id", sessionId)
+    .select("*")
+    .single();
+
+  if (error || !data) {
+    throw wrapCheckoutAccessError("purchase_record", error, {
+      code: "purchase_record_update_failed",
+    });
+  }
+
+  return mapRowToPurchaseRecord(data as CheckoutPurchaseClaimRow);
+}
+
+export async function ensureCheckoutPurchaseRecord(session: Stripe.Checkout.Session): Promise<CheckoutPurchaseRecord> {
+  const purchase = await resolveCheckoutPurchase(session);
+  const existing = await loadCheckoutPurchaseRow(session.id);
+  const supabase = createAdminClient();
+  const now = new Date().toISOString();
+
+  if (existing) {
+    const nextEvents =
+      existing.payment_status !== purchase.paymentStatus
+        ? appendClaimEvent(existing.claim_events, {
+            at: now,
+            type: "payment_status_updated",
+            email: purchase.checkoutEmail,
+            clerkUserId: purchase.initiatedClerkUserId,
+            detail: purchase.paymentStatus,
+          })
+        : toClaimEvents(existing.claim_events);
+
+    const { data, error } = await supabase
+      .from("checkout_purchase_claims")
+      .update({
+        stripe_customer_id: purchase.stripeCustomerId,
+        initiated_clerk_user_id: purchase.initiatedClerkUserId,
+        checkout_email: purchase.checkoutEmail ?? existing.checkout_email,
+        price_id: purchase.priceId,
+        purchase_type: purchase.purchaseType,
+        plan_key: purchase.planKey,
+        credits_granted: purchase.creditsGranted,
+        payment_status: purchase.paymentStatus,
+        fulfilled_at: existing.fulfilled_at ?? now,
+        claim_events: nextEvents,
+        updated_at: now,
+      })
+      .eq("stripe_session_id", session.id)
+      .select("*")
+      .single();
+
+    if (error || !data) {
+      throw wrapCheckoutAccessError("purchase_record", error, {
+        code: "purchase_record_sync_failed",
+      });
+    }
+
+    return mapRowToPurchaseRecord(data as CheckoutPurchaseClaimRow);
+  }
+
+  const { data, error } = await supabase
+    .from("checkout_purchase_claims")
+    .insert({
+      stripe_session_id: purchase.sessionId,
+      stripe_customer_id: purchase.stripeCustomerId,
+      initiated_clerk_user_id: purchase.initiatedClerkUserId,
+      checkout_email: purchase.checkoutEmail,
+      price_id: purchase.priceId,
+      purchase_type: purchase.purchaseType,
+      plan_key: purchase.planKey,
+      credits_granted: purchase.creditsGranted,
+      payment_status: purchase.paymentStatus,
+      claim_status: "unclaimed",
+      fulfilled_at: now,
+      claim_events: [
+        {
+          at: now,
+          type: "purchase_recorded",
+          email: purchase.checkoutEmail,
+          clerkUserId: purchase.initiatedClerkUserId,
+          detail: purchase.paymentStatus,
+        },
+      ],
+    })
+    .select("*")
+    .single();
+
+  if (error || !data) {
+    throw wrapCheckoutAccessError("purchase_record", error, {
+      code: "purchase_record_create_failed",
+    });
+  }
+
+  return mapRowToPurchaseRecord(data as CheckoutPurchaseClaimRow);
+}
+
+async function ensureCheckoutPurchaseRecordBySessionId(sessionId: string) {
+  const session = await getCheckoutSession(sessionId);
+  return ensureCheckoutPurchaseRecord(session);
+}
+
+async function getCurrentClerkUser(clerkUserId: string) {
   const client = await clerkClient();
 
-  if (params.clerkUserId) {
-    try {
-      return await client.users.getUser(params.clerkUserId);
-    } catch {
-      // Fall back to email lookup below if the hint is stale.
-    }
+  try {
+    return await client.users.getUser(clerkUserId);
+  } catch (error) {
+    throw wrapCheckoutAccessError("clerk_user", error, {
+      code: "clerk_user_lookup_failed",
+    });
   }
-
-  if (!params.email) {
-    throw new Error("Missing buyer email for checkout fulfillment");
-  }
-
-  const existing = await client.users.getUserList({
-    emailAddress: [params.email],
-    limit: 1,
-  });
-
-  if (existing.data[0]) return existing.data[0];
-
-  return client.users.createUser({
-    emailAddress: [params.email],
-    skipPasswordRequirement: true,
-  });
 }
 
 async function ensureSupabaseUser(params: {
   clerkUserId: string;
-  email: string;
+  email: string | null;
   stripeCustomerId: string | null;
 }) {
   const supabase = createAdminClient();
-
   const { data: existing, error: existingError } = await supabase
     .from("users")
     .select("id, credits, stripe_customer_id, email")
@@ -189,7 +494,9 @@ async function ensureSupabaseUser(params: {
     .maybeSingle();
 
   if (existingError) {
-    throw new Error(existingError.message || "Failed to load Supabase user");
+    throw wrapCheckoutAccessError("supabase_user", existingError, {
+      code: "supabase_user_lookup_failed",
+    });
   }
 
   if (existing) {
@@ -206,7 +513,9 @@ async function ensureSupabaseUser(params: {
         .eq("id", existing.id);
 
       if (updateError) {
-        throw new Error(updateError.message || "Failed to update Supabase user");
+        throw wrapCheckoutAccessError("supabase_user", updateError, {
+          code: "supabase_user_update_failed",
+        });
       }
     }
 
@@ -214,7 +523,6 @@ async function ensureSupabaseUser(params: {
       id: existing.id,
       credits: existing.credits ?? 0,
       email: nextEmail,
-      stripeCustomerId: nextStripeCustomerId,
     };
   }
 
@@ -229,127 +537,78 @@ async function ensureSupabaseUser(params: {
     .single();
 
   if (createError || !created) {
-    throw new Error(createError?.message || "Failed to create Supabase user");
+    throw wrapCheckoutAccessError("supabase_user", createError, {
+      code: "supabase_user_create_failed",
+    });
   }
 
   return {
     id: created.id,
     credits: created.credits ?? 0,
     email: created.email ?? params.email,
-    stripeCustomerId: created.stripe_customer_id ?? params.stripeCustomerId,
   };
 }
 
-export async function fulfillPaidCheckoutSession(session: Stripe.Checkout.Session): Promise<CheckoutFulfillmentResult> {
-  const isSettledPayment = session.payment_status === "paid" || session.payment_status === "no_payment_required";
-  if (session.mode !== "payment" || !isSettledPayment) {
-    throw new CheckoutAccessError({
-      message: `Checkout session is not ready for fulfillment (${session.payment_status})`,
-      code: "session_not_ready",
-      stage: "payment_state",
-      retryable: true,
-      statusCode: 409,
-      publicMessage: ACCESS_FINALIZING_MESSAGE,
-      retryAfterMs: 4000,
-    });
-  }
-
-  const customCredits = getCustomCreditsFromMetadata(session);
-  let priceId: string | null;
-  try {
-    priceId = await getCheckoutPriceId(session);
-  } catch (error) {
-    throw wrapCheckoutAccessError("price_resolution", error, {
-      code: "price_lookup_failed",
-      retryable: false,
-      statusCode: 422,
-      publicMessage: ACCESS_SUPPORT_MESSAGE,
-    });
-  }
-  if (!priceId) {
-    throw new CheckoutAccessError({
-      message: "Missing Stripe price ID for checkout session",
-      code: "price_missing",
-      stage: "price_resolution",
-      retryable: false,
-      statusCode: 422,
-      publicMessage: ACCESS_SUPPORT_MESSAGE,
-    });
-  }
-
-  const clerkUserIdHint = session.metadata?.clerk_user_id?.trim() || null;
-  const emailHint = await getCheckoutEmail(session);
-  let clerkUser;
-  try {
-    clerkUser = await findOrCreateClerkUser({
-      clerkUserId: clerkUserIdHint,
-      email: emailHint,
-    });
-  } catch (error) {
-    throw wrapCheckoutAccessError("clerk_user", error, {
-      code: "clerk_user_sync_failed",
-    });
-  }
-
-  const email = emailHint ?? getPrimaryEmail(clerkUser);
-  if (!email) {
-    throw new CheckoutAccessError({
-      message: "Unable to resolve buyer email after checkout",
-      code: "email_unavailable",
-      stage: "email_resolution",
-      retryable: false,
-      statusCode: 422,
-      publicMessage: ACCESS_SUPPORT_MESSAGE,
-    });
-  }
-
-  let supabaseUser;
-  try {
-    supabaseUser = await ensureSupabaseUser({
-      clerkUserId: clerkUser.id,
-      email,
-      stripeCustomerId: typeof session.customer === "string" ? session.customer : null,
-    });
-  } catch (error) {
-    throw wrapCheckoutAccessError("supabase_user", error, {
-      code: "supabase_user_sync_failed",
-    });
-  }
-
+async function loadExistingFulfillment(sessionId: string) {
   const supabase = createAdminClient();
-  const existingFulfillment = await supabase
+  const { data, error } = await supabase
     .from("checkout_fulfillments")
-    .select("stripe_session_id")
-    .eq("stripe_session_id", session.id)
+    .select("stripe_session_id, clerk_user_id, user_id, email")
+    .eq("stripe_session_id", sessionId)
     .maybeSingle();
 
-  if (existingFulfillment.error) {
-    throw wrapCheckoutAccessError("fulfillment_lookup", existingFulfillment.error, {
+  if (error) {
+    throw wrapCheckoutAccessError("fulfillment_lookup", error, {
       code: "fulfillment_lookup_failed",
     });
   }
 
-  const purchaseType: CheckoutPurchaseType =
-    customCredits !== null || !isPlanPriceId(priceId) ? "credit_pack" : "plan";
-  const planKey = purchaseType === "plan" ? normalizePlanFromPriceId(priceId) : null;
-  const creditsGranted = customCredits ?? getCreditsByPriceId(priceId);
+  return data as {
+    stripe_session_id: string;
+    clerk_user_id: string;
+    user_id: string;
+    email: string | null;
+  } | null;
+}
 
-  if (!existingFulfillment.data) {
-    const { error: claimError } = await supabase.from("checkout_fulfillments").insert({
-      stripe_session_id: session.id,
-      stripe_customer_id: typeof session.customer === "string" ? session.customer : null,
-      clerk_user_id: clerkUser.id,
+async function grantPurchaseToUser(record: CheckoutPurchaseRecord, current: {
+  clerkUserId: string;
+  email: string | null;
+}) {
+  const supabaseUser = await ensureSupabaseUser({
+    clerkUserId: current.clerkUserId,
+    email: current.email ?? record.checkoutEmail,
+    stripeCustomerId: record.stripeCustomerId,
+  });
+
+  const supabase = createAdminClient();
+  const existingFulfillment = await loadExistingFulfillment(record.sessionId);
+
+  if (existingFulfillment && existingFulfillment.clerk_user_id !== current.clerkUserId) {
+    return {
+      status: "already_claimed" as const,
+      userId: existingFulfillment.user_id,
+      email: existingFulfillment.email,
+    };
+  }
+
+  if (!existingFulfillment) {
+    const { error: insertError } = await supabase.from("checkout_fulfillments").insert({
+      stripe_session_id: record.sessionId,
+      stripe_customer_id: record.stripeCustomerId,
+      clerk_user_id: current.clerkUserId,
       user_id: supabaseUser.id,
-      email,
-      price_id: priceId,
-      purchase_type: purchaseType,
-      plan_key: planKey,
-      credits_granted: creditsGranted,
+      email: record.checkoutEmail,
+      price_id: record.priceId,
+      purchase_type: record.purchaseType,
+      plan_key: record.planKey,
+      credits_granted: record.creditsGranted,
+      fulfilled_at: record.fulfilledAt ?? new Date().toISOString(),
     });
 
-    if (claimError) {
-      throw wrapCheckoutAccessError("fulfillment_claim", claimError, {
-        code: "fulfillment_claim_failed",
+    if (insertError) {
+      throw wrapCheckoutAccessError("credit_grant", insertError, {
+        code: "fulfillment_insert_failed",
       });
     }
 
@@ -357,10 +616,10 @@ export async function fulfillPaidCheckoutSession(session: Stripe.Checkout.Sessio
       const { error: updateUserError } = await supabase
         .from("users")
         .update({
-          credits: (supabaseUser.credits ?? 0) + creditsGranted,
-          email,
-          stripe_customer_id: typeof session.customer === "string" ? session.customer : null,
-          ...(planKey ? { plan: planKey } : {}),
+          credits: (supabaseUser.credits ?? 0) + record.creditsGranted,
+          email: supabaseUser.email ?? current.email ?? record.checkoutEmail,
+          stripe_customer_id: record.stripeCustomerId,
+          ...(record.planKey ? { plan: record.planKey } : {}),
         })
         .eq("id", supabaseUser.id);
 
@@ -369,75 +628,172 @@ export async function fulfillPaidCheckoutSession(session: Stripe.Checkout.Sessio
           code: "credit_grant_failed",
         });
       }
-
-      const { error: markFulfilledError } = await supabase
-        .from("checkout_fulfillments")
-        .update({ fulfilled_at: new Date().toISOString() })
-        .eq("stripe_session_id", session.id);
-
-      if (markFulfilledError) {
-        throw wrapCheckoutAccessError("fulfillment_mark", markFulfilledError, {
-          code: "fulfillment_mark_failed",
-        });
-      }
     } catch (error) {
-      await supabase.from("checkout_fulfillments").delete().eq("stripe_session_id", session.id);
+      await supabase.from("checkout_fulfillments").delete().eq("stripe_session_id", record.sessionId);
       throw wrapCheckoutAccessError("credit_grant", error, {
-        code: "fulfillment_finalize_failed",
+        code: "credit_grant_rollback",
       });
     }
   }
 
   return {
-    clerkUserId: clerkUser.id,
+    status: "claimed" as const,
     userId: supabaseUser.id,
-    email,
-    priceId,
-    purchaseType,
-    planKey,
-    creditsGranted,
+    email: supabaseUser.email ?? current.email ?? record.checkoutEmail,
   };
 }
 
-export async function createCheckoutAccessLink(sessionId: string) {
-  const stripe = getStripe();
-  let session: Stripe.Checkout.Session;
-  try {
-    session = await stripe.checkout.sessions.retrieve(sessionId);
-  } catch (error) {
-    throw wrapCheckoutAccessError("stripe_session_lookup", error, {
-      code: "session_lookup_failed",
-    });
+function getClaimMismatchReason(record: CheckoutPurchaseRecord, currentEmail: string | null) {
+  if (record.checkoutEmail && currentEmail) {
+    return `Purchase email ${record.checkoutEmail} does not match signed-in email ${currentEmail}.`;
   }
 
-  const fulfillment = await fulfillPaidCheckoutSession(session);
+  return "The signed-in account could not be matched to the purchase email.";
+}
 
-  if (fulfillment.purchaseType !== "plan") {
-    throw new CheckoutAccessError({
-      message: "Magic-link access is only available for plan purchases",
-      code: "plan_access_required",
-      stage: "token_creation",
-      retryable: false,
-      statusCode: 403,
-      publicMessage: ACCESS_SUPPORT_MESSAGE,
-    });
+export async function claimCheckoutPurchase(sessionId: string, clerkUserId: string): Promise<CheckoutClaimResult> {
+  const record = await ensureCheckoutPurchaseRecordBySessionId(sessionId);
+  const clerkUser = await getCurrentClerkUser(clerkUserId);
+  const currentEmail = getPrimaryEmail(clerkUser);
+  const currentEmails = clerkUser.emailAddresses.map((item) => normalizeEmail(item.emailAddress)).filter(Boolean);
+  const now = new Date().toISOString();
+
+  if (record.claimStatus === "claimed") {
+    if (record.claimedClerkUserId === clerkUserId) {
+      const grantResult = await grantPurchaseToUser(record, { clerkUserId, email: currentEmail });
+      if (grantResult.status === "already_claimed") {
+        return {
+          status: "already_claimed",
+          sessionId,
+          checkoutEmail: record.checkoutEmail,
+          claimedEmail: grantResult.email,
+        };
+      }
+      return {
+        status: "claimed",
+        sessionId,
+        checkoutEmail: record.checkoutEmail,
+        accountEmail: grantResult.email,
+        redirectUrl: "/home",
+      };
+    }
+
+    return {
+      status: "already_claimed",
+      sessionId,
+      checkoutEmail: record.checkoutEmail,
+      claimedEmail: record.claimedEmail,
+    };
   }
 
-  const client = await clerkClient();
-  let signInToken;
-  try {
-    signInToken = await client.signInTokens.createSignInToken({
-      userId: fulfillment.clerkUserId,
-      expiresInSeconds: 60 * 30,
+  const initiatedMatch = Boolean(record.initiatedClerkUserId && record.initiatedClerkUserId === clerkUserId);
+  const emailMatch = Boolean(
+    record.checkoutEmail && currentEmails.includes(normalizeEmail(record.checkoutEmail))
+  );
+
+  if (!initiatedMatch && !emailMatch) {
+    const mismatchReason = getClaimMismatchReason(record, currentEmail);
+    await updateCheckoutPurchaseRow(sessionId, {
+      claim_status: "needs_review",
+      last_claim_attempt_at: now,
+      last_claim_attempt_email: currentEmail,
+      claim_review_reason: "email_mismatch",
+      claim_events: appendClaimEvent(record.claimEvents, {
+        at: now,
+        type: "claim_needs_review",
+        email: currentEmail,
+        clerkUserId,
+        detail: mismatchReason,
+      }),
     });
-  } catch (error) {
-    throw wrapCheckoutAccessError("token_creation", error, {
-      code: "sign_in_token_failed",
-    });
+
+    return {
+      status: "needs_review",
+      sessionId,
+      checkoutEmail: record.checkoutEmail,
+      accountEmail: currentEmail,
+      reason: mismatchReason,
+    };
   }
+
+  const grantResult = await grantPurchaseToUser(record, { clerkUserId, email: currentEmail });
+  if (grantResult.status === "already_claimed") {
+    await updateCheckoutPurchaseRow(sessionId, {
+      claim_status: "needs_review",
+      last_claim_attempt_at: now,
+      last_claim_attempt_email: currentEmail,
+      claim_review_reason: "claimed_by_other_account",
+      claim_events: appendClaimEvent(record.claimEvents, {
+        at: now,
+        type: "claim_conflict",
+        email: currentEmail,
+        clerkUserId,
+        detail: "Purchase already claimed by another account.",
+      }),
+    });
+
+    return {
+      status: "already_claimed",
+      sessionId,
+      checkoutEmail: record.checkoutEmail,
+      claimedEmail: grantResult.email,
+    };
+  }
+
+  await updateCheckoutPurchaseRow(sessionId, {
+    claim_status: "claimed",
+    claimed_clerk_user_id: clerkUserId,
+    claimed_user_id: grantResult.userId,
+    claimed_email: grantResult.email,
+    claimed_at: now,
+    last_claim_attempt_at: now,
+    last_claim_attempt_email: currentEmail,
+    claim_review_reason: null,
+    claim_events: appendClaimEvent(record.claimEvents, {
+      at: now,
+      type: "purchase_claimed",
+      email: grantResult.email,
+      clerkUserId,
+      detail: emailMatch ? "automatic_email_match" : "initiated_account_match",
+    }),
+  });
 
   return {
-    email: fulfillment.email,
-    accessUrl: `/auth/accept-token?token=${encodeURIComponent(signInToken.token)}`,
+    status: "claimed",
+    sessionId,
+    checkoutEmail: record.checkoutEmail,
+    accountEmail: grantResult.email,
+    redirectUrl: "/home",
+  };
+}
+
+export async function getCheckoutPurchaseStatus(
+  sessionId: string,
+  currentClerkUserId?: string | null
+): Promise<CheckoutPurchaseStatus> {
+  const record = await ensureCheckoutPurchaseRecordBySessionId(sessionId);
+
+  return {
+    sessionId: record.sessionId,
+    checkoutEmail: record.checkoutEmail,
+    purchaseType: record.purchaseType,
+    planKey: record.planKey,
+    creditsGranted: record.creditsGranted,
+    claimStatus: record.claimStatus,
+    claimReviewReason: record.claimReviewReason,
+    isClaimedByCurrentUser: Boolean(currentClerkUserId && record.claimedClerkUserId === currentClerkUserId),
+  };
+}
+
+export async function recordCheckoutPurchaseFromWebhook(session: Stripe.Checkout.Session) {
+  return ensureCheckoutPurchaseRecord(session);
+}
+
+export async function createCheckoutAccessLink(sessionId: string) {
+  const record = await ensureCheckoutPurchaseRecordBySessionId(sessionId);
+
+  return {
+    email: record.checkoutEmail,
+    accessUrl: `/sign-in?checkout_session_id=${encodeURIComponent(sessionId)}`,
   };
 }

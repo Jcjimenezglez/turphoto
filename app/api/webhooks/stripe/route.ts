@@ -5,7 +5,7 @@ import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizePlanFromPriceId } from "@/lib/billing-server";
 import { getCreditsByPlanKey } from "@/lib/billing";
-import { fulfillPaidCheckoutSession } from "@/lib/checkout-fulfillment";
+import { recordCheckoutPurchaseFromWebhook } from "@/lib/checkout-fulfillment";
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
 const CREDITS_BY_PLAN_LEGACY: Record<string, number> = {
@@ -44,7 +44,7 @@ export async function POST(req: Request) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
         if ((session.payment_status === "paid" || session.payment_status === "no_payment_required") && session.mode === "payment") {
-          await fulfillPaidCheckoutSession(session);
+          await recordCheckoutPurchaseFromWebhook(session);
         }
         break;
       }

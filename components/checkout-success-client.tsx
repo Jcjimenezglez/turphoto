@@ -1,48 +1,119 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useAuth, useClerk } from "@clerk/nextjs";
+import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2, Mail } from "lucide-react";
 import { buttonVariants } from "@/lib/button-variants";
 
-const ACCESS_RETRY_DELAYS_MS = [0, 1500, 2500, 4000, 6000];
-const LOGIN_FALLBACK_HREF = "/sign-in?reason=access-link";
+const STATUS_RETRY_DELAYS_MS = [0, 1500, 2500, 4000];
 
-type AccessLinkResponse = {
-  email?: string;
-  accessUrl?: string;
+type PurchaseStatusResponse = {
+  sessionId: string;
+  checkoutEmail: string | null;
+  purchaseType: "plan" | "credit_pack";
+  planKey: string | null;
+  creditsGranted: number;
+  claimStatus: "unclaimed" | "claimed" | "needs_review";
+  claimReviewReason: string | null;
+  isClaimedByCurrentUser: boolean;
   error?: string;
   code?: string;
   retryable?: boolean;
   retryAfterMs?: number | null;
 };
 
-type AccessState =
-  | { status: "loading"; attempt: number; totalAttempts: number; message: string }
-  | { status: "ready"; email: string; accessUrl: string }
-  | { status: "error"; message: string; loginHref: string };
+type ClaimResponse =
+  | {
+      status: "claimed";
+      sessionId: string;
+      checkoutEmail: string | null;
+      accountEmail: string | null;
+      redirectUrl: string;
+    }
+  | {
+      status: "needs_review";
+      sessionId: string;
+      checkoutEmail: string | null;
+      accountEmail: string | null;
+      reason: string;
+    }
+  | {
+      status: "already_claimed";
+      sessionId: string;
+      checkoutEmail: string | null;
+      claimedEmail: string | null;
+    };
+
+type CheckoutSuccessState =
+  | {
+      status: "loading";
+      attempt: number;
+      totalAttempts: number;
+      message: string;
+    }
+  | {
+      status: "awaiting_auth";
+      purchase: PurchaseStatusResponse;
+    }
+  | {
+      status: "claiming";
+      purchase: PurchaseStatusResponse;
+      message: string;
+    }
+  | {
+      status: "claimed";
+      purchase: PurchaseStatusResponse;
+      accountEmail: string | null;
+      redirectUrl: string;
+    }
+  | {
+      status: "needs_review";
+      purchase: PurchaseStatusResponse;
+      accountEmail: string | null;
+      reason: string;
+    }
+  | {
+      status: "already_claimed";
+      purchase: PurchaseStatusResponse;
+      claimedEmail: string | null;
+    }
+  | {
+      status: "error";
+      message: string;
+    };
 
 export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
+  const router = useRouter();
+  const clerk = useClerk();
+  const { isLoaded, isSignedIn } = useAuth();
+  const signInHref = useMemo(
+    () => (sessionId ? `/sign-in?checkout_session_id=${encodeURIComponent(sessionId)}` : "/sign-in"),
+    [sessionId]
+  );
+  const signUpHref = useMemo(
+    () => (sessionId ? `/sign-up?checkout_session_id=${encodeURIComponent(sessionId)}` : "/sign-up"),
+    [sessionId]
+  );
   const [requestNonce, setRequestNonce] = useState(0);
-  const [state, setState] = useState<AccessState>(() =>
+  const claimAttemptedRef = useRef<string | null>(null);
+  const [state, setState] = useState<CheckoutSuccessState>(() =>
     sessionId
       ? {
           status: "loading",
           attempt: 1,
-          totalAttempts: ACCESS_RETRY_DELAYS_MS.length,
-          message: "Finalizing your access. This usually takes a few seconds.",
+          totalAttempts: STATUS_RETRY_DELAYS_MS.length,
+          message: "Confirming your purchase details.",
         }
-      : {
-          status: "error",
-          message: "Missing checkout session. Please contact support.",
-          loginHref: LOGIN_FALLBACK_HREF,
-        }
+      : { status: "error", message: "Missing checkout session. Please contact support." }
   );
 
   useEffect(() => {
     if (!sessionId) return;
 
     let cancelled = false;
+    claimAttemptedRef.current = null;
 
     const wait = (ms: number) =>
       new Promise<void>((resolve) => {
@@ -53,10 +124,10 @@ export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
         }
       });
 
-    const resolveAccessLink = async () => {
+    const loadPurchaseStatus = async () => {
       let nextDelayMs = 0;
 
-      for (let attempt = 0; attempt < ACCESS_RETRY_DELAYS_MS.length; attempt += 1) {
+      for (let attempt = 0; attempt < STATUS_RETRY_DELAYS_MS.length; attempt += 1) {
         if (attempt > 0) {
           await wait(nextDelayMs);
           if (cancelled) return;
@@ -65,26 +136,22 @@ export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
         setState({
           status: "loading",
           attempt: attempt + 1,
-          totalAttempts: ACCESS_RETRY_DELAYS_MS.length,
+          totalAttempts: STATUS_RETRY_DELAYS_MS.length,
           message:
             attempt === 0
-              ? "Finalizing your access. This usually takes a few seconds."
-              : "Still preparing your account. Please keep this page open.",
+              ? "Confirming your purchase details."
+              : "Still preparing your purchase. Please keep this page open.",
         });
 
         try {
-          const res = await fetch(`/api/checkout/access-link?session_id=${encodeURIComponent(sessionId)}`, {
+          const res = await fetch(`/api/checkout/purchase-status?session_id=${encodeURIComponent(sessionId)}`, {
             cache: "no-store",
           });
-          const data = (await res.json()) as AccessLinkResponse;
+          const data = (await res.json()) as PurchaseStatusResponse;
 
-          if (res.ok && data.accessUrl && data.email) {
+          if (res.ok) {
             if (!cancelled) {
-              setState({
-                status: "ready",
-                email: data.email,
-                accessUrl: data.accessUrl,
-              });
+              setState({ status: "awaiting_auth", purchase: data });
             }
             return;
           }
@@ -92,50 +159,124 @@ export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
           const message = data.error || "We couldn't prepare your access link yet.";
           const retryable = Boolean(data.retryable);
 
-          if (!retryable || attempt === ACCESS_RETRY_DELAYS_MS.length - 1) {
+          if (!retryable || attempt === STATUS_RETRY_DELAYS_MS.length - 1) {
             if (!cancelled) {
-              setState({
-                status: "error",
-                message,
-                loginHref: LOGIN_FALLBACK_HREF,
-              });
+              setState({ status: "error", message });
             }
             return;
           }
 
-          nextDelayMs = Number(data.retryAfterMs) || ACCESS_RETRY_DELAYS_MS[attempt + 1] || 4000;
+          nextDelayMs = Number(data.retryAfterMs) || STATUS_RETRY_DELAYS_MS[attempt + 1] || 4000;
         } catch (error: unknown) {
-          if (attempt === ACCESS_RETRY_DELAYS_MS.length - 1) {
+          if (attempt === STATUS_RETRY_DELAYS_MS.length - 1) {
             if (!cancelled) {
               setState({
                 status: "error",
                 message:
                   error instanceof Error
                     ? error.message
-                    : "We couldn't prepare your access link yet.",
-                loginHref: LOGIN_FALLBACK_HREF,
+                    : "We couldn't load your purchase status.",
               });
             }
             return;
           }
 
-          nextDelayMs = ACCESS_RETRY_DELAYS_MS[attempt + 1] || 4000;
+          nextDelayMs = STATUS_RETRY_DELAYS_MS[attempt + 1] || 4000;
         }
       }
     };
 
-    void resolveAccessLink();
+    void loadPurchaseStatus();
 
     return () => {
       cancelled = true;
     };
   }, [requestNonce, sessionId]);
 
+  useEffect(() => {
+    if (!isLoaded || !isSignedIn) return;
+    if (state.status !== "awaiting_auth") return;
+    if (state.purchase.isClaimedByCurrentUser) {
+      router.replace("/home");
+      return;
+    }
+    if (claimAttemptedRef.current === sessionId) return;
+
+    claimAttemptedRef.current = sessionId;
+    setState({
+      status: "claiming",
+      purchase: state.purchase,
+      message: "Linking this purchase to your account.",
+    });
+
+    let cancelled = false;
+
+    const claimPurchase = async () => {
+      try {
+        const res = await fetch("/api/checkout/claim", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sessionId }),
+        });
+        const data = (await res.json()) as ClaimResponse & { error?: string };
+
+        if (!res.ok) {
+          throw new Error(data.error || "We couldn't claim your purchase automatically.");
+        }
+
+        if (cancelled) return;
+
+        if (data.status === "claimed") {
+          setState({
+            status: "claimed",
+            purchase: state.purchase,
+            accountEmail: data.accountEmail,
+            redirectUrl: data.redirectUrl,
+          });
+          router.replace(data.redirectUrl);
+          return;
+        }
+
+        if (data.status === "needs_review") {
+          setState({
+            status: "needs_review",
+            purchase: state.purchase,
+            accountEmail: data.accountEmail,
+            reason: data.reason,
+          });
+          return;
+        }
+
+        setState({
+          status: "already_claimed",
+          purchase: state.purchase,
+          claimedEmail: data.claimedEmail,
+        });
+      } catch (error) {
+        if (!cancelled) {
+          setState({
+            status: "error",
+            message:
+              error instanceof Error
+                ? error.message
+                : "We couldn't claim your purchase automatically.",
+          });
+        }
+      }
+    };
+
+    void claimPurchase();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isLoaded, isSignedIn, router, sessionId, state]);
+
   return (
     <main className="min-h-[calc(100vh-4rem)] px-4 py-16 md:px-8 md:py-24">
       <div className="mx-auto max-w-2xl rounded-2xl border border-border bg-card p-8 text-center shadow-sm md:p-12">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
-          {state.status === "loading" ? (
+          {state.status === "loading" || state.status === "claiming" ? (
             <Loader2 className="h-6 w-6 animate-spin" />
           ) : (
             <CheckCircle2 className="h-7 w-7" />
@@ -146,33 +287,19 @@ export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
           Payment received
         </h1>
         <p className="mt-4 text-base text-muted-foreground md:text-lg">
-          We created your Shoturo account and prepared your secure access link.
+          Your purchase is confirmed. Claim it with the account you want to use in Shoturo.
         </p>
 
-        {state.status === "ready" ? (
+        {"purchase" in state && state.purchase.checkoutEmail ? (
           <>
             <div className="mt-8 rounded-xl border border-border bg-muted/40 p-4 text-left">
               <div className="flex items-center gap-3 text-sm text-foreground">
                 <Mail className="h-4 w-4 text-muted-foreground" />
-                <span>{state.email}</span>
+                <span>{state.purchase.checkoutEmail}</span>
               </div>
               <p className="mt-2 text-sm text-muted-foreground">
-                Use this secure link to enter the tool and start editing photos.
+                This is the checkout email we recorded for this purchase.
               </p>
-            </div>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link
-                href={state.accessUrl}
-                className={`${buttonVariants({ size: "lg" })} min-h-[52px] px-8`}
-              >
-                Enter Shoturo
-              </Link>
-              <Link
-                href="/sign-in"
-                className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[52px] px-8`}
-              >
-                Returning user? Log in
-              </Link>
             </div>
           </>
         ) : null}
@@ -183,9 +310,93 @@ export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
           </p>
         ) : null}
 
+        {state.status === "awaiting_auth" && !isSignedIn ? (
+          <div className="mt-8 space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Sign in or create your account to claim this purchase and continue to your dashboard.
+            </p>
+            <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Link href={signInHref} className={`${buttonVariants({ size: "lg" })} min-h-[52px] px-8`}>
+                Log in
+              </Link>
+              <Link
+                href={signUpHref}
+                className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[52px] px-8`}
+              >
+                Create account
+              </Link>
+            </div>
+          </div>
+        ) : null}
+
+        {state.status === "claiming" ? (
+          <p className="mt-8 text-sm text-muted-foreground">{state.message}</p>
+        ) : null}
+
+        {state.status === "claimed" ? (
+          <div className="mt-8 space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Purchase claimed{state.accountEmail ? ` for ${state.accountEmail}` : ""}. Taking you to the tool.
+            </p>
+            <Link href={state.redirectUrl} className={`${buttonVariants({ size: "lg" })} min-h-[52px] px-8`}>
+              Go to Home
+            </Link>
+          </div>
+        ) : null}
+
+        {state.status === "needs_review" ? (
+          <div className="mt-8 rounded-xl border border-amber-200 bg-amber-50 p-4 text-left text-sm text-amber-900">
+            <p className="font-medium">We found a different account than the one used at checkout.</p>
+            <p className="mt-2">{state.reason}</p>
+            <p className="mt-2">
+              Try signing in with the purchase email. If that is not possible, contact support and include your purchase reference:
+              <span className="ml-1 font-mono">{sessionId}</span>
+            </p>
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => void clerk.signOut({ redirectUrl: signInHref })}
+                className={`${buttonVariants({ size: "lg" })} min-h-[48px] px-6`}
+              >
+                Use another account
+              </button>
+              <Link href={signInHref} className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[48px] px-6`}>
+                Log in again
+              </Link>
+            </div>
+          </div>
+        ) : null}
+
+        {state.status === "already_claimed" ? (
+          <div className="mt-8 rounded-xl border border-amber-200 bg-amber-50 p-4 text-left text-sm text-amber-900">
+            <p className="font-medium">This purchase has already been claimed.</p>
+            <p className="mt-2">
+              {state.claimedEmail
+                ? `It is already linked to ${state.claimedEmail}.`
+                : "It is already linked to another account."}
+            </p>
+            <p className="mt-2">
+              If this was your purchase, contact support and include your purchase reference:
+              <span className="ml-1 font-mono">{sessionId}</span>
+            </p>
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+              <Link href={signInHref} className={`${buttonVariants({ size: "lg" })} min-h-[48px] px-6`}>
+                Log in
+              </Link>
+              <button
+                type="button"
+                onClick={() => setRequestNonce((current) => current + 1)}
+                className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[48px] px-6`}
+              >
+                Refresh status
+              </button>
+            </div>
+          </div>
+        ) : null}
+
         {state.status === "error" ? (
           <div className="mt-8 rounded-xl border border-amber-200 bg-amber-50 p-4 text-left text-sm text-amber-900">
-            <p className="font-medium">We received your payment, but access is taking longer than expected.</p>
+            <p className="font-medium">We received your payment, but we couldn't finish the claim flow automatically.</p>
             <p className="mt-2">{state.message}</p>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
               <button
@@ -195,15 +406,12 @@ export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
               >
                 Try again
               </button>
-              <Link
-                href={state.loginHref}
-                className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[48px] px-6`}
-              >
+              <Link href={signInHref} className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[48px] px-6`}>
                 Log in
               </Link>
             </div>
             <p className="mt-3 text-xs text-amber-900/80">
-              If you already have access, sign in with the same email used at checkout.
+              If needed, contact support and include your purchase reference: <span className="font-mono">{sessionId}</span>
             </p>
           </div>
         ) : null}

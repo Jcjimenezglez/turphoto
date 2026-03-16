@@ -26,6 +26,7 @@ export async function getToolAccessForClerkUser(clerkUserId: string): Promise<To
     { data: userRecord, error: userError },
     { data: subscription, error: subscriptionError },
     { data: fulfillments, error: fulfillmentError },
+    { data: claimedPurchases, error: claimedPurchasesError },
   ] =
     await Promise.all([
       supabase
@@ -42,6 +43,12 @@ export async function getToolAccessForClerkUser(clerkUserId: string): Promise<To
         .from("checkout_fulfillments")
         .select("stripe_session_id")
         .eq("user_id", user.id)
+        .limit(1),
+      supabase
+        .from("checkout_purchase_claims")
+        .select("stripe_session_id")
+        .eq("claimed_user_id", user.id)
+        .eq("claim_status", "claimed")
         .limit(1),
     ]);
 
@@ -60,9 +67,18 @@ export async function getToolAccessForClerkUser(clerkUserId: string): Promise<To
     throw new Error(fulfillmentError.message || "Failed to load checkout access");
   }
 
+  if (claimedPurchasesError) {
+    console.error("Tool access claimed purchase lookup error:", claimedPurchasesError);
+    throw new Error(claimedPurchasesError.message || "Failed to load claimed purchase access");
+  }
+
   const credits = userRecord.credits ?? 0;
   const subscriptionStatus = subscription?.status ?? null;
-  const hasPreviousPurchase = Boolean(userRecord.plan) || credits > 0 || (fulfillments?.length ?? 0) > 0;
+  const hasPreviousPurchase =
+    Boolean(userRecord.plan) ||
+    credits > 0 ||
+    (fulfillments?.length ?? 0) > 0 ||
+    (claimedPurchases?.length ?? 0) > 0;
 
   // hasAccess = account access. canGenerate = permission to spend remaining balance.
   const canGenerate = hasToolEntitlement(subscriptionStatus, credits);
