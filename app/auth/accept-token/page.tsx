@@ -56,13 +56,20 @@ function AcceptTokenContent() {
           },
         });
       } catch (error) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "We couldn't sign you in automatically. Please try again or log in manually.";
+
+        if (!cancelled && message.toLowerCase().includes("already signed in")) {
+          router.replace("/home");
+          return;
+        }
+
         if (!cancelled) {
           setState({
             status: "error",
-            message:
-              error instanceof Error
-                ? error.message
-                : "We couldn't sign you in automatically. Please try again or log in manually.",
+            message,
           });
         }
       }
