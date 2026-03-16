@@ -24,11 +24,20 @@ export const metadata: Metadata = {
     url: SITE_URL,
     siteName: "Shoturo",
     type: "website",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Before and after: car photo improved with AI — driveway to professional background",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Shoturo - Professional car photos for Turo without a photographer",
     description: "Upload driveway photos and get professional shots with premium backgrounds, ready for Turo",
+    images: ["/og-image.png"],
   },
   icons: {
     icon: "/icon.png",

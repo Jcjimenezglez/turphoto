@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { Loader2, Download, Square, Share, Pencil, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { Button } from "@/components/ui/button";
+import { PhotoGuideTrigger } from "@/components/photo-guide-trigger";
 import { LazyMount } from "@/components/lazy-mount";
 import { cn } from "@/lib/utils";
 
@@ -483,8 +484,13 @@ export function ResultsSection({
                 </div>
               </DesktopStage>
             )}
-            {/* Mobile: scrollable content (Scene details, progress, images) */}
+            {/* Mobile: scrollable content (title + guide, Scene details, progress, images) */}
             <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden scrollbar-hide md:hidden">
+            <div className="flex flex-col shrink-0 border-b border-border px-4 py-3 md:hidden">
+              <PhotoGuideTrigger
+                photos={photos.map((p) => ({ url: p.url, analysis: p.analysis ?? undefined }))}
+              />
+            </div>
             {/* Mobile: Scene details + pills below header */}
             <div className="flex flex-col shrink-0 border-b border-border">
               <div className="p-4 flex flex-col gap-1.5">
@@ -629,29 +635,25 @@ export function ResultsSection({
           {/* Right: Controls (desktop only) */}
           <div className="hidden md:flex md:w-[340px] md:shrink-0 md:flex-col md:border-l md:border-border md:bg-background md:overflow-hidden">
               <div className="flex flex-1 flex-col min-h-0 overflow-y-auto">
-                <div className="px-4 py-4 border-b border-border flex items-center justify-between gap-2 min-w-0">
-                  <p className="truncate text-sm font-medium text-foreground flex-1">{title ?? "Untitled"}</p>
-                  {onEditTitle && (
-                    <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" aria-label="Edit title" onClick={onEditTitle}>
-                      <Pencil className="h-4 w-4 text-muted-foreground" />
-                    </Button>
-                  )}
+                <div className="px-4 py-4 border-b border-border">
+                  <div className="flex items-center justify-between gap-2 min-w-0">
+                    <p className="truncate text-sm font-medium text-foreground flex-1">{title ?? "Untitled"}</p>
+                    {onEditTitle && (
+                      <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" aria-label="Edit title" onClick={onEditTitle}>
+                        <Pencil className="h-4 w-4 text-muted-foreground" />
+                      </Button>
+                    )}
+                  </div>
+                  <PhotoGuideTrigger
+                    photos={photos.map((p) => ({ url: p.url, analysis: p.analysis ?? undefined }))}
+                    className="mt-2 block"
+                  />
                 </div>
                 {/* Desktop: progress bar in panel when generating */}
                 {isLoading && (
                   <div className="mx-4 mt-2 mb-2 rounded-none border border-border bg-muted/30 px-4 py-3 shrink-0">
                     <div className="flex flex-col gap-3">
                       <div className="flex items-center justify-between gap-2">
-                        {onClose && (
-                          <button
-                            type="button"
-                            onClick={onClose}
-                            className="flex items-center justify-center rounded-[12px] bg-white h-10 w-10 text-foreground shadow-sm border border-border hover:bg-white/90 transition-colors shrink-0"
-                            aria-label="Close"
-                          >
-                            <X className="h-4 w-4" />
-                          </button>
-                        )}
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-medium text-foreground truncate">
                             Processing remaining photos
