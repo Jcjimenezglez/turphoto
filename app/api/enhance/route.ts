@@ -19,6 +19,7 @@ const GENERIC_GENERATION_ERROR =
   "We couldn't process this photo right now. Please try again.";
 const GENERIC_INPUT_ERROR =
   "We couldn't process this photo. Try a different image or try again.";
+const RESULT_PENDING_STATUS = "RESULT_PENDING";
 
 // The route now only submits jobs and polls their status/result.
 export const maxDuration = 60;
@@ -35,6 +36,111 @@ function getQueueStatus(value: unknown) {
   const record = value as Record<string, unknown>;
   const status = record.status;
   return typeof status === "string" && status.trim() ? status : "IN_QUEUE";
+}
+
+function getProviderErrorMessage(value: unknown) {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  const directError = record.error;
+  if (typeof directError === "string" && directError.trim()) {
+    return directError.trim();
+  }
+  if (directError && typeof directError === "object") {
+    const nestedError = (directError as Record<string, unknown>).message;
+    if (typeof nestedError === "string" && nestedError.trim()) {
+      return nestedError.trim();
+    }
+  }
+  const logs = record.logs;
+  if (Array.isArray(logs)) {
+    for (let index = logs.length - 1; index >= 0; index -= 1) {
+      const item = logs[index];
+      if (!item || typeof item !== "object") continue;
+      const message = (item as Record<string, unknown>).message;
+      if (typeof message === "string" && message.trim()) {
+        return message.trim();
+      }
+    }
+  }
+  return null;
+}
+
+function isTerminalQueueStatus(status: string) {
+  return status === "FAILED" || status === "CANCELLED";
+}
+
+function isTransientProviderError(error: unknown) {
+  const message = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
+  return (
+    message.includes("downstream service unavailable") ||
+    message.includes("service unavailable") ||
+    message.includes("temporar") ||
+    message.includes("timed out") ||
+    message.includes("timeout") ||
+    message.includes("fetch failed") ||
+    message.includes("try again") ||
+    message.includes("rate limit")
+  );
+}
+
+async function chargeCompletedEnhance(params: {
+  userId: string;
+  requestId: string;
+}) {
+  const supabase = createAdminClient();
+
+  const { data: existingCharge, error: existingChargeError } = await supabase
+    .from("enhance_charges")
+    .select("id")
+    .eq("request_id", params.requestId)
+    .maybeSingle();
+
+  if (existingChargeError) {
+    throw new Error(existingChargeError.message || "Failed to load enhance charge");
+  }
+
+  if (existingCharge) {
+    return;
+  }
+
+  const { data: user, error: userError } = await supabase
+    .from("users")
+    .select("credits")
+    .eq("id", params.userId)
+    .single();
+
+  if (userError || !user) {
+    throw new Error(userError?.message || "Failed to load user credits");
+  }
+
+  const currentCredits = user.credits ?? 0;
+  if (currentCredits <= 0) {
+    throw new Error("No photos remaining. Add more to continue.");
+  }
+
+  const { error: insertError } = await supabase
+    .from("enhance_charges")
+    .insert({ user_id: params.userId, request_id: params.requestId });
+
+  if (insertError) {
+    if (insertError.code === "23505") {
+      return;
+    }
+    throw new Error(insertError.message || "Failed to record enhance charge");
+  }
+
+  const { data: updatedUser, error: updateError } = await supabase
+    .from("users")
+    .update({ credits: currentCredits - 1 })
+    .eq("id", params.userId)
+    .eq("credits", currentCredits)
+    .select("id")
+    .maybeSingle();
+
+  if (updateError || !updatedUser) {
+    await supabase.from("enhance_charges").delete().eq("request_id", params.requestId);
+    throw new Error("Your photo balance changed while this image was finishing. Please try again.");
+  }
 }
 
 /** Upload image to fal storage so fal.ai can reliably access it. Skip if already a fal.media URL. */
@@ -101,9 +207,23 @@ export async function POST(req: Request) {
 
       const status = await fal.queue.status(MODEL, {
         requestId,
-        logs: false,
+        logs: true,
       });
       const queueStatus = getQueueStatus(status);
+
+      if (isTerminalQueueStatus(queueStatus)) {
+        const providerMessage = getProviderErrorMessage(status) ?? GENERIC_GENERATION_ERROR;
+        console.error("Enhance provider terminal status:", {
+          requestId,
+          queueStatus,
+          providerMessage,
+        });
+        return NextResponse.json({
+          requestId,
+          status: queueStatus,
+          error: providerMessage,
+        });
+      }
 
       if (queueStatus !== "COMPLETED") {
         return NextResponse.json({
@@ -112,54 +232,61 @@ export async function POST(req: Request) {
         });
       }
 
-      const supabase = createAdminClient();
-
-      const { data: existingCharge } = await supabase
-        .from("enhance_charges")
-        .select("id")
-        .eq("request_id", requestId)
-        .maybeSingle();
-
-      if (!existingCharge) {
-        const { error: insertError } = await supabase
-          .from("enhance_charges")
-          .insert({ user_id: access.userId, request_id: requestId });
-
-        if (!insertError) {
-          const { data: user } = await supabase
-            .from("users")
-            .select("credits")
-            .eq("id", access.userId)
-            .single();
-
-          if (user) {
-            const currentCredits = user.credits ?? 0;
-            if (currentCredits <= 0) {
-              return NextResponse.json(
-                { error: "No photos remaining. Add more to continue.", requestId },
-                { status: 402 }
-              );
-            }
-            const { error: updateError } = await supabase
-              .from("users")
-              .update({ credits: currentCredits - 1 })
-              .eq("id", access.userId);
-            if (updateError) {
-              console.error("Credit deduction failed:", updateError);
-              return NextResponse.json(
-                { error: "Failed to deduct photo balance", requestId },
-                { status: 500 }
-              );
-            }
-          }
+      let result;
+      try {
+        result = await fal.queue.result(MODEL, { requestId });
+      } catch (error) {
+        if (isTransientProviderError(error)) {
+          console.warn("Enhance result temporarily unavailable:", {
+            requestId,
+            error: error instanceof Error ? error.message : error,
+          });
+          return NextResponse.json({
+            requestId,
+            status: RESULT_PENDING_STATUS,
+          });
         }
+
+        const providerMessage =
+          error instanceof Error && error.message.trim()
+            ? error.message
+            : GENERIC_GENERATION_ERROR;
+        console.error("Enhance result failed:", {
+          requestId,
+          error: providerMessage,
+        });
+        return NextResponse.json({
+          requestId,
+          status: "FAILED",
+          error: providerMessage,
+        });
       }
 
-      const result = await fal.queue.result(MODEL, { requestId });
       const images = (result.data as { images?: { url: string }[] })?.images;
       const url = images?.[0]?.url;
       if (!url) {
-        return NextResponse.json({ error: "No image generated", requestId }, { status: 500 });
+        console.error("Enhance completed without image:", { requestId });
+        return NextResponse.json({
+          requestId,
+          status: "FAILED",
+          error: "The provider finished but did not return an image.",
+        });
+      }
+
+      try {
+        await chargeCompletedEnhance({
+          userId: access.userId,
+          requestId,
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to deduct photo balance";
+        const statusCode = message.includes("No photos remaining") ? 402 : 409;
+        console.error("Enhance credit charge failed:", {
+          requestId,
+          userId: access.userId,
+          error: message,
+        });
+        return NextResponse.json({ error: message, requestId }, { status: statusCode });
       }
 
       return NextResponse.json({

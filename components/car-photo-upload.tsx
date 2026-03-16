@@ -351,6 +351,15 @@ function getUserFacingGenerationError(error: unknown, fallback?: string) {
   if (message.includes("failed to read edit status")) {
     return GENERIC_GENERATION_ERROR;
   }
+  if (
+    message.includes("downstream service unavailable") ||
+    message.includes("service unavailable") ||
+    message.includes("temporar") ||
+    message.includes("timeout") ||
+    message.includes("timed out")
+  ) {
+    return GENERIC_GENERATION_ERROR;
+  }
   return fallback ?? GENERIC_GENERATION_ERROR;
 }
 
@@ -1881,6 +1890,23 @@ export function CarPhotoUpload({
           }));
           void queuePhotoSetPersist(completedPhotos);
           void runQaForPhoto(index, data.url);
+          return;
+        }
+
+        if (data.status === "FAILED" || data.status === "CANCELLED" || data.status === "ERROR") {
+          const userMessage = getUserFacingGenerationError(
+            new Error(data.error || ""),
+            `Photo ${index + 1} could not be completed. Try again.`
+          );
+          const failedPhotos = updatePhotoAt(index, (currentPhoto) => ({
+            ...currentPhoto,
+            pending: false,
+            queued: false,
+            falStatus: "ERROR",
+            error: userMessage,
+          }));
+          void queuePhotoSetPersist(failedPhotos);
+          setError(userMessage);
           return;
         }
 
