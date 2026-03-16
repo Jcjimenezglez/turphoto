@@ -344,14 +344,17 @@ export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
               Sign in or create your account to claim this purchase and continue to your dashboard.
             </p>
             <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link href={signInHref} className={`${buttonVariants({ size: "lg" })} min-h-[52px] px-8`}>
-                Log in
-              </Link>
               <Link
                 href={signUpHref}
-                className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[52px] px-8`}
+                className={`${buttonVariants({ size: "lg" })} min-h-[52px] px-8`}
               >
                 Create account
+              </Link>
+              <Link
+                href={signInHref}
+                className={`${buttonVariants({ variant: "outline", size: "lg" })} min-h-[52px] px-8`}
+              >
+                Log in
               </Link>
             </div>
           </div>

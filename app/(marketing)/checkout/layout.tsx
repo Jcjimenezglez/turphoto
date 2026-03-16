@@ -5,9 +5,5 @@ export default function CheckoutLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <ClerkProvider signInForceRedirectUrl="/home" signUpForceRedirectUrl="/pricing">
-      {children}
-    </ClerkProvider>
-  );
+  return <ClerkProvider>{children}</ClerkProvider>;
 }

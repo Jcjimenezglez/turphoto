@@ -2020,7 +2020,8 @@ export function CarPhotoUpload({
       falStatus: undefined,
       error: undefined,
     }));
-    void queuePhotoSetPersist(queuedPhotos);
+    await queuePhotoSetPersist(queuedPhotos);
+    void startNextQueuedJob();
   };
 
   const processAll = async () => {
@@ -2089,6 +2090,7 @@ export function CarPhotoUpload({
       )
     );
     await queuePhotoSetPersist(queuedSet);
+    void startNextQueuedJob();
   };
 
   const stopProcessing = useCallback(async () => {
