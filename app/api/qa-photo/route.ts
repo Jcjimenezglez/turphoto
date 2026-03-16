@@ -34,18 +34,9 @@ export async function POST(req: Request) {
       lighting,
       inputMeta,
     });
-    if (!result.accepted) {
-      return NextResponse.json(
-        {
-          error: result.error,
-          qa: result.qa,
-          outputQuality: result.outputQuality,
-          betterThanInput: result.betterThanInput,
-        },
-        { status: 422 }
-      );
-    }
     return NextResponse.json({
+      accepted: result.accepted,
+      warning: result.accepted ? null : result.error,
       qa: result.qa,
       outputQuality: result.outputQuality,
       betterThanInput: result.betterThanInput,

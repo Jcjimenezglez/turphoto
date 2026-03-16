@@ -328,16 +328,16 @@ async function advanceJob(job: PhotoJobRow) {
 
       await updatePhotoJob(job.id, {
         provider_status: "COMPLETED",
-        status: validation.accepted ? "done" : "failed",
-        enhanced_url: validation.accepted ? enhancedUrl : null,
+        status: "done",
+        enhanced_url: enhancedUrl,
         qa: validation.qa,
         output_quality: validation.outputQuality,
         better_than_input: validation.betterThanInput,
-        error: validation.accepted ? null : validation.error,
+        error: null,
         completed_at: now,
         updated_at: now,
       });
-      logPhotoJobEvent(validation.accepted ? "advance_done" : "advance_failed_qa", {
+      logPhotoJobEvent(validation.accepted ? "advance_done" : "advance_done_with_qa_warning", {
         jobId: job.id,
         photoSetId: job.photo_set_id,
         userId: job.user_id,

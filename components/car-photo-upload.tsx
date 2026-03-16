@@ -1159,7 +1159,6 @@ export function CarPhotoUpload({
     if (photo.qaPending) return "processing";
     if (photo.queued) return "queued";
     if (photo.error) return "error";
-    if (photo.qa?.decision === "fail" || photo.qa?.decision === "retry") return "needs_review";
     if (photo.enhanced) return "done";
     return "queued";
   }, []);
@@ -1170,7 +1169,7 @@ export function CarPhotoUpload({
       if (statuses.some((status) => status === "processing" || status === "queued")) {
         return "processing";
       }
-      if (statuses.some((status) => status === "error" || status === "needs_review")) {
+      if (statuses.some((status) => status === "error")) {
         return "error";
       }
       if (statuses.some((status) => status === "done")) {
@@ -1356,9 +1355,7 @@ export function CarPhotoUpload({
             !photo.pending &&
             (
               !photo.enhanced ||
-              Boolean(photo.error) ||
-              photo.qa?.decision === "retry" ||
-              photo.qa?.decision === "fail"
+              Boolean(photo.error)
             )
         ),
     []
