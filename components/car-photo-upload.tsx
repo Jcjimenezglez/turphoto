@@ -269,6 +269,9 @@ type PersistedPhotoJob = {
   output_quality?: OutputQualityAssessment | null;
   policy?: EditPolicy | null;
   better_than_input?: boolean | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+  started_at?: string | null;
 };
 
 function applyPersistedJobsToPhotos(photos: UploadedPhoto[], jobs: PersistedPhotoJob[] | undefined) {
@@ -303,6 +306,25 @@ function createFileList(files: File[]): FileList {
   const dt = new DataTransfer();
   files.forEach((f) => dt.items.add(f));
   return dt.files;
+}
+
+function getProcessingStartTimeFromJobs(jobs: PersistedPhotoJob[] | undefined) {
+  if (!jobs?.length) return null;
+
+  const timestamps = jobs
+    .filter((job) =>
+      job.status === "queued" ||
+      job.status === "submitting" ||
+      job.status === "provider_pending" ||
+      job.status === "result_pending"
+    )
+    .map((job) => job.started_at ?? job.updated_at ?? job.created_at)
+    .filter((value): value is string => Boolean(value))
+    .map((value) => new Date(value).getTime())
+    .filter((value) => Number.isFinite(value));
+
+  if (!timestamps.length) return null;
+  return Math.min(...timestamps);
 }
 
 function getStoredActiveCreateSetId() {
@@ -633,7 +655,7 @@ export function CarPhotoUpload({
             .filter(({ photo }) => photo.pending || photo.queued || photo.qaPending)
             .map(({ index }) => index)
         );
-        setProcessingStartTime(Date.now());
+        setProcessingStartTime(getProcessingStartTimeFromJobs(data.jobs) ?? Date.now());
         const hasEnhanced = hydratedPhotos.some((photo) => photo.enhanced);
         const hasProcessing = hydratedPhotos.some((photo) => photo.pending || photo.queued || photo.qaPending);
         setProcessing(hasProcessing);
@@ -1506,7 +1528,8 @@ export function CarPhotoUpload({
     setProcessing(hasProcessing);
     serverManagedQueueRef.current = hasProcessing && (data.jobs?.length ?? 0) > 0;
     if (hasProcessing) {
-      setProcessingStartTime((previous) => previous ?? Date.now());
+      const nextStartTime = getProcessingStartTimeFromJobs(data.jobs) ?? Date.now();
+      setProcessingStartTime((previous) => previous ?? nextStartTime);
     } else {
       setProcessingStartTime(null);
     }

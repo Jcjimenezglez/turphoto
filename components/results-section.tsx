@@ -39,8 +39,9 @@ function estimateProgressDurationMs(totalProcessing: number) {
 }
 
 function getDisplayImageSrc(src: string, width = 2200, quality = 72) {
-  if (!src.startsWith("http")) return src;
-  return `/api/image-preview?url=${encodeURIComponent(src)}&w=${width}&q=${quality}`;
+  void width;
+  void quality;
+  return src;
 }
 
 function DesktopStage({
@@ -333,9 +334,9 @@ export function ResultsSection({
     setCarouselIndex(target);
   }, [enhancedPhotos.length]);
 
-  const totalProcessing = processingIndices.length;
-  const doneCount =
-    totalProcessing > 0 ? processingIndices.filter((i) => photos[i]?.enhanced).length : 0;
+  const remainingCount = processingIndices.filter((i) => !photos[i]?.enhanced).length;
+  const doneCount = enhancedPhotos.length;
+  const totalProcessing = doneCount + remainingCount;
   const isLoading = processing && totalProcessing > 0;
   const progressDurationMs = estimateProgressDurationMs(totalProcessing || 1);
 
@@ -514,7 +515,7 @@ export function ResultsSection({
             </div>
             {/* Mobile only: progress bar above images */}
             {isLoading ? (
-              <div className="flex md:hidden items-center justify-between gap-4 rounded-none border border-border bg-muted/30 py-3 shrink-0">
+              <div className="flex md:hidden items-center justify-between gap-4 rounded-none border border-border bg-muted/30 px-4 py-3 shrink-0">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-foreground">
                     Processing remaining photos

@@ -302,6 +302,15 @@ async function submitQueuedJob(job: PhotoJobRow) {
 async function advanceJob(job: PhotoJobRow) {
   const now = new Date().toISOString();
   if (!job.request_id) {
+    if (job.status === "submitting") {
+      logPhotoJobEvent("advance_waiting_for_request_id", {
+        jobId: job.id,
+        photoSetId: job.photo_set_id,
+        userId: job.user_id,
+        photoIndex: job.photo_index,
+      });
+      return;
+    }
     logPhotoJobEvent("advance_missing_request_id", {
       jobId: job.id,
       photoSetId: job.photo_set_id,
