@@ -470,7 +470,7 @@ export function CarPhotoUpload({
   const justHidOverlayRef = useRef(false);
   const photosRef = useRef<UploadedPhoto[]>([]);
   const activeSetIdRef = useRef<string | null>(null);
-  const bulkEnqueuedSetIdRef = useRef<string | null>(null);
+  const serverManagedQueueRef = useRef(false);
   const persistQueueRef = useRef(Promise.resolve());
   const persistFnRef = useRef<
     (items: UploadedPhoto[], title?: string) => Promise<unknown>
@@ -492,6 +492,7 @@ export function CarPhotoUpload({
   useEffect(() => {
     photosRef.current = [];
     activeSetIdRef.current = null;
+    serverManagedQueueRef.current = false;
     pollingRequestIdsRef.current.clear();
     qaRunningRef.current.clear();
     processingSessionRef.current = 0;
@@ -605,6 +606,7 @@ export function CarPhotoUpload({
         if (cancelled) return;
 
         activeSetIdRef.current = set.id;
+        serverManagedQueueRef.current = Array.isArray(data.jobs) && data.jobs.length > 0;
         photosRef.current = hydratedPhotos;
         setPhotos(hydratedPhotos);
         setCustomSessionTitle(set.title ?? null);
@@ -656,6 +658,8 @@ export function CarPhotoUpload({
 
   useEffect(() => {
     if (didHydrateActiveCreateSessionRef.current && photos.length === 0) {
+      activeSetIdRef.current = null;
+      serverManagedQueueRef.current = false;
       sceneAnchorRef.current = null;
       resolvedSessionSceneRef.current = null;
       setResolvedSessionSceneState(null);
@@ -1500,6 +1504,7 @@ export function CarPhotoUpload({
     const hasProcessing = nextProcessingIndices.length > 0;
     setProcessingIndices(nextProcessingIndices);
     setProcessing(hasProcessing);
+    serverManagedQueueRef.current = hasProcessing && (data.jobs?.length ?? 0) > 0;
     if (hasProcessing) {
       setProcessingStartTime((previous) => previous ?? Date.now());
     } else {
@@ -2014,13 +2019,11 @@ export function CarPhotoUpload({
   ]);
 
   useEffect(() => {
-    const serverHasFullQueue =
-      bulkEnqueuedSetIdRef.current && bulkEnqueuedSetIdRef.current === activeSetIdRef.current;
     const hasQueueCapacity =
       photos.some((photo) => photo.queued) &&
       photos.filter((photo) => photo.pending).length < MAX_CONCURRENT_ENHANCE;
 
-    if (hasQueueCapacity && !serverHasFullQueue) {
+    if (hasQueueCapacity && !serverManagedQueueRef.current) {
       void startNextQueuedJob();
       return;
     }
@@ -2031,9 +2034,7 @@ export function CarPhotoUpload({
   useEffect(() => {
     if (!processing) return;
     if (!photos.some((photo) => photo.queued && !photo.pending && !photo.falRequestId)) return;
-    const serverHasFullQueue =
-      bulkEnqueuedSetIdRef.current && bulkEnqueuedSetIdRef.current === activeSetIdRef.current;
-    if (serverHasFullQueue) return;
+    if (serverManagedQueueRef.current) return;
 
     const interval = window.setInterval(() => {
       if (photosRef.current.some((photo) => photo.queued && !photo.pending && !photo.falRequestId)) {
@@ -2091,6 +2092,7 @@ export function CarPhotoUpload({
     }
 
     setError(null);
+    serverManagedQueueRef.current = true;
     const queuedPhotos = updatePhotoAt(i, (photo) => ({
       ...photo,
       queued: true,
@@ -2103,8 +2105,21 @@ export function CarPhotoUpload({
       falStatus: undefined,
       error: undefined,
     }));
+    await ensureActivePhotoSetId(queuedPhotos);
     await queuePhotoSetPersist(queuedPhotos);
-    void startNextQueuedJob();
+    try {
+      await enqueueServerPhotoJobs([i]);
+    } catch (enqueueError) {
+      serverManagedQueueRef.current = false;
+      const userMessage = getUserFacingGenerationError(
+        enqueueError,
+        `Photo ${i + 1} could not be processed. Try again.`
+      );
+      setError(userMessage);
+      const cleared = clearProcessingUiState(photosRef.current);
+      replacePhotos(cleared);
+      void queuePhotoSetPersist(cleared);
+    }
   };
 
   const processAll = async () => {
@@ -2117,15 +2132,19 @@ export function CarPhotoUpload({
     processingSessionRef.current += 1;
     setError(null);
     activeSetIdRef.current = null;
-    bulkEnqueuedSetIdRef.current = null;
+    serverManagedQueueRef.current = true;
     setStoredActiveCreateSetId(null);
     const singlePhotoPromptTarget = getSinglePhotoIdentityPromptTarget(photosRef.current);
     if (singlePhotoPromptTarget) {
+      serverManagedQueueRef.current = false;
       openManualIdentityPrompt(singlePhotoPromptTarget.url, singlePhotoPromptTarget.analysis);
       return;
     }
     const toProcess = getPhotosToProcess(photosRef.current);
     if (!toProcess.length) {
+      serverManagedQueueRef.current = photosRef.current.some(
+        (photo) => photo.pending || photo.queued || photo.qaPending
+      );
       setProcessing(photosRef.current.some((photo) => photo.pending || photo.queued));
       if (photosRef.current.some((p) => p.enhanced)) {
         setProcessingIndices([]);
@@ -2175,11 +2194,12 @@ export function CarPhotoUpload({
           : photo
       )
     );
+    await ensureActivePhotoSetId(queuedSet);
     await queuePhotoSetPersist(queuedSet);
     try {
       await enqueueServerPhotoJobs(toProcess.map((t) => t.index));
-      bulkEnqueuedSetIdRef.current = activeSetIdRef.current;
     } catch (enqueueError) {
+      serverManagedQueueRef.current = false;
       const userMessage = getUserFacingGenerationError(
         enqueueError,
         "Could not start processing. Try again."
@@ -2216,7 +2236,7 @@ export function CarPhotoUpload({
     const cleared = clearProcessingUiState(photosRef.current);
     replacePhotos(cleared);
     void queuePhotoSetPersist(cleared);
-    bulkEnqueuedSetIdRef.current = null;
+    serverManagedQueueRef.current = false;
     setView("edition");
   }, [cancelFalJobs, clearProcessingUiState, queuePhotoSetPersist, replacePhotos]);
 

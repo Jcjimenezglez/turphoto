@@ -125,6 +125,28 @@ async function updatePhotoJob(jobId: string, patch: Partial<PhotoJobRow>) {
   }
 }
 
+async function claimQueuedJob(jobId: string) {
+  const supabase = createAdminClient();
+  const now = new Date().toISOString();
+  const { data, error } = await supabase
+    .from("photo_jobs")
+    .update({
+      status: "submitting",
+      error: null,
+      updated_at: now,
+    })
+    .eq("id", jobId)
+    .eq("status", "queued")
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(error.message || "Failed to claim queued photo job");
+  }
+
+  return Boolean(data);
+}
+
 async function syncPhotoSetFromJobs(photoSetId: string, userId: string) {
   const supabase = createAdminClient();
   const [set, jobs] = await Promise.all([
@@ -219,11 +241,16 @@ async function submitQueuedJob(job: PhotoJobRow) {
     background: job.background,
     lighting: job.lighting,
   });
-  await updatePhotoJob(job.id, {
-    status: "submitting",
-    error: null,
-    updated_at: now,
-  });
+  const claimed = await claimQueuedJob(job.id);
+  if (!claimed) {
+    logPhotoJobEvent("submit_skipped_already_claimed", {
+      jobId: job.id,
+      photoSetId: job.photo_set_id,
+      userId: job.user_id,
+      photoIndex: job.photo_index,
+    });
+    return;
+  }
 
   try {
     const submitted = await submitEnhanceJob({
