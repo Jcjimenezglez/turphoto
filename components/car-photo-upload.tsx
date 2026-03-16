@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useMemo, useRef, useEffect } from "react";
-import Image from "next/image";
+import NextImage from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
@@ -2190,7 +2190,7 @@ export function CarPhotoUpload({
             <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
               <div className="container mx-auto max-w-6xl px-4 md:px-8">
                 <div className="mx-auto max-w-2xl text-center mb-12 flex justify-center">
-                  <Image
+                  <NextImage
                     src="/logotipo.png?v=3"
                     alt="Shoturo"
                     width={200}
