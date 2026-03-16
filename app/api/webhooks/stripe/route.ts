@@ -43,7 +43,7 @@ export async function POST(req: Request) {
     switch (event.type) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
-        if (session.payment_status === "paid" && session.mode === "payment") {
+        if ((session.payment_status === "paid" || session.payment_status === "no_payment_required") && session.mode === "payment") {
           await fulfillPaidCheckoutSession(session);
         }
         break;

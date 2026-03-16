@@ -7,6 +7,89 @@ import { getCreditsByPriceId, isPlanPriceId, normalizePlanFromPriceId } from "@/
 import { getStripe } from "@/lib/stripe";
 
 type CheckoutPurchaseType = "plan" | "credit_pack";
+type CheckoutAccessStage =
+  | "stripe_session_lookup"
+  | "payment_state"
+  | "price_resolution"
+  | "clerk_user"
+  | "email_resolution"
+  | "supabase_user"
+  | "fulfillment_lookup"
+  | "fulfillment_claim"
+  | "credit_grant"
+  | "fulfillment_mark"
+  | "token_creation";
+
+const ACCESS_FINALIZING_MESSAGE = "We're still finalizing your access. Please try again in a moment.";
+const ACCESS_SUPPORT_MESSAGE = "We couldn't finish setting up your access automatically. Please log in or contact support.";
+
+export class CheckoutAccessError extends Error {
+  readonly code: string;
+  readonly stage: CheckoutAccessStage;
+  readonly retryable: boolean;
+  readonly statusCode: number;
+  readonly publicMessage: string;
+  readonly retryAfterMs: number | null;
+
+  constructor(params: {
+    message: string;
+    code: string;
+    stage: CheckoutAccessStage;
+    retryable: boolean;
+    statusCode: number;
+    publicMessage: string;
+    retryAfterMs?: number | null;
+    cause?: unknown;
+  }) {
+    super(params.message, { cause: params.cause });
+    this.name = "CheckoutAccessError";
+    this.code = params.code;
+    this.stage = params.stage;
+    this.retryable = params.retryable;
+    this.statusCode = params.statusCode;
+    this.publicMessage = params.publicMessage;
+    this.retryAfterMs = params.retryAfterMs ?? null;
+  }
+}
+
+function inferRetryable(stage: CheckoutAccessStage, message: string) {
+  const normalized = message.toLowerCase();
+
+  if (
+    normalized.includes("not ready") ||
+    normalized.includes("timed out") ||
+    normalized.includes("timeout") ||
+    normalized.includes("too many requests") ||
+    normalized.includes("rate limit") ||
+    normalized.includes("temporar")
+  ) {
+    return true;
+  }
+
+  return !["price_resolution", "email_resolution"].includes(stage);
+}
+
+function wrapCheckoutAccessError(
+  stage: CheckoutAccessStage,
+  error: unknown,
+  overrides?: Partial<Pick<CheckoutAccessError, "code" | "retryable" | "statusCode" | "publicMessage" | "retryAfterMs">>
+) {
+  if (error instanceof CheckoutAccessError) return error;
+
+  const message = error instanceof Error ? error.message : "Unknown checkout access error";
+  const retryable = overrides?.retryable ?? inferRetryable(stage, message);
+
+  return new CheckoutAccessError({
+    message,
+    code: overrides?.code ?? stage,
+    stage,
+    retryable,
+    statusCode: overrides?.statusCode ?? (retryable ? 503 : 500),
+    publicMessage: overrides?.publicMessage ?? (retryable ? ACCESS_FINALIZING_MESSAGE : ACCESS_SUPPORT_MESSAGE),
+    retryAfterMs: overrides?.retryAfterMs ?? (retryable ? 4000 : null),
+    cause: error,
+  });
+}
 
 export type CheckoutFulfillmentResult = {
   clerkUserId: string;
@@ -158,33 +241,80 @@ async function ensureSupabaseUser(params: {
 }
 
 export async function fulfillPaidCheckoutSession(session: Stripe.Checkout.Session): Promise<CheckoutFulfillmentResult> {
-  if (session.mode !== "payment" || session.payment_status !== "paid") {
-    throw new Error("Checkout session is not ready for fulfillment");
+  const isSettledPayment = session.payment_status === "paid" || session.payment_status === "no_payment_required";
+  if (session.mode !== "payment" || !isSettledPayment) {
+    throw new CheckoutAccessError({
+      message: `Checkout session is not ready for fulfillment (${session.payment_status})`,
+      code: "session_not_ready",
+      stage: "payment_state",
+      retryable: true,
+      statusCode: 409,
+      publicMessage: ACCESS_FINALIZING_MESSAGE,
+      retryAfterMs: 4000,
+    });
   }
 
   const customCredits = getCustomCreditsFromMetadata(session);
-  const priceId = await getCheckoutPriceId(session);
+  let priceId: string | null;
+  try {
+    priceId = await getCheckoutPriceId(session);
+  } catch (error) {
+    throw wrapCheckoutAccessError("price_resolution", error, {
+      code: "price_lookup_failed",
+      retryable: false,
+      statusCode: 422,
+      publicMessage: ACCESS_SUPPORT_MESSAGE,
+    });
+  }
   if (!priceId) {
-    throw new Error("Missing Stripe price ID for checkout session");
+    throw new CheckoutAccessError({
+      message: "Missing Stripe price ID for checkout session",
+      code: "price_missing",
+      stage: "price_resolution",
+      retryable: false,
+      statusCode: 422,
+      publicMessage: ACCESS_SUPPORT_MESSAGE,
+    });
   }
 
   const clerkUserIdHint = session.metadata?.clerk_user_id?.trim() || null;
   const emailHint = await getCheckoutEmail(session);
-  const clerkUser = await findOrCreateClerkUser({
-    clerkUserId: clerkUserIdHint,
-    email: emailHint,
-  });
+  let clerkUser;
+  try {
+    clerkUser = await findOrCreateClerkUser({
+      clerkUserId: clerkUserIdHint,
+      email: emailHint,
+    });
+  } catch (error) {
+    throw wrapCheckoutAccessError("clerk_user", error, {
+      code: "clerk_user_sync_failed",
+    });
+  }
 
   const email = emailHint ?? getPrimaryEmail(clerkUser);
   if (!email) {
-    throw new Error("Unable to resolve buyer email after checkout");
+    throw new CheckoutAccessError({
+      message: "Unable to resolve buyer email after checkout",
+      code: "email_unavailable",
+      stage: "email_resolution",
+      retryable: false,
+      statusCode: 422,
+      publicMessage: ACCESS_SUPPORT_MESSAGE,
+    });
   }
 
-  const supabaseUser = await ensureSupabaseUser({
-    clerkUserId: clerkUser.id,
-    email,
-    stripeCustomerId: typeof session.customer === "string" ? session.customer : null,
-  });
+  let supabaseUser;
+  try {
+    supabaseUser = await ensureSupabaseUser({
+      clerkUserId: clerkUser.id,
+      email,
+      stripeCustomerId: typeof session.customer === "string" ? session.customer : null,
+    });
+  } catch (error) {
+    throw wrapCheckoutAccessError("supabase_user", error, {
+      code: "supabase_user_sync_failed",
+    });
+  }
 
   const supabase = createAdminClient();
   const existingFulfillment = await supabase
@@ -194,7 +324,9 @@ export async function fulfillPaidCheckoutSession(session: Stripe.Checkout.Sessio
     .maybeSingle();
 
   if (existingFulfillment.error) {
-    throw new Error(existingFulfillment.error.message || "Failed to load checkout fulfillment");
+    throw wrapCheckoutAccessError("fulfillment_lookup", existingFulfillment.error, {
+      code: "fulfillment_lookup_failed",
+    });
   }
 
   const purchaseType: CheckoutPurchaseType =
@@ -216,7 +348,9 @@ export async function fulfillPaidCheckoutSession(session: Stripe.Checkout.Sessio
     });
 
     if (claimError) {
-      throw new Error(claimError.message || "Failed to claim checkout fulfillment");
+      throw wrapCheckoutAccessError("fulfillment_claim", claimError, {
+        code: "fulfillment_claim_failed",
+      });
     }
 
     try {
@@ -231,7 +365,9 @@ export async function fulfillPaidCheckoutSession(session: Stripe.Checkout.Sessio
         .eq("id", supabaseUser.id);
 
       if (updateUserError) {
-        throw new Error(updateUserError.message || "Failed to grant checkout credits");
+        throw wrapCheckoutAccessError("credit_grant", updateUserError, {
+          code: "credit_grant_failed",
+        });
       }
 
       const { error: markFulfilledError } = await supabase
@@ -240,11 +376,15 @@ export async function fulfillPaidCheckoutSession(session: Stripe.Checkout.Sessio
         .eq("stripe_session_id", session.id);
 
       if (markFulfilledError) {
-        throw new Error(markFulfilledError.message || "Failed to mark checkout as fulfilled");
+        throw wrapCheckoutAccessError("fulfillment_mark", markFulfilledError, {
+          code: "fulfillment_mark_failed",
+        });
       }
     } catch (error) {
       await supabase.from("checkout_fulfillments").delete().eq("stripe_session_id", session.id);
-      throw error;
+      throw wrapCheckoutAccessError("credit_grant", error, {
+        code: "fulfillment_finalize_failed",
+      });
     }
   }
 
@@ -261,18 +401,40 @@ export async function fulfillPaidCheckoutSession(session: Stripe.Checkout.Sessio
 
 export async function createCheckoutAccessLink(sessionId: string) {
   const stripe = getStripe();
-  const session = await stripe.checkout.sessions.retrieve(sessionId);
+  let session: Stripe.Checkout.Session;
+  try {
+    session = await stripe.checkout.sessions.retrieve(sessionId);
+  } catch (error) {
+    throw wrapCheckoutAccessError("stripe_session_lookup", error, {
+      code: "session_lookup_failed",
+    });
+  }
+
   const fulfillment = await fulfillPaidCheckoutSession(session);
 
   if (fulfillment.purchaseType !== "plan") {
-    throw new Error("Magic-link access is only available for plan purchases");
+    throw new CheckoutAccessError({
+      message: "Magic-link access is only available for plan purchases",
+      code: "plan_access_required",
+      stage: "token_creation",
+      retryable: false,
+      statusCode: 403,
+      publicMessage: ACCESS_SUPPORT_MESSAGE,
+    });
   }
 
   const client = await clerkClient();
-  const signInToken = await client.signInTokens.createSignInToken({
-    userId: fulfillment.clerkUserId,
-    expiresInSeconds: 60 * 30,
-  });
+  let signInToken;
+  try {
+    signInToken = await client.signInTokens.createSignInToken({
+      userId: fulfillment.clerkUserId,
+      expiresInSeconds: 60 * 30,
+    });
+  } catch (error) {
+    throw wrapCheckoutAccessError("token_creation", error, {
+      code: "sign_in_token_failed",
+    });
+  }
 
   return {
     email: fulfillment.email,
