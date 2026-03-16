@@ -1,11 +1,13 @@
 "use client";
 
+import { UserButton, useUser } from "@clerk/nextjs";
 import Link from "next/link";
 import Image from "next/image";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { useToolAccessStatus } from "@/components/use-tool-access-status";
 
 export function Header() {
+  const { isLoaded, isSignedIn } = useUser();
   const { hasAccess } = useToolAccessStatus();
 
   return (
@@ -39,12 +41,32 @@ export function Header() {
           </Link>
         </nav>
         <div className="flex items-center justify-end gap-2 min-w-0 shrink-0">
-          {!hasAccess ? (
-            <Link href="/sign-in" className="text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-[12px] px-2 py-1">
-              Login
+          {isLoaded && isSignedIn ? (
+            <>
+            <Link
+              href="/home"
+              className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-[12px] px-2 py-1 sm:inline-flex"
+            >
+              Home
             </Link>
-          ) : null}
-          <MarketingCtaLink size="sm" className="px-4" />
+            <UserButton
+              appearance={{
+                elements: {
+                  avatarBox: "h-9 w-9",
+                },
+              }}
+            />
+            </>
+          ) : (
+            <>
+            {!hasAccess ? (
+              <Link href="/sign-in" className="text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-[12px] px-2 py-1">
+                Login
+              </Link>
+            ) : null}
+            <MarketingCtaLink size="sm" className="px-4" />
+            </>
+          )}
         </div>
       </div>
     </header>
