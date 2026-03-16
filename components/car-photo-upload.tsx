@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useCallback, useMemo, useRef, useEffect } from "react";
-import NextImage from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
@@ -2189,14 +2188,10 @@ export function CarPhotoUpload({
           <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide">
             <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
               <div className="container mx-auto max-w-6xl px-4 md:px-8">
-                <div className="mx-auto max-w-2xl text-center mb-12 flex justify-center">
-                  <NextImage
-                    src="/logotipo.svg"
-                    alt="Shoturo"
-                    width={100}
-                    height={32}
-                    className="h-6 w-auto object-contain md:h-8"
-                  />
+                <div className="mx-auto max-w-2xl text-center mb-12">
+                  <h2 className="text-2xl font-bold text-foreground md:text-4xl">
+                    See what Shoturo can do
+                  </h2>
                 </div>
                 <HomeGallery variant="landing" />
               </div>
