@@ -2191,7 +2191,7 @@ export function CarPhotoUpload({
               <div className="container mx-auto max-w-6xl px-4 md:px-8">
                 <div className="mx-auto max-w-2xl text-center mb-12 flex justify-center">
                   <NextImage
-                    src="/logotipo.png?v=3"
+                    src="/logotipo.svg"
                     alt="Shoturo"
                     width={100}
                     height={32}
