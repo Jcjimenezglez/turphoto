@@ -219,8 +219,7 @@ async function resolveFalImageUrl(imageUrl: string): Promise<string> {
   });
   if (!res.ok) throw new Error(`Could not fetch image: ${res.status}`);
   const blob = await res.blob();
-  const file = new File([blob], "car.jpg", { type: blob.type || "image/jpeg" });
-  return fal.storage.upload(file);
+  return fal.storage.upload(blob);
 }
 
 function buildEnhanceModelInput(falImageUrl: string, prompt: string) {
