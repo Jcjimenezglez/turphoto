@@ -2419,9 +2419,7 @@ export function CarPhotoUpload({
 
     processingSessionRef.current += 1;
     setError(null);
-    activeSetIdRef.current = null;
     serverManagedQueueRef.current = true;
-    setStoredActiveCreateSetId(null);
     const singlePhotoPromptTarget = getSinglePhotoIdentityPromptTarget(photosRef.current);
     if (singlePhotoPromptTarget) {
       serverManagedQueueRef.current = false;

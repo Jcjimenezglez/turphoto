@@ -167,7 +167,7 @@ export const SAME_CAR_PRIORITY =
 
 // Pro: soft lighting, flat horizon, sharp, no grain
 export const TURO_BASE_PROMPT =
-  "Professional automotive photography. Vehicle centered, flat horizon, no wide-angle distortion, sharp focus, no grain, consistent color, realistic white balance. Preserve the vehicle's original finish, gloss or matte level, metallic or stainless response, and environmental reflections exactly; only update those reflections as needed to stay physically plausible for the new location and lighting. Background free of distractions. Do not generate readable text, letters, signs, store names, or words in the background—keep sky, buildings, foliage, water, and pavement text-free. Text on the vehicle (badges, logos, emblems) must be preserved; text behind the car tends to look bad and should be avoided. Do not invent people, drivers, passengers, pedestrians, or silhouettes unless they are clearly visible in the original upload.";
+  "Professional automotive photography. Vehicle centered, flat horizon, no wide-angle distortion, sharp focus, no grain, consistent color, realistic white balance. Preserve the vehicle's original finish, gloss or matte level, metallic or stainless response, and environmental reflections exactly; only update those reflections as needed to stay physically plausible for the new location and lighting. Preserve the exact open-versus-closed state of the hood, frunk, trunk, liftgate, doors, windows, and other movable panels exactly as uploaded. Never open a closed panel and never close an opened panel unless the user explicitly asked for that transformation. Background free of distractions. Do not generate readable text, letters, signs, store names, or words in the background—keep sky, buildings, foliage, water, and pavement text-free. Text on the vehicle (badges, logos, emblems) must be preserved; text behind the car tends to look bad and should be avoided. Do not invent people, drivers, passengers, pedestrians, or silhouettes unless they are clearly visible in the original upload.";
 
 // Miami FL - real locations (base + sub-views)
 export const BACKGROUNDS: Record<string, string> = {
@@ -458,7 +458,7 @@ function buildExpertPartLockInstruction(analysis?: PhotoAnalysis | null) {
     observedFacts?.interior.rearScreenPresent?.value === true &&
     observedFacts.interior.rearScreenPresent.confidence >= 0.72
   ) {
-    locks.push("Rear-cabin lock: the rear screen is visibly present and must remain present. Do not replace it with vents-only trim.");
+    locks.push("Rear-cabin lock: the rear screen is visibly present and must remain present as a glossy reflective display surface. Do not replace it with vents-only trim, a padded panel, or matte plastic.");
   }
 
   if (

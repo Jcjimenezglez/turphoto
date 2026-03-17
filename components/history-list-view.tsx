@@ -75,6 +75,25 @@ function dedupeSetsById(sets: PhotoSet[]) {
   });
 }
 
+function getSetOriginalSignature(set: PhotoSet) {
+  const urls = set.original_urls?.filter(Boolean) ?? [];
+  return urls.join("||");
+}
+
+function dedupeSetsByOriginals(sets: PhotoSet[]) {
+  const byOriginals = new Map<string, PhotoSet>();
+  for (const set of sets) {
+    const signature = getSetOriginalSignature(set) || `id:${set.id}`;
+    const existing = byOriginals.get(signature);
+    const createdAt = Date.parse(set.created_at);
+    const existingCreatedAt = existing ? Date.parse(existing.created_at) : 0;
+    if (!existing || createdAt >= existingCreatedAt) {
+      byOriginals.set(signature, set);
+    }
+  }
+  return [...byOriginals.values()];
+}
+
 function getCachedList(): PhotoSet[] | null {
   if (typeof window === "undefined") return null;
   try {
@@ -82,7 +101,7 @@ function getCachedList(): PhotoSet[] | null {
     if (!raw) return null;
     const { sets, cachedAt } = JSON.parse(raw) as { sets: PhotoSet[]; cachedAt: number };
     if (Date.now() - cachedAt > CACHE_MAX_AGE_MS) return null;
-    return dedupeSetsById(sets);
+    return dedupeSetsById(dedupeSetsByOriginals(sets));
   } catch {
     return null;
   }
@@ -91,7 +110,10 @@ function getCachedList(): PhotoSet[] | null {
 function setCachedList(sets: PhotoSet[]) {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ sets: dedupeSetsById(sets), cachedAt: Date.now() }));
+    localStorage.setItem(
+      CACHE_KEY,
+      JSON.stringify({ sets: dedupeSetsById(dedupeSetsByOriginals(sets)), cachedAt: Date.now() })
+    );
   } catch {
     // localStorage full
   }
@@ -117,7 +139,7 @@ export function HistoryListView() {
       return;
     }
     const data = await res.json();
-    const list = dedupeSetsById(data.sets ?? []);
+    const list = dedupeSetsById(dedupeSetsByOriginals(data.sets ?? []));
     setSets(list);
     setCachedList(list);
     setLoading(false);

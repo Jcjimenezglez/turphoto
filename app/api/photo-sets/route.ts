@@ -29,6 +29,58 @@ function dedupeSetsById<T extends { id?: unknown }>(sets: T[]) {
   });
 }
 
+function getSetOriginalSignature(set: {
+  original_urls?: unknown;
+  photos_json?: unknown;
+}) {
+  if (Array.isArray(set.original_urls) && set.original_urls.length > 0) {
+    return set.original_urls
+      .filter((url): url is string => typeof url === "string" && url.trim().length > 0)
+      .join("||");
+  }
+
+  if (Array.isArray(set.photos_json) && set.photos_json.length > 0) {
+    return set.photos_json
+      .flatMap((entry) => {
+        if (!entry || typeof entry !== "object") return [];
+        const originalUrl = (entry as { original_url?: unknown }).original_url;
+        return typeof originalUrl === "string" && originalUrl.trim().length > 0 ? [originalUrl] : [];
+      })
+      .join("||");
+  }
+
+  return "";
+}
+
+function dedupeSetsByOriginals<
+  T extends {
+    id?: unknown;
+    created_at?: unknown;
+    original_urls?: unknown;
+    photos_json?: unknown;
+  },
+>(sets: T[]) {
+  const byOriginals = new Map<string, T>();
+  for (const set of sets) {
+    const signature = getSetOriginalSignature(set);
+    if (!signature) {
+      const fallbackId = typeof set.id === "string" ? `id:${set.id}` : "";
+      if (fallbackId && !byOriginals.has(fallbackId)) byOriginals.set(fallbackId, set);
+      continue;
+    }
+
+    const existing = byOriginals.get(signature);
+    const createdAt = typeof set.created_at === "string" ? Date.parse(set.created_at) : 0;
+    const existingCreatedAt =
+      existing && typeof existing.created_at === "string" ? Date.parse(existing.created_at) : 0;
+    if (!existing || createdAt >= existingCreatedAt) {
+      byOriginals.set(signature, set);
+    }
+  }
+
+  return [...byOriginals.values()];
+}
+
 function isMissingPhotosJsonColumn(error: { message?: string; details?: string } | null) {
   const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
   return message.includes("photos_json");
@@ -115,7 +167,9 @@ export async function GET(req: Request) {
       photos_json?: unknown[] | null;
       status?: string | null;
     }>;
-    const sets = dedupeSetsById(raw.filter((set) => getEnhancedCount(set) > 0));
+    const sets = dedupeSetsById(
+      dedupeSetsByOriginals(raw.filter((set) => getEnhancedCount(set) > 0))
+    );
     return NextResponse.json({ sets });
   } catch (err) {
     console.error("GET photo-sets error:", err);
