@@ -343,6 +343,25 @@ function buildVisualPreservationInstruction(analysis?: PhotoAnalysis | null) {
 function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requireStrictQa: boolean, retryMode?: boolean) {
   const warnings = [...(analysis?.issues ?? []), ...(analysis?.riskFlags ?? [])].slice(0, 6);
   if (!warnings.length && !requireStrictQa && !retryMode) return "";
+  const hasProtectedWhiteFront =
+    Boolean(
+      analysis?.riskFlags.some((flag) =>
+        /protect_white_front_panel|preserve_honeycomb_grille|two_tone_front_split/i.test(flag)
+      )
+    ) ||
+    Boolean(
+      analysis?.customFeatures.some(
+        (feature) =>
+          feature.confidence >= 0.55 &&
+          feature.tag === "trim" &&
+          /white\s+(upper\s+front\s+fascia|front\s+fascia|v-shaped|v-panel|front\s+panel|lower\s+bumper|honeycomb|grille|mesh)/i.test(
+            feature.label
+          )
+      )
+    );
+  const hasExactShadeRisk =
+    Boolean(analysis?.riskFlags.some((flag) => /color_sensitive|preserve_exact_shade/i.test(flag))) ||
+    Boolean(analysis?.color && /lime\s*green|pear\s*green|burgundy|navy|powder\s*blue/i.test(analysis.color));
 
   let instruction =
     " Make the edit conservative and localized around the background only. Preserve the original car pixels, edges, reflections, stance, and visible details whenever possible.";
@@ -369,6 +388,16 @@ function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requir
   if (analysis?.reflectionProfile && /strong|busy|glare|ceiling|overhead|strip|light bar|skylight/i.test(analysis.reflectionProfile)) {
     instruction +=
       " The upload contains strong reflected light patterns on the vehicle. Read them as lighting/reflection cues only. Never turn them into paint, decals, trunk graphics, text, or permanent markings on the body, and do not clean them away, de-glare them globally, or flatten the original finish.";
+  }
+
+  if (hasProtectedWhiteFront) {
+    instruction +=
+      " The front contrast split is a critical identity cue. Keep the white upper/front fascia, white V-panel, white lower bumper sections, and white honeycomb grille exactly as uploaded. Do not recolor those areas to match the body, do not reduce the white-to-body contrast, and do not simplify the front into one continuous body color.";
+  }
+
+  if (hasExactShadeRisk) {
+    instruction +=
+      " The exact body shade is preservation-sensitive. Match the uploaded hue and saturation closely instead of approximating it. Do not drift toward a duller, muddier, warmer, cooler, or more olive version of the paint.";
   }
 
   if (
