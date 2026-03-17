@@ -195,7 +195,10 @@ export const STYLES: Record<string, string> = {
   premium: "Luxury premium look, clean polished, high-end automotive.",
 };
 
-function buildVisualPreservationInstruction(analysis?: PhotoAnalysis | null) {
+function buildVisualPreservationInstruction(
+  analysis?: PhotoAnalysis | null,
+  paintReferenceHex?: string | null
+) {
   if (!analysis) return "";
 
   const relevantFeatures = analysis.customFeatures.filter((feature) => feature.confidence >= 0.55);
@@ -241,6 +244,9 @@ function buildVisualPreservationInstruction(analysis?: PhotoAnalysis | null) {
   if (analysis.color) {
     const colorLower = analysis.color.toLowerCase();
     instruction += ` Keep the exact visible color and tone: ${analysis.color}.`;
+    if (paintReferenceHex) {
+      instruction += ` Approximate sampled body-paint reference from the upload: ${paintReferenceHex}. Match painted exterior panels to that hue family closely while leaving white, black, silver, chrome, or glass trim at their original colors.`;
+    }
     if (/lime\s*green|bright\s*green|vivid\s*green|electric\s*green/i.test(colorLower)) {
       instruction +=
         " This is bright lime green (similar to #81D930)—keep it that vibrant. Do NOT shift to pear green (#A2B73C), muted green, or yellowish-green.";
@@ -315,7 +321,13 @@ function buildVisualPreservationInstruction(analysis?: PhotoAnalysis | null) {
   instruction +=
     " Do not let warm sunset or skyline reflections turn the body tone into bronze, copper, gold, amber, or champagne if the upload did not already look that way. Do not flatten a matte or satin reflective finish into raw stainless steel or a brighter metallic finish.";
   instruction +=
+    " Preserve the original interior materials and colors exactly when visible: door panels, door inserts, armrests, seat upholstery, dashboard trim, center-console trim, rear-console housing, and bezels. Do not recolor white, grey, black, or metallic interior parts to match the body, background, or lighting.";
+  instruction +=
     " Keep the car's true body proportions, wheel size, width, height, stance, and perspective exactly as uploaded. Do not rotate the vehicle, widen it, narrow it, stretch panels, change the front-to-rear proportion, or convert a front view into a three-quarter or other camera angle.";
+  if (analysis.photoType === "interior" || analysis.photoType === "dashboard" || analysis.photoType === "seats") {
+    instruction +=
+      " Interior composition lock: keep the same cabin camera position, same seat-to-console relationship, and the same door-versus-dashboard visibility as the upload. Do not recenter a driver-side or passenger-side cabin view into a symmetric dashboard shot, and do not convert a close oblique view into a wide centered interior.";
+  }
   instruction +=
     " Preserve all visible badges, logos, emblems, wheel-center marks, steering-wheel marks, seat embroidery, and trunk or grille wordmarks exactly as photographed. Do not blur them away, simplify them, replace them, move them, or invent cleaner stock versions.";
   instruction +=
@@ -458,7 +470,7 @@ function buildExpertPartLockInstruction(analysis?: PhotoAnalysis | null) {
     observedFacts?.interior.rearScreenPresent?.value === true &&
     observedFacts.interior.rearScreenPresent.confidence >= 0.72
   ) {
-    locks.push("Rear-cabin lock: the rear screen is visibly present and must remain present as a glossy reflective display surface. Do not replace it with vents-only trim, a padded panel, or matte plastic.");
+    locks.push("Rear-cabin lock: the rear screen is visibly present on the back of the front center console between the two front seats and must remain present there as a glossy reflective display with a visible bezel/housing. Keep the lower vent area beneath it in the same layout as uploaded. Do not replace it with vents-only trim, a padded panel, or matte plastic.");
   }
 
   if (
@@ -517,6 +529,7 @@ function buildExpertPartLockInstruction(analysis?: PhotoAnalysis | null) {
 
   locks.push("Keep all visible badges, logos, emblems, and steering-wheel marks in the same finish as uploaded, including dark, blacked-out, satin, or metallic appearance.");
   locks.push("Keep wheel-cover geometry crisp and preserve any readable tire sidewall lettering or numbering instead of softening it into generic tire texture.");
+  locks.push("If door panels, dashboard trim, console trim, or rear-console trim are visible, keep their exact shape, material breakup, and original colors. Do not redesign or recolor them.");
 
   return locks.length ? ` Expert part locks: ${locks.join(" ")}` : "";
 }
@@ -539,6 +552,7 @@ export function buildEnhancePrompt(options: {
   style?: string;
   analysis?: PhotoAnalysis | null;
   sceneAnchor?: SceneAnchor | null;
+  paintReferenceHex?: string | null;
   retryMode?: boolean;
   retryInstructions?: string[];
 }): string {
@@ -560,13 +574,17 @@ export function buildEnhancePrompt(options: {
   const customizations = preserveSummary.length
     ? ` Preserve these visible details exactly: ${preserveSummary.join(", ")}.`
     : "";
-  const finishInstruction = buildVisualPreservationInstruction(options.analysis);
+  const finishInstruction = buildVisualPreservationInstruction(options.analysis, options.paintReferenceHex);
   const riskInstruction = buildRiskInstruction(options.analysis, policy.requireStrictQa, options.retryMode);
   const expertPartLockInstruction = buildExpertPartLockInstruction(options.analysis);
   const sceneAnchorInstruction = buildSceneAnchorInstruction(options.sceneAnchor, options.analysis);
   const photoTypeInstruction =
     options.analysis?.photoType && options.analysis.photoType !== "unknown"
       ? ` The uploaded image is a ${options.analysis.photoType} photo from a ${options.analysis.viewAngle.replaceAll("_", " ")} view.`
+      : "";
+  const shotTypeInstruction =
+    options.analysis?.shotType && options.analysis.shotType !== "unknown"
+      ? ` Keep the same framing intent as this shot type: ${options.analysis.shotType.replaceAll("_", " ")}.`
       : "";
   const facingInstruction =
     options.analysis?.facingDirection && options.analysis.facingDirection !== "unknown"
@@ -581,5 +599,5 @@ export function buildEnhancePrompt(options: {
       ? ` Retry fixes: ${options.retryInstructions.map((item) => `${item}`).join(" ")}`
       : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction} ${style}${photoTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
+  return `${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
 }

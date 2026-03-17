@@ -23,6 +23,7 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin";
 import { configureFalServer } from "@/lib/fal-server";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
+import { sampleVehicleBodyColorHex } from "@/lib/vision-utils";
 
 export type EnhanceModelId = "fal-ai/nano-banana-2/edit" | "fal-ai/flux-2-pro/edit";
 
@@ -264,11 +265,14 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const policy = getTeslaEditPolicy(mergedAnalysis);
   const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
   const falImageUrl = await resolveFalImageUrl(params.imageUrl);
+  const paintReferenceHex =
+    mergedAnalysis?.photoType === "exterior" ? await sampleVehicleBodyColorHex(params.imageUrl) : null;
   const prompt = buildEnhancePrompt({
     background: editBackground,
     lighting: editLighting,
     analysis: mergedAnalysis,
     sceneAnchor: parsedSceneAnchor,
+    paintReferenceHex,
     retryMode: params.retryMode ?? false,
     retryInstructions: params.retryInstructions ?? [],
   });

@@ -141,6 +141,16 @@ function getManualIdentityLabel(
     .join(" ");
 }
 
+function getPreferredSetTitle(set: PhotoSet) {
+  return (
+    getManualIdentityLabel(set.photos_json?.find((photo) => photo.manual_identity)?.manual_identity) ??
+    getSafeCarLabel(set.photos_json?.find((photo) => photo.analysis)?.analysis) ??
+    getSafeCarLabel(set.photos_json?.[0]?.set_context?.canonical_analysis) ??
+    set.title ??
+    "Shoturo Export"
+  );
+}
+
 function countLabels(values: Array<string | null | undefined>) {
   const counts = new Map<string, number>();
   for (const value of values) {
@@ -167,16 +177,14 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [editTitleOpen, setEditTitleOpen] = useState(false);
   const [showInspector, setShowInspector] = useState(false);
-  const [displayTitle, setDisplayTitle] = useState<string>(
-    () =>
-      getManualIdentityLabel(set.photos_json?.find((photo) => photo.manual_identity)?.manual_identity) ??
-      getSafeCarLabel(set.photos_json?.find((photo) => photo.analysis)?.analysis) ??
-      getSafeCarLabel(set.photos_json?.[0]?.set_context?.canonical_analysis) ??
-      set.title ??
-      "Shoturo Export"
-  );
+  const preferredTitle = useMemo(() => getPreferredSetTitle(set), [set]);
+  const [displayTitle, setDisplayTitle] = useState<string>(() => preferredTitle);
   const [editInputValue, setEditInputValue] = useState("");
   const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/share/${set.id}` : "";
+
+  useEffect(() => {
+    setDisplayTitle(preferredTitle);
+  }, [preferredTitle]);
 
   const photos = set.original_urls.map((url, i) => ({
     url,

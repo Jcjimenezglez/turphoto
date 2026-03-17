@@ -316,6 +316,7 @@ type PersistedPhotoEntry = {
   cue_tuning_hints?: string[] | null;
   retry_instructions?: string[] | null;
   set_context?: {
+    canonical_analysis?: unknown;
     scene_anchor?: unknown;
     resolved_scene?: Partial<ResolvedSessionScene> | null;
     canonical_feedback?: unknown;
@@ -491,6 +492,37 @@ function buildManualCarLabel(
   return parts.length ? parts.join(" ") : null;
 }
 
+function getPersistedAutoSessionTitle(entries: PersistedPhotoEntry[], photos: UploadedPhoto[]) {
+  const manualLabel =
+    photos
+      .map((photo) =>
+        photo.manualIdentity
+          ? buildManualCarLabel(
+              photo.manualIdentity.make,
+              photo.manualIdentity.model,
+              photo.manualIdentity.year,
+              photo.analysis?.color ?? null
+            )
+          : null
+      )
+      .find((label): label is string => Boolean(label)) ?? null;
+  if (manualLabel) return manualLabel;
+
+  const analysisLabel =
+    photos
+      .map((photo) => getSafeCarLabel(photo.analysis))
+      .find((label): label is string => Boolean(label)) ?? null;
+  if (analysisLabel) return analysisLabel;
+
+  return (
+    getSafeCarLabel(
+      normalizePhotoAnalysis(
+        entries.find((entry) => entry?.set_context?.canonical_analysis)?.set_context?.canonical_analysis
+      )
+    ) ?? null
+  );
+}
+
 function parseManualYear(value: string) {
   const trimmed = value.trim();
   if (!trimmed) return null;
@@ -635,6 +667,8 @@ export function CarPhotoUpload({
   const [processingIndices, setProcessingIndices] = useState<number[]>([]);
   const [processingStartTime, setProcessingStartTime] = useState<number | null>(null);
   const [resolvedSessionSceneState, setResolvedSessionSceneState] = useState<ResolvedSessionScene | null>(null);
+  const viewRef = useRef<CreateView>(createOnly ? "edition" : "home");
+  const dismissedIdentityPromptUrlsRef = useRef(new Set<string>());
 
   useEffect(() => {
     photosRef.current = [];
@@ -648,6 +682,7 @@ export function CarPhotoUpload({
     resolvedSessionSceneRef.current = null;
     didHydrateActiveCreateSessionRef.current = false;
     handledPendingSelectionRef.current = false;
+    dismissedIdentityPromptUrlsRef.current.clear();
     setPhotos([]);
     setView("home");
     setDetectingCar(false);
@@ -679,6 +714,10 @@ export function CarPhotoUpload({
     setProcessingStartTime(null);
     setResolvedSessionSceneState(null);
   }, []);
+
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
 
   useEffect(() => {
     if (didHydrateActiveCreateSessionRef.current) return;
@@ -797,7 +836,11 @@ export function CarPhotoUpload({
                 ? "auto"
                 : "manual",
         });
-        setCustomSessionTitle(set.title ?? null);
+        const derivedAutoTitle = getPersistedAutoSessionTitle(entries, restoredPhotos);
+        const trimmedPersistedTitle = set.title?.trim() ?? "";
+        setCustomSessionTitle(
+          trimmedPersistedTitle && trimmedPersistedTitle !== derivedAutoTitle ? trimmedPersistedTitle : null
+        );
         addPhotos?.setDraftOrigin("home");
         sceneAnchorRef.current = normalizeSceneAnchor(
           entries.find((entry) => entry?.set_context?.scene_anchor)?.set_context?.scene_anchor
@@ -1042,7 +1085,17 @@ export function CarPhotoUpload({
   }, []);
 
   const openManualIdentityPrompt = useCallback(
-    (photoUrl: string, analysis?: PhotoAnalysis | null) => {
+    (
+      photoUrl: string,
+      analysis?: PhotoAnalysis | null,
+      options?: {
+        force?: boolean;
+      }
+    ) => {
+      if (!options?.force) {
+        if (viewRef.current !== "edition") return;
+        if (dismissedIdentityPromptUrlsRef.current.has(photoUrl)) return;
+      }
       const existingPhoto = photosRef.current.find((photo) => photo.url === photoUrl);
       const existingManual = existingPhoto?.manualIdentity;
       setManualIdentityError(null);
@@ -1076,6 +1129,8 @@ export function CarPhotoUpload({
       const makeUnknown = isUnknownMake(analysis?.make);
       const modelUnknown = isUnknownModel(analysis?.model);
       const needsConfirmation = Boolean(analysis?.resolvedIdentity?.needsUserConfirmation);
+      if (viewRef.current !== "edition") return null;
+      if (dismissedIdentityPromptUrlsRef.current.has(photo.url)) return null;
       return makeUnknown && modelUnknown || needsConfirmation ? photo : null;
     },
     [detectingCar, resolvePhotoAnalysis]
@@ -1113,6 +1168,14 @@ export function CarPhotoUpload({
       return;
     }
 
+    const previousAutoTitle =
+      photosRef.current
+        .map((photo) => getSafeCarLabel(resolvePhotoAnalysis(photo)))
+        .find((label): label is string => Boolean(label)) ??
+      getSafeCarLabel(canonicalBatchAnalysis) ??
+      getSafeCarLabel(primaryAnalysis) ??
+      null;
+
     const nextPhotos = photosRef.current.map((photo, index) =>
       index === photoIndex
         ? {
@@ -1127,10 +1190,20 @@ export function CarPhotoUpload({
     );
     photosRef.current = nextPhotos;
     setPhotos(nextPhotos);
+    dismissedIdentityPromptUrlsRef.current.delete(manualIdentityPrompt.photoUrl);
+    if (customSessionTitle && customSessionTitle === previousAutoTitle) {
+      setCustomSessionTitle(null);
+    }
     setManualIdentityPrompt(null);
     setManualIdentityError(null);
     setError(null);
-  }, [manualIdentityPrompt]);
+  }, [
+    canonicalBatchAnalysis,
+    customSessionTitle,
+    manualIdentityPrompt,
+    primaryAnalysis,
+    resolvePhotoAnalysis,
+  ]);
 
   const currentCarTitle = useMemo(
     () =>
@@ -1389,7 +1462,7 @@ export function CarPhotoUpload({
         replaceIndexRef.current = null;
       }
     },
-    [uploading, updatePhotoAt, compareIndex]
+    [compareIndex, openManualIdentityPrompt, updatePhotoAt, uploading]
   );
 
   const derivePhotoStatus = useCallback((photo: UploadedPhoto) => {
@@ -2116,7 +2189,7 @@ export function CarPhotoUpload({
         setUploading(false);
       }
     },
-    [addPhotos, uploading]
+    [addPhotos, openManualIdentityPrompt, uploading]
   );
 
   useEffect(() => {
@@ -3402,6 +3475,9 @@ export function CarPhotoUpload({
         open={Boolean(manualIdentityPrompt)}
         onOpenChange={(open) => {
           if (open) return;
+          if (manualIdentityPrompt?.photoUrl) {
+            dismissedIdentityPromptUrlsRef.current.add(manualIdentityPrompt.photoUrl);
+          }
           setManualIdentityPrompt(null);
           setManualIdentityError(null);
         }}
