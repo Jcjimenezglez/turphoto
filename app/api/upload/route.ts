@@ -3,13 +3,26 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
-// Allow larger uploads for images
-export const maxDuration = 60;
-
 const IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "webp", "avif"]);
+
+type UploadRequestFile = {
+  name?: string;
+  type?: string;
+  size?: number;
+};
 
 function sanitizeName(value: string) {
   return value.replace(/[^a-zA-Z0-9._-]+/g, "-");
+}
+
+function getFileExt(file: UploadRequestFile) {
+  const ext = (file.name?.split(".").pop() || "").toLowerCase();
+  return IMAGE_EXTS.has(ext) ? ext : "jpg";
+}
+
+function isValidImage(file: UploadRequestFile) {
+  const ext = (file.name?.split(".").pop() || "").toLowerCase();
+  return Boolean(file.type?.startsWith("image/")) || IMAGE_EXTS.has(ext);
 }
 
 export async function POST(req: Request) {
@@ -18,8 +31,10 @@ export async function POST(req: Request) {
     if (access instanceof NextResponse) return access;
     const supabase = createAdminClient();
 
-    const formData = await req.formData();
-    const files = formData.getAll("files") as File[];
+    const body = (await req.json().catch(() => null)) as
+      | { files?: UploadRequestFile[] }
+      | null;
+    const files = body?.files ?? [];
 
     if (!files.length || files.length > 17) {
       return NextResponse.json(
@@ -28,46 +43,45 @@ export async function POST(req: Request) {
       );
     }
 
-    const paths: string[] = [];
+    const uploads = [];
 
-    for (let i = 0; i < files.length; i++) {
-      const f = files[i];
-      const ext = (f.name.split(".").pop() || "").toLowerCase();
-      const isImage = f.type.startsWith("image/") || IMAGE_EXTS.has(ext);
-      if (!isImage) continue;
+    for (const file of files) {
+      if (!isValidImage(file)) continue;
 
-      const fileExt = IMAGE_EXTS.has(ext) ? ext : "jpg";
+      const fileExt = getFileExt(file);
       const objectPath =
-        `${access.userId}/${new Date().toISOString().slice(0, 10)}/${randomUUID()}-${sanitizeName(f.name || "photo")}.${fileExt}`;
-      const arrayBuffer = await f.arrayBuffer();
-      const { error } = await supabase.storage
+        `${access.userId}/${new Date().toISOString().slice(0, 10)}/${randomUUID()}-${sanitizeName(file.name || "photo")}.${fileExt}`;
+
+      const { data: signedUpload, error } = await supabase.storage
         .from("photos")
-        .upload(objectPath, arrayBuffer, {
-          contentType: f.type || `image/${fileExt === "jpg" ? "jpeg" : fileExt}`,
-          upsert: false,
-        });
+        .createSignedUploadUrl(objectPath);
 
-      if (error) {
-        throw new Error(error.message || "Upload failed");
+      if (error || !signedUpload?.token) {
+        throw new Error(error?.message || "Failed to prepare upload");
       }
 
-      const { data } = supabase.storage.from("photos").getPublicUrl(objectPath);
-      if (!data?.publicUrl) {
-        throw new Error("Upload succeeded but no public URL was returned");
-      }
-      paths.push(data.publicUrl);
+      const { data: publicUrlData } = supabase.storage
+        .from("photos")
+        .getPublicUrl(objectPath);
+
+      uploads.push({
+        path: objectPath,
+        token: signedUpload.token,
+        publicUrl: publicUrlData.publicUrl,
+        contentType: file.type || `image/${fileExt === "jpg" ? "jpeg" : fileExt}`,
+      });
     }
 
-    if (!paths.length) {
+    if (!uploads.length) {
       return NextResponse.json(
         { error: "No valid image files" },
         { status: 400 }
       );
     }
 
-    return NextResponse.json({ urls: paths });
+    return NextResponse.json({ uploads });
   } catch (err) {
-    console.error("Upload error:", err);
+    console.error("Upload preparation error:", err);
     const msg = err instanceof Error ? err.message : "Upload failed";
     return NextResponse.json({ error: msg }, { status: 500 });
   }

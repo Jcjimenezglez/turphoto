@@ -4,16 +4,64 @@ import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
+import { createClient as createSupabaseClient } from "@/lib/supabase/client";
+
+type PreparedUpload = {
+  path: string;
+  token: string;
+  publicUrl: string;
+  contentType: string;
+};
 
 async function uploadFilesViaApi(files: File[]): Promise<string[]> {
-  const formData = new FormData();
-  files.forEach((f) => formData.append("files", f));
-  const res = await fetch("/api/upload", { method: "POST", body: formData });
+  const oversized = files.find((file) => file.size > MAX_UPLOAD_FILE_BYTES);
+  if (oversized) {
+    throw new Error(`"${oversized.name}" is too large. Max 10 MB per photo.`);
+  }
+
+  const res = await fetch("/api/upload", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      files: files.map((file) => ({
+        name: file.name,
+        type: file.type,
+        size: file.size,
+      })),
+    }),
+  });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     throw new Error((data as { error?: string }).error ?? "Upload failed");
   }
-  const { urls } = (await res.json()) as { urls: string[] };
+
+  const { uploads } = (await res.json()) as { uploads?: PreparedUpload[] };
+  if (!uploads?.length || uploads.length !== files.length) {
+    throw new Error("No photos were added. Try JPG or PNG.");
+  }
+
+  const supabase = createSupabaseClient();
+  const urls = await Promise.all(
+    uploads.map(async (upload, index) => {
+      const file = files[index];
+      if (!file) {
+        throw new Error("Upload failed");
+      }
+
+      const { error } = await supabase.storage
+        .from("photos")
+        .uploadToSignedUrl(upload.path, upload.token, file, {
+          contentType: upload.contentType,
+        });
+
+      if (error) {
+        throw new Error(error.message || `Upload failed for ${file.name || "photo"}`);
+      }
+
+      return upload.publicUrl;
+    })
+  );
+
   return urls;
 }
 import {
@@ -70,6 +118,7 @@ import {
 
 const TURO_MIN_PHOTOS = 12;
 const MAX_PHOTOS = 15;
+const MAX_UPLOAD_FILE_BYTES = 10 * 1024 * 1024;
 const UPLOAD_BATCH_SIZE = 5;
 const PREVIEW_WIDTH = 2500;
 const PREVIEW_HEIGHT = 1500;
