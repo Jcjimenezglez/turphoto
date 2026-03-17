@@ -5,6 +5,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { fal } from "@fal-ai/client";
+
+async function uploadFilesViaApi(files: File[]): Promise<string[]> {
+  const formData = new FormData();
+  files.forEach((f) => formData.append("files", f));
+  const res = await fetch("/api/upload", { method: "POST", body: formData });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error((data as { error?: string }).error ?? "Upload failed");
+  }
+  const { urls } = (await res.json()) as { urls: string[] };
+  return urls;
+}
 import {
   Download,
   Loader2,
@@ -1183,7 +1195,7 @@ export function CarPhotoUpload({
       updatePhotoAt(index, () => placeholder);
 
       try {
-        const uploadedUrl = await fal.storage.upload(file);
+        const [uploadedUrl] = await uploadFilesViaApi([file]);
         if (!uploadedUrl) throw new Error("Upload failed");
 
         if (placeholder.url.startsWith("blob:")) URL.revokeObjectURL(placeholder.url);
@@ -1793,7 +1805,7 @@ export function CarPhotoUpload({
 
         for (let offset = 0; offset < filesToUpload.length; offset += UPLOAD_BATCH_SIZE) {
           const batch = filesToUpload.slice(offset, offset + UPLOAD_BATCH_SIZE);
-          const urls = await Promise.all(batch.map((file) => fal.storage.upload(file)));
+          const urls = await uploadFilesViaApi(batch);
           if (!urls?.length && batch.length > 0) {
             throw new Error("No photos were added. Try JPG or PNG.");
           }
