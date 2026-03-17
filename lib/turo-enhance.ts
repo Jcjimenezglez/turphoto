@@ -167,7 +167,7 @@ export const SAME_CAR_PRIORITY =
 
 // Pro: soft lighting, flat horizon, sharp, no grain
 export const TURO_BASE_PROMPT =
-  "Professional automotive photography. Vehicle centered, flat horizon, no wide-angle distortion, sharp focus, no grain, consistent color. Preserve the vehicle's original finish, gloss or matte level, metallic or stainless response, and environmental reflections exactly; only update those reflections as needed to stay physically plausible for the new location and lighting. Background free of distractions. Do not generate readable text, letters, signs, store names, or words in the background—keep sky, buildings, foliage, water, and pavement text-free. Text on the vehicle (badges, logos, emblems) must be preserved; text behind the car tends to look bad and should be avoided.";
+  "Professional automotive photography. Vehicle centered, flat horizon, no wide-angle distortion, sharp focus, no grain, consistent color, realistic white balance. Preserve the vehicle's original finish, gloss or matte level, metallic or stainless response, and environmental reflections exactly; only update those reflections as needed to stay physically plausible for the new location and lighting. Background free of distractions. Do not generate readable text, letters, signs, store names, or words in the background—keep sky, buildings, foliage, water, and pavement text-free. Text on the vehicle (badges, logos, emblems) must be preserved; text behind the car tends to look bad and should be avoided. Do not invent people, drivers, passengers, pedestrians, or silhouettes unless they are clearly visible in the original upload.";
 
 // Miami FL - real locations (base + sub-views)
 export const BACKGROUNDS: Record<string, string> = {
@@ -178,18 +178,18 @@ export const BACKGROUNDS: Record<string, string> = {
 
 // Lighting presets - pro automotive choices
 export const LIGHTING: Record<string, string> = {
-  sunset: "Golden hour sunset lighting, warm orange and amber tones, soft long shadows, dramatic sky.",
-  daytime: "Bright midday sun, high in the sky, clear daylight, natural shadows underneath the car.",
-  golden_hour: "Golden hour warmth, post-sunrise or pre-sunset, soft directional light, flattering on cars.",
+  sunset: "Late-day sunlight with restrained warmth, natural neutral whites, soft long shadows, and realistic sunset color without heavy yellow or orange cast.",
+  daytime: "Bright midday daylight with neutral white balance, clean natural contrast, and realistic shadows underneath the car.",
+  golden_hour: "Soft directional golden-hour light with subtle warmth and realistic white balance, avoiding exaggerated yellow or amber filtering.",
   blue_hour: "Blue hour, cool urban twilight, before sunrise or after sunset, serene moody tones.",
   overcast: "Overcast daylight, soft even shadows, minimal harsh contrast, diffused natural light.",
   night: "Night city lighting, urban lights, illuminated buildings, dramatic night automotive shot.",
-  dawn: "Dawn lighting, soft morning light, subtle mist or haze, gentle sunrise tones.",
+  dawn: "Dawn lighting with soft morning light, restrained sunrise warmth, and realistic neutral highlights.",
   studio: "Soft even studio lighting, no shadows, professional product shot look.",
 };
 
 export const STYLES: Record<string, string> = {
-  turo: "Warm vibrant Turo-standard color tone, inviting and professional.",
+  turo: "Balanced professional automotive tone, clean and inviting but still realistic. Avoid heavy yellow, amber, or overly warm color filtering.",
   natural: "Natural tones, subtle enhancement, realistic look.",
   cinematic: "Cinematic contrast, dramatic lighting, magazine quality.",
   premium: "Luxury premium look, clean polished, high-end automotive.",
@@ -450,13 +450,35 @@ function buildExpertPartLockInstruction(analysis?: PhotoAnalysis | null) {
     );
   }
 
+  if (resolved?.generationCode === "model_3_highland") {
+    locks.push("Highland lock: do not invent steering-column stalks. Keep the refreshed Model 3 control layout exactly as uploaded.");
+  }
+
+  if (
+    observedFacts?.interior.rearScreenPresent?.value === true &&
+    observedFacts.interior.rearScreenPresent.confidence >= 0.72
+  ) {
+    locks.push("Rear-cabin lock: the rear screen is visibly present and must remain present. Do not replace it with vents-only trim.");
+  }
+
+  if (
+    observedFacts?.interior.rearVentsOnly?.value === true &&
+    observedFacts.interior.rearVentsOnly.confidence >= 0.72
+  ) {
+    locks.push("Rear-cabin lock: keep the vents-only rear cabin exactly as uploaded. Do not invent a rear screen.");
+  }
+
   const observationText: Record<string, string> = {
     frontHeadlightShape: "front headlight shape",
     frontFasciaContour: "front fascia contour",
     taillightSignature: "taillight signature",
+    badgeAndEmblemLayout: "badge and emblem layout",
     wheelDesign: "wheel design",
     wheelCoverType: "wheel-cover style",
     wheelFinish: "wheel finish",
+    tireBrandVisible: "tire brand marking",
+    tireModelVisible: "tire sidewall model marking",
+    tireSizeVisible: "tire size marking",
     mirrorCapColor: "mirror-cap color",
     mirrorCapFinish: "mirror-cap finish",
     windowTrimFinish: "window-trim finish",
@@ -492,6 +514,9 @@ function buildExpertPartLockInstruction(analysis?: PhotoAnalysis | null) {
     }
     if (locks.length >= 8) break;
   }
+
+  locks.push("Keep all visible badges, logos, emblems, and steering-wheel marks in the same finish as uploaded, including dark, blacked-out, satin, or metallic appearance.");
+  locks.push("Keep wheel-cover geometry crisp and preserve any readable tire sidewall lettering or numbering instead of softening it into generic tire texture.");
 
   return locks.length ? ` Expert part locks: ${locks.join(" ")}` : "";
 }

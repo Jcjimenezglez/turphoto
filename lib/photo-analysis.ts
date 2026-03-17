@@ -1420,11 +1420,19 @@ export function mergePhotoWithCanonicalAnalysis(
   if (!canonical) return analysis;
 
   const customFeatures = mergeFeatureLists(analysis.customFeatures, canonical.customFeatures);
-  const make = canonical.make ?? analysis.make;
-  const model = canonical.model !== "unknown" ? canonical.model : analysis.model;
+  const userConfirmedIdentity = analysis.resolvedIdentity?.resolutionMode === "user_confirmed";
+  const resolvedIdentity = userConfirmedIdentity
+    ? analysis.resolvedIdentity
+    : canonical.resolvedIdentity ?? analysis.resolvedIdentity;
+  const make = userConfirmedIdentity ? analysis.make ?? canonical.make : canonical.make ?? analysis.make;
+  const model = userConfirmedIdentity
+    ? analysis.model
+    : canonical.model !== "unknown"
+      ? canonical.model
+      : analysis.model;
   const yearGuess =
-    canonical.resolvedIdentity?.exactYear ??
-    analysis.resolvedIdentity?.exactYear ??
+    resolvedIdentity?.exactYear ??
+    (userConfirmedIdentity ? analysis.yearGuess : null) ??
     canonical.yearGuess ??
     analysis.yearGuess;
   const color = canonical.color ?? analysis.color;
@@ -1434,10 +1442,6 @@ export function mergePhotoWithCanonicalAnalysis(
     analysis.identityHypotheses,
     canonical.identityHypotheses
   );
-  const resolvedIdentity =
-    analysis.resolvedIdentity?.resolutionMode === "user_confirmed"
-      ? analysis.resolvedIdentity
-      : canonical.resolvedIdentity ?? analysis.resolvedIdentity;
 
   return {
     ...analysis,

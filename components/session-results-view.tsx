@@ -125,6 +125,22 @@ function FeedbackBadge({ label }: { label: string }) {
   );
 }
 
+function getManualIdentityLabel(
+  manualIdentity?:
+    | {
+        make?: string | null;
+        model?: string | null;
+        year?: number | null;
+      }
+    | null
+) {
+  if (!manualIdentity?.make || !manualIdentity?.model) return null;
+  const modelLabel = manualIdentity.model.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  return [manualIdentity.make, modelLabel, manualIdentity.year ? String(manualIdentity.year) : null]
+    .filter(Boolean)
+    .join(" ");
+}
+
 function countLabels(values: Array<string | null | undefined>) {
   const counts = new Map<string, number>();
   for (const value of values) {
@@ -153,8 +169,9 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
   const [showInspector, setShowInspector] = useState(false);
   const [displayTitle, setDisplayTitle] = useState<string>(
     () =>
-      getSafeCarLabel(set.photos_json?.[0]?.set_context?.canonical_analysis) ??
+      getManualIdentityLabel(set.photos_json?.find((photo) => photo.manual_identity)?.manual_identity) ??
       getSafeCarLabel(set.photos_json?.find((photo) => photo.analysis)?.analysis) ??
+      getSafeCarLabel(set.photos_json?.[0]?.set_context?.canonical_analysis) ??
       set.title ??
       "Shoturo Export"
   );
@@ -473,8 +490,9 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
             <div className="grid gap-3">
               {(set.photos_json ?? []).map((photo, index) => {
                 const resolvedIdentity = photo.analysis?.resolvedIdentity;
+                const manualIdentityLabel = getManualIdentityLabel(photo.manual_identity);
                 const resolvedIdentityLabel = [
-                  photo.analysis?.carLabel ?? null,
+                  manualIdentityLabel ?? photo.analysis?.carLabel ?? null,
                   resolvedIdentity?.generationCode ?? null,
                   resolvedIdentity?.exactYear ? String(resolvedIdentity.exactYear) : null,
                   formatYearRange(resolvedIdentity?.yearRange),

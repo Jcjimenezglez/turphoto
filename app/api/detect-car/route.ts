@@ -11,6 +11,25 @@ import { requireToolApiAccess } from "@/lib/tool-access";
 
 const VISION_MODEL = "google/gemini-2.5-flash";
 
+function shouldForceTeslaConfirmation(
+  analysis: PhotoAnalysis,
+  scored: ReturnType<typeof scoreTeslaIdentityFromObservedFacts>
+) {
+  if (analysis.brandFamily === "tesla") return false;
+  const top = scored.candidates[0] ?? null;
+  const second = scored.candidates[1] ?? null;
+  if (!top) return false;
+
+  const scoreDelta = top.score - (second?.score ?? 0);
+  const hasStrongCueEvidence = top.positiveEvidence.some((evidence) =>
+    /refresh_|pre_refresh_|highland_|rear_screen|door_panels|headlights|fascia|dashboard|console/i.test(
+      evidence
+    )
+  );
+
+  return top.score >= 0.68 && (scoreDelta >= 0.06 || hasStrongCueEvidence);
+}
+
 function extractJson(output: string) {
   const trimmed = output.trim();
   const fenced = trimmed.match(/```json\s*([\s\S]*?)```/i) ?? trimmed.match(/```\s*([\s\S]*?)```/);
@@ -70,15 +89,44 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
     parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
   const normalized = normalizePhotoAnalysis(parsed);
 
-  if (normalized.brandFamily !== "tesla") {
-    return normalized;
-  }
-
   const scored = scoreTeslaIdentityFromObservedFacts({
     observedFacts: normalized.observedFacts,
     modelHint: normalized.model,
     yearHint: normalized.yearGuess,
   });
+
+  if (normalized.brandFamily !== "tesla") {
+    if (!shouldForceTeslaConfirmation(normalized, scored)) {
+      return normalized;
+    }
+
+    const forcedTesla = scored.candidates[0] ?? null;
+    if (!forcedTesla) {
+      return normalized;
+    }
+
+    return normalizePhotoAnalysis({
+      ...parsedRecord,
+      ...normalized,
+      make: "Tesla",
+      model: forcedTesla.modelFamily ?? normalized.model,
+      identityHypotheses: [...scored.candidates, ...normalized.identityHypotheses],
+      resolvedIdentity: {
+        brand: "tesla",
+        modelFamily: forcedTesla.modelFamily,
+        generationCode: forcedTesla.generationCode,
+        exactYear: null,
+        yearRange: forcedTesla.yearRange,
+        trimCandidates: forcedTesla.trim ? [forcedTesla.trim] : [],
+        identityConfidence: Math.min(0.76, forcedTesla.score),
+        exactYearConfidence: 0,
+        needsUserConfirmation: true,
+        resolutionMode: forcedTesla.yearRange ? "year_range" : "generation_only",
+        why: [...forcedTesla.positiveEvidence.slice(0, 5), "cross_brand_tesla_cue_conflict"],
+      },
+      riskFlags: Array.from(new Set([...(normalized.riskFlags ?? []), "possible_tesla_cross_brand_conflict"])),
+    });
+  }
 
   return normalizePhotoAnalysis({
     ...parsedRecord,

@@ -19,6 +19,16 @@ function getEnhancedCount(set: {
   return set.enhanced_urls.filter((url) => typeof url === "string" && url.trim().length > 0).length;
 }
 
+function dedupeSetsById<T extends { id?: unknown }>(sets: T[]) {
+  const seen = new Set<string>();
+  return sets.filter((set) => {
+    const id = typeof set.id === "string" ? set.id : "";
+    if (!id || seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}
+
 function isMissingPhotosJsonColumn(error: { message?: string; details?: string } | null) {
   const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
   return message.includes("photos_json");
@@ -100,11 +110,12 @@ export async function GET(req: Request) {
     }
 
     const raw = (data ?? []) as Array<{
+      id?: string;
       enhanced_urls?: string[] | null;
       photos_json?: unknown[] | null;
       status?: string | null;
     }>;
-    const sets = raw.filter((set) => getEnhancedCount(set) > 0);
+    const sets = dedupeSetsById(raw.filter((set) => getEnhancedCount(set) > 0));
     return NextResponse.json({ sets });
   } catch (err) {
     console.error("GET photo-sets error:", err);

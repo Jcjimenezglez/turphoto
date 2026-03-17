@@ -616,6 +616,7 @@ export function CarPhotoUpload({
   const justHidOverlayRef = useRef(false);
   const photosRef = useRef<UploadedPhoto[]>([]);
   const activeSetIdRef = useRef<string | null>(null);
+  const creatingSetPromiseRef = useRef<Promise<string> | null>(null);
   const serverManagedQueueRef = useRef(false);
   const persistQueueRef = useRef(Promise.resolve());
   const persistFnRef = useRef<
@@ -638,6 +639,7 @@ export function CarPhotoUpload({
   useEffect(() => {
     photosRef.current = [];
     activeSetIdRef.current = null;
+    creatingSetPromiseRef.current = null;
     serverManagedQueueRef.current = false;
     pollingRequestIdsRef.current.clear();
     qaRunningRef.current.clear();
@@ -845,6 +847,7 @@ export function CarPhotoUpload({
   useEffect(() => {
     if (didHydrateActiveCreateSessionRef.current && photos.length === 0) {
       activeSetIdRef.current = null;
+      creatingSetPromiseRef.current = null;
       serverManagedQueueRef.current = false;
       sceneAnchorRef.current = null;
       resolvedSessionSceneRef.current = null;
@@ -1506,16 +1509,31 @@ export function CarPhotoUpload({
         return activeSetIdRef.current;
       }
 
-      const res = await fetch("/api/photo-sets", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await readJsonResponse<{ error?: string; set?: { id?: string } }>(res);
-      if (!res.ok || !data.set?.id) throw new Error(data.error || "Failed to create session");
-      activeSetIdRef.current = data.set.id;
-      setStoredActiveCreateSetId(items.length > 0 || nextStatus === "processing" ? data.set.id : null);
-      return data.set.id;
+      if (creatingSetPromiseRef.current) {
+        return creatingSetPromiseRef.current;
+      }
+
+      const createPromise = (async () => {
+        const res = await fetch("/api/photo-sets", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await readJsonResponse<{ error?: string; set?: { id?: string } }>(res);
+        if (!res.ok || !data.set?.id) throw new Error(data.error || "Failed to create session");
+        activeSetIdRef.current = data.set.id;
+        setStoredActiveCreateSetId(items.length > 0 || nextStatus === "processing" ? data.set.id : null);
+        return data.set.id;
+      })();
+
+      creatingSetPromiseRef.current = createPromise;
+      try {
+        return await createPromise;
+      } finally {
+        if (creatingSetPromiseRef.current === createPromise) {
+          creatingSetPromiseRef.current = null;
+        }
+      }
     },
     [background, buildPhotosJson, deriveSetStatus, locationSelectionMeta]
   );

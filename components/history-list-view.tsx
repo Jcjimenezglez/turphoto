@@ -13,6 +13,11 @@ const HISTORY_EAGER_ITEMS = 2;
 
 type PhotoJsonEntry = {
   enhanced_url?: string | null;
+  manual_identity?: {
+    make?: string | null;
+    model?: string | null;
+    year?: number | null;
+  } | null;
   set_context?: { canonical_analysis?: { make?: string; model?: string; modelLabel?: string; carLabel?: string } };
   analysis?: { make?: string; model?: string; modelLabel?: string; carLabel?: string };
 };
@@ -31,7 +36,17 @@ type PhotoSet = {
 function getDisplayTitleFromPhotosJson(photosJson: PhotoJsonEntry[] | null | undefined): string {
   const known = (v: unknown) => v != null && String(v).trim().toLowerCase() !== "unknown";
   for (const p of photosJson ?? []) {
-    const analysis = p?.set_context?.canonical_analysis ?? p?.analysis;
+    const manual = p?.manual_identity;
+    if (known(manual?.make) && known(manual?.model)) {
+      return [
+        manual?.make?.trim(),
+        manual?.model?.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+        manual?.year ? String(manual.year) : null,
+      ]
+        .filter(Boolean)
+        .join(" ");
+    }
+    const analysis = p?.analysis ?? p?.set_context?.canonical_analysis;
     if (!analysis) continue;
     const make = analysis.make?.trim();
     const safeCarLabel = getSafeCarLabel(analysis);
@@ -51,6 +66,15 @@ function getDisplayTitleFromPhotosJson(photosJson: PhotoJsonEntry[] | null | und
   return "Untitled";
 }
 
+function dedupeSetsById(sets: PhotoSet[]) {
+  const seen = new Set<string>();
+  return sets.filter((set) => {
+    if (seen.has(set.id)) return false;
+    seen.add(set.id);
+    return true;
+  });
+}
+
 function getCachedList(): PhotoSet[] | null {
   if (typeof window === "undefined") return null;
   try {
@@ -58,7 +82,7 @@ function getCachedList(): PhotoSet[] | null {
     if (!raw) return null;
     const { sets, cachedAt } = JSON.parse(raw) as { sets: PhotoSet[]; cachedAt: number };
     if (Date.now() - cachedAt > CACHE_MAX_AGE_MS) return null;
-    return sets;
+    return dedupeSetsById(sets);
   } catch {
     return null;
   }
@@ -67,7 +91,7 @@ function getCachedList(): PhotoSet[] | null {
 function setCachedList(sets: PhotoSet[]) {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ sets, cachedAt: Date.now() }));
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ sets: dedupeSetsById(sets), cachedAt: Date.now() }));
   } catch {
     // localStorage full
   }
@@ -93,7 +117,7 @@ export function HistoryListView() {
       return;
     }
     const data = await res.json();
-    const list = data.sets ?? [];
+    const list = dedupeSetsById(data.sets ?? []);
     setSets(list);
     setCachedList(list);
     setLoading(false);
