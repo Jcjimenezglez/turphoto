@@ -167,7 +167,7 @@ export const SAME_CAR_PRIORITY =
 
 // Pro: soft lighting, flat horizon, sharp, no grain
 export const TURO_BASE_PROMPT =
-  "Professional automotive photography. Vehicle centered, flat horizon, no wide-angle distortion, sharp focus, no grain, consistent color. Preserve the vehicle's original finish, gloss or matte level, metallic or stainless response, and environmental reflections exactly; only update those reflections as needed to stay physically plausible for the new location and lighting. Background free of distractions.";
+  "Professional automotive photography. Vehicle centered, flat horizon, no wide-angle distortion, sharp focus, no grain, consistent color. Preserve the vehicle's original finish, gloss or matte level, metallic or stainless response, and environmental reflections exactly; only update those reflections as needed to stay physically plausible for the new location and lighting. Background free of distractions. Do not generate readable text, letters, signs, store names, or words in the background—keep sky, buildings, foliage, water, and pavement text-free. Text on the vehicle (badges, logos, emblems) must be preserved; text behind the car tends to look bad and should be avoided.";
 
 // Miami FL - real locations (base + sub-views)
 export const BACKGROUNDS: Record<string, string> = {
