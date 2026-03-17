@@ -3,9 +3,9 @@ import JSZip from "jszip";
 import sharp from "sharp";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
-// Turo requirements: min 5000px wide, 3000px tall, JPEG max quality
-const TURO_MIN_WIDTH = 5000;
-const TURO_MIN_HEIGHT = 3000;
+// Turo export: exactly 5000×3000, JPEG max quality
+const TURO_OUT_WIDTH = 5000;
+const TURO_OUT_HEIGHT = 3000;
 
 function sanitizeDownloadName(value: string | undefined, fallback: string) {
   const clean = (value ?? "")
@@ -26,7 +26,7 @@ async function buildExportJpeg(imageUrl: string) {
   const image = sharp(buffer);
 
   return image
-    .resize(TURO_MIN_WIDTH, TURO_MIN_HEIGHT, { fit: "outside" })
+    .resize(TURO_OUT_WIDTH, TURO_OUT_HEIGHT, { fit: "cover", position: "center" })
     .jpeg({ quality: 95 })
     .toBuffer();
 }
