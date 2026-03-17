@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronDown, Search, Sparkles } from "lucide-react";
+import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { LocationPickerOption } from "@/lib/create-options";
 import {
@@ -115,14 +115,6 @@ function LocationButton({
             ) : null}
           </div>
         </div>
-        {option.featured ? (
-          <Sparkles
-            className={cn(
-              "mt-0.5 h-4 w-4 shrink-0",
-              isSelected ? "text-background" : "text-amber-500"
-            )}
-          />
-        ) : null}
       </div>
       <div className="flex flex-wrap gap-1.5">
         <span
@@ -148,107 +140,6 @@ function LocationButton({
   );
 }
 
-function MiamiNeighborhoodRow({
-  neighborhood,
-  spots,
-  selected,
-  query,
-  expanded,
-  onToggle,
-  onSelect,
-}: {
-  neighborhood: LocationPickerOption;
-  spots: LocationPickerOption[];
-  selected: string;
-  query: string;
-  expanded: boolean;
-  onToggle: () => void;
-  onSelect: (id: string, meta?: LocationSelectionMeta) => void;
-}) {
-  const Icon = neighborhood.icon;
-  const isSelected = selected === neighborhood.id;
-
-  return (
-    <div className="rounded-[18px] border border-border bg-muted/20">
-      <div className="flex items-stretch">
-        <button
-          type="button"
-          onClick={() => onSelect(neighborhood.id, buildSelectionMeta(neighborhood, query, "miami"))}
-          className={cn(
-            "flex flex-1 items-start gap-3 rounded-l-[18px] px-4 py-4 text-left transition-colors",
-            isSelected ? "bg-foreground text-background" : "hover:bg-muted/40"
-          )}
-        >
-          <div
-            className={cn(
-              "rounded-full p-2",
-              isSelected ? "bg-background/15 text-background" : "bg-background text-muted-foreground"
-            )}
-          >
-            <Icon className="h-4 w-4" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">{neighborhood.label}</p>
-                {neighborhood.desc ? (
-                  <p
-                    className={cn(
-                      "mt-1 text-xs leading-relaxed",
-                      isSelected ? "text-background/80" : "text-muted-foreground"
-                    )}
-                  >
-                    {neighborhood.desc}
-                  </p>
-                ) : null}
-              </div>
-              <span
-                className={cn(
-                  "shrink-0 rounded-full px-2 py-1 text-[11px] font-medium",
-                  isSelected ? "bg-background/15 text-background" : "bg-background text-muted-foreground"
-                )}
-              >
-                {spots.length} spot{spots.length === 1 ? "" : "s"}
-              </span>
-            </div>
-          </div>
-        </button>
-
-        {spots.length > 0 ? (
-          <button
-            type="button"
-            onClick={onToggle}
-            aria-label={expanded ? `Collapse ${neighborhood.label}` : `Expand ${neighborhood.label}`}
-            className={cn(
-              "flex w-14 items-center justify-center rounded-r-[18px] border-l border-border transition-colors",
-              isSelected ? "bg-foreground text-background" : "hover:bg-muted/40 text-muted-foreground"
-            )}
-          >
-            <ChevronDown className={cn("h-4 w-4 transition-transform", expanded ? "rotate-180" : "")} />
-          </button>
-        ) : null}
-      </div>
-
-      {spots.length > 0 && expanded ? (
-        <div className="border-t border-border px-4 py-4">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {spots.map((spot) => (
-              <LocationButton
-                key={spot.id}
-                option={spot}
-                selected={selected}
-                query={query}
-                activeTab="miami"
-                onSelect={onSelect}
-              />
-            ))}
-          </div>
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
 export function StepBackground({
   options,
   selected,
@@ -260,13 +151,8 @@ export function StepBackground({
 }) {
   const [query, setQuery] = useState("");
   const [activeTab, setActiveTab] = useState<PickerTab>("miami");
-  const [expandedNeighborhoodIds, setExpandedNeighborhoodIds] = useState<string[]>([]);
 
-  const {
-    neighborhoodGroups,
-    filteredNeighborhoods,
-    filteredSpots,
-  } = useMemo(() => {
+  const { filteredNeighborhoods, filteredSpots } = useMemo(() => {
     const q = query.trim().toLowerCase();
 
     const spots = options
@@ -280,35 +166,11 @@ export function StepBackground({
       )
       .sort(sortNeighborhoods);
 
-    const groups = neighborhoods
-      .map((neighborhood) => {
-        const matchingSpots = spots
-          .filter((spot) => spot.neighborhoodSlug === neighborhood.neighborhoodSlug)
-          .filter((spot) => !q || getSearchText(spot).includes(q));
-        const neighborhoodMatches = !q || getSearchText(neighborhood).includes(q);
-
-        if (!neighborhoodMatches && matchingSpots.length === 0) return null;
-
-        return {
-          neighborhood,
-          spots: matchingSpots,
-          matchedBySpotOnly: !neighborhoodMatches && matchingSpots.length > 0,
-        };
-      })
-      .filter((group): group is NonNullable<typeof group> => group != null);
-
     return {
-      neighborhoodGroups: groups,
       filteredNeighborhoods: neighborhoods.filter((option) => !q || getSearchText(option).includes(q)),
       filteredSpots: spots.filter((option) => !q || getSearchText(option).includes(q)),
     };
   }, [options, query]);
-
-  const toggleNeighborhood = (id: string) => {
-    setExpandedNeighborhoodIds((current) =>
-      current.includes(id) ? current.filter((value) => value !== id) : [...current, id]
-    );
-  };
 
   const emptyMessage =
     activeTab === "neighborhoods"
@@ -355,39 +217,17 @@ export function StepBackground({
       </div>
 
       {activeTab === "miami" ? (
-        <div className="space-y-6 overflow-y-auto pb-2">
-          <section className="space-y-3">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Miami neighborhoods
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Select a neighborhood, or expand one to see its spots.
-              </p>
-            </div>
-            <div className="space-y-3">
-              {neighborhoodGroups.map(({ neighborhood, spots, matchedBySpotOnly }) => {
-                const isExpanded =
-                  expandedNeighborhoodIds.includes(neighborhood.id) ||
-                  selected === neighborhood.id ||
-                  spots.some((spot) => spot.id === selected) ||
-                  matchedBySpotOnly;
-
-                return (
-                  <MiamiNeighborhoodRow
-                    key={neighborhood.id}
-                    neighborhood={neighborhood}
-                    spots={spots}
-                    selected={selected}
-                    query={query}
-                    expanded={isExpanded}
-                    onToggle={() => toggleNeighborhood(neighborhood.id)}
-                    onSelect={onSelect}
-                  />
-                );
-              })}
-            </div>
-          </section>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 overflow-y-auto pb-2">
+          {filteredNeighborhoods.map((option) => (
+            <LocationButton
+              key={option.id}
+              option={option}
+              selected={selected}
+              query={query}
+              activeTab="miami"
+              onSelect={onSelect}
+            />
+          ))}
         </div>
       ) : null}
 
@@ -406,7 +246,7 @@ export function StepBackground({
         </div>
       ) : null}
 
-      {activeTab === "miami" && neighborhoodGroups.length === 0 ? (
+      {activeTab === "miami" && filteredNeighborhoods.length === 0 ? (
         <p className="text-sm text-foreground">{emptyMessage}</p>
       ) : null}
       {activeTab === "neighborhoods" && filteredSpots.length === 0 ? (
