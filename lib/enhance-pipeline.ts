@@ -212,7 +212,7 @@ export async function chargeCompletedEnhance(params: {
 
 async function resolveFalImageUrl(imageUrl: string): Promise<string> {
   configureFalServer();
-  if (imageUrl.includes("fal.media")) return imageUrl;
+  if (/^https?:\/\//i.test(imageUrl)) return imageUrl;
   const res = await fetch(imageUrl, {
     headers: { "User-Agent": "Shoturo/1.0" },
     signal: AbortSignal.timeout(15000),
