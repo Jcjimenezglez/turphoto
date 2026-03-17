@@ -1,5 +1,6 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { fal } from "@fal-ai/client";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
 // Allow larger uploads for images
@@ -7,25 +8,15 @@ export const maxDuration = 60;
 
 const IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "webp", "avif"]);
 
-async function fileToBlob(file: File): Promise<Blob> {
-  const buf = await file.arrayBuffer();
-  return new Blob([buf], { type: file.type || "image/jpeg" });
+function sanitizeName(value: string) {
+  return value.replace(/[^a-zA-Z0-9._-]+/g, "-");
 }
 
 export async function POST(req: Request) {
   try {
     const access = await requireToolApiAccess();
     if (access instanceof NextResponse) return access;
-    void access;
-
-    const falKey = process.env.FAL_KEY;
-    if (!falKey) {
-      return NextResponse.json(
-        { error: "FAL_KEY not set. Add it to your environment." },
-        { status: 500 }
-      );
-    }
-    fal.config({ credentials: falKey });
+    const supabase = createAdminClient();
 
     const formData = await req.formData();
     const files = formData.getAll("files") as File[];
@@ -45,9 +36,26 @@ export async function POST(req: Request) {
       const isImage = f.type.startsWith("image/") || IMAGE_EXTS.has(ext);
       if (!isImage) continue;
 
-      const blob = await fileToBlob(f);
-      const url = await fal.storage.upload(blob);
-      paths.push(url);
+      const fileExt = IMAGE_EXTS.has(ext) ? ext : "jpg";
+      const objectPath =
+        `${access.userId}/${new Date().toISOString().slice(0, 10)}/${randomUUID()}-${sanitizeName(f.name || "photo")}.${fileExt}`;
+      const arrayBuffer = await f.arrayBuffer();
+      const { error } = await supabase.storage
+        .from("photos")
+        .upload(objectPath, arrayBuffer, {
+          contentType: f.type || `image/${fileExt === "jpg" ? "jpeg" : fileExt}`,
+          upsert: false,
+        });
+
+      if (error) {
+        throw new Error(error.message || "Upload failed");
+      }
+
+      const { data } = supabase.storage.from("photos").getPublicUrl(objectPath);
+      if (!data?.publicUrl) {
+        throw new Error("Upload succeeded but no public URL was returned");
+      }
+      paths.push(data.publicUrl);
     }
 
     if (!paths.length) {

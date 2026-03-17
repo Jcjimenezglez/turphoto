@@ -4,7 +4,6 @@ import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
-import { fal } from "@fal-ai/client";
 
 async function uploadFilesViaApi(files: File[]): Promise<string[]> {
   const formData = new FormData();
@@ -182,10 +181,6 @@ function OutOfPhotosNotice({ remainingPhotos }: { remainingPhotos: number }) {
     </div>
   );
 }
-
-fal.config({
-  proxyUrl: "/api/fal/proxy",
-});
 
 import {
   getLightingDisplayLabel,

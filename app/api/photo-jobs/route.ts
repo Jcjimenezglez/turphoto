@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { fal } from "@fal-ai/client";
+import { configureFalServer } from "@/lib/fal-server";
 import { requireToolApiAccess } from "@/lib/tool-access";
 import {
   cancelPhotoJobsForSet,
@@ -69,6 +70,7 @@ export async function POST(req: Request) {
     }
 
     if (body.action === "cancel") {
+      configureFalServer();
       logPhotoJobsApiEvent("cancel_requested", {
         photoSetId,
         userId: access.userId,

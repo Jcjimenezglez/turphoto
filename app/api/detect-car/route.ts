@@ -5,6 +5,7 @@ import {
   type PhotoAnalysis,
 } from "@/lib/photo-analysis";
 import { imageUrlToJpegDataUrl } from "@/lib/vision-utils";
+import { configureFalServer } from "@/lib/fal-server";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
 const VISION_MODEL = "google/gemini-2.5-flash";
@@ -47,6 +48,7 @@ function extractJson(output: string) {
 }
 
 async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
+  configureFalServer();
   const imageDataUrl = await imageUrlToJpegDataUrl(imageUrl);
   const result = await fal.subscribe("openrouter/router/vision", {
     input: {
@@ -77,6 +79,7 @@ export async function POST(req: Request) {
         { status: 500 }
       );
     }
+    configureFalServer();
 
     const { imageUrl, imageUrls } = (await req.json()) as {
       imageUrl?: string;

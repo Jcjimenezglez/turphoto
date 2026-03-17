@@ -19,6 +19,7 @@ import {
   type OutputQualityAssessment,
 } from "@/lib/output-qa";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { configureFalServer } from "@/lib/fal-server";
 
 export type EnhanceModelId = "fal-ai/nano-banana-2/edit" | "fal-ai/flux-2-pro/edit";
 
@@ -210,6 +211,7 @@ export async function chargeCompletedEnhance(params: {
 }
 
 async function resolveFalImageUrl(imageUrl: string): Promise<string> {
+  configureFalServer();
   if (imageUrl.includes("fal.media")) return imageUrl;
   const res = await fetch(imageUrl, {
     headers: { "User-Agent": "Shoturo/1.0" },
@@ -240,6 +242,7 @@ function buildEnhanceModelInput(falImageUrl: string, prompt: string) {
 }
 
 export async function submitEnhanceJob(params: SubmitEnhanceParams) {
+  configureFalServer();
   const parsedAnalysis = params.analysis ? normalizePhotoAnalysis(params.analysis) : null;
   const parsedCanonicalAnalysis = params.canonicalAnalysis
     ? normalizePhotoAnalysis(params.canonicalAnalysis)
@@ -283,6 +286,7 @@ export async function getEnhanceJobStatus(params: {
   requestId: string;
   userId: string;
 }): Promise<EnhanceStatusResult> {
+  configureFalServer();
   let status;
   try {
     status = await withTimeout(

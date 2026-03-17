@@ -7,6 +7,7 @@ import {
   getGenericEnhanceError,
   submitEnhanceJob,
 } from "@/lib/enhance-pipeline";
+import { configureFalServer } from "@/lib/fal-server";
 import { type InputPhotoMeta } from "@/lib/photo-analysis";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
@@ -23,6 +24,7 @@ export async function POST(req: Request) {
         { status: 500 }
       );
     }
+    configureFalServer();
 
     const {
       action,

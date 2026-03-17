@@ -1,4 +1,5 @@
 import { fal } from "@fal-ai/client";
+import { configureFalServer } from "@/lib/fal-server";
 import {
   getSafeCarLabel,
   getQualityLabel,
@@ -428,6 +429,7 @@ export async function runPhotoQa(options: {
   sceneAnchor?: SceneAnchor | null;
 }) {
   try {
+    configureFalServer();
     const mergedAnalysis = mergePhotoWithCanonicalAnalysis(options.analysis, options.canonicalAnalysis);
     const policy = getTeslaEditPolicy(mergedAnalysis);
     const originalDataUrl = await imageUrlToJpegDataUrl(options.originalUrl);
