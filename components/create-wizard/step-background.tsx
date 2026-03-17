@@ -9,12 +9,11 @@ import {
   type LocationSelectionMeta,
 } from "@/lib/location-catalog";
 
-type PickerTab = "miami" | "neighborhoods" | "spots";
+type PickerTab = "miami" | "neighborhoods";
 
 const TABS: { id: PickerTab; label: string }[] = [
   { id: "miami", label: "Miami" },
   { id: "neighborhoods", label: "Neighborhoods" },
-  { id: "spots", label: "Spots" },
 ];
 
 function getSearchText(option: LocationPickerOption) {
@@ -312,7 +311,7 @@ export function StepBackground({
   };
 
   const emptyMessage =
-    activeTab === "spots"
+    activeTab === "neighborhoods"
       ? "No spots match your search."
       : "No neighborhoods match your search.";
 
@@ -394,7 +393,7 @@ export function StepBackground({
 
       {activeTab === "neighborhoods" ? (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {filteredNeighborhoods.map((option) => (
+          {filteredSpots.map((option) => (
             <LocationButton
               key={option.id}
               option={option}
@@ -407,28 +406,10 @@ export function StepBackground({
         </div>
       ) : null}
 
-      {activeTab === "spots" ? (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {filteredSpots.map((option) => (
-            <LocationButton
-              key={option.id}
-              option={option}
-              selected={selected}
-              query={query}
-              activeTab="spots"
-              onSelect={onSelect}
-            />
-          ))}
-        </div>
-      ) : null}
-
       {activeTab === "miami" && neighborhoodGroups.length === 0 ? (
         <p className="text-sm text-foreground">{emptyMessage}</p>
       ) : null}
-      {activeTab === "neighborhoods" && filteredNeighborhoods.length === 0 ? (
-        <p className="text-sm text-foreground">{emptyMessage}</p>
-      ) : null}
-      {activeTab === "spots" && filteredSpots.length === 0 ? (
+      {activeTab === "neighborhoods" && filteredSpots.length === 0 ? (
         <p className="text-sm text-foreground">{emptyMessage}</p>
       ) : null}
     </div>

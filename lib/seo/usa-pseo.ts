@@ -143,26 +143,22 @@ const CITY_CONFIG = {
       "Start at the Miami hub, then drill down into neighborhoods like Coconut Grove, Brickell, Wynwood, Miami Beach, and Key Biscayne to pick the right backdrop for your listing.",
     primaryKeyword: "professional car photos miami",
     featuredNeighborhoodSlugs: [
-      "bay-heights",
-      "brickell-business-district",
-      "brickell-residential-district",
+      "wynwood",
+      "brickell",
+      "coconut-grove",
       "design-district",
-      "edgewater",
-      "roads",
-      "shenandoah-south",
-      "south-grove",
+      "little-havana",
+      "downtown-miami",
       "virginia-key",
-      "west-brickell",
-      "bayfront",
-      "wynwood-industrial-district",
+      "edgewater",
     ],
     featuredSpotIds: [
-      "south_beach_ocean_drive",
-      "wynwood_mural",
-      "key_biscayne_lighthouse",
+      "wynwood_wynwood_walls",
+      "brickell_brickell_city_centre",
       "coconut_grove_cocowalk",
-      "coconut_grove_peacock_park",
-      "design_district_palm_court",
+      "little_havana_calle_ocho_sw_8th_street",
+      "downtown_miami_bayside_marketplace",
+      "design_district_museum_garage_parkitecture",
     ],
   },
 } as const;
@@ -252,11 +248,11 @@ const LIGHTING_PAGE_CONFIG: Record<UsaLightingSlug, Omit<UsaLightingPage, "recom
 };
 
 const LIGHTING_PAGE_RECOMMENDATIONS: Record<UsaLightingSlug, string[]> = {
-  day: ["rickenbacker", "key_biscayne", "brickell", "design_district", "museum_park"],
-  sunrise: ["key_biscayne", "virginia_key", "old_cutler", "south_beach_beachfront", "coconut_grove_peacock_park"],
-  sunset: ["miami_beach", "wynwood_mural", "venetian", "coconut_grove_cocowalk", "macarthur"],
-  cloudy: ["design_district", "downtown_miami", "old_cutler", "macarthur_skyline", "brickell_skyline"],
-  indoor: ["brickell", "design_district", "south_beach", "wynwood", "miami_beach"],
+  day: ["watson_island_macarthur_causeway_bridge_view", "brickell", "design_district", "downtown_miami_bayside_marketplace"],
+  sunrise: ["virginia_key", "coconut_grove_peacock_park", "seaport_port_miami_macarthur_causeway"],
+  sunset: ["wynwood_wynwood_walls", "coconut_grove_cocowalk", "downtown_miami_bayside_marketplace"],
+  cloudy: ["design_district", "downtown_miami", "brickell_brickell_avenue_skyline"],
+  indoor: ["brickell", "design_district", "wynwood", "downtown_miami"],
 };
 
 const EVERGREEN_PAGES: UsaEvergreenPage[] = [

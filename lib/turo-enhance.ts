@@ -72,7 +72,7 @@ export function pickBestLocation(analysis?: Partial<PhotoAnalysis> | null): stri
   const seed = buildLocationSeed(analysis);
 
   if (analysis.motionState === "moving" || analysis.motionState === "rolling_shot") {
-    return pickStableOption(LOCATION_GROUPS.bridge, seed, "rickenbacker");
+    return pickStableOption(LOCATION_GROUPS.bridge, seed, "watson_island_macarthur_causeway_bridge_view");
   }
 
   if (
@@ -93,7 +93,7 @@ export function pickBestLocation(analysis?: Partial<PhotoAnalysis> | null): stri
   }
 
   if (/tree|banyan|green|park|nature|foliage/i.test(cues)) {
-    return pickStableOption(LOCATION_GROUPS.nature, seed, "old_cutler");
+    return pickStableOption(LOCATION_GROUPS.nature, seed, "coral_way_coral_way_tree_canopy");
   }
 
   if (
@@ -105,14 +105,14 @@ export function pickBestLocation(analysis?: Partial<PhotoAnalysis> | null): stri
     return pickStableOption(
       [...LOCATION_GROUPS.ocean, ...LOCATION_GROUPS.urban, ...LOCATION_GROUPS.bridge],
       seed,
-      "south_beach"
+      "downtown_miami_bayside_marketplace"
     );
   }
 
   return pickStableOption(
     [...LOCATION_GROUPS.ocean, ...LOCATION_GROUPS.urban, ...LOCATION_GROUPS.nature],
     seed,
-    "south_beach"
+    "wynwood_wynwood_walls"
   );
 }
 
