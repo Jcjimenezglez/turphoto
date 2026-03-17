@@ -963,10 +963,10 @@ export function CarPhotoUpload({
     [detectingCar, resolvePhotoAnalysis]
   );
 
-  const getSinglePhotoPendingAnalysisReason = useCallback(
+  const getPendingAnalysisReason = useCallback(
     (items: UploadedPhoto[]) => {
-      if (items.length !== 1) return null;
-      return detectingCar ? "Analyzing your photo..." : null;
+      if (!detectingCar || items.length === 0) return null;
+      return items.length === 1 ? "Analyzing your photo..." : "Analyzing your photos...";
     },
     [detectingCar]
   );
@@ -1488,12 +1488,15 @@ export function CarPhotoUpload({
   const hasAnyEnhanced = photos.some((p) => p.enhanced);
   const remainingToProcess = getPhotosToProcess(photos).length;
   const allDone = photos.length > 0 && remainingToProcess === 0;
-  const singlePhotoPendingAnalysisReason = getSinglePhotoPendingAnalysisReason(photos);
+  const pendingAnalysisReason = getPendingAnalysisReason(photos);
   const generationDisabledReason = !canGenerate
     ? "You are out of photos. Add more to continue."
-    : singlePhotoPendingAnalysisReason;
+    : pendingAnalysisReason;
   const generationDisabledReasonDisplay =
-    generationDisabledReason === "Analyzing your photo..." ? "" : generationDisabledReason;
+    generationDisabledReason === "Analyzing your photo..." ||
+    generationDisabledReason === "Analyzing your photos..."
+      ? ""
+      : generationDisabledReason;
   const getEffectiveSessionScene = useCallback(() => {
     if (resolvedSessionSceneState?.background && resolvedSessionSceneState?.lighting) {
       return resolvedSessionSceneState;
@@ -2680,7 +2683,7 @@ export function CarPhotoUpload({
                                 <Loader2 className="h-8 w-8 animate-spin text-white" />
                               </div>
                             )}
-                            {i === 0 && detectingCar && !photo.uploading && !photo.pending && (
+                            {detectingCar && !photo.uploading && !photo.pending && (
                               <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                                 <span className="text-white text-center text-sm font-medium">Analyzing your photos...</span>
                               </div>
@@ -2928,7 +2931,7 @@ export function CarPhotoUpload({
                           <Loader2 className="h-8 w-8 animate-spin text-white" />
                         </div>
                       )}
-                      {i === 0 && detectingCar && !photo.uploading && !photo.pending && (
+                      {detectingCar && !photo.uploading && !photo.pending && (
                         <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                           <span className="text-white text-center text-sm font-medium">Analyzing your photos...</span>
                         </div>
