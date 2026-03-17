@@ -7,7 +7,14 @@ import {
   submitEnhanceJob,
   validateEnhancedPhoto,
 } from "@/lib/enhance-pipeline";
-import type { InputPhotoMeta } from "@/lib/photo-analysis";
+import {
+  getLearningFeedbackSummary,
+  normalizePhotoAnalysis,
+  normalizePhotoQa,
+  type InputPhotoMeta,
+} from "@/lib/photo-analysis";
+import { buildRetryInstructions, getFinalQaBlockReason } from "@/lib/output-qa";
+import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
 
 export type PhotoJobStatus =
   | "queued"
@@ -187,6 +194,32 @@ async function syncPhotoSetFromJobs(photoSetId: string, userId: string) {
           : job.status === "failed" || job.status === "cancelled"
             ? "error"
             : "processing",
+      ...(function () {
+        const normalizedAnalysis = job.analysis ? normalizePhotoAnalysis(job.analysis) : null;
+        const normalizedQa = job.qa ? normalizePhotoQa(job.qa) : null;
+        const feedbackSummary = getLearningFeedbackSummary({
+          analysis: normalizedAnalysis,
+          qa: normalizedQa,
+        });
+        return {
+          feedback_summary: feedbackSummary,
+          cue_tuning_hints: getTeslaCueTuningHints({
+            modelFamily: normalizedAnalysis?.model,
+            feedbackCodes: feedbackSummary.topCodes,
+          }),
+          retry_instructions:
+            normalizedAnalysis && normalizedQa
+              ? buildRetryInstructions({
+                  analysis: normalizedAnalysis,
+                  qa: normalizedQa,
+                  finalQaBlockReason: getFinalQaBlockReason({
+                    qa: normalizedQa,
+                    analysis: normalizedAnalysis,
+                  }),
+                })
+              : existingEntry.retry_instructions ?? [],
+        };
+      })(),
     };
 
     if (job.enhanced_url) {
@@ -200,6 +233,14 @@ async function syncPhotoSetFromJobs(photoSetId: string, userId: string) {
         ...(job.lighting ? { lighting: job.lighting } : {}),
       };
     }
+
+    nextEntry.set_context = {
+      ...(isPlainObject(existingEntry.set_context) ? existingEntry.set_context : {}),
+      canonical_feedback: getLearningFeedbackSummary({
+        analysis: job.canonical_analysis ? normalizePhotoAnalysis(job.canonical_analysis) : null,
+        qa: null,
+      }),
+    };
 
     return nextEntry;
   });
@@ -381,6 +422,7 @@ async function advanceJob(job: PhotoJobRow) {
         requestId: job.request_id,
         betterThanInput: validation.betterThanInput,
         error: validation.accepted ? null : validation.error,
+        feedbackCodes: validation.feedbackSummary.topCodes,
       });
       return;
     }

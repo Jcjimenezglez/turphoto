@@ -80,6 +80,7 @@ import {
   deriveInputQualityAssessment,
   formatTeslaModel,
   getCanonicalBatchAnalysis,
+  getLearningFeedbackSummary,
   getSafeCarLabel,
   type InputQualityAssessment,
   getPrimaryPhotoAnalysis,
@@ -94,6 +95,7 @@ import {
 } from "@/lib/photo-analysis";
 import { pickBestLighting, pickBestLocation } from "@/lib/turo-enhance";
 import { getTuroExportShotName } from "@/lib/turo-shots";
+import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
 import type { EditPolicy } from "@/lib/brand-policies";
 import type { OutputQualityAssessment } from "@/lib/output-qa";
 import { useAddPhotos } from "@/contexts/add-photos-context";
@@ -268,6 +270,7 @@ type UploadedPhoto = {
   manualIdentity?: {
     make: string;
     model: VehicleModel;
+    year?: number | null;
   };
 };
 
@@ -275,6 +278,8 @@ type ManualIdentityPromptState = {
   photoUrl: string;
   make: string;
   model: VehicleModel;
+  year: string;
+  reason?: string | null;
 };
 
 type ResolvedSessionScene = {
@@ -302,9 +307,18 @@ type PersistedPhotoEntry = {
   fal_status?: string | null;
   error?: string | null;
   status?: string | null;
+  manual_identity?: {
+    make?: string | null;
+    model?: string | null;
+    year?: number | null;
+  } | null;
+  feedback_summary?: unknown;
+  cue_tuning_hints?: string[] | null;
+  retry_instructions?: string[] | null;
   set_context?: {
     scene_anchor?: unknown;
     resolved_scene?: Partial<ResolvedSessionScene> | null;
+    canonical_feedback?: unknown;
   } | null;
 };
 
@@ -475,6 +489,31 @@ function buildManualCarLabel(
     color ?? null,
   ].filter(Boolean);
   return parts.length ? parts.join(" ") : null;
+}
+
+function parseManualYear(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const numeric = Number(trimmed);
+  if (!Number.isFinite(numeric)) return null;
+  const year = Math.round(numeric);
+  return year >= 2000 && year <= 2100 ? year : null;
+}
+
+function getIdentityConfirmationReason(analysis?: PhotoAnalysis | null) {
+  if (!analysis) return null;
+  if (isUnknownMake(analysis.make) && isUnknownModel(analysis.model)) {
+    return "We couldn't recognize this car confidently. Confirm the make, model, and year so we edit the right vehicle.";
+  }
+
+  if (analysis.resolvedIdentity?.needsUserConfirmation) {
+    const modelLabel = formatTeslaModel(analysis.model) ?? analysis.model;
+    const range = analysis.resolvedIdentity.yearRange;
+    const rangeText = range ? ` (${range[0]}-${range[1]})` : "";
+    return `We detected ${modelLabel}${rangeText}, but the year or generation confidence is low. Confirm it before editing.`;
+  }
+
+  return null;
 }
 
 function getUserFacingGenerationError(error: unknown, fallback?: string) {
@@ -713,6 +752,14 @@ export function CarPhotoUpload({
             falRequestId: entry?.fal_request_id ?? undefined,
             falStatus,
             error: entry?.error ?? undefined,
+            manualIdentity:
+              entry?.manual_identity?.make && entry?.manual_identity?.model
+                ? {
+                    make: entry.manual_identity.make,
+                    model: entry.manual_identity.model as VehicleModel,
+                    year: entry.manual_identity.year ?? null,
+                  }
+                : undefined,
           };
         });
 
@@ -883,6 +930,7 @@ export function CarPhotoUpload({
 
       const make = manualIdentity.make.trim() || merged.make;
       const model = manualIdentity.model;
+      const yearGuess = manualIdentity.year ?? merged.yearGuess;
 
       return {
         ...merged,
@@ -895,7 +943,18 @@ export function CarPhotoUpload({
         make,
         model,
         modelLabel: formatTeslaModel(model) ?? merged.modelLabel,
-        carLabel: buildManualCarLabel(make, model, merged.yearGuess, merged.color) ?? merged.carLabel,
+        yearGuess,
+        carLabel: buildManualCarLabel(make, model, yearGuess, merged.color) ?? merged.carLabel,
+        resolvedIdentity: merged.resolvedIdentity
+          ? {
+              ...merged.resolvedIdentity,
+              brand: make,
+              modelFamily: model,
+              exactYear: yearGuess,
+              needsUserConfirmation: false,
+              resolutionMode: yearGuess ? "user_confirmed" : merged.resolvedIdentity.resolutionMode,
+            }
+          : merged.resolvedIdentity,
       };
     },
     [canonicalBatchAnalysis]
@@ -993,6 +1052,12 @@ export function CarPhotoUpload({
         model:
           existingManual?.model ??
           (!isUnknownModel(analysis?.model) ? analysis!.model : "unknown"),
+        year:
+          existingManual?.year?.toString() ??
+          analysis?.resolvedIdentity?.exactYear?.toString() ??
+          analysis?.yearGuess?.toString() ??
+          "",
+        reason: getIdentityConfirmationReason(analysis),
       });
     },
     []
@@ -1007,7 +1072,8 @@ export function CarPhotoUpload({
       const analysis = resolvePhotoAnalysis(photo);
       const makeUnknown = isUnknownMake(analysis?.make);
       const modelUnknown = isUnknownModel(analysis?.model);
-      return makeUnknown && modelUnknown ? photo : null;
+      const needsConfirmation = Boolean(analysis?.resolvedIdentity?.needsUserConfirmation);
+      return makeUnknown && modelUnknown || needsConfirmation ? photo : null;
     },
     [detectingCar, resolvePhotoAnalysis]
   );
@@ -1032,6 +1098,10 @@ export function CarPhotoUpload({
       setManualIdentityError("Enter the car model.");
       return;
     }
+    if (manualIdentityPrompt.year.trim() && !parseManualYear(manualIdentityPrompt.year)) {
+      setManualIdentityError("Enter a valid year.");
+      return;
+    }
 
     const photoIndex = photosRef.current.findIndex((photo) => photo.url === manualIdentityPrompt.photoUrl);
     if (photoIndex === -1) {
@@ -1047,6 +1117,7 @@ export function CarPhotoUpload({
             manualIdentity: {
               make,
               model: manualIdentityPrompt.model,
+              year: parseManualYear(manualIdentityPrompt.year),
             },
           }
         : photo
@@ -1293,7 +1364,10 @@ export function CarPhotoUpload({
                     warnings: photo.warnings,
                   }),
                 }));
-                if (isUnknownMake(analysis.make) && isUnknownModel(analysis.model)) {
+                if (
+                  (isUnknownMake(analysis.make) && isUnknownModel(analysis.model)) ||
+                  analysis.resolvedIdentity?.needsUserConfirmation
+                ) {
                   queueMicrotask(() => openManualIdentityPrompt(photo.url, analysis));
                 }
               }
@@ -1344,6 +1418,20 @@ export function CarPhotoUpload({
   const buildPhotosJson = useCallback(
     (items: UploadedPhoto[]) =>
       items.map((photo) => ({
+        ...(function () {
+          const resolvedAnalysis = resolvePhotoAnalysis(photo);
+          const feedbackSummary = getLearningFeedbackSummary({
+            analysis: resolvedAnalysis,
+            qa: photo.qa ?? null,
+          });
+          return {
+            feedback_summary: feedbackSummary,
+            cue_tuning_hints: getTeslaCueTuningHints({
+              modelFamily: resolvedAnalysis?.model,
+              feedbackCodes: feedbackSummary.topCodes,
+            }),
+          };
+        })(),
         input_quality: deriveInputQualityAssessment(resolvePhotoAnalysis(photo), {
           width: photo.width,
           height: photo.height,
@@ -1364,6 +1452,8 @@ export function CarPhotoUpload({
         better_than_input: photo.betterThanInput ?? null,
         error: photo.error ?? null,
         status: derivePhotoStatus(photo),
+        manual_identity: photo.manualIdentity ?? null,
+        retry_instructions: null,
         inputs: {
           background: resolveBackgroundForPhoto(photo),
           lighting: resolveLightingForPhoto(photo),
@@ -1372,6 +1462,10 @@ export function CarPhotoUpload({
           canonical_analysis: canonicalBatchAnalysis,
           scene_anchor: sceneAnchorRef.current,
           resolved_scene: resolvedSessionSceneRef.current,
+          canonical_feedback: getLearningFeedbackSummary({
+            analysis: canonicalBatchAnalysis,
+            qa: null,
+          }),
         },
       })),
     [canonicalBatchAnalysis, derivePhotoStatus, resolveBackgroundForPhoto, resolveLightingForPhoto, resolvePhotoAnalysis]
@@ -1966,7 +2060,11 @@ export function CarPhotoUpload({
                   );
                   if (toAddFiltered.length === 1) {
                     const analysis = analyses[0];
-                    if (analysis && (isUnknownMake(analysis.make) && isUnknownModel(analysis.model))) {
+                    if (
+                      analysis &&
+                      ((isUnknownMake(analysis.make) && isUnknownModel(analysis.model)) ||
+                        analysis.resolvedIdentity?.needsUserConfirmation)
+                    ) {
                       queueMicrotask(() => openManualIdentityPrompt(toAddFiltered[0]!.url, analysis));
                     }
                   }
@@ -3294,9 +3392,10 @@ export function CarPhotoUpload({
       >
         <DialogContent className="w-[calc(100vw-2rem)] max-w-md" showCloseButton={false}>
           <DialogHeader>
-            <DialogTitle>Confirm car make and model</DialogTitle>
+            <DialogTitle>Confirm car identity</DialogTitle>
             <DialogDescription>
-              We couldn&apos;t recognize this car confidently. Tell us the make and model so we can edit the right vehicle.
+              {manualIdentityPrompt?.reason ??
+                "We couldn't recognize this car confidently. Tell us the make, model, and year so we can edit the right vehicle."}
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-3">
@@ -3340,6 +3439,28 @@ export function CarPhotoUpload({
                   );
                 }}
                 placeholder="M4 Competition"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-medium text-foreground" htmlFor="manual-car-year">
+                Year
+              </label>
+              <Input
+                id="manual-car-year"
+                inputMode="numeric"
+                value={manualIdentityPrompt?.year ?? ""}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setManualIdentityPrompt((current) =>
+                    current
+                      ? {
+                          ...current,
+                          year: value,
+                        }
+                      : current
+                  );
+                }}
+                placeholder="2025"
               />
             </div>
             {manualIdentityError ? (

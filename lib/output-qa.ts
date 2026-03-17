@@ -30,6 +30,18 @@ export function getFinalQaBlockReason(options: {
 }) {
   const { qa, analysis } = options;
   if (qa.artifactFlags.includes("qa_skipped_timeout_guard")) return null;
+  if (qa.hardBlockReasons.includes("generation_mismatch")) {
+    return "Final QA guard rejected the edit because a generation-sensitive part drifted toward the wrong year or refresh family.";
+  }
+  if (
+    qa.hardBlockReasons.some((reason) =>
+      /frontHeadlights_mismatch|frontFascia_mismatch|rearCabin_mismatch|doorPanels_mismatch|wheels_mismatch/i.test(
+        reason
+      )
+    )
+  ) {
+    return "Final QA guard rejected the edit because a critical visible vehicle part no longer matches the uploaded car closely enough.";
+  }
   if (
     hasArtifactFlag(
       qa,
@@ -155,6 +167,179 @@ function hasVisibleBrandCue(analysis?: PhotoAnalysis | null) {
 
 function mergeReasons(...parts: Array<string | null | undefined>) {
   return parts.map((part) => part?.trim()).filter(Boolean).join(" ");
+}
+
+export function buildRetryInstructions(options: {
+  analysis?: PhotoAnalysis | null;
+  qa?: PhotoQa | null;
+  finalQaBlockReason?: string | null;
+}) {
+  const instructions: string[] = [];
+  const qa = options.qa;
+  const analysis = options.analysis;
+
+  if (!qa && !analysis) return instructions;
+
+  if (qa?.hardBlockReasons.includes("generation_mismatch")) {
+    instructions.push(
+      "Preserve the detected vehicle generation exactly. Do not drift into another year family, refresh, or pre-refresh design."
+    );
+  }
+
+  const partFixes: Array<[string, string]> = [
+    ["frontHeadlights", "Preserve the exact front headlight shape, width, taper, and generation-specific signature."],
+    ["frontFascia", "Preserve the exact front fascia contour, openings, white trim splits, and bumper surfacing."],
+    ["rearCabin", "Preserve the rear-cabin layout exactly, including rear screen presence versus vents-only layout."],
+    ["doorPanels", "Preserve the exact door-panel generation, geometry, trim lines, and handle-area shape."],
+    ["wheels", "Preserve the exact wheel design, wheel-cover style, finish, and visible proportions."],
+    ["tires", "Preserve the visible tire sidewall details, tire profile, and any readable tire specification cues."],
+    ["mirrorCaps", "Preserve the mirror-cap color, finish, and shape exactly as uploaded."],
+    ["windowTrim", "Preserve the exact window-trim finish and chrome-delete style."],
+    ["dashboard", "Preserve the dashboard layout and generation-specific screen/dashboard arrangement."],
+    ["seats", "Preserve the seat pattern, upholstery shape, and visible stitching/perforation cues."],
+    ["bodySurfacing", "Preserve the exact body surfacing, panel curvature, stance, and crease geometry."],
+  ];
+
+  for (const [part, instruction] of partFixes) {
+    if (
+      qa?.hardBlockReasons.includes(`${part}_mismatch`) ||
+      qa?.partFailures.some((failure) => failure.startsWith(`${part}:`))
+    ) {
+      instructions.push(instruction);
+    }
+  }
+
+  if (qa?.artifactFlags.some((flag) => /orientation_flip|left_right_flip|mirrored_vehicle|facing_direction_changed/i.test(flag))) {
+    instructions.push("Do not mirror, flip, or reverse the car. Keep the original left-right facing direction exactly.");
+  }
+
+  if (qa?.artifactFlags.some((flag) => /geometry|deform|warped|pose_drift|angle_drift/i.test(flag))) {
+    instructions.push(
+      "Lock the original camera angle, stance, proportions, and panel geometry. Do not widen, narrow, rotate, or reshape the vehicle."
+    );
+  }
+
+  if (qa?.artifactFlags.some((flag) => /shade_shift|lime_to_pear_shift|body_tone_warmed/i.test(flag))) {
+    instructions.push("Match the uploaded body shade exactly. Do not shift the paint tone warmer, duller, muddier, or toward another shade.");
+  }
+
+  if (qa?.artifactFlags.some((flag) => /reflection_became_graphic|reflection_became_text|reflection_removed|reflection_reduced_too_much/i.test(flag))) {
+    instructions.push(
+      "Treat bright patterns on paint and glass as reflections only. Do not turn them into graphics or text, and do not flatten or remove them excessively."
+    );
+  }
+
+  if (qa?.artifactFlags.some((flag) => /missing_badge|wrong_badge|missing_logo|wrong_logo|missing_emblem|wrong_emblem/i.test(flag))) {
+    instructions.push("Preserve all visible badges, logos, emblems, and wheel-center marks exactly in shape, position, and legibility.");
+  }
+
+  if (analysis?.resolvedIdentity?.yearRange && !analysis.resolvedIdentity.exactYear) {
+    instructions.push(
+      `Stay within the detected year range ${analysis.resolvedIdentity.yearRange[0]}-${analysis.resolvedIdentity.yearRange[1]} and avoid cues from outside that generation window.`
+    );
+  }
+
+  if (options.finalQaBlockReason) {
+    instructions.push(`Fix the specific QA block reason: ${options.finalQaBlockReason}`);
+  }
+
+  return Array.from(new Set(instructions)).slice(0, 8);
+}
+
+function getExpectedQaParts(analysis?: PhotoAnalysis | null) {
+  const parts = new Set<string>();
+  const observed = analysis?.observedFacts;
+  const resolved = analysis?.resolvedIdentity;
+
+  if (resolved?.generationCode) {
+    parts.add("generation");
+  }
+
+  const maybeAdd = (section: Record<string, { confidence: number }>, key: string, partName: string) => {
+    if ((section[key]?.confidence ?? 0) >= 0.72) parts.add(partName);
+  };
+
+  if (observed) {
+    maybeAdd(observed.exterior, "frontHeadlightShape", "frontHeadlights");
+    maybeAdd(observed.exterior, "frontFasciaContour", "frontFascia");
+    maybeAdd(observed.exterior, "taillightSignature", "taillights");
+    maybeAdd(observed.exterior, "mirrorCapColor", "mirrorCaps");
+    maybeAdd(observed.exterior, "mirrorCapFinish", "mirrorCaps");
+    maybeAdd(observed.exterior, "windowTrimFinish", "windowTrim");
+    maybeAdd(observed.exterior, "bodySurfacingProfile", "bodySurfacing");
+    maybeAdd(observed.wheelAndTire, "wheelDesign", "wheels");
+    maybeAdd(observed.wheelAndTire, "wheelCoverType", "wheels");
+    maybeAdd(observed.wheelAndTire, "tireBrandVisible", "tires");
+    maybeAdd(observed.wheelAndTire, "tireModelVisible", "tires");
+    maybeAdd(observed.interior, "dashboardLayout", "dashboard");
+    maybeAdd(observed.interior, "doorPanelGeneration", "doorPanels");
+    maybeAdd(observed.interior, "rearScreenPresent", "rearCabin");
+    maybeAdd(observed.interior, "rearVentsOnly", "rearCabin");
+    maybeAdd(observed.interior, "seatPattern", "seats");
+    maybeAdd(observed.interior, "consoleGeneration", "centerConsole");
+  }
+
+  return Array.from(parts);
+}
+
+function buildPartFailureMap(qa: PhotoQa) {
+  const failures = new Map<string, string[]>();
+  const push = (part: string, reason: string) => {
+    failures.set(part, [...(failures.get(part) ?? []), reason]);
+  };
+
+  for (const flag of qa.artifactFlags) {
+    if (/headlight|frontHeadlight|wrong angle.*front/i.test(flag)) push("frontHeadlights", flag);
+    if (/front_fascia|fascia|front_contrast_lost|white_front_panel_recolored|honeycomb_recolored/i.test(flag))
+      push("frontFascia", flag);
+    if (/rear_screen|rearScreen|rear_vents|rearCabin/i.test(flag)) push("rearCabin", flag);
+    if (/doorPanel|door_panel/i.test(flag)) push("doorPanels", flag);
+    if (/wheel|rim|wheel_cover/i.test(flag)) push("wheels", flag);
+    if (/tire|sidewall/i.test(flag)) push("tires", flag);
+    if (/mirror_cap|mirror/i.test(flag)) push("mirrorCaps", flag);
+    if (/window_trim|chrome_delete|trim/i.test(flag)) push("windowTrim", flag);
+    if (/dashboard/i.test(flag)) push("dashboard", flag);
+    if (/seat|upholstery/i.test(flag)) push("seats", flag);
+    if (/geometry|proportion|stance|bodySurfacing|warp/i.test(flag)) push("bodySurfacing", flag);
+    if (/generation|pre_refresh|refresh|highland/i.test(flag)) push("generation", flag);
+    if (/badge|logo|emblem/i.test(flag)) push("badges", flag);
+  }
+
+  return failures;
+}
+
+function withHeuristicPartFeedback(qa: PhotoQa, analysis?: PhotoAnalysis | null): PhotoQa {
+  const expectedParts = getExpectedQaParts(analysis);
+  const failureMap = buildPartFailureMap(qa);
+  const partScores = { ...qa.partScores };
+  const partFailures = [...qa.partFailures];
+  const hardBlockReasons = [...qa.hardBlockReasons];
+
+  for (const part of expectedParts) {
+    if (partScores[part] !== undefined) continue;
+    const failures = failureMap.get(part) ?? [];
+    if (failures.length) {
+      partScores[part] = part === "generation" ? 0.75 : 0.82;
+      partFailures.push(...failures.map((failure) => `${part}:${failure}`));
+    } else {
+      partScores[part] = null;
+    }
+  }
+
+  const criticalParts = ["frontHeadlights", "frontFascia", "rearCabin", "doorPanels", "wheels", "generation"];
+  for (const part of criticalParts) {
+    const score = partScores[part];
+    if (score !== null && score !== undefined && score < (part === "generation" ? 0.95 : 0.92)) {
+      hardBlockReasons.push(`${part}_mismatch`);
+    }
+  }
+
+  return {
+    ...qa,
+    partScores,
+    partFailures: Array.from(new Set(partFailures)).slice(0, 12),
+    hardBlockReasons: Array.from(new Set(hardBlockReasons)).slice(0, 8),
+  };
 }
 
 function enforceVehicleFirstQa(qa: PhotoQa, analysis?: PhotoAnalysis | null) {
@@ -428,9 +613,9 @@ export async function runPhotoQa(options: {
   lighting: string;
   sceneAnchor?: SceneAnchor | null;
 }) {
+  const mergedAnalysis = mergePhotoWithCanonicalAnalysis(options.analysis, options.canonicalAnalysis);
   try {
     configureFalServer();
-    const mergedAnalysis = mergePhotoWithCanonicalAnalysis(options.analysis, options.canonicalAnalysis);
     const policy = getTeslaEditPolicy(mergedAnalysis);
     const originalDataUrl = await imageUrlToJpegDataUrl(options.originalUrl);
     const enhancedDataUrl = await imageUrlToJpegDataUrl(options.enhancedUrl);
@@ -467,7 +652,7 @@ export async function runPhotoQa(options: {
       input: {
         image_urls: imageUrls,
         prompt:
-          `You are comparing images from the same car session. Image 1 is the original upload. Image 2 is the edited output.${anchorDataUrl ? " Image 3 is the first approved exterior output from the same batch and is the session scene anchor." : ""} Return JSON only with keys sameVehicleScore, sameModelScore, sameColorScore, sameCustomizationScore, customizationDiffs, backgroundMatchScore, lightingMatchScore, sceneConsistencyScore, artifactFlags, decision, reason. sameVehicleScore, sameModelScore, sameColorScore, sameCustomizationScore, backgroundMatchScore, lightingMatchScore, and sceneConsistencyScore must be decimal numbers from 0 to 1, not 1 to 10. customizationDiffs and artifactFlags must be arrays of short strings. The original vehicle should remain the same ${safeCarLabel}. Requested background: ${options.background}. Requested lighting: ${options.lighting}.${parsedSceneAnchor ? ` Session anchor background: ${parsedSceneAnchor.background}. Session anchor lighting: ${parsedSceneAnchor.lighting}.` : ""} Visible details to preserve: ${preserveSummary || "none listed"}. Structured cues to preserve: ${structuredSummary || "none listed"}. Be strict about preserving the entire visual identity of the vehicle: color tone, paint or wrap finish, gloss or matte level, sheen, material response, body shape, panel geometry, left-right facing direction, lights, wheels, trim, badges, logos, emblems, accessories, tint, stance, motion state, crop, reflections, and any visible custom modifications. Vehicle preservation is more important than background quality. A beautiful background cannot make up for a changed car. Score lightingMatchScore based on whether the final image really looks like the requested lighting, including warmth versus coolness and the same color temperature, not just whether it is attractive.${options.lighting === "sunset" ? " Because the requested lighting is Sunset, reject outputs that read cool, blue-hour, night-like, or insufficiently sunlit." : ""}${anchorDataUrl ? " Score sceneConsistencyScore based on whether Image 2 matches the exact established session scene from Image 3: same location identity, same skyline side and building arrangement, same water-versus-pavement relationship, same foliage type and density, same horizon behavior, and the same overall warmth/coolness treatment. The framing can shift because the car angle changes, but it should still read as the same established location and lighting setup. Use scene_anchor_drift, location_identity_drift, location_changed, warmer_than_anchor, cooler_than_anchor, lighting_temperature_drift, or color_temperature_drift in artifactFlags when relevant." : " If no anchor image is provided, set sceneConsistencyScore to 1."} Pay special attention to two-tone front-end vehicles and high-contrast trim. If the original has a white upper front panel, white fascia, white lower bumper, white honeycomb grille, or a strong split between white and body color, that contrast must remain intact. Also compare the body shade precisely: if the original bright lime green becomes a duller olive, pear green, or muddy green, score sameColorScore low. Explicitly check whether the edited image changed the camera or view angle, flipped the vehicle left-right, changed which way the front points, altered the vehicle proportions or stance, widened or narrowed the body, warped panels or wheels, flattened or polished the original finish, changed the gloss or matte character, removed too much environmental reflection detail, warmed the body tone into bronze/copper/gold/champagne, made the finish look like stainless steel when the upload did not, changed the scene to a different location identity, shifted the result warmer or cooler than the anchor/session lighting, turned reflected light into text, decals, logos, or body graphics, recolored the white front panel or mesh, reduced the front contrast split, or removed/changed visible badges, logos, emblems, wheel-center marks, steering-wheel marks, trunk wordmarks, or seat embroidery. Treat bright geometric patterns on glossy paint or glass as reflections unless they are clearly real graphics in the original. Use artifact flags like pose_drift, angle_drift, orientation_flip, left_right_flip, mirrored_vehicle, facing_direction_changed, geometry_deformation, warped_panels, reflection_became_graphic, reflection_became_text, reflection_removed, reflection_reduced_too_much, gloss_changed, matte_changed, finish_changed, material_changed, paint_polished, paint_cleaned_up, vehicle_cleaned_up, body_tone_warmed, became_bronze, became_copper, became_gold, became_champagne, became_stainless, shade_shift, lime_to_pear_shift, white_front_panel_recolored, front_contrast_lost, honeycomb_recolored, scene_anchor_drift, location_identity_drift, location_changed, wrong_location, different_location, warmer_than_anchor, cooler_than_anchor, lighting_temperature_drift, color_temperature_drift, missing_badge, wrong_badge, missing_logo, wrong_logo, missing_emblem, wrong_emblem, badge_drift, logo_drift, emblem_drift, blurred_badge, blurred_logo when relevant. Use decision pass, pass_with_warning, retry, or fail. Fail if the car changed make/model, if geometry, orientation, or perspective drift is obvious, if the exact body shade changed materially, or if critical visible customizations or brand marks disappeared or were invented. Retry if the base vehicle is still right but important visual cues drifted, the white/front contrast split changed, reflected lighting was misinterpreted, finish/reflection character was cleaned up or flattened, the background edit is weak, the scene drifts from the anchor, the requested lighting is not met, the output shifts warmer/cooler than the rest of the session, or the output quality is borderline. Pass_with_warning only when minor details drift.`,
+          `You are comparing images from the same car session. Image 1 is the original upload. Image 2 is the edited output.${anchorDataUrl ? " Image 3 is the first approved exterior output from the same batch and is the session scene anchor." : ""} Return JSON only with keys sameVehicleScore, sameModelScore, sameColorScore, sameCustomizationScore, customizationDiffs, backgroundMatchScore, lightingMatchScore, sceneConsistencyScore, artifactFlags, partScores, partFailures, hardBlockReasons, decision, reason. sameVehicleScore, sameModelScore, sameColorScore, sameCustomizationScore, backgroundMatchScore, lightingMatchScore, and sceneConsistencyScore must be decimal numbers from 0 to 1, not 1 to 10. customizationDiffs, artifactFlags, partFailures, and hardBlockReasons must be arrays of short strings. partScores must be an object with part names as keys and decimal values from 0 to 1 or null when that part is not visible. The original vehicle should remain the same ${safeCarLabel}. Requested background: ${options.background}. Requested lighting: ${options.lighting}.${parsedSceneAnchor ? ` Session anchor background: ${parsedSceneAnchor.background}. Session anchor lighting: ${parsedSceneAnchor.lighting}.` : ""} Visible details to preserve: ${preserveSummary || "none listed"}. Structured cues to preserve: ${structuredSummary || "none listed"}. Be strict about preserving the entire visual identity of the vehicle: color tone, paint or wrap finish, gloss or matte level, sheen, material response, body shape, panel geometry, left-right facing direction, lights, wheels, trim, badges, logos, emblems, accessories, tint, stance, motion state, crop, reflections, and any visible custom modifications. Vehicle preservation is more important than background quality. A beautiful background cannot make up for a changed car. Score lightingMatchScore based on whether the final image really looks like the requested lighting, including warmth versus coolness and the same color temperature, not just whether it is attractive.${options.lighting === "sunset" ? " Because the requested lighting is Sunset, reject outputs that read cool, blue-hour, night-like, or insufficiently sunlit." : ""}${anchorDataUrl ? " Score sceneConsistencyScore based on whether Image 2 matches the exact established session scene from Image 3: same location identity, same skyline side and building arrangement, same water-versus-pavement relationship, same foliage type and density, same horizon behavior, and the same overall warmth/coolness treatment. The framing can shift because the car angle changes, but it should still read as the same established location and lighting setup. Use scene_anchor_drift, location_identity_drift, location_changed, warmer_than_anchor, cooler_than_anchor, lighting_temperature_drift, or color_temperature_drift in artifactFlags when relevant." : " If no anchor image is provided, set sceneConsistencyScore to 1."} Pay special attention to two-tone front-end vehicles and high-contrast trim. If the original has a white upper front panel, white fascia, white lower bumper, white honeycomb grille, or a strong split between white and body color, that contrast must remain intact. Also compare the body shade precisely: if the original bright lime green becomes a duller olive, pear green, or muddy green, score sameColorScore low. Explicitly check whether the edited image changed the camera or view angle, flipped the vehicle left-right, changed which way the front points, altered the vehicle proportions or stance, widened or narrowed the body, warped panels or wheels, flattened or polished the original finish, changed the gloss or matte character, removed too much environmental reflection detail, warmed the body tone into bronze/copper/gold/champagne, made the finish look like stainless steel when the upload did not, changed the scene to a different location identity, shifted the result warmer or cooler than the anchor/session lighting, turned reflected light into text, decals, logos, or body graphics, recolored the white front panel or mesh, reduced the front contrast split, or removed/changed visible badges, logos, emblems, wheel-center marks, steering-wheel marks, trunk wordmarks, or seat embroidery. When visible, also score key parts individually such as frontHeadlights, frontFascia, rearCabin, doorPanels, wheels, tires, mirrorCaps, windowTrim, dashboard, seats, bodySurfacing, and generation. Use hardBlockReasons when a generation-sensitive or critical part drifted. Treat bright geometric patterns on glossy paint or glass as reflections unless they are clearly real graphics in the original. Use artifact flags like pose_drift, angle_drift, orientation_flip, left_right_flip, mirrored_vehicle, facing_direction_changed, geometry_deformation, warped_panels, reflection_became_graphic, reflection_became_text, reflection_removed, reflection_reduced_too_much, gloss_changed, matte_changed, finish_changed, material_changed, paint_polished, paint_cleaned_up, vehicle_cleaned_up, body_tone_warmed, became_bronze, became_copper, became_gold, became_champagne, became_stainless, shade_shift, lime_to_pear_shift, white_front_panel_recolored, front_contrast_lost, honeycomb_recolored, scene_anchor_drift, location_identity_drift, location_changed, wrong_location, different_location, warmer_than_anchor, cooler_than_anchor, lighting_temperature_drift, color_temperature_drift, missing_badge, wrong_badge, missing_logo, wrong_logo, missing_emblem, wrong_emblem, badge_drift, logo_drift, emblem_drift, blurred_badge, blurred_logo, frontHeadlights_mismatch, frontFascia_mismatch, rearCabin_mismatch, doorPanels_mismatch, wheels_mismatch, tires_mismatch, mirrorCaps_mismatch, windowTrim_mismatch, dashboard_mismatch, seats_mismatch, bodySurfacing_mismatch, generation_mismatch when relevant. Use decision pass, pass_with_warning, retry, or fail. Fail if the car changed make/model, if geometry, orientation, or perspective drift is obvious, if the exact body shade changed materially, or if critical visible customizations or brand marks disappeared or were invented. Retry if the base vehicle is still right but important visual cues drifted, the white/front contrast split changed, reflected lighting was misinterpreted, finish/reflection character was cleaned up or flattened, the background edit is weak, the scene drifts from the anchor, the requested lighting is not met, the output shifts warmer/cooler than the rest of the session, or the output quality is borderline. Pass_with_warning only when minor details drift.`,
         system_prompt:
           `Reply with valid JSON only. Be strict about preserving the uploaded car and every visible distinguishing cue. The current edit policy is ${policy.mode} and strict QA is ${policy.requireStrictQa ? "enabled" : "disabled"}. If the background is excellent but the car drifted, score the vehicle low and choose retry or fail. If the requested lighting was not achieved, score lightingMatchScore low. If an anchor image is provided and the output looks like a different location identity, a different established batch scene, or noticeably warmer/cooler than the anchor, score sceneConsistencyScore low and include scene_anchor_drift, location_identity_drift, warmer_than_anchor, cooler_than_anchor, lighting_temperature_drift, or color_temperature_drift in artifactFlags. If the output changes the viewing angle, flips left-right orientation, changes which way the front points, changes stance or geometry, interprets reflected light as a permanent vehicle graphic, warms the body tone into bronze/copper/gold/champagne, makes the finish look stainless when the upload did not, changes or cleans up the original finish, reduces reflections too much, materially shifts the paint shade, recolors white front trim/panels/mesh, or changes/removes visible badges, logos, or emblems, choose retry or fail and include the artifact in artifactFlags. All numeric scores must be decimals from 0 to 1.`,
         model: VISION_MODEL,
@@ -477,9 +662,12 @@ export async function runPhotoQa(options: {
     });
 
     const output = (result.data as { output?: string })?.output ?? "{}";
-    return enforceVehicleFirstQa(normalizePhotoQa(extractJson(output)), mergedAnalysis);
+    return withHeuristicPartFeedback(
+      enforceVehicleFirstQa(normalizePhotoQa(extractJson(output)), mergedAnalysis),
+      mergedAnalysis
+    );
   } catch (err) {
-    return normalizePhotoQa({
+    return withHeuristicPartFeedback(normalizePhotoQa({
       sameVehicleScore: 1,
       sameModelScore: 1,
       sameColorScore: 1,
@@ -489,11 +677,14 @@ export async function runPhotoQa(options: {
       lightingMatchScore: 0.5,
       sceneConsistencyScore: 1,
       artifactFlags: ["qa_error"],
+      partScores: {},
+      partFailures: [],
+      hardBlockReasons: [],
       decision: "pass_with_warning",
       reason:
         err instanceof Error
           ? `QA unavailable after generation: ${err.message}`
           : "QA unavailable after generation",
-    });
+    }), mergedAnalysis);
   }
 }

@@ -81,6 +81,106 @@ export type CustomFeature = {
   confidence: number;
 };
 
+export type ResolutionMode =
+  | "exact_year"
+  | "year_range"
+  | "generation_only"
+  | "user_confirmed"
+  | "unknown";
+
+export type PreservePriority = "critical" | "high" | "medium" | "low";
+
+export type GenerationSensitivity = "critical" | "high" | "medium" | "low";
+
+export type PartObservationValue = string | number | boolean | null;
+
+export type PartObservation = {
+  value: PartObservationValue;
+  confidence: number;
+  visibility?: number | null;
+  evidenceSource?: string | null;
+  generationSensitivity?: GenerationSensitivity | null;
+  preservePriority?: PreservePriority | null;
+};
+
+export type VehicleAreaVisibility = {
+  front: number;
+  rear: number;
+  driverSide: number;
+  passengerSide: number;
+  dashboard: number;
+  rearCabin: number;
+  wheelFront: number;
+  wheelRear: number;
+};
+
+export type PartObservationSection = Record<string, PartObservation>;
+
+export type ObservedFacts = {
+  vehicleAreaVisibility: VehicleAreaVisibility;
+  exterior: PartObservationSection;
+  wheelAndTire: PartObservationSection;
+  interior: PartObservationSection;
+};
+
+export type IdentityCandidate = {
+  brand: string | null;
+  modelFamily: string | null;
+  generationCode: string | null;
+  exactYear: number | null;
+  yearRange: [number, number] | null;
+  trim: string | null;
+  score: number;
+  positiveEvidence: string[];
+  negativeEvidence: string[];
+};
+
+export type ResolvedIdentity = {
+  brand: string | null;
+  modelFamily: string | null;
+  generationCode: string | null;
+  exactYear: number | null;
+  yearRange: [number, number] | null;
+  trimCandidates: string[];
+  identityConfidence: number;
+  exactYearConfidence: number;
+  needsUserConfirmation: boolean;
+  resolutionMode: ResolutionMode;
+  why: string[];
+};
+
+export type SceneAndEditability = {
+  photoType: PhotoType;
+  viewAngle: ViewAngle;
+  shotType: ShotType;
+  facingDirection: FacingDirection;
+  motionState: MotionState;
+  cropState: CropState;
+  surfaceState: SurfaceState;
+  reflectionProfile: string | null;
+  issues: string[];
+  riskFlags: string[];
+  editabilityScore: number;
+};
+
+export type CueLibraryPartDefinition = {
+  requiredCues: string[];
+  optionalCues: string[];
+  negativeCues: string[];
+  photoWeights: Record<string, number>;
+};
+
+export type CueLibraryEntry = {
+  brand: string;
+  modelFamily: VehicleModel;
+  generationCode: string;
+  yearRange: [number, number];
+  trim: string | null;
+  parts: Record<string, CueLibraryPartDefinition>;
+  hardNegatives: string[];
+  generationLocks: string[];
+};
+
 export type PhotoAnalysis = {
   brandFamily: BrandFamily;
   make: string | null;
@@ -108,6 +208,10 @@ export type PhotoAnalysis = {
   customFeatures: CustomFeature[];
   customFeatureConfidence: number;
   carLabel: string | null;
+  observedFacts: ObservedFacts | null;
+  identityHypotheses: IdentityCandidate[];
+  resolvedIdentity: ResolvedIdentity | null;
+  sceneAndEditability: SceneAndEditability | null;
 };
 
 export type PhotoQa = {
@@ -120,6 +224,9 @@ export type PhotoQa = {
   lightingMatchScore: number;
   sceneConsistencyScore: number;
   artifactFlags: string[];
+  partScores: Record<string, number | null>;
+  partFailures: string[];
+  hardBlockReasons: string[];
   decision: QaDecision;
   reason: string;
 };
@@ -148,6 +255,13 @@ export type InputQualityAssessment = {
 
 export type QualityLabel = "Bad" | "Needs work" | "Excellent";
 
+export type FeedbackSignal = {
+  source: "analysis" | "qa" | "session";
+  code: string;
+  severity: "info" | "warning" | "critical";
+  message: string;
+};
+
 function normalizeScore(value: unknown, fallback: number) {
   const numeric =
     typeof value === "number"
@@ -170,6 +284,16 @@ function normalizeText(value: unknown): string | null {
   return trimmed ? trimmed : null;
 }
 
+function normalizeBoolean(value: unknown) {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "string") {
+    const normalized = value.trim().toLowerCase();
+    if (["true", "yes", "present", "visible"].includes(normalized)) return true;
+    if (["false", "no", "absent", "not_visible"].includes(normalized)) return false;
+  }
+  return null;
+}
+
 function normalizeYear(value: unknown): number | null {
   if (typeof value === "number" && Number.isFinite(value)) return Math.round(value);
   if (typeof value === "string") {
@@ -177,6 +301,197 @@ function normalizeYear(value: unknown): number | null {
     if (match) return Number(match[1]);
   }
   return null;
+}
+
+function normalizeYearRange(value: unknown): [number, number] | null {
+  if (Array.isArray(value) && value.length >= 2) {
+    const start = normalizeYear(value[0]);
+    const end = normalizeYear(value[1]);
+    if (start && end) return start <= end ? [start, end] : [end, start];
+  }
+  if (typeof value === "string") {
+    const matches = value.match(/(20\d{2})/g);
+    if (matches && matches.length >= 2) {
+      const start = Number(matches[0]);
+      const end = Number(matches[1]);
+      return start <= end ? [start, end] : [end, start];
+    }
+  }
+  return null;
+}
+
+function normalizePartObservationValue(value: unknown): PartObservationValue {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "boolean") return value;
+  const normalizedBoolean = normalizeBoolean(value);
+  if (normalizedBoolean !== null) return normalizedBoolean;
+  return normalizeText(value);
+}
+
+function normalizePreservePriority(value: unknown): PreservePriority | null {
+  const v = normalizeText(value)?.toLowerCase();
+  switch (v) {
+    case "critical":
+    case "high":
+    case "medium":
+    case "low":
+      return v;
+    default:
+      return null;
+  }
+}
+
+function normalizeGenerationSensitivity(value: unknown): GenerationSensitivity | null {
+  const v = normalizeText(value)?.toLowerCase();
+  switch (v) {
+    case "critical":
+    case "high":
+    case "medium":
+    case "low":
+      return v;
+    default:
+      return null;
+  }
+}
+
+function normalizePartObservation(value: unknown): PartObservation | null {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== "object") {
+    return {
+      value: normalizePartObservationValue(value),
+      confidence: 0.5,
+      visibility: null,
+      evidenceSource: null,
+      generationSensitivity: null,
+      preservePriority: null,
+    };
+  }
+
+  const record = value as Record<string, unknown>;
+  return {
+    value: normalizePartObservationValue(record.value ?? record.label ?? record.name),
+    confidence: normalizeScore(record.confidence, 0.5),
+    visibility: typeof record.visibility === "number" ? normalizeScore(record.visibility, 0) : null,
+    evidenceSource: normalizeText(record.evidenceSource ?? record.source),
+    generationSensitivity: normalizeGenerationSensitivity(record.generationSensitivity),
+    preservePriority: normalizePreservePriority(record.preservePriority),
+  };
+}
+
+function normalizeVehicleAreaVisibility(value: unknown): VehicleAreaVisibility {
+  const record = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+  return {
+    front: normalizeScore(record.front, 0),
+    rear: normalizeScore(record.rear, 0),
+    driverSide: normalizeScore(record.driverSide ?? record.driver_side, 0),
+    passengerSide: normalizeScore(record.passengerSide ?? record.passenger_side, 0),
+    dashboard: normalizeScore(record.dashboard, 0),
+    rearCabin: normalizeScore(record.rearCabin ?? record.rear_cabin, 0),
+    wheelFront: normalizeScore(record.wheelFront ?? record.frontWheel ?? record.front_wheel, 0),
+    wheelRear: normalizeScore(record.wheelRear ?? record.rearWheel ?? record.rear_wheel, 0),
+  };
+}
+
+function normalizeObservationSection(value: unknown): PartObservationSection {
+  const record = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+  const entries = Object.entries(record)
+    .map(([key, item]) => {
+      const observation = normalizePartObservation(item);
+      return observation ? [key, observation] : null;
+    })
+    .filter((item): item is [string, PartObservation] => Boolean(item));
+  return Object.fromEntries(entries);
+}
+
+function normalizeObservedFacts(value: unknown): ObservedFacts | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  const observedFacts: ObservedFacts = {
+    vehicleAreaVisibility: normalizeVehicleAreaVisibility(record.vehicleAreaVisibility),
+    exterior: normalizeObservationSection(record.exterior),
+    wheelAndTire: normalizeObservationSection(record.wheelAndTire ?? record.wheel_and_tire),
+    interior: normalizeObservationSection(record.interior),
+  };
+
+  const hasContent =
+    Object.keys(observedFacts.exterior).length > 0 ||
+    Object.keys(observedFacts.wheelAndTire).length > 0 ||
+    Object.keys(observedFacts.interior).length > 0;
+
+  return hasContent ? observedFacts : null;
+}
+
+function normalizeIdentityCandidates(value: unknown): IdentityCandidate[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => {
+      if (!item || typeof item !== "object") return null;
+      const record = item as Record<string, unknown>;
+      return {
+        brand: normalizeText(record.brand),
+        modelFamily: normalizeText(record.modelFamily ?? record.model_family),
+        generationCode: normalizeText(record.generationCode ?? record.generation_code),
+        exactYear: normalizeYear(record.exactYear ?? record.year),
+        yearRange: normalizeYearRange(record.yearRange ?? record.year_range),
+        trim: normalizeText(record.trim),
+        score: normalizeScore(record.score, 0),
+        positiveEvidence: normalizeIssueList(record.positiveEvidence ?? record.positive_evidence),
+        negativeEvidence: normalizeIssueList(record.negativeEvidence ?? record.negative_evidence),
+      } satisfies IdentityCandidate;
+    })
+    .filter((item): item is IdentityCandidate => Boolean(item))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+}
+
+function normalizeResolutionMode(value: unknown): ResolutionMode {
+  const v = normalizeText(value)?.toLowerCase().replace(/[\s-]+/g, "_");
+  switch (v) {
+    case "exact_year":
+    case "year_range":
+    case "generation_only":
+    case "user_confirmed":
+      return v;
+    default:
+      return "unknown";
+  }
+}
+
+function normalizeResolvedIdentity(value: unknown): ResolvedIdentity | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  const resolved: ResolvedIdentity = {
+    brand: normalizeText(record.brand),
+    modelFamily: normalizeText(record.modelFamily ?? record.model_family),
+    generationCode: normalizeText(record.generationCode ?? record.generation_code),
+    exactYear: normalizeYear(record.exactYear ?? record.year),
+    yearRange: normalizeYearRange(record.yearRange ?? record.year_range),
+    trimCandidates: normalizeIssueList(record.trimCandidates ?? record.trim_candidates),
+    identityConfidence: normalizeScore(record.identityConfidence, 0),
+    exactYearConfidence: normalizeScore(record.exactYearConfidence, 0),
+    needsUserConfirmation: Boolean(record.needsUserConfirmation),
+    resolutionMode: normalizeResolutionMode(record.resolutionMode),
+    why: normalizeIssueList(record.why),
+  };
+  return resolved.brand || resolved.modelFamily || resolved.generationCode ? resolved : null;
+}
+
+function normalizeSceneAndEditability(value: unknown): SceneAndEditability | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  return {
+    photoType: normalizePhotoType(record.photoType),
+    viewAngle: normalizeViewAngle(record.viewAngle),
+    shotType: normalizeShotType(record.shotType),
+    facingDirection: normalizeFacingDirection(record.facingDirection),
+    motionState: normalizeMotionState(record.motionState),
+    cropState: normalizeCropState(record.cropState),
+    surfaceState: normalizeSurfaceState(record.surfaceState),
+    reflectionProfile: normalizeText(record.reflectionProfile),
+    issues: normalizeIssueList(record.issues),
+    riskFlags: normalizeIssueList(record.riskFlags),
+    editabilityScore: normalizeScore(record.editabilityScore, 0.5),
+  };
 }
 
 function normalizeIssueList(value: unknown): string[] {
@@ -189,6 +504,17 @@ function normalizeIssueList(value: unknown): string[] {
     .map((item) => normalizeText(item))
     .filter((item): item is string => Boolean(item))
     .slice(0, 8);
+}
+
+function normalizeNullableScoreMap(value: unknown): Record<string, number | null> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const record = value as Record<string, unknown>;
+  return Object.fromEntries(
+    Object.entries(record).map(([key, item]) => {
+      if (item === null || item === undefined) return [key, null];
+      return [key, normalizeScore(item, 0)];
+    })
+  );
 }
 
 function normalizeMotionState(value: unknown): MotionState {
@@ -667,23 +993,41 @@ export function getSafeCarLabel(input: {
 
 export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
   const record = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
-  const make = normalizeText(record.make);
-  const model = normalizeTeslaModel(record.model);
+  const observedFacts = normalizeObservedFacts(record.observedFacts ?? record.observed_facts);
+  const identityHypotheses = normalizeIdentityCandidates(
+    record.identityHypotheses ?? record.identity_hypotheses
+  );
+  const resolvedIdentity = normalizeResolvedIdentity(
+    record.resolvedIdentity ?? record.resolved_identity
+  );
+  const sceneAndEditability = normalizeSceneAndEditability(
+    record.sceneAndEditability ?? record.scene_and_editability
+  );
+  const make =
+    normalizeText(record.make) ??
+    normalizeText(resolvedIdentity?.brand) ??
+    normalizeText(identityHypotheses[0]?.brand);
+  const model = normalizeTeslaModel(
+    record.model ?? resolvedIdentity?.modelFamily ?? identityHypotheses[0]?.modelFamily
+  );
   const customFeatures = normalizeCustomFeatures(record.customFeatures);
   const customFeatureConfidence =
     customFeatures.length > 0
       ? customFeatures.reduce((total, feature) => total + feature.confidence, 0) / customFeatures.length
       : 0;
 
-  const photoType = normalizePhotoType(record.photoType);
-  const viewAngle = normalizeViewAngle(record.viewAngle);
-  const shotType = normalizeShotType(record.shotType);
-  const reflectionProfile = normalizeText(record.reflectionProfile);
+  const photoType = sceneAndEditability?.photoType ?? normalizePhotoType(record.photoType);
+  const viewAngle = sceneAndEditability?.viewAngle ?? normalizeViewAngle(record.viewAngle);
+  const shotType = sceneAndEditability?.shotType ?? normalizeShotType(record.shotType);
+  const reflectionProfile =
+    sceneAndEditability?.reflectionProfile ?? normalizeText(record.reflectionProfile);
   const rawColor = normalizeText(record.color);
   const rawMaterialProfile = normalizeText(record.materialProfile);
   const color = sanitizeAnalysisColor(rawColor, model, rawMaterialProfile, customFeatures, reflectionProfile);
   const materialProfile = sanitizeMaterialProfile(rawMaterialProfile, model, color, customFeatures);
-  const yearGuess = normalizeYear(record.yearGuess);
+  const yearGuess =
+    resolvedIdentity?.exactYear ??
+    normalizeYear(record.yearGuess ?? record.year ?? identityHypotheses[0]?.exactYear);
 
   return {
     brandFamily: inferBrandFamily(make, model),
@@ -695,25 +1039,47 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
     photoType,
     viewAngle,
     shotType: shotType === "unknown" ? inferLegacyShotType(photoType, viewAngle) : shotType,
-    facingDirection: normalizeFacingDirection(record.facingDirection),
-    editabilityScore: normalizeScore(record.editabilityScore, 0.5),
-    identityConfidence: normalizeScore(record.identityConfidence, 0.5),
-    motionState: normalizeMotionState(record.motionState),
+    facingDirection:
+      sceneAndEditability?.facingDirection ?? normalizeFacingDirection(record.facingDirection),
+    editabilityScore:
+      sceneAndEditability?.editabilityScore ?? normalizeScore(record.editabilityScore, 0.5),
+    identityConfidence:
+      resolvedIdentity?.identityConfidence ??
+      normalizeScore(record.identityConfidence, identityHypotheses[0]?.score ?? 0.5),
+    motionState: sceneAndEditability?.motionState ?? normalizeMotionState(record.motionState),
     materialProfile,
     wheelSpec: normalizeText(record.wheelSpec),
     accessorySummary: normalizeText(record.accessorySummary),
     vehiclePose: normalizeText(record.vehiclePose),
     cameraProfile: normalizeText(record.cameraProfile),
-    cropState: normalizeCropState(record.cropState),
-    surfaceState: normalizeSurfaceState(record.surfaceState),
+    cropState: sceneAndEditability?.cropState ?? normalizeCropState(record.cropState),
+    surfaceState: sceneAndEditability?.surfaceState ?? normalizeSurfaceState(record.surfaceState),
     reflectionProfile,
-    issues: normalizeIssueList(record.issues),
-    riskFlags: normalizeIssueList(record.riskFlags),
+    issues: sceneAndEditability?.issues ?? normalizeIssueList(record.issues),
+    riskFlags: sceneAndEditability?.riskFlags ?? normalizeIssueList(record.riskFlags),
     customFeatures,
     customFeatureConfidence,
     carLabel:
       normalizeText(record.carLabel) ??
       buildCarLabel(make, model, yearGuess, color),
+    observedFacts,
+    identityHypotheses,
+    resolvedIdentity,
+    sceneAndEditability:
+      sceneAndEditability ??
+      ({
+        photoType,
+        viewAngle,
+        shotType: shotType === "unknown" ? inferLegacyShotType(photoType, viewAngle) : shotType,
+        facingDirection: normalizeFacingDirection(record.facingDirection),
+        motionState: normalizeMotionState(record.motionState),
+        cropState: normalizeCropState(record.cropState),
+        surfaceState: normalizeSurfaceState(record.surfaceState),
+        reflectionProfile,
+        issues: normalizeIssueList(record.issues),
+        riskFlags: normalizeIssueList(record.riskFlags),
+        editabilityScore: normalizeScore(record.editabilityScore, 0.5),
+      } satisfies SceneAndEditability),
   };
 }
 
@@ -738,6 +1104,9 @@ export function normalizePhotoQa(raw: unknown): PhotoQa {
     lightingMatchScore: normalizeScore(record.lightingMatchScore, 0.5),
     sceneConsistencyScore: normalizeScore(record.sceneConsistencyScore, 1),
     artifactFlags: normalizeIssueList(record.artifactFlags),
+    partScores: normalizeNullableScoreMap(record.partScores),
+    partFailures: normalizeIssueList(record.partFailures),
+    hardBlockReasons: normalizeIssueList(record.hardBlockReasons),
     decision,
     reason: normalizeText(record.reason) ?? "QA failed",
   };
@@ -752,24 +1121,67 @@ export function getPrimaryPhotoAnalysis(analyses: Array<PhotoAnalysis | undefine
 export function getCanonicalBatchAnalysis(analyses: Array<PhotoAnalysis | undefined>) {
   const candidates = analyses.filter((analysis): analysis is PhotoAnalysis => Boolean(analysis));
   if (!candidates.length) return null;
-
-  return (
+  const base =
     [...candidates].sort((a, b) => {
       const exteriorBonus = (analysis: PhotoAnalysis) => (analysis.photoType === "exterior" ? 1 : 0);
       const modelBonus = (analysis: PhotoAnalysis) => (analysis.model !== "unknown" ? 1 : 0);
       const shotBonus = (analysis: PhotoAnalysis) => (analysis.shotType !== "unknown" ? 1 : 0);
       const featuresBonus = (analysis: PhotoAnalysis) => analysis.customFeatures.length;
+      const resolvedIdentityBonus = (analysis: PhotoAnalysis) =>
+        analysis.resolvedIdentity?.resolutionMode === "exact_year"
+          ? 2
+          : analysis.resolvedIdentity?.resolutionMode === "year_range"
+            ? 1
+            : 0;
 
       return (
         exteriorBonus(b) - exteriorBonus(a) ||
+        resolvedIdentityBonus(b) - resolvedIdentityBonus(a) ||
         modelBonus(b) - modelBonus(a) ||
         shotBonus(b) - shotBonus(a) ||
         b.identityConfidence - a.identityConfidence ||
         b.editabilityScore - a.editabilityScore ||
         featuresBonus(b) - featuresBonus(a)
       );
-    })[0] ?? null
+    })[0] ?? null;
+
+  if (!base) return null;
+
+  const identityHypotheses = buildConsensusIdentityHypotheses(candidates);
+  const resolvedIdentity = buildConsensusResolvedIdentity(identityHypotheses, base);
+  const observedFacts = buildConsensusObservedFacts(candidates);
+  const yearGuess =
+    resolvedIdentity?.exactYear ??
+    base.yearGuess ??
+    candidates.find((analysis) => analysis.yearGuess)?.yearGuess ??
+    null;
+  const make = resolvedIdentity?.brand ?? base.make;
+  const model = normalizeTeslaModel(resolvedIdentity?.modelFamily ?? base.model);
+  const color =
+    [...candidates]
+      .filter((analysis) => analysis.color)
+      .sort((a, b) => b.identityConfidence - a.identityConfidence)[0]?.color ??
+    base.color;
+  const customFeatures = candidates.reduce<CustomFeature[]>(
+    (all, analysis) => mergeFeatureLists(all, analysis.customFeatures),
+    []
   );
+
+  return {
+    ...base,
+    make,
+    model,
+    modelLabel: formatTeslaModel(model) ?? base.modelLabel,
+    yearGuess,
+    color,
+    carLabel: buildCarLabel(make, model, yearGuess, color),
+    identityConfidence: resolvedIdentity?.identityConfidence ?? base.identityConfidence,
+    customFeatures,
+    customFeatureConfidence: averageFeatureConfidence(customFeatures),
+    observedFacts,
+    identityHypotheses,
+    resolvedIdentity,
+  } satisfies PhotoAnalysis;
 }
 
 function mergeFeatureLists(primary: CustomFeature[], secondary: CustomFeature[]) {
@@ -791,6 +1203,214 @@ function averageFeatureConfidence(features: CustomFeature[]) {
   return features.reduce((total, feature) => total + feature.confidence, 0) / features.length;
 }
 
+function getAnalysisSessionWeight(analysis: PhotoAnalysis) {
+  const exteriorBonus = analysis.photoType === "exterior" ? 0.2 : 0;
+  const exactYearBonus =
+    analysis.resolvedIdentity?.resolutionMode === "exact_year"
+      ? 0.18
+      : analysis.resolvedIdentity?.resolutionMode === "year_range"
+        ? 0.08
+        : 0;
+  const facingBonus = analysis.facingDirection !== "unknown" ? 0.04 : 0;
+  const shotBonus = analysis.shotType !== "unknown" ? 0.05 : 0;
+  return Math.max(
+    0.2,
+    analysis.identityConfidence * 0.7 + analysis.editabilityScore * 0.05 + exteriorBonus + exactYearBonus + facingBonus + shotBonus
+  );
+}
+
+function getIdentityCandidateKey(candidate: IdentityCandidate) {
+  return [
+    candidate.brand ?? "unknown",
+    candidate.modelFamily ?? "unknown",
+    candidate.generationCode ?? "unknown",
+    candidate.exactYear ?? "unknown",
+    candidate.yearRange?.join("-") ?? "unknown",
+    candidate.trim ?? "unknown",
+  ].join("|");
+}
+
+function buildConsensusIdentityHypotheses(candidates: PhotoAnalysis[]) {
+  const aggregated = new Map<
+    string,
+    IdentityCandidate & { weightedScore: number; supportCount: number }
+  >();
+
+  for (const analysis of candidates) {
+    const hypotheses =
+      analysis.identityHypotheses.length > 0
+        ? analysis.identityHypotheses
+        : analysis.resolvedIdentity
+          ? [
+              {
+                brand: analysis.resolvedIdentity.brand,
+                modelFamily: analysis.resolvedIdentity.modelFamily,
+                generationCode: analysis.resolvedIdentity.generationCode,
+                exactYear: analysis.resolvedIdentity.exactYear,
+                yearRange: analysis.resolvedIdentity.yearRange,
+                trim: analysis.resolvedIdentity.trimCandidates[0] ?? null,
+                score: analysis.resolvedIdentity.identityConfidence,
+                positiveEvidence: analysis.resolvedIdentity.why,
+                negativeEvidence: [],
+              } satisfies IdentityCandidate,
+            ]
+          : [];
+
+    const analysisWeight = getAnalysisSessionWeight(analysis);
+
+    for (const candidate of hypotheses) {
+      const key = getIdentityCandidateKey(candidate);
+      const existing = aggregated.get(key);
+      const nextWeightedScore = candidate.score * analysisWeight;
+      if (!existing) {
+        aggregated.set(key, {
+          ...candidate,
+          weightedScore: nextWeightedScore,
+          supportCount: 1,
+        });
+        continue;
+      }
+
+      aggregated.set(key, {
+        ...existing,
+        score: Math.max(existing.score, candidate.score),
+        weightedScore: existing.weightedScore + nextWeightedScore,
+        supportCount: existing.supportCount + 1,
+        positiveEvidence: Array.from(
+          new Set([...existing.positiveEvidence, ...candidate.positiveEvidence])
+        ).slice(0, 8),
+        negativeEvidence: Array.from(
+          new Set([...existing.negativeEvidence, ...candidate.negativeEvidence])
+        ).slice(0, 8),
+      });
+    }
+  }
+
+  return [...aggregated.values()]
+    .sort((a, b) => b.weightedScore - a.weightedScore || b.score - a.score)
+    .map((item) => {
+      const candidate = { ...item };
+      delete (candidate as { weightedScore?: number }).weightedScore;
+      delete (candidate as { supportCount?: number }).supportCount;
+      return candidate as IdentityCandidate;
+    })
+    .slice(0, 5);
+}
+
+function mergeObservedFactSections(
+  sections: PartObservationSection[]
+): PartObservationSection {
+  const merged = new Map<string, PartObservation>();
+
+  for (const section of sections) {
+    for (const [key, observation] of Object.entries(section)) {
+      const existing = merged.get(key);
+      if (!existing || observation.confidence > existing.confidence) {
+        merged.set(key, observation);
+      }
+    }
+  }
+
+  return Object.fromEntries(merged.entries());
+}
+
+function buildConsensusObservedFacts(candidates: PhotoAnalysis[]): ObservedFacts | null {
+  const observed = candidates
+    .map((analysis) => analysis.observedFacts)
+    .filter((item): item is ObservedFacts => Boolean(item));
+  if (!observed.length) return null;
+
+  const visibility = observed.reduce<VehicleAreaVisibility>(
+    (acc, item) => ({
+      front: Math.max(acc.front, item.vehicleAreaVisibility.front),
+      rear: Math.max(acc.rear, item.vehicleAreaVisibility.rear),
+      driverSide: Math.max(acc.driverSide, item.vehicleAreaVisibility.driverSide),
+      passengerSide: Math.max(acc.passengerSide, item.vehicleAreaVisibility.passengerSide),
+      dashboard: Math.max(acc.dashboard, item.vehicleAreaVisibility.dashboard),
+      rearCabin: Math.max(acc.rearCabin, item.vehicleAreaVisibility.rearCabin),
+      wheelFront: Math.max(acc.wheelFront, item.vehicleAreaVisibility.wheelFront),
+      wheelRear: Math.max(acc.wheelRear, item.vehicleAreaVisibility.wheelRear),
+    }),
+    {
+      front: 0,
+      rear: 0,
+      driverSide: 0,
+      passengerSide: 0,
+      dashboard: 0,
+      rearCabin: 0,
+      wheelFront: 0,
+      wheelRear: 0,
+    }
+  );
+
+  return {
+    vehicleAreaVisibility: visibility,
+    exterior: mergeObservedFactSections(observed.map((item) => item.exterior)),
+    wheelAndTire: mergeObservedFactSections(observed.map((item) => item.wheelAndTire)),
+    interior: mergeObservedFactSections(observed.map((item) => item.interior)),
+  };
+}
+
+function buildConsensusResolvedIdentity(
+  hypotheses: IdentityCandidate[],
+  fallback: PhotoAnalysis | null
+): ResolvedIdentity | null {
+  const top = hypotheses[0] ?? null;
+  const second = hypotheses[1] ?? null;
+  if (!top) return fallback?.resolvedIdentity ?? null;
+
+  const delta = second ? top.score - second.score : top.score;
+  const exactYearConfidence =
+    top.exactYear && delta >= 0.12 && top.score >= 0.84 ? Math.min(0.96, top.score - 0.04) : 0;
+
+  return {
+    brand: top.brand,
+    modelFamily: top.modelFamily,
+    generationCode: top.generationCode,
+    exactYear: exactYearConfidence >= 0.72 ? top.exactYear : null,
+    yearRange: top.yearRange,
+    trimCandidates: top.trim ? [top.trim] : [],
+    identityConfidence: Math.max(top.score, fallback?.resolvedIdentity?.identityConfidence ?? 0),
+    exactYearConfidence,
+    needsUserConfirmation:
+      delta < 0.12 ||
+      top.score < 0.78 ||
+      (!top.exactYear && Boolean(top.yearRange)) ||
+      fallback?.resolvedIdentity?.needsUserConfirmation === true,
+    resolutionMode:
+      exactYearConfidence >= 0.72
+        ? "exact_year"
+        : top.yearRange
+          ? "year_range"
+          : top.generationCode
+            ? "generation_only"
+            : "unknown",
+    why: top.positiveEvidence.slice(0, 6),
+  };
+}
+
+function mergeIdentityHypotheses(
+  primary: IdentityCandidate[],
+  secondary: IdentityCandidate[]
+) {
+  const merged = [...primary];
+  const seen = new Set(
+    primary.map(
+      (candidate) =>
+        `${candidate.brand}:${candidate.modelFamily}:${candidate.generationCode}:${candidate.exactYear}:${candidate.yearRange?.join("-")}`
+    )
+  );
+
+  for (const candidate of secondary) {
+    const key = `${candidate.brand}:${candidate.modelFamily}:${candidate.generationCode}:${candidate.exactYear}:${candidate.yearRange?.join("-")}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(candidate);
+  }
+
+  return merged.sort((a, b) => b.score - a.score).slice(0, 5);
+}
+
 export function mergePhotoWithCanonicalAnalysis(
   analysis: PhotoAnalysis | null | undefined,
   canonical: PhotoAnalysis | null | undefined
@@ -802,10 +1422,22 @@ export function mergePhotoWithCanonicalAnalysis(
   const customFeatures = mergeFeatureLists(analysis.customFeatures, canonical.customFeatures);
   const make = canonical.make ?? analysis.make;
   const model = canonical.model !== "unknown" ? canonical.model : analysis.model;
-  const yearGuess = canonical.yearGuess ?? analysis.yearGuess;
+  const yearGuess =
+    canonical.resolvedIdentity?.exactYear ??
+    analysis.resolvedIdentity?.exactYear ??
+    canonical.yearGuess ??
+    analysis.yearGuess;
   const color = canonical.color ?? analysis.color;
   const materialProfile = analysis.materialProfile ?? canonical.materialProfile;
   const carLabel = buildCarLabel(make, model, yearGuess, color);
+  const identityHypotheses = mergeIdentityHypotheses(
+    analysis.identityHypotheses,
+    canonical.identityHypotheses
+  );
+  const resolvedIdentity =
+    analysis.resolvedIdentity?.resolutionMode === "user_confirmed"
+      ? analysis.resolvedIdentity
+      : canonical.resolvedIdentity ?? analysis.resolvedIdentity;
 
   return {
     ...analysis,
@@ -824,6 +1456,10 @@ export function mergePhotoWithCanonicalAnalysis(
     customFeatures,
     customFeatureConfidence: averageFeatureConfidence(customFeatures),
     carLabel,
+    observedFacts: analysis.observedFacts ?? canonical.observedFacts,
+    identityHypotheses,
+    resolvedIdentity,
+    sceneAndEditability: analysis.sceneAndEditability ?? canonical.sceneAndEditability,
   } satisfies PhotoAnalysis;
 }
 
@@ -868,6 +1504,141 @@ export function buildPreserveSummary(analysis?: PhotoAnalysis | null) {
     )
     .filter(Boolean);
   return Array.from(new Set(summary)).slice(0, 6);
+}
+
+export function getAnalysisFeedbackSignals(analysis?: PhotoAnalysis | null): FeedbackSignal[] {
+  if (!analysis) return [];
+  const signals: FeedbackSignal[] = [];
+  const resolved = analysis.resolvedIdentity;
+  const topHypothesis = analysis.identityHypotheses[0];
+  const secondHypothesis = analysis.identityHypotheses[1];
+  const delta =
+    topHypothesis && secondHypothesis ? topHypothesis.score - secondHypothesis.score : topHypothesis?.score ?? 0;
+
+  if (!analysis.make || analysis.make.trim().toLowerCase() === "unknown" || analysis.model === "unknown") {
+    signals.push({
+      source: "analysis",
+      code: "identity_unknown",
+      severity: "critical",
+      message: "Vehicle identity could not be determined confidently.",
+    });
+  }
+
+  if (resolved?.needsUserConfirmation) {
+    signals.push({
+      source: "analysis",
+      code: "needs_user_confirmation",
+      severity: "warning",
+      message: "Identity confidence is low enough that the user should confirm make, model, or year.",
+    });
+  }
+
+  if (resolved?.resolutionMode === "year_range" && resolved.yearRange) {
+    signals.push({
+      source: "analysis",
+      code: "year_range_only",
+      severity: "info",
+      message: `Exact year is uncertain; current identity is limited to ${resolved.yearRange[0]}-${resolved.yearRange[1]}.`,
+    });
+  }
+
+  if (resolved?.resolutionMode === "generation_only") {
+    signals.push({
+      source: "analysis",
+      code: "generation_only",
+      severity: "warning",
+      message: "Only vehicle generation could be resolved; exact year remains ambiguous.",
+    });
+  }
+
+  if (delta > 0 && delta < 0.12) {
+    signals.push({
+      source: "analysis",
+      code: "top_hypothesis_conflict",
+      severity: "warning",
+      message: "Top identity hypotheses are too close together to trust the exact match strongly.",
+    });
+  }
+
+  if (
+    analysis.observedFacts?.interior.rearScreenPresent?.confidence &&
+    analysis.observedFacts?.interior.rearVentsOnly?.confidence &&
+    analysis.observedFacts.interior.rearScreenPresent.confidence >= 0.72 &&
+    analysis.observedFacts.interior.rearVentsOnly.confidence >= 0.72
+  ) {
+    signals.push({
+      source: "analysis",
+      code: "rear_cabin_conflict",
+      severity: "warning",
+      message: "Rear-cabin cues conflict between screen-present and vents-only interpretations.",
+    });
+  }
+
+  if ((analysis.observedFacts?.exterior.frontHeadlightShape?.confidence ?? 0) < 0.55 && analysis.photoType === "exterior") {
+    signals.push({
+      source: "analysis",
+      code: "weak_front_identity_cues",
+      severity: "info",
+      message: "Front-end identity cues are weak in this photo, so year/generation confidence may be limited.",
+    });
+  }
+
+  return signals.slice(0, 8);
+}
+
+export function getQaFeedbackSignals(qa?: PhotoQa | null): FeedbackSignal[] {
+  if (!qa) return [];
+  const signals: FeedbackSignal[] = [];
+
+  for (const reason of qa.hardBlockReasons) {
+    signals.push({
+      source: "qa",
+      code: reason,
+      severity: "critical",
+      message: `QA hard block: ${reason.replaceAll("_", " ")}.`,
+    });
+  }
+
+  for (const failure of qa.partFailures.slice(0, 6)) {
+    signals.push({
+      source: "qa",
+      code: "part_failure",
+      severity: "warning",
+      message: `Part-level QA issue: ${failure}.`,
+    });
+  }
+
+  for (const artifact of qa.artifactFlags.slice(0, 6)) {
+    signals.push({
+      source: "qa",
+      code: artifact,
+      severity: /mismatch|drift|wrong|missing|changed|deform|warped/i.test(artifact)
+        ? "warning"
+        : "info",
+      message: `QA artifact flag: ${artifact.replaceAll("_", " ")}.`,
+    });
+  }
+
+  return signals.slice(0, 12);
+}
+
+export function getLearningFeedbackSummary(options: {
+  analysis?: PhotoAnalysis | null;
+  qa?: PhotoQa | null;
+}) {
+  const analysisSignals = getAnalysisFeedbackSignals(options.analysis);
+  const qaSignals = getQaFeedbackSignals(options.qa);
+  const allSignals = [...analysisSignals, ...qaSignals];
+  const hasCritical = allSignals.some((signal) => signal.severity === "critical");
+  const hasWarnings = allSignals.some((signal) => signal.severity === "warning");
+
+  return {
+    analysisSignals,
+    qaSignals,
+    needsReview: hasCritical || hasWarnings,
+    priority: hasCritical ? "critical" : hasWarnings ? "warning" : "info",
+    topCodes: Array.from(new Set(allSignals.map((signal) => signal.code))).slice(0, 8),
+  };
 }
 
 function clampPercent(value: number) {

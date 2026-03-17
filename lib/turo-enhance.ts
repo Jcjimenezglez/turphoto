@@ -431,6 +431,71 @@ function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requir
   return instruction;
 }
 
+function buildExpertPartLockInstruction(analysis?: PhotoAnalysis | null) {
+  if (!analysis?.observedFacts && !analysis?.resolvedIdentity) return "";
+
+  const locks: string[] = [];
+  const resolved = analysis.resolvedIdentity;
+  const observedFacts = analysis.observedFacts;
+
+  if (resolved?.generationCode) {
+    locks.push(`Preserve the detected vehicle generation exactly: ${resolved.generationCode}.`);
+  }
+
+  if (resolved?.resolutionMode === "exact_year" && resolved.exactYear) {
+    locks.push(`Exact-year lock: keep the visual cues consistent with model year ${resolved.exactYear}.`);
+  } else if (resolved?.yearRange?.length === 2) {
+    locks.push(
+      `Generation lock: preserve cues consistent with the detected ${resolved.yearRange[0]}-${resolved.yearRange[1]} visual range.`
+    );
+  }
+
+  const observationText: Record<string, string> = {
+    frontHeadlightShape: "front headlight shape",
+    frontFasciaContour: "front fascia contour",
+    taillightSignature: "taillight signature",
+    wheelDesign: "wheel design",
+    wheelCoverType: "wheel-cover style",
+    wheelFinish: "wheel finish",
+    mirrorCapColor: "mirror-cap color",
+    mirrorCapFinish: "mirror-cap finish",
+    windowTrimFinish: "window-trim finish",
+    dashboardLayout: "dashboard layout",
+    doorPanelGeneration: "door-panel generation",
+    rearScreenPresent: "rear-screen presence",
+    rearVentsOnly: "rear-vent-only layout",
+    seatPattern: "seat pattern",
+    consoleGeneration: "center-console generation",
+    bodySurfacingProfile: "body surfacing profile",
+    glasshouseShape: "glasshouse shape",
+  };
+
+  for (const section of [
+    observedFacts?.exterior ?? {},
+    observedFacts?.wheelAndTire ?? {},
+    observedFacts?.interior ?? {},
+  ]) {
+    for (const [key, observation] of Object.entries(section)) {
+      if (observation.confidence < 0.72 || observation.value === null || observation.value === "unknown") {
+        continue;
+      }
+      const label = observationText[key];
+      if (!label) continue;
+      const value =
+        typeof observation.value === "boolean"
+          ? observation.value
+            ? "present/true"
+            : "absent/false"
+          : String(observation.value).replaceAll("_", " ");
+      locks.push(`Keep the ${label} exactly as uploaded: ${value}.`);
+      if (locks.length >= 8) break;
+    }
+    if (locks.length >= 8) break;
+  }
+
+  return locks.length ? ` Expert part locks: ${locks.join(" ")}` : "";
+}
+
 function buildSceneAnchorInstruction(sceneAnchor?: SceneAnchor | null, analysis?: PhotoAnalysis | null) {
   if (!sceneAnchor || analysis?.photoType !== "exterior") return "";
 
@@ -450,6 +515,7 @@ export function buildEnhancePrompt(options: {
   analysis?: PhotoAnalysis | null;
   sceneAnchor?: SceneAnchor | null;
   retryMode?: boolean;
+  retryInstructions?: string[];
 }): string {
   const policy = getTeslaEditPolicy(options.analysis);
   const car = getSafeCarLabel(options.analysis);
@@ -471,6 +537,7 @@ export function buildEnhancePrompt(options: {
     : "";
   const finishInstruction = buildVisualPreservationInstruction(options.analysis);
   const riskInstruction = buildRiskInstruction(options.analysis, policy.requireStrictQa, options.retryMode);
+  const expertPartLockInstruction = buildExpertPartLockInstruction(options.analysis);
   const sceneAnchorInstruction = buildSceneAnchorInstruction(options.sceneAnchor, options.analysis);
   const photoTypeInstruction =
     options.analysis?.photoType && options.analysis.photoType !== "unknown"
@@ -484,6 +551,10 @@ export function buildEnhancePrompt(options: {
   const retryInstruction = shouldUseStrictPrompt
     ? " Stricter retry: same car above all else. Preserve the exact body shape, stance, lights, wheels, trim, glass, badges, logos, emblems, accessories, paint or wrap finish, sheen, texture, and all visible customizations. Keep small brand marks readable and in the same location. If uncertain, make fewer changes. If preserving the requested scene would drift the vehicle, keep the vehicle and weaken the scene edit."
     : "";
+  const retryFixes =
+    options.retryInstructions?.length
+      ? ` Retry fixes: ${options.retryInstructions.map((item) => `${item}`).join(" ")}`
+      : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction} ${style}${photoTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${riskInstruction}${retryInstruction}${endReminder}`;
+  return `${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction} ${style}${photoTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
 }

@@ -40,6 +40,9 @@ export async function POST(req: Request) {
       qa: result.qa,
       outputQuality: result.outputQuality,
       betterThanInput: result.betterThanInput,
+      retryInstructions: result.retryInstructions,
+      feedbackSummary: result.feedbackSummary,
+      cueTuningHints: result.cueTuningHints,
     });
   } catch (err) {
     console.error("QA photo error:", err);

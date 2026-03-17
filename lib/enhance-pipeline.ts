@@ -5,6 +5,7 @@ import { buildEnhancePrompt, normalizeLightingPresetId } from "@/lib/turo-enhanc
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
 import {
   deriveInputQualityAssessment,
+  getLearningFeedbackSummary,
   mergePhotoWithCanonicalAnalysis,
   normalizePhotoAnalysis,
   normalizeSceneAnchor,
@@ -12,6 +13,7 @@ import {
   type PhotoQa,
 } from "@/lib/photo-analysis";
 import {
+  buildRetryInstructions,
   deriveOutputQualityAssessment,
   getFinalQaBlockReason,
   getImprovementBlock,
@@ -20,6 +22,7 @@ import {
 } from "@/lib/output-qa";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { configureFalServer } from "@/lib/fal-server";
+import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
 
 export type EnhanceModelId = "fal-ai/nano-banana-2/edit" | "fal-ai/flux-2-pro/edit";
 
@@ -53,6 +56,8 @@ export type SubmitEnhanceParams = {
   canonicalAnalysis?: unknown;
   sceneAnchor?: unknown;
   inputMeta?: InputPhotoMeta;
+  retryMode?: boolean;
+  retryInstructions?: string[];
 };
 
 export type EnhanceStatusResult =
@@ -67,6 +72,9 @@ export type QaValidationResult =
       qa: PhotoQa;
       outputQuality: OutputQualityAssessment;
       betterThanInput: boolean;
+      feedbackSummary: ReturnType<typeof getLearningFeedbackSummary>;
+      retryInstructions: string[];
+      cueTuningHints: string[];
     }
   | {
       accepted: false;
@@ -74,6 +82,9 @@ export type QaValidationResult =
       qa: PhotoQa;
       outputQuality: OutputQualityAssessment;
       betterThanInput: boolean;
+      feedbackSummary: ReturnType<typeof getLearningFeedbackSummary>;
+      retryInstructions: string[];
+      cueTuningHints: string[];
     };
 
 export function getRequestId(value: unknown) {
@@ -258,7 +269,8 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     lighting: editLighting,
     analysis: mergedAnalysis,
     sceneAnchor: parsedSceneAnchor,
-    retryMode: false,
+    retryMode: params.retryMode ?? false,
+    retryInstructions: params.retryInstructions ?? [],
   });
   const job = await withTimeout(
     fal.queue.submit(MODEL, {
@@ -413,6 +425,19 @@ export async function validateEnhancedPhoto(params: {
   });
   const betterThanInput = outputQuality.score > inputQuality.score;
   const finalQaBlockReason = getFinalQaBlockReason({ qa, analysis: mergedAnalysis });
+  const feedbackSummary = getLearningFeedbackSummary({
+    analysis: mergedAnalysis,
+    qa,
+  });
+  const retryInstructions = buildRetryInstructions({
+    analysis: mergedAnalysis,
+    qa,
+    finalQaBlockReason,
+  });
+  const cueTuningHints = getTeslaCueTuningHints({
+    modelFamily: mergedAnalysis?.model,
+    feedbackCodes: feedbackSummary.topCodes,
+  });
 
   if (qa.decision === "fail" || qa.decision === "retry" || Boolean(finalQaBlockReason)) {
     return {
@@ -421,6 +446,9 @@ export async function validateEnhancedPhoto(params: {
       qa,
       outputQuality,
       betterThanInput,
+      feedbackSummary,
+      retryInstructions,
+      cueTuningHints,
     };
   }
 
@@ -437,6 +465,9 @@ export async function validateEnhancedPhoto(params: {
       qa,
       outputQuality,
       betterThanInput: false,
+      feedbackSummary,
+      retryInstructions,
+      cueTuningHints,
     };
   }
 
@@ -445,6 +476,9 @@ export async function validateEnhancedPhoto(params: {
     qa,
     outputQuality,
     betterThanInput,
+    feedbackSummary,
+    retryInstructions,
+    cueTuningHints,
   };
 }
 
