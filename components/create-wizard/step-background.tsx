@@ -17,8 +17,6 @@ const TABS: { id: PickerTab; label: string }[] = [
   { id: "spots", label: "Spots" },
 ];
 
-const QUICK_PICK_IDS = new Set(["auto", "none", "studio"]);
-
 function getSearchText(option: LocationPickerOption) {
   return [
     option.label,
@@ -266,15 +264,12 @@ export function StepBackground({
   const [expandedNeighborhoodIds, setExpandedNeighborhoodIds] = useState<string[]>([]);
 
   const {
-    quickPicks,
-    featuredNeighborhoods,
     neighborhoodGroups,
     filteredNeighborhoods,
     filteredSpots,
   } = useMemo(() => {
     const q = query.trim().toLowerCase();
 
-    const quick = options.filter((option) => QUICK_PICK_IDS.has(option.id));
     const spots = options
       .filter((option) => option.kind === "spot" && option.seoEnabled !== false)
       .sort(sortSpots);
@@ -304,8 +299,6 @@ export function StepBackground({
       .filter((group): group is NonNullable<typeof group> => group != null);
 
     return {
-      quickPicks: quick,
-      featuredNeighborhoods: neighborhoods.filter((option) => option.featured).slice(0, 8),
       neighborhoodGroups: groups,
       filteredNeighborhoods: neighborhoods.filter((option) => !q || getSearchText(option).includes(q)),
       filteredSpots: spots.filter((option) => !q || getSearchText(option).includes(q)),
@@ -330,33 +323,7 @@ export function StepBackground({
           Start with Miami neighborhoods, or jump straight to a specific spot if you already know the
           backdrop you want.
         </p>
-        <p className="text-sm text-muted-foreground">
-          Use &quot;Pick for me&quot; if you want Shoturo to choose the location automatically.
-        </p>
       </div>
-
-      <section className="space-y-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Quick picks
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Start fast, keep the same background, or go studio.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-          {quickPicks.map((option) => (
-            <LocationButton
-              key={option.id}
-              option={option}
-              selected={selected}
-              query={query}
-              activeTab={activeTab}
-              onSelect={onSelect}
-            />
-          ))}
-        </div>
-      </section>
 
       <div className="relative">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -390,31 +357,6 @@ export function StepBackground({
 
       {activeTab === "miami" ? (
         <div className="space-y-6 overflow-y-auto pb-2">
-          {!query ? (
-            <section className="space-y-3">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Featured neighborhoods
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Strong starting points for the Miami rollout.
-                </p>
-              </div>
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                {featuredNeighborhoods.map((option) => (
-                  <LocationButton
-                    key={option.id}
-                    option={option}
-                    selected={selected}
-                    query={query}
-                    activeTab="miami"
-                    onSelect={onSelect}
-                  />
-                ))}
-              </div>
-            </section>
-          ) : null}
-
           <section className="space-y-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
