@@ -20,7 +20,20 @@ import {
 } from "@/lib/output-qa";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export const MODEL = "fal-ai/nano-banana-2/edit";
+export type EnhanceModelId = "fal-ai/nano-banana-2/edit" | "fal-ai/flux-2-pro/edit";
+
+const DEFAULT_MODEL: EnhanceModelId = "fal-ai/nano-banana-2/edit";
+const FLUX_IMAGE_SIZE_4K_3X2 = { width: 3840, height: 2560 } as const;
+
+function resolveEnhanceModel(): EnhanceModelId {
+  const configured = process.env.FAL_ENHANCE_MODEL?.trim();
+  if (configured === "fal-ai/flux-2-pro/edit" || configured === "fal-ai/nano-banana-2/edit") {
+    return configured;
+  }
+  return DEFAULT_MODEL;
+}
+
+export const MODEL = resolveEnhanceModel();
 export const PREVIEW_RESOLUTION = "4K";
 export const RESULT_PENDING_STATUS = "RESULT_PENDING";
 export const GENERIC_GENERATION_ERROR =
@@ -208,6 +221,24 @@ async function resolveFalImageUrl(imageUrl: string): Promise<string> {
   return fal.storage.upload(file);
 }
 
+function buildEnhanceModelInput(falImageUrl: string, prompt: string) {
+  if (MODEL === "fal-ai/flux-2-pro/edit") {
+    return {
+      image_urls: [falImageUrl],
+      prompt,
+      image_size: FLUX_IMAGE_SIZE_4K_3X2,
+      output_format: "jpeg" as const,
+    };
+  }
+
+  return {
+    image_urls: [falImageUrl],
+    prompt,
+    resolution: PREVIEW_RESOLUTION,
+    aspect_ratio: "3:2" as const,
+  };
+}
+
 export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const parsedAnalysis = params.analysis ? normalizePhotoAnalysis(params.analysis) : null;
   const parsedCanonicalAnalysis = params.canonicalAnalysis
@@ -229,12 +260,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   });
   const job = await withTimeout(
     fal.queue.submit(MODEL, {
-      input: {
-        image_urls: [falImageUrl],
-        prompt,
-        resolution: PREVIEW_RESOLUTION,
-        aspect_ratio: "3:2",
-      },
+      input: buildEnhanceModelInput(falImageUrl, prompt),
     }),
     PROVIDER_SUBMIT_TIMEOUT_MS,
     "Provider submit timed out"
