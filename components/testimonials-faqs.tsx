@@ -7,6 +7,11 @@ const TESTIMONIALS_FAQ_ITEMS = [
       "Yes. Every testimonial links to a verified Turo listing. You can click through to see their car, reviews, and listing in full.",
   },
   {
+    question: "Do hosts use Shoturo for Turo photography?",
+    answer:
+      "Yes. Hosts use Shoturo for Turo photography and ai photography for cars—without hiring a Turo photographer. They upload driveway shots and get results that look like Turo professional photos and ai professional photo quality. It's an AI photo shoot alternative.",
+  },
+  {
     question: "Do better photos really get more rentals?",
     answer:
       "Yes. Hosts report more views, higher conversion, and often better daily rates. Professional car photos and cleanly edited car photos stand out in search and help renters trust the listing faster.",

@@ -7,6 +7,16 @@ const FAQ_ITEMS = [
       "Shoturo is an AI car photo editor built for fast automotive photography results. Upload your car photo from your driveway or garage, choose a look, and Shoturo handles car background replacement and lighting enhancement automatically. You get polished images in minutes, ready to export and use. Works for Turo listings, private car sales, and dealership inventory.",
   },
   {
+    question: "Is Shoturo a background remover?",
+    answer:
+      "Yes. Shoturo removes and replaces the background from your car photo automatically—like a photo background remover built for vehicles. Upload your image, pick a new scene, and the AI handles the rest. No manual masking or editing needed.",
+  },
+  {
+    question: "Can I edit car photos without a photographer?",
+    answer:
+      "Yes. Use Shoturo as a car photo editor: upload from your driveway, choose a background and lighting style, and get professional car pictures in minutes. The AI edits your car photos automatically. It's an automotive photo editor that works like a photo auto enhancer—replacing backgrounds and improving lighting in one step.",
+  },
+  {
     question: "Do I need a photographer?",
     answer:
       "No. Our AI car photo editor helps you skip the cost and delay of a traditional photo shoot. You can take a photo with your phone and get results that look like professional automotive photography without hiring a photographer or setting up extra equipment.",
@@ -50,6 +60,31 @@ const FAQ_ITEMS = [
     question: "Can I use Shoturo for selling my car?",
     answer:
       "Yes. Shoturo helps you create professional car listing photos with a car photo editor for private sales, so your vehicle looks polished on Facebook Marketplace, CarGurus, and similar sites. Better photos help cars sell faster and can support a stronger asking price.",
+  },
+  {
+    question: "How do I make photos look professional for my car listing?",
+    answer:
+      "Upload a clear phone photo and let Shoturo handle it. Our AI removes the original background, replaces it with a premium scene, and enhances lighting—so you can make photo professional in minutes. Think of it as professional photo ai for vehicles. Best for Turo professional photos, private sales, and car dealership photos.",
+  },
+  {
+    question: "Is Shoturo the best AI photo editor for cars?",
+    answer:
+      "Shoturo is built specifically as an AI photo editor for vehicles—a photo editor ai that focuses on background replacement and lighting. It's one of the best ai photo editor options for car listings. We're not a generic ai editor; we're tuned for automotive shots.",
+  },
+  {
+    question: "Is there a free AI photo editor for cars?",
+    answer:
+      "Shoturo is a paid AI photo editor—each finished photo uses one credit from your package. We don't offer a free tier, but our pricing is designed so one extra rental or sale often covers the cost of your package.",
+  },
+  {
+    question: "Does Shoturo work for car dealership photos?",
+    answer:
+      "Yes. Shoturo works as a car dealership photo editor. Inventory teams can upload lot shots, replace backgrounds, and enhance lighting to get consistent, listing-ready car dealership photos without reshooting every vehicle.",
+  },
+  {
+    question: "Do I need Turo professional photos for my listing?",
+    answer:
+      "Turo recommends high-quality photos for listings. Shoturo helps you get Turo professional photos without booking a photographer—upload a driveway shot and our AI delivers results that look like pro Turo photography. Perfect for Turo hosts who want listing-ready images in minutes.",
   },
   {
     question: "What if I'm not happy with the result?",

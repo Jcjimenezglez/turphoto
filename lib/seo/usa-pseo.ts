@@ -1007,6 +1007,24 @@ export function getUsaPageFaqs(
     | { type: "lighting"; lighting: UsaLightingPage }
     | { type: "evergreen"; page: UsaEvergreenPage }
 ): SeoFaqItem[] {
+  const keywordFaqs: SeoFaqItem[] = [
+    {
+      question: "Is Shoturo a background remover for car photos?",
+      answer:
+        "Yes. Shoturo works as an auto background remover and automatic bg remover—it removes and replaces the background from your car photo automatically. Upload your image, pick a scene from our location pages, and the AI handles the rest.",
+    },
+    {
+      question: "How do I make photos look professional for my car listing?",
+      answer:
+        "Upload a clear phone photo and let Shoturo handle it. Our AI car photo editor removes the original background, replaces it with a premium scene, and enhances lighting—so you can make photo professional in minutes. Professional photo ai results without a photographer.",
+    },
+    {
+      question: "Is Shoturo the best AI photo editor for cars?",
+      answer:
+        "Shoturo is a best ai photo editor and photo ai software built for vehicles—a photo editor ai that focuses on background replacement and lighting. It's one of the best ai photo app options for car listings. We're not a generic ai editor; we're an ai photography tool tuned for automotive shots.",
+    },
+  ];
+
   if (input.type === "country") {
     return [
       {
@@ -1024,6 +1042,7 @@ export function getUsaPageFaqs(
         answer:
           "A flat list is harder to browse and creates weaker search intent. Neighborhood hubs explain the area's style, and iconic spot pages capture more specific landmark queries.",
       },
+      ...keywordFaqs,
     ];
   }
 
@@ -1042,6 +1061,7 @@ export function getUsaPageFaqs(
         question: `Can I use ${city.name} pages for Turo, private sales, and dealership inventory?`,
         answer: `Yes. The same Miami neighborhood and landmark pages work for Turo hosts, private sellers, and dealership teams because Shoturo keeps the car accurate and only changes the scene and lighting.`,
       },
+      ...keywordFaqs,
     ];
   }
 
@@ -1060,6 +1080,7 @@ export function getUsaPageFaqs(
         question: `Which lighting works best with ${neighborhood.name}?`,
         answer: `For ${neighborhood.name}, the strongest starting points are ${neighborhood.recommendedLightingSlugs.join(", ")}. The best one depends on the car color, finish, and whether you want a softer or more dramatic result.`,
       },
+      ...keywordFaqs,
     ];
   }
 
@@ -1078,6 +1099,7 @@ export function getUsaPageFaqs(
         question: `Which lighting works best with ${spot.name}?`,
         answer: `For ${spot.name}, the best starting points are ${spot.recommendedLightingSlugs.join(", ")}. The right option depends on the vehicle color, material, and whether you want a softer or more attention-grabbing listing image.`,
       },
+      ...keywordFaqs,
     ];
   }
 
@@ -1096,6 +1118,7 @@ export function getUsaPageFaqs(
         question: `Which Miami pages pair best with ${lighting.name.toLowerCase()}?`,
         answer: `${lighting.name} usually pairs best with locations that match the mood you want. On Shoturo, you can start with ${lighting.recommendedLocationIds.slice(0, 3).map((id) => getLocationFromRecommendedId(id)?.name ?? toTitleCase(id.replaceAll("_", " "))).join(", ")} and compare results.`,
       },
+      ...keywordFaqs,
     ];
   }
 
@@ -1117,6 +1140,7 @@ export function getUsaPageFaqs(
         answer:
           "Once the checklist is covered, Shoturo's Miami pages help you choose a background style with more intent, from broad neighborhood hubs to iconic spot pages like Ocean Drive or CocoWalk.",
       },
+      ...keywordFaqs,
     ];
   }
 
@@ -1137,6 +1161,7 @@ export function getUsaPageFaqs(
         answer:
           "Yes. Shoturo keeps the car consistent and uses lighting presets designed to support readable, listing-friendly results instead of unrealistic edits.",
       },
+      ...keywordFaqs,
     ];
   }
 
@@ -1152,10 +1177,16 @@ export function getUsaPageFaqs(
         "Yes. The same location strategy works for private sellers who need cleaner, more attractive marketplace photos without paying for a local photographer every time.",
     },
     {
-      question: "Does Shoturo work for dealerships too?",
+      question: "Does Shoturo work as a car dealership photo editor?",
       answer:
-        "Yes. Dealership teams can use the same location and lighting ideas to refresh inventory photos faster, keep visual consistency, and avoid reshoots.",
+        "Yes. Dealership teams can use Shoturo as a car dealership photo editor to refresh inventory photos faster, keep visual consistency, and avoid reshoots. Same location and lighting ideas work for car dealership photos.",
     },
+    {
+      question: "Is Shoturo an AI photography app for cars?",
+      answer:
+        "Shoturo is an AI photo editor for vehicles—upload a driveway shot, pick a background and lighting, and get professional results. It works like an ai photography app for car photos, delivering listing-ready images without a photographer.",
+    },
+    ...keywordFaqs,
   ];
 }
 

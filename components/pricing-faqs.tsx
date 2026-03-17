@@ -7,6 +7,16 @@ const PRICING_FAQ_ITEMS = [
       "One paid photo = one finished edit. When you buy a package, it adds a set number of photos to your account. Use them whenever you need. Each new edit or retry uses one photo.",
   },
   {
+    question: "Is Shoturo a free AI photo editor?",
+    answer:
+      "No. Shoturo is a paid AI photo editor. You buy a package of credits; each finished photo uses one credit. There's no free tier, but pricing is structured so the cost is often offset by one extra rental or sale.",
+  },
+  {
+    question: "Why use Shoturo instead of a generic photo editor?",
+    answer:
+      "Generic AI photo editors aren't built for cars. Shoturo is photo ai software and a best ai photo app for vehicle shots—background replacement, lighting, and export are tuned for Turo listings, private sales, and dealership inventory. For professional car photo editing, it's built for that.",
+  },
+  {
     question: "Do my photos expire?",
     answer:
       "No. Your remaining photos stay on your account until you use them.",
