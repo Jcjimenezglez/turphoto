@@ -7,18 +7,25 @@ export const maxDuration = 60;
 
 const IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "webp", "avif"]);
 
+async function fileToBlob(file: File): Promise<Blob> {
+  const buf = await file.arrayBuffer();
+  return new Blob([buf], { type: file.type || "image/jpeg" });
+}
+
 export async function POST(req: Request) {
   try {
     const access = await requireToolApiAccess();
     if (access instanceof NextResponse) return access;
     void access;
 
-    if (!process.env.FAL_KEY) {
+    const falKey = process.env.FAL_KEY;
+    if (!falKey) {
       return NextResponse.json(
         { error: "FAL_KEY not set. Add it to your environment." },
         { status: 500 }
       );
     }
+    fal.config({ credentials: falKey });
 
     const formData = await req.formData();
     const files = formData.getAll("files") as File[];
@@ -38,7 +45,8 @@ export async function POST(req: Request) {
       const isImage = f.type.startsWith("image/") || IMAGE_EXTS.has(ext);
       if (!isImage) continue;
 
-      const url = await fal.storage.upload(f);
+      const blob = await fileToBlob(f);
+      const url = await fal.storage.upload(blob);
       paths.push(url);
     }
 
