@@ -7,7 +7,7 @@ import { LandingCta } from "@/components/landing-cta";
 import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { LANDING_CORE_STEPS } from "@/lib/seo/landing-content";
-import { getUsaLocationExamples } from "@/lib/seo/usa-pseo";
+import { getUsaLocationExamples, USA_LOCATION_PAGE_COUNT } from "@/lib/seo/usa-pseo";
 
 export const metadata: Metadata = {
   title: "Shoturo — AI Car Photo Editor. See How It Works.",
@@ -90,7 +90,7 @@ export default function ProductPage() {
             ))}
           </div>
           <p className="mt-8 text-center text-sm text-muted-foreground">
-            33 locations across Miami and beyond. More cities coming soon.
+            {USA_LOCATION_PAGE_COUNT} live neighborhood and iconic spot pages across the current Miami rollout. More cities coming soon.
           </p>
           <p className="mt-3 text-center text-sm text-muted-foreground">
             Browse the{" "}

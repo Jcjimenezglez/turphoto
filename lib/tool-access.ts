@@ -1,6 +1,6 @@
 import "server-only";
 
-import { auth } from "@clerk/nextjs/server";
+import { auth, clerkClient } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import { hasToolEntitlement } from "@/lib/billing";
@@ -17,6 +17,27 @@ export type ToolAccess = {
   canGenerate: boolean;
   hasAccess: boolean;
 };
+
+const LOCAL_DEV_ACCESS_EMAIL = "jcjimenezglez@gmail.com";
+const LOCAL_DEV_ACCESS_CREDITS = 999;
+
+function normalizeEmail(value: string | null | undefined) {
+  return value?.trim().toLowerCase() ?? "";
+}
+
+async function hasLocalDevAccessOverride(clerkUserId: string) {
+  if (process.env.NODE_ENV !== "development") return false;
+
+  const client = await clerkClient();
+  const clerkUser = await client.users.getUser(clerkUserId);
+  const primaryEmail =
+    clerkUser.emailAddresses.find((email) => email.id === clerkUser.primaryEmailAddressId)
+      ?.emailAddress ??
+    clerkUser.emailAddresses[0]?.emailAddress ??
+    null;
+
+  return normalizeEmail(primaryEmail) === LOCAL_DEV_ACCESS_EMAIL;
+}
 
 export async function getToolAccessForClerkUser(clerkUserId: string): Promise<ToolAccess> {
   const user = await getOrCreateUser(clerkUserId);
@@ -71,6 +92,19 @@ export async function getToolAccessForClerkUser(clerkUserId: string): Promise<To
   // hasAccess = account access. canGenerate = permission to spend remaining balance.
   const canGenerate = hasToolEntitlement(null, credits);
   const hasAccess = hasPreviousPurchase;
+
+  if (await hasLocalDevAccessOverride(clerkUserId)) {
+    return {
+      clerkUserId,
+      userId: user.id,
+      credits: Math.max(credits, LOCAL_DEV_ACCESS_CREDITS),
+      plan: userRecord.plan ?? "local_dev_override",
+      subscriptionStatus: null,
+      currentPeriodEnd: null,
+      canGenerate: true,
+      hasAccess: true,
+    };
+  }
 
   return {
     clerkUserId,

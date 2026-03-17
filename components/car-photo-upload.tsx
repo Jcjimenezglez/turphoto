@@ -51,6 +51,11 @@ import {
 } from "@/components/ui/dialog";
 import { ShareModal } from "@/components/share-modal";
 import { Input } from "@/components/ui/input";
+import {
+  AUTO_LOCATION_ID,
+  getResolvedLocationDisplayLabel,
+  type LocationSelectionMeta,
+} from "@/lib/location-catalog";
 
 const TURO_MIN_PHOTOS = 12;
 const MAX_PHOTOS = 15;
@@ -252,6 +257,18 @@ type PersistedPhotoSet = {
   title?: string | null;
   status?: string | null;
   background_preset?: string | null;
+  background_country_slug?: string | null;
+  background_city_slug?: string | null;
+  background_group_slug?: string | null;
+  background_selection_source?: string | null;
+  background_selection_context?: {
+    query?: string | null;
+    tagSlugs?: string[] | null;
+    sort?: string | null;
+    usedSearch?: boolean | null;
+    usedFilters?: boolean | null;
+    usedSort?: boolean | null;
+  } | null;
   original_urls: string[];
   enhanced_urls?: string[] | null;
   photos_json?: PersistedPhotoEntry[] | null;
@@ -469,7 +486,19 @@ export function CarPhotoUpload({
   const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
   const [view, setView] = useState<CreateView>(createOnly ? "edition" : "home");
   const [detectingCar, setDetectingCar] = useState(false);
-  const [background, setBackground] = useState("auto");
+  const [background, setBackground] = useState(AUTO_LOCATION_ID);
+  const [locationSelectionMeta, setLocationSelectionMeta] = useState<LocationSelectionMeta>({
+    countrySlug: "usa",
+    citySlug: "miami",
+    groupSlug: null,
+    tagSlugs: [],
+    query: null,
+    sort: null,
+    usedSearch: false,
+    usedFilters: false,
+    usedSort: false,
+    selectionSource: "auto",
+  });
   const [lighting, setLighting] = useState("auto");
   const [uploading, setUploading] = useState(false);
   const [processing, setProcessing] = useState(false);
@@ -525,6 +554,20 @@ export function CarPhotoUpload({
     setPhotos([]);
     setView("home");
     setDetectingCar(false);
+    setBackground(AUTO_LOCATION_ID);
+    setLocationSelectionMeta({
+      countrySlug: "usa",
+      citySlug: "miami",
+      groupSlug: null,
+      tagSlugs: [],
+      query: null,
+      sort: null,
+      usedSearch: false,
+      usedFilters: false,
+      usedSort: false,
+      selectionSource: "auto",
+    });
+    setLighting("auto");
     setUploading(false);
     setProcessing(false);
     setSaving(false);
@@ -631,6 +674,24 @@ export function CarPhotoUpload({
         serverManagedQueueRef.current = Array.isArray(data.jobs) && data.jobs.length > 0;
         photosRef.current = hydratedPhotos;
         setPhotos(hydratedPhotos);
+        setBackground(set.background_preset ?? AUTO_LOCATION_ID);
+        setLocationSelectionMeta({
+          countrySlug: set.background_country_slug ?? "usa",
+          citySlug: set.background_city_slug ?? "miami",
+          groupSlug: set.background_group_slug ?? null,
+          tagSlugs: set.background_selection_context?.tagSlugs ?? [],
+          query: set.background_selection_context?.query ?? null,
+          sort: set.background_selection_context?.sort ?? null,
+          usedSearch: Boolean(set.background_selection_context?.usedSearch),
+          usedFilters: Boolean(set.background_selection_context?.usedFilters),
+          usedSort: Boolean(set.background_selection_context?.usedSort),
+          selectionSource:
+            set.background_selection_source === "manual" || set.background_selection_source === "auto"
+              ? set.background_selection_source
+              : set.background_preset === AUTO_LOCATION_ID
+                ? "auto"
+                : "manual",
+        });
         setCustomSessionTitle(set.title ?? null);
         addPhotos?.setDraftOrigin("home");
         sceneAnchorRef.current = normalizeSceneAnchor(
@@ -844,6 +905,23 @@ export function CarPhotoUpload({
     },
     [lighting, resolvePhotoAnalysis]
   );
+  const handleBackgroundSelect = useCallback((id: string, meta?: LocationSelectionMeta) => {
+    setBackground(id);
+    setLocationSelectionMeta(
+      meta ?? {
+        countrySlug: "usa",
+        citySlug: "miami",
+        groupSlug: null,
+        tagSlugs: [],
+        query: null,
+        sort: null,
+        usedSearch: false,
+        usedFilters: false,
+        usedSort: false,
+        selectionSource: id === AUTO_LOCATION_ID ? "auto" : "manual",
+      }
+    );
+  }, []);
 
   const openManualIdentityPrompt = useCallback(
     (photoUrl: string, analysis?: PhotoAnalysis | null) => {
@@ -1251,6 +1329,18 @@ export function CarPhotoUpload({
         original_urls: items.map((photo) => photo.url),
         enhanced_urls: items.filter((photo) => photo.enhanced).map((photo) => photo.enhanced!),
         background_preset: background,
+        background_country_slug: background === AUTO_LOCATION_ID ? null : locationSelectionMeta.countrySlug,
+        background_city_slug: background === AUTO_LOCATION_ID ? null : locationSelectionMeta.citySlug,
+        background_group_slug: background === AUTO_LOCATION_ID ? null : locationSelectionMeta.groupSlug,
+        background_selection_source: locationSelectionMeta.selectionSource,
+        background_selection_context: {
+          query: locationSelectionMeta.query,
+          tagSlugs: locationSelectionMeta.tagSlugs,
+          sort: locationSelectionMeta.sort,
+          usedSearch: locationSelectionMeta.usedSearch,
+          usedFilters: locationSelectionMeta.usedFilters,
+          usedSort: locationSelectionMeta.usedSort,
+        },
         photos_json: buildPhotosJson(items),
         status: nextStatus,
       };
@@ -1277,7 +1367,7 @@ export function CarPhotoUpload({
       setStoredActiveCreateSetId(items.length > 0 || nextStatus === "processing" ? data.set.id : null);
       return data.set.id;
     },
-    [background, buildPhotosJson, deriveSetStatus]
+    [background, buildPhotosJson, deriveSetStatus, locationSelectionMeta]
   );
 
   const queuePhotoSetPersist = useCallback(
@@ -2610,7 +2700,7 @@ export function CarPhotoUpload({
                     <LocationPickerTrigger
                       options={TURO_BACKGROUND_OPTIONS}
                       selected={background}
-                      onSelect={setBackground}
+                      onSelect={handleBackgroundSelect}
                     />
                     <LightingPickerTrigger
                       options={TURO_LIGHTING_OPTIONS}
@@ -3064,7 +3154,7 @@ export function CarPhotoUpload({
                         <LocationPickerTrigger
                           options={TURO_BACKGROUND_OPTIONS}
                           selected={background}
-                          onSelect={setBackground}
+                          onSelect={handleBackgroundSelect}
                           className="rounded-none border-b border-border px-4 py-4"
                         />
                         <LightingPickerTrigger
@@ -3115,12 +3205,7 @@ export function CarPhotoUpload({
                 onStop={stopProcessing}
                 onDownload={downloadAll}
                 downloading={downloading}
-                locationLabel={
-                  resolvedSessionBackground
-                    ? (TURO_BACKGROUND_OPTIONS.find((o) => o.id === resolvedSessionBackground)?.label ??
-                      resolvedSessionBackground)
-                    : "Pick for me"
-                }
+                locationLabel={getResolvedLocationDisplayLabel(background, resolvedSessionBackground)}
                 lightingLabel={
                   resolvedSessionLighting
                     ? getLightingDisplayLabel(resolvedSessionLighting)

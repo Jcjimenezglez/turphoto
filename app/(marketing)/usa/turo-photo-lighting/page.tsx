@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { UsaSeoPageTemplate } from "@/components/usa-pseo/page-template";
 import {
+  getUsaCountryHref,
   getUsaEvergreenInternalLinks,
   getUsaEvergreenPage,
   getUsaHelpfulLinks,
@@ -44,7 +45,7 @@ export default function UsaTuroPhotoLightingPage() {
       description={PAGE.heroDescription}
       breadcrumbItems={[
         { label: "Home", href: "/" },
-        { label: USA_COUNTRY.name },
+        { label: USA_COUNTRY.name, href: getUsaCountryHref() },
         { label: "Turo photo lighting" },
       ]}
       overviewTitle="Lighting is one of the fastest ways to change how trustworthy a listing feels"
@@ -68,6 +69,7 @@ export default function UsaTuroPhotoLightingPage() {
       ]}
       internalLinksTitle="Explore the full USA lighting cluster"
       internalLinks={getUsaEvergreenInternalLinks(PAGE)}
+      resourceLinksTitle="Official lighting references"
       resourceLinks={getUsaHelpfulLinks({ type: "evergreen", page: PAGE })}
       faqItems={getUsaPageFaqs({ type: "evergreen", page: PAGE })}
     />

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { UsaSeoPageTemplate } from "@/components/usa-pseo/page-template";
 import {
+  getUsaCountryHref,
   getFeaturedUsaLocations,
   getUsaEvergreenInternalLinks,
   getUsaEvergreenPage,
@@ -42,23 +43,23 @@ export default function UsaTuroPhotoLocationsPage() {
       description={PAGE.heroDescription}
       breadcrumbItems={[
         { label: "Home", href: "/" },
-        { label: USA_COUNTRY.name },
+        { label: USA_COUNTRY.name, href: getUsaCountryHref() },
         { label: "Turo photo locations" },
       ]}
-      overviewTitle="Use the right background, not just any pretty background"
+      overviewTitle="Use the right neighborhood or iconic spot, not just any pretty background"
       overviewBody={[
         PAGE.summary,
-        "This guide organizes Shoturo's Miami-first location pages by intent so users can choose a setting that fits the car, the shot angle, and the listing style.",
-        "As Shoturo adds more USA cities, the same location model will keep scaling from city hubs to state coverage without changing the landing-page structure.",
+        "This guide organizes Shoturo's Miami-first location pages from neighborhood hubs down to iconic spots so users can choose a setting that fits the car, the shot angle, and the listing style.",
+        "As Shoturo adds more USA cities, the same country > city > neighborhood > spot model will keep scaling without changing the landing-page structure.",
       ]}
       highlightItems={[
-        "Ocean, bridge, urban, marina, and nature location styles",
-        "Location pages designed for Turo hosts, private sales, and dealerships",
-        "Direct internal links into Miami and lighting clusters",
-        "Trust anchored by real testimonials and official Turo guidance",
+        "Neighborhood hubs for broader style intent and iconic spot pages for landmark intent",
+        "Ocean, bridge, urban, marina, and nature coverage across the Miami rollout",
+        "Direct internal links into Miami hubs, spot pages, and lighting clusters",
+        "Trust anchored by official Turo guidance plus curated outbound references",
       ]}
       examplesKicker="Featured USA locations"
-      examplesTitle="Start with Shoturo's strongest Miami location pages"
+      examplesTitle="Start with Shoturo's strongest Miami neighborhood pages"
       examples={featuredMiamiLocations.map((location) => ({
         title: location.name,
         description: location.summary,
@@ -68,6 +69,7 @@ export default function UsaTuroPhotoLocationsPage() {
       }))}
       internalLinksTitle="More USA location pages"
       internalLinks={getUsaEvergreenInternalLinks(PAGE)}
+      resourceLinksTitle="Official USA references"
       resourceLinks={getUsaHelpfulLinks({ type: "evergreen", page: PAGE })}
       faqItems={getUsaPageFaqs({ type: "evergreen", page: PAGE })}
     />

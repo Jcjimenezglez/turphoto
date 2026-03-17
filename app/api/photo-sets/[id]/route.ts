@@ -8,6 +8,17 @@ function isMissingPhotosJsonColumn(error: { message?: string; details?: string }
   return message.includes("photos_json");
 }
 
+function isMissingLocationContextColumn(error: { message?: string; details?: string } | null) {
+  const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
+  return (
+    message.includes("background_country_slug") ||
+    message.includes("background_city_slug") ||
+    message.includes("background_group_slug") ||
+    message.includes("background_selection_source") ||
+    message.includes("background_selection_context")
+  );
+}
+
 function isTransientSupabaseEdgeError(error: { message?: string; details?: string } | null) {
   const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
   return (
@@ -38,10 +49,24 @@ export async function GET(
 
     const { data: set, error } = await supabase
       .from("photo_sets")
-      .select("id, title, original_urls, enhanced_urls, background_preset, photos_json, status, created_at")
+      .select("id, title, original_urls, enhanced_urls, background_preset, background_country_slug, background_city_slug, background_group_slug, background_selection_source, background_selection_context, photos_json, status, created_at")
       .eq("id", id)
       .eq("user_id", access.userId)
       .single();
+
+    if (error && isMissingLocationContextColumn(error)) {
+      const { data: legacySet, error: legacyError } = await supabase
+        .from("photo_sets")
+        .select("id, title, original_urls, enhanced_urls, background_preset, photos_json, status, created_at")
+        .eq("id", id)
+        .eq("user_id", access.userId)
+        .single();
+
+      if (!legacyError && legacySet) {
+        const jobs = await listPhotoJobsForSet(id, access.userId);
+        return NextResponse.json({ set: legacySet, jobs });
+      }
+    }
 
     if (error || !set) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -70,6 +95,11 @@ export async function PATCH(
       original_urls?: string[];
       enhanced_urls?: string[];
       background_preset?: string;
+      background_country_slug?: string | null;
+      background_city_slug?: string | null;
+      background_group_slug?: string | null;
+      background_selection_source?: string | null;
+      background_selection_context?: unknown;
       photos_json?: unknown[];
       status?: string;
     };
@@ -82,6 +112,13 @@ export async function PATCH(
     if (body.enhanced_urls !== undefined) updates.enhanced_urls = body.enhanced_urls;
     if (body.background_preset !== undefined)
       updates.background_preset = body.background_preset;
+    if (body.background_country_slug !== undefined) updates.background_country_slug = body.background_country_slug;
+    if (body.background_city_slug !== undefined) updates.background_city_slug = body.background_city_slug;
+    if (body.background_group_slug !== undefined) updates.background_group_slug = body.background_group_slug;
+    if (body.background_selection_source !== undefined)
+      updates.background_selection_source = body.background_selection_source;
+    if (body.background_selection_context !== undefined)
+      updates.background_selection_context = body.background_selection_context;
     if (body.photos_json !== undefined) updates.photos_json = body.photos_json;
     if (body.status !== undefined) updates.status = body.status;
 
@@ -101,6 +138,22 @@ export async function PATCH(
         .select()
         .single());
       if (!error) break;
+      if (error && isMissingLocationContextColumn(error)) {
+        const legacyUpdates = { ...updates };
+        delete legacyUpdates.background_country_slug;
+        delete legacyUpdates.background_city_slug;
+        delete legacyUpdates.background_group_slug;
+        delete legacyUpdates.background_selection_source;
+        delete legacyUpdates.background_selection_context;
+        ({ data, error } = await supabase
+          .from("photo_sets")
+          .update(legacyUpdates)
+          .eq("id", id)
+          .eq("user_id", access.userId)
+          .select()
+          .single());
+        if (!error) break;
+      }
       if (error && isMissingPhotosJsonColumn(error) && "photos_json" in updates) {
         const legacyUpdates = { ...updates };
         delete legacyUpdates.photos_json;

@@ -11,6 +11,7 @@ import { LandingCta } from "@/components/landing-cta";
 import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { HideWhenHasToolAccess } from "@/components/hide-when-has-tool-access";
+import { USA_LOCATION_PAGE_COUNT } from "@/lib/seo/usa-pseo";
 
 /** Poner ruta (ej. /demo/hero.mp4) para usar video en vez de before/after */
 const HERO_VIDEO_SRC: string | null = null;
@@ -328,7 +329,7 @@ export default function LandingPage() {
             </article>
           </div>
           <p className="mt-8 text-center text-sm text-muted-foreground">
-            33 locations across Miami and beyond. More cities coming soon.
+            {USA_LOCATION_PAGE_COUNT} live neighborhood and iconic spot pages across the current Miami rollout. More cities coming soon.
           </p>
           <p className="mt-3 text-center text-sm text-muted-foreground">
             Explore the full{" "}

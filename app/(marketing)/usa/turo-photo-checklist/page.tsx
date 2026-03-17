@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Camera, CheckCircle2, ClipboardList, ExternalLink, Sparkles } from "lucide-react";
 import { UsaSeoPageTemplate } from "@/components/usa-pseo/page-template";
 import {
+  getUsaCountryHref,
   getUsaEvergreenInternalLinks,
   getUsaEvergreenPage,
   getUsaHelpfulLinks,
@@ -60,7 +61,7 @@ export default function UsaTuroPhotoChecklistPage() {
       description={PAGE.heroDescription}
       breadcrumbItems={[
         { label: "Home", href: "/" },
-        { label: USA_COUNTRY.name },
+        { label: USA_COUNTRY.name, href: getUsaCountryHref() },
         { label: "Turo photo checklist" },
       ]}
       overviewTitle="Start with the official Turo requirements, then make the visuals stronger"
@@ -96,6 +97,7 @@ export default function UsaTuroPhotoChecklistPage() {
       ]}
       internalLinksTitle="Use the checklist with these USA pages"
       internalLinks={getUsaEvergreenInternalLinks(PAGE)}
+      resourceLinksTitle="Official checklist references"
       resourceLinks={getUsaHelpfulLinks({ type: "evergreen", page: PAGE })}
       faqItems={getUsaPageFaqs({ type: "evergreen", page: PAGE })}
     >

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { ResultsSection } from "@/components/results-section";
 import {
   getLightingDisplayLabel,
-  TURO_BACKGROUND_OPTIONS,
 } from "@/lib/create-options";
+import { getResolvedLocationDisplayLabel } from "@/lib/location-catalog";
 
 type PhotoSet = {
   id: string;
@@ -33,13 +33,6 @@ type PhotoSet = {
   }>;
 };
 
-function getLocationLabel(preset: string | null, resolvedFromInputs?: string | null): string {
-  const toUse = preset && preset !== "auto" ? preset : resolvedFromInputs;
-  if (!toUse || toUse === "auto") return "Pick for me";
-  const opt = TURO_BACKGROUND_OPTIONS.find((o) => o.id === toUse);
-  return opt?.label ?? toUse;
-}
-
 export function PublicResultsView({ set }: { set: PhotoSet }) {
   const photos = set.original_urls.map((url, i) => ({
     url,
@@ -56,7 +49,7 @@ export function PublicResultsView({ set }: { set: PhotoSet }) {
   const resolvedScene = set.photos_json?.find((photo) => photo.set_context?.resolved_scene)?.set_context?.resolved_scene;
   const resolvedBackground = resolvedScene?.background ?? set.photos_json?.[0]?.inputs?.background;
   const lightingId = resolvedScene?.lighting ?? set.photos_json?.[0]?.inputs?.lighting;
-  const locationLabel = getLocationLabel(set.background_preset, resolvedBackground);
+  const locationLabel = getResolvedLocationDisplayLabel(set.background_preset, resolvedBackground);
   const lightingLabel = getLightingDisplayLabel(lightingId);
 
   const enhancedPhotos = photos.filter((p) => p.enhanced);

@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { StepBackground } from "./step-background";
 import { useMediaQuery } from "@/lib/use-media-query";
 import type { LocationPickerOption } from "@/lib/create-options";
+import type { LocationSelectionMeta } from "@/lib/location-catalog";
 
 export function LocationPickerTrigger({
   options,
@@ -16,7 +17,7 @@ export function LocationPickerTrigger({
 }: {
   options: LocationPickerOption[];
   selected: string;
-  onSelect: (id: string) => void;
+  onSelect: (id: string, meta?: LocationSelectionMeta) => void;
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -39,10 +40,14 @@ export function LocationPickerTrigger({
   };
 
   const selectedOption = options.find((o) => o.id === selected);
-  const label = selectedOption?.label ?? "Location";
+  const label = selectedOption
+    ? selectedOption.kind === "spot" && selectedOption.neighborhoodName
+      ? `${selectedOption.neighborhoodName} / ${selectedOption.label}`
+      : selectedOption.label
+    : "Location";
 
-  const handleSelect = (id: string) => {
-    onSelect(id);
+  const handleSelect = (id: string, meta?: LocationSelectionMeta) => {
+    onSelect(id, meta);
     if (isDesktop) {
       setOpen(false);
     } else {
@@ -89,7 +94,7 @@ export function LocationPickerTrigger({
 
       {isDesktop ? (
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogContent className="sm:max-w-2xl md:max-w-3xl max-h-[85vh] overflow-y-auto p-4">
+          <DialogContent className="sm:max-w-3xl md:max-w-5xl max-h-[85vh] overflow-y-auto p-4">
             <DialogTitle className="text-base font-semibold">Pick location</DialogTitle>
             {pickerContent}
           </DialogContent>

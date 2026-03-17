@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { UsaSeoPageTemplate } from "@/components/usa-pseo/page-template";
 import {
+  getUsaCountryHref,
   getUsaHelpfulLinks,
   getUsaLightingExamples,
   getUsaLightingHref,
@@ -62,7 +63,7 @@ export default async function UsaLightingPage({ params }: Props) {
       description={lighting.heroDescription}
       breadcrumbItems={[
         { label: "Home", href: "/" },
-        { label: USA_COUNTRY.name },
+        { label: USA_COUNTRY.name, href: getUsaCountryHref() },
         { label: "Lighting", href: "/usa/turo-photo-lighting" },
         { label: lighting.name },
       ]}
@@ -78,6 +79,7 @@ export default async function UsaLightingPage({ params }: Props) {
       examples={getUsaLightingExamples(lighting)}
       internalLinksTitle={`Explore related ${lighting.name.toLowerCase()} pages`}
       internalLinks={getUsaLightingInternalLinks(lighting)}
+      resourceLinksTitle="Official lighting references"
       resourceLinks={getUsaHelpfulLinks({ type: "lighting", lighting })}
       faqItems={getUsaPageFaqs({ type: "lighting", lighting })}
     />

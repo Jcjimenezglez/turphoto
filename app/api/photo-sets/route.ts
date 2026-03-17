@@ -24,6 +24,17 @@ function isMissingPhotosJsonColumn(error: { message?: string; details?: string }
   return message.includes("photos_json");
 }
 
+function isMissingLocationContextColumn(error: { message?: string; details?: string } | null) {
+  const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
+  return (
+    message.includes("background_country_slug") ||
+    message.includes("background_city_slug") ||
+    message.includes("background_group_slug") ||
+    message.includes("background_selection_source") ||
+    message.includes("background_selection_context")
+  );
+}
+
 function isTransientSupabaseEdgeError(error: { message?: string; details?: string } | null) {
   const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
   return (
@@ -57,16 +68,26 @@ export async function GET(req: Request) {
 
     ({ data, error } = await supabase
       .from("photo_sets")
-      .select("id, title, original_urls, enhanced_urls, background_preset, photos_json, status, created_at")
+      .select("id, title, original_urls, enhanced_urls, background_preset, background_country_slug, background_city_slug, background_group_slug, background_selection_source, background_selection_context, photos_json, status, created_at")
       .eq("user_id", access.userId)
       .gte("created_at", cutoff.toISOString())
       .order("created_at", { ascending: false })
       .limit(50));
 
+    if (error && isMissingLocationContextColumn(error)) {
+      ({ data, error } = await supabase
+        .from("photo_sets")
+        .select("id, title, original_urls, enhanced_urls, background_preset, photos_json, status, created_at")
+        .eq("user_id", access.userId)
+        .gte("created_at", cutoff.toISOString())
+        .order("created_at", { ascending: false })
+        .limit(50));
+    }
+
     if (error && isMissingPhotosJsonColumn(error)) {
       ({ data, error } = await supabase
         .from("photo_sets")
-        .select("id, title, original_urls, enhanced_urls, background_preset, status, created_at")
+        .select("id, title, original_urls, enhanced_urls, background_preset, background_country_slug, background_city_slug, background_group_slug, background_selection_source, background_selection_context, status, created_at")
         .eq("user_id", access.userId)
         .gte("created_at", cutoff.toISOString())
         .order("created_at", { ascending: false })
@@ -101,6 +122,11 @@ export async function POST(req: Request) {
       original_urls: string[];
       enhanced_urls?: string[];
       background_preset?: string;
+      background_country_slug?: string | null;
+      background_city_slug?: string | null;
+      background_group_slug?: string | null;
+      background_selection_source?: string | null;
+      background_selection_context?: unknown;
       photos_json?: unknown[];
       status?: string;
     };
@@ -116,6 +142,11 @@ export async function POST(req: Request) {
       original_urls: body.original_urls,
       enhanced_urls: body.enhanced_urls ?? [],
       background_preset: body.background_preset ?? null,
+      background_country_slug: body.background_country_slug ?? null,
+      background_city_slug: body.background_city_slug ?? null,
+      background_group_slug: body.background_group_slug ?? null,
+      background_selection_source: body.background_selection_source ?? null,
+      background_selection_context: body.background_selection_context ?? {},
       photos_json: body.photos_json ?? [],
       status: body.status ?? "draft",
     };
@@ -130,6 +161,27 @@ export async function POST(req: Request) {
         .select()
         .single());
       if (!error) break;
+      if (isMissingLocationContextColumn(error)) {
+        const {
+          background_country_slug,
+          background_city_slug,
+          background_group_slug,
+          background_selection_source,
+          background_selection_context,
+          ...legacyLocationInsert
+        } = insertWithPhotosJson;
+        void background_country_slug;
+        void background_city_slug;
+        void background_group_slug;
+        void background_selection_source;
+        void background_selection_context;
+        ({ data, error } = await supabase
+          .from("photo_sets")
+          .insert(legacyLocationInsert)
+          .select()
+          .single());
+        if (!error) break;
+      }
       if (isMissingPhotosJsonColumn(error)) {
         const { photos_json, ...legacyInsert } = insertWithPhotosJson;
         void photos_json;

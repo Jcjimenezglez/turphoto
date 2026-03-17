@@ -35,8 +35,10 @@ type Props = {
   examples: SeoExample[];
   internalLinksTitle?: string;
   internalLinks?: SeoLink[];
+  resourceLinksTitle?: string;
   resourceLinks?: SeoLink[];
   faqItems: SeoFaqItem[];
+  structuredData?: Record<string, unknown>[];
   children?: ReactNode;
 };
 
@@ -229,8 +231,10 @@ export function UsaSeoPageTemplate({
   examples,
   internalLinksTitle = "Explore related USA pages",
   internalLinks = [],
+  resourceLinksTitle = "Official links and references",
   resourceLinks = [],
   faqItems,
+  structuredData = [],
   children,
 }: Props) {
   const breadcrumbJsonLd = {
@@ -247,6 +251,9 @@ export function UsaSeoPageTemplate({
   return (
     <div className="min-h-screen bg-background">
       <JsonLd data={breadcrumbJsonLd} />
+      {structuredData.map((item, index) => (
+        <JsonLd key={index} data={item} />
+      ))}
 
       <section className="relative w-full pb-16 pt-24 md:pb-20 md:pt-28 lg:pb-24 lg:pt-32">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
@@ -428,7 +435,7 @@ export function UsaSeoPageTemplate({
       <section className="w-full py-16 md:py-20">
         <div className="container mx-auto max-w-5xl space-y-10 px-4 md:px-8">
           <LinkGrid title={internalLinksTitle} links={internalLinks} />
-          <LinkGrid title="Helpful resources" links={resourceLinks} />
+          <LinkGrid title={resourceLinksTitle} links={resourceLinks} />
         </div>
       </section>
 

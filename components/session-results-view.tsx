@@ -17,8 +17,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
   getLightingDisplayLabel,
-  TURO_BACKGROUND_OPTIONS,
 } from "@/lib/create-options";
+import { getResolvedLocationDisplayLabel } from "@/lib/location-catalog";
 import { getSafeCarLabel } from "@/lib/photo-analysis";
 import { getTuroExportShotName } from "@/lib/turo-shots";
 
@@ -74,13 +74,6 @@ function sanitizeDownloadName(value: string | undefined, fallback: string) {
   return clean || fallback;
 }
 
-function getLocationLabel(preset: string | null, resolvedFromInputs?: string | null): string {
-  const toUse = preset && preset !== "auto" ? preset : resolvedFromInputs;
-  if (!toUse || toUse === "auto") return "Pick for me";
-  const opt = TURO_BACKGROUND_OPTIONS.find((o) => o.id === toUse);
-  return opt?.label ?? toUse;
-}
-
 export function SessionResultsView({ set }: { set: PhotoSet }) {
   const router = useRouter();
   const { user } = useUser();
@@ -113,7 +106,7 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
   const resolvedScene = set.photos_json?.find((photo) => photo.set_context?.resolved_scene)?.set_context?.resolved_scene;
   const resolvedBackground = resolvedScene?.background ?? set.photos_json?.[0]?.inputs?.background;
   const lightingId = resolvedScene?.lighting ?? set.photos_json?.[0]?.inputs?.lighting;
-  const locationLabel = getLocationLabel(set.background_preset, resolvedBackground);
+  const locationLabel = getResolvedLocationDisplayLabel(set.background_preset, resolvedBackground);
   const lightingLabel = getLightingDisplayLabel(lightingId);
 
   const filePrefix = (() => {

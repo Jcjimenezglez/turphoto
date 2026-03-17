@@ -17,7 +17,14 @@ const STATIC_PAGES = [
 export async function GET() {
   const pseoPages = getUsaSitePaths().map((path) => ({
     path: path.replace(/^\//, ""),
-    priority: path.includes("/usa/miami/") ? "0.8" : "0.7",
+    priority:
+      path === "/usa"
+        ? "0.85"
+        : path.split("/").length >= 5
+          ? "0.75"
+          : path.includes("/usa/miami/")
+            ? "0.8"
+            : "0.7",
     changefreq: "weekly",
   }));
   const pages = [...STATIC_PAGES, ...pseoPages];

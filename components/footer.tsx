@@ -2,11 +2,14 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   getFeaturedUsaLocations,
+  getFeaturedUsaSpots,
+  getUsaLocationHref,
   getUsaLightingPages,
 } from "@/lib/seo/usa-pseo";
 
 export function Footer() {
   const featuredLocations = getFeaturedUsaLocations("miami");
+  const featuredSpots = getFeaturedUsaSpots("miami");
   const lightingPages = getUsaLightingPages();
 
   return (
@@ -105,60 +108,33 @@ export function Footer() {
               </Link>
             ))}
           </nav>
-          <nav className="flex flex-col gap-2" aria-label="Featured Miami locations">
+          <nav className="flex flex-col gap-2" aria-label="Featured Miami neighborhoods">
             <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              Miami Locations
+              Miami Neighborhoods
             </p>
             {featuredLocations.map((location) => (
               <Link
                 key={location.slug}
-                href={`/usa/miami/${location.slug}`}
+                href={getUsaLocationHref(location)}
                 className="text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
                 {location.name}
               </Link>
             ))}
           </nav>
-          <nav className="flex flex-col gap-2" aria-label="More Miami locations">
+          <nav className="flex flex-col gap-2" aria-label="Featured Miami iconic spots">
             <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              More Miami
+              Iconic Spots
             </p>
-            <Link
-              href="/usa/miami/south-beach"
-              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              South Beach
-            </Link>
-            <Link
-              href="/usa/miami/ocean-drive"
-              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Ocean Drive
-            </Link>
-            <Link
-              href="/usa/miami/coconut-grove"
-              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Coconut Grove
-            </Link>
-            <Link
-              href="/usa/miami/brickell"
-              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Brickell
-            </Link>
-            <Link
-              href="/usa/miami/venetian-causeway"
-              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Venetian Causeway
-            </Link>
-            <Link
-              href="/usa/miami/downtown-miami"
-              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Downtown Miami
-            </Link>
+            {featuredSpots.map((spot) => (
+              <Link
+                key={spot.id}
+                href={getUsaLocationHref(spot)}
+                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {spot.name}
+              </Link>
+            ))}
           </nav>
         </div>
         <div className="mt-12 border-t border-border pt-8 text-sm text-muted-foreground">
