@@ -48,6 +48,7 @@ export type LocationCatalogEntry = {
   editorialContext?: string;
   previewImage?: string;
   softReferenceImage?: string;
+  softReferenceStrength?: "soft" | "medium";
 };
 
 export type LocationCountry = {
@@ -339,6 +340,7 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
     gradient: "from-sky-500 to-blue-600",
     previewImage: "/locations/matheson-hammock-park-marina.png",
     softReferenceImage: "/locations/matheson-hammock-park-marina.png",
+    softReferenceStrength: "medium",
   },
 };
 
