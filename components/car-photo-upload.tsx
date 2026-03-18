@@ -93,7 +93,6 @@ import {
   type SceneAnchor,
   type VehicleModel,
 } from "@/lib/photo-analysis";
-import { pickBestLighting, pickBestLocation } from "@/lib/turo-enhance";
 import { getTuroExportShotName } from "@/lib/turo-shots";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
 import type { EditPolicy } from "@/lib/brand-policies";
@@ -113,7 +112,6 @@ import {
 import { ShareModal } from "@/components/share-modal";
 import { Input } from "@/components/ui/input";
 import {
-  AUTO_LOCATION_ID,
   getResolvedLocationDisplayLabel,
   type LocationSelectionMeta,
 } from "@/lib/location-catalog";
@@ -235,6 +233,8 @@ function OutOfPhotosNotice({ remainingPhotos }: { remainingPhotos: number }) {
 
 import {
   getLightingDisplayLabel,
+  KEEP_BACKGROUND_ID,
+  KEEP_LIGHTING_ID,
   TURO_BACKGROUND_OPTIONS,
   TURO_LIGHTING_OPTIONS,
 } from "@/lib/create-options";
@@ -613,7 +613,7 @@ export function CarPhotoUpload({
   const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
   const [view, setView] = useState<CreateView>(createOnly ? "edition" : "home");
   const [detectingCar, setDetectingCar] = useState(false);
-  const [background, setBackground] = useState(AUTO_LOCATION_ID);
+  const [background, setBackground] = useState(KEEP_BACKGROUND_ID);
   const [locationSelectionMeta, setLocationSelectionMeta] = useState<LocationSelectionMeta>({
     countrySlug: "usa",
     citySlug: "miami",
@@ -626,7 +626,7 @@ export function CarPhotoUpload({
     usedSort: false,
     selectionSource: "auto",
   });
-  const [lighting, setLighting] = useState("auto");
+  const [lighting, setLighting] = useState(KEEP_LIGHTING_ID);
   const [uploading, setUploading] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -686,7 +686,7 @@ export function CarPhotoUpload({
     setPhotos([]);
     setView("home");
     setDetectingCar(false);
-    setBackground(AUTO_LOCATION_ID);
+    setBackground(KEEP_BACKGROUND_ID);
     setLocationSelectionMeta({
       countrySlug: "usa",
       citySlug: "miami",
@@ -699,7 +699,7 @@ export function CarPhotoUpload({
       usedSort: false,
       selectionSource: "auto",
     });
-    setLighting("auto");
+    setLighting(KEEP_LIGHTING_ID);
     setUploading(false);
     setProcessing(false);
     setSaving(false);
@@ -818,7 +818,9 @@ export function CarPhotoUpload({
         serverManagedQueueRef.current = Array.isArray(data.jobs) && data.jobs.length > 0;
         photosRef.current = hydratedPhotos;
         setPhotos(hydratedPhotos);
-        setBackground(set.background_preset ?? AUTO_LOCATION_ID);
+        setBackground(
+          set.background_preset === "auto" ? KEEP_BACKGROUND_ID : (set.background_preset ?? KEEP_BACKGROUND_ID)
+        );
         setLocationSelectionMeta({
           countrySlug: set.background_country_slug ?? "usa",
           citySlug: set.background_city_slug ?? "miami",
@@ -832,9 +834,7 @@ export function CarPhotoUpload({
           selectionSource:
             set.background_selection_source === "manual" || set.background_selection_source === "auto"
               ? set.background_selection_source
-              : set.background_preset === AUTO_LOCATION_ID
-                ? "auto"
-                : "manual",
+              : "manual",
         });
         const derivedAutoTitle = getPersistedAutoSessionTitle(entries, restoredPhotos);
         const trimmedPersistedTitle = set.title?.trim() ?? "";
@@ -1012,8 +1012,8 @@ export function CarPhotoUpload({
   const buildResolvedSessionScene = useCallback(
     (partial?: Partial<ResolvedSessionScene> & Pick<ResolvedSessionScene, "source">) => {
       const current = resolvedSessionSceneRef.current;
-      const nextBackground = background === "auto" ? partial?.background ?? current?.background ?? null : background;
-      const nextLighting = lighting === "auto" ? partial?.lighting ?? current?.lighting ?? null : lighting;
+      const nextBackground = background;
+      const nextLighting = lighting;
       const locked = Boolean(nextBackground) && Boolean(nextLighting);
       return {
         background: nextBackground,
@@ -1029,42 +1029,13 @@ export function CarPhotoUpload({
     const scene = buildResolvedSessionScene({ source: resolvedSessionSceneRef.current?.source ?? "fallback" });
     return scene.locked;
   }, [buildResolvedSessionScene]);
-  const lockSessionSceneFromAnalysis = useCallback(
-    (
-      analysis: PhotoAnalysis | null | undefined,
-      source: ResolvedSessionScene["source"],
-      sourcePhotoUrl?: string | null
-    ) => {
-      setResolvedSessionScene(
-        buildResolvedSessionScene({
-          background: background === "auto" ? pickBestLocation(analysis) : undefined,
-          lighting: lighting === "auto" ? pickBestLighting(analysis) : undefined,
-          source,
-          sourcePhotoUrl: sourcePhotoUrl ?? null,
-        })
-      );
-    },
-    [background, buildResolvedSessionScene, lighting, setResolvedSessionScene]
-  );
   const resolveBackgroundForPhoto = useCallback(
-    (photo: UploadedPhoto, analysis?: PhotoAnalysis | null) => {
-      const resolvedScene = resolvedSessionSceneRef.current;
-      if (background !== "auto") return background;
-      if (resolvedScene?.background) return resolvedScene.background;
-      const resolvedAnalysis = analysis ?? resolvePhotoAnalysis(photo);
-      return background === "auto" ? pickBestLocation(resolvedAnalysis) : background;
-    },
-    [background, resolvePhotoAnalysis]
+    (_photo: UploadedPhoto, _analysis?: PhotoAnalysis | null) => background,
+    [background]
   );
   const resolveLightingForPhoto = useCallback(
-    (photo: UploadedPhoto, analysis?: PhotoAnalysis | null) => {
-      const resolvedScene = resolvedSessionSceneRef.current;
-      if (lighting !== "auto") return lighting;
-      if (resolvedScene?.lighting) return resolvedScene.lighting;
-      const resolvedAnalysis = analysis ?? resolvePhotoAnalysis(photo);
-      return lighting === "auto" ? pickBestLighting(resolvedAnalysis) : lighting;
-    },
-    [lighting, resolvePhotoAnalysis]
+    (_photo: UploadedPhoto, _analysis?: PhotoAnalysis | null) => lighting,
+    [lighting]
   );
   const handleBackgroundSelect = useCallback((id: string, meta?: LocationSelectionMeta) => {
     setBackground(id);
@@ -1079,7 +1050,7 @@ export function CarPhotoUpload({
         usedSearch: false,
         usedFilters: false,
         usedSort: false,
-        selectionSource: id === AUTO_LOCATION_ID ? "auto" : "manual",
+        selectionSource: "manual",
       }
     );
   }, []);
@@ -1555,9 +1526,9 @@ export function CarPhotoUpload({
         original_urls: items.map((photo) => photo.url),
         enhanced_urls: items.filter((photo) => photo.enhanced).map((photo) => photo.enhanced!),
         background_preset: background,
-        background_country_slug: background === AUTO_LOCATION_ID ? null : locationSelectionMeta.countrySlug,
-        background_city_slug: background === AUTO_LOCATION_ID ? null : locationSelectionMeta.citySlug,
-        background_group_slug: background === AUTO_LOCATION_ID ? null : locationSelectionMeta.groupSlug,
+        background_country_slug: background === KEEP_BACKGROUND_ID ? null : locationSelectionMeta.countrySlug,
+        background_city_slug: background === KEEP_BACKGROUND_ID ? null : locationSelectionMeta.citySlug,
+        background_group_slug: background === KEEP_BACKGROUND_ID ? null : locationSelectionMeta.groupSlug,
         background_selection_source: locationSelectionMeta.selectionSource,
         background_selection_context: {
           query: locationSelectionMeta.query,
@@ -1742,8 +1713,8 @@ export function CarPhotoUpload({
     if (!firstExterior) return null;
     const resolvedAnalysis = resolvePhotoAnalysis(firstExterior);
     return buildResolvedSessionScene({
-      background: background === "auto" ? pickBestLocation(resolvedAnalysis) : undefined,
-      lighting: lighting === "auto" ? pickBestLighting(resolvedAnalysis) : undefined,
+      background,
+      lighting,
       source: "fallback",
       sourcePhotoUrl: firstExterior.url,
     });
@@ -1756,10 +1727,8 @@ export function CarPhotoUpload({
     resolvedSessionSceneState,
   ]);
   const effectiveSessionScene = getEffectiveSessionScene();
-  const resolvedSessionBackground =
-    background === "auto" ? (effectiveSessionScene?.background ?? null) : background;
-  const resolvedSessionLighting =
-    lighting === "auto" ? (effectiveSessionScene?.lighting ?? null) : lighting;
+  const resolvedSessionBackground = background;
+  const resolvedSessionLighting = lighting;
 
   // Show results as soon as the first image is ready.
   useEffect(() => {
@@ -2328,13 +2297,7 @@ export function CarPhotoUpload({
       setProcessing(true);
       return;
     }
-    let nextIndex = queuedCandidates[0]!.index;
-    if ((background === "auto" || lighting === "auto") && !hasLockedSessionScene()) {
-      nextIndex =
-        queuedCandidates.find(({ photo }) => resolvePhotoAnalysis(photo)?.photoType === "exterior")?.index ??
-        queuedCandidates[0]!.index;
-    }
-
+    const nextIndex = queuedCandidates[0]!.index;
     setProcessing(true);
     const startedPhotos = updatePhotoAt(nextIndex, (photo) => ({
       ...photo,
@@ -2517,23 +2480,13 @@ export function CarPhotoUpload({
     setProcessing(true);
     setView("loading");
     sceneAnchorRef.current = null;
-    const firstExterior = toProcess.find((item) => resolvePhotoAnalysis(item.photo)?.photoType === "exterior");
-    if (background === "auto" || lighting === "auto") {
-      lockSessionSceneFromAnalysis(
-        canonicalBatchAnalysis ??
-          resolvePhotoAnalysis(firstExterior?.photo ?? toProcess[0]!.photo),
-        "fallback",
-        (firstExterior?.photo ?? toProcess[0]!.photo).url
-      );
-    } else {
-      setResolvedSessionScene({
-        background,
-        lighting,
-        source: "manual",
-        sourcePhotoUrl: null,
-        locked: true,
-      });
-    }
+    setResolvedSessionScene({
+      background,
+      lighting,
+      source: "manual",
+      sourcePhotoUrl: null,
+      locked: true,
+    });
 
     const queuedSet = replacePhotos(
       photosRef.current.map((photo, index) =>
@@ -3455,7 +3408,7 @@ export function CarPhotoUpload({
                 lightingLabel={
                   resolvedSessionLighting
                     ? getLightingDisplayLabel(resolvedSessionLighting)
-                    : "Pick for me"
+                    : "Keep same"
                 }
                 onShare={handleShare}
                 title={displayTitle}

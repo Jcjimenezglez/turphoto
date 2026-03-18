@@ -16,7 +16,7 @@ export const LANDING_CORE_STEPS: LandingStep[] = [
   },
   {
     title: "Pick Location",
-    description: "Choose a background or use Pick for me. Ocean view, urban, marina, and more.",
+    description: "Choose a background or keep the same. Ocean view, urban, marina, and more.",
     image: "/what-you-get/pick-location.png",
     imageMobile: "/what-you-get/pick-location-mobile.png",
     alt: "Pick location for your car",

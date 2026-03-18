@@ -15,7 +15,7 @@ export function StepLighting({
   return (
     <div className="flex flex-1 flex-col gap-4 text-left">
       <p className="text-left text-sm text-muted-foreground">
-        Use “Pick for me” and we’ll pick the best light for your car, or pick the one you think fits best.
+        Keep the same lighting as your photo, or choose a different style.
       </p>
       <div className="grid grid-cols-2 gap-3">
         {options.map((p) => {

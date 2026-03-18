@@ -170,7 +170,7 @@ export default function LandingPage() {
             <article className="rounded-xl border border-border bg-card overflow-hidden">
               <div className="p-6 pb-4 border-b border-border">
                 <h3 className="font-semibold text-foreground">Pick Location</h3>
-                <p className="mt-2 text-sm text-muted-foreground">Choose a background or use Pick for me. Ocean view, urban, marina, and more.</p>
+                <p className="mt-2 text-sm text-muted-foreground">Choose a background or keep the same. Ocean view, urban, marina, and more.</p>
               </div>
               <Image src="/what-you-get/pick-location-mobile.png" alt="Pick location for your car" width={800} height={600} className="w-full h-auto object-cover block md:hidden" />
               <Image src="/what-you-get/pick-location.png" alt="Pick location for your car" width={800} height={600} className="w-full h-auto object-cover hidden md:block" />
@@ -178,7 +178,7 @@ export default function LandingPage() {
             <article className="rounded-xl border border-border bg-card overflow-hidden">
               <div className="p-6 pb-4 border-b border-border">
                 <h3 className="font-semibold text-foreground">Pick Lighting</h3>
-                <p className="mt-2 text-sm text-muted-foreground">Day, sunrise, sunset, cloudy, or indoor. Or let us pick the best for your car.</p>
+                <p className="mt-2 text-sm text-muted-foreground">Keep the same or choose day, sunrise, or sunset.</p>
               </div>
               <Image src="/what-you-get/pick-lighting-mobile.png" alt="Pick lighting" width={800} height={600} className="w-full h-auto object-cover block md:hidden" />
               <Image src="/what-you-get/pick-lighting.png" alt="Pick lighting" width={800} height={600} className="w-full h-auto object-cover hidden md:block" />

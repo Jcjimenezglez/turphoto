@@ -43,7 +43,7 @@ function buildLocationSeed(analysis?: Partial<PhotoAnalysis> | null) {
 }
 
 export function normalizeLightingPresetId(lightingId: string | null | undefined) {
-  if (!lightingId) return "sunset";
+  if (!lightingId) return "keep_same";
   if (lightingId === "golden_hour" || lightingId === "blue_hour" || lightingId === "night") {
     return "sunset";
   }
@@ -178,14 +178,14 @@ export const BACKGROUNDS: Record<string, string> = {
 
 // Lighting presets - pro automotive choices
 export const LIGHTING: Record<string, string> = {
+  keep_same:
+    "Preserve the original lighting from the upload. Only improve clarity, sharpness, and color consistency. Do not add new lighting direction, warmth, or shadows that were not in the original.",
   sunset: "Late-day sunlight with restrained warmth, natural neutral whites, soft long shadows, and realistic sunset color without heavy yellow or orange cast.",
   daytime: "Bright midday daylight with neutral white balance, clean natural contrast, and realistic shadows underneath the car.",
   golden_hour: "Soft directional golden-hour light with subtle warmth and realistic white balance, avoiding exaggerated yellow or amber filtering.",
   blue_hour: "Blue hour, cool urban twilight, before sunrise or after sunset, serene moody tones.",
-  overcast: "Overcast daylight, soft even shadows, minimal harsh contrast, diffused natural light.",
   night: "Night city lighting, urban lights, illuminated buildings, dramatic night automotive shot.",
   dawn: "Dawn lighting with soft morning light, restrained sunrise warmth, and realistic neutral highlights.",
-  studio: "Soft even studio lighting, no shadows, professional product shot look.",
 };
 
 export const STYLES: Record<string, string> = {
@@ -565,9 +565,8 @@ export function buildEnhancePrompt(options: {
   const bg = BACKGROUNDS[options.background] ?? BACKGROUNDS.miami_beach;
   const style = STYLES[options.style ?? "turo"] ?? STYLES.turo;
   const requestedLighting = normalizeLightingPresetId(options.lighting);
-  const lightingKey =
-    requestedLighting === "auto" ? pickBestLighting(options.analysis) : requestedLighting ?? "sunset";
-  const lighting = LIGHTING[lightingKey] ?? LIGHTING.sunset;
+  const lightingKey = requestedLighting ?? "keep_same";
+  const lighting = LIGHTING[lightingKey] ?? LIGHTING.keep_same;
   const policyInstruction = policy.allowBackgroundSwap
     ? bg
     : "Keep the existing background. Only improve lighting, color, sharpness, and cleanup. Do not replace the environment.";

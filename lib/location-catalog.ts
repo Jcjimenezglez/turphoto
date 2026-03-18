@@ -439,12 +439,12 @@ export function getLocationCities(countrySlug?: string) {
 }
 
 export function getLocationLabel(id: string | null | undefined) {
-  if (!id || id === AUTO_LOCATION_ID) return "Pick for me";
+  if (!id || id === AUTO_LOCATION_ID) return "Keep same";
   return getLocationCatalogEntry(id)?.label ?? id;
 }
 
 export function getLocationBreadcrumbLabel(id: string | null | undefined) {
-  if (!id || id === AUTO_LOCATION_ID) return "Pick for me";
+  if (!id || id === AUTO_LOCATION_ID) return "Keep same";
   const entry = getLocationCatalogEntry(id);
   if (!entry) return id;
   if (id === "none") return entry.label;
@@ -461,7 +461,7 @@ export function getLocationDisplayPath(
   id: string | null | undefined,
   options?: { includeCountry?: boolean; includeCity?: boolean }
 ) {
-  if (!id || id === AUTO_LOCATION_ID) return "Pick for me";
+  if (!id || id === AUTO_LOCATION_ID) return "Keep same";
   const entry = getLocationCatalogEntry(id);
   if (!entry) return id;
   if (id === "none") return entry.label;
@@ -486,7 +486,7 @@ export function getResolvedLocationDisplayLabel(
   resolvedId?: string | null
 ) {
   const toUse = preset && preset !== AUTO_LOCATION_ID ? preset : resolvedId;
-  return getLocationBreadcrumbLabel(toUse ?? AUTO_LOCATION_ID);
+  return getLocationBreadcrumbLabel(toUse ?? "none");
 }
 
 export function isSelectableLocationId(id: string | null | undefined) {

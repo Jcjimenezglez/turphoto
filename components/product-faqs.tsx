@@ -24,7 +24,7 @@ const PRODUCT_FAQ_ITEMS = [
   {
     question: "What locations and lighting can I choose?",
     answer:
-      "33+ backgrounds including causeways, beach, urban, marina, and more. For lighting: day, sunrise, sunset, cloudy, or indoor. Or let Shoturo pick the best for your car.",
+      "33+ backgrounds including causeways, beach, urban, marina, and more. For lighting: keep the same, or choose day, sunrise, or sunset.",
   },
   {
     question: "Will renters notice the background was changed?",

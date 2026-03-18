@@ -46,7 +46,7 @@ function buildSelectionMeta(
     usedSearch: Boolean(query.trim()),
     usedFilters: activeTab !== "miami",
     usedSort: false,
-    selectionSource: option.id === "auto" ? "auto" : "manual",
+    selectionSource: "manual",
   };
 }
 
