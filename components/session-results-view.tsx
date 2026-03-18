@@ -42,6 +42,7 @@ type PhotoSet = {
       make?: string | null;
       model?: string | null;
       year?: number | null;
+      color?: string | null;
     } | null;
     feedback_summary?: {
       priority?: string | null;
@@ -111,12 +112,18 @@ function getManualIdentityLabel(
         make?: string | null;
         model?: string | null;
         year?: number | null;
+        color?: string | null;
       }
     | null
 ) {
   if (!manualIdentity?.make || !manualIdentity?.model) return null;
   const modelLabel = manualIdentity.model.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-  return [manualIdentity.make, modelLabel, manualIdentity.year ? String(manualIdentity.year) : null]
+  return [
+    manualIdentity.make,
+    modelLabel,
+    manualIdentity.year ? String(manualIdentity.year) : null,
+    manualIdentity.color?.trim() || null,
+  ]
     .filter(Boolean)
     .join(" ");
 }

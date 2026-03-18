@@ -77,8 +77,7 @@ import {
   X,
 } from "lucide-react";
 import {
-  buildGenerationContract,
-  buildUserConfirmedResolvedIdentity,
+  applyUserConfirmedIdentityToAnalysis,
   deriveInputQualityAssessment,
   formatTeslaModel,
   getCanonicalBatchAnalysis,
@@ -324,6 +323,7 @@ type UploadedPhoto = {
     make: string;
     model: VehicleModel;
     year?: number | null;
+    color?: string | null;
   };
 };
 
@@ -332,6 +332,7 @@ type ManualIdentityPromptState = {
   make: string;
   model: VehicleModel;
   year: string;
+  color: string;
   reason?: string | null;
 };
 
@@ -364,6 +365,7 @@ type PersistedPhotoEntry = {
     make?: string | null;
     model?: string | null;
     year?: number | null;
+    color?: string | null;
   } | null;
   feedback_summary?: unknown;
   cue_tuning_hints?: string[] | null;
@@ -554,7 +556,7 @@ function getPersistedAutoSessionTitle(entries: PersistedPhotoEntry[], photos: Up
               photo.manualIdentity.make,
               photo.manualIdentity.model,
               photo.manualIdentity.year,
-              photo.analysis?.color ?? null
+              photo.manualIdentity.color ?? photo.analysis?.color ?? null
             )
           : null
       )
@@ -866,6 +868,7 @@ export function CarPhotoUpload({
                     make: entry.manual_identity.make,
                     model: entry.manual_identity.model as VehicleModel,
                     year: entry.manual_identity.year ?? null,
+                    color: entry.manual_identity.color ?? null,
                   }
                 : undefined,
           };
@@ -1028,70 +1031,24 @@ export function CarPhotoUpload({
   }, [addPhotos?.draftStage, createOnly, photos.length, view]);
 
   const primaryAnalysis = useMemo(
-    () => getPrimaryPhotoAnalysis(photos.map((photo) => photo.analysis)),
+    () =>
+      getPrimaryPhotoAnalysis(
+        photos.map((photo) => applyUserConfirmedIdentityToAnalysis(photo.analysis, photo.manualIdentity) ?? undefined)
+      ),
     [photos]
   );
   const canonicalBatchAnalysis = useMemo(
-    () => getCanonicalBatchAnalysis(photos.map((photo) => photo.analysis)),
+    () =>
+      getCanonicalBatchAnalysis(
+        photos.map((photo) => applyUserConfirmedIdentityToAnalysis(photo.analysis, photo.manualIdentity) ?? undefined)
+      ),
     [photos]
   );
   const resolvePhotoAnalysis = useCallback(
     (photo: UploadedPhoto) => {
-      const merged = mergePhotoWithCanonicalAnalysis(photo.analysis, canonicalBatchAnalysis);
-      const manualIdentity = photo.manualIdentity;
-      if (!merged || !manualIdentity) return merged;
-
-      const make = manualIdentity.make.trim() || merged.make;
-      const model = manualIdentity.model;
-      const yearGuess = manualIdentity.year ?? merged.yearGuess;
-      const resolvedIdentity = buildUserConfirmedResolvedIdentity({
-        make,
-        model,
-        yearGuess,
-        fallbackResolvedIdentity: merged.resolvedIdentity,
-      });
-      const nextAnalysis = {
-        ...merged,
-        brandFamily:
-          make?.trim().toLowerCase() === "tesla"
-            ? "tesla"
-            : make?.trim()
-              ? "other"
-              : merged.brandFamily,
-        make,
-        model,
-        modelLabel: formatTeslaModel(model) ?? merged.modelLabel,
-        yearGuess,
-        carLabel: buildManualCarLabel(make, model, yearGuess, merged.color) ?? merged.carLabel,
-        identityHypotheses: [
-          {
-            brand: resolvedIdentity.brand,
-            modelFamily: resolvedIdentity.modelFamily,
-            generationCode: resolvedIdentity.generationCode,
-            exactYear: resolvedIdentity.exactYear,
-            yearRange: resolvedIdentity.yearRange,
-            trim: resolvedIdentity.trimCandidates[0] ?? null,
-            score: 1,
-            positiveEvidence: resolvedIdentity.why,
-            negativeEvidence: [],
-          },
-          ...merged.identityHypotheses.filter(
-            (candidate) =>
-              !(
-                candidate.brand === resolvedIdentity.brand &&
-                candidate.modelFamily === resolvedIdentity.modelFamily &&
-                candidate.generationCode === resolvedIdentity.generationCode &&
-                candidate.exactYear === resolvedIdentity.exactYear
-              )
-          ),
-        ].slice(0, 5),
-        resolvedIdentity,
-      } satisfies PhotoAnalysis;
-
-      return {
-        ...nextAnalysis,
-        generationContract: buildGenerationContract(nextAnalysis),
-      };
+      const manuallyResolved = applyUserConfirmedIdentityToAnalysis(photo.analysis, photo.manualIdentity);
+      const merged = mergePhotoWithCanonicalAnalysis(manuallyResolved, canonicalBatchAnalysis);
+      return applyUserConfirmedIdentityToAnalysis(merged, photo.manualIdentity);
     },
     [canonicalBatchAnalysis]
   );
@@ -1191,6 +1148,7 @@ export function CarPhotoUpload({
           analysis?.resolvedIdentity?.exactYear?.toString() ??
           analysis?.yearGuess?.toString() ??
           "",
+        color: existingManual?.color ?? analysis?.color ?? "",
         reason: getIdentityConfirmationReason(analysis),
       });
     },
@@ -1226,6 +1184,7 @@ export function CarPhotoUpload({
     if (!manualIdentityPrompt) return;
 
     const make = manualIdentityPrompt.make.trim();
+    const color = manualIdentityPrompt.color.trim();
     if (!make) {
       setManualIdentityError("Enter the car make.");
       return;
@@ -1262,6 +1221,7 @@ export function CarPhotoUpload({
               make,
               model: manualIdentityPrompt.model,
               year: parseManualYear(manualIdentityPrompt.year),
+              color: color || null,
             },
           }
         : photo
@@ -3613,6 +3573,27 @@ export function CarPhotoUpload({
                   );
                 }}
                 placeholder="2025"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-medium text-foreground" htmlFor="manual-car-color">
+                Color
+              </label>
+              <Input
+                id="manual-car-color"
+                value={manualIdentityPrompt?.color ?? ""}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setManualIdentityPrompt((current) =>
+                    current
+                      ? {
+                          ...current,
+                          color: value,
+                        }
+                      : current
+                  );
+                }}
+                placeholder="Black"
               />
             </div>
             {manualIdentityError ? (

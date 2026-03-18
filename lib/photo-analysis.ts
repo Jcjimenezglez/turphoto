@@ -913,6 +913,104 @@ export function buildUserConfirmedResolvedIdentity(options: {
   } satisfies ResolvedIdentity;
 }
 
+const IDENTITY_SENSITIVE_OBSERVED_FACT_KEYS = new Set([
+  "frontHeadlightShape",
+  "frontLightBarPresent",
+  "lowerMainLampsPresent",
+  "legacyUpperLampPodsPresent",
+  "frontLampArchitecture",
+  "frontFasciaContour",
+  "taillightSignature",
+  "badgeAndEmblemLayout",
+  "dashboardLayout",
+  "doorPanelGeneration",
+  "rearScreenPresent",
+  "rearVentsOnly",
+  "seatPattern",
+  "consoleGeneration",
+  "bodySurfacingProfile",
+  "glasshouseShape",
+]);
+
+function stripIdentitySensitiveObservedFacts(observedFacts: ObservedFacts | null | undefined) {
+  if (!observedFacts) return null;
+  return {
+    ...observedFacts,
+    exterior: Object.fromEntries(
+      Object.entries(observedFacts.exterior).filter(([key]) => !IDENTITY_SENSITIVE_OBSERVED_FACT_KEYS.has(key))
+    ),
+    interior: Object.fromEntries(
+      Object.entries(observedFacts.interior).filter(([key]) => !IDENTITY_SENSITIVE_OBSERVED_FACT_KEYS.has(key))
+    ),
+  } satisfies ObservedFacts;
+}
+
+export function applyUserConfirmedIdentityToAnalysis(
+  analysis: PhotoAnalysis | null | undefined,
+  manualIdentity:
+    | {
+        make: string;
+        model: VehicleModel;
+        year?: number | null;
+        color?: string | null;
+      }
+    | null
+    | undefined
+) {
+  if (!analysis || !manualIdentity) return analysis ?? null;
+
+  const make = normalizeText(manualIdentity.make) ?? analysis.make;
+  const model = normalizeTeslaModel(manualIdentity.model);
+  const yearGuess = manualIdentity.year ?? analysis.yearGuess;
+  const color = normalizeText(manualIdentity.color) ?? analysis.color;
+  const resolvedIdentity = buildUserConfirmedResolvedIdentity({
+    make,
+    model,
+    yearGuess,
+    fallbackResolvedIdentity: analysis.resolvedIdentity,
+  });
+  const identityChanged =
+    normalizeText(analysis.make)?.toLowerCase() !== make?.toLowerCase() ||
+    normalizeTeslaModel(analysis.model) !== model ||
+    analysis.resolvedIdentity?.generationCode !== resolvedIdentity.generationCode ||
+    analysis.resolvedIdentity?.exactYear !== resolvedIdentity.exactYear;
+  const observedFacts = identityChanged
+    ? stripIdentitySensitiveObservedFacts(analysis.observedFacts)
+    : analysis.observedFacts;
+  const nextAnalysis = {
+    ...analysis,
+    brandFamily: inferBrandFamily(make, model),
+    make,
+    model,
+    modelLabel: formatTeslaModel(model) ?? analysis.modelLabel,
+    yearGuess,
+    color,
+    carLabel: buildCarLabel(make, model, yearGuess, color),
+    identityConfidence: 1,
+    identityHypotheses: [
+      {
+        brand: resolvedIdentity.brand,
+        modelFamily: resolvedIdentity.modelFamily,
+        generationCode: resolvedIdentity.generationCode,
+        exactYear: resolvedIdentity.exactYear,
+        yearRange: resolvedIdentity.yearRange,
+        trim: resolvedIdentity.trimCandidates[0] ?? null,
+        score: 1,
+        positiveEvidence: resolvedIdentity.why,
+        negativeEvidence: [],
+      },
+    ],
+    observedFacts,
+    resolvedIdentity,
+    generationContract: null,
+  } satisfies PhotoAnalysis;
+
+  return {
+    ...nextAnalysis,
+    generationContract: buildGenerationContract(nextAnalysis),
+  };
+}
+
 function inferBrandFamily(make: string | null, model: VehicleModel): BrandFamily {
   if ((make && make.toLowerCase() === "tesla") || ["model_3", "model_y", "model_s", "model_x", "cybertruck", "roadster"].includes(model)) {
     return "tesla";

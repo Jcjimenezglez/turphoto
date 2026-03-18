@@ -17,6 +17,7 @@ type PhotoJsonEntry = {
     make?: string | null;
     model?: string | null;
     year?: number | null;
+    color?: string | null;
   } | null;
   set_context?: { canonical_analysis?: { make?: string; model?: string; modelLabel?: string; carLabel?: string } };
   analysis?: { make?: string; model?: string; modelLabel?: string; carLabel?: string };
@@ -42,6 +43,7 @@ function getDisplayTitleFromPhotosJson(photosJson: PhotoJsonEntry[] | null | und
         manual?.make?.trim(),
         manual?.model?.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
         manual?.year ? String(manual.year) : null,
+        manual?.color?.trim() || null,
       ]
         .filter(Boolean)
         .join(" ");
