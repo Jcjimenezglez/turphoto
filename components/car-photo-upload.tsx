@@ -224,7 +224,7 @@ function DesktopEditorStage({
   showNext?: boolean;
 }) {
   return (
-    <div className="relative hidden md:flex flex-1 self-stretch min-h-0 items-center justify-center bg-muted/70 px-16 py-5 lg:px-24 lg:py-6 xl:px-28">
+    <div className="relative hidden md:flex md:absolute md:left-1/2 md:top-0 md:bottom-0 md:-translate-x-1/2 md:w-full min-h-0 max-w-[1020px] xl:max-w-[1140px] items-center justify-center bg-muted/70 px-16 py-5 lg:px-24 lg:py-6 xl:px-28">
       {onBack && (
         <button
           type="button"
@@ -255,7 +255,7 @@ function DesktopEditorStage({
           <ChevronRight className="h-6 w-6" />
         </button>
       )}
-      <div className="flex w-full max-w-[1020px] min-h-0 flex-col items-center justify-center xl:max-w-[1140px]">
+      <div className="mx-auto flex w-full max-w-[1020px] min-h-0 flex-col items-center justify-center xl:max-w-[1140px]">
         {children}
       </div>
     </div>
@@ -3163,7 +3163,7 @@ export function CarPhotoUpload({
                     )}
                   </div>
                   {/* Left: Image area — DesktopEditorStage goes inside on desktop */}
-                  <div className="relative flex flex-1 min-h-0 min-w-0 flex-col overflow-hidden md:items-center md:justify-center md:self-stretch md:p-2 md:bg-muted md:overflow-hidden">
+                  <div className="relative flex flex-1 min-h-0 min-w-0 flex-col overflow-hidden md:flex md:items-center md:justify-center md:p-2 md:bg-muted md:overflow-hidden">
             <div className="w-full md:hidden">
             {photos.length === 1 ? (
               <>
