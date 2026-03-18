@@ -17,14 +17,15 @@ export const LOCATION_FILTER_LABELS: Record<LocationFilter, string> = {
 export type LocationCatalogStatus = "active" | "coming_soon" | "hidden";
 export type LocationKind = "system" | "neighborhood" | "spot";
 export type LocationSceneFingerprint = {
-  horizonProfile?: string;
-  skylinePlacement?: string;
-  shorelineGeometry?: string;
-  foregroundSurface?: string;
-  drivableSurfaceZone?: string;
-  waterBehavior?: string;
-  vegetationPattern?: string;
-  vehiclePlacementRules?: string[];
+  horizonBand?: string;
+  skylineBand?: string;
+  waterZones?: string;
+  shorelineBand?: string;
+  dryVehiclePlatform?: string;
+  puddleZones?: string;
+  forbiddenForegroundZones?: string;
+  vegetationAnchors?: string;
+  placementRules?: string[];
 };
 
 export type LocationCatalogEntry = {
@@ -351,20 +352,21 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
     gradient: "from-sky-500 to-blue-600",
     previewImage: "/locations/matheson-hammock-park-marina.png",
     softReferenceImage: "/locations/matheson-hammock-park-marina.png",
-    softReferenceStrength: "max",
+    softReferenceStrength: "very_high",
     sceneFingerprint: {
-      horizonProfile: "very low flat bay horizon with open sky dominating the upper frame",
-      skylinePlacement: "faint distant Miami skyline sitting low and slightly right of center",
-      shorelineGeometry: "calm flat shoreline with a gentle curve and a shallow waterfront edge that stays behind or beside the vehicle",
-      foregroundSurface: "weathered asphalt blending into light tan wet sand with isolated shallow reflective patches, not flooded ground",
-      drivableSurfaceZone: "firm exposed ground where the full tire contact patch stays on solid drivable surface",
-      waterBehavior: "water remains low, flat, and lateral to the car, with puddle reflections near the shoreline but no deep pooling under the vehicle",
-      vegetationPattern: "sparse low shoreline vegetation with a few distant palms, never dense tropical foliage surrounding the car",
-      vehiclePlacementRules: [
-        "Vehicle must sit fully on exposed drivable ground.",
-        "Do not let standing water cover tires, touch wheel centers, or flood the tire contact patch.",
-        "Keep all four tires fully readable and above the shoreline edge unless the source upload already shows submersion.",
-        "Water may appear behind or beside the vehicle, but must not climb into the wheel area."
+      horizonBand: "very low and flat, with open sky taking most of the frame",
+      skylineBand: "faint distant skyline clustered low on the horizon, slightly right of center",
+      waterZones: "broad calm bay on the left and center background, plus a reflective still-water pool on the right side near the palm and mangrove area",
+      shorelineBand: "thin uneven shoreline strip running laterally across the mid-ground, separating open bay from exposed wet foreground",
+      dryVehiclePlatform: "continuous exposed weathered asphalt and compact wet sand pad in the center-right foreground where the vehicle should sit fully grounded",
+      puddleZones: "small irregular reflective patches near the far right edge and optional shallow patches near the shoreline, but not a dominant puddle directly in front of the vehicle",
+      forbiddenForegroundZones: "do not create a mirror-like puddle centered under the front bumper, between the axles, or across the tire path",
+      vegetationAnchors: "single palm and low mangrove cluster on the far right edge, with the rest of the scene open and sparse",
+      placementRules: [
+        "Keep all tires fully on exposed solid ground.",
+        "Do not let bay water or puddles overlap the tire sidewalls, wheel centers, or tire contact patches.",
+        "Do not place a large reflective puddle directly in front of the car just to echo the sky or body.",
+        "Water belongs beside the vehicle or farther behind it, not under the wheel footprint."
       ],
     },
   },

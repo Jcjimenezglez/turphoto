@@ -291,31 +291,27 @@ function buildLocationSceneFingerprintInstruction(
   fingerprint?: LocationSceneFingerprint,
   analysis?: PhotoAnalysis | null
 ) {
-  if (!fingerprint || analysis?.photoType !== "exterior") return "";
+  if (!fingerprint || analysis?.photoType !== "exterior" || analysis.cropState !== "full_vehicle") return "";
 
   const cues = [
-    fingerprint.horizonProfile ? `Horizon profile: ${fingerprint.horizonProfile}.` : "",
-    fingerprint.skylinePlacement ? `Skyline placement: ${fingerprint.skylinePlacement}.` : "",
-    fingerprint.shorelineGeometry ? `Shoreline geometry: ${fingerprint.shorelineGeometry}.` : "",
-    fingerprint.foregroundSurface ? `Foreground surface: ${fingerprint.foregroundSurface}.` : "",
-    fingerprint.drivableSurfaceZone ? `Drivable surface zone: ${fingerprint.drivableSurfaceZone}.` : "",
-    fingerprint.waterBehavior ? `Water behavior: ${fingerprint.waterBehavior}.` : "",
-    fingerprint.vegetationPattern ? `Vegetation pattern: ${fingerprint.vegetationPattern}.` : "",
+    fingerprint.horizonBand ? `Horizon band: ${fingerprint.horizonBand}.` : "",
+    fingerprint.skylineBand ? `Skyline band: ${fingerprint.skylineBand}.` : "",
+    fingerprint.waterZones ? `Water zones: ${fingerprint.waterZones}.` : "",
+    fingerprint.shorelineBand ? `Shoreline band: ${fingerprint.shorelineBand}.` : "",
+    fingerprint.dryVehiclePlatform ? `Dry vehicle platform: ${fingerprint.dryVehiclePlatform}.` : "",
+    fingerprint.puddleZones ? `Puddle zones: ${fingerprint.puddleZones}.` : "",
+    fingerprint.forbiddenForegroundZones ? `Forbidden foreground zones: ${fingerprint.forbiddenForegroundZones}.` : "",
+    fingerprint.vegetationAnchors ? `Vegetation anchors: ${fingerprint.vegetationAnchors}.` : "",
   ]
     .filter(Boolean)
     .join(" ");
 
-  const vehiclePlacementRules =
-    fingerprint.vehiclePlacementRules?.length
-      ? ` Vehicle-ground realism lock: ${fingerprint.vehiclePlacementRules.join(" ")}`
+  const placementRules =
+    fingerprint.placementRules?.length
+      ? ` Vehicle-ground layout lock: ${fingerprint.placementRules.join(" ")}`
       : "";
 
-  const wheelSafetyRule =
-    analysis.cropState === "full_vehicle"
-      ? " The wheels and tires must stay fully grounded and physically plausible in the foreground. Do not let the shoreline, puddles, or bay water rise over the tires."
-      : "";
-
-  return `${cues}${vehiclePlacementRules}${wheelSafetyRule}`;
+  return `${cues}${placementRules}`;
 }
 
 function resolveReferenceImageUrl(imagePath: string): string {
