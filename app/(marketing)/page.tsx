@@ -8,7 +8,6 @@ import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 import { ArrowRight, Quote, Star } from "lucide-react";
 import { LandingFaqs } from "@/components/landing-faqs";
 import { LandingCta } from "@/components/landing-cta";
-import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { HideWhenHasToolAccess } from "@/components/hide-when-has-tool-access";
 import { USA_LOCATION_PAGE_COUNT } from "@/lib/seo/usa-pseo";
@@ -134,18 +133,6 @@ export default function LandingPage() {
           <p className="mt-4 text-muted-foreground leading-relaxed">
             Every new car, every scratch repair, every season-you book a photographer again. Wait days or weeks. Reschedule when life happens. Plus $150-300 per session. Shoturo: upload now, done in minutes.
           </p>
-        </div>
-      </section>
-
-      {/* 3. EXAMPLES — Gallery from /home */}
-      <section id="examples" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
-        <div className="container mx-auto max-w-6xl px-4 md:px-8">
-          <div className="mx-auto max-w-2xl text-center mb-12">
-            <h2 className="text-2xl font-bold text-foreground md:text-4xl">
-              See what Shoturo can do
-            </h2>
-          </div>
-          <DeferredHomeGallery />
         </div>
       </section>
 
@@ -329,14 +316,22 @@ export default function LandingPage() {
             </article>
           </div>
           <p className="mt-8 text-center text-sm text-muted-foreground">
-            {USA_LOCATION_PAGE_COUNT} live neighborhood and iconic spot pages across the current Miami rollout. More cities coming soon.
+            {USA_LOCATION_PAGE_COUNT} live neighborhood and iconic spot pages across Miami-Dade County.
           </p>
           <p className="mt-3 text-center text-sm text-muted-foreground">
-            Explore the full{" "}
+            Explore the{" "}
             <Link href="/usa/miami" className="text-foreground underline underline-offset-4">
-              Miami location hub
-            </Link>{" "}
-            or review the{" "}
+              Miami
+            </Link>
+            ,{" "}
+            <Link href="/usa/miami-beach" className="text-foreground underline underline-offset-4">
+              Miami Beach
+            </Link>
+            , and other{" "}
+            <Link href="/usa" className="text-foreground underline underline-offset-4">
+              USA location hubs
+            </Link>
+            , or review the{" "}
             <Link href="/usa/turo-photo-checklist" className="text-foreground underline underline-offset-4">
               USA Turo photo checklist
             </Link>

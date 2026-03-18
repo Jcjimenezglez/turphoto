@@ -8,8 +8,16 @@ import {
 } from "@/lib/seo/usa-pseo";
 
 export function Footer() {
-  const featuredLocations = getFeaturedUsaLocations("miami");
-  const featuredSpots = getFeaturedUsaSpots("miami");
+  const featuredLocations = [
+    ...getFeaturedUsaLocations("miami"),
+    ...getFeaturedUsaLocations("miami-beach"),
+    ...getFeaturedUsaLocations("coral-gables"),
+  ];
+  const featuredSpots = [
+    ...getFeaturedUsaSpots("miami"),
+    ...getFeaturedUsaSpots("miami-beach"),
+    ...getFeaturedUsaSpots("coral-gables"),
+  ];
   const lightingPages = getUsaLightingPages();
 
   return (
@@ -73,7 +81,13 @@ export function Footer() {
               href="/usa/miami"
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              Miami Hub
+              Miami
+            </Link>
+            <Link
+              href="/usa/miami-beach"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Miami Beach
             </Link>
             <Link
               href="/usa/turo-photo-locations"
@@ -108,13 +122,13 @@ export function Footer() {
               </Link>
             ))}
           </nav>
-          <nav className="flex flex-col gap-2" aria-label="Featured Miami neighborhoods">
+          <nav className="flex flex-col gap-2" aria-label="Featured Miami-Dade neighborhoods">
             <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              Miami Neighborhoods
+              Neighborhoods
             </p>
             {featuredLocations.map((location) => (
               <Link
-                key={location.slug}
+                key={location.id}
                 href={getUsaLocationHref(location)}
                 className="text-sm text-muted-foreground transition-colors hover:text-foreground"
               >

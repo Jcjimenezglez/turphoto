@@ -4,25 +4,21 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { KEEP_BACKGROUND_ID } from "@/lib/create-options";
 import type { LocationPickerOption } from "@/lib/create-options";
 import {
-  OFFICIAL_MIAMI_NEIGHBORHOOD_IDS,
+  OFFICIAL_MIAMI_DADE_NEIGHBORHOOD_IDS,
   type LocationSelectionMeta,
 } from "@/lib/location-catalog";
+import { MIAMI_DADE_CITIES } from "@/lib/miami-dade-locations";
 
-function getSearchText(option: LocationPickerOption) {
-  return [
-    option.label,
-    option.desc,
-    option.neighborhoodName,
-    option.spotName,
-    option.groupName,
-    option.searchTerms?.join(" "),
-    option.breadcrumbLabel,
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
+type LocationFilterTab = "all" | "neighborhoods" | "iconic_spots" | "spots";
+
+/** Search matches only when the location label (name) STARTS with the query */
+function matchesSearch(option: LocationPickerOption, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return option.label.toLowerCase().startsWith(q);
 }
 
 function buildSelectionMeta(
@@ -128,7 +124,13 @@ function LocationButton({
             isSelected ? "bg-background/15 text-background" : "bg-background text-muted-foreground"
           )}
         >
-          {isSpot ? (option.iconic ? "Iconic spot" : "Spot") : "Neighborhood"}
+          {option.id === KEEP_BACKGROUND_ID
+            ? "Keep same"
+            : isSpot
+              ? option.iconic
+                ? "Iconic spot"
+                : "Spot"
+              : "Neighborhood"}
         </span>
         {isSpot && option.neighborhoodName ? (
           <span
@@ -145,6 +147,20 @@ function LocationButton({
   );
 }
 
+function getFilterTabs(
+  total: number,
+  nNeighborhoods: number,
+  nIconic: number,
+  nSpots: number
+): { id: LocationFilterTab; label: string }[] {
+  return [
+    { id: "all", label: `All (${total})` },
+    { id: "neighborhoods", label: `Neighborhoods (${nNeighborhoods})` },
+    { id: "iconic_spots", label: `Iconic spots (${nIconic})` },
+    { id: "spots", label: `Spots (${nSpots})` },
+  ];
+}
+
 export function StepBackground({
   options,
   selected,
@@ -155,24 +171,84 @@ export function StepBackground({
   onSelect: (id: string, meta?: LocationSelectionMeta) => void;
 }) {
   const [query, setQuery] = useState("");
+  const [filterTab, setFilterTab] = useState<LocationFilterTab>("all");
 
-  const filteredLocations = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const all = options
+  const { keepSame, byCity, neighborhoods, iconicSpots, spots } = useMemo(() => {
+    const neighborhoodsRaw = options
       .filter(
-        (option) =>
-          (option.kind === "neighborhood" && OFFICIAL_MIAMI_NEIGHBORHOOD_IDS.has(option.id)) ||
-          (option.kind === "spot" && option.seoEnabled !== false)
+        (o) =>
+          o.kind === "neighborhood" &&
+          OFFICIAL_MIAMI_DADE_NEIGHBORHOOD_IDS.has(o.id)
       )
       .sort(sortLocations);
-    return all.filter((option) => !q || getSearchText(option).includes(q));
-  }, [options, query]);
+
+    const keepSame = options.find((o) => o.id === KEEP_BACKGROUND_ID);
+
+    const allSpotsRaw = options
+      .filter((o) => o.kind === "spot" && o.seoEnabled !== false)
+      .sort(sortLocations);
+
+    const iconic = allSpotsRaw.filter((o) => o.iconic);
+    const regular = allSpotsRaw.filter((o) => !o.iconic);
+
+    const byCity: Record<string, { neighborhoods: LocationPickerOption[]; iconicSpots: LocationPickerOption[]; spots: LocationPickerOption[] }> = {};
+    const addToCity = (o: LocationPickerOption, key: "neighborhoods" | "iconicSpots" | "spots") => {
+      const slug = o.citySlug ?? "miami";
+      if (!byCity[slug]) byCity[slug] = { neighborhoods: [], iconicSpots: [], spots: [] };
+      byCity[slug][key].push(o);
+    };
+    neighborhoodsRaw.forEach((o) => addToCity(o, "neighborhoods"));
+    iconic.forEach((o) => addToCity(o, "iconicSpots"));
+    regular.forEach((o) => addToCity(o, "spots"));
+
+    return { keepSame, byCity, neighborhoods: neighborhoodsRaw, iconicSpots: iconic, spots: regular };
+  }, [options]);
+
+  const filterBySearch = (list: LocationPickerOption[]) =>
+    list.filter((o) => matchesSearch(o, query));
+
+  const filteredNeighborhoods = useMemo(
+    () => filterBySearch(neighborhoods),
+    [neighborhoods, query]
+  );
+  const filteredIconicSpots = useMemo(
+    () => filterBySearch(iconicSpots),
+    [iconicSpots, query]
+  );
+  const filteredSpots = useMemo(
+    () => filterBySearch(spots),
+    [spots, query]
+  );
+
+  const showAll = filterTab === "all";
+
+  const citiesWithContent = MIAMI_DADE_CITIES.filter(
+    (c) =>
+      (byCity[c.slug]?.neighborhoods?.length ?? 0) > 0 ||
+      (byCity[c.slug]?.iconicSpots?.length ?? 0) > 0 ||
+      (byCity[c.slug]?.spots?.length ?? 0) > 0
+  );
+
+  const hasResults =
+    Boolean(keepSame) ||
+    filteredNeighborhoods.length > 0 ||
+    filteredIconicSpots.length > 0 ||
+    filteredSpots.length > 0;
+
+  const totalCards = (keepSame ? 1 : 0) + neighborhoods.length + iconicSpots.length + spots.length;
+
+  const filterTabs = getFilterTabs(
+    totalCards,
+    neighborhoods.length,
+    iconicSpots.length,
+    spots.length
+  );
 
   return (
     <div className="flex flex-1 flex-col gap-5 text-left">
       <div className="space-y-2">
         <p className="text-sm text-foreground">
-          Choose a Miami location for your car photos.
+          Choose a Miami-Dade location for your car photos.
         </p>
       </div>
 
@@ -180,28 +256,147 @@ export function StepBackground({
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
           type="search"
-          placeholder="Search all locations..."
-          aria-label="Search locations"
+          placeholder="Search by location name (e.g. M for Museum Garage, MacArthur…)"
+          aria-label="Search locations by name"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="w-full rounded-[12px] border border-border bg-muted/30 py-2.5 pl-9 pr-4 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 overflow-y-auto pb-2">
-        {filteredLocations.map((option) => (
-          <LocationButton
-            key={option.id}
-            option={option}
-            selected={selected}
-            query={query}
-            onSelect={onSelect}
-          />
-        ))}
+      <div className="space-y-2">
+        <p className="text-xs font-medium text-muted-foreground">Category</p>
+        <div className="flex flex-wrap gap-1.5">
+          {filterTabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilterTab(tab.id)}
+              className={cn(
+                "rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
+                filterTab === tab.id
+                  ? "bg-foreground text-background"
+                  : "bg-muted/50 text-muted-foreground hover:bg-muted"
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {filteredLocations.length === 0 ? (
-        <p className="text-sm text-foreground">No locations match your search.</p>
+      <div className="flex flex-1 flex-col gap-6 overflow-y-auto pb-2">
+        {keepSame && (
+          <section>
+            <h3 className="mb-3 text-sm font-semibold text-muted-foreground">
+              Quick pick
+            </h3>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+              <LocationButton
+                key={keepSame.id}
+                option={keepSame}
+                selected={selected}
+                query={query}
+                onSelect={onSelect}
+              />
+            </div>
+          </section>
+        )}
+
+        {showAll &&
+          citiesWithContent.map((city) => {
+            const cityData = byCity[city.slug];
+            if (!cityData) return null;
+            const cityNeighborhoods = filterBySearch(cityData.neighborhoods);
+            const cityIconic = filterBySearch(cityData.iconicSpots);
+            const citySpots = filterBySearch(cityData.spots);
+            const cityCards = [...cityNeighborhoods, ...cityIconic, ...citySpots];
+            if (cityCards.length === 0) return null;
+            return (
+              <section key={city.slug}>
+                <h3 className="mb-3 text-sm font-semibold text-muted-foreground">
+                  {city.name}
+                  <span className="ml-2 font-normal text-muted-foreground/80">
+                    ({cityCards.length})
+                  </span>
+                </h3>
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+                  {cityCards.map((option) => (
+                    <LocationButton
+                      key={option.id}
+                      option={option}
+                      selected={selected}
+                      query={query}
+                      onSelect={onSelect}
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+
+        {filterTab === "neighborhoods" && filteredNeighborhoods.length > 0 && (
+          <section>
+            <h3 className="mb-3 text-sm font-semibold text-muted-foreground">
+              Neighborhoods
+            </h3>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+              {filteredNeighborhoods.map((option) => (
+                <LocationButton
+                  key={option.id}
+                  option={option}
+                  selected={selected}
+                  query={query}
+                  onSelect={onSelect}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {filterTab === "iconic_spots" && filteredIconicSpots.length > 0 && (
+          <section>
+            <h3 className="mb-3 text-sm font-semibold text-muted-foreground">
+              Iconic Spots
+            </h3>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+              {filteredIconicSpots.map((option) => (
+                <LocationButton
+                  key={option.id}
+                  option={option}
+                  selected={selected}
+                  query={query}
+                  onSelect={onSelect}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {filterTab === "spots" && filteredSpots.length > 0 && (
+          <section>
+            <h3 className="mb-3 text-sm font-semibold text-muted-foreground">
+              Spots
+            </h3>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+              {filteredSpots.map((option) => (
+                <LocationButton
+                  key={option.id}
+                  option={option}
+                  selected={selected}
+                  query={query}
+                  onSelect={onSelect}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      {!hasResults ? (
+        <p className="text-sm text-muted-foreground">
+          No locations match your search.
+        </p>
       ) : null}
     </div>
   );

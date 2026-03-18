@@ -1,4 +1,4 @@
-import { MIAMI_NEIGHBORHOODS } from "./miami-locations";
+import { MIAMI_DADE_CITIES } from "./miami-dade-locations";
 
 export const AUTO_LOCATION_ID = "auto";
 
@@ -120,6 +120,7 @@ const FEATURED_LOCATION_IDS = new Set([
 ]);
 
 const LOCATION_SLUG_OVERRIDES: Record<string, string> = {
+  // Miami (legacy compat)
   south_beach: "south-beach",
   south_beach_ocean_drive: "ocean-drive",
   south_beach_beachfront: "lummus-park",
@@ -152,6 +153,15 @@ const LOCATION_SLUG_OVERRIDES: Record<string, string> = {
   virginia_key: "virginia-key",
   collins_ave: "collins-avenue",
   downtown_miami: "downtown-miami",
+  // Miami Beach (multi-city)
+  miami_beach_south_beach: "south-beach",
+  miami_beach_south_beach_ocean_drive: "ocean-drive",
+  miami_beach_south_beach_lummus_park: "lummus-park",
+  miami_beach_mid_beach: "mid-beach",
+  miami_beach_north_beach: "north-beach",
+  // Coral Gables
+  coral_gables_old_cutler_road: "old-cutler-road",
+  coral_gables_old_cutler_road_old_cutler_banyan_tunnel: "old-cutler-banyan-tunnel",
 };
 
 function buildLocationSlug(id: string) {
@@ -198,103 +208,130 @@ function inferMiamiTags(name: string): LocationFilter[] {
   return ["urban"];
 }
 
-const FEATURED_MIAMI_NEIGHBORHOOD_SLUGS = new Set([
-  "wynwood",
-  "brickell",
-  "coconut-grove",
-  "design-district",
-  "little-havana",
-  "downtown-miami",
-  "key-biscayne",
-  "virginia-key",
-]);
+const FEATURED_NEIGHBORHOOD_SLUGS_BY_CITY: Record<string, Set<string>> = {
+  miami: new Set([
+    "wynwood",
+    "brickell",
+    "coconut-grove",
+    "design-district",
+    "little-havana",
+    "downtown-miami",
+    "key-biscayne",
+    "virginia-key",
+  ]),
+  "miami-beach": new Set(["south-beach", "mid-beach", "north-beach"]),
+  "coral-gables": new Set(["miracle-mile", "old-cutler-road"]),
+};
 
-function buildMiamiLocationSeeds(): LocationSeed[] {
+function getGroupDisplay(groupSlug: LocationFilter) {
+  return groupSlug === "urban" ? "Urban" : groupSlug === "ocean" ? "Ocean" : groupSlug === "nature" ? "Nature" : groupSlug === "bridge" ? "Bridge" : groupSlug === "marina" ? "Marina" : "Urban";
+}
+
+function buildMiamiDadeLocationSeeds(): LocationSeed[] {
   const seeds: LocationSeed[] = [];
-  for (const n of MIAMI_NEIGHBORHOODS) {
-    const nId = n.slug.replaceAll("-", "_");
-    const nTags = inferMiamiTags(n.name);
-    const primaryTag = nTags[0] ?? "urban";
-    const groupSlug = primaryTag as LocationFilter;
-    const groupName = groupSlug === "urban" ? "Urban" : groupSlug === "ocean" ? "Ocean" : groupSlug === "nature" ? "Nature" : groupSlug === "bridge" ? "Bridge" : groupSlug === "marina" ? "Marina" : "Urban";
-    const emoji = groupSlug === "ocean" ? "🌊" : groupSlug === "nature" ? "🌴" : groupSlug === "bridge" ? "🌉" : groupSlug === "marina" ? "⛵" : "🏙️";
-    const gradient = groupSlug === "ocean" ? "from-cyan-400 to-blue-500" : groupSlug === "nature" ? "from-emerald-500 to-teal-500" : groupSlug === "bridge" ? "from-sky-500 to-blue-600" : "from-slate-600 to-indigo-700";
+  for (const cityData of MIAMI_DADE_CITIES) {
+    const citySlug = cityData.slug;
+    const cityName = cityData.name;
+    const cityPrefix = citySlug.replaceAll("-", "_");
+    const isMiami = citySlug === "miami";
 
-    seeds.push({
-      id: nId,
-      slug: n.slug,
-      label: n.name,
-      description: `${n.name} in Miami`,
-      prompt: `${n.name} in Miami, Florida. Professional automotive photography backdrop, realistic neighborhood context, listing-ready, believable Miami environment.`,
-      emoji,
-      gradient,
-      countrySlug: DEFAULT_COUNTRY.slug,
-      countryName: DEFAULT_COUNTRY.name,
-      stateSlug: DEFAULT_STATE.slug,
-      stateName: DEFAULT_STATE.name,
-      citySlug: DEFAULT_CITY.slug,
-      cityName: DEFAULT_CITY.name,
-      groupSlug,
-      groupName,
-      tags: nTags,
-      featured: FEATURED_MIAMI_NEIGHBORHOOD_SLUGS.has(n.slug),
-      searchTerms: buildSearchTerms(n.name, `${n.name} in Miami`, groupName, nTags, ["miami", "florida"]),
-      status: "active",
-      kind: "neighborhood",
-      neighborhoodSlug: n.slug,
-      neighborhoodName: n.name,
-      seoEnabled: true,
-    });
-
-    for (let i = 0; i < n.spots.length; i++) {
-      const s = n.spots[i]!;
-      const sId = `${nId}_${s.slug.replaceAll("-", "_")}`;
-      const sTags = inferMiamiTags(s.name);
-      const sPrimary = (sTags[0] ?? "urban") as LocationFilter;
-      const sGroup = sPrimary;
-      const sGroupName = sGroup === "urban" ? "Urban" : sGroup === "ocean" ? "Ocean" : sGroup === "nature" ? "Nature" : sGroup === "bridge" ? "Bridge" : sGroup === "marina" ? "Marina" : "Urban";
-      const sEmoji = sGroup === "ocean" ? "🌊" : sGroup === "nature" ? "🌴" : sGroup === "bridge" ? "🌉" : sGroup === "marina" ? "⛵" : "🏙️";
-      const sGradient = sGroup === "ocean" ? "from-cyan-400 to-blue-500" : sGroup === "nature" ? "from-emerald-500 to-teal-500" : sGroup === "bridge" ? "from-sky-500 to-blue-600" : "from-slate-600 to-indigo-700";
+    for (const n of cityData.neighborhoods) {
+      const nSlugUnderscore = n.slug.replaceAll("-", "_");
+      const nId = isMiami ? nSlugUnderscore : `${cityPrefix}_${nSlugUnderscore}`;
+      const nTags = inferMiamiTags(n.name);
+      const primaryTag = nTags[0] ?? "urban";
+      const groupSlug = primaryTag as LocationFilter;
+      const groupName = getGroupDisplay(groupSlug);
+      const emoji = groupSlug === "ocean" ? "🌊" : groupSlug === "nature" ? "🌴" : groupSlug === "bridge" ? "🌉" : groupSlug === "marina" ? "⛵" : "🏙️";
+      const gradient = groupSlug === "ocean" ? "from-cyan-400 to-blue-500" : groupSlug === "nature" ? "from-emerald-500 to-teal-500" : groupSlug === "bridge" ? "from-sky-500 to-blue-600" : "from-slate-600 to-indigo-700";
+      const featuredSet = FEATURED_NEIGHBORHOOD_SLUGS_BY_CITY[citySlug];
+      const isFeatured = featuredSet?.has(n.slug) ?? false;
 
       seeds.push({
-        id: sId,
-        slug: s.slug,
-        label: s.name,
-        description: `${s.name} in ${n.name}`,
-        prompt: `${s.name} in ${n.name}, Miami, Florida. Professional automotive photography backdrop, realistic neighborhood context, listing-ready, believable Miami environment.`,
-        emoji: sEmoji,
-        gradient: sGradient,
+        id: nId,
+        slug: n.slug,
+        label: n.name,
+        description: `${n.name} in ${cityName}`,
+        prompt: `${n.name} in ${cityName}, Florida. Professional automotive photography backdrop, realistic neighborhood context, listing-ready, believable ${cityName} environment.`,
+        emoji,
+        gradient,
         countrySlug: DEFAULT_COUNTRY.slug,
         countryName: DEFAULT_COUNTRY.name,
         stateSlug: DEFAULT_STATE.slug,
         stateName: DEFAULT_STATE.name,
-        citySlug: DEFAULT_CITY.slug,
-        cityName: DEFAULT_CITY.name,
-        groupSlug: sGroup,
-        groupName: sGroupName,
-        tags: sTags,
-        featured: i === 0 && FEATURED_MIAMI_NEIGHBORHOOD_SLUGS.has(n.slug),
-        searchTerms: buildSearchTerms(s.name, `${s.name} in ${n.name}`, sGroupName, sTags, [n.name, "miami"]),
+        citySlug,
+        cityName,
+        groupSlug,
+        groupName,
+        tags: nTags,
+        featured: isFeatured,
+        searchTerms: buildSearchTerms(n.name, `${n.name} in ${cityName}`, groupName, nTags, [cityName.toLowerCase(), "florida"]),
         status: "active",
-        kind: "spot",
-        parentId: nId,
+        kind: "neighborhood",
         neighborhoodSlug: n.slug,
         neighborhoodName: n.name,
-        spotSlug: s.slug,
-        spotName: s.name,
-        iconic: i === 0,
         seoEnabled: true,
       });
+
+      for (let i = 0; i < n.spots.length; i++) {
+        const s = n.spots[i]!;
+        const sSlugUnderscore = s.slug.replaceAll("-", "_");
+        const sId = `${nId}_${sSlugUnderscore}`;
+        const sTags = inferMiamiTags(s.name);
+        const sPrimary = (sTags[0] ?? "urban") as LocationFilter;
+        const sGroupName = getGroupDisplay(sPrimary);
+        const sEmoji = sPrimary === "ocean" ? "🌊" : sPrimary === "nature" ? "🌴" : sPrimary === "bridge" ? "🌉" : sPrimary === "marina" ? "⛵" : "🏙️";
+        const sGradient = sPrimary === "ocean" ? "from-cyan-400 to-blue-500" : sPrimary === "nature" ? "from-emerald-500 to-teal-500" : sPrimary === "bridge" ? "from-sky-500 to-blue-600" : "from-slate-600 to-indigo-700";
+
+        seeds.push({
+          id: sId,
+          slug: s.slug,
+          label: s.name,
+          description: `${s.name} in ${n.name}`,
+          prompt: `${s.name} in ${n.name}, ${cityName}, Florida. Professional automotive photography backdrop, realistic neighborhood context, listing-ready, believable ${cityName} environment.`,
+          emoji: sEmoji,
+          gradient: sGradient,
+          countrySlug: DEFAULT_COUNTRY.slug,
+          countryName: DEFAULT_COUNTRY.name,
+          stateSlug: DEFAULT_STATE.slug,
+          stateName: DEFAULT_STATE.name,
+          citySlug,
+          cityName,
+          groupSlug: sPrimary,
+          groupName: sGroupName,
+          tags: sTags,
+          featured: i === 0 && isFeatured,
+          searchTerms: buildSearchTerms(s.name, `${s.name} in ${n.name}`, sGroupName, sTags, [n.name, cityName.toLowerCase()]),
+          status: "active",
+          kind: "spot",
+          parentId: nId,
+          neighborhoodSlug: n.slug,
+          neighborhoodName: n.name,
+          spotSlug: s.slug,
+          spotName: s.name,
+          iconic: i === 0,
+          seoEnabled: true,
+        });
+      }
     }
   }
   return seeds;
 }
 
-const MIAMI_LOCATION_SEEDS = buildMiamiLocationSeeds();
+const MIAMI_DADE_LOCATION_SEEDS = buildMiamiDadeLocationSeeds();
 
-export const OFFICIAL_MIAMI_NEIGHBORHOOD_IDS = new Set(
-  MIAMI_NEIGHBORHOODS.map((n) => n.slug.replaceAll("-", "_"))
+export const OFFICIAL_MIAMI_DADE_NEIGHBORHOOD_IDS = new Set(
+  MIAMI_DADE_CITIES.flatMap((c) =>
+    c.neighborhoods.map((n) => {
+      const cityPrefix = c.slug.replaceAll("-", "_");
+      const nSlugUnderscore = n.slug.replaceAll("-", "_");
+      return c.slug === "miami" ? nSlugUnderscore : `${cityPrefix}_${nSlugUnderscore}`;
+    })
+  )
 );
+
+/** @deprecated Use OFFICIAL_MIAMI_DADE_NEIGHBORHOOD_IDS */
+export const OFFICIAL_MIAMI_NEIGHBORHOOD_IDS = OFFICIAL_MIAMI_DADE_NEIGHBORHOOD_IDS;
 
 const SYSTEM_LOCATION_SEEDS: LocationSeed[] = [
   {
@@ -375,7 +412,7 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
 
 export const LOCATION_CATALOG: readonly LocationCatalogEntry[] = [
   ...SYSTEM_LOCATION_SEEDS,
-  ...MIAMI_LOCATION_SEEDS,
+  ...MIAMI_DADE_LOCATION_SEEDS,
 ].map((entry) => ({
   ...entry,
   slug: entry.slug ?? buildLocationSlug(entry.id),

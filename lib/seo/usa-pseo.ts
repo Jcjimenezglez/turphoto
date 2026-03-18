@@ -125,22 +125,53 @@ const USA_COUNTRY_PAGE: UsaCountryPage = {
   slug: "usa",
   name: "USA",
   summary:
-    "A USA-first hub for Shoturo's city, neighborhood, and iconic car photo location pages, starting with Miami.",
+    "A USA-first hub for Shoturo's city, neighborhood, and iconic car photo location pages across Miami-Dade County.",
   heroDescription:
     "Browse Shoturo's geographic location framework from USA hub to city, neighborhood, and iconic spot pages so you can choose a backdrop that fits the car and listing intent.",
   primaryKeyword: "usa car photo locations",
-  citySlugs: ["miami"],
+  citySlugs: [
+    "miami",
+    "miami-beach",
+    "coral-gables",
+    "aventura",
+    "doral",
+    "florida-city",
+    "hialeah",
+    "hialeah-gardens",
+    "homestead",
+    "miami-gardens",
+    "miami-springs",
+    "north-miami",
+    "north-miami-beach",
+    "north-bay-village",
+    "opa-locka",
+    "south-miami",
+    "sunny-isles-beach",
+    "sweetwater",
+    "west-miami",
+  ],
 };
 
-const CITY_CONFIG = {
-  miami: {
-    name: "Miami",
+function defaultCityConfig(slug: string, name: string) {
+  return {
+    name,
     stateSlug: "florida",
     stateName: "Florida",
+    summary: `Professional car photos in ${name} using real neighborhood hubs and iconic local spots instead of one flat list of generic backgrounds.`,
+    heroDescription: `Start at the ${name} hub, then drill down into neighborhoods and iconic spots to pick the right backdrop for your listing.`,
+    primaryKeyword: `professional car photos ${name.toLowerCase()}`,
+    featuredNeighborhoodSlugs: [] as string[],
+    featuredSpotIds: [] as string[],
+  };
+}
+
+const CITY_CONFIG: Record<string, ReturnType<typeof defaultCityConfig> & { featuredNeighborhoodSlugs: string[]; featuredSpotIds: string[] }> = {
+  miami: {
+    ...defaultCityConfig("miami", "Miami"),
     summary:
       "Professional car photos in Miami using real neighborhood hubs and iconic local spots instead of one flat list of generic backgrounds.",
     heroDescription:
-      "Start at the Miami hub, then drill down into neighborhoods like Coconut Grove, Brickell, Wynwood, Miami Beach, and Key Biscayne to pick the right backdrop for your listing.",
+      "Start at the Miami hub, then drill down into neighborhoods like Coconut Grove, Brickell, Wynwood, and Key Biscayne to pick the right backdrop for your listing.",
     primaryKeyword: "professional car photos miami",
     featuredNeighborhoodSlugs: [
       "wynwood",
@@ -161,17 +192,71 @@ const CITY_CONFIG = {
       "design_district_museum_garage_parkitecture",
     ],
   },
-} as const;
+  "miami-beach": {
+    ...defaultCityConfig("miami-beach", "Miami Beach"),
+    summary:
+      "Professional car photos in Miami Beach using South Beach, Mid-Beach, and North Beach neighborhood hubs and iconic oceanfront spots.",
+    heroDescription:
+      "Start at the Miami Beach hub, then drill down into South Beach, Mid-Beach, and North Beach to pick the right oceanfront backdrop for your listing.",
+    primaryKeyword: "professional car photos miami beach",
+    featuredNeighborhoodSlugs: ["south-beach", "mid-beach", "north-beach"],
+    featuredSpotIds: [
+      "miami_beach_south_beach_ocean_drive",
+      "miami_beach_south_beach_lummus_park",
+      "miami_beach_north_beach_north_beach_oceanside_park",
+    ] as string[],
+  },
+  "coral-gables": {
+    ...defaultCityConfig("coral-gables", "Coral Gables"),
+    summary:
+      "Professional car photos in Coral Gables using Miracle Mile, Old Cutler Road, and downtown neighborhood hubs.",
+    heroDescription:
+      "Start at the Coral Gables hub, then drill down into Miracle Mile, Old Cutler Road, and downtown spots to pick the right backdrop for your listing.",
+    primaryKeyword: "professional car photos coral gables",
+    featuredNeighborhoodSlugs: ["miracle-mile", "old-cutler-road", "downtown-coral-gables"],
+    featuredSpotIds: [
+      "coral_gables_miracle_mile_miracle_mile_shops_cafes",
+      "coral_gables_old_cutler_road_old_cutler_road_canopy",
+    ],
+  },
+  aventura: { ...defaultCityConfig("aventura", "Aventura"), featuredNeighborhoodSlugs: ["aventura-mall-area"], featuredSpotIds: [] },
+  doral: { ...defaultCityConfig("doral", "Doral"), featuredNeighborhoodSlugs: ["downtown-doral"], featuredSpotIds: [] },
+  "florida-city": { ...defaultCityConfig("florida-city", "Florida City"), featuredNeighborhoodSlugs: ["florida-city-downtown"], featuredSpotIds: [] },
+  hialeah: { ...defaultCityConfig("hialeah", "Hialeah"), featuredNeighborhoodSlugs: ["downtown-hialeah"], featuredSpotIds: [] },
+  "hialeah-gardens": { ...defaultCityConfig("hialeah-gardens", "Hialeah Gardens"), featuredNeighborhoodSlugs: ["hialeah-gardens"], featuredSpotIds: [] },
+  homestead: { ...defaultCityConfig("homestead", "Homestead"), featuredNeighborhoodSlugs: ["downtown-homestead"], featuredSpotIds: [] },
+  "miami-gardens": { ...defaultCityConfig("miami-gardens", "Miami Gardens"), featuredNeighborhoodSlugs: ["miami-gardens"], featuredSpotIds: [] },
+  "miami-springs": { ...defaultCityConfig("miami-springs", "Miami Springs"), featuredNeighborhoodSlugs: ["miami-springs"], featuredSpotIds: [] },
+  "north-miami": { ...defaultCityConfig("north-miami", "North Miami"), featuredNeighborhoodSlugs: ["downtown-north-miami"], featuredSpotIds: [] },
+  "north-miami-beach": { ...defaultCityConfig("north-miami-beach", "North Miami Beach"), featuredNeighborhoodSlugs: ["north-miami-beach"], featuredSpotIds: [] },
+  "north-bay-village": { ...defaultCityConfig("north-bay-village", "North Bay Village"), featuredNeighborhoodSlugs: ["north-bay-village"], featuredSpotIds: [] },
+  "opa-locka": { ...defaultCityConfig("opa-locka", "Opa-locka"), featuredNeighborhoodSlugs: ["opa-locka"], featuredSpotIds: [] },
+  "south-miami": { ...defaultCityConfig("south-miami", "South Miami"), featuredNeighborhoodSlugs: ["downtown-south-miami"], featuredSpotIds: [] },
+  "sunny-isles-beach": { ...defaultCityConfig("sunny-isles-beach", "Sunny Isles Beach"), featuredNeighborhoodSlugs: ["sunny-isles-beach"], featuredSpotIds: [] },
+  sweetwater: { ...defaultCityConfig("sweetwater", "Sweetwater"), featuredNeighborhoodSlugs: ["sweetwater"], featuredSpotIds: [] },
+  "west-miami": { ...defaultCityConfig("west-miami", "West Miami"), featuredNeighborhoodSlugs: ["west-miami"], featuredSpotIds: [] },
+};
 
 const LOCATION_IMAGE_MAP: Record<string, { beforeImage?: string; afterImage?: string }> = {
   south_beach: { beforeImage: "/locations/miami-beach-original.png", afterImage: "/locations/miami-beach-improved.png" },
   south_beach_ocean_drive: { beforeImage: "/locations/miami-beach-original.png", afterImage: "/locations/miami-beach-improved.png" },
   south_beach_beachfront: { beforeImage: "/locations/miami-beach-original.png", afterImage: "/locations/miami-beach-improved.png" },
+  miami_beach_south_beach: { beforeImage: "/locations/miami-beach-original.png", afterImage: "/locations/miami-beach-improved.png" },
+  miami_beach_south_beach_ocean_drive: { beforeImage: "/locations/miami-beach-original.png", afterImage: "/locations/miami-beach-improved.png" },
+  miami_beach_south_beach_lummus_park: { beforeImage: "/locations/miami-beach-original.png", afterImage: "/locations/miami-beach-improved.png" },
+  miami_beach_mid_beach: { beforeImage: "/locations/miami-beach-original.png", afterImage: "/locations/miami-beach-improved.png" },
+  miami_beach_north_beach: { beforeImage: "/locations/miami-beach-original.png", afterImage: "/locations/miami-beach-improved.png" },
   rickenbacker: { beforeImage: "/locations/rickenbacker-original.png", afterImage: "/locations/rickenbacker-improved.png" },
+  rickenbacker_causeway: { beforeImage: "/locations/rickenbacker-original.png", afterImage: "/locations/rickenbacker-improved.png" },
+  rickenbacker_causeway_rickenbacker_bridge: { beforeImage: "/locations/rickenbacker-original.png", afterImage: "/locations/rickenbacker-improved.png" },
+  rickenbacker_causeway_hobie_beach: { beforeImage: "/locations/rickenbacker-original.png", afterImage: "/locations/rickenbacker-improved.png" },
   rickenbacker_skyline: { beforeImage: "/locations/rickenbacker-original.png", afterImage: "/locations/rickenbacker-improved.png" },
   rickenbacker_water: { beforeImage: "/locations/rickenbacker-original.png", afterImage: "/locations/rickenbacker-improved.png" },
   old_cutler: { beforeImage: "/locations/old-cutler-original.png", afterImage: "/locations/old-cutler-improved.png" },
   old_cutler_tunnel: { beforeImage: "/locations/old-cutler-original.png", afterImage: "/locations/old-cutler-improved.png" },
+  coral_gables_old_cutler_road: { beforeImage: "/locations/old-cutler-original.png", afterImage: "/locations/old-cutler-improved.png" },
+  coral_gables_old_cutler_road_old_cutler_road_canopy: { beforeImage: "/locations/old-cutler-original.png", afterImage: "/locations/old-cutler-improved.png" },
+  coral_gables_old_cutler_road_old_cutler_banyan_tunnel: { beforeImage: "/locations/old-cutler-original.png", afterImage: "/locations/old-cutler-improved.png" },
   miami_beach: { beforeImage: "/locations/miami-beach-original.png", afterImage: "/locations/miami-beach-improved.png" },
   miami_beach_palms: { beforeImage: "/locations/miami-beach-original.png", afterImage: "/locations/miami-beach-improved.png" },
   miami_beach_boardwalk: { beforeImage: "/locations/miami-beach-original.png", afterImage: "/locations/miami-beach-improved.png" },
@@ -201,7 +286,7 @@ const LIGHTING_PAGE_CONFIG: Record<UsaLightingSlug, Omit<UsaLightingPage, "recom
     summary:
       "Bright daylight car photos for USA listings that need clean shadows, clear color, and dependable realism.",
     heroDescription:
-      "Use day lighting when you want sharp, trustworthy car photos that still look natural across Miami neighborhoods and iconic spots.",
+      "Use day lighting when you want sharp, trustworthy car photos that still look natural across Miami-Dade neighborhoods and iconic spots.",
     bestFor: ["daily Turo listings", "high-volume inventory", "consistent color accuracy"],
     primaryKeyword: "day lighting for car photos",
   },
@@ -269,9 +354,9 @@ const EVERGREEN_PAGES: UsaEvergreenPage[] = [
     slug: "turo-photo-lighting",
     title: "Best USA Turo Photo Lighting",
     summary:
-      "A USA-first guide to lighting choices that work across Miami neighborhood hubs, iconic spots, and future city expansions.",
+      "A USA-first guide to lighting choices that work across Miami-Dade neighborhood hubs, iconic spots, and city expansions.",
     heroDescription:
-      "Learn when to use day, sunrise, sunset, cloudy, or indoor lighting and how each one pairs with specific Miami neighborhoods and landmark spots.",
+      "Learn when to use day, sunrise, sunset, cloudy, or indoor lighting and how each one pairs with specific Miami-Dade neighborhoods and landmark spots.",
     primaryKeyword: "usa turo photo lighting",
   },
   {
@@ -339,9 +424,9 @@ function buildNeighborhoodPage(entry: LocationCatalogEntry): UsaNeighborhoodPage
     stateSlug: entry.stateSlug,
     stateName: entry.stateName,
     countrySlug: "usa",
-    summary: `${entry.neighborhoodName ?? entry.label} is Shoturo's ${descriptor} Miami neighborhood hub for car photos, with a mix of standout landmark spots and broader listing-ready backgrounds.`,
-    heroDescription: `Use ${entry.neighborhoodName ?? entry.label} when you want a ${descriptor} Miami backdrop for Turo listings, private sales, or dealership inventory. ${entry.editorialContext ?? entry.description}`,
-    whyItWorks: `${entry.neighborhoodName ?? entry.label} works because ${entry.editorialContext ?? entry.description.toLowerCase()} It gives the listing a recognizable Miami signal without forcing every car into the same generic beach look.`,
+    summary: `${entry.neighborhoodName ?? entry.label} is Shoturo's ${descriptor} ${entry.cityName} neighborhood hub for car photos, with a mix of standout landmark spots and broader listing-ready backgrounds.`,
+    heroDescription: `Use ${entry.neighborhoodName ?? entry.label} when you want a ${descriptor} ${entry.cityName} backdrop for Turo listings, private sales, or dealership inventory. ${entry.editorialContext ?? entry.description}`,
+    whyItWorks: `${entry.neighborhoodName ?? entry.label} works because ${entry.editorialContext ?? entry.description.toLowerCase()} It gives the listing a recognizable ${entry.cityName} signal without forcing every car into the same generic beach look.`,
     bestFor: getBestFor(entry.tags),
     tags: entry.tags,
     recommendedLightingSlugs: getRecommendedLighting(entry.tags),
@@ -367,7 +452,7 @@ function buildSpotPage(entry: LocationCatalogEntry): UsaSpotPage {
     slug: entry.spotSlug ?? entry.slug,
     legacySlug: entry.slug,
     name: spotName,
-    neighborhoodSlug: entry.neighborhoodSlug ?? parent?.neighborhoodSlug ?? parent?.slug ?? "miami",
+    neighborhoodSlug: entry.neighborhoodSlug ?? parent?.neighborhoodSlug ?? parent?.slug ?? entry.citySlug,
     neighborhoodName,
     parentId: entry.parentId ?? "",
     citySlug: entry.citySlug,
@@ -391,11 +476,11 @@ function buildSpotPage(entry: LocationCatalogEntry): UsaSpotPage {
 }
 
 const USA_NEIGHBORHOOD_PAGES: UsaNeighborhoodPage[] = SELECTABLE_LOCATION_NEIGHBORHOODS
-  .filter((entry) => entry.countrySlug === "usa" && entry.citySlug === "miami")
+  .filter((entry) => entry.countrySlug === "usa")
   .map(buildNeighborhoodPage);
 
 const USA_SPOT_PAGES: UsaSpotPage[] = SELECTABLE_LOCATION_SPOTS
-  .filter((entry) => entry.countrySlug === "usa" && entry.citySlug === "miami")
+  .filter((entry) => entry.countrySlug === "usa")
   .map(buildSpotPage);
 
 const USA_CITY_PAGES: UsaCityPage[] = Object.entries(CITY_CONFIG).map(([slug, city]) => ({
@@ -676,21 +761,44 @@ const COUNTRY_OUTBOUND_LINKS: SeoLink[] = [
   },
 ];
 
+const DEFAULT_CITY_OUTBOUND_LINKS: SeoLink[] = [
+  {
+    href: "https://www.miamiandbeaches.com/",
+    label: "Greater Miami & Miami Beach",
+    description: "Official tourism guide for Miami-Dade County cities and landmarks.",
+    external: true,
+  },
+];
+
 const CITY_OUTBOUND_LINKS: Record<string, SeoLink[]> = {
   miami: [
-    {
-      href: "https://www.miami.gov/",
-      label: "City of Miami",
-      description: "Official city reference for Miami neighborhoods, parks, and civic geography.",
-      external: true,
-    },
-    {
-      href: "https://www.miamiandbeaches.com/",
-      label: "Greater Miami & Miami Beach",
-      description: "Official tourism guide covering Miami neighborhoods and major landmarks.",
-      external: true,
-    },
+    { href: "https://www.miami.gov/", label: "City of Miami", description: "Official city reference for Miami neighborhoods, parks, and civic geography.", external: true },
+    { href: "https://www.miamiandbeaches.com/", label: "Greater Miami & Miami Beach", description: "Official tourism guide covering Miami neighborhoods and major landmarks.", external: true },
   ],
+  "miami-beach": [
+    { href: "https://www.miamibeachfl.gov/", label: "City of Miami Beach", description: "Official city reference for Miami Beach neighborhoods and parks.", external: true },
+    { href: "https://www.miamiandbeaches.com/neighborhoods/miami-beach", label: "Miami Beach guide", description: "Official tourism guide to Miami Beach area.", external: true },
+  ],
+  "coral-gables": [
+    { href: "https://www.coralgables.com/", label: "City of Coral Gables", description: "Official city reference for Coral Gables neighborhoods and landmarks.", external: true },
+    { href: "https://www.miamiandbeaches.com/things-to-do/attractions/coral-gables", label: "Coral Gables guide", description: "Tourism guide to Coral Gables attractions.", external: true },
+  ],
+  aventura: DEFAULT_CITY_OUTBOUND_LINKS,
+  doral: DEFAULT_CITY_OUTBOUND_LINKS,
+  "florida-city": DEFAULT_CITY_OUTBOUND_LINKS,
+  hialeah: DEFAULT_CITY_OUTBOUND_LINKS,
+  "hialeah-gardens": DEFAULT_CITY_OUTBOUND_LINKS,
+  homestead: DEFAULT_CITY_OUTBOUND_LINKS,
+  "miami-gardens": DEFAULT_CITY_OUTBOUND_LINKS,
+  "miami-springs": DEFAULT_CITY_OUTBOUND_LINKS,
+  "north-miami": DEFAULT_CITY_OUTBOUND_LINKS,
+  "north-miami-beach": DEFAULT_CITY_OUTBOUND_LINKS,
+  "north-bay-village": DEFAULT_CITY_OUTBOUND_LINKS,
+  "opa-locka": DEFAULT_CITY_OUTBOUND_LINKS,
+  "south-miami": DEFAULT_CITY_OUTBOUND_LINKS,
+  "sunny-isles-beach": DEFAULT_CITY_OUTBOUND_LINKS,
+  sweetwater: DEFAULT_CITY_OUTBOUND_LINKS,
+  "west-miami": DEFAULT_CITY_OUTBOUND_LINKS,
 };
 
 const NEIGHBORHOOD_OUTBOUND_LINKS: Record<string, SeoLink[]> = {
@@ -749,6 +857,19 @@ const NEIGHBORHOOD_OUTBOUND_LINKS: Record<string, SeoLink[]> = {
   "downtown-miami": [
     { href: "https://www.miamiandbeaches.com/neighborhoods/downtown-miami", label: "Downtown Miami guide", description: "Official guide to downtown landmarks, bayfront parks, and skyline areas.", external: true },
     { href: "https://en.wikipedia.org/wiki/Downtown_Miami", label: "Downtown Miami reference", description: "Overview of downtown as Miami's urban core.", external: true },
+  ],
+  "mid-beach": [
+    { href: "https://www.miamiandbeaches.com/neighborhoods/mid-beach", label: "Mid-Beach guide", description: "Official guide to Mid-Beach between South Beach and North Beach.", external: true },
+  ],
+  "north-beach": [
+    { href: "https://www.miamiandbeaches.com/neighborhoods/north-beach", label: "North Beach guide", description: "Official guide to North Beach's relaxed oceanfront area.", external: true },
+  ],
+  "miracle-mile": [
+    { href: "https://www.coralgables.com/attractions/miracle-mile", label: "Miracle Mile", description: "Official Coral Gables reference for Miracle Mile shopping and dining.", external: true },
+    { href: "https://en.wikipedia.org/wiki/Miracle_Mile_(Coral_Gables)", label: "Miracle Mile reference", description: "Background on Miracle Mile as Coral Gables' main commercial corridor.", external: true },
+  ],
+  "downtown-coral-gables": [
+    { href: "https://www.coralgables.com/", label: "City of Coral Gables", description: "Official reference for Downtown Coral Gables.", external: true },
   ],
 };
 
@@ -841,7 +962,7 @@ export function getUsaHelpfulLinks(
     {
       href: "https://www.miamiandbeaches.com/",
       label: "Greater Miami & Miami Beach",
-      description: "Official local context for the Miami-first rollout of these guides.",
+      description: "Official local context for the Miami-Dade rollout of these guides.",
       external: true,
     },
     {

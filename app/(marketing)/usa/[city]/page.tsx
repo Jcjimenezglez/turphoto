@@ -72,21 +72,21 @@ export default async function UsaCityPage({ params }: Props) {
       overviewTitle={`Start with ${city.name}, then browse neighborhood hubs and iconic spots`}
       overviewBody={[
         city.summary,
-        `This hub now groups Miami backgrounds by neighborhood first, then by iconic spots inside each area, so Turo hosts, private sellers, and dealerships can choose a backdrop with more intent than a generic driveway replacement.`,
-        `Today the rollout is Miami-first. As Shoturo adds more cities and eventually more state coverage, the same country > city > neighborhood > spot model can expand without changing the landing structure.`,
+        `This hub groups ${city.name} backgrounds by neighborhood first, then by iconic spots inside each area, so Turo hosts, private sellers, and dealerships can choose a backdrop with more intent than a generic driveway replacement.`,
+        `Miami-Dade County coverage spans multiple cities. The same country > city > neighborhood > spot model applies across the rollout.`,
       ]}
       highlightItems={[
-        `${USA_NEIGHBORHOOD_PAGE_COUNT} Miami neighborhood hubs and ${USA_SPOT_PAGE_COUNT} iconic spot pages`,
-        `${USA_LOCATION_PAGE_COUNT} total Miami location pages in the live pSEO cluster`,
+        `${USA_NEIGHBORHOOD_PAGE_COUNT} neighborhood hubs and ${USA_SPOT_PAGE_COUNT} iconic spot pages across Miami-Dade`,
+        `${USA_LOCATION_PAGE_COUNT} total location pages in the live pSEO cluster`,
         "Ocean, bridge, urban, marina, and nature coverage across neighborhoods and landmarks",
         "Internal linking path from city hub to neighborhood hubs, spot pages, lighting guides, and pricing",
       ]}
-      examplesKicker="Miami examples"
+      examplesKicker={`${city.name} examples`}
       examplesTitle={`Browse the strongest ${city.name} neighborhood pages first`}
       examples={getUsaLocationExamples(city.slug)}
       internalLinksTitle={`Explore more ${city.name} neighborhood pages`}
       internalLinks={getUsaCityInternalLinks(city)}
-      resourceLinksTitle="Official Miami references"
+      resourceLinksTitle={`Official ${city.name} references`}
       resourceLinks={getUsaHelpfulLinks({ type: "city", city })}
       faqItems={getUsaPageFaqs({ type: "city", city })}
       structuredData={getUsaStructuredData({ type: "city", city })}

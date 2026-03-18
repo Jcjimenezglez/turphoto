@@ -28,12 +28,12 @@ export async function GET() {
   const pseoPages = pseoPaths.map((path) => ({
     path: path.replace(/^\//, ""),
     priority:
-      path === "/usa"
+      path === "usa"
         ? "0.85"
-        : path.split("/").length >= 5
-          ? "0.75"
-          : path.includes("/usa/miami/")
-            ? "0.8"
+        : path.startsWith("usa/") && (path.split("/").length === 2 || path.split("/").length === 3)
+          ? "0.8"
+          : path.startsWith("usa/") && path.split("/").length === 4
+            ? "0.75"
             : "0.7",
     changefreq: "weekly" as const,
   }));
