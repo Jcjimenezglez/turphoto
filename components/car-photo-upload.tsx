@@ -3376,7 +3376,7 @@ export function CarPhotoUpload({
                 </div>
               ) : photos.length === 1 ? (
                 <div
-                  className="w-full overflow-x-hidden cursor-pointer"
+                  className="overflow-x-hidden cursor-pointer"
                   onClick={() => {
                     if (justHidOverlayRef.current) return;
                     if (selectedPhotoIndex === 0) return;
