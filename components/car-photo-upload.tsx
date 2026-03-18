@@ -748,20 +748,23 @@ export function CarPhotoUpload({
     setPhotos([]);
     setView("home");
     setDetectingCar(false);
-    setBackground(KEEP_BACKGROUND_ID);
-    setLocationSelectionMeta({
-      countrySlug: "usa",
-      citySlug: "miami",
-      groupSlug: null,
-      tagSlugs: [],
-      query: null,
-      sort: null,
-      usedSearch: false,
-      usedFilters: false,
-      usedSort: false,
-      selectionSource: "auto",
-    });
-    setLighting(KEEP_LIGHTING_ID);
+    const last = getLastEditSelection();
+    setBackground(last?.background ?? KEEP_BACKGROUND_ID);
+    setLocationSelectionMeta(
+      last?.locationSelectionMeta ?? {
+        countrySlug: "usa",
+        citySlug: "miami",
+        groupSlug: null,
+        tagSlugs: [],
+        query: null,
+        sort: null,
+        usedSearch: false,
+        usedFilters: false,
+        usedSort: false,
+        selectionSource: "auto",
+      }
+    );
+    setLighting(last?.lighting ?? KEEP_LIGHTING_ID);
     setUploading(false);
     setProcessing(false);
     setSaving(false);
