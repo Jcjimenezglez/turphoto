@@ -95,6 +95,7 @@ export async function POST(req: Request) {
       canonicalAnalysis,
       sceneAnchor,
       inputMeta,
+      userId: access.userId,
     });
     return NextResponse.json(result);
   } catch (err) {
