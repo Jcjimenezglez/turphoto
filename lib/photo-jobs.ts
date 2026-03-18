@@ -15,6 +15,10 @@ import {
 } from "@/lib/photo-analysis";
 import { buildRetryInstructions, getFinalQaBlockReason } from "@/lib/output-qa";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
+import {
+  buildSessionDisagreementLog,
+  buildTeslaFailureCorpusEntry,
+} from "@/lib/tesla-failure-corpus";
 
 export type PhotoJobStatus =
   | "queued"
@@ -201,23 +205,52 @@ async function syncPhotoSetFromJobs(photoSetId: string, userId: string) {
           analysis: normalizedAnalysis,
           qa: normalizedQa,
         });
+        const cueTuningHints = getTeslaCueTuningHints({
+          modelFamily: normalizedAnalysis?.model,
+          feedbackCodes: feedbackSummary.topCodes,
+        });
+        const finalQaBlockReason =
+          normalizedAnalysis && normalizedQa
+            ? getFinalQaBlockReason({
+                qa: normalizedQa,
+                analysis: normalizedAnalysis,
+              })
+            : null;
+        const retryInstructions =
+          normalizedAnalysis && normalizedQa
+            ? buildRetryInstructions({
+                analysis: normalizedAnalysis,
+                qa: normalizedQa,
+                finalQaBlockReason,
+              })
+            : existingEntry.retry_instructions ?? [];
+        const failureCorpusEntry =
+          normalizedQa || job.error || job.status === "failed" || job.status === "done"
+            ? buildTeslaFailureCorpusEntry({
+                analysis: normalizedAnalysis,
+                qa: normalizedQa,
+                originalUrl: job.original_url,
+                enhancedUrl: job.enhanced_url,
+                shotId: job.shot_id,
+                background: job.background,
+                lighting: job.lighting,
+                retryInstructions,
+                cueTuningHints,
+                finalQaBlockReason,
+                error: job.error,
+                outcome:
+                  job.status === "done" && !job.error && normalizedQa?.decision === "pass"
+                    ? "accepted"
+                    : job.status === "failed"
+                      ? "job_failed"
+                      : "qa_failed",
+              })
+            : null;
         return {
           feedback_summary: feedbackSummary,
-          cue_tuning_hints: getTeslaCueTuningHints({
-            modelFamily: normalizedAnalysis?.model,
-            feedbackCodes: feedbackSummary.topCodes,
-          }),
-          retry_instructions:
-            normalizedAnalysis && normalizedQa
-              ? buildRetryInstructions({
-                  analysis: normalizedAnalysis,
-                  qa: normalizedQa,
-                  finalQaBlockReason: getFinalQaBlockReason({
-                    qa: normalizedQa,
-                    analysis: normalizedAnalysis,
-                  }),
-                })
-              : existingEntry.retry_instructions ?? [],
+          cue_tuning_hints: cueTuningHints,
+          retry_instructions: retryInstructions,
+          failure_corpus_entry: failureCorpusEntry,
         };
       })(),
     };
@@ -240,6 +273,9 @@ async function syncPhotoSetFromJobs(photoSetId: string, userId: string) {
         analysis: job.canonical_analysis ? normalizePhotoAnalysis(job.canonical_analysis) : null,
         qa: null,
       }),
+      session_disagreement_logs: buildSessionDisagreementLog(
+        job.canonical_analysis ? normalizePhotoAnalysis(job.canonical_analysis) : null
+      ),
     };
 
     return nextEntry;

@@ -163,6 +163,29 @@ export type SceneAndEditability = {
   editabilityScore: number;
 };
 
+export type ExpertFeature = {
+  part: string;
+  feature: string;
+  confidence: number;
+  visibility: number | null;
+  preservePriority: PreservePriority;
+  generationSensitive: boolean;
+};
+
+export type GenerationContract = {
+  expertFeatures: string[];
+  mustPreserveFeatures: string[];
+  mustPreserveParts: string[];
+  forbiddenDrifts: string[];
+  uncertainFeatures: string[];
+  faceliftSensitiveAreas: string[];
+  generationSensitiveParts: string[];
+  partLockMap: Record<string, string[]>;
+  wheelAndTireFingerprint: string[];
+  interiorGenerationFingerprint: string[];
+  conflictFlags: string[];
+};
+
 export type CueLibraryPartDefinition = {
   requiredCues: string[];
   optionalCues: string[];
@@ -212,6 +235,7 @@ export type PhotoAnalysis = {
   identityHypotheses: IdentityCandidate[];
   resolvedIdentity: ResolvedIdentity | null;
   sceneAndEditability: SceneAndEditability | null;
+  generationContract: GenerationContract | null;
 };
 
 export type PhotoQa = {
@@ -492,6 +516,59 @@ function normalizeSceneAndEditability(value: unknown): SceneAndEditability | nul
     riskFlags: normalizeIssueList(record.riskFlags),
     editabilityScore: normalizeScore(record.editabilityScore, 0.5),
   };
+}
+
+function normalizeStringArray(value: unknown, limit = 12) {
+  return normalizeIssueList(value).slice(0, limit);
+}
+
+function normalizeStringMap(value: unknown): Record<string, string[]> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const record = value as Record<string, unknown>;
+  return Object.fromEntries(
+    Object.entries(record).map(([key, item]) => [key, normalizeStringArray(item, 8)])
+  );
+}
+
+function normalizeGenerationContract(value: unknown): GenerationContract | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  const normalized: GenerationContract = {
+    expertFeatures: normalizeStringArray(record.expertFeatures ?? record.expert_features, 16),
+    mustPreserveFeatures: normalizeStringArray(
+      record.mustPreserveFeatures ?? record.must_preserve_features,
+      16
+    ),
+    mustPreserveParts: normalizeStringArray(record.mustPreserveParts ?? record.must_preserve_parts, 12),
+    forbiddenDrifts: normalizeStringArray(record.forbiddenDrifts ?? record.forbidden_drifts, 16),
+    uncertainFeatures: normalizeStringArray(record.uncertainFeatures ?? record.uncertain_features, 12),
+    faceliftSensitiveAreas: normalizeStringArray(
+      record.faceliftSensitiveAreas ?? record.facelift_sensitive_areas,
+      12
+    ),
+    generationSensitiveParts: normalizeStringArray(
+      record.generationSensitiveParts ?? record.generation_sensitive_parts,
+      12
+    ),
+    partLockMap: normalizeStringMap(record.partLockMap ?? record.part_lock_map),
+    wheelAndTireFingerprint: normalizeStringArray(
+      record.wheelAndTireFingerprint ?? record.wheel_and_tire_fingerprint,
+      12
+    ),
+    interiorGenerationFingerprint: normalizeStringArray(
+      record.interiorGenerationFingerprint ?? record.interior_generation_fingerprint,
+      12
+    ),
+    conflictFlags: normalizeStringArray(record.conflictFlags ?? record.conflict_flags, 12),
+  };
+
+  const hasContent =
+    normalized.expertFeatures.length > 0 ||
+    normalized.mustPreserveFeatures.length > 0 ||
+    normalized.forbiddenDrifts.length > 0 ||
+    normalized.conflictFlags.length > 0;
+
+  return hasContent ? normalized : null;
 }
 
 function normalizeIssueList(value: unknown): string[] {
@@ -969,6 +1046,259 @@ function buildCarLabel(make: string | null, model: VehicleModel, yearGuess: numb
   return parts.length ? parts.join(" ") : null;
 }
 
+const OBSERVATION_PART_LABELS: Record<string, { label: string; part: string; generationSensitive?: boolean }> = {
+  frontHeadlightShape: { label: "front headlight shape", part: "frontHeadlights", generationSensitive: true },
+  taillightSignature: { label: "taillight signature", part: "taillights", generationSensitive: true },
+  frontFasciaContour: { label: "front fascia contour", part: "frontFascia", generationSensitive: true },
+  bodySurfacingProfile: { label: "body surfacing profile", part: "bodySurfacing", generationSensitive: true },
+  glasshouseShape: { label: "glasshouse shape", part: "glasshouse", generationSensitive: true },
+  mirrorCapColor: { label: "mirror-cap color", part: "mirrorCaps" },
+  mirrorCapFinish: { label: "mirror-cap finish", part: "mirrorCaps" },
+  windowTrimFinish: { label: "window-trim finish", part: "windowTrim" },
+  badgeAndEmblemLayout: { label: "badge and emblem layout", part: "badges" },
+  wheelDesign: { label: "wheel design", part: "wheels", generationSensitive: true },
+  wheelCoverType: { label: "wheel-cover type", part: "wheelCovers", generationSensitive: true },
+  wheelFinish: { label: "wheel finish", part: "wheels" },
+  tireBrandVisible: { label: "tire brand", part: "tires" },
+  tireModelVisible: { label: "tire model", part: "tires" },
+  tireSizeVisible: { label: "tire size", part: "tires" },
+  dashboardLayout: { label: "dashboard layout", part: "dashboard", generationSensitive: true },
+  doorPanelGeneration: { label: "door-panel generation", part: "doorPanels", generationSensitive: true },
+  rearScreenPresent: { label: "rear-screen presence", part: "rearCabin", generationSensitive: true },
+  rearVentsOnly: { label: "rear vents only", part: "rearCabin", generationSensitive: true },
+  seatPattern: { label: "seat pattern", part: "seats", generationSensitive: true },
+  consoleGeneration: { label: "center-console generation", part: "centerConsole", generationSensitive: true },
+};
+
+function formatObservedValue(value: PartObservationValue) {
+  if (typeof value === "boolean") return value ? "present" : "absent";
+  if (typeof value === "number") return String(value);
+  return value ? String(value).replaceAll("_", " ") : "unknown";
+}
+
+function getObservationPriority(observation: PartObservation, generationSensitive = false): PreservePriority {
+  if (observation.preservePriority) return observation.preservePriority;
+  if (generationSensitive || observation.confidence >= 0.85) return "critical";
+  if (observation.confidence >= 0.72) return "high";
+  if (observation.confidence >= 0.56) return "medium";
+  return "low";
+}
+
+function isKnownObservationValue(value: PartObservationValue) {
+  return value !== null && value !== "unknown" && value !== "";
+}
+
+function isCriticalGenerationPart(part: string) {
+  return [
+    "frontHeadlights",
+    "frontFascia",
+    "taillights",
+    "glasshouse",
+    "dashboard",
+    "doorPanels",
+    "rearCabin",
+    "centerConsole",
+    "bodySurfacing",
+  ].includes(part);
+}
+
+function getGenerationSpecificForbiddenDrifts(generationCode: string | null | undefined) {
+  switch (generationCode) {
+    case "model_y_refresh":
+      return [
+        "do_not_revert_to_legacy_model_y_headlights",
+        "do_not_revert_to_old_model_y_front_fascia",
+        "do_not_drift_into_model_3_highland_front",
+        "do_not_remove_refresh_model_y_light_bar_impression",
+      ];
+    case "model_y_pre_refresh":
+      return [
+        "do_not_upgrade_to_juniper_front_end",
+        "do_not_invent_rear_screen_when_source_has_vents_only",
+        "do_not_replace_model_y_suv_front_with_model_3_like_nose",
+      ];
+    case "model_3_highland":
+      return [
+        "do_not_revert_to_pre_highland_headlights",
+        "do_not_invent_legacy_model_3_dashboard_or_stalk_layout",
+        "do_not_upgrade_body_proportions_into_model_s",
+      ];
+    case "model_3_pre_highland":
+      return [
+        "do_not_upgrade_to_highland_front_end",
+        "do_not_invent_highland_dashboard_or_console",
+        "do_not_sharpen_front_end_into_highland_shape",
+      ];
+    case "model_s_refresh":
+      return [
+        "do_not_shrink_into_model_3_or_model_y_proportions",
+        "do_not_replace_model_s_front_with_generic_tesla_nose",
+        "do_not_drop_model_s_full_size_liftback_identity",
+        "do_not_add_plaid_aero_if_not_visible",
+      ];
+    case "model_x_refresh":
+      return [
+        "do_not_become_model_y_or_model_s_glasshouse",
+        "do_not_lose_model_x_roofline_and_greenhouse_proportions",
+        "do_not_replace_model_x_front_with_generic_tesla_nose",
+        "do_not_lose_falcon_wing_architecture",
+      ];
+    case "cybertruck":
+    case "cybertruck_current":
+      return [
+        "do_not_round_or_soften_cybertruck_body_planes",
+        "do_not_replace_stainless_steel_character_with_painted_bodywork",
+        "do_not_replace_cybertruck_light_bar_with_separate_headlights",
+        "do_not_turn_cybertruck_into_generic_pickup_proportions",
+      ];
+    default:
+      return [];
+  }
+}
+
+function getFaceliftSensitiveAreas(generationCode: string | null | undefined) {
+  switch (generationCode) {
+    case "model_y_refresh":
+    case "model_y_pre_refresh":
+      return ["frontHeadlights", "frontFascia", "rearCabin", "doorPanels", "glasshouse"];
+    case "model_3_highland":
+    case "model_3_pre_highland":
+      return ["frontHeadlights", "frontFascia", "dashboard", "centerConsole", "taillights"];
+    case "model_s_refresh":
+      return ["frontFascia", "taillights", "dashboard", "glasshouse", "bodySurfacing"];
+    case "model_x_refresh":
+      return ["frontFascia", "taillights", "glasshouse", "dashboard", "bodySurfacing"];
+    case "cybertruck":
+    case "cybertruck_current":
+      return ["frontHeadlights", "bodySurfacing", "glasshouse", "wheels", "frontFascia"];
+    default:
+      return [];
+  }
+}
+
+function buildContractConflictFlags(analysis: Pick<PhotoAnalysis, "identityHypotheses" | "resolvedIdentity" | "observedFacts" | "photoType">) {
+  const flags = new Set<string>();
+  const top = analysis.identityHypotheses[0] ?? null;
+  const second = analysis.identityHypotheses[1] ?? null;
+  const delta =
+    top && second ? top.score - second.score : top?.score ?? analysis.resolvedIdentity?.identityConfidence ?? 0;
+
+  if (analysis.resolvedIdentity?.needsUserConfirmation) flags.add("needs_user_confirmation");
+  if (delta > 0 && delta < 0.12) flags.add("top_hypothesis_conflict");
+  if (analysis.resolvedIdentity?.resolutionMode === "year_range") flags.add("year_range_only");
+  if (analysis.resolvedIdentity?.resolutionMode === "generation_only") flags.add("generation_only");
+
+  const rearScreen = analysis.observedFacts?.interior.rearScreenPresent;
+  const rearVentsOnly = analysis.observedFacts?.interior.rearVentsOnly;
+  if (
+    rearScreen &&
+    rearVentsOnly &&
+    rearScreen.confidence >= 0.72 &&
+    rearVentsOnly.confidence >= 0.72 &&
+    rearScreen.value === true &&
+    rearVentsOnly.value === true
+  ) {
+    flags.add("rear_cabin_conflict");
+  }
+
+  if ((analysis.observedFacts?.exterior.frontHeadlightShape?.confidence ?? 0) < 0.55 && analysis.photoType === "exterior") {
+    flags.add("weak_front_identity_cues");
+  }
+
+  return Array.from(flags);
+}
+
+export function buildGenerationContract(analysis?: PhotoAnalysis | null): GenerationContract | null {
+  if (!analysis?.observedFacts && !analysis?.resolvedIdentity) return null;
+
+  const mustPreserveFeatures: string[] = [];
+  const uncertainFeatures: string[] = [];
+  const expertFeatures: string[] = [];
+  const mustPreserveParts = new Set<string>();
+  const generationSensitiveParts = new Set<string>();
+  const partLockMap = new Map<string, string[]>();
+  const wheelAndTireFingerprint: string[] = [];
+  const interiorGenerationFingerprint: string[] = [];
+
+  const addPartLock = (part: string, value: string) => {
+    partLockMap.set(part, [...(partLockMap.get(part) ?? []), value]);
+  };
+
+  for (const [sectionName, section] of Object.entries({
+    exterior: analysis.observedFacts?.exterior ?? {},
+    wheelAndTire: analysis.observedFacts?.wheelAndTire ?? {},
+    interior: analysis.observedFacts?.interior ?? {},
+  })) {
+    for (const [key, observation] of Object.entries(section)) {
+      const descriptor = OBSERVATION_PART_LABELS[key];
+      if (!descriptor || !isKnownObservationValue(observation.value)) continue;
+      const formatted = `${descriptor.label}: ${formatObservedValue(observation.value)}`;
+      const generationSensitive =
+        observation.generationSensitivity === "critical" ||
+        observation.generationSensitivity === "high" ||
+        descriptor.generationSensitive === true ||
+        isCriticalGenerationPart(descriptor.part);
+      const preservePriority = getObservationPriority(observation, generationSensitive);
+
+      if (observation.confidence >= 0.72) {
+        expertFeatures.push(formatted);
+        mustPreserveFeatures.push(`Keep ${formatted}.`);
+        mustPreserveParts.add(descriptor.part);
+        addPartLock(descriptor.part, formatted);
+        if (generationSensitive) generationSensitiveParts.add(descriptor.part);
+        if (sectionName === "wheelAndTire") wheelAndTireFingerprint.push(formatted);
+        if (sectionName === "interior") interiorGenerationFingerprint.push(formatted);
+      } else if (observation.confidence >= 0.45 && preservePriority !== "low") {
+        uncertainFeatures.push(formatted);
+      }
+    }
+  }
+
+  const resolved = analysis.resolvedIdentity;
+  if (resolved?.generationCode) {
+    mustPreserveFeatures.unshift(`Preserve the detected generation exactly: ${resolved.generationCode}.`);
+    mustPreserveParts.add("generation");
+  }
+  if (resolved?.exactYear) {
+    mustPreserveFeatures.unshift(`Preserve the detected exact-year identity cues for ${resolved.exactYear}.`);
+  } else if (resolved?.yearRange) {
+    uncertainFeatures.unshift(
+      `Stay inside the detected visual year range ${resolved.yearRange[0]}-${resolved.yearRange[1]}.`
+    );
+  }
+
+  const forbiddenDrifts = getGenerationSpecificForbiddenDrifts(resolved?.generationCode);
+  const faceliftSensitiveAreas = getFaceliftSensitiveAreas(resolved?.generationCode);
+  for (const part of faceliftSensitiveAreas) generationSensitiveParts.add(part);
+
+  const conflictFlags = buildContractConflictFlags({
+    identityHypotheses: analysis.identityHypotheses,
+    resolvedIdentity: analysis.resolvedIdentity,
+    observedFacts: analysis.observedFacts,
+    photoType: analysis.photoType,
+  });
+
+  const normalizedPartLockMap = Object.fromEntries(
+    [...partLockMap.entries()].map(([part, values]) => [part, Array.from(new Set(values)).slice(0, 4)])
+  );
+
+  if (!mustPreserveFeatures.length && !forbiddenDrifts.length && !conflictFlags.length) return null;
+
+  return {
+    expertFeatures: Array.from(new Set(expertFeatures)).slice(0, 16),
+    mustPreserveFeatures: Array.from(new Set(mustPreserveFeatures)).slice(0, 16),
+    mustPreserveParts: Array.from(mustPreserveParts),
+    forbiddenDrifts: Array.from(new Set(forbiddenDrifts)).slice(0, 16),
+    uncertainFeatures: Array.from(new Set(uncertainFeatures)).slice(0, 12),
+    faceliftSensitiveAreas: Array.from(new Set(faceliftSensitiveAreas)),
+    generationSensitiveParts: Array.from(generationSensitiveParts),
+    partLockMap: normalizedPartLockMap,
+    wheelAndTireFingerprint: Array.from(new Set(wheelAndTireFingerprint)).slice(0, 12),
+    interiorGenerationFingerprint: Array.from(new Set(interiorGenerationFingerprint)).slice(0, 12),
+    conflictFlags,
+  };
+}
+
 export function getSafeCarLabel(input: {
   make?: string | null;
   model?: VehicleModel | string | null;
@@ -1029,7 +1359,7 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
     resolvedIdentity?.exactYear ??
     normalizeYear(record.yearGuess ?? record.year ?? identityHypotheses[0]?.exactYear);
 
-  return {
+  const baseAnalysis = {
     brandFamily: inferBrandFamily(make, model),
     make,
     model,
@@ -1080,6 +1410,18 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
         riskFlags: normalizeIssueList(record.riskFlags),
         editabilityScore: normalizeScore(record.editabilityScore, 0.5),
       } satisfies SceneAndEditability),
+    generationContract: null,
+  } satisfies PhotoAnalysis;
+
+  return {
+    ...baseAnalysis,
+    generationContract:
+      normalizeGenerationContract(
+        record.generationContract ??
+          record.generation_contract ??
+          record.expertGenerationContract ??
+          record.expert_generation_contract
+      ) ?? buildGenerationContract(baseAnalysis),
   };
 }
 
@@ -1167,7 +1509,7 @@ export function getCanonicalBatchAnalysis(analyses: Array<PhotoAnalysis | undefi
     []
   );
 
-  return {
+  const merged = {
     ...base,
     make,
     model,
@@ -1181,7 +1523,13 @@ export function getCanonicalBatchAnalysis(analyses: Array<PhotoAnalysis | undefi
     observedFacts,
     identityHypotheses,
     resolvedIdentity,
+    generationContract: null,
   } satisfies PhotoAnalysis;
+
+  return {
+    ...merged,
+    generationContract: buildGenerationContract(merged),
+  };
 }
 
 function mergeFeatureLists(primary: CustomFeature[], secondary: CustomFeature[]) {
@@ -1443,7 +1791,7 @@ export function mergePhotoWithCanonicalAnalysis(
     canonical.identityHypotheses
   );
 
-  return {
+  const merged = {
     ...analysis,
     brandFamily: canonical.brandFamily !== "unknown" ? canonical.brandFamily : analysis.brandFamily,
     make,
@@ -1464,7 +1812,13 @@ export function mergePhotoWithCanonicalAnalysis(
     identityHypotheses,
     resolvedIdentity,
     sceneAndEditability: analysis.sceneAndEditability ?? canonical.sceneAndEditability,
+    generationContract: null,
   } satisfies PhotoAnalysis;
+
+  return {
+    ...merged,
+    generationContract: buildGenerationContract(merged),
+  };
 }
 
 export function normalizeSceneAnchor(raw: unknown): SceneAnchor | null {
@@ -1513,6 +1867,7 @@ export function buildPreserveSummary(analysis?: PhotoAnalysis | null) {
 export function getAnalysisFeedbackSignals(analysis?: PhotoAnalysis | null): FeedbackSignal[] {
   if (!analysis) return [];
   const signals: FeedbackSignal[] = [];
+  const generatedConflictFlags = analysis.generationContract?.conflictFlags ?? [];
   const resolved = analysis.resolvedIdentity;
   const topHypothesis = analysis.identityHypotheses[0];
   const secondHypothesis = analysis.identityHypotheses[1];
@@ -1564,6 +1919,24 @@ export function getAnalysisFeedbackSignals(analysis?: PhotoAnalysis | null): Fee
     });
   }
 
+  if (generatedConflictFlags.includes("rear_cabin_conflict")) {
+    signals.push({
+      source: "analysis",
+      code: "rear_cabin_conflict",
+      severity: "warning",
+      message: "Rear-cabin cues conflict between screen-present and vents-only interpretations.",
+    });
+  }
+
+  if (generatedConflictFlags.includes("weak_front_identity_cues")) {
+    signals.push({
+      source: "analysis",
+      code: "weak_front_identity_cues",
+      severity: "info",
+      message: "Front-end identity cues are weak in this photo, so year/generation confidence may be limited.",
+    });
+  }
+
   if (
     analysis.observedFacts?.interior.rearScreenPresent?.confidence &&
     analysis.observedFacts?.interior.rearVentsOnly?.confidence &&
@@ -1587,7 +1960,9 @@ export function getAnalysisFeedbackSignals(analysis?: PhotoAnalysis | null): Fee
     });
   }
 
-  return signals.slice(0, 8);
+  return signals
+    .filter((signal, index, list) => list.findIndex((item) => item.code === signal.code) === index)
+    .slice(0, 8);
 }
 
 export function getQaFeedbackSignals(qa?: PhotoQa | null): FeedbackSignal[] {

@@ -9,6 +9,7 @@ import {
   LOCATION_PROMPTS,
 } from "@/lib/location-catalog";
 import {
+  buildGenerationContract,
   buildPreserveSummary,
   getSafeCarLabel,
   type PhotoAnalysis,
@@ -427,6 +428,48 @@ function buildExpertPartLockInstruction(analysis?: PhotoAnalysis | null) {
     locks.push("Highland lock: do not invent steering-column stalks. Keep the refreshed Model 3 control layout exactly as uploaded.");
   }
 
+  if (resolved?.generationCode === "model_y_refresh") {
+    locks.push(
+      "Model Y Juniper lock: keep the refreshed Model Y front-end identity exactly as uploaded. Preserve the continuous front light bar impression, the slim upper light signature, the split headlight layout with the main lamps lower in the fascia, and the smoother minimal front bumper language."
+    );
+    locks.push(
+      "Do not regress this refreshed Model Y into the legacy front end with larger separated headlights, older bumper surfacing, or pre-refresh fascia geometry."
+    );
+    locks.push(
+      "Do not morph this refreshed Model Y into a Model 3 Highland-style sedan nose. Keep Model Y SUV proportions, crossover glasshouse, and refreshed Model Y front-end geometry."
+    );
+  }
+
+  if (resolved?.generationCode === "model_s_refresh" || resolved?.modelFamily === "model_s") {
+    locks.push(
+      "Model S lock: keep the long low flagship liftback stance, broader premium body, and Model S glasshouse exactly as uploaded."
+    );
+    locks.push(
+      "Do not shrink this Model S into Model 3 scale, compact sedan massing, or Highland-style front-end language."
+    );
+    locks.push(
+      "Do not invent Plaid aero, aggressive trim add-ons, or extra performance-specific exterior parts unless they are clearly visible in the upload."
+    );
+  }
+
+  if (resolved?.generationCode === "model_x_refresh" || resolved?.modelFamily === "model_x") {
+    locks.push(
+      "Model X lock: keep the larger SUV body mass, glass-forward cabin, tall windshield, and Model X greenhouse exactly as uploaded."
+    );
+    locks.push(
+      "Preserve Falcon Wing door architecture cues and seam logic when visible. Do not collapse this Model X into Model Y proportions or a normal SUV side profile."
+    );
+  }
+
+  if (resolved?.generationCode === "cybertruck_current" || resolved?.modelFamily === "cybertruck") {
+    locks.push(
+      "Cybertruck lock: keep the wedge silhouette, planar body planes, stainless-style body character, and geometric greenhouse exactly as uploaded."
+    );
+    locks.push(
+      "Do not round, soften, or conventionalize this Cybertruck into a normal painted pickup. Preserve the front light-bar language and sharp faceted body geometry."
+    );
+  }
+
   if (
     observedFacts?.interior.rearScreenPresent?.value === true &&
     observedFacts.interior.rearScreenPresent.confidence >= 0.72
@@ -495,6 +538,48 @@ function buildExpertPartLockInstruction(analysis?: PhotoAnalysis | null) {
   return locks.length ? ` Expert part locks: ${locks.join(" ")}` : "";
 }
 
+function buildGenerationContractInstruction(analysis?: PhotoAnalysis | null) {
+  if (!analysis) return "";
+  const contract = analysis.generationContract ?? buildGenerationContract(analysis);
+  if (!contract) return "";
+
+  const mustPreserve = contract.mustPreserveFeatures.slice(0, 8);
+  const forbiddenDrifts = contract.forbiddenDrifts
+    .slice(0, 8)
+    .map((item) => item.replaceAll("_", " "));
+  const uncertain = contract.uncertainFeatures.slice(0, 4);
+  const lockEntries = Object.entries(contract.partLockMap)
+    .slice(0, 5)
+    .map(([part, values]) => `${part}: ${values.join(", ")}`);
+  const wheelFingerprint = contract.wheelAndTireFingerprint.slice(0, 4);
+  const interiorFingerprint = contract.interiorGenerationFingerprint.slice(0, 4);
+
+  let instruction = "";
+  if (mustPreserve.length) {
+    instruction += ` Generation contract must preserve: ${mustPreserve.join(" ")}`;
+  }
+  if (lockEntries.length) {
+    instruction += ` Part lock map: ${lockEntries.join(" | ")}.`;
+  }
+  if (forbiddenDrifts.length) {
+    instruction += ` Forbidden drifts: ${forbiddenDrifts.join("; ")}.`;
+  }
+  if (wheelFingerprint.length) {
+    instruction += ` Wheel and tire fingerprint: ${wheelFingerprint.join(", ")}.`;
+  }
+  if (interiorFingerprint.length) {
+    instruction += ` Interior generation fingerprint: ${interiorFingerprint.join(", ")}.`;
+  }
+  if (uncertain.length) {
+    instruction += ` Uncertain but still protect if visible: ${uncertain.join(", ")}.`;
+  }
+  if (contract.conflictFlags.length) {
+    instruction += ` Identity conflict flags: ${contract.conflictFlags.join(", ")}. Resolve those conservatively by preserving the uploaded car over any stylized cleanup.`;
+  }
+
+  return instruction;
+}
+
 function buildCompositionPriorityInstruction(analysis?: PhotoAnalysis | null) {
   if (!analysis) {
     return " Vehicle-first composition: the car is the subject. Do not sacrifice visible vehicle area to show more background.";
@@ -557,6 +642,7 @@ export function buildEnhancePrompt(options: {
   const finishInstruction = buildVisualPreservationInstruction(options.analysis, options.paintReferenceHex);
   const riskInstruction = buildRiskInstruction(options.analysis, policy.requireStrictQa, options.retryMode);
   const expertPartLockInstruction = buildExpertPartLockInstruction(options.analysis);
+  const generationContractInstruction = buildGenerationContractInstruction(options.analysis);
   const compositionPriorityInstruction = buildCompositionPriorityInstruction(options.analysis);
   const sceneAnchorInstruction = buildSceneAnchorInstruction(options.sceneAnchor, options.analysis);
   const photoTypeInstruction =
@@ -580,5 +666,5 @@ export function buildEnhancePrompt(options: {
       ? ` Retry fixes: ${options.retryInstructions.map((item) => `${item}`).join(" ")}`
       : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${compositionPriorityInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
+  return `${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${compositionPriorityInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
 }

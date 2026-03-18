@@ -3,6 +3,7 @@ import { fal } from "@fal-ai/client";
 import {
   normalizePhotoAnalysis,
   type PhotoAnalysis,
+  type ResolvedIdentity,
 } from "@/lib/photo-analysis";
 import { scoreTeslaIdentityFromObservedFacts } from "@/lib/tesla-cue-library";
 import { imageUrlToJpegDataUrl } from "@/lib/vision-utils";
@@ -22,7 +23,7 @@ function shouldForceTeslaConfirmation(
 
   const scoreDelta = top.score - (second?.score ?? 0);
   const hasStrongCueEvidence = top.positiveEvidence.some((evidence) =>
-    /refresh_|pre_refresh_|highland_|rear_screen|door_panels|headlights|fascia|dashboard|console/i.test(
+    /refresh_|pre_refresh_|highland_|rear_screen|door_panels|headlights|fascia|dashboard|console|model_s_|model_x_|cybertruck_/i.test(
       evidence
     )
   );
@@ -74,9 +75,9 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
     input: {
       image_urls: [imageDataUrl],
       prompt:
-        'Analyze this uploaded vehicle photo and return JSON only. Use this top-level shape: {"make":string|null,"model":string|null,"yearGuess":number|null,"color":string|null,"materialProfile":string|null,"wheelSpec":string|null,"accessorySummary":string|null,"vehiclePose":string|null,"cameraProfile":string|null,"customFeatures":[...],"observedFacts":{"vehicleAreaVisibility":{"front":0-1,"rear":0-1,"driverSide":0-1,"passengerSide":0-1,"dashboard":0-1,"rearCabin":0-1,"wheelFront":0-1,"wheelRear":0-1},"exterior":{"frontHeadlightShape":{"value":string|boolean|null,"confidence":0-1},"taillightSignature":{"value":string|boolean|null,"confidence":0-1},"frontFasciaContour":{"value":string|boolean|null,"confidence":0-1},"bodySurfacingProfile":{"value":string|boolean|null,"confidence":0-1},"glasshouseShape":{"value":string|boolean|null,"confidence":0-1},"mirrorCapColor":{"value":string|boolean|null,"confidence":0-1},"mirrorCapFinish":{"value":string|boolean|null,"confidence":0-1},"windowTrimFinish":{"value":string|boolean|null,"confidence":0-1},"badgeAndEmblemLayout":{"value":string|boolean|null,"confidence":0-1}},"wheelAndTire":{"wheelDesign":{"value":string|boolean|null,"confidence":0-1},"wheelCoverType":{"value":string|boolean|null,"confidence":0-1},"wheelFinish":{"value":string|boolean|null,"confidence":0-1},"tireBrandVisible":{"value":string|boolean|null,"confidence":0-1},"tireModelVisible":{"value":string|boolean|null,"confidence":0-1},"tireSizeVisible":{"value":string|boolean|null,"confidence":0-1}},"interior":{"dashboardLayout":{"value":string|boolean|null,"confidence":0-1},"doorPanelGeneration":{"value":string|boolean|null,"confidence":0-1},"rearScreenPresent":{"value":string|boolean|null,"confidence":0-1},"rearVentsOnly":{"value":string|boolean|null,"confidence":0-1},"seatPattern":{"value":string|boolean|null,"confidence":0-1},"consoleGeneration":{"value":string|boolean|null,"confidence":0-1}}},"identityHypotheses":[{"brand":string|null,"modelFamily":string|null,"generationCode":string|null,"exactYear":number|null,"yearRange":[startYear,endYear]|null,"trim":string|null,"score":0-1,"positiveEvidence":[string],"negativeEvidence":[string]}],"sceneAndEditability":{"photoType":"exterior|interior|dashboard|trunk|seats|unknown","viewAngle":"front|front_three_quarter|side|rear|rear_three_quarter|interior|unknown","shotType":"front_3_4|rear_3_4|front|rear|passenger_side|driver_side|view_from_front_door|front_seats|back_seats_from_front_side|dashboard_mid_backseat|dashboard_closeup|trunk|unknown","facingDirection":"left|right|straight|unknown","editabilityScore":0-1,"motionState":"parked|moving|rolling_shot|unknown","cropState":"full_vehicle|tight_crop|partial_cutoff|occluded|unknown","surfaceState":"dry|wet|rain_spots|dusty|road_spray|unknown","reflectionProfile":string|null,"issues":[string],"riskFlags":[string]}}. Prioritize observed facts over guessed year. If the exact year is not visually provable, leave exactYear null and use yearRange or generationCode instead of guessing. Never infer a cue from a part that is not actually visible. If the photo is exterior-only, keep interior cues unknown or null with low confidence. If the photo is interior-only or dashboard-only, keep exterior front-end cues unknown or null with low confidence. If visibility for a region is below 0.45, prefer unknown rather than a forced guess. For Tesla, use a strict cue taxonomy. Prefer frontHeadlightShape values like slim_sharp, wide_soft, narrow_tapered, broad_rounded. Prefer frontFasciaContour values like refresh_smooth_minimal, pre_refresh_sculpted, highland_clean, pre_highland. doorPanelGeneration should prefer refresh, pre_refresh, highland, pre_highland, or unknown. rearScreenPresent and rearVentsOnly should be explicit booleans only when the rear cabin is clearly visible. Only set rearScreenPresent=true when you can genuinely see a dedicated rear passenger display mounted on the back of the front center console between the two front seats, typically above the lower vents. Only set rearVentsOnly=true when that same rear-console area is clearly visible as vents-only with no screen. For Model Y specifically: 2025+ refresh usually has slimmer sharper headlights, refresh fascia language, rear screen, and refresh door-panel cues. 2023-2024 pre-refresh usually has wider softer headlights, older fascia language, no rear screen, and vents-only rear-cabin cues. Treat rearScreenPresent=true as a decisive refresh-family cue when genuinely visible. Treat rearVentsOnly=true with no rear screen as a decisive pre-refresh cue when genuinely visible. If you see rearScreenPresent=true or clear refresh headlight/fascia cues, do not collapse the result to 2023/2024. For Model 3 specifically: Highland should prefer slimmer headlights plus Highland dashboard/console cues; pre-Highland should prefer wider headlights plus pre-Highland dashboard/console cues. Treat Highland dashboard/console cues as decisive when clearly visible. Use unknown instead of inventing. Color must be the base visible body color or wrap color only, ignoring reflections and warm sunset cast. customFeatures must stay concise and preserve badges, emblems, trim, accessories, rear-screen housing cues, and body-finish cues.',
+        'Analyze this uploaded vehicle photo and return JSON only. Separate visible facts from scene/editability. Do not return identityHypotheses or resolvedIdentity. Use this top-level shape: {"make":string|null,"model":string|null,"yearGuess":number|null,"color":string|null,"materialProfile":string|null,"wheelSpec":string|null,"accessorySummary":string|null,"vehiclePose":string|null,"cameraProfile":string|null,"customFeatures":[...],"observedFacts":{"vehicleAreaVisibility":{"front":0-1,"rear":0-1,"driverSide":0-1,"passengerSide":0-1,"dashboard":0-1,"rearCabin":0-1,"wheelFront":0-1,"wheelRear":0-1},"exterior":{"frontHeadlightShape":{"value":string|boolean|null,"confidence":0-1},"taillightSignature":{"value":string|boolean|null,"confidence":0-1},"frontFasciaContour":{"value":string|boolean|null,"confidence":0-1},"bodySurfacingProfile":{"value":string|boolean|null,"confidence":0-1},"glasshouseShape":{"value":string|boolean|null,"confidence":0-1},"mirrorCapColor":{"value":string|boolean|null,"confidence":0-1},"mirrorCapFinish":{"value":string|boolean|null,"confidence":0-1},"windowTrimFinish":{"value":string|boolean|null,"confidence":0-1},"badgeAndEmblemLayout":{"value":string|boolean|null,"confidence":0-1}},"wheelAndTire":{"wheelDesign":{"value":string|boolean|null,"confidence":0-1},"wheelCoverType":{"value":string|boolean|null,"confidence":0-1},"wheelFinish":{"value":string|boolean|null,"confidence":0-1},"tireBrandVisible":{"value":string|boolean|null,"confidence":0-1},"tireModelVisible":{"value":string|boolean|null,"confidence":0-1},"tireSizeVisible":{"value":string|boolean|null,"confidence":0-1}},"interior":{"dashboardLayout":{"value":string|boolean|null,"confidence":0-1},"doorPanelGeneration":{"value":string|boolean|null,"confidence":0-1},"rearScreenPresent":{"value":string|boolean|null,"confidence":0-1},"rearVentsOnly":{"value":string|boolean|null,"confidence":0-1},"seatPattern":{"value":string|boolean|null,"confidence":0-1},"consoleGeneration":{"value":string|boolean|null,"confidence":0-1}}},"sceneAndEditability":{"photoType":"exterior|interior|dashboard|trunk|seats|unknown","viewAngle":"front|front_three_quarter|side|rear|rear_three_quarter|interior|unknown","shotType":"front_3_4|rear_3_4|front|rear|passenger_side|driver_side|view_from_front_door|front_seats|back_seats_from_front_side|dashboard_mid_backseat|dashboard_closeup|trunk|unknown","facingDirection":"left|right|straight|unknown","editabilityScore":0-1,"motionState":"parked|moving|rolling_shot|unknown","cropState":"full_vehicle|tight_crop|partial_cutoff|occluded|unknown","surfaceState":"dry|wet|rain_spots|dusty|road_spray|unknown","reflectionProfile":string|null,"issues":[string],"riskFlags":[string]}}. Prioritize observed facts over guessed year. If the exact year is not visually provable, leave yearGuess null instead of inventing it. Never infer a cue from a part that is not actually visible. If the photo is exterior-only, keep interior cues unknown or null with low confidence. If the photo is interior-only or dashboard-only, keep exterior front-end cues unknown or null with low confidence. If visibility for a region is below 0.45, prefer unknown rather than a forced guess. For Tesla, use a strict cue taxonomy. Prefer frontHeadlightShape values like slim_sharp, wide_soft, narrow_tapered, broad_rounded, cybertruck_light_bar. Prefer taillightSignature values like model_s_wide_wraparound, cybertruck_full_width, model_y_hatch_signature, model_3_sedan_signature, or unknown. Prefer frontFasciaContour values like refresh_smooth_minimal, pre_refresh_sculpted, highland_clean, pre_highland, model_s_refresh_clean, model_x_refresh_clean, cybertruck_planar. Prefer bodySurfacingProfile values like model_3_compact_sedan, model_y_compact_crossover, model_s_long_low, model_x_large_glass_forward, angular_exoskeleton, or soft_curved_clean when the family-specific cue is not certain. Prefer glasshouseShape values like model_y_like, model_3_sedan_like, model_s_liftback_like, model_x_tall_windshield, cybertruck_triangular. dashboardLayout should prefer highland, pre_highland, model_s_refresh, model_x_refresh, cybertruck, or unknown. consoleGeneration should prefer highland, pre_highland, model_s_refresh, model_x_refresh, cybertruck, or unknown. doorPanelGeneration should prefer refresh, pre_refresh, highland, pre_highland, model_s_refresh, model_x_refresh, cybertruck, or unknown. wheelCoverType may use cybertruck_aero_disc when clearly visible. rearScreenPresent and rearVentsOnly should be explicit booleans only when the rear cabin is clearly visible. Only set rearScreenPresent=true when you can genuinely see a dedicated rear passenger display mounted on the back of the front center console between the two front seats, typically above the lower vents. Only set rearVentsOnly=true when that same rear-console area is clearly visible as vents-only with no screen. Model Y refresh / Juniper usually has a continuous full-width front light bar impression, slimmer sharper upper light signature, split headlight architecture with the main lamps lower in the fascia, a smoother more minimal front bumper/fascia, and Model Y SUV proportions rather than Model 3 sedan proportions. Model 3 Highland usually has slimmer headlights, cleaner Highland front fascia language, Highland dashboard/console cues, and compact sedan proportions rather than Model S flagship liftback proportions. Model S should remain a full-size liftback sedan with longer lower proportions than Model 3, a Model S glasshouse, smoother mature surfacing, and broader flagship stance. Do not assume Plaid aero unless it is truly visible. Model X should remain a larger SUV/MPV-like Tesla with a taller windshield, more glass-forward cabin, Falcon Wing-door architecture cues when visible, and Model X greenhouse rather than Model Y compact crossover proportions. Cybertruck should remain sharply angular with planar stainless-style body surfacing, wedge silhouette, full-width light bars, geometric wheel openings, and a single-arm wiper when visible, not a generic rounded pickup. Color must be the base visible body color or wrap color only, ignoring reflections and warm sunset cast. customFeatures must stay concise and preserve badges, emblems, trim, accessories, rear-screen housing cues, Falcon Wing / single-arm-wiper cues when visible, and body-finish cues.',
       system_prompt:
-        "You are an automotive image analyst. Reply with valid JSON only. Treat this as forensic visual analysis. First record visible facts by part, then infer identity. Never collapse a Tesla refresh car into an older common year just because it is more common. If a part is not visible, set its value to unknown or null with low confidence. Do not transfer confidence from one visible area to a hidden area. For Tesla, distinguish pre-refresh vs refresh generations using visible cues only. Model Y refresh detection must heavily respect slim headlights, refresh fascia language, rear screen presence, and refresh door-panel cues. Model Y pre-refresh detection must heavily respect wider headlights, older fascia language, vents-only rear cabin, and pre-refresh door panels. Rear-screen presence means a real rear passenger display on the back of the front center console between the front seats, not the front touchscreen seen from behind. Model 3 Highland detection must heavily respect slim headlights plus Highland dashboard or console cues. Single decisive cues are better than broad year guesses. If both exterior and interior refresh cues agree, strongly favor the refresh family over older common years. Keep text concise so JSON is not truncated.",
+        "You are an automotive image analyst. Reply with valid JSON only. Treat this as forensic visual analysis. Return visible facts and scene/editability separately. Do not solve the full identity candidate stack in this step; downstream code will do that. If a part is not visible, set its value to unknown or null with low confidence. Do not transfer confidence from one visible area to a hidden area. For Tesla, distinguish generations using only visible evidence. Model Y refresh / Juniper must heavily respect the continuous front light bar impression, slim upper light signature, lower main lamps in the fascia, smoother minimal front bumper language, rear screen presence, refresh door-panel cues, and Model Y SUV proportions. Model Y pre-refresh must heavily respect wider headlights, older fascia language, vents-only rear cabin, and pre-refresh door panels. Rear-screen presence means a real rear passenger display on the back of the front center console between the front seats, not the front touchscreen seen from behind. Do not confuse Model Y refresh / Juniper with Model 3 Highland just because both can have slimmer lighting; if the body and glasshouse are SUV-like, keep the facts SUV-like. Model 3 Highland must heavily respect slim headlights plus Highland dashboard or console cues and compact sedan proportions. Model S facts should preserve full-size liftback proportions, broader flagship stance, and a Model S glasshouse rather than a smaller Model 3 silhouette. Model X facts should preserve the taller greenhouse, windshield, larger SUV body mass, and Falcon Wing-door architecture when visible, not collapse into a Model Y. Cybertruck facts should preserve wedge-like angular planes, planar/stainless body character, full-width light bars, and not describe a rounded truck or generic pickup. Keep text concise so JSON is not truncated.",
       model: VISION_MODEL,
       temperature: 0,
       max_tokens: 1400,
@@ -88,6 +89,7 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
   const parsedRecord =
     parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
   const normalized = normalizePhotoAnalysis(parsed);
+  const fallbackResolvedIdentity = buildHintResolvedIdentity(normalized);
 
   const scored = scoreTeslaIdentityFromObservedFacts({
     observedFacts: normalized.observedFacts,
@@ -97,7 +99,26 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
 
   if (normalized.brandFamily !== "tesla") {
     if (!shouldForceTeslaConfirmation(normalized, scored)) {
-      return normalized;
+      return normalizePhotoAnalysis({
+        ...parsedRecord,
+        ...normalized,
+        identityHypotheses: fallbackResolvedIdentity
+          ? [
+              {
+                brand: fallbackResolvedIdentity.brand,
+                modelFamily: fallbackResolvedIdentity.modelFamily,
+                generationCode: fallbackResolvedIdentity.generationCode,
+                exactYear: fallbackResolvedIdentity.exactYear,
+                yearRange: fallbackResolvedIdentity.yearRange,
+                trim: fallbackResolvedIdentity.trimCandidates[0] ?? null,
+                score: fallbackResolvedIdentity.identityConfidence,
+                positiveEvidence: fallbackResolvedIdentity.why,
+                negativeEvidence: [],
+              },
+            ]
+          : [],
+        resolvedIdentity: fallbackResolvedIdentity,
+      });
     }
 
     const forcedTesla = scored.candidates[0] ?? null;
@@ -136,10 +157,54 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
     yearGuess: scored.resolvedIdentity?.exactYear ?? normalized.yearGuess,
     identityHypotheses: [
       ...scored.candidates,
-      ...normalized.identityHypotheses,
+      ...(fallbackResolvedIdentity
+        ? [
+            {
+              brand: fallbackResolvedIdentity.brand,
+              modelFamily: fallbackResolvedIdentity.modelFamily,
+              generationCode: fallbackResolvedIdentity.generationCode,
+              exactYear: fallbackResolvedIdentity.exactYear,
+              yearRange: fallbackResolvedIdentity.yearRange,
+              trim: fallbackResolvedIdentity.trimCandidates[0] ?? null,
+              score: fallbackResolvedIdentity.identityConfidence,
+              positiveEvidence: fallbackResolvedIdentity.why,
+              negativeEvidence: [],
+            },
+          ]
+        : []),
     ],
-    resolvedIdentity: scored.resolvedIdentity ?? normalized.resolvedIdentity,
+    resolvedIdentity: scored.resolvedIdentity ?? fallbackResolvedIdentity,
   });
+}
+
+function buildHintResolvedIdentity(analysis: PhotoAnalysis): ResolvedIdentity | null {
+  if (!analysis.make && analysis.model === "unknown") return null;
+
+  const normalizedMake = analysis.make?.trim() ?? null;
+  const normalizedModel = analysis.model !== "unknown" ? analysis.model : null;
+  const exactYear = analysis.yearGuess ?? null;
+  const brand = normalizedMake;
+  const modelFamily = normalizedModel;
+  const identityConfidence = analysis.identityConfidence > 0 ? analysis.identityConfidence : exactYear ? 0.72 : 0.64;
+  const why = [
+    normalizedMake ? `vision_make_hint:${normalizedMake}` : null,
+    normalizedModel ? `vision_model_hint:${normalizedModel}` : null,
+    exactYear ? `vision_year_hint:${exactYear}` : null,
+  ].filter((value): value is string => Boolean(value));
+
+  return {
+    brand,
+    modelFamily,
+    generationCode: normalizedModel,
+    exactYear,
+    yearRange: exactYear ? [exactYear, exactYear] : null,
+    trimCandidates: [],
+    identityConfidence,
+    exactYearConfidence: exactYear ? Math.min(identityConfidence, 0.74) : 0,
+    needsUserConfirmation: !exactYear,
+    resolutionMode: exactYear ? "exact_year" : normalizedModel ? "generation_only" : "unknown",
+    why,
+  };
 }
 
 export async function POST(req: Request) {

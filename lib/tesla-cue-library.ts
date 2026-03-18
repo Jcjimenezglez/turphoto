@@ -59,14 +59,19 @@ const TESLA_CUE_LIBRARY: CueLibraryEntry[] = [
         optionalCues: [
           "frontFasciaContour:refresh_smooth_minimal",
           "glasshouseShape:model_y_like",
+          "rearScreenPresent:true",
         ],
-        negativeCues: ["frontHeadlightShape:wide_soft"],
+        negativeCues: [
+          "frontHeadlightShape:wide_soft",
+          "frontFasciaContour:pre_refresh_sculpted",
+          "frontFasciaContour:highland_clean",
+        ],
         photoWeights: { front: 1, front_three_quarter: 0.95, side: 0.35 },
       },
       frontFascia: {
         requiredCues: [],
-        optionalCues: ["frontFasciaContour:refresh_smooth_minimal"],
-        negativeCues: ["frontFasciaContour:pre_refresh_sculpted"],
+        optionalCues: ["frontFasciaContour:refresh_smooth_minimal", "glasshouseShape:model_y_like"],
+        negativeCues: ["frontFasciaContour:pre_refresh_sculpted", "frontFasciaContour:highland_clean"],
         photoWeights: { front: 1, front_three_quarter: 0.92, side: 0.2 },
       },
       rearCabin: {
@@ -98,9 +103,28 @@ const TESLA_CUE_LIBRARY: CueLibraryEntry[] = [
           "dashboardLayout:pre_highland",
           "consoleGeneration:pre_highland",
           "frontFasciaContour:pre_highland",
+          "glasshouseShape:model_3_sedan_like",
+          "bodySurfacingProfile:model_3_compact_sedan",
         ],
-        negativeCues: ["frontHeadlightShape:slim_sharp", "dashboardLayout:highland"],
+        negativeCues: [
+          "frontHeadlightShape:slim_sharp",
+          "dashboardLayout:highland",
+          "glasshouseShape:model_s_liftback_like",
+          "bodySurfacingProfile:model_s_long_low",
+        ],
         photoWeights: { front: 1, front_three_quarter: 0.95, dashboard: 0.7 },
+      },
+      frontFascia: {
+        requiredCues: [],
+        optionalCues: ["frontFasciaContour:pre_highland", "bodySurfacingProfile:model_3_compact_sedan"],
+        negativeCues: ["frontFasciaContour:model_s_refresh_clean", "frontFasciaContour:highland_clean"],
+        photoWeights: { front: 1, front_three_quarter: 0.92, side: 0.35 },
+      },
+      glasshouse: {
+        requiredCues: [],
+        optionalCues: ["glasshouseShape:model_3_sedan_like"],
+        negativeCues: ["glasshouseShape:model_s_liftback_like", "glasshouseShape:model_y_like"],
+        photoWeights: { side: 1, front_three_quarter: 0.65, rear_three_quarter: 0.65 },
       },
       dashboard: {
         requiredCues: [],
@@ -110,7 +134,7 @@ const TESLA_CUE_LIBRARY: CueLibraryEntry[] = [
       },
     },
     hardNegatives: ["model_3_highland"],
-    generationLocks: ["frontHeadlights", "dashboard", "centerConsole"],
+    generationLocks: ["frontHeadlights", "frontFascia", "glasshouse", "dashboard", "centerConsole"],
   },
   {
     brand: "tesla",
@@ -125,9 +149,28 @@ const TESLA_CUE_LIBRARY: CueLibraryEntry[] = [
           "dashboardLayout:highland",
           "consoleGeneration:highland",
           "frontFasciaContour:highland_clean",
+          "glasshouseShape:model_3_sedan_like",
+          "bodySurfacingProfile:model_3_compact_sedan",
         ],
-        negativeCues: ["frontHeadlightShape:wide_soft", "dashboardLayout:pre_highland"],
+        negativeCues: [
+          "frontHeadlightShape:wide_soft",
+          "dashboardLayout:pre_highland",
+          "glasshouseShape:model_s_liftback_like",
+          "bodySurfacingProfile:model_s_long_low",
+        ],
         photoWeights: { front: 1, front_three_quarter: 0.95, dashboard: 0.7 },
+      },
+      frontFascia: {
+        requiredCues: [],
+        optionalCues: ["frontFasciaContour:highland_clean", "bodySurfacingProfile:model_3_compact_sedan"],
+        negativeCues: ["frontFasciaContour:model_s_refresh_clean", "frontFasciaContour:pre_highland"],
+        photoWeights: { front: 1, front_three_quarter: 0.92, side: 0.35 },
+      },
+      glasshouse: {
+        requiredCues: [],
+        optionalCues: ["glasshouseShape:model_3_sedan_like"],
+        negativeCues: ["glasshouseShape:model_s_liftback_like", "glasshouseShape:model_y_like"],
+        photoWeights: { side: 1, front_three_quarter: 0.65, rear_three_quarter: 0.65 },
       },
       dashboard: {
         requiredCues: [],
@@ -137,7 +180,7 @@ const TESLA_CUE_LIBRARY: CueLibraryEntry[] = [
       },
     },
     hardNegatives: ["model_3_pre_highland"],
-    generationLocks: ["frontHeadlights", "dashboard", "centerConsole"],
+    generationLocks: ["frontHeadlights", "frontFascia", "glasshouse", "dashboard", "centerConsole"],
   },
   {
     brand: "tesla",
@@ -146,15 +189,43 @@ const TESLA_CUE_LIBRARY: CueLibraryEntry[] = [
     yearRange: [2024, 2026],
     trim: null,
     parts: {
+      frontHeadlights: {
+        requiredCues: ["frontHeadlightShape:cybertruck_light_bar"],
+        optionalCues: ["frontFasciaContour:cybertruck_planar", "bodySurfacingProfile:angular_exoskeleton"],
+        negativeCues: ["frontHeadlightShape:slim_sharp", "frontHeadlightShape:narrow_tapered"],
+        photoWeights: { front: 1, front_three_quarter: 0.95, side: 0.45 },
+      },
+      frontFascia: {
+        requiredCues: [],
+        optionalCues: ["frontFasciaContour:cybertruck_planar"],
+        negativeCues: ["frontFasciaContour:model_x_refresh_clean", "frontFasciaContour:highland_clean"],
+        photoWeights: { front: 1, front_three_quarter: 0.95, side: 0.5 },
+      },
       bodySurfacing: {
         requiredCues: ["bodySurfacingProfile:angular_exoskeleton"],
-        optionalCues: ["glasshouseShape:cybertruck_triangular"],
-        negativeCues: [],
+        optionalCues: ["glasshouseShape:cybertruck_triangular", "wheelCoverType:cybertruck_aero_disc"],
+        negativeCues: [
+          "bodySurfacingProfile:model_x_large_glass_forward",
+          "bodySurfacingProfile:model_y_compact_crossover",
+          "bodySurfacingProfile:model_s_long_low",
+        ],
         photoWeights: { front: 0.9, side: 1, rear_three_quarter: 0.95 },
       },
+      glasshouse: {
+        requiredCues: [],
+        optionalCues: ["glasshouseShape:cybertruck_triangular"],
+        negativeCues: ["glasshouseShape:model_x_tall_windshield", "glasshouseShape:model_y_like"],
+        photoWeights: { side: 1, front_three_quarter: 0.65, rear_three_quarter: 0.65 },
+      },
+      taillights: {
+        requiredCues: [],
+        optionalCues: ["taillightSignature:cybertruck_full_width"],
+        negativeCues: ["taillightSignature:model_s_wide_wraparound"],
+        photoWeights: { rear: 1, rear_three_quarter: 0.92, side: 0.25 },
+      },
     },
-    hardNegatives: [],
-    generationLocks: ["bodySurfacing", "glasshouse", "wheels"],
+    hardNegatives: ["model_x_refresh", "model_y_refresh", "model_s_refresh"],
+    generationLocks: ["frontHeadlights", "frontFascia", "bodySurfacing", "glasshouse", "wheels"],
   },
   {
     brand: "tesla",
@@ -163,15 +234,49 @@ const TESLA_CUE_LIBRARY: CueLibraryEntry[] = [
     yearRange: [2021, 2026],
     trim: null,
     parts: {
+      frontHeadlights: {
+        requiredCues: [],
+        optionalCues: [
+          "frontHeadlightShape:narrow_tapered",
+          "glasshouseShape:model_s_liftback_like",
+          "bodySurfacingProfile:model_s_long_low",
+        ],
+        negativeCues: ["glasshouseShape:model_3_sedan_like", "bodySurfacingProfile:model_3_compact_sedan"],
+        photoWeights: { front: 1, front_three_quarter: 0.92, side: 0.35 },
+      },
+      frontFascia: {
+        requiredCues: [],
+        optionalCues: ["frontFasciaContour:model_s_refresh_clean", "bodySurfacingProfile:model_s_long_low"],
+        negativeCues: ["frontFasciaContour:highland_clean", "frontFasciaContour:model_x_refresh_clean"],
+        photoWeights: { front: 1, front_three_quarter: 0.94, side: 0.25 },
+      },
+      glasshouse: {
+        requiredCues: [],
+        optionalCues: ["glasshouseShape:model_s_liftback_like"],
+        negativeCues: ["glasshouseShape:model_3_sedan_like", "glasshouseShape:model_y_like"],
+        photoWeights: { side: 1, front_three_quarter: 0.72, rear_three_quarter: 0.72 },
+      },
+      bodySurfacing: {
+        requiredCues: [],
+        optionalCues: ["bodySurfacingProfile:model_s_long_low"],
+        negativeCues: ["bodySurfacingProfile:model_3_compact_sedan", "bodySurfacingProfile:model_y_compact_crossover"],
+        photoWeights: { side: 1, front_three_quarter: 0.8, rear_three_quarter: 0.7 },
+      },
+      taillights: {
+        requiredCues: [],
+        optionalCues: ["taillightSignature:model_s_wide_wraparound"],
+        negativeCues: ["taillightSignature:model_3_sedan_signature", "taillightSignature:model_y_hatch_signature"],
+        photoWeights: { rear: 1, rear_three_quarter: 0.92, side: 0.25 },
+      },
       dashboard: {
         requiredCues: [],
-        optionalCues: ["dashboardLayout:model_s_refresh"],
-        negativeCues: [],
+        optionalCues: ["dashboardLayout:model_s_refresh", "consoleGeneration:model_s_refresh"],
+        negativeCues: ["dashboardLayout:highland", "dashboardLayout:model_x_refresh"],
         photoWeights: { dashboard: 1, interior: 0.9 },
       },
     },
-    hardNegatives: [],
-    generationLocks: ["frontHeadlights", "dashboard", "wheels"],
+    hardNegatives: ["model_3_highland", "model_3_pre_highland"],
+    generationLocks: ["frontHeadlights", "frontFascia", "glasshouse", "bodySurfacing", "dashboard", "taillights", "wheels"],
   },
   {
     brand: "tesla",
@@ -180,15 +285,43 @@ const TESLA_CUE_LIBRARY: CueLibraryEntry[] = [
     yearRange: [2021, 2026],
     trim: null,
     parts: {
+      frontHeadlights: {
+        requiredCues: [],
+        optionalCues: [
+          "frontHeadlightShape:narrow_tapered",
+          "glasshouseShape:model_x_tall_windshield",
+          "bodySurfacingProfile:model_x_large_glass_forward",
+        ],
+        negativeCues: ["glasshouseShape:model_y_like", "bodySurfacingProfile:model_y_compact_crossover"],
+        photoWeights: { front: 1, front_three_quarter: 0.92, side: 0.35 },
+      },
+      frontFascia: {
+        requiredCues: [],
+        optionalCues: ["frontFasciaContour:model_x_refresh_clean", "glasshouseShape:model_x_tall_windshield"],
+        negativeCues: ["frontFasciaContour:refresh_smooth_minimal", "frontFasciaContour:model_s_refresh_clean"],
+        photoWeights: { front: 1, front_three_quarter: 0.94, side: 0.3 },
+      },
+      glasshouse: {
+        requiredCues: [],
+        optionalCues: ["glasshouseShape:model_x_tall_windshield"],
+        negativeCues: ["glasshouseShape:model_y_like", "glasshouseShape:model_s_liftback_like"],
+        photoWeights: { side: 1, front_three_quarter: 0.72, rear_three_quarter: 0.72 },
+      },
+      bodySurfacing: {
+        requiredCues: [],
+        optionalCues: ["bodySurfacingProfile:model_x_large_glass_forward"],
+        negativeCues: ["bodySurfacingProfile:model_y_compact_crossover", "bodySurfacingProfile:model_s_long_low"],
+        photoWeights: { side: 1, front_three_quarter: 0.78, rear_three_quarter: 0.72 },
+      },
       dashboard: {
         requiredCues: [],
-        optionalCues: ["dashboardLayout:model_x_refresh"],
-        negativeCues: [],
+        optionalCues: ["dashboardLayout:model_x_refresh", "consoleGeneration:model_x_refresh"],
+        negativeCues: ["dashboardLayout:model_s_refresh", "dashboardLayout:highland"],
         photoWeights: { dashboard: 1, interior: 0.9 },
       },
     },
-    hardNegatives: [],
-    generationLocks: ["frontHeadlights", "dashboard", "wheels"],
+    hardNegatives: ["model_y_refresh", "model_y_pre_refresh", "model_s_refresh"],
+    generationLocks: ["frontHeadlights", "frontFascia", "glasshouse", "bodySurfacing", "dashboard", "wheels"],
   },
 ];
 
@@ -307,18 +440,28 @@ function getGenerationSynergyBonus(
   if (entry.modelFamily === "model_y" && entry.generationCode === "model_y_refresh") {
     const sharpHeadlights = hasCueMatch(observedFacts, "frontHeadlightShape:slim_sharp");
     const refreshFascia = hasCueMatch(observedFacts, "frontFasciaContour:refresh_smooth_minimal");
+    const modelYGlasshouse = hasCueMatch(observedFacts, "glasshouseShape:model_y_like");
     const rearScreen = hasCueMatch(observedFacts, "rearScreenPresent:true");
     const refreshDoorPanels = hasCueMatch(observedFacts, "doorPanelGeneration:refresh");
     const wideHeadlights = hasCueMatch(observedFacts, "frontHeadlightShape:wide_soft");
+    const highlandCleanFascia = hasCueMatch(observedFacts, "frontFasciaContour:highland_clean");
     const rearVentsOnly = hasCueMatch(observedFacts, "rearVentsOnly:true");
     const preRefreshDoorPanels = hasCueMatch(observedFacts, "doorPanelGeneration:pre_refresh");
 
     if (sharpHeadlights && refreshFascia) {
-      positive += 0.55;
-      evidence.push("model_y_refresh_front_combo");
+      positive += 0.72;
+      evidence.push("model_y_refresh_juniper_front_combo");
+    }
+    if (sharpHeadlights && modelYGlasshouse) {
+      positive += 0.34;
+      evidence.push("model_y_refresh_suv_proportions");
+    }
+    if (refreshFascia && modelYGlasshouse) {
+      positive += 0.28;
+      evidence.push("model_y_refresh_clean_front_suv_combo");
     }
     if (rearScreen && refreshDoorPanels) {
-      positive += 0.65;
+      positive += 0.68;
       evidence.push("model_y_refresh_rear_cabin_combo");
     }
     if (sharpHeadlights && rearScreen) {
@@ -326,12 +469,16 @@ function getGenerationSynergyBonus(
       evidence.push("model_y_refresh_cross_exterior_interior_combo");
     }
     if (sharpHeadlights) {
-      positive += 0.18;
+      positive += 0.24;
       evidence.push("model_y_refresh_sharp_headlights");
     }
     if (refreshFascia) {
-      positive += 0.16;
+      positive += 0.24;
       evidence.push("model_y_refresh_fascia");
+    }
+    if (modelYGlasshouse) {
+      positive += 0.18;
+      evidence.push("model_y_refresh_model_y_glasshouse");
     }
     if (rearScreen) {
       positive += 0.24;
@@ -345,10 +492,13 @@ function getGenerationSynergyBonus(
       negative += 0.4;
     }
     if (wideHeadlights) {
-      negative += 0.28;
+      negative += 0.34;
     }
     if (preRefreshDoorPanels) {
       negative += 0.28;
+    }
+    if (highlandCleanFascia) {
+      negative += 0.42;
     }
   }
 
@@ -400,12 +550,23 @@ function getGenerationSynergyBonus(
     const sharpHeadlights = hasCueMatch(observedFacts, "frontHeadlightShape:slim_sharp");
     const highlandDash = hasCueMatch(observedFacts, "dashboardLayout:highland");
     const highlandConsole = hasCueMatch(observedFacts, "consoleGeneration:highland");
+    const model3Glasshouse = hasCueMatch(observedFacts, "glasshouseShape:model_3_sedan_like");
+    const compactSedanSurfacing = hasCueMatch(observedFacts, "bodySurfacingProfile:model_3_compact_sedan");
     const wideHeadlights = hasCueMatch(observedFacts, "frontHeadlightShape:wide_soft");
     const preDash = hasCueMatch(observedFacts, "dashboardLayout:pre_highland");
     const preConsole = hasCueMatch(observedFacts, "consoleGeneration:pre_highland");
+    const modelSGlasshouse = hasCueMatch(observedFacts, "glasshouseShape:model_s_liftback_like");
     if (sharpHeadlights && (highlandDash || highlandConsole)) {
       positive += 0.55;
       evidence.push("model_3_highland_combo");
+    }
+    if (sharpHeadlights && model3Glasshouse) {
+      positive += 0.28;
+      evidence.push("model_3_highland_sedan_combo");
+    }
+    if (model3Glasshouse && compactSedanSurfacing) {
+      positive += 0.22;
+      evidence.push("model_3_highland_compact_sedan");
     }
     if (sharpHeadlights) {
       positive += 0.18;
@@ -425,18 +586,32 @@ function getGenerationSynergyBonus(
     if (preDash || preConsole) {
       negative += 0.24;
     }
+    if (modelSGlasshouse) {
+      negative += 0.32;
+    }
   }
 
   if (entry.modelFamily === "model_3" && entry.generationCode === "model_3_pre_highland") {
     const wideHeadlights = hasCueMatch(observedFacts, "frontHeadlightShape:wide_soft");
     const preDash = hasCueMatch(observedFacts, "dashboardLayout:pre_highland");
     const preConsole = hasCueMatch(observedFacts, "consoleGeneration:pre_highland");
+    const model3Glasshouse = hasCueMatch(observedFacts, "glasshouseShape:model_3_sedan_like");
+    const compactSedanSurfacing = hasCueMatch(observedFacts, "bodySurfacingProfile:model_3_compact_sedan");
     const sharpHeadlights = hasCueMatch(observedFacts, "frontHeadlightShape:slim_sharp");
     const highlandDash = hasCueMatch(observedFacts, "dashboardLayout:highland");
     const highlandConsole = hasCueMatch(observedFacts, "consoleGeneration:highland");
+    const modelSGlasshouse = hasCueMatch(observedFacts, "glasshouseShape:model_s_liftback_like");
     if (wideHeadlights && (preDash || preConsole)) {
       positive += 0.45;
       evidence.push("model_3_pre_highland_combo");
+    }
+    if (wideHeadlights && model3Glasshouse) {
+      positive += 0.26;
+      evidence.push("model_3_pre_highland_sedan_combo");
+    }
+    if (model3Glasshouse && compactSedanSurfacing) {
+      positive += 0.2;
+      evidence.push("model_3_pre_highland_compact_sedan");
     }
     if (wideHeadlights) {
       positive += 0.16;
@@ -456,9 +631,146 @@ function getGenerationSynergyBonus(
     if (highlandDash || highlandConsole) {
       negative += 0.24;
     }
+    if (modelSGlasshouse) {
+      negative += 0.3;
+    }
+  }
+
+  if (entry.modelFamily === "model_s" && entry.generationCode === "model_s_refresh") {
+    const narrowTapered = hasCueMatch(observedFacts, "frontHeadlightShape:narrow_tapered");
+    const modelSGlasshouse = hasCueMatch(observedFacts, "glasshouseShape:model_s_liftback_like");
+    const modelSLongLow = hasCueMatch(observedFacts, "bodySurfacingProfile:model_s_long_low");
+    const modelSFascia = hasCueMatch(observedFacts, "frontFasciaContour:model_s_refresh_clean");
+    const modelSTail = hasCueMatch(observedFacts, "taillightSignature:model_s_wide_wraparound");
+    const modelSDash = hasCueMatch(observedFacts, "dashboardLayout:model_s_refresh");
+    const model3Glasshouse = hasCueMatch(observedFacts, "glasshouseShape:model_3_sedan_like");
+    const compactSedan = hasCueMatch(observedFacts, "bodySurfacingProfile:model_3_compact_sedan");
+    const highlandFascia = hasCueMatch(observedFacts, "frontFasciaContour:highland_clean");
+
+    if (modelSGlasshouse && modelSLongLow) {
+      positive += 0.64;
+      evidence.push("model_s_flagship_proportions");
+    }
+    if (narrowTapered && modelSFascia) {
+      positive += 0.34;
+      evidence.push("model_s_front_identity");
+    }
+    if (modelSTail && modelSGlasshouse) {
+      positive += 0.26;
+      evidence.push("model_s_rear_profile_combo");
+    }
+    if (modelSDash && modelSGlasshouse) {
+      positive += 0.22;
+      evidence.push("model_s_interior_profile_combo");
+    }
+    if (model3Glasshouse || compactSedan) {
+      negative += 0.42;
+    }
+    if (highlandFascia) {
+      negative += 0.28;
+    }
+  }
+
+  if (entry.modelFamily === "model_x" && entry.generationCode === "model_x_refresh") {
+    const narrowTapered = hasCueMatch(observedFacts, "frontHeadlightShape:narrow_tapered");
+    const modelXGlasshouse = hasCueMatch(observedFacts, "glasshouseShape:model_x_tall_windshield");
+    const modelXSurfacing = hasCueMatch(observedFacts, "bodySurfacingProfile:model_x_large_glass_forward");
+    const modelXFascia = hasCueMatch(observedFacts, "frontFasciaContour:model_x_refresh_clean");
+    const modelXDash = hasCueMatch(observedFacts, "dashboardLayout:model_x_refresh");
+    const modelYGlasshouse = hasCueMatch(observedFacts, "glasshouseShape:model_y_like");
+    const modelYSurfacing = hasCueMatch(observedFacts, "bodySurfacingProfile:model_y_compact_crossover");
+
+    if (modelXGlasshouse && modelXSurfacing) {
+      positive += 0.7;
+      evidence.push("model_x_large_glass_forward_combo");
+    }
+    if (narrowTapered && modelXFascia) {
+      positive += 0.28;
+      evidence.push("model_x_front_identity");
+    }
+    if (modelXDash && modelXGlasshouse) {
+      positive += 0.22;
+      evidence.push("model_x_interior_profile_combo");
+    }
+    if (modelYGlasshouse || modelYSurfacing) {
+      negative += 0.46;
+    }
+  }
+
+  if (entry.modelFamily === "cybertruck" && entry.generationCode === "cybertruck_current") {
+    const cybertruckLightBar = hasCueMatch(observedFacts, "frontHeadlightShape:cybertruck_light_bar");
+    const cybertruckPlanar = hasCueMatch(observedFacts, "frontFasciaContour:cybertruck_planar");
+    const angularExo = hasCueMatch(observedFacts, "bodySurfacingProfile:angular_exoskeleton");
+    const cybertruckGlasshouse = hasCueMatch(observedFacts, "glasshouseShape:cybertruck_triangular");
+    const cybertruckRearBar = hasCueMatch(observedFacts, "taillightSignature:cybertruck_full_width");
+    const modelXGlasshouse = hasCueMatch(observedFacts, "glasshouseShape:model_x_tall_windshield");
+    const modelYGlasshouse = hasCueMatch(observedFacts, "glasshouseShape:model_y_like");
+    const highlandFascia = hasCueMatch(observedFacts, "frontFasciaContour:highland_clean");
+
+    if (cybertruckLightBar && cybertruckPlanar && angularExo) {
+      positive += 0.88;
+      evidence.push("cybertruck_front_body_combo");
+    }
+    if (angularExo && cybertruckGlasshouse) {
+      positive += 0.6;
+      evidence.push("cybertruck_wedge_silhouette");
+    }
+    if (cybertruckRearBar && angularExo) {
+      positive += 0.24;
+      evidence.push("cybertruck_rear_bar_combo");
+    }
+    if (modelXGlasshouse || modelYGlasshouse) {
+      negative += 0.48;
+    }
+    if (highlandFascia) {
+      negative += 0.36;
+    }
   }
 
   return { positive, negative, evidence };
+}
+
+function getHardNegativePenalty(
+  entry: CueLibraryEntry,
+  observedFacts: ObservedFacts | null | undefined
+) {
+  if (!observedFacts || entry.hardNegatives.length === 0) {
+    return { penalty: 0, evidence: [] as string[] };
+  }
+
+  let penalty = 0;
+  const evidence: string[] = [];
+
+  for (const generationCode of entry.hardNegatives) {
+    const rival = TESLA_CUE_LIBRARY.find((candidate) => candidate.generationCode === generationCode);
+    if (!rival) continue;
+
+    let rivalScore = 0;
+    for (const [partName, definition] of Object.entries(rival.parts)) {
+      const required = scoreCueList(
+        observedFacts,
+        definition.requiredCues,
+        "positive",
+        partName,
+        definition.photoWeights
+      );
+      const optional = scoreCueList(
+        observedFacts,
+        definition.optionalCues,
+        "positive",
+        partName,
+        definition.photoWeights
+      );
+      rivalScore += required.score * 1.1 + optional.score * 0.8;
+    }
+
+    if (rivalScore >= 0.45) {
+      penalty += Math.min(0.6, rivalScore * 0.28);
+      evidence.push(`hard_negative_conflict:${generationCode}`);
+    }
+  }
+
+  return { penalty, evidence };
 }
 
 function canVisuallyResolveExactYear(entry: CueLibraryEntry) {
@@ -527,6 +839,10 @@ function buildCandidateFromEntry(
   positiveScore += synergy.positive;
   negativeScore += synergy.negative;
   positiveEvidence.push(...synergy.evidence);
+
+  const hardNegative = getHardNegativePenalty(entry, observedFacts);
+  negativeScore += hardNegative.penalty;
+  negativeEvidence.push(...hardNegative.evidence);
 
   const rawScore = positiveScore - negativeScore;
   const normalizedScore = Math.max(0, Math.min(0.99, 0.45 + rawScore / 4));
@@ -623,15 +939,40 @@ export function getTeslaCueTuningHints(options: {
 
   if (modelFamily === "model_y") {
     if (feedbackCodes.some((code) => /generation_mismatch|frontHeadlights_mismatch/.test(code))) {
-      hints.push("Increase the weight of Model Y frontHeadlights and frontFascia cues when refresh vs pre-refresh is ambiguous.");
+      hints.push("Increase the weight of Model Y Juniper frontHeadlights and frontFascia cues so the refresh stays separate from the legacy front end.");
     }
     if (feedbackCodes.some((code) => /rearCabin_mismatch|rear_cabin_conflict/.test(code))) {
       hints.push("Strengthen Model Y rearCabin and doorPanels cues to separate refresh rear screen from pre-refresh vents.");
+    }
+    if (feedbackCodes.some((code) => /frontFascia_mismatch|generation_mismatch/.test(code))) {
+      hints.push("Penalize Model Y refresh results that drift into Model 3 Highland-style fascia language instead of the smoother Juniper SUV front.");
     }
   }
 
   if (modelFamily === "model_3" && feedbackCodes.some((code) => /generation_mismatch|dashboard_mismatch/.test(code))) {
     hints.push("Strengthen Model 3 dashboard and console cues to separate Highland from pre-Highland sessions.");
+  }
+
+  if (modelFamily === "model_s") {
+    if (feedbackCodes.some((code) => /generation_mismatch|glasshouse_mismatch|bodySurfacing_mismatch|models_became_model3|model_s_became_model_3/i.test(code))) {
+      hints.push("Increase Model S glasshouse and long-low body-surfacing weights so Model S stays separate from Model 3 scale and fascia language.");
+    }
+    if (feedbackCodes.some((code) => /models_plaid_drift/i.test(code))) {
+      hints.push("Add stronger trim-aware negatives so Plaid aero is not hallucinated on non-Plaid Model S outputs.");
+    }
+  }
+
+  if (modelFamily === "model_x") {
+    if (feedbackCodes.some((code) => /generation_mismatch|glasshouse_mismatch|modelx_became_modely|model_x_became_model_y/i.test(code))) {
+      hints.push("Increase Model X greenhouse and large-glass-forward cues to keep it separate from compact Model Y proportions.");
+    }
+    if (feedbackCodes.some((code) => /modelx_falconwing_drift/i.test(code))) {
+      hints.push("Promote Model X roofline and Falcon Wing architecture cues so the side profile does not collapse into a normal SUV.");
+    }
+  }
+
+  if (modelFamily === "cybertruck" && feedbackCodes.some((code) => /generation_mismatch|cybertruck_softened_body|cybertruck_became_generic_pickup/i.test(code))) {
+    hints.push("Raise Cybertruck bodySurfacing, front light-bar, and triangular glasshouse weights so it never softens into a generic rounded pickup.");
   }
 
   if (feedbackCodes.some((code) => /wheels_mismatch|tires_mismatch/.test(code))) {
