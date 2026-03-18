@@ -36,4 +36,12 @@ export const TESTIMONIALS = [
     turoUrl: "https://turo.com/us/en/host/51265831",
     avatar: "/testimonials/dariana.png",
   },
+  {
+    quote:
+      "Quick and easy. My car photos look professional now. More views, more bookings.",
+    name: "Luis",
+    role: "Turo host",
+    turoUrl: "https://turo.com/us/en/host/16636994",
+    avatar: "/testimonials/luis.png",
+  },
 ];
