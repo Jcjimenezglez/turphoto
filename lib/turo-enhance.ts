@@ -291,7 +291,9 @@ function buildVisualPreservationInstruction(
   }
 
   if (analysis.reflectionProfile) {
-    instruction += ` Preserve the reflection behavior: ${analysis.reflectionProfile}.`;
+    instruction += ` Preserve the material response and reflection character from the upload: ${analysis.reflectionProfile}.`;
+    instruction +=
+      " When the background changes, update reflections so they plausibly match the new scene instead of keeping reflections from the old location. Do not carry over tree canopy, buildings, streets, or other old-environment reflections if they would not exist in the requested scene.";
   }
 
   instruction +=
@@ -310,6 +312,8 @@ function buildVisualPreservationInstruction(
     " Preserve all visible badges, logos, emblems, wheel-center marks, steering-wheel marks, seat embroidery, and trunk or grille wordmarks exactly as photographed. Do not blur them away, simplify them, replace them, move them, or invent cleaner stock versions.";
   instruction +=
     " Treat bright lines, ceiling strips, skylight shapes, trees, and other high-contrast patterns on glossy paint or glass as environmental reflections, not decals, vinyl graphics, text, logos, artwork, or body graphics. If the scene changes, update those reflections so they remain physically plausible reflections of the new environment instead of copying them as painted shapes on the vehicle.";
+  instruction +=
+    " Do not preserve reflections from the original location when they conflict with the requested new scene. For example, do not keep overhead tree-canopy reflections on the body or glass if the requested scene is open sky or unobstructed waterfront.";
 
   if (isCybertruck) {
     instruction +=

@@ -9,6 +9,7 @@ import {
   mergePhotoWithCanonicalAnalysis,
   normalizePhotoAnalysis,
   normalizeSceneAnchor,
+  type PhotoAnalysis,
   type InputPhotoMeta,
   type PhotoQa,
 } from "@/lib/photo-analysis";
@@ -249,6 +250,26 @@ function resolveReferenceImageUrl(imagePath: string): string {
   return `${getBaseUrl()}${imagePath.startsWith("/") ? "" : "/"}${imagePath}`;
 }
 
+function buildReferenceImageInstruction(analysis?: PhotoAnalysis | null) {
+  if (!analysis) {
+    return "Use any additional reference image as a strict background reference. Match the real scene from that reference as closely as possible while keeping the uploaded vehicle unchanged. The vehicle is always the primary subject: do not crop it more tightly, push it out of frame, or reveal extra background at the expense of the car.";
+  }
+
+  if (analysis.photoType === "interior" || analysis.photoType === "dashboard" || analysis.photoType === "seats") {
+    return "Use any additional reference image only as an exterior scene reference outside the car. Keep the cabin, seats, dashboard, door openings, and steering view exactly as uploaded. The background must stay secondary and appear only through existing windows, windshields, or open doors. Do not widen the opening, move the camera, or let the exterior scene take over the interior composition.";
+  }
+
+  if (analysis.photoType === "trunk") {
+    return "Use any additional reference image only as the exterior environment beyond the open trunk scene. Keep the trunk opening, hatch position, cargo area framing, and vehicle body exactly as uploaded. The outside scene should stay believable but secondary to the trunk composition.";
+  }
+
+  if (analysis.cropState === "tight_crop") {
+    return "Use any additional reference image as a scene reference only for the small visible background areas around this close vehicle detail. Keep the original close-up framing exactly. Do not widen the shot, reveal more scenery, or crop the vehicle more tightly. Update paint and glass reflections to plausibly match the new scene, but do not carry over old-location reflections like overhead tree canopies when the requested scene is open sky or waterfront.";
+  }
+
+  return "Use any additional reference image as a strict background reference. Match the real scene from that reference as closely as possible while keeping the uploaded vehicle unchanged. The vehicle is always the primary subject: do not crop it more tightly, push it out of frame, or reveal extra background at the expense of the car. Preserve the same horizon height, skyline placement, shoreline shape, water-to-land balance, foreground surface materials, reflective puddle placement, vegetation placement, palm and shrub grouping, cloud distribution, and overall openness of the location. Keep the background minimal and do not invent extra buildings, boats, docks, streets, curbs, signs, people, or other new scene elements that are not clearly present in the reference.";
+}
+
 function buildEnhanceModelInput(
   falImageUrl: string,
   prompt: string,
@@ -301,9 +322,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       retryMode: params.retryMode ?? false,
       retryInstructions: params.retryInstructions ?? [],
     }),
-    referenceImageUrls.length
-      ? "Use any additional reference image as a strict background reference. Match the real scene from that reference as closely as possible while keeping the uploaded vehicle unchanged. The vehicle is always the primary subject: do not crop it more tightly, push it out of frame, or reveal extra background at the expense of the car. For interior photos, the replacement background must stay outside the cabin and appear only through existing glass or openings. Preserve the same horizon height, skyline placement, shoreline shape, water-to-land balance, foreground surface materials, reflective puddle placement, vegetation placement, palm and shrub grouping, cloud distribution, and overall openness of the location. Keep the background minimal and do not invent extra buildings, boats, docks, streets, curbs, signs, people, or other new scene elements that are not clearly present in the reference."
-      : "",
+    referenceImageUrls.length ? buildReferenceImageInstruction(mergedAnalysis) : "",
   ]
     .filter(Boolean)
     .join(" ");
