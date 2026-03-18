@@ -491,6 +491,26 @@ function buildExpertPartLockInstruction(analysis?: PhotoAnalysis | null) {
   return locks.length ? ` Expert part locks: ${locks.join(" ")}` : "";
 }
 
+function buildCompositionPriorityInstruction(analysis?: PhotoAnalysis | null) {
+  if (!analysis) {
+    return " Vehicle-first composition: the car is the subject. Do not sacrifice visible vehicle area to show more background.";
+  }
+
+  if (analysis.photoType === "interior" || analysis.photoType === "dashboard" || analysis.photoType === "seats") {
+    return " Vehicle-first composition: this is an interior-focused photo and the cabin must remain the subject. Keep the same interior framing, door opening, dashboard visibility, steering-wheel visibility, seat visibility, and window opening sizes as the upload. The replacement background should only appear through glass or existing openings and must stay secondary. Do not widen the scene, push the cabin aside, or reveal extra outside scenery at the expense of the interior.";
+  }
+
+  if (analysis.cropState === "full_vehicle") {
+    return " Vehicle-first composition: keep the car fully readable in frame. Do not crop the vehicle tighter, push it off frame, or reduce visible body area just to show more background.";
+  }
+
+  if (analysis.cropState === "tight_crop") {
+    return " Vehicle-first composition: keep the same tight framing from the upload. Do not crop the vehicle any tighter and do not cut off more of the car to reveal extra background.";
+  }
+
+  return " Vehicle-first composition: preserve the same framing priority as the upload. Do not cut off more of the car, hide more of the subject, or let the background take over the composition.";
+}
+
 function buildSceneAnchorInstruction(sceneAnchor?: SceneAnchor | null, analysis?: PhotoAnalysis | null) {
   if (!sceneAnchor || analysis?.photoType !== "exterior") return "";
 
@@ -533,6 +553,7 @@ export function buildEnhancePrompt(options: {
   const finishInstruction = buildVisualPreservationInstruction(options.analysis, options.paintReferenceHex);
   const riskInstruction = buildRiskInstruction(options.analysis, policy.requireStrictQa, options.retryMode);
   const expertPartLockInstruction = buildExpertPartLockInstruction(options.analysis);
+  const compositionPriorityInstruction = buildCompositionPriorityInstruction(options.analysis);
   const sceneAnchorInstruction = buildSceneAnchorInstruction(options.sceneAnchor, options.analysis);
   const photoTypeInstruction =
     options.analysis?.photoType && options.analysis.photoType !== "unknown"
@@ -555,5 +576,5 @@ export function buildEnhancePrompt(options: {
       ? ` Retry fixes: ${options.retryInstructions.map((item) => `${item}`).join(" ")}`
       : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
+  return `${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${compositionPriorityInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
 }

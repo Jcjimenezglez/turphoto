@@ -302,7 +302,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       retryInstructions: params.retryInstructions ?? [],
     }),
     referenceImageUrls.length
-      ? "Use any additional reference image as a strict background reference. Match the real scene from that reference as closely as possible while keeping the uploaded vehicle unchanged. Preserve the same horizon height, skyline placement, shoreline shape, water-to-land balance, foreground surface materials, reflective puddle placement, vegetation placement, palm and shrub grouping, cloud distribution, and overall openness of the location. Keep the background minimal and do not invent extra buildings, boats, docks, streets, curbs, signs, people, or other new scene elements that are not clearly present in the reference."
+      ? "Use any additional reference image as a strict background reference. Match the real scene from that reference as closely as possible while keeping the uploaded vehicle unchanged. The vehicle is always the primary subject: do not crop it more tightly, push it out of frame, or reveal extra background at the expense of the car. For interior photos, the replacement background must stay outside the cabin and appear only through existing glass or openings. Preserve the same horizon height, skyline placement, shoreline shape, water-to-land balance, foreground surface materials, reflective puddle placement, vegetation placement, palm and shrub grouping, cloud distribution, and overall openness of the location. Keep the background minimal and do not invent extra buildings, boats, docks, streets, curbs, signs, people, or other new scene elements that are not clearly present in the reference."
       : "",
   ]
     .filter(Boolean)
