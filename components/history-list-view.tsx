@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { ImageIcon, Plus } from "lucide-react";
+import { ImageIcon } from "lucide-react";
 import { LazyMount } from "@/components/lazy-mount";
 import { getSafeCarLabel } from "@/lib/photo-analysis";
 
@@ -174,16 +174,12 @@ export function HistoryListView() {
         ) : (sets ?? []).length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-4 px-4 py-12 min-h-[200px]">
             <ImageIcon className="h-12 w-12 text-muted-foreground" />
-            <p className="text-sm text-foreground text-center">
+            <p className="text-sm font-medium text-foreground text-center">
               No improved photos yet
             </p>
-            <Link
-              href="/home"
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
-            >
-              <Plus className="h-4 w-4 text-muted-foreground" />
-              Upload photos
-            </Link>
+            <p className="text-xs text-muted-foreground text-center">
+              Your improved photos will appear here
+            </p>
           </div>
         ) : (
           <div className="py-2">

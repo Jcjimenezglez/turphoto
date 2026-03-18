@@ -111,6 +111,10 @@ const INTERIOR_MATCHES = INTERIOR_SHOTS.map((shot) => ({
 function GuideContent({ photos }: { photos: GuidePhoto[] }) {
   const { exteriorUrls, interiorUrls } = useMemo(() => {
     const list = Array.isArray(photos) ? photos : [];
+    const allAnalyzed = list.length === 0 || list.every((p) => p.analysis != null);
+    if (!allAnalyzed) {
+      return { exteriorUrls: new Map<string, string>(), interiorUrls: new Map<string, string>() };
+    }
     const ext = assignPhotosToSlots(list, EXTERIOR_MATCHES);
     const int = assignPhotosToSlots(list, INTERIOR_MATCHES);
     const result = fillEmptySlotsWithRemainingPhotos(list, ext, int);

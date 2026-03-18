@@ -858,9 +858,11 @@ export function CarPhotoUpload({
   const [resolvedSessionSceneState, setResolvedSessionSceneState] = useState<ResolvedSessionScene | null>(null);
   const viewRef = useRef<CreateView>(createOnly ? "edition" : "home");
   const dismissedIdentityPromptUrlsRef = useRef(new Set<string>());
+  const canonicalAnchorUrlsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     photosRef.current = [];
+    canonicalAnchorUrlsRef.current.clear();
     activeSetIdRef.current = null;
     creatingSetPromiseRef.current = null;
     serverManagedQueueRef.current = false;
@@ -1011,6 +1013,9 @@ export function CarPhotoUpload({
         serverManagedQueueRef.current = Array.isArray(data.jobs) && data.jobs.length > 0;
         photosRef.current = hydratedPhotos;
         setPhotos(hydratedPhotos);
+        canonicalAnchorUrlsRef.current = new Set(
+          hydratedPhotos.filter((p) => !p.uploading).map((p) => p.url)
+        );
         setBackground(
           set.background_preset === "auto" ? KEEP_BACKGROUND_ID : (set.background_preset ?? KEEP_BACKGROUND_ID)
         );
@@ -1089,6 +1094,7 @@ export function CarPhotoUpload({
       resolvedSessionSceneRef.current = null;
       setResolvedSessionSceneState(null);
       setStoredActiveCreateSetId(null);
+      canonicalAnchorUrlsRef.current.clear();
     }
   }, [photos.length]);
 
@@ -1160,13 +1166,16 @@ export function CarPhotoUpload({
       ),
     [photos]
   );
-  const canonicalBatchAnalysis = useMemo(
-    () =>
-      getCanonicalBatchAnalysis(
-        photos.map((photo) => applyUserConfirmedIdentityToAnalysis(photo.analysis, photo.manualIdentity) ?? undefined)
-      ),
-    [photos]
-  );
+  const canonicalBatchAnalysis = useMemo(() => {
+    const anchor = canonicalAnchorUrlsRef.current;
+    const anchorPhotos =
+      anchor.size > 0
+        ? photos.filter((photo) => anchor.has(photo.url))
+        : photos;
+    return getCanonicalBatchAnalysis(
+      anchorPhotos.map((photo) => applyUserConfirmedIdentityToAnalysis(photo.analysis, photo.manualIdentity) ?? undefined)
+    );
+  }, [photos]);
   const resolvePhotoAnalysis = useCallback(
     (photo: UploadedPhoto) => {
       const manuallyResolved = applyUserConfirmedIdentityToAnalysis(photo.analysis, photo.manualIdentity);
@@ -1449,6 +1458,7 @@ export function CarPhotoUpload({
     const handleClose = () => {
       setStoredActiveCreateSetId(null);
       setCustomSessionTitle(null);
+      canonicalAnchorUrlsRef.current.clear();
       addPhotos?.clearDraft();
       setPhotos([]);
       setView("home");
@@ -1585,6 +1595,11 @@ export function CarPhotoUpload({
 
         updatePhotoAt(index, (p) => ({ ...p, url: uploadedUrl, uploading: false }));
 
+        if (canonicalAnchorUrlsRef.current.has(oldPhoto.url)) {
+          canonicalAnchorUrlsRef.current.delete(oldPhoto.url);
+          canonicalAnchorUrlsRef.current.add(uploadedUrl);
+        }
+
         if (compareIndex === index) setCompareIndex(null);
 
         void (async () => {
@@ -1633,13 +1648,21 @@ export function CarPhotoUpload({
                   }),
                 }));
                 if (shouldRequireManualIdentityConfirmation(analysis).shouldShow) {
-                  queueMicrotask(() => openManualIdentityPrompt(photo.url, analysis));
+                  queueMicrotask(() =>
+                    openManualIdentityPrompt(photo.url, analysis, { applyToAllPhotos: true })
+                  );
                 }
               }
             }
           } catch { /* ignore */ }
           finally {
             setDetectingCar(false);
+            if (canonicalAnchorUrlsRef.current.size === 0) {
+              const analyzed = photosRef.current.filter((p) => !p.uploading);
+              if (analyzed.length > 0) {
+                canonicalAnchorUrlsRef.current = new Set(analyzed.map((p) => p.url));
+              }
+            }
           }
         })();
       } catch (e) {
@@ -2336,11 +2359,17 @@ export function CarPhotoUpload({
                         : photo
                     )
                   );
-                  if (toAddFiltered.length === 1) {
-                    const analysis = analyses[0];
-                    if (analysis && shouldRequireManualIdentityConfirmation(analysis).shouldShow) {
-                      queueMicrotask(() => openManualIdentityPrompt(toAddFiltered[0]!.url, analysis));
-                    }
+                  if (
+                    toAddFiltered.length === 1 &&
+                    canonicalAnchorUrlsRef.current.size === 0 &&
+                    analyses[0] &&
+                    shouldRequireManualIdentityConfirmation(analyses[0]).shouldShow
+                  ) {
+                    queueMicrotask(() =>
+                      openManualIdentityPrompt(toAddFiltered[0]!.url, analyses[0], {
+                        applyToAllPhotos: true,
+                      })
+                    );
                   }
                 }
               }
@@ -2348,6 +2377,12 @@ export function CarPhotoUpload({
               /* ignore */
             } finally {
               setDetectingCar(false);
+              if (canonicalAnchorUrlsRef.current.size === 0) {
+                const analyzed = photosRef.current.filter((p) => !p.uploading);
+                if (analyzed.length > 0) {
+                  canonicalAnchorUrlsRef.current = new Set(analyzed.map((p) => p.url));
+                }
+              }
             }
           })();
         }
@@ -2673,7 +2708,9 @@ export function CarPhotoUpload({
     const singlePhotoPromptTarget = getSinglePhotoIdentityPromptTarget(photosRef.current);
     if (singlePhotoPromptTarget) {
       serverManagedQueueRef.current = false;
-      openManualIdentityPrompt(singlePhotoPromptTarget.url, singlePhotoPromptTarget.analysis);
+      openManualIdentityPrompt(singlePhotoPromptTarget.url, singlePhotoPromptTarget.analysis, {
+        applyToAllPhotos: true,
+      });
       return;
     }
     const toProcess = getPhotosToProcess(photosRef.current);
@@ -3319,7 +3356,7 @@ export function CarPhotoUpload({
                           </button>
                         </div>
                       )}
-                      {photo.uploading && (
+                      {photos.some((p) => p.uploading) && (
                         <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                           <span className="text-white text-center text-sm font-medium">Uploading photos...</span>
                         </div>
@@ -3329,12 +3366,12 @@ export function CarPhotoUpload({
                           Queued
                         </div>
                       )}
-                      {photo.pending && (
+                      {photos.some((p) => p.pending) && (
                         <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                           <Loader2 className="h-8 w-8 animate-spin text-white" />
                         </div>
                       )}
-                      {detectingCar && !photo.uploading && !photo.pending && (
+                      {detectingCar && !photos.some((p) => p.uploading) && !photos.some((p) => p.pending) && (
                         <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                           <span className="text-white text-center text-sm font-medium">Analyzing your photos...</span>
                         </div>
@@ -3491,7 +3528,7 @@ export function CarPhotoUpload({
                           </button>
                         </div>
                       )}
-                      {photos[carouselIndex]?.uploading && (
+                      {photos.some((p) => p.uploading) && (
                         <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                           <span className="text-white text-center text-sm font-medium">Uploading photos...</span>
                         </div>
@@ -3501,12 +3538,12 @@ export function CarPhotoUpload({
                           Queued
                         </div>
                       )}
-                      {photos[carouselIndex]?.pending && (
+                      {photos.some((p) => p.pending) && (
                         <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                           <Loader2 className="h-8 w-8 animate-spin text-white" />
                         </div>
                       )}
-                      {carouselIndex === 0 && detectingCar && !photos[carouselIndex]?.uploading && !photos[carouselIndex]?.pending && (
+                      {detectingCar && !photos.some((p) => p.uploading) && !photos.some((p) => p.pending) && (
                         <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                           <span className="text-white text-center text-sm font-medium">Analyzing your photos...</span>
                         </div>
@@ -3659,7 +3696,7 @@ export function CarPhotoUpload({
           </DialogHeader>
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-foreground" htmlFor="manual-car-make">
+              <label className="text-sm font-medium text-muted-foreground" htmlFor="manual-car-make">
                 Make
               </label>
               <Input
@@ -3677,10 +3714,11 @@ export function CarPhotoUpload({
                   );
                 }}
                 placeholder="Tesla"
+                className="font-medium text-foreground placeholder:text-muted-foreground/50"
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-foreground" htmlFor="manual-car-model">
+              <label className="text-sm font-medium text-muted-foreground" htmlFor="manual-car-model">
                 Model
               </label>
               <Input
@@ -3697,11 +3735,12 @@ export function CarPhotoUpload({
                       : current
                   );
                 }}
-                placeholder="Model S"
+                placeholder="Model Y"
+                className="font-medium text-foreground placeholder:text-muted-foreground/50"
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-foreground" htmlFor="manual-car-year">
+              <label className="text-sm font-medium text-muted-foreground" htmlFor="manual-car-year">
                 Year
               </label>
               <Input
@@ -3719,12 +3758,13 @@ export function CarPhotoUpload({
                       : current
                   );
                 }}
-                placeholder="2025"
+                placeholder="2026"
+                className="font-medium text-foreground placeholder:text-muted-foreground/50"
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-foreground" htmlFor="manual-car-color">
-                {manualIdentityPrompt?.colorLabel ?? "Color"}
+              <label className="text-sm font-medium text-muted-foreground" htmlFor="manual-car-color">
+                Exterior color
               </label>
               <Input
                 id="manual-car-color"
@@ -3740,7 +3780,8 @@ export function CarPhotoUpload({
                       : current
                   );
                 }}
-                placeholder="Black"
+                placeholder="Black or Color Code"
+                className="font-medium text-foreground placeholder:text-muted-foreground/50"
               />
             </div>
             {manualIdentityError ? (
