@@ -97,7 +97,7 @@ import {
 } from "@/lib/photo-analysis";
 import { getTuroExportShotName } from "@/lib/turo-shots";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
-import type { EditPolicy } from "@/lib/brand-policies";
+import { getTeslaEditPolicy, type EditPolicy } from "@/lib/brand-policies";
 import type { OutputQualityAssessment } from "@/lib/output-qa";
 import { useAddPhotos } from "@/contexts/add-photos-context";
 import { useToolHeader } from "@/contexts/tool-header-context";
@@ -615,20 +615,82 @@ function getColorScopeForAnalysis(analysis?: PhotoAnalysis | null) {
   return "generic" as const;
 }
 
-function getIdentityConfirmationReason(analysis?: PhotoAnalysis | null) {
-  if (!analysis) return null;
-  if (isUnknownMake(analysis.make) && isUnknownModel(analysis.model)) {
-    return "We couldn't recognize this car confidently. Confirm the make, model, and year so we edit the right vehicle.";
+function isKnownColor(color: string | null | undefined) {
+  const value = color?.trim().toLowerCase();
+  return Boolean(value && value !== "unknown" && value !== "n/a" && value !== "na");
+}
+
+function shouldRequireManualIdentityConfirmation(analysis?: PhotoAnalysis | null) {
+  if (!analysis) {
+    return {
+      shouldShow: true,
+      reason: "We couldn't analyze this vehicle confidently. Confirm the vehicle identity before editing.",
+    };
   }
 
-  if (analysis.resolvedIdentity?.needsUserConfirmation) {
+  const makeClear = !isUnknownMake(analysis.make);
+  const modelClear = !isUnknownModel(analysis.model);
+  const exactYearClear = Boolean(analysis.resolvedIdentity?.exactYear);
+  const colorClear = isKnownColor(analysis.color);
+  const generationClear = Boolean(analysis.resolvedIdentity?.generationCode);
+  const hasConflict = (analysis.generationContract?.conflictFlags.length ?? 0) > 0;
+  const policy = getTeslaEditPolicy(analysis);
+  const highRisk = policy.fragileVehicleMode || policy.preservationRisk === "high";
+
+  if (makeClear && modelClear && exactYearClear && colorClear && generationClear && !hasConflict && !highRisk) {
+    return { shouldShow: false, reason: null };
+  }
+
+  if (!makeClear || !modelClear) {
+    return {
+      shouldShow: true,
+      reason: "We couldn't recognize the make or model confidently. Confirm the vehicle identity before editing.",
+    };
+  }
+
+  if (!exactYearClear) {
     const modelLabel = formatTeslaModel(analysis.model) ?? analysis.model;
-    const range = analysis.resolvedIdentity.yearRange;
+    const range = analysis.resolvedIdentity?.yearRange;
     const rangeText = range ? ` (${range[0]}-${range[1]})` : "";
-    return `We detected ${modelLabel}${rangeText}, but the year or generation confidence is low. Confirm it before editing.`;
+    return {
+      shouldShow: true,
+      reason: `We detected ${modelLabel}${rangeText}, but the exact year is not clear. Confirm it before editing.`,
+    };
   }
 
-  return null;
+  if (!colorClear) {
+    return {
+      shouldShow: true,
+      reason: `We need a clearer ${getManualColorLabel(analysis).toLowerCase()} before editing.`,
+    };
+  }
+
+  if (!generationClear) {
+    return {
+      shouldShow: true,
+      reason: "The vehicle generation is not clear enough. Confirm it before editing.",
+    };
+  }
+
+  if (hasConflict) {
+    return {
+      shouldShow: true,
+      reason: "The detected vehicle cues conflict with each other. Confirm the identity before editing.",
+    };
+  }
+
+  if (highRisk) {
+    return {
+      shouldShow: true,
+      reason: "This is a high-risk vehicle shot, so confirm the identity before editing.",
+    };
+  }
+
+  return { shouldShow: false, reason: null };
+}
+
+function getIdentityConfirmationReason(analysis?: PhotoAnalysis | null) {
+  return shouldRequireManualIdentityConfirmation(analysis).reason;
 }
 
 function getUserFacingGenerationError(error: unknown, fallback?: string) {
@@ -1195,12 +1257,9 @@ export function CarPhotoUpload({
       if (!photo || photo.uploading || detectingCar) return null;
 
       const analysis = resolvePhotoAnalysis(photo);
-      const makeUnknown = isUnknownMake(analysis?.make);
-      const modelUnknown = isUnknownModel(analysis?.model);
-      const needsConfirmation = Boolean(analysis?.resolvedIdentity?.needsUserConfirmation);
       if (viewRef.current !== "edition") return null;
       if (dismissedIdentityPromptUrlsRef.current.has(photo.url)) return null;
-      return makeUnknown && modelUnknown || needsConfirmation ? photo : null;
+      return shouldRequireManualIdentityConfirmation(analysis).shouldShow ? photo : null;
     },
     [detectingCar, resolvePhotoAnalysis]
   );
@@ -1538,10 +1597,7 @@ export function CarPhotoUpload({
                     warnings: photo.warnings,
                   }),
                 }));
-                if (
-                  (isUnknownMake(analysis.make) && isUnknownModel(analysis.model)) ||
-                  analysis.resolvedIdentity?.needsUserConfirmation
-                ) {
+                if (shouldRequireManualIdentityConfirmation(analysis).shouldShow) {
                   queueMicrotask(() => openManualIdentityPrompt(photo.url, analysis));
                 }
               }
@@ -2247,11 +2303,7 @@ export function CarPhotoUpload({
                   );
                   if (toAddFiltered.length === 1) {
                     const analysis = analyses[0];
-                    if (
-                      analysis &&
-                      ((isUnknownMake(analysis.make) && isUnknownModel(analysis.model)) ||
-                        analysis.resolvedIdentity?.needsUserConfirmation)
-                    ) {
+                    if (analysis && shouldRequireManualIdentityConfirmation(analysis).shouldShow) {
                       queueMicrotask(() => openManualIdentityPrompt(toAddFiltered[0]!.url, analysis));
                     }
                   }
