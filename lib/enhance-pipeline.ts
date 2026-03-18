@@ -269,10 +269,10 @@ function buildLocationGuidanceInstruction(
 }
 
 function buildSoftLocationReferenceInstruction(
-  strength: "soft" | "medium" | "medium-high" = "soft"
+  strength: "soft" | "medium" | "high" = "soft"
 ) {
-  if (strength === "medium-high") {
-    return "Use any additional location image as a medium-high strength background guide. Match place cues like horizon height, shoreline character, water-versus-pavement balance, skyline distance, sky openness, reflective ground, and vegetation density quite closely, but do not copy exact framing or object placement. Never let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.";
+  if (strength === "high") {
+    return "Use any additional location image as a high-strength background guide. Match place cues like horizon height, shoreline character, water-versus-pavement balance, skyline distance, sky openness, reflective ground, and vegetation density very closely, but do not copy exact framing or object placement. Never let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.";
   }
   if (strength === "medium") {
     return "Use any additional location image only as a medium-strength background guide. Match broad place cues like horizon height, shoreline character, water-versus-pavement balance, skyline distance, sky openness, reflective ground behavior, and vegetation density more closely than a normal soft reference, but do not copy framing, object placement, or exact composition. Do not let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.";
