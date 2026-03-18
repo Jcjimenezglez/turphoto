@@ -223,7 +223,11 @@ async function syncPhotoSetFromJobs(photoSetId: string, userId: string) {
                 qa: normalizedQa,
                 finalQaBlockReason,
               })
-            : existingEntry.retry_instructions ?? [];
+            : Array.isArray(existingEntry.retry_instructions)
+              ? existingEntry.retry_instructions.filter(
+                  (item): item is string => typeof item === "string"
+                )
+              : [];
         const failureCorpusEntry =
           normalizedQa || job.error || job.status === "failed" || job.status === "done"
             ? buildTeslaFailureCorpusEntry({
