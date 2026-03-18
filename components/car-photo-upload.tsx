@@ -620,7 +620,42 @@ function isKnownColor(color: string | null | undefined) {
   return Boolean(value && value !== "unknown" && value !== "n/a" && value !== "na");
 }
 
-function shouldRequireManualIdentityConfirmation(analysis?: PhotoAnalysis | null) {
+function hasCompleteManualIdentity(
+  manualIdentity:
+    | {
+        make: string;
+        model: VehicleModel;
+        year?: number | null;
+        color?: string | null;
+      }
+    | null
+    | undefined
+) {
+  return Boolean(
+    manualIdentity &&
+      manualIdentity.make.trim() &&
+      normalizeTeslaModel(manualIdentity.model) !== "unknown" &&
+      manualIdentity.year &&
+      isKnownColor(manualIdentity.color)
+  );
+}
+
+function shouldRequireManualIdentityConfirmation(
+  analysis?: PhotoAnalysis | null,
+  manualIdentity?:
+    | {
+        make: string;
+        model: VehicleModel;
+        year?: number | null;
+        color?: string | null;
+      }
+    | null
+    | undefined
+) {
+  if (hasCompleteManualIdentity(manualIdentity)) {
+    return { shouldShow: false, reason: null };
+  }
+
   if (!analysis) {
     return {
       shouldShow: true,
@@ -1259,7 +1294,7 @@ export function CarPhotoUpload({
       const analysis = resolvePhotoAnalysis(photo);
       if (viewRef.current !== "edition") return null;
       if (dismissedIdentityPromptUrlsRef.current.has(photo.url)) return null;
-      return shouldRequireManualIdentityConfirmation(analysis).shouldShow ? photo : null;
+      return shouldRequireManualIdentityConfirmation(analysis, photo.manualIdentity).shouldShow ? photo : null;
     },
     [detectingCar, resolvePhotoAnalysis]
   );
