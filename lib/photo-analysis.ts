@@ -837,6 +837,82 @@ export function formatTeslaModel(model: VehicleModel): string | null {
   }
 }
 
+export function inferTeslaGenerationFromYear(
+  model: VehicleModel,
+  year: number | null | undefined
+): { generationCode: string | null; yearRange: [number, number] | null } {
+  if (!year) {
+    switch (model) {
+      case "cybertruck":
+        return { generationCode: "cybertruck_current", yearRange: [2024, 2026] };
+      default:
+        return { generationCode: null, yearRange: null };
+    }
+  }
+
+  switch (model) {
+    case "model_y":
+      return year >= 2025
+        ? { generationCode: "model_y_refresh", yearRange: [2025, 2026] }
+        : { generationCode: "model_y_pre_refresh", yearRange: [2020, 2024] };
+    case "model_3":
+      return year >= 2024
+        ? { generationCode: "model_3_highland", yearRange: [2024, 2026] }
+        : { generationCode: "model_3_pre_highland", yearRange: [2018, 2023] };
+    case "model_s":
+      return year >= 2021
+        ? { generationCode: "model_s_refresh", yearRange: [2021, 2026] }
+        : { generationCode: "model_s", yearRange: null };
+    case "model_x":
+      return year >= 2021
+        ? { generationCode: "model_x_refresh", yearRange: [2021, 2026] }
+        : { generationCode: "model_x", yearRange: null };
+    case "cybertruck":
+      return { generationCode: "cybertruck_current", yearRange: [2024, 2026] };
+    default:
+      return { generationCode: null, yearRange: null };
+  }
+}
+
+export function buildUserConfirmedResolvedIdentity(options: {
+  make: string | null;
+  model: VehicleModel;
+  yearGuess?: number | null;
+  fallbackResolvedIdentity?: ResolvedIdentity | null;
+}) {
+  const make = normalizeText(options.make);
+  const model = normalizeTeslaModel(options.model);
+  const yearGuess = options.yearGuess ?? null;
+  const fallback = options.fallbackResolvedIdentity ?? null;
+
+  const isTesla = make?.toLowerCase() === "tesla" && model !== "unknown";
+  const manualTeslaGeneration = isTesla ? inferTeslaGenerationFromYear(model, yearGuess) : null;
+  const generationCode =
+    manualTeslaGeneration?.generationCode ??
+    (isTesla ? fallback?.generationCode ?? null : fallback?.generationCode ?? model ?? null);
+  const yearRange =
+    manualTeslaGeneration?.yearRange ??
+    (yearGuess ? [yearGuess, yearGuess] : fallback?.yearRange ?? null);
+
+  return {
+    brand: make,
+    modelFamily: model !== "unknown" ? model : fallback?.modelFamily ?? null,
+    generationCode,
+    exactYear: yearGuess,
+    yearRange,
+    trimCandidates: fallback?.trimCandidates ?? [],
+    identityConfidence: 1,
+    exactYearConfidence: yearGuess ? 1 : 0,
+    needsUserConfirmation: false,
+    resolutionMode: "user_confirmed" as const,
+    why: [
+      "manual_identity_confirmation",
+      ...(generationCode ? [`manual_generation:${generationCode}`] : []),
+      ...(yearGuess ? [`manual_year:${yearGuess}`] : []),
+    ],
+  } satisfies ResolvedIdentity;
+}
+
 function inferBrandFamily(make: string | null, model: VehicleModel): BrandFamily {
   if ((make && make.toLowerCase() === "tesla") || ["model_3", "model_y", "model_s", "model_x", "cybertruck", "roadster"].includes(model)) {
     return "tesla";

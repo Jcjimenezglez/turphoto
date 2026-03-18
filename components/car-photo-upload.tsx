@@ -77,6 +77,8 @@ import {
   X,
 } from "lucide-react";
 import {
+  buildGenerationContract,
+  buildUserConfirmedResolvedIdentity,
   deriveInputQualityAssessment,
   formatTeslaModel,
   getCanonicalBatchAnalysis,
@@ -1042,8 +1044,13 @@ export function CarPhotoUpload({
       const make = manualIdentity.make.trim() || merged.make;
       const model = manualIdentity.model;
       const yearGuess = manualIdentity.year ?? merged.yearGuess;
-
-      return {
+      const resolvedIdentity = buildUserConfirmedResolvedIdentity({
+        make,
+        model,
+        yearGuess,
+        fallbackResolvedIdentity: merged.resolvedIdentity,
+      });
+      const nextAnalysis = {
         ...merged,
         brandFamily:
           make?.trim().toLowerCase() === "tesla"
@@ -1056,16 +1063,34 @@ export function CarPhotoUpload({
         modelLabel: formatTeslaModel(model) ?? merged.modelLabel,
         yearGuess,
         carLabel: buildManualCarLabel(make, model, yearGuess, merged.color) ?? merged.carLabel,
-        resolvedIdentity: merged.resolvedIdentity
-          ? {
-              ...merged.resolvedIdentity,
-              brand: make,
-              modelFamily: model,
-              exactYear: yearGuess,
-              needsUserConfirmation: false,
-              resolutionMode: yearGuess ? "user_confirmed" : merged.resolvedIdentity.resolutionMode,
-            }
-          : merged.resolvedIdentity,
+        identityHypotheses: [
+          {
+            brand: resolvedIdentity.brand,
+            modelFamily: resolvedIdentity.modelFamily,
+            generationCode: resolvedIdentity.generationCode,
+            exactYear: resolvedIdentity.exactYear,
+            yearRange: resolvedIdentity.yearRange,
+            trim: resolvedIdentity.trimCandidates[0] ?? null,
+            score: 1,
+            positiveEvidence: resolvedIdentity.why,
+            negativeEvidence: [],
+          },
+          ...merged.identityHypotheses.filter(
+            (candidate) =>
+              !(
+                candidate.brand === resolvedIdentity.brand &&
+                candidate.modelFamily === resolvedIdentity.modelFamily &&
+                candidate.generationCode === resolvedIdentity.generationCode &&
+                candidate.exactYear === resolvedIdentity.exactYear
+              )
+          ),
+        ].slice(0, 5),
+        resolvedIdentity,
+      } satisfies PhotoAnalysis;
+
+      return {
+        ...nextAnalysis,
+        generationContract: buildGenerationContract(nextAnalysis),
       };
     },
     [canonicalBatchAnalysis]
