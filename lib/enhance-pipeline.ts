@@ -269,8 +269,11 @@ function buildLocationGuidanceInstruction(
 }
 
 function buildSoftLocationReferenceInstruction(
-  strength: "soft" | "medium" | "high" = "soft"
+  strength: "soft" | "medium" | "high" | "very_high" = "soft"
 ) {
+  if (strength === "very_high") {
+    return "Use any additional location image as an ultra-strong background guide, roughly equivalent to a 95% place-match target for broad environmental cues. Match horizon height, shoreline character, water-versus-pavement balance, skyline distance, sky openness, reflective ground behavior, and vegetation density as closely as possible, but do not copy exact framing, object placement, or composition. Never let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.";
+  }
   if (strength === "high") {
     return "Use any additional location image as a high-strength background guide. Match place cues like horizon height, shoreline character, water-versus-pavement balance, skyline distance, sky openness, reflective ground, and vegetation density very closely, but do not copy exact framing or object placement. Never let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.";
   }
