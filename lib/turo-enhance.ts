@@ -163,7 +163,7 @@ export const TURO_PRESERVE =
   "TASK: Replace ONLY the background. The car in the photo must stay IDENTICAL. Do NOT replace, change, or swap the vehicle. Keep the exact same car—same make, model, body, color. Do not generate a Lucid, Mercedes, or any other brand. Only change the background and environment behind the car.";
 
 export const SAME_CAR_PRIORITY =
-  "PRIMARY RULE: SAME CAR ABOVE ALL ELSE. The uploaded vehicle is the anchor of the image and is non-negotiable. Do not redesign, restyle, idealize, clean up into a stock version, or reinterpret any part of the vehicle. Do not polish the paint, flatten gloss, reduce environmental reflections, remove glare patterns that belong to the real finish, or make the vehicle look cleaner or newer than the upload. If any requested background, lighting, or style change would alter the vehicle even slightly, reduce the edit strength and preserve the car instead. It is better to keep more of the original photo than to change the car. Never trade vehicle accuracy for a prettier scene. CRITICAL: Any white grille, white lower bumper, white front fascia, or white honeycomb mesh on the front must stay WHITE—never paint these sections with the body color. The body color must match the upload exactly (e.g. bright lime green must not become dull pear green).";
+  "PRIMARY RULE: SAME CAR ABOVE ALL ELSE. The uploaded vehicle is the anchor of the image and is non-negotiable. Do not redesign, restyle, idealize, clean up into a stock version, or reinterpret any part of the vehicle. Do not polish the paint, flatten gloss, reduce environmental reflections, remove glare patterns that belong to the real finish, or make the vehicle look cleaner or newer than the upload. If any requested background, lighting, or style change would alter the vehicle even slightly, reduce the edit strength and preserve the car instead. It is better to keep more of the original photo than to change the car. Never trade vehicle accuracy for a prettier scene. The body color and front-end details must match the upload exactly (e.g. bright lime green must not become dull pear green).";
 
 // Pro: soft lighting, flat horizon, sharp, no grain
 export const TURO_BASE_PROMPT =
@@ -221,20 +221,9 @@ function buildVisualPreservationInstruction(
     )
     .map((feature) => feature.label)
     .slice(0, 3);
-  const whiteTrimLabels = relevantFeatures
-    .filter(
-      (feature) =>
-        feature.tag === "trim" ||
-        /white\s+(grille|bumper|fascia|lower\s+grille|front|v-shaped|band)/i.test(feature.label) ||
-        /two-?tone|two\s+tone/i.test(feature.label)
-    )
-    .map((feature) => feature.label)
-    .slice(0, 5);
-  const isTwoTone =
-    analysis.color && /two-?tone|and\s+white|white\s+and|\+\s*white/i.test(analysis.color);
   const isCybertruck = analysis.model === "cybertruck";
 
-  if (!featureLabels.length && !analysis.color && !isCybertruck && !whiteTrimLabels.length) return "";
+  if (!featureLabels.length && !analysis.color && !isCybertruck) return "";
 
   let instruction =
     " Preserve the vehicle's exact visual identity from the upload: body shape, stance, panel proportions, lights, wheels, trim, glass, badges, logos, emblems, accessories, and all visible customizations.";
@@ -245,7 +234,7 @@ function buildVisualPreservationInstruction(
     const colorLower = analysis.color.toLowerCase();
     instruction += ` Keep the exact visible color and tone: ${analysis.color}.`;
     if (paintReferenceHex) {
-      instruction += ` Approximate sampled body-paint reference from the upload: ${paintReferenceHex}. Match painted exterior panels to that hue family closely while leaving white, black, silver, chrome, or glass trim at their original colors.`;
+      instruction += ` Approximate sampled body-paint reference from the upload: ${paintReferenceHex}. Match painted exterior panels to that hue family closely while preserving the original trim, chrome, black, metallic, and glass areas from the upload.`;
     }
     if (/lime\s*green|bright\s*green|vivid\s*green|electric\s*green/i.test(colorLower)) {
       instruction +=
@@ -255,17 +244,6 @@ function buildVisualPreservationInstruction(
     }
   } else {
     instruction += " Keep the exact uploaded body tone without renaming or reinterpreting it from the new lighting.";
-  }
-
-  instruction +=
-    " MANDATORY: White grille, white lower bumper, white front fascia, white honeycomb mesh, and any white trim on the front must stay WHITE. Never paint these with the body color.";
-
-  if (isTwoTone || whiteTrimLabels.length) {
-    instruction +=
-      " Preserve two-tone paint and white sections exactly. Do not tint white sections green, grey, or any other color.";
-    if (whiteTrimLabels.length) {
-      instruction += ` Specifically preserve: ${whiteTrimLabels.join(", ")}.`;
-    }
   }
 
   if (analysis.motionState !== "unknown") {
@@ -355,22 +333,6 @@ function buildVisualPreservationInstruction(
 function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requireStrictQa: boolean, retryMode?: boolean) {
   const warnings = [...(analysis?.issues ?? []), ...(analysis?.riskFlags ?? [])].slice(0, 6);
   if (!warnings.length && !requireStrictQa && !retryMode) return "";
-  const hasProtectedWhiteFront =
-    Boolean(
-      analysis?.riskFlags.some((flag) =>
-        /protect_white_front_panel|preserve_honeycomb_grille|two_tone_front_split/i.test(flag)
-      )
-    ) ||
-    Boolean(
-      analysis?.customFeatures.some(
-        (feature) =>
-          feature.confidence >= 0.55 &&
-          feature.tag === "trim" &&
-          /white\s+(upper\s+front\s+fascia|front\s+fascia|v-shaped|v-panel|front\s+panel|lower\s+bumper|honeycomb|grille|mesh)/i.test(
-            feature.label
-          )
-      )
-    );
   const hasExactShadeRisk =
     Boolean(analysis?.riskFlags.some((flag) => /color_sensitive|preserve_exact_shade/i.test(flag))) ||
     Boolean(analysis?.color && /lime\s*green|pear\s*green|burgundy|navy|powder\s*blue/i.test(analysis.color));
@@ -400,11 +362,6 @@ function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requir
   if (analysis?.reflectionProfile && /strong|busy|glare|ceiling|overhead|strip|light bar|skylight/i.test(analysis.reflectionProfile)) {
     instruction +=
       " The upload contains strong reflected light patterns on the vehicle. Read them as lighting/reflection cues only. Never turn them into paint, decals, trunk graphics, text, or permanent markings on the body, and do not clean them away, de-glare them globally, or flatten the original finish.";
-  }
-
-  if (hasProtectedWhiteFront) {
-    instruction +=
-      " The front contrast split is a critical identity cue. Keep the white upper/front fascia, white V-panel, white lower bumper sections, and white honeycomb grille exactly as uploaded. Do not recolor those areas to match the body, do not reduce the white-to-body contrast, and do not simplify the front into one continuous body color.";
   }
 
   if (hasExactShadeRisk) {
