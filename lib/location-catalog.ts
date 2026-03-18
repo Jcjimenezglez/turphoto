@@ -47,7 +47,7 @@ export type LocationCatalogEntry = {
   seoEnabled?: boolean;
   editorialContext?: string;
   previewImage?: string;
-  /** When set, use this exact image as background instead of AI generation (composite car onto it) */
+  /** When set, use this image as a strict scene reference so AI keeps the same background composition. */
   backgroundImageUrl?: string;
 };
 

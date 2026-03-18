@@ -25,7 +25,7 @@ import { configureFalServer } from "@/lib/fal-server";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
 import { sampleVehicleBodyColorHex } from "@/lib/vision-utils";
 import { LOCATION_CATALOG_BY_ID } from "@/lib/location-catalog";
-import { runReferenceBackgroundComposite } from "@/lib/reference-background-composite";
+import { runReferenceBackgroundGeneration } from "@/lib/reference-background-composite";
 
 export type EnhanceModelId = "fal-ai/nano-banana-2/edit" | "fal-ai/flux-2-pro/edit";
 
@@ -268,14 +268,14 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const policy = getTeslaEditPolicy(mergedAnalysis);
   const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
 
-  // Reference background: use exact image, no AI generation
+  // Reference background: generate the car into the exact scene from the reference image.
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
   const backgroundImagePath = catalogEntry?.backgroundImageUrl;
   if (backgroundImagePath) {
     if (!params.userId) {
       throw new Error("UserId required for reference background.");
     }
-    const url = await runReferenceBackgroundComposite({
+    const url = await runReferenceBackgroundGeneration({
       imageUrl: params.imageUrl,
       backgroundImagePath,
     });

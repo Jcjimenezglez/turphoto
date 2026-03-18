@@ -1,10 +1,10 @@
 import "server-only";
 
 import { fal } from "@fal-ai/client";
-import sharp from "sharp";
 import { configureFalServer } from "@/lib/fal-server";
 
-const PIXELCUT_MODEL = "pixelcut/background-removal";
+const REFERENCE_BACKGROUND_MODEL = "fal-ai/flux-2-flex/edit";
+const REFERENCE_IMAGE_SIZE = { width: 3840, height: 2560 } as const;
 
 function getBaseUrl(): string {
   const url = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.VERCEL_URL;
@@ -14,11 +14,32 @@ function getBaseUrl(): string {
   return "https://shoturo.com";
 }
 
-/**
- * Composites the user's car (with background removed) onto the exact reference background image.
- * No AI generation - uses pixelcut for bg removal and sharp for compositing.
- */
-export async function runReferenceBackgroundComposite(params: {
+async function resolveFalImageUrl(imageUrl: string): Promise<string> {
+  if (/^https?:\/\//i.test(imageUrl)) return imageUrl;
+  const res = await fetch(imageUrl, {
+    headers: { "User-Agent": "Shoturo/1.0" },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) throw new Error(`Could not fetch image: ${res.status}`);
+  const blob = await res.blob();
+  return fal.storage.upload(blob);
+}
+
+function buildReferenceBackgroundPrompt() {
+  return [
+    "Create one realistic automotive photo using both reference images.",
+    "The first image is the exact vehicle to preserve.",
+    "The second image is the exact background scene to match.",
+    "Use the second image as the same scene plate: keep the same horizon line, shoreline shape, water reflections, skyline placement, island shape, palm placement, sky, cloud structure, and overall framing as closely as possible.",
+    "Integrate the vehicle naturally into that scene so it looks photographed there in one shot.",
+    "This must not look like a cutout, pasted composite, floating car, or collage.",
+    "Match perspective, contact shadows, reflections, scale, sharpness, and atmospheric depth to the background scene.",
+    "Keep the exact same vehicle from the first image with unchanged body shape, trim, lights, wheels, logos, stance, materials, and facing direction.",
+    "Do not invent new background elements or change the background composition.",
+  ].join(" ");
+}
+
+export async function runReferenceBackgroundGeneration(params: {
   imageUrl: string;
   backgroundImagePath: string;
 }): Promise<string> {
@@ -30,64 +51,21 @@ export async function runReferenceBackgroundComposite(params: {
     ? backgroundImagePath
     : `${baseUrl}${backgroundImagePath.startsWith("/") ? "" : "/"}${backgroundImagePath}`;
 
-  // 1. Resolve and upload user image to fal if needed
-  const falImageUrl = /^https?:\/\//i.test(params.imageUrl)
-    ? params.imageUrl
-    : await (async () => {
-        const res = await fetch(params.imageUrl, {
-          headers: { "User-Agent": "Shoturo/1.0" },
-          signal: AbortSignal.timeout(15000),
-        });
-        if (!res.ok) throw new Error(`Could not fetch image: ${res.status}`);
-        const blob = await res.blob();
-        return fal.storage.upload(blob);
-      })();
-
-  // 2. Remove background (car with transparency)
-  const removalResult = await fal.subscribe(PIXELCUT_MODEL, {
+  const falImageUrl = await resolveFalImageUrl(params.imageUrl);
+  const result = await fal.subscribe(REFERENCE_BACKGROUND_MODEL, {
     input: {
-      image_url: falImageUrl,
-      output_format: "rgba" as const,
+      prompt: buildReferenceBackgroundPrompt(),
+      image_urls: [falImageUrl, backgroundUrl],
+      image_size: REFERENCE_IMAGE_SIZE,
+      output_format: "jpeg" as const,
+      guidance_scale: 4,
+      num_inference_steps: 28,
     },
   });
 
-  const carImageUrl = (removalResult.data as { image?: { url?: string } })?.image?.url;
-  if (!carImageUrl) {
-    throw new Error("Background removal did not return an image.");
+  const imageUrl = (result.data as { images?: Array<{ url?: string }> })?.images?.[0]?.url;
+  if (!imageUrl) {
+    throw new Error("Reference background generation did not return an image.");
   }
-
-  // 3. Fetch both images
-  const [carRes, bgRes] = await Promise.all([
-    fetch(carImageUrl, { signal: AbortSignal.timeout(15000) }),
-    fetch(backgroundUrl, { signal: AbortSignal.timeout(15000) }),
-  ]);
-  if (!carRes.ok) throw new Error("Could not fetch car image from removal.");
-  if (!bgRes.ok) throw new Error(`Could not fetch background: ${bgRes.status}`);
-
-  const carBuffer = Buffer.from(await carRes.arrayBuffer());
-  const bgBuffer = Buffer.from(await bgRes.arrayBuffer());
-
-  // 4. Get dimensions
-  const carMeta = await sharp(carBuffer).metadata();
-  const carWidth = carMeta.width ?? 1920;
-  const carHeight = carMeta.height ?? 1280;
-
-  // 5. Composite: resize background to match car, overlay car on top (centered)
-  const composited = await sharp(bgBuffer)
-    .resize(carWidth, carHeight, { fit: "cover" })
-    .composite([
-      {
-        input: carBuffer,
-        left: 0,
-        top: 0,
-      },
-    ])
-    .jpeg({ quality: 92 })
-    .toBuffer();
-
-  // 6. Upload result to fal storage
-  const resultUrl = await fal.storage.upload(
-    new Blob([new Uint8Array(composited)], { type: "image/jpeg" })
-  );
-  return resultUrl;
+  return imageUrl;
 }
