@@ -251,15 +251,9 @@ function resolveReferenceImageUrl(imagePath: string): string {
 }
 
 function shouldUseDirectLocationReference(analysis?: PhotoAnalysis | null) {
-  if (!analysis) return true;
+  if (!analysis) return false;
   if (analysis.photoType !== "exterior") return false;
-  if (
-    analysis.cropState === "tight_crop" ||
-    analysis.cropState === "partial_cutoff" ||
-    analysis.cropState === "occluded"
-  ) {
-    return false;
-  }
+  if (analysis.cropState !== "full_vehicle") return false;
 
   const supportedShotTypes = new Set([
     "front_3_4",
@@ -300,6 +294,10 @@ function buildLocationGuidanceInstruction(
 
   if (analysis.cropState === "tight_crop") {
     return "For this close vehicle detail, generate only a subtle, plausible version of the requested location around the visible background areas. Do not copy exact background objects or composition from any reference source, and do not let the location overpower the car detail.";
+  }
+
+  if (analysis.photoType === "exterior" && analysis.cropState !== "full_vehicle") {
+    return "For this closer exterior shot, do not use the location as a strict copied view. Keep the vehicle framing exactly as uploaded and generate only a similar version of the requested location around it so the car remains the hero of the image.";
   }
 
   if (useDirectLocationReference) {
