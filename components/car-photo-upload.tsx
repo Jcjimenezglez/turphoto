@@ -130,7 +130,58 @@ const GENERIC_GENERATION_ERROR =
 const GENERIC_INPUT_ERROR =
   "We couldn't process this photo. Try a different image or try again.";
 const ACTIVE_CREATE_SET_ID_KEY = "shoturo-active-create-set-id";
+const LAST_EDIT_SELECTION_KEY = "shoturo-last-edit-selection";
 const QUEUED_JOB_WATCHDOG_MS = 4000;
+
+type LastEditSelection = {
+  background: string;
+  lighting: string;
+  locationSelectionMeta: LocationSelectionMeta;
+};
+
+function getLastEditSelection(): LastEditSelection | null {
+  try {
+    const raw = localStorage.getItem(LAST_EDIT_SELECTION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object") return null;
+    const { background, lighting, locationSelectionMeta } = parsed as Record<string, unknown>;
+    if (typeof background !== "string" || typeof lighting !== "string") return null;
+    const validBg =
+      background === KEEP_BACKGROUND_ID ||
+      TURO_BACKGROUND_OPTIONS.some((o) => o.id === background);
+    const validLight =
+      lighting === KEEP_LIGHTING_ID || TURO_LIGHTING_OPTIONS.some((o) => o.id === lighting);
+    if (!validBg || !validLight) return null;
+    const meta = locationSelectionMeta as LocationSelectionMeta | undefined;
+    return {
+      background,
+      lighting,
+      locationSelectionMeta: meta ?? {
+        countrySlug: "usa",
+        citySlug: "miami",
+        groupSlug: null,
+        tagSlugs: [],
+        query: null,
+        sort: null,
+        usedSearch: false,
+        usedFilters: false,
+        usedSort: false,
+        selectionSource: "manual",
+      },
+    };
+  } catch {
+    return null;
+  }
+}
+
+function saveLastEditSelection(selection: LastEditSelection) {
+  try {
+    localStorage.setItem(LAST_EDIT_SELECTION_KEY, JSON.stringify(selection));
+  } catch {
+    // ignore localStorage full/disabled
+  }
+}
 const TURO_SHOTS = [
   "front_3_4",
   "rear_3_4",
@@ -613,20 +664,31 @@ export function CarPhotoUpload({
   const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
   const [view, setView] = useState<CreateView>(createOnly ? "edition" : "home");
   const [detectingCar, setDetectingCar] = useState(false);
-  const [background, setBackground] = useState(KEEP_BACKGROUND_ID);
-  const [locationSelectionMeta, setLocationSelectionMeta] = useState<LocationSelectionMeta>({
-    countrySlug: "usa",
-    citySlug: "miami",
-    groupSlug: null,
-    tagSlugs: [],
-    query: null,
-    sort: null,
-    usedSearch: false,
-    usedFilters: false,
-    usedSort: false,
-    selectionSource: "auto",
+  const [background, setBackground] = useState(() => {
+    const last = getLastEditSelection();
+    return last?.background ?? KEEP_BACKGROUND_ID;
   });
-  const [lighting, setLighting] = useState(KEEP_LIGHTING_ID);
+  const [locationSelectionMeta, setLocationSelectionMeta] = useState<LocationSelectionMeta>(() => {
+    const last = getLastEditSelection();
+    return (
+      last?.locationSelectionMeta ?? {
+        countrySlug: "usa",
+        citySlug: "miami",
+        groupSlug: null,
+        tagSlugs: [],
+        query: null,
+        sort: null,
+        usedSearch: false,
+        usedFilters: false,
+        usedSort: false,
+        selectionSource: "auto",
+      }
+    );
+  });
+  const [lighting, setLighting] = useState(() => {
+    const last = getLastEditSelection();
+    return last?.lighting ?? KEEP_LIGHTING_ID;
+  });
   const [uploading, setUploading] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -1038,8 +1100,7 @@ export function CarPhotoUpload({
     [lighting]
   );
   const handleBackgroundSelect = useCallback((id: string, meta?: LocationSelectionMeta) => {
-    setBackground(id);
-    setLocationSelectionMeta(
+    const nextMeta =
       meta ?? {
         countrySlug: "usa",
         citySlug: "miami",
@@ -1051,9 +1112,27 @@ export function CarPhotoUpload({
         usedFilters: false,
         usedSort: false,
         selectionSource: "manual",
-      }
-    );
-  }, []);
+      };
+    setBackground(id);
+    setLocationSelectionMeta(nextMeta);
+    saveLastEditSelection({
+      background: id,
+      locationSelectionMeta: nextMeta,
+      lighting,
+    });
+  }, [lighting]);
+
+  const handleLightingSelect = useCallback(
+    (id: string) => {
+      setLighting(id);
+      saveLastEditSelection({
+        background,
+        locationSelectionMeta,
+        lighting: id,
+      });
+    },
+    [background, locationSelectionMeta]
+  );
 
   const openManualIdentityPrompt = useCallback(
     (
@@ -2904,7 +2983,7 @@ export function CarPhotoUpload({
                     <LightingPickerTrigger
                       options={TURO_LIGHTING_OPTIONS}
                       selected={lighting}
-                      onSelect={setLighting}
+                      onSelect={handleLightingSelect}
                     />
                   </div>
                 </div>
@@ -3359,7 +3438,7 @@ export function CarPhotoUpload({
                         <LightingPickerTrigger
                           options={TURO_LIGHTING_OPTIONS}
                           selected={lighting}
-                          onSelect={setLighting}
+                          onSelect={handleLightingSelect}
                           className="rounded-none px-4 py-4"
                         />
                       </div>
