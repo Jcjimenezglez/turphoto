@@ -237,54 +237,27 @@ async function resolveFalImageUrl(imageUrl: string): Promise<string> {
   return fal.storage.upload(blob);
 }
 
-function getBaseUrl(): string {
-  const url = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.VERCEL_URL;
-  if (url) {
-    return url.startsWith("http") ? url : `https://${url}`;
-  }
-  return "https://shoturo.com";
-}
-
-function resolveReferenceImageUrl(imagePath: string): string {
-  if (/^https?:\/\//i.test(imagePath)) return imagePath;
-  return `${getBaseUrl()}${imagePath.startsWith("/") ? "" : "/"}${imagePath}`;
-}
-
-function shouldUseReferenceImage(analysis?: PhotoAnalysis | null) {
-  if (!analysis) return true;
-  if (analysis.photoType === "interior" || analysis.photoType === "dashboard" || analysis.photoType === "seats") {
-    return false;
-  }
-  if (analysis.photoType === "trunk") return false;
-  if (analysis.cropState === "tight_crop") return false;
-  return true;
-}
-
-function buildReferenceImageInstruction(analysis?: PhotoAnalysis | null) {
+function buildLocationGuidanceInstruction(analysis?: PhotoAnalysis | null) {
   if (!analysis) {
-    return "Use any additional reference image only to understand the location identity and scene mood. Do not crop, paste, reuse, or borrow literal patches from the reference image. Generate a new coherent scene around the uploaded vehicle so the car and background feel photographed together in one shot.";
+    return "Generate the requested location organically around the uploaded vehicle as one coherent photo. Do not crop, paste, reuse, or borrow literal patches from any reference image.";
   }
 
   if (analysis.photoType === "interior" || analysis.photoType === "dashboard" || analysis.photoType === "seats") {
-    return "";
+    return "Generate a similar version of the requested location outside the car, not an exact copied view. Keep the cabin unchanged and let the outside scene stay secondary through the existing windows or openings. Do not treat any specific tree, palm, shrub, skyline cluster, or shoreline shape as mandatory in exactly the same place.";
   }
 
   if (analysis.photoType === "trunk") {
-    return "";
+    return "Generate a similar version of the requested location outside the open trunk scene, not an exact copied view. Keep the hatch, cargo opening, and vehicle framing unchanged while letting the environment feel like the same location family.";
   }
 
   if (analysis.cropState === "tight_crop") {
-    return "";
+    return "For this close vehicle detail, generate only a subtle, plausible version of the requested location around the visible background areas. Do not copy exact background objects or composition from any reference source, and do not let the location overpower the car detail.";
   }
 
-  return "Use any additional reference image only to understand the real location identity, not as a source plate. Do not crop, paste, reuse, or borrow literal pieces of the reference image. Generate a fresh coherent background around the uploaded vehicle so the car and scene feel photographed together in one shot. The vehicle is always the primary subject: do not crop it more tightly, push it out of frame, or reveal extra background at the expense of the car. Preserve broad scene cues like horizon height, skyline placement, shoreline shape, water-to-land balance, foreground surface feel, reflective puddle behavior, vegetation placement, palm and shrub grouping, cloud distribution, and overall openness of the location, but do not over-emphasize any single background object such as the palm tree or shrub.";
+  return "Generate the requested location as one coherent photo around the uploaded vehicle. Do not crop, paste, reuse, or borrow literal pieces of any reference image. Preserve broad place cues like horizon height, waterfront feel, skyline distance, shoreline character, reflective ground behavior, sparse vegetation, cloud distribution, and overall openness of the location, but do not over-emphasize any single background object such as one palm tree, shrub, or skyline fragment.";
 }
 
-function buildEnhanceModelInput(
-  falImageUrl: string,
-  prompt: string,
-  referenceImageUrls: string[] = []
-) {
+function buildEnhanceModelInput(falImageUrl: string, prompt: string) {
   if (MODEL === "fal-ai/flux-2-pro/edit") {
     return {
       image_urls: [falImageUrl],
@@ -295,7 +268,7 @@ function buildEnhanceModelInput(
   }
 
   return {
-    image_urls: [falImageUrl, ...referenceImageUrls],
+    image_urls: [falImageUrl],
     prompt,
     resolution: PREVIEW_RESOLUTION,
     aspect_ratio: "3:2" as const,
@@ -315,9 +288,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const policy = getTeslaEditPolicy(mergedAnalysis);
   const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
-  const referenceImageUrls = catalogEntry?.previewImage && shouldUseReferenceImage(mergedAnalysis)
-    ? [resolveReferenceImageUrl(catalogEntry.previewImage)]
-    : [];
+  const hasLocationReference = Boolean(catalogEntry?.previewImage);
 
   const falImageUrl = await resolveFalImageUrl(params.imageUrl);
   const paintReferenceHex =
@@ -332,13 +303,13 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       retryMode: params.retryMode ?? false,
       retryInstructions: params.retryInstructions ?? [],
     }),
-    referenceImageUrls.length ? buildReferenceImageInstruction(mergedAnalysis) : "",
+    hasLocationReference ? buildLocationGuidanceInstruction(mergedAnalysis) : "",
   ]
     .filter(Boolean)
     .join(" ");
   const job = await withTimeout(
     fal.queue.submit(MODEL, {
-      input: buildEnhanceModelInput(falImageUrl, prompt, referenceImageUrls),
+      input: buildEnhanceModelInput(falImageUrl, prompt),
     }),
     PROVIDER_SUBMIT_TIMEOUT_MS,
     "Provider submit timed out"
