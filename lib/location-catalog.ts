@@ -46,6 +46,7 @@ export type LocationCatalogEntry = {
   iconic?: boolean;
   seoEnabled?: boolean;
   editorialContext?: string;
+  previewImage?: string;
 };
 
 export type LocationCountry = {
@@ -333,6 +334,7 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
     tags: ["ocean", "urban"],
     emoji: "⛵",
     gradient: "from-sky-500 to-blue-600",
+    previewImage: "/locations/matheson-hammock-park-marina.png",
   },
 };
 

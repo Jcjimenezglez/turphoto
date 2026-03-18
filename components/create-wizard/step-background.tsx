@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { LocationPickerOption } from "@/lib/create-options";
@@ -79,6 +80,7 @@ function LocationButton({
   const Icon = option.icon;
   const isSelected = selected === option.id;
   const isSpot = option.kind === "spot";
+  const previewImage = option.previewImage;
 
   return (
     <button
@@ -93,14 +95,31 @@ function LocationButton({
     >
       <div className="flex w-full items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-2.5">
-          <div
-            className={cn(
-              "rounded-full p-2",
-              isSelected ? "bg-background/15 text-background" : "bg-background text-muted-foreground"
-            )}
-          >
-            <Icon className="h-4 w-4" />
-          </div>
+          {previewImage ? (
+            <div
+              className={cn(
+                "relative h-12 w-16 shrink-0 overflow-hidden rounded-[10px]",
+                isSelected ? "ring-2 ring-background/30" : ""
+              )}
+            >
+              <Image
+                src={previewImage}
+                alt=""
+                fill
+                className="object-cover"
+                sizes="64px"
+              />
+            </div>
+          ) : (
+            <div
+              className={cn(
+                "rounded-full p-2",
+                isSelected ? "bg-background/15 text-background" : "bg-background text-muted-foreground"
+              )}
+            >
+              <Icon className="h-4 w-4" />
+            </div>
+          )}
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold leading-tight">{option.label}</p>
             {option.desc ? (
