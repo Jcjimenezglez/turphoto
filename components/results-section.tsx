@@ -83,7 +83,7 @@ function DesktopStage({
           <ChevronRight className="h-6 w-6" />
         </button>
       )}
-      <div className="mx-auto flex w-full min-w-0 max-w-[1020px] min-h-0 flex-col items-center justify-center xl:max-w-[1140px]">
+      <div className="flex w-full min-w-0 max-w-[1020px] min-h-0 flex-col items-center justify-center xl:max-w-[1140px]">
         {children}
       </div>
     </div>
