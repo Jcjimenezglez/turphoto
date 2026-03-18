@@ -16,6 +16,16 @@ export const LOCATION_FILTER_LABELS: Record<LocationFilter, string> = {
 
 export type LocationCatalogStatus = "active" | "coming_soon" | "hidden";
 export type LocationKind = "system" | "neighborhood" | "spot";
+export type LocationSceneFingerprint = {
+  horizonProfile?: string;
+  skylinePlacement?: string;
+  shorelineGeometry?: string;
+  foregroundSurface?: string;
+  drivableSurfaceZone?: string;
+  waterBehavior?: string;
+  vegetationPattern?: string;
+  vehiclePlacementRules?: string[];
+};
 
 export type LocationCatalogEntry = {
   id: string;
@@ -49,6 +59,7 @@ export type LocationCatalogEntry = {
   previewImage?: string;
   softReferenceImage?: string;
   softReferenceStrength?: "soft" | "medium" | "high" | "very_high" | "max";
+  sceneFingerprint?: LocationSceneFingerprint;
 };
 
 export type LocationCountry = {
@@ -341,6 +352,21 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
     previewImage: "/locations/matheson-hammock-park-marina.png",
     softReferenceImage: "/locations/matheson-hammock-park-marina.png",
     softReferenceStrength: "max",
+    sceneFingerprint: {
+      horizonProfile: "very low flat bay horizon with open sky dominating the upper frame",
+      skylinePlacement: "faint distant Miami skyline sitting low and slightly right of center",
+      shorelineGeometry: "calm flat shoreline with a gentle curve and a shallow waterfront edge that stays behind or beside the vehicle",
+      foregroundSurface: "weathered asphalt blending into light tan wet sand with isolated shallow reflective patches, not flooded ground",
+      drivableSurfaceZone: "firm exposed ground where the full tire contact patch stays on solid drivable surface",
+      waterBehavior: "water remains low, flat, and lateral to the car, with puddle reflections near the shoreline but no deep pooling under the vehicle",
+      vegetationPattern: "sparse low shoreline vegetation with a few distant palms, never dense tropical foliage surrounding the car",
+      vehiclePlacementRules: [
+        "Vehicle must sit fully on exposed drivable ground.",
+        "Do not let standing water cover tires, touch wheel centers, or flood the tire contact patch.",
+        "Keep all four tires fully readable and above the shoreline edge unless the source upload already shows submersion.",
+        "Water may appear behind or beside the vehicle, but must not climb into the wheel area."
+      ],
+    },
   },
 };
 

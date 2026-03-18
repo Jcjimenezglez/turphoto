@@ -25,7 +25,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { configureFalServer } from "@/lib/fal-server";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
 import { sampleVehicleBodyColorHex } from "@/lib/vision-utils";
-import { LOCATION_CATALOG_BY_ID } from "@/lib/location-catalog";
+import { LOCATION_CATALOG_BY_ID, type LocationSceneFingerprint } from "@/lib/location-catalog";
 
 export type EnhanceModelId = "fal-ai/nano-banana-2/edit" | "fal-ai/flux-2-pro/edit";
 
@@ -287,6 +287,37 @@ function buildSoftLocationReferenceInstruction(
   return "Use any additional location image only as a weak background guide. Match broad place cues like horizon, shoreline, water-versus-pavement balance, sky openness, and vegetation density, but do not copy framing, object placement, or exact composition. Do not let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.";
 }
 
+function buildLocationSceneFingerprintInstruction(
+  fingerprint?: LocationSceneFingerprint,
+  analysis?: PhotoAnalysis | null
+) {
+  if (!fingerprint || analysis?.photoType !== "exterior") return "";
+
+  const cues = [
+    fingerprint.horizonProfile ? `Horizon profile: ${fingerprint.horizonProfile}.` : "",
+    fingerprint.skylinePlacement ? `Skyline placement: ${fingerprint.skylinePlacement}.` : "",
+    fingerprint.shorelineGeometry ? `Shoreline geometry: ${fingerprint.shorelineGeometry}.` : "",
+    fingerprint.foregroundSurface ? `Foreground surface: ${fingerprint.foregroundSurface}.` : "",
+    fingerprint.drivableSurfaceZone ? `Drivable surface zone: ${fingerprint.drivableSurfaceZone}.` : "",
+    fingerprint.waterBehavior ? `Water behavior: ${fingerprint.waterBehavior}.` : "",
+    fingerprint.vegetationPattern ? `Vegetation pattern: ${fingerprint.vegetationPattern}.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const vehiclePlacementRules =
+    fingerprint.vehiclePlacementRules?.length
+      ? ` Vehicle-ground realism lock: ${fingerprint.vehiclePlacementRules.join(" ")}`
+      : "";
+
+  const wheelSafetyRule =
+    analysis.cropState === "full_vehicle"
+      ? " The wheels and tires must stay fully grounded and physically plausible in the foreground. Do not let the shoreline, puddles, or bay water rise over the tires."
+      : "";
+
+  return `${cues}${vehiclePlacementRules}${wheelSafetyRule}`;
+}
+
 function resolveReferenceImageUrl(imagePath: string): string {
   if (/^https?:\/\//i.test(imagePath)) return imagePath;
   const url = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.VERCEL_URL;
@@ -368,6 +399,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     useSoftBackgroundReference
       ? buildSoftLocationReferenceInstruction(catalogEntry?.softReferenceStrength ?? "soft")
       : "",
+    buildLocationSceneFingerprintInstruction(catalogEntry?.sceneFingerprint, mergedAnalysis),
     catalogEntry?.editorialContext
       ? buildLocationGuidanceInstruction(mergedAnalysis, policy.fragileVehicleMode)
       : "",
