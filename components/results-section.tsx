@@ -92,7 +92,7 @@ function DesktopStage({
 
 function ResultsMediaFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative aspect-[4/3] w-full min-w-0 max-w-full overflow-hidden bg-transparent md:aspect-[3/2] md:bg-muted/30 md:max-w-[1020px] xl:max-w-[1140px]">
+    <div className="relative aspect-[4/3] w-full min-w-0 max-w-full overflow-hidden bg-transparent md:aspect-[3/2] md:max-w-[1020px] xl:max-w-[1140px]">
       {children}
     </div>
   );
@@ -235,7 +235,7 @@ function DesktopCompareViewer({
         <img
           src={afterSrc}
           alt={afterLabel}
-          className="absolute inset-0 h-full w-full object-contain"
+          className="absolute inset-0 h-full w-full object-cover scale-[1.035]"
           loading={imageLoading}
           fetchPriority={imageLoading === "eager" ? "high" : "low"}
           decoding="async"
@@ -251,7 +251,7 @@ function DesktopCompareViewer({
         <img
           src={beforeSrc}
           alt={beforeLabel}
-          className="absolute inset-0 h-full w-full object-contain"
+          className="absolute inset-0 h-full w-full object-cover scale-[1.035]"
           loading={imageLoading}
           fetchPriority={imageLoading === "eager" ? "high" : "low"}
           decoding="async"
@@ -801,7 +801,7 @@ function ResultPhotoView({
         <img
           src={originalDisplaySrc}
           alt="Original"
-          className="h-full w-full object-cover md:object-contain"
+          className="h-full w-full object-cover md:scale-[1.035]"
           loading={imageLoading}
           fetchPriority={imageFetchPriority}
           decoding="async"
@@ -821,7 +821,7 @@ function ResultPhotoView({
           <img
             src={enhancedDisplaySrc}
             alt="Improved"
-            className={cn("h-full w-full object-cover md:object-contain", !enhancedLoaded && "opacity-0 absolute")}
+            className={cn("h-full w-full object-cover md:scale-[1.035]", !enhancedLoaded && "opacity-0 absolute")}
             loading={imageLoading}
             fetchPriority={imageFetchPriority}
             decoding="async"
