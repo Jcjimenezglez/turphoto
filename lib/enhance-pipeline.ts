@@ -278,6 +278,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     const url = await runReferenceBackgroundGeneration({
       imageUrl: params.imageUrl,
       backgroundImagePath,
+      analysis: mergedAnalysis,
     });
     const refRequestId = `ref-${crypto.randomUUID()}`;
     await chargeCompletedEnhance({
