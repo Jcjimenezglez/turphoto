@@ -268,9 +268,34 @@ function buildLocationGuidanceInstruction(
   return "Generate the requested location as one coherent photo around the uploaded vehicle. Do not crop, paste, reuse, or borrow literal pieces of any reference image. Preserve broad place cues like horizon height, waterfront feel, skyline distance, shoreline character, reflective ground behavior, sparse vegetation, cloud distribution, and overall openness of the location, but do not over-emphasize any single background object such as one palm tree, shrub, or skyline fragment.";
 }
 
+function buildSoftLocationReferenceInstruction() {
+  return "Use any additional location image only as a weak background guide. Match broad place cues like horizon, shoreline, water-versus-pavement balance, sky openness, and vegetation density, but do not copy framing, object placement, or exact composition. Do not let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.";
+}
+
+function resolveReferenceImageUrl(imagePath: string): string {
+  if (/^https?:\/\//i.test(imagePath)) return imagePath;
+  const url = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.VERCEL_URL;
+  const baseUrl = url ? (url.startsWith("http") ? url : `https://${url}`) : "https://shoturo.com";
+  return `${baseUrl}${imagePath.startsWith("/") ? "" : "/"}${imagePath}`;
+}
+
+function shouldUseSoftBackgroundReference(options: {
+  softReferenceImage?: string;
+  analysis?: PhotoAnalysis | null;
+  fragileVehicleMode: boolean;
+}) {
+  const { softReferenceImage, analysis, fragileVehicleMode } = options;
+  if (!softReferenceImage || !analysis) return false;
+  if (fragileVehicleMode) return false;
+  if (analysis.photoType !== "exterior") return false;
+  if (analysis.cropState !== "full_vehicle") return false;
+  return true;
+}
+
 function buildEnhanceModelInput(
   falImageUrl: string,
-  prompt: string
+  prompt: string,
+  referenceImageUrls: string[] = []
 ) {
   if (MODEL === "fal-ai/flux-2-pro/edit") {
     return {
@@ -282,7 +307,7 @@ function buildEnhanceModelInput(
   }
 
   return {
-    image_urls: [falImageUrl],
+    image_urls: [falImageUrl, ...referenceImageUrls],
     prompt,
     resolution: PREVIEW_RESOLUTION,
     aspect_ratio: "3:2" as const,
@@ -302,6 +327,15 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const policy = getTeslaEditPolicy(mergedAnalysis);
   const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
+  const useSoftBackgroundReference = shouldUseSoftBackgroundReference({
+    softReferenceImage: catalogEntry?.softReferenceImage,
+    analysis: mergedAnalysis,
+    fragileVehicleMode: policy.fragileVehicleMode,
+  });
+  const referenceImageUrls =
+    useSoftBackgroundReference && catalogEntry?.softReferenceImage
+      ? [resolveReferenceImageUrl(catalogEntry.softReferenceImage)]
+      : [];
 
   const falImageUrl = await resolveFalImageUrl(params.imageUrl);
   const paintReferenceHex =
@@ -316,6 +350,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       retryMode: params.retryMode ?? false,
       retryInstructions: params.retryInstructions ?? [],
     }),
+    useSoftBackgroundReference ? buildSoftLocationReferenceInstruction() : "",
     catalogEntry?.editorialContext
       ? buildLocationGuidanceInstruction(mergedAnalysis, policy.fragileVehicleMode)
       : "",
@@ -324,7 +359,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     .join(" ");
   const job = await withTimeout(
     fal.queue.submit(MODEL, {
-      input: buildEnhanceModelInput(falImageUrl, prompt),
+      input: buildEnhanceModelInput(falImageUrl, prompt, referenceImageUrls),
     }),
     PROVIDER_SUBMIT_TIMEOUT_MS,
     "Provider submit timed out"
