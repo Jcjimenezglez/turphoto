@@ -179,6 +179,7 @@ export const MIAMI_NEIGHBORHOODS: MiamiNeighborhood[] = [
   ]),
   neighborhood("Southwest Coconut Grove", "southwest-coconut-grove", [
     spot("The Kampong Garden", "the-kampong-garden"),
+    spot("Matheson Hammock Park & Marina", "matheson-hammock-park-marina"),
     spot("Matheson Hammock Park (adjacent)", "matheson-hammock-park-adjacent"),
     spot("Main Highway Canopy Drive", "main-highway-canopy-drive"),
     spot("Grand Avenue Corridor", "grand-avenue-corridor"),

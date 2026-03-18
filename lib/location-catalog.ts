@@ -325,7 +325,15 @@ const SYSTEM_LOCATION_SEEDS: LocationSeed[] = [
 ];
 
 const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>> = {
-  // empty - overrides removed, using MIAMI_NEIGHBORHOODS
+  southwest_coconut_grove_matheson_hammock_park_marina: {
+    prompt:
+      "Matheson Hammock Park & Marina in Miami, Florida: calm bay water with light blue-grey reflection, light tan and reddish-brown sandy or rocky shoreline, distant faint city skyline on the horizon across the water, small vegetated island with dense green foliage and a tall slender palm tree emerging from the water, palm and foliage reflected in the still water, soft daylight with wispy white clouds and light blue sky. Professional automotive photography backdrop, realistic Miami marina and park environment, listing-ready.",
+    groupSlug: "marina",
+    groupName: "Marina",
+    tags: ["ocean", "urban"],
+    emoji: "⛵",
+    gradient: "from-sky-500 to-blue-600",
+  },
 };
 
 
