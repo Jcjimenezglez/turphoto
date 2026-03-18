@@ -89,6 +89,7 @@ import {
   normalizePhotoAnalysis,
   normalizePhotoQa,
   normalizeSceneAnchor,
+  normalizeTeslaModel,
   type PhotoAnalysis,
   type PhotoQa,
   type SceneAnchor,
@@ -328,11 +329,13 @@ type UploadedPhoto = {
 };
 
 type ManualIdentityPromptState = {
-  photoUrl: string;
+  photoUrl: string | null;
+  applyToAllPhotos: boolean;
   make: string;
-  model: VehicleModel;
+  model: string;
   year: string;
   color: string;
+  colorLabel: string;
   reason?: string | null;
 };
 
@@ -587,6 +590,31 @@ function parseManualYear(value: string) {
   return year >= 2000 && year <= 2100 ? year : null;
 }
 
+function formatManualModelInput(model: string | null | undefined) {
+  if (!model) return "";
+  return formatTeslaModel(normalizeTeslaModel(model)) ?? model;
+}
+
+function getManualColorLabel(analysis?: PhotoAnalysis | null) {
+  if (analysis?.photoType === "interior" || analysis?.photoType === "dashboard" || analysis?.photoType === "seats") {
+    return "Interior color";
+  }
+  if (analysis?.photoType === "exterior") {
+    return "Exterior color";
+  }
+  return "Color";
+}
+
+function getColorScopeForAnalysis(analysis?: PhotoAnalysis | null) {
+  if (analysis?.photoType === "interior" || analysis?.photoType === "dashboard" || analysis?.photoType === "seats") {
+    return "interior" as const;
+  }
+  if (analysis?.photoType === "exterior") {
+    return "exterior" as const;
+  }
+  return "generic" as const;
+}
+
 function getIdentityConfirmationReason(analysis?: PhotoAnalysis | null) {
   if (!analysis) return null;
   if (isUnknownMake(analysis.make) && isUnknownModel(analysis.model)) {
@@ -703,8 +731,6 @@ export function CarPhotoUpload({
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [customSessionTitle, setCustomSessionTitle] = useState<string | null>(null);
-  const [editTitleOpen, setEditTitleOpen] = useState(false);
-  const [editTitleInputValue, setEditTitleInputValue] = useState("");
   const [compareIndex, setCompareIndex] = useState<number | null>(null);
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
@@ -1121,35 +1147,42 @@ export function CarPhotoUpload({
 
   const openManualIdentityPrompt = useCallback(
     (
-      photoUrl: string,
+      photoUrl: string | null,
       analysis?: PhotoAnalysis | null,
       options?: {
         force?: boolean;
+        applyToAllPhotos?: boolean;
+        reason?: string | null;
       }
     ) => {
       if (!options?.force) {
         if (viewRef.current !== "edition") return;
+        if (!photoUrl) return;
         if (dismissedIdentityPromptUrlsRef.current.has(photoUrl)) return;
       }
-      const existingPhoto = photosRef.current.find((photo) => photo.url === photoUrl);
+      const existingPhoto = photoUrl
+        ? photosRef.current.find((photo) => photo.url === photoUrl)
+        : null;
       const existingManual = existingPhoto?.manualIdentity;
       setManualIdentityError(null);
       setError(null);
       setManualIdentityPrompt({
         photoUrl,
+        applyToAllPhotos: Boolean(options?.applyToAllPhotos),
         make:
           existingManual?.make ??
           (!isUnknownMake(analysis?.make) ? String(analysis?.make).trim() : ""),
         model:
-          existingManual?.model ??
-          (!isUnknownModel(analysis?.model) ? analysis!.model : "unknown"),
+          formatManualModelInput(existingManual?.model) ||
+          formatManualModelInput(!isUnknownModel(analysis?.model) ? analysis!.model : "unknown"),
         year:
           existingManual?.year?.toString() ??
           analysis?.resolvedIdentity?.exactYear?.toString() ??
           analysis?.yearGuess?.toString() ??
           "",
         color: existingManual?.color ?? analysis?.color ?? "",
-        reason: getIdentityConfirmationReason(analysis),
+        colorLabel: getManualColorLabel(analysis),
+        reason: options?.reason ?? getIdentityConfirmationReason(analysis),
       });
     },
     []
@@ -1184,24 +1217,19 @@ export function CarPhotoUpload({
     if (!manualIdentityPrompt) return;
 
     const make = manualIdentityPrompt.make.trim();
+    const normalizedModel = normalizeTeslaModel(manualIdentityPrompt.model);
+    const parsedYear = parseManualYear(manualIdentityPrompt.year);
     const color = manualIdentityPrompt.color.trim();
     if (!make) {
       setManualIdentityError("Enter the car make.");
       return;
     }
-    if (!manualIdentityPrompt.model.trim() || manualIdentityPrompt.model === "unknown") {
+    if (!manualIdentityPrompt.model.trim() || normalizedModel === "unknown") {
       setManualIdentityError("Enter the car model.");
       return;
     }
-    if (manualIdentityPrompt.year.trim() && !parseManualYear(manualIdentityPrompt.year)) {
+    if (manualIdentityPrompt.year.trim() && !parsedYear) {
       setManualIdentityError("Enter a valid year.");
-      return;
-    }
-
-    const photoIndex = photosRef.current.findIndex((photo) => photo.url === manualIdentityPrompt.photoUrl);
-    if (photoIndex === -1) {
-      setManualIdentityPrompt(null);
-      setManualIdentityError(null);
       return;
     }
 
@@ -1213,29 +1241,63 @@ export function CarPhotoUpload({
       getSafeCarLabel(primaryAnalysis) ??
       null;
 
-    const nextPhotos = photosRef.current.map((photo, index) =>
-      index === photoIndex
-        ? {
+    const sourcePhoto =
+      (manualIdentityPrompt.photoUrl
+        ? photosRef.current.find((photo) => photo.url === manualIdentityPrompt.photoUrl)
+        : null) ??
+      photosRef.current[carouselIndex] ??
+      photosRef.current[0];
+    const sourceAnalysis = sourcePhoto ? resolvePhotoAnalysis(sourcePhoto) : null;
+    const sourceColorScope = getColorScopeForAnalysis(sourceAnalysis);
+
+    const nextPhotos = manualIdentityPrompt.applyToAllPhotos
+      ? photosRef.current.map((photo) => {
+          const photoColorScope = getColorScopeForAnalysis(resolvePhotoAnalysis(photo));
+          const shouldApplyColor =
+            sourceColorScope === "generic" || photoColorScope === sourceColorScope;
+          return {
             ...photo,
             manualIdentity: {
               make,
-              model: manualIdentityPrompt.model,
-              year: parseManualYear(manualIdentityPrompt.year),
-              color: color || null,
+              model: normalizedModel,
+              year: parsedYear,
+              color: shouldApplyColor ? color || null : photo.manualIdentity?.color ?? null,
             },
-          }
-        : photo
-    );
+          };
+        })
+      : (() => {
+          const photoIndex = photosRef.current.findIndex((photo) => photo.url === manualIdentityPrompt.photoUrl);
+          if (photoIndex === -1) return photosRef.current;
+          return photosRef.current.map((photo, index) =>
+            index === photoIndex
+              ? {
+                  ...photo,
+                  manualIdentity: {
+                    make,
+                    model: normalizedModel,
+                    year: parsedYear,
+                    color: color || null,
+                  },
+                }
+              : photo
+          );
+        })();
+
     photosRef.current = nextPhotos;
     setPhotos(nextPhotos);
-    dismissedIdentityPromptUrlsRef.current.delete(manualIdentityPrompt.photoUrl);
-    if (customSessionTitle && customSessionTitle === previousAutoTitle) {
+    if (manualIdentityPrompt.photoUrl) {
+      dismissedIdentityPromptUrlsRef.current.delete(manualIdentityPrompt.photoUrl);
+    }
+    if (manualIdentityPrompt.applyToAllPhotos) {
+      setCustomSessionTitle(buildManualCarLabel(make, normalizedModel, parsedYear, color || null));
+    } else if (customSessionTitle && customSessionTitle === previousAutoTitle) {
       setCustomSessionTitle(null);
     }
     setManualIdentityPrompt(null);
     setManualIdentityError(null);
     setError(null);
   }, [
+    carouselIndex,
     canonicalBatchAnalysis,
     customSessionTitle,
     manualIdentityPrompt,
@@ -1276,17 +1338,15 @@ export function CarPhotoUpload({
   }, [displayTitle]);
 
   const openEditTitle = useCallback(() => {
-    setEditTitleInputValue(displayTitle ?? "");
-    setEditTitleOpen(true);
-  }, [displayTitle]);
-
-  const saveEditTitle = useCallback(() => {
-    const trimmed = editTitleInputValue.trim();
-    if (trimmed) {
-      setCustomSessionTitle(trimmed);
-      setEditTitleOpen(false);
-    }
-  }, [editTitleInputValue]);
+    const sourcePhoto = photosRef.current[carouselIndex] ?? photosRef.current[0];
+    const sourceAnalysis = sourcePhoto ? resolvePhotoAnalysis(sourcePhoto) : canonicalBatchAnalysis;
+    openManualIdentityPrompt(sourcePhoto?.url ?? null, sourceAnalysis, {
+      force: true,
+      applyToAllPhotos: true,
+      reason:
+        "Update the vehicle identity used for this session. These values override analysis and generation. The color field applies to photos of the same type as the current shot.",
+    });
+  }, [canonicalBatchAnalysis, carouselIndex, openManualIdentityPrompt, resolvePhotoAnalysis]);
 
   // Sync tool header based on view (toolHeader excluded to avoid render loop)
   useEffect(() => {
@@ -3495,7 +3555,7 @@ export function CarPhotoUpload({
         open={Boolean(manualIdentityPrompt)}
         onOpenChange={(open) => {
           if (open) return;
-          if (manualIdentityPrompt?.photoUrl) {
+          if (manualIdentityPrompt?.photoUrl && !manualIdentityPrompt.applyToAllPhotos) {
             dismissedIdentityPromptUrlsRef.current.add(manualIdentityPrompt.photoUrl);
           }
           setManualIdentityPrompt(null);
@@ -3504,7 +3564,7 @@ export function CarPhotoUpload({
       >
         <DialogContent className="w-[calc(100vw-2rem)] max-w-md" showCloseButton={false}>
           <DialogHeader>
-            <DialogTitle>Confirm car identity</DialogTitle>
+            <DialogTitle>{manualIdentityPrompt?.applyToAllPhotos ? "Update vehicle identity" : "Confirm car identity"}</DialogTitle>
             <DialogDescription>
               {manualIdentityPrompt?.reason ??
                 "We couldn't recognize this car confidently. Tell us the make, model, and year so we can edit the right vehicle."}
@@ -3529,7 +3589,7 @@ export function CarPhotoUpload({
                       : current
                   );
                 }}
-                placeholder="BMW"
+                placeholder="Tesla"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -3550,7 +3610,7 @@ export function CarPhotoUpload({
                       : current
                   );
                 }}
-                placeholder="M4 Competition"
+                placeholder="Model S"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -3577,7 +3637,7 @@ export function CarPhotoUpload({
             </div>
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium text-foreground" htmlFor="manual-car-color">
-                Color
+                {manualIdentityPrompt?.colorLabel ?? "Color"}
               </label>
               <Input
                 id="manual-car-color"
@@ -3616,22 +3676,6 @@ export function CarPhotoUpload({
         }}
         shareUrl={shareUrl}
       />
-      <Dialog open={editTitleOpen} onOpenChange={setEditTitleOpen}>
-        <DialogContent className="w-[calc(100vw-2rem)] max-w-md" showCloseButton>
-          <DialogHeader>
-            <DialogTitle>Edit title</DialogTitle>
-          </DialogHeader>
-          <Input
-            value={editTitleInputValue}
-            onChange={(e) => setEditTitleInputValue(e.target.value)}
-            placeholder="Session title"
-            className="font-mono"
-          />
-          <DialogFooter>
-            <Button onClick={saveEditTitle}>Save</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
