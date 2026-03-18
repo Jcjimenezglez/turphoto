@@ -328,7 +328,7 @@ const SYSTEM_LOCATION_SEEDS: LocationSeed[] = [
 const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>> = {
   southwest_coconut_grove_matheson_hammock_park_marina: {
     prompt:
-      "Matheson Hammock Park & Marina in Miami, Florida: calm bay water with light blue-grey reflection, light tan and reddish-brown sandy or rocky shoreline, distant faint city skyline on the horizon across the water, small vegetated island with dense green foliage and a tall slender palm tree emerging from the water, palm and foliage reflected in the still water, soft daylight with wispy white clouds and light blue sky. Professional automotive photography backdrop, realistic Miami marina and park environment, listing-ready.",
+      "Matheson Hammock Park & Marina in Miami, Florida. Match the real scene closely: a wide calm bay with a very low flat horizon line, faint distant skyline sitting small across the far horizon, pale blue sky with broad soft white cloud streaks, light tan wet sand and weathered asphalt in the foreground, a curved reddish-brown shoreline band crossing the middle distance, a large shallow reflective pool on the right foreground, and at the far right edge a compact mangrove-like shrub beside one tall slender palm tree with both reflected in the still water. Keep the scene open, minimal, quiet, and uncluttered with no extra docks, boats, people, buildings, barriers, or dramatic tropical exaggeration. Professional automotive photography backdrop, realistic Miami marina and park environment, listing-ready.",
     groupSlug: "marina",
     groupName: "Marina",
     tags: ["ocean", "urban"],

@@ -302,7 +302,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       retryInstructions: params.retryInstructions ?? [],
     }),
     referenceImageUrls.length
-      ? "Use any additional reference image only as the exact background location reference. Match the real scene identity from that reference as closely as possible while keeping the uploaded vehicle unchanged."
+      ? "Use any additional reference image as a strict background reference. Match the real scene from that reference as closely as possible while keeping the uploaded vehicle unchanged. Preserve the same horizon height, skyline placement, shoreline shape, water-to-land balance, foreground surface materials, reflective puddle placement, vegetation placement, palm and shrub grouping, cloud distribution, and overall openness of the location. Keep the background minimal and do not invent extra buildings, boats, docks, streets, curbs, signs, people, or other new scene elements that are not clearly present in the reference."
       : "",
   ]
     .filter(Boolean)
