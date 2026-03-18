@@ -268,7 +268,12 @@ function buildLocationGuidanceInstruction(
   return "Generate the requested location as one coherent photo around the uploaded vehicle. Do not crop, paste, reuse, or borrow literal pieces of any reference image. Preserve broad place cues like horizon height, waterfront feel, skyline distance, shoreline character, reflective ground behavior, sparse vegetation, cloud distribution, and overall openness of the location, but do not over-emphasize any single background object such as one palm tree, shrub, or skyline fragment.";
 }
 
-function buildSoftLocationReferenceInstruction(strength: "soft" | "medium" = "soft") {
+function buildSoftLocationReferenceInstruction(
+  strength: "soft" | "medium" | "medium_high" = "soft"
+) {
+  if (strength === "medium_high") {
+    return "Use any additional location image as a medium-high strength background guide. Match place cues like horizon height, shoreline character, water-versus-pavement balance, skyline distance, sky openness, reflective ground, and vegetation density quite closely, but do not copy exact framing or object placement. Never let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.";
+  }
   if (strength === "medium") {
     return "Use any additional location image only as a medium-strength background guide. Match broad place cues like horizon height, shoreline character, water-versus-pavement balance, skyline distance, sky openness, reflective ground behavior, and vegetation density more closely than a normal soft reference, but do not copy framing, object placement, or exact composition. Do not let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.";
   }
