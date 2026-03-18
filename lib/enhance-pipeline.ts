@@ -25,7 +25,6 @@ import { configureFalServer } from "@/lib/fal-server";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
 import { sampleVehicleBodyColorHex } from "@/lib/vision-utils";
 import { LOCATION_CATALOG_BY_ID } from "@/lib/location-catalog";
-import { runReferenceBackgroundGeneration } from "@/lib/reference-background-composite";
 
 export type EnhanceModelId = "fal-ai/nano-banana-2/edit" | "fal-ai/flux-2-pro/edit";
 
@@ -237,7 +236,24 @@ async function resolveFalImageUrl(imageUrl: string): Promise<string> {
   return fal.storage.upload(blob);
 }
 
-function buildEnhanceModelInput(falImageUrl: string, prompt: string) {
+function getBaseUrl(): string {
+  const url = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.VERCEL_URL;
+  if (url) {
+    return url.startsWith("http") ? url : `https://${url}`;
+  }
+  return "https://shoturo.com";
+}
+
+function resolveReferenceImageUrl(imagePath: string): string {
+  if (/^https?:\/\//i.test(imagePath)) return imagePath;
+  return `${getBaseUrl()}${imagePath.startsWith("/") ? "" : "/"}${imagePath}`;
+}
+
+function buildEnhanceModelInput(
+  falImageUrl: string,
+  prompt: string,
+  referenceImageUrls: string[] = []
+) {
   if (MODEL === "fal-ai/flux-2-pro/edit") {
     return {
       image_urls: [falImageUrl],
@@ -248,7 +264,7 @@ function buildEnhanceModelInput(falImageUrl: string, prompt: string) {
   }
 
   return {
-    image_urls: [falImageUrl],
+    image_urls: [falImageUrl, ...referenceImageUrls],
     prompt,
     resolution: PREVIEW_RESOLUTION,
     aspect_ratio: "3:2" as const,
@@ -267,49 +283,33 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const editLighting = normalizeLightingPresetId(params.lighting ?? "sunset");
   const policy = getTeslaEditPolicy(mergedAnalysis);
   const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
-
-  // Reference background: generate the car into the exact scene from the reference image.
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
-  const backgroundImagePath = catalogEntry?.backgroundImageUrl;
-  if (backgroundImagePath) {
-    if (!params.userId) {
-      throw new Error("UserId required for reference background.");
-    }
-    const url = await runReferenceBackgroundGeneration({
-      imageUrl: params.imageUrl,
-      backgroundImagePath,
-      analysis: mergedAnalysis,
-    });
-    const refRequestId = `ref-${crypto.randomUUID()}`;
-    await chargeCompletedEnhance({
-      userId: params.userId,
-      requestId: refRequestId,
-    });
-    return {
-      requestId: refRequestId,
-      status: "COMPLETED" as const,
-      url,
-      policy,
-      inputQuality,
-      previewResolution: PREVIEW_RESOLUTION,
-    };
-  }
+  const referenceImageUrls = catalogEntry?.previewImage
+    ? [resolveReferenceImageUrl(catalogEntry.previewImage)]
+    : [];
 
   const falImageUrl = await resolveFalImageUrl(params.imageUrl);
   const paintReferenceHex =
     mergedAnalysis?.photoType === "exterior" ? await sampleVehicleBodyColorHex(params.imageUrl) : null;
-  const prompt = buildEnhancePrompt({
-    background: editBackground,
-    lighting: editLighting,
-    analysis: mergedAnalysis,
-    sceneAnchor: parsedSceneAnchor,
-    paintReferenceHex,
-    retryMode: params.retryMode ?? false,
-    retryInstructions: params.retryInstructions ?? [],
-  });
+  const prompt = [
+    buildEnhancePrompt({
+      background: editBackground,
+      lighting: editLighting,
+      analysis: mergedAnalysis,
+      sceneAnchor: parsedSceneAnchor,
+      paintReferenceHex,
+      retryMode: params.retryMode ?? false,
+      retryInstructions: params.retryInstructions ?? [],
+    }),
+    referenceImageUrls.length
+      ? "Use any additional reference image only as the exact background location reference. Match the real scene identity from that reference as closely as possible while keeping the uploaded vehicle unchanged."
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   const job = await withTimeout(
     fal.queue.submit(MODEL, {
-      input: buildEnhanceModelInput(falImageUrl, prompt),
+      input: buildEnhanceModelInput(falImageUrl, prompt, referenceImageUrls),
     }),
     PROVIDER_SUBMIT_TIMEOUT_MS,
     "Provider submit timed out"

@@ -3,9 +3,9 @@ import JSZip from "jszip";
 import sharp from "sharp";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
-// Turo export: exactly 5000×3000, JPEG max quality
+// Turo export: 5000×3354 (≈3:2), JPEG max quality
 const TURO_OUT_WIDTH = 5000;
-const TURO_OUT_HEIGHT = 3000;
+const TURO_OUT_HEIGHT = 3354;
 
 function sanitizeDownloadName(value: string | undefined, fallback: string) {
   const clean = (value ?? "")

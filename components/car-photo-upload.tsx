@@ -123,7 +123,7 @@ const UPLOAD_BATCH_SIZE = 5;
 const PREVIEW_WIDTH = 2500;
 const PREVIEW_HEIGHT = 1500;
 const TURO_OUT_WIDTH = 5000;
-const TURO_OUT_HEIGHT = 3000;
+const TURO_OUT_HEIGHT = 3354;
 const MAX_CONCURRENT_ENHANCE = 1;
 const GENERIC_GENERATION_ERROR =
   "We couldn't process this photo right now. Please try again.";

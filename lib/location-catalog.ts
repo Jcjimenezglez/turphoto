@@ -47,8 +47,6 @@ export type LocationCatalogEntry = {
   seoEnabled?: boolean;
   editorialContext?: string;
   previewImage?: string;
-  /** When set, use this image as a strict scene reference so AI keeps the same background composition. */
-  backgroundImageUrl?: string;
 };
 
 export type LocationCountry = {
@@ -337,7 +335,6 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
     emoji: "⛵",
     gradient: "from-sky-500 to-blue-600",
     previewImage: "/locations/matheson-hammock-park-marina.png",
-    backgroundImageUrl: "/locations/matheson-hammock-park-marina.png",
   },
 };
 

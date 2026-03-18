@@ -37,7 +37,7 @@ export function StepResults({
           ) : (
             <>
               <Download className="h-5 w-5" />
-              Download 5000×3000
+              Download 5000×3354
             </>
           )}
         </button>

@@ -271,45 +271,6 @@ async function syncPhotoSetFromJobs(photoSetId: string, userId: string) {
   }
 }
 
-async function processCompletedEnhancement(
-  job: PhotoJobRow,
-  enhancedUrl: string,
-  now: string
-) {
-  const validation = await validateEnhancedPhoto({
-    originalUrl: job.original_url,
-    enhancedUrl,
-    analysis: job.analysis,
-    canonicalAnalysis: job.canonical_analysis,
-    sceneAnchor: job.scene_anchor,
-    background: job.background ?? undefined,
-    lighting: job.lighting ?? undefined,
-    inputMeta: job.input_meta ?? undefined,
-  });
-
-  await updatePhotoJob(job.id, {
-    provider_status: "COMPLETED",
-    status: "done",
-    enhanced_url: enhancedUrl,
-    qa: validation.qa,
-    output_quality: validation.outputQuality,
-    better_than_input: validation.betterThanInput,
-    error: null,
-    completed_at: now,
-    updated_at: now,
-  });
-  logPhotoJobEvent(validation.accepted ? "advance_done" : "advance_done_with_qa_warning", {
-    jobId: job.id,
-    photoSetId: job.photo_set_id,
-    userId: job.user_id,
-    photoIndex: job.photo_index,
-    requestId: "ref",
-    betterThanInput: validation.betterThanInput,
-    error: validation.accepted ? null : validation.error,
-    feedbackCodes: validation.feedbackSummary.topCodes,
-  });
-}
-
 async function submitQueuedJob(job: PhotoJobRow) {
   const now = new Date().toISOString();
   logPhotoJobEvent("submit_started", {
@@ -343,12 +304,6 @@ async function submitQueuedJob(job: PhotoJobRow) {
       inputMeta: job.input_meta ?? undefined,
       userId: job.user_id,
     });
-
-    // Reference background: completed synchronously, process immediately
-    if (submitted.status === "COMPLETED" && "url" in submitted && submitted.url) {
-      await processCompletedEnhancement(job, submitted.url, now);
-      return;
-    }
 
     await updatePhotoJob(job.id, {
       request_id: submitted.requestId,
