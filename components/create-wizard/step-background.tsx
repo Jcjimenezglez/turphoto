@@ -10,13 +10,6 @@ import {
   type LocationSelectionMeta,
 } from "@/lib/location-catalog";
 
-type PickerTab = "miami" | "neighborhoods";
-
-const TABS: { id: PickerTab; label: string }[] = [
-  { id: "miami", label: "Miami" },
-  { id: "neighborhoods", label: "Neighborhoods" },
-];
-
 function getSearchText(option: LocationPickerOption) {
   return [
     option.label,
@@ -34,8 +27,7 @@ function getSearchText(option: LocationPickerOption) {
 
 function buildSelectionMeta(
   option: LocationPickerOption,
-  query: string,
-  activeTab: PickerTab
+  query: string
 ): LocationSelectionMeta {
   return {
     countrySlug: option.countrySlug ?? null,
@@ -43,23 +35,19 @@ function buildSelectionMeta(
     groupSlug: option.groupSlug ?? null,
     tagSlugs: option.tags ?? [],
     query: query.trim() || null,
-    sort: activeTab,
+    sort: null,
     usedSearch: Boolean(query.trim()),
-    usedFilters: activeTab !== "miami",
+    usedFilters: false,
     usedSort: false,
     selectionSource: "manual",
   };
 }
 
-function sortNeighborhoods(a: LocationPickerOption, b: LocationPickerOption) {
-  return Number(b.featured) - Number(a.featured) || a.label.localeCompare(b.label);
-}
-
-function sortSpots(a: LocationPickerOption, b: LocationPickerOption) {
+function sortLocations(a: LocationPickerOption, b: LocationPickerOption) {
   return (
-    (a.neighborhoodName ?? "").localeCompare(b.neighborhoodName ?? "") ||
-    Number(b.iconic) - Number(a.iconic) ||
     Number(b.featured) - Number(a.featured) ||
+    Number(b.iconic) - Number(a.iconic) ||
+    (a.neighborhoodName ?? "").localeCompare(b.neighborhoodName ?? "") ||
     a.label.localeCompare(b.label)
   );
 }
@@ -68,13 +56,11 @@ function LocationButton({
   option,
   selected,
   query,
-  activeTab,
   onSelect,
 }: {
   option: LocationPickerOption;
   selected: string;
   query: string;
-  activeTab: PickerTab;
   onSelect: (id: string, meta?: LocationSelectionMeta) => void;
 }) {
   const Icon = option.icon;
@@ -85,7 +71,7 @@ function LocationButton({
   return (
     <button
       type="button"
-      onClick={() => onSelect(option.id, buildSelectionMeta(option, query, activeTab))}
+      onClick={() => onSelect(option.id, buildSelectionMeta(option, query))}
       className={cn(
         "flex min-h-[78px] flex-col items-start gap-2 rounded-[16px] border px-4 py-3 text-left transition-all",
         isSelected
@@ -169,39 +155,24 @@ export function StepBackground({
   onSelect: (id: string, meta?: LocationSelectionMeta) => void;
 }) {
   const [query, setQuery] = useState("");
-  const [activeTab, setActiveTab] = useState<PickerTab>("miami");
 
-  const { filteredNeighborhoods, filteredSpots } = useMemo(() => {
+  const filteredLocations = useMemo(() => {
     const q = query.trim().toLowerCase();
-
-    const spots = options
-      .filter((option) => option.kind === "spot" && option.seoEnabled !== false)
-      .sort(sortSpots);
-    const neighborhoods = options
+    const all = options
       .filter(
         (option) =>
-          option.kind === "neighborhood" &&
-          OFFICIAL_MIAMI_NEIGHBORHOOD_IDS.has(option.id)
+          (option.kind === "neighborhood" && OFFICIAL_MIAMI_NEIGHBORHOOD_IDS.has(option.id)) ||
+          (option.kind === "spot" && option.seoEnabled !== false)
       )
-      .sort(sortNeighborhoods);
-
-    return {
-      filteredNeighborhoods: neighborhoods.filter((option) => !q || getSearchText(option).includes(q)),
-      filteredSpots: spots.filter((option) => !q || getSearchText(option).includes(q)),
-    };
+      .sort(sortLocations);
+    return all.filter((option) => !q || getSearchText(option).includes(q));
   }, [options, query]);
-
-  const emptyMessage =
-    activeTab === "neighborhoods"
-      ? "No spots match your search."
-      : "No neighborhoods match your search.";
 
   return (
     <div className="flex flex-1 flex-col gap-5 text-left">
       <div className="space-y-2">
         <p className="text-sm text-foreground">
-          Start with Miami neighborhoods, or jump straight to a specific spot if you already know the
-          backdrop you want.
+          Choose a Miami location for your car photos.
         </p>
       </div>
 
@@ -209,7 +180,7 @@ export function StepBackground({
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
           type="search"
-          placeholder="Search Miami neighborhoods or spots..."
+          placeholder="Search all locations..."
           aria-label="Search locations"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -217,59 +188,20 @@ export function StepBackground({
         />
       </div>
 
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveTab(tab.id)}
-            className={cn(
-              "shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap",
-              activeTab === tab.id
-                ? "bg-foreground text-background"
-                : "bg-muted/50 text-foreground hover:bg-muted"
-            )}
-          >
-            {tab.label}
-          </button>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 overflow-y-auto pb-2">
+        {filteredLocations.map((option) => (
+          <LocationButton
+            key={option.id}
+            option={option}
+            selected={selected}
+            query={query}
+            onSelect={onSelect}
+          />
         ))}
       </div>
 
-      {activeTab === "miami" ? (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 overflow-y-auto pb-2">
-          {filteredNeighborhoods.map((option) => (
-            <LocationButton
-              key={option.id}
-              option={option}
-              selected={selected}
-              query={query}
-              activeTab="miami"
-              onSelect={onSelect}
-            />
-          ))}
-        </div>
-      ) : null}
-
-      {activeTab === "neighborhoods" ? (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {filteredSpots.map((option) => (
-            <LocationButton
-              key={option.id}
-              option={option}
-              selected={selected}
-              query={query}
-              activeTab="neighborhoods"
-              onSelect={onSelect}
-            />
-          ))}
-        </div>
-      ) : null}
-
-      {activeTab === "miami" && filteredNeighborhoods.length === 0 ? (
-        <p className="text-sm text-foreground">{emptyMessage}</p>
-      ) : null}
-      {activeTab === "neighborhoods" && filteredSpots.length === 0 ? (
-        <p className="text-sm text-foreground">{emptyMessage}</p>
+      {filteredLocations.length === 0 ? (
+        <p className="text-sm text-foreground">No locations match your search.</p>
       ) : null}
     </div>
   );
