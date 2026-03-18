@@ -21,8 +21,16 @@ const TESLA_CUE_LIBRARY: CueLibraryEntry[] = [
         optionalCues: [
           "frontFasciaContour:pre_refresh_sculpted",
           "glasshouseShape:model_y_like",
+          "legacyUpperLampPodsPresent:true",
+          "frontLampArchitecture:legacy_upper_headlamp_pods",
         ],
-        negativeCues: ["frontHeadlightShape:slim_sharp", "rearScreenPresent:true"],
+        negativeCues: [
+          "frontHeadlightShape:slim_sharp",
+          "rearScreenPresent:true",
+          "frontLightBarPresent:true",
+          "lowerMainLampsPresent:true",
+          "frontLampArchitecture:split_lower_main_lamps",
+        ],
         photoWeights: { front: 1, front_three_quarter: 0.95, interior: 0.2 },
       },
       frontFascia: {
@@ -60,11 +68,16 @@ const TESLA_CUE_LIBRARY: CueLibraryEntry[] = [
           "frontFasciaContour:refresh_smooth_minimal",
           "glasshouseShape:model_y_like",
           "rearScreenPresent:true",
+          "frontLightBarPresent:true",
+          "lowerMainLampsPresent:true",
+          "frontLampArchitecture:split_lower_main_lamps",
         ],
         negativeCues: [
           "frontHeadlightShape:wide_soft",
           "frontFasciaContour:pre_refresh_sculpted",
           "frontFasciaContour:highland_clean",
+          "legacyUpperLampPodsPresent:true",
+          "frontLampArchitecture:legacy_upper_headlamp_pods",
         ],
         photoWeights: { front: 1, front_three_quarter: 0.95, side: 0.35 },
       },
@@ -439,15 +452,27 @@ function getGenerationSynergyBonus(
 
   if (entry.modelFamily === "model_y" && entry.generationCode === "model_y_refresh") {
     const sharpHeadlights = hasCueMatch(observedFacts, "frontHeadlightShape:slim_sharp");
+    const frontLightBar = hasCueMatch(observedFacts, "frontLightBarPresent:true");
+    const lowerMainLamps = hasCueMatch(observedFacts, "lowerMainLampsPresent:true");
+    const splitLampArchitecture = hasCueMatch(observedFacts, "frontLampArchitecture:split_lower_main_lamps");
     const refreshFascia = hasCueMatch(observedFacts, "frontFasciaContour:refresh_smooth_minimal");
     const modelYGlasshouse = hasCueMatch(observedFacts, "glasshouseShape:model_y_like");
     const rearScreen = hasCueMatch(observedFacts, "rearScreenPresent:true");
     const refreshDoorPanels = hasCueMatch(observedFacts, "doorPanelGeneration:refresh");
     const wideHeadlights = hasCueMatch(observedFacts, "frontHeadlightShape:wide_soft");
+    const legacyUpperLampPods = hasCueMatch(observedFacts, "legacyUpperLampPodsPresent:true");
     const highlandCleanFascia = hasCueMatch(observedFacts, "frontFasciaContour:highland_clean");
     const rearVentsOnly = hasCueMatch(observedFacts, "rearVentsOnly:true");
     const preRefreshDoorPanels = hasCueMatch(observedFacts, "doorPanelGeneration:pre_refresh");
 
+    if (frontLightBar && lowerMainLamps) {
+      positive += 0.78;
+      evidence.push("model_y_refresh_lightbar_lower_lamps_combo");
+    }
+    if (frontLightBar && splitLampArchitecture) {
+      positive += 0.62;
+      evidence.push("model_y_refresh_split_lamp_architecture");
+    }
     if (sharpHeadlights && refreshFascia) {
       positive += 0.72;
       evidence.push("model_y_refresh_juniper_front_combo");
@@ -472,6 +497,18 @@ function getGenerationSynergyBonus(
       positive += 0.24;
       evidence.push("model_y_refresh_sharp_headlights");
     }
+    if (frontLightBar) {
+      positive += 0.28;
+      evidence.push("model_y_refresh_front_lightbar");
+    }
+    if (lowerMainLamps) {
+      positive += 0.24;
+      evidence.push("model_y_refresh_lower_main_lamps");
+    }
+    if (splitLampArchitecture) {
+      positive += 0.26;
+      evidence.push("model_y_refresh_split_architecture");
+    }
     if (refreshFascia) {
       positive += 0.24;
       evidence.push("model_y_refresh_fascia");
@@ -494,6 +531,9 @@ function getGenerationSynergyBonus(
     if (wideHeadlights) {
       negative += 0.34;
     }
+    if (legacyUpperLampPods) {
+      negative += 0.56;
+    }
     if (preRefreshDoorPanels) {
       negative += 0.28;
     }
@@ -504,13 +544,22 @@ function getGenerationSynergyBonus(
 
   if (entry.modelFamily === "model_y" && entry.generationCode === "model_y_pre_refresh") {
     const wideHeadlights = hasCueMatch(observedFacts, "frontHeadlightShape:wide_soft");
+    const legacyUpperLampPods = hasCueMatch(observedFacts, "legacyUpperLampPodsPresent:true");
+    const legacyLampArchitecture = hasCueMatch(observedFacts, "frontLampArchitecture:legacy_upper_headlamp_pods");
     const preRefreshFascia = hasCueMatch(observedFacts, "frontFasciaContour:pre_refresh_sculpted");
     const rearVentsOnly = hasCueMatch(observedFacts, "rearVentsOnly:true");
     const preRefreshDoorPanels = hasCueMatch(observedFacts, "doorPanelGeneration:pre_refresh");
     const sharpHeadlights = hasCueMatch(observedFacts, "frontHeadlightShape:slim_sharp");
+    const frontLightBar = hasCueMatch(observedFacts, "frontLightBarPresent:true");
+    const lowerMainLamps = hasCueMatch(observedFacts, "lowerMainLampsPresent:true");
+    const splitLampArchitecture = hasCueMatch(observedFacts, "frontLampArchitecture:split_lower_main_lamps");
     const rearScreen = hasCueMatch(observedFacts, "rearScreenPresent:true");
     const refreshDoorPanels = hasCueMatch(observedFacts, "doorPanelGeneration:refresh");
 
+    if (legacyUpperLampPods && legacyLampArchitecture) {
+      positive += 0.68;
+      evidence.push("model_y_pre_refresh_legacy_lamp_combo");
+    }
     if (wideHeadlights && preRefreshFascia) {
       positive += 0.45;
       evidence.push("model_y_pre_refresh_front_combo");
@@ -522,6 +571,14 @@ function getGenerationSynergyBonus(
     if (wideHeadlights) {
       positive += 0.16;
       evidence.push("model_y_pre_refresh_wide_headlights");
+    }
+    if (legacyUpperLampPods) {
+      positive += 0.22;
+      evidence.push("model_y_pre_refresh_legacy_upper_pods");
+    }
+    if (legacyLampArchitecture) {
+      positive += 0.2;
+      evidence.push("model_y_pre_refresh_legacy_architecture");
     }
     if (preRefreshFascia) {
       positive += 0.15;
@@ -540,6 +597,9 @@ function getGenerationSynergyBonus(
     }
     if (sharpHeadlights) {
       negative += 0.3;
+    }
+    if (frontLightBar || lowerMainLamps || splitLampArchitecture) {
+      negative += 0.54;
     }
     if (refreshDoorPanels) {
       negative += 0.28;

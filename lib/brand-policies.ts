@@ -8,6 +8,7 @@ export type EditPolicy = {
   mode: EditMode;
   allowBackgroundSwap: boolean;
   requireStrictQa: boolean;
+  fragileVehicleMode: boolean;
   preservationRisk: PreservationRisk;
   preservationRiskScore: number;
   preserveChecklist: string[];
@@ -40,6 +41,16 @@ function hasVisibleBrandCue(analysis: PhotoAnalysis) {
 
 function clamp(value: number) {
   return Math.min(1, Math.max(0, value));
+}
+
+function hasHighConfidenceBooleanFact(analysis: PhotoAnalysis, key: string, expected: boolean) {
+  const observation = analysis.observedFacts?.exterior[key];
+  return Boolean(observation && observation.confidence >= 0.72 && observation.value === expected);
+}
+
+function hasHighConfidenceFact(analysis: PhotoAnalysis, key: string, expected: string) {
+  const observation = analysis.observedFacts?.exterior[key];
+  return Boolean(observation && observation.confidence >= 0.72 && observation.value === expected);
 }
 
 function inferPreservationRisk(analysis?: PhotoAnalysis | null) {
@@ -87,6 +98,7 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
       mode: "background_replace",
       allowBackgroundSwap: true,
       requireStrictQa: true,
+      fragileVehicleMode: false,
       preservationRisk,
       preservationRiskScore,
       preserveChecklist: checklist,
@@ -97,22 +109,51 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
   const criticalCustomizations = hasFeatureSeverity(analysis, "critical");
   const visibleBrandCue = hasVisibleBrandCue(analysis);
   const teslaKnown = analysis.brandFamily === "tesla" && TESLA_MODELS.has(analysis.model);
+  const hasVisibleOpenPanel =
+    hasHighConfidenceBooleanFact(analysis, "driverFrontDoorOpen", true) ||
+    hasHighConfidenceBooleanFact(analysis, "passengerFrontDoorOpen", true) ||
+    hasHighConfidenceBooleanFact(analysis, "driverRearDoorOpen", true) ||
+    hasHighConfidenceBooleanFact(analysis, "passengerRearDoorOpen", true);
+  const hasFrontSensitiveTeslaCues =
+    analysis.photoType === "exterior" &&
+    (analysis.observedFacts?.vehicleAreaVisibility.front ?? 0) >= 0.45 &&
+    (hasHighConfidenceBooleanFact(analysis, "frontLightBarPresent", true) ||
+      hasHighConfidenceBooleanFact(analysis, "lowerMainLampsPresent", true) ||
+      hasHighConfidenceBooleanFact(analysis, "legacyUpperLampPodsPresent", true) ||
+      hasHighConfidenceFact(analysis, "frontLampArchitecture", "split_lower_main_lamps") ||
+      (analysis.observedFacts?.exterior.frontHeadlightShape?.confidence ?? 0) >= 0.72 ||
+      (analysis.observedFacts?.exterior.frontFasciaContour?.confidence ?? 0) >= 0.72);
+  const hasContractConflict = (analysis.generationContract?.conflictFlags.length ?? 0) > 0;
+  const fragileVehicleMode =
+    teslaKnown &&
+    (hasVisibleOpenPanel ||
+      hasFrontSensitiveTeslaCues ||
+      analysis.cropState === "tight_crop" ||
+      analysis.cropState === "partial_cutoff" ||
+      analysis.cropState === "occluded" ||
+      preservationRisk === "high" ||
+      hasContractConflict);
+  const requireStrictQa =
+    !teslaKnown ||
+    criticalCustomizations ||
+    visibleBrandCue ||
+    analysis.customFeatureConfidence >= 0.45 ||
+    preservationRisk !== "low" ||
+    fragileVehicleMode;
 
   return {
     brandFamily: analysis.brandFamily === "tesla" ? "tesla" : "other",
     mode: "background_replace",
     allowBackgroundSwap: true,
-    requireStrictQa:
-      !teslaKnown ||
-      criticalCustomizations ||
-      visibleBrandCue ||
-      analysis.customFeatureConfidence >= 0.45 ||
-      preservationRisk !== "low",
+    requireStrictQa,
+    fragileVehicleMode,
     preservationRisk,
     preservationRiskScore,
     preserveChecklist: checklist,
     reason: !teslaKnown
       ? "Proceed with requested background but keep strict vehicle-preservation QA"
+      : fragileVehicleMode
+        ? "Requested background with fragile-shot Tesla preservation mode"
       : criticalCustomizations
       ? "Requested background with strict preservation for visible customizations"
       : visibleBrandCue

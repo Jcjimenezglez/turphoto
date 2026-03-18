@@ -196,6 +196,72 @@ export const STYLES: Record<string, string> = {
   premium: "Luxury premium look, clean polished, high-end automotive.",
 };
 
+function getObservedFactValue(
+  analysis: PhotoAnalysis | null | undefined,
+  section: "exterior" | "wheelAndTire" | "interior",
+  key: string
+) {
+  const observation = analysis?.observedFacts?.[section]?.[key];
+  if (!observation || observation.confidence < 0.72) return null;
+  if (observation.value === null || observation.value === "unknown") return null;
+  return observation.value;
+}
+
+function buildDoorStateFingerprint(analysis?: PhotoAnalysis | null) {
+  const states: string[] = [];
+  const doorLabels: Array<[string, string]> = [
+    ["driverFrontDoorOpen", "driver front door"],
+    ["passengerFrontDoorOpen", "front passenger door"],
+    ["driverRearDoorOpen", "driver rear door"],
+    ["passengerRearDoorOpen", "rear passenger door"],
+  ];
+
+  for (const [key, label] of doorLabels) {
+    const value = getObservedFactValue(analysis, "exterior", key);
+    if (typeof value !== "boolean") continue;
+    states.push(`${label} ${value ? "open" : "closed"}`);
+  }
+
+  return states.length ? `Panel state lock: keep the ${states.join(", ")} exactly as uploaded.` : "";
+}
+
+function buildVehicleFingerprintInstruction(analysis?: PhotoAnalysis | null) {
+  if (!analysis) return "";
+
+  const lines: string[] = [];
+  const carLabel = getSafeCarLabel(analysis);
+  if (carLabel) {
+    lines.push(`Vehicle fingerprint: same exact ${carLabel}.`);
+  } else if (analysis.resolvedIdentity?.generationCode) {
+    lines.push(`Vehicle fingerprint: preserve the exact ${analysis.resolvedIdentity.generationCode} identity.`);
+  }
+
+  const frontLightBarPresent = getObservedFactValue(analysis, "exterior", "frontLightBarPresent");
+  const lowerMainLampsPresent = getObservedFactValue(analysis, "exterior", "lowerMainLampsPresent");
+  const legacyUpperLampPodsPresent = getObservedFactValue(analysis, "exterior", "legacyUpperLampPodsPresent");
+  const frontLampArchitecture = getObservedFactValue(analysis, "exterior", "frontLampArchitecture");
+  const doorStateInstruction = buildDoorStateFingerprint(analysis);
+
+  if (analysis.resolvedIdentity?.generationCode === "model_y_refresh") {
+    if (frontLightBarPresent === true) lines.push("Keep the continuous upper front light bar.");
+    if (lowerMainLampsPresent === true) lines.push("Keep the lower main lamps in the fascia.");
+    if (legacyUpperLampPodsPresent === false) lines.push("Do not add legacy upper headlamp pods.");
+    if (frontLampArchitecture === "split_lower_main_lamps") {
+      lines.push("Keep the split lower-main-lamp Juniper front architecture.");
+    }
+  }
+
+  if (doorStateInstruction) lines.push(doorStateInstruction);
+  if (analysis.facingDirection !== "unknown") {
+    lines.push(`Keep the vehicle facing ${analysis.facingDirection}.`);
+  }
+  if (analysis.cropState !== "unknown") {
+    lines.push(`Keep the ${analysis.cropState.replaceAll("_", " ")} framing priority.`);
+  }
+
+  return lines.length ? ` ${lines.slice(0, 6).join(" ")}` : "";
+}
+
 function buildVisualPreservationInstruction(
   analysis?: PhotoAnalysis | null,
   paintReferenceHex?: string | null
@@ -486,9 +552,17 @@ function buildExpertPartLockInstruction(analysis?: PhotoAnalysis | null) {
 
   const observationText: Record<string, string> = {
     frontHeadlightShape: "front headlight shape",
+    frontLightBarPresent: "front light-bar presence",
+    lowerMainLampsPresent: "lower main lamps presence",
+    legacyUpperLampPodsPresent: "legacy upper lamp pods presence",
+    frontLampArchitecture: "front lamp architecture",
     frontFasciaContour: "front fascia contour",
     taillightSignature: "taillight signature",
     badgeAndEmblemLayout: "badge and emblem layout",
+    driverFrontDoorOpen: "driver front door open state",
+    passengerFrontDoorOpen: "front passenger door open state",
+    driverRearDoorOpen: "driver rear door open state",
+    passengerRearDoorOpen: "rear passenger door open state",
     wheelDesign: "wheel design",
     wheelCoverType: "wheel-cover style",
     wheelFinish: "wheel finish",
@@ -625,6 +699,7 @@ export function buildEnhancePrompt(options: {
   const policy = getTeslaEditPolicy(options.analysis);
   const car = getSafeCarLabel(options.analysis);
   const preserveSummary = buildPreserveSummary(options.analysis);
+  const vehicleFingerprintInstruction = buildVehicleFingerprintInstruction(options.analysis);
   const preserve = car
     ? `TASK: ${policy.allowBackgroundSwap ? "BACKGROUND REPLACEMENT" : "LIGHT CLEANUP"} ONLY. The car in this photo is a ${car}. Keep this EXACT vehicle—do NOT replace it with a Lucid, Mercedes, BMW, or any other car.`
     : TURO_PRESERVE;
@@ -634,7 +709,9 @@ export function buildEnhancePrompt(options: {
   const lightingKey = requestedLighting ?? "keep_same";
   const lighting = LIGHTING[lightingKey] ?? LIGHTING.keep_same;
   const policyInstruction = policy.allowBackgroundSwap
-    ? bg
+    ? policy.fragileVehicleMode
+      ? `Generate a conservative version of this requested location around the uploaded vehicle: ${bg} Keep the environment believable and location-similar, but weaken the scene edit rather than changing the car.`
+      : bg
     : "Keep the existing background. Only improve lighting, color, sharpness, and cleanup. Do not replace the environment.";
   const customizations = preserveSummary.length
     ? ` Preserve these visible details exactly: ${preserveSummary.join(", ")}.`
@@ -666,5 +743,5 @@ export function buildEnhancePrompt(options: {
       ? ` Retry fixes: ${options.retryInstructions.map((item) => `${item}`).join(" ")}`
       : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${compositionPriorityInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
+  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${compositionPriorityInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
 }

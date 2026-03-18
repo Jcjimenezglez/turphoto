@@ -1124,10 +1124,18 @@ function buildCarLabel(make: string | null, model: VehicleModel, yearGuess: numb
 
 const OBSERVATION_PART_LABELS: Record<string, { label: string; part: string; generationSensitive?: boolean }> = {
   frontHeadlightShape: { label: "front headlight shape", part: "frontHeadlights", generationSensitive: true },
+  frontLightBarPresent: { label: "front light-bar presence", part: "frontHeadlights", generationSensitive: true },
+  lowerMainLampsPresent: { label: "lower main lamps presence", part: "frontHeadlights", generationSensitive: true },
+  legacyUpperLampPodsPresent: { label: "legacy upper lamp pods presence", part: "frontHeadlights", generationSensitive: true },
+  frontLampArchitecture: { label: "front lamp architecture", part: "frontHeadlights", generationSensitive: true },
   taillightSignature: { label: "taillight signature", part: "taillights", generationSensitive: true },
   frontFasciaContour: { label: "front fascia contour", part: "frontFascia", generationSensitive: true },
   bodySurfacingProfile: { label: "body surfacing profile", part: "bodySurfacing", generationSensitive: true },
   glasshouseShape: { label: "glasshouse shape", part: "glasshouse", generationSensitive: true },
+  driverFrontDoorOpen: { label: "driver front door open state", part: "doorPanels" },
+  passengerFrontDoorOpen: { label: "passenger front door open state", part: "doorPanels" },
+  driverRearDoorOpen: { label: "driver rear door open state", part: "doorPanels" },
+  passengerRearDoorOpen: { label: "passenger rear door open state", part: "doorPanels" },
   mirrorCapColor: { label: "mirror-cap color", part: "mirrorCaps" },
   mirrorCapFinish: { label: "mirror-cap finish", part: "mirrorCaps" },
   windowTrimFinish: { label: "window-trim finish", part: "windowTrim" },
@@ -1186,12 +1194,16 @@ function getGenerationSpecificForbiddenDrifts(generationCode: string | null | un
         "do_not_revert_to_old_model_y_front_fascia",
         "do_not_drift_into_model_3_highland_front",
         "do_not_remove_refresh_model_y_light_bar_impression",
+        "do_not_add_legacy_upper_lamp_pods",
+        "do_not_remove_lower_main_lamps",
       ];
     case "model_y_pre_refresh":
       return [
         "do_not_upgrade_to_juniper_front_end",
         "do_not_invent_rear_screen_when_source_has_vents_only",
         "do_not_replace_model_y_suv_front_with_model_3_like_nose",
+        "do_not_add_juniper_light_bar",
+        "do_not_add_split_lower_main_lamps",
       ];
     case "model_3_highland":
       return [
@@ -1266,6 +1278,10 @@ function buildContractConflictFlags(analysis: Pick<PhotoAnalysis, "identityHypot
 
   const rearScreen = analysis.observedFacts?.interior.rearScreenPresent;
   const rearVentsOnly = analysis.observedFacts?.interior.rearVentsOnly;
+  const frontLightBar = analysis.observedFacts?.exterior.frontLightBarPresent;
+  const lowerMainLamps = analysis.observedFacts?.exterior.lowerMainLampsPresent;
+  const legacyUpperLampPods = analysis.observedFacts?.exterior.legacyUpperLampPodsPresent;
+  const frontLampArchitecture = analysis.observedFacts?.exterior.frontLampArchitecture;
   if (
     rearScreen &&
     rearVentsOnly &&
@@ -1275,6 +1291,39 @@ function buildContractConflictFlags(analysis: Pick<PhotoAnalysis, "identityHypot
     rearVentsOnly.value === true
   ) {
     flags.add("rear_cabin_conflict");
+  }
+
+  if (
+    frontLightBar &&
+    legacyUpperLampPods &&
+    frontLightBar.confidence >= 0.72 &&
+    legacyUpperLampPods.confidence >= 0.72 &&
+    frontLightBar.value === true &&
+    legacyUpperLampPods.value === true
+  ) {
+    flags.add("front_lamp_identity_conflict");
+  }
+
+  if (
+    frontLampArchitecture &&
+    frontLampArchitecture.confidence >= 0.72 &&
+    frontLampArchitecture.value === "split_lower_main_lamps" &&
+    legacyUpperLampPods?.confidence &&
+    legacyUpperLampPods.confidence >= 0.72 &&
+    legacyUpperLampPods.value === true
+  ) {
+    flags.add("front_lamp_architecture_conflict");
+  }
+
+  if (
+    frontLightBar &&
+    lowerMainLamps &&
+    frontLightBar.confidence >= 0.72 &&
+    lowerMainLamps.confidence >= 0.72 &&
+    frontLightBar.value === true &&
+    lowerMainLamps.value === false
+  ) {
+    flags.add("incomplete_juniper_front_cues");
   }
 
   if ((analysis.observedFacts?.exterior.frontHeadlightShape?.confidence ?? 0) < 0.55 && analysis.photoType === "exterior") {
@@ -2010,6 +2059,33 @@ export function getAnalysisFeedbackSignals(analysis?: PhotoAnalysis | null): Fee
       code: "weak_front_identity_cues",
       severity: "info",
       message: "Front-end identity cues are weak in this photo, so year/generation confidence may be limited.",
+    });
+  }
+
+  if (generatedConflictFlags.includes("front_lamp_identity_conflict")) {
+    signals.push({
+      source: "analysis",
+      code: "front_lamp_identity_conflict",
+      severity: "warning",
+      message: "Front-lamp cues conflict between Juniper-style and legacy-upper-lamp interpretations.",
+    });
+  }
+
+  if (generatedConflictFlags.includes("front_lamp_architecture_conflict")) {
+    signals.push({
+      source: "analysis",
+      code: "front_lamp_architecture_conflict",
+      severity: "warning",
+      message: "Front lamp architecture cues conflict between split lower lamps and legacy upper lamp pods.",
+    });
+  }
+
+  if (generatedConflictFlags.includes("incomplete_juniper_front_cues")) {
+    signals.push({
+      source: "analysis",
+      code: "incomplete_juniper_front_cues",
+      severity: "info",
+      message: "Juniper front cues are partial or incomplete, so preserve the uploaded front conservatively.",
     });
   }
 

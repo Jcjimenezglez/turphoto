@@ -237,51 +237,12 @@ async function resolveFalImageUrl(imageUrl: string): Promise<string> {
   return fal.storage.upload(blob);
 }
 
-function getBaseUrl(): string {
-  const url = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.VERCEL_URL;
-  if (url) {
-    return url.startsWith("http") ? url : `https://${url}`;
-  }
-  return "https://shoturo.com";
-}
-
-function resolveReferenceImageUrl(imagePath: string): string {
-  if (/^https?:\/\//i.test(imagePath)) return imagePath;
-  return `${getBaseUrl()}${imagePath.startsWith("/") ? "" : "/"}${imagePath}`;
-}
-
-function shouldUseDirectLocationReference(analysis?: PhotoAnalysis | null) {
-  if (!analysis) return false;
-  if (analysis.photoType !== "exterior") return false;
-  if (analysis.cropState !== "full_vehicle") return false;
-
-  const supportedShotTypes = new Set([
-    "front_3_4",
-    "rear_3_4",
-    "front",
-    "rear",
-    "driver_side",
-    "passenger_side",
-  ]);
-  if (supportedShotTypes.has(analysis.shotType)) return true;
-
-  return (
-    analysis.viewAngle === "front" ||
-    analysis.viewAngle === "rear" ||
-    analysis.viewAngle === "front_three_quarter" ||
-    analysis.viewAngle === "rear_three_quarter" ||
-    analysis.viewAngle === "side"
-  );
-}
-
 function buildLocationGuidanceInstruction(
   analysis?: PhotoAnalysis | null,
-  useDirectLocationReference = false
+  preferSimilarLocationOnly = false
 ) {
   if (!analysis) {
-    return useDirectLocationReference
-      ? "Use any additional reference image as a visual location reference for the exterior scene, while still generating one coherent photo around the uploaded vehicle. Do not crop, paste, or borrow literal patches from the reference image, and do not let the background affect the car."
-      : "Generate the requested location organically around the uploaded vehicle as one coherent photo. Do not crop, paste, reuse, or borrow literal patches from any reference image.";
+    return "Generate the requested location organically around the uploaded vehicle as one coherent photo. Do not crop, paste, reuse, or borrow literal patches from any reference image.";
   }
 
   if (analysis.photoType === "interior" || analysis.photoType === "dashboard" || analysis.photoType === "seats") {
@@ -300,8 +261,8 @@ function buildLocationGuidanceInstruction(
     return "For this closer exterior shot, do not use the location as a strict copied view. Keep the vehicle framing exactly as uploaded and generate only a similar version of the requested location around it so the car remains the hero of the image.";
   }
 
-  if (useDirectLocationReference) {
-    return "Use any additional reference image as a direct visual location reference for the exterior background. Match the real place cues from that reference as closely as possible, including the low horizon, skyline distance, waterfront balance, shoreline feel, open sky, reflective ground behavior, and sparse vegetation, but generate the scene fresh around the uploaded vehicle instead of copying literal patches. The vehicle is always the priority: do not crop it more tightly, push it out of frame, distort it, or reveal more background at the expense of the car.";
+  if (preferSimilarLocationOnly) {
+    return "For this fragile vehicle shot, keep the car as the only authority and generate a softer similar version of the requested location around it. Preserve broad place cues like horizon height, waterfront feel, skyline distance, shoreline character, reflective ground behavior, sparse vegetation, and overall openness, but do not force an exact location composition if that would change the car.";
   }
 
   return "Generate the requested location as one coherent photo around the uploaded vehicle. Do not crop, paste, reuse, or borrow literal pieces of any reference image. Preserve broad place cues like horizon height, waterfront feel, skyline distance, shoreline character, reflective ground behavior, sparse vegetation, cloud distribution, and overall openness of the location, but do not over-emphasize any single background object such as one palm tree, shrub, or skyline fragment.";
@@ -309,8 +270,7 @@ function buildLocationGuidanceInstruction(
 
 function buildEnhanceModelInput(
   falImageUrl: string,
-  prompt: string,
-  referenceImageUrls: string[] = []
+  prompt: string
 ) {
   if (MODEL === "fal-ai/flux-2-pro/edit") {
     return {
@@ -322,7 +282,7 @@ function buildEnhanceModelInput(
   }
 
   return {
-    image_urls: [falImageUrl, ...referenceImageUrls],
+    image_urls: [falImageUrl],
     prompt,
     resolution: PREVIEW_RESOLUTION,
     aspect_ratio: "3:2" as const,
@@ -342,12 +302,6 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const policy = getTeslaEditPolicy(mergedAnalysis);
   const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
-  const useDirectLocationReference =
-    Boolean(catalogEntry?.previewImage) && shouldUseDirectLocationReference(mergedAnalysis);
-  const referenceImageUrls =
-    catalogEntry?.previewImage && useDirectLocationReference
-      ? [resolveReferenceImageUrl(catalogEntry.previewImage)]
-      : [];
 
   const falImageUrl = await resolveFalImageUrl(params.imageUrl);
   const paintReferenceHex =
@@ -362,15 +316,15 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       retryMode: params.retryMode ?? false,
       retryInstructions: params.retryInstructions ?? [],
     }),
-    catalogEntry?.previewImage
-      ? buildLocationGuidanceInstruction(mergedAnalysis, useDirectLocationReference)
+    catalogEntry?.editorialContext
+      ? buildLocationGuidanceInstruction(mergedAnalysis, policy.fragileVehicleMode)
       : "",
   ]
     .filter(Boolean)
     .join(" ");
   const job = await withTimeout(
     fal.queue.submit(MODEL, {
-      input: buildEnhanceModelInput(falImageUrl, prompt, referenceImageUrls),
+      input: buildEnhanceModelInput(falImageUrl, prompt),
     }),
     PROVIDER_SUBMIT_TIMEOUT_MS,
     "Provider submit timed out"
