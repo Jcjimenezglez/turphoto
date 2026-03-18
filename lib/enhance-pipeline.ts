@@ -269,9 +269,9 @@ function buildLocationGuidanceInstruction(
 }
 
 function buildSoftLocationReferenceInstruction(
-  strength: "soft" | "medium" | "medium_high" = "soft"
+  strength: "soft" | "medium" | "medium-high" = "soft"
 ) {
-  if (strength === "medium_high") {
+  if (strength === "medium-high") {
     return "Use any additional location image as a medium-high strength background guide. Match place cues like horizon height, shoreline character, water-versus-pavement balance, skyline distance, sky openness, reflective ground, and vegetation density quite closely, but do not copy exact framing or object placement. Never let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.";
   }
   if (strength === "medium") {
