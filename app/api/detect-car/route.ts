@@ -17,7 +17,10 @@ import {
 import { configureFalServer } from "@/lib/fal-server";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
-const VISION_MODEL = process.env.ANALYSIS_VISION_MODEL?.trim() || "google/gemini-2.5-flash-lite";
+// Default: Gemini 3.1 Flash Lite (preview) — better vision ID than 2.5 Flash Lite; cheaper than 3.1 Pro.
+// Override with ANALYSIS_VISION_MODEL (e.g. google/gemini-2.5-flash for max quality/cost balance).
+const VISION_MODEL =
+  process.env.ANALYSIS_VISION_MODEL?.trim() || "google/gemini-3.1-flash-lite-preview";
 const TESLA_TRIM_LOCK_CONFIDENCE = 0.74;
 const TESLA_TRIM_SUGGESTION_CONFIDENCE = 0.55;
 
