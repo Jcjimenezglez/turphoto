@@ -518,7 +518,7 @@ function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requir
   if (
     resolvedTrimLabel &&
     analysis?.resolvedIdentity?.trimCandidates.length === 1 &&
-    (analysis.resolvedIdentity.trimConfidence >= 0.84 || retryMode)
+    (analysis.resolvedIdentity.trimConfidence >= 0.74 || retryMode)
   ) {
     instruction += ` Tesla trim-specific risk: ${resolvedTrimLabel} must stay exact. Use any official trim reference only as a guardrail for visible trim language, never as permission to replace the uploaded car with a cleaner stock version.`;
   }
@@ -577,7 +577,7 @@ function buildExpertPartLockInstruction(analysis?: PhotoAnalysis | null) {
   if (
     resolvedTrimLabel &&
     resolved?.trimCandidates.length === 1 &&
-    resolved.trimConfidence >= 0.8
+    resolved.trimConfidence >= 0.74
   ) {
     locks.push(`Tesla trim lock: keep the detected ${resolvedTrimLabel} identity exactly as uploaded.`);
     const trimPromptLock = getTeslaTrimPromptLock(resolved.trimCandidates[0]);

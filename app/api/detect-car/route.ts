@@ -3,10 +3,12 @@ import { fal } from "@fal-ai/client";
 import {
   normalizePhotoAnalysis,
   type PhotoAnalysis,
+  type IdentityCandidate,
   type ResolvedIdentity,
 } from "@/lib/photo-analysis";
 import { scoreTeslaIdentityFromObservedFacts } from "@/lib/tesla-cue-library";
-import { imageUrlToJpegDataUrl } from "@/lib/vision-utils";
+import { getTeslaTrimEntriesForGeneration } from "@/lib/tesla-model-reference-library";
+import { getTeslaTrimReferenceDataUrls, imageUrlToJpegDataUrl } from "@/lib/vision-utils";
 import { configureFalServer } from "@/lib/fal-server";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
@@ -66,6 +68,117 @@ function extractJson(output: string) {
       customFeatures: [],
     } as const;
   }
+}
+
+function applyTrimRefinement(options: {
+  resolvedIdentity: ResolvedIdentity | null | undefined;
+  identityHypotheses: IdentityCandidate[];
+  trimId: string;
+  trimConfidence: number;
+  why?: string[];
+}) {
+  const resolvedIdentity = options.resolvedIdentity
+    ? {
+        ...options.resolvedIdentity,
+        trimCandidates: [options.trimId],
+        trimConfidence: Math.max(options.resolvedIdentity.trimConfidence ?? 0, options.trimConfidence),
+        why: Array.from(new Set([...(options.resolvedIdentity.why ?? []), ...(options.why ?? [])])).slice(0, 8),
+      }
+    : null;
+
+  const identityHypotheses = options.identityHypotheses.map((candidate, index) => {
+    if (
+      index === 0 &&
+      candidate.modelFamily === resolvedIdentity?.modelFamily &&
+      candidate.generationCode === resolvedIdentity?.generationCode
+    ) {
+      return {
+        ...candidate,
+        trim: options.trimId,
+        score: Math.min(0.995, Math.max(candidate.score, options.trimConfidence)),
+        positiveEvidence: Array.from(new Set([...(candidate.positiveEvidence ?? []), ...(options.why ?? [])])).slice(
+          0,
+          10
+        ),
+      };
+    }
+    return candidate;
+  });
+
+  return { resolvedIdentity, identityHypotheses };
+}
+
+async function refineTeslaTrimWithOfficialReferences(options: {
+  imageDataUrl: string;
+  analysis: PhotoAnalysis;
+  resolvedIdentity: ResolvedIdentity | null | undefined;
+  identityHypotheses: IdentityCandidate[];
+}) {
+  const resolvedIdentity = options.resolvedIdentity;
+  if (!resolvedIdentity?.modelFamily || !resolvedIdentity.generationCode) {
+    return {
+      resolvedIdentity: options.resolvedIdentity ?? null,
+      identityHypotheses: options.identityHypotheses,
+    };
+  }
+
+  const trimEntries = getTeslaTrimEntriesForGeneration({
+    modelFamily: resolvedIdentity.modelFamily,
+    generationCode: resolvedIdentity.generationCode,
+  });
+  if (trimEntries.length <= 1) {
+    return {
+      resolvedIdentity: options.resolvedIdentity ?? null,
+      identityHypotheses: options.identityHypotheses,
+    };
+  }
+
+  const trimReferenceSets = await Promise.all(
+    trimEntries.map(async (entry) => ({
+      trimId: entry.trimId,
+      displayLabel: entry.displayLabel,
+      refs: await getTeslaTrimReferenceDataUrls(entry.trimId, { limit: 1 }),
+    }))
+  );
+  const usable = trimReferenceSets.filter((entry) => entry.refs.length > 0);
+  if (usable.length <= 1) {
+    return {
+      resolvedIdentity: options.resolvedIdentity ?? null,
+      identityHypotheses: options.identityHypotheses,
+    };
+  }
+
+  const referenceList = usable.map((entry, index) => `Image ${index + 2}: official Tesla ${entry.displayLabel} reference.`);
+  const result = await fal.subscribe("openrouter/router/vision", {
+    input: {
+      image_urls: [options.imageDataUrl, ...usable.map((entry) => entry.refs[0]!)],
+      prompt: `Compare these images and return JSON only with keys bestTrim, confidence, why. Image 1 is the user upload. ${referenceList.join(" ")} Focus on trim-specific design cues only: wheel design, bumper/fascia details, stance cues, visible trim hardware, and model-specific exterior packages. Ignore paint color, background, lighting, and minor reflection differences. Allowed bestTrim values: ${usable.map((entry) => `"${entry.trimId}"`).join(", ")}, or null if the trim is not visually provable. Confidence must be 0-1. why must be a short string array.`,
+      system_prompt:
+        "You are a strict automotive trim-comparison assistant. Do not guess a trim from brand familiarity. Only choose a trim when the upload visually matches the official reference better than the alternatives. If the upload is ambiguous, return bestTrim null with low confidence.",
+      model: VISION_MODEL,
+      temperature: 0,
+      max_tokens: 220,
+    },
+  });
+
+  const output = (result.data as { output?: string })?.output ?? "{}";
+  const parsed = extractJson(output) as { bestTrim?: string | null; confidence?: number | null; why?: string[] };
+  const bestTrim = typeof parsed.bestTrim === "string" ? parsed.bestTrim : null;
+  const confidence = typeof parsed.confidence === "number" ? parsed.confidence : 0;
+  if (!bestTrim || confidence < 0.74 || !usable.some((entry) => entry.trimId === bestTrim)) {
+    return {
+      resolvedIdentity: options.resolvedIdentity ?? null,
+      identityHypotheses: options.identityHypotheses,
+    };
+  }
+
+  return applyTrimRefinement({
+    resolvedIdentity: options.resolvedIdentity,
+    identityHypotheses: options.identityHypotheses,
+    trimId: bestTrim,
+    trimConfidence: confidence,
+    why: Array.isArray(parsed.why) ? parsed.why.slice(0, 4) : ["official_trim_reference_match"],
+  });
 }
 
 async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
@@ -154,7 +267,7 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
     });
   }
 
-  return normalizePhotoAnalysis({
+  const baseTeslaAnalysis = normalizePhotoAnalysis({
     ...parsedRecord,
     ...normalized,
     make: scored.resolvedIdentity?.brand ?? normalized.make,
@@ -180,6 +293,26 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
     ],
     resolvedIdentity: scored.resolvedIdentity ?? fallbackResolvedIdentity,
   });
+
+  if (baseTeslaAnalysis.brandFamily !== "tesla") {
+    return baseTeslaAnalysis;
+  }
+
+  try {
+    const refined = await refineTeslaTrimWithOfficialReferences({
+      imageDataUrl,
+      analysis: baseTeslaAnalysis,
+      resolvedIdentity: baseTeslaAnalysis.resolvedIdentity,
+      identityHypotheses: baseTeslaAnalysis.identityHypotheses,
+    });
+    return normalizePhotoAnalysis({
+      ...baseTeslaAnalysis,
+      identityHypotheses: refined.identityHypotheses,
+      resolvedIdentity: refined.resolvedIdentity,
+    });
+  } catch {
+    return baseTeslaAnalysis;
+  }
 }
 
 function buildHintResolvedIdentity(analysis: PhotoAnalysis): ResolvedIdentity | null {

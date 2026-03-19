@@ -1293,8 +1293,7 @@ function sanitizeMaterialProfile(
 
 function shouldUseResolvedTeslaTrimLabel(resolvedIdentity: ResolvedIdentity | null | undefined) {
   if (!resolvedIdentity || resolvedIdentity.trimCandidates.length !== 1) return false;
-  if (resolvedIdentity.needsUserConfirmation) return false;
-  if (resolvedIdentity.trimConfidence < 0.8) return false;
+  if (resolvedIdentity.trimConfidence < 0.74) return false;
   return Boolean(formatTeslaTrimDisplayLabel(resolvedIdentity.trimCandidates[0]));
 }
 

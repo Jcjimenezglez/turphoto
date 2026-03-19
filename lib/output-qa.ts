@@ -260,7 +260,7 @@ function buildTeslaTrimQaPrompt(analysis?: PhotoAnalysis | null) {
   const trimId = analysis?.resolvedIdentity?.trimCandidates[0] ?? null;
   const trimLabel = formatTeslaTrimDisplayLabel(trimId);
   if (!trimLabel || analysis?.resolvedIdentity?.trimCandidates.length !== 1) return "";
-  if ((analysis?.resolvedIdentity?.trimConfidence ?? 0) < 0.8) return "";
+  if ((analysis?.resolvedIdentity?.trimConfidence ?? 0) < 0.74) return "";
   const trimGuidance = getTeslaTrimQaGuidance(trimId);
   return ` This Tesla trim is locked to ${trimLabel}. Be strict about preserving the uploaded trim-specific exterior language. Reject edits that remove clearly visible ${trimLabel} cues or invent higher/lower trim hardware that was not present in the upload. Use artifact flags tesla_trim_drift, plaid_trim_drift, performance_trim_drift, or cyberbeast_trim_drift when relevant.${trimGuidance ? ` ${trimGuidance}` : ""}`;
 }
