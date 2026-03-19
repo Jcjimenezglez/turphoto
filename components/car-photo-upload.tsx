@@ -103,6 +103,7 @@ import { getTuroExportShotName } from "@/lib/turo-shots";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
 import { getTeslaEditPolicy, type EditPolicy } from "@/lib/brand-policies";
 import type { OutputQualityAssessment } from "@/lib/output-qa";
+import { buildSessionReferenceContext } from "@/lib/session-360-references";
 import { useAddPhotos } from "@/contexts/add-photos-context";
 import { useToolHeader } from "@/contexts/tool-header-context";
 import { cn } from "@/lib/utils";
@@ -2083,6 +2084,32 @@ export function CarPhotoUpload({
   const resolvedSessionBackground = background;
   const resolvedSessionLighting = lighting;
 
+  const buildSceneAnchorPayload = useCallback(
+    (photo: UploadedPhoto) => {
+      const sessionReferenceContext = buildSessionReferenceContext({
+        currentPhotoUrl: photo.url,
+        currentShotId: photo.shotId,
+        currentAnalysis: resolvePhotoAnalysis(photo),
+        photos: photosRef.current.map((item) => ({
+          url: item.url,
+          enhanced: item.enhanced,
+          shotId: item.shotId,
+          analysis: resolvePhotoAnalysis(item),
+          betterThanInput: item.betterThanInput,
+          error: item.error ?? null,
+        })),
+      });
+
+      if (!sceneAnchorRef.current && !sessionReferenceContext) return null;
+
+      return {
+        ...(sceneAnchorRef.current ?? {}),
+        sessionReferenceContext,
+      };
+    },
+    [resolvePhotoAnalysis]
+  );
+
   // Show results as soon as the first image is ready.
   useEffect(() => {
     if (view === "loading" && hasAnyEnhanced) {
@@ -2115,7 +2142,7 @@ export function CarPhotoUpload({
           lighting: resolvedLighting,
           analysis: resolvedAnalysis,
           canonicalAnalysis: canonicalBatchAnalysis,
-          sceneAnchor: sceneAnchorRef.current,
+          sceneAnchor: buildSceneAnchorPayload(photo),
           inputMeta: {
             width: photo.width,
             height: photo.height,
@@ -2136,7 +2163,13 @@ export function CarPhotoUpload({
       if (!data.requestId) throw new Error("The edit was queued without a request ID.");
       return data;
     },
-    [canonicalBatchAnalysis, resolveBackgroundForPhoto, resolveLightingForPhoto, resolvePhotoAnalysis]
+    [
+      buildSceneAnchorPayload,
+      canonicalBatchAnalysis,
+      resolveBackgroundForPhoto,
+      resolveLightingForPhoto,
+      resolvePhotoAnalysis,
+    ]
   );
 
   const pollEnhanceJob = useCallback(async (requestId: string) => {
@@ -2216,7 +2249,7 @@ export function CarPhotoUpload({
             lighting: resolveLightingForPhoto(photo, resolvedAnalysis),
             analysis: resolvedAnalysis,
             canonicalAnalysis: canonicalBatchAnalysis,
-            sceneAnchor: sceneAnchorRef.current,
+            sceneAnchor: buildSceneAnchorPayload(photo),
             inputMeta: {
               width: photo.width,
               height: photo.height,
@@ -2255,6 +2288,7 @@ export function CarPhotoUpload({
       await syncServerPhotoJobs();
     },
     [
+      buildSceneAnchorPayload,
       canonicalBatchAnalysis,
       ensureActivePhotoSetId,
       resolveBackgroundForPhoto,
@@ -2277,7 +2311,7 @@ export function CarPhotoUpload({
           enhancedUrl,
           analysis: resolvedAnalysis,
           canonicalAnalysis: canonicalBatchAnalysis,
-          sceneAnchor: sceneAnchorRef.current,
+          sceneAnchor: buildSceneAnchorPayload(photo),
           background: resolvedBackground,
           lighting: resolvedLighting,
           inputMeta: {
@@ -2306,7 +2340,13 @@ export function CarPhotoUpload({
       }
       return data;
     },
-    [canonicalBatchAnalysis, resolveBackgroundForPhoto, resolveLightingForPhoto, resolvePhotoAnalysis]
+    [
+      buildSceneAnchorPayload,
+      canonicalBatchAnalysis,
+      resolveBackgroundForPhoto,
+      resolveLightingForPhoto,
+      resolvePhotoAnalysis,
+    ]
   );
 
   const handleDrop = useCallback(

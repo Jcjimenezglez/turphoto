@@ -29,6 +29,7 @@ import { configureFalServer } from "@/lib/fal-server";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
 import { getTeslaTrimReferenceDataUrls, sampleVehicleBodyColorHex } from "@/lib/vision-utils";
 import { LOCATION_CATALOG_BY_ID, type LocationSceneFingerprint } from "@/lib/location-catalog";
+import { getSessionReferenceContextFromSceneAnchor } from "@/lib/session-360-references";
 
 export type EnhanceModelId = "fal-ai/nano-banana-2/edit" | "fal-ai/flux-2-pro/edit";
 
@@ -379,6 +380,15 @@ function buildEnhanceModelInput(
   };
 }
 
+function getSessionIdentityReferenceUrls(sceneAnchor: unknown) {
+  const sessionReferenceContext = getSessionReferenceContextFromSceneAnchor(sceneAnchor);
+  if (!sessionReferenceContext) return [];
+  return sessionReferenceContext.selectedReferences
+    .map((reference) => reference.referenceUrl)
+    .filter((value, index, array) => Boolean(value) && array.indexOf(value) === index)
+    .slice(0, 3);
+}
+
 export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   configureFalServer();
   const parsedAnalysis = params.analysis ? normalizePhotoAnalysis(params.analysis) : null;
@@ -397,10 +407,11 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     analysis: mergedAnalysis,
     fragileVehicleMode: policy.fragileVehicleMode,
   });
-  const referenceImageUrls =
+  const locationReferenceImageUrls =
     useSoftBackgroundReference && catalogEntry?.softReferenceImage
       ? [resolveReferenceImageUrl(catalogEntry.softReferenceImage)]
       : [];
+  const sessionIdentityReferenceUrls = getSessionIdentityReferenceUrls(params.sceneAnchor);
   const teslaTrimReferenceUrls = shouldUseTeslaTrimReference({
     analysis: mergedAnalysis,
     fragileVehicleMode: policy.fragileVehicleMode,
@@ -422,6 +433,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       lighting: editLighting,
       analysis: enrichedAnalysis,
       sceneAnchor: parsedSceneAnchor,
+      sessionReferenceContext: getSessionReferenceContextFromSceneAnchor(params.sceneAnchor),
       paintReferenceHex,
       retryMode: params.retryMode ?? false,
       retryInstructions: params.retryInstructions ?? [],
@@ -438,7 +450,11 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     .join(" ");
   const job = await withTimeout(
     fal.queue.submit(MODEL, {
-      input: buildEnhanceModelInput(falImageUrl, prompt, [...referenceImageUrls, ...teslaTrimReferenceUrls]),
+      input: buildEnhanceModelInput(falImageUrl, prompt, [
+        ...sessionIdentityReferenceUrls,
+        ...teslaTrimReferenceUrls,
+        ...locationReferenceImageUrls,
+      ]),
     }),
     PROVIDER_SUBMIT_TIMEOUT_MS,
     "Provider submit timed out"
@@ -571,7 +587,6 @@ export async function validateEnhancedPhoto(params: {
   const paintReferenceHex =
     mergedAnalysis?.photoType === "exterior" ? await sampleVehicleBodyColorHex(params.originalUrl) : null;
   const enrichedAnalysis = withPaintReferenceHex(mergedAnalysis, paintReferenceHex);
-  const parsedSceneAnchor = normalizeSceneAnchor(params.sceneAnchor);
   const policy = getTeslaEditPolicy(enrichedAnalysis);
   const inputQuality = deriveInputQualityAssessment(enrichedAnalysis, params.inputMeta);
   const normalizedLighting = normalizeLightingPresetId(params.lighting ?? "sunset");
@@ -582,7 +597,7 @@ export async function validateEnhancedPhoto(params: {
     canonicalAnalysis: null,
     background: policy.allowBackgroundSwap ? params.background ?? "miami_beach" : "none",
     lighting: normalizedLighting,
-    sceneAnchor: parsedSceneAnchor,
+    sceneAnchor: params.sceneAnchor,
   });
   const outputQuality = deriveOutputQualityAssessment({
     qa,

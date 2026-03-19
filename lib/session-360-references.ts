@@ -1,0 +1,294 @@
+import type { PhotoAnalysis } from "@/lib/photo-analysis";
+
+export type SessionReferenceSlot =
+  | "front_3_4"
+  | "rear_3_4"
+  | "front"
+  | "driverside"
+  | "rear"
+  | "passengerside"
+  | "fromfrontdoor"
+  | "frontseats"
+  | "dashboardbackseat"
+  | "dashboardcloseup"
+  | "backseats"
+  | "trunk"
+  | "other_exterior"
+  | "other_interior";
+
+export type SessionIdentityReference = {
+  photoUrl: string;
+  referenceUrl: string;
+  shotId: string | null;
+  slot: SessionReferenceSlot;
+  label: string;
+  source: "enhanced" | "original";
+};
+
+export type SessionReferenceContext = {
+  currentPhotoUrl: string | null;
+  currentShotId: string | null;
+  selectedReferences: SessionIdentityReference[];
+};
+
+type SessionPhotoLike = {
+  url: string;
+  enhanced?: string | null;
+  shotId?: string | null;
+  analysis?: PhotoAnalysis | null;
+  betterThanInput?: boolean | null;
+  error?: string | null;
+};
+
+function normalizeShotKey(value: string | null | undefined) {
+  const normalized = value?.trim().toLowerCase();
+  if (!normalized) return null;
+  return normalized.replace(/[\s-]+/g, "_");
+}
+
+function inferSlotFromAnalysis(analysis?: PhotoAnalysis | null): SessionReferenceSlot | null {
+  if (!analysis) return null;
+  switch (analysis.shotType) {
+    case "front_3_4":
+      return "front_3_4";
+    case "rear_3_4":
+      return "rear_3_4";
+    case "front":
+      return "front";
+    case "rear":
+      return "rear";
+    case "driver_side":
+      return "driverside";
+    case "passenger_side":
+      return "passengerside";
+    case "view_from_front_door":
+      return "fromfrontdoor";
+    case "front_seats":
+      return "frontseats";
+    case "dashboard_mid_backseat":
+      return "dashboardbackseat";
+    case "dashboard_closeup":
+      return "dashboardcloseup";
+    case "back_seats_from_front_side":
+      return "backseats";
+    case "trunk":
+      return "trunk";
+    default:
+      break;
+  }
+
+  if (analysis.photoType === "exterior") return "other_exterior";
+  if (analysis.photoType === "interior" || analysis.photoType === "dashboard" || analysis.photoType === "seats") {
+    return "other_interior";
+  }
+  if (analysis.photoType === "trunk") return "trunk";
+  return null;
+}
+
+export function getSessionReferenceSlot(input: {
+  shotId?: string | null;
+  analysis?: PhotoAnalysis | null;
+}): SessionReferenceSlot | null {
+  const shotKey = normalizeShotKey(input.shotId);
+  switch (shotKey) {
+    case "front_3_4":
+      return "front_3_4";
+    case "rear_3_4":
+      return "rear_3_4";
+    case "front":
+      return "front";
+    case "driverside":
+      return "driverside";
+    case "rear":
+      return "rear";
+    case "passengerside":
+      return "passengerside";
+    case "fromfrontdoor":
+      return "fromfrontdoor";
+    case "frontseats":
+      return "frontseats";
+    case "dashboardbackseat":
+      return "dashboardbackseat";
+    case "dashboardcloseup":
+      return "dashboardcloseup";
+    case "backseats":
+      return "backseats";
+    case "trunk":
+      return "trunk";
+    default:
+      return inferSlotFromAnalysis(input.analysis);
+  }
+}
+
+function getPreferredSlotsForTarget(slot: SessionReferenceSlot | null): SessionReferenceSlot[] {
+  switch (slot) {
+    case "driverside":
+    case "passengerside":
+      return [slot, "front_3_4", "front", "rear_3_4"];
+    case "front":
+      return ["front", "front_3_4", "driverside", "passengerside"];
+    case "rear":
+      return ["rear", "rear_3_4", "driverside", "passengerside"];
+    case "front_3_4":
+      return ["front_3_4", "front", "driverside", "passengerside"];
+    case "rear_3_4":
+      return ["rear_3_4", "rear", "driverside", "passengerside"];
+    case "fromfrontdoor":
+      return ["fromfrontdoor", "frontseats", "dashboardbackseat"];
+    case "frontseats":
+      return ["frontseats", "dashboardbackseat", "fromfrontdoor"];
+    case "dashboardbackseat":
+      return ["dashboardbackseat", "frontseats", "dashboardcloseup"];
+    case "dashboardcloseup":
+      return ["dashboardcloseup", "dashboardbackseat", "frontseats"];
+    case "backseats":
+      return ["backseats", "dashboardbackseat", "frontseats"];
+    case "trunk":
+      return ["trunk", "rear_3_4", "rear"];
+    case "other_exterior":
+      return ["front_3_4", "front", "driverside", "passengerside", "rear_3_4"];
+    case "other_interior":
+      return ["fromfrontdoor", "frontseats", "dashboardbackseat", "dashboardcloseup", "backseats"];
+    default:
+      return ["front_3_4", "front", "driverside"];
+  }
+}
+
+function getReferenceLabel(slot: SessionReferenceSlot) {
+  switch (slot) {
+    case "front_3_4":
+      return "Front 3/4 angle";
+    case "rear_3_4":
+      return "Rear 3/4 angle";
+    case "front":
+      return "Front";
+    case "driverside":
+      return "Driver's side";
+    case "rear":
+      return "Rear";
+    case "passengerside":
+      return "Passenger's side";
+    case "fromfrontdoor":
+      return "View from front door";
+    case "frontseats":
+      return "Front seats";
+    case "dashboardbackseat":
+      return "Dashboard from mid-backseat";
+    case "dashboardcloseup":
+      return "Dashboard close-up";
+    case "backseats":
+      return "Back seats from front side";
+    case "trunk":
+      return "Trunk";
+    case "other_exterior":
+      return "Exterior reference";
+    case "other_interior":
+      return "Interior reference";
+  }
+}
+
+function chooseReferenceUrl(photo: SessionPhotoLike) {
+  if (photo.enhanced && !photo.error && photo.betterThanInput !== false) {
+    return { url: photo.enhanced, source: "enhanced" as const };
+  }
+  return { url: photo.url, source: "original" as const };
+}
+
+export function buildSessionReferenceContext(options: {
+  currentPhotoUrl: string;
+  currentShotId?: string | null;
+  currentAnalysis?: PhotoAnalysis | null;
+  photos: SessionPhotoLike[];
+  limit?: number;
+}): SessionReferenceContext | null {
+  const currentSlot = getSessionReferenceSlot({
+    shotId: options.currentShotId,
+    analysis: options.currentAnalysis,
+  });
+  const preferredSlots = getPreferredSlotsForTarget(currentSlot);
+  const candidates = options.photos
+    .filter((photo) => photo.url !== options.currentPhotoUrl)
+    .map((photo) => {
+      const slot = getSessionReferenceSlot({ shotId: photo.shotId, analysis: photo.analysis });
+      if (!slot) return null;
+      const selected = chooseReferenceUrl(photo);
+      return {
+        photoUrl: photo.url,
+        referenceUrl: selected.url,
+        shotId: photo.shotId ?? null,
+        slot,
+        label: getReferenceLabel(slot),
+        source: selected.source,
+      } satisfies SessionIdentityReference;
+    })
+    .filter((value): value is SessionIdentityReference => Boolean(value))
+    .sort((a, b) => {
+      const aIndex = preferredSlots.indexOf(a.slot);
+      const bIndex = preferredSlots.indexOf(b.slot);
+      const aRank = aIndex === -1 ? 999 : aIndex;
+      const bRank = bIndex === -1 ? 999 : bIndex;
+      return aRank - bRank;
+    });
+
+  const selectedReferences: SessionIdentityReference[] = [];
+  const seenSlots = new Set<SessionReferenceSlot>();
+  const seenUrls = new Set<string>();
+  for (const candidate of candidates) {
+    if (seenSlots.has(candidate.slot)) continue;
+    if (seenUrls.has(candidate.referenceUrl)) continue;
+    seenSlots.add(candidate.slot);
+    seenUrls.add(candidate.referenceUrl);
+    selectedReferences.push(candidate);
+    if (selectedReferences.length >= (options.limit ?? 3)) break;
+  }
+
+  return selectedReferences.length
+    ? {
+        currentPhotoUrl: options.currentPhotoUrl,
+        currentShotId: options.currentShotId ?? null,
+        selectedReferences,
+      }
+    : null;
+}
+
+export function normalizeSessionReferenceContext(value: unknown): SessionReferenceContext | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  const selectedReferences = Array.isArray(record.selectedReferences)
+    ? record.selectedReferences
+        .map((item) => {
+          if (!item || typeof item !== "object") return null;
+          const entry = item as Record<string, unknown>;
+          const slot = normalizeShotKey(String(entry.slot ?? ""));
+          if (!slot) return null;
+          const referenceUrl = typeof entry.referenceUrl === "string" ? entry.referenceUrl : null;
+          const photoUrl = typeof entry.photoUrl === "string" ? entry.photoUrl : null;
+          if (!referenceUrl || !photoUrl) return null;
+          return {
+            photoUrl,
+            referenceUrl,
+            shotId: typeof entry.shotId === "string" ? entry.shotId : null,
+            slot: slot as SessionReferenceSlot,
+            label: typeof entry.label === "string" ? entry.label : getReferenceLabel(slot as SessionReferenceSlot),
+            source: entry.source === "enhanced" ? "enhanced" : "original",
+          } satisfies SessionIdentityReference;
+        })
+        .filter((item): item is SessionIdentityReference => Boolean(item))
+    : [];
+
+  return selectedReferences.length
+    ? {
+        currentPhotoUrl: typeof record.currentPhotoUrl === "string" ? record.currentPhotoUrl : null,
+        currentShotId: typeof record.currentShotId === "string" ? record.currentShotId : null,
+        selectedReferences,
+      }
+    : null;
+}
+
+export function getSessionReferenceContextFromSceneAnchor(value: unknown) {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  return normalizeSessionReferenceContext(
+    record.sessionReferenceContext ?? record.session_reference_context
+  );
+}

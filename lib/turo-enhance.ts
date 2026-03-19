@@ -20,6 +20,7 @@ import {
   type PhotoAnalysis,
   type SceneAnchor,
 } from "@/lib/photo-analysis";
+import { type SessionReferenceContext } from "@/lib/session-360-references";
 
 function hashString(value: string) {
   let hash = 0;
@@ -787,12 +788,36 @@ function buildSceneAnchorInstruction(sceneAnchor?: SceneAnchor | null, analysis?
   return ` Match the established session scene from the first approved exterior result as closely as possible. Keep the same location identity as that anchor: same skyline side and building massing, same water-versus-pavement relationship, same foliage type and density, same horizon height, same road or curb character, and the same overall scene placement. Reuse the same requested background preset (${sceneAnchor.background}) and the same lighting preset (${sceneAnchor.lighting}) as the anchor ${anchorShot}.${anchorCar ? ` The anchor scene was established around the same ${anchorCar}.` : ""} Match the anchor's warmth versus coolness, time-of-day color temperature, shadow softness, and highlight behavior. Do not reinterpret this session into a warmer, cooler, or different location variant. Keep the scene consistent while preserving this upload's own camera angle, crop, and vehicle position.`;
 }
 
+function buildSessionReferenceInstruction(
+  sessionReferenceContext?: SessionReferenceContext | null,
+  analysis?: PhotoAnalysis | null
+) {
+  const references = sessionReferenceContext?.selectedReferences ?? [];
+  if (!references.length) return "";
+
+  const summary = references
+    .map((reference, index) => `Ref ${index + 1}: ${reference.label.toLowerCase()} (${reference.source}).`)
+    .join(" ");
+
+  const shotSpecificInstruction =
+    analysis?.shotType === "driver_side" || analysis?.shotType === "passenger_side"
+      ? " For this side-view shot, use those same-session references to preserve the side-visible front-corner identity: front light signature, any continuous upper light bar or brow, lower main lamp placement, fascia-to-hood intersection, and front fender surfacing. Do not hallucinate legacy upper lamp pods or regress the visible front corner into an older fascia."
+      : analysis?.photoType === "dashboard" || analysis?.photoType === "interior" || analysis?.photoType === "seats"
+        ? " For this cabin shot, use those same-session references to preserve the exact dashboard layout, front-seat shape, door-panel design, console structure, trim breakup, and cabin camera position. The references are identity anchors only, not a new composition to copy."
+        : analysis?.photoType === "trunk"
+          ? " For this trunk shot, preserve the exact cargo opening, hatch geometry, rear lamp relationship, and rear opening proportions from the same-session references."
+          : " Use those same-session references to preserve the same exact vehicle identity, including body surfacing, fascia geometry, lamp signatures, greenhouse, wheels, trim, and cabin layout when visible.";
+
+  return ` Attached same-session images show the same exact car from other angles in this upload set. Treat them as identity anchors, not composition templates or alternate backgrounds. Preserve the uploaded photo's own crop, pose, and camera angle while borrowing only identity truth from the session references. ${summary}${shotSpecificInstruction}`;
+}
+
 export function buildEnhancePrompt(options: {
   background: string;
   lighting?: string;
   style?: string;
   analysis?: PhotoAnalysis | null;
   sceneAnchor?: SceneAnchor | null;
+  sessionReferenceContext?: SessionReferenceContext | null;
   paintReferenceHex?: string | null;
   retryMode?: boolean;
   retryInstructions?: string[];
@@ -823,6 +848,10 @@ export function buildEnhancePrompt(options: {
   const generationContractInstruction = buildGenerationContractInstruction(options.analysis);
   const compositionPriorityInstruction = buildCompositionPriorityInstruction(options.analysis);
   const sceneAnchorInstruction = buildSceneAnchorInstruction(options.sceneAnchor, options.analysis);
+  const sessionReferenceInstruction = buildSessionReferenceInstruction(
+    options.sessionReferenceContext,
+    options.analysis
+  );
   const photoTypeInstruction =
     options.analysis?.photoType && options.analysis.photoType !== "unknown"
       ? ` The uploaded image is a ${options.analysis.photoType} photo from a ${options.analysis.viewAngle.replaceAll("_", " ")} view.`
@@ -841,5 +870,5 @@ export function buildEnhancePrompt(options: {
       ? ` Retry fixes: ${options.retryInstructions.map((item) => `${item}`).join(" ")}`
       : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${compositionPriorityInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
+  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${compositionPriorityInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
 }
