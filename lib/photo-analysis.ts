@@ -939,11 +939,13 @@ export function inferTeslaGenerationFromYear(
 export function buildUserConfirmedResolvedIdentity(options: {
   make: string | null;
   model: VehicleModel;
+  rawModel?: string | null;
   yearGuess?: number | null;
   fallbackResolvedIdentity?: ResolvedIdentity | null;
 }) {
   const make = normalizeText(options.make);
   const model = normalizeTeslaModel(options.model);
+  const manualTrim = normalizeTeslaTrimId(options.rawModel ?? options.model);
   const yearGuess = options.yearGuess ?? null;
   const fallback = options.fallbackResolvedIdentity ?? null;
 
@@ -962,8 +964,8 @@ export function buildUserConfirmedResolvedIdentity(options: {
     generationCode,
     exactYear: yearGuess,
     yearRange,
-    trimCandidates: fallback?.trimCandidates ?? [],
-    trimConfidence: fallback?.trimConfidence ?? 0,
+    trimCandidates: manualTrim ? [manualTrim] : fallback?.trimCandidates ?? [],
+    trimConfidence: manualTrim ? 1 : fallback?.trimConfidence ?? 0,
     identityConfidence: 1,
     exactYearConfidence: yearGuess ? 1 : 0,
     needsUserConfirmation: false,
@@ -1038,6 +1040,7 @@ export function applyUserConfirmedIdentityToAnalysis(
   const resolvedIdentity = buildUserConfirmedResolvedIdentity({
     make,
     model,
+    rawModel: typeof manualIdentity.model === "string" ? manualIdentity.model : null,
     yearGuess,
     fallbackResolvedIdentity: analysis.resolvedIdentity,
   });
@@ -1302,6 +1305,11 @@ export function getPreferredTeslaModelLabel(options: {
   modelLabel?: string | null;
   resolvedIdentity?: ResolvedIdentity | null;
 }) {
+  const rawTrimId =
+    typeof options.model === "string" ? normalizeTeslaTrimId(options.model) : null;
+  if (rawTrimId) {
+    return formatTeslaTrimDisplayLabel(rawTrimId) ?? normalizeText(options.modelLabel);
+  }
   const model =
     typeof options.model === "string" ? normalizeTeslaModel(options.model) : (options.model ?? "unknown");
   if (shouldUseResolvedTeslaTrimLabel(options.resolvedIdentity)) {

@@ -593,7 +593,7 @@ function parseManualYear(value: string) {
 
 function formatManualModelInput(model: string | null | undefined) {
   if (!model) return "";
-  return getPreferredTeslaModelLabel({ model: normalizeTeslaModel(model) }) ?? model;
+  return getPreferredTeslaModelLabel({ model }) ?? model;
 }
 
 function getManualColorLabel(analysis?: PhotoAnalysis | null) {
@@ -1285,6 +1285,11 @@ export function CarPhotoUpload({
           (!isUnknownMake(analysis?.make) ? String(analysis?.make).trim() : ""),
         model:
           formatManualModelInput(existingManual?.model) ||
+          getPreferredTeslaModelLabel({
+            model: !isUnknownModel(analysis?.model) ? analysis!.model : "unknown",
+            modelLabel: analysis?.modelLabel,
+            resolvedIdentity: analysis?.resolvedIdentity,
+          }) ||
           formatManualModelInput(!isUnknownModel(analysis?.model) ? analysis!.model : "unknown"),
         year:
           existingManual?.year?.toString() ??
@@ -1326,6 +1331,7 @@ export function CarPhotoUpload({
 
     const make = manualIdentityPrompt.make.trim();
     const normalizedModel = normalizeTeslaModel(manualIdentityPrompt.model);
+    const rawModel = manualIdentityPrompt.model.trim();
     const parsedYear = parseManualYear(manualIdentityPrompt.year);
     const color = manualIdentityPrompt.color.trim();
     if (!make) {
@@ -1367,7 +1373,7 @@ export function CarPhotoUpload({
             ...photo,
             manualIdentity: {
               make,
-              model: normalizedModel,
+              model: rawModel,
               year: parsedYear,
               color: shouldApplyColor ? color || null : photo.manualIdentity?.color ?? null,
             },
@@ -1382,7 +1388,7 @@ export function CarPhotoUpload({
                   ...photo,
                   manualIdentity: {
                     make,
-                    model: normalizedModel,
+                    model: rawModel,
                     year: parsedYear,
                     color: color || null,
                   },
@@ -1397,7 +1403,7 @@ export function CarPhotoUpload({
       dismissedIdentityPromptUrlsRef.current.delete(manualIdentityPrompt.photoUrl);
     }
     if (manualIdentityPrompt.applyToAllPhotos) {
-      setCustomSessionTitle(buildManualCarLabel(make, normalizedModel, parsedYear, color || null));
+      setCustomSessionTitle(buildManualCarLabel(make, rawModel, parsedYear, color || null));
     } else if (customSessionTitle && customSessionTitle === previousAutoTitle) {
       setCustomSessionTitle(null);
     }
