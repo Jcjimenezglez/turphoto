@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import { getTeslaTrimReferenceEntry } from "@/lib/tesla-model-reference-library";
+import { getTeslaTrimManifestImagePaths } from "@/lib/tesla-reference-manifest";
 
 async function fetchImageBuffer(imageUrl: string) {
   const res = await fetch(imageUrl, {
@@ -117,12 +118,17 @@ export async function sampleVehicleBodyColorHex(imageUrl: string): Promise<strin
 
 export async function getTeslaTrimReferenceDataUrls(
   trimId: string | null | undefined,
-  options?: { limit?: number }
+  options?: { limit?: number; viewAngle?: string | null }
 ) {
   const entry = getTeslaTrimReferenceEntry(trimId);
   if (!entry) return [];
-  const limit = Math.max(1, Math.min(options?.limit ?? 2, entry.referenceImagePaths.length));
-  const selectedPaths = entry.referenceImagePaths.slice(0, limit);
+  const manifestPaths = await getTeslaTrimManifestImagePaths({
+    trimId,
+    viewAngle: options?.viewAngle,
+    limit: options?.limit ?? 2,
+  });
+  const fallbackLimit = Math.max(1, Math.min(options?.limit ?? 2, entry.referenceImagePaths.length));
+  const selectedPaths = manifestPaths.length > 0 ? manifestPaths : entry.referenceImagePaths.slice(0, fallbackLimit);
   const urls = await Promise.allSettled(selectedPaths.map((imagePath) => localImagePathToJpegDataUrl(imagePath)));
   return urls
     .map((result) => (result.status === "fulfilled" ? result.value : null))

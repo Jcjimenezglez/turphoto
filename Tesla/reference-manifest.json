@@ -1,0 +1,2827 @@
+{
+  "version": 1,
+  "updatedAt": "2026-03-19T14:28:59.780Z",
+  "notes": [
+    "This file is safe to edit manually.",
+    "reviewStatus can be changed to approved once you verify an image label.",
+    "selectedDetectionRefs controls which references are preferred for trim matching.",
+    "This manifest was regenerated from user-labeled filenames in Tesla/."
+  ],
+  "trims": {
+    "cybertruck_cyberbeast": {
+      "displayLabel": "Cybertruck Cyberbeast",
+      "sourceFolder": "Cybertruck/Cyberbeast",
+      "selectedDetectionRefs": {
+        "primary": [
+          "Tesla/Cybertruck/Cyberbeast/Driver's side 20’’ Cyber Wheels.jpeg",
+          "Tesla/Cybertruck/Cyberbeast/Rear 3:4 angle 20’’ Cyber Wheels.jpeg",
+          "Tesla/Cybertruck/Cyberbeast/20’’ Cyber Wheels.jpeg",
+          "Tesla/Cybertruck/Cyberbeast/Driver's side 20’’ Core Wheels.jpeg"
+        ],
+        "byAngle": {
+          "front": [],
+          "front_three_quarter": [],
+          "side": [
+            "Tesla/Cybertruck/Cyberbeast/Driver's side 20’’ Cyber Wheels.jpeg",
+            "Tesla/Cybertruck/Cyberbeast/Driver's side 20’’ Core Wheels.jpeg"
+          ],
+          "rear_three_quarter": [
+            "Tesla/Cybertruck/Cyberbeast/Rear 3:4 angle 20’’ Cyber Wheels.jpeg",
+            "Tesla/Cybertruck/Cyberbeast/Rear 3:4 angle 20’’ Core Wheels.jpeg"
+          ],
+          "rear": [],
+          "detail": [
+            "Tesla/Cybertruck/Cyberbeast/20’’ Cyber Wheels.jpeg",
+            "Tesla/Cybertruck/Cyberbeast/20’’ Core Wheels.jpeg"
+          ]
+        }
+      },
+      "images": [
+        {
+          "path": "Tesla/Cybertruck/Cyberbeast/Driver's side 20’’ Cyber Wheels.jpeg",
+          "fileName": "Driver's side 20’’ Cyber Wheels.jpeg",
+          "label": "Driver's side 20’’ Cyber Wheels",
+          "colorway": null,
+          "wheelPackage": "20’’ Cyber Wheels",
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Cybertruck/Cyberbeast/Rear 3:4 angle 20’’ Cyber Wheels.jpeg",
+          "fileName": "Rear 3:4 angle 20’’ Cyber Wheels.jpeg",
+          "label": "Rear 3:4 angle 20’’ Cyber Wheels",
+          "colorway": null,
+          "wheelPackage": "20’’ Cyber Wheels",
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Cybertruck/Cyberbeast/20’’ Cyber Wheels.jpeg",
+          "fileName": "20’’ Cyber Wheels.jpeg",
+          "label": "20’’ Cyber Wheels",
+          "colorway": null,
+          "wheelPackage": "20’’ Cyber Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Cybertruck/Cyberbeast/Driver's side 20’’ Core Wheels.jpeg",
+          "fileName": "Driver's side 20’’ Core Wheels.jpeg",
+          "label": "Driver's side 20’’ Core Wheels",
+          "colorway": null,
+          "wheelPackage": "20’’ Core Wheels",
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Cybertruck/Cyberbeast/Rear 3:4 angle 20’’ Core Wheels.jpeg",
+          "fileName": "Rear 3:4 angle 20’’ Core Wheels.jpeg",
+          "label": "Rear 3:4 angle 20’’ Core Wheels",
+          "colorway": null,
+          "wheelPackage": "20’’ Core Wheels",
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Cybertruck/Cyberbeast/20’’ Core Wheels.jpeg",
+          "fileName": "20’’ Core Wheels.jpeg",
+          "label": "20’’ Core Wheels",
+          "colorway": null,
+          "wheelPackage": "20’’ Core Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Cybertruck/Cyberbeast/Bottom 20’’ Cyber Wheels.avif",
+          "fileName": "Bottom 20’’ Cyber Wheels.avif",
+          "label": "Bottom 20’’ Cyber Wheels",
+          "colorway": null,
+          "wheelPackage": "20’’ Cyber Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "detail_unknown",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Bottom-view detail"
+        },
+        {
+          "path": "Tesla/Cybertruck/Cyberbeast/Tactical Grey Décor.png",
+          "fileName": "Tactical Grey Décor.png",
+          "label": "Tactical Grey Décor",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Tactical Grey Decor",
+          "viewAngle": "detail",
+          "category": "detail_unknown",
+          "priority": 6,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Interior decor detail"
+        },
+        {
+          "path": "Tesla/Cybertruck/Cyberbeast/Top.avif",
+          "fileName": "Top.avif",
+          "label": "Top",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "detail_unknown",
+          "priority": 6,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Top-view detail"
+        },
+        {
+          "path": "Tesla/Cybertruck/Cyberbeast/White Décor.png",
+          "fileName": "White Décor.png",
+          "label": "White Décor",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "White Decor",
+          "viewAngle": "detail",
+          "category": "detail_unknown",
+          "priority": 6,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Interior decor detail"
+        }
+      ]
+    },
+    "cybertruck_dual_motor": {
+      "displayLabel": "Cybertruck Dual Motor",
+      "sourceFolder": "Cybertruck/Dual Motor All-Wheel Drive",
+      "selectedDetectionRefs": {
+        "primary": [
+          "Tesla/Cybertruck/Dual Motor All-Wheel Drive/Front 3:4 angle 18’’ Wheels.avif",
+          "Tesla/Cybertruck/Dual Motor All-Wheel Drive/Driver's side 18’’ Core Wheels.jpeg",
+          "Tesla/Cybertruck/Dual Motor All-Wheel Drive/Rear 3:4 angle 18’’ Wheels.jpeg",
+          "Tesla/Cybertruck/Dual Motor All-Wheel Drive/18’’ Wheels.jpeg"
+        ],
+        "byAngle": {
+          "front": [],
+          "front_three_quarter": [
+            "Tesla/Cybertruck/Dual Motor All-Wheel Drive/Front 3:4 angle 18’’ Wheels.avif"
+          ],
+          "side": [
+            "Tesla/Cybertruck/Dual Motor All-Wheel Drive/Driver's side 18’’ Core Wheels.jpeg",
+            "Tesla/Cybertruck/Dual Motor All-Wheel Drive/Driver's side 20’’ Core Wheels.jpeg"
+          ],
+          "rear_three_quarter": [
+            "Tesla/Cybertruck/Dual Motor All-Wheel Drive/Rear 3:4 angle 18’’ Wheels.jpeg",
+            "Tesla/Cybertruck/Dual Motor All-Wheel Drive/Rear 3:4 angle 20’’ Wheels.jpeg"
+          ],
+          "rear": [],
+          "detail": [
+            "Tesla/Cybertruck/Dual Motor All-Wheel Drive/18’’ Wheels.jpeg",
+            "Tesla/Cybertruck/Dual Motor All-Wheel Drive/20’’ Core Wheels.jpeg"
+          ]
+        }
+      },
+      "images": [
+        {
+          "path": "Tesla/Cybertruck/Dual Motor All-Wheel Drive/Front 3:4 angle 18’’ Wheels.avif",
+          "fileName": "Front 3:4 angle 18’’ Wheels.avif",
+          "label": "Front 3:4 angle 18’’ Wheels",
+          "colorway": null,
+          "wheelPackage": "18’’ Wheels",
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Cybertruck/Dual Motor All-Wheel Drive/Driver's side 18’’ Core Wheels.jpeg",
+          "fileName": "Driver's side 18’’ Core Wheels.jpeg",
+          "label": "Driver's side 18’’ Core Wheels",
+          "colorway": null,
+          "wheelPackage": "18’’ Core Wheels",
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Cybertruck/Dual Motor All-Wheel Drive/Driver's side 20’’ Core Wheels.jpeg",
+          "fileName": "Driver's side 20’’ Core Wheels.jpeg",
+          "label": "Driver's side 20’’ Core Wheels",
+          "colorway": null,
+          "wheelPackage": "20’’ Core Wheels",
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Cybertruck/Dual Motor All-Wheel Drive/Rear 3:4 angle 18’’ Wheels.jpeg",
+          "fileName": "Rear 3:4 angle 18’’ Wheels.jpeg",
+          "label": "Rear 3:4 angle 18’’ Wheels",
+          "colorway": null,
+          "wheelPackage": "18’’ Wheels",
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Cybertruck/Dual Motor All-Wheel Drive/Rear 3:4 angle 20’’ Wheels.jpeg",
+          "fileName": "Rear 3:4 angle 20’’ Wheels.jpeg",
+          "label": "Rear 3:4 angle 20’’ Wheels",
+          "colorway": null,
+          "wheelPackage": "20’’ Wheels",
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Cybertruck/Dual Motor All-Wheel Drive/18’’ Wheels.jpeg",
+          "fileName": "18’’ Wheels.jpeg",
+          "label": "18’’ Wheels",
+          "colorway": null,
+          "wheelPackage": "18’’ Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Cybertruck/Dual Motor All-Wheel Drive/20’’ Core Wheels.jpeg",
+          "fileName": "20’’ Core Wheels.jpeg",
+          "label": "20’’ Core Wheels",
+          "colorway": null,
+          "wheelPackage": "20’’ Core Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Cybertruck/Dual Motor All-Wheel Drive/Bottom 20’’ Core Wheels.avif",
+          "fileName": "Bottom 20’’ Core Wheels.avif",
+          "label": "Bottom 20’’ Core Wheels",
+          "colorway": null,
+          "wheelPackage": "20’’ Core Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "detail_unknown",
+          "priority": 6,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Bottom-view detail"
+        },
+        {
+          "path": "Tesla/Cybertruck/Dual Motor All-Wheel Drive/Textile Seats.png",
+          "fileName": "Textile Seats.png",
+          "label": "Textile Seats",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "detail_unknown",
+          "priority": 6,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Seat material detail"
+        }
+      ]
+    },
+    "cybertruck_premium": {
+      "displayLabel": "Cybertruck Premium",
+      "sourceFolder": "Cybertruck/Premium All-Wheel Drive",
+      "selectedDetectionRefs": {
+        "primary": [
+          "Tesla/Cybertruck/Premium All-Wheel Drive/Driver's side 20’’ Cyber Wheels 2.avif",
+          "Tesla/Cybertruck/Premium All-Wheel Drive/Rear 3:4 angle 20’’ Cyber Wheels.jpeg",
+          "Tesla/Cybertruck/Premium All-Wheel Drive/20’’ Cyber Wheels.jpeg",
+          "Tesla/Cybertruck/Premium All-Wheel Drive/Driver's side 20’’ Cyber Wheels.jpeg"
+        ],
+        "byAngle": {
+          "front": [],
+          "front_three_quarter": [],
+          "side": [
+            "Tesla/Cybertruck/Premium All-Wheel Drive/Driver's side 20’’ Cyber Wheels 2.avif",
+            "Tesla/Cybertruck/Premium All-Wheel Drive/Driver's side 20’’ Cyber Wheels.jpeg"
+          ],
+          "rear_three_quarter": [
+            "Tesla/Cybertruck/Premium All-Wheel Drive/Rear 3:4 angle 20’’ Cyber Wheels.jpeg",
+            "Tesla/Cybertruck/Premium All-Wheel Drive/Rear 3:4 angle 20’’ Core Wheels.jpeg"
+          ],
+          "rear": [],
+          "detail": [
+            "Tesla/Cybertruck/Premium All-Wheel Drive/20’’ Cyber Wheels.jpeg",
+            "Tesla/Cybertruck/Premium All-Wheel Drive/20’’ Core Wheels.jpeg"
+          ]
+        }
+      },
+      "images": [
+        {
+          "path": "Tesla/Cybertruck/Premium All-Wheel Drive/Driver's side 20’’ Cyber Wheels 2.avif",
+          "fileName": "Driver's side 20’’ Cyber Wheels 2.avif",
+          "label": "Driver's side 20’’ Cyber Wheels 2",
+          "colorway": null,
+          "wheelPackage": "20’’ Cyber Wheels",
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Cybertruck/Premium All-Wheel Drive/Driver's side 20’’ Cyber Wheels.jpeg",
+          "fileName": "Driver's side 20’’ Cyber Wheels.jpeg",
+          "label": "Driver's side 20’’ Cyber Wheels",
+          "colorway": null,
+          "wheelPackage": "20’’ Cyber Wheels",
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Cybertruck/Premium All-Wheel Drive/Rear 3:4 angle 20’’ Cyber Wheels.jpeg",
+          "fileName": "Rear 3:4 angle 20’’ Cyber Wheels.jpeg",
+          "label": "Rear 3:4 angle 20’’ Cyber Wheels",
+          "colorway": null,
+          "wheelPackage": "20’’ Cyber Wheels",
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Cybertruck/Premium All-Wheel Drive/20’’ Cyber Wheels.jpeg",
+          "fileName": "20’’ Cyber Wheels.jpeg",
+          "label": "20’’ Cyber Wheels",
+          "colorway": null,
+          "wheelPackage": "20’’ Cyber Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Cybertruck/Premium All-Wheel Drive/Driver's side 20’’ Core Wheels 2.avif",
+          "fileName": "Driver's side 20’’ Core Wheels 2.avif",
+          "label": "Driver's side 20’’ Core Wheels 2",
+          "colorway": null,
+          "wheelPackage": "20’’ Core Wheels",
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Cybertruck/Premium All-Wheel Drive/Driver's side 20’’ Core Wheels.jpeg",
+          "fileName": "Driver's side 20’’ Core Wheels.jpeg",
+          "label": "Driver's side 20’’ Core Wheels",
+          "colorway": null,
+          "wheelPackage": "20’’ Core Wheels",
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Cybertruck/Premium All-Wheel Drive/Rear 3:4 angle 20’’ Core Wheels.jpeg",
+          "fileName": "Rear 3:4 angle 20’’ Core Wheels.jpeg",
+          "label": "Rear 3:4 angle 20’’ Core Wheels",
+          "colorway": null,
+          "wheelPackage": "20’’ Core Wheels",
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Cybertruck/Premium All-Wheel Drive/20’’ Core Wheels.jpeg",
+          "fileName": "20’’ Core Wheels.jpeg",
+          "label": "20’’ Core Wheels",
+          "colorway": null,
+          "wheelPackage": "20’’ Core Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Cybertruck/Premium All-Wheel Drive/Bottom 20’’ Cyber Wheels.avif",
+          "fileName": "Bottom 20’’ Cyber Wheels.avif",
+          "label": "Bottom 20’’ Cyber Wheels",
+          "colorway": null,
+          "wheelPackage": "20’’ Cyber Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "detail_unknown",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Bottom-view detail"
+        },
+        {
+          "path": "Tesla/Cybertruck/Premium All-Wheel Drive/Tactical Grey Décor.png",
+          "fileName": "Tactical Grey Décor.png",
+          "label": "Tactical Grey Décor",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Tactical Grey Decor",
+          "viewAngle": "detail",
+          "category": "detail_unknown",
+          "priority": 6,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Interior decor detail"
+        },
+        {
+          "path": "Tesla/Cybertruck/Premium All-Wheel Drive/White Décor.png",
+          "fileName": "White Décor.png",
+          "label": "White Décor",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "White Decor",
+          "viewAngle": "detail",
+          "category": "detail_unknown",
+          "priority": 6,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Interior decor detail"
+        }
+      ]
+    },
+    "model_3_base": {
+      "displayLabel": "Model 3 Base",
+      "sourceFolder": "Model 3/Rear-Wheel Drive",
+      "selectedDetectionRefs": {
+        "primary": [
+          "Tesla/Model 3/Rear-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+          "Tesla/Model 3/Rear-Wheel Drive/Driver's side Diamond Black.jpeg",
+          "Tesla/Model 3/Rear-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+          "Tesla/Model 3/Rear-Wheel Drive/18’’ Prismata Wheels Diamond Black.jpeg"
+        ],
+        "byAngle": {
+          "front": [],
+          "front_three_quarter": [
+            "Tesla/Model 3/Rear-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+            "Tesla/Model 3/Rear-Wheel Drive/Front 3:4 angle Pearl White Multi-Coat.jpeg"
+          ],
+          "side": [
+            "Tesla/Model 3/Rear-Wheel Drive/Driver's side Diamond Black.jpeg",
+            "Tesla/Model 3/Rear-Wheel Drive/Driver's side Pearl White Multi-Coat.jpeg"
+          ],
+          "rear_three_quarter": [
+            "Tesla/Model 3/Rear-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+            "Tesla/Model 3/Rear-Wheel Drive/Rear 3:4 angle Pearl White Multi-Coat.jpeg"
+          ],
+          "rear": [],
+          "detail": [
+            "Tesla/Model 3/Rear-Wheel Drive/18’’ Prismata Wheels Diamond Black.jpeg",
+            "Tesla/Model 3/Rear-Wheel Drive/18’’ Prismata Wheels Pearl White Multi-Coat.jpeg"
+          ]
+        }
+      },
+      "images": [
+        {
+          "path": "Tesla/Model 3/Rear-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+          "fileName": "Front 3:4 angle Diamond Black.jpeg",
+          "label": "Front 3:4 angle Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Model 3/Rear-Wheel Drive/Front 3:4 angle Pearl White Multi-Coat.jpeg",
+          "fileName": "Front 3:4 angle Pearl White Multi-Coat.jpeg",
+          "label": "Front 3:4 angle Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Model 3/Rear-Wheel Drive/Driver's side Diamond Black.jpeg",
+          "fileName": "Driver's side Diamond Black.jpeg",
+          "label": "Driver's side Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Model 3/Rear-Wheel Drive/Driver's side Pearl White Multi-Coat.jpeg",
+          "fileName": "Driver's side Pearl White Multi-Coat.jpeg",
+          "label": "Driver's side Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Model 3/Rear-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+          "fileName": "Rear 3:4 angle Diamond Black.jpeg",
+          "label": "Rear 3:4 angle Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Model 3/Rear-Wheel Drive/Rear 3:4 angle Pearl White Multi-Coat.jpeg",
+          "fileName": "Rear 3:4 angle Pearl White Multi-Coat.jpeg",
+          "label": "Rear 3:4 angle Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Model 3/Rear-Wheel Drive/18’’ Prismata Wheels Diamond Black.jpeg",
+          "fileName": "18’’ Prismata Wheels Diamond Black.jpeg",
+          "label": "18’’ Prismata Wheels Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": "18’’ Prismata Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model 3/Rear-Wheel Drive/18’’ Prismata Wheels Pearl White Multi-Coat.jpeg",
+          "fileName": "18’’ Prismata Wheels Pearl White Multi-Coat.jpeg",
+          "label": "18’’ Prismata Wheels Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": "18’’ Prismata Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model 3/Rear-Wheel Drive/19’’ Nova Wheels Diamond Black.jpeg",
+          "fileName": "19’’ Nova Wheels Diamond Black.jpeg",
+          "label": "19’’ Nova Wheels Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": "19’’ Nova Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model 3/Rear-Wheel Drive/19’’ Nova Wheels Pearl White Multi-Coat.jpeg",
+          "fileName": "19’’ Nova Wheels Pearl White Multi-Coat.jpeg",
+          "label": "19’’ Nova Wheels Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": "19’’ Nova Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model 3/Rear-Wheel Drive/All Black Interior Back.jpeg",
+          "fileName": "All Black Interior Back.jpeg",
+          "label": "All Black Interior Back",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "All Black",
+          "viewAngle": "interior",
+          "category": "interior_rear",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Rear interior view"
+        },
+        {
+          "path": "Tesla/Model 3/Rear-Wheel Drive/All Black Interior Front.jpeg",
+          "fileName": "All Black Interior Front.jpeg",
+          "label": "All Black Interior Front",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "All Black",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior view"
+        }
+      ]
+    },
+    "model_3_performance": {
+      "displayLabel": "Model 3 Performance",
+      "sourceFolder": "Model 3/Performance All-Wheel Drive",
+      "selectedDetectionRefs": {
+        "primary": [
+          "Tesla/Model 3/Performance All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+          "Tesla/Model 3/Performance All-Wheel Drive/Driver's side Diamond Black.jpeg",
+          "Tesla/Model 3/Performance All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+          "Tesla/Model 3/Performance All-Wheel Drive/20’’ Warp Wheels Diamond Black.jpeg"
+        ],
+        "byAngle": {
+          "front": [],
+          "front_three_quarter": [
+            "Tesla/Model 3/Performance All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+            "Tesla/Model 3/Performance All-Wheel Drive/Front 3:4 angle Pearl White Multi-Coat.jpeg"
+          ],
+          "side": [
+            "Tesla/Model 3/Performance All-Wheel Drive/Driver's side Diamond Black.jpeg",
+            "Tesla/Model 3/Performance All-Wheel Drive/Driver's side Pearl White Multi-Coat.jpeg"
+          ],
+          "rear_three_quarter": [
+            "Tesla/Model 3/Performance All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+            "Tesla/Model 3/Performance All-Wheel Drive/Rear 3:4 angle Pearl White Multi-Coat.jpeg"
+          ],
+          "rear": [],
+          "detail": [
+            "Tesla/Model 3/Performance All-Wheel Drive/20’’ Warp Wheels Diamond Black.jpeg",
+            "Tesla/Model 3/Performance All-Wheel Drive/20’’ Warp Wheels Pearl White Multi-Coat.jpeg"
+          ]
+        }
+      },
+      "images": [
+        {
+          "path": "Tesla/Model 3/Performance All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+          "fileName": "Front 3:4 angle Diamond Black.jpeg",
+          "label": "Front 3:4 angle Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Model 3/Performance All-Wheel Drive/Front 3:4 angle Pearl White Multi-Coat.jpeg",
+          "fileName": "Front 3:4 angle Pearl White Multi-Coat.jpeg",
+          "label": "Front 3:4 angle Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Model 3/Performance All-Wheel Drive/Driver's side Diamond Black.jpeg",
+          "fileName": "Driver's side Diamond Black.jpeg",
+          "label": "Driver's side Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Model 3/Performance All-Wheel Drive/Driver's side Pearl White Multi-Coat.jpeg",
+          "fileName": "Driver's side Pearl White Multi-Coat.jpeg",
+          "label": "Driver's side Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Model 3/Performance All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+          "fileName": "Rear 3:4 angle Diamond Black.jpeg",
+          "label": "Rear 3:4 angle Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Model 3/Performance All-Wheel Drive/Rear 3:4 angle Pearl White Multi-Coat.jpeg",
+          "fileName": "Rear 3:4 angle Pearl White Multi-Coat.jpeg",
+          "label": "Rear 3:4 angle Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Model 3/Performance All-Wheel Drive/20’’ Warp Wheels Diamond Black.jpeg",
+          "fileName": "20’’ Warp Wheels Diamond Black.jpeg",
+          "label": "20’’ Warp Wheels Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": "20’’ Warp Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model 3/Performance All-Wheel Drive/20’’ Warp Wheels Pearl White Multi-Coat.jpeg",
+          "fileName": "20’’ Warp Wheels Pearl White Multi-Coat.jpeg",
+          "label": "20’’ Warp Wheels Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": "20’’ Warp Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model 3/Performance All-Wheel Drive/Black and White Interior Back.jpeg",
+          "fileName": "Black and White Interior Back.jpeg",
+          "label": "Black and White Interior Back",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Black and White",
+          "viewAngle": "interior",
+          "category": "interior_rear",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Rear interior view"
+        },
+        {
+          "path": "Tesla/Model 3/Performance All-Wheel Drive/Black and White Interior Front.jpeg",
+          "fileName": "Black and White Interior Front.jpeg",
+          "label": "Black and White Interior Front",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Black and White",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior view"
+        },
+        {
+          "path": "Tesla/Model 3/Performance All-Wheel Drive/Black Interior Back.jpeg",
+          "fileName": "Black Interior Back.jpeg",
+          "label": "Black Interior Back",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Black",
+          "viewAngle": "interior",
+          "category": "interior_rear",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Rear interior view"
+        },
+        {
+          "path": "Tesla/Model 3/Performance All-Wheel Drive/Black Interior Front.jpeg",
+          "fileName": "Black Interior Front.jpeg",
+          "label": "Black Interior Front",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Black",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior view"
+        }
+      ]
+    },
+    "model_3_premium": {
+      "displayLabel": "Model 3 Premium",
+      "sourceFolder": "Model 3/Premium Rear-Wheel Drive & All-Wheel Drive",
+      "selectedDetectionRefs": {
+        "primary": [
+          "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+          "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/Driver's side Diamond Black.jpeg",
+          "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+          "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/19’’ Nova Wheels Diamond Black.jpeg"
+        ],
+        "byAngle": {
+          "front": [],
+          "front_three_quarter": [
+            "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+            "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Pearl White Multi-Coat.jpeg"
+          ],
+          "side": [
+            "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/Driver's side Diamond Black.jpeg",
+            "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/Driver's side Pearl White Multi-Coat.jpeg"
+          ],
+          "rear_three_quarter": [
+            "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+            "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/Rear 3:4 angle Pearl White Multi-Coat.jpeg"
+          ],
+          "rear": [],
+          "detail": [
+            "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/19’’ Nova Wheels Diamond Black.jpeg",
+            "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/19’’ Nova Wheels Pearl White Multi-Coat.jpeg"
+          ]
+        }
+      },
+      "images": [
+        {
+          "path": "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/19’’ Nova Wheels Diamond Black.jpeg",
+          "fileName": "19’’ Nova Wheels Diamond Black.jpeg",
+          "label": "19’’ Nova Wheels Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": "19’’ Nova Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/19’’ Nova Wheels Pearl White Multi-Coat.jpeg",
+          "fileName": "19’’ Nova Wheels Pearl White Multi-Coat.jpeg",
+          "label": "19’’ Nova Wheels Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": "19’’ Nova Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+          "fileName": "Front 3:4 angle Diamond Black.jpeg",
+          "label": "Front 3:4 angle Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Pearl White Multi-Coat.jpeg",
+          "fileName": "Front 3:4 angle Pearl White Multi-Coat.jpeg",
+          "label": "Front 3:4 angle Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/Driver's side Diamond Black.jpeg",
+          "fileName": "Driver's side Diamond Black.jpeg",
+          "label": "Driver's side Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/Driver's side Pearl White Multi-Coat.jpeg",
+          "fileName": "Driver's side Pearl White Multi-Coat.jpeg",
+          "label": "Driver's side Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+          "fileName": "Rear 3:4 angle Diamond Black.jpeg",
+          "label": "Rear 3:4 angle Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/Rear 3:4 angle Pearl White Multi-Coat.jpeg",
+          "fileName": "Rear 3:4 angle Pearl White Multi-Coat.jpeg",
+          "label": "Rear 3:4 angle Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/18’’ Photon Wheels Diamond Black.jpeg",
+          "fileName": "18’’ Photon Wheels Diamond Black.jpeg",
+          "label": "18’’ Photon Wheels Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": "18’’ Photon Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/18’’ Photon Wheels Pearl White Multi-Coat.jpeg",
+          "fileName": "18’’ Photon Wheels Pearl White Multi-Coat.jpeg",
+          "label": "18’’ Photon Wheels Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": "18’’ Photon Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/Black and White Interior Back.jpeg",
+          "fileName": "Black and White Interior Back.jpeg",
+          "label": "Black and White Interior Back",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Black and White",
+          "viewAngle": "interior",
+          "category": "interior_rear",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Rear interior view"
+        },
+        {
+          "path": "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/Black and White Interior Front.jpeg",
+          "fileName": "Black and White Interior Front.jpeg",
+          "label": "Black and White Interior Front",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Black and White",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior view"
+        },
+        {
+          "path": "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/Black Interior Back.jpeg",
+          "fileName": "Black Interior Back.jpeg",
+          "label": "Black Interior Back",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Black",
+          "viewAngle": "interior",
+          "category": "interior_rear",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Rear interior view"
+        },
+        {
+          "path": "Tesla/Model 3/Premium Rear-Wheel Drive & All-Wheel Drive/Black Interior Front.jpeg",
+          "fileName": "Black Interior Front.jpeg",
+          "label": "Black Interior Front",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Black",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior view"
+        }
+      ]
+    },
+    "model_s_base": {
+      "displayLabel": "Model S Base",
+      "sourceFolder": "Model S/All-Wheel Drive",
+      "selectedDetectionRefs": {
+        "primary": [
+          "Tesla/Model S/All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+          "Tesla/Model S/All-Wheel Drive/Driver's side Diamond Black.jpeg",
+          "Tesla/Model S/All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+          "Tesla/Model S/All-Wheel Drive/19\" Magnetite Wheels Diamond Black.jpeg"
+        ],
+        "byAngle": {
+          "front": [],
+          "front_three_quarter": [
+            "Tesla/Model S/All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+            "Tesla/Model S/All-Wheel Drive/Front 3:4 angle Pearl White Multi-Coat.jpeg"
+          ],
+          "side": [
+            "Tesla/Model S/All-Wheel Drive/Driver's side Diamond Black.jpeg",
+            "Tesla/Model S/All-Wheel Drive/Driver's side Pearl White Multi-Coat.jpeg"
+          ],
+          "rear_three_quarter": [
+            "Tesla/Model S/All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+            "Tesla/Model S/All-Wheel Drive/Rear 3:4 angle Pearl White Multi-Coat.jpeg"
+          ],
+          "rear": [],
+          "detail": [
+            "Tesla/Model S/All-Wheel Drive/19\" Magnetite Wheels Diamond Black.jpeg",
+            "Tesla/Model S/All-Wheel Drive/19\" Magnetite Wheels Pearl White Multi-Coat.jpeg"
+          ]
+        }
+      },
+      "images": [
+        {
+          "path": "Tesla/Model S/All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+          "fileName": "Front 3:4 angle Diamond Black.jpeg",
+          "label": "Front 3:4 angle Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Model S/All-Wheel Drive/Front 3:4 angle Pearl White Multi-Coat.jpeg",
+          "fileName": "Front 3:4 angle Pearl White Multi-Coat.jpeg",
+          "label": "Front 3:4 angle Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Model S/All-Wheel Drive/Driver's side Diamond Black.jpeg",
+          "fileName": "Driver's side Diamond Black.jpeg",
+          "label": "Driver's side Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Model S/All-Wheel Drive/Driver's side Pearl White Multi-Coat.jpeg",
+          "fileName": "Driver's side Pearl White Multi-Coat.jpeg",
+          "label": "Driver's side Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Model S/All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+          "fileName": "Rear 3:4 angle Diamond Black.jpeg",
+          "label": "Rear 3:4 angle Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Model S/All-Wheel Drive/Rear 3:4 angle Pearl White Multi-Coat.jpeg",
+          "fileName": "Rear 3:4 angle Pearl White Multi-Coat.jpeg",
+          "label": "Rear 3:4 angle Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Model S/All-Wheel Drive/19\" Magnetite Wheels Diamond Black.jpeg",
+          "fileName": "19\" Magnetite Wheels Diamond Black.jpeg",
+          "label": "19\" Magnetite Wheels Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": "19\" Magnetite Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model S/All-Wheel Drive/19\" Magnetite Wheels Pearl White Multi-Coat.jpeg",
+          "fileName": "19\" Magnetite Wheels Pearl White Multi-Coat.jpeg",
+          "label": "19\" Magnetite Wheels Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": "19\" Magnetite Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model S/All-Wheel Drive/21\" Velarium Wheels Diamond Black.jpeg",
+          "fileName": "21\" Velarium Wheels Diamond Black.jpeg",
+          "label": "21\" Velarium Wheels Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": "21\" Velarium Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model S/All-Wheel Drive/21\" Velarium Wheels Pearl White Multi-Coat.jpeg",
+          "fileName": "21\" Velarium Wheels Pearl White Multi-Coat.jpeg",
+          "label": "21\" Velarium Wheels Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": "21\" Velarium Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model S/All-Wheel Drive/All Black Interior Front.jpeg",
+          "fileName": "All Black Interior Front.jpeg",
+          "label": "All Black Interior Front",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "All Black",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior view"
+        },
+        {
+          "path": "Tesla/Model S/All-Wheel Drive/Black and White Interior Front.jpeg",
+          "fileName": "Black and White Interior Front.jpeg",
+          "label": "Black and White Interior Front",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Black and White",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior view"
+        },
+        {
+          "path": "Tesla/Model S/All-Wheel Drive/Cream Interior Front.jpeg",
+          "fileName": "Cream Interior Front.jpeg",
+          "label": "Cream Interior Front",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Cream",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior view"
+        }
+      ]
+    },
+    "model_s_plaid": {
+      "displayLabel": "Model S Plaid",
+      "sourceFolder": "Model S/Plaid",
+      "selectedDetectionRefs": {
+        "primary": [
+          "Tesla/Model S/Plaid/Front 3:4 angle Diamond Black.jpeg",
+          "Tesla/Model S/Plaid/Driver's side Diamond Black.jpeg",
+          "Tesla/Model S/Plaid/Rear 3:4 angle Diamond Black.jpeg",
+          "Tesla/Model S/Plaid/21\" Velarium Wheels Diamond Black.jpeg"
+        ],
+        "byAngle": {
+          "front": [],
+          "front_three_quarter": [
+            "Tesla/Model S/Plaid/Front 3:4 angle Diamond Black.jpeg",
+            "Tesla/Model S/Plaid/Front 3:4 angle Pearl White Multi-Coat.jpeg"
+          ],
+          "side": [
+            "Tesla/Model S/Plaid/Driver's side Diamond Black.jpeg",
+            "Tesla/Model S/Plaid/Driver's side Pearl White Multi-Coat.jpeg"
+          ],
+          "rear_three_quarter": [
+            "Tesla/Model S/Plaid/Rear 3:4 angle Diamond Black.jpeg",
+            "Tesla/Model S/Plaid/Rear 3:4 angle Pearl White Multi-Coat.jpeg"
+          ],
+          "rear": [],
+          "detail": [
+            "Tesla/Model S/Plaid/21\" Velarium Wheels Diamond Black.jpeg",
+            "Tesla/Model S/Plaid/21\" Velarium Wheels Pearl White Multi-Coat.jpeg"
+          ]
+        }
+      },
+      "images": [
+        {
+          "path": "Tesla/Model S/Plaid/21\" Velarium Wheels Diamond Black.jpeg",
+          "fileName": "21\" Velarium Wheels Diamond Black.jpeg",
+          "label": "21\" Velarium Wheels Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": "21\" Velarium Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model S/Plaid/21\" Velarium Wheels Pearl White Multi-Coat.jpeg",
+          "fileName": "21\" Velarium Wheels Pearl White Multi-Coat.jpeg",
+          "label": "21\" Velarium Wheels Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": "21\" Velarium Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model S/Plaid/Front 3:4 angle Diamond Black.jpeg",
+          "fileName": "Front 3:4 angle Diamond Black.jpeg",
+          "label": "Front 3:4 angle Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Model S/Plaid/Front 3:4 angle Pearl White Multi-Coat.jpeg",
+          "fileName": "Front 3:4 angle Pearl White Multi-Coat.jpeg",
+          "label": "Front 3:4 angle Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Model S/Plaid/Driver's side Diamond Black.jpeg",
+          "fileName": "Driver's side Diamond Black.jpeg",
+          "label": "Driver's side Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Model S/Plaid/Driver's side Pearl White Multi-Coat.jpeg",
+          "fileName": "Driver's side Pearl White Multi-Coat.jpeg",
+          "label": "Driver's side Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Model S/Plaid/Rear 3:4 angle Diamond Black.jpeg",
+          "fileName": "Rear 3:4 angle Diamond Black.jpeg",
+          "label": "Rear 3:4 angle Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Model S/Plaid/Rear 3:4 angle Pearl White Multi-Coat.jpeg",
+          "fileName": "Rear 3:4 angle Pearl White Multi-Coat.jpeg",
+          "label": "Rear 3:4 angle Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Model S/Plaid/19\" Magnetite Wheels Diamond Black.jpeg",
+          "fileName": "19\" Magnetite Wheels Diamond Black.jpeg",
+          "label": "19\" Magnetite Wheels Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": "19\" Magnetite Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model S/Plaid/19\" Magnetite Wheels Pearl White Multi-Coat.jpeg",
+          "fileName": "19\" Magnetite Wheels Pearl White Multi-Coat.jpeg",
+          "label": "19\" Magnetite Wheels Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": "19\" Magnetite Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model S/Plaid/All Black Interior Front Steering Wheel.jpeg",
+          "fileName": "All Black Interior Front Steering Wheel.jpeg",
+          "label": "All Black Interior Front Steering Wheel",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "All Black",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior steering detail"
+        },
+        {
+          "path": "Tesla/Model S/Plaid/All Black Interior Yoke Steering.jpeg",
+          "fileName": "All Black Interior Yoke Steering.jpeg",
+          "label": "All Black Interior Yoke Steering",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "All Black",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior steering detail"
+        },
+        {
+          "path": "Tesla/Model S/Plaid/Black and White Interior Front Steering Wheel.jpeg",
+          "fileName": "Black and White Interior Front Steering Wheel.jpeg",
+          "label": "Black and White Interior Front Steering Wheel",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Black and White",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior steering detail"
+        },
+        {
+          "path": "Tesla/Model S/Plaid/Black and White Interior Yoke Steering.jpeg",
+          "fileName": "Black and White Interior Yoke Steering.jpeg",
+          "label": "Black and White Interior Yoke Steering",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Black and White",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior steering detail"
+        },
+        {
+          "path": "Tesla/Model S/Plaid/Cream Interior Front Steering Wheel.jpeg",
+          "fileName": "Cream Interior Front Steering Wheel.jpeg",
+          "label": "Cream Interior Front Steering Wheel",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Cream",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior steering detail"
+        },
+        {
+          "path": "Tesla/Model S/Plaid/Cream Interior Yoke Steering.jpeg",
+          "fileName": "Cream Interior Yoke Steering.jpeg",
+          "label": "Cream Interior Yoke Steering",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Cream",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior steering detail"
+        }
+      ]
+    },
+    "model_x_base": {
+      "displayLabel": "Model X Base",
+      "sourceFolder": "Model X/All-Wheel Drive",
+      "selectedDetectionRefs": {
+        "primary": [
+          "Tesla/Model X/All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+          "Tesla/Model X/All-Wheel Drive/Driver's side Diamond Black.jpeg",
+          "Tesla/Model X/All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+          "Tesla/Model X/All-Wheel Drive/20\" Perihelix Wheels Diamond Black.jpeg"
+        ],
+        "byAngle": {
+          "front": [],
+          "front_three_quarter": [
+            "Tesla/Model X/All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+            "Tesla/Model X/All-Wheel Drive/Front 3:4 angle Pearl White Multi-Coat.jpeg"
+          ],
+          "side": [
+            "Tesla/Model X/All-Wheel Drive/Driver's side Diamond Black.jpeg",
+            "Tesla/Model X/All-Wheel Drive/Driver's side Pearl White Multi-Coat.jpeg"
+          ],
+          "rear_three_quarter": [
+            "Tesla/Model X/All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+            "Tesla/Model X/All-Wheel Drive/Rear 3:4 angle Pearl White Multi-Coat.jpeg"
+          ],
+          "rear": [],
+          "detail": [
+            "Tesla/Model X/All-Wheel Drive/20\" Perihelix Wheels Diamond Black.jpeg",
+            "Tesla/Model X/All-Wheel Drive/20\" Perihelix Wheels Pearl White Multi-Coat.jpeg"
+          ]
+        }
+      },
+      "images": [
+        {
+          "path": "Tesla/Model X/All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+          "fileName": "Front 3:4 angle Diamond Black.jpeg",
+          "label": "Front 3:4 angle Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Model X/All-Wheel Drive/Front 3:4 angle Pearl White Multi-Coat.jpeg",
+          "fileName": "Front 3:4 angle Pearl White Multi-Coat.jpeg",
+          "label": "Front 3:4 angle Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Model X/All-Wheel Drive/Driver's side Diamond Black.jpeg",
+          "fileName": "Driver's side Diamond Black.jpeg",
+          "label": "Driver's side Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Model X/All-Wheel Drive/Driver's side Pearl White Multi-Coat.jpeg",
+          "fileName": "Driver's side Pearl White Multi-Coat.jpeg",
+          "label": "Driver's side Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Model X/All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+          "fileName": "Rear 3:4 angle Diamond Black.jpeg",
+          "label": "Rear 3:4 angle Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Model X/All-Wheel Drive/Rear 3:4 angle Pearl White Multi-Coat.jpeg",
+          "fileName": "Rear 3:4 angle Pearl White Multi-Coat.jpeg",
+          "label": "Rear 3:4 angle Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Model X/All-Wheel Drive/20\" Perihelix Wheels Diamond Black.jpeg",
+          "fileName": "20\" Perihelix Wheels Diamond Black.jpeg",
+          "label": "20\" Perihelix Wheels Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": "20\" Perihelix Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model X/All-Wheel Drive/20\" Perihelix Wheels Pearl White Multi-Coat.jpeg",
+          "fileName": "20\" Perihelix Wheels Pearl White Multi-Coat.jpeg",
+          "label": "20\" Perihelix Wheels Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": "20\" Perihelix Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model X/All-Wheel Drive/22\" Machina Wheels Diamond Black.jpeg",
+          "fileName": "22\" Machina Wheels Diamond Black.jpeg",
+          "label": "22\" Machina Wheels Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": "22\" Machina Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model X/All-Wheel Drive/22\" Machina Wheels Pearl White Multi-Coat.jpeg",
+          "fileName": "22\" Machina Wheels Pearl White Multi-Coat.jpeg",
+          "label": "22\" Machina Wheels Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": "22\" Machina Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model X/All-Wheel Drive/All Black Back.jpeg",
+          "fileName": "All Black Back.jpeg",
+          "label": "All Black Back",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "All Black",
+          "viewAngle": "interior",
+          "category": "interior_rear",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Rear interior view"
+        },
+        {
+          "path": "Tesla/Model X/All-Wheel Drive/All Black Front.jpeg",
+          "fileName": "All Black Front.jpeg",
+          "label": "All Black Front",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "All Black",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior view"
+        },
+        {
+          "path": "Tesla/Model X/All-Wheel Drive/Black and White Back.jpeg",
+          "fileName": "Black and White Back.jpeg",
+          "label": "Black and White Back",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Black and White",
+          "viewAngle": "interior",
+          "category": "interior_rear",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Rear interior view"
+        },
+        {
+          "path": "Tesla/Model X/All-Wheel Drive/Black and White Front.jpeg",
+          "fileName": "Black and White Front.jpeg",
+          "label": "Black and White Front",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Black and White",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior view"
+        },
+        {
+          "path": "Tesla/Model X/All-Wheel Drive/Cream Back.jpeg",
+          "fileName": "Cream Back.jpeg",
+          "label": "Cream Back",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Cream",
+          "viewAngle": "interior",
+          "category": "interior_rear",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Rear interior view"
+        },
+        {
+          "path": "Tesla/Model X/All-Wheel Drive/Cream Front.jpeg",
+          "fileName": "Cream Front.jpeg",
+          "label": "Cream Front",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Cream",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior view"
+        }
+      ]
+    },
+    "model_x_plaid": {
+      "displayLabel": "Model X Plaid",
+      "sourceFolder": "Model X/Plaid",
+      "selectedDetectionRefs": {
+        "primary": [
+          "Tesla/Model X/Plaid/Front 3:4 angle Diamond Black.jpeg",
+          "Tesla/Model X/Plaid/Driver's side Diamond Black.jpeg",
+          "Tesla/Model X/Plaid/Rear 3:4 angle Diamond Black.jpeg",
+          "Tesla/Model X/Plaid/22\" Machina Wheels Diamond Black.jpeg"
+        ],
+        "byAngle": {
+          "front": [],
+          "front_three_quarter": [
+            "Tesla/Model X/Plaid/Front 3:4 angle Diamond Black.jpeg",
+            "Tesla/Model X/Plaid/Front 3:4 angle Pearl White Multi-Coat.jpeg"
+          ],
+          "side": [
+            "Tesla/Model X/Plaid/Driver's side Diamond Black.jpeg",
+            "Tesla/Model X/Plaid/Driver's side Pearl White Multi-Coat.jpeg"
+          ],
+          "rear_three_quarter": [
+            "Tesla/Model X/Plaid/Rear 3:4 angle Diamond Black.jpeg",
+            "Tesla/Model X/Plaid/Rear 3:4 angle Pearl White Multi-Coat.jpeg"
+          ],
+          "rear": [],
+          "detail": [
+            "Tesla/Model X/Plaid/22\" Machina Wheels Diamond Black.jpeg",
+            "Tesla/Model X/Plaid/22\" Machina Wheels Pearl White Multi-Coat.jpeg"
+          ]
+        }
+      },
+      "images": [
+        {
+          "path": "Tesla/Model X/Plaid/22\" Machina Wheels Diamond Black.jpeg",
+          "fileName": "22\" Machina Wheels Diamond Black.jpeg",
+          "label": "22\" Machina Wheels Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": "22\" Machina Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model X/Plaid/22\" Machina Wheels Pearl White Multi-Coat.jpeg",
+          "fileName": "22\" Machina Wheels Pearl White Multi-Coat.jpeg",
+          "label": "22\" Machina Wheels Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": "22\" Machina Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model X/Plaid/Front 3:4 angle Diamond Black.jpeg",
+          "fileName": "Front 3:4 angle Diamond Black.jpeg",
+          "label": "Front 3:4 angle Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Model X/Plaid/Front 3:4 angle Pearl White Multi-Coat.jpeg",
+          "fileName": "Front 3:4 angle Pearl White Multi-Coat.jpeg",
+          "label": "Front 3:4 angle Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Model X/Plaid/Driver's side Diamond Black.jpeg",
+          "fileName": "Driver's side Diamond Black.jpeg",
+          "label": "Driver's side Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Model X/Plaid/Driver's side Pearl White Multi-Coat.jpeg",
+          "fileName": "Driver's side Pearl White Multi-Coat.jpeg",
+          "label": "Driver's side Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Model X/Plaid/Rear 3:4 angle Diamond Black.jpeg",
+          "fileName": "Rear 3:4 angle Diamond Black.jpeg",
+          "label": "Rear 3:4 angle Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Model X/Plaid/Rear 3:4 angle Pearl White Multi-Coat.jpeg",
+          "fileName": "Rear 3:4 angle Pearl White Multi-Coat.jpeg",
+          "label": "Rear 3:4 angle Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Model X/Plaid/20\" Perihelix Wheels Diamond Black.jpeg",
+          "fileName": "20\" Perihelix Wheels Diamond Black.jpeg",
+          "label": "20\" Perihelix Wheels Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": "20\" Perihelix Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model X/Plaid/20\" Perihelix Wheels Pearl White Multi-Coat.jpeg",
+          "fileName": "20\" Perihelix Wheels Pearl White Multi-Coat.jpeg",
+          "label": "20\" Perihelix Wheels Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": "20\" Perihelix Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model X/Plaid/All Black Back.jpeg",
+          "fileName": "All Black Back.jpeg",
+          "label": "All Black Back",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "All Black",
+          "viewAngle": "interior",
+          "category": "interior_rear",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Rear interior view"
+        },
+        {
+          "path": "Tesla/Model X/Plaid/All Black Front Steering Wheel.jpeg",
+          "fileName": "All Black Front Steering Wheel.jpeg",
+          "label": "All Black Front Steering Wheel",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "All Black",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior steering detail"
+        },
+        {
+          "path": "Tesla/Model X/Plaid/All Black Front Yoke Steering.jpeg",
+          "fileName": "All Black Front Yoke Steering.jpeg",
+          "label": "All Black Front Yoke Steering",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "All Black",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior steering detail"
+        },
+        {
+          "path": "Tesla/Model X/Plaid/Black and White Back.jpeg",
+          "fileName": "Black and White Back.jpeg",
+          "label": "Black and White Back",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Black and White",
+          "viewAngle": "interior",
+          "category": "interior_rear",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Rear interior view"
+        },
+        {
+          "path": "Tesla/Model X/Plaid/Black and White Front Steering Wheel.jpeg",
+          "fileName": "Black and White Front Steering Wheel.jpeg",
+          "label": "Black and White Front Steering Wheel",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Black and White",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior steering detail"
+        },
+        {
+          "path": "Tesla/Model X/Plaid/Black and White Front Yoke Steering.jpeg",
+          "fileName": "Black and White Front Yoke Steering.jpeg",
+          "label": "Black and White Front Yoke Steering",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Black and White",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior steering detail"
+        },
+        {
+          "path": "Tesla/Model X/Plaid/Cream Back.jpeg",
+          "fileName": "Cream Back.jpeg",
+          "label": "Cream Back",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Cream",
+          "viewAngle": "interior",
+          "category": "interior_rear",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Rear interior view"
+        },
+        {
+          "path": "Tesla/Model X/Plaid/Cream Front Steering Wheel.jpeg",
+          "fileName": "Cream Front Steering Wheel.jpeg",
+          "label": "Cream Front Steering Wheel",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Cream",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior steering detail"
+        },
+        {
+          "path": "Tesla/Model X/Plaid/Cream Front Yoke Steering.jpeg",
+          "fileName": "Cream Front Yoke Steering.jpeg",
+          "label": "Cream Front Yoke Steering",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Cream",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior steering detail"
+        }
+      ]
+    },
+    "model_y_base": {
+      "displayLabel": "Model Y Base",
+      "sourceFolder": "Model Y/Rear-Wheel Drive & All-Wheel Drive",
+      "selectedDetectionRefs": {
+        "primary": [
+          "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+          "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Driver's side Diamond Black.jpeg",
+          "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+          "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/18’’ Aperture Diamond Black.jpeg"
+        ],
+        "byAngle": {
+          "front": [],
+          "front_three_quarter": [
+            "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+            "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Pearl White Multi-Coat.jpeg"
+          ],
+          "side": [
+            "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Driver's side Diamond Black.jpeg",
+            "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Driver's side Pearl White Multi-Coat.jpeg"
+          ],
+          "rear_three_quarter": [
+            "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+            "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Rear 3:4 angle Pearl White Multi-Coat.jpeg"
+          ],
+          "rear": [],
+          "detail": [
+            "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/18’’ Aperture Diamond Black.jpeg",
+            "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/18’’ Aperture Wheels Pearl White Multi-Coat.jpeg"
+          ]
+        }
+      },
+      "images": [
+        {
+          "path": "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+          "fileName": "Front 3:4 angle Diamond Black.jpeg",
+          "label": "Front 3:4 angle Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Pearl White Multi-Coat.jpeg",
+          "fileName": "Front 3:4 angle Pearl White Multi-Coat.jpeg",
+          "label": "Front 3:4 angle Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Driver's side Diamond Black.jpeg",
+          "fileName": "Driver's side Diamond Black.jpeg",
+          "label": "Driver's side Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Driver's side Pearl White Multi-Coat.jpeg",
+          "fileName": "Driver's side Pearl White Multi-Coat.jpeg",
+          "label": "Driver's side Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+          "fileName": "Rear 3:4 angle Diamond Black.jpeg",
+          "label": "Rear 3:4 angle Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Rear 3:4 angle Pearl White Multi-Coat.jpeg",
+          "fileName": "Rear 3:4 angle Pearl White Multi-Coat.jpeg",
+          "label": "Rear 3:4 angle Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/18’’ Aperture Diamond Black.jpeg",
+          "fileName": "18’’ Aperture Diamond Black.jpeg",
+          "label": "18’’ Aperture Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": "18’’ Aperture",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/18’’ Aperture Wheels Pearl White Multi-Coat.jpeg",
+          "fileName": "18’’ Aperture Wheels Pearl White Multi-Coat.jpeg",
+          "label": "18’’ Aperture Wheels Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": "18’’ Aperture Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/19’’ Crossflow Diamond Black.jpeg",
+          "fileName": "19’’ Crossflow Diamond Black.jpeg",
+          "label": "19’’ Crossflow Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": "19’’ Crossflow",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/19’’ Crossflow Wheels Pearl White Multi-Coat.jpeg",
+          "fileName": "19’’ Crossflow Wheels Pearl White Multi-Coat.jpeg",
+          "label": "19’’ Crossflow Wheels Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": "19’’ Crossflow Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/All Black Interior Back.jpeg",
+          "fileName": "All Black Interior Back.jpeg",
+          "label": "All Black Interior Back",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "All Black",
+          "viewAngle": "interior",
+          "category": "interior_rear",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Rear interior view"
+        },
+        {
+          "path": "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/All Black Interior Front.jpeg",
+          "fileName": "All Black Interior Front.jpeg",
+          "label": "All Black Interior Front",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "All Black",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior view"
+        }
+      ]
+    },
+    "model_y_performance": {
+      "displayLabel": "Model Y Performance",
+      "sourceFolder": "Model Y/Performance All-Wheel Drive",
+      "selectedDetectionRefs": {
+        "primary": [
+          "Tesla/Model Y/Performance All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+          "Tesla/Model Y/Performance All-Wheel Drive/Driver's side Diamond Black.jpeg",
+          "Tesla/Model Y/Performance All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+          "Tesla/Model Y/Performance All-Wheel Drive/21’’ Arachnid 2.0 Wheels Diamond Black.jpeg"
+        ],
+        "byAngle": {
+          "front": [],
+          "front_three_quarter": [
+            "Tesla/Model Y/Performance All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+            "Tesla/Model Y/Performance All-Wheel Drive/Front 3:4 angle Pearl White Multi-Coat.jpeg"
+          ],
+          "side": [
+            "Tesla/Model Y/Performance All-Wheel Drive/Driver's side Diamond Black.jpeg",
+            "Tesla/Model Y/Performance All-Wheel Drive/Driver's side Pearl White Multi-Coat.jpeg"
+          ],
+          "rear_three_quarter": [
+            "Tesla/Model Y/Performance All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+            "Tesla/Model Y/Performance All-Wheel Drive/Rear 3:4 angle Pearl White Multi-Coat.jpeg"
+          ],
+          "rear": [],
+          "detail": [
+            "Tesla/Model Y/Performance All-Wheel Drive/21’’ Arachnid 2.0 Wheels Diamond Black.jpeg",
+            "Tesla/Model Y/Performance All-Wheel Drive/21’’ Arachnid 2.0 Wheels Pearl White Multi-Coat.jpeg"
+          ]
+        }
+      },
+      "images": [
+        {
+          "path": "Tesla/Model Y/Performance All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+          "fileName": "Front 3:4 angle Diamond Black.jpeg",
+          "label": "Front 3:4 angle Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Model Y/Performance All-Wheel Drive/Front 3:4 angle Pearl White Multi-Coat.jpeg",
+          "fileName": "Front 3:4 angle Pearl White Multi-Coat.jpeg",
+          "label": "Front 3:4 angle Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Model Y/Performance All-Wheel Drive/Driver's side Diamond Black.jpeg",
+          "fileName": "Driver's side Diamond Black.jpeg",
+          "label": "Driver's side Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Model Y/Performance All-Wheel Drive/Driver's side Pearl White Multi-Coat.jpeg",
+          "fileName": "Driver's side Pearl White Multi-Coat.jpeg",
+          "label": "Driver's side Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Model Y/Performance All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+          "fileName": "Rear 3:4 angle Diamond Black.jpeg",
+          "label": "Rear 3:4 angle Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Model Y/Performance All-Wheel Drive/Rear 3:4 angle Pearl White Multi-Coat.jpeg",
+          "fileName": "Rear 3:4 angle Pearl White Multi-Coat.jpeg",
+          "label": "Rear 3:4 angle Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Model Y/Performance All-Wheel Drive/21’’ Arachnid 2.0 Wheels Diamond Black.jpeg",
+          "fileName": "21’’ Arachnid 2.0 Wheels Diamond Black.jpeg",
+          "label": "21’’ Arachnid 2.0 Wheels Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": "21’’ Arachnid 2",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model Y/Performance All-Wheel Drive/21’’ Arachnid 2.0 Wheels Pearl White Multi-Coat.jpeg",
+          "fileName": "21’’ Arachnid 2.0 Wheels Pearl White Multi-Coat.jpeg",
+          "label": "21’’ Arachnid 2.0 Wheels Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": "21’’ Arachnid 2",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model Y/Performance All-Wheel Drive/All Black Interior Back.jpeg",
+          "fileName": "All Black Interior Back.jpeg",
+          "label": "All Black Interior Back",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "All Black",
+          "viewAngle": "interior",
+          "category": "interior_rear",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Rear interior view"
+        },
+        {
+          "path": "Tesla/Model Y/Performance All-Wheel Drive/All Black Interior Front.jpeg",
+          "fileName": "All Black Interior Front.jpeg",
+          "label": "All Black Interior Front",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "All Black",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior view"
+        },
+        {
+          "path": "Tesla/Model Y/Performance All-Wheel Drive/Black and White Interior Back.jpeg",
+          "fileName": "Black and White Interior Back.jpeg",
+          "label": "Black and White Interior Back",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Black and White",
+          "viewAngle": "interior",
+          "category": "interior_rear",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Rear interior view"
+        },
+        {
+          "path": "Tesla/Model Y/Performance All-Wheel Drive/Black and White Interior Front.jpeg",
+          "fileName": "Black and White Interior Front.jpeg",
+          "label": "Black and White Interior Front",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Black and White",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior view"
+        }
+      ]
+    },
+    "model_y_premium": {
+      "displayLabel": "Model Y Premium",
+      "sourceFolder": "Model Y/Premium Rear-Wheel Drive & All-Wheel Drive",
+      "selectedDetectionRefs": {
+        "primary": [
+          "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+          "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/Driver's side Diamond Black.jpeg",
+          "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+          "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/20’’ Helix 2.0 Wheels Diamond Black.jpeg"
+        ],
+        "byAngle": {
+          "front": [],
+          "front_three_quarter": [
+            "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+            "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle White Multi-Coat.jpeg"
+          ],
+          "side": [
+            "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/Driver's side Diamond Black.jpeg",
+            "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/Driver's side Pearl White Multi-Coat.jpeg"
+          ],
+          "rear_three_quarter": [
+            "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+            "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/Rear 3:4 angle Pearl White Multi-Coat.jpeg"
+          ],
+          "rear": [],
+          "detail": [
+            "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/20’’ Helix 2.0 Wheels Diamond Black.jpeg",
+            "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/20’’ Helix 2.0 Wheels Pearl White Multi-Coat.jpeg"
+          ]
+        }
+      },
+      "images": [
+        {
+          "path": "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/20’’ Helix 2.0 Wheels Diamond Black.jpeg",
+          "fileName": "20’’ Helix 2.0 Wheels Diamond Black.jpeg",
+          "label": "20’’ Helix 2.0 Wheels Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": "20’’ Helix 2",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/20’’ Helix 2.0 Wheels Pearl White Multi-Coat.jpeg",
+          "fileName": "20’’ Helix 2.0 Wheels Pearl White Multi-Coat.jpeg",
+          "label": "20’’ Helix 2.0 Wheels Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": "20’’ Helix 2",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
+          "fileName": "Front 3:4 angle Diamond Black.jpeg",
+          "label": "Front 3:4 angle Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle White Multi-Coat.jpeg",
+          "fileName": "Front 3:4 angle White Multi-Coat.jpeg",
+          "label": "Front 3:4 angle White Multi-Coat",
+          "colorway": "White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled front three-quarter"
+        },
+        {
+          "path": "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/Driver's side Diamond Black.jpeg",
+          "fileName": "Driver's side Diamond Black.jpeg",
+          "label": "Driver's side Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/Driver's side Pearl White Multi-Coat.jpeg",
+          "fileName": "Driver's side Pearl White Multi-Coat.jpeg",
+          "label": "Driver's side Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "side",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled side profile"
+        },
+        {
+          "path": "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
+          "fileName": "Rear 3:4 angle Diamond Black.jpeg",
+          "label": "Rear 3:4 angle Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/Rear 3:4 angle Pearl White Multi-Coat.jpeg",
+          "fileName": "Rear 3:4 angle Pearl White Multi-Coat.jpeg",
+          "label": "Rear 3:4 angle Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "rear_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-labeled rear three-quarter"
+        },
+        {
+          "path": "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/19’’ Crossflow Diamond Black.jpeg",
+          "fileName": "19’’ Crossflow Diamond Black.jpeg",
+          "label": "19’’ Crossflow Diamond Black",
+          "colorway": "Diamond Black",
+          "wheelPackage": "19’’ Crossflow",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/19’’ Crossflow Wheels Pearl White Multi-Coat.jpeg",
+          "fileName": "19’’ Crossflow Wheels Pearl White Multi-Coat.jpeg",
+          "label": "19’’ Crossflow Wheels Pearl White Multi-Coat",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": "19’’ Crossflow Wheels",
+          "interiorTheme": null,
+          "viewAngle": "detail",
+          "category": "wheel_closeup",
+          "priority": 1,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "Wheel package detail"
+        },
+        {
+          "path": "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/All Black Interior Back.jpeg",
+          "fileName": "All Black Interior Back.jpeg",
+          "label": "All Black Interior Back",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "All Black",
+          "viewAngle": "interior",
+          "category": "interior_rear",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Rear interior view"
+        },
+        {
+          "path": "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/All Black Interior Front.jpeg",
+          "fileName": "All Black Interior Front.jpeg",
+          "label": "All Black Interior Front",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "All Black",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior view"
+        },
+        {
+          "path": "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/Black and White Interior Back.jpeg",
+          "fileName": "Black and White Interior Back.jpeg",
+          "label": "Black and White Interior Back",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Black and White",
+          "viewAngle": "interior",
+          "category": "interior_rear",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Rear interior view"
+        },
+        {
+          "path": "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/Black and White Interior Front.jpeg",
+          "fileName": "Black and White Interior Front.jpeg",
+          "label": "Black and White Interior Front",
+          "colorway": null,
+          "wheelPackage": null,
+          "interiorTheme": "Black and White",
+          "viewAngle": "interior",
+          "category": "interior_front",
+          "priority": 5,
+          "usableForTrimDetection": false,
+          "reviewStatus": "user_labeled",
+          "notes": "Front interior view"
+        }
+      ]
+    }
+  }
+}

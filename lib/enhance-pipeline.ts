@@ -404,7 +404,10 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     fragileVehicleMode: policy.fragileVehicleMode,
     retryMode: params.retryMode ?? false,
   })
-    ? await getTeslaTrimReferenceDataUrls(mergedAnalysis?.resolvedIdentity?.trimCandidates[0], { limit: 2 })
+    ? await getTeslaTrimReferenceDataUrls(mergedAnalysis?.resolvedIdentity?.trimCandidates[0], {
+        limit: 2,
+        viewAngle: mergedAnalysis?.viewAngle,
+      })
     : [];
 
   const falImageUrl = await resolveFalImageUrl(params.imageUrl);

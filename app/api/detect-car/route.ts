@@ -137,7 +137,10 @@ async function refineTeslaTrimWithOfficialReferences(options: {
     trimEntries.map(async (entry) => ({
       trimId: entry.trimId,
       displayLabel: entry.displayLabel,
-      refs: await getTeslaTrimReferenceDataUrls(entry.trimId, { limit: 1 }),
+      refs: await getTeslaTrimReferenceDataUrls(entry.trimId, {
+        limit: 2,
+        viewAngle: options.analysis.viewAngle,
+      }),
     }))
   );
   const usable = trimReferenceSets.filter((entry) => entry.refs.length > 0);
@@ -148,11 +151,16 @@ async function refineTeslaTrimWithOfficialReferences(options: {
     };
   }
 
-  const referenceList = usable.map((entry, index) => `Image ${index + 2}: official Tesla ${entry.displayLabel} reference.`);
+  const referenceList = usable.flatMap((entry, trimIndex) =>
+    entry.refs.map((_, refIndex) => {
+      const imageNumber = 2 + usable.slice(0, trimIndex).reduce((count, item) => count + item.refs.length, 0) + refIndex;
+      return `Image ${imageNumber}: official Tesla ${entry.displayLabel} reference.`;
+    })
+  );
   const result = await fal.subscribe("openrouter/router/vision", {
     input: {
-      image_urls: [options.imageDataUrl, ...usable.map((entry) => entry.refs[0]!)],
-      prompt: `Compare these images and return JSON only with keys bestTrim, confidence, why. Image 1 is the user upload. ${referenceList.join(" ")} Focus on trim-specific design cues only: wheel design, bumper/fascia details, stance cues, visible trim hardware, and model-specific exterior packages. Ignore paint color, background, lighting, and minor reflection differences. Allowed bestTrim values: ${usable.map((entry) => `"${entry.trimId}"`).join(", ")}, or null if the trim is not visually provable. Confidence must be 0-1. why must be a short string array.`,
+      image_urls: [options.imageDataUrl, ...usable.flatMap((entry) => entry.refs)],
+      prompt: `Compare these images and return JSON only with keys bestTrim, confidence, why. Image 1 is the user upload. ${referenceList.join(" ")} The reference set is already pre-filtered to similar official views when available, so prioritize matching visible wheel language, bumper/fascia details, stance cues, trim-specific hardware, and model-specific exterior packages. Ignore paint color, background, lighting, and minor reflection differences. Allowed bestTrim values: ${usable.map((entry) => `"${entry.trimId}"`).join(", ")}, or null if the trim is not visually provable. Confidence must be 0-1. why must be a short string array.`,
       system_prompt:
         "You are a strict automotive trim-comparison assistant. Do not guess a trim from brand familiarity. Only choose a trim when the upload visually matches the official reference better than the alternatives. If the upload is ambiguous, return bestTrim null with low confidence.",
       model: VISION_MODEL,
