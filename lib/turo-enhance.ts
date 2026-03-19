@@ -4,6 +4,7 @@
  */
 
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
+import { formatTeslaPaintLabel } from "@/lib/tesla-paint-codes";
 import {
   LOCATION_GROUPS,
   LOCATION_PROMPTS,
@@ -311,6 +312,13 @@ function buildVisualPreservationInstruction(
   if (analysis.color) {
     const colorLower = analysis.color.toLowerCase();
     instruction += ` Keep the exact visible color and tone: ${analysis.color}.`;
+    if (analysis.teslaPaint) {
+      instruction += ` Tesla paint lock: preserve ${formatTeslaPaintLabel(analysis.teslaPaint)} exactly.`;
+      if (analysis.teslaPaint.family === "gray") {
+        instruction +=
+          " Keep this Tesla gray neutral and true to the upload. Do not drift greener, browner, bronze, olive, or muddy under the new scene.";
+      }
+    }
     if (paintReferenceHex) {
       instruction += ` Approximate sampled body-paint reference from the upload: ${paintReferenceHex}. Match painted exterior panels to that hue family closely while preserving the original trim, chrome, black, metallic, and glass areas from the upload.`;
     }
@@ -450,6 +458,13 @@ function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requir
   if (hasExactShadeRisk) {
     instruction +=
       " The exact body shade is preservation-sensitive. Match the uploaded hue and saturation closely instead of approximating it. Do not drift toward a duller, muddier, warmer, cooler, or more olive version of the paint.";
+  }
+  if (analysis?.teslaPaint) {
+    instruction += ` Tesla paint-specific risk: ${formatTeslaPaintLabel(analysis.teslaPaint)} must stay exact.`;
+    if (analysis.teslaPaint.family === "gray" && analysis.teslaPaint.darkTone) {
+      instruction +=
+        " For this dark Tesla gray, do not let lighting or scene reflections turn the body greener, browner, bronze, or warmer than the original upload.";
+    }
   }
 
   if (

@@ -1,5 +1,6 @@
 import { fal } from "@fal-ai/client";
 import { configureFalServer } from "@/lib/fal-server";
+import { formatTeslaPaintLabel } from "@/lib/tesla-paint-codes";
 import {
   getSafeCarLabel,
   getQualityLabel,
@@ -89,7 +90,7 @@ export function getFinalQaBlockReason(options: {
   if (
     hasArtifactFlag(
       qa,
-      /reflection loss|reflection_removed|reflection_reduced_too_much|gloss drift|gloss_changed|matte drift|matte_changed|finish drift|finish_changed|material drift|material_changed|paint_polished|paint_cleaned_up|vehicle_cleaned_up|body_tone_warmed|became_bronze|became_copper|became_gold|became_champagne|became_stainless|shade_shift|lime_to_pear_shift/i
+      /reflection loss|reflection_removed|reflection_reduced_too_much|gloss drift|gloss_changed|matte drift|matte_changed|finish drift|finish_changed|material drift|material_changed|paint_polished|paint_cleaned_up|vehicle_cleaned_up|body_tone_warmed|became_bronze|became_copper|became_gold|became_champagne|became_stainless|shade_shift|lime_to_pear_shift|tesla_paint_family_drift|tesla_gray_warmed|stealth_gray_became_brown|stealth_gray_became_green|midnight_silver_became_brown|midnight_silver_became_green/i
     )
   ) {
     return "Final QA guard rejected the edit because the vehicle finish, gloss or matte character, or environmental reflections changed too much from the upload.";
@@ -110,9 +111,21 @@ export function getFinalQaBlockReason(options: {
   const hasSensitiveColor = Boolean(
     analysis?.riskFlags.some((flag) => /color_sensitive|preserve_exact_shade/i.test(flag))
   );
+  const hasTeslaPaintLock = Boolean(analysis?.teslaPaint);
+  const hasTeslaDarkGrayLock = Boolean(
+    analysis?.teslaPaint?.family === "gray" && analysis.teslaPaint.darkTone
+  );
   const minVehicleScore = hasCriticalCustomizations ? 0.96 : 0.94;
   const minModelScore = 0.95;
-  const minColorScore = hasSensitiveColor ? 0.95 : hasCriticalCustomizations ? 0.92 : 0.88;
+  const minColorScore = hasTeslaDarkGrayLock
+    ? 0.97
+    : hasTeslaPaintLock
+      ? 0.96
+      : hasSensitiveColor
+        ? 0.95
+        : hasCriticalCustomizations
+          ? 0.92
+          : 0.88;
   const minCustomizationScore =
     hasSensitiveColor || hasCriticalCustomizations || hasBrandCue || policy.requireStrictQa
       ? 0.97
@@ -201,28 +214,39 @@ function isCybertruckFamily(analysis?: PhotoAnalysis | null) {
   return analysis?.resolvedIdentity?.modelFamily === "cybertruck";
 }
 
+function buildTeslaPaintQaPrompt(analysis?: PhotoAnalysis | null) {
+  if (!analysis?.teslaPaint) return "";
+  const label = formatTeslaPaintLabel(analysis.teslaPaint);
+  let instruction = ` This Tesla paint is locked to ${label}. Be strict about preserving that exact factory shade family, not just a generic color word.`;
+  if (analysis.teslaPaint.family === "gray") {
+    instruction +=
+      " Do not let this gray drift greener, browner, olive, bronze, or muddy. Use artifact flags tesla_paint_family_drift, tesla_gray_warmed, stealth_gray_became_brown, stealth_gray_became_green, midnight_silver_became_brown, or midnight_silver_became_green when relevant.";
+  }
+  return instruction;
+}
+
 function buildIdentitySpecificQaPrompt(analysis?: PhotoAnalysis | null) {
   if (isModelYRefresh(analysis)) {
-    return " This vehicle is a refreshed Tesla Model Y / Juniper. Be extra strict about preserving the continuous front light-bar look, the slim upper light signature, the split headlight architecture with the main lamps lower in the fascia, the smoother minimal front bumper language, and the Model Y SUV front proportions. Also preserve any visible open-door state exactly as uploaded. Reject outputs that revert it to the legacy Model Y front with larger separated headlights or the old fascia, drift toward a generic Tesla nose or a Model 3 Highland-style sedan front, add legacy upper lamp pods, remove the lower main lamps, break the front light bar, or close a clearly open front door. Use artifact flags modely_juniper_regression, modely_became_model3, juniper_light_bar_removed, juniper_split_headlights_lost, juniper_legacy_front_regression, juniper_model3_highland_drift, legacy_upper_lamp_pods_added, lower_main_lamps_missing, front_light_bar_broken, front_passenger_door_closed_from_open, or front_driver_door_closed_from_open when relevant.";
+    return ` This vehicle is a refreshed Tesla Model Y / Juniper. Be extra strict about preserving the continuous front light-bar look, the slim upper light signature, the split headlight architecture with the main lamps lower in the fascia, the smoother minimal front bumper language, and the Model Y SUV front proportions. Also preserve any visible open-door state exactly as uploaded. Reject outputs that revert it to the legacy Model Y front with larger separated headlights or the old fascia, drift toward a generic Tesla nose or a Model 3 Highland-style sedan front, add legacy upper lamp pods, remove the lower main lamps, break the front light bar, or close a clearly open front door. Use artifact flags modely_juniper_regression, modely_became_model3, juniper_light_bar_removed, juniper_split_headlights_lost, juniper_legacy_front_regression, juniper_model3_highland_drift, legacy_upper_lamp_pods_added, lower_main_lamps_missing, front_light_bar_broken, front_passenger_door_closed_from_open, or front_driver_door_closed_from_open when relevant.${buildTeslaPaintQaPrompt(analysis)}`;
   }
 
   if (isModel3Highland(analysis)) {
-    return " This vehicle is a Tesla Model 3 Highland. Be extra strict about preserving the slimmer Highland headlight signature, the clean Highland front fascia language, and Highland interior/control cues when visible. Reject outputs that revert it to the pre-Highland front or invent older steering-column stalk/dashboard cues, or that drift into Model S scale. Use artifact flags model3_highland_regression, model3_became_models, highland_front_regression, highland_interior_regression, highland_became_model_s, or highland_stalk_drift when relevant.";
+    return ` This vehicle is a Tesla Model 3 Highland. Be extra strict about preserving the slimmer Highland headlight signature, the clean Highland front fascia language, and Highland interior/control cues when visible. Reject outputs that revert it to the pre-Highland front or invent older steering-column stalk/dashboard cues, or that drift into Model S scale. Use artifact flags model3_highland_regression, model3_became_models, highland_front_regression, highland_interior_regression, highland_became_model_s, or highland_stalk_drift when relevant.${buildTeslaPaintQaPrompt(analysis)}`;
   }
 
   if (isModelSFamily(analysis)) {
-    return " This vehicle is a Tesla Model S. Preserve full-size liftback sedan proportions, Model S glasshouse, and Model S-specific front/rear identity. Reject outputs that shrink it into Model 3 proportions, drift toward a generic Tesla nose, lose the larger Model S body surfacing, or hallucinate Plaid-only aero when it is not visible. Use artifact flags models_became_model3, models_plaid_drift, model_s_became_model_3, model_s_generic_tesla_front, or model_s_proportion_drift when relevant.";
+    return ` This vehicle is a Tesla Model S. Preserve full-size liftback sedan proportions, Model S glasshouse, and Model S-specific front/rear identity. Reject outputs that shrink it into Model 3 proportions, drift toward a generic Tesla nose, lose the larger Model S body surfacing, or hallucinate Plaid-only aero when it is not visible. Use artifact flags models_became_model3, models_plaid_drift, model_s_became_model_3, model_s_generic_tesla_front, or model_s_proportion_drift when relevant.${buildTeslaPaintQaPrompt(analysis)}`;
   }
 
   if (isModelXFamily(analysis)) {
-    return " This vehicle is a Tesla Model X. Preserve the taller Model X greenhouse, windshield-to-roof flow, overall larger SUV/MPV identity, and Falcon Wing-door architecture cues when visible. Reject outputs that drift into Model Y-like proportions or lose key Model X roofline/glasshouse/Falcon-Wing cues. Use artifact flags modelx_falconwing_drift, modelx_became_modely, model_x_became_model_y, model_x_glasshouse_drift, or model_x_proportion_drift when relevant.";
+    return ` This vehicle is a Tesla Model X. Preserve the taller Model X greenhouse, windshield-to-roof flow, overall larger SUV/MPV identity, and Falcon Wing-door architecture cues when visible. Reject outputs that drift into Model Y-like proportions or lose key Model X roofline/glasshouse/Falcon-Wing cues. Use artifact flags modelx_falconwing_drift, modelx_became_modely, model_x_became_model_y, model_x_glasshouse_drift, or model_x_proportion_drift when relevant.${buildTeslaPaintQaPrompt(analysis)}`;
   }
 
   if (isCybertruckFamily(analysis)) {
-    return " This vehicle is a Tesla Cybertruck. Preserve the sharply angular wedge-like body planes, stainless-steel character, and Cybertruck-specific front light-bar language. Reject outputs that round the body, paint it like a normal truck, or turn it into a generic pickup. Use artifact flags cybertruck_softened_body, cybertruck_stainless_drift, cybertruck_lightbar_drift, cybertruck_generic_pickup_drift, or cybertruck_became_generic_pickup when relevant.";
+    return ` This vehicle is a Tesla Cybertruck. Preserve the sharply angular wedge-like body planes, stainless-steel character, and Cybertruck-specific front light-bar language. Reject outputs that round the body, paint it like a normal truck, or turn it into a generic pickup. Use artifact flags cybertruck_softened_body, cybertruck_stainless_drift, cybertruck_lightbar_drift, cybertruck_generic_pickup_drift, or cybertruck_became_generic_pickup when relevant.${buildTeslaPaintQaPrompt(analysis)}`;
   }
 
-  return "";
+  return buildTeslaPaintQaPrompt(analysis);
 }
 
 function mergeReasons(...parts: Array<string | null | undefined>) {
@@ -291,6 +315,17 @@ export function buildRetryInstructions(options: {
 
   if (qa?.artifactFlags.some((flag) => /shade_shift|lime_to_pear_shift|body_tone_warmed/i.test(flag))) {
     instructions.push("Match the uploaded body shade exactly. Do not shift the paint tone warmer, duller, muddier, or toward another shade.");
+  }
+  if (
+    qa?.artifactFlags.some((flag) =>
+      /tesla_paint_family_drift|tesla_gray_warmed|stealth_gray_became_brown|stealth_gray_became_green|midnight_silver_became_brown|midnight_silver_became_green/i.test(
+        flag
+      )
+    )
+  ) {
+    instructions.push(
+      `Keep the Tesla paint identity exact${analysis?.teslaPaint ? `: ${formatTeslaPaintLabel(analysis.teslaPaint)}` : ""}. Do not let the body tone drift greener, browner, bronze, olive, or muddier than the upload.`
+    );
   }
 
   if (qa?.artifactFlags.some((flag) => /reflection_became_graphic|reflection_became_text|reflection_removed|reflection_reduced_too_much/i.test(flag))) {
@@ -612,8 +647,13 @@ function enforceVehicleFirstQa(qa: PhotoQa, analysis?: PhotoAnalysis | null) {
   const hasCriticalCustomizations = Boolean(
     analysis?.customFeatures.some((feature) => feature.severity === "critical" && feature.confidence >= 0.55)
   );
+  const hasTeslaPaintLock = Boolean(analysis?.teslaPaint);
+  const hasTeslaDarkGrayLock = Boolean(
+    analysis?.teslaPaint?.family === "gray" && analysis.teslaPaint.darkTone
+  );
   const strictCustomizationThreshold = hasCriticalCustomizations || hasBrandCue || policy.requireStrictQa ? 0.9 : 0.82;
   const customizationRetryThreshold = hasCriticalCustomizations || hasBrandCue || policy.requireStrictQa ? 0.96 : 0.9;
+  const colorRetryThreshold = hasTeslaDarkGrayLock ? 0.96 : hasTeslaPaintLock ? 0.94 : 0.88;
   const backgroundIsExcellent = policy.allowBackgroundSwap && qa.backgroundMatchScore >= 0.85;
   const sceneIsDrifting = qa.sceneConsistencyScore < 0.82;
   const lightingIsDrifting = qa.lightingMatchScore < 0.8;
@@ -640,7 +680,7 @@ function enforceVehicleFirstQa(qa: PhotoQa, analysis?: PhotoAnalysis | null) {
   );
   const hasFinishDrift = hasArtifactFlag(
     qa,
-    /reflection loss|reflection_removed|reflection_reduced_too_much|gloss drift|gloss_changed|matte drift|matte_changed|finish drift|finish_changed|material drift|material_changed|paint_polished|paint_cleaned_up|vehicle_cleaned_up|body_tone_warmed|became_bronze|became_copper|became_gold|became_champagne|became_stainless/i
+    /reflection loss|reflection_removed|reflection_reduced_too_much|gloss drift|gloss_changed|matte drift|matte_changed|finish drift|finish_changed|material drift|material_changed|paint_polished|paint_cleaned_up|vehicle_cleaned_up|body_tone_warmed|became_bronze|became_copper|became_gold|became_champagne|became_stainless|tesla_paint_family_drift|tesla_gray_warmed|stealth_gray_became_brown|stealth_gray_became_green|midnight_silver_became_brown|midnight_silver_became_green/i
   );
   const hasBrandMarkDrift = hasArtifactFlag(
     qa,
@@ -809,7 +849,11 @@ function enforceVehicleFirstQa(qa: PhotoQa, analysis?: PhotoAnalysis | null) {
     };
   }
 
-  if (qa.sameVehicleScore < 0.94 || qa.sameColorScore < 0.88 || qa.sameCustomizationScore < customizationRetryThreshold) {
+  if (
+    qa.sameVehicleScore < 0.94 ||
+    qa.sameColorScore < colorRetryThreshold ||
+    qa.sameCustomizationScore < customizationRetryThreshold
+  ) {
     return {
       ...qa,
       decision: "retry" as const,

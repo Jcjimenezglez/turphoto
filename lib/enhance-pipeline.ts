@@ -9,6 +9,7 @@ import {
   mergePhotoWithCanonicalAnalysis,
   normalizePhotoAnalysis,
   normalizeSceneAnchor,
+  withPaintReferenceHex,
   type PhotoAnalysis,
   type InputPhotoMeta,
   type PhotoQa,
@@ -388,11 +389,12 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const falImageUrl = await resolveFalImageUrl(params.imageUrl);
   const paintReferenceHex =
     mergedAnalysis?.photoType === "exterior" ? await sampleVehicleBodyColorHex(params.imageUrl) : null;
+  const enrichedAnalysis = withPaintReferenceHex(mergedAnalysis, paintReferenceHex);
   const prompt = [
     buildEnhancePrompt({
       background: editBackground,
       lighting: editLighting,
-      analysis: mergedAnalysis,
+      analysis: enrichedAnalysis,
       sceneAnchor: parsedSceneAnchor,
       paintReferenceHex,
       retryMode: params.retryMode ?? false,
@@ -540,15 +542,18 @@ export async function validateEnhancedPhoto(params: {
     ? normalizePhotoAnalysis(params.canonicalAnalysis)
     : null;
   const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
+  const paintReferenceHex =
+    mergedAnalysis?.photoType === "exterior" ? await sampleVehicleBodyColorHex(params.originalUrl) : null;
+  const enrichedAnalysis = withPaintReferenceHex(mergedAnalysis, paintReferenceHex);
   const parsedSceneAnchor = normalizeSceneAnchor(params.sceneAnchor);
-  const policy = getTeslaEditPolicy(mergedAnalysis);
-  const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
+  const policy = getTeslaEditPolicy(enrichedAnalysis);
+  const inputQuality = deriveInputQualityAssessment(enrichedAnalysis, params.inputMeta);
   const normalizedLighting = normalizeLightingPresetId(params.lighting ?? "sunset");
   const qa = await runPhotoQa({
     originalUrl: params.originalUrl,
     enhancedUrl: params.enhancedUrl,
-    analysis: parsedAnalysis,
-    canonicalAnalysis: parsedCanonicalAnalysis,
+    analysis: enrichedAnalysis,
+    canonicalAnalysis: null,
     background: policy.allowBackgroundSwap ? params.background ?? "miami_beach" : "none",
     lighting: normalizedLighting,
     sceneAnchor: parsedSceneAnchor,
@@ -560,18 +565,18 @@ export async function validateEnhancedPhoto(params: {
     allowBackgroundSwap: policy.allowBackgroundSwap,
   });
   const betterThanInput = outputQuality.score > inputQuality.score;
-  const finalQaBlockReason = getFinalQaBlockReason({ qa, analysis: mergedAnalysis });
+  const finalQaBlockReason = getFinalQaBlockReason({ qa, analysis: enrichedAnalysis });
   const feedbackSummary = getLearningFeedbackSummary({
-    analysis: mergedAnalysis,
+    analysis: enrichedAnalysis,
     qa,
   });
   const retryInstructions = buildRetryInstructions({
-    analysis: mergedAnalysis,
+    analysis: enrichedAnalysis,
     qa,
     finalQaBlockReason,
   });
   const cueTuningHints = getTeslaCueTuningHints({
-    modelFamily: mergedAnalysis?.model,
+    modelFamily: enrichedAnalysis?.model,
     feedbackCodes: feedbackSummary.topCodes,
   });
 

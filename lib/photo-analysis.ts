@@ -1,3 +1,9 @@
+import {
+  getTeslaPaintRiskFlags,
+  resolveTeslaPaint,
+  type TeslaPaintMatch,
+} from "@/lib/tesla-paint-codes";
+
 export type BrandFamily = "tesla" | "other" | "unknown";
 
 export type VehicleModel = string;
@@ -210,7 +216,10 @@ export type PhotoAnalysis = {
   model: VehicleModel;
   modelLabel: string | null;
   yearGuess: number | null;
+  detectedColor: string | null;
   color: string | null;
+  paintReferenceHex: string | null;
+  teslaPaint: TeslaPaintMatch | null;
   photoType: PhotoType;
   viewAngle: ViewAngle;
   shotType: ShotType;
@@ -306,6 +315,45 @@ function normalizeText(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const trimmed = value.trim();
   return trimmed ? trimmed : null;
+}
+
+function normalizeHexColor(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim().toUpperCase();
+  const expanded = trimmed.startsWith("#") ? trimmed.slice(1) : trimmed;
+  if (!/^[0-9A-F]{6}$/.test(expanded)) return null;
+  return `#${expanded}`;
+}
+
+function stripDerivedTeslaPaintFlags(riskFlags: string[]) {
+  return riskFlags.filter(
+    (flag) => !/^tesla_paint_locked$|^tesla_paint_code_|^tesla_gray_family$|^tesla_dark_gray_sensitive$|^tesla_dark_tone$/i.test(flag)
+  );
+}
+
+function buildTeslaPaintState(options: {
+  make: string | null;
+  model: VehicleModel;
+  yearGuess: number | null;
+  detectedColor: string | null;
+  paintReferenceHex: string | null;
+  riskFlags: string[];
+}) {
+  const baseRiskFlags = stripDerivedTeslaPaintFlags(options.riskFlags);
+  const teslaPaint =
+    inferBrandFamily(options.make, options.model) === "tesla"
+      ? resolveTeslaPaint({
+          colorText: options.detectedColor,
+          paintCodeText: options.detectedColor,
+          paintReferenceHex: options.paintReferenceHex,
+          yearGuess: options.yearGuess,
+        })
+      : null;
+  return {
+    color: teslaPaint?.displayName ?? options.detectedColor,
+    teslaPaint,
+    riskFlags: Array.from(new Set([...baseRiskFlags, ...getTeslaPaintRiskFlags(teslaPaint)])),
+  };
 }
 
 function normalizeBoolean(value: unknown) {
@@ -962,7 +1010,16 @@ export function applyUserConfirmedIdentityToAnalysis(
   const make = normalizeText(manualIdentity.make) ?? analysis.make;
   const model = normalizeTeslaModel(manualIdentity.model);
   const yearGuess = manualIdentity.year ?? analysis.yearGuess;
-  const color = normalizeText(manualIdentity.color) ?? analysis.color;
+  const detectedColor = normalizeText(manualIdentity.color) ?? analysis.detectedColor ?? analysis.color;
+  const paintReferenceHex = analysis.paintReferenceHex;
+  const { color, teslaPaint, riskFlags } = buildTeslaPaintState({
+    make,
+    model,
+    yearGuess,
+    detectedColor,
+    paintReferenceHex,
+    riskFlags: analysis.riskFlags,
+  });
   const resolvedIdentity = buildUserConfirmedResolvedIdentity({
     make,
     model,
@@ -984,8 +1041,12 @@ export function applyUserConfirmedIdentityToAnalysis(
     model,
     modelLabel: formatTeslaModel(model) ?? analysis.modelLabel,
     yearGuess,
+    detectedColor,
     color,
+    paintReferenceHex,
+    teslaPaint,
     carLabel: buildCarLabel(make, model, yearGuess, color),
+    riskFlags,
     identityConfidence: 1,
     identityHypotheses: [
       {
@@ -1578,13 +1639,23 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
   const shotType = sceneAndEditability?.shotType ?? normalizeShotType(record.shotType);
   const reflectionProfile =
     sceneAndEditability?.reflectionProfile ?? normalizeText(record.reflectionProfile);
-  const rawColor = normalizeText(record.color);
+  const rawColor = normalizeText(record.detectedColor ?? record.detected_color ?? record.color);
   const rawMaterialProfile = normalizeText(record.materialProfile);
-  const color = sanitizeAnalysisColor(rawColor, model, rawMaterialProfile, customFeatures, reflectionProfile);
-  const materialProfile = sanitizeMaterialProfile(rawMaterialProfile, model, color, customFeatures);
   const yearGuess =
     resolvedIdentity?.exactYear ??
     normalizeYear(record.yearGuess ?? record.year ?? identityHypotheses[0]?.exactYear);
+  const detectedColor = sanitizeAnalysisColor(rawColor, model, rawMaterialProfile, customFeatures, reflectionProfile);
+  const paintReferenceHex = normalizeHexColor(record.paintReferenceHex ?? record.paint_reference_hex);
+  const derivedRiskFlags = sceneAndEditability?.riskFlags ?? normalizeIssueList(record.riskFlags);
+  const { color, teslaPaint, riskFlags } = buildTeslaPaintState({
+    make,
+    model,
+    yearGuess,
+    detectedColor,
+    paintReferenceHex,
+    riskFlags: derivedRiskFlags,
+  });
+  const materialProfile = sanitizeMaterialProfile(rawMaterialProfile, model, color, customFeatures);
 
   const baseAnalysis = {
     brandFamily: inferBrandFamily(make, model),
@@ -1592,7 +1663,10 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
     model,
     modelLabel: formatTeslaModel(model),
     yearGuess,
+    detectedColor,
     color,
+    paintReferenceHex,
+    teslaPaint,
     photoType,
     viewAngle,
     shotType: shotType === "unknown" ? inferLegacyShotType(photoType, viewAngle) : shotType,
@@ -1613,7 +1687,7 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
     surfaceState: sceneAndEditability?.surfaceState ?? normalizeSurfaceState(record.surfaceState),
     reflectionProfile,
     issues: sceneAndEditability?.issues ?? normalizeIssueList(record.issues),
-    riskFlags: sceneAndEditability?.riskFlags ?? normalizeIssueList(record.riskFlags),
+    riskFlags,
     customFeatures,
     customFeatureConfidence,
     carLabel:
@@ -1726,11 +1800,25 @@ export function getCanonicalBatchAnalysis(analyses: Array<PhotoAnalysis | undefi
     null;
   const make = resolvedIdentity?.brand ?? base.make;
   const model = normalizeTeslaModel(resolvedIdentity?.modelFamily ?? base.model);
-  const color =
+  const detectedColor =
     [...candidates]
-      .filter((analysis) => analysis.color)
-      .sort((a, b) => b.identityConfidence - a.identityConfidence)[0]?.color ??
+      .filter((analysis) => analysis.detectedColor ?? analysis.color)
+      .sort((a, b) => b.identityConfidence - a.identityConfidence)[0]?.detectedColor ??
+    base.detectedColor ??
     base.color;
+  const paintReferenceHex =
+    [...candidates]
+      .filter((analysis) => analysis.paintReferenceHex)
+      .sort((a, b) => b.identityConfidence - a.identityConfidence)[0]?.paintReferenceHex ??
+    base.paintReferenceHex;
+  const { color, teslaPaint, riskFlags } = buildTeslaPaintState({
+    make,
+    model,
+    yearGuess,
+    detectedColor,
+    paintReferenceHex,
+    riskFlags: candidates.flatMap((analysis) => analysis.riskFlags),
+  });
   const customFeatures = candidates.reduce<CustomFeature[]>(
     (all, analysis) => mergeFeatureLists(all, analysis.customFeatures),
     []
@@ -1742,9 +1830,13 @@ export function getCanonicalBatchAnalysis(analyses: Array<PhotoAnalysis | undefi
     model,
     modelLabel: formatTeslaModel(model) ?? base.modelLabel,
     yearGuess,
+    detectedColor,
     color,
+    paintReferenceHex,
+    teslaPaint,
     carLabel: buildCarLabel(make, model, yearGuess, color),
     identityConfidence: resolvedIdentity?.identityConfidence ?? base.identityConfidence,
+    riskFlags,
     customFeatures,
     customFeatureConfidence: averageFeatureConfidence(customFeatures),
     observedFacts,
@@ -2010,7 +2102,16 @@ export function mergePhotoWithCanonicalAnalysis(
     (userConfirmedIdentity ? analysis.yearGuess : null) ??
     canonical.yearGuess ??
     analysis.yearGuess;
-  const color = canonical.color ?? analysis.color;
+  const detectedColor = analysis.detectedColor ?? canonical.detectedColor ?? canonical.color ?? analysis.color;
+  const paintReferenceHex = analysis.paintReferenceHex ?? canonical.paintReferenceHex;
+  const { color, teslaPaint, riskFlags } = buildTeslaPaintState({
+    make,
+    model,
+    yearGuess,
+    detectedColor,
+    paintReferenceHex,
+    riskFlags: [...analysis.riskFlags, ...canonical.riskFlags],
+  });
   const materialProfile = analysis.materialProfile ?? canonical.materialProfile;
   const carLabel = buildCarLabel(make, model, yearGuess, color);
   const identityHypotheses = mergeIdentityHypotheses(
@@ -2025,13 +2126,17 @@ export function mergePhotoWithCanonicalAnalysis(
     model,
     modelLabel: formatTeslaModel(model) ?? canonical.modelLabel ?? analysis.modelLabel,
     yearGuess,
+    detectedColor,
     color,
+    paintReferenceHex,
+    teslaPaint,
     shotType: analysis.shotType !== "unknown" ? analysis.shotType : canonical.shotType,
     facingDirection: analysis.facingDirection !== "unknown" ? analysis.facingDirection : canonical.facingDirection,
     identityConfidence: Math.max(analysis.identityConfidence, Math.min(0.98, canonical.identityConfidence * 0.98)),
     materialProfile,
     wheelSpec: analysis.wheelSpec ?? canonical.wheelSpec,
     accessorySummary: analysis.accessorySummary ?? canonical.accessorySummary,
+    riskFlags,
     customFeatures,
     customFeatureConfidence: averageFeatureConfidence(customFeatures),
     carLabel,
@@ -2045,6 +2150,36 @@ export function mergePhotoWithCanonicalAnalysis(
   return {
     ...merged,
     generationContract: buildGenerationContract(merged),
+  };
+}
+
+export function withPaintReferenceHex(
+  analysis: PhotoAnalysis | null | undefined,
+  paintReferenceHex: string | null | undefined
+) {
+  if (!analysis) return analysis ?? null;
+  const normalizedPaintReferenceHex = normalizeHexColor(paintReferenceHex);
+  if (normalizedPaintReferenceHex === analysis.paintReferenceHex) return analysis;
+  const { color, teslaPaint, riskFlags } = buildTeslaPaintState({
+    make: analysis.make,
+    model: analysis.model,
+    yearGuess: analysis.yearGuess,
+    detectedColor: analysis.detectedColor ?? analysis.color,
+    paintReferenceHex: normalizedPaintReferenceHex,
+    riskFlags: analysis.riskFlags,
+  });
+  const nextAnalysis = {
+    ...analysis,
+    color,
+    paintReferenceHex: normalizedPaintReferenceHex,
+    teslaPaint,
+    riskFlags,
+    carLabel: buildCarLabel(analysis.make, analysis.model, analysis.yearGuess, color),
+    generationContract: null,
+  } satisfies PhotoAnalysis;
+  return {
+    ...nextAnalysis,
+    generationContract: buildGenerationContract(nextAnalysis),
   };
 }
 
