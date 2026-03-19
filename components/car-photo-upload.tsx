@@ -79,7 +79,7 @@ import {
 import {
   applyUserConfirmedIdentityToAnalysis,
   deriveInputQualityAssessment,
-  isLowInputQualityForGeneration,
+  shouldShowLimitedPhotoQualityBanner,
   formatVehicleTrimDisplayLabel,
   formatTeslaModel,
   getCanonicalBatchAnalysis,
@@ -293,11 +293,9 @@ function OutOfPhotosNotice({ remainingPhotos }: { remainingPhotos: number }) {
 function LowInputQualityNotice() {
   return (
     <div className="rounded-[16px] border border-amber-500/40 bg-amber-500/10 p-4">
-      <p className="text-sm font-medium text-foreground">Limited photo quality</p>
-      <p className="mt-1 text-sm text-muted-foreground">
-        This shot is on the weaker side (lighting, resolution, or contrast). Color, trim details, and
-        framing are harder to preserve—the edit may need more retries. You can still generate; use a
-        brighter, sharper photo next time for the most reliable results.
+      <p className="text-sm text-muted-foreground">
+        <span className="font-medium text-foreground">Weak photo.</span> Edits might miss—still fine to
+        run. Brighter / sharper = better next time.
       </p>
     </div>
   );
@@ -2082,7 +2080,7 @@ export function CarPhotoUpload({
           height: photo.height,
           warnings: photo.warnings,
         });
-      return isLowInputQualityForGeneration(iq);
+      return shouldShowLimitedPhotoQualityBanner(iq);
     });
   }, [photos, detectingCar, resolvePhotoAnalysis]);
   const getEffectiveSessionScene = useCallback(() => {

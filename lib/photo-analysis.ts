@@ -2928,6 +2928,17 @@ export function isLowInputQualityForGeneration(assessment: InputQualityAssessmen
   return !assessment.isStrong || assessment.score < 72;
 }
 
+/**
+ * UI banner only: stricter than {@link isLowInputQualityForGeneration} so “okay” shots
+ * (mid “Needs work” scores) don’t get nagged—only clearly weak uploads (same band as “Bad” label).
+ */
+export function shouldShowLimitedPhotoQualityBanner(
+  assessment: InputQualityAssessment | null | undefined
+) {
+  if (!assessment) return false;
+  return assessment.score < 61;
+}
+
 export function getQualityLabel(score: number): QualityLabel {
   if (score >= 86) return "Excellent";
   if (score >= 61) return "Needs work";
