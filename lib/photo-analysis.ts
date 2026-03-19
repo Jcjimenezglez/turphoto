@@ -3,6 +3,11 @@ import {
   resolveTeslaPaint,
   type TeslaPaintMatch,
 } from "@/lib/tesla-paint-codes";
+import {
+  formatTeslaTrimDisplayLabel,
+  getTeslaTrimReferenceEntry,
+  normalizeTeslaTrimId,
+} from "@/lib/tesla-model-reference-library";
 
 export type BrandFamily = "tesla" | "other" | "unknown";
 
@@ -148,6 +153,7 @@ export type ResolvedIdentity = {
   exactYear: number | null;
   yearRange: [number, number] | null;
   trimCandidates: string[];
+  trimConfidence: number;
   identityConfidence: number;
   exactYearConfidence: number;
   needsUserConfirmation: boolean;
@@ -506,7 +512,7 @@ function normalizeIdentityCandidates(value: unknown): IdentityCandidate[] {
         generationCode: normalizeText(record.generationCode ?? record.generation_code),
         exactYear: normalizeYear(record.exactYear ?? record.year),
         yearRange: normalizeYearRange(record.yearRange ?? record.year_range),
-        trim: normalizeText(record.trim),
+        trim: normalizeTeslaTrimId(normalizeText(record.trim)) ?? normalizeText(record.trim),
         score: normalizeScore(record.score, 0),
         positiveEvidence: normalizeIssueList(record.positiveEvidence ?? record.positive_evidence),
         negativeEvidence: normalizeIssueList(record.negativeEvidence ?? record.negative_evidence),
@@ -539,7 +545,10 @@ function normalizeResolvedIdentity(value: unknown): ResolvedIdentity | null {
     generationCode: normalizeText(record.generationCode ?? record.generation_code),
     exactYear: normalizeYear(record.exactYear ?? record.year),
     yearRange: normalizeYearRange(record.yearRange ?? record.year_range),
-    trimCandidates: normalizeIssueList(record.trimCandidates ?? record.trim_candidates),
+    trimCandidates: normalizeIssueList(record.trimCandidates ?? record.trim_candidates)
+      .map((item) => normalizeTeslaTrimId(item) ?? item)
+      .filter(Boolean),
+    trimConfidence: normalizeScore(record.trimConfidence ?? record.trim_confidence, 0),
     identityConfidence: normalizeScore(record.identityConfidence, 0),
     exactYearConfidence: normalizeScore(record.exactYearConfidence, 0),
     needsUserConfirmation: Boolean(record.needsUserConfirmation),
@@ -831,6 +840,8 @@ function normalizeGenericModel(value: string) {
 export function normalizeTeslaModel(value: unknown): VehicleModel {
   const v = normalizeText(value)?.toLowerCase().replace(/[\s-]+/g, "_");
   if (!v) return "unknown";
+  const trimEntry = getTeslaTrimReferenceEntry(v);
+  if (trimEntry) return trimEntry.modelFamily;
 
   if (/cyber_?truck|truck/.test(v)) return "cybertruck";
   if (/roadster/.test(v)) return "roadster";
@@ -864,6 +875,8 @@ export function normalizeTeslaModel(value: unknown): VehicleModel {
 }
 
 export function formatTeslaModel(model: VehicleModel): string | null {
+  const trimLabel = formatTeslaTrimDisplayLabel(model);
+  if (trimLabel) return trimLabel;
   switch (model) {
     case "model_3":
       return "Model 3";
@@ -950,6 +963,7 @@ export function buildUserConfirmedResolvedIdentity(options: {
     exactYear: yearGuess,
     yearRange,
     trimCandidates: fallback?.trimCandidates ?? [],
+    trimConfidence: fallback?.trimConfidence ?? 0,
     identityConfidence: 1,
     exactYearConfidence: yearGuess ? 1 : 0,
     needsUserConfirmation: false,
@@ -1040,13 +1054,13 @@ export function applyUserConfirmedIdentityToAnalysis(
     brandFamily: inferBrandFamily(make, model),
     make,
     model,
-    modelLabel: formatTeslaModel(model) ?? analysis.modelLabel,
+    modelLabel: getPreferredTeslaModelLabel({ model, resolvedIdentity }) ?? analysis.modelLabel,
     yearGuess,
     detectedColor,
     color,
     paintReferenceHex,
     teslaPaint,
-    carLabel: buildCarLabel(make, model, yearGuess, color),
+    carLabel: buildCarLabel(make, model, yearGuess, color, resolvedIdentity),
     riskFlags,
     identityConfidence: 1,
     identityHypotheses: [
@@ -1277,8 +1291,39 @@ function sanitizeMaterialProfile(
   return finishFeature?.label ?? "matte or satin custom finish with environmental reflections";
 }
 
-function buildCarLabel(make: string | null, model: VehicleModel, yearGuess: number | null, color: string | null) {
-  const parts = [make, formatTeslaModel(model), yearGuess ? String(yearGuess) : null, color].filter(Boolean);
+function shouldUseResolvedTeslaTrimLabel(resolvedIdentity: ResolvedIdentity | null | undefined) {
+  if (!resolvedIdentity || resolvedIdentity.trimCandidates.length !== 1) return false;
+  if (resolvedIdentity.needsUserConfirmation) return false;
+  if (resolvedIdentity.trimConfidence < 0.8) return false;
+  return Boolean(formatTeslaTrimDisplayLabel(resolvedIdentity.trimCandidates[0]));
+}
+
+export function getPreferredTeslaModelLabel(options: {
+  model?: VehicleModel | string | null;
+  modelLabel?: string | null;
+  resolvedIdentity?: ResolvedIdentity | null;
+}) {
+  const model =
+    typeof options.model === "string" ? normalizeTeslaModel(options.model) : (options.model ?? "unknown");
+  if (shouldUseResolvedTeslaTrimLabel(options.resolvedIdentity)) {
+    return formatTeslaTrimDisplayLabel(options.resolvedIdentity?.trimCandidates[0]) ?? formatTeslaModel(model);
+  }
+  return normalizeText(options.modelLabel) ?? formatTeslaModel(model);
+}
+
+function buildCarLabel(
+  make: string | null,
+  model: VehicleModel,
+  yearGuess: number | null,
+  color: string | null,
+  resolvedIdentity?: ResolvedIdentity | null
+) {
+  const parts = [
+    make,
+    getPreferredTeslaModelLabel({ model, resolvedIdentity }),
+    yearGuess ? String(yearGuess) : null,
+    color,
+  ].filter(Boolean);
   return parts.length ? parts.join(" ") : null;
 }
 
@@ -1563,6 +1608,12 @@ export function buildGenerationContract(analysis?: PhotoAnalysis | null): Genera
     mustPreserveFeatures.unshift(`Preserve the detected generation exactly: ${resolved.generationCode}.`);
     mustPreserveParts.add("generation");
   }
+  if (shouldUseResolvedTeslaTrimLabel(resolved)) {
+    mustPreserveFeatures.unshift(
+      `Preserve the detected Tesla trim exactly: ${formatTeslaTrimDisplayLabel(resolved?.trimCandidates[0])}.`
+    );
+    mustPreserveParts.add("generation");
+  }
   if (resolved?.exactYear) {
     mustPreserveFeatures.unshift(`Preserve the detected exact-year identity cues for ${resolved.exactYear}.`);
   } else if (resolved?.yearRange) {
@@ -1610,6 +1661,7 @@ export function getSafeCarLabel(input: {
   yearGuess?: number | null;
   color?: string | null;
   carLabel?: string | null;
+  resolvedIdentity?: ResolvedIdentity | null | unknown;
 } | null | undefined) {
   if (!input) return null;
   const rawCarLabel = normalizeText(input.carLabel);
@@ -1618,7 +1670,15 @@ export function getSafeCarLabel(input: {
   const make = normalizeText(input.make);
   const model =
     typeof input.model === "string" ? normalizeTeslaModel(input.model) : (input.model ?? "unknown");
-  const modelLabel = normalizeText(input.modelLabel) ?? formatTeslaModel(model);
+  const modelLabel =
+    getPreferredTeslaModelLabel({
+      model,
+      modelLabel: input.modelLabel,
+      resolvedIdentity:
+        "resolvedIdentity" in input && input.resolvedIdentity && typeof input.resolvedIdentity === "object"
+          ? normalizeResolvedIdentity(input.resolvedIdentity)
+          : null,
+    }) ?? formatTeslaModel(model);
   const yearGuess = input.yearGuess ?? null;
   const color = normalizeText(input.color);
   const rebuilt = [make, modelLabel, yearGuess ? String(yearGuess) : null, color].filter(Boolean).join(" ");
@@ -1677,7 +1737,7 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
     brandFamily: inferBrandFamily(make, model),
     make,
     model,
-    modelLabel: formatTeslaModel(model),
+    modelLabel: getPreferredTeslaModelLabel({ model, resolvedIdentity }),
     yearGuess,
     detectedColor,
     color,
@@ -1708,7 +1768,7 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
     customFeatureConfidence,
     carLabel:
       normalizeText(record.carLabel) ??
-      buildCarLabel(make, model, yearGuess, color),
+      buildCarLabel(make, model, yearGuess, color, resolvedIdentity),
     observedFacts,
     identityHypotheses,
     resolvedIdentity,
@@ -1844,13 +1904,13 @@ export function getCanonicalBatchAnalysis(analyses: Array<PhotoAnalysis | undefi
     ...base,
     make,
     model,
-    modelLabel: formatTeslaModel(model) ?? base.modelLabel,
+    modelLabel: getPreferredTeslaModelLabel({ model, resolvedIdentity }) ?? base.modelLabel,
     yearGuess,
     detectedColor,
     color,
     paintReferenceHex,
     teslaPaint,
-    carLabel: buildCarLabel(make, model, yearGuess, color),
+    carLabel: buildCarLabel(make, model, yearGuess, color, resolvedIdentity),
     identityConfidence: resolvedIdentity?.identityConfidence ?? base.identityConfidence,
     riskFlags,
     customFeatures,
@@ -2045,6 +2105,22 @@ function buildConsensusResolvedIdentity(
   const delta = second ? top.score - second.score : top.score;
   const exactYearConfidence =
     top.exactYear && delta >= 0.12 && top.score >= 0.84 ? Math.min(0.96, top.score - 0.04) : 0;
+  const trimCandidates =
+    top.trim
+      ? Array.from(
+          new Set([
+            top.trim,
+            ...(second &&
+            second.trim &&
+            second.trim !== top.trim &&
+            second.modelFamily === top.modelFamily &&
+            second.generationCode === top.generationCode &&
+            top.score - second.score <= 0.06
+              ? [second.trim]
+              : []),
+          ])
+        )
+      : [];
 
   return {
     brand: top.brand,
@@ -2052,7 +2128,8 @@ function buildConsensusResolvedIdentity(
     generationCode: top.generationCode,
     exactYear: exactYearConfidence >= 0.72 ? top.exactYear : null,
     yearRange: top.yearRange,
-    trimCandidates: top.trim ? [top.trim] : [],
+    trimCandidates,
+    trimConfidence: top.trim ? top.score : 0,
     identityConfidence: Math.max(top.score, fallback?.resolvedIdentity?.identityConfidence ?? 0),
     exactYearConfidence,
     needsUserConfirmation:
@@ -2080,12 +2157,12 @@ function mergeIdentityHypotheses(
   const seen = new Set(
     primary.map(
       (candidate) =>
-        `${candidate.brand}:${candidate.modelFamily}:${candidate.generationCode}:${candidate.exactYear}:${candidate.yearRange?.join("-")}`
+        `${candidate.brand}:${candidate.modelFamily}:${candidate.generationCode}:${candidate.exactYear}:${candidate.yearRange?.join("-")}:${candidate.trim ?? "unknown"}`
     )
   );
 
   for (const candidate of secondary) {
-    const key = `${candidate.brand}:${candidate.modelFamily}:${candidate.generationCode}:${candidate.exactYear}:${candidate.yearRange?.join("-")}`;
+    const key = `${candidate.brand}:${candidate.modelFamily}:${candidate.generationCode}:${candidate.exactYear}:${candidate.yearRange?.join("-")}:${candidate.trim ?? "unknown"}`;
     if (seen.has(key)) continue;
     seen.add(key);
     merged.push(candidate);
@@ -2129,7 +2206,7 @@ export function mergePhotoWithCanonicalAnalysis(
     riskFlags: [...analysis.riskFlags, ...canonical.riskFlags],
   });
   const materialProfile = analysis.materialProfile ?? canonical.materialProfile;
-  const carLabel = buildCarLabel(make, model, yearGuess, color);
+  const carLabel = buildCarLabel(make, model, yearGuess, color, resolvedIdentity);
   const identityHypotheses = mergeIdentityHypotheses(
     analysis.identityHypotheses,
     canonical.identityHypotheses
@@ -2140,7 +2217,7 @@ export function mergePhotoWithCanonicalAnalysis(
     brandFamily: canonical.brandFamily !== "unknown" ? canonical.brandFamily : analysis.brandFamily,
     make,
     model,
-    modelLabel: formatTeslaModel(model) ?? canonical.modelLabel ?? analysis.modelLabel,
+    modelLabel: getPreferredTeslaModelLabel({ model, resolvedIdentity }) ?? canonical.modelLabel ?? analysis.modelLabel,
     yearGuess,
     detectedColor,
     color,
@@ -2190,7 +2267,7 @@ export function withPaintReferenceHex(
     paintReferenceHex: normalizedPaintReferenceHex,
     teslaPaint,
     riskFlags,
-    carLabel: buildCarLabel(analysis.make, analysis.model, analysis.yearGuess, color),
+    carLabel: buildCarLabel(analysis.make, analysis.model, analysis.yearGuess, color, analysis.resolvedIdentity),
     generationContract: null,
   } satisfies PhotoAnalysis;
   return {

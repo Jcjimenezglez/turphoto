@@ -1,4 +1,5 @@
 import {
+  type CustomFeature,
   type CueLibraryEntry,
   type IdentityCandidate,
   type ObservedFacts,
@@ -7,6 +8,12 @@ import {
   type VehicleModel,
   normalizeTeslaModel,
 } from "@/lib/photo-analysis";
+import {
+  buildTeslaTrimSignalText,
+  getTeslaTrimEntriesForGeneration,
+  type TeslaTrimId,
+  scoreTeslaTrimFromSignals,
+} from "@/lib/tesla-model-reference-library";
 
 const TESLA_CUE_LIBRARY: CueLibraryEntry[] = [
   {
@@ -964,16 +971,103 @@ function buildCandidateFromEntry(
   };
 }
 
+function getObservedFactSignalValues(observedFacts: ObservedFacts | null | undefined) {
+  if (!observedFacts) return [];
+  const values: string[] = [];
+  for (const section of [observedFacts.exterior, observedFacts.wheelAndTire, observedFacts.interior]) {
+    for (const [key, observation] of Object.entries(section)) {
+      if (observation.confidence < 0.68 || observation.value == null || observation.value === "unknown") continue;
+      const value = typeof observation.value === "boolean" ? String(observation.value) : String(observation.value);
+      values.push(`${key}:${value}`);
+      values.push(value);
+    }
+  }
+  return values;
+}
+
+function expandCandidateWithTrimSignals(
+  candidate: IdentityCandidate,
+  options: {
+    observedFacts: ObservedFacts | null | undefined;
+    wheelSpec?: string | null;
+    accessorySummary?: string | null;
+    materialProfile?: string | null;
+    customFeatures?: CustomFeature[];
+  }
+) {
+  const trimEntries = getTeslaTrimEntriesForGeneration({
+    modelFamily: candidate.modelFamily,
+    generationCode: candidate.generationCode,
+  });
+  if (!trimEntries.length) return [candidate];
+
+  const signalText = buildTeslaTrimSignalText({
+    wheelSpec: options.wheelSpec,
+    accessorySummary: options.accessorySummary,
+    materialProfile: options.materialProfile,
+    customFeatureLabels: options.customFeatures?.map((feature) => feature.label),
+    observedFactValues: getObservedFactSignalValues(options.observedFacts),
+  });
+
+  const strongTrimMatches = trimEntries
+    .map((entry) => ({
+      entry,
+      score: scoreTeslaTrimFromSignals({
+        trimId: entry.trimId,
+        signalText,
+      }),
+    }))
+    .filter((item) => item.score >= 0.82)
+    .sort((a, b) => b.score - a.score);
+
+  if (!strongTrimMatches.length) return [candidate];
+
+  return strongTrimMatches.map(({ entry, score }) => ({
+    ...candidate,
+    trim: entry.trimId,
+    score: Math.min(0.995, candidate.score + (score - 0.8) * 0.18),
+    positiveEvidence: Array.from(new Set([...candidate.positiveEvidence, `trim_match:${entry.trimId}`])).slice(0, 10),
+  }));
+}
+
+function buildTrimCandidates(top: IdentityCandidate | null, second: IdentityCandidate | null) {
+  if (!top?.trim) return [];
+  const trims = [top.trim];
+  if (
+    second?.trim &&
+    second.trim !== top.trim &&
+    second.modelFamily === top.modelFamily &&
+    second.generationCode === top.generationCode &&
+    top.score - second.score <= 0.06
+  ) {
+    trims.push(second.trim);
+  }
+  return Array.from(new Set(trims));
+}
+
 export function scoreTeslaIdentityFromObservedFacts(options: {
   observedFacts: ObservedFacts | null | undefined;
   modelHint?: VehicleModel | null;
   yearHint?: number | null;
+  wheelSpec?: string | null;
+  accessorySummary?: string | null;
+  materialProfile?: string | null;
+  customFeatures?: CustomFeature[];
 }) {
   const modelHint = normalizeTeslaModel(options.modelHint ?? null);
   const candidates = TESLA_CUE_LIBRARY
     .filter((entry) => modelHint === "unknown" || entry.modelFamily === modelHint)
     .map((entry) =>
       buildCandidateFromEntry(entry, options.observedFacts, modelHint, options.yearHint ?? null)
+    )
+    .flatMap((candidate) =>
+      expandCandidateWithTrimSignals(candidate, {
+        observedFacts: options.observedFacts,
+        wheelSpec: options.wheelSpec,
+        accessorySummary: options.accessorySummary,
+        materialProfile: options.materialProfile,
+        customFeatures: options.customFeatures,
+      })
     )
     .sort((a, b) => b.score - a.score);
 
@@ -1010,7 +1104,8 @@ export function scoreTeslaIdentityFromObservedFacts(options: {
     exactYear: exactYearConfidence >= 0.72 ? top.exactYear : null,
     yearRange:
       exactYearConfidence >= 0.72 && top.exactYear ? [top.exactYear, top.exactYear] : top.yearRange,
-    trimCandidates: top.trim ? [top.trim] : [],
+    trimCandidates: buildTrimCandidates(top, second),
+    trimConfidence: top.trim ? top.score : 0,
     identityConfidence: top.score,
     exactYearConfidence,
     needsUserConfirmation,

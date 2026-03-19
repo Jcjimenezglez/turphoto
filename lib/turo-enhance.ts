@@ -4,6 +4,7 @@
  */
 
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
+import { formatTeslaTrimDisplayLabel, getTeslaTrimPromptLock } from "@/lib/tesla-model-reference-library";
 import { formatTeslaPaintLabel } from "@/lib/tesla-paint-codes";
 import {
   LOCATION_GROUPS,
@@ -513,6 +514,14 @@ function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requir
         " For this dark Tesla gray, do not let lighting or scene reflections turn the body greener, browner, bronze, or warmer than the original upload.";
     }
   }
+  const resolvedTrimLabel = formatTeslaTrimDisplayLabel(analysis?.resolvedIdentity?.trimCandidates[0]);
+  if (
+    resolvedTrimLabel &&
+    analysis?.resolvedIdentity?.trimCandidates.length === 1 &&
+    (analysis.resolvedIdentity.trimConfidence >= 0.84 || retryMode)
+  ) {
+    instruction += ` Tesla trim-specific risk: ${resolvedTrimLabel} must stay exact. Use any official trim reference only as a guardrail for visible trim language, never as permission to replace the uploaded car with a cleaner stock version.`;
+  }
 
   if (
     analysis?.customFeatures.some(
@@ -563,6 +572,16 @@ function buildExpertPartLockInstruction(analysis?: PhotoAnalysis | null) {
 
   if (resolved?.generationCode) {
     locks.push(`Preserve the detected vehicle generation exactly: ${resolved.generationCode}.`);
+  }
+  const resolvedTrimLabel = formatTeslaTrimDisplayLabel(resolved?.trimCandidates[0]);
+  if (
+    resolvedTrimLabel &&
+    resolved?.trimCandidates.length === 1 &&
+    resolved.trimConfidence >= 0.8
+  ) {
+    locks.push(`Tesla trim lock: keep the detected ${resolvedTrimLabel} identity exactly as uploaded.`);
+    const trimPromptLock = getTeslaTrimPromptLock(resolved.trimCandidates[0]);
+    if (trimPromptLock) locks.push(trimPromptLock);
   }
 
   if (resolved?.resolutionMode === "exact_year" && resolved.exactYear) {

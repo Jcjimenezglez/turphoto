@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { ImageIcon } from "lucide-react";
 import { LazyMount } from "@/components/lazy-mount";
-import { getSafeCarLabel } from "@/lib/photo-analysis";
+import { getPreferredTeslaModelLabel, getSafeCarLabel } from "@/lib/photo-analysis";
 
 const CACHE_KEY = "shoturo-history-list";
 const CACHE_MAX_AGE_MS = 2 * 60 * 1000; // 2 minutes - list changes more often than detail
@@ -41,7 +41,8 @@ function getDisplayTitleFromPhotosJson(photosJson: PhotoJsonEntry[] | null | und
     if (known(manual?.make) && known(manual?.model)) {
       return [
         manual?.make?.trim(),
-        manual?.model?.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+        getPreferredTeslaModelLabel({ model: manual?.model }) ??
+          manual?.model?.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
         manual?.year ? String(manual.year) : null,
         manual?.color?.trim() || null,
       ]

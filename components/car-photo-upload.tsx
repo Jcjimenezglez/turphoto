@@ -82,6 +82,7 @@ import {
   formatTeslaModel,
   getCanonicalBatchAnalysis,
   getLearningFeedbackSummary,
+  getPreferredTeslaModelLabel,
   getSafeCarLabel,
   type InputQualityAssessment,
   getPrimaryPhotoAnalysis,
@@ -543,7 +544,7 @@ function buildManualCarLabel(
 ) {
   const parts = [
     make?.trim() || null,
-    formatTeslaModel(model),
+    getPreferredTeslaModelLabel({ model }),
     yearGuess ? String(yearGuess) : null,
     color ?? null,
   ].filter(Boolean);
@@ -592,7 +593,7 @@ function parseManualYear(value: string) {
 
 function formatManualModelInput(model: string | null | undefined) {
   if (!model) return "";
-  return formatTeslaModel(normalizeTeslaModel(model)) ?? model;
+  return getPreferredTeslaModelLabel({ model: normalizeTeslaModel(model) }) ?? model;
 }
 
 function getManualColorLabel(analysis?: PhotoAnalysis | null) {
@@ -684,7 +685,11 @@ function shouldRequireManualIdentityConfirmation(
   }
 
   if (!exactYearClear) {
-    const modelLabel = formatTeslaModel(analysis.model) ?? analysis.model;
+    const modelLabel = getPreferredTeslaModelLabel({
+      model: analysis.model,
+      modelLabel: analysis.modelLabel,
+      resolvedIdentity: analysis.resolvedIdentity,
+    }) ?? analysis.model;
     const range = analysis.resolvedIdentity?.yearRange;
     const rangeText = range ? ` (${range[0]}-${range[1]})` : "";
     return {

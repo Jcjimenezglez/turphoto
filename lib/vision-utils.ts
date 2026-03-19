@@ -1,4 +1,7 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import sharp from "sharp";
+import { getTeslaTrimReferenceEntry } from "@/lib/tesla-model-reference-library";
 
 async function fetchImageBuffer(imageUrl: string) {
   const res = await fetch(imageUrl, {
@@ -11,11 +14,21 @@ async function fetchImageBuffer(imageUrl: string) {
 
 export async function imageUrlToJpegDataUrl(imageUrl: string): Promise<string> {
   const buffer = await fetchImageBuffer(imageUrl);
+  return bufferToJpegDataUrl(buffer);
+}
+
+async function bufferToJpegDataUrl(buffer: Buffer): Promise<string> {
   const jpeg = await sharp(buffer)
     .rotate()
     .jpeg({ quality: 90 })
     .toBuffer();
   return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
+}
+
+async function localImagePathToJpegDataUrl(relativePath: string) {
+  const absolutePath = path.join(process.cwd(), relativePath);
+  const buffer = await readFile(absolutePath);
+  return bufferToJpegDataUrl(buffer);
 }
 
 function rgbToHsl(r: number, g: number, b: number) {
@@ -100,4 +113,18 @@ export async function sampleVehicleBodyColorHex(imageUrl: string): Promise<strin
   } catch {
     return null;
   }
+}
+
+export async function getTeslaTrimReferenceDataUrls(
+  trimId: string | null | undefined,
+  options?: { limit?: number }
+) {
+  const entry = getTeslaTrimReferenceEntry(trimId);
+  if (!entry) return [];
+  const limit = Math.max(1, Math.min(options?.limit ?? 2, entry.referenceImagePaths.length));
+  const selectedPaths = entry.referenceImagePaths.slice(0, limit);
+  const urls = await Promise.allSettled(selectedPaths.map((imagePath) => localImagePathToJpegDataUrl(imagePath)));
+  return urls
+    .map((result) => (result.status === "fulfilled" ? result.value : null))
+    .filter((value): value is string => Boolean(value));
 }

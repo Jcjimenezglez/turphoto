@@ -25,7 +25,7 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin";
 import { configureFalServer } from "@/lib/fal-server";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
-import { sampleVehicleBodyColorHex } from "@/lib/vision-utils";
+import { getTeslaTrimReferenceDataUrls, sampleVehicleBodyColorHex } from "@/lib/vision-utils";
 import { LOCATION_CATALOG_BY_ID, type LocationSceneFingerprint } from "@/lib/location-catalog";
 
 export type EnhanceModelId = "fal-ai/nano-banana-2/edit" | "fal-ai/flux-2-pro/edit";
@@ -341,6 +341,20 @@ function shouldUseSoftBackgroundReference(options: {
   return true;
 }
 
+function shouldUseTeslaTrimReference(options: {
+  analysis?: PhotoAnalysis | null;
+  fragileVehicleMode: boolean;
+  retryMode: boolean;
+}) {
+  const resolved = options.analysis?.resolvedIdentity;
+  if (!options.analysis || options.analysis.brandFamily !== "tesla") return false;
+  if (!resolved || resolved.trimCandidates.length !== 1) return false;
+  if (resolved.trimConfidence < 0.84) return false;
+  if (options.fragileVehicleMode) return true;
+  if (options.retryMode) return true;
+  return (options.analysis.generationContract?.conflictFlags.length ?? 0) > 0;
+}
+
 function buildEnhanceModelInput(
   falImageUrl: string,
   prompt: string,
@@ -385,6 +399,13 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     useSoftBackgroundReference && catalogEntry?.softReferenceImage
       ? [resolveReferenceImageUrl(catalogEntry.softReferenceImage)]
       : [];
+  const teslaTrimReferenceUrls = shouldUseTeslaTrimReference({
+    analysis: mergedAnalysis,
+    fragileVehicleMode: policy.fragileVehicleMode,
+    retryMode: params.retryMode ?? false,
+  })
+    ? await getTeslaTrimReferenceDataUrls(mergedAnalysis?.resolvedIdentity?.trimCandidates[0], { limit: 2 })
+    : [];
 
   const falImageUrl = await resolveFalImageUrl(params.imageUrl);
   const paintReferenceHex =
@@ -412,7 +433,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     .join(" ");
   const job = await withTimeout(
     fal.queue.submit(MODEL, {
-      input: buildEnhanceModelInput(falImageUrl, prompt, referenceImageUrls),
+      input: buildEnhanceModelInput(falImageUrl, prompt, [...referenceImageUrls, ...teslaTrimReferenceUrls]),
     }),
     PROVIDER_SUBMIT_TIMEOUT_MS,
     "Provider submit timed out"
