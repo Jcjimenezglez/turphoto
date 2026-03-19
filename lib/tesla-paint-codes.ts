@@ -17,6 +17,7 @@ export type TeslaPaintCodeEntry = {
   family: TeslaPaintFamily;
   referenceHex: string;
   aliases: string[];
+  supportedModels?: string[];
   exactShadeSensitive: boolean;
   darkTone: boolean;
 };
@@ -54,6 +55,7 @@ export const TESLA_PAINT_CODES: readonly TeslaPaintCodeEntry[] = [
     family: "gray",
     referenceHex: "#5F6368",
     aliases: ["stealth gray", "stealth grey", "dark gray", "dark grey", "charcoal gray", "charcoal grey"],
+    supportedModels: ["model_s", "model_3", "model_x", "model_y"],
     exactShadeSensitive: true,
     darkTone: true,
   },
@@ -64,6 +66,7 @@ export const TESLA_PAINT_CODES: readonly TeslaPaintCodeEntry[] = [
     family: "gray",
     referenceHex: "#6A6C70",
     aliases: ["midnight silver metallic", "midnight silver", "steel gray", "steel grey", "gray metallic"],
+    supportedModels: ["model_s", "model_x"],
     exactShadeSensitive: true,
     darkTone: true,
   },
@@ -74,6 +77,7 @@ export const TESLA_PAINT_CODES: readonly TeslaPaintCodeEntry[] = [
     family: "gray",
     referenceHex: "#7A7C80",
     aliases: ["gray", "grey"],
+    supportedModels: ["model_s"],
     exactShadeSensitive: true,
     darkTone: false,
   },
@@ -84,6 +88,7 @@ export const TESLA_PAINT_CODES: readonly TeslaPaintCodeEntry[] = [
     family: "silver",
     referenceHex: "#B4B5B8",
     aliases: ["silver", "metallic silver"],
+    supportedModels: ["model_s", "model_x"],
     exactShadeSensitive: true,
     darkTone: false,
   },
@@ -94,6 +99,7 @@ export const TESLA_PAINT_CODES: readonly TeslaPaintCodeEntry[] = [
     family: "silver",
     referenceHex: "#B3B1AC",
     aliases: ["lunar silver", "warm silver"],
+    supportedModels: ["model_s", "model_x"],
     exactShadeSensitive: true,
     darkTone: false,
   },
@@ -104,6 +110,7 @@ export const TESLA_PAINT_CODES: readonly TeslaPaintCodeEntry[] = [
     family: "white",
     referenceHex: "#ECECEE",
     aliases: ["pearl white multi-coat", "pearl white multicoat", "pearl white", "multi-coat white", "multicoat white"],
+    supportedModels: ["model_s", "model_3", "model_x", "model_y"],
     exactShadeSensitive: true,
     darkTone: false,
   },
@@ -114,6 +121,7 @@ export const TESLA_PAINT_CODES: readonly TeslaPaintCodeEntry[] = [
     family: "white",
     referenceHex: "#F4F4F1",
     aliases: ["base white", "solid white", "white"],
+    supportedModels: ["model_s", "model_x"],
     exactShadeSensitive: false,
     darkTone: false,
   },
@@ -124,6 +132,7 @@ export const TESLA_PAINT_CODES: readonly TeslaPaintCodeEntry[] = [
     family: "black",
     referenceHex: "#141518",
     aliases: ["solid black", "base black", "black"],
+    supportedModels: ["model_s", "model_3", "model_x"],
     exactShadeSensitive: false,
     darkTone: true,
   },
@@ -134,6 +143,7 @@ export const TESLA_PAINT_CODES: readonly TeslaPaintCodeEntry[] = [
     family: "black",
     referenceHex: "#24272B",
     aliases: ["diamond black", "metallic black"],
+    supportedModels: ["model_s", "model_3", "model_x", "model_y"],
     exactShadeSensitive: true,
     darkTone: true,
   },
@@ -144,6 +154,7 @@ export const TESLA_PAINT_CODES: readonly TeslaPaintCodeEntry[] = [
     family: "black",
     referenceHex: "#1C1D20",
     aliases: ["obsidian black"],
+    supportedModels: ["model_s", "model_x"],
     exactShadeSensitive: true,
     darkTone: true,
   },
@@ -154,6 +165,7 @@ export const TESLA_PAINT_CODES: readonly TeslaPaintCodeEntry[] = [
     family: "blue",
     referenceHex: "#1D3E67",
     aliases: ["deep blue metallic", "deep blue", "ocean blue", "blue metallic", "blue"],
+    supportedModels: ["model_s", "model_3", "model_x"],
     exactShadeSensitive: true,
     darkTone: true,
   },
@@ -164,6 +176,7 @@ export const TESLA_PAINT_CODES: readonly TeslaPaintCodeEntry[] = [
     family: "blue",
     referenceHex: "#3E5B78",
     aliases: ["blue 2012 2015", "legacy blue"],
+    supportedModels: ["model_s"],
     exactShadeSensitive: true,
     darkTone: false,
   },
@@ -174,6 +187,7 @@ export const TESLA_PAINT_CODES: readonly TeslaPaintCodeEntry[] = [
     family: "red",
     referenceHex: "#A61E23",
     aliases: ["ultra red"],
+    supportedModels: ["model_s", "model_3", "model_x", "model_y"],
     exactShadeSensitive: true,
     darkTone: false,
   },
@@ -184,6 +198,7 @@ export const TESLA_PAINT_CODES: readonly TeslaPaintCodeEntry[] = [
     family: "red",
     referenceHex: "#A31F25",
     aliases: ["red multicoat", "red multi-coat", "base red"],
+    supportedModels: ["model_s", "model_x"],
     exactShadeSensitive: true,
     darkTone: false,
   },
@@ -194,6 +209,7 @@ export const TESLA_PAINT_CODES: readonly TeslaPaintCodeEntry[] = [
     family: "red",
     referenceHex: "#8F2329",
     aliases: ["signature red"],
+    supportedModels: ["model_s", "model_x"],
     exactShadeSensitive: true,
     darkTone: false,
   },
@@ -204,6 +220,7 @@ export const TESLA_PAINT_CODES: readonly TeslaPaintCodeEntry[] = [
     family: "brown",
     referenceHex: "#5C493B",
     aliases: ["brown", "metallic brown"],
+    supportedModels: ["model_s"],
     exactShadeSensitive: true,
     darkTone: true,
   },
@@ -214,6 +231,7 @@ export const TESLA_PAINT_CODES: readonly TeslaPaintCodeEntry[] = [
     family: "green",
     referenceHex: "#5B6758",
     aliases: ["green", "metallic green"],
+    supportedModels: ["model_s"],
     exactShadeSensitive: true,
     darkTone: false,
   },
@@ -224,6 +242,7 @@ export const TESLA_PAINT_CODES: readonly TeslaPaintCodeEntry[] = [
     family: "blue",
     referenceHex: "#86AABD",
     aliases: ["frost blue metallic", "frost blue"],
+    supportedModels: ["model_s", "model_x"],
     exactShadeSensitive: true,
     darkTone: false,
   },
@@ -234,8 +253,53 @@ export const TESLA_PAINT_CODES: readonly TeslaPaintCodeEntry[] = [
     family: "silver",
     referenceHex: "#A1A09A",
     aliases: ["titanium silver"],
+    supportedModels: ["model_s", "model_x"],
     exactShadeSensitive: true,
     darkTone: false,
+  },
+  {
+    paintCode: "PN00",
+    displayName: "Quicksilver",
+    finish: "tricoat_metallic",
+    family: "silver",
+    referenceHex: "#B2B3B7",
+    aliases: ["quicksilver", "quick silver"],
+    supportedModels: ["model_3", "model_y"],
+    exactShadeSensitive: true,
+    darkTone: false,
+  },
+  {
+    paintCode: "PB01",
+    displayName: "Glacier Blue",
+    finish: "metallic",
+    family: "blue",
+    referenceHex: "#89A9BF",
+    aliases: ["glacier blue"],
+    supportedModels: ["model_y"],
+    exactShadeSensitive: true,
+    darkTone: false,
+  },
+  {
+    paintCode: "PB02",
+    displayName: "Marine Blue",
+    finish: "metallic",
+    family: "blue",
+    referenceHex: "#31557D",
+    aliases: ["marine blue"],
+    supportedModels: ["model_y"],
+    exactShadeSensitive: true,
+    darkTone: true,
+  },
+  {
+    paintCode: "NUE-286E",
+    displayName: "Shield Black",
+    finish: "solid",
+    family: "black",
+    referenceHex: "#1A1A1C",
+    aliases: ["shield black"],
+    supportedModels: ["cybertruck"],
+    exactShadeSensitive: false,
+    darkTone: true,
   },
 ] as const;
 
@@ -246,6 +310,8 @@ function normalizeText(value: string | null | undefined) {
 function normalizePaintCode(value: string | null | undefined) {
   return value?.trim().toUpperCase().replace(/[^A-Z0-9]/g, "") ?? "";
 }
+
+const KNOWN_PAINT_CODE_NORMALIZED = new Set(TESLA_PAINT_CODES.map((entry) => normalizePaintCode(entry.paintCode)));
 
 function normalizeHex(value: string | null | undefined) {
   if (!value) return null;
@@ -277,7 +343,13 @@ function hexDistance(a: string | null | undefined, b: string | null | undefined)
 }
 
 function extractCandidatePaintCodes(value: string | null | undefined) {
-  return Array.from(new Set((value?.toUpperCase().match(/\bP[A-Z0-9]{3}\b/g) ?? []).map((code) => code.trim())));
+  return Array.from(
+    new Set(
+      (value?.toUpperCase().match(/\b[A-Z0-9-]{4,10}\b/g) ?? [])
+        .map((token) => token.trim())
+        .filter((token) => KNOWN_PAINT_CODE_NORMALIZED.has(normalizePaintCode(token)))
+    )
+  );
 }
 
 function getFamilyHints(normalizedColor: string) {
@@ -350,6 +422,18 @@ function chooseBestHexMatch(entries: readonly TeslaPaintCodeEntry[], paintRefere
   return { entry: bestEntry, confidence };
 }
 
+function normalizeModel(value: string | null | undefined) {
+  return value?.trim().toLowerCase().replace(/\s+/g, "_") ?? "unknown";
+}
+
+function getCandidatePaintPool(model: string | null | undefined) {
+  const normalizedModel = normalizeModel(model);
+  const modelSpecific = TESLA_PAINT_CODES.filter(
+    (entry) => !entry.supportedModels || entry.supportedModels.includes(normalizedModel)
+  );
+  return modelSpecific.length > 0 ? modelSpecific : TESLA_PAINT_CODES;
+}
+
 export function formatTeslaPaintLabel(
   paint: Pick<TeslaPaintMatch, "displayName" | "paintCode"> | null | undefined,
   options?: { includeCode?: boolean }
@@ -365,7 +449,9 @@ export function resolveTeslaPaint(options: {
   paintCodeText?: string | null;
   paintReferenceHex?: string | null;
   yearGuess?: number | null;
+  model?: string | null;
 }) {
+  const candidatePool = getCandidatePaintPool(options.model);
   const normalizedColor = normalizeText(options.colorText);
   const paintReferenceHex = normalizeHex(options.paintReferenceHex);
   const explicitCodes = [
@@ -374,12 +460,12 @@ export function resolveTeslaPaint(options: {
   ];
 
   for (const code of explicitCodes) {
-    const entry = TESLA_PAINT_CODES.find((candidate) => candidate.paintCode === normalizePaintCode(code));
+    const entry = candidatePool.find((candidate) => normalizePaintCode(candidate.paintCode) === normalizePaintCode(code));
     if (entry) return toMatch(entry, 0.99, "paint_code", code);
   }
 
   const familyHints = getFamilyHints(normalizedColor);
-  const aliasCandidates = TESLA_PAINT_CODES.map((entry) => {
+  const aliasCandidates = candidatePool.map((entry) => {
     const aliasMatch = getAliasScore(entry, normalizedColor);
     const hexDelta = paintReferenceHex ? hexDistance(paintReferenceHex, entry.referenceHex) : null;
     const hexConfidence = hexDelta === null ? 0 : Math.max(0.3, 1 - hexDelta / 170);
@@ -412,8 +498,8 @@ export function resolveTeslaPaint(options: {
 
   const hexPool =
     familyHints.size > 0
-      ? TESLA_PAINT_CODES.filter((entry) => familyHints.has(entry.family))
-      : TESLA_PAINT_CODES;
+      ? candidatePool.filter((entry) => familyHints.has(entry.family))
+      : candidatePool;
   const bestHex = chooseBestHexMatch(hexPool, paintReferenceHex);
   if (!bestHex) return null;
 

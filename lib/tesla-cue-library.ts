@@ -842,6 +842,44 @@ function canVisuallyResolveExactYear(entry: CueLibraryEntry) {
   return false;
 }
 
+function isModelYJuniperFrontExact2026(observedFacts: ObservedFacts | null | undefined) {
+  if (!observedFacts) return false;
+  const frontLightBar = hasCueMatch(observedFacts, "frontLightBarPresent:true");
+  const lowerMainLamps = hasCueMatch(observedFacts, "lowerMainLampsPresent:true");
+  const splitLampArchitecture = hasCueMatch(observedFacts, "frontLampArchitecture:split_lower_main_lamps");
+  const legacyUpperLampPods = hasCueMatch(observedFacts, "legacyUpperLampPodsPresent:true");
+  const refreshFascia = hasCueMatch(observedFacts, "frontFasciaContour:refresh_smooth_minimal");
+  const modelYGlasshouse = hasCueMatch(observedFacts, "glasshouseShape:model_y_like");
+  return (
+    frontLightBar &&
+    lowerMainLamps &&
+    splitLampArchitecture &&
+    !legacyUpperLampPods &&
+    (refreshFascia || modelYGlasshouse)
+  );
+}
+
+function getVisuallyResolvedExactYear(
+  entry: CueLibraryEntry,
+  observedFacts: ObservedFacts | null | undefined,
+  yearHint: number | null
+) {
+  if (entry.modelFamily === "model_y" && entry.generationCode === "model_y_refresh" && isModelYJuniperFrontExact2026(observedFacts)) {
+    return 2026;
+  }
+  return yearHint && yearHint >= entry.yearRange[0] && yearHint <= entry.yearRange[1] ? yearHint : null;
+}
+
+function canEntryResolveExactYear(
+  entry: CueLibraryEntry,
+  observedFacts: ObservedFacts | null | undefined
+) {
+  if (entry.modelFamily === "model_y" && entry.generationCode === "model_y_refresh" && isModelYJuniperFrontExact2026(observedFacts)) {
+    return true;
+  }
+  return canVisuallyResolveExactYear(entry);
+}
+
 function buildCandidateFromEntry(
   entry: CueLibraryEntry,
   observedFacts: ObservedFacts | null | undefined,
@@ -904,6 +942,12 @@ function buildCandidateFromEntry(
   negativeScore += hardNegative.penalty;
   negativeEvidence.push(...hardNegative.evidence);
 
+  const resolvedExactYear = getVisuallyResolvedExactYear(entry, observedFacts, yearHint);
+  if (resolvedExactYear === 2026 && entry.modelFamily === "model_y" && entry.generationCode === "model_y_refresh") {
+    positiveScore += 0.34;
+    positiveEvidence.push("model_y_juniper_exact_2026_front_signature");
+  }
+
   const rawScore = positiveScore - negativeScore;
   const normalizedScore = Math.max(0, Math.min(0.99, 0.45 + rawScore / 4));
 
@@ -911,8 +955,7 @@ function buildCandidateFromEntry(
     brand: entry.brand,
     modelFamily: entry.modelFamily,
     generationCode: entry.generationCode,
-    exactYear:
-      yearHint && yearHint >= entry.yearRange[0] && yearHint <= entry.yearRange[1] ? yearHint : null,
+    exactYear: resolvedExactYear,
     yearRange: entry.yearRange,
     trim: entry.trim,
     score: normalizedScore,
@@ -952,7 +995,7 @@ export function scoreTeslaIdentityFromObservedFacts(options: {
   }
 
   const topDelta = second ? top.score - second.score : top.score;
-  const exactYearAllowed = topEntry ? canVisuallyResolveExactYear(topEntry) : false;
+  const exactYearAllowed = topEntry ? canEntryResolveExactYear(topEntry, options.observedFacts) : false;
   const exactYearConfidence =
     exactYearAllowed && top.exactYear && topDelta >= 0.12 && top.score >= 0.82
       ? Math.min(0.95, top.score - 0.06)
@@ -965,7 +1008,8 @@ export function scoreTeslaIdentityFromObservedFacts(options: {
     modelFamily: top.modelFamily,
     generationCode: top.generationCode,
     exactYear: exactYearConfidence >= 0.72 ? top.exactYear : null,
-    yearRange: top.yearRange,
+    yearRange:
+      exactYearConfidence >= 0.72 && top.exactYear ? [top.exactYear, top.exactYear] : top.yearRange,
     trimCandidates: top.trim ? [top.trim] : [],
     identityConfidence: top.score,
     exactYearConfidence,

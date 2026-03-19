@@ -347,6 +347,7 @@ function buildTeslaPaintState(options: {
           paintCodeText: options.detectedColor,
           paintReferenceHex: options.paintReferenceHex,
           yearGuess: options.yearGuess,
+          model: options.model,
         })
       : null;
   return {
@@ -1287,6 +1288,8 @@ const OBSERVATION_PART_LABELS: Record<string, { label: string; part: string; gen
   lowerMainLampsPresent: { label: "lower main lamps presence", part: "frontHeadlights", generationSensitive: true },
   legacyUpperLampPodsPresent: { label: "legacy upper lamp pods presence", part: "frontHeadlights", generationSensitive: true },
   frontLampArchitecture: { label: "front lamp architecture", part: "frontHeadlights", generationSensitive: true },
+  frontTeslaBadgePresent: { label: "front Tesla badge presence", part: "badges" },
+  frontTeslaBadgeAbsent: { label: "front Tesla badge absence", part: "badges" },
   taillightSignature: { label: "taillight signature", part: "taillights", generationSensitive: true },
   frontFasciaContour: { label: "front fascia contour", part: "frontFascia", generationSensitive: true },
   bodySurfacingProfile: { label: "body surfacing profile", part: "bodySurfacing", generationSensitive: true },
@@ -1445,6 +1448,8 @@ function buildContractConflictFlags(analysis: Pick<PhotoAnalysis, "identityHypot
   const lowerMainLamps = analysis.observedFacts?.exterior.lowerMainLampsPresent;
   const legacyUpperLampPods = analysis.observedFacts?.exterior.legacyUpperLampPodsPresent;
   const frontLampArchitecture = analysis.observedFacts?.exterior.frontLampArchitecture;
+  const frontTeslaBadgePresent = analysis.observedFacts?.exterior.frontTeslaBadgePresent;
+  const frontTeslaBadgeAbsent = analysis.observedFacts?.exterior.frontTeslaBadgeAbsent;
   if (
     rearScreen &&
     rearVentsOnly &&
@@ -1454,6 +1459,17 @@ function buildContractConflictFlags(analysis: Pick<PhotoAnalysis, "identityHypot
     rearVentsOnly.value === true
   ) {
     flags.add("rear_cabin_conflict");
+  }
+
+  if (
+    frontTeslaBadgePresent &&
+    frontTeslaBadgeAbsent &&
+    frontTeslaBadgePresent.confidence >= 0.72 &&
+    frontTeslaBadgeAbsent.confidence >= 0.72 &&
+    frontTeslaBadgePresent.value === true &&
+    frontTeslaBadgeAbsent.value === true
+  ) {
+    flags.add("front_badge_presence_conflict");
   }
 
   if (
@@ -2204,6 +2220,17 @@ export function normalizeSceneAnchor(raw: unknown): SceneAnchor | null {
 
 export function buildPreserveSummary(analysis?: PhotoAnalysis | null) {
   if (!analysis) return [];
+  const frontBadgeSummary = (() => {
+    const present = analysis.observedFacts?.exterior?.frontTeslaBadgePresent;
+    if (present && present.confidence >= 0.72 && present.value === true) return "front Tesla badge present";
+    const absent = analysis.observedFacts?.exterior?.frontTeslaBadgeAbsent;
+    if (absent && absent.confidence >= 0.72 && absent.value === true) return "front Tesla badge absent";
+    const badgeLayout = analysis.observedFacts?.exterior?.badgeAndEmblemLayout;
+    if (badgeLayout && badgeLayout.confidence >= 0.72 && typeof badgeLayout.value === "string") {
+      return badgeLayout.value.replaceAll("_", " ");
+    }
+    return null;
+  })();
   const panelStateSummary = Object.entries({
     hoodOpen: "hood",
     frunkOpen: "frunk",
@@ -2231,6 +2258,7 @@ export function buildPreserveSummary(analysis?: PhotoAnalysis | null) {
     )
     .map((feature) => feature.label);
   const summary = [getSafeCarLabel(analysis)]
+    .concat(frontBadgeSummary)
     .concat(priorityFeatureLabels)
     .concat(panelStateSummary)
     .concat([analysis.materialProfile, analysis.wheelSpec, analysis.accessorySummary, analysis.facingDirection !== "unknown" ? `facing ${analysis.facingDirection}` : null])
