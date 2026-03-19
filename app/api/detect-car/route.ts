@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { fal } from "@fal-ai/client";
 import {
   normalizePhotoAnalysis,
+  normalizeTeslaModel,
   type PhotoAnalysis,
   type IdentityCandidate,
   type ResolvedIdentity,
@@ -17,14 +18,34 @@ import { configureFalServer } from "@/lib/fal-server";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
 const VISION_MODEL = "google/gemini-2.5-flash";
+const RAW_ANALYSIS_VISION_MODELS = (
+  process.env.ANALYSIS_VISION_MODELS?.split(",")
+    .map((value) => value.trim())
+    .filter(Boolean) ?? ["google/gemini-3-flash-preview", "google/gemini-2.5-pro", VISION_MODEL]
+).slice(0, 3);
 const TESLA_TRIM_LOCK_CONFIDENCE = 0.74;
 const TESLA_TRIM_SUGGESTION_CONFIDENCE = 0.55;
+
+function normalizeString(value: unknown) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function hasStrongVisibleBrandSignal(analysis: PhotoAnalysis) {
+  const suggestedMake = normalizeString(
+    analysis.rawIdentitySuggestions?.makeSuggestion ?? analysis.make ?? analysis.resolvedIdentity?.brand
+  );
+  if (!suggestedMake || suggestedMake.toLowerCase() === "tesla") return false;
+  const brandEvidence = analysis.rawIdentitySuggestions?.brandEvidence ?? [];
+  const makeConfidence = analysis.rawIdentitySuggestions?.makeConfidence ?? 0;
+  return makeConfidence >= 0.62 || brandEvidence.some((item) => /badge|logo|emblem|wordmark|grille/i.test(item));
+}
 
 function shouldForceTeslaConfirmation(
   analysis: PhotoAnalysis,
   scored: ReturnType<typeof scoreTeslaIdentityFromObservedFacts>
 ) {
   if (analysis.brandFamily === "tesla") return false;
+  if (hasStrongVisibleBrandSignal(analysis)) return false;
   const top = scored.candidates[0] ?? null;
   const second = scored.candidates[1] ?? null;
   if (!top) return false;
@@ -37,6 +58,31 @@ function shouldForceTeslaConfirmation(
   );
 
   return top.score >= 0.68 && (scoreDelta >= 0.06 || hasStrongCueEvidence);
+}
+
+async function runRawAnalysisVision(options: {
+  imageDataUrl: string;
+  prompt: string;
+  systemPrompt: string;
+}) {
+  let lastError: unknown = null;
+  for (const model of RAW_ANALYSIS_VISION_MODELS) {
+    try {
+      return await fal.subscribe("openrouter/router/vision", {
+        input: {
+          image_urls: [options.imageDataUrl],
+          prompt: options.prompt,
+          system_prompt: options.systemPrompt,
+          model,
+          temperature: 0,
+          max_tokens: 1800,
+        },
+      });
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError ?? new Error("No raw analysis vision model succeeded.");
 }
 
 function extractJson(output: string) {
@@ -54,16 +100,39 @@ function extractJson(output: string) {
       const match = candidate.match(new RegExp(`"${key}"\\s*:\\s*(-?\\d+(?:\\.\\d+)?)`, "i"));
       return match ? Number(match[1]) : null;
     };
+    const extractYearRange = (key: string) => {
+      const match = candidate.match(new RegExp(`"${key}"\\s*:\\s*\\[(\\d{4})\\s*,\\s*(\\d{4})\\]`, "i"));
+      return match ? [Number(match[1]), Number(match[2])] : null;
+    };
+    const extractArray = (key: string) => {
+      const match = candidate.match(new RegExp(`"${key}"\\s*:\\s*\\[([^\\]]*)\\]`, "i"));
+      if (!match?.[1]) return [];
+      return Array.from(match[1].matchAll(/"([^"]+)"/g)).map((item) => item[1]);
+    };
 
     return {
       make: extractString("make"),
       model: extractString("model"),
       yearGuess: extractNumber("yearGuess"),
       color: extractString("color"),
+      identitySuggestions: {
+        makeSuggestion: extractString("makeSuggestion"),
+        makeConfidence: extractNumber("makeConfidence"),
+        modelSuggestion: extractString("modelSuggestion"),
+        modelConfidence: extractNumber("modelConfidence"),
+        trimSuggestion: extractString("trimSuggestion"),
+        trimSuggestionConfidence: extractNumber("trimSuggestionConfidence"),
+        yearSuggestion: extractNumber("yearSuggestion"),
+        yearRangeSuggestion: extractYearRange("yearRangeSuggestion"),
+        bodyStyleSuggestion: extractString("bodyStyleSuggestion"),
+        brandEvidence: extractArray("brandEvidence"),
+        trimEvidence: extractArray("trimEvidence"),
+        topAlternatives: extractArray("topAlternatives"),
+      },
       photoType: extractString("photoType"),
       viewAngle: extractString("viewAngle"),
       shotType: extractString("shotType"),
-        facingDirection: extractString("facingDirection"),
+      facingDirection: extractString("facingDirection"),
       editabilityScore: extractNumber("editabilityScore"),
       identityConfidence: extractNumber("identityConfidence"),
       motionState: extractString("motionState"),
@@ -128,6 +197,7 @@ function applyTrimRefinement(options: {
       return {
         ...candidate,
         trim: options.trimId,
+        trimMatchScore: Math.max(candidate.trimMatchScore ?? 0, options.trimConfidence),
         score: Math.min(0.995, Math.max(candidate.score, options.trimConfidence)),
         positiveEvidence: Array.from(new Set([...(candidate.positiveEvidence ?? []), ...(options.why ?? [])])).slice(
           0,
@@ -245,17 +315,14 @@ async function refineTeslaTrimWithOfficialReferences(options: {
 async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
   configureFalServer();
   const imageDataUrl = await imageUrlToJpegDataUrl(imageUrl);
-  const result = await fal.subscribe("openrouter/router/vision", {
-    input: {
-      image_urls: [imageDataUrl],
-      prompt:
-        'Analyze this uploaded vehicle photo and return JSON only. Separate visible facts from scene/editability. Do not return identityHypotheses or resolvedIdentity. Use this top-level shape: {"make":string|null,"model":string|null,"yearGuess":number|null,"color":string|null,"materialProfile":string|null,"wheelSpec":string|null,"accessorySummary":string|null,"vehiclePose":string|null,"cameraProfile":string|null,"customFeatures":[...],"observedFacts":{"vehicleAreaVisibility":{"front":0-1,"rear":0-1,"driverSide":0-1,"passengerSide":0-1,"dashboard":0-1,"rearCabin":0-1,"wheelFront":0-1,"wheelRear":0-1},"exterior":{"frontHeadlightShape":{"value":string|boolean|null,"confidence":0-1},"frontLightBarPresent":{"value":string|boolean|null,"confidence":0-1},"lowerMainLampsPresent":{"value":string|boolean|null,"confidence":0-1},"legacyUpperLampPodsPresent":{"value":string|boolean|null,"confidence":0-1},"frontLampArchitecture":{"value":string|boolean|null,"confidence":0-1},"frontTeslaBadgePresent":{"value":string|boolean|null,"confidence":0-1},"frontTeslaBadgeAbsent":{"value":string|boolean|null,"confidence":0-1},"driverFrontDoorOpen":{"value":string|boolean|null,"confidence":0-1},"passengerFrontDoorOpen":{"value":string|boolean|null,"confidence":0-1},"driverRearDoorOpen":{"value":string|boolean|null,"confidence":0-1},"passengerRearDoorOpen":{"value":string|boolean|null,"confidence":0-1},"hoodOpen":{"value":string|boolean|null,"confidence":0-1},"frunkOpen":{"value":string|boolean|null,"confidence":0-1},"trunkOpen":{"value":string|boolean|null,"confidence":0-1},"liftgateOpen":{"value":string|boolean|null,"confidence":0-1},"taillightSignature":{"value":string|boolean|null,"confidence":0-1},"frontFasciaContour":{"value":string|boolean|null,"confidence":0-1},"bodySurfacingProfile":{"value":string|boolean|null,"confidence":0-1},"glasshouseShape":{"value":string|boolean|null,"confidence":0-1},"mirrorCapColor":{"value":string|boolean|null,"confidence":0-1},"mirrorCapFinish":{"value":string|boolean|null,"confidence":0-1},"windowTrimFinish":{"value":string|boolean|null,"confidence":0-1},"badgeAndEmblemLayout":{"value":string|boolean|null,"confidence":0-1}},"wheelAndTire":{"wheelDesign":{"value":string|boolean|null,"confidence":0-1},"wheelCoverType":{"value":string|boolean|null,"confidence":0-1},"wheelFinish":{"value":string|boolean|null,"confidence":0-1},"tireBrandVisible":{"value":string|boolean|null,"confidence":0-1},"tireModelVisible":{"value":string|boolean|null,"confidence":0-1},"tireSizeVisible":{"value":string|boolean|null,"confidence":0-1}},"interior":{"dashboardLayout":{"value":string|boolean|null,"confidence":0-1},"doorPanelGeneration":{"value":string|boolean|null,"confidence":0-1},"rearScreenPresent":{"value":string|boolean|null,"confidence":0-1},"rearVentsOnly":{"value":string|boolean|null,"confidence":0-1},"seatPattern":{"value":string|boolean|null,"confidence":0-1},"consoleGeneration":{"value":string|boolean|null,"confidence":0-1}}},"sceneAndEditability":{"photoType":"exterior|interior|dashboard|trunk|seats|unknown","viewAngle":"front|front_three_quarter|side|rear|rear_three_quarter|interior|unknown","shotType":"front_3_4|rear_3_4|front|rear|passenger_side|driver_side|view_from_front_door|front_seats|back_seats_from_front_side|dashboard_mid_backseat|dashboard_closeup|trunk|unknown","facingDirection":"left|right|straight|unknown","editabilityScore":0-1,"motionState":"parked|moving|rolling_shot|unknown","cropState":"full_vehicle|tight_crop|partial_cutoff|occluded|unknown","surfaceState":"dry|wet|rain_spots|dusty|road_spray|unknown","reflectionProfile":string|null,"issues":[string],"riskFlags":[string]}}. Prioritize observed facts over guessed year. If the exact year is not visually provable, leave yearGuess null instead of inventing it, except for the refreshed Model Y Juniper front: if the front clearly shows the continuous full-width light bar, the lower main lamps in the fascia, and no legacy separated upper lamp pods, set yearGuess to 2026. Never infer a cue from a part that is not actually visible. facingDirection means the direction the front nose points within the image frame: left means the nose points toward the left edge of the image, right means the nose points toward the right edge of the image, and straight means a centered head-on or rear-on alignment. Do not use facingDirection to describe which side of the car is more visible; it is only about the nose direction within the frame. If the photo is exterior-only, keep interior cues unknown or null with low confidence. If the photo is interior-only or dashboard-only, keep exterior front-end cues unknown or null with low confidence. If visibility for a region is below 0.45, prefer unknown rather than a forced guess. For Tesla, use a strict cue taxonomy. Prefer frontHeadlightShape values like slim_sharp, wide_soft, narrow_tapered, broad_rounded, cybertruck_light_bar. frontLightBarPresent, lowerMainLampsPresent, and legacyUpperLampPodsPresent must be explicit booleans only when the front is clearly visible. frontLampArchitecture should prefer split_lower_main_lamps, legacy_upper_headlamp_pods, cybertruck_full_width_bar, or unknown. frontTeslaBadgePresent and frontTeslaBadgeAbsent must be explicit booleans only when the front center nose/fascia area is clearly visible enough to judge whether a Tesla badge/emblem is physically present. If the front badge area is hidden by glare, crop, blur, or reflections, return null or unknown with low confidence instead of guessing. driverFrontDoorOpen, passengerFrontDoorOpen, driverRearDoorOpen, and passengerRearDoorOpen must be explicit booleans only when that specific door seam and opening state are clearly visible; otherwise return null or unknown with low confidence. hoodOpen, frunkOpen, trunkOpen, and liftgateOpen must be explicit booleans only when that specific panel seam and opening state are clearly visible; otherwise return null or unknown with low confidence. Prefer taillightSignature values like model_s_wide_wraparound, cybertruck_full_width, model_y_hatch_signature, model_3_sedan_signature, or unknown. Prefer frontFasciaContour values like refresh_smooth_minimal, pre_refresh_sculpted, highland_clean, pre_highland, model_s_refresh_clean, model_x_refresh_clean, cybertruck_planar. Prefer bodySurfacingProfile values like model_3_compact_sedan, model_y_compact_crossover, model_s_long_low, model_x_large_glass_forward, angular_exoskeleton, or soft_curved_clean when the family-specific cue is not certain. Prefer glasshouseShape values like model_y_like, model_3_sedan_like, model_s_liftback_like, model_x_tall_windshield, cybertruck_triangular. dashboardLayout should prefer highland, pre_highland, model_s_refresh, model_x_refresh, cybertruck, or unknown. consoleGeneration should prefer highland, pre_highland, model_s_refresh, model_x_refresh, cybertruck, or unknown. doorPanelGeneration should prefer refresh, pre_refresh, highland, pre_highland, model_s_refresh, model_x_refresh, cybertruck, or unknown. wheelCoverType may use cybertruck_aero_disc when clearly visible. rearScreenPresent and rearVentsOnly should be explicit booleans only when the rear cabin is clearly visible. Only set rearScreenPresent=true when you can genuinely see a dedicated rear passenger display mounted on the back of the front center console between the two front seats, typically above the lower vents. Only set rearVentsOnly=true when that same rear-console area is clearly visible as vents-only with no screen. Model Y refresh / Juniper usually has a continuous full-width front light bar impression, slimmer sharper upper light signature, split headlight architecture with the main lamps lower in the fascia, smoother minimal front bumper/fascia, and Model Y SUV proportions rather than Model 3 sedan proportions. If those front cues are clearly visible together, treat it as 2026 only, not 2025, 2024, or 2023. Model Y pre-refresh usually has larger integrated upper headlamp pods instead of a Juniper split-lamp layout. When the front is visible, explicitly distinguish Juniper from legacy Model Y using frontLightBarPresent, lowerMainLampsPresent, legacyUpperLampPodsPresent, and frontLampArchitecture rather than only broad headlight adjectives. Model 3 Highland usually has slimmer headlights, cleaner Highland front fascia language, Highland dashboard/console cues, and compact sedan proportions rather than Model S flagship liftback proportions. Model S should remain a full-size liftback sedan with longer lower proportions than Model 3, a Model S glasshouse, smoother mature surfacing, and broader flagship stance. Do not assume Plaid aero unless it is truly visible. Model X should remain a larger SUV/MPV-like Tesla with a taller windshield, more glass-forward cabin, Falcon Wing-door architecture cues when visible, and Model X greenhouse rather than Model Y compact crossover proportions. Cybertruck should remain sharply angular with planar stainless-style body surfacing, wedge silhouette, full-width light bars, geometric wheel openings, and a single-arm wiper when visible, not a generic rounded pickup. When visible, use wheelSpec, accessorySummary, and customFeatures to capture trim-sensitive Tesla clues conservatively, such as Plaid, Performance, Cyberbeast, Dual Motor, or trim-specific exterior hardware. Never invent a trim name unless a badge, wheel package, drive-type cue, or other visible evidence supports it. Color must be the base visible body color or wrap color only, ignoring reflections and warm sunset cast. customFeatures must stay concise and preserve badges, emblems, trim, accessories, rear-screen housing cues, Falcon Wing / single-arm-wiper cues when visible, and body-finish cues.',
-      system_prompt:
-        "You are an automotive image analyst. Reply with valid JSON only. Treat this as forensic visual analysis. Return visible facts and scene/editability separately. Do not solve the full identity candidate stack in this step; downstream code will do that. If a part is not visible, set its value to unknown or null with low confidence. Do not transfer confidence from one visible area to a hidden area. facingDirection is a strict left-right frame-direction field: left means the vehicle's front nose points toward the left edge of the image, right means it points toward the right edge, and straight means centered head-on or rear-on. Never treat facingDirection as a synonym for driver side, passenger side, or three-quarter visibility. For Tesla, distinguish generations using only visible evidence. Model Y refresh / Juniper must heavily respect the continuous front light bar impression, slim upper light signature, lower main lamps in the fascia, smoother minimal front bumper language, rear screen presence, refresh door-panel cues, and Model Y SUV proportions. If the front clearly shows the continuous Juniper light bar plus lower fascia lamps and does not show legacy separated upper lamp pods, resolve it as 2026 rather than 2025/2024/2023. Model Y pre-refresh must heavily respect larger integrated upper headlamp pods, older fascia language, vents-only rear cabin, and pre-refresh door panels. When the front is visible, explicitly judge frontLightBarPresent, lowerMainLampsPresent, legacyUpperLampPodsPresent, frontLampArchitecture, frontTeslaBadgePresent, and frontTeslaBadgeAbsent. Only mark frontTeslaBadgePresent or frontTeslaBadgeAbsent when the front center badge area is truly readable enough to judge. When a side is visible, explicitly judge whether each visible door is open or closed; do not infer door state for hidden sides. When a front or rear opening is visible, explicitly judge whether the hood, frunk, trunk, or liftgate is open or closed; do not infer panel state for hidden seams. Rear-screen presence means a real rear passenger display on the back of the front center console between the front seats, not the front touchscreen seen from behind. Do not confuse Model Y refresh / Juniper with Model 3 Highland just because both can have slimmer lighting; if the body and glasshouse are SUV-like, keep the facts SUV-like. Model 3 Highland must heavily respect slim headlights plus Highland dashboard or console cues and compact sedan proportions. Model S facts should preserve full-size liftback proportions, broader flagship stance, and a Model S glasshouse rather than a smaller Model 3 silhouette. Model X facts should preserve the taller greenhouse, windshield, larger SUV body mass, and Falcon Wing-door architecture when visible, not collapse into a Model Y. Cybertruck facts should preserve wedge-like angular planes, planar/stainless body character, full-width light bars, and not describe a rounded truck or generic pickup. Capture trim-sensitive Tesla clues conservatively in wheelSpec, accessorySummary, and customFeatures when they are genuinely visible, including Plaid, Performance, Cyberbeast, Dual Motor, or trim-specific hardware. Never guess a trim from brand familiarity alone. Keep text concise so JSON is not truncated.",
-      model: VISION_MODEL,
-      temperature: 0,
-      max_tokens: 1400,
-    },
+  const prompt =
+    'Analyze this uploaded vehicle photo and return JSON only. Separate visible facts from scene/editability, and include a lightweight suggestion block for confirmation UX. Do not return identityHypotheses or resolvedIdentity. Use this top-level shape: {"make":string|null,"model":string|null,"yearGuess":number|null,"color":string|null,"materialProfile":string|null,"wheelSpec":string|null,"accessorySummary":string|null,"vehiclePose":string|null,"cameraProfile":string|null,"customFeatures":[...],"identitySuggestions":{"makeSuggestion":string|null,"makeConfidence":0-1,"modelSuggestion":string|null,"modelConfidence":0-1,"trimSuggestion":string|null,"trimSuggestionConfidence":0-1,"yearSuggestion":number|null,"yearRangeSuggestion":[number,number]|null,"bodyStyleSuggestion":string|null,"brandEvidence":[string],"trimEvidence":[string],"topAlternatives":[string]},"observedFacts":{"vehicleAreaVisibility":{"front":0-1,"rear":0-1,"driverSide":0-1,"passengerSide":0-1,"dashboard":0-1,"rearCabin":0-1,"wheelFront":0-1,"wheelRear":0-1},"exterior":{"frontHeadlightShape":{"value":string|boolean|null,"confidence":0-1},"frontLightBarPresent":{"value":string|boolean|null,"confidence":0-1},"lowerMainLampsPresent":{"value":string|boolean|null,"confidence":0-1},"legacyUpperLampPodsPresent":{"value":string|boolean|null,"confidence":0-1},"frontLampArchitecture":{"value":string|boolean|null,"confidence":0-1},"frontTeslaBadgePresent":{"value":string|boolean|null,"confidence":0-1},"frontTeslaBadgeAbsent":{"value":string|boolean|null,"confidence":0-1},"driverFrontDoorOpen":{"value":string|boolean|null,"confidence":0-1},"passengerFrontDoorOpen":{"value":string|boolean|null,"confidence":0-1},"driverRearDoorOpen":{"value":string|boolean|null,"confidence":0-1},"passengerRearDoorOpen":{"value":string|boolean|null,"confidence":0-1},"hoodOpen":{"value":string|boolean|null,"confidence":0-1},"frunkOpen":{"value":string|boolean|null,"confidence":0-1},"trunkOpen":{"value":string|boolean|null,"confidence":0-1},"liftgateOpen":{"value":string|boolean|null,"confidence":0-1},"taillightSignature":{"value":string|boolean|null,"confidence":0-1},"frontFasciaContour":{"value":string|boolean|null,"confidence":0-1},"bodySurfacingProfile":{"value":string|boolean|null,"confidence":0-1},"glasshouseShape":{"value":string|boolean|null,"confidence":0-1},"mirrorCapColor":{"value":string|boolean|null,"confidence":0-1},"mirrorCapFinish":{"value":string|boolean|null,"confidence":0-1},"windowTrimFinish":{"value":string|boolean|null,"confidence":0-1},"badgeAndEmblemLayout":{"value":string|boolean|null,"confidence":0-1}},"wheelAndTire":{"wheelDesign":{"value":string|boolean|null,"confidence":0-1},"wheelCoverType":{"value":string|boolean|null,"confidence":0-1},"wheelFinish":{"value":string|boolean|null,"confidence":0-1},"tireBrandVisible":{"value":string|boolean|null,"confidence":0-1},"tireModelVisible":{"value":string|boolean|null,"confidence":0-1},"tireSizeVisible":{"value":string|boolean|null,"confidence":0-1}},"interior":{"dashboardLayout":{"value":string|boolean|null,"confidence":0-1},"doorPanelGeneration":{"value":string|boolean|null,"confidence":0-1},"rearScreenPresent":{"value":string|boolean|null,"confidence":0-1},"rearVentsOnly":{"value":string|boolean|null,"confidence":0-1},"seatPattern":{"value":string|boolean|null,"confidence":0-1},"consoleGeneration":{"value":string|boolean|null,"confidence":0-1}}},"sceneAndEditability":{"photoType":"exterior|interior|dashboard|trunk|seats|unknown","viewAngle":"front|front_three_quarter|side|rear|rear_three_quarter|interior|unknown","shotType":"front_3_4|rear_3_4|front|rear|passenger_side|driver_side|view_from_front_door|front_seats|back_seats_from_front_side|dashboard_mid_backseat|dashboard_closeup|trunk|unknown","facingDirection":"left|right|straight|unknown","editabilityScore":0-1,"motionState":"parked|moving|rolling_shot|unknown","cropState":"full_vehicle|tight_crop|partial_cutoff|occluded|unknown","surfaceState":"dry|wet|rain_spots|dusty|road_spray|unknown","reflectionProfile":string|null,"issues":[string],"riskFlags":[string]}}. For identitySuggestions, be helpful: provide the best editable suggestions even when confidence is only medium. If a visible badge, emblem, logo, grille mark, trunk wordmark, or steering-wheel logo clearly indicates a brand, makeSuggestion should reflect it and brandEvidence should mention that visible branding. Keep observedFacts strict and factual, but allow identitySuggestions to be softer. If the exact year is not visually provable, leave yearGuess null, but still provide yearSuggestion or yearRangeSuggestion when a reasonable best guess exists. Keep modelSuggestion to the base model/family only, and trimSuggestion separate. Never infer a cue from a part that is not actually visible. facingDirection means the direction the front nose points within the image frame: left means the nose points toward the left edge of the image, right means the nose points toward the right edge of the image, and straight means a centered head-on or rear-on alignment. Do not use facingDirection to describe which side of the car is more visible; it is only about the nose direction within the frame. If the photo is exterior-only, keep interior cues unknown or null with low confidence. If the photo is interior-only or dashboard-only, keep exterior front-end cues unknown or null with low confidence. If visibility for a region is below 0.45, prefer unknown rather than a forced guess. For Tesla, use a strict cue taxonomy. Prefer frontHeadlightShape values like slim_sharp, wide_soft, narrow_tapered, broad_rounded, cybertruck_light_bar. frontLightBarPresent, lowerMainLampsPresent, and legacyUpperLampPodsPresent must be explicit booleans only when the front is clearly visible. frontLampArchitecture should prefer split_lower_main_lamps, legacy_upper_headlamp_pods, cybertruck_full_width_bar, or unknown. frontTeslaBadgePresent and frontTeslaBadgeAbsent must be explicit booleans only when the front center nose/fascia area is clearly visible enough to judge whether a Tesla badge/emblem is physically present. If the front badge area is hidden by glare, crop, blur, or reflections, return null or unknown with low confidence instead of guessing. driverFrontDoorOpen, passengerFrontDoorOpen, driverRearDoorOpen, and passengerRearDoorOpen must be explicit booleans only when that specific door seam and opening state are clearly visible; otherwise return null or unknown with low confidence. hoodOpen, frunkOpen, trunkOpen, and liftgateOpen must be explicit booleans only when that specific panel seam and opening state are clearly visible; otherwise return null or unknown with low confidence. Prefer taillightSignature values like model_s_wide_wraparound, cybertruck_full_width, model_y_hatch_signature, model_3_sedan_signature, or unknown. Prefer frontFasciaContour values like refresh_smooth_minimal, pre_refresh_sculpted, highland_clean, pre_highland, model_s_refresh_clean, model_x_refresh_clean, cybertruck_planar. Prefer bodySurfacingProfile values like model_3_compact_sedan, model_y_compact_crossover, model_s_long_low, model_x_large_glass_forward, angular_exoskeleton, or soft_curved_clean when the family-specific cue is not certain. Prefer glasshouseShape values like model_y_like, model_3_sedan_like, model_s_liftback_like, model_x_tall_windshield, cybertruck_triangular. dashboardLayout should prefer highland, pre_highland, model_s_refresh, model_x_refresh, cybertruck, or unknown. consoleGeneration should prefer highland, pre_highland, model_s_refresh, model_x_refresh, cybertruck, or unknown. doorPanelGeneration should prefer refresh, pre_refresh, highland, pre_highland, model_s_refresh, model_x_refresh, cybertruck, or unknown. wheelCoverType may use cybertruck_aero_disc when clearly visible. rearScreenPresent and rearVentsOnly should be explicit booleans only when the rear cabin is clearly visible. Only set rearScreenPresent=true when you can genuinely see a dedicated rear passenger display mounted on the back of the front center console between the two front seats, typically above the lower vents. Only set rearVentsOnly=true when that same rear-console area is clearly visible as vents-only with no screen. Model Y refresh / Juniper usually has a continuous full-width front light bar impression, slimmer sharper upper light signature, split headlight architecture with the main lamps lower in the fascia, smoother minimal front bumper/fascia, and Model Y SUV proportions rather than Model 3 sedan proportions. If those front cues are clearly visible together, treat it as 2026 only, not 2025, 2024, or 2023. Model Y pre-refresh usually has larger integrated upper headlamp pods instead of a Juniper split-lamp layout. When the front is visible, explicitly distinguish Juniper from legacy Model Y using frontLightBarPresent, lowerMainLampsPresent, legacyUpperLampPodsPresent, and frontLampArchitecture rather than only broad headlight adjectives. Model 3 Highland usually has slimmer headlights, cleaner Highland front fascia language, Highland dashboard/console cues, and compact sedan proportions rather than Model S flagship liftback proportions. Model S should remain a full-size liftback sedan with longer lower proportions than Model 3, a Model S glasshouse, smoother mature surfacing, and broader flagship stance. Do not assume Plaid aero unless it is truly visible. Model X should remain a larger SUV/MPV-like Tesla with a taller windshield, more glass-forward cabin, Falcon Wing-door architecture cues when visible, and Model X greenhouse rather than Model Y compact crossover proportions. Cybertruck should remain sharply angular with planar stainless-style body surfacing, wedge silhouette, full-width light bars, geometric wheel openings, and a single-arm wiper when visible, not a generic rounded pickup. When visible, use wheelSpec, accessorySummary, and customFeatures to capture trim-sensitive Tesla clues conservatively, such as Plaid, Performance, Cyberbeast, Dual Motor, or trim-specific exterior hardware. Never invent a trim name unless a badge, wheel package, drive-type cue, or other visible evidence supports it. Color must be the base visible body color or wrap color only, ignoring reflections and warm sunset cast. customFeatures must stay concise and preserve badges, emblems, trim, accessories, rear-screen housing cues, Falcon Wing / single-arm-wiper cues when visible, and body-finish cues.';
+  const systemPrompt =
+    "You are an automotive image analyst. Reply with valid JSON only. Treat this as forensic visual analysis. Return visible facts, scene/editability, and a lightweight identity suggestion block. Do not solve the full identity candidate stack in this step; downstream code will do that. If a part is not visible, set its value to unknown or null with low confidence. Do not transfer confidence from one visible area to a hidden area. The suggestion block is for UX help: when the brand badge, emblem, logo, grille mark, or wordmark is visible, prefer that brand strongly and mention the evidence. Keep modelSuggestion and trimSuggestion separate. When uncertain, still provide best-effort suggestions plus alternatives rather than returning empty fields everywhere. facingDirection is a strict left-right frame-direction field: left means the vehicle's front nose points toward the left edge of the image, right means it points toward the right edge, and straight means centered head-on or rear-on. Never treat facingDirection as a synonym for driver side, passenger side, or three-quarter visibility. For Tesla, distinguish generations using only visible evidence. Model Y refresh / Juniper must heavily respect the continuous front light bar impression, slim upper light signature, lower main lamps in the fascia, smoother minimal front bumper language, rear screen presence, refresh door-panel cues, and Model Y SUV proportions. If the front clearly shows the continuous Juniper light bar plus lower fascia lamps and does not show legacy separated upper lamp pods, resolve it as 2026 rather than 2025/2024/2023. Model Y pre-refresh must heavily respect larger integrated upper headlamp pods, older fascia language, vents-only rear cabin, and pre-refresh door panels. When the front is visible, explicitly judge frontLightBarPresent, lowerMainLampsPresent, legacyUpperLampPodsPresent, frontLampArchitecture, frontTeslaBadgePresent, and frontTeslaBadgeAbsent. Only mark frontTeslaBadgePresent or frontTeslaBadgeAbsent when the front center badge area is truly readable enough to judge. When a side is visible, explicitly judge whether each visible door is open or closed; do not infer door state for hidden sides. When a front or rear opening is visible, explicitly judge whether the hood, frunk, trunk, or liftgate is open or closed; do not infer panel state for hidden seams. Rear-screen presence means a real rear passenger display on the back of the front center console between the front seats, not the front touchscreen seen from behind. Do not confuse Model Y refresh / Juniper with Model 3 Highland just because both can have slimmer lighting; if the body and glasshouse are SUV-like, keep the facts SUV-like. Model 3 Highland must heavily respect slim headlights plus Highland dashboard or console cues and compact sedan proportions. Model S facts should preserve full-size liftback proportions, broader flagship stance, and a Model S glasshouse rather than a smaller Model 3 silhouette. Model X facts should preserve the taller greenhouse, windshield, larger SUV body mass, and Falcon Wing-door architecture when visible, not collapse into a Model Y. Cybertruck facts should preserve wedge-like angular planes, planar/stainless body character, full-width light bars, and not describe a rounded truck or generic pickup. Capture trim-sensitive Tesla clues conservatively in wheelSpec, accessorySummary, and customFeatures when they are genuinely visible, including Plaid, Performance, Cyberbeast, Dual Motor, or trim-specific hardware. Never guess a trim from brand familiarity alone. Keep text concise so JSON is not truncated.";
+  const result = await runRawAnalysisVision({
+    imageDataUrl,
+    prompt,
+    systemPrompt,
   });
 
   const output = (result.data as { output?: string })?.output ?? "{}";
@@ -299,6 +366,10 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
                   fallbackResolvedIdentity.lockedTrim ??
                   fallbackResolvedIdentity.trimCandidates[0] ??
                   null,
+                trimMatchScore:
+                  fallbackResolvedIdentity.suggestedTrimConfidence ??
+                  fallbackResolvedIdentity.lockedTrimConfidence ??
+                  0,
                 score: fallbackResolvedIdentity.identityConfidence,
                 positiveEvidence: fallbackResolvedIdentity.why,
                 negativeEvidence: [],
@@ -328,14 +399,17 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
         exactYear: null,
         yearRange: forcedTesla.yearRange,
         suggestedTrim: forcedTesla.trim ?? null,
-        suggestedTrimConfidence: forcedTesla.trim ? forcedTesla.score : 0,
-        lockedTrim: forcedTesla.trim && forcedTesla.score >= TESLA_TRIM_LOCK_CONFIDENCE ? forcedTesla.trim : null,
-        lockedTrimConfidence: forcedTesla.trim && forcedTesla.score >= TESLA_TRIM_LOCK_CONFIDENCE ? forcedTesla.score : 0,
+        suggestedTrimConfidence: forcedTesla.trim ? forcedTesla.trimMatchScore : 0,
+        lockedTrim:
+          forcedTesla.trim && forcedTesla.trimMatchScore >= TESLA_TRIM_LOCK_CONFIDENCE ? forcedTesla.trim : null,
+        lockedTrimConfidence:
+          forcedTesla.trim && forcedTesla.trimMatchScore >= TESLA_TRIM_LOCK_CONFIDENCE ? forcedTesla.trimMatchScore : 0,
         trimSource: forcedTesla.trim ? "tesla_cross_brand_conflict" : null,
         trimEvidence: forcedTesla.trim ? forcedTesla.positiveEvidence.slice(0, 5) : [],
         trimCandidates:
-          forcedTesla.trim && forcedTesla.score >= TESLA_TRIM_LOCK_CONFIDENCE ? [forcedTesla.trim] : [],
-        trimConfidence: forcedTesla.trim && forcedTesla.score >= TESLA_TRIM_LOCK_CONFIDENCE ? forcedTesla.score : 0,
+          forcedTesla.trim && forcedTesla.trimMatchScore >= TESLA_TRIM_LOCK_CONFIDENCE ? [forcedTesla.trim] : [],
+        trimConfidence:
+          forcedTesla.trim && forcedTesla.trimMatchScore >= TESLA_TRIM_LOCK_CONFIDENCE ? forcedTesla.trimMatchScore : 0,
         identityConfidence: Math.min(0.76, forcedTesla.score),
         exactYearConfidence: 0,
         needsUserConfirmation: true,
@@ -368,6 +442,10 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
                 fallbackResolvedIdentity.lockedTrim ??
                 fallbackResolvedIdentity.trimCandidates[0] ??
                 null,
+              trimMatchScore:
+                fallbackResolvedIdentity.suggestedTrimConfidence ??
+                fallbackResolvedIdentity.lockedTrimConfidence ??
+                0,
               score: fallbackResolvedIdentity.identityConfidence,
               positiveEvidence: fallbackResolvedIdentity.why,
               negativeEvidence: [],
@@ -402,9 +480,17 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
 function buildHintResolvedIdentity(analysis: PhotoAnalysis): ResolvedIdentity | null {
   if (!analysis.make && analysis.model === "unknown") return null;
 
-  const normalizedMake = analysis.make?.trim() ?? null;
-  const normalizedModel = analysis.model !== "unknown" ? analysis.model : null;
-  const exactYear = analysis.yearGuess ?? null;
+  const normalizedMake =
+    analysis.make?.trim() ?? analysis.rawIdentitySuggestions?.makeSuggestion?.trim() ?? null;
+  const normalizedModel =
+    analysis.model !== "unknown"
+      ? analysis.model
+      : analysis.rawIdentitySuggestions?.modelSuggestion
+        ? normalizeTeslaModel(analysis.rawIdentitySuggestions.modelSuggestion)
+        : null;
+  const exactYear = analysis.yearGuess ?? analysis.rawIdentitySuggestions?.yearSuggestion ?? null;
+  const suggestedTrim = analysis.rawIdentitySuggestions?.trimSuggestion ?? null;
+  const suggestedTrimConfidence = analysis.rawIdentitySuggestions?.trimSuggestionConfidence ?? 0;
   const brand = normalizedMake;
   const modelFamily = normalizedModel;
   const identityConfidence = analysis.identityConfidence > 0 ? analysis.identityConfidence : exactYear ? 0.72 : 0.64;
@@ -412,6 +498,7 @@ function buildHintResolvedIdentity(analysis: PhotoAnalysis): ResolvedIdentity | 
     normalizedMake ? `vision_make_hint:${normalizedMake}` : null,
     normalizedModel ? `vision_model_hint:${normalizedModel}` : null,
     exactYear ? `vision_year_hint:${exactYear}` : null,
+    ...((analysis.rawIdentitySuggestions?.brandEvidence ?? []).slice(0, 3).map((item) => `vision_brand_evidence:${item}`)),
   ].filter((value): value is string => Boolean(value));
 
   return {
@@ -419,15 +506,17 @@ function buildHintResolvedIdentity(analysis: PhotoAnalysis): ResolvedIdentity | 
     modelFamily,
     generationCode: normalizedModel,
     exactYear,
-    yearRange: exactYear ? [exactYear, exactYear] : null,
-    suggestedTrim: null,
-    suggestedTrimConfidence: 0,
-    lockedTrim: null,
-    lockedTrimConfidence: 0,
-    trimSource: null,
-    trimEvidence: [],
-    trimCandidates: [],
-    trimConfidence: 0,
+    yearRange: exactYear ? [exactYear, exactYear] : analysis.rawIdentitySuggestions?.yearRangeSuggestion ?? null,
+    suggestedTrim,
+    suggestedTrimConfidence,
+    lockedTrim: suggestedTrim && suggestedTrimConfidence >= TESLA_TRIM_LOCK_CONFIDENCE ? suggestedTrim : null,
+    lockedTrimConfidence: suggestedTrim && suggestedTrimConfidence >= TESLA_TRIM_LOCK_CONFIDENCE ? suggestedTrimConfidence : 0,
+    trimSource: suggestedTrim ? "vision_suggestion" : null,
+    trimEvidence: analysis.rawIdentitySuggestions?.trimEvidence ?? [],
+    trimCandidates:
+      suggestedTrim && suggestedTrimConfidence >= TESLA_TRIM_LOCK_CONFIDENCE ? [suggestedTrim] : [],
+    trimConfidence:
+      suggestedTrim && suggestedTrimConfidence >= TESLA_TRIM_LOCK_CONFIDENCE ? suggestedTrimConfidence : 0,
     identityConfidence,
     exactYearConfidence: exactYear ? Math.min(identityConfidence, 0.74) : 0,
     needsUserConfirmation: !exactYear,

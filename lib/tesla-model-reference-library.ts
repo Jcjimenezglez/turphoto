@@ -92,7 +92,17 @@ const TESLA_TRIM_REFERENCE_LIBRARY: readonly TeslaTrimReferenceEntry[] = [
     shortTrimLabel: "Base",
     comparisonLabel: "Model Y Base",
     marketingFolder: "Model Y/Rear-Wheel Drive & All-Wheel Drive",
-    aliases: ["model y base", "rear-wheel drive", "all-wheel drive", "rwd", "awd"],
+    aliases: [
+      "model y base",
+      "rear-wheel drive",
+      "all-wheel drive",
+      "rwd",
+      "awd",
+      "18 aperture",
+      "18 aperture wheels",
+      "19 crossflow",
+      "19 crossflow wheels",
+    ],
     referenceImagePaths: [
       "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/compositor.jpeg",
       "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/compositor (1).jpeg",
@@ -110,7 +120,19 @@ const TESLA_TRIM_REFERENCE_LIBRARY: readonly TeslaTrimReferenceEntry[] = [
     shortTrimLabel: "Premium",
     comparisonLabel: "Model Y Premium",
     marketingFolder: "Model Y/Premium Rear-Wheel Drive & All-Wheel Drive",
-    aliases: ["model y premium", "premium rear-wheel drive", "premium all-wheel drive", "premium awd"],
+    aliases: [
+      "model y premium",
+      "premium rear-wheel drive",
+      "premium all-wheel drive",
+      "premium awd",
+      "20 helix",
+      "20 helix 2.0",
+      "20 helix 2.0 wheels",
+      "aero cover",
+      "aero covers",
+      "black aero covers",
+      "aero_disc",
+    ],
     referenceImagePaths: [
       "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/compositor.jpeg",
       "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/compositor (1).jpeg",
@@ -128,7 +150,14 @@ const TESLA_TRIM_REFERENCE_LIBRARY: readonly TeslaTrimReferenceEntry[] = [
     shortTrimLabel: "Performance",
     comparisonLabel: "Model Y Performance",
     marketingFolder: "Model Y/Performance All-Wheel Drive",
-    aliases: ["model y performance", "performance awd", "performance all-wheel drive"],
+    aliases: [
+      "model y performance",
+      "performance awd",
+      "performance all-wheel drive",
+      "21 arachnid",
+      "21 arachnid 2.0",
+      "21 arachnid 2.0 wheels",
+    ],
     referenceImagePaths: [
       "Tesla/Model Y/Performance All-Wheel Drive/compositor.jpeg",
       "Tesla/Model Y/Performance All-Wheel Drive/compositor (1).jpeg",
@@ -351,7 +380,18 @@ export function scoreTeslaTrimFromSignals(options: {
     const normalizedAlias = normalizeText(alias);
     if (!normalizedAlias) continue;
     if (signalText.includes(normalizedAlias)) {
-      score = Math.max(score, normalizedAlias.includes("plaid") || normalizedAlias.includes("performance") || normalizedAlias.includes("cyberbeast") ? 0.94 : 0.82);
+      score = Math.max(
+        score,
+        normalizedAlias.includes("plaid") || normalizedAlias.includes("performance") || normalizedAlias.includes("cyberbeast")
+          ? 0.94
+          : /aero_cover|aero_disc|aero_covers|black_aero_covers/i.test(normalizedAlias)
+            ? 0.66
+            : /helix|aperture|crossflow|arachnid|nova|photon|warp|velarium|machina|cyber wheels/i.test(
+                  normalizedAlias
+                )
+              ? 0.76
+              : 0.82
+      );
     }
   }
   return score;

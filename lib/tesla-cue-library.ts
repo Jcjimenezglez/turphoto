@@ -965,6 +965,7 @@ function buildCandidateFromEntry(
     exactYear: resolvedExactYear,
     yearRange: entry.yearRange,
     trim: entry.trim,
+    trimMatchScore: entry.trim ? normalizedScore : 0,
     score: normalizedScore,
     positiveEvidence,
     negativeEvidence,
@@ -1009,7 +1010,7 @@ function expandCandidateWithTrimSignals(
     observedFactValues: getObservedFactSignalValues(options.observedFacts),
   });
 
-  const strongTrimMatches = trimEntries
+  const trimMatches = trimEntries
     .map((entry) => ({
       entry,
       score: scoreTeslaTrimFromSignals({
@@ -1017,15 +1018,20 @@ function expandCandidateWithTrimSignals(
         signalText,
       }),
     }))
-    .filter((item) => item.score >= 0.82)
+    .filter((item) => item.score >= 0.6)
     .sort((a, b) => b.score - a.score);
 
-  if (!strongTrimMatches.length) return [candidate];
+  if (!trimMatches.length) return [candidate];
 
-  return strongTrimMatches.map(({ entry, score }) => ({
+  return trimMatches.map(({ entry, score }) => ({
     ...candidate,
     trim: entry.trimId,
-    score: Math.min(0.995, candidate.score + (score - 0.8) * 0.18),
+    trimMatchScore: score,
+    score: Math.min(
+      0.995,
+      candidate.score +
+        (score >= 0.9 ? 0.035 : score >= 0.78 ? 0.02 : 0.008)
+    ),
     positiveEvidence: Array.from(new Set([...candidate.positiveEvidence, `trim_match:${entry.trimId}`])).slice(0, 10),
   }));
 }
@@ -1069,7 +1075,7 @@ export function scoreTeslaIdentityFromObservedFacts(options: {
         customFeatures: options.customFeatures,
       })
     )
-    .sort((a, b) => b.score - a.score);
+    .sort((a, b) => b.score - a.score || b.trimMatchScore - a.trimMatchScore);
 
   const top = candidates[0] ?? null;
   const second = candidates[1] ?? null;
@@ -1105,13 +1111,13 @@ export function scoreTeslaIdentityFromObservedFacts(options: {
     yearRange:
       exactYearConfidence >= 0.72 && top.exactYear ? [top.exactYear, top.exactYear] : top.yearRange,
     suggestedTrim: top.trim ?? null,
-    suggestedTrimConfidence: top.trim ? top.score : 0,
-    lockedTrim: top.trim && top.score >= 0.74 ? top.trim : null,
-    lockedTrimConfidence: top.trim && top.score >= 0.74 ? top.score : 0,
+    suggestedTrimConfidence: top.trim ? top.trimMatchScore : 0,
+    lockedTrim: top.trim && top.trimMatchScore >= 0.74 ? top.trim : null,
+    lockedTrimConfidence: top.trim && top.trimMatchScore >= 0.74 ? top.trimMatchScore : 0,
     trimSource: top.trim ? "tesla_cue_library" : null,
     trimEvidence: top.trim ? top.positiveEvidence.slice(0, 6) : [],
-    trimCandidates: top.trim && top.score >= 0.74 ? buildTrimCandidates(top, second) : [],
-    trimConfidence: top.trim && top.score >= 0.74 ? top.score : 0,
+    trimCandidates: top.trim && top.trimMatchScore >= 0.74 ? buildTrimCandidates(top, second) : [],
+    trimConfidence: top.trim && top.trimMatchScore >= 0.74 ? top.trimMatchScore : 0,
     identityConfidence: top.score,
     exactYearConfidence,
     needsUserConfirmation,

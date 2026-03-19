@@ -141,9 +141,25 @@ export type IdentityCandidate = {
   exactYear: number | null;
   yearRange: [number, number] | null;
   trim: string | null;
+  trimMatchScore: number;
   score: number;
   positiveEvidence: string[];
   negativeEvidence: string[];
+};
+
+export type RawIdentitySuggestions = {
+  makeSuggestion: string | null;
+  makeConfidence: number;
+  modelSuggestion: string | null;
+  modelConfidence: number;
+  trimSuggestion: string | null;
+  trimSuggestionConfidence: number;
+  yearSuggestion: number | null;
+  yearRangeSuggestion: [number, number] | null;
+  bodyStyleSuggestion: string | null;
+  brandEvidence: string[];
+  trimEvidence: string[];
+  topAlternatives: string[];
 };
 
 export type ResolvedIdentity = {
@@ -227,6 +243,7 @@ export type PhotoAnalysis = {
   make: string | null;
   model: VehicleModel;
   modelLabel: string | null;
+  rawIdentitySuggestions: RawIdentitySuggestions | null;
   yearGuess: number | null;
   detectedColor: string | null;
   color: string | null;
@@ -519,6 +536,10 @@ function normalizeIdentityCandidates(value: unknown): IdentityCandidate[] {
         exactYear: normalizeYear(record.exactYear ?? record.year),
         yearRange: normalizeYearRange(record.yearRange ?? record.year_range),
         trim: normalizeTeslaTrimId(normalizeText(record.trim)) ?? normalizeText(record.trim),
+        trimMatchScore: normalizeScore(
+          record.trimMatchScore ?? record.trim_match_score,
+          normalizeText(record.trim) ? normalizeScore(record.score, 0) : 0
+        ),
         score: normalizeScore(record.score, 0),
         positiveEvidence: normalizeIssueList(record.positiveEvidence ?? record.positive_evidence),
         negativeEvidence: normalizeIssueList(record.negativeEvidence ?? record.negative_evidence),
@@ -527,6 +548,41 @@ function normalizeIdentityCandidates(value: unknown): IdentityCandidate[] {
     .filter((item): item is IdentityCandidate => Boolean(item))
     .sort((a, b) => b.score - a.score)
     .slice(0, 5);
+}
+
+function normalizeRawIdentitySuggestions(value: unknown): RawIdentitySuggestions | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  const normalized: RawIdentitySuggestions = {
+    makeSuggestion: normalizeText(record.makeSuggestion ?? record.make_suggestion),
+    makeConfidence: normalizeScore(record.makeConfidence ?? record.make_confidence, 0),
+    modelSuggestion: normalizeText(record.modelSuggestion ?? record.model_suggestion),
+    modelConfidence: normalizeScore(record.modelConfidence ?? record.model_confidence, 0),
+    trimSuggestion:
+      normalizeTeslaTrimId(normalizeText(record.trimSuggestion ?? record.trim_suggestion)) ??
+      normalizeText(record.trimSuggestion ?? record.trim_suggestion),
+    trimSuggestionConfidence: normalizeScore(
+      record.trimSuggestionConfidence ?? record.trim_suggestion_confidence,
+      0
+    ),
+    yearSuggestion: normalizeYear(record.yearSuggestion ?? record.year_suggestion),
+    yearRangeSuggestion: normalizeYearRange(record.yearRangeSuggestion ?? record.year_range_suggestion),
+    bodyStyleSuggestion: normalizeText(record.bodyStyleSuggestion ?? record.body_style_suggestion),
+    brandEvidence: normalizeIssueList(record.brandEvidence ?? record.brand_evidence).slice(0, 8),
+    trimEvidence: normalizeIssueList(record.trimEvidence ?? record.trim_evidence).slice(0, 8),
+    topAlternatives: normalizeIssueList(record.topAlternatives ?? record.top_alternatives).slice(0, 6),
+  };
+  const hasContent =
+    Boolean(normalized.makeSuggestion) ||
+    Boolean(normalized.modelSuggestion) ||
+    Boolean(normalized.trimSuggestion) ||
+    Boolean(normalized.yearSuggestion) ||
+    Boolean(normalized.yearRangeSuggestion) ||
+    Boolean(normalized.bodyStyleSuggestion) ||
+    normalized.brandEvidence.length > 0 ||
+    normalized.trimEvidence.length > 0 ||
+    normalized.topAlternatives.length > 0;
+  return hasContent ? normalized : null;
 }
 
 function normalizeResolutionMode(value: unknown): ResolutionMode {
@@ -585,6 +641,41 @@ function normalizeResolvedIdentity(value: unknown): ResolvedIdentity | null {
     why: normalizeIssueList(record.why),
   };
   return resolved.brand || resolved.modelFamily || resolved.generationCode ? resolved : null;
+}
+
+function mergeRawIdentitySuggestions(
+  primary: RawIdentitySuggestions | null | undefined,
+  secondary: RawIdentitySuggestions | null | undefined
+) {
+  if (!primary && !secondary) return null;
+  if (!primary) return secondary ?? null;
+  if (!secondary) return primary;
+  return {
+    makeSuggestion:
+      primary.makeConfidence >= secondary.makeConfidence
+        ? primary.makeSuggestion ?? secondary.makeSuggestion
+        : secondary.makeSuggestion ?? primary.makeSuggestion,
+    makeConfidence: Math.max(primary.makeConfidence, secondary.makeConfidence),
+    modelSuggestion:
+      primary.modelConfidence >= secondary.modelConfidence
+        ? primary.modelSuggestion ?? secondary.modelSuggestion
+        : secondary.modelSuggestion ?? primary.modelSuggestion,
+    modelConfidence: Math.max(primary.modelConfidence, secondary.modelConfidence),
+    trimSuggestion:
+      primary.trimSuggestionConfidence >= secondary.trimSuggestionConfidence
+        ? primary.trimSuggestion ?? secondary.trimSuggestion
+        : secondary.trimSuggestion ?? primary.trimSuggestion,
+    trimSuggestionConfidence: Math.max(
+      primary.trimSuggestionConfidence,
+      secondary.trimSuggestionConfidence
+    ),
+    yearSuggestion: primary.yearSuggestion ?? secondary.yearSuggestion,
+    yearRangeSuggestion: primary.yearRangeSuggestion ?? secondary.yearRangeSuggestion,
+    bodyStyleSuggestion: primary.bodyStyleSuggestion ?? secondary.bodyStyleSuggestion,
+    brandEvidence: Array.from(new Set([...primary.brandEvidence, ...secondary.brandEvidence])).slice(0, 8),
+    trimEvidence: Array.from(new Set([...primary.trimEvidence, ...secondary.trimEvidence])).slice(0, 8),
+    topAlternatives: Array.from(new Set([...primary.topAlternatives, ...secondary.topAlternatives])).slice(0, 6),
+  } satisfies RawIdentitySuggestions;
 }
 
 function normalizeSceneAndEditability(value: unknown): SceneAndEditability | null {
@@ -1109,6 +1200,10 @@ export function applyUserConfirmedIdentityToAnalysis(
         exactYear: resolvedIdentity.exactYear,
         yearRange: resolvedIdentity.yearRange,
         trim: getSuggestedTrimId({ resolvedIdentity }) ?? null,
+        trimMatchScore:
+          resolvedIdentity.suggestedTrimConfidence ??
+          resolvedIdentity.lockedTrimConfidence ??
+          0,
         score: 1,
         positiveEvidence: resolvedIdentity.why,
         negativeEvidence: [],
@@ -1365,7 +1460,7 @@ export function getSuggestedTrimId(options: {
     typeof options.model === "string" ? normalizeTeslaModel(options.model) : (options.model ?? "unknown");
   const bestSuggestedTrimCandidate = [...(options.identityHypotheses ?? [])]
     .filter((candidate) => normalizeTeslaModel(candidate.modelFamily ?? null) === model && Boolean(candidate.trim))
-    .sort((a, b) => b.score - a.score)[0];
+    .sort((a, b) => b.trimMatchScore - a.trimMatchScore || b.score - a.score)[0];
   return bestSuggestedTrimCandidate?.trim ?? null;
 }
 
@@ -1829,6 +1924,9 @@ export function getConservativeCarLabel(input: {
 
 export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
   const record = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const rawIdentitySuggestions = normalizeRawIdentitySuggestions(
+    record.identitySuggestions ?? record.identity_suggestions ?? record.rawIdentitySuggestions ?? record.raw_identity_suggestions
+  ) ?? normalizeRawIdentitySuggestions(record);
   const observedFacts = normalizeObservedFacts(record.observedFacts ?? record.observed_facts);
   const identityHypotheses = normalizeIdentityCandidates(
     record.identityHypotheses ?? record.identity_hypotheses
@@ -1841,10 +1939,14 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
   );
   const make =
     normalizeText(record.make) ??
+    rawIdentitySuggestions?.makeSuggestion ??
     normalizeText(resolvedIdentity?.brand) ??
     normalizeText(identityHypotheses[0]?.brand);
   const model = normalizeTeslaModel(
-    record.model ?? resolvedIdentity?.modelFamily ?? identityHypotheses[0]?.modelFamily
+    record.model ??
+      rawIdentitySuggestions?.modelSuggestion ??
+      resolvedIdentity?.modelFamily ??
+      identityHypotheses[0]?.modelFamily
   );
   const customFeatures = normalizeCustomFeatures(record.customFeatures);
   const customFeatureConfidence =
@@ -1861,7 +1963,12 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
   const rawMaterialProfile = normalizeText(record.materialProfile);
   const yearGuess =
     resolvedIdentity?.exactYear ??
-    normalizeYear(record.yearGuess ?? record.year ?? identityHypotheses[0]?.exactYear);
+    normalizeYear(
+      record.yearGuess ??
+        record.year ??
+        rawIdentitySuggestions?.yearSuggestion ??
+        identityHypotheses[0]?.exactYear
+    );
   const detectedColor = sanitizeAnalysisColor(rawColor, model, rawMaterialProfile, customFeatures, reflectionProfile);
   const paintReferenceHex = normalizeHexColor(record.paintReferenceHex ?? record.paint_reference_hex);
   const derivedRiskFlags = sceneAndEditability?.riskFlags ?? normalizeIssueList(record.riskFlags);
@@ -1879,7 +1986,13 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
     brandFamily: inferBrandFamily(make, model),
     make,
     model,
-    modelLabel: getPreferredTeslaModelLabel({ model, resolvedIdentity }),
+    modelLabel:
+      getPreferredTeslaModelLabel({
+        model,
+        modelLabel: rawIdentitySuggestions?.modelSuggestion ?? normalizeText(record.modelLabel),
+        resolvedIdentity,
+      }) ?? rawIdentitySuggestions?.modelSuggestion ?? null,
+    rawIdentitySuggestions,
     yearGuess,
     detectedColor,
     color,
@@ -2041,12 +2154,17 @@ export function getCanonicalBatchAnalysis(analyses: Array<PhotoAnalysis | undefi
     (all, analysis) => mergeFeatureLists(all, analysis.customFeatures),
     []
   );
+  const rawIdentitySuggestions = candidates.reduce<RawIdentitySuggestions | null>(
+    (all, analysis) => mergeRawIdentitySuggestions(all, analysis.rawIdentitySuggestions),
+    null
+  );
 
   const merged = {
     ...base,
     make,
     model,
     modelLabel: getPreferredTeslaModelLabel({ model, resolvedIdentity }) ?? base.modelLabel,
+    rawIdentitySuggestions,
     yearGuess,
     detectedColor,
     color,
@@ -2134,6 +2252,10 @@ function buildConsensusIdentityHypotheses(candidates: PhotoAnalysis[]) {
                 exactYear: analysis.resolvedIdentity.exactYear,
                 yearRange: analysis.resolvedIdentity.yearRange,
                 trim: getSuggestedTrimId({ resolvedIdentity: analysis.resolvedIdentity }) ?? null,
+                trimMatchScore:
+                  analysis.resolvedIdentity.suggestedTrimConfidence ??
+                  analysis.resolvedIdentity.lockedTrimConfidence ??
+                  0,
                 score: analysis.resolvedIdentity.identityConfidence,
                 positiveEvidence: analysis.resolvedIdentity.why,
                 negativeEvidence: [],
@@ -2247,12 +2369,13 @@ function buildConsensusResolvedIdentity(
   const delta = second ? top.score - second.score : top.score;
   const exactYearConfidence =
     top.exactYear && delta >= 0.12 && top.score >= 0.84 ? Math.min(0.96, top.score - 0.04) : 0;
+  const trimConfidence = top.trim ? top.trimMatchScore : 0;
   const suggestedTrim = top.trim ?? fallback?.resolvedIdentity?.suggestedTrim ?? null;
-  const suggestedTrimConfidence = top.trim ? top.score : fallback?.resolvedIdentity?.suggestedTrimConfidence ?? 0;
-  const lockedTrim = top.trim && top.score >= 0.74 ? top.trim : fallback?.resolvedIdentity?.lockedTrim ?? null;
+  const suggestedTrimConfidence = top.trim ? trimConfidence : fallback?.resolvedIdentity?.suggestedTrimConfidence ?? 0;
+  const lockedTrim = top.trim && trimConfidence >= 0.74 ? top.trim : fallback?.resolvedIdentity?.lockedTrim ?? null;
   const lockedTrimConfidence =
-    top.trim && top.score >= 0.74
-      ? top.score
+    top.trim && trimConfidence >= 0.74
+      ? trimConfidence
       : fallback?.resolvedIdentity?.lockedTrimConfidence ?? 0;
 
   return {
@@ -2350,6 +2473,10 @@ export function mergePhotoWithCanonicalAnalysis(
     analysis.identityHypotheses,
     canonical.identityHypotheses
   );
+  const rawIdentitySuggestions = mergeRawIdentitySuggestions(
+    analysis.rawIdentitySuggestions,
+    canonical.rawIdentitySuggestions
+  );
 
   const merged = {
     ...analysis,
@@ -2357,6 +2484,7 @@ export function mergePhotoWithCanonicalAnalysis(
     make,
     model,
     modelLabel: getPreferredTeslaModelLabel({ model, resolvedIdentity }) ?? canonical.modelLabel ?? analysis.modelLabel,
+    rawIdentitySuggestions,
     yearGuess,
     detectedColor,
     color,

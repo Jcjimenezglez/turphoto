@@ -598,20 +598,29 @@ function parseManualYear(value: string) {
 function splitManualIdentityModelFields(options: {
   rawModel?: string | null;
   fallbackModel?: VehicleModel | string | null;
+  fallbackModelLabel?: string | null;
+  fallbackTrimLabel?: string | null;
   analysis?: PhotoAnalysis | null;
 }) {
   const rawModel = options.rawModel?.trim() ?? "";
   const fallbackModel =
-    typeof options.fallbackModel === "string" ? normalizeTeslaModel(options.fallbackModel) : (options.fallbackModel ?? "unknown");
-  const baseModelLabel = !isUnknownModel(fallbackModel) ? formatTeslaModel(fallbackModel) ?? "" : "";
+    typeof options.fallbackModel === "string"
+      ? normalizeTeslaModel(options.fallbackModel)
+      : (options.fallbackModel ?? "unknown");
+  const baseModelLabel =
+    options.fallbackModelLabel?.trim() ||
+    (!isUnknownModel(fallbackModel) ? formatTeslaModel(fallbackModel) ?? "" : "");
   const suggestedTrimLabel =
-    formatVehicleTrimDisplayLabel(
-      getSuggestedTrimId({
-        model: fallbackModel,
-        resolvedIdentity: options.analysis?.resolvedIdentity,
-        identityHypotheses: options.analysis?.identityHypotheses,
-      })
-    ) ?? "";
+    options.fallbackTrimLabel?.trim() ||
+    (formatVehicleTrimDisplayLabel(
+      options.analysis?.rawIdentitySuggestions?.trimSuggestion ??
+        getSuggestedTrimId({
+          model: fallbackModel,
+          resolvedIdentity: options.analysis?.resolvedIdentity,
+          identityHypotheses: options.analysis?.identityHypotheses,
+        })
+    ) ??
+      "");
 
   if (rawModel) {
     const normalizedRawModel = normalizeTeslaModel(rawModel);
@@ -645,6 +654,29 @@ function splitManualIdentityModelFields(options: {
     model: baseModelLabel,
     trim: suggestedTrimLabel && suggestedTrimLabel !== baseModelLabel ? suggestedTrimLabel : "",
   };
+}
+
+function getBestSuggestedMake(analysis?: PhotoAnalysis | null) {
+  return (
+    analysis?.rawIdentitySuggestions?.makeSuggestion ??
+    (!isUnknownMake(analysis?.make) ? String(analysis?.make).trim() : null) ??
+    analysis?.resolvedIdentity?.brand ??
+    analysis?.identityHypotheses[0]?.brand ??
+    ""
+  );
+}
+
+function getBestSuggestedModel(analysis?: PhotoAnalysis | null) {
+  if (!analysis) return "unknown" as const;
+  if (analysis.rawIdentitySuggestions?.modelSuggestion) {
+    return normalizeTeslaModel(analysis.rawIdentitySuggestions.modelSuggestion);
+  }
+  if (!isUnknownModel(analysis.model)) return analysis.model;
+  return (
+    (analysis.resolvedIdentity?.modelFamily as VehicleModel | null | undefined) ??
+    (analysis.identityHypotheses[0]?.modelFamily as VehicleModel | null | undefined) ??
+    "unknown"
+  );
 }
 
 function getManualColorLabel(analysis?: PhotoAnalysis | null) {
@@ -738,11 +770,14 @@ function shouldRequireManualIdentityConfirmation(
   if (!exactYearClear) {
     const modelLabel = getSuggestedTeslaModelLabelForConfirmation({
       model: analysis.model,
-      modelLabel: analysis.modelLabel,
+      modelLabel: analysis.rawIdentitySuggestions?.modelSuggestion ?? analysis.modelLabel,
       resolvedIdentity: analysis.resolvedIdentity,
       identityHypotheses: analysis.identityHypotheses,
-    }) ?? analysis.model;
-    const range = analysis.resolvedIdentity?.yearRange;
+    }) ??
+      analysis.rawIdentitySuggestions?.modelSuggestion ??
+      formatTeslaModel(getBestSuggestedModel(analysis)) ??
+      analysis.model;
+    const range = analysis.resolvedIdentity?.yearRange ?? analysis.rawIdentitySuggestions?.yearRangeSuggestion;
     const rangeText = range ? ` (${range[0]}-${range[1]})` : "";
     return {
       shouldShow: true,
@@ -1333,16 +1368,33 @@ export function CarPhotoUpload({
         photoUrl,
         applyToAllPhotos: Boolean(options?.applyToAllPhotos),
         make:
-          existingManual?.make ??
-          (!isUnknownMake(analysis?.make) ? String(analysis?.make).trim() : ""),
+          existingManual?.make ?? getBestSuggestedMake(analysis),
         ...splitManualIdentityModelFields({
           rawModel: existingManual?.model,
-          fallbackModel: !isUnknownModel(analysis?.model) ? analysis!.model : "unknown",
+          fallbackModel: getBestSuggestedModel(analysis),
+          fallbackModelLabel:
+            analysis?.rawIdentitySuggestions?.modelSuggestion ??
+            getSuggestedTeslaModelLabelForConfirmation({
+              model: getBestSuggestedModel(analysis),
+              modelLabel: analysis?.modelLabel,
+              resolvedIdentity: analysis?.resolvedIdentity,
+              identityHypotheses: analysis?.identityHypotheses,
+            }) ?? analysis?.modelLabel,
+          fallbackTrimLabel:
+            formatVehicleTrimDisplayLabel(analysis?.rawIdentitySuggestions?.trimSuggestion) ??
+            formatVehicleTrimDisplayLabel(
+              getSuggestedTrimId({
+                model: getBestSuggestedModel(analysis),
+                resolvedIdentity: analysis?.resolvedIdentity,
+                identityHypotheses: analysis?.identityHypotheses,
+              })
+            ),
           analysis,
         }),
         year:
           existingManual?.year?.toString() ??
           analysis?.resolvedIdentity?.exactYear?.toString() ??
+          analysis?.rawIdentitySuggestions?.yearSuggestion?.toString() ??
           analysis?.yearGuess?.toString() ??
           "",
         color: existingManual?.color ?? analysis?.color ?? "",
