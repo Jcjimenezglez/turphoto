@@ -79,6 +79,7 @@ import {
 import {
   applyUserConfirmedIdentityToAnalysis,
   deriveInputQualityAssessment,
+  isLowInputQualityForGeneration,
   formatVehicleTrimDisplayLabel,
   formatTeslaModel,
   getCanonicalBatchAnalysis,
@@ -285,6 +286,19 @@ function OutOfPhotosNotice({ remainingPhotos }: { remainingPhotos: number }) {
           Add more photos
         </Link>
       </div>
+    </div>
+  );
+}
+
+function LowInputQualityNotice() {
+  return (
+    <div className="rounded-[16px] border border-amber-500/40 bg-amber-500/10 p-4">
+      <p className="text-sm font-medium text-foreground">Limited photo quality</p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        This shot is on the weaker side (lighting, resolution, or contrast). Color, trim details, and
+        framing are harder to preserve—the edit may need more retries. You can still generate; use a
+        brighter, sharper photo next time for the most reliable results.
+      </p>
     </div>
   );
 }
@@ -2056,6 +2070,21 @@ export function CarPhotoUpload({
     generationDisabledReason === "Analyzing your photos..."
       ? ""
       : generationDisabledReason;
+  const showLowInputQualityNotice = useMemo(() => {
+    if (detectingCar || photos.length === 0) return false;
+    return photos.some((photo) => {
+      const analysis = resolvePhotoAnalysis(photo);
+      if (!analysis) return false;
+      const iq =
+        photo.inputQuality ??
+        deriveInputQualityAssessment(analysis, {
+          width: photo.width,
+          height: photo.height,
+          warnings: photo.warnings,
+        });
+      return isLowInputQualityForGeneration(iq);
+    });
+  }, [photos, detectingCar, resolvePhotoAnalysis]);
   const getEffectiveSessionScene = useCallback(() => {
     if (resolvedSessionSceneState?.background && resolvedSessionSceneState?.lighting) {
       return resolvedSessionSceneState;
@@ -3310,6 +3339,7 @@ export function CarPhotoUpload({
                       onSelect={handleLightingSelect}
                     />
                   </div>
+                  {showLowInputQualityNotice && <LowInputQualityNotice />}
                 </div>
               </div>
               <div className="flex-shrink-0 p-4 border-t border-border bg-background md:hidden">
@@ -3771,6 +3801,11 @@ export function CarPhotoUpload({
                       {!canGenerate && (
                         <div className="mb-4">
                           <OutOfPhotosNotice remainingPhotos={remainingPhotos} />
+                        </div>
+                      )}
+                      {showLowInputQualityNotice && (
+                        <div className="mb-4">
+                          <LowInputQualityNotice />
                         </div>
                       )}
                       <StepMake

@@ -2922,6 +2922,12 @@ export function deriveInputQualityAssessment(
   };
 }
 
+/** True when the upload may produce weaker edits (lighting, resolution, framing) — user can still generate. */
+export function isLowInputQualityForGeneration(assessment: InputQualityAssessment | null | undefined) {
+  if (!assessment) return true;
+  return !assessment.isStrong || assessment.score < 72;
+}
+
 export function getQualityLabel(score: number): QualityLabel {
   if (score >= 86) return "Excellent";
   if (score >= 61) return "Needs work";

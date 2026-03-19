@@ -776,6 +776,13 @@ function buildCompositionPriorityInstruction(analysis?: PhotoAnalysis | null) {
   return " Vehicle-first composition: preserve the same framing priority as the upload. Do not cut off more of the car, hide more of the subject, or let the background take over the composition.";
 }
 
+function buildStrictFramingLockInstruction(options: { lowInputQuality?: boolean }) {
+  const extra = options.lowInputQuality
+    ? " Because the source photo is technically weaker, do not try to “fix” composition by reframing—only replace background/environment pixels."
+    : "";
+  return ` Framing and camera lock: preserve the upload's exact field of view, scale, perspective, horizon placement, and aspect ratio. Do not zoom in or out, re-crop, convert a side profile into a three-quarter view, widen the lens, or move the camera.${extra}`;
+}
+
 function buildSceneAnchorInstruction(sceneAnchor?: SceneAnchor | null, analysis?: PhotoAnalysis | null) {
   if (!sceneAnchor || analysis?.photoType !== "exterior") return "";
 
@@ -821,6 +828,8 @@ export function buildEnhancePrompt(options: {
   paintReferenceHex?: string | null;
   retryMode?: boolean;
   retryInstructions?: string[];
+  /** When true, strengthen trim refs and framing locks (weak upload lighting / resolution). */
+  lowInputQuality?: boolean;
 }): string {
   const policy = getTeslaEditPolicy(options.analysis);
   const car = getSafeCarLabel(options.analysis);
@@ -847,6 +856,9 @@ export function buildEnhancePrompt(options: {
   const expertPartLockInstruction = buildExpertPartLockInstruction(options.analysis);
   const generationContractInstruction = buildGenerationContractInstruction(options.analysis);
   const compositionPriorityInstruction = buildCompositionPriorityInstruction(options.analysis);
+  const strictFramingLockInstruction = buildStrictFramingLockInstruction({
+    lowInputQuality: options.lowInputQuality,
+  });
   const sceneAnchorInstruction = buildSceneAnchorInstruction(options.sceneAnchor, options.analysis);
   const sessionReferenceInstruction = buildSessionReferenceInstruction(
     options.sessionReferenceContext,
@@ -870,5 +882,5 @@ export function buildEnhancePrompt(options: {
       ? ` Retry fixes: ${options.retryInstructions.map((item) => `${item}`).join(" ")}`
       : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${compositionPriorityInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
+  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${compositionPriorityInstruction}${strictFramingLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
 }

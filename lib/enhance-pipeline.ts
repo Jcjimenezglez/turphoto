@@ -5,6 +5,7 @@ import { buildEnhancePrompt, normalizeLightingPresetId } from "@/lib/turo-enhanc
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
 import {
   deriveInputQualityAssessment,
+  isLowInputQualityForGeneration,
   getLockedTrimConfidence,
   getLockedTrimId,
   getLearningFeedbackSummary,
@@ -348,6 +349,7 @@ function shouldUseTeslaTrimReference(options: {
   analysis?: PhotoAnalysis | null;
   fragileVehicleMode: boolean;
   retryMode: boolean;
+  lowInputQuality?: boolean;
 }) {
   const resolved = options.analysis?.resolvedIdentity;
   if (!options.analysis || options.analysis.brandFamily !== "tesla") return false;
@@ -355,6 +357,7 @@ function shouldUseTeslaTrimReference(options: {
   if (getLockedTrimConfidence(resolved) < 0.84) return false;
   if (options.fragileVehicleMode) return true;
   if (options.retryMode) return true;
+  if (options.lowInputQuality) return true;
   return (options.analysis.generationContract?.conflictFlags.length ?? 0) > 0;
 }
 
@@ -404,12 +407,20 @@ function isExteriorSideProfileShot(analysis: PhotoAnalysis | null | undefined) {
 function buildTeslaOfficialTrimReferenceGuardrailInstruction(options: {
   analysis: PhotoAnalysis | null;
   trimReferenceCount: number;
+  lowInputQuality?: boolean;
 }) {
   if (options.trimReferenceCount <= 0 || !options.analysis) return "";
   if (options.analysis.brandFamily !== "tesla") return "";
   const trim = getLockedTrimId(options.analysis.resolvedIdentity);
-  if (!trim?.startsWith("model_y_")) return "";
-  return " Tesla official trim reference images (included after same-session identity photos) show the correct Juniper front-light architecture for this trim: use them only as structural guardrails for visible front-corner and upper-light-line behavior. Never paste, overlay, or replace the uploaded vehicle with a reference car; never copy reference paint, wheels, or body side from official shots when they differ from the upload.";
+  if (!trim) return "";
+  const boost =
+    options.lowInputQuality
+      ? " The upload has limited lighting or technical quality—lean harder on these trim references for correct exterior identity while keeping the upload's wheels, paint, and stance."
+      : "";
+  if (trim.startsWith("model_y_")) {
+    return ` Tesla official trim reference images (included after same-session identity photos) show the correct Juniper front-light architecture for this trim: use them only as structural guardrails for visible front-corner and upper-light-line behavior. Never paste, overlay, or replace the uploaded vehicle with a reference car; never copy reference paint, wheels, or body side from official shots when they differ from the upload.${boost}`;
+  }
+  return ` Tesla official trim reference images show the correct exterior identity for this trim; use them only as structural guardrails. Never paste, overlay, or replace the uploaded vehicle with a reference car; never copy reference paint or wheels when they differ from the upload.${boost}`;
 }
 
 export async function submitEnhanceJob(params: SubmitEnhanceParams) {
@@ -424,6 +435,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const editLighting = normalizeLightingPresetId(params.lighting ?? "sunset");
   const policy = getTeslaEditPolicy(mergedAnalysis);
   const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
+  const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
   const useSoftBackgroundReference = shouldUseSoftBackgroundReference({
     softReferenceImage: catalogEntry?.softReferenceImage,
@@ -438,16 +450,25 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const lockedTeslaTrimId = getLockedTrimId(mergedAnalysis?.resolvedIdentity);
   const sideProfileModelY =
     isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorSideProfileShot(mergedAnalysis);
+  const preferFrontLighting =
+    sideProfileModelY || (lowInputQuality && mergedAnalysis?.brandFamily === "tesla" && mergedAnalysis?.photoType === "exterior");
+  const trimRefLimit =
+    sideProfileModelY && lowInputQuality
+      ? 4
+      : sideProfileModelY || (lowInputQuality && mergedAnalysis?.brandFamily === "tesla")
+        ? 3
+        : 2;
 
   const teslaTrimReferenceUrls = shouldUseTeslaTrimReference({
     analysis: mergedAnalysis,
     fragileVehicleMode: policy.fragileVehicleMode,
     retryMode: params.retryMode ?? false,
+    lowInputQuality,
   })
     ? await getTeslaTrimReferenceDataUrls(lockedTeslaTrimId, {
-        limit: sideProfileModelY ? 3 : 2,
+        limit: trimRefLimit,
         viewAngle: mergedAnalysis?.viewAngle,
-        preferFrontLightingAnchors: sideProfileModelY,
+        preferFrontLightingAnchors: preferFrontLighting,
       })
     : [];
 
@@ -465,10 +486,12 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       paintReferenceHex,
       retryMode: params.retryMode ?? false,
       retryInstructions: params.retryInstructions ?? [],
+      lowInputQuality,
     }),
     buildTeslaOfficialTrimReferenceGuardrailInstruction({
       analysis: mergedAnalysis,
       trimReferenceCount: teslaTrimReferenceUrls.length,
+      lowInputQuality,
     }),
     useSoftBackgroundReference
       ? buildSoftLocationReferenceInstruction(catalogEntry?.softReferenceStrength ?? "soft")
@@ -622,6 +645,7 @@ export async function validateEnhancedPhoto(params: {
   const policy = getTeslaEditPolicy(enrichedAnalysis);
   const inputQuality = deriveInputQualityAssessment(enrichedAnalysis, params.inputMeta);
   const normalizedLighting = normalizeLightingPresetId(params.lighting ?? "sunset");
+  const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
   const qa = await runPhotoQa({
     originalUrl: params.originalUrl,
     enhancedUrl: params.enhancedUrl,
@@ -630,6 +654,7 @@ export async function validateEnhancedPhoto(params: {
     background: policy.allowBackgroundSwap ? params.background ?? "miami_beach" : "none",
     lighting: normalizedLighting,
     sceneAnchor: params.sceneAnchor,
+    lowInputQuality,
   });
   const outputQuality = deriveOutputQualityAssessment({
     qa,
