@@ -293,9 +293,9 @@ function OutOfPhotosNotice({ remainingPhotos }: { remainingPhotos: number }) {
 function LowInputQualityNotice() {
   return (
     <div className="rounded-[16px] border border-amber-500/40 bg-amber-500/10 p-4">
-      <p className="text-sm text-muted-foreground">
-        <span className="font-medium text-foreground">Weak photo.</span> Edits might miss—still fine to
-        run. Brighter / sharper = better next time.
+      <p className="text-sm text-foreground">
+        This shot’s pretty weak, so the result might not look amazing, but you can still run it—next time,
+        try more light or a sharper photo if you can.
       </p>
     </div>
   );
