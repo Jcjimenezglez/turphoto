@@ -72,14 +72,21 @@ function uniquePaths(paths: Array<string | null | undefined>) {
   return Array.from(new Set(paths.filter((value): value is string => Boolean(value))));
 }
 
-function preferredAnglesForInput(viewAngle?: string | null) {
+function preferredAnglesForInput(
+  viewAngle?: string | null,
+  preferFrontLightingAnchors?: boolean
+) {
   switch (viewAngle) {
     case "front":
       return ["front", "front_three_quarter", "detail", "side"];
     case "front_three_quarter":
       return ["front_three_quarter", "detail", "side", "rear_three_quarter"];
     case "side":
-      return ["side", "detail", "front_three_quarter", "rear_three_quarter"];
+      // Side-profile edits barely show the full front light signature — prefer refs that
+      // clearly show Juniper upper/lower lamp structure when we need trim-accurate lighting.
+      return preferFrontLightingAnchors
+        ? ["front_three_quarter", "detail", "side", "rear_three_quarter"]
+        : ["side", "detail", "front_three_quarter", "rear_three_quarter"];
     case "rear":
       return ["rear", "rear_three_quarter", "detail", "side"];
     case "rear_three_quarter":
@@ -104,13 +111,15 @@ export async function getTeslaTrimManifestImagePaths(options: {
   trimId: string | null | undefined;
   viewAngle?: string | null;
   limit?: number;
+  /** Prefer front 3/4 + detail refs (e.g. Model Y side profile + Juniper lighting fidelity). */
+  preferFrontLightingAnchors?: boolean;
 }) {
   const manifest = await getTeslaReferenceManifest();
   const trim = options.trimId ? manifest?.trims[options.trimId] : null;
   if (!trim) return [];
 
   const limit = Math.max(1, options.limit ?? 2);
-  const preferredAngles = preferredAnglesForInput(options.viewAngle);
+  const preferredAngles = preferredAnglesForInput(options.viewAngle, options.preferFrontLightingAnchors);
   const angleSelected = preferredAngles.flatMap((angle) => trim.selectedDetectionRefs.byAngle[angle] ?? []);
   const fallbackPrimary = trim.selectedDetectionRefs.primary ?? [];
   const ranked = trim.images

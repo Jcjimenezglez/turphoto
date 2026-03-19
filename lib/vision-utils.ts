@@ -118,7 +118,11 @@ export async function sampleVehicleBodyColorHex(imageUrl: string): Promise<strin
 
 export async function getTeslaTrimReferenceDataUrls(
   trimId: string | null | undefined,
-  options?: { limit?: number; viewAngle?: string | null }
+  options?: {
+    limit?: number;
+    viewAngle?: string | null;
+    preferFrontLightingAnchors?: boolean;
+  }
 ) {
   const entry = getTeslaTrimReferenceEntry(trimId);
   if (!entry) return [];
@@ -126,6 +130,7 @@ export async function getTeslaTrimReferenceDataUrls(
     trimId,
     viewAngle: options?.viewAngle,
     limit: options?.limit ?? 2,
+    preferFrontLightingAnchors: options?.preferFrontLightingAnchors,
   });
   const fallbackLimit = Math.max(1, Math.min(options?.limit ?? 2, entry.referenceImagePaths.length));
   const selectedPaths = manifestPaths.length > 0 ? manifestPaths : entry.referenceImagePaths.slice(0, fallbackLimit);

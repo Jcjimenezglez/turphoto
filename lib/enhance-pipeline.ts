@@ -389,6 +389,29 @@ function getSessionIdentityReferenceUrls(sceneAnchor: unknown) {
     .slice(0, 3);
 }
 
+function isModelYJuniperLockedTrim(trimId: string | null | undefined) {
+  return (
+    trimId === "model_y_base" || trimId === "model_y_premium" || trimId === "model_y_performance"
+  );
+}
+
+function isExteriorSideProfileShot(analysis: PhotoAnalysis | null | undefined) {
+  if (!analysis || analysis.photoType !== "exterior") return false;
+  if (analysis.viewAngle === "side") return true;
+  return analysis.shotType === "driver_side" || analysis.shotType === "passenger_side";
+}
+
+function buildTeslaOfficialTrimReferenceGuardrailInstruction(options: {
+  analysis: PhotoAnalysis | null;
+  trimReferenceCount: number;
+}) {
+  if (options.trimReferenceCount <= 0 || !options.analysis) return "";
+  if (options.analysis.brandFamily !== "tesla") return "";
+  const trim = getLockedTrimId(options.analysis.resolvedIdentity);
+  if (!trim?.startsWith("model_y_")) return "";
+  return " Tesla official trim reference images (included after same-session identity photos) show the correct Juniper front-light architecture for this trim: use them only as structural guardrails for visible front-corner and upper-light-line behavior. Never paste, overlay, or replace the uploaded vehicle with a reference car; never copy reference paint, wheels, or body side from official shots when they differ from the upload.";
+}
+
 export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   configureFalServer();
   const parsedAnalysis = params.analysis ? normalizePhotoAnalysis(params.analysis) : null;
@@ -412,14 +435,19 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       ? [resolveReferenceImageUrl(catalogEntry.softReferenceImage)]
       : [];
   const sessionIdentityReferenceUrls = getSessionIdentityReferenceUrls(params.sceneAnchor);
+  const lockedTeslaTrimId = getLockedTrimId(mergedAnalysis?.resolvedIdentity);
+  const sideProfileModelY =
+    isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorSideProfileShot(mergedAnalysis);
+
   const teslaTrimReferenceUrls = shouldUseTeslaTrimReference({
     analysis: mergedAnalysis,
     fragileVehicleMode: policy.fragileVehicleMode,
     retryMode: params.retryMode ?? false,
   })
-    ? await getTeslaTrimReferenceDataUrls(getLockedTrimId(mergedAnalysis?.resolvedIdentity), {
-        limit: 2,
+    ? await getTeslaTrimReferenceDataUrls(lockedTeslaTrimId, {
+        limit: sideProfileModelY ? 3 : 2,
         viewAngle: mergedAnalysis?.viewAngle,
+        preferFrontLightingAnchors: sideProfileModelY,
       })
     : [];
 
@@ -437,6 +465,10 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       paintReferenceHex,
       retryMode: params.retryMode ?? false,
       retryInstructions: params.retryInstructions ?? [],
+    }),
+    buildTeslaOfficialTrimReferenceGuardrailInstruction({
+      analysis: mergedAnalysis,
+      trimReferenceCount: teslaTrimReferenceUrls.length,
     }),
     useSoftBackgroundReference
       ? buildSoftLocationReferenceInstruction(catalogEntry?.softReferenceStrength ?? "soft")

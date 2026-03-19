@@ -108,7 +108,7 @@ const TESLA_TRIM_REFERENCE_LIBRARY: readonly TeslaTrimReferenceEntry[] = [
       "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/compositor (1).jpeg",
     ],
     promptLock:
-      "Keep the exact Model Y Base trim identity from the upload. Do not upgrade it into Premium or Performance-specific exterior cues unless the source clearly proves that.",
+      "Keep the exact Model Y Base trim identity from the upload. Do not upgrade it into Premium or Performance-specific exterior cues unless the source clearly proves that. Juniper Model Y Base: the upper front light treatment can read more segmented or less continuously illuminated than Premium; do not force a fully continuous premium-style upper light bar if Base trim / the upload does not show that behavior.",
     qaGuidance:
       "If this Model Y Base gains Premium-only or Performance-only trim cues that were not visible in the upload, treat that as trim drift.",
   },
@@ -138,7 +138,7 @@ const TESLA_TRIM_REFERENCE_LIBRARY: readonly TeslaTrimReferenceEntry[] = [
       "Tesla/Model Y/Premium Rear-Wheel Drive & All-Wheel Drive/compositor (1).jpeg",
     ],
     promptLock:
-      "Keep the exact Model Y Premium trim identity from the upload. Do not downgrade it to Base or upgrade it to Performance-specific cues unless the source clearly proves that.",
+      "Keep the exact Model Y Premium trim identity from the upload. Do not downgrade it to Base or upgrade it to Performance-specific cues unless the source clearly proves that. Juniper Model Y Premium: preserve a continuous upper front light bar / slim upper DRL band when visible, with main projectors lower in the fascia (split-lamp Juniper layout). Do not regress to legacy upper headlamp pods or pre-refresh Model Y headlight shapes.",
     qaGuidance:
       "If this Model Y Premium loses visible premium trim cues or gains Performance-specific cues that were not visible in the upload, treat that as trim drift.",
   },
@@ -163,7 +163,7 @@ const TESLA_TRIM_REFERENCE_LIBRARY: readonly TeslaTrimReferenceEntry[] = [
       "Tesla/Model Y/Performance All-Wheel Drive/compositor (1).jpeg",
     ],
     promptLock:
-      "Keep the exact Model Y Performance trim identity from the upload. Preserve any visible performance-specific exterior cues and do not soften it into Base or Premium trim language.",
+      "Keep the exact Model Y Performance trim identity from the upload. Preserve any visible performance-specific exterior cues and do not soften it into Base or Premium trim language. Juniper Model Y Performance: keep Performance-specific front bumper volume, splitter, and fascia surfacing distinct from Premium/Base; still use the Juniper split lower-main-lamp layout—never swap in legacy pods. Do not borrow Premium-only or Base-only front sheet metal when the upload is Performance.",
     qaGuidance:
       "If this Model Y Performance loses clearly visible performance-specific cues, or if a non-Performance upload gains them, treat that as trim drift.",
   },
