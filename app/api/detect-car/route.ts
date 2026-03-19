@@ -8,7 +8,11 @@ import {
 } from "@/lib/photo-analysis";
 import { scoreTeslaIdentityFromObservedFacts } from "@/lib/tesla-cue-library";
 import { getTeslaTrimEntriesForGeneration } from "@/lib/tesla-model-reference-library";
-import { getTeslaTrimReferenceDataUrls, imageUrlToJpegDataUrl } from "@/lib/vision-utils";
+import {
+  getTeslaTrimReferenceDataUrls,
+  imageUrlToJpegDataUrl,
+  sampleVehicleBodyColorHex,
+} from "@/lib/vision-utils";
 import { configureFalServer } from "@/lib/fal-server";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
@@ -221,6 +225,12 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
     materialProfile: normalized.materialProfile,
     customFeatures: normalized.customFeatures,
   });
+  const likelyTesla =
+    normalized.brandFamily === "tesla" ||
+    fallbackResolvedIdentity?.brand === "tesla" ||
+    scored.resolvedIdentity?.brand === "tesla" ||
+    scored.candidates[0]?.brand === "tesla";
+  const paintReferenceHex = likelyTesla ? await sampleVehicleBodyColorHex(imageUrl) : null;
 
   if (normalized.brandFamily !== "tesla") {
     if (!shouldForceTeslaConfirmation(normalized, scored)) {
@@ -256,6 +266,7 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
       ...normalized,
       make: "Tesla",
       model: forcedTesla.modelFamily ?? normalized.model,
+      paintReferenceHex,
       identityHypotheses: [...scored.candidates, ...normalized.identityHypotheses],
       resolvedIdentity: {
         brand: "tesla",
@@ -281,6 +292,7 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
     make: scored.resolvedIdentity?.brand ?? normalized.make,
     model: scored.resolvedIdentity?.modelFamily ?? normalized.model,
     yearGuess: scored.resolvedIdentity?.exactYear ?? normalized.yearGuess,
+    paintReferenceHex,
     identityHypotheses: [
       ...scored.candidates,
       ...(fallbackResolvedIdentity

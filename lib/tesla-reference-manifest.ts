@@ -75,17 +75,17 @@ function uniquePaths(paths: Array<string | null | undefined>) {
 function preferredAnglesForInput(viewAngle?: string | null) {
   switch (viewAngle) {
     case "front":
-      return ["front", "front_three_quarter", "side", "detail"];
+      return ["front", "front_three_quarter", "detail", "side"];
     case "front_three_quarter":
-      return ["front_three_quarter", "side", "detail", "rear_three_quarter"];
+      return ["front_three_quarter", "detail", "side", "rear_three_quarter"];
     case "side":
-      return ["side", "front_three_quarter", "rear_three_quarter", "detail"];
+      return ["side", "detail", "front_three_quarter", "rear_three_quarter"];
     case "rear":
-      return ["rear", "rear_three_quarter", "side", "detail"];
+      return ["rear", "rear_three_quarter", "detail", "side"];
     case "rear_three_quarter":
-      return ["rear_three_quarter", "side", "front_three_quarter", "detail"];
+      return ["rear_three_quarter", "detail", "side", "front_three_quarter"];
     default:
-      return ["front_three_quarter", "side", "rear_three_quarter", "detail"];
+      return ["front_three_quarter", "detail", "side", "rear_three_quarter"];
   }
 }
 
