@@ -1313,10 +1313,12 @@ function getSuggestedTeslaTrimLabel(options: {
     return resolvedTrimLabel;
   }
 
-  const topTrim = options.identityHypotheses?.[0]?.trim ?? null;
-  const topModel = normalizeTeslaModel(options.identityHypotheses?.[0]?.modelFamily ?? null);
+  const bestSuggestedTrimCandidate = [...(options.identityHypotheses ?? [])]
+    .filter((candidate) => normalizeTeslaModel(candidate.modelFamily ?? null) === model && Boolean(candidate.trim))
+    .sort((a, b) => b.score - a.score)[0];
+  const topTrim = bestSuggestedTrimCandidate?.trim ?? null;
   const topTrimLabel = formatTeslaTrimDisplayLabel(topTrim);
-  if (topTrimLabel && topModel === model) {
+  if (topTrimLabel) {
     return topTrimLabel;
   }
 
@@ -1708,26 +1710,31 @@ export function getSafeCarLabel(input: {
   color?: string | null;
   carLabel?: string | null;
   resolvedIdentity?: ResolvedIdentity | null | unknown;
+  identityHypotheses?: IdentityCandidate[] | null | unknown;
 } | null | undefined) {
   if (!input) return null;
   const rawCarLabel = normalizeText(input.carLabel);
-  if (rawCarLabel && !containsBareMetalClaim(rawCarLabel)) return rawCarLabel;
 
   const make = normalizeText(input.make);
   const model =
     typeof input.model === "string" ? normalizeTeslaModel(input.model) : (input.model ?? "unknown");
+  const resolvedIdentity =
+    "resolvedIdentity" in input && input.resolvedIdentity && typeof input.resolvedIdentity === "object"
+      ? normalizeResolvedIdentity(input.resolvedIdentity)
+      : null;
+  const identityHypotheses =
+    "identityHypotheses" in input ? normalizeIdentityCandidates(input.identityHypotheses) : [];
   const modelLabel =
-    getPreferredTeslaModelLabel({
+    getSuggestedTeslaModelLabelForConfirmation({
       model,
       modelLabel: input.modelLabel,
-      resolvedIdentity:
-        "resolvedIdentity" in input && input.resolvedIdentity && typeof input.resolvedIdentity === "object"
-          ? normalizeResolvedIdentity(input.resolvedIdentity)
-          : null,
+      resolvedIdentity,
+      identityHypotheses,
     }) ?? formatTeslaModel(model);
   const yearGuess = input.yearGuess ?? null;
   const color = normalizeText(input.color);
   const rebuilt = [make, modelLabel, yearGuess ? String(yearGuess) : null, color].filter(Boolean).join(" ");
+  if (rawCarLabel && !containsBareMetalClaim(rawCarLabel) && (!rebuilt || rawCarLabel === rebuilt)) return rawCarLabel;
   return rebuilt || rawCarLabel || null;
 }
 
