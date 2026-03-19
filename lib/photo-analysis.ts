@@ -1300,6 +1300,29 @@ function shouldUseResolvedTeslaTrimLabel(resolvedIdentity: ResolvedIdentity | nu
   return Boolean(formatTeslaTrimDisplayLabel(resolvedIdentity.trimCandidates[0]));
 }
 
+function getSuggestedTeslaTrimLabel(options: {
+  model?: VehicleModel | string | null;
+  resolvedIdentity?: ResolvedIdentity | null;
+  identityHypotheses?: IdentityCandidate[] | null;
+}) {
+  const model =
+    typeof options.model === "string" ? normalizeTeslaModel(options.model) : (options.model ?? "unknown");
+  const resolvedTrim = options.resolvedIdentity?.trimCandidates[0] ?? null;
+  const resolvedTrimLabel = formatTeslaTrimDisplayLabel(resolvedTrim);
+  if (resolvedTrimLabel && options.resolvedIdentity?.trimCandidates.length === 1) {
+    return resolvedTrimLabel;
+  }
+
+  const topTrim = options.identityHypotheses?.[0]?.trim ?? null;
+  const topModel = normalizeTeslaModel(options.identityHypotheses?.[0]?.modelFamily ?? null);
+  const topTrimLabel = formatTeslaTrimDisplayLabel(topTrim);
+  if (topTrimLabel && topModel === model) {
+    return topTrimLabel;
+  }
+
+  return null;
+}
+
 export function getPreferredTeslaModelLabel(options: {
   model?: VehicleModel | string | null;
   modelLabel?: string | null;
@@ -1316,6 +1339,22 @@ export function getPreferredTeslaModelLabel(options: {
     return formatTeslaTrimDisplayLabel(options.resolvedIdentity?.trimCandidates[0]) ?? formatTeslaModel(model);
   }
   return normalizeText(options.modelLabel) ?? formatTeslaModel(model);
+}
+
+export function getSuggestedTeslaModelLabelForConfirmation(options: {
+  model?: VehicleModel | string | null;
+  modelLabel?: string | null;
+  resolvedIdentity?: ResolvedIdentity | null;
+  identityHypotheses?: IdentityCandidate[] | null;
+}) {
+  const rawTrimId =
+    typeof options.model === "string" ? normalizeTeslaTrimId(options.model) : null;
+  if (rawTrimId) {
+    return formatTeslaTrimDisplayLabel(rawTrimId) ?? normalizeText(options.modelLabel);
+  }
+  const suggestedTrim = getSuggestedTeslaTrimLabel(options);
+  if (suggestedTrim) return suggestedTrim;
+  return getPreferredTeslaModelLabel(options);
 }
 
 function buildCarLabel(

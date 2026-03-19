@@ -83,6 +83,7 @@ import {
   getCanonicalBatchAnalysis,
   getLearningFeedbackSummary,
   getPreferredTeslaModelLabel,
+  getSuggestedTeslaModelLabelForConfirmation,
   getSafeCarLabel,
   type InputQualityAssessment,
   getPrimaryPhotoAnalysis,
@@ -685,10 +686,11 @@ function shouldRequireManualIdentityConfirmation(
   }
 
   if (!exactYearClear) {
-    const modelLabel = getPreferredTeslaModelLabel({
+    const modelLabel = getSuggestedTeslaModelLabelForConfirmation({
       model: analysis.model,
       modelLabel: analysis.modelLabel,
       resolvedIdentity: analysis.resolvedIdentity,
+      identityHypotheses: analysis.identityHypotheses,
     }) ?? analysis.model;
     const range = analysis.resolvedIdentity?.yearRange;
     const rangeText = range ? ` (${range[0]}-${range[1]})` : "";
@@ -1285,10 +1287,11 @@ export function CarPhotoUpload({
           (!isUnknownMake(analysis?.make) ? String(analysis?.make).trim() : ""),
         model:
           formatManualModelInput(existingManual?.model) ||
-          getPreferredTeslaModelLabel({
+          getSuggestedTeslaModelLabelForConfirmation({
             model: !isUnknownModel(analysis?.model) ? analysis!.model : "unknown",
             modelLabel: analysis?.modelLabel,
             resolvedIdentity: analysis?.resolvedIdentity,
+            identityHypotheses: analysis?.identityHypotheses,
           }) ||
           formatManualModelInput(!isUnknownModel(analysis?.model) ? analysis!.model : "unknown"),
         year:
