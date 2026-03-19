@@ -19,7 +19,7 @@ import {
   getLightingDisplayLabel,
 } from "@/lib/create-options";
 import { getResolvedLocationDisplayLabel } from "@/lib/location-catalog";
-import { getConservativeCarLabel, getPreferredTeslaModelLabel } from "@/lib/photo-analysis";
+import { formatVehicleTrimDisplayLabel, getConservativeCarLabel, getPreferredTeslaModelLabel } from "@/lib/photo-analysis";
 import { getTuroExportShotName } from "@/lib/turo-shots";
 
 const TURO_SHOT_IDS = [
@@ -118,6 +118,7 @@ function getManualIdentityLabel(
 ) {
   if (!manualIdentity?.make || !manualIdentity?.model) return null;
   const modelLabel =
+    formatVehicleTrimDisplayLabel(manualIdentity.model) ??
     getPreferredTeslaModelLabel({ model: manualIdentity.model }) ??
     manualIdentity.model.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   return [

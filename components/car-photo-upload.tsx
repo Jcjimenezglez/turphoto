@@ -79,10 +79,12 @@ import {
 import {
   applyUserConfirmedIdentityToAnalysis,
   deriveInputQualityAssessment,
+  formatVehicleTrimDisplayLabel,
   formatTeslaModel,
   getCanonicalBatchAnalysis,
   getLearningFeedbackSummary,
   getPreferredTeslaModelLabel,
+  getSuggestedTrimId,
   getSuggestedTeslaModelLabelForConfirmation,
   getSafeCarLabel,
   type InputQualityAssessment,
@@ -324,7 +326,7 @@ type UploadedPhoto = {
   error?: string;
   manualIdentity?: {
     make: string;
-    model: VehicleModel;
+    model: string;
     year?: number | null;
     color?: string | null;
   };
@@ -335,6 +337,7 @@ type ManualIdentityPromptState = {
   applyToAllPhotos: boolean;
   make: string;
   model: string;
+  trim: string;
   year: string;
   color: string;
   colorLabel: string;
@@ -539,13 +542,13 @@ function isUnknownModel(model: VehicleModel | null | undefined) {
 
 function buildManualCarLabel(
   make: string | null | undefined,
-  model: VehicleModel,
+  model: string | null | undefined,
   yearGuess: number | null | undefined,
   color: string | null | undefined
 ) {
   const parts = [
     make?.trim() || null,
-    getPreferredTeslaModelLabel({ model }),
+    formatVehicleTrimDisplayLabel(model) ?? getPreferredTeslaModelLabel({ model }),
     yearGuess ? String(yearGuess) : null,
     color ?? null,
   ].filter(Boolean);
@@ -592,9 +595,56 @@ function parseManualYear(value: string) {
   return year >= 2000 && year <= 2100 ? year : null;
 }
 
-function formatManualModelInput(model: string | null | undefined) {
-  if (!model) return "";
-  return getPreferredTeslaModelLabel({ model }) ?? model;
+function splitManualIdentityModelFields(options: {
+  rawModel?: string | null;
+  fallbackModel?: VehicleModel | string | null;
+  analysis?: PhotoAnalysis | null;
+}) {
+  const rawModel = options.rawModel?.trim() ?? "";
+  const fallbackModel =
+    typeof options.fallbackModel === "string" ? normalizeTeslaModel(options.fallbackModel) : (options.fallbackModel ?? "unknown");
+  const baseModelLabel = !isUnknownModel(fallbackModel) ? formatTeslaModel(fallbackModel) ?? "" : "";
+  const suggestedTrimLabel =
+    formatVehicleTrimDisplayLabel(
+      getSuggestedTrimId({
+        model: fallbackModel,
+        resolvedIdentity: options.analysis?.resolvedIdentity,
+        identityHypotheses: options.analysis?.identityHypotheses,
+      })
+    ) ?? "";
+
+  if (rawModel) {
+    const normalizedRawModel = normalizeTeslaModel(rawModel);
+    const detectedBaseModel = !isUnknownModel(normalizedRawModel) ? formatTeslaModel(normalizedRawModel) ?? rawModel : "";
+    const baseCandidate = detectedBaseModel || baseModelLabel;
+    if (baseCandidate && rawModel.toLowerCase().startsWith(baseCandidate.toLowerCase())) {
+      return {
+        model: baseCandidate,
+        trim: rawModel.slice(baseCandidate.length).trim(),
+      };
+    }
+    return { model: rawModel, trim: "" };
+  }
+
+  if (!baseModelLabel && suggestedTrimLabel) {
+    return { model: suggestedTrimLabel, trim: "" };
+  }
+
+  if (
+    baseModelLabel &&
+    suggestedTrimLabel &&
+    suggestedTrimLabel.toLowerCase().startsWith(baseModelLabel.toLowerCase())
+  ) {
+    return {
+      model: baseModelLabel,
+      trim: suggestedTrimLabel.slice(baseModelLabel.length).trim(),
+    };
+  }
+
+  return {
+    model: baseModelLabel,
+    trim: suggestedTrimLabel && suggestedTrimLabel !== baseModelLabel ? suggestedTrimLabel : "",
+  };
 }
 
 function getManualColorLabel(analysis?: PhotoAnalysis | null) {
@@ -626,7 +676,7 @@ function hasCompleteManualIdentity(
   manualIdentity:
     | {
         make: string;
-        model: VehicleModel;
+        model: string;
         year?: number | null;
         color?: string | null;
       }
@@ -647,7 +697,7 @@ function shouldRequireManualIdentityConfirmation(
   manualIdentity?:
     | {
         make: string;
-        model: VehicleModel;
+        model: string;
         year?: number | null;
         color?: string | null;
       }
@@ -998,7 +1048,7 @@ export function CarPhotoUpload({
               entry?.manual_identity?.make && entry?.manual_identity?.model
                 ? {
                     make: entry.manual_identity.make,
-                    model: entry.manual_identity.model as VehicleModel,
+                    model: entry.manual_identity.model,
                     year: entry.manual_identity.year ?? null,
                     color: entry.manual_identity.color ?? null,
                   }
@@ -1285,15 +1335,11 @@ export function CarPhotoUpload({
         make:
           existingManual?.make ??
           (!isUnknownMake(analysis?.make) ? String(analysis?.make).trim() : ""),
-        model:
-          formatManualModelInput(existingManual?.model) ||
-          getSuggestedTeslaModelLabelForConfirmation({
-            model: !isUnknownModel(analysis?.model) ? analysis!.model : "unknown",
-            modelLabel: analysis?.modelLabel,
-            resolvedIdentity: analysis?.resolvedIdentity,
-            identityHypotheses: analysis?.identityHypotheses,
-          }) ||
-          formatManualModelInput(!isUnknownModel(analysis?.model) ? analysis!.model : "unknown"),
+        ...splitManualIdentityModelFields({
+          rawModel: existingManual?.model,
+          fallbackModel: !isUnknownModel(analysis?.model) ? analysis!.model : "unknown",
+          analysis,
+        }),
         year:
           existingManual?.year?.toString() ??
           analysis?.resolvedIdentity?.exactYear?.toString() ??
@@ -1333,8 +1379,8 @@ export function CarPhotoUpload({
     if (!manualIdentityPrompt) return;
 
     const make = manualIdentityPrompt.make.trim();
-    const normalizedModel = normalizeTeslaModel(manualIdentityPrompt.model);
-    const rawModel = manualIdentityPrompt.model.trim();
+    const rawModel = [manualIdentityPrompt.model.trim(), manualIdentityPrompt.trim.trim()].filter(Boolean).join(" ");
+    const normalizedModel = normalizeTeslaModel(rawModel);
     const parsedYear = parseManualYear(manualIdentityPrompt.year);
     const color = manualIdentityPrompt.color.trim();
     if (!make) {
@@ -3731,27 +3777,51 @@ export function CarPhotoUpload({
                 className="font-medium text-foreground placeholder:text-muted-foreground/50"
               />
             </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-muted-foreground" htmlFor="manual-car-model">
-                Model
-              </label>
-              <Input
-                id="manual-car-model"
-                value={manualIdentityPrompt?.model ?? ""}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setManualIdentityPrompt((current) =>
-                    current
-                      ? {
-                          ...current,
-                          model: value,
-                        }
-                      : current
-                  );
-                }}
-                placeholder="Model Y"
-                className="font-medium text-foreground placeholder:text-muted-foreground/50"
-              />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-sm font-medium text-muted-foreground" htmlFor="manual-car-model">
+                  Model
+                </label>
+                <Input
+                  id="manual-car-model"
+                  value={manualIdentityPrompt?.model ?? ""}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setManualIdentityPrompt((current) =>
+                      current
+                        ? {
+                            ...current,
+                            model: value,
+                          }
+                        : current
+                    );
+                  }}
+                  placeholder="Model Y"
+                  className="font-medium text-foreground placeholder:text-muted-foreground/50"
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-sm font-medium text-muted-foreground" htmlFor="manual-car-trim">
+                  Trim
+                </label>
+                <Input
+                  id="manual-car-trim"
+                  value={manualIdentityPrompt?.trim ?? ""}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setManualIdentityPrompt((current) =>
+                      current
+                        ? {
+                            ...current,
+                            trim: value,
+                          }
+                        : current
+                    );
+                  }}
+                  placeholder="Premium / Performance / Plaid"
+                  className="font-medium text-foreground placeholder:text-muted-foreground/50"
+                />
+              </div>
             </div>
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium text-muted-foreground" htmlFor="manual-car-year">

@@ -1050,7 +1050,7 @@ export function applyUserConfirmedIdentityToAnalysis(
   manualIdentity:
     | {
         make: string;
-        model: VehicleModel;
+        model: string;
         year?: number | null;
         color?: string | null;
       }
