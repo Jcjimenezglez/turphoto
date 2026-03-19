@@ -17,6 +17,8 @@ import { configureFalServer } from "@/lib/fal-server";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
 const VISION_MODEL = "google/gemini-2.5-flash";
+const TESLA_TRIM_LOCK_CONFIDENCE = 0.74;
+const TESLA_TRIM_SUGGESTION_CONFIDENCE = 0.55;
 
 function shouldForceTeslaConfirmation(
   analysis: PhotoAnalysis,
@@ -80,8 +82,11 @@ function applyTrimRefinement(options: {
   trimId: string;
   trimConfidence: number;
   why?: string[];
+  updateResolvedIdentity?: boolean;
 }) {
-  const resolvedIdentity = options.resolvedIdentity
+  const resolvedIdentity = options.updateResolvedIdentity === false
+    ? (options.resolvedIdentity ?? null)
+    : options.resolvedIdentity
     ? {
         ...options.resolvedIdentity,
         trimCandidates: [options.trimId],
@@ -90,12 +95,14 @@ function applyTrimRefinement(options: {
       }
     : null;
 
+  let updatedCandidate = false;
   const identityHypotheses = options.identityHypotheses.map((candidate, index) => {
     if (
-      index === 0 &&
+      !updatedCandidate &&
       candidate.modelFamily === resolvedIdentity?.modelFamily &&
       candidate.generationCode === resolvedIdentity?.generationCode
     ) {
+      updatedCandidate = true;
       return {
         ...candidate,
         trim: options.trimId,
@@ -177,11 +184,29 @@ async function refineTeslaTrimWithOfficialReferences(options: {
   const parsed = extractJson(output) as { bestTrim?: string | null; confidence?: number | null; why?: string[] };
   const bestTrim = typeof parsed.bestTrim === "string" ? parsed.bestTrim : null;
   const confidence = typeof parsed.confidence === "number" ? parsed.confidence : 0;
-  if (!bestTrim || confidence < 0.74 || !usable.some((entry) => entry.trimId === bestTrim)) {
+  if (!bestTrim || !usable.some((entry) => entry.trimId === bestTrim)) {
     return {
       resolvedIdentity: options.resolvedIdentity ?? null,
       identityHypotheses: options.identityHypotheses,
     };
+  }
+
+  if (confidence < TESLA_TRIM_SUGGESTION_CONFIDENCE) {
+    return {
+      resolvedIdentity: options.resolvedIdentity ?? null,
+      identityHypotheses: options.identityHypotheses,
+    };
+  }
+
+  if (confidence < TESLA_TRIM_LOCK_CONFIDENCE) {
+    return applyTrimRefinement({
+      resolvedIdentity: options.resolvedIdentity,
+      identityHypotheses: options.identityHypotheses,
+      trimId: bestTrim,
+      trimConfidence: confidence,
+      why: Array.isArray(parsed.why) ? parsed.why.slice(0, 4) : ["official_trim_reference_match_soft"],
+      updateResolvedIdentity: false,
+    });
   }
 
   return applyTrimRefinement({
