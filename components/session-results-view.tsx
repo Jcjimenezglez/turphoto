@@ -19,7 +19,7 @@ import {
   getLightingDisplayLabel,
 } from "@/lib/create-options";
 import { getResolvedLocationDisplayLabel } from "@/lib/location-catalog";
-import { getPreferredTeslaModelLabel, getSafeCarLabel } from "@/lib/photo-analysis";
+import { getConservativeCarLabel, getPreferredTeslaModelLabel } from "@/lib/photo-analysis";
 import { getTuroExportShotName } from "@/lib/turo-shots";
 
 const TURO_SHOT_IDS = [
@@ -133,8 +133,8 @@ function getManualIdentityLabel(
 function getPreferredSetTitle(set: PhotoSet) {
   return (
     getManualIdentityLabel(set.photos_json?.find((photo) => photo.manual_identity)?.manual_identity) ??
-    getSafeCarLabel(set.photos_json?.find((photo) => photo.analysis)?.analysis) ??
-    getSafeCarLabel(set.photos_json?.[0]?.set_context?.canonical_analysis) ??
+    getConservativeCarLabel(set.photos_json?.find((photo) => photo.analysis)?.analysis) ??
+    getConservativeCarLabel(set.photos_json?.[0]?.set_context?.canonical_analysis) ??
     set.title ??
     "Shoturo Export"
   );

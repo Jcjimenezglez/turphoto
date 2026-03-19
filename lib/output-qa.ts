@@ -1,8 +1,10 @@
 import { fal } from "@fal-ai/client";
 import { configureFalServer } from "@/lib/fal-server";
-import { formatTeslaTrimDisplayLabel, getTeslaTrimQaGuidance } from "@/lib/tesla-model-reference-library";
+import { getTeslaTrimQaGuidance } from "@/lib/tesla-model-reference-library";
 import { formatTeslaPaintLabel } from "@/lib/tesla-paint-codes";
 import {
+  formatVehicleTrimDisplayLabel,
+  getLockedTrimId,
   getSafeCarLabel,
   getQualityLabel,
   mergePhotoWithCanonicalAnalysis,
@@ -257,10 +259,9 @@ function buildTeslaPaintQaPrompt(analysis?: PhotoAnalysis | null) {
 }
 
 function buildTeslaTrimQaPrompt(analysis?: PhotoAnalysis | null) {
-  const trimId = analysis?.resolvedIdentity?.trimCandidates[0] ?? null;
-  const trimLabel = formatTeslaTrimDisplayLabel(trimId);
-  if (!trimLabel || analysis?.resolvedIdentity?.trimCandidates.length !== 1) return "";
-  if ((analysis?.resolvedIdentity?.trimConfidence ?? 0) < 0.74) return "";
+  const trimId = getLockedTrimId(analysis?.resolvedIdentity);
+  const trimLabel = formatVehicleTrimDisplayLabel(trimId);
+  if (!trimLabel) return "";
   const trimGuidance = getTeslaTrimQaGuidance(trimId);
   return ` This Tesla trim is locked to ${trimLabel}. Be strict about preserving the uploaded trim-specific exterior language. Reject edits that remove clearly visible ${trimLabel} cues or invent higher/lower trim hardware that was not present in the upload. Use artifact flags tesla_trim_drift, plaid_trim_drift, performance_trim_drift, or cyberbeast_trim_drift when relevant.${trimGuidance ? ` ${trimGuidance}` : ""}`;
 }
@@ -379,7 +380,7 @@ export function buildRetryInstructions(options: {
   }
   if (qa?.artifactFlags.some((flag) => /tesla_trim_drift|plaid_trim_drift|performance_trim_drift|cyberbeast_trim_drift/i.test(flag))) {
     instructions.push(
-      `Keep the Tesla trim identity exact${formatTeslaTrimDisplayLabel(analysis?.resolvedIdentity?.trimCandidates[0]) ? `: ${formatTeslaTrimDisplayLabel(analysis?.resolvedIdentity?.trimCandidates[0])}` : ""}. Do not invent trim-specific hardware that was not visible, and do not remove trim-specific cues that were visible in the upload.`
+      `Keep the Tesla trim identity exact${formatVehicleTrimDisplayLabel(getLockedTrimId(analysis?.resolvedIdentity)) ? `: ${formatVehicleTrimDisplayLabel(getLockedTrimId(analysis?.resolvedIdentity))}` : ""}. Do not invent trim-specific hardware that was not visible, and do not remove trim-specific cues that were visible in the upload.`
     );
   }
 

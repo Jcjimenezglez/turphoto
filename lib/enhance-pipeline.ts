@@ -5,6 +5,8 @@ import { buildEnhancePrompt, normalizeLightingPresetId } from "@/lib/turo-enhanc
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
 import {
   deriveInputQualityAssessment,
+  getLockedTrimConfidence,
+  getLockedTrimId,
   getLearningFeedbackSummary,
   mergePhotoWithCanonicalAnalysis,
   normalizePhotoAnalysis,
@@ -348,8 +350,8 @@ function shouldUseTeslaTrimReference(options: {
 }) {
   const resolved = options.analysis?.resolvedIdentity;
   if (!options.analysis || options.analysis.brandFamily !== "tesla") return false;
-  if (!resolved || resolved.trimCandidates.length !== 1) return false;
-  if (resolved.trimConfidence < 0.84) return false;
+  if (!getLockedTrimId(resolved)) return false;
+  if (getLockedTrimConfidence(resolved) < 0.84) return false;
   if (options.fragileVehicleMode) return true;
   if (options.retryMode) return true;
   return (options.analysis.generationContract?.conflictFlags.length ?? 0) > 0;
@@ -404,7 +406,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     fragileVehicleMode: policy.fragileVehicleMode,
     retryMode: params.retryMode ?? false,
   })
-    ? await getTeslaTrimReferenceDataUrls(mergedAnalysis?.resolvedIdentity?.trimCandidates[0], {
+    ? await getTeslaTrimReferenceDataUrls(getLockedTrimId(mergedAnalysis?.resolvedIdentity), {
         limit: 2,
         viewAngle: mergedAnalysis?.viewAngle,
       })

@@ -82,18 +82,40 @@ function applyTrimRefinement(options: {
   trimId: string;
   trimConfidence: number;
   why?: string[];
+  trimSource?: string;
   updateResolvedIdentity?: boolean;
 }) {
-  const resolvedIdentity = options.updateResolvedIdentity === false
-    ? (options.resolvedIdentity ?? null)
-    : options.resolvedIdentity
+  const trimEvidence = Array.from(
+    new Set([...(options.resolvedIdentity?.trimEvidence ?? []), ...(options.why ?? [])])
+  ).slice(0, 8);
+  const suggestedResolvedIdentity = options.resolvedIdentity
     ? {
         ...options.resolvedIdentity,
-        trimCandidates: [options.trimId],
-        trimConfidence: Math.max(options.resolvedIdentity.trimConfidence ?? 0, options.trimConfidence),
+        suggestedTrim: options.trimId,
+        suggestedTrimConfidence: Math.max(
+          options.resolvedIdentity.suggestedTrimConfidence ?? 0,
+          options.trimConfidence
+        ),
+        trimSource: options.trimSource ?? options.resolvedIdentity.trimSource ?? null,
+        trimEvidence,
         why: Array.from(new Set([...(options.resolvedIdentity.why ?? []), ...(options.why ?? [])])).slice(0, 8),
       }
     : null;
+  const resolvedIdentity =
+    options.updateResolvedIdentity === false
+      ? suggestedResolvedIdentity
+      : suggestedResolvedIdentity
+        ? {
+            ...suggestedResolvedIdentity,
+            lockedTrim: options.trimId,
+            lockedTrimConfidence: Math.max(
+              suggestedResolvedIdentity.lockedTrimConfidence ?? 0,
+              options.trimConfidence
+            ),
+            trimCandidates: [options.trimId],
+            trimConfidence: Math.max(suggestedResolvedIdentity.trimConfidence ?? 0, options.trimConfidence),
+          }
+        : null;
 
   let updatedCandidate = false;
   const identityHypotheses = options.identityHypotheses.map((candidate, index) => {
@@ -205,6 +227,7 @@ async function refineTeslaTrimWithOfficialReferences(options: {
       trimId: bestTrim,
       trimConfidence: confidence,
       why: Array.isArray(parsed.why) ? parsed.why.slice(0, 4) : ["official_trim_reference_match_soft"],
+      trimSource: "tesla_official_reference_soft",
       updateResolvedIdentity: false,
     });
   }
@@ -215,6 +238,7 @@ async function refineTeslaTrimWithOfficialReferences(options: {
     trimId: bestTrim,
     trimConfidence: confidence,
     why: Array.isArray(parsed.why) ? parsed.why.slice(0, 4) : ["official_trim_reference_match"],
+    trimSource: "tesla_official_reference_lock",
   });
 }
 
@@ -270,7 +294,11 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
                 generationCode: fallbackResolvedIdentity.generationCode,
                 exactYear: fallbackResolvedIdentity.exactYear,
                 yearRange: fallbackResolvedIdentity.yearRange,
-                trim: fallbackResolvedIdentity.trimCandidates[0] ?? null,
+                trim:
+                  fallbackResolvedIdentity.suggestedTrim ??
+                  fallbackResolvedIdentity.lockedTrim ??
+                  fallbackResolvedIdentity.trimCandidates[0] ??
+                  null,
                 score: fallbackResolvedIdentity.identityConfidence,
                 positiveEvidence: fallbackResolvedIdentity.why,
                 negativeEvidence: [],
@@ -299,8 +327,15 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
         generationCode: forcedTesla.generationCode,
         exactYear: null,
         yearRange: forcedTesla.yearRange,
-        trimCandidates: forcedTesla.trim ? [forcedTesla.trim] : [],
-          trimConfidence: forcedTesla.trim ? forcedTesla.score : 0,
+        suggestedTrim: forcedTesla.trim ?? null,
+        suggestedTrimConfidence: forcedTesla.trim ? forcedTesla.score : 0,
+        lockedTrim: forcedTesla.trim && forcedTesla.score >= TESLA_TRIM_LOCK_CONFIDENCE ? forcedTesla.trim : null,
+        lockedTrimConfidence: forcedTesla.trim && forcedTesla.score >= TESLA_TRIM_LOCK_CONFIDENCE ? forcedTesla.score : 0,
+        trimSource: forcedTesla.trim ? "tesla_cross_brand_conflict" : null,
+        trimEvidence: forcedTesla.trim ? forcedTesla.positiveEvidence.slice(0, 5) : [],
+        trimCandidates:
+          forcedTesla.trim && forcedTesla.score >= TESLA_TRIM_LOCK_CONFIDENCE ? [forcedTesla.trim] : [],
+        trimConfidence: forcedTesla.trim && forcedTesla.score >= TESLA_TRIM_LOCK_CONFIDENCE ? forcedTesla.score : 0,
         identityConfidence: Math.min(0.76, forcedTesla.score),
         exactYearConfidence: 0,
         needsUserConfirmation: true,
@@ -328,7 +363,11 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
               generationCode: fallbackResolvedIdentity.generationCode,
               exactYear: fallbackResolvedIdentity.exactYear,
               yearRange: fallbackResolvedIdentity.yearRange,
-              trim: fallbackResolvedIdentity.trimCandidates[0] ?? null,
+              trim:
+                fallbackResolvedIdentity.suggestedTrim ??
+                fallbackResolvedIdentity.lockedTrim ??
+                fallbackResolvedIdentity.trimCandidates[0] ??
+                null,
               score: fallbackResolvedIdentity.identityConfidence,
               positiveEvidence: fallbackResolvedIdentity.why,
               negativeEvidence: [],
@@ -381,6 +420,12 @@ function buildHintResolvedIdentity(analysis: PhotoAnalysis): ResolvedIdentity | 
     generationCode: normalizedModel,
     exactYear,
     yearRange: exactYear ? [exactYear, exactYear] : null,
+    suggestedTrim: null,
+    suggestedTrimConfidence: 0,
+    lockedTrim: null,
+    lockedTrimConfidence: 0,
+    trimSource: null,
+    trimEvidence: [],
     trimCandidates: [],
     trimConfidence: 0,
     identityConfidence,

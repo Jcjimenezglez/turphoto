@@ -152,6 +152,12 @@ export type ResolvedIdentity = {
   generationCode: string | null;
   exactYear: number | null;
   yearRange: [number, number] | null;
+  suggestedTrim: string | null;
+  suggestedTrimConfidence: number;
+  lockedTrim: string | null;
+  lockedTrimConfidence: number;
+  trimSource: string | null;
+  trimEvidence: string[];
   trimCandidates: string[];
   trimConfidence: number;
   identityConfidence: number;
@@ -539,16 +545,39 @@ function normalizeResolutionMode(value: unknown): ResolutionMode {
 function normalizeResolvedIdentity(value: unknown): ResolvedIdentity | null {
   if (!value || typeof value !== "object") return null;
   const record = value as Record<string, unknown>;
+  const legacyTrimCandidates = normalizeIssueList(record.trimCandidates ?? record.trim_candidates)
+    .map((item) => normalizeTeslaTrimId(item) ?? item)
+    .filter(Boolean);
+  const legacyTrimConfidence = normalizeScore(record.trimConfidence ?? record.trim_confidence, 0);
+  const suggestedTrim = normalizeTeslaTrimId(normalizeText(record.suggestedTrim ?? record.suggested_trim)) ??
+    normalizeText(record.suggestedTrim ?? record.suggested_trim) ??
+    legacyTrimCandidates[0] ??
+    null;
+  const suggestedTrimConfidence = normalizeScore(
+    record.suggestedTrimConfidence ?? record.suggested_trim_confidence,
+    suggestedTrim ? legacyTrimConfidence : 0
+  );
+  const lockedTrim = normalizeTeslaTrimId(normalizeText(record.lockedTrim ?? record.locked_trim)) ??
+    normalizeText(record.lockedTrim ?? record.locked_trim) ??
+    (legacyTrimCandidates.length === 1 && legacyTrimConfidence >= 0.74 ? legacyTrimCandidates[0] ?? null : null);
+  const lockedTrimConfidence = normalizeScore(
+    record.lockedTrimConfidence ?? record.locked_trim_confidence,
+    lockedTrim ? Math.max(legacyTrimConfidence, suggestedTrimConfidence) : 0
+  );
   const resolved: ResolvedIdentity = {
     brand: normalizeText(record.brand),
     modelFamily: normalizeText(record.modelFamily ?? record.model_family),
     generationCode: normalizeText(record.generationCode ?? record.generation_code),
     exactYear: normalizeYear(record.exactYear ?? record.year),
     yearRange: normalizeYearRange(record.yearRange ?? record.year_range),
-    trimCandidates: normalizeIssueList(record.trimCandidates ?? record.trim_candidates)
-      .map((item) => normalizeTeslaTrimId(item) ?? item)
-      .filter(Boolean),
-    trimConfidence: normalizeScore(record.trimConfidence ?? record.trim_confidence, 0),
+    suggestedTrim,
+    suggestedTrimConfidence,
+    lockedTrim,
+    lockedTrimConfidence,
+    trimSource: normalizeText(record.trimSource ?? record.trim_source),
+    trimEvidence: normalizeIssueList(record.trimEvidence ?? record.trim_evidence ?? record.why),
+    trimCandidates: lockedTrim ? [lockedTrim] : [],
+    trimConfidence: lockedTrimConfidence,
     identityConfidence: normalizeScore(record.identityConfidence, 0),
     exactYearConfidence: normalizeScore(record.exactYearConfidence, 0),
     needsUserConfirmation: Boolean(record.needsUserConfirmation),
@@ -964,6 +993,12 @@ export function buildUserConfirmedResolvedIdentity(options: {
     generationCode,
     exactYear: yearGuess,
     yearRange,
+    suggestedTrim: manualTrim ?? fallback?.suggestedTrim ?? fallback?.lockedTrim ?? null,
+    suggestedTrimConfidence: manualTrim ? 1 : fallback?.suggestedTrimConfidence ?? fallback?.lockedTrimConfidence ?? 0,
+    lockedTrim: manualTrim ?? fallback?.lockedTrim ?? null,
+    lockedTrimConfidence: manualTrim ? 1 : fallback?.lockedTrimConfidence ?? 0,
+    trimSource: manualTrim ? "manual_confirmation" : fallback?.trimSource ?? null,
+    trimEvidence: manualTrim ? ["manual_trim_confirmation"] : fallback?.trimEvidence ?? [],
     trimCandidates: manualTrim ? [manualTrim] : fallback?.trimCandidates ?? [],
     trimConfidence: manualTrim ? 1 : fallback?.trimConfidence ?? 0,
     identityConfidence: 1,
@@ -1073,7 +1108,7 @@ export function applyUserConfirmedIdentityToAnalysis(
         generationCode: resolvedIdentity.generationCode,
         exactYear: resolvedIdentity.exactYear,
         yearRange: resolvedIdentity.yearRange,
-        trim: resolvedIdentity.trimCandidates[0] ?? null,
+        trim: getSuggestedTrimId({ resolvedIdentity }) ?? null,
         score: 1,
         positiveEvidence: resolvedIdentity.why,
         negativeEvidence: [],
@@ -1294,10 +1329,50 @@ function sanitizeMaterialProfile(
   return finishFeature?.label ?? "matte or satin custom finish with environmental reflections";
 }
 
+export function formatVehicleTrimDisplayLabel(trim: string | null | undefined) {
+  const normalizedTrim = normalizeTeslaTrimId(trim) ?? normalizeText(trim);
+  if (!normalizedTrim) return null;
+  return (
+    formatTeslaTrimDisplayLabel(normalizedTrim) ??
+    normalizedTrim.replace(/_/g, " ").replace(/\b\w/g, (character) => character.toUpperCase())
+  );
+}
+
+export function getLockedTrimId(resolvedIdentity: ResolvedIdentity | null | undefined) {
+  if (!resolvedIdentity) return null;
+  if (resolvedIdentity.lockedTrim) return resolvedIdentity.lockedTrim;
+  if (resolvedIdentity.trimCandidates.length === 1 && resolvedIdentity.trimConfidence >= 0.74) {
+    return resolvedIdentity.trimCandidates[0] ?? null;
+  }
+  return null;
+}
+
+export function getLockedTrimConfidence(resolvedIdentity: ResolvedIdentity | null | undefined) {
+  if (!resolvedIdentity) return 0;
+  if (resolvedIdentity.lockedTrim) return resolvedIdentity.lockedTrimConfidence;
+  return getLockedTrimId(resolvedIdentity) ? resolvedIdentity.trimConfidence : 0;
+}
+
+export function getSuggestedTrimId(options: {
+  resolvedIdentity?: ResolvedIdentity | null;
+  identityHypotheses?: IdentityCandidate[] | null;
+  model?: VehicleModel | string | null;
+}) {
+  const lockedTrim = getLockedTrimId(options.resolvedIdentity);
+  if (lockedTrim) return lockedTrim;
+  if (options.resolvedIdentity?.suggestedTrim) return options.resolvedIdentity.suggestedTrim;
+  const model =
+    typeof options.model === "string" ? normalizeTeslaModel(options.model) : (options.model ?? "unknown");
+  const bestSuggestedTrimCandidate = [...(options.identityHypotheses ?? [])]
+    .filter((candidate) => normalizeTeslaModel(candidate.modelFamily ?? null) === model && Boolean(candidate.trim))
+    .sort((a, b) => b.score - a.score)[0];
+  return bestSuggestedTrimCandidate?.trim ?? null;
+}
+
 function shouldUseResolvedTeslaTrimLabel(resolvedIdentity: ResolvedIdentity | null | undefined) {
-  if (!resolvedIdentity || resolvedIdentity.trimCandidates.length !== 1) return false;
-  if (resolvedIdentity.trimConfidence < 0.74) return false;
-  return Boolean(formatTeslaTrimDisplayLabel(resolvedIdentity.trimCandidates[0]));
+  const lockedTrim = getLockedTrimId(resolvedIdentity);
+  if (!lockedTrim) return false;
+  return Boolean(formatVehicleTrimDisplayLabel(lockedTrim));
 }
 
 function getSuggestedTeslaTrimLabel(options: {
@@ -1305,24 +1380,7 @@ function getSuggestedTeslaTrimLabel(options: {
   resolvedIdentity?: ResolvedIdentity | null;
   identityHypotheses?: IdentityCandidate[] | null;
 }) {
-  const model =
-    typeof options.model === "string" ? normalizeTeslaModel(options.model) : (options.model ?? "unknown");
-  const resolvedTrim = options.resolvedIdentity?.trimCandidates[0] ?? null;
-  const resolvedTrimLabel = formatTeslaTrimDisplayLabel(resolvedTrim);
-  if (resolvedTrimLabel && options.resolvedIdentity?.trimCandidates.length === 1) {
-    return resolvedTrimLabel;
-  }
-
-  const bestSuggestedTrimCandidate = [...(options.identityHypotheses ?? [])]
-    .filter((candidate) => normalizeTeslaModel(candidate.modelFamily ?? null) === model && Boolean(candidate.trim))
-    .sort((a, b) => b.score - a.score)[0];
-  const topTrim = bestSuggestedTrimCandidate?.trim ?? null;
-  const topTrimLabel = formatTeslaTrimDisplayLabel(topTrim);
-  if (topTrimLabel) {
-    return topTrimLabel;
-  }
-
-  return null;
+  return formatVehicleTrimDisplayLabel(getSuggestedTrimId(options));
 }
 
 export function getPreferredTeslaModelLabel(options: {
@@ -1338,7 +1396,7 @@ export function getPreferredTeslaModelLabel(options: {
   const model =
     typeof options.model === "string" ? normalizeTeslaModel(options.model) : (options.model ?? "unknown");
   if (shouldUseResolvedTeslaTrimLabel(options.resolvedIdentity)) {
-    return formatTeslaTrimDisplayLabel(options.resolvedIdentity?.trimCandidates[0]) ?? formatTeslaModel(model);
+    return formatVehicleTrimDisplayLabel(getLockedTrimId(options.resolvedIdentity)) ?? formatTeslaModel(model);
   }
   return normalizeText(options.modelLabel) ?? formatTeslaModel(model);
 }
@@ -1658,7 +1716,7 @@ export function buildGenerationContract(analysis?: PhotoAnalysis | null): Genera
   }
   if (shouldUseResolvedTeslaTrimLabel(resolved)) {
     mustPreserveFeatures.unshift(
-      `Preserve the detected Tesla trim exactly: ${formatTeslaTrimDisplayLabel(resolved?.trimCandidates[0])}.`
+      `Preserve the detected Tesla trim exactly: ${formatVehicleTrimDisplayLabel(getLockedTrimId(resolved))}.`
     );
     mustPreserveParts.add("generation");
   }
@@ -1730,6 +1788,37 @@ export function getSafeCarLabel(input: {
       modelLabel: input.modelLabel,
       resolvedIdentity,
       identityHypotheses,
+    }) ?? formatTeslaModel(model);
+  const yearGuess = input.yearGuess ?? null;
+  const color = normalizeText(input.color);
+  const rebuilt = [make, modelLabel, yearGuess ? String(yearGuess) : null, color].filter(Boolean).join(" ");
+  if (rawCarLabel && !containsBareMetalClaim(rawCarLabel) && (!rebuilt || rawCarLabel === rebuilt)) return rawCarLabel;
+  return rebuilt || rawCarLabel || null;
+}
+
+export function getConservativeCarLabel(input: {
+  make?: string | null;
+  model?: VehicleModel | string | null;
+  modelLabel?: string | null;
+  yearGuess?: number | null;
+  color?: string | null;
+  carLabel?: string | null;
+  resolvedIdentity?: ResolvedIdentity | null | unknown;
+} | null | undefined) {
+  if (!input) return null;
+  const rawCarLabel = normalizeText(input.carLabel);
+  const make = normalizeText(input.make);
+  const model =
+    typeof input.model === "string" ? normalizeTeslaModel(input.model) : (input.model ?? "unknown");
+  const resolvedIdentity =
+    "resolvedIdentity" in input && input.resolvedIdentity && typeof input.resolvedIdentity === "object"
+      ? normalizeResolvedIdentity(input.resolvedIdentity)
+      : null;
+  const modelLabel =
+    getPreferredTeslaModelLabel({
+      model,
+      modelLabel: input.modelLabel,
+      resolvedIdentity,
     }) ?? formatTeslaModel(model);
   const yearGuess = input.yearGuess ?? null;
   const color = normalizeText(input.color);
@@ -2044,7 +2133,7 @@ function buildConsensusIdentityHypotheses(candidates: PhotoAnalysis[]) {
                 generationCode: analysis.resolvedIdentity.generationCode,
                 exactYear: analysis.resolvedIdentity.exactYear,
                 yearRange: analysis.resolvedIdentity.yearRange,
-                trim: analysis.resolvedIdentity.trimCandidates[0] ?? null,
+                trim: getSuggestedTrimId({ resolvedIdentity: analysis.resolvedIdentity }) ?? null,
                 score: analysis.resolvedIdentity.identityConfidence,
                 positiveEvidence: analysis.resolvedIdentity.why,
                 negativeEvidence: [],
@@ -2158,22 +2247,13 @@ function buildConsensusResolvedIdentity(
   const delta = second ? top.score - second.score : top.score;
   const exactYearConfidence =
     top.exactYear && delta >= 0.12 && top.score >= 0.84 ? Math.min(0.96, top.score - 0.04) : 0;
-  const trimCandidates =
-    top.trim
-      ? Array.from(
-          new Set([
-            top.trim,
-            ...(second &&
-            second.trim &&
-            second.trim !== top.trim &&
-            second.modelFamily === top.modelFamily &&
-            second.generationCode === top.generationCode &&
-            top.score - second.score <= 0.06
-              ? [second.trim]
-              : []),
-          ])
-        )
-      : [];
+  const suggestedTrim = top.trim ?? fallback?.resolvedIdentity?.suggestedTrim ?? null;
+  const suggestedTrimConfidence = top.trim ? top.score : fallback?.resolvedIdentity?.suggestedTrimConfidence ?? 0;
+  const lockedTrim = top.trim && top.score >= 0.74 ? top.trim : fallback?.resolvedIdentity?.lockedTrim ?? null;
+  const lockedTrimConfidence =
+    top.trim && top.score >= 0.74
+      ? top.score
+      : fallback?.resolvedIdentity?.lockedTrimConfidence ?? 0;
 
   return {
     brand: top.brand,
@@ -2181,8 +2261,14 @@ function buildConsensusResolvedIdentity(
     generationCode: top.generationCode,
     exactYear: exactYearConfidence >= 0.72 ? top.exactYear : null,
     yearRange: top.yearRange,
-    trimCandidates,
-    trimConfidence: top.trim ? top.score : 0,
+    suggestedTrim,
+    suggestedTrimConfidence,
+    lockedTrim,
+    lockedTrimConfidence,
+    trimSource: top.trim ? "consensus_identity" : fallback?.resolvedIdentity?.trimSource ?? null,
+    trimEvidence: top.trim ? top.positiveEvidence.slice(0, 6) : fallback?.resolvedIdentity?.trimEvidence ?? [],
+    trimCandidates: lockedTrim ? [lockedTrim] : [],
+    trimConfidence: lockedTrimConfidence,
     identityConfidence: Math.max(top.score, fallback?.resolvedIdentity?.identityConfidence ?? 0),
     exactYearConfidence,
     needsUserConfirmation:

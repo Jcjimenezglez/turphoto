@@ -4,7 +4,7 @@
  */
 
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
-import { formatTeslaTrimDisplayLabel, getTeslaTrimPromptLock } from "@/lib/tesla-model-reference-library";
+import { getTeslaTrimPromptLock } from "@/lib/tesla-model-reference-library";
 import { formatTeslaPaintLabel } from "@/lib/tesla-paint-codes";
 import {
   LOCATION_GROUPS,
@@ -13,6 +13,9 @@ import {
 import {
   buildGenerationContract,
   buildPreserveSummary,
+  formatVehicleTrimDisplayLabel,
+  getLockedTrimConfidence,
+  getLockedTrimId,
   getSafeCarLabel,
   type PhotoAnalysis,
   type SceneAnchor,
@@ -514,12 +517,9 @@ function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requir
         " For this dark Tesla gray, do not let lighting or scene reflections turn the body greener, browner, bronze, or warmer than the original upload.";
     }
   }
-  const resolvedTrimLabel = formatTeslaTrimDisplayLabel(analysis?.resolvedIdentity?.trimCandidates[0]);
-  if (
-    resolvedTrimLabel &&
-    analysis?.resolvedIdentity?.trimCandidates.length === 1 &&
-    (analysis.resolvedIdentity.trimConfidence >= 0.74 || retryMode)
-  ) {
+  const lockedTrimId = getLockedTrimId(analysis?.resolvedIdentity);
+  const resolvedTrimLabel = formatVehicleTrimDisplayLabel(lockedTrimId);
+  if (resolvedTrimLabel && (getLockedTrimConfidence(analysis?.resolvedIdentity) >= 0.74 || retryMode)) {
     instruction += ` Tesla trim-specific risk: ${resolvedTrimLabel} must stay exact. Use any official trim reference only as a guardrail for visible trim language, never as permission to replace the uploaded car with a cleaner stock version.`;
   }
 
@@ -573,14 +573,11 @@ function buildExpertPartLockInstruction(analysis?: PhotoAnalysis | null) {
   if (resolved?.generationCode) {
     locks.push(`Preserve the detected vehicle generation exactly: ${resolved.generationCode}.`);
   }
-  const resolvedTrimLabel = formatTeslaTrimDisplayLabel(resolved?.trimCandidates[0]);
-  if (
-    resolvedTrimLabel &&
-    resolved?.trimCandidates.length === 1 &&
-    resolved.trimConfidence >= 0.74
-  ) {
+  const lockedTrimId = getLockedTrimId(resolved);
+  const resolvedTrimLabel = formatVehicleTrimDisplayLabel(lockedTrimId);
+  if (resolvedTrimLabel && getLockedTrimConfidence(resolved) >= 0.74) {
     locks.push(`Tesla trim lock: keep the detected ${resolvedTrimLabel} identity exactly as uploaded.`);
-    const trimPromptLock = getTeslaTrimPromptLock(resolved.trimCandidates[0]);
+    const trimPromptLock = getTeslaTrimPromptLock(lockedTrimId);
     if (trimPromptLock) locks.push(trimPromptLock);
   }
 
