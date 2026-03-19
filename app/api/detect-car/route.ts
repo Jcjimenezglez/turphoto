@@ -17,12 +17,7 @@ import {
 import { configureFalServer } from "@/lib/fal-server";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
-const VISION_MODEL = "google/gemini-2.5-flash";
-const RAW_ANALYSIS_VISION_MODELS = (
-  process.env.ANALYSIS_VISION_MODELS?.split(",")
-    .map((value) => value.trim())
-    .filter(Boolean) ?? ["google/gemini-3-flash-preview", "google/gemini-2.5-pro", VISION_MODEL]
-).slice(0, 3);
+const VISION_MODEL = process.env.ANALYSIS_VISION_MODEL?.trim() || "google/gemini-2.5-flash-lite";
 const TESLA_TRIM_LOCK_CONFIDENCE = 0.74;
 const TESLA_TRIM_SUGGESTION_CONFIDENCE = 0.55;
 
@@ -65,24 +60,16 @@ async function runRawAnalysisVision(options: {
   prompt: string;
   systemPrompt: string;
 }) {
-  let lastError: unknown = null;
-  for (const model of RAW_ANALYSIS_VISION_MODELS) {
-    try {
-      return await fal.subscribe("openrouter/router/vision", {
-        input: {
-          image_urls: [options.imageDataUrl],
-          prompt: options.prompt,
-          system_prompt: options.systemPrompt,
-          model,
-          temperature: 0,
-          max_tokens: 1800,
-        },
-      });
-    } catch (error) {
-      lastError = error;
-    }
-  }
-  throw lastError ?? new Error("No raw analysis vision model succeeded.");
+  return fal.subscribe("openrouter/router/vision", {
+    input: {
+      image_urls: [options.imageDataUrl],
+      prompt: options.prompt,
+      system_prompt: options.systemPrompt,
+      model: VISION_MODEL,
+      temperature: 0,
+      max_tokens: 1800,
+    },
+  });
 }
 
 function extractJson(output: string) {
