@@ -59,7 +59,7 @@ export type LocationCatalogEntry = {
   editorialContext?: string;
   previewImage?: string;
   softReferenceImage?: string;
-  softReferenceStrength?: "soft" | "medium" | "high" | "high_85" | "very_high" | "max";
+  softReferenceStrength?: "soft" | "medium" | "high" | "high_75" | "high_85" | "very_high" | "max";
   sceneFingerprint?: LocationSceneFingerprint;
 };
 
@@ -389,7 +389,7 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
     gradient: "from-sky-500 to-blue-600",
     previewImage: "/locations/matheson-hammock-park-marina.png",
     softReferenceImage: "/locations/matheson-hammock-park-marina.png",
-    softReferenceStrength: "high_85",
+    softReferenceStrength: "high_75",
     sceneFingerprint: {
       horizonBand: "very low and flat, with open sky taking most of the frame",
       skylineBand: "faint distant skyline clustered low on the horizon, slightly right of center",

@@ -1234,6 +1234,10 @@ const OBSERVATION_PART_LABELS: Record<string, { label: string; part: string; gen
   passengerFrontDoorOpen: { label: "passenger front door open state", part: "doorPanels" },
   driverRearDoorOpen: { label: "driver rear door open state", part: "doorPanels" },
   passengerRearDoorOpen: { label: "passenger rear door open state", part: "doorPanels" },
+  hoodOpen: { label: "hood open state", part: "bodySurfacing" },
+  frunkOpen: { label: "frunk open state", part: "bodySurfacing" },
+  trunkOpen: { label: "trunk open state", part: "bodySurfacing" },
+  liftgateOpen: { label: "liftgate open state", part: "bodySurfacing" },
   mirrorCapColor: { label: "mirror-cap color", part: "mirrorCaps" },
   mirrorCapFinish: { label: "mirror-cap finish", part: "mirrorCaps" },
   windowTrimFinish: { label: "window-trim finish", part: "windowTrim" },
@@ -2065,6 +2069,22 @@ export function normalizeSceneAnchor(raw: unknown): SceneAnchor | null {
 
 export function buildPreserveSummary(analysis?: PhotoAnalysis | null) {
   if (!analysis) return [];
+  const panelStateSummary = Object.entries({
+    hoodOpen: "hood",
+    frunkOpen: "frunk",
+    trunkOpen: "trunk",
+    liftgateOpen: "liftgate",
+    driverFrontDoorOpen: "driver front door",
+    passengerFrontDoorOpen: "front passenger door",
+    driverRearDoorOpen: "driver rear door",
+    passengerRearDoorOpen: "rear passenger door",
+  })
+    .map(([key, label]) => {
+      const observation = analysis.observedFacts?.exterior?.[key];
+      if (!observation || observation.confidence < 0.72 || typeof observation.value !== "boolean") return null;
+      return `${label} ${observation.value ? "open" : "closed"}`;
+    })
+    .filter((value): value is string => Boolean(value));
   const priorityFeatureLabels = analysis.customFeatures
     .filter(
       (feature) =>
@@ -2077,6 +2097,7 @@ export function buildPreserveSummary(analysis?: PhotoAnalysis | null) {
     .map((feature) => feature.label);
   const summary = [getSafeCarLabel(analysis)]
     .concat(priorityFeatureLabels)
+    .concat(panelStateSummary)
     .concat([analysis.materialProfile, analysis.wheelSpec, analysis.accessorySummary, analysis.facingDirection !== "unknown" ? `facing ${analysis.facingDirection}` : null])
     .concat(
       analysis.customFeatures

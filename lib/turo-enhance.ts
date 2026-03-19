@@ -207,16 +207,20 @@ function getObservedFactValue(
   return observation.value;
 }
 
-function buildDoorStateFingerprint(analysis?: PhotoAnalysis | null) {
+function buildPanelStateFingerprint(analysis?: PhotoAnalysis | null) {
   const states: string[] = [];
-  const doorLabels: Array<[string, string]> = [
+  const panelLabels: Array<[string, string]> = [
     ["driverFrontDoorOpen", "driver front door"],
     ["passengerFrontDoorOpen", "front passenger door"],
     ["driverRearDoorOpen", "driver rear door"],
     ["passengerRearDoorOpen", "rear passenger door"],
+    ["hoodOpen", "hood"],
+    ["frunkOpen", "frunk"],
+    ["trunkOpen", "trunk"],
+    ["liftgateOpen", "liftgate"],
   ];
 
-  for (const [key, label] of doorLabels) {
+  for (const [key, label] of panelLabels) {
     const value = getObservedFactValue(analysis, "exterior", key);
     if (typeof value !== "boolean") continue;
     states.push(`${label} ${value ? "open" : "closed"}`);
@@ -248,7 +252,7 @@ function buildVehicleFingerprintInstruction(analysis?: PhotoAnalysis | null) {
   const lowerMainLampsPresent = getObservedFactValue(analysis, "exterior", "lowerMainLampsPresent");
   const legacyUpperLampPodsPresent = getObservedFactValue(analysis, "exterior", "legacyUpperLampPodsPresent");
   const frontLampArchitecture = getObservedFactValue(analysis, "exterior", "frontLampArchitecture");
-  const doorStateInstruction = buildDoorStateFingerprint(analysis);
+  const panelStateInstruction = buildPanelStateFingerprint(analysis);
 
   if (analysis.resolvedIdentity?.generationCode === "model_y_refresh") {
     if (frontLightBarPresent === true) lines.push("Keep the continuous upper front light bar.");
@@ -259,7 +263,7 @@ function buildVehicleFingerprintInstruction(analysis?: PhotoAnalysis | null) {
     }
   }
 
-  if (doorStateInstruction) lines.push(doorStateInstruction);
+  if (panelStateInstruction) lines.push(panelStateInstruction);
   const facingDirectionLock = buildFacingDirectionLock(analysis.facingDirection);
   if (facingDirectionLock) lines.push(facingDirectionLock);
   if (analysis.cropState !== "unknown") {
