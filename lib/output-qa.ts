@@ -82,7 +82,7 @@ export function getFinalQaBlockReason(options: {
   if (
     hasArtifactFlag(
       qa,
-      /reflection.*decal|reflection.*graphic|reflection.*logo|reflection.*text|reflected light.*graphic|overhead light.*graphic|painted graphic|drawn on body|trunk graphic|missing badge|wrong badge|missing logo|wrong logo|missing emblem|wrong emblem|blurred badge|blurred logo|badge drift|logo drift|emblem drift/i
+      /reflection.*decal|reflection.*graphic|reflection.*logo|reflection.*text|reflected light.*graphic|overhead light.*graphic|painted graphic|drawn on body|trunk graphic|missing badge|wrong badge|missing logo|wrong logo|missing emblem|wrong emblem|blurred badge|blurred logo|badge drift|logo drift|emblem drift|invented_logo|invented_emblem|invented_badge|badge_added_when_absent|logo_added_when_absent|emblem_added_when_absent/i
     )
   ) {
     return "Final QA guard rejected the edit because reflected lighting or a visible badge/logo/emblem was changed unnaturally.";
@@ -194,6 +194,20 @@ function hasVisibleBrandCue(analysis?: PhotoAnalysis | null) {
   );
 }
 
+function getFrontBadgeLayoutText(analysis?: PhotoAnalysis | null) {
+  const observation = analysis?.observedFacts?.exterior?.badgeAndEmblemLayout;
+  if (!observation || observation.confidence < 0.72 || typeof observation.value !== "string") return null;
+  return observation.value.toLowerCase();
+}
+
+function frontBadgeExpectedAbsent(analysis?: PhotoAnalysis | null) {
+  const badgeLayout = getFrontBadgeLayoutText(analysis);
+  if (!badgeLayout) return false;
+  return /debadged|no front (badge|logo|emblem)|front (badge|logo|emblem) absent|without front (badge|logo|emblem)|smooth nose without badge|clean nose without badge|no tesla badge|no tesla emblem/i.test(
+    badgeLayout
+  );
+}
+
 function isModelYRefresh(analysis?: PhotoAnalysis | null) {
   return analysis?.resolvedIdentity?.generationCode === "model_y_refresh";
 }
@@ -225,28 +239,33 @@ function buildTeslaPaintQaPrompt(analysis?: PhotoAnalysis | null) {
   return instruction;
 }
 
+function buildBadgeAbsenceQaPrompt(analysis?: PhotoAnalysis | null) {
+  if (!frontBadgeExpectedAbsent(analysis)) return "";
+  return " The original front end appears debadged with no visible front Tesla logo/emblem. Fail or retry if the edit invents or restores any front badge, Tesla T, emblem, or wordmark that was absent in the upload. Use artifact flags invented_logo, invented_emblem, invented_badge, badge_added_when_absent, logo_added_when_absent, or emblem_added_when_absent when relevant.";
+}
+
 function buildIdentitySpecificQaPrompt(analysis?: PhotoAnalysis | null) {
   if (isModelYRefresh(analysis)) {
-    return ` This vehicle is a refreshed Tesla Model Y / Juniper. Be extra strict about preserving the continuous front light-bar look, the slim upper light signature, the split headlight architecture with the main lamps lower in the fascia, the smoother minimal front bumper language, and the Model Y SUV front proportions. Also preserve any visible open-door state exactly as uploaded. Reject outputs that revert it to the legacy Model Y front with larger separated headlights or the old fascia, drift toward a generic Tesla nose or a Model 3 Highland-style sedan front, add legacy upper lamp pods, remove the lower main lamps, break the front light bar, or close a clearly open front door. Use artifact flags modely_juniper_regression, modely_became_model3, juniper_light_bar_removed, juniper_split_headlights_lost, juniper_legacy_front_regression, juniper_model3_highland_drift, legacy_upper_lamp_pods_added, lower_main_lamps_missing, front_light_bar_broken, front_passenger_door_closed_from_open, or front_driver_door_closed_from_open when relevant.${buildTeslaPaintQaPrompt(analysis)}`;
+    return ` This vehicle is a refreshed Tesla Model Y / Juniper. Be extra strict about preserving the continuous front light-bar look, the slim upper light signature, the split headlight architecture with the main lamps lower in the fascia, the smoother minimal front bumper language, and the Model Y SUV front proportions. Also preserve any visible open-door state exactly as uploaded. Reject outputs that revert it to the legacy Model Y front with larger separated headlights or the old fascia, drift toward a generic Tesla nose or a Model 3 Highland-style sedan front, add legacy upper lamp pods, remove the lower main lamps, break the front light bar, or close a clearly open front door. Use artifact flags modely_juniper_regression, modely_became_model3, juniper_light_bar_removed, juniper_split_headlights_lost, juniper_legacy_front_regression, juniper_model3_highland_drift, legacy_upper_lamp_pods_added, lower_main_lamps_missing, front_light_bar_broken, front_passenger_door_closed_from_open, or front_driver_door_closed_from_open when relevant.${buildTeslaPaintQaPrompt(analysis)}${buildBadgeAbsenceQaPrompt(analysis)}`;
   }
 
   if (isModel3Highland(analysis)) {
-    return ` This vehicle is a Tesla Model 3 Highland. Be extra strict about preserving the slimmer Highland headlight signature, the clean Highland front fascia language, and Highland interior/control cues when visible. Reject outputs that revert it to the pre-Highland front or invent older steering-column stalk/dashboard cues, or that drift into Model S scale. Use artifact flags model3_highland_regression, model3_became_models, highland_front_regression, highland_interior_regression, highland_became_model_s, or highland_stalk_drift when relevant.${buildTeslaPaintQaPrompt(analysis)}`;
+    return ` This vehicle is a Tesla Model 3 Highland. Be extra strict about preserving the slimmer Highland headlight signature, the clean Highland front fascia language, and Highland interior/control cues when visible. Reject outputs that revert it to the pre-Highland front or invent older steering-column stalk/dashboard cues, or that drift into Model S scale. Use artifact flags model3_highland_regression, model3_became_models, highland_front_regression, highland_interior_regression, highland_became_model_s, or highland_stalk_drift when relevant.${buildTeslaPaintQaPrompt(analysis)}${buildBadgeAbsenceQaPrompt(analysis)}`;
   }
 
   if (isModelSFamily(analysis)) {
-    return ` This vehicle is a Tesla Model S. Preserve full-size liftback sedan proportions, Model S glasshouse, and Model S-specific front/rear identity. Reject outputs that shrink it into Model 3 proportions, drift toward a generic Tesla nose, lose the larger Model S body surfacing, or hallucinate Plaid-only aero when it is not visible. Use artifact flags models_became_model3, models_plaid_drift, model_s_became_model_3, model_s_generic_tesla_front, or model_s_proportion_drift when relevant.${buildTeslaPaintQaPrompt(analysis)}`;
+    return ` This vehicle is a Tesla Model S. Preserve full-size liftback sedan proportions, Model S glasshouse, and Model S-specific front/rear identity. Reject outputs that shrink it into Model 3 proportions, drift toward a generic Tesla nose, lose the larger Model S body surfacing, or hallucinate Plaid-only aero when it is not visible. Use artifact flags models_became_model3, models_plaid_drift, model_s_became_model_3, model_s_generic_tesla_front, or model_s_proportion_drift when relevant.${buildTeslaPaintQaPrompt(analysis)}${buildBadgeAbsenceQaPrompt(analysis)}`;
   }
 
   if (isModelXFamily(analysis)) {
-    return ` This vehicle is a Tesla Model X. Preserve the taller Model X greenhouse, windshield-to-roof flow, overall larger SUV/MPV identity, and Falcon Wing-door architecture cues when visible. Reject outputs that drift into Model Y-like proportions or lose key Model X roofline/glasshouse/Falcon-Wing cues. Use artifact flags modelx_falconwing_drift, modelx_became_modely, model_x_became_model_y, model_x_glasshouse_drift, or model_x_proportion_drift when relevant.${buildTeslaPaintQaPrompt(analysis)}`;
+    return ` This vehicle is a Tesla Model X. Preserve the taller Model X greenhouse, windshield-to-roof flow, overall larger SUV/MPV identity, and Falcon Wing-door architecture cues when visible. Reject outputs that drift into Model Y-like proportions or lose key Model X roofline/glasshouse/Falcon-Wing cues. Use artifact flags modelx_falconwing_drift, modelx_became_modely, model_x_became_model_y, model_x_glasshouse_drift, or model_x_proportion_drift when relevant.${buildTeslaPaintQaPrompt(analysis)}${buildBadgeAbsenceQaPrompt(analysis)}`;
   }
 
   if (isCybertruckFamily(analysis)) {
-    return ` This vehicle is a Tesla Cybertruck. Preserve the sharply angular wedge-like body planes, stainless-steel character, and Cybertruck-specific front light-bar language. Reject outputs that round the body, paint it like a normal truck, or turn it into a generic pickup. Use artifact flags cybertruck_softened_body, cybertruck_stainless_drift, cybertruck_lightbar_drift, cybertruck_generic_pickup_drift, or cybertruck_became_generic_pickup when relevant.${buildTeslaPaintQaPrompt(analysis)}`;
+    return ` This vehicle is a Tesla Cybertruck. Preserve the sharply angular wedge-like body planes, stainless-steel character, and Cybertruck-specific front light-bar language. Reject outputs that round the body, paint it like a normal truck, or turn it into a generic pickup. Use artifact flags cybertruck_softened_body, cybertruck_stainless_drift, cybertruck_lightbar_drift, cybertruck_generic_pickup_drift, or cybertruck_became_generic_pickup when relevant.${buildTeslaPaintQaPrompt(analysis)}${buildBadgeAbsenceQaPrompt(analysis)}`;
   }
 
-  return buildTeslaPaintQaPrompt(analysis);
+  return `${buildTeslaPaintQaPrompt(analysis)}${buildBadgeAbsenceQaPrompt(analysis)}`;
 }
 
 function mergeReasons(...parts: Array<string | null | undefined>) {
@@ -340,8 +359,11 @@ export function buildRetryInstructions(options: {
     );
   }
 
-  if (qa?.artifactFlags.some((flag) => /missing_badge|wrong_badge|missing_logo|wrong_logo|missing_emblem|wrong_emblem/i.test(flag))) {
+  if (qa?.artifactFlags.some((flag) => /missing_badge|wrong_badge|missing_logo|wrong_logo|missing_emblem|wrong_emblem|invented_logo|invented_emblem|invented_badge|badge_added_when_absent|logo_added_when_absent|emblem_added_when_absent/i.test(flag))) {
     instructions.push("Preserve all visible badges, logos, emblems, and wheel-center marks exactly in shape, position, and legibility.");
+  }
+  if (frontBadgeExpectedAbsent(analysis) && qa?.artifactFlags.some((flag) => /invented_logo|invented_emblem|invented_badge|badge_added_when_absent|logo_added_when_absent|emblem_added_when_absent/i.test(flag))) {
+    instructions.push("Keep the front fascia debadged exactly as uploaded. Do not add or restore any Tesla front logo, emblem, badge, or wordmark when the source front end is clean.");
   }
 
   if (qa?.artifactFlags.some((flag) => /logo_finish_changed|badge_finish_changed|emblem_finish_changed/i.test(flag))) {

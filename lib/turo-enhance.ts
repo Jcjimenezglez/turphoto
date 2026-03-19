@@ -208,6 +208,19 @@ function getObservedFactValue(
   return observation.value;
 }
 
+function getBadgeLayoutText(analysis: PhotoAnalysis | null | undefined) {
+  const value = getObservedFactValue(analysis, "exterior", "badgeAndEmblemLayout");
+  return typeof value === "string" ? value.toLowerCase() : null;
+}
+
+function frontBadgeLooksAbsent(analysis: PhotoAnalysis | null | undefined) {
+  const badgeLayout = getBadgeLayoutText(analysis);
+  if (!badgeLayout) return false;
+  return /debadged|no front (badge|logo|emblem)|front (badge|logo|emblem) absent|without front (badge|logo|emblem)|smooth nose without badge|clean nose without badge|no tesla badge|no tesla emblem/i.test(
+    badgeLayout
+  );
+}
+
 function buildPanelStateFingerprint(analysis?: PhotoAnalysis | null) {
   const states: string[] = [];
   const panelLabels: Array<[string, string]> = [
@@ -265,6 +278,9 @@ function buildVehicleFingerprintInstruction(analysis?: PhotoAnalysis | null) {
   }
 
   if (panelStateInstruction) lines.push(panelStateInstruction);
+  if (frontBadgeLooksAbsent(analysis)) {
+    lines.push("Front badge lock: the uploaded front end appears debadged. Do not add any Tesla logo, emblem, badge, or hood/trunk-style mark to the front fascia.");
+  }
   const facingDirectionLock = buildFacingDirectionLock(analysis.facingDirection);
   if (facingDirectionLock) lines.push(facingDirectionLock);
   if (analysis.cropState !== "unknown") {
@@ -350,6 +366,10 @@ function buildVisualPreservationInstruction(
 
   if (identityMarks.length) {
     instruction += ` Preserve these visible brand identifiers exactly: ${identityMarks.join(", ")}. Keep their shape, placement, scale, finish, and legibility unchanged.`;
+  }
+  if (frontBadgeLooksAbsent(analysis)) {
+    instruction +=
+      " The original front fascia appears intentionally debadged with no visible front Tesla logo/emblem. Preserve that exact debadged state. Do not invent, restore, or add any front badge, Tesla T, emblem, crest, or wordmark.";
   }
 
   if (analysis.vehiclePose) {
@@ -479,6 +499,10 @@ function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requir
   ) {
     instruction +=
       " Small brand identifiers are visible in the upload. Protect them aggressively: they must stay readable, in the same place, and on the same surfaces after the edit.";
+  }
+  if (frontBadgeLooksAbsent(analysis)) {
+    instruction +=
+      " Badge absence is preservation-sensitive here. Keep the front end clean and unbadged; never add a Tesla logo or any other emblem where none is visible in the source.";
   }
 
   if (analysis?.viewAngle !== "unknown" || analysis?.vehiclePose || analysis?.cameraProfile) {
