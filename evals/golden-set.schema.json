@@ -26,6 +26,7 @@
       "enum": [
         "human_reviewed",
         "silver_seeded_from_prod",
+        "automated_from_prod",
         "mixed"
       ]
     },
@@ -151,6 +152,7 @@
           "type": "string",
           "enum": [
             "seeded",
+            "automated",
             "reviewed"
           ]
         },

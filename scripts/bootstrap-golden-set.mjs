@@ -99,7 +99,7 @@ function buildReview(caseCandidate) {
   }
 
   return {
-    status: "seeded",
+    status: "automated",
     label: caseCandidate.silverLabel,
     confidence: "silver",
     primaryFailureTag: caseCandidate.primaryFailureTag ?? null,
@@ -140,15 +140,27 @@ function buildGoldenCase(caseCandidate, prefix, index) {
 function pickForShot(sortedCandidates, usedIds, shotType, count, preferFailures) {
   const remaining = sortedCandidates.filter((candidate) => !usedIds.has(candidate.id) && candidate.shotType === shotType);
   const failing = remaining.filter((candidate) => candidate.silverLabel === "fail");
-  const passing = remaining.filter((candidate) => candidate.silverLabel !== "fail");
+  const warnings = remaining.filter((candidate) => candidate.silverLabel === "warning");
+  const passing = remaining.filter((candidate) => candidate.silverLabel === "pass");
   const picked = [];
 
   const negativeTarget = preferFailures ? Math.ceil(count / 2) : Math.floor(count / 3);
+  const warningTarget = Math.min(warnings.length, Math.max(1, Math.floor(count / 4)));
   for (const candidate of failing.slice(0, negativeTarget)) {
     picked.push(candidate);
     usedIds.add(candidate.id);
   }
+  for (const candidate of warnings.slice(0, warningTarget)) {
+    if (picked.length >= count) break;
+    picked.push(candidate);
+    usedIds.add(candidate.id);
+  }
   for (const candidate of passing) {
+    if (picked.length >= count) break;
+    picked.push(candidate);
+    usedIds.add(candidate.id);
+  }
+  for (const candidate of warnings.slice(warningTarget)) {
     if (picked.length >= count) break;
     picked.push(candidate);
     usedIds.add(candidate.id);
@@ -187,11 +199,11 @@ function buildDataset(candidates, { datasetName, version, quotas, totalTarget, p
     datasetName,
     version,
     taxonomyVersion: "2026-03-20",
-    labelSource: "silver_seeded_from_prod",
+    labelSource: "automated_from_prod",
     createdAt: new Date().toISOString(),
     notes: [
-      "Bootstrapped from production candidate mining.",
-      "All labels are silver and should be upgraded to gold through human review over time.",
+      "Automatically bootstrapped from production candidate mining.",
+      "This dataset is intended to run without manual review; labels are generated from runtime QA, output quality, and feedback signals.",
     ],
     coverageTargets: quotas,
     cases,
@@ -256,8 +268,8 @@ async function main() {
     pilot: summarizeCases(pilotDataset.cases),
     v1: summarizeCases(v1Dataset.cases),
     notes: [
-      "Coverage is silver-seeded from production, not human-reviewed gold truth.",
-      "Use pilot for rubric validation and v1 for baseline regression tracking.",
+      "Coverage is automatically bootstrapped from production signals with no manual curation step.",
+      "Use pilot as a fast automated smoke slice and v1 as the main automated baseline.",
     ],
   };
 

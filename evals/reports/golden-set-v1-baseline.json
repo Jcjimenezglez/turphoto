@@ -19,11 +19,11 @@
     "qaFalsePositiveRate": 0,
     "qaFalseNegativeRate": 0,
     "avgLatencyMs": 0,
-    "avgQaRankScore": 74.24805708333334,
+    "avgQaRankScore": 58.45659319444443,
     "avgSameVehicleScore": 0.9062499999999994,
-    "avgSameModelScore": 0.9819444444444445,
+    "avgSameModelScore": 0.9833333333333335,
     "avgSceneConsistencyScore": 0.963888888888889,
-    "avgLightingMatchScore": 0.6881944444444441
+    "avgLightingMatchScore": 0.6812499999999997
   },
   "byShotType": {
     "front_3_4": {
@@ -43,7 +43,7 @@
       "qaFalsePositiveRate": 0,
       "qaFalseNegativeRate": 0,
       "avgLatencyMs": 0,
-      "avgQaRankScore": 72.88383315789473,
+      "avgQaRankScore": 35.79928578947368,
       "avgSameVehicleScore": 0.8657894736842104,
       "avgSameModelScore": 0.9421052631578947,
       "avgSceneConsistencyScore": 0.994736842105263,
@@ -51,12 +51,12 @@
     },
     "front": {
       "total": 8,
-      "passRate": 0.375,
+      "passRate": 0.5,
       "warningRate": 0,
-      "failRate": 0.625,
-      "retryRate": 0.625,
-      "driftRate": 0.625,
-      "candidatePreferenceRate": 0.375,
+      "failRate": 0.5,
+      "retryRate": 0.5,
+      "driftRate": 0.5,
+      "candidatePreferenceRate": 0.5,
       "analysisAccuracyRate": 1,
       "orientationPreservationRate": 1,
       "shotFamilyPreservationRate": 0.75,
@@ -66,20 +66,20 @@
       "qaFalsePositiveRate": 0,
       "qaFalseNegativeRate": 0,
       "avgLatencyMs": 0,
-      "avgQaRankScore": 74.7361775,
-      "avgSameVehicleScore": 0.9375,
-      "avgSameModelScore": 0.9875,
+      "avgQaRankScore": 54.0922275,
+      "avgSameVehicleScore": 0.95,
+      "avgSameModelScore": 1,
       "avgSceneConsistencyScore": 1,
-      "avgLightingMatchScore": 0.7
+      "avgLightingMatchScore": 0.6625
     },
     "driver_side": {
-      "total": 4,
-      "passRate": 0,
+      "total": 5,
+      "passRate": 0.2,
       "warningRate": 0,
-      "failRate": 1,
-      "retryRate": 1,
-      "driftRate": 1,
-      "candidatePreferenceRate": 0,
+      "failRate": 0.8,
+      "retryRate": 0.8,
+      "driftRate": 0.8,
+      "candidatePreferenceRate": 0.2,
       "analysisAccuracyRate": 1,
       "orientationPreservationRate": 1,
       "shotFamilyPreservationRate": 1,
@@ -89,11 +89,11 @@
       "qaFalsePositiveRate": 0,
       "qaFalseNegativeRate": 0,
       "avgLatencyMs": 0,
-      "avgQaRankScore": 43.215860000000006,
-      "avgSameVehicleScore": 0.9,
+      "avgQaRankScore": 34.75752800000001,
+      "avgSameVehicleScore": 0.9199999999999999,
       "avgSameModelScore": 1,
       "avgSceneConsistencyScore": 1,
-      "avgLightingMatchScore": 0.6
+      "avgLightingMatchScore": 0.58
     },
     "passenger_side": {
       "total": 6,
@@ -119,27 +119,27 @@
       "avgLightingMatchScore": 0.8500000000000001
     },
     "rear_3_4": {
-      "total": 5,
-      "passRate": 0.2,
+      "total": 6,
+      "passRate": 0.3333333333333333,
       "warningRate": 0,
-      "failRate": 0.8,
-      "retryRate": 0.8,
-      "driftRate": 0.8,
-      "candidatePreferenceRate": 0.2,
+      "failRate": 0.6666666666666666,
+      "retryRate": 0.6666666666666666,
+      "driftRate": 0.6666666666666666,
+      "candidatePreferenceRate": 0.3333333333333333,
       "analysisAccuracyRate": 1,
       "orientationPreservationRate": 1,
-      "shotFamilyPreservationRate": 0.8,
+      "shotFamilyPreservationRate": 0.8333333333333334,
       "cropPreservationRate": 1,
       "badgePreservationRate": 1,
       "interiorLayoutPreservationRate": 1,
       "qaFalsePositiveRate": 0,
       "qaFalseNegativeRate": 0,
       "avgLatencyMs": 0,
-      "avgQaRankScore": 83.8,
-      "avgSameVehicleScore": 0.9199999999999999,
+      "avgQaRankScore": 55.30806666666666,
+      "avgSameVehicleScore": 0.9333333333333332,
       "avgSameModelScore": 1,
       "avgSceneConsistencyScore": 1,
-      "avgLightingMatchScore": 0.78
+      "avgLightingMatchScore": 0.7333333333333334
     },
     "rear": {
       "total": 3,
@@ -210,51 +210,28 @@
       "avgSceneConsistencyScore": 0.9714285714285714,
       "avgLightingMatchScore": 0.7000000000000001
     },
-    "front_seats": {
-      "total": 3,
-      "passRate": 1,
-      "warningRate": 0,
-      "failRate": 0,
-      "retryRate": 0,
-      "driftRate": 0,
-      "candidatePreferenceRate": 1,
-      "analysisAccuracyRate": 1,
-      "orientationPreservationRate": 1,
-      "shotFamilyPreservationRate": 1,
-      "cropPreservationRate": 1,
-      "badgePreservationRate": 1,
-      "interiorLayoutPreservationRate": 1,
-      "qaFalsePositiveRate": 0,
-      "qaFalseNegativeRate": 0,
-      "avgLatencyMs": 0,
-      "avgQaRankScore": 92.66666666666667,
-      "avgSameVehicleScore": 1,
-      "avgSameModelScore": 1,
-      "avgSceneConsistencyScore": 1,
-      "avgLightingMatchScore": 0.6666666666666666
-    },
     "back_seats_from_front_side": {
-      "total": 9,
-      "passRate": 0.2222222222222222,
+      "total": 10,
+      "passRate": 0.2,
       "warningRate": 0,
-      "failRate": 0.7777777777777778,
-      "retryRate": 0.5555555555555556,
-      "driftRate": 0.7777777777777778,
-      "candidatePreferenceRate": 0.2222222222222222,
+      "failRate": 0.8,
+      "retryRate": 0.6,
+      "driftRate": 0.8,
+      "candidatePreferenceRate": 0.2,
       "analysisAccuracyRate": 1,
       "orientationPreservationRate": 1,
-      "shotFamilyPreservationRate": 0.7777777777777778,
+      "shotFamilyPreservationRate": 0.8,
       "cropPreservationRate": 1,
       "badgePreservationRate": 1,
-      "interiorLayoutPreservationRate": 0.5555555555555556,
+      "interiorLayoutPreservationRate": 0.6,
       "qaFalsePositiveRate": 0,
       "qaFalseNegativeRate": 0,
       "avgLatencyMs": 0,
-      "avgQaRankScore": 78.06618666666667,
-      "avgSameVehicleScore": 0.8777777777777779,
-      "avgSameModelScore": 0.9888888888888889,
-      "avgSceneConsistencyScore": 0.9666666666666666,
-      "avgLightingMatchScore": 0.5666666666666669
+      "avgQaRankScore": 79.959568,
+      "avgSameVehicleScore": 0.8800000000000001,
+      "avgSameModelScore": 0.99,
+      "avgSceneConsistencyScore": 0.97,
+      "avgLightingMatchScore": 0.5900000000000001
     },
     "view_from_front_door": {
       "total": 2,
@@ -321,11 +298,11 @@
       "qaFalsePositiveRate": 0,
       "qaFalseNegativeRate": 0,
       "avgLatencyMs": 0,
-      "avgQaRankScore": 68.62491675,
-      "avgSameVehicleScore": 0.8737499999999997,
-      "avgSameModelScore": 0.9674999999999999,
+      "avgQaRankScore": 69.09991674999999,
+      "avgSameVehicleScore": 0.8737499999999996,
+      "avgSameModelScore": 0.97,
       "avgSceneConsistencyScore": 0.9625,
-      "avgLightingMatchScore": 0.6887499999999999
+      "avgLightingMatchScore": 0.68875
     },
     "medium": {
       "total": 32,
@@ -344,11 +321,11 @@
       "qaFalsePositiveRate": 0,
       "qaFalseNegativeRate": 0,
       "avgLatencyMs": 0,
-      "avgQaRankScore": 81.2769825,
-      "avgSameVehicleScore": 0.9468749999999996,
+      "avgQaRankScore": 45.152438749999995,
+      "avgSameVehicleScore": 0.9468749999999995,
       "avgSameModelScore": 1,
       "avgSceneConsistencyScore": 0.9656250000000001,
-      "avgLightingMatchScore": 0.6875
+      "avgLightingMatchScore": 0.6718749999999999
     }
   },
   "byMake": {
@@ -369,11 +346,11 @@
       "qaFalsePositiveRate": 0,
       "qaFalseNegativeRate": 0,
       "avgLatencyMs": 0,
-      "avgQaRankScore": 74.30291849056604,
+      "avgQaRankScore": 52.8503637735849,
       "avgSameVehicleScore": 0.9188679245283012,
-      "avgSameModelScore": 0.9773584905660376,
+      "avgSameModelScore": 0.9792452830188679,
       "avgSceneConsistencyScore": 0.9566037735849057,
-      "avgLightingMatchScore": 0.6226415094339622
+      "avgLightingMatchScore": 0.6132075471698113
     },
     "Volkswagen": {
       "total": 14,
@@ -486,11 +463,11 @@
       "qaFalsePositiveRate": 0,
       "qaFalseNegativeRate": 0,
       "avgLatencyMs": 0,
-      "avgQaRankScore": 68.89665122448979,
+      "avgQaRankScore": 69.2844063265306,
       "avgSameVehicleScore": 0.8622448979591829,
-      "avgSameModelScore": 0.973469387755102,
+      "avgSameModelScore": 0.9755102040816326,
       "avgSceneConsistencyScore": 0.9469387755102042,
-      "avgLightingMatchScore": 0.7663265306122446
+      "avgLightingMatchScore": 0.7663265306122445
     },
     "pass": {
       "total": 23,
@@ -509,11 +486,11 @@
       "qaFalsePositiveRate": 0,
       "qaFalseNegativeRate": 0,
       "avgLatencyMs": 0,
-      "avgQaRankScore": 85.64887826086957,
+      "avgQaRankScore": 35.388643478260875,
       "avgSameVehicleScore": 1,
       "avgSameModelScore": 1,
       "avgSceneConsistencyScore": 1,
-      "avgLightingMatchScore": 0.5217391304347826
+      "avgLightingMatchScore": 0.5
     }
   }
 }

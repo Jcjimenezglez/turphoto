@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-03-20T17:37:36.996Z",
+  "generatedAt": "2026-03-20T18:20:21.857Z",
   "sourceCandidateFile": "/Users/julius/turphoto/evals/golden-set-candidates.generated.json",
   "pilot": {
     "total": 20,
@@ -12,13 +12,12 @@
       "rear": 1,
       "dashboard_closeup": 2,
       "dashboard_mid_backseat": 2,
-      "front_seats": 1,
-      "back_seats_from_front_side": 1,
+      "back_seats_from_front_side": 2,
       "trunk": 1
     },
     "byDifficulty": {
-      "hard": 11,
-      "medium": 9
+      "hard": 12,
+      "medium": 8
     },
     "byMake": {
       "Tesla": 15,
@@ -30,11 +29,10 @@
       "pass": 7
     },
     "byPrimaryFailureTag": {
-      "interior_layout_drift": 1,
+      "interior_layout_drift": 2,
       "pose_drift": 6,
       "crop_drift": 3,
-      "vehicle_identity_drift": 2,
-      "color_family_drift": 1
+      "vehicle_identity_drift": 2
     }
   },
   "v1": {
@@ -42,14 +40,13 @@
     "byShotType": {
       "front_3_4": 19,
       "front": 8,
-      "driver_side": 4,
+      "driver_side": 5,
       "passenger_side": 6,
-      "rear_3_4": 5,
+      "rear_3_4": 6,
       "rear": 3,
       "dashboard_closeup": 3,
       "dashboard_mid_backseat": 7,
-      "front_seats": 3,
-      "back_seats_from_front_side": 9,
+      "back_seats_from_front_side": 10,
       "view_from_front_door": 2,
       "trunk": 3
     },
@@ -72,14 +69,13 @@
       "interior_layout_drift": 5,
       "pose_drift": 18,
       "crop_drift": 5,
-      "vehicle_identity_drift": 16,
-      "generation_drift": 1,
+      "vehicle_identity_drift": 17,
       "color_family_drift": 2,
       "scene_anchor_drift": 2
     }
   },
   "notes": [
-    "Coverage is silver-seeded from production, not human-reviewed gold truth.",
-    "Use pilot for rubric validation and v1 for baseline regression tracking."
+    "Coverage is automatically bootstrapped from production signals with no manual curation step.",
+    "Use pilot as a fast automated smoke slice and v1 as the main automated baseline."
   ]
 }

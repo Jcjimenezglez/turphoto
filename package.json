@@ -11,6 +11,8 @@
     "eval:offline": "node scripts/run-offline-evals.mjs",
     "eval:mine": "node scripts/mine-golden-set-candidates.mjs",
     "eval:bootstrap": "node scripts/bootstrap-golden-set.mjs",
+    "eval:refresh": "node scripts/refresh-golden-set.mjs",
+    "eval:pilot": "node scripts/run-offline-evals.mjs evals/golden-set-pilot.v1.json --json evals/reports/golden-set-pilot-baseline.json",
     "eval:golden": "node scripts/run-offline-evals.mjs evals/golden-set-v1.json --json evals/reports/golden-set-v1-baseline.json",
     "supabase:prune": "node scripts/prune-supabase-assets.mjs",
     "db:setup": "node scripts/setup-db.mjs",

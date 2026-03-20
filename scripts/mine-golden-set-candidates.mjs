@@ -115,11 +115,16 @@ function compactAnalysis(value) {
 function deriveSilverLabel(qaDecision, qa, outputQuality) {
   if (qaDecision === "pass") return "pass";
   if (qaDecision === "pass_with_warning") {
-    const hasHardBlocks = normalizeArray(qa?.hardBlockReasons).length > 0;
-    const outputScore = typeof outputQuality?.score === "number" ? outputQuality.score : 0;
-    return !hasHardBlocks && outputScore >= 88 ? "pass" : "warning";
+    const hardBlocks = normalizeArray(qa?.hardBlockReasons);
+    const artifactFlags = normalizeArray(qa?.artifactFlags).map((item) => String(item).toLowerCase());
+    if (!hardBlocks.length && artifactFlags.length > 0 && artifactFlags.every((flag) => flag === "qa_error")) {
+      return "pass";
+    }
+    return "warning";
   }
   if (qaDecision === "retry" || qaDecision === "fail") return "fail";
+  const outputScore = typeof outputQuality?.score === "number" ? outputQuality.score : 0;
+  if (outputScore >= 90) return "warning";
   return "warning";
 }
 
@@ -250,21 +255,37 @@ function computeSelectionPriority({ silverLabel, difficulty, shotType, primaryFa
   return score;
 }
 
-async function loadAllRows(supabase, table, select) {
-  const pageSize = 1000;
+async function loadRecentPhotoJobs(supabase, select, scanLimit) {
+  const pageSize = 250;
   let from = 0;
   const rows = [];
 
-  while (true) {
+  while (rows.length < scanLimit) {
     const { data, error } = await supabase
-      .from(table)
+      .from("photo_jobs")
       .select(select)
+      .order("created_at", { ascending: false })
       .range(from, from + pageSize - 1);
-    if (error) throw new Error(error.message || `Failed to load ${table}`);
+    if (error) throw new Error(error.message || "Failed to load photo_jobs");
     if (!data?.length) break;
     rows.push(...data);
     if (data.length < pageSize) break;
     from += pageSize;
+  }
+
+  return rows.slice(0, scanLimit);
+}
+
+async function loadPhotoSetsByIds(supabase, ids) {
+  const uniqueIds = [...new Set(ids.filter(Boolean))];
+  const chunkSize = 100;
+  const rows = [];
+
+  for (let index = 0; index < uniqueIds.length; index += chunkSize) {
+    const chunk = uniqueIds.slice(index, index + chunkSize);
+    const { data, error } = await supabase.from("photo_sets").select("id, photos_json").in("id", chunk);
+    if (error) throw new Error(error.message || "Failed to load photo_sets");
+    if (data?.length) rows.push(...data);
   }
 
   return rows;
@@ -342,18 +363,22 @@ async function main() {
   const outputPath = path.resolve(process.cwd(), getArgValue("--output") ?? DEFAULT_OUTPUT);
   const limitValue = Number(getArgValue("--limit") ?? DEFAULT_LIMIT);
   const limit = Number.isFinite(limitValue) && limitValue > 0 ? limitValue : DEFAULT_LIMIT;
+  const scanMultiplierValue = Number(getArgValue("--scan-multiplier") ?? 12);
+  const scanMultiplier = Number.isFinite(scanMultiplierValue) && scanMultiplierValue > 0 ? scanMultiplierValue : 12;
+  const scanLimit = Math.max(limit * scanMultiplier, 500);
   const supabase = createClient(supabaseUrl, supabaseKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  const [photoJobs, photoSets] = await Promise.all([
-    loadAllRows(
-      supabase,
-      "photo_jobs",
-      "id, photo_set_id, photo_index, shot_id, original_url, enhanced_url, background, lighting, created_at, analysis, qa, output_quality, policy"
-    ),
-    loadAllRows(supabase, "photo_sets", "id, photos_json"),
-  ]);
+  const photoJobs = await loadRecentPhotoJobs(
+    supabase,
+    "id, photo_set_id, photo_index, shot_id, original_url, enhanced_url, background, lighting, created_at, analysis, qa, output_quality, policy",
+    scanLimit
+  );
+  const photoSets = await loadPhotoSetsByIds(
+    supabase,
+    photoJobs.map((job) => job.photo_set_id)
+  );
 
   const photoSetMap = new Map(photoSets.map((set) => [set.id, Array.isArray(set.photos_json) ? set.photos_json : []]));
   const eligibleJobs = photoJobs.filter((job) => job.original_url && (job.qa || job.enhanced_url));
@@ -372,8 +397,8 @@ async function main() {
     generatedAt: new Date().toISOString(),
     candidateCount: candidates.length,
     notes: [
-      "Candidates are bootstrapped from production QA and job metadata.",
-      "These are silver labels intended for curation, not final human-reviewed truth.",
+      "Candidates are automatically mined from production QA and job metadata.",
+      "These labels are generated from runtime signals and are designed for fully automated benchmark construction.",
     ],
     candidates,
   };

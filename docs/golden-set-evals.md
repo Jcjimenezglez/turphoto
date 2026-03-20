@@ -1,19 +1,19 @@
 # Golden Set Evals
 
-This document defines how TurPhoto builds and uses a curated offline benchmark for `analysis -> generation -> QA`.
+This document defines how TurPhoto builds and uses an automated offline benchmark for `analysis -> generation -> QA`.
 
 ## Goal
 
-Use positive and negative production examples to improve prompts, analysis instructions, and QA rules without generating extra images for the user and without online learning in production.
+Use positive and negative production examples to improve prompts, analysis instructions, and QA rules without generating extra images for the user, without online learning in production, and without requiring manual eval work.
 
 ## Core datasets
 
 - `evals/golden-set-candidates.generated.json`
-  - Automatically mined production candidates with silver labels and source metadata.
+  - Automatically mined production candidates with automated labels and source metadata.
 - `evals/golden-set-pilot.v1.json`
-  - First 20-case validation slice for taxonomy and rubric sanity.
+  - First 20-case automated smoke slice for taxonomy and coverage sanity.
 - `evals/golden-set-v1.json`
-  - Main 72-case benchmark used for regression checks.
+  - Main 72-case benchmark used for automated regression checks.
 
 ## Schemas
 
@@ -38,13 +38,6 @@ Each golden-set case stores:
   - Output is usable, but has minor issues such as slightly weak lighting match or low-confidence QA concerns.
 - `fail`
   - Any critical drift in orientation, pose, shot family, crop, identity, generation, trim, interior layout, badges, or trunk geometry.
-
-### Confidence levels
-
-- `silver`
-  - Bootstrapped from production QA and job metadata.
-- `gold`
-  - Reviewed by a human and confirmed as canonical for benchmark use.
 
 ## Taxonomy usage
 
@@ -87,7 +80,7 @@ Candidate mining uses:
 - `photo_sets.photos_json[index].retry_instructions`
 - `photo_sets.photos_json[index].failure_corpus_entry`
 
-Silver labels are derived from production signals only. They are useful for bootstrapping, but not equivalent to human-reviewed benchmark truth.
+Automated labels are derived from production signals only. They are useful for regression tracking and prompt/QA tuning, but they are not model training data and they do not create online learning.
 
 ## Benchmark metrics
 
@@ -129,6 +122,29 @@ A change is acceptable only if:
 - orientation, pose, and framing remain stable
 - dashboard and interior slices do not regress
 
+## Automation model
+
+There is no manual review step in the benchmark flow.
+
+The benchmark is rebuilt automatically from production signals using:
+
+- `photo_jobs.qa.decision`
+- `photo_jobs.qa.*` preservation signals
+- `photo_jobs.output_quality.*`
+- retry classes and failure corpus entries
+- selection quotas by shot type and difficulty
+
+Current auto-label rules:
+
+- `pass`
+  - `qa.decision === "pass"`
+  - or `qa.decision === "pass_with_warning"` when the warning is only `qa_error` and there are no hard blocks
+- `warning`
+  - `qa.decision === "pass_with_warning"`
+  - or unknown/partial cases with strong output score fallback
+- `fail`
+  - `qa.decision === "retry"` or `qa.decision === "fail"`
+
 ## Commands
 
 Bootstrap candidates from production:
@@ -143,10 +159,22 @@ Build pilot and v1 manifests from mined candidates:
 npm run eval:bootstrap
 ```
 
+Rebuild the full automated suite end to end:
+
+```bash
+npm run eval:refresh
+```
+
 Run the offline benchmark report:
 
 ```bash
 npm run eval:golden
+```
+
+Run the pilot report:
+
+```bash
+npm run eval:pilot
 ```
 
 Write a JSON report:
@@ -159,5 +187,5 @@ node scripts/run-offline-evals.mjs evals/golden-set-v1.json --json evals/reports
 
 - Do not automatically reuse retry instructions across unrelated user photos.
 - Do not treat a small number of weird cases as global truth.
-- Do not mix raw production logs directly into the golden set without curation.
-- Prefer silver bootstrapping first, then upgrade the most important cases to gold review over time.
+- Do not mix raw production logs directly into the golden set without deterministic filtering and quotas.
+- Keep the benchmark reproducible from scripts so the same pipeline can be rerun without manual editing.
