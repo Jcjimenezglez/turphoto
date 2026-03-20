@@ -14,6 +14,11 @@ import {
   imageUrlToJpegDataUrl,
   sampleVehicleBodyColorHex,
 } from "@/lib/vision-utils";
+import {
+  deriveAuthorityParts,
+  deriveEditFragilityScore,
+  getAnalysisRoutingDecision,
+} from "@/lib/generation-routing";
 import { configureFalServer } from "@/lib/fal-server";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
@@ -21,6 +26,8 @@ import { requireToolApiAccess } from "@/lib/tool-access";
 // Override with ANALYSIS_VISION_MODEL (e.g. google/gemini-2.5-flash for max quality/cost balance).
 const VISION_MODEL =
   process.env.ANALYSIS_VISION_MODEL?.trim() || "google/gemini-3.1-flash-lite-preview";
+const HARD_VISION_MODEL =
+  process.env.ANALYSIS_VISION_MODEL_HARD?.trim() || "google/gemini-3.1-flash-preview";
 const TESLA_TRIM_LOCK_CONFIDENCE = 0.74;
 const TESLA_TRIM_SUGGESTION_CONFIDENCE = 0.55;
 
@@ -62,13 +69,14 @@ async function runRawAnalysisVision(options: {
   imageDataUrl: string;
   prompt: string;
   systemPrompt: string;
+  model?: string;
 }) {
   return fal.subscribe("openrouter/router/vision", {
     input: {
       image_urls: [options.imageDataUrl],
       prompt: options.prompt,
       system_prompt: options.systemPrompt,
-      model: VISION_MODEL,
+      model: options.model ?? VISION_MODEL,
       temperature: 0,
       max_tokens: 1800,
     },
@@ -302,6 +310,38 @@ async function refineTeslaTrimWithOfficialReferences(options: {
   });
 }
 
+function withAdaptiveAnalysisMetadata(
+  analysis: PhotoAnalysis,
+  routing?: { profile: "fast" | "hard"; escalationReasons: string[] }
+) {
+  return normalizePhotoAnalysis({
+    ...analysis,
+    riskFlags: Array.from(
+      new Set([
+        ...(analysis.riskFlags ?? []),
+        ...(routing ? [`analysis_route_${routing.profile}`] : []),
+        ...((routing?.escalationReasons ?? []).map((reason) => `analysis_${reason}`)),
+      ])
+    ),
+    editFragilityScore: deriveEditFragilityScore(analysis),
+    authorityParts: deriveAuthorityParts(analysis),
+  });
+}
+
+function chooseHigherConfidenceAnalysis(primary: PhotoAnalysis, escalated: PhotoAnalysis) {
+  const primaryScore =
+    primary.identityConfidence * 0.5 +
+    primary.editabilityScore * 0.15 +
+    (primary.resolvedIdentity?.identityConfidence ?? 0) * 0.2 +
+    (1 - deriveEditFragilityScore(primary)) * 0.15;
+  const escalatedScore =
+    escalated.identityConfidence * 0.5 +
+    escalated.editabilityScore * 0.15 +
+    (escalated.resolvedIdentity?.identityConfidence ?? 0) * 0.2 +
+    (1 - deriveEditFragilityScore(escalated)) * 0.15;
+  return escalatedScore >= primaryScore ? escalated : primary;
+}
+
 async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
   configureFalServer();
   const imageDataUrl = await imageUrlToJpegDataUrl(imageUrl);
@@ -313,13 +353,39 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
     imageDataUrl,
     prompt,
     systemPrompt,
+    model: VISION_MODEL,
   });
 
   const output = (result.data as { output?: string })?.output ?? "{}";
   const parsed = extractJson(output);
   const parsedRecord =
     parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
-  const normalized = normalizePhotoAnalysis(parsed);
+  let normalized = normalizePhotoAnalysis(parsed);
+  const routingDecision = getAnalysisRoutingDecision(normalized);
+
+  if (routingDecision.profile === "hard") {
+    try {
+      const escalatedResult = await runRawAnalysisVision({
+        imageDataUrl,
+        prompt,
+        systemPrompt:
+          `${systemPrompt} Re-check ambiguous fields carefully. Prefer stricter identity separation, crop/framing fidelity, and trim-sensitive cues when the image is partially occluded or visually fragile.`,
+        model: HARD_VISION_MODEL,
+      });
+      const escalatedOutput = (escalatedResult.data as { output?: string })?.output ?? "{}";
+      const escalatedParsed = extractJson(escalatedOutput);
+      const escalatedNormalized = normalizePhotoAnalysis(escalatedParsed);
+      normalized = chooseHigherConfidenceAnalysis(normalized, escalatedNormalized);
+    } catch {
+      // Fall back to the first pass if the harder model is unavailable.
+    }
+  }
+
+  const finalize = (analysis: PhotoAnalysis) =>
+    withAdaptiveAnalysisMetadata(analysis, {
+      profile: routingDecision.profile,
+      escalationReasons: routingDecision.escalationReasons,
+    });
   const fallbackResolvedIdentity = buildHintResolvedIdentity(normalized);
 
   const scored = scoreTeslaIdentityFromObservedFacts({
@@ -340,7 +406,7 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
 
   if (normalized.brandFamily !== "tesla") {
     if (!shouldForceTeslaConfirmation(normalized, scored)) {
-      return normalizePhotoAnalysis({
+      return finalize(normalizePhotoAnalysis({
         ...parsedRecord,
         ...normalized,
         identityHypotheses: fallbackResolvedIdentity
@@ -367,7 +433,7 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
             ]
           : [],
         resolvedIdentity: fallbackResolvedIdentity,
-      });
+      }));
     }
 
     const forcedTesla = scored.candidates[0] ?? null;
@@ -375,7 +441,7 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
       return normalized;
     }
 
-    return normalizePhotoAnalysis({
+    return finalize(normalizePhotoAnalysis({
       ...parsedRecord,
       ...normalized,
       make: "Tesla",
@@ -407,7 +473,7 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
         why: [...forcedTesla.positiveEvidence.slice(0, 5), "cross_brand_tesla_cue_conflict"],
       },
       riskFlags: Array.from(new Set([...(normalized.riskFlags ?? []), "possible_tesla_cross_brand_conflict"])),
-    });
+    }));
   }
 
   const baseTeslaAnalysis = normalizePhotoAnalysis({
@@ -447,7 +513,7 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
   });
 
   if (baseTeslaAnalysis.brandFamily !== "tesla") {
-    return baseTeslaAnalysis;
+    return finalize(baseTeslaAnalysis);
   }
 
   try {
@@ -457,13 +523,13 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
       resolvedIdentity: baseTeslaAnalysis.resolvedIdentity,
       identityHypotheses: baseTeslaAnalysis.identityHypotheses,
     });
-    return normalizePhotoAnalysis({
+    return finalize(normalizePhotoAnalysis({
       ...baseTeslaAnalysis,
       identityHypotheses: refined.identityHypotheses,
       resolvedIdentity: refined.resolvedIdentity,
-    });
+    }));
   } catch {
-    return baseTeslaAnalysis;
+    return finalize(baseTeslaAnalysis);
   }
 }
 

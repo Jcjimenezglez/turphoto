@@ -20,6 +20,7 @@ import {
   type PhotoAnalysis,
   type SceneAnchor,
 } from "@/lib/photo-analysis";
+import { deriveAuthorityParts, deriveShotContractId } from "@/lib/generation-routing";
 import { type SessionReferenceContext } from "@/lib/session-360-references";
 
 function hashString(value: string) {
@@ -756,6 +757,32 @@ function buildGenerationContractInstruction(analysis?: PhotoAnalysis | null) {
   return instruction;
 }
 
+function buildShotFamilyContractInstruction(analysis?: PhotoAnalysis | null) {
+  if (!analysis) return "";
+  const shotContractId = deriveShotContractId(analysis);
+  const authorityParts = deriveAuthorityParts(analysis);
+  const authorityInstruction = authorityParts.length
+    ? ` Authority parts for this shot: ${authorityParts.join(", ")}.`
+    : "";
+
+  switch (shotContractId) {
+    case "full_exterior":
+      return ` Shot contract: full exterior. Keep the entire vehicle readable in frame, preserve the uploaded vehicle-to-background balance, and do not trade visible body area for a prettier scene.${authorityInstruction}`;
+    case "tight_exterior":
+      return ` Shot contract: tight exterior. Preserve the same crop pressure and camera distance. Do not widen the field of view or reveal extra scenery/bodywork.${authorityInstruction}`;
+    case "interior_cabin":
+      return ` Shot contract: interior cabin. Preserve the original cabin camera position, seat-to-dashboard relationship, trim breakup, and visible door/window openings. Background changes must stay secondary.${authorityInstruction}`;
+    case "dashboard_detail":
+      return ` Shot contract: dashboard detail. Preserve the exact dashboard, center-console, steering, and screen layout. Do not recenter, simplify, or redesign the cockpit.${authorityInstruction}`;
+    case "trunk_opening":
+      return ` Shot contract: trunk opening. Preserve the cargo opening geometry, hatch/liftgate state, rear-lamp relationship, and rear-aperture framing exactly.${authorityInstruction}`;
+    case "fragile_vehicle":
+      return ` Shot contract: fragile edit. This photo has low tolerance for reinterpretation. Keep crop, camera position, and authority parts fixed; if the requested scene conflicts with the vehicle, weaken the scene change.${authorityInstruction}`;
+    default:
+      return authorityInstruction;
+  }
+}
+
 function buildCompositionPriorityInstruction(analysis?: PhotoAnalysis | null) {
   if (!analysis) {
     return " Vehicle-first composition: the car is the subject. Do not sacrifice visible vehicle area to show more background.";
@@ -855,6 +882,7 @@ export function buildEnhancePrompt(options: {
   const riskInstruction = buildRiskInstruction(options.analysis, policy.requireStrictQa, options.retryMode);
   const expertPartLockInstruction = buildExpertPartLockInstruction(options.analysis);
   const generationContractInstruction = buildGenerationContractInstruction(options.analysis);
+  const shotFamilyContractInstruction = buildShotFamilyContractInstruction(options.analysis);
   const compositionPriorityInstruction = buildCompositionPriorityInstruction(options.analysis);
   const strictFramingLockInstruction = buildStrictFramingLockInstruction({
     lowInputQuality: options.lowInputQuality,
@@ -882,5 +910,5 @@ export function buildEnhancePrompt(options: {
       ? ` Retry fixes: ${options.retryInstructions.map((item) => `${item}`).join(" ")}`
       : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${compositionPriorityInstruction}${strictFramingLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
+  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${strictFramingLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
 }

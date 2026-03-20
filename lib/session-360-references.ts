@@ -194,6 +194,50 @@ function chooseReferenceUrl(photo: SessionPhotoLike) {
   return { url: photo.url, source: "original" as const };
 }
 
+function getReferenceCompatibilityScore(options: {
+  currentSlot: SessionReferenceSlot | null;
+  currentAnalysis?: PhotoAnalysis | null;
+  candidate: SessionPhotoLike;
+  candidateSlot: SessionReferenceSlot;
+  preferredSlots: SessionReferenceSlot[];
+}) {
+  const preferredIndex = options.preferredSlots.indexOf(options.candidateSlot);
+  let score = preferredIndex === -1 ? -10 : 40 - preferredIndex * 8;
+
+  if (options.candidate.enhanced && !options.candidate.error && options.candidate.betterThanInput !== false) {
+    score += 6;
+  }
+
+  const currentAnalysis = options.currentAnalysis;
+  const candidateAnalysis = options.candidate.analysis;
+  if (!currentAnalysis || !candidateAnalysis) return score;
+
+  if (candidateAnalysis.photoType === currentAnalysis.photoType) score += 10;
+  if (candidateAnalysis.viewAngle === currentAnalysis.viewAngle) score += 10;
+  if (candidateAnalysis.shotType === currentAnalysis.shotType) score += 14;
+  if (candidateAnalysis.facingDirection === currentAnalysis.facingDirection) score += 4;
+  if (candidateAnalysis.cropState === currentAnalysis.cropState) score += 4;
+
+  if (
+    currentAnalysis.photoType === "exterior" &&
+    candidateAnalysis.photoType === "exterior" &&
+    (currentAnalysis.viewAngle === "side" || currentAnalysis.shotType === "driver_side" || currentAnalysis.shotType === "passenger_side")
+  ) {
+    if (candidateAnalysis.viewAngle === "front_three_quarter" || candidateAnalysis.shotType === "front_3_4") score += 9;
+    if (candidateAnalysis.viewAngle === "front" || candidateAnalysis.shotType === "front") score += 7;
+  }
+
+  if (
+    currentAnalysis.photoType !== candidateAnalysis.photoType &&
+    options.currentSlot !== "trunk" &&
+    options.candidateSlot !== "trunk"
+  ) {
+    score -= 12;
+  }
+
+  return score;
+}
+
 export function buildSessionReferenceContext(options: {
   currentPhotoUrl: string;
   currentShotId?: string | null;
@@ -213,16 +257,28 @@ export function buildSessionReferenceContext(options: {
       if (!slot) return null;
       const selected = chooseReferenceUrl(photo);
       return {
+        compatibilityScore: getReferenceCompatibilityScore({
+          currentSlot,
+          currentAnalysis: options.currentAnalysis,
+          candidate: photo,
+          candidateSlot: slot,
+          preferredSlots,
+        }),
         photoUrl: photo.url,
         referenceUrl: selected.url,
         shotId: photo.shotId ?? null,
         slot,
         label: getReferenceLabel(slot),
         source: selected.source,
-      } satisfies SessionIdentityReference;
+      };
     })
-    .filter((value): value is SessionIdentityReference => Boolean(value))
+    .filter(
+      (value): value is SessionIdentityReference & { compatibilityScore: number } => Boolean(value)
+    )
     .sort((a, b) => {
+      if (b.compatibilityScore !== a.compatibilityScore) {
+        return b.compatibilityScore - a.compatibilityScore;
+      }
       const aIndex = preferredSlots.indexOf(a.slot);
       const bIndex = preferredSlots.indexOf(b.slot);
       const aRank = aIndex === -1 ? 999 : aIndex;
@@ -238,7 +294,14 @@ export function buildSessionReferenceContext(options: {
     if (seenUrls.has(candidate.referenceUrl)) continue;
     seenSlots.add(candidate.slot);
     seenUrls.add(candidate.referenceUrl);
-    selectedReferences.push(candidate);
+    selectedReferences.push({
+      photoUrl: candidate.photoUrl,
+      referenceUrl: candidate.referenceUrl,
+      shotId: candidate.shotId,
+      slot: candidate.slot,
+      label: candidate.label,
+      source: candidate.source,
+    });
     if (selectedReferences.length >= (options.limit ?? 3)) break;
   }
 

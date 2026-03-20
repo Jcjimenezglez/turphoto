@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "eval:offline": "node scripts/run-offline-evals.mjs",
     "db:setup": "node scripts/setup-db.mjs",
     "deploy": "git push origin main",
     "stripe:setup": "node scripts/setup-stripe-and-vercel.mjs"

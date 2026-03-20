@@ -274,6 +274,8 @@ export type PhotoAnalysis = {
   resolvedIdentity: ResolvedIdentity | null;
   sceneAndEditability: SceneAndEditability | null;
   generationContract: GenerationContract | null;
+  editFragilityScore?: number;
+  authorityParts?: string[];
 };
 
 export type PhotoQa = {
@@ -2043,6 +2045,11 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
         editabilityScore: normalizeScore(record.editabilityScore, 0.5),
       } satisfies SceneAndEditability),
     generationContract: null,
+    editFragilityScore:
+      typeof record.editFragilityScore === "number" ? normalizeScore(record.editFragilityScore, 0.5) : undefined,
+    authorityParts: Array.isArray(record.authorityParts)
+      ? record.authorityParts.filter((item): item is string => typeof item === "string").slice(0, 8)
+      : undefined,
   } satisfies PhotoAnalysis;
 
   return {

@@ -23,6 +23,8 @@ import {
   getFinalQaBlockReason,
   getImprovementBlock,
   runPhotoQa,
+  scoreQaCandidate,
+  type QaCandidateScore,
   type OutputQualityAssessment,
 } from "@/lib/output-qa";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -31,6 +33,15 @@ import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
 import { getTeslaTrimReferenceDataUrls, sampleVehicleBodyColorHex } from "@/lib/vision-utils";
 import { LOCATION_CATALOG_BY_ID, type LocationSceneFingerprint } from "@/lib/location-catalog";
 import { getSessionReferenceContextFromSceneAnchor } from "@/lib/session-360-references";
+import {
+  classifyRetryDrift,
+  deriveAuthorityParts,
+  deriveEditFragilityScore,
+  getGenerationRoutingDecision,
+  type AdaptiveEnhanceModelId,
+  type RetryDriftClass,
+  type ShotContractId,
+} from "@/lib/generation-routing";
 
 export type EnhanceModelId = "fal-ai/nano-banana-2/edit" | "fal-ai/flux-2-pro/edit";
 
@@ -45,7 +56,16 @@ function resolveEnhanceModel(): EnhanceModelId {
   return DEFAULT_MODEL;
 }
 
+function resolveHardEnhanceModel(): AdaptiveEnhanceModelId | null {
+  const configured = process.env.FAL_ENHANCE_MODEL_HARD?.trim();
+  if (configured === "fal-ai/flux-2-pro/edit" || configured === "fal-ai/nano-banana-2/edit") {
+    return configured;
+  }
+  return null;
+}
+
 export const MODEL = resolveEnhanceModel();
+export const HARD_MODEL = resolveHardEnhanceModel();
 export const PREVIEW_RESOLUTION = "4K";
 export const RESULT_PENDING_STATUS = "RESULT_PENDING";
 export const GENERIC_GENERATION_ERROR =
@@ -84,6 +104,8 @@ export type QaValidationResult =
       feedbackSummary: ReturnType<typeof getLearningFeedbackSummary>;
       retryInstructions: string[];
       cueTuningHints: string[];
+      retryClass: RetryDriftClass;
+      ranking: QaCandidateScore;
     }
   | {
       accepted: false;
@@ -94,7 +116,27 @@ export type QaValidationResult =
       feedbackSummary: ReturnType<typeof getLearningFeedbackSummary>;
       retryInstructions: string[];
       cueTuningHints: string[];
+      retryClass: RetryDriftClass;
+      ranking: QaCandidateScore;
     };
+
+export type SubmittedEnhanceRouting = {
+  model: AdaptiveEnhanceModelId;
+  candidateCount: number;
+  difficultyScore: number;
+  fragilityScore: number;
+  shotContractId: ShotContractId;
+  authorityParts: string[];
+  escalationReasons: string[];
+  sessionReferenceLimit: number;
+  trimReferenceLimit: number;
+  retryBudget: number;
+};
+
+export type BlockingEnhanceCandidate = {
+  url: string;
+  promptVariantId: string;
+};
 
 export function getRequestId(value: unknown) {
   if (!value || typeof value !== "object") return null;
@@ -362,11 +404,12 @@ function shouldUseTeslaTrimReference(options: {
 }
 
 function buildEnhanceModelInput(
+  model: AdaptiveEnhanceModelId,
   falImageUrl: string,
   prompt: string,
   referenceImageUrls: string[] = []
 ) {
-  if (MODEL === "fal-ai/flux-2-pro/edit") {
+  if (model === "fal-ai/flux-2-pro/edit") {
     return {
       image_urls: [falImageUrl],
       prompt,
@@ -383,13 +426,104 @@ function buildEnhanceModelInput(
   };
 }
 
-function getSessionIdentityReferenceUrls(sceneAnchor: unknown) {
+function extractGeneratedImageUrl(result: unknown) {
+  if (!result || typeof result !== "object") return null;
+  const record = result as Record<string, unknown>;
+  const images = (record.data as { images?: { url?: string }[] } | undefined)?.images;
+  const directImages = record.images as Array<{ url?: string }> | undefined;
+  const url = images?.[0]?.url ?? directImages?.[0]?.url;
+  return typeof url === "string" && url.trim() ? url : null;
+}
+
+function buildCandidatePromptVariants(options: {
+  prompt: string;
+  analysis: PhotoAnalysis | null;
+  shotContractId: ShotContractId;
+  count: number;
+  retryClass?: RetryDriftClass | null;
+}) {
+  const variants = [{ id: "primary", prompt: options.prompt }];
+  if (options.count <= 1) return variants;
+
+  variants.push({
+    id: "identity_bias",
+    prompt:
+      `${options.prompt} Candidate bias: preserve vehicle identity and framing above all else. If scene styling conflicts with the uploaded car, reduce scene strength and keep the car unchanged.`,
+  });
+
+  if (options.count >= 3) {
+    const thirdVariantSuffix =
+      options.shotContractId === "full_exterior"
+        ? "Candidate bias: keep the whole vehicle readable and stable while matching the requested location/light more cleanly."
+        : options.shotContractId === "interior_cabin" || options.shotContractId === "dashboard_detail"
+          ? "Candidate bias: keep the exact cabin architecture and camera angle while improving lighting/material clarity conservatively."
+          : options.retryClass === "location_dominant"
+            ? "Candidate bias: reduce background dominance and keep reflections more neutral."
+            : "Candidate bias: favor a conservative edit with cleaner geometry and fewer artifacts.";
+    variants.push({
+      id: "balanced_alt",
+      prompt: `${options.prompt} ${thirdVariantSuffix}`,
+    });
+  }
+
+  return variants.slice(0, options.count);
+}
+
+async function runBlockingEnhanceCandidate(options: {
+  imageUrl: string;
+  prompt: string;
+  model: AdaptiveEnhanceModelId;
+  referenceImageUrls: string[];
+}) {
+  configureFalServer();
+  const falImageUrl = await resolveFalImageUrl(options.imageUrl);
+  const result = await withTimeout(
+    fal.subscribe(options.model, {
+      input: buildEnhanceModelInput(options.model, falImageUrl, options.prompt, options.referenceImageUrls),
+    }),
+    75_000,
+    "Blocking candidate generation timed out"
+  );
+  const url = extractGeneratedImageUrl(result);
+  if (!url) {
+    throw new Error("The provider finished but did not return an image.");
+  }
+  return url;
+}
+
+function getSessionIdentityReferenceUrls(
+  sceneAnchor: unknown,
+  analysis?: PhotoAnalysis | null,
+  limit = 3
+) {
   const sessionReferenceContext = getSessionReferenceContextFromSceneAnchor(sceneAnchor);
   if (!sessionReferenceContext) return [];
-  return sessionReferenceContext.selectedReferences
+  const prioritized = [...sessionReferenceContext.selectedReferences].sort((a, b) => {
+    const score = (slot: string) => {
+      if (!analysis) return 0;
+      if (analysis.photoType === "dashboard" || analysis.photoType === "interior" || analysis.photoType === "seats") {
+        if (/dashboard|frontseats|backseats|fromfrontdoor/.test(slot)) return 20;
+      }
+      if (analysis.photoType === "trunk") {
+        if (slot === "trunk") return 20;
+        if (slot === "rear_3_4" || slot === "rear") return 12;
+      }
+      if (analysis.shotType === "driver_side" || analysis.shotType === "passenger_side") {
+        if (slot === "front_3_4") return 18;
+        if (slot === "front") return 16;
+      }
+      if (analysis.viewAngle === "front") {
+        if (slot === "front") return 20;
+        if (slot === "front_3_4") return 16;
+      }
+      return 0;
+    };
+    return score(b.slot) - score(a.slot);
+  });
+  return prioritized
     .map((reference) => reference.referenceUrl)
     .filter((value, index, array) => Boolean(value) && array.indexOf(value) === index)
-    .slice(0, 3);
+    .slice(0, limit);
 }
 
 function isModelYJuniperLockedTrim(trimId: string | null | undefined) {
@@ -436,6 +570,15 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const policy = getTeslaEditPolicy(mergedAnalysis);
   const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
   const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
+  const routing = getGenerationRoutingDecision({
+    analysis: mergedAnalysis,
+    lowInputQuality,
+    retryMode: params.retryMode ?? false,
+    requireStrictQa: policy.requireStrictQa,
+    allowBackgroundSwap: policy.allowBackgroundSwap,
+    baseModel: MODEL,
+    hardModel: HARD_MODEL,
+  });
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
   const useSoftBackgroundReference = shouldUseSoftBackgroundReference({
     softReferenceImage: catalogEntry?.softReferenceImage,
@@ -446,7 +589,11 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     useSoftBackgroundReference && catalogEntry?.softReferenceImage
       ? [resolveReferenceImageUrl(catalogEntry.softReferenceImage)]
       : [];
-  const sessionIdentityReferenceUrls = getSessionIdentityReferenceUrls(params.sceneAnchor);
+  const sessionIdentityReferenceUrls = getSessionIdentityReferenceUrls(
+    params.sceneAnchor,
+    mergedAnalysis,
+    routing.sessionReferenceLimit
+  );
   const lockedTeslaTrimId = getLockedTrimId(mergedAnalysis?.resolvedIdentity);
   const sideProfileModelY =
     isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorSideProfileShot(mergedAnalysis);
@@ -454,10 +601,10 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     sideProfileModelY || (lowInputQuality && mergedAnalysis?.brandFamily === "tesla" && mergedAnalysis?.photoType === "exterior");
   const trimRefLimit =
     sideProfileModelY && lowInputQuality
-      ? 4
+      ? Math.max(4, routing.trimReferenceLimit)
       : sideProfileModelY || (lowInputQuality && mergedAnalysis?.brandFamily === "tesla")
-        ? 3
-        : 2;
+        ? Math.max(3, routing.trimReferenceLimit)
+        : routing.trimReferenceLimit;
 
   const teslaTrimReferenceUrls = shouldUseTeslaTrimReference({
     analysis: mergedAnalysis,
@@ -488,6 +635,9 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       retryInstructions: params.retryInstructions ?? [],
       lowInputQuality,
     }),
+    routing.authorityParts.length
+      ? ` Authority parts for reranking and retries: ${routing.authorityParts.join(", ")}.`
+      : "",
     buildTeslaOfficialTrimReferenceGuardrailInstruction({
       analysis: mergedAnalysis,
       trimReferenceCount: teslaTrimReferenceUrls.length,
@@ -504,8 +654,8 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     .filter(Boolean)
     .join(" ");
   const job = await withTimeout(
-    fal.queue.submit(MODEL, {
-      input: buildEnhanceModelInput(falImageUrl, prompt, [
+    fal.queue.submit(routing.model, {
+      input: buildEnhanceModelInput(routing.model, falImageUrl, prompt, [
         ...sessionIdentityReferenceUrls,
         ...teslaTrimReferenceUrls,
         ...locationReferenceImageUrls,
@@ -522,7 +672,12 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   return {
     requestId,
     status: getQueueStatus(job),
-    policy,
+    policy: {
+      ...policy,
+      adaptiveRouting: routing,
+      authorityParts: deriveAuthorityParts(mergedAnalysis),
+      editFragilityScore: deriveEditFragilityScore(mergedAnalysis, { lowInputQuality }),
+    },
     inputQuality,
     previewResolution: PREVIEW_RESOLUTION,
   };
@@ -531,12 +686,14 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
 export async function getEnhanceJobStatus(params: {
   requestId: string;
   userId: string;
+  model?: AdaptiveEnhanceModelId | null;
 }): Promise<EnhanceStatusResult> {
   configureFalServer();
+  const model = params.model ?? MODEL;
   let status;
   try {
     status = await withTimeout(
-      fal.queue.status(MODEL, {
+      fal.queue.status(model, {
         requestId: params.requestId,
         logs: true,
       }),
@@ -580,7 +737,7 @@ export async function getEnhanceJobStatus(params: {
   let result;
   try {
     result = await withTimeout(
-      fal.queue.result(MODEL, { requestId: params.requestId }),
+      fal.queue.result(model, { requestId: params.requestId }),
       PROVIDER_RESULT_TIMEOUT_MS,
       "Provider result timed out"
     );
@@ -677,6 +834,17 @@ export async function validateEnhancedPhoto(params: {
     modelFamily: enrichedAnalysis?.model,
     feedbackCodes: feedbackSummary.topCodes,
   });
+  const retryClass = classifyRetryDrift({
+    analysis: enrichedAnalysis,
+    qa,
+    finalQaBlockReason,
+  });
+  const ranking = scoreQaCandidate({
+    qa,
+    outputQuality,
+    betterThanInput,
+    analysis: enrichedAnalysis,
+  });
 
   if (qa.decision === "fail" || qa.decision === "retry" || Boolean(finalQaBlockReason)) {
     return {
@@ -688,6 +856,8 @@ export async function validateEnhancedPhoto(params: {
       feedbackSummary,
       retryInstructions,
       cueTuningHints,
+      retryClass,
+      ranking,
     };
   }
 
@@ -707,6 +877,8 @@ export async function validateEnhancedPhoto(params: {
       feedbackSummary,
       retryInstructions,
       cueTuningHints,
+      retryClass,
+      ranking,
     };
   }
 
@@ -718,7 +890,119 @@ export async function validateEnhancedPhoto(params: {
     feedbackSummary,
     retryInstructions,
     cueTuningHints,
+    retryClass,
+    ranking,
   };
+}
+
+export async function generateAndRankEnhanceCandidates(params: {
+  imageUrl: string;
+  analysis?: unknown;
+  canonicalAnalysis?: unknown;
+  sceneAnchor?: unknown;
+  background?: string;
+  lighting?: string;
+  inputMeta?: InputPhotoMeta;
+  retryMode?: boolean;
+  retryInstructions?: string[];
+  model: AdaptiveEnhanceModelId;
+  candidateCount: number;
+}): Promise<Array<BlockingEnhanceCandidate & { validation: QaValidationResult }>> {
+  const parsedAnalysis = params.analysis ? normalizePhotoAnalysis(params.analysis) : null;
+  const parsedCanonicalAnalysis = params.canonicalAnalysis
+    ? normalizePhotoAnalysis(params.canonicalAnalysis)
+    : null;
+  const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
+  const paintReferenceHex =
+    mergedAnalysis?.photoType === "exterior" ? await sampleVehicleBodyColorHex(params.imageUrl) : null;
+  const enrichedAnalysis = withPaintReferenceHex(mergedAnalysis, paintReferenceHex);
+  const inputQuality = deriveInputQualityAssessment(enrichedAnalysis, params.inputMeta);
+  const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
+  const editBackground = params.background ?? "miami_beach";
+  const editLighting = normalizeLightingPresetId(params.lighting ?? "sunset");
+  const routing = getGenerationRoutingDecision({
+    analysis: enrichedAnalysis,
+    lowInputQuality,
+    retryMode: params.retryMode ?? false,
+    requireStrictQa: getTeslaEditPolicy(enrichedAnalysis).requireStrictQa,
+    allowBackgroundSwap: getTeslaEditPolicy(enrichedAnalysis).allowBackgroundSwap,
+    baseModel: params.model,
+    hardModel: params.model,
+  });
+  const sessionIdentityReferenceUrls = getSessionIdentityReferenceUrls(
+    params.sceneAnchor,
+    enrichedAnalysis,
+    routing.sessionReferenceLimit
+  );
+  const lockedTeslaTrimId = getLockedTrimId(enrichedAnalysis?.resolvedIdentity);
+  const sideProfileModelY =
+    isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorSideProfileShot(enrichedAnalysis);
+  const teslaTrimReferenceUrls = shouldUseTeslaTrimReference({
+    analysis: enrichedAnalysis,
+    fragileVehicleMode: getTeslaEditPolicy(enrichedAnalysis).fragileVehicleMode,
+    retryMode: params.retryMode ?? false,
+    lowInputQuality,
+  })
+    ? await getTeslaTrimReferenceDataUrls(lockedTeslaTrimId, {
+        limit:
+          sideProfileModelY && lowInputQuality
+            ? Math.max(4, routing.trimReferenceLimit)
+            : sideProfileModelY
+              ? Math.max(3, routing.trimReferenceLimit)
+              : routing.trimReferenceLimit,
+        viewAngle: enrichedAnalysis?.viewAngle,
+        preferFrontLightingAnchors:
+          sideProfileModelY ||
+          (lowInputQuality && enrichedAnalysis?.brandFamily === "tesla" && enrichedAnalysis?.photoType === "exterior"),
+      })
+    : [];
+  const prompt = buildEnhancePrompt({
+    background: editBackground,
+    lighting: editLighting,
+    analysis: enrichedAnalysis,
+    sceneAnchor: normalizeSceneAnchor(params.sceneAnchor),
+    sessionReferenceContext: getSessionReferenceContextFromSceneAnchor(params.sceneAnchor),
+    paintReferenceHex,
+    retryMode: params.retryMode ?? false,
+    retryInstructions: params.retryInstructions ?? [],
+    lowInputQuality,
+  });
+
+  const promptVariants = buildCandidatePromptVariants({
+    prompt,
+    analysis: enrichedAnalysis,
+    shotContractId: routing.shotContractId,
+    count: params.candidateCount,
+    retryClass: null,
+  });
+
+  const candidates = await Promise.all(
+    promptVariants.map(async (variant) => {
+      const url = await runBlockingEnhanceCandidate({
+        imageUrl: params.imageUrl,
+        prompt: variant.prompt,
+        model: params.model,
+        referenceImageUrls: [...sessionIdentityReferenceUrls, ...teslaTrimReferenceUrls],
+      });
+      const validation = await validateEnhancedPhoto({
+        originalUrl: params.imageUrl,
+        enhancedUrl: url,
+        analysis: enrichedAnalysis,
+        canonicalAnalysis: null,
+        sceneAnchor: params.sceneAnchor,
+        background: editBackground,
+        lighting: editLighting,
+        inputMeta: params.inputMeta,
+      });
+      return {
+        url,
+        promptVariantId: variant.id,
+        validation,
+      };
+    })
+  );
+
+  return candidates.sort((a, b) => b.validation.ranking.total - a.validation.ranking.total);
 }
 
 export function getGenericEnhanceError(error: unknown) {

@@ -1,0 +1,44 @@
+{
+  "datasetName": "turphoto-core-benchmark",
+  "version": "2026-03-18",
+  "notes": [
+    "Copy this file to evals/benchmark-manifest.json and fill with real cases.",
+    "Track pass_rate, retry_rate, drift_rate, and candidate_preference_rate before prompt/policy changes."
+  ],
+  "cases": [
+    {
+      "id": "example-front-34-easy",
+      "shotType": "front_3_4",
+      "difficulty": "easy",
+      "make": "tesla",
+      "pass": true,
+      "retry": false,
+      "drift": false,
+      "preferredCandidate": true,
+      "metrics": {
+        "latencyMs": 18200,
+        "qaRankScore": 0.91,
+        "sameVehicleScore": 0.98,
+        "sameModelScore": 0.97,
+        "lightingMatchScore": 0.88
+      }
+    },
+    {
+      "id": "example-dashboard-hard",
+      "shotType": "dashboard_closeup",
+      "difficulty": "hard",
+      "make": "tesla",
+      "pass": false,
+      "retry": true,
+      "drift": true,
+      "preferredCandidate": false,
+      "metrics": {
+        "latencyMs": 26400,
+        "qaRankScore": 0.52,
+        "sameVehicleScore": 0.81,
+        "sameModelScore": 0.84,
+        "lightingMatchScore": 0.74
+      }
+    }
+  ]
+}

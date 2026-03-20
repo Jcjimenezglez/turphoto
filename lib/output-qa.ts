@@ -16,6 +16,7 @@ import {
   type SceneAnchor,
 } from "@/lib/photo-analysis";
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
+import { classifyRetryDrift, type RetryDriftClass } from "@/lib/generation-routing";
 import { imageUrlToJpegDataUrl } from "@/lib/vision-utils";
 import { getSessionReferenceContextFromSceneAnchor } from "@/lib/session-360-references";
 
@@ -27,6 +28,17 @@ export type OutputQualityAssessment = {
   reasons: string[];
   backgroundRequestMet: boolean;
   lightingRequestMet: boolean;
+};
+
+export type QaCandidateScore = {
+  total: number;
+  subscores: {
+    identity: number;
+    geometry: number;
+    shotCompliance: number;
+    visualQuality: number;
+    sceneConsistency: number;
+  };
 };
 
 export function getFinalQaBlockReason(options: {
@@ -305,6 +317,10 @@ function mergeReasons(...parts: Array<string | null | undefined>) {
   return parts.map((part) => part?.trim()).filter(Boolean).join(" ");
 }
 
+function clamp01(value: number) {
+  return Math.max(0, Math.min(1, value));
+}
+
 export function buildRetryInstructions(options: {
   analysis?: PhotoAnalysis | null;
   qa?: PhotoQa | null;
@@ -315,6 +331,34 @@ export function buildRetryInstructions(options: {
   const analysis = options.analysis;
 
   if (!qa && !analysis) return instructions;
+
+  const retryClass = classifyRetryDrift({
+    analysis,
+    qa,
+    finalQaBlockReason: options.finalQaBlockReason,
+  });
+  const retryClassPrompts: Partial<Record<RetryDriftClass, string>> = {
+    identity_drift:
+      "Use the uploaded car and same-session identity refs as the authority. If identity and scene conflict, preserve the car and weaken the scene edit.",
+    trim_mismatch:
+      "Keep the detected trim and generation exact. Do not borrow fascia, lamp, wheel, or badge cues from a neighboring trim or year family.",
+    wheel_drift:
+      "Preserve the original wheels and tires exactly, including cover geometry, finish, sidewall detail, and visible proportions.",
+    crop_drift:
+      "Lock framing and camera geometry. Keep the same crop, field of view, camera distance, and horizon; replace environment pixels only.",
+    location_dominant:
+      "Reduce location influence. Keep the car authoritative and make the background more generic/secondary when it starts to rewrite vehicle identity or reflections.",
+    lighting_mismatch:
+      "Match the requested lighting more precisely, but do not warm/cool the vehicle finish into a different paint family or scene temperature.",
+    artifact:
+      "Favor a cleaner, more conservative edit. Avoid masking artifacts, warped panels, text-like reflections, and over-smoothed surfaces.",
+    interior_layout_drift:
+      "Preserve the exact cabin architecture and camera angle. Keep dashboard, center console, rear-screen layout, and seat geometry fixed.",
+  };
+  const retryClassPrompt = retryClassPrompts[retryClass];
+  if (retryClassPrompt) {
+    instructions.push(retryClassPrompt);
+  }
 
   if (qa?.hardBlockReasons.includes("generation_mismatch")) {
     instructions.push(
@@ -546,6 +590,60 @@ export function buildRetryInstructions(options: {
   }
 
   return Array.from(new Set(instructions)).slice(0, 8);
+}
+
+export function scoreQaCandidate(options: {
+  qa: PhotoQa;
+  outputQuality: OutputQualityAssessment;
+  betterThanInput: boolean;
+  analysis?: PhotoAnalysis | null;
+}) {
+  const { qa, outputQuality } = options;
+  const decisionBonus =
+    qa.decision === "pass" ? 0.08 : qa.decision === "pass_with_warning" ? 0.03 : qa.decision === "retry" ? -0.05 : -0.12;
+  const artifactPenalty = Math.min(0.18, qa.artifactFlags.length * 0.02);
+  const identity = clamp01(
+    qa.sameVehicleScore * 0.42 +
+      qa.sameModelScore * 0.28 +
+      qa.sameCustomizationScore * 0.2 +
+      qa.sameColorScore * 0.1 -
+      artifactPenalty
+  );
+  const geometry = clamp01(
+    qa.sameVehicleScore * 0.4 +
+      (1 - Number(qa.artifactFlags.some((flag) => /geometry|warp|proportion|pose_drift|angle_drift/i.test(flag)))) * 0.2 +
+      (1 - Number(qa.artifactFlags.some((flag) => /crop_tightened|vehicle_cut_off_more|view_angle_changed|framing_mismatch|zoom_drift/i.test(flag)))) * 0.2 +
+      (1 - Number(qa.hardBlockReasons.some((reason) => /frontHeadlights_mismatch|frontFascia_mismatch|bodySurfacing_mismatch|glasshouse_mismatch/i.test(reason)))) *
+        0.2
+  );
+  const shotCompliance = clamp01(
+    qa.lightingMatchScore * 0.25 +
+      qa.backgroundMatchScore * 0.2 +
+      qa.sceneConsistencyScore * 0.25 +
+      qa.sameCustomizationScore * 0.15 +
+      (1 - Number(qa.artifactFlags.some((flag) => /crop_tightened|background_overpowered_vehicle|interior_background_intrusion/i.test(flag)))) *
+        0.15
+  );
+  const visualQuality = clamp01(outputQuality.score / 100 + (options.betterThanInput ? 0.05 : -0.02) + decisionBonus);
+  const sceneConsistency = clamp01(qa.sceneConsistencyScore * 0.6 + qa.lightingMatchScore * 0.4);
+  const total = clamp01(
+    identity * 0.34 +
+      geometry * 0.21 +
+      shotCompliance * 0.18 +
+      visualQuality * 0.15 +
+      sceneConsistency * 0.12
+  );
+
+  return {
+    total,
+    subscores: {
+      identity,
+      geometry,
+      shotCompliance,
+      visualQuality,
+      sceneConsistency,
+    },
+  } satisfies QaCandidateScore;
 }
 
 function getExpectedQaParts(analysis?: PhotoAnalysis | null) {

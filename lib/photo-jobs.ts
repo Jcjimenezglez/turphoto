@@ -2,10 +2,12 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
+  generateAndRankEnhanceCandidates,
   getEnhanceJobStatus,
   getGenericEnhanceError,
   submitEnhanceJob,
   validateEnhancedPhoto,
+  type SubmittedEnhanceRouting,
 } from "@/lib/enhance-pipeline";
 import {
   getLearningFeedbackSummary,
@@ -14,6 +16,11 @@ import {
   type InputPhotoMeta,
 } from "@/lib/photo-analysis";
 import { buildRetryInstructions, getFinalQaBlockReason } from "@/lib/output-qa";
+import {
+  isRetryClassWorthAnotherAttempt,
+  type AdaptiveEnhanceModelId,
+  type RetryDriftClass,
+} from "@/lib/generation-routing";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
 import {
   buildSessionDisagreementLog,
@@ -91,6 +98,36 @@ function logPhotoJobEvent(event: string, details: Record<string, unknown>) {
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+type JobRuntimePolicy = {
+  adaptiveRouting?: SubmittedEnhanceRouting;
+  retryMode?: boolean;
+  retryClass?: RetryDriftClass | null;
+  retryInstructions?: string[];
+};
+
+function getJobRuntimePolicy(value: unknown): JobRuntimePolicy {
+  if (!isPlainObject(value)) return {};
+  const adaptiveRouting = isPlainObject(value.adaptiveRouting)
+    ? (value.adaptiveRouting as unknown as SubmittedEnhanceRouting)
+    : undefined;
+  const retryInstructions = Array.isArray(value.retryInstructions)
+    ? value.retryInstructions.filter((item): item is string => typeof item === "string")
+    : [];
+  return {
+    adaptiveRouting,
+    retryMode: value.retryMode === true,
+    retryClass: typeof value.retryClass === "string" ? (value.retryClass as RetryDriftClass) : null,
+    retryInstructions,
+  };
+}
+
+function mergeJobPolicy(existing: unknown, patch: Partial<Record<string, unknown>>) {
+  return {
+    ...(isPlainObject(existing) ? existing : {}),
+    ...patch,
+  };
 }
 
 async function getPhotoSet(photoSetId: string, userId: string) {
@@ -192,6 +229,9 @@ async function syncPhotoSetFromJobs(photoSetId: string, userId: string) {
       fal_request_id: job.request_id,
       fal_status: job.provider_status ?? existingEntry.fal_status ?? null,
       error: job.error,
+      adaptive_routing:
+        getJobRuntimePolicy(job.policy).adaptiveRouting ?? existingEntry.adaptive_routing ?? null,
+      retry_class: getJobRuntimePolicy(job.policy).retryClass ?? existingEntry.retry_class ?? null,
       status:
         job.status === "done"
           ? "done"
@@ -334,6 +374,7 @@ async function submitQueuedJob(job: PhotoJobRow) {
   }
 
   try {
+    const runtimePolicy = getJobRuntimePolicy(job.policy);
     const submitted = await submitEnhanceJob({
       imageUrl: job.original_url,
       background: job.background ?? undefined,
@@ -342,6 +383,8 @@ async function submitQueuedJob(job: PhotoJobRow) {
       canonicalAnalysis: job.canonical_analysis,
       sceneAnchor: job.scene_anchor,
       inputMeta: job.input_meta ?? undefined,
+      retryMode: runtimePolicy.retryMode ?? false,
+      retryInstructions: runtimePolicy.retryInstructions ?? [],
       userId: job.user_id,
     });
 
@@ -383,6 +426,7 @@ async function submitQueuedJob(job: PhotoJobRow) {
 
 async function advanceJob(job: PhotoJobRow) {
   const now = new Date().toISOString();
+  const runtimePolicy = getJobRuntimePolicy(job.policy);
   if (!job.request_id) {
     if (job.status === "submitting") {
       logPhotoJobEvent("advance_waiting_for_request_id", {
@@ -401,7 +445,7 @@ async function advanceJob(job: PhotoJobRow) {
     });
     await updatePhotoJob(job.id, {
       status: "failed",
-      error: "This edit was queued without a provider request ID.",
+      error: "We couldn't process this photo right now. Please try again.",
       updated_at: now,
       completed_at: now,
     });
@@ -412,6 +456,7 @@ async function advanceJob(job: PhotoJobRow) {
     const status = await getEnhanceJobStatus({
       requestId: job.request_id,
       userId: job.user_id,
+      model: runtimePolicy.adaptiveRouting?.model as AdaptiveEnhanceModelId | undefined,
     });
 
     if (status.status === "COMPLETED") {
@@ -433,7 +478,7 @@ async function advanceJob(job: PhotoJobRow) {
         });
         return;
       }
-      const validation = await validateEnhancedPhoto({
+      const primaryValidation = await validateEnhancedPhoto({
         originalUrl: job.original_url,
         enhancedUrl,
         analysis: job.analysis,
@@ -443,27 +488,127 @@ async function advanceJob(job: PhotoJobRow) {
         lighting: job.lighting ?? undefined,
         inputMeta: job.input_meta ?? undefined,
       });
+      const routedCandidateCount = runtimePolicy.adaptiveRouting?.candidateCount ?? 1;
+      const extraCandidates =
+        routedCandidateCount > 1
+          ? await generateAndRankEnhanceCandidates({
+              imageUrl: job.original_url,
+              analysis: job.analysis,
+              canonicalAnalysis: job.canonical_analysis,
+              sceneAnchor: job.scene_anchor,
+              background: job.background ?? undefined,
+              lighting: job.lighting ?? undefined,
+              inputMeta: job.input_meta ?? undefined,
+              retryMode: runtimePolicy.retryMode ?? false,
+              retryInstructions: runtimePolicy.retryInstructions ?? [],
+              model:
+                (runtimePolicy.adaptiveRouting?.model as AdaptiveEnhanceModelId | undefined) ??
+                "fal-ai/nano-banana-2/edit",
+              candidateCount: Math.max(0, routedCandidateCount - 1),
+            })
+          : [];
+      const rankedCandidates = [
+        {
+          url: enhancedUrl,
+          promptVariantId: "queued_primary",
+          validation: primaryValidation,
+        },
+        ...extraCandidates,
+      ].sort((a, b) => b.validation.ranking.total - a.validation.ranking.total);
+      const bestCandidate = rankedCandidates[0];
+      const bestValidation = bestCandidate.validation;
+      const canRetry =
+        !bestValidation.accepted &&
+        isRetryClassWorthAnotherAttempt(bestValidation.retryClass) &&
+        (job.attempt_count ?? 0) < (runtimePolicy.adaptiveRouting?.retryBudget ?? 1);
+
+      if (canRetry) {
+        await updatePhotoJob(job.id, {
+          provider_status: null,
+          status: "queued",
+          request_id: null,
+          enhanced_url: null,
+          qa: bestValidation.qa,
+          output_quality: {
+            ...bestValidation.outputQuality,
+            ranking: bestValidation.ranking,
+            candidateDiagnostics: rankedCandidates.map((candidate) => ({
+              promptVariantId: candidate.promptVariantId,
+              accepted: candidate.validation.accepted,
+              retryClass: candidate.validation.retryClass,
+              rankScore: candidate.validation.ranking.total,
+              subscores: candidate.validation.ranking.subscores,
+              betterThanInput: candidate.validation.betterThanInput,
+            })),
+          },
+          better_than_input: bestValidation.betterThanInput,
+          error: null,
+          started_at: null,
+          completed_at: null,
+          updated_at: now,
+          policy: mergeJobPolicy(job.policy, {
+            retryMode: true,
+            retryClass: bestValidation.retryClass,
+            retryInstructions: bestValidation.retryInstructions,
+            lastCandidateDiagnostics: rankedCandidates.map((candidate) => ({
+              promptVariantId: candidate.promptVariantId,
+              accepted: candidate.validation.accepted,
+              retryClass: candidate.validation.retryClass,
+              rankScore: candidate.validation.ranking.total,
+            })),
+          }),
+        });
+        logPhotoJobEvent("advance_requeued_after_qa", {
+          jobId: job.id,
+          photoSetId: job.photo_set_id,
+          userId: job.user_id,
+          photoIndex: job.photo_index,
+          requestId: job.request_id,
+          retryClass: bestValidation.retryClass,
+          rankScore: bestValidation.ranking.total,
+        });
+        return;
+      }
 
       await updatePhotoJob(job.id, {
         provider_status: "COMPLETED",
-        status: "done",
-        enhanced_url: enhancedUrl,
-        qa: validation.qa,
-        output_quality: validation.outputQuality,
-        better_than_input: validation.betterThanInput,
-        error: null,
+        status: bestValidation.accepted ? "done" : "failed",
+        enhanced_url: bestCandidate.url,
+        qa: bestValidation.qa,
+        output_quality: {
+          ...bestValidation.outputQuality,
+          ranking: bestValidation.ranking,
+          candidateDiagnostics: rankedCandidates.map((candidate) => ({
+            promptVariantId: candidate.promptVariantId,
+            accepted: candidate.validation.accepted,
+            retryClass: candidate.validation.retryClass,
+            rankScore: candidate.validation.ranking.total,
+            subscores: candidate.validation.ranking.subscores,
+            betterThanInput: candidate.validation.betterThanInput,
+          })),
+        },
+        better_than_input: bestValidation.betterThanInput,
+        error: bestValidation.accepted ? null : bestValidation.error,
         completed_at: now,
         updated_at: now,
+        policy: mergeJobPolicy(job.policy, {
+          retryMode: false,
+          retryClass: bestValidation.retryClass,
+          retryInstructions: bestValidation.retryInstructions,
+        }),
       });
-      logPhotoJobEvent(validation.accepted ? "advance_done" : "advance_done_with_qa_warning", {
+      logPhotoJobEvent(bestValidation.accepted ? "advance_done" : "advance_done_with_qa_warning", {
         jobId: job.id,
         photoSetId: job.photo_set_id,
         userId: job.user_id,
         photoIndex: job.photo_index,
         requestId: job.request_id,
-        betterThanInput: validation.betterThanInput,
-        error: validation.accepted ? null : validation.error,
-        feedbackCodes: validation.feedbackSummary.topCodes,
+        betterThanInput: bestValidation.betterThanInput,
+        error: bestValidation.accepted ? null : bestValidation.error,
+        feedbackCodes: bestValidation.feedbackSummary.topCodes,
+        retryClass: bestValidation.retryClass,
+        rankScore: bestValidation.ranking.total,
+        selectedPromptVariant: bestCandidate.promptVariantId,
       });
       return;
     }
