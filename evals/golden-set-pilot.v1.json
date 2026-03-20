@@ -1,0 +1,3823 @@
+{
+  "datasetName": "turphoto-golden-set-pilot",
+  "version": "2026-03-20",
+  "taxonomyVersion": "2026-03-20",
+  "labelSource": "silver_seeded_from_prod",
+  "createdAt": "2026-03-20T17:37:36.994Z",
+  "notes": [
+    "Bootstrapped from production candidate mining.",
+    "All labels are silver and should be upgraded to gold through human review over time."
+  ],
+  "coverageTargets": {
+    "front_3_4": 4,
+    "front": 2,
+    "driver_side": 2,
+    "passenger_side": 2,
+    "rear_3_4": 2,
+    "rear": 1,
+    "dashboard_closeup": 2,
+    "dashboard_mid_backseat": 2,
+    "front_seats": 1,
+    "back_seats_from_front_side": 1,
+    "trunk": 1
+  },
+  "cases": [
+    {
+      "id": "pilot-001-front_3_4-tesla",
+      "make": "Tesla",
+      "difficulty": "hard",
+      "shotType": "front_3_4",
+      "requestedBackground": "southwest_coconut_grove_matheson_hammock_park_marina",
+      "requestedLighting": "sunset",
+      "expectedAnalysis": {
+        "photoType": "exterior",
+        "viewAngle": "front_three_quarter",
+        "shotType": "front_3_4",
+        "facingDirection": "right",
+        "vehiclePose": "front_three_quarter",
+        "cameraProfile": "low_angle",
+        "cropState": "partial_cutoff"
+      },
+      "expectedPreservation": {
+        "mustKeepShotFamily": true,
+        "mustKeepOrientation": true,
+        "mustKeepCrop": true,
+        "mustKeepBadges": true,
+        "mustKeepWheels": true,
+        "mustKeepColorFamily": true,
+        "mustKeepInteriorLayout": false,
+        "mustKeepPanelStates": true
+      },
+      "review": {
+        "status": "seeded",
+        "label": "fail",
+        "confidence": "silver",
+        "primaryFailureTag": "interior_layout_drift",
+        "secondaryFailureTag": "scene_anchor_drift",
+        "rationale": [
+          "qa decision: retry",
+          "primary tag: interior_layout_drift",
+          "secondary tag: scene_anchor_drift",
+          "feedback codes: needs_user_confirmation, year_range_only, top_hypothesis_conflict, weak_front_identity_cues"
+        ]
+      },
+      "observedRun": {
+        "source": {
+          "photoJobId": "03697990-30fb-4abf-9d98-f7e53364e316",
+          "photoSetId": "8254a20a-a7f4-420c-a6cb-8dc681b34171",
+          "photoIndex": 3,
+          "originalUrl": "https://oricviklgvoknckuovtf.supabase.co/storage/v1/object/public/photos/acbd50ec-0fa1-4a38-9f73-4963bc0d390a/2026-03-18/8df37e94-c0ca-4b42-9b8a-0853db1a2314-gM7BVi9GShO-FF_Is9VgBg.avif.avif",
+          "enhancedUrl": "https://v3b.fal.media/files/b/0a929df6/VoYN6t-yqTfUqZdJYIq2h_ERD4w0Nf.png",
+          "createdAt": "2026-03-18T04:31:09.419429+00:00"
+        },
+        "analysis": {
+          "make": "Tesla",
+          "model": "model_y",
+          "yearGuess": null,
+          "photoType": "exterior",
+          "viewAngle": "front_three_quarter",
+          "shotType": "front_3_4",
+          "facingDirection": "right",
+          "vehiclePose": "front_three_quarter",
+          "cameraProfile": "low_angle",
+          "cropState": "partial_cutoff",
+          "materialProfile": "Gloss paint, plastic fender trim",
+          "wheelSpec": "Dark gray multi-spoke wheels",
+          "accessorySummary": "Side repeater camera",
+          "carLabel": "Tesla Model Y Red",
+          "identityConfidence": 0.9702,
+          "issues": [],
+          "riskFlags": [],
+          "customFeatures": [],
+          "resolvedIdentity": {
+            "why": [
+              "frontHeadlightShape: wide_soft",
+              "frontFasciaContour: pre_refresh_sculpted",
+              "bodySurfacingProfile: pre_refresh",
+              "wide_soft front headlight shape",
+              "pre_refresh_sculpted front fascia contour",
+              "side repeater camera design"
+            ],
+            "brand": "Tesla",
+            "exactYear": null,
+            "yearRange": [
+              2020,
+              2024
+            ],
+            "modelFamily": "Model Y",
+            "generationCode": "pre_refresh",
+            "resolutionMode": "year_range",
+            "trimCandidates": [],
+            "identityConfidence": 0.99,
+            "exactYearConfidence": 0,
+            "needsUserConfirmation": true
+          }
+        },
+        "qa": {
+          "decision": "retry",
+          "reason": "The lighting is too cool and does not match the requested 'sunset' lighting. The body color also appears slightly desaturated compared to the original. Vehicle-first QA override: this image drifted in location identity or warmth/coolness from the established session scene.",
+          "sameVehicleScore": 0.9,
+          "sameModelScore": 1,
+          "sameColorScore": 0.9,
+          "sameCustomizationScore": 1,
+          "backgroundMatchScore": 0.8,
+          "lightingMatchScore": 0.2,
+          "sceneConsistencyScore": 1,
+          "artifactFlags": [
+            "lighting_temperature_drift",
+            "cooler_than_anchor"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [
+            "doorPanels_mismatch"
+          ],
+          "customizationDiffs": [],
+          "partScores": {
+            "seats": null,
+            "tires": 1,
+            "wheels": 1,
+            "dashboard": null,
+            "rearCabin": null,
+            "doorPanels": 0.9,
+            "generation": 1,
+            "mirrorCaps": 1,
+            "windowTrim": null,
+            "frontFascia": null,
+            "bodySurfacing": 0.9,
+            "frontHeadlights": null
+          }
+        },
+        "outputQuality": {
+          "score": 83,
+          "label": "Needs work",
+          "reasons": [
+            "The output drifts from the uploaded car more than desired.",
+            "The requested background does not look close enough to the selected scene.",
+            "This result drifted away from the expected warm Sunset lighting.",
+            "The requested lighting was not matched strongly enough.",
+            "Artifacts or masking issues are still visible in the result."
+          ],
+          "backgroundRequestMet": false,
+          "lightingRequestMet": false,
+          "ranking": null,
+          "candidateDiagnostics": []
+        },
+        "feedbackSummary": {
+          "priority": "critical",
+          "topCodes": [
+            "needs_user_confirmation",
+            "year_range_only",
+            "top_hypothesis_conflict",
+            "weak_front_identity_cues",
+            "doorPanels_mismatch",
+            "lighting_temperature_drift",
+            "cooler_than_anchor"
+          ],
+          "qaSignals": [
+            {
+              "code": "doorPanels_mismatch",
+              "source": "qa",
+              "message": "QA hard block: doorPanels mismatch.",
+              "severity": "critical"
+            },
+            {
+              "code": "lighting_temperature_drift",
+              "source": "qa",
+              "message": "QA artifact flag: lighting temperature drift.",
+              "severity": "warning"
+            },
+            {
+              "code": "cooler_than_anchor",
+              "source": "qa",
+              "message": "QA artifact flag: cooler than anchor.",
+              "severity": "info"
+            }
+          ],
+          "needsReview": true,
+          "analysisSignals": [
+            {
+              "code": "needs_user_confirmation",
+              "source": "analysis",
+              "message": "Identity confidence is low enough that the user should confirm make, model, or year.",
+              "severity": "warning"
+            },
+            {
+              "code": "year_range_only",
+              "source": "analysis",
+              "message": "Exact year is uncertain; current identity is limited to 2020-2024.",
+              "severity": "info"
+            },
+            {
+              "code": "top_hypothesis_conflict",
+              "source": "analysis",
+              "message": "Top identity hypotheses are too close together to trust the exact match strongly.",
+              "severity": "warning"
+            },
+            {
+              "code": "weak_front_identity_cues",
+              "source": "analysis",
+              "message": "Front-end identity cues are weak in this photo, so year/generation confidence may be limited.",
+              "severity": "info"
+            }
+          ]
+        },
+        "retryClass": null,
+        "retryInstructions": [
+          "Preserve the exact door-panel generation, geometry, trim lines, handle-area shape, material breakup, and original colors.",
+          "Stay within the detected year range 2020-2024 and avoid cues from outside that generation window.",
+          "Fix the specific QA block reason: Final QA guard rejected the edit because a critical visible vehicle part no longer matches the uploaded car closely enough."
+        ],
+        "failureCorpusEntry": null
+      },
+      "notes": [
+        "silver seeded from production candidate candidate-03697990-30fb-4abf-9d98-f7e53364e316",
+        "selection priority 135",
+        "focus interior_layout_drift"
+      ]
+    },
+    {
+      "id": "pilot-002-front_3_4-volkswagen",
+      "make": "Volkswagen",
+      "difficulty": "hard",
+      "shotType": "front_3_4",
+      "requestedBackground": "coconut_grove_cocowalk",
+      "requestedLighting": "daytime",
+      "expectedAnalysis": {
+        "photoType": "exterior",
+        "viewAngle": "front_three_quarter",
+        "shotType": "front_3_4",
+        "facingDirection": "right",
+        "vehiclePose": "parked on asphalt with a slight turn to the right",
+        "cameraProfile": "eye-level, slightly low angle, natural lighting",
+        "cropState": "full_vehicle"
+      },
+      "expectedPreservation": {
+        "mustKeepShotFamily": true,
+        "mustKeepOrientation": true,
+        "mustKeepCrop": true,
+        "mustKeepBadges": true,
+        "mustKeepWheels": true,
+        "mustKeepColorFamily": true,
+        "mustKeepInteriorLayout": false,
+        "mustKeepPanelStates": true
+      },
+      "review": {
+        "status": "seeded",
+        "label": "fail",
+        "confidence": "silver",
+        "primaryFailureTag": "pose_drift",
+        "secondaryFailureTag": null,
+        "rationale": [
+          "qa decision: fail",
+          "primary tag: pose_drift"
+        ]
+      },
+      "observedRun": {
+        "source": {
+          "photoJobId": "0e40534f-cafb-46c1-a20f-0fafdbbb6e73",
+          "photoSetId": "e43a6aad-8eb0-43ed-ad32-4582b0a89658",
+          "photoIndex": 0,
+          "originalUrl": "https://v3b.fal.media/files/b/0a927576/Bsf_MmiU3Cj3ra6mM-NC0_5CNxjCQpnQane2f5xn6zh_PXL_20250810_171409294.jpg",
+          "enhancedUrl": "https://v3b.fal.media/files/b/0a927577/a5C12CYHovYR6OT7lpfX7_u0xkRrlh.png",
+          "createdAt": "2026-03-16T23:47:55.369355+00:00"
+        },
+        "analysis": {
+          "make": "Volkswagen",
+          "model": "id_buzz",
+          "yearGuess": 2023,
+          "photoType": "exterior",
+          "viewAngle": "front_three_quarter",
+          "shotType": "front_3_4",
+          "facingDirection": "right",
+          "vehiclePose": "parked on asphalt with a slight turn to the right",
+          "cameraProfile": "eye-level, slightly low angle, natural lighting",
+          "cropState": "full_vehicle",
+          "materialProfile": "glossy paint finish",
+          "wheelSpec": "multi-spoke black and silver alloy wheels with VW center caps",
+          "accessorySummary": "none",
+          "carLabel": "Volkswagen Id Buzz 2023 lime green and white two-tone",
+          "identityConfidence": 1,
+          "issues": [],
+          "riskFlags": [],
+          "customFeatures": [
+            {
+              "tag": "trim",
+              "label": "white front fascia",
+              "severity": "important",
+              "confidence": 1
+            },
+            {
+              "tag": "trim",
+              "label": "white lower grille",
+              "severity": "important",
+              "confidence": 1
+            },
+            {
+              "tag": "trim",
+              "label": "white upper body",
+              "severity": "important",
+              "confidence": 1
+            }
+          ],
+          "resolvedIdentity": null
+        },
+        "qa": {
+          "decision": "fail",
+          "reason": "The vehicle's pose and angle have drifted significantly, making the car appear longer and less upright. The reflections on the body panels and windows have been almost entirely removed, flattening the appearance of the glossy finish. The lime green color also appears slightly warmer and less vibrant than in the original. Vehicle-first QA override: the edited output changed the vehicle geometry, proportions, stance, or camera angle.",
+          "sameVehicleScore": 0.9,
+          "sameModelScore": 1,
+          "sameColorScore": 0.9,
+          "sameCustomizationScore": 0.9,
+          "backgroundMatchScore": 1,
+          "lightingMatchScore": 1,
+          "sceneConsistencyScore": 1,
+          "artifactFlags": [
+            "pose_drift",
+            "angle_drift",
+            "geometry_deformation",
+            "reflection_removed",
+            "reflection_reduced_too_much",
+            "body_tone_warmed"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [],
+          "customizationDiffs": [],
+          "partScores": {}
+        },
+        "outputQuality": {
+          "score": 71,
+          "label": "Needs work",
+          "reasons": [
+            "The output drifts from the uploaded car more than desired.",
+            "The requested background change was meaningfully achieved.",
+            "The requested lighting direction is largely respected.",
+            "Artifacts or masking issues are still visible in the result."
+          ],
+          "backgroundRequestMet": true,
+          "lightingRequestMet": true,
+          "ranking": null,
+          "candidateDiagnostics": []
+        },
+        "feedbackSummary": null,
+        "retryClass": null,
+        "retryInstructions": [],
+        "failureCorpusEntry": null
+      },
+      "notes": [
+        "silver seeded from production candidate candidate-0e40534f-cafb-46c1-a20f-0fafdbbb6e73",
+        "selection priority 135",
+        "focus pose_drift"
+      ]
+    },
+    {
+      "id": "pilot-003-front_3_4-tesla",
+      "make": "Tesla",
+      "difficulty": "medium",
+      "shotType": "front_3_4",
+      "requestedBackground": "arts_entertainment_district",
+      "requestedLighting": "daytime",
+      "expectedAnalysis": {
+        "photoType": "exterior",
+        "viewAngle": "front_three_quarter",
+        "shotType": "front_3_4",
+        "facingDirection": "straight",
+        "vehiclePose": "front_three_quarter",
+        "cameraProfile": "low_angle",
+        "cropState": "full_vehicle"
+      },
+      "expectedPreservation": {
+        "mustKeepShotFamily": true,
+        "mustKeepOrientation": true,
+        "mustKeepCrop": true,
+        "mustKeepBadges": true,
+        "mustKeepWheels": true,
+        "mustKeepColorFamily": true,
+        "mustKeepInteriorLayout": false,
+        "mustKeepPanelStates": true
+      },
+      "review": {
+        "status": "seeded",
+        "label": "pass",
+        "confidence": "silver",
+        "primaryFailureTag": null,
+        "secondaryFailureTag": null,
+        "rationale": [
+          "qa decision: pass_with_warning",
+          "feedback codes: needs_user_confirmation, year_range_only, top_hypothesis_conflict, qa_error"
+        ]
+      },
+      "observedRun": {
+        "source": {
+          "photoJobId": "011dda45-a661-4ca3-b584-393450cf323c",
+          "photoSetId": "99f36bc6-e34f-40ad-a936-b8e1c96a6585",
+          "photoIndex": 0,
+          "originalUrl": "https://oricviklgvoknckuovtf.supabase.co/storage/v1/object/public/photos/acbd50ec-0fa1-4a38-9f73-4963bc0d390a/2026-03-17/99b65d6b-10fc-4249-ae75-4f7073ad0587-WhatsApp-Image-2026-03-17-at-13.10.10.jpeg.jpeg",
+          "enhancedUrl": "https://v3b.fal.media/files/b/0a9291ee/uzCQSRZTHmR2sc1wJSZQF_2VJWhq2l.png",
+          "createdAt": "2026-03-17T20:02:23.404338+00:00"
+        },
+        "analysis": {
+          "make": "Tesla",
+          "model": "model_3",
+          "yearGuess": 2024,
+          "photoType": "exterior",
+          "viewAngle": "front_three_quarter",
+          "shotType": "front_3_4",
+          "facingDirection": "straight",
+          "vehiclePose": "front_three_quarter",
+          "cameraProfile": "low_angle",
+          "cropState": "full_vehicle",
+          "materialProfile": "gloss_paint",
+          "wheelSpec": null,
+          "accessorySummary": null,
+          "carLabel": "Tesla Model 3 2024 black",
+          "identityConfidence": 0.99,
+          "issues": [],
+          "riskFlags": [],
+          "customFeatures": [],
+          "resolvedIdentity": {
+            "why": [
+              "slim_sharp front headlights",
+              "highland_clean front fascia contour",
+              "visible Highland dashboard layout",
+              "visible Highland door panel generation",
+              "visible Highland console generation",
+              "slim_sharp_headlight_design"
+            ],
+            "brand": "Tesla",
+            "exactYear": null,
+            "yearRange": [
+              2024,
+              2025
+            ],
+            "modelFamily": "Model 3",
+            "generationCode": "Highland",
+            "resolutionMode": "year_range",
+            "trimCandidates": [],
+            "identityConfidence": 1,
+            "exactYearConfidence": 0,
+            "needsUserConfirmation": true
+          }
+        },
+        "qa": {
+          "decision": "pass_with_warning",
+          "reason": "QA unavailable after generation: Unexpected token '`', \"```json\n{\n\"... is not valid JSON",
+          "sameVehicleScore": 1,
+          "sameModelScore": 1,
+          "sameColorScore": 1,
+          "sameCustomizationScore": 1,
+          "backgroundMatchScore": 0.5,
+          "lightingMatchScore": 0.5,
+          "sceneConsistencyScore": 1,
+          "artifactFlags": [
+            "qa_error"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [],
+          "customizationDiffs": [
+            "QA unavailable"
+          ],
+          "partScores": {
+            "dashboard": null,
+            "generation": null,
+            "mirrorCaps": null,
+            "windowTrim": null,
+            "frontFascia": null,
+            "bodySurfacing": null,
+            "frontHeadlights": null
+          }
+        },
+        "outputQuality": {
+          "score": 89,
+          "label": "Excellent",
+          "reasons": [
+            "The car itself is preserved very faithfully.",
+            "The requested background does not look close enough to the selected scene.",
+            "The requested lighting was not matched strongly enough.",
+            "Artifacts or masking issues are still visible in the result."
+          ],
+          "backgroundRequestMet": false,
+          "lightingRequestMet": false,
+          "ranking": null,
+          "candidateDiagnostics": []
+        },
+        "feedbackSummary": {
+          "priority": "warning",
+          "topCodes": [
+            "needs_user_confirmation",
+            "year_range_only",
+            "top_hypothesis_conflict",
+            "qa_error"
+          ],
+          "qaSignals": [
+            {
+              "code": "qa_error",
+              "source": "qa",
+              "message": "QA artifact flag: qa error.",
+              "severity": "info"
+            }
+          ],
+          "needsReview": true,
+          "analysisSignals": [
+            {
+              "code": "needs_user_confirmation",
+              "source": "analysis",
+              "message": "Identity confidence is low enough that the user should confirm make, model, or year.",
+              "severity": "warning"
+            },
+            {
+              "code": "year_range_only",
+              "source": "analysis",
+              "message": "Exact year is uncertain; current identity is limited to 2024-2025.",
+              "severity": "info"
+            },
+            {
+              "code": "top_hypothesis_conflict",
+              "source": "analysis",
+              "message": "Top identity hypotheses are too close together to trust the exact match strongly.",
+              "severity": "warning"
+            }
+          ]
+        },
+        "retryClass": null,
+        "retryInstructions": [
+          "Stay within the detected year range 2024-2025 and avoid cues from outside that generation window.",
+          "Fix the specific QA block reason: Final QA guard rejected the edit because lighting consistency scored 0.50 and must be at least 0.82."
+        ],
+        "failureCorpusEntry": null
+      },
+      "notes": [
+        "silver seeded from production candidate candidate-011dda45-a661-4ca3-b584-393450cf323c",
+        "selection priority 60"
+      ]
+    },
+    {
+      "id": "pilot-004-front_3_4-tesla",
+      "make": "Tesla",
+      "difficulty": "medium",
+      "shotType": "front_3_4",
+      "requestedBackground": "southwest_coconut_grove_matheson_hammock_park_marina",
+      "requestedLighting": "dawn",
+      "expectedAnalysis": {
+        "photoType": "exterior",
+        "viewAngle": "front_three_quarter",
+        "shotType": "front_3_4",
+        "facingDirection": "right",
+        "vehiclePose": "front_three_quarter",
+        "cameraProfile": "low_angle",
+        "cropState": "full_vehicle"
+      },
+      "expectedPreservation": {
+        "mustKeepShotFamily": true,
+        "mustKeepOrientation": true,
+        "mustKeepCrop": true,
+        "mustKeepBadges": true,
+        "mustKeepWheels": true,
+        "mustKeepColorFamily": true,
+        "mustKeepInteriorLayout": false,
+        "mustKeepPanelStates": true
+      },
+      "review": {
+        "status": "seeded",
+        "label": "pass",
+        "confidence": "silver",
+        "primaryFailureTag": null,
+        "secondaryFailureTag": null,
+        "rationale": [
+          "qa decision: pass_with_warning",
+          "feedback codes: top_hypothesis_conflict, qa_error"
+        ]
+      },
+      "observedRun": {
+        "source": {
+          "photoJobId": "056128d8-e158-4ca6-b6ad-9fdadc680074",
+          "photoSetId": "454bf26f-659d-4f69-a061-394c1429355a",
+          "photoIndex": 0,
+          "originalUrl": "https://oricviklgvoknckuovtf.supabase.co/storage/v1/object/public/photos/acbd50ec-0fa1-4a38-9f73-4963bc0d390a/2026-03-18/606ba4d7-b9b8-4716-9fcf-988ac0e823e1-JDP_2026-Tesla-Model-Y-Long-Range-All-Wheel-Drive-Pearl-White-Front-Quarter-View.webp.webp",
+          "enhancedUrl": "https://v3b.fal.media/files/b/0a929b60/fcizq1mfc7Y-JmExWx4QP_uUz7xbkp.jpg",
+          "createdAt": "2026-03-18T02:45:18.736251+00:00"
+        },
+        "analysis": {
+          "make": "tesla",
+          "model": "model_y",
+          "yearGuess": 2026,
+          "photoType": "exterior",
+          "viewAngle": "front_three_quarter",
+          "shotType": "front_3_4",
+          "facingDirection": "right",
+          "vehiclePose": "front_three_quarter",
+          "cameraProfile": "low_angle",
+          "cropState": "full_vehicle",
+          "materialProfile": "Gloss",
+          "wheelSpec": "Black Aero Wheels",
+          "accessorySummary": null,
+          "carLabel": "tesla Model Y 2026 White",
+          "identityConfidence": 0.99,
+          "issues": [],
+          "riskFlags": [],
+          "customFeatures": [],
+          "resolvedIdentity": {
+            "why": [
+              "frontHeadlightShape:slim_sharp",
+              "frontFasciaContour:refresh_smooth_minimal",
+              "frontFasciaContour:refresh_smooth_minimal",
+              "modelHint:model_y",
+              "model_y_refresh_front_combo",
+              "model_y_refresh_sharp_headlights"
+            ],
+            "brand": "tesla",
+            "exactYear": 2026,
+            "yearRange": [
+              2025,
+              2026
+            ],
+            "modelFamily": "model_y",
+            "generationCode": "model_y_refresh",
+            "resolutionMode": "user_confirmed",
+            "trimCandidates": [],
+            "identityConfidence": 0.99,
+            "exactYearConfidence": 0,
+            "needsUserConfirmation": false
+          }
+        },
+        "qa": {
+          "decision": "pass_with_warning",
+          "reason": "QA unavailable after generation: Unexpected token '`', \"```json\n{\n\"... is not valid JSON",
+          "sameVehicleScore": 1,
+          "sameModelScore": 1,
+          "sameColorScore": 1,
+          "sameCustomizationScore": 1,
+          "backgroundMatchScore": 0.5,
+          "lightingMatchScore": 0.5,
+          "sceneConsistencyScore": 1,
+          "artifactFlags": [
+            "qa_error"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [],
+          "customizationDiffs": [
+            "QA unavailable"
+          ],
+          "partScores": {
+            "wheels": null,
+            "generation": null,
+            "mirrorCaps": null,
+            "windowTrim": null,
+            "frontFascia": null,
+            "bodySurfacing": null,
+            "frontHeadlights": null
+          }
+        },
+        "outputQuality": {
+          "score": 89,
+          "label": "Excellent",
+          "reasons": [
+            "The car itself is preserved very faithfully.",
+            "The requested background does not look close enough to the selected scene.",
+            "The requested lighting was not matched strongly enough.",
+            "Artifacts or masking issues are still visible in the result."
+          ],
+          "backgroundRequestMet": false,
+          "lightingRequestMet": false,
+          "ranking": null,
+          "candidateDiagnostics": []
+        },
+        "feedbackSummary": {
+          "priority": "warning",
+          "topCodes": [
+            "top_hypothesis_conflict",
+            "qa_error"
+          ],
+          "qaSignals": [
+            {
+              "code": "qa_error",
+              "source": "qa",
+              "message": "QA artifact flag: qa error.",
+              "severity": "info"
+            }
+          ],
+          "needsReview": true,
+          "analysisSignals": [
+            {
+              "code": "top_hypothesis_conflict",
+              "source": "analysis",
+              "message": "Top identity hypotheses are too close together to trust the exact match strongly.",
+              "severity": "warning"
+            }
+          ]
+        },
+        "retryClass": null,
+        "retryInstructions": [
+          "Fix the specific QA block reason: Final QA guard rejected the edit because lighting consistency scored 0.50 and must be at least 0.82."
+        ],
+        "failureCorpusEntry": null
+      },
+      "notes": [
+        "silver seeded from production candidate candidate-056128d8-e158-4ca6-b6ad-9fdadc680074",
+        "selection priority 60"
+      ]
+    },
+    {
+      "id": "pilot-005-front-tesla",
+      "make": "Tesla",
+      "difficulty": "hard",
+      "shotType": "front",
+      "requestedBackground": "none",
+      "requestedLighting": "keep_same",
+      "expectedAnalysis": {
+        "photoType": "exterior",
+        "viewAngle": "front",
+        "shotType": "front",
+        "facingDirection": "straight",
+        "vehiclePose": "front",
+        "cameraProfile": "eye_level",
+        "cropState": "full_vehicle"
+      },
+      "expectedPreservation": {
+        "mustKeepShotFamily": true,
+        "mustKeepOrientation": true,
+        "mustKeepCrop": true,
+        "mustKeepBadges": true,
+        "mustKeepWheels": true,
+        "mustKeepColorFamily": true,
+        "mustKeepInteriorLayout": false,
+        "mustKeepPanelStates": true
+      },
+      "review": {
+        "status": "seeded",
+        "label": "fail",
+        "confidence": "silver",
+        "primaryFailureTag": "crop_drift",
+        "secondaryFailureTag": "vehicle_identity_drift",
+        "rationale": [
+          "qa decision: retry",
+          "primary tag: crop_drift",
+          "secondary tag: vehicle_identity_drift",
+          "retry class: crop_drift",
+          "feedback codes: needs_user_confirmation, year_range_only, top_hypothesis_conflict, bodySurfacing_mismatch"
+        ]
+      },
+      "observedRun": {
+        "source": {
+          "photoJobId": "95bde1ea-1d1f-4f00-9f5c-2e601a3dfc65",
+          "photoSetId": "42bf2c87-1d2f-406c-8b2c-0ddb5923e4cd",
+          "photoIndex": 4,
+          "originalUrl": "https://oricviklgvoknckuovtf.supabase.co/storage/v1/object/public/photos/a498228d-f855-45d9-ab5a-0927a0865467/2026-03-20/da9338ea-b6e6-4e28-b3ce-910d455cc677-12.jpg.jpg",
+          "enhancedUrl": "https://v3b.fal.media/files/b/0a92df9f/MaD8otAkXRrJm9hdKvicw_2LLGjFzh.png",
+          "createdAt": "2026-03-20T03:10:32.367542+00:00"
+        },
+        "analysis": {
+          "make": "tesla",
+          "model": "model_3",
+          "yearGuess": 2024,
+          "photoType": "exterior",
+          "viewAngle": "front",
+          "shotType": "front",
+          "facingDirection": "straight",
+          "vehiclePose": "front",
+          "cameraProfile": "eye_level",
+          "cropState": "full_vehicle",
+          "materialProfile": "metallic",
+          "wheelSpec": "18-inch Photon wheels with aero covers",
+          "accessorySummary": "factory_tinted_windows",
+          "carLabel": "tesla Model 3 Premium 2024 Stealth Gray",
+          "identityConfidence": 0.99,
+          "issues": [],
+          "riskFlags": [
+            "color_sensitive",
+            "preserve_exact_shade",
+            "tesla_paint_locked",
+            "tesla_paint_code_pn01",
+            "tesla_gray_family",
+            "tesla_dark_gray_sensitive",
+            "tesla_dark_tone"
+          ],
+          "customFeatures": [],
+          "resolvedIdentity": {
+            "why": [
+              "glasshouseShape:model_3_sedan_like",
+              "bodySurfacingProfile:model_3_compact_sedan",
+              "modelHint:model_3",
+              "model_3_pre_highland_compact_sedan"
+            ],
+            "brand": "tesla",
+            "exactYear": null,
+            "yearRange": [
+              2018,
+              2023
+            ],
+            "lockedTrim": "model_3_premium",
+            "trimSource": "tesla_official_reference_lock",
+            "modelFamily": "model_3",
+            "trimEvidence": [
+              "The vehicle features the 18-inch Photon wheels with aero covers, which are standard on the Model 3 Highland base and premium trims.",
+              "The absence of red brake calipers distinguishes it from the Performance trim.",
+              "The front bumper and headlight design match the current Highland refresh, consistent with the provided reference images for the premium trim."
+            ],
+            "suggestedTrim": "model_3_premium",
+            "generationCode": "model_3_pre_highland",
+            "resolutionMode": "year_range",
+            "trimCandidates": [
+              "model_3_premium"
+            ],
+            "trimConfidence": 0.95,
+            "identityConfidence": 0.99,
+            "exactYearConfidence": 0,
+            "lockedTrimConfidence": 0.95,
+            "needsUserConfirmation": true,
+            "suggestedTrimConfidence": 0.95
+          }
+        },
+        "qa": {
+          "decision": "retry",
+          "reason": "The vehicle is largely preserved, but there's a slight shift in the body shade, making it appear a bit lighter than the original. The lighting is also slightly brighter than the original. Vehicle-first QA override: preserve the car more strictly before accepting this edit.",
+          "sameVehicleScore": 0.9,
+          "sameModelScore": 1,
+          "sameColorScore": 0.9,
+          "sameCustomizationScore": 1,
+          "backgroundMatchScore": 0.9,
+          "lightingMatchScore": 0.8,
+          "sceneConsistencyScore": 1,
+          "artifactFlags": [
+            "shade_shift"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [
+            "bodySurfacing_mismatch"
+          ],
+          "customizationDiffs": [],
+          "partScores": {
+            "seats": 1,
+            "tires": 1,
+            "badges": null,
+            "wheels": 1,
+            "dashboard": 1,
+            "rearCabin": null,
+            "doorPanels": null,
+            "generation": 1,
+            "glasshouse": 1,
+            "mirrorCaps": 1,
+            "windowTrim": 1,
+            "frontFascia": 1,
+            "bodySurfacing": 0.9,
+            "centerConsole": null,
+            "frontHeadlights": 1
+          }
+        },
+        "outputQuality": {
+          "score": 91,
+          "label": "Excellent",
+          "reasons": [
+            "The output drifts from the uploaded car more than desired.",
+            "The requested lighting was not matched strongly enough.",
+            "Artifacts or masking issues are still visible in the result."
+          ],
+          "backgroundRequestMet": true,
+          "lightingRequestMet": false,
+          "ranking": {
+            "total": 0.8894200000000001,
+            "subscores": {
+              "geometry": 0.76,
+              "identity": 0.928,
+              "visualQuality": 0.91,
+              "shotCompliance": 0.93,
+              "sceneConsistency": 0.92
+            }
+          },
+          "candidateDiagnostics": [
+            {
+              "accepted": false,
+              "rankScore": 0.8894200000000001,
+              "subscores": {
+                "geometry": 0.76,
+                "identity": 0.928,
+                "visualQuality": 0.91,
+                "shotCompliance": 0.93,
+                "sceneConsistency": 0.92
+              },
+              "retryClass": "crop_drift",
+              "betterThanInput": true,
+              "promptVariantId": "queued_primary"
+            }
+          ]
+        },
+        "feedbackSummary": {
+          "priority": "critical",
+          "topCodes": [
+            "needs_user_confirmation",
+            "year_range_only",
+            "top_hypothesis_conflict",
+            "bodySurfacing_mismatch",
+            "shade_shift"
+          ],
+          "qaSignals": [
+            {
+              "code": "bodySurfacing_mismatch",
+              "source": "qa",
+              "message": "QA hard block: bodySurfacing mismatch.",
+              "severity": "critical"
+            },
+            {
+              "code": "shade_shift",
+              "source": "qa",
+              "message": "QA artifact flag: shade shift.",
+              "severity": "info"
+            }
+          ],
+          "needsReview": true,
+          "analysisSignals": [
+            {
+              "code": "needs_user_confirmation",
+              "source": "analysis",
+              "message": "Identity confidence is low enough that the user should confirm make, model, or year.",
+              "severity": "warning"
+            },
+            {
+              "code": "year_range_only",
+              "source": "analysis",
+              "message": "Exact year is uncertain; current identity is limited to 2018-2023.",
+              "severity": "info"
+            },
+            {
+              "code": "top_hypothesis_conflict",
+              "source": "analysis",
+              "message": "Top identity hypotheses are too close together to trust the exact match strongly.",
+              "severity": "warning"
+            }
+          ]
+        },
+        "retryClass": "crop_drift",
+        "retryInstructions": [
+          "Lock framing and camera geometry. Keep the same crop, field of view, camera distance, and horizon; replace environment pixels only.",
+          "Preserve the exact body surfacing, panel curvature, stance, and crease geometry.",
+          "Match the uploaded body shade exactly. Do not shift the paint tone warmer, duller, muddier, or toward another shade.",
+          "Stay within the detected year range 2018-2023 and avoid cues from outside that generation window.",
+          "Fix the specific QA block reason: Final QA guard rejected the edit because a critical visible vehicle part no longer matches the uploaded car closely enough."
+        ],
+        "failureCorpusEntry": {
+          "outcome": "job_failed",
+          "shotId": "rear",
+          "background": "none",
+          "lighting": "keep_same",
+          "analysisSignals": [
+            "needs_user_confirmation",
+            "year_range_only",
+            "top_hypothesis_conflict"
+          ],
+          "qaSignals": [
+            "bodySurfacing_mismatch",
+            "shade_shift"
+          ],
+          "artifactFlags": [
+            "shade_shift"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [
+            "bodySurfacing_mismatch"
+          ],
+          "retryInstructions": [
+            "Lock framing and camera geometry. Keep the same crop, field of view, camera distance, and horizon; replace environment pixels only.",
+            "Preserve the exact body surfacing, panel curvature, stance, and crease geometry.",
+            "Match the uploaded body shade exactly. Do not shift the paint tone warmer, duller, muddier, or toward another shade.",
+            "Stay within the detected year range 2018-2023 and avoid cues from outside that generation window.",
+            "Fix the specific QA block reason: Final QA guard rejected the edit because a critical visible vehicle part no longer matches the uploaded car closely enough."
+          ],
+          "finalQaBlockReason": "Final QA guard rejected the edit because a critical visible vehicle part no longer matches the uploaded car closely enough."
+        }
+      },
+      "notes": [
+        "silver seeded from production candidate candidate-95bde1ea-1d1f-4f00-9f5c-2e601a3dfc65",
+        "selection priority 135",
+        "focus crop_drift"
+      ]
+    },
+    {
+      "id": "pilot-006-front-tesla",
+      "make": "Tesla",
+      "difficulty": "medium",
+      "shotType": "front",
+      "requestedBackground": "downtown_miami_bayfront_park",
+      "requestedLighting": "sunset",
+      "expectedAnalysis": {
+        "photoType": "exterior",
+        "viewAngle": "front",
+        "shotType": "front",
+        "facingDirection": "straight",
+        "vehiclePose": "front_facing",
+        "cameraProfile": null,
+        "cropState": "full_vehicle"
+      },
+      "expectedPreservation": {
+        "mustKeepShotFamily": true,
+        "mustKeepOrientation": true,
+        "mustKeepCrop": true,
+        "mustKeepBadges": true,
+        "mustKeepWheels": true,
+        "mustKeepColorFamily": true,
+        "mustKeepInteriorLayout": false,
+        "mustKeepPanelStates": true
+      },
+      "review": {
+        "status": "seeded",
+        "label": "pass",
+        "confidence": "silver",
+        "primaryFailureTag": null,
+        "secondaryFailureTag": null,
+        "rationale": [
+          "qa decision: pass_with_warning",
+          "feedback codes: needs_user_confirmation, year_range_only, qa_error"
+        ]
+      },
+      "observedRun": {
+        "source": {
+          "photoJobId": "3ab23631-9048-48fc-af0f-60a6e51e9ee7",
+          "photoSetId": "9ac03962-2914-4d5c-8f44-27ef49e45538",
+          "photoIndex": 0,
+          "originalUrl": "https://oricviklgvoknckuovtf.supabase.co/storage/v1/object/public/photos/acbd50ec-0fa1-4a38-9f73-4963bc0d390a/2026-03-18/16e4bf08-3685-4c3c-a1e0-e83a094629ce-WhatsApp-Image-2026-03-17-at-13.10.10-1-.jpeg.jpeg",
+          "enhancedUrl": "https://v3b.fal.media/files/b/0a92adda/sMCRhfUrMJOYV-71McPaP_ms1N6w0I.png",
+          "createdAt": "2026-03-18T15:53:43.491321+00:00"
+        },
+        "analysis": {
+          "make": "tesla",
+          "model": "model_y",
+          "yearGuess": null,
+          "photoType": "exterior",
+          "viewAngle": "front",
+          "shotType": "front",
+          "facingDirection": "straight",
+          "vehiclePose": "front_facing",
+          "cameraProfile": null,
+          "cropState": "full_vehicle",
+          "materialProfile": "painted",
+          "wheelSpec": null,
+          "accessorySummary": null,
+          "carLabel": "tesla Model Y dark_grey",
+          "identityConfidence": 0.9702,
+          "issues": [],
+          "riskFlags": [],
+          "customFeatures": [],
+          "resolvedIdentity": {
+            "why": [
+              "frontFasciaContour:pre_refresh_sculpted",
+              "legacyUpperLampPodsPresent:true",
+              "frontLampArchitecture:legacy_upper_headlamp_pods",
+              "model_y_pre_refresh_legacy_lamp_combo",
+              "model_y_pre_refresh_legacy_upper_pods",
+              "model_y_pre_refresh_legacy_architecture"
+            ],
+            "brand": "tesla",
+            "exactYear": null,
+            "yearRange": [
+              2020,
+              2024
+            ],
+            "modelFamily": "model_y",
+            "generationCode": "model_y_pre_refresh",
+            "resolutionMode": "year_range",
+            "trimCandidates": [],
+            "identityConfidence": 0.99,
+            "exactYearConfidence": 0,
+            "needsUserConfirmation": true
+          }
+        },
+        "qa": {
+          "decision": "pass_with_warning",
+          "reason": "QA unavailable after generation: Unexpected token '`', \"```json\n{\n\"... is not valid JSON",
+          "sameVehicleScore": 1,
+          "sameModelScore": 1,
+          "sameColorScore": 1,
+          "sameCustomizationScore": 1,
+          "backgroundMatchScore": 0.5,
+          "lightingMatchScore": 0.5,
+          "sceneConsistencyScore": 1,
+          "artifactFlags": [
+            "qa_error"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [],
+          "customizationDiffs": [
+            "QA unavailable"
+          ],
+          "partScores": {
+            "generation": null,
+            "mirrorCaps": null,
+            "frontFascia": null,
+            "frontHeadlights": null
+          }
+        },
+        "outputQuality": {
+          "score": 89,
+          "label": "Excellent",
+          "reasons": [
+            "The car itself is preserved very faithfully.",
+            "The requested background does not look close enough to the selected scene.",
+            "The requested lighting was not matched strongly enough.",
+            "Artifacts or masking issues are still visible in the result."
+          ],
+          "backgroundRequestMet": false,
+          "lightingRequestMet": false,
+          "ranking": null,
+          "candidateDiagnostics": []
+        },
+        "feedbackSummary": {
+          "priority": "warning",
+          "topCodes": [
+            "needs_user_confirmation",
+            "year_range_only",
+            "qa_error"
+          ],
+          "qaSignals": [
+            {
+              "code": "qa_error",
+              "source": "qa",
+              "message": "QA artifact flag: qa error.",
+              "severity": "info"
+            }
+          ],
+          "needsReview": true,
+          "analysisSignals": [
+            {
+              "code": "needs_user_confirmation",
+              "source": "analysis",
+              "message": "Identity confidence is low enough that the user should confirm make, model, or year.",
+              "severity": "warning"
+            },
+            {
+              "code": "year_range_only",
+              "source": "analysis",
+              "message": "Exact year is uncertain; current identity is limited to 2020-2024.",
+              "severity": "info"
+            }
+          ]
+        },
+        "retryClass": null,
+        "retryInstructions": [
+          "Stay within the detected year range 2020-2024 and avoid cues from outside that generation window.",
+          "Fix the specific QA block reason: Final QA guard rejected the edit because lighting consistency scored 0.50 and must be at least 0.82."
+        ],
+        "failureCorpusEntry": {
+          "outcome": "qa_failed",
+          "shotId": "front_3_4",
+          "background": "downtown_miami_bayfront_park",
+          "lighting": "sunset",
+          "analysisSignals": [
+            "needs_user_confirmation",
+            "year_range_only"
+          ],
+          "qaSignals": [
+            "qa_error"
+          ],
+          "artifactFlags": [
+            "qa_error"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [],
+          "retryInstructions": [
+            "Stay within the detected year range 2020-2024 and avoid cues from outside that generation window.",
+            "Fix the specific QA block reason: Final QA guard rejected the edit because lighting consistency scored 0.50 and must be at least 0.82."
+          ],
+          "finalQaBlockReason": "Final QA guard rejected the edit because lighting consistency scored 0.50 and must be at least 0.82."
+        }
+      },
+      "notes": [
+        "silver seeded from production candidate candidate-3ab23631-9048-48fc-af0f-60a6e51e9ee7",
+        "selection priority 60"
+      ]
+    },
+    {
+      "id": "pilot-007-driver_side-tesla",
+      "make": "Tesla",
+      "difficulty": "hard",
+      "shotType": "driver_side",
+      "requestedBackground": "southwest_coconut_grove_matheson_hammock_park_marina",
+      "requestedLighting": "sunset",
+      "expectedAnalysis": {
+        "photoType": "exterior",
+        "viewAngle": "side",
+        "shotType": "driver_side",
+        "facingDirection": "right",
+        "vehiclePose": "side_profile",
+        "cameraProfile": "low_angle",
+        "cropState": "full_vehicle"
+      },
+      "expectedPreservation": {
+        "mustKeepShotFamily": true,
+        "mustKeepOrientation": true,
+        "mustKeepCrop": true,
+        "mustKeepBadges": true,
+        "mustKeepWheels": true,
+        "mustKeepColorFamily": true,
+        "mustKeepInteriorLayout": false,
+        "mustKeepPanelStates": true
+      },
+      "review": {
+        "status": "seeded",
+        "label": "fail",
+        "confidence": "silver",
+        "primaryFailureTag": "vehicle_identity_drift",
+        "secondaryFailureTag": "scene_anchor_drift",
+        "rationale": [
+          "qa decision: retry",
+          "primary tag: vehicle_identity_drift",
+          "secondary tag: scene_anchor_drift",
+          "feedback codes: weak_front_identity_cues, bodySurfacing_mismatch, lighting_temperature_drift, cooler_than_anchor"
+        ]
+      },
+      "observedRun": {
+        "source": {
+          "photoJobId": "06d48a30-1560-43ee-83c5-1e69bcbbc31e",
+          "photoSetId": "dc7f4f63-c7d3-4072-b30b-0501fb731b18",
+          "photoIndex": 9,
+          "originalUrl": "https://oricviklgvoknckuovtf.supabase.co/storage/v1/object/public/photos/acbd50ec-0fa1-4a38-9f73-4963bc0d390a/2026-03-19/8a7fde33-80ad-4186-bc53-d10effb9300d-Driver-s-side.avif.avif",
+          "enhancedUrl": "https://v3b.fal.media/files/b/0a92bf71/MQLvDy49yFV_q949KILPl_qXOqMVB9.png",
+          "createdAt": "2026-03-19T04:11:00.22493+00:00"
+        },
+        "analysis": {
+          "make": "tesla",
+          "model": "model_y",
+          "yearGuess": 2026,
+          "photoType": "exterior",
+          "viewAngle": "side",
+          "shotType": "driver_side",
+          "facingDirection": "right",
+          "vehiclePose": "side_profile",
+          "cameraProfile": "low_angle",
+          "cropState": "full_vehicle",
+          "materialProfile": "painted",
+          "wheelSpec": "aero_wheel_covers",
+          "accessorySummary": "tinted_windows",
+          "carLabel": "tesla Model Y 2026 Stealth Gray",
+          "identityConfidence": 1,
+          "issues": [],
+          "riskFlags": [
+            "color_sensitive",
+            "preserve_exact_shade",
+            "tesla_paint_locked",
+            "tesla_paint_code_pn01",
+            "tesla_gray_family",
+            "tesla_dark_gray_sensitive",
+            "tesla_dark_tone"
+          ],
+          "customFeatures": [],
+          "resolvedIdentity": {
+            "why": [
+              "manual_identity_confirmation",
+              "manual_generation:model_y_refresh",
+              "manual_year:2026"
+            ],
+            "brand": "tesla",
+            "exactYear": 2026,
+            "yearRange": [
+              2025,
+              2026
+            ],
+            "modelFamily": "model_y",
+            "generationCode": "model_y_refresh",
+            "resolutionMode": "user_confirmed",
+            "trimCandidates": [],
+            "identityConfidence": 1,
+            "exactYearConfidence": 1,
+            "needsUserConfirmation": false
+          }
+        },
+        "qa": {
+          "decision": "retry",
+          "reason": "The vehicle is well-preserved, but the requested sunset lighting was not achieved; the output appears cooler and more like daytime or early evening. Vehicle-first QA override: this image drifted in location identity or warmth/coolness from the established session scene.",
+          "sameVehicleScore": 0.9,
+          "sameModelScore": 1,
+          "sameColorScore": 0.9,
+          "sameCustomizationScore": 1,
+          "backgroundMatchScore": 0.9,
+          "lightingMatchScore": 0.4,
+          "sceneConsistencyScore": 1,
+          "artifactFlags": [
+            "lighting_temperature_drift",
+            "cooler_than_anchor"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [
+            "bodySurfacing_mismatch"
+          ],
+          "customizationDiffs": [],
+          "partScores": {
+            "tires": 1,
+            "wheels": 1,
+            "rearCabin": 1,
+            "doorPanels": 1,
+            "generation": 1,
+            "glasshouse": 1,
+            "mirrorCaps": 1,
+            "windowTrim": 1,
+            "frontFascia": 1,
+            "bodySurfacing": 0.9,
+            "frontHeadlights": 1
+          }
+        },
+        "outputQuality": {
+          "score": 85,
+          "label": "Needs work",
+          "reasons": [
+            "The output drifts from the uploaded car more than desired.",
+            "The requested background change was meaningfully achieved.",
+            "This result drifted away from the expected warm Sunset lighting.",
+            "The requested lighting was not matched strongly enough.",
+            "Artifacts or masking issues are still visible in the result."
+          ],
+          "backgroundRequestMet": true,
+          "lightingRequestMet": false,
+          "ranking": null,
+          "candidateDiagnostics": []
+        },
+        "feedbackSummary": {
+          "priority": "critical",
+          "topCodes": [
+            "weak_front_identity_cues",
+            "bodySurfacing_mismatch",
+            "lighting_temperature_drift",
+            "cooler_than_anchor"
+          ],
+          "qaSignals": [
+            {
+              "code": "bodySurfacing_mismatch",
+              "source": "qa",
+              "message": "QA hard block: bodySurfacing mismatch.",
+              "severity": "critical"
+            },
+            {
+              "code": "lighting_temperature_drift",
+              "source": "qa",
+              "message": "QA artifact flag: lighting temperature drift.",
+              "severity": "warning"
+            },
+            {
+              "code": "cooler_than_anchor",
+              "source": "qa",
+              "message": "QA artifact flag: cooler than anchor.",
+              "severity": "info"
+            }
+          ],
+          "needsReview": true,
+          "analysisSignals": [
+            {
+              "code": "weak_front_identity_cues",
+              "source": "analysis",
+              "message": "Front-end identity cues are weak in this photo, so year/generation confidence may be limited.",
+              "severity": "info"
+            }
+          ]
+        },
+        "retryClass": null,
+        "retryInstructions": [
+          "Preserve the exact body surfacing, panel curvature, stance, and crease geometry.",
+          "Fix the specific QA block reason: Final QA guard rejected the edit because a critical visible vehicle part no longer matches the uploaded car closely enough."
+        ],
+        "failureCorpusEntry": {
+          "outcome": "qa_failed",
+          "shotId": "dashboardcloseup",
+          "background": "southwest_coconut_grove_matheson_hammock_park_marina",
+          "lighting": "sunset",
+          "analysisSignals": [
+            "weak_front_identity_cues"
+          ],
+          "qaSignals": [
+            "bodySurfacing_mismatch",
+            "lighting_temperature_drift",
+            "cooler_than_anchor"
+          ],
+          "artifactFlags": [
+            "lighting_temperature_drift",
+            "cooler_than_anchor"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [
+            "bodySurfacing_mismatch"
+          ],
+          "retryInstructions": [
+            "Preserve the exact body surfacing, panel curvature, stance, and crease geometry.",
+            "Fix the specific QA block reason: Final QA guard rejected the edit because a critical visible vehicle part no longer matches the uploaded car closely enough."
+          ],
+          "finalQaBlockReason": "Final QA guard rejected the edit because a critical visible vehicle part no longer matches the uploaded car closely enough."
+        }
+      },
+      "notes": [
+        "silver seeded from production candidate candidate-06d48a30-1560-43ee-83c5-1e69bcbbc31e",
+        "selection priority 120",
+        "focus vehicle_identity_drift"
+      ]
+    },
+    {
+      "id": "pilot-008-driver_side-tesla",
+      "make": "Tesla",
+      "difficulty": "medium",
+      "shotType": "driver_side",
+      "requestedBackground": "none",
+      "requestedLighting": "daytime",
+      "expectedAnalysis": {
+        "photoType": "exterior",
+        "viewAngle": "side",
+        "shotType": "driver_side",
+        "facingDirection": "left",
+        "vehiclePose": "side profile, left-facing, medium shot",
+        "cameraProfile": "eye-level, side-on, clear visibility",
+        "cropState": "full_vehicle"
+      },
+      "expectedPreservation": {
+        "mustKeepShotFamily": true,
+        "mustKeepOrientation": true,
+        "mustKeepCrop": true,
+        "mustKeepBadges": true,
+        "mustKeepWheels": true,
+        "mustKeepColorFamily": true,
+        "mustKeepInteriorLayout": false,
+        "mustKeepPanelStates": true
+      },
+      "review": {
+        "status": "seeded",
+        "label": "fail",
+        "confidence": "silver",
+        "primaryFailureTag": "color_family_drift",
+        "secondaryFailureTag": "lighting_request_missed",
+        "rationale": [
+          "qa decision: retry",
+          "primary tag: color_family_drift",
+          "secondary tag: lighting_request_missed",
+          "retry class: lighting_mismatch",
+          "feedback codes: weak_front_identity_cues, yellow_cast_too_strong, neutral_surface_warmed"
+        ]
+      },
+      "observedRun": {
+        "source": {
+          "photoJobId": "87d3f7e4-aeaa-429e-91fb-9323d0b224dc",
+          "photoSetId": "5d15af95-3b9f-40a8-a92f-a36227566164",
+          "photoIndex": 0,
+          "originalUrl": "https://oricviklgvoknckuovtf.supabase.co/storage/v1/object/public/photos/acbd50ec-0fa1-4a38-9f73-4963bc0d390a/2026-03-20/c46ccd58-f33f-4a78-a56b-34cef296281b-SYUaoCUNSSKrOJO-73-CnA.avif.avif",
+          "enhancedUrl": "https://v3b.fal.media/files/b/0a92e1d8/Ysx0kVbRn-bW3Wn9QbEA3_uBA2pR10.png",
+          "createdAt": "2026-03-20T04:52:06.456481+00:00"
+        },
+        "analysis": {
+          "make": "Tesla",
+          "model": "model_3",
+          "yearGuess": 2024,
+          "photoType": "exterior",
+          "viewAngle": "side",
+          "shotType": "driver_side",
+          "facingDirection": "left",
+          "vehiclePose": "side profile, left-facing, medium shot",
+          "cameraProfile": "eye-level, side-on, clear visibility",
+          "cropState": "full_vehicle",
+          "materialProfile": "metallic",
+          "wheelSpec": "19-inch Nova wheels",
+          "accessorySummary": "blacked-out trim, aero wheel covers",
+          "carLabel": "Tesla Model 3 Base 2024 Stealth Gray",
+          "identityConfidence": 1,
+          "issues": [],
+          "riskFlags": [
+            "color_sensitive",
+            "preserve_exact_shade",
+            "tesla_paint_locked",
+            "tesla_paint_code_pn01",
+            "tesla_gray_family",
+            "tesla_dark_gray_sensitive",
+            "tesla_dark_tone"
+          ],
+          "customFeatures": [],
+          "resolvedIdentity": {
+            "why": [
+              "manual_identity_confirmation",
+              "manual_generation:model_3_highland",
+              "manual_year:2024"
+            ],
+            "brand": "Tesla",
+            "exactYear": 2024,
+            "yearRange": [
+              2024,
+              2026
+            ],
+            "lockedTrim": "model_3_base",
+            "trimSource": "tesla_official_reference_lock",
+            "modelFamily": "model_3",
+            "trimEvidence": [
+              "The wheel design matches the Photon wheel covers found on the base model.",
+              "Absence of red brake calipers indicates it is not the Performance trim.",
+              "The side profile and lack of specific performance-trim aero spoilers align with the base model configuration."
+            ],
+            "suggestedTrim": "model_3_base",
+            "generationCode": "model_3_highland",
+            "resolutionMode": "user_confirmed",
+            "trimCandidates": [
+              "model_3_base"
+            ],
+            "trimConfidence": 0.95,
+            "identityConfidence": 1,
+            "exactYearConfidence": 1,
+            "lockedTrimConfidence": 0.95,
+            "needsUserConfirmation": false,
+            "suggestedTrimConfidence": 0.95
+          }
+        },
+        "qa": {
+          "decision": "retry",
+          "reason": "The vehicle itself is well-preserved, but the overall white balance of the image has shifted, making the neutral background and the car's paint appear warmer/yellower than in the original. This is a minor lighting drift. Vehicle-first QA override: preserve the car more strictly before accepting this edit.",
+          "sameVehicleScore": 0.9,
+          "sameModelScore": 1,
+          "sameColorScore": 0.9,
+          "sameCustomizationScore": 1,
+          "backgroundMatchScore": 0.8,
+          "lightingMatchScore": 0.8,
+          "sceneConsistencyScore": 1,
+          "artifactFlags": [
+            "yellow_cast_too_strong",
+            "neutral_surface_warmed"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [],
+          "customizationDiffs": [],
+          "partScores": {
+            "tires": 1,
+            "wheels": 1,
+            "rearCabin": 1,
+            "doorPanels": 1,
+            "generation": 1,
+            "glasshouse": 1,
+            "mirrorCaps": 1,
+            "windowTrim": 1,
+            "frontFascia": 1,
+            "bodySurfacing": 1,
+            "frontHeadlights": 1
+          }
+        },
+        "outputQuality": {
+          "score": 86,
+          "label": "Excellent",
+          "reasons": [
+            "The output drifts from the uploaded car more than desired.",
+            "The result looks too warm or yellow compared with a realistic Turo photo.",
+            "The requested lighting was not matched strongly enough.",
+            "Artifacts or masking issues are still visible in the result."
+          ],
+          "backgroundRequestMet": true,
+          "lightingRequestMet": false,
+          "ranking": {
+            "total": 0.9135200000000001,
+            "subscores": {
+              "geometry": 0.96,
+              "identity": 0.908,
+              "visualQuality": 0.86,
+              "shotCompliance": 0.9100000000000001,
+              "sceneConsistency": 0.92
+            }
+          },
+          "candidateDiagnostics": [
+            {
+              "accepted": false,
+              "rankScore": 0.9135200000000001,
+              "subscores": {
+                "geometry": 0.96,
+                "identity": 0.908,
+                "visualQuality": 0.86,
+                "shotCompliance": 0.9100000000000001,
+                "sceneConsistency": 0.92
+              },
+              "retryClass": "lighting_mismatch",
+              "betterThanInput": true,
+              "promptVariantId": "queued_primary"
+            }
+          ]
+        },
+        "feedbackSummary": {
+          "priority": "info",
+          "topCodes": [
+            "weak_front_identity_cues",
+            "yellow_cast_too_strong",
+            "neutral_surface_warmed"
+          ],
+          "qaSignals": [
+            {
+              "code": "yellow_cast_too_strong",
+              "source": "qa",
+              "message": "QA artifact flag: yellow cast too strong.",
+              "severity": "info"
+            },
+            {
+              "code": "neutral_surface_warmed",
+              "source": "qa",
+              "message": "QA artifact flag: neutral surface warmed.",
+              "severity": "info"
+            }
+          ],
+          "needsReview": false,
+          "analysisSignals": [
+            {
+              "code": "weak_front_identity_cues",
+              "source": "analysis",
+              "message": "Front-end identity cues are weak in this photo, so year/generation confidence may be limited.",
+              "severity": "info"
+            }
+          ]
+        },
+        "retryClass": "lighting_mismatch",
+        "retryInstructions": [
+          "Match the requested lighting more precisely, but do not warm/cool the vehicle finish into a different paint family or scene temperature.",
+          "Keep white balance realistic and neutral. Do not warm the entire image into a yellow/orange grade, and do not turn white, silver, grey, concrete, or trim surfaces creamy, amber, or golden.",
+          "Fix the specific QA block reason: Final QA guard rejected the edit because the vehicle finish, gloss or matte character, or environmental reflections changed too much from the upload."
+        ],
+        "failureCorpusEntry": {
+          "outcome": "job_failed",
+          "shotId": "front_3_4",
+          "background": "none",
+          "lighting": "daytime",
+          "analysisSignals": [
+            "weak_front_identity_cues"
+          ],
+          "qaSignals": [
+            "yellow_cast_too_strong",
+            "neutral_surface_warmed"
+          ],
+          "artifactFlags": [
+            "yellow_cast_too_strong",
+            "neutral_surface_warmed"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [],
+          "retryInstructions": [
+            "Match the requested lighting more precisely, but do not warm/cool the vehicle finish into a different paint family or scene temperature.",
+            "Keep white balance realistic and neutral. Do not warm the entire image into a yellow/orange grade, and do not turn white, silver, grey, concrete, or trim surfaces creamy, amber, or golden.",
+            "Fix the specific QA block reason: Final QA guard rejected the edit because the vehicle finish, gloss or matte character, or environmental reflections changed too much from the upload."
+          ],
+          "finalQaBlockReason": "Final QA guard rejected the edit because the vehicle finish, gloss or matte character, or environmental reflections changed too much from the upload."
+        }
+      },
+      "notes": [
+        "silver seeded from production candidate candidate-87d3f7e4-aeaa-429e-91fb-9323d0b224dc",
+        "selection priority 110",
+        "focus color_family_drift"
+      ]
+    },
+    {
+      "id": "pilot-009-passenger_side-volkswagen",
+      "make": "Volkswagen",
+      "difficulty": "medium",
+      "shotType": "passenger_side",
+      "requestedBackground": "macarthur",
+      "requestedLighting": "sunset",
+      "expectedAnalysis": {
+        "photoType": "exterior",
+        "viewAngle": "side",
+        "shotType": "passenger_side",
+        "facingDirection": "right",
+        "vehiclePose": "parked on grass, slightly angled",
+        "cameraProfile": "eye-level, natural light",
+        "cropState": "full_vehicle"
+      },
+      "expectedPreservation": {
+        "mustKeepShotFamily": true,
+        "mustKeepOrientation": true,
+        "mustKeepCrop": true,
+        "mustKeepBadges": true,
+        "mustKeepWheels": true,
+        "mustKeepColorFamily": true,
+        "mustKeepInteriorLayout": false,
+        "mustKeepPanelStates": true
+      },
+      "review": {
+        "status": "seeded",
+        "label": "fail",
+        "confidence": "silver",
+        "primaryFailureTag": "pose_drift",
+        "secondaryFailureTag": null,
+        "rationale": [
+          "qa decision: retry",
+          "primary tag: pose_drift"
+        ]
+      },
+      "observedRun": {
+        "source": {
+          "photoJobId": "e3000b8d-6eaa-4dd5-b52b-1d712d64df3b",
+          "photoSetId": "e46fe44d-2a67-47b7-a9ec-646a78f17a0d",
+          "photoIndex": 3,
+          "originalUrl": "https://v3b.fal.media/files/b/0a926d3f/89L3boIAyfwVf0LFzrsjH_V-NGysSzRsSgHC3z_lYszg.avif",
+          "enhancedUrl": "https://v3b.fal.media/files/b/0a926d5f/9vO2CC3sUiql64ea5Faps_mfwMFlcI.png",
+          "createdAt": "2026-03-16T17:57:36.335878+00:00"
+        },
+        "analysis": {
+          "make": "Volkswagen",
+          "model": "taos",
+          "yearGuess": 2022,
+          "photoType": "exterior",
+          "viewAngle": "side",
+          "shotType": "passenger_side",
+          "facingDirection": "right",
+          "vehiclePose": "parked on grass, slightly angled",
+          "cameraProfile": "eye-level, natural light",
+          "cropState": "full_vehicle",
+          "materialProfile": "glossy paint with some reflections",
+          "wheelSpec": "dark gray multi-spoke alloy wheels",
+          "accessorySummary": "roof rails",
+          "carLabel": "Volkswagen Taos 2022 Gray",
+          "identityConfidence": 0.98,
+          "issues": [],
+          "riskFlags": [],
+          "customFeatures": [
+            {
+              "tag": "unknown",
+              "label": "Florida license plate 'O'DRYWALK'",
+              "severity": "important",
+              "confidence": 0.95
+            },
+            {
+              "tag": "emblem",
+              "label": "Volkswagen logo on tailgate",
+              "severity": "important",
+              "confidence": 0.98
+            },
+            {
+              "tag": "emblem",
+              "label": "TAOS lettering on tailgate",
+              "severity": "important",
+              "confidence": 0.98
+            },
+            {
+              "tag": "unknown",
+              "label": "LED taillight bar",
+              "severity": "important",
+              "confidence": 0.95
+            }
+          ],
+          "resolvedIdentity": null
+        },
+        "qa": {
+          "decision": "retry",
+          "reason": "The vehicle's angle and pose have changed significantly, and some reflections have been reduced too much. The requested background and lighting are well-matched, but the car itself has drifted. Vehicle-first QA override: the edited output changed the original finish, gloss or matte character, or environmental reflections too much.",
+          "sameVehicleScore": 0.9,
+          "sameModelScore": 1,
+          "sameColorScore": 0.9,
+          "sameCustomizationScore": 0.9,
+          "backgroundMatchScore": 0.9,
+          "lightingMatchScore": 0.9,
+          "sceneConsistencyScore": 1,
+          "artifactFlags": [
+            "angle_drift",
+            "pose_drift",
+            "reflection_reduced_too_much"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [],
+          "customizationDiffs": [],
+          "partScores": {}
+        },
+        "outputQuality": {
+          "score": 82,
+          "label": "Needs work",
+          "reasons": [
+            "The output drifts from the uploaded car more than desired.",
+            "The requested background change was meaningfully achieved.",
+            "The requested lighting direction is largely respected.",
+            "Artifacts or masking issues are still visible in the result."
+          ],
+          "backgroundRequestMet": true,
+          "lightingRequestMet": true,
+          "ranking": null,
+          "candidateDiagnostics": []
+        },
+        "feedbackSummary": null,
+        "retryClass": null,
+        "retryInstructions": [],
+        "failureCorpusEntry": null
+      },
+      "notes": [
+        "silver seeded from production candidate candidate-e3000b8d-6eaa-4dd5-b52b-1d712d64df3b",
+        "selection priority 125",
+        "focus pose_drift"
+      ]
+    },
+    {
+      "id": "pilot-010-passenger_side-tesla",
+      "make": "Tesla",
+      "difficulty": "medium",
+      "shotType": "passenger_side",
+      "requestedBackground": "museum_park",
+      "requestedLighting": "sunset",
+      "expectedAnalysis": {
+        "photoType": "exterior",
+        "viewAngle": "side",
+        "shotType": "passenger_side",
+        "facingDirection": "right",
+        "vehiclePose": "Parked on a paved road next to a sandy beach with vegetation, facing right.",
+        "cameraProfile": "Eye-level, slightly zoomed in, capturing the full side profile of the car against a soft, bright sky and ocean background.",
+        "cropState": "full_vehicle"
+      },
+      "expectedPreservation": {
+        "mustKeepShotFamily": true,
+        "mustKeepOrientation": true,
+        "mustKeepCrop": true,
+        "mustKeepBadges": true,
+        "mustKeepWheels": true,
+        "mustKeepColorFamily": true,
+        "mustKeepInteriorLayout": false,
+        "mustKeepPanelStates": true
+      },
+      "review": {
+        "status": "seeded",
+        "label": "fail",
+        "confidence": "silver",
+        "primaryFailureTag": "vehicle_identity_drift",
+        "secondaryFailureTag": null,
+        "rationale": [
+          "qa decision: retry",
+          "primary tag: vehicle_identity_drift"
+        ]
+      },
+      "observedRun": {
+        "source": {
+          "photoJobId": "2ccfea65-ed6d-401f-982d-7a8c408c76d5",
+          "photoSetId": "be7a4020-18a5-47d1-acb0-863356692ce3",
+          "photoIndex": 0,
+          "originalUrl": "https://v3b.fal.media/files/b/0a926aa7/CXGd3MIBDm_QKzzsnmRp5_jjimenez_frontangle.jpeg",
+          "enhancedUrl": "https://v3b.fal.media/files/b/0a926aa9/hqRwhHSpQD8vPLzxvDS6c_adVLfQ5d.png",
+          "createdAt": "2026-03-16T16:06:57.520572+00:00"
+        },
+        "analysis": {
+          "make": "Tesla",
+          "model": "model_y",
+          "yearGuess": 2023,
+          "photoType": "exterior",
+          "viewAngle": "side",
+          "shotType": "passenger_side",
+          "facingDirection": "right",
+          "vehiclePose": "Parked on a paved road next to a sandy beach with vegetation, facing right.",
+          "cameraProfile": "Eye-level, slightly zoomed in, capturing the full side profile of the car against a soft, bright sky and ocean background.",
+          "cropState": "full_vehicle",
+          "materialProfile": "Glossy metallic paint with dark tinted windows and black trim",
+          "wheelSpec": "Black multi-spoke alloy wheels",
+          "accessorySummary": "None visible",
+          "carLabel": "Tesla Model Y 2023 Red",
+          "identityConfidence": 1,
+          "issues": [],
+          "riskFlags": [],
+          "customFeatures": [],
+          "resolvedIdentity": null
+        },
+        "qa": {
+          "decision": "retry",
+          "reason": "The vehicle is well-preserved with correct color, finish, and details. The background is a good match for 'museum_park' and the lighting is consistent with 'sunset'. Vehicle-first QA override: preserve the car more strictly before accepting this edit.",
+          "sameVehicleScore": 0.9,
+          "sameModelScore": 1,
+          "sameColorScore": 0.95,
+          "sameCustomizationScore": 1,
+          "backgroundMatchScore": 0.8,
+          "lightingMatchScore": 0.9,
+          "sceneConsistencyScore": 1,
+          "artifactFlags": [],
+          "partFailures": [],
+          "hardBlockReasons": [],
+          "customizationDiffs": [],
+          "partScores": {}
+        },
+        "outputQuality": {
+          "score": 96,
+          "label": "Excellent",
+          "reasons": [
+            "The output drifts from the uploaded car more than desired.",
+            "The requested background does not look close enough to the selected scene.",
+            "The requested lighting direction is largely respected."
+          ],
+          "backgroundRequestMet": false,
+          "lightingRequestMet": true,
+          "ranking": null,
+          "candidateDiagnostics": []
+        },
+        "feedbackSummary": null,
+        "retryClass": null,
+        "retryInstructions": [],
+        "failureCorpusEntry": null
+      },
+      "notes": [
+        "silver seeded from production candidate candidate-2ccfea65-ed6d-401f-982d-7a8c408c76d5",
+        "selection priority 110",
+        "focus vehicle_identity_drift"
+      ]
+    },
+    {
+      "id": "pilot-011-rear_3_4-tesla",
+      "make": "Tesla",
+      "difficulty": "medium",
+      "shotType": "rear_3_4",
+      "requestedBackground": "virginia_key",
+      "requestedLighting": "dawn",
+      "expectedAnalysis": {
+        "photoType": "exterior",
+        "viewAngle": "rear_three_quarter",
+        "shotType": "rear_3_4",
+        "facingDirection": "left",
+        "vehiclePose": "parked on wet asphalt, slightly angled towards the left",
+        "cameraProfile": "eye-level, slightly elevated, natural light",
+        "cropState": "full_vehicle"
+      },
+      "expectedPreservation": {
+        "mustKeepShotFamily": true,
+        "mustKeepOrientation": true,
+        "mustKeepCrop": true,
+        "mustKeepBadges": true,
+        "mustKeepWheels": true,
+        "mustKeepColorFamily": true,
+        "mustKeepInteriorLayout": false,
+        "mustKeepPanelStates": true
+      },
+      "review": {
+        "status": "seeded",
+        "label": "fail",
+        "confidence": "silver",
+        "primaryFailureTag": "pose_drift",
+        "secondaryFailureTag": null,
+        "rationale": [
+          "qa decision: retry",
+          "primary tag: pose_drift"
+        ]
+      },
+      "observedRun": {
+        "source": {
+          "photoJobId": "d5cee3e2-35b6-41a5-9c7c-184c4bbeac6d",
+          "photoSetId": "81f993e7-366e-43df-a351-d8c87e4d63de",
+          "photoIndex": 3,
+          "originalUrl": "https://oricviklgvoknckuovtf.supabase.co/storage/v1/object/public/photos/a498228d-f855-45d9-ab5a-0927a0865467/2026-03-17/72fef9b1-d28a-41b7-8997-50281c61f2f5-4.jpg.jpg",
+          "enhancedUrl": "https://v3b.fal.media/files/b/0a928ea0/_4qtUFRFB9uSsDfzVqYXw_hNlGDven.png",
+          "createdAt": "2026-03-17T17:34:29.11997+00:00"
+        },
+        "analysis": {
+          "make": "Tesla",
+          "model": "model_y",
+          "yearGuess": 2023,
+          "photoType": "exterior",
+          "viewAngle": "rear_three_quarter",
+          "shotType": "rear_3_4",
+          "facingDirection": "left",
+          "vehiclePose": "parked on wet asphalt, slightly angled towards the left",
+          "cameraProfile": "eye-level, slightly elevated, natural light",
+          "cropState": "full_vehicle",
+          "materialProfile": "glossy paint with some water droplets, black plastic trim, tinted windows",
+          "wheelSpec": "black aero wheels",
+          "accessorySummary": "black roof, black window trim, black door handles, black rear diffuser",
+          "carLabel": "Tesla Model Y 2023 pearl white",
+          "identityConfidence": 1,
+          "issues": [],
+          "riskFlags": [],
+          "customFeatures": [
+            {
+              "tag": "trim",
+              "label": "black roof",
+              "severity": "critical",
+              "confidence": 1
+            },
+            {
+              "tag": "trim",
+              "label": "black window trim",
+              "severity": "critical",
+              "confidence": 1
+            },
+            {
+              "tag": "trim",
+              "label": "black door handles",
+              "severity": "critical",
+              "confidence": 1
+            },
+            {
+              "tag": "trim",
+              "label": "black rear diffuser",
+              "severity": "critical",
+              "confidence": 1
+            },
+            {
+              "tag": "trim",
+              "label": "black wheel arch trim",
+              "severity": "critical",
+              "confidence": 1
+            },
+            {
+              "tag": "emblem",
+              "label": "TESLA lettering on rear",
+              "severity": "critical",
+              "confidence": 1
+            }
+          ],
+          "resolvedIdentity": null
+        },
+        "qa": {
+          "decision": "retry",
+          "reason": "The vehicle's pose and angle have drifted significantly, and some reflections were removed. The lighting is also a bit cooler than expected for dawn. Vehicle-first QA override: the edited output changed the original finish, gloss or matte character, or environmental reflections too much.",
+          "sameVehicleScore": 0.9,
+          "sameModelScore": 1,
+          "sameColorScore": 0.9,
+          "sameCustomizationScore": 0.9,
+          "backgroundMatchScore": 0.9,
+          "lightingMatchScore": 0.8,
+          "sceneConsistencyScore": 1,
+          "artifactFlags": [
+            "pose_drift",
+            "angle_drift",
+            "reflection_removed",
+            "reflection_reduced_too_much",
+            "lighting_temperature_drift"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [],
+          "customizationDiffs": [],
+          "partScores": {}
+        },
+        "outputQuality": {
+          "score": 73,
+          "label": "Needs work",
+          "reasons": [
+            "The output drifts from the uploaded car more than desired.",
+            "The requested background change was meaningfully achieved.",
+            "The requested lighting was not matched strongly enough.",
+            "Artifacts or masking issues are still visible in the result."
+          ],
+          "backgroundRequestMet": true,
+          "lightingRequestMet": false,
+          "ranking": null,
+          "candidateDiagnostics": []
+        },
+        "feedbackSummary": null,
+        "retryClass": null,
+        "retryInstructions": [],
+        "failureCorpusEntry": null
+      },
+      "notes": [
+        "silver seeded from production candidate candidate-d5cee3e2-35b6-41a5-9c7c-184c4bbeac6d",
+        "selection priority 125",
+        "focus pose_drift"
+      ]
+    },
+    {
+      "id": "pilot-012-rear_3_4-tesla",
+      "make": "Tesla",
+      "difficulty": "medium",
+      "shotType": "rear_3_4",
+      "requestedBackground": "southwest_coconut_grove_matheson_hammock_park_marina",
+      "requestedLighting": "sunset",
+      "expectedAnalysis": {
+        "photoType": "exterior",
+        "viewAngle": "rear_three_quarter",
+        "shotType": "rear_3_4",
+        "facingDirection": "right",
+        "vehiclePose": "rear_three_quarter",
+        "cameraProfile": "low_angle",
+        "cropState": "full_vehicle"
+      },
+      "expectedPreservation": {
+        "mustKeepShotFamily": true,
+        "mustKeepOrientation": true,
+        "mustKeepCrop": true,
+        "mustKeepBadges": true,
+        "mustKeepWheels": true,
+        "mustKeepColorFamily": true,
+        "mustKeepInteriorLayout": false,
+        "mustKeepPanelStates": true
+      },
+      "review": {
+        "status": "seeded",
+        "label": "pass",
+        "confidence": "silver",
+        "primaryFailureTag": null,
+        "secondaryFailureTag": null,
+        "rationale": [
+          "qa decision: pass_with_warning",
+          "feedback codes: needs_user_confirmation, year_range_only, top_hypothesis_conflict, weak_front_identity_cues"
+        ]
+      },
+      "observedRun": {
+        "source": {
+          "photoJobId": "5b89827c-247a-4860-a4bd-53de494f2c1d",
+          "photoSetId": "c239ef8d-e4ee-41e0-bf7d-ebcd3f190a14",
+          "photoIndex": 3,
+          "originalUrl": "https://oricviklgvoknckuovtf.supabase.co/storage/v1/object/public/photos/acbd50ec-0fa1-4a38-9f73-4963bc0d390a/2026-03-18/efd4c80f-7aa5-4ee4-ad94-fcfab9723cff-U1zKnW2LQ3uNBkaCu0VTkA.avif.avif",
+          "enhancedUrl": "https://v3b.fal.media/files/b/0a929ee0/8aLqtrKXyWH38f7rWJdoI_DFeX4DpK.png",
+          "createdAt": "2026-03-18T05:09:50.380905+00:00"
+        },
+        "analysis": {
+          "make": "Tesla",
+          "model": "model_y",
+          "yearGuess": null,
+          "photoType": "exterior",
+          "viewAngle": "rear_three_quarter",
+          "shotType": "rear_3_4",
+          "facingDirection": "right",
+          "vehiclePose": "rear_three_quarter",
+          "cameraProfile": "low_angle",
+          "cropState": "full_vehicle",
+          "materialProfile": "Gloss paint, black plastic trim",
+          "wheelSpec": null,
+          "accessorySummary": null,
+          "carLabel": "Tesla Model Y red",
+          "identityConfidence": 0.9,
+          "issues": [],
+          "riskFlags": [],
+          "customFeatures": [],
+          "resolvedIdentity": {
+            "why": [
+              "rearVentsOnly=true",
+              "rearScreenPresent=false",
+              "doorPanelGeneration=pre_refresh",
+              "taillightSignature=pre_refresh_standard",
+              "wide_soft front headlight shape",
+              "pre_refresh_sculpted front fascia contour"
+            ],
+            "brand": "Tesla",
+            "exactYear": null,
+            "yearRange": [
+              2020,
+              2024
+            ],
+            "modelFamily": "Model Y",
+            "generationCode": "pre_refresh",
+            "resolutionMode": "year_range",
+            "trimCandidates": [],
+            "identityConfidence": 0.9086799999999999,
+            "exactYearConfidence": 0,
+            "needsUserConfirmation": true
+          }
+        },
+        "qa": {
+          "decision": "pass_with_warning",
+          "reason": "QA unavailable after generation: Unexpected token '`', \"```json\n{\n\"... is not valid JSON",
+          "sameVehicleScore": 1,
+          "sameModelScore": 1,
+          "sameColorScore": 1,
+          "sameCustomizationScore": 1,
+          "backgroundMatchScore": 0.5,
+          "lightingMatchScore": 0.5,
+          "sceneConsistencyScore": 1,
+          "artifactFlags": [
+            "qa_error"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [],
+          "customizationDiffs": [
+            "QA unavailable"
+          ],
+          "partScores": {
+            "seats": null,
+            "generation": null,
+            "taillights": null,
+            "bodySurfacing": null
+          }
+        },
+        "outputQuality": {
+          "score": 89,
+          "label": "Excellent",
+          "reasons": [
+            "The car itself is preserved very faithfully.",
+            "The requested background does not look close enough to the selected scene.",
+            "The requested lighting was not matched strongly enough.",
+            "Artifacts or masking issues are still visible in the result."
+          ],
+          "backgroundRequestMet": false,
+          "lightingRequestMet": false,
+          "ranking": null,
+          "candidateDiagnostics": []
+        },
+        "feedbackSummary": {
+          "priority": "warning",
+          "topCodes": [
+            "needs_user_confirmation",
+            "year_range_only",
+            "top_hypothesis_conflict",
+            "weak_front_identity_cues",
+            "qa_error"
+          ],
+          "qaSignals": [
+            {
+              "code": "qa_error",
+              "source": "qa",
+              "message": "QA artifact flag: qa error.",
+              "severity": "info"
+            }
+          ],
+          "needsReview": true,
+          "analysisSignals": [
+            {
+              "code": "needs_user_confirmation",
+              "source": "analysis",
+              "message": "Identity confidence is low enough that the user should confirm make, model, or year.",
+              "severity": "warning"
+            },
+            {
+              "code": "year_range_only",
+              "source": "analysis",
+              "message": "Exact year is uncertain; current identity is limited to 2020-2024.",
+              "severity": "info"
+            },
+            {
+              "code": "top_hypothesis_conflict",
+              "source": "analysis",
+              "message": "Top identity hypotheses are too close together to trust the exact match strongly.",
+              "severity": "warning"
+            },
+            {
+              "code": "weak_front_identity_cues",
+              "source": "analysis",
+              "message": "Front-end identity cues are weak in this photo, so year/generation confidence may be limited.",
+              "severity": "info"
+            }
+          ]
+        },
+        "retryClass": null,
+        "retryInstructions": [
+          "Stay within the detected year range 2020-2024 and avoid cues from outside that generation window.",
+          "Fix the specific QA block reason: Final QA guard rejected the edit because lighting consistency scored 0.50 and must be at least 0.82."
+        ],
+        "failureCorpusEntry": null
+      },
+      "notes": [
+        "silver seeded from production candidate candidate-5b89827c-247a-4860-a4bd-53de494f2c1d",
+        "selection priority 60"
+      ]
+    },
+    {
+      "id": "pilot-013-rear-tesla",
+      "make": "Tesla",
+      "difficulty": "hard",
+      "shotType": "rear",
+      "requestedBackground": "none",
+      "requestedLighting": "keep_same",
+      "expectedAnalysis": {
+        "photoType": "exterior",
+        "viewAngle": "rear",
+        "shotType": "rear",
+        "facingDirection": "straight",
+        "vehiclePose": "rear",
+        "cameraProfile": "eye_level",
+        "cropState": "full_vehicle"
+      },
+      "expectedPreservation": {
+        "mustKeepShotFamily": true,
+        "mustKeepOrientation": true,
+        "mustKeepCrop": true,
+        "mustKeepBadges": true,
+        "mustKeepWheels": true,
+        "mustKeepColorFamily": true,
+        "mustKeepInteriorLayout": false,
+        "mustKeepPanelStates": true
+      },
+      "review": {
+        "status": "seeded",
+        "label": "fail",
+        "confidence": "silver",
+        "primaryFailureTag": "crop_drift",
+        "secondaryFailureTag": "vehicle_identity_drift",
+        "rationale": [
+          "qa decision: retry",
+          "primary tag: crop_drift",
+          "secondary tag: vehicle_identity_drift",
+          "retry class: crop_drift",
+          "feedback codes: needs_user_confirmation, year_range_only, top_hypothesis_conflict, weak_front_identity_cues"
+        ]
+      },
+      "observedRun": {
+        "source": {
+          "photoJobId": "f2ed0b67-47a1-486f-856f-7bbb20e191f6",
+          "photoSetId": "42bf2c87-1d2f-406c-8b2c-0ddb5923e4cd",
+          "photoIndex": 2,
+          "originalUrl": "https://oricviklgvoknckuovtf.supabase.co/storage/v1/object/public/photos/a498228d-f855-45d9-ab5a-0927a0865467/2026-03-20/98eed31f-f0eb-4cdf-9f73-e9bc7801fb41-6.jpg.jpg",
+          "enhancedUrl": "https://v3b.fal.media/files/b/0a92df8b/glnkCq-qfvs9KkJntDUXZ_rqdSbdwp.png",
+          "createdAt": "2026-03-20T03:10:32.367542+00:00"
+        },
+        "analysis": {
+          "make": "tesla",
+          "model": "model_3",
+          "yearGuess": 2024,
+          "photoType": "exterior",
+          "viewAngle": "rear",
+          "shotType": "rear",
+          "facingDirection": "straight",
+          "vehiclePose": "rear",
+          "cameraProfile": "eye_level",
+          "cropState": "full_vehicle",
+          "materialProfile": "metallic_paint",
+          "wheelSpec": "18-inch Photon wheels with aero covers",
+          "accessorySummary": "Turo license plate frame",
+          "carLabel": "tesla Model 3 Premium 2024 Solid Black",
+          "identityConfidence": 0.9702,
+          "issues": [],
+          "riskFlags": [
+            "color_sensitive",
+            "preserve_exact_shade",
+            "tesla_paint_locked",
+            "tesla_paint_code_pbsb",
+            "tesla_dark_tone"
+          ],
+          "customFeatures": [],
+          "resolvedIdentity": {
+            "why": [
+              "glasshouseShape:model_3_sedan_like",
+              "bodySurfacingProfile:model_3_compact_sedan",
+              "modelHint:model_3",
+              "model_3_pre_highland_compact_sedan"
+            ],
+            "brand": "tesla",
+            "exactYear": null,
+            "yearRange": [
+              2018,
+              2023
+            ],
+            "lockedTrim": "model_3_premium",
+            "trimSource": "tesla_official_reference_lock",
+            "modelFamily": "model_3",
+            "trimEvidence": [
+              "The vehicle features the 18-inch Photon wheels with aero covers, which are standard on the Model 3 Highland base and premium trims.",
+              "The absence of red brake calipers distinguishes it from the Performance trim.",
+              "The front bumper and headlight design match the current Highland refresh, consistent with the provided reference images for the premium trim."
+            ],
+            "suggestedTrim": "model_3_premium",
+            "generationCode": "model_3_pre_highland",
+            "resolutionMode": "year_range",
+            "trimCandidates": [
+              "model_3_premium"
+            ],
+            "trimConfidence": 0.95,
+            "identityConfidence": 0.99,
+            "exactYearConfidence": 0,
+            "lockedTrimConfidence": 0.95,
+            "needsUserConfirmation": true,
+            "suggestedTrimConfidence": 0.95
+          }
+        },
+        "qa": {
+          "decision": "retry",
+          "reason": "The body color has shifted slightly warmer and appears less like the original Solid Black. The lighting is also warmer than the original. Vehicle-first QA override: the edited output changed the original finish, gloss or matte character, or environmental reflections too much.",
+          "sameVehicleScore": 0.9,
+          "sameModelScore": 1,
+          "sameColorScore": 0.9,
+          "sameCustomizationScore": 1,
+          "backgroundMatchScore": 0.9,
+          "lightingMatchScore": 0.8,
+          "sceneConsistencyScore": 1,
+          "artifactFlags": [
+            "shade_shift",
+            "body_tone_warmed"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [
+            "bodySurfacing_mismatch"
+          ],
+          "customizationDiffs": [],
+          "partScores": {
+            "seats": null,
+            "tires": 1,
+            "badges": null,
+            "wheels": 1,
+            "dashboard": null,
+            "rearCabin": 1,
+            "doorPanels": null,
+            "generation": 1,
+            "glasshouse": 1,
+            "mirrorCaps": null,
+            "taillights": null,
+            "windowTrim": 1,
+            "frontFascia": null,
+            "bodySurfacing": 0.9,
+            "centerConsole": null,
+            "frontHeadlights": null
+          }
+        },
+        "outputQuality": {
+          "score": 87,
+          "label": "Excellent",
+          "reasons": [
+            "The output drifts from the uploaded car more than desired.",
+            "The requested lighting was not matched strongly enough.",
+            "Artifacts or masking issues are still visible in the result."
+          ],
+          "backgroundRequestMet": true,
+          "lightingRequestMet": false,
+          "ranking": {
+            "total": 0.8766200000000002,
+            "subscores": {
+              "geometry": 0.76,
+              "identity": 0.908,
+              "visualQuality": 0.87,
+              "shotCompliance": 0.93,
+              "sceneConsistency": 0.92
+            }
+          },
+          "candidateDiagnostics": [
+            {
+              "accepted": false,
+              "rankScore": 0.8766200000000002,
+              "subscores": {
+                "geometry": 0.76,
+                "identity": 0.908,
+                "visualQuality": 0.87,
+                "shotCompliance": 0.93,
+                "sceneConsistency": 0.92
+              },
+              "retryClass": "crop_drift",
+              "betterThanInput": true,
+              "promptVariantId": "queued_primary"
+            }
+          ]
+        },
+        "feedbackSummary": {
+          "priority": "critical",
+          "topCodes": [
+            "needs_user_confirmation",
+            "year_range_only",
+            "top_hypothesis_conflict",
+            "weak_front_identity_cues",
+            "bodySurfacing_mismatch",
+            "shade_shift",
+            "body_tone_warmed"
+          ],
+          "qaSignals": [
+            {
+              "code": "bodySurfacing_mismatch",
+              "source": "qa",
+              "message": "QA hard block: bodySurfacing mismatch.",
+              "severity": "critical"
+            },
+            {
+              "code": "shade_shift",
+              "source": "qa",
+              "message": "QA artifact flag: shade shift.",
+              "severity": "info"
+            },
+            {
+              "code": "body_tone_warmed",
+              "source": "qa",
+              "message": "QA artifact flag: body tone warmed.",
+              "severity": "info"
+            }
+          ],
+          "needsReview": true,
+          "analysisSignals": [
+            {
+              "code": "needs_user_confirmation",
+              "source": "analysis",
+              "message": "Identity confidence is low enough that the user should confirm make, model, or year.",
+              "severity": "warning"
+            },
+            {
+              "code": "year_range_only",
+              "source": "analysis",
+              "message": "Exact year is uncertain; current identity is limited to 2018-2023.",
+              "severity": "info"
+            },
+            {
+              "code": "top_hypothesis_conflict",
+              "source": "analysis",
+              "message": "Top identity hypotheses are too close together to trust the exact match strongly.",
+              "severity": "warning"
+            },
+            {
+              "code": "weak_front_identity_cues",
+              "source": "analysis",
+              "message": "Front-end identity cues are weak in this photo, so year/generation confidence may be limited.",
+              "severity": "info"
+            }
+          ]
+        },
+        "retryClass": "crop_drift",
+        "retryInstructions": [
+          "Lock framing and camera geometry. Keep the same crop, field of view, camera distance, and horizon; replace environment pixels only.",
+          "Preserve the exact body surfacing, panel curvature, stance, and crease geometry.",
+          "Match the uploaded body shade exactly. Do not shift the paint tone warmer, duller, muddier, or toward another shade.",
+          "Stay within the detected year range 2018-2023 and avoid cues from outside that generation window.",
+          "Fix the specific QA block reason: Final QA guard rejected the edit because a critical visible vehicle part no longer matches the uploaded car closely enough."
+        ],
+        "failureCorpusEntry": {
+          "outcome": "job_failed",
+          "shotId": "front",
+          "background": "none",
+          "lighting": "keep_same",
+          "analysisSignals": [
+            "needs_user_confirmation",
+            "year_range_only",
+            "top_hypothesis_conflict",
+            "weak_front_identity_cues"
+          ],
+          "qaSignals": [
+            "bodySurfacing_mismatch",
+            "shade_shift",
+            "body_tone_warmed"
+          ],
+          "artifactFlags": [
+            "shade_shift",
+            "body_tone_warmed"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [
+            "bodySurfacing_mismatch"
+          ],
+          "retryInstructions": [
+            "Lock framing and camera geometry. Keep the same crop, field of view, camera distance, and horizon; replace environment pixels only.",
+            "Preserve the exact body surfacing, panel curvature, stance, and crease geometry.",
+            "Match the uploaded body shade exactly. Do not shift the paint tone warmer, duller, muddier, or toward another shade.",
+            "Stay within the detected year range 2018-2023 and avoid cues from outside that generation window.",
+            "Fix the specific QA block reason: Final QA guard rejected the edit because a critical visible vehicle part no longer matches the uploaded car closely enough."
+          ],
+          "finalQaBlockReason": "Final QA guard rejected the edit because a critical visible vehicle part no longer matches the uploaded car closely enough."
+        }
+      },
+      "notes": [
+        "silver seeded from production candidate candidate-f2ed0b67-47a1-486f-856f-7bbb20e191f6",
+        "selection priority 135",
+        "focus crop_drift"
+      ]
+    },
+    {
+      "id": "pilot-014-dashboard_closeup-tesla",
+      "make": "Tesla",
+      "difficulty": "hard",
+      "shotType": "dashboard_closeup",
+      "requestedBackground": "southwest_coconut_grove_matheson_hammock_park_marina",
+      "requestedLighting": "sunset",
+      "expectedAnalysis": {
+        "photoType": "dashboard",
+        "viewAngle": "interior",
+        "shotType": "dashboard_closeup",
+        "facingDirection": "straight",
+        "vehiclePose": "interior_dashboard_detail",
+        "cameraProfile": "eye_level",
+        "cropState": "tight_crop"
+      },
+      "expectedPreservation": {
+        "mustKeepShotFamily": true,
+        "mustKeepOrientation": false,
+        "mustKeepCrop": true,
+        "mustKeepBadges": false,
+        "mustKeepWheels": false,
+        "mustKeepColorFamily": false,
+        "mustKeepInteriorLayout": true,
+        "mustKeepPanelStates": true
+      },
+      "review": {
+        "status": "seeded",
+        "label": "fail",
+        "confidence": "silver",
+        "primaryFailureTag": "pose_drift",
+        "secondaryFailureTag": "interior_layout_drift",
+        "rationale": [
+          "qa decision: retry",
+          "primary tag: pose_drift",
+          "secondary tag: interior_layout_drift",
+          "feedback codes: needs_user_confirmation, year_range_only, top_hypothesis_conflict, doorPanels_mismatch"
+        ]
+      },
+      "observedRun": {
+        "source": {
+          "photoJobId": "a387bbe3-859f-4bd8-bb7a-e92215052fa7",
+          "photoSetId": "8254a20a-a7f4-420c-a6cb-8dc681b34171",
+          "photoIndex": 5,
+          "originalUrl": "https://oricviklgvoknckuovtf.supabase.co/storage/v1/object/public/photos/acbd50ec-0fa1-4a38-9f73-4963bc0d390a/2026-03-18/28274b67-f1e5-4d88-a99b-49de1bee23cb-UdhtEcWbQ_uNUdXplJ-HhA.avif.avif",
+          "enhancedUrl": "https://v3b.fal.media/files/b/0a929e07/gTUBpaTyvdyLUl8YC36JM_HAgVJzDb.png",
+          "createdAt": "2026-03-18T04:31:09.419429+00:00"
+        },
+        "analysis": {
+          "make": "Tesla",
+          "model": "model_y",
+          "yearGuess": null,
+          "photoType": "dashboard",
+          "viewAngle": "interior",
+          "shotType": "dashboard_closeup",
+          "facingDirection": "straight",
+          "vehiclePose": "interior_dashboard_detail",
+          "cameraProfile": "eye_level",
+          "cropState": "tight_crop",
+          "materialProfile": "matte_plastic_and_leather_steering_wheel",
+          "wheelSpec": null,
+          "accessorySummary": null,
+          "carLabel": "Tesla Model Y Red",
+          "identityConfidence": 0.9702,
+          "issues": [],
+          "riskFlags": [],
+          "customFeatures": [],
+          "resolvedIdentity": {
+            "why": [
+              "frontHeadlightShape: wide_soft",
+              "frontFasciaContour: pre_refresh_sculpted",
+              "bodySurfacingProfile: pre_refresh",
+              "wide_soft front headlight shape",
+              "pre_refresh_sculpted front fascia contour",
+              "side repeater camera design"
+            ],
+            "brand": "Tesla",
+            "exactYear": null,
+            "yearRange": [
+              2020,
+              2024
+            ],
+            "modelFamily": "Model Y",
+            "generationCode": "pre_refresh",
+            "resolutionMode": "year_range",
+            "trimCandidates": [],
+            "identityConfidence": 0.99,
+            "exactYearConfidence": 0,
+            "needsUserConfirmation": true
+          }
+        },
+        "qa": {
+          "decision": "retry",
+          "reason": "The camera position and interior angle have significantly drifted, making the dashboard appear recentered. The requested lighting was sunset, but the output is much cooler and appears to be daytime. The background also does not match the request well. Vehicle-first QA override: this image drifted in location identity or warmth/coolness from the established session scene.",
+          "sameVehicleScore": 0.9,
+          "sameModelScore": 1,
+          "sameColorScore": 1,
+          "sameCustomizationScore": 1,
+          "backgroundMatchScore": 0.1,
+          "lightingMatchScore": 0.1,
+          "sceneConsistencyScore": 0.1,
+          "artifactFlags": [
+            "camera_position_changed",
+            "interior_angle_drift",
+            "recentered_dashboard",
+            "lighting_temperature_drift",
+            "color_temperature_drift",
+            "cooler_than_anchor"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [
+            "doorPanels_mismatch",
+            "dashboard_mismatch"
+          ],
+          "customizationDiffs": [],
+          "partScores": {
+            "dashboard": 0.8,
+            "doorPanels": 0.8,
+            "generation": null,
+            "steering_wheel": 0.9
+          }
+        },
+        "outputQuality": {
+          "score": 55,
+          "label": "Bad",
+          "reasons": [
+            "The output drifts from the uploaded car more than desired.",
+            "The requested background does not look close enough to the selected scene.",
+            "This result does not stay close enough to the established scene from the same batch.",
+            "This result drifted away from the expected warm Sunset lighting.",
+            "The requested lighting was not matched strongly enough."
+          ],
+          "backgroundRequestMet": false,
+          "lightingRequestMet": false,
+          "ranking": null,
+          "candidateDiagnostics": []
+        },
+        "feedbackSummary": {
+          "priority": "critical",
+          "topCodes": [
+            "needs_user_confirmation",
+            "year_range_only",
+            "top_hypothesis_conflict",
+            "doorPanels_mismatch",
+            "dashboard_mismatch",
+            "camera_position_changed",
+            "interior_angle_drift",
+            "recentered_dashboard"
+          ],
+          "qaSignals": [
+            {
+              "code": "doorPanels_mismatch",
+              "source": "qa",
+              "message": "QA hard block: doorPanels mismatch.",
+              "severity": "critical"
+            },
+            {
+              "code": "dashboard_mismatch",
+              "source": "qa",
+              "message": "QA hard block: dashboard mismatch.",
+              "severity": "critical"
+            },
+            {
+              "code": "camera_position_changed",
+              "source": "qa",
+              "message": "QA artifact flag: camera position changed.",
+              "severity": "warning"
+            },
+            {
+              "code": "interior_angle_drift",
+              "source": "qa",
+              "message": "QA artifact flag: interior angle drift.",
+              "severity": "warning"
+            },
+            {
+              "code": "recentered_dashboard",
+              "source": "qa",
+              "message": "QA artifact flag: recentered dashboard.",
+              "severity": "info"
+            },
+            {
+              "code": "lighting_temperature_drift",
+              "source": "qa",
+              "message": "QA artifact flag: lighting temperature drift.",
+              "severity": "warning"
+            },
+            {
+              "code": "color_temperature_drift",
+              "source": "qa",
+              "message": "QA artifact flag: color temperature drift.",
+              "severity": "warning"
+            },
+            {
+              "code": "cooler_than_anchor",
+              "source": "qa",
+              "message": "QA artifact flag: cooler than anchor.",
+              "severity": "info"
+            }
+          ],
+          "needsReview": true,
+          "analysisSignals": [
+            {
+              "code": "needs_user_confirmation",
+              "source": "analysis",
+              "message": "Identity confidence is low enough that the user should confirm make, model, or year.",
+              "severity": "warning"
+            },
+            {
+              "code": "year_range_only",
+              "source": "analysis",
+              "message": "Exact year is uncertain; current identity is limited to 2020-2024.",
+              "severity": "info"
+            },
+            {
+              "code": "top_hypothesis_conflict",
+              "source": "analysis",
+              "message": "Top identity hypotheses are too close together to trust the exact match strongly.",
+              "severity": "warning"
+            }
+          ]
+        },
+        "retryClass": null,
+        "retryInstructions": [
+          "Preserve the exact door-panel generation, geometry, trim lines, handle-area shape, material breakup, and original colors.",
+          "Preserve the dashboard layout, camera angle, and generation-specific screen/dashboard arrangement.",
+          "Lock the original camera angle, stance, proportions, and panel geometry. Do not widen, narrow, rotate, or reshape the vehicle.",
+          "Keep the same interior camera position and angle as the upload. Do not recenter an oblique driver/passenger view into a centered cabin shot.",
+          "Stay within the detected year range 2020-2024 and avoid cues from outside that generation window.",
+          "Fix the specific QA block reason: Final QA guard rejected the edit because a critical visible vehicle part no longer matches the uploaded car closely enough."
+        ],
+        "failureCorpusEntry": null
+      },
+      "notes": [
+        "silver seeded from production candidate candidate-a387bbe3-859f-4bd8-bb7a-e92215052fa7",
+        "selection priority 147",
+        "focus pose_drift"
+      ]
+    },
+    {
+      "id": "pilot-015-dashboard_closeup-mercedes-benz",
+      "make": "Mercedes Benz",
+      "difficulty": "hard",
+      "shotType": "dashboard_closeup",
+      "requestedBackground": "brickell",
+      "requestedLighting": "sunset",
+      "expectedAnalysis": {
+        "photoType": "dashboard",
+        "viewAngle": "interior",
+        "shotType": "dashboard_closeup",
+        "facingDirection": "unknown",
+        "vehiclePose": "interior",
+        "cameraProfile": "wide_angle_interior",
+        "cropState": "full_vehicle"
+      },
+      "expectedPreservation": {
+        "mustKeepShotFamily": true,
+        "mustKeepOrientation": false,
+        "mustKeepCrop": true,
+        "mustKeepBadges": false,
+        "mustKeepWheels": false,
+        "mustKeepColorFamily": false,
+        "mustKeepInteriorLayout": true,
+        "mustKeepPanelStates": true
+      },
+      "review": {
+        "status": "seeded",
+        "label": "pass",
+        "confidence": "silver",
+        "primaryFailureTag": null,
+        "secondaryFailureTag": null,
+        "rationale": [
+          "qa decision: pass_with_warning",
+          "feedback codes: qa_error"
+        ]
+      },
+      "observedRun": {
+        "source": {
+          "photoJobId": "bb7719ff-00f4-4b86-b4dd-05bfaf6ae6b0",
+          "photoSetId": "a38322c1-69f2-4e0a-9877-bc11cc7216fc",
+          "photoIndex": 0,
+          "originalUrl": "https://oricviklgvoknckuovtf.supabase.co/storage/v1/object/public/photos/acbd50ec-0fa1-4a38-9f73-4963bc0d390a/2026-03-20/196b9c2a-54e5-47e5-b73e-e648b9fd950c-2024-mercedes-benz-e350-117-665e31f7dfb5e.avif.avif",
+          "enhancedUrl": null,
+          "createdAt": "2026-03-20T00:40:32.660417+00:00"
+        },
+        "analysis": {
+          "make": "Mercedes-Benz",
+          "model": "s_class_w223_s500_s580",
+          "yearGuess": 2023,
+          "photoType": "dashboard",
+          "viewAngle": "interior",
+          "shotType": "dashboard_closeup",
+          "facingDirection": "unknown",
+          "vehiclePose": "interior",
+          "cameraProfile": "wide_angle_interior",
+          "cropState": "full_vehicle",
+          "materialProfile": "leather, wood, metal",
+          "wheelSpec": null,
+          "accessorySummary": "MBUX Hyperscreen",
+          "carLabel": "Mercedes-Benz S Class W223 S500 S580 2023 green",
+          "identityConfidence": 1,
+          "issues": [],
+          "riskFlags": [],
+          "customFeatures": [],
+          "resolvedIdentity": {
+            "why": [
+              "manual_identity_confirmation",
+              "manual_generation:s_class",
+              "manual_year:2023"
+            ],
+            "brand": "Mercedes-Benz",
+            "exactYear": 2023,
+            "yearRange": [
+              2023,
+              2023
+            ],
+            "lockedTrim": null,
+            "trimSource": "vision_suggestion",
+            "modelFamily": "s_class_w223_s500_s580",
+            "trimEvidence": [
+              "High-end interior appointments",
+              "Hyperscreen configuration"
+            ],
+            "suggestedTrim": "S500/S580",
+            "generationCode": "s_class",
+            "resolutionMode": "user_confirmed",
+            "trimCandidates": [],
+            "trimConfidence": 0,
+            "identityConfidence": 1,
+            "exactYearConfidence": 1,
+            "lockedTrimConfidence": 0,
+            "needsUserConfirmation": false,
+            "suggestedTrimConfidence": 0.7
+          }
+        },
+        "qa": {
+          "decision": "pass_with_warning",
+          "reason": "QA unavailable after generation: Unexpected token '`', \"```json\n{\n\"... is not valid JSON",
+          "sameVehicleScore": 1,
+          "sameModelScore": 1,
+          "sameColorScore": 1,
+          "sameCustomizationScore": 1,
+          "backgroundMatchScore": 0.5,
+          "lightingMatchScore": 0.5,
+          "sceneConsistencyScore": 1,
+          "artifactFlags": [
+            "qa_error"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [],
+          "customizationDiffs": [
+            "QA unavailable"
+          ],
+          "partScores": {
+            "generation": null
+          }
+        },
+        "outputQuality": {
+          "score": 89,
+          "label": "Excellent",
+          "reasons": [
+            "The car itself is preserved very faithfully.",
+            "The requested background does not look close enough to the selected scene.",
+            "The requested lighting was not matched strongly enough.",
+            "Artifacts or masking issues are still visible in the result."
+          ],
+          "backgroundRequestMet": false,
+          "lightingRequestMet": false,
+          "ranking": null,
+          "candidateDiagnostics": []
+        },
+        "feedbackSummary": {
+          "priority": "info",
+          "topCodes": [
+            "qa_error"
+          ],
+          "qaSignals": [
+            {
+              "code": "qa_error",
+              "source": "qa",
+              "message": "QA artifact flag: qa error.",
+              "severity": "info"
+            }
+          ],
+          "needsReview": false,
+          "analysisSignals": []
+        },
+        "retryClass": null,
+        "retryInstructions": [
+          "Fix the specific QA block reason: Final QA guard rejected the edit because lighting consistency scored 0.50 and must be at least 0.82."
+        ],
+        "failureCorpusEntry": null
+      },
+      "notes": [
+        "silver seeded from production candidate candidate-bb7719ff-00f4-4b86-b4dd-05bfaf6ae6b0",
+        "selection priority 82"
+      ]
+    },
+    {
+      "id": "pilot-016-dashboard_mid_backseat-mercedes-benz",
+      "make": "Mercedes Benz",
+      "difficulty": "hard",
+      "shotType": "dashboard_mid_backseat",
+      "requestedBackground": "brickell",
+      "requestedLighting": "dawn",
+      "expectedAnalysis": {
+        "photoType": "dashboard",
+        "viewAngle": "interior",
+        "shotType": "dashboard_mid_backseat",
+        "facingDirection": "straight",
+        "vehiclePose": "interior",
+        "cameraProfile": "wide_angle_interior",
+        "cropState": "full_vehicle"
+      },
+      "expectedPreservation": {
+        "mustKeepShotFamily": true,
+        "mustKeepOrientation": false,
+        "mustKeepCrop": true,
+        "mustKeepBadges": false,
+        "mustKeepWheels": false,
+        "mustKeepColorFamily": false,
+        "mustKeepInteriorLayout": true,
+        "mustKeepPanelStates": true
+      },
+      "review": {
+        "status": "seeded",
+        "label": "fail",
+        "confidence": "silver",
+        "primaryFailureTag": "crop_drift",
+        "secondaryFailureTag": "vehicle_identity_drift",
+        "rationale": [
+          "qa decision: retry",
+          "primary tag: crop_drift",
+          "secondary tag: vehicle_identity_drift",
+          "retry class: crop_drift",
+          "feedback codes: needs_user_confirmation, year_range_only, glasshouse_mismatch"
+        ]
+      },
+      "observedRun": {
+        "source": {
+          "photoJobId": "26bdf948-7525-4c76-9a3a-945801f235e4",
+          "photoSetId": "8994325c-0128-47d3-8751-3e13ebfe79aa",
+          "photoIndex": 1,
+          "originalUrl": "https://oricviklgvoknckuovtf.supabase.co/storage/v1/object/public/photos/acbd50ec-0fa1-4a38-9f73-4963bc0d390a/2026-03-20/3963cc63-237e-48c2-a7e5-85849f0c5a25-2024-mercedes-benz-e350-111-665e31f506051.avif.avif",
+          "enhancedUrl": "https://v3b.fal.media/files/b/0a92e00d/VanB38RYsS2k135Qj25HW_UtyNULgj.png",
+          "createdAt": "2026-03-20T03:32:57.429644+00:00"
+        },
+        "analysis": {
+          "make": "Mercedes-Benz",
+          "model": "e_class",
+          "yearGuess": 2024,
+          "photoType": "dashboard",
+          "viewAngle": "interior",
+          "shotType": "dashboard_mid_backseat",
+          "facingDirection": "straight",
+          "vehiclePose": "interior",
+          "cameraProfile": "wide_angle_interior",
+          "cropState": "full_vehicle",
+          "materialProfile": "leather, wood trim, metallic accents",
+          "wheelSpec": "Multi-spoke alloy",
+          "accessorySummary": "Flush door handles, chrome window trim",
+          "carLabel": "Mercedes-Benz W214 2024 Blue-Grey",
+          "identityConfidence": 0.5,
+          "issues": [],
+          "riskFlags": [],
+          "customFeatures": [],
+          "resolvedIdentity": {
+            "why": [
+              "vision_make_hint:Mercedes-Benz",
+              "vision_model_hint:e_class",
+              "vision_year_hint:2024",
+              "vision_brand_evidence:Three-pointed star emblem on hood",
+              "vision_brand_evidence:Distinctive Mercedes-Benz grille pattern",
+              "vision_brand_evidence:Headlight signature"
+            ],
+            "brand": "Mercedes-Benz",
+            "exactYear": null,
+            "yearRange": [
+              2024,
+              2024
+            ],
+            "lockedTrim": "W214",
+            "trimSource": "consensus_identity",
+            "modelFamily": "e_class",
+            "trimEvidence": [
+              "vision_make_hint:Mercedes-Benz",
+              "vision_model_hint:e_class",
+              "vision_year_hint:2024",
+              "vision_brand_evidence:Three-pointed star emblem on hood",
+              "vision_brand_evidence:Distinctive Mercedes-Benz grille pattern",
+              "vision_brand_evidence:Headlight signature"
+            ],
+            "suggestedTrim": "W214",
+            "generationCode": "e_class",
+            "resolutionMode": "year_range",
+            "trimCandidates": [
+              "W214"
+            ],
+            "trimConfidence": 0.8,
+            "identityConfidence": 0.5,
+            "exactYearConfidence": 0,
+            "lockedTrimConfidence": 0.8,
+            "needsUserConfirmation": true,
+            "suggestedTrimConfidence": 0.8
+          }
+        },
+        "qa": {
+          "decision": "retry",
+          "reason": "QA failed Vehicle-first QA override: preserve the car more strictly before accepting this edit.",
+          "sameVehicleScore": 0.9,
+          "sameModelScore": 1,
+          "sameColorScore": 1,
+          "sameCustomizationScore": 1,
+          "backgroundMatchScore": 0.9,
+          "lightingMatchScore": 0.9,
+          "sceneConsistencyScore": 1,
+          "artifactFlags": [],
+          "partFailures": [],
+          "hardBlockReasons": [
+            "glasshouse_mismatch"
+          ],
+          "customizationDiffs": [],
+          "partScores": {
+            "seats": 1,
+            "dashboard": 1,
+            "doorPanels": 1,
+            "generation": null,
+            "glasshouse": 0.9,
+            "centerConsole": 1
+          }
+        },
+        "outputQuality": {
+          "score": 97,
+          "label": "Excellent",
+          "reasons": [
+            "The output drifts from the uploaded car more than desired.",
+            "The requested background change was meaningfully achieved.",
+            "The requested lighting direction is largely respected."
+          ],
+          "backgroundRequestMet": true,
+          "lightingRequestMet": true,
+          "ranking": {
+            "total": 0.9179200000000001,
+            "subscores": {
+              "geometry": 0.76,
+              "identity": 0.9580000000000001,
+              "visualQuality": 0.97,
+              "shotCompliance": 0.9550000000000001,
+              "sceneConsistency": 0.96
+            }
+          },
+          "candidateDiagnostics": [
+            {
+              "accepted": false,
+              "rankScore": 0.9179200000000001,
+              "subscores": {
+                "geometry": 0.76,
+                "identity": 0.9580000000000001,
+                "visualQuality": 0.97,
+                "shotCompliance": 0.9550000000000001,
+                "sceneConsistency": 0.96
+              },
+              "retryClass": "crop_drift",
+              "betterThanInput": true,
+              "promptVariantId": "queued_primary"
+            }
+          ]
+        },
+        "feedbackSummary": {
+          "priority": "critical",
+          "topCodes": [
+            "needs_user_confirmation",
+            "year_range_only",
+            "glasshouse_mismatch"
+          ],
+          "qaSignals": [
+            {
+              "code": "glasshouse_mismatch",
+              "source": "qa",
+              "message": "QA hard block: glasshouse mismatch.",
+              "severity": "critical"
+            }
+          ],
+          "needsReview": true,
+          "analysisSignals": [
+            {
+              "code": "needs_user_confirmation",
+              "source": "analysis",
+              "message": "Identity confidence is low enough that the user should confirm make, model, or year.",
+              "severity": "warning"
+            },
+            {
+              "code": "year_range_only",
+              "source": "analysis",
+              "message": "Exact year is uncertain; current identity is limited to 2024-2024.",
+              "severity": "info"
+            }
+          ]
+        },
+        "retryClass": "crop_drift",
+        "retryInstructions": [
+          "Lock framing and camera geometry. Keep the same crop, field of view, camera distance, and horizon; replace environment pixels only.",
+          "Stay within the detected year range 2024-2024 and avoid cues from outside that generation window.",
+          "Fix the specific QA block reason: Final QA guard rejected the edit because a critical visible vehicle part no longer matches the uploaded car closely enough."
+        ],
+        "failureCorpusEntry": null
+      },
+      "notes": [
+        "silver seeded from production candidate candidate-26bdf948-7525-4c76-9a3a-945801f235e4",
+        "selection priority 147",
+        "focus crop_drift"
+      ]
+    },
+    {
+      "id": "pilot-017-dashboard_mid_backseat-tesla",
+      "make": "Tesla",
+      "difficulty": "hard",
+      "shotType": "dashboard_mid_backseat",
+      "requestedBackground": "southwest_coconut_grove_matheson_hammock_park_marina",
+      "requestedLighting": "sunset",
+      "expectedAnalysis": {
+        "photoType": "interior",
+        "viewAngle": "interior",
+        "shotType": "dashboard_mid_backseat",
+        "facingDirection": "straight",
+        "vehiclePose": "interior",
+        "cameraProfile": "interior_rear_seat_view",
+        "cropState": "full_vehicle"
+      },
+      "expectedPreservation": {
+        "mustKeepShotFamily": true,
+        "mustKeepOrientation": false,
+        "mustKeepCrop": true,
+        "mustKeepBadges": false,
+        "mustKeepWheels": false,
+        "mustKeepColorFamily": false,
+        "mustKeepInteriorLayout": true,
+        "mustKeepPanelStates": true
+      },
+      "review": {
+        "status": "seeded",
+        "label": "pass",
+        "confidence": "silver",
+        "primaryFailureTag": null,
+        "secondaryFailureTag": null,
+        "rationale": [
+          "qa decision: pass_with_warning",
+          "feedback codes: qa_error"
+        ]
+      },
+      "observedRun": {
+        "source": {
+          "photoJobId": "0eb01481-a9ab-4622-a47b-58a088eaa4cb",
+          "photoSetId": "ae19211b-f59a-4da1-9102-73574c259dbc",
+          "photoIndex": 8,
+          "originalUrl": "https://oricviklgvoknckuovtf.supabase.co/storage/v1/object/public/photos/acbd50ec-0fa1-4a38-9f73-4963bc0d390a/2026-03-19/6a9b1cf9-ac66-4a7c-9130-c11eaea70d20-Dashboard-close-up.avif.avif",
+          "enhancedUrl": "https://v3b.fal.media/files/b/0a92d714/Pf_nbtq3l-sm0gZDmgKYQ_HqRSEfnC.png",
+          "createdAt": "2026-03-19T21:01:25.545768+00:00"
+        },
+        "analysis": {
+          "make": "Tesla",
+          "model": "model_y",
+          "yearGuess": 2026,
+          "photoType": "interior",
+          "viewAngle": "interior",
+          "shotType": "dashboard_mid_backseat",
+          "facingDirection": "straight",
+          "vehiclePose": "interior",
+          "cameraProfile": "interior_rear_seat_view",
+          "cropState": "full_vehicle",
+          "materialProfile": "synthetic_leather",
+          "wheelSpec": null,
+          "accessorySummary": "rear passenger display",
+          "carLabel": "Tesla Model Y Premium 2026 Diamond Black",
+          "identityConfidence": 1,
+          "issues": [],
+          "riskFlags": [
+            "color_sensitive",
+            "preserve_exact_shade",
+            "tesla_paint_locked",
+            "tesla_paint_code_px02",
+            "tesla_dark_tone"
+          ],
+          "customFeatures": [],
+          "resolvedIdentity": {
+            "why": [
+              "manual_identity_confirmation",
+              "manual_generation:model_y_refresh",
+              "manual_year:2026"
+            ],
+            "brand": "Tesla",
+            "exactYear": 2026,
+            "yearRange": [
+              2025,
+              2026
+            ],
+            "lockedTrim": "model_y_premium",
+            "trimSource": "manual_confirmation",
+            "modelFamily": "model_y",
+            "trimEvidence": [
+              "manual_trim_confirmation"
+            ],
+            "suggestedTrim": "model_y_premium",
+            "generationCode": "model_y_refresh",
+            "resolutionMode": "user_confirmed",
+            "trimCandidates": [
+              "model_y_premium"
+            ],
+            "trimConfidence": 1,
+            "identityConfidence": 1,
+            "exactYearConfidence": 1,
+            "lockedTrimConfidence": 1,
+            "needsUserConfirmation": false,
+            "suggestedTrimConfidence": 1
+          }
+        },
+        "qa": {
+          "decision": "pass_with_warning",
+          "reason": "QA unavailable after generation: Unexpected token '`', \"```json\n{\n\"... is not valid JSON",
+          "sameVehicleScore": 1,
+          "sameModelScore": 1,
+          "sameColorScore": 1,
+          "sameCustomizationScore": 1,
+          "backgroundMatchScore": 0.5,
+          "lightingMatchScore": 0.5,
+          "sceneConsistencyScore": 1,
+          "artifactFlags": [
+            "qa_error"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [],
+          "customizationDiffs": [
+            "QA unavailable"
+          ],
+          "partScores": {
+            "generation": null
+          }
+        },
+        "outputQuality": {
+          "score": 89,
+          "label": "Excellent",
+          "reasons": [
+            "The car itself is preserved very faithfully.",
+            "The requested background does not look close enough to the selected scene.",
+            "The requested lighting was not matched strongly enough.",
+            "Artifacts or masking issues are still visible in the result."
+          ],
+          "backgroundRequestMet": false,
+          "lightingRequestMet": false,
+          "ranking": null,
+          "candidateDiagnostics": []
+        },
+        "feedbackSummary": {
+          "priority": "info",
+          "topCodes": [
+            "qa_error"
+          ],
+          "qaSignals": [
+            {
+              "code": "qa_error",
+              "source": "qa",
+              "message": "QA artifact flag: qa error.",
+              "severity": "info"
+            }
+          ],
+          "needsReview": false,
+          "analysisSignals": []
+        },
+        "retryClass": null,
+        "retryInstructions": [
+          "Fix the specific QA block reason: Final QA guard rejected the edit because lighting consistency scored 0.50 and must be at least 0.82."
+        ],
+        "failureCorpusEntry": {
+          "outcome": "qa_failed",
+          "shotId": "dashboardbackseat",
+          "background": "southwest_coconut_grove_matheson_hammock_park_marina",
+          "lighting": "sunset",
+          "analysisSignals": [],
+          "qaSignals": [
+            "qa_error"
+          ],
+          "artifactFlags": [
+            "qa_error"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [],
+          "retryInstructions": [
+            "Fix the specific QA block reason: Final QA guard rejected the edit because lighting consistency scored 0.50 and must be at least 0.82."
+          ],
+          "finalQaBlockReason": "Final QA guard rejected the edit because lighting consistency scored 0.50 and must be at least 0.82."
+        }
+      },
+      "notes": [
+        "silver seeded from production candidate candidate-0eb01481-a9ab-4622-a47b-58a088eaa4cb",
+        "selection priority 82"
+      ]
+    },
+    {
+      "id": "pilot-018-front_seats-tesla",
+      "make": "Tesla",
+      "difficulty": "medium",
+      "shotType": "front_seats",
+      "requestedBackground": "design_district",
+      "requestedLighting": "daytime",
+      "expectedAnalysis": {
+        "photoType": "interior",
+        "viewAngle": "interior",
+        "shotType": "front_seats",
+        "facingDirection": "straight",
+        "vehiclePose": "interior",
+        "cameraProfile": "eye_level",
+        "cropState": "full_vehicle"
+      },
+      "expectedPreservation": {
+        "mustKeepShotFamily": true,
+        "mustKeepOrientation": false,
+        "mustKeepCrop": true,
+        "mustKeepBadges": false,
+        "mustKeepWheels": false,
+        "mustKeepColorFamily": false,
+        "mustKeepInteriorLayout": true,
+        "mustKeepPanelStates": true
+      },
+      "review": {
+        "status": "seeded",
+        "label": "pass",
+        "confidence": "silver",
+        "primaryFailureTag": null,
+        "secondaryFailureTag": null,
+        "rationale": [
+          "qa decision: pass_with_warning",
+          "feedback codes: needs_user_confirmation, year_range_only, qa_error"
+        ]
+      },
+      "observedRun": {
+        "source": {
+          "photoJobId": "4a329052-b4ec-4740-a321-cf0d2b48ee7c",
+          "photoSetId": "c7b7556b-a97e-4a9e-9360-4feb5743d5cc",
+          "photoIndex": 3,
+          "originalUrl": "https://oricviklgvoknckuovtf.supabase.co/storage/v1/object/public/photos/acbd50ec-0fa1-4a38-9f73-4963bc0d390a/2026-03-17/56d1aff3-fe88-460e-95fb-451095085985-WhatsApp-Image-2026-03-17-at-13.27.39.jpeg.jpeg",
+          "enhancedUrl": "https://v3b.fal.media/files/b/0a92940a/yXepxLiYIwkQXYibI80nZ_cSjlh5lN.png",
+          "createdAt": "2026-03-17T21:27:47.273542+00:00"
+        },
+        "analysis": {
+          "make": "Tesla",
+          "model": "model_3",
+          "yearGuess": 2024,
+          "photoType": "interior",
+          "viewAngle": "interior",
+          "shotType": "front_seats",
+          "facingDirection": "straight",
+          "vehiclePose": "interior",
+          "cameraProfile": "eye_level",
+          "cropState": "full_vehicle",
+          "materialProfile": "black leatherette seats, black interior trim, silver accents",
+          "wheelSpec": null,
+          "accessorySummary": null,
+          "carLabel": "Tesla Model 3 2024 black",
+          "identityConfidence": 0.98,
+          "issues": [],
+          "riskFlags": [],
+          "customFeatures": [],
+          "resolvedIdentity": {
+            "why": [
+              "slim_sharp front headlights",
+              "highland_clean front fascia contour",
+              "visible Highland dashboard layout",
+              "visible Highland door panel generation",
+              "visible Highland console generation",
+              "slim_sharp_headlight_design"
+            ],
+            "brand": "Tesla",
+            "exactYear": null,
+            "yearRange": [
+              2024,
+              2025
+            ],
+            "modelFamily": "Model 3",
+            "generationCode": "Highland",
+            "resolutionMode": "year_range",
+            "trimCandidates": [],
+            "identityConfidence": 1,
+            "exactYearConfidence": 0,
+            "needsUserConfirmation": true
+          }
+        },
+        "qa": {
+          "decision": "pass_with_warning",
+          "reason": "QA unavailable after generation: Unexpected token '`', \"```json\n{\n\"... is not valid JSON",
+          "sameVehicleScore": 1,
+          "sameModelScore": 1,
+          "sameColorScore": 1,
+          "sameCustomizationScore": 1,
+          "backgroundMatchScore": 0.5,
+          "lightingMatchScore": 0.5,
+          "sceneConsistencyScore": 1,
+          "artifactFlags": [
+            "qa_error"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [],
+          "customizationDiffs": [
+            "QA unavailable"
+          ],
+          "partScores": {
+            "seats": null,
+            "dashboard": null,
+            "doorPanels": null,
+            "generation": null,
+            "centerConsole": null
+          }
+        },
+        "outputQuality": {
+          "score": 89,
+          "label": "Excellent",
+          "reasons": [
+            "The car itself is preserved very faithfully.",
+            "The requested background does not look close enough to the selected scene.",
+            "The requested lighting was not matched strongly enough.",
+            "Artifacts or masking issues are still visible in the result."
+          ],
+          "backgroundRequestMet": false,
+          "lightingRequestMet": false,
+          "ranking": null,
+          "candidateDiagnostics": []
+        },
+        "feedbackSummary": {
+          "priority": "warning",
+          "topCodes": [
+            "needs_user_confirmation",
+            "year_range_only",
+            "qa_error"
+          ],
+          "qaSignals": [
+            {
+              "code": "qa_error",
+              "source": "qa",
+              "message": "QA artifact flag: qa error.",
+              "severity": "info"
+            }
+          ],
+          "needsReview": true,
+          "analysisSignals": [
+            {
+              "code": "needs_user_confirmation",
+              "source": "analysis",
+              "message": "Identity confidence is low enough that the user should confirm make, model, or year.",
+              "severity": "warning"
+            },
+            {
+              "code": "year_range_only",
+              "source": "analysis",
+              "message": "Exact year is uncertain; current identity is limited to 2024-2025.",
+              "severity": "info"
+            }
+          ]
+        },
+        "retryClass": null,
+        "retryInstructions": [
+          "Stay within the detected year range 2024-2025 and avoid cues from outside that generation window.",
+          "Fix the specific QA block reason: Final QA guard rejected the edit because lighting consistency scored 0.50 and must be at least 0.82."
+        ],
+        "failureCorpusEntry": null
+      },
+      "notes": [
+        "silver seeded from production candidate candidate-4a329052-b4ec-4740-a321-cf0d2b48ee7c",
+        "selection priority 60"
+      ]
+    },
+    {
+      "id": "pilot-019-back_seats_from_front_side-tesla",
+      "make": "Tesla",
+      "difficulty": "hard",
+      "shotType": "back_seats_from_front_side",
+      "requestedBackground": "allapattah",
+      "requestedLighting": "daytime",
+      "expectedAnalysis": {
+        "photoType": "interior",
+        "viewAngle": "interior",
+        "shotType": "back_seats_from_front_side",
+        "facingDirection": "unknown",
+        "vehiclePose": "interior_rear_seats",
+        "cameraProfile": "eye_level",
+        "cropState": "full_vehicle"
+      },
+      "expectedPreservation": {
+        "mustKeepShotFamily": true,
+        "mustKeepOrientation": false,
+        "mustKeepCrop": true,
+        "mustKeepBadges": false,
+        "mustKeepWheels": false,
+        "mustKeepColorFamily": false,
+        "mustKeepInteriorLayout": true,
+        "mustKeepPanelStates": true
+      },
+      "review": {
+        "status": "seeded",
+        "label": "fail",
+        "confidence": "silver",
+        "primaryFailureTag": "pose_drift",
+        "secondaryFailureTag": "interior_layout_drift",
+        "rationale": [
+          "qa decision: retry",
+          "primary tag: pose_drift",
+          "secondary tag: interior_layout_drift",
+          "feedback codes: rear_cabin_conflict, rearCabin_mismatch, doorPanels_mismatch, camera_position_changed"
+        ]
+      },
+      "observedRun": {
+        "source": {
+          "photoJobId": "60fa8fc1-061e-40c5-8585-3d36bd94ef0f",
+          "photoSetId": "d2aef657-1144-4a48-b1ac-f46a31539494",
+          "photoIndex": 0,
+          "originalUrl": "https://oricviklgvoknckuovtf.supabase.co/storage/v1/object/public/photos/acbd50ec-0fa1-4a38-9f73-4963bc0d390a/2026-03-17/58fda7fb-9eb6-448a-b222-f18d51e5eb48-WhatsApp-Image-2026-03-17-at-13.15.47.jpeg.jpeg",
+          "enhancedUrl": "https://v3b.fal.media/files/b/0a92976e/uoy0LrN2wUt3h27wD3cmT_C2zvtECo.png",
+          "createdAt": "2026-03-17T23:57:09.083914+00:00"
+        },
+        "analysis": {
+          "make": "Tesla",
+          "model": "model_3",
+          "yearGuess": 2025,
+          "photoType": "interior",
+          "viewAngle": "interior",
+          "shotType": "back_seats_from_front_side",
+          "facingDirection": "unknown",
+          "vehiclePose": "interior_rear_seats",
+          "cameraProfile": "eye_level",
+          "cropState": "full_vehicle",
+          "materialProfile": "black leatherette seats, black carpet, grey door panel inserts",
+          "wheelSpec": null,
+          "accessorySummary": null,
+          "carLabel": "Tesla Model 3 2025 black",
+          "identityConfidence": 0.9,
+          "issues": [],
+          "riskFlags": [],
+          "customFeatures": [],
+          "resolvedIdentity": {
+            "why": [
+              "rearVentsOnly",
+              "doorPanelGeneration:pre_highland",
+              "rearScreenPresent:false"
+            ],
+            "brand": "Tesla",
+            "exactYear": 2025,
+            "yearRange": [
+              2017,
+              2023
+            ],
+            "modelFamily": "model_3",
+            "generationCode": "pre_Highland",
+            "resolutionMode": "user_confirmed",
+            "trimCandidates": [],
+            "identityConfidence": 0.9,
+            "exactYearConfidence": 0,
+            "needsUserConfirmation": false
+          }
+        },
+        "qa": {
+          "decision": "retry",
+          "reason": "The camera angle and position for the interior shot have slightly shifted, making the rear cabin appear a bit different. However, the vehicle itself, including its color, model, and customizations, remains consistent. The background and lighting are also well-matched to the request. Vehicle-first QA override: preserve the car more strictly before accepting this edit.",
+          "sameVehicleScore": 0.9,
+          "sameModelScore": 1,
+          "sameColorScore": 1,
+          "sameCustomizationScore": 1,
+          "backgroundMatchScore": 0.8,
+          "lightingMatchScore": 0.9,
+          "sceneConsistencyScore": 1,
+          "artifactFlags": [
+            "camera_position_changed",
+            "interior_angle_drift"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [
+            "rearCabin_mismatch",
+            "doorPanels_mismatch"
+          ],
+          "customizationDiffs": [],
+          "partScores": {
+            "seats": 1,
+            "rearCabin": 0.9,
+            "doorPanels": 0.9,
+            "generation": null,
+            "bodySurfacing": 1
+          }
+        },
+        "outputQuality": {
+          "score": 88,
+          "label": "Excellent",
+          "reasons": [
+            "The output drifts from the uploaded car more than desired.",
+            "The requested background does not look close enough to the selected scene.",
+            "The requested lighting direction is largely respected.",
+            "Artifacts or masking issues are still visible in the result."
+          ],
+          "backgroundRequestMet": false,
+          "lightingRequestMet": true,
+          "ranking": null,
+          "candidateDiagnostics": []
+        },
+        "feedbackSummary": {
+          "priority": "critical",
+          "topCodes": [
+            "rear_cabin_conflict",
+            "rearCabin_mismatch",
+            "doorPanels_mismatch",
+            "camera_position_changed",
+            "interior_angle_drift"
+          ],
+          "qaSignals": [
+            {
+              "code": "rearCabin_mismatch",
+              "source": "qa",
+              "message": "QA hard block: rearCabin mismatch.",
+              "severity": "critical"
+            },
+            {
+              "code": "doorPanels_mismatch",
+              "source": "qa",
+              "message": "QA hard block: doorPanels mismatch.",
+              "severity": "critical"
+            },
+            {
+              "code": "camera_position_changed",
+              "source": "qa",
+              "message": "QA artifact flag: camera position changed.",
+              "severity": "warning"
+            },
+            {
+              "code": "interior_angle_drift",
+              "source": "qa",
+              "message": "QA artifact flag: interior angle drift.",
+              "severity": "warning"
+            }
+          ],
+          "needsReview": true,
+          "analysisSignals": [
+            {
+              "code": "rear_cabin_conflict",
+              "source": "analysis",
+              "message": "Rear-cabin cues conflict between screen-present and vents-only interpretations.",
+              "severity": "warning"
+            }
+          ]
+        },
+        "retryClass": null,
+        "retryInstructions": [
+          "Preserve the rear-cabin layout exactly, including rear screen presence versus vents-only layout, the rear-screen housing position, and the trim directly around it.",
+          "Preserve the exact door-panel generation, geometry, trim lines, handle-area shape, material breakup, and original colors.",
+          "Lock the original camera angle, stance, proportions, and panel geometry. Do not widen, narrow, rotate, or reshape the vehicle.",
+          "Keep the same interior camera position and angle as the upload. Do not recenter an oblique driver/passenger view into a centered cabin shot.",
+          "Fix the specific QA block reason: Final QA guard rejected the edit because a critical visible vehicle part no longer matches the uploaded car closely enough."
+        ],
+        "failureCorpusEntry": null
+      },
+      "notes": [
+        "silver seeded from production candidate candidate-60fa8fc1-061e-40c5-8585-3d36bd94ef0f",
+        "selection priority 147",
+        "focus pose_drift"
+      ]
+    },
+    {
+      "id": "pilot-020-trunk-volkswagen",
+      "make": "Volkswagen",
+      "difficulty": "hard",
+      "shotType": "trunk",
+      "requestedBackground": "macarthur",
+      "requestedLighting": "sunset",
+      "expectedAnalysis": {
+        "photoType": "exterior",
+        "viewAngle": "rear",
+        "shotType": "trunk",
+        "facingDirection": "straight",
+        "vehiclePose": "Trunk open, parked outdoors",
+        "cameraProfile": "Eye-level, slightly downward angle, natural light",
+        "cropState": "full_vehicle"
+      },
+      "expectedPreservation": {
+        "mustKeepShotFamily": true,
+        "mustKeepOrientation": false,
+        "mustKeepCrop": true,
+        "mustKeepBadges": true,
+        "mustKeepWheels": false,
+        "mustKeepColorFamily": true,
+        "mustKeepInteriorLayout": false,
+        "mustKeepPanelStates": true
+      },
+      "review": {
+        "status": "seeded",
+        "label": "fail",
+        "confidence": "silver",
+        "primaryFailureTag": "pose_drift",
+        "secondaryFailureTag": null,
+        "rationale": [
+          "qa decision: retry",
+          "primary tag: pose_drift"
+        ]
+      },
+      "observedRun": {
+        "source": {
+          "photoJobId": "a6dbcc74-27b3-45bb-879e-77a57df47815",
+          "photoSetId": "b1710f5d-e6eb-4355-a023-04e070f43e3c",
+          "photoIndex": 0,
+          "originalUrl": "https://v3b.fal.media/files/b/0a926caa/39p0GXZmM20gcbFwIS3P__bOUijM5uRcSHzQGjHMD_GQ.avif",
+          "enhancedUrl": "https://v3b.fal.media/files/b/0a926cac/S1XfmB_JhcPkqyVAHMfoQ_ZUtTx34P.png",
+          "createdAt": "2026-03-16T17:32:39.734478+00:00"
+        },
+        "analysis": {
+          "make": "Volkswagen",
+          "model": "taos",
+          "yearGuess": 2022,
+          "photoType": "exterior",
+          "viewAngle": "rear",
+          "shotType": "trunk",
+          "facingDirection": "straight",
+          "vehiclePose": "Trunk open, parked outdoors",
+          "cameraProfile": "Eye-level, slightly downward angle, natural light",
+          "cropState": "full_vehicle",
+          "materialProfile": "Glossy metallic paint",
+          "wheelSpec": "Not visible",
+          "accessorySummary": "Trunk mat, plastic-wrapped floor mats",
+          "carLabel": "Volkswagen Taos 2022 Gray",
+          "identityConfidence": 0.98,
+          "issues": [],
+          "riskFlags": [],
+          "customFeatures": [
+            {
+              "tag": "unknown",
+              "label": "Florida license plate 'O'DRYWALK'",
+              "severity": "important",
+              "confidence": 0.95
+            },
+            {
+              "tag": "emblem",
+              "label": "Volkswagen logo on tailgate",
+              "severity": "important",
+              "confidence": 0.98
+            },
+            {
+              "tag": "emblem",
+              "label": "TAOS lettering on tailgate",
+              "severity": "important",
+              "confidence": 0.98
+            },
+            {
+              "tag": "unknown",
+              "label": "LED taillight bar",
+              "severity": "important",
+              "confidence": 0.95
+            }
+          ],
+          "resolvedIdentity": null
+        },
+        "qa": {
+          "decision": "retry",
+          "reason": "The vehicle's pose and angle have significantly drifted from the original. The original image shows the trunk open and the camera looking down into the trunk, while the edited image shows the car from a lower, more distant angle, with the trunk open but the interior not visible in the same way. Also, the reflections on the body panels are completely different, indicating a loss of original reflection detail. Vehicle-first QA override: the edited output changed the original finish, gloss or matte character, or environmental reflections too much.",
+          "sameVehicleScore": 0.9,
+          "sameModelScore": 1,
+          "sameColorScore": 0.9,
+          "sameCustomizationScore": 0.9,
+          "backgroundMatchScore": 1,
+          "lightingMatchScore": 1,
+          "sceneConsistencyScore": 1,
+          "artifactFlags": [
+            "pose_drift",
+            "angle_drift",
+            "reflection_removed"
+          ],
+          "partFailures": [],
+          "hardBlockReasons": [],
+          "customizationDiffs": [],
+          "partScores": {}
+        },
+        "outputQuality": {
+          "score": 84,
+          "label": "Needs work",
+          "reasons": [
+            "The output drifts from the uploaded car more than desired.",
+            "The requested background change was meaningfully achieved.",
+            "The requested lighting direction is largely respected.",
+            "Artifacts or masking issues are still visible in the result."
+          ],
+          "backgroundRequestMet": true,
+          "lightingRequestMet": true,
+          "ranking": null,
+          "candidateDiagnostics": []
+        },
+        "feedbackSummary": null,
+        "retryClass": null,
+        "retryInstructions": [],
+        "failureCorpusEntry": null
+      },
+      "notes": [
+        "silver seeded from production candidate candidate-a6dbcc74-27b3-45bb-879e-77a57df47815",
+        "selection priority 147",
+        "focus pose_drift"
+      ]
+    }
+  ]
+}

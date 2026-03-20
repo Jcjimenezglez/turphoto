@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { PhotoGuideTrigger } from "@/components/photo-guide-trigger";
 import { normalizePhotoAnalysis } from "@/lib/photo-analysis";
 import { LazyMount } from "@/components/lazy-mount";
+import { getOptimizedPhotoDisplayUrl } from "@/lib/supabase-photo-url";
 import { cn } from "@/lib/utils";
 
 type UploadedPhoto = {
@@ -41,9 +42,7 @@ function estimateProgressDurationMs(totalProcessing: number) {
 }
 
 function getDisplayImageSrc(src: string, width = 2200, quality = 72) {
-  void width;
-  void quality;
-  return src;
+  return getOptimizedPhotoDisplayUrl(src, { width, quality });
 }
 
 function DesktopStage({

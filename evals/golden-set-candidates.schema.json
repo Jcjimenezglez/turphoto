@@ -1,0 +1,194 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://turphoto.local/evals/golden-set-candidates.schema.json",
+  "title": "TurPhoto Golden Set Candidate Export",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "datasetName",
+    "version",
+    "generatedAt",
+    "candidateCount",
+    "candidates"
+  ],
+  "properties": {
+    "datasetName": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "generatedAt": {
+      "type": "string"
+    },
+    "candidateCount": {
+      "type": "integer"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/candidate"
+      }
+    }
+  },
+  "definitions": {
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "source",
+        "requestedBackground",
+        "requestedLighting",
+        "make",
+        "shotType",
+        "difficulty",
+        "silverLabel",
+        "primaryFailureTag",
+        "analysis",
+        "qa",
+        "outputQuality"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "photoJobId",
+            "photoSetId",
+            "photoIndex",
+            "originalUrl"
+          ],
+          "properties": {
+            "photoJobId": {
+              "type": "string"
+            },
+            "photoSetId": {
+              "type": "string"
+            },
+            "photoIndex": {
+              "type": "integer"
+            },
+            "originalUrl": {
+              "type": "string"
+            },
+            "enhancedUrl": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "createdAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "make": {
+          "type": "string"
+        },
+        "requestedBackground": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requestedLighting": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "shotType": {
+          "type": "string"
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": [
+            "easy",
+            "medium",
+            "hard"
+          ]
+        },
+        "silverLabel": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "warning",
+            "fail"
+          ]
+        },
+        "primaryFailureTag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "secondaryFailureTag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "selectionPriority": {
+          "type": "number"
+        },
+        "analysis": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "qa": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
+        "outputQuality": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
+        "feedbackSummary": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
+        "retryClass": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "retryInstructions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "failureCorpusEntry": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        }
+      }
+    }
+  }
+}

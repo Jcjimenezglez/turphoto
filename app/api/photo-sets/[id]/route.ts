@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { listPhotoJobsForSet, syncPhotoJobsForSet } from "@/lib/photo-jobs";
+import { deleteRemovedPhotoObjects } from "@/lib/supabase-photo-retention";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
 function isMissingPhotosJsonColumn(error: { message?: string; details?: string } | null) {
@@ -105,6 +106,17 @@ export async function PATCH(
     };
 
     const supabase = createAdminClient();
+    const currentOriginalUrls =
+      body.original_urls !== undefined
+        ? (((
+            await supabase
+              .from("photo_sets")
+              .select("original_urls")
+              .eq("id", id)
+              .eq("user_id", access.userId)
+              .single()
+          ).data as { original_urls?: string[] } | null)?.original_urls ?? [])
+        : [];
 
     const updates: Record<string, unknown> = {};
     if (body.title !== undefined) updates.title = body.title;
@@ -176,6 +188,14 @@ export async function PATCH(
     }
     if (!data) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+
+    if (body.original_urls !== undefined) {
+      try {
+        await deleteRemovedPhotoObjects(currentOriginalUrls, body.original_urls);
+      } catch (cleanupError) {
+        console.error("Photo replacement cleanup error:", cleanupError);
+      }
     }
 
     return NextResponse.json({ set: data });

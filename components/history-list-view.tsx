@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ImageIcon } from "lucide-react";
 import { LazyMount } from "@/components/lazy-mount";
 import { formatVehicleTrimDisplayLabel, getConservativeCarLabel, getPreferredTeslaModelLabel } from "@/lib/photo-analysis";
+import { getOptimizedPhotoDisplayUrl } from "@/lib/supabase-photo-url";
 
 const CACHE_KEY = "shoturo-history-list";
 const CACHE_MAX_AGE_MS = 2 * 60 * 1000; // 2 minutes - list changes more often than detail
@@ -188,6 +189,7 @@ export function HistoryListView() {
             {(sets ?? []).map((set, i) => {
               const enhancedUrls = getEnhancedUrls(set);
               const thumb = enhancedUrls[0] || set.original_urls?.[0];
+              const thumbSrc = thumb ? getOptimizedPhotoDisplayUrl(thumb, { width: 160, quality: 55 }) : null;
               const count = enhancedUrls.length || set.original_urls?.length || 0;
               const isAboveFold = i < 2;
               const photosJson = set.photos_json;
@@ -222,7 +224,7 @@ export function HistoryListView() {
                     <div className="h-12 w-12 shrink-0 rounded-lg overflow-hidden bg-muted">
                       {thumb ? (
                         <img
-                          src={`/api/thumb?url=${encodeURIComponent(thumb)}&v=5`}
+                          src={thumbSrc ?? thumb}
                           alt=""
                           className="h-full w-full object-cover"
                           loading={isAboveFold ? "eager" : "lazy"}

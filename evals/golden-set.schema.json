@@ -1,0 +1,344 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://turphoto.local/evals/golden-set.schema.json",
+  "title": "TurPhoto Golden Set",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "datasetName",
+    "version",
+    "taxonomyVersion",
+    "labelSource",
+    "cases"
+  ],
+  "properties": {
+    "datasetName": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "taxonomyVersion": {
+      "type": "string"
+    },
+    "labelSource": {
+      "type": "string",
+      "enum": [
+        "human_reviewed",
+        "silver_seeded_from_prod",
+        "mixed"
+      ]
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "coverageTargets": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/case"
+      }
+    }
+  },
+  "definitions": {
+    "expectedAnalysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "photoType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "viewAngle": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "shotType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "facingDirection": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vehiclePose": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cameraProfile": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cropState": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "expectedPreservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mustKeepShotFamily",
+        "mustKeepOrientation",
+        "mustKeepCrop",
+        "mustKeepBadges",
+        "mustKeepWheels",
+        "mustKeepColorFamily",
+        "mustKeepInteriorLayout",
+        "mustKeepPanelStates"
+      ],
+      "properties": {
+        "mustKeepShotFamily": {
+          "type": "boolean"
+        },
+        "mustKeepOrientation": {
+          "type": "boolean"
+        },
+        "mustKeepCrop": {
+          "type": "boolean"
+        },
+        "mustKeepBadges": {
+          "type": "boolean"
+        },
+        "mustKeepWheels": {
+          "type": "boolean"
+        },
+        "mustKeepColorFamily": {
+          "type": "boolean"
+        },
+        "mustKeepInteriorLayout": {
+          "type": "boolean"
+        },
+        "mustKeepPanelStates": {
+          "type": "boolean"
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "label",
+        "confidence"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "seeded",
+            "reviewed"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "warning",
+            "fail"
+          ]
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "silver",
+            "gold"
+          ]
+        },
+        "primaryFailureTag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "secondaryFailureTag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rationale": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "observedRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "analysis",
+        "qa",
+        "outputQuality"
+      ],
+      "properties": {
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "photoJobId",
+            "photoSetId",
+            "photoIndex",
+            "originalUrl"
+          ],
+          "properties": {
+            "photoJobId": {
+              "type": "string"
+            },
+            "photoSetId": {
+              "type": "string"
+            },
+            "photoIndex": {
+              "type": "integer"
+            },
+            "originalUrl": {
+              "type": "string"
+            },
+            "enhancedUrl": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "createdAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "analysis": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "qa": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "outputQuality": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "feedbackSummary": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
+        "retryClass": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "retryInstructions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "failureCorpusEntry": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "make",
+        "difficulty",
+        "shotType",
+        "requestedBackground",
+        "requestedLighting",
+        "expectedAnalysis",
+        "expectedPreservation",
+        "review",
+        "observedRun"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "make": {
+          "type": "string"
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": [
+            "easy",
+            "medium",
+            "hard"
+          ]
+        },
+        "shotType": {
+          "type": "string"
+        },
+        "requestedBackground": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requestedLighting": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expectedAnalysis": {
+          "$ref": "#/definitions/expectedAnalysis"
+        },
+        "expectedPreservation": {
+          "$ref": "#/definitions/expectedPreservation"
+        },
+        "review": {
+          "$ref": "#/definitions/review"
+        },
+        "observedRun": {
+          "$ref": "#/definitions/observedRun"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

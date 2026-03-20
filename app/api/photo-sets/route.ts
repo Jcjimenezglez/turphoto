@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { cleanupExpiredUserPhotoAssets } from "@/lib/supabase-photo-retention";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
 function getEnhancedCount(set: {
@@ -264,6 +265,12 @@ export async function POST(req: Request) {
     if (error) {
       console.error("Photo set insert error:", error);
       return NextResponse.json({ error: "Failed to create session" }, { status: 500 });
+    }
+
+    try {
+      await cleanupExpiredUserPhotoAssets(access.userId);
+    } catch (cleanupError) {
+      console.error("Photo retention cleanup error:", cleanupError);
     }
 
     return NextResponse.json({ set: data });

@@ -1,0 +1,120 @@
+{
+  "version": "2026-03-20",
+  "description": "Stable failure taxonomy for TurPhoto golden-set evaluation cases.",
+  "tags": [
+    {
+      "code": "analysis_shottype_wrong",
+      "stage": "analysis",
+      "severity": "major",
+      "description": "The analysis predicted the wrong shot family or shot type for the uploaded image."
+    },
+    {
+      "code": "analysis_facing_wrong",
+      "stage": "analysis",
+      "severity": "major",
+      "description": "The analysis predicted the wrong left-right facing direction for the uploaded image."
+    },
+    {
+      "code": "analysis_pose_too_generic",
+      "stage": "analysis",
+      "severity": "minor",
+      "description": "The analysis pose/camera description is too generic to preserve the original composition."
+    },
+    {
+      "code": "orientation_flip",
+      "stage": "generation",
+      "severity": "critical",
+      "description": "The generated result mirrors or flips the car relative to the uploaded image."
+    },
+    {
+      "code": "pose_drift",
+      "stage": "generation",
+      "severity": "critical",
+      "description": "The generated result changes the core pose of the car instead of preserving the original one."
+    },
+    {
+      "code": "view_angle_changed",
+      "stage": "generation",
+      "severity": "critical",
+      "description": "The generated result changes the shot family or view angle, such as turning a side shot into a front three-quarter shot."
+    },
+    {
+      "code": "crop_drift",
+      "stage": "generation",
+      "severity": "major",
+      "description": "The generated result changes the framing, crop tension, field of view, or subject placement."
+    },
+    {
+      "code": "vehicle_identity_drift",
+      "stage": "generation",
+      "severity": "critical",
+      "description": "The generated result no longer looks like the same exact vehicle."
+    },
+    {
+      "code": "generation_drift",
+      "stage": "generation",
+      "severity": "critical",
+      "description": "The generated result drifts into the wrong generation, facelift, or year family."
+    },
+    {
+      "code": "trim_drift",
+      "stage": "generation",
+      "severity": "major",
+      "description": "The generated result drifts into the wrong trim-specific cues, wheels, fascia, or hardware."
+    },
+    {
+      "code": "badge_logo_drift",
+      "stage": "generation",
+      "severity": "major",
+      "description": "The generated result adds, removes, relocates, or changes visible badges, logos, or emblems."
+    },
+    {
+      "code": "wheel_drift",
+      "stage": "generation",
+      "severity": "major",
+      "description": "The generated result changes wheels, covers, finish, or visible tire identity."
+    },
+    {
+      "code": "color_family_drift",
+      "stage": "generation",
+      "severity": "major",
+      "description": "The generated result shifts the paint or trim color into the wrong color family."
+    },
+    {
+      "code": "interior_layout_drift",
+      "stage": "generation",
+      "severity": "critical",
+      "description": "The generated result changes dashboard, seat, rear-screen, door-panel, or center-console layout."
+    },
+    {
+      "code": "trunk_geometry_drift",
+      "stage": "generation",
+      "severity": "major",
+      "description": "The generated result changes trunk opening shape, opening state, or cargo framing."
+    },
+    {
+      "code": "lighting_request_missed",
+      "stage": "generation",
+      "severity": "minor",
+      "description": "The generated result does not match the requested lighting well enough."
+    },
+    {
+      "code": "scene_anchor_drift",
+      "stage": "generation",
+      "severity": "major",
+      "description": "The generated result drifts from the expected session scene, location identity, or temperature."
+    },
+    {
+      "code": "qa_false_negative",
+      "stage": "qa",
+      "severity": "major",
+      "description": "QA missed a real problem that should have been caught."
+    },
+    {
+      "code": "qa_false_positive",
+      "stage": "qa",
+      "severity": "major",
+      "description": "QA incorrectly rejected or downgraded a result that should have passed."
+    }
+  ]
+}
