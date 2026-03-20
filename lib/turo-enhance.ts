@@ -803,11 +803,55 @@ function buildCompositionPriorityInstruction(analysis?: PhotoAnalysis | null) {
   return " Vehicle-first composition: preserve the same framing priority as the upload. Do not cut off more of the car, hide more of the subject, or let the background take over the composition.";
 }
 
-function buildStrictFramingLockInstruction(options: { lowInputQuality?: boolean }) {
+function buildCompositionLockInstruction(analysis?: PhotoAnalysis | null) {
+  if (!analysis) return "";
+
+  const cameraProfile = analysis.cameraProfile?.toLowerCase() ?? "";
+  const vehiclePose = analysis.vehiclePose?.toLowerCase() ?? "";
+  const looksLikeDetailShot =
+    analysis.cropState === "tight_crop" ||
+    analysis.cropState === "partial_cutoff" ||
+    analysis.cropState === "occluded" ||
+    /close|detail|macro|tight|cropped|partial|cutoff|off-center|off center|oblique|steering|cluster|badge|wheel|headlight|taillight|mirror|door handle|screen/i.test(
+      `${cameraProfile} ${vehiclePose}`
+    );
+
+  if (analysis.photoType === "dashboard") {
+    return " Composition lock: this is a dashboard/detail shot. Keep the exact crop, steering-wheel obstruction, cluster/screen size, and dashboard placement from the upload. Do not widen this into a generic centered cabin hero shot.";
+  }
+
+  if (analysis.photoType === "interior" || analysis.photoType === "seats") {
+    return " Composition lock: preserve the exact cabin viewpoint from the upload, including whether it is symmetric, driver-biased, passenger-biased, low, high, close, or oblique. Do not normalize it into a nicer centered interior.";
+  }
+
+  if (analysis.photoType === "trunk") {
+    return " Composition lock: preserve the exact rear opening framing and camera distance. Do not widen into a full rear beauty shot or change how much cargo opening is visible.";
+  }
+
+  if (looksLikeDetailShot) {
+    return " Composition lock: this upload is intentionally tight, partial, close, or composition-specific. Keep the same subject scale, crop tension, and off-center framing. Do not zoom out, widen the lens, or recenter it into a stock hero shot.";
+  }
+
+  return "";
+}
+
+function buildStrictFramingLockInstruction(options: {
+  analysis?: PhotoAnalysis | null;
+  lowInputQuality?: boolean;
+}) {
+  const analysis = options.analysis;
   const extra = options.lowInputQuality
     ? " Because the source photo is technically weaker, do not try to “fix” composition by reframing—only replace background/environment pixels."
     : "";
-  return ` Framing and camera lock: preserve the upload's exact field of view, scale, perspective, horizon placement, and aspect ratio. Do not zoom in or out, re-crop, convert a side profile into a three-quarter view, widen the lens, or move the camera.${extra}`;
+  const detailExtra =
+    analysis?.cropState === "tight_crop" ||
+    analysis?.cropState === "partial_cutoff" ||
+    analysis?.cropState === "occluded" ||
+    analysis?.photoType === "dashboard" ||
+    analysis?.photoType === "trunk"
+      ? " This shot is composition-sensitive: preserve the exact crop tension, subject placement, and visible cutoffs. If the upload is off-center or detail-led, keep it off-center or detail-led."
+      : "";
+  return ` Framing and camera lock: preserve the upload's exact field of view, scale, perspective, horizon placement, and aspect ratio. Do not zoom in or out, re-crop, convert a side profile into a three-quarter view, widen the lens, move the camera, or recenter an intentionally offset composition.${detailExtra}${extra}`;
 }
 
 function buildSceneAnchorInstruction(sceneAnchor?: SceneAnchor | null, analysis?: PhotoAnalysis | null) {
@@ -884,7 +928,9 @@ export function buildEnhancePrompt(options: {
   const generationContractInstruction = buildGenerationContractInstruction(options.analysis);
   const shotFamilyContractInstruction = buildShotFamilyContractInstruction(options.analysis);
   const compositionPriorityInstruction = buildCompositionPriorityInstruction(options.analysis);
+  const compositionLockInstruction = buildCompositionLockInstruction(options.analysis);
   const strictFramingLockInstruction = buildStrictFramingLockInstruction({
+    analysis: options.analysis,
     lowInputQuality: options.lowInputQuality,
   });
   const sceneAnchorInstruction = buildSceneAnchorInstruction(options.sceneAnchor, options.analysis);
@@ -910,5 +956,5 @@ export function buildEnhancePrompt(options: {
       ? ` Retry fixes: ${options.retryInstructions.map((item) => `${item}`).join(" ")}`
       : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${strictFramingLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
+  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
 }

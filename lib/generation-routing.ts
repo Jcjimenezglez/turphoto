@@ -301,7 +301,7 @@ export function classifyRetryDrift(options: {
   if (
     hasArtifactFlag(
       qa,
-      /crop_tightened|vehicle_cut_off_more|background_overpowered_vehicle|interior_background_intrusion|angle_drift|pose_drift|camera_position_changed|view_angle_changed|framing_mismatch|zoom_drift/i
+      /crop_tightened|vehicle_cut_off_more|background_overpowered_vehicle|interior_background_intrusion|angle_drift|pose_drift|camera_position_changed|view_angle_changed|framing_mismatch|zoom_drift|field_of_view_widened|off_center_became_centered|closeup_became_wide|detail_shot_regression|hero_shot_regression/i
     ) ||
     hasHardBlock(qa, /frontHeadlights_mismatch|frontFascia_mismatch|bodySurfacing_mismatch|glasshouse_mismatch/i)
   ) {
