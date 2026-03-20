@@ -407,6 +407,39 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
       ],
     },
   },
+  rickenbacker_causeway: {
+    previewImage: "/locations/rickenbacker-causeway-bridge.png",
+  },
+  rickenbacker_causeway_rickenbacker_bridge: {
+    prompt:
+      "Rickenbacker Causeway Bridge in Miami, Florida. Keep the image feeling like the real location: wide low causeway asphalt with crisp white lane markings, guardrails and cable-stayed bridge structure as distant context, open Biscayne Bay water on both sides with a calm horizon, pale blue sky with soft scattered clouds, and a faint Miami skyline far across the water. The scene should stay bright, airy, and spacious with no crowded traffic, pedestrians, boats filling the frame, or exaggerated tropical staging. Bridge cables, towers, water texture, and skyline are supporting cues only and must never dominate the composition or force a copied framing. Professional automotive photography backdrop, realistic Miami causeway environment, listing-ready.",
+    editorialContext:
+      "Treat Rickenbacker Causeway as prompt-only guidance. Generate a location-similar open causeway-and-bay scene around the uploaded vehicle, but do not force an exact copied composition if it would change the car.",
+    groupSlug: "bridge",
+    groupName: "Bridge",
+    tags: ["bridge", "urban"],
+    emoji: "🌉",
+    gradient: "from-sky-500 to-blue-600",
+    previewImage: "/locations/rickenbacker-causeway-bridge.png",
+    softReferenceImage: "/locations/rickenbacker-causeway-bridge.png",
+    softReferenceStrength: "high_75",
+    sceneFingerprint: {
+      horizonBand: "low and open, with sky and distant water meeting cleanly",
+      skylineBand: "faint distant Miami skyline clustered low on the horizon, not centered on the vehicle",
+      waterZones: "broad calm bay visible to left and right of the roadway, with horizontal water bands staying behind the vehicle",
+      shorelineBand: "minimal or distant shoreline; water should read as open bay rather than a tight beach edge",
+      dryVehiclePlatform: "continuous causeway pavement under the vehicle with clear lane paint and stable asphalt texture",
+      puddleZones: "optional tiny shallow sheen near lane edges only; no mirror pool under the car",
+      forbiddenForegroundZones: "do not create a mirror-like puddle centered under the front bumper, between the axles, or across the tire path",
+      vegetationAnchors: "sparse distant palms or mangrove hints only; keep foreground clean and urban-roadway",
+      placementRules: [
+        "Keep all tires fully on paved causeway asphalt.",
+        "Do not let bay water or puddles overlap the tire sidewalls, wheel centers, or tire contact patches.",
+        "Do not place a large reflective puddle directly in front of the car just to echo the sky or body.",
+        "Bridge structure and cables stay in mid-ground or background, not crowding the vehicle silhouette.",
+      ],
+    },
+  },
 };
 
 
