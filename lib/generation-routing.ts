@@ -246,16 +246,7 @@ export function getGenerationRoutingDecision(options: {
     Boolean(defaultHardModel) &&
     defaultHardModel !== options.baseModel;
 
-  const canMultiCandidate =
-    options.analysis?.photoType === "exterior" &&
-    options.analysis?.cropState === "full_vehicle" &&
-    !options.lowInputQuality;
-  const candidateCount =
-    canMultiCandidate && (boundedDifficulty >= 0.52 || options.retryMode)
-      ? boundedDifficulty >= 0.74
-        ? 3
-        : 2
-      : 1;
+  const candidateCount = 1;
 
   return {
     model: useHardModel ? defaultHardModel : options.baseModel,
