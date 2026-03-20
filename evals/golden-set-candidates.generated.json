@@ -1,11 +1,12 @@
 {
   "datasetName": "turphoto-golden-set-candidates",
   "version": "2026-03-20",
-  "generatedAt": "2026-03-20T18:20:21.741Z",
+  "generatedAt": "2026-03-20T18:38:35.571Z",
   "candidateCount": 150,
   "notes": [
     "Candidates are automatically mined from production QA and job metadata.",
-    "These labels are generated from runtime signals and are designed for fully automated benchmark construction."
+    "These labels are generated from runtime signals and are designed for fully automated benchmark construction.",
+    "Mining scan multiplier used: 12."
   ],
   "candidates": [
     {

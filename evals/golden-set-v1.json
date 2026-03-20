@@ -3,7 +3,7 @@
   "version": "2026-03-20",
   "taxonomyVersion": "2026-03-20",
   "labelSource": "automated_from_prod",
-  "createdAt": "2026-03-20T18:20:21.857Z",
+  "createdAt": "2026-03-20T18:38:35.665Z",
   "notes": [
     "Automatically bootstrapped from production candidate mining.",
     "This dataset is intended to run without manual review; labels are generated from runtime QA, output quality, and feedback signals."

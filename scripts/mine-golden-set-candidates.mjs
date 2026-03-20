@@ -291,6 +291,54 @@ async function loadPhotoSetsByIds(supabase, ids) {
   return rows;
 }
 
+function isStatementTimeoutError(error) {
+  return /statement timeout/i.test(error instanceof Error ? error.message : String(error));
+}
+
+async function mineCandidatesWithRetry({ supabase, limit }) {
+  const requestedScanMultiplierValue = Number(getArgValue("--scan-multiplier") ?? 12);
+  const requestedScanMultiplier =
+    Number.isFinite(requestedScanMultiplierValue) && requestedScanMultiplierValue > 0 ? requestedScanMultiplierValue : 12;
+  const attempts = [...new Set([requestedScanMultiplier, 8, 6, 4, 3, 2])];
+  let lastError = null;
+
+  for (const scanMultiplier of attempts) {
+    const scanLimit = Math.max(limit * scanMultiplier, 250);
+    try {
+      const photoJobs = await loadRecentPhotoJobs(
+        supabase,
+        "id, photo_set_id, photo_index, shot_id, original_url, enhanced_url, background, lighting, created_at, analysis, qa, output_quality, policy",
+        scanLimit
+      );
+      const photoSets = await loadPhotoSetsByIds(
+        supabase,
+        photoJobs.map((job) => job.photo_set_id)
+      );
+
+      const photoSetMap = new Map(photoSets.map((set) => [set.id, Array.isArray(set.photos_json) ? set.photos_json : []]));
+      const eligibleJobs = photoJobs.filter((job) => job.original_url && (job.qa || job.enhanced_url));
+      const candidates = eligibleJobs
+        .map((job) => {
+          const entries = photoSetMap.get(job.photo_set_id) ?? [];
+          const photoEntry = entries[job.photo_index] ?? null;
+          return buildCandidate(job, photoEntry);
+        })
+        .sort((a, b) => b.selectionPriority - a.selectionPriority)
+        .slice(0, limit);
+
+      return { candidates, scanMultiplierUsed: scanMultiplier };
+    } catch (error) {
+      lastError = error;
+      if (!isStatementTimeoutError(error) || scanMultiplier === attempts[attempts.length - 1]) {
+        throw error;
+      }
+      console.warn(`Scan multiplier ${scanMultiplier} timed out, retrying with a smaller window...`);
+    }
+  }
+
+  throw lastError ?? new Error("Failed to mine candidates.");
+}
+
 function buildCandidate(job, photoEntry) {
   const analysis = compactAnalysis(job.analysis);
   const qa = compactQa(job.qa);
@@ -363,33 +411,11 @@ async function main() {
   const outputPath = path.resolve(process.cwd(), getArgValue("--output") ?? DEFAULT_OUTPUT);
   const limitValue = Number(getArgValue("--limit") ?? DEFAULT_LIMIT);
   const limit = Number.isFinite(limitValue) && limitValue > 0 ? limitValue : DEFAULT_LIMIT;
-  const scanMultiplierValue = Number(getArgValue("--scan-multiplier") ?? 12);
-  const scanMultiplier = Number.isFinite(scanMultiplierValue) && scanMultiplierValue > 0 ? scanMultiplierValue : 12;
-  const scanLimit = Math.max(limit * scanMultiplier, 500);
   const supabase = createClient(supabaseUrl, supabaseKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  const photoJobs = await loadRecentPhotoJobs(
-    supabase,
-    "id, photo_set_id, photo_index, shot_id, original_url, enhanced_url, background, lighting, created_at, analysis, qa, output_quality, policy",
-    scanLimit
-  );
-  const photoSets = await loadPhotoSetsByIds(
-    supabase,
-    photoJobs.map((job) => job.photo_set_id)
-  );
-
-  const photoSetMap = new Map(photoSets.map((set) => [set.id, Array.isArray(set.photos_json) ? set.photos_json : []]));
-  const eligibleJobs = photoJobs.filter((job) => job.original_url && (job.qa || job.enhanced_url));
-  const candidates = eligibleJobs
-    .map((job) => {
-      const entries = photoSetMap.get(job.photo_set_id) ?? [];
-      const photoEntry = entries[job.photo_index] ?? null;
-      return buildCandidate(job, photoEntry);
-    })
-    .sort((a, b) => b.selectionPriority - a.selectionPriority)
-    .slice(0, limit);
+  const { candidates, scanMultiplierUsed } = await mineCandidatesWithRetry({ supabase, limit });
 
   const payload = {
     datasetName: "turphoto-golden-set-candidates",
@@ -399,6 +425,7 @@ async function main() {
     notes: [
       "Candidates are automatically mined from production QA and job metadata.",
       "These labels are generated from runtime signals and are designed for fully automated benchmark construction.",
+      `Mining scan multiplier used: ${scanMultiplierUsed}.`,
     ],
     candidates,
   };
