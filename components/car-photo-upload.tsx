@@ -2254,7 +2254,9 @@ export function CarPhotoUpload({
     const terminalErrors = nextPhotos
       .map((photo) => photo.error)
       .filter((message): message is string => Boolean(message));
-    setError(terminalErrors[0] ?? null);
+    const hasAnyGeneratedPhoto = nextPhotos.some((photo) => Boolean(photo.enhanced));
+    const shouldShowTerminalBatchError = !hasProcessing && !hasAnyGeneratedPhoto;
+    setError(shouldShowTerminalBatchError ? (terminalErrors[0] ?? null) : null);
 
     return data.jobs ?? [];
   }, [replacePhotos]);
