@@ -1162,7 +1162,7 @@ function extractJson(output: string) {
   const trimmed = output.trim();
   const fenced = trimmed.match(/```json\s*([\s\S]*?)```/i) ?? trimmed.match(/```\s*([\s\S]*?)```/);
   const candidate = fenced?.[1] ?? trimmed;
-  return JSON.parse(candidate) as unknown;
+  return JSON.parse(candidate.trim()) as unknown;
 }
 
 export async function runPhotoQa(options: {

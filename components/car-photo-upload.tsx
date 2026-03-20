@@ -316,6 +316,7 @@ import {
 import { PhotoGuideTrigger } from "@/components/photo-guide-trigger";
 import { ResultsSection } from "@/components/results-section";
 import { HomeGallery } from "@/components/home-gallery";
+import { toUserFacingJobError } from "@/lib/user-facing-job-error";
 
 type UploadedPhoto = {
   url: string;
@@ -455,7 +456,7 @@ function applyPersistedJobsToPhotos(photos: UploadedPhoto[], jobs: PersistedPhot
       qaPending: false,
       falRequestId: job.request_id ?? undefined,
       falStatus: job.provider_status ?? undefined,
-      error: job.error ?? undefined,
+      error: toUserFacingJobError(job.error) ?? undefined,
       qa: job.qa ? normalizePhotoQa(job.qa) : photo.qa,
       inputQuality: job.input_quality ?? photo.inputQuality,
       outputQuality: job.output_quality ?? photo.outputQuality,
@@ -1091,7 +1092,7 @@ export function CarPhotoUpload({
               typeof entry?.better_than_input === "boolean" ? entry.better_than_input : undefined,
             falRequestId: entry?.fal_request_id ?? undefined,
             falStatus,
-            error: entry?.error ?? undefined,
+            error: toUserFacingJobError(entry?.error) ?? undefined,
             manualIdentity:
               entry?.manual_identity?.make && entry?.manual_identity?.model
                 ? {
