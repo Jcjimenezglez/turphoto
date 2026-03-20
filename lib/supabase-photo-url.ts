@@ -6,7 +6,7 @@ export function isSupabasePublicPhotoUrl(value: string | null | undefined): bool
 }
 
 export function getSupabasePhotoObjectPathFromUrl(value: string | null | undefined): string | null {
-  if (!isSupabasePublicPhotoUrl(value)) return null;
+  if (typeof value !== "string" || !isSupabasePublicPhotoUrl(value)) return null;
 
   try {
     const url = new URL(value);
@@ -27,7 +27,7 @@ export function buildSupabasePhotoTransformUrl(
     quality?: number;
   }
 ): string | null {
-  if (!isSupabasePublicPhotoUrl(value)) return null;
+  if (typeof value !== "string" || !isSupabasePublicPhotoUrl(value)) return null;
 
   try {
     const url = new URL(value);
