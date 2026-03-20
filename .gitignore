@@ -42,3 +42,19 @@ next-env.d.ts
 
 # clerk configuration (can include secrets)
 /.clerk/
+
+# eval review artifacts
+/evals/*.review.json
+/evals/reports/golden-set-*-run.json
+/evals/reports/golden-set-*-compare.json
+/evals/reports/golden-set-*-compare.md
+/evals/reports/golden-set-*-review.json
+/evals/reports/golden-set-*-review.md
+/evals/reports/golden-set-compare.json
+/evals/reports/golden-set-compare.md
+/evals/reports/golden-set-review-suite.json
+/evals/reports/golden-set-review.json
+/evals/reports/golden-set-review.md
+/evals/reports/golden-set-selection-review.json
+/evals/reports/golden-set-proposals.json
+/evals/reports/golden-set-proposals.md

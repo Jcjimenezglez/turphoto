@@ -145,6 +145,49 @@ Current auto-label rules:
 - `fail`
   - `qa.decision === "retry"` or `qa.decision === "fail"`
 
+## Eval Review Gate
+
+The recommended decision flow is:
+
+1. Run a fresh eval review.
+2. Compare the latest run against the accepted baseline.
+3. Read the suggested focus areas.
+4. A human decides whether the change is safe to deploy.
+
+This gate does not edit prompts, rules, or QA automatically.
+It does not deploy automatically.
+
+### Review statuses
+
+- `safe_to_review`
+  - No critical regressions were detected. Human review can proceed.
+- `regression_detected`
+  - Regressions were detected and should be reviewed before deploy.
+- `deploy_not_recommended`
+  - Blocking regressions were detected. Do not push to `main`.
+
+### Regression policy
+
+The regression gate is configured in:
+
+- `evals/regression-policy.v1.json`
+
+It tracks:
+
+- overall metrics such as `passRate`, `orientationPreservationRate`, `shotFamilyPreservationRate`, `cropPreservationRate`, `interiorLayoutPreservationRate`
+- protected shot slices such as `front_3_4`, `rear`, `trunk`, `dashboard_closeup`, `dashboard_mid_backseat`, `back_seats_from_front_side`
+
+### Proposal generation
+
+The review flow generates suggestions for where to look when regressions appear.
+These proposals are heuristics for human review, not auto-edits.
+
+Likely target files include:
+
+- `app/api/detect-car/route.ts`
+- `lib/turo-enhance.ts`
+- `lib/output-qa.ts`
+
 ## Commands
 
 Bootstrap candidates from production:
@@ -165,6 +208,24 @@ Rebuild the full automated suite end to end:
 npm run eval:refresh
 ```
 
+Run the full human review flow:
+
+```bash
+npm run eval:review
+```
+
+Compare the latest review run against baseline:
+
+```bash
+npm run eval:compare
+```
+
+Generate adjustment proposals from the latest comparison:
+
+```bash
+npm run eval:propose
+```
+
 Run the offline benchmark report:
 
 ```bash
@@ -183,9 +244,27 @@ Write a JSON report:
 node scripts/run-offline-evals.mjs evals/golden-set-v1.json --json evals/reports/golden-set-v1-baseline.json
 ```
 
+### Review artifacts
+
+The review flow writes separate run artifacts so the accepted baseline can remain stable:
+
+- `evals/reports/golden-set-pilot-run.json`
+- `evals/reports/golden-set-v1-run.json`
+- `evals/reports/golden-set-review-suite.json`
+- `evals/reports/golden-set-pilot-compare.json`
+- `evals/reports/golden-set-pilot-compare.md`
+- `evals/reports/golden-set-compare.json`
+- `evals/reports/golden-set-compare.md`
+- `evals/reports/golden-set-proposals.json`
+- `evals/reports/golden-set-proposals.md`
+- `evals/reports/golden-set-review.json`
+- `evals/reports/golden-set-review.md`
+
 ## Guardrails
 
 - Do not automatically reuse retry instructions across unrelated user photos.
 - Do not treat a small number of weird cases as global truth.
 - Do not mix raw production logs directly into the golden set without deterministic filtering and quotas.
 - Keep the benchmark reproducible from scripts so the same pipeline can be rerun without manual editing.
+- Do not auto-apply prompt or QA changes from proposal output.
+- Do not push to `main` when the review status is `deploy_not_recommended`.

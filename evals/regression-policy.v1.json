@@ -1,0 +1,169 @@
+{
+  "version": "2026-03-20",
+  "description": "Regression policy for TurPhoto eval review gate.",
+  "statuses": {
+    "safe_to_review": "No critical regressions were detected. Human review can proceed.",
+    "regression_detected": "Non-blocking regressions were detected and should be reviewed before deploy.",
+    "deploy_not_recommended": "Blocking regressions were detected. Do not push to main until reviewed."
+  },
+  "overallMetrics": {
+    "passRate": {
+      "direction": "higher_is_better",
+      "maxDrop": 0.01,
+      "severity": "major",
+      "blockDeploy": false
+    },
+    "orientationPreservationRate": {
+      "direction": "higher_is_better",
+      "maxDrop": 0,
+      "severity": "critical",
+      "blockDeploy": true
+    },
+    "shotFamilyPreservationRate": {
+      "direction": "higher_is_better",
+      "maxDrop": 0,
+      "severity": "critical",
+      "blockDeploy": true
+    },
+    "cropPreservationRate": {
+      "direction": "higher_is_better",
+      "maxDrop": 0.02,
+      "severity": "major",
+      "blockDeploy": false
+    },
+    "interiorLayoutPreservationRate": {
+      "direction": "higher_is_better",
+      "maxDrop": 0.02,
+      "severity": "critical",
+      "blockDeploy": true
+    },
+    "qaFalsePositiveRate": {
+      "direction": "lower_is_better",
+      "maxIncrease": 0.01,
+      "severity": "major",
+      "blockDeploy": false
+    },
+    "qaFalseNegativeRate": {
+      "direction": "lower_is_better",
+      "maxIncrease": 0.01,
+      "severity": "major",
+      "blockDeploy": false
+    }
+  },
+  "criticalSlices": {
+    "front_3_4": {
+      "scope": "byShotType",
+      "metrics": {
+        "passRate": {
+          "direction": "higher_is_better",
+          "maxDrop": 0.03,
+          "severity": "major",
+          "blockDeploy": false
+        },
+        "shotFamilyPreservationRate": {
+          "direction": "higher_is_better",
+          "maxDrop": 0,
+          "severity": "critical",
+          "blockDeploy": true
+        },
+        "cropPreservationRate": {
+          "direction": "higher_is_better",
+          "maxDrop": 0.03,
+          "severity": "major",
+          "blockDeploy": false
+        }
+      }
+    },
+    "rear": {
+      "scope": "byShotType",
+      "metrics": {
+        "shotFamilyPreservationRate": {
+          "direction": "higher_is_better",
+          "maxDrop": 0,
+          "severity": "critical",
+          "blockDeploy": true
+        },
+        "cropPreservationRate": {
+          "direction": "higher_is_better",
+          "maxDrop": 0.03,
+          "severity": "major",
+          "blockDeploy": false
+        }
+      }
+    },
+    "trunk": {
+      "scope": "byShotType",
+      "metrics": {
+        "passRate": {
+          "direction": "higher_is_better",
+          "maxDrop": 0.03,
+          "severity": "major",
+          "blockDeploy": false
+        },
+        "shotFamilyPreservationRate": {
+          "direction": "higher_is_better",
+          "maxDrop": 0,
+          "severity": "critical",
+          "blockDeploy": true
+        },
+        "interiorLayoutPreservationRate": {
+          "direction": "higher_is_better",
+          "maxDrop": 0.03,
+          "severity": "major",
+          "blockDeploy": false
+        }
+      }
+    },
+    "dashboard_closeup": {
+      "scope": "byShotType",
+      "metrics": {
+        "passRate": {
+          "direction": "higher_is_better",
+          "maxDrop": 0.03,
+          "severity": "major",
+          "blockDeploy": false
+        },
+        "interiorLayoutPreservationRate": {
+          "direction": "higher_is_better",
+          "maxDrop": 0,
+          "severity": "critical",
+          "blockDeploy": true
+        }
+      }
+    },
+    "dashboard_mid_backseat": {
+      "scope": "byShotType",
+      "metrics": {
+        "passRate": {
+          "direction": "higher_is_better",
+          "maxDrop": 0.03,
+          "severity": "major",
+          "blockDeploy": false
+        },
+        "interiorLayoutPreservationRate": {
+          "direction": "higher_is_better",
+          "maxDrop": 0,
+          "severity": "critical",
+          "blockDeploy": true
+        }
+      }
+    },
+    "back_seats_from_front_side": {
+      "scope": "byShotType",
+      "metrics": {
+        "passRate": {
+          "direction": "higher_is_better",
+          "maxDrop": 0.03,
+          "severity": "major",
+          "blockDeploy": false
+        },
+        "interiorLayoutPreservationRate": {
+          "direction": "higher_is_better",
+          "maxDrop": 0,
+          "severity": "critical",
+          "blockDeploy": true
+        }
+      }
+    }
+  }
+}
