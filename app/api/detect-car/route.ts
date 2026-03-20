@@ -27,7 +27,7 @@ import { requireToolApiAccess } from "@/lib/tool-access";
 const VISION_MODEL =
   process.env.ANALYSIS_VISION_MODEL?.trim() || "google/gemini-3.1-flash-lite-preview";
 const HARD_VISION_MODEL =
-  process.env.ANALYSIS_VISION_MODEL_HARD?.trim() || "google/gemini-3.1-flash-preview";
+  process.env.ANALYSIS_VISION_MODEL_HARD?.trim() || "google/gemini-3-flash-preview";
 const TESLA_TRIM_LOCK_CONFIDENCE = 0.74;
 const TESLA_TRIM_SUGGESTION_CONFIDENCE = 0.55;
 
