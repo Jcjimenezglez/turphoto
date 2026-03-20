@@ -289,12 +289,49 @@ function buildPanelStateFingerprint(analysis?: PhotoAnalysis | null) {
   return states.length ? `Panel state lock: keep the ${states.join(", ")} exactly as uploaded.` : "";
 }
 
-function buildFacingDirectionLock(facingDirection?: PhotoAnalysis["facingDirection"]) {
-  if (!facingDirection || facingDirection === "unknown") return "";
-  if (facingDirection === "straight") {
+type FacingDirection = PhotoAnalysis["facingDirection"];
+
+function inferFacingFromVehiclePose(vehiclePose: string | null | undefined): FacingDirection | null {
+  if (!vehiclePose || typeof vehiclePose !== "string") return null;
+  const lower = vehiclePose.toLowerCase();
+  // Nose/tail toward right edge → facing right; tail toward left → nose points right
+  if (
+    /facing\s+right|nose\s+(pointing\s+)?(toward\s+)?the\s+right|points?\s+right|toward\s+the\s+right\s+edge|right\s+edge\s+of\s+the\s+frame|tail\s+toward\s+the\s+left|tail\s+toward\s+left/.test(
+      lower
+    )
+  )
+    return "right";
+  if (
+    /facing\s+left|nose\s+(pointing\s+)?(toward\s+)?the\s+left|points?\s+left|toward\s+the\s+left\s+edge|left\s+edge\s+of\s+the\s+frame|tail\s+toward\s+the\s+right|tail\s+toward\s+right/.test(
+      lower
+    )
+  )
+    return "left";
+  if (/head[- ]?on|straight|centered|nose\s+straight|rear\s+straight|straight[- ]?on/.test(lower))
+    return "straight";
+  return null;
+}
+
+function getEffectiveFacingDirection(analysis?: PhotoAnalysis | null): FacingDirection | null {
+  if (!analysis) return null;
+  if (analysis.facingDirection && analysis.facingDirection !== "unknown")
+    return analysis.facingDirection;
+  const inferred = inferFacingFromVehiclePose(analysis.vehiclePose);
+  return inferred ?? null;
+}
+
+function buildFacingDirectionLock(analysis?: PhotoAnalysis | null): string {
+  const facing = getEffectiveFacingDirection(analysis);
+  if (facing === "straight") {
     return "Keep the vehicle head-on and centered; the nose must keep pointing straight toward the viewer.";
   }
-  return `Keep the vehicle's nose pointing toward the ${facingDirection} side of the frame exactly as uploaded. Do not mirror, flip, or reverse that left-right orientation.`;
+  if (facing === "left" || facing === "right") {
+    return `Keep the vehicle pointing toward the ${facing} side of the frame exactly as uploaded—whether front 3/4, rear 3/4, side, or rear view. Do not mirror, flip, or reverse that orientation.`;
+  }
+  if (analysis?.photoType === "exterior") {
+    return "Preserve the exact pose and left-right orientation from the upload—whether front 3/4, rear 3/4, side, or rear. Do not mirror or flip the image.";
+  }
+  return "";
 }
 
 function buildVehicleFingerprintInstruction(analysis?: PhotoAnalysis | null) {
@@ -332,13 +369,13 @@ function buildVehicleFingerprintInstruction(analysis?: PhotoAnalysis | null) {
   if (frontBadgeLooksAbsent(analysis)) {
     lines.push("Front badge lock: the uploaded front end appears debadged. Do not add any brand logo, emblem, badge, or hood/trunk-style mark to the front fascia.");
   }
-  const facingDirectionLock = buildFacingDirectionLock(analysis.facingDirection);
+  const facingDirectionLock = buildFacingDirectionLock(analysis);
   if (facingDirectionLock) lines.push(facingDirectionLock);
   if (analysis.cropState !== "unknown") {
     lines.push(`Keep the ${analysis.cropState.replaceAll("_", " ")} framing priority.`);
   }
 
-  return lines.length ? ` ${lines.slice(0, 6).join(" ")}` : "";
+  return lines.length ? ` ${lines.slice(0, 8).join(" ")}` : "";
 }
 
 function buildVisualPreservationInstruction(
@@ -441,7 +478,7 @@ function buildVisualPreservationInstruction(
     instruction += ` Keep the exact viewing angle classification: ${analysis.viewAngle.replaceAll("_", " ")}.`;
   }
 
-  const facingDirectionLock = buildFacingDirectionLock(analysis.facingDirection);
+  const facingDirectionLock = buildFacingDirectionLock(analysis);
   if (facingDirectionLock) {
     instruction += ` ${facingDirectionLock}`;
   }
@@ -575,12 +612,12 @@ function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requir
 
   if (analysis?.viewAngle !== "unknown" || analysis?.vehiclePose || analysis?.cameraProfile) {
     instruction +=
-      " Lock the original pose and camera viewpoint. Do not change the viewpoint class, rotate the car toward another angle, or alter its perspective to make the composition more dramatic.";
+      " Lock the original pose and camera viewpoint—whether front 3/4, rear 3/4, side, or rear. Do not change the viewpoint class, rotate the car toward another angle, or alter its perspective to make the composition more dramatic.";
   }
 
-  const facingDirectionLock = buildFacingDirectionLock(analysis?.facingDirection);
+  const facingDirectionLock = buildFacingDirectionLock(analysis);
   if (facingDirectionLock) {
-    instruction += ` Preserve left-right orientation exactly. ${facingDirectionLock}`;
+    instruction += ` Preserve the exact pose and orientation from the upload. ${facingDirectionLock}`;
   }
 
   if (requireStrictQa && !retryMode) {
@@ -877,7 +914,11 @@ function buildStrictFramingLockInstruction(options: {
     analysis?.photoType === "trunk"
       ? " This shot is composition-sensitive: preserve the exact crop tension, subject placement, and visible cutoffs. If the upload is off-center or detail-led, keep it off-center or detail-led."
       : "";
-  return ` Framing and camera lock: preserve the upload's exact field of view, scale, perspective, horizon placement, and aspect ratio. Do not zoom in or out, re-crop, convert a side profile into a three-quarter view, widen the lens, move the camera, or recenter an intentionally offset composition.${detailExtra}${extra}`;
+  const orientationLock =
+    analysis?.photoType === "exterior"
+      ? " Preserve the vehicle's exact pose and orientation from the upload—whether front 3/4, rear 3/4, side, or rear; do not mirror or flip."
+      : "";
+  return ` Framing and camera lock: preserve the upload's exact field of view, scale, perspective, horizon placement, and aspect ratio. Do not zoom in or out, re-crop, convert a side profile into a three-quarter view, widen the lens, move the camera, or recenter an intentionally offset composition.${orientationLock}${detailExtra}${extra}`;
 }
 
 function buildSceneAnchorInstruction(sceneAnchor?: SceneAnchor | null, analysis?: PhotoAnalysis | null) {
@@ -972,10 +1013,10 @@ export function buildEnhancePrompt(options: {
     options.analysis?.shotType && options.analysis.shotType !== "unknown"
       ? ` Keep the same framing intent as this shot type: ${options.analysis.shotType.replaceAll("_", " ")}.`
       : "";
-  const facingInstruction = buildFacingDirectionLock(options.analysis?.facingDirection);
+  const facingInstruction = buildFacingDirectionLock(options.analysis);
   const shouldUseStrictPrompt = options.retryMode || policy.requireStrictQa || policy.preservationRisk !== "low";
   const retryInstruction = shouldUseStrictPrompt
-    ? " Stricter retry: same car above all else. Preserve the exact body shape, stance, lights, wheels, trim, glass, badges, logos, emblems, accessories, paint or wrap finish, sheen, texture, and all visible customizations. Keep small brand marks readable and in the same location. If uncertain, make fewer changes. If preserving the requested scene would drift the vehicle, keep the vehicle and weaken the scene edit."
+    ? " Stricter retry: same car above all else. Preserve the exact body shape, stance, lights, wheels, trim, glass, badges, logos, emblems, accessories, paint or wrap finish, sheen, texture, and all visible customizations. Preserve the vehicle's exact pose and orientation as uploaded—whether front 3/4, rear 3/4, side, or rear; do not mirror or flip. Keep small brand marks readable and in the same location. If uncertain, make fewer changes. If preserving the requested scene would drift the vehicle, keep the vehicle and weaken the scene edit."
     : "";
   const retryFixes =
     options.retryInstructions?.length
