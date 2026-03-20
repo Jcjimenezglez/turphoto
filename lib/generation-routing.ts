@@ -310,7 +310,7 @@ export function classifyRetryDrift(options: {
   if (hasArtifactFlag(qa, /location|scene_anchor_drift|wrong_location|different_location|old_scene_reflection_persisted/i)) {
     return "location_dominant";
   }
-  if (hasArtifactFlag(qa, /lighting|warmer_than_anchor|cooler_than_anchor|color_temperature_drift|yellow_cast/i)) {
+  if (hasArtifactFlag(qa, /lighting|warmer_than_anchor|cooler_than_anchor|color_temperature_drift|yellow_cast|amber_cast|warm_white_balance_drift|neutral_surface_warmed|white_paint_warmed/i)) {
     return "lighting_mismatch";
   }
   if (hasArtifactFlag(qa, /interior_layout_drift|rear_screen_missing|rear_vents_invented|driver_view_became_centered|recentered_dashboard/i)) {

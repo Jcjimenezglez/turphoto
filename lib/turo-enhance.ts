@@ -175,7 +175,7 @@ export const SAME_CAR_PRIORITY =
 
 // Pro: soft lighting, flat horizon, sharp, no grain
 export const TURO_BASE_PROMPT =
-  "Professional automotive photography. Vehicle centered, flat horizon, no wide-angle distortion, sharp focus, no grain, consistent color, realistic white balance. Preserve the vehicle's original finish, gloss or matte level, metallic or stainless response, and environmental reflections exactly; only update those reflections as needed to stay physically plausible for the new location and lighting. Preserve the exact open-versus-closed state of the hood, frunk, trunk, liftgate, doors, windows, and other movable panels exactly as uploaded. Never open a closed panel and never close an opened panel unless the user explicitly asked for that transformation. Background free of distractions. Do not generate readable text, letters, signs, store names, or words in the background—keep sky, buildings, foliage, water, and pavement text-free. Text on the vehicle (badges, logos, emblems) must be preserved; text behind the car tends to look bad and should be avoided. Do not invent people, drivers, passengers, pedestrians, or silhouettes unless they are clearly visible in the original upload.";
+  "Professional automotive photography. Vehicle centered, flat horizon, no wide-angle distortion, sharp focus, no grain, consistent color, realistic white balance, and realistic camera response. Preserve the vehicle's original finish, gloss or matte level, metallic or stainless response, and environmental reflections exactly; only update those reflections as needed to stay physically plausible for the new location and lighting. Preserve neutral surfaces realistically: white paint, silver trim, grey pavement, beige concrete, and white walls should stay neutral and believable instead of shifting to creamy yellow, amber, bronze, or orange from an editorial grade. Sunset warmth should come from believable light direction and highlights, not from a global yellow/orange filter. Preserve the exact open-versus-closed state of the hood, frunk, trunk, liftgate, doors, windows, and other movable panels exactly as uploaded. Never open a closed panel and never close an opened panel unless the user explicitly asked for that transformation. Background free of distractions. Do not generate readable text, letters, signs, store names, or words in the background—keep sky, buildings, foliage, water, and pavement text-free. Text on the vehicle (badges, logos, emblems) must be preserved; text behind the car tends to look bad and should be avoided. Do not invent people, drivers, passengers, pedestrians, or silhouettes unless they are clearly visible in the original upload.";
 
 // Miami FL - real locations (base + sub-views)
 export const BACKGROUNDS: Record<string, string> = {
@@ -188,17 +188,20 @@ export const BACKGROUNDS: Record<string, string> = {
 export const LIGHTING: Record<string, string> = {
   keep_same:
     "Preserve the original lighting from the upload. Only improve clarity, sharpness, and color consistency. Do not add new lighting direction, warmth, or shadows that were not in the original.",
-  sunset: "Late-day sunlight with restrained warmth, natural neutral whites, soft long shadows, and realistic sunset color without heavy yellow or orange cast.",
+  sunset:
+    "Late-day sunlight with restrained warmth, natural neutral whites, soft long shadows, and realistic sunset color without heavy yellow or orange cast. Keep white balance believable: avoid creamy walls, amber pavement, yellow silver trim, or a baked warm filter over the whole image.",
   daytime: "Bright midday daylight with neutral white balance, clean natural contrast, and realistic shadows underneath the car.",
-  golden_hour: "Soft directional golden-hour light with subtle warmth and realistic white balance, avoiding exaggerated yellow or amber filtering.",
+  golden_hour:
+    "Soft directional golden-hour light with subtle warmth and realistic white balance, avoiding exaggerated yellow or amber filtering or an over-graded orange cast.",
   blue_hour: "Blue hour, cool urban twilight, before sunrise or after sunset, serene moody tones.",
   night: "Night city lighting, urban lights, illuminated buildings, dramatic night automotive shot.",
   dawn: "Dawn lighting with soft morning light, restrained sunrise warmth, and realistic neutral highlights.",
 };
 
 export const STYLES: Record<string, string> = {
-  turo: "Balanced professional automotive tone, clean and inviting but still realistic. Avoid heavy yellow, amber, or overly warm color filtering.",
-  natural: "Natural tones, subtle enhancement, realistic look.",
+  turo:
+    "Balanced professional automotive tone, clean and inviting but still realistic. Avoid heavy yellow, amber, orange, or overly warm color filtering. Prefer neutral white balance and realistic dealership/Turo-style color over editorial grading.",
+  natural: "Natural tones, subtle enhancement, realistic look with neutral white balance and no baked warm filter.",
   cinematic: "Cinematic contrast, dramatic lighting, magazine quality.",
   premium: "Luxury premium look, clean polished, high-end automotive.",
 };
@@ -440,6 +443,8 @@ function buildVisualPreservationInstruction(
     " Preserve the original paint or wrap material response exactly, including gloss level, matte level, satin sheen, metallic or pearlescent character, texture, contrast, and how reflections roll across the panels. Do not reinterpret the finish into a different material or a cleaner stock factory look.";
   instruction +=
     " Do not let warm sunset or skyline reflections turn the body tone into bronze, copper, gold, amber, or champagne if the upload did not already look that way. Do not flatten a matte or satin reflective finish into raw stainless steel or a brighter metallic finish.";
+  instruction +=
+    " Keep neutral surfaces realistic under the requested lighting: avoid yellowing whites, warming silver/chrome into gold, or pushing concrete, walls, trim, dashboards, and headliners into an editorial amber cast just to make the image feel more cinematic.";
   instruction +=
     " Preserve the original interior materials and colors exactly when visible: door panels, door inserts, armrests, seat upholstery, dashboard trim, center-console trim, rear-console housing, and bezels. Do not recolor white, grey, black, or metallic interior parts to match the body, background, or lighting.";
   instruction +=
