@@ -230,7 +230,22 @@ function frontTeslaBadgeAbsent(analysis: PhotoAnalysis | null | undefined) {
   return getObservedFactValue(analysis, "exterior", "frontTeslaBadgeAbsent") === true;
 }
 
+function frontBrandLogoPresent(analysis: PhotoAnalysis | null | undefined) {
+  return getObservedFactValue(analysis, "exterior", "frontBrandLogoPresent") === true;
+}
+
+function frontBrandLogoAbsent(analysis: PhotoAnalysis | null | undefined) {
+  return getObservedFactValue(analysis, "exterior", "frontBrandLogoAbsent") === true;
+}
+
+function getFrontBrandLogoColor(analysis: PhotoAnalysis | null | undefined) {
+  const value = getObservedFactValue(analysis, "exterior", "frontBrandLogoColor");
+  return typeof value === "string" ? value : null;
+}
+
 function frontBadgeLooksAbsent(analysis: PhotoAnalysis | null | undefined) {
+  if (frontBrandLogoAbsent(analysis)) return true;
+  if (frontBrandLogoPresent(analysis)) return false;
   if (frontTeslaBadgeAbsent(analysis)) return true;
   if (frontTeslaBadgePresent(analysis)) return false;
   const badgeLayout = getBadgeLayoutText(analysis);
@@ -241,11 +256,13 @@ function frontBadgeLooksAbsent(analysis: PhotoAnalysis | null | undefined) {
 }
 
 function frontBadgeLooksPresent(analysis: PhotoAnalysis | null | undefined) {
+  if (frontBrandLogoPresent(analysis)) return true;
+  if (frontBrandLogoAbsent(analysis)) return false;
   if (frontTeslaBadgePresent(analysis)) return true;
   if (frontTeslaBadgeAbsent(analysis)) return false;
   const badgeLayout = getBadgeLayoutText(analysis);
   if (!badgeLayout) return false;
-  return /front tesla badge present|front tesla emblem present|tesla badge present|tesla emblem present|visible front badge|visible front emblem/i.test(
+  return /front tesla badge present|front tesla emblem present|tesla badge present|tesla emblem present|visible front badge|visible front emblem|hood_center|hood_mounted|emblem on hood|logo on hood|brand emblem|brand logo/i.test(
     badgeLayout
   );
 }
@@ -308,10 +325,12 @@ function buildVehicleFingerprintInstruction(analysis?: PhotoAnalysis | null) {
 
   if (panelStateInstruction) lines.push(panelStateInstruction);
   if (frontBadgeLooksPresent(analysis)) {
-    lines.push("Front badge lock: keep the visible front Tesla badge/emblem exactly where it is and in the same finish.");
+    const color = getFrontBrandLogoColor(analysis);
+    const colorHint = color ? ` (${color} finish)` : "";
+    lines.push(`Front badge lock: keep the visible front brand logo/emblem exactly where it is and in the same finish${colorHint}. Do not remove it, blur it, or change its color.`);
   }
   if (frontBadgeLooksAbsent(analysis)) {
-    lines.push("Front badge lock: the uploaded front end appears debadged. Do not add any Tesla logo, emblem, badge, or hood/trunk-style mark to the front fascia.");
+    lines.push("Front badge lock: the uploaded front end appears debadged. Do not add any brand logo, emblem, badge, or hood/trunk-style mark to the front fascia.");
   }
   const facingDirectionLock = buildFacingDirectionLock(analysis.facingDirection);
   if (facingDirectionLock) lines.push(facingDirectionLock);
@@ -400,12 +419,14 @@ function buildVisualPreservationInstruction(
     instruction += ` Preserve these visible brand identifiers exactly: ${identityMarks.join(", ")}. Keep their shape, placement, scale, finish, and legibility unchanged.`;
   }
   if (frontBadgeLooksPresent(analysis)) {
+    const color = getFrontBrandLogoColor(analysis);
+    const colorHint = color ? ` in ${color} finish` : "";
     instruction +=
-      " A front Tesla badge/emblem is visibly present in the upload. Preserve that exact front badge, its placement, its scale, and its finish.";
+      ` A front brand logo/emblem is visibly present in the upload${colorHint}. Preserve that exact front badge, its placement, its scale, and its finish. Do not remove it or change its color.`;
   }
   if (frontBadgeLooksAbsent(analysis)) {
     instruction +=
-      " The original front fascia appears intentionally debadged with no visible front Tesla logo/emblem. Preserve that exact debadged state. Do not invent, restore, or add any front badge, Tesla T, emblem, crest, or wordmark.";
+      " The original front fascia appears intentionally debadged with no visible front logo/emblem. Preserve that exact debadged state. Do not invent, restore, or add any front badge, emblem, crest, or wordmark.";
   }
 
   if (analysis.vehiclePose) {
@@ -549,7 +570,7 @@ function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requir
   }
   if (frontBadgeLooksPresent(analysis)) {
     instruction +=
-      " Front badge preservation is sensitive here. Do not remove, simplify, relocate, blur, or recolor the visible front Tesla badge/emblem.";
+      " Front badge preservation is sensitive here. Do not remove, simplify, relocate, blur, or recolor the visible front brand logo/emblem.";
   }
 
   if (analysis?.viewAngle !== "unknown" || analysis?.vehiclePose || analysis?.cameraProfile) {

@@ -217,18 +217,26 @@ function getFrontBadgeLayoutText(analysis?: PhotoAnalysis | null) {
 }
 
 function frontBadgeExpectedPresent(analysis?: PhotoAnalysis | null) {
+  const brandPresent = analysis?.observedFacts?.exterior?.frontBrandLogoPresent;
+  if (brandPresent && brandPresent.confidence >= 0.72 && brandPresent.value === true) return true;
+  const brandAbsent = analysis?.observedFacts?.exterior?.frontBrandLogoAbsent;
+  if (brandAbsent && brandAbsent.confidence >= 0.72 && brandAbsent.value === true) return false;
   const presentObservation = analysis?.observedFacts?.exterior?.frontTeslaBadgePresent;
   if (presentObservation && presentObservation.confidence >= 0.72 && presentObservation.value === true) return true;
   const absentObservation = analysis?.observedFacts?.exterior?.frontTeslaBadgeAbsent;
   if (absentObservation && absentObservation.confidence >= 0.72 && absentObservation.value === true) return false;
   const badgeLayout = getFrontBadgeLayoutText(analysis);
   if (!badgeLayout) return false;
-  return /front tesla badge present|front tesla emblem present|tesla badge present|tesla emblem present|visible front badge|visible front emblem/i.test(
+  return /front tesla badge present|front tesla emblem present|tesla badge present|tesla emblem present|visible front badge|visible front emblem|hood_center|hood_mounted|emblem on hood|logo on hood|brand emblem|brand logo/i.test(
     badgeLayout
   );
 }
 
 function frontBadgeExpectedAbsent(analysis?: PhotoAnalysis | null) {
+  const brandAbsent = analysis?.observedFacts?.exterior?.frontBrandLogoAbsent;
+  if (brandAbsent && brandAbsent.confidence >= 0.72 && brandAbsent.value === true) return true;
+  const brandPresent = analysis?.observedFacts?.exterior?.frontBrandLogoPresent;
+  if (brandPresent && brandPresent.confidence >= 0.72 && brandPresent.value === true) return false;
   const absentObservation = analysis?.observedFacts?.exterior?.frontTeslaBadgeAbsent;
   if (absentObservation && absentObservation.confidence >= 0.72 && absentObservation.value === true) return true;
   const presentObservation = analysis?.observedFacts?.exterior?.frontTeslaBadgePresent;
@@ -281,12 +289,12 @@ function buildTeslaTrimQaPrompt(analysis?: PhotoAnalysis | null) {
 
 function buildBadgeAbsenceQaPrompt(analysis?: PhotoAnalysis | null) {
   if (!frontBadgeExpectedAbsent(analysis)) return "";
-  return " The original front end appears debadged with no visible front Tesla logo/emblem. Fail or retry if the edit invents or restores any front badge, Tesla T, emblem, or wordmark that was absent in the upload. Use artifact flags invented_logo, invented_emblem, invented_badge, badge_added_when_absent, logo_added_when_absent, or emblem_added_when_absent when relevant.";
+  return " The original front end appears debadged with no visible front logo/emblem. Fail or retry if the edit invents or restores any front badge, emblem, or wordmark that was absent in the upload. Use artifact flags invented_logo, invented_emblem, invented_badge, badge_added_when_absent, logo_added_when_absent, or emblem_added_when_absent when relevant.";
 }
 
 function buildBadgePresenceQaPrompt(analysis?: PhotoAnalysis | null) {
   if (!frontBadgeExpectedPresent(analysis)) return "";
-  return " The original front end has a visible front Tesla badge/emblem. Fail or retry if the edit removes it, relocates it, changes its finish, or blurs it away. Use artifact flags front_badge_missing, front_tesla_badge_missing, missing_logo, wrong_logo, missing_emblem, or emblem_drift when relevant.";
+  return " The original front end has a visible front brand logo/emblem. Fail or retry if the edit removes it, relocates it, changes its finish, or blurs it away. Use artifact flags front_badge_missing, front_tesla_badge_missing, missing_logo, wrong_logo, missing_emblem, or emblem_drift when relevant.";
 }
 
 function buildIdentitySpecificQaPrompt(analysis?: PhotoAnalysis | null) {
@@ -672,6 +680,9 @@ function getExpectedQaParts(analysis?: PhotoAnalysis | null) {
     maybeAdd(observed.exterior, "lowerMainLampsPresent", "frontHeadlights");
     maybeAdd(observed.exterior, "legacyUpperLampPodsPresent", "frontHeadlights");
     maybeAdd(observed.exterior, "frontLampArchitecture", "frontHeadlights");
+    maybeAdd(observed.exterior, "frontBrandLogoPresent", "badges");
+    maybeAdd(observed.exterior, "frontBrandLogoAbsent", "badges");
+    maybeAdd(observed.exterior, "frontBrandLogoColor", "badges");
     maybeAdd(observed.exterior, "frontTeslaBadgePresent", "badges");
     maybeAdd(observed.exterior, "frontTeslaBadgeAbsent", "badges");
     maybeAdd(observed.exterior, "badgeAndEmblemLayout", "badges");
