@@ -20,7 +20,7 @@ import { classifyRetryDrift, type RetryDriftClass } from "@/lib/generation-routi
 import { imageUrlToJpegDataUrl } from "@/lib/vision-utils";
 import { getSessionReferenceContextFromSceneAnchor } from "@/lib/session-360-references";
 
-const VISION_MODEL = "google/gemini-2.5-flash";
+const VISION_MODEL = "google/gemini-3.1-flash-lite-preview";
 
 export type OutputQualityAssessment = {
   score: number;
