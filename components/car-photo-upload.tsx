@@ -769,8 +769,9 @@ function shouldRequireManualIdentityConfirmation(
   const hasConflict = (analysis.generationContract?.conflictFlags.length ?? 0) > 0;
   const policy = getTeslaEditPolicy(analysis);
   const highRisk = policy.fragileVehicleMode || policy.preservationRisk === "high";
+  const isTesla = analysis.brandFamily === "tesla";
 
-  if (makeClear && modelClear && exactYearClear && colorClear && generationClear && !hasConflict && !highRisk) {
+  if (isTesla && makeClear && modelClear && exactYearClear && colorClear && generationClear && !hasConflict && !highRisk) {
     return { shouldShow: false, reason: null };
   }
 
@@ -779,6 +780,12 @@ function shouldRequireManualIdentityConfirmation(
       shouldShow: true,
       reason: "We couldn't recognize the make or model confidently. Confirm the vehicle identity before editing.",
     };
+  }
+
+  // For non-Tesla vehicles, make+model is enough to proceed. Year/generation hints are often
+  // sparse in a single photo and shouldn't block the edit or force an empty confirmation form.
+  if (!isTesla) {
+    return { shouldShow: false, reason: null };
   }
 
   if (!exactYearClear) {
@@ -3901,7 +3908,7 @@ export function CarPhotoUpload({
                       : current
                   );
                 }}
-                placeholder="Tesla"
+                placeholder="Ferrari"
                 className="font-medium text-foreground placeholder:text-muted-foreground/50"
               />
             </div>
@@ -3924,7 +3931,7 @@ export function CarPhotoUpload({
                         : current
                     );
                   }}
-                  placeholder="Model Y"
+                  placeholder="296 GTB"
                   className="font-medium text-foreground placeholder:text-muted-foreground/50"
                 />
               </div>
@@ -3946,7 +3953,7 @@ export function CarPhotoUpload({
                         : current
                     );
                   }}
-                  placeholder="Premium / Performance / Plaid"
+                  placeholder="Trim / Variant"
                   className="font-medium text-foreground placeholder:text-muted-foreground/50"
                 />
               </div>
@@ -3970,7 +3977,7 @@ export function CarPhotoUpload({
                       : current
                   );
                 }}
-                placeholder="2026"
+                placeholder="2024"
                 className="font-medium text-foreground placeholder:text-muted-foreground/50"
               />
             </div>
@@ -3992,7 +3999,7 @@ export function CarPhotoUpload({
                       : current
                   );
                 }}
-                placeholder="Black or Color Code"
+                placeholder="Rosso Corsa or color code"
                 className="font-medium text-foreground placeholder:text-muted-foreground/50"
               />
             </div>
