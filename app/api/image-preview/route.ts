@@ -3,9 +3,9 @@ import sharp from "sharp";
 
 const DEFAULT_WIDTH = 2200;
 const MAX_WIDTH = 3200;
-const DEFAULT_QUALITY = 72;
+const DEFAULT_QUALITY = 78;
 const MIN_QUALITY = 40;
-const MAX_QUALITY = 85;
+const MAX_QUALITY = 90;
 
 function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value));
