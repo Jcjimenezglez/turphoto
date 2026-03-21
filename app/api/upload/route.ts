@@ -25,15 +25,57 @@ function getSafeContentType(file: File) {
   return "application/octet-stream";
 }
 
-function normalizeUploadFile(file: File) {
+async function normalizeUploadFile(file: File) {
   const rawName = file.name?.trim() || "photo";
   const safeName = sanitizeUploadName(rawName) || "photo";
   const safeType = getSafeContentType(file);
-  if (safeName === rawName && safeType === file.type) return file;
-  return new File([file], safeName, {
+  const bytes = await file.arrayBuffer();
+  return new File([bytes], safeName, {
     type: safeType,
     lastModified: file.lastModified,
   });
+}
+
+function getUploadErrorMessage(error: unknown) {
+  if (!error || typeof error !== "object") {
+    return error instanceof Error ? error.message : "Upload failed";
+  }
+
+  const record = error as {
+    message?: unknown;
+    status?: unknown;
+    requestId?: unknown;
+    body?: {
+      message?: unknown;
+      detail?: unknown;
+      error?: { message?: unknown } | unknown;
+    };
+  };
+
+  const detail =
+    typeof record.body?.message === "string" && record.body.message.trim()
+      ? record.body.message.trim()
+      : typeof record.body?.detail === "string" && record.body.detail.trim()
+        ? record.body.detail.trim()
+        : record.body?.error &&
+            typeof record.body.error === "object" &&
+            typeof (record.body.error as { message?: unknown }).message === "string" &&
+            (record.body.error as { message?: string }).message?.trim()
+          ? (record.body.error as { message: string }).message.trim()
+          : typeof record.message === "string" && record.message.trim()
+            ? record.message.trim()
+            : "Upload failed";
+
+  const statusSuffix =
+    typeof record.status === "number" || typeof record.status === "string"
+      ? ` (status ${record.status})`
+      : "";
+  const requestIdSuffix =
+    typeof record.requestId === "string" && record.requestId.trim()
+      ? ` [request ${record.requestId.trim()}]`
+      : "";
+
+  return `${detail}${statusSuffix}${requestIdSuffix}`;
 }
 
 function isValidImage(file: File) {
@@ -74,7 +116,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const normalizedFiles = files.map(normalizeUploadFile);
+    const normalizedFiles = await Promise.all(files.map(normalizeUploadFile));
     console.info("[upload-api] upload_started", {
       userId,
       fileCount: normalizedFiles.length,
@@ -97,6 +139,19 @@ export async function POST(req: Request) {
           fileType: file.type,
           fileSize: file.size,
           error: error instanceof Error ? error.message : String(error),
+          detail: getUploadErrorMessage(error),
+          status:
+            error && typeof error === "object" && "status" in error
+              ? (error as { status?: unknown }).status
+              : null,
+          requestId:
+            error && typeof error === "object" && "requestId" in error
+              ? (error as { requestId?: unknown }).requestId
+              : null,
+          body:
+            error && typeof error === "object" && "body" in error
+              ? (error as { body?: unknown }).body
+              : null,
         });
         throw error;
       }
@@ -121,7 +176,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ uploads });
   } catch (err) {
     console.error("[upload-api] upload_error", err);
-    const msg = err instanceof Error ? err.message : "Upload failed";
+    const msg = getUploadErrorMessage(err);
     return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
