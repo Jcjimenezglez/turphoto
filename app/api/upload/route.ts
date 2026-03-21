@@ -5,7 +5,7 @@ import { getFalMediaLifecycle } from "@/lib/fal-lifecycle";
 import { configureFalServer } from "@/lib/fal-server";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
-const IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "webp", "avif"]);
+const IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "webp", "avif", "heic", "heif"]);
 const MAX_UPLOAD_FILE_BYTES = 10 * 1024 * 1024;
 const MAX_UPLOAD_FILES = 17;
 
@@ -23,6 +23,8 @@ function getSafeContentType(file: File) {
   if (ext === "png") return "image/png";
   if (ext === "webp") return "image/webp";
   if (ext === "avif") return "image/avif";
+  if (ext === "heic") return "image/heic";
+  if (ext === "heif") return "image/heif";
   return "application/octet-stream";
 }
 
@@ -32,15 +34,19 @@ async function normalizeUploadFile(file: File) {
   const safeType = getSafeContentType(file);
   const bytes = await file.arrayBuffer();
 
-  if (safeType === "image/avif") {
+  if (safeType === "image/avif" || safeType === "image/heic" || safeType === "image/heif") {
     const jpegBytes = await sharp(Buffer.from(bytes))
       .rotate()
       .jpeg({ quality: 92 })
       .toBuffer();
-    return new File([new Uint8Array(jpegBytes)], safeName.replace(/\.avif$/i, ".jpg"), {
+    return new File(
+      [new Uint8Array(jpegBytes)],
+      safeName.replace(/\.(avif|heic|heif)$/i, ".jpg"),
+      {
       type: "image/jpeg",
       lastModified: file.lastModified,
-    });
+      }
+    );
   }
 
   return new File([bytes], safeName, {

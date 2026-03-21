@@ -9,7 +9,7 @@ type PreparedUpload = {
   publicUrl: string;
 };
 
-const UPLOAD_IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "webp", "avif"]);
+const UPLOAD_IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "webp", "avif", "heic", "heif"]);
 const SERVER_UPLOAD_TARGET_FILE_BYTES = 4 * 1024 * 1024;
 const SERVER_UPLOAD_MAX_DIMENSION = 2500;
 const SERVER_UPLOAD_QUALITY_STEPS = [0.86, 0.8, 0.74, 0.68] as const;
