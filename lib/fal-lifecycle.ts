@@ -10,9 +10,7 @@ export function getFalMediaLifecycle() {
 }
 
 export function getFalRequestHeaders(options?: { includeMediaLifecycle?: boolean }) {
-  const headers: Record<string, string> = {
-    "X-Fal-Store-IO": "0",
-  };
+  const headers: Record<string, string> = {};
 
   if (options?.includeMediaLifecycle) {
     headers["X-Fal-Object-Lifecycle-Preference"] = JSON.stringify({
