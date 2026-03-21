@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cleanupExpiredUserPhotoAssets } from "@/lib/supabase-photo-retention";
 import { requireToolApiAccess } from "@/lib/tool-access";
+import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
 
 function getEnhancedCount(set: {
   enhanced_urls?: unknown;
@@ -116,6 +117,7 @@ function sleep(ms: number) {
 const HISTORY_RETENTION_DAYS = 7;
 
 export async function GET(req: Request) {
+  const requestId = createToolRequestId("api_photo_sets");
   try {
     const access = await requireToolApiAccess();
     if (access instanceof NextResponse) return access;
@@ -125,6 +127,11 @@ export async function GET(req: Request) {
     const days = parseInt(searchParams.get("days") ?? String(HISTORY_RETENTION_DAYS), 10);
     const cutoff = new Date();
     cutoff.setDate(cutoff.getDate() - Math.min(Math.max(days, 1), 30));
+    logToolEvent("api/photo-sets:get", "request_started", {
+      requestId,
+      userId: access.userId,
+      days,
+    });
 
     let data: Record<string, unknown>[] | null = null;
     let error: { message?: string; details?: string } | null = null;
@@ -171,14 +178,19 @@ export async function GET(req: Request) {
     const sets = dedupeSetsById(
       dedupeSetsByOriginals(raw.filter((set) => getEnhancedCount(set) > 0))
     );
-    return NextResponse.json({ sets });
+    return NextResponse.json({ sets, requestId });
   } catch (err) {
-    console.error("GET photo-sets error:", err);
-    return NextResponse.json({ error: "Internal error" }, { status: 500 });
+    return toolErrorResponse({
+      scope: "api/photo-sets:get",
+      requestId,
+      error: err,
+      fallbackMessage: "Internal error",
+    });
   }
 }
 
 export async function POST(req: Request) {
+  const requestId = createToolRequestId("api_photo_sets");
   try {
     const access = await requireToolApiAccess();
     if (access instanceof NextResponse) return access;
@@ -197,10 +209,19 @@ export async function POST(req: Request) {
       status?: string;
     };
     if (!body.original_urls?.length) {
-      return NextResponse.json({ error: "original_urls required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "original_urls required", code: "input_missing_original_urls", source: "upload", requestId },
+        { status: 400 }
+      );
     }
 
     const supabase = createAdminClient();
+    logToolEvent("api/photo-sets:post", "request_started", {
+      requestId,
+      userId: access.userId,
+      originalCount: body.original_urls.length,
+      status: body.status ?? "draft",
+    });
 
     const insertWithPhotosJson = {
       user_id: access.userId,
@@ -273,9 +294,13 @@ export async function POST(req: Request) {
       console.error("Photo retention cleanup error:", cleanupError);
     }
 
-    return NextResponse.json({ set: data });
+    return NextResponse.json({ set: data, requestId });
   } catch (err) {
-    console.error("POST photo-sets error:", err);
-    return NextResponse.json({ error: "Internal error" }, { status: 500 });
+    return toolErrorResponse({
+      scope: "api/photo-sets:post",
+      requestId,
+      error: err,
+      fallbackMessage: "Internal error",
+    });
   }
 }

@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { listPhotoJobsForSet, syncPhotoJobsForSet } from "@/lib/photo-jobs";
 import { deleteRemovedPhotoObjects } from "@/lib/supabase-photo-retention";
 import { requireToolApiAccess } from "@/lib/tool-access";
+import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
 
 function isMissingPhotosJsonColumn(error: { message?: string; details?: string } | null) {
   const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
@@ -39,12 +40,18 @@ export async function GET(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const requestId = createToolRequestId("api_photo_set");
   try {
     const access = await requireToolApiAccess();
     if (access instanceof NextResponse) return access;
 
     const { id } = await params;
     const supabase = createAdminClient();
+    logToolEvent("api/photo-sets/[id]:get", "request_started", {
+      requestId,
+      userId: access.userId,
+      photoSetId: id,
+    });
 
     await syncPhotoJobsForSet(id, access.userId);
 
@@ -65,7 +72,7 @@ export async function GET(
 
       if (!legacyError && legacySet) {
         const jobs = await listPhotoJobsForSet(id, access.userId);
-        return NextResponse.json({ set: legacySet, jobs });
+        return NextResponse.json({ set: legacySet, jobs, requestId });
       }
     }
 
@@ -75,10 +82,14 @@ export async function GET(
 
     const jobs = await listPhotoJobsForSet(id, access.userId);
 
-    return NextResponse.json({ set, jobs });
+    return NextResponse.json({ set, jobs, requestId });
   } catch (err) {
-    console.error("GET photo-sets error:", err);
-    return NextResponse.json({ error: "Internal error" }, { status: 500 });
+    return toolErrorResponse({
+      scope: "api/photo-sets/[id]:get",
+      requestId,
+      error: err,
+      fallbackMessage: "Internal error",
+    });
   }
 }
 
@@ -86,6 +97,7 @@ export async function PATCH(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const requestId = createToolRequestId("api_photo_set");
   try {
     const access = await requireToolApiAccess();
     if (access instanceof NextResponse) return access;
@@ -106,6 +118,11 @@ export async function PATCH(
     };
 
     const supabase = createAdminClient();
+    logToolEvent("api/photo-sets/[id]:patch", "request_started", {
+      requestId,
+      userId: access.userId,
+      photoSetId: id,
+    });
     const currentOriginalUrls =
       body.original_urls !== undefined
         ? (((
@@ -135,7 +152,10 @@ export async function PATCH(
     if (body.status !== undefined) updates.status = body.status;
 
     if (Object.keys(updates).length === 0) {
-      return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Nothing to update", code: "input_empty_patch", source: "unknown", requestId },
+        { status: 400 }
+      );
     }
 
     let data: Record<string, unknown> | null = null;
@@ -198,9 +218,13 @@ export async function PATCH(
       }
     }
 
-    return NextResponse.json({ set: data });
+    return NextResponse.json({ set: data, requestId });
   } catch (err) {
-    console.error("PATCH photo-sets error:", err);
-    return NextResponse.json({ error: "Internal error" }, { status: 500 });
+    return toolErrorResponse({
+      scope: "api/photo-sets/[id]:patch",
+      requestId,
+      error: err,
+      fallbackMessage: "Internal error",
+    });
   }
 }

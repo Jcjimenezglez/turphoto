@@ -2,12 +2,14 @@ import { NextResponse } from "next/server";
 import { validateEnhancedPhoto } from "@/lib/enhance-pipeline";
 import { type InputPhotoMeta } from "@/lib/photo-analysis";
 import { requireToolApiAccess } from "@/lib/tool-access";
+import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
 
 export async function POST(req: Request) {
+  const requestId = createToolRequestId("api_qa_photo");
   try {
     const access = await requireToolApiAccess();
     if (access instanceof NextResponse) return access;
-    void access;
+    logToolEvent("api/qa-photo", "request_started", { requestId, userId: access.userId });
 
     const { originalUrl, enhancedUrl, analysis, canonicalAnalysis, sceneAnchor, background, lighting, inputMeta } = (await req.json()) as {
       originalUrl?: string;
@@ -21,7 +23,10 @@ export async function POST(req: Request) {
     };
 
     if (!originalUrl || !enhancedUrl) {
-      return NextResponse.json({ error: "originalUrl and enhancedUrl required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "originalUrl and enhancedUrl required", code: "input_missing_urls", source: "upload", requestId },
+        { status: 400 }
+      );
     }
 
     const result = await validateEnhancedPhoto({
@@ -43,12 +48,14 @@ export async function POST(req: Request) {
       retryInstructions: result.retryInstructions,
       feedbackSummary: result.feedbackSummary,
       cueTuningHints: result.cueTuningHints,
+      requestId,
     });
   } catch (err) {
-    console.error("QA photo error:", err);
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "QA failed" },
-      { status: 500 }
-    );
+    return toolErrorResponse({
+      scope: "api/qa-photo",
+      requestId,
+      error: err,
+      fallbackMessage: "QA failed",
+    });
   }
 }

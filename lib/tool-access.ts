@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { hasToolEntitlement } from "@/lib/billing";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getOrCreateUser } from "@/lib/supabase/user";
+import { createToolRequestId } from "@/lib/tool-observability";
 
 export type ToolAccess = {
   clerkUserId: string;
@@ -130,13 +131,26 @@ export async function requireToolPageAccess() {
 export async function requireToolApiAccess() {
   const { userId } = await auth();
   if (!userId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      {
+        error: "Unauthorized",
+        code: "auth_unauthorized",
+        source: "auth",
+        requestId: createToolRequestId("tool_access"),
+      },
+      { status: 401 }
+    );
   }
 
   const access = await getToolAccessForClerkUser(userId);
   if (!access.hasAccess) {
     return NextResponse.json(
-      { error: "A previous purchase is required." },
+      {
+        error: "A previous purchase is required.",
+        code: "billing_access_required",
+        source: "billing",
+        requestId: createToolRequestId("tool_access"),
+      },
       { status: 403 }
     );
   }

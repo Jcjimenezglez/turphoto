@@ -1,15 +1,26 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { getToolAccessForClerkUser } from "@/lib/tool-access";
+import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
 
 export async function GET() {
+  const requestId = createToolRequestId("api_me");
   try {
     const { userId } = await auth();
     if (!userId) {
-      return NextResponse.json({ user: null, subscription: null });
+      logToolEvent("api/me", "anonymous_user", { requestId });
+      return NextResponse.json({ user: null, subscription: null, requestId });
     }
 
     const access = await getToolAccessForClerkUser(userId);
+    logToolEvent("api/me", "access_loaded", {
+      requestId,
+      clerkUserId: userId,
+      appUserId: access.userId,
+      credits: access.credits,
+      hasAccess: access.hasAccess,
+      canGenerate: access.canGenerate,
+    });
 
     return NextResponse.json({
       user: {
@@ -25,9 +36,14 @@ export async function GET() {
             currentPeriodEnd: access.currentPeriodEnd,
           }
         : null,
+      requestId,
     });
   } catch (err) {
-    console.error("Me API error:", err);
-    return NextResponse.json({ error: "Internal error" }, { status: 500 });
+    return toolErrorResponse({
+      scope: "api/me",
+      requestId,
+      error: err,
+      fallbackMessage: "Internal error",
+    });
   }
 }

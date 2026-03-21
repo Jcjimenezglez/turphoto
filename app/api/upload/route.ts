@@ -4,6 +4,7 @@ import sharp from "sharp";
 import { getFalMediaLifecycle } from "@/lib/fal-lifecycle";
 import { configureFalServer } from "@/lib/fal-server";
 import { requireToolApiAccess } from "@/lib/tool-access";
+import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
 
 const IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "webp", "avif", "heic", "heif"]);
 const MAX_UPLOAD_FILE_BYTES = 10 * 1024 * 1024;
@@ -103,6 +104,7 @@ function isValidImage(file: File) {
 }
 
 export async function POST(req: Request) {
+  const requestId = createToolRequestId("api_upload");
   try {
     const access = await requireToolApiAccess();
     if (access instanceof NextResponse) return access;
@@ -136,7 +138,8 @@ export async function POST(req: Request) {
     }
 
     const normalizedFiles = await Promise.all(files.map(normalizeUploadFile));
-    console.info("[upload-api] upload_started", {
+    logToolEvent("api/upload", "upload_started", {
+      requestId,
       userId,
       fileCount: normalizedFiles.length,
       fileNames: normalizedFiles.map((file) => file.name),
@@ -153,6 +156,7 @@ export async function POST(req: Request) {
         });
       } catch (error) {
         console.error("[upload-api] fal_upload_failed", {
+          requestId,
           userId,
           fileName: file.name,
           fileType: file.type,
@@ -178,6 +182,7 @@ export async function POST(req: Request) {
 
     if (!uploads.length) {
       console.warn("[upload-api] no_valid_uploads", {
+        requestId,
         userId,
         fileCount: normalizedFiles.length,
       });
@@ -187,15 +192,19 @@ export async function POST(req: Request) {
       );
     }
 
-    console.info("[upload-api] upload_succeeded", {
+    logToolEvent("api/upload", "upload_succeeded", {
+      requestId,
       userId,
       fileCount: uploads.length,
     });
 
-    return NextResponse.json({ uploads });
+    return NextResponse.json({ uploads, requestId });
   } catch (err) {
-    console.error("[upload-api] upload_error", err);
-    const msg = getUploadErrorMessage(err);
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return toolErrorResponse({
+      scope: "api/upload",
+      requestId,
+      error: getUploadErrorMessage(err),
+      fallbackMessage: "Upload failed",
+    });
   }
 }

@@ -131,8 +131,13 @@ async function uploadFilesViaApi(files: File[]): Promise<string[]> {
       body: formData,
     });
     if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      throw new Error((data as { error?: string }).error ?? "Upload failed");
+      const data = (await res.json().catch(() => ({}))) as ToolApiErrorPayload;
+      const error = new Error(data.error || "Upload failed") as ToolApiError;
+      error.status = res.status;
+      error.code = data.code;
+      error.source = data.source;
+      error.requestId = data.requestId;
+      throw error;
     }
 
     const { uploads } = (await res.json()) as { uploads?: PreparedUpload[] };
@@ -225,6 +230,20 @@ type LastEditSelection = {
   background: string;
   lighting: string;
   locationSelectionMeta: LocationSelectionMeta;
+};
+
+type ToolApiErrorPayload = {
+  error?: string;
+  code?: string;
+  source?: string;
+  requestId?: string;
+};
+
+type ToolApiError = Error & {
+  status?: number;
+  code?: string;
+  source?: string;
+  requestId?: string;
 };
 
 function getLastEditSelection(): LastEditSelection | null {
@@ -612,6 +631,15 @@ async function readJsonResponse<T>(res: Response): Promise<T> {
   }
 }
 
+function buildToolApiError(res: Response, payload: ToolApiErrorPayload | null | undefined, fallback: string) {
+  const error = new Error(payload?.error || fallback) as ToolApiError;
+  error.status = res.status;
+  error.code = payload?.code;
+  error.source = payload?.source;
+  error.requestId = payload?.requestId;
+  return error;
+}
+
 function validateImage(
   width: number,
   height: number
@@ -922,7 +950,33 @@ function getIdentityConfirmationReason(analysis?: PhotoAnalysis | null) {
 }
 
 function getUserFacingGenerationError(error: unknown, fallback?: string) {
+  const typed = error as ToolApiError | undefined;
   const message = error instanceof Error ? error.message.toLowerCase() : "";
+  const source = typed?.source?.toLowerCase() ?? "";
+  const code = typed?.code?.toLowerCase() ?? "";
+  const requestIdSuffix = typed?.requestId ? ` (ref ${typed.requestId})` : "";
+
+  if (source === "auth" || source === "clerk" || code.includes("auth_")) {
+    return `Your session expired or failed to load. Refresh and sign in again.${requestIdSuffix}`;
+  }
+  if (source === "billing" || code.includes("billing_")) {
+    return message.includes("previous purchase is required")
+      ? `This account does not have tool access yet.${requestIdSuffix}`
+      : `You are out of photos. Add more from pricing to continue.${requestIdSuffix}`;
+  }
+  if (source === "supabase") {
+    return `We couldn't reach your workspace data right now. Try again in a moment.${requestIdSuffix}`;
+  }
+  if (source === "fal") {
+    return `Image generation is temporarily unavailable. Try again in a moment.${requestIdSuffix}`;
+  }
+  if (source === "upload") {
+    return error instanceof Error ? `${error.message}${requestIdSuffix}` : `Upload failed.${requestIdSuffix}`;
+  }
+  if (source === "timeout" || code === "request_timeout") {
+    return `The request took too long. Try again.${requestIdSuffix}`;
+  }
+
   if (
     message.includes("unprocessable entity") ||
     message.includes("error validating the input") ||
@@ -940,9 +994,9 @@ function getUserFacingGenerationError(error: unknown, fallback?: string) {
     message.includes("timeout") ||
     message.includes("timed out")
   ) {
-    return GENERIC_GENERATION_ERROR;
+    return `${GENERIC_GENERATION_ERROR}${requestIdSuffix}`;
   }
-  return fallback ?? GENERIC_GENERATION_ERROR;
+  return `${fallback ?? GENERIC_GENERATION_ERROR}${requestIdSuffix}`;
 }
 
 function isTerminalGenerationErrorMessage(message: string) {
@@ -1881,7 +1935,7 @@ export function CarPhotoUpload({
       } catch (e) {
         if (placeholder.url.startsWith("blob:")) URL.revokeObjectURL(placeholder.url);
         updatePhotoAt(index, () => oldPhoto);
-        setError(e instanceof Error ? e.message : "Replace failed");
+        setError(getUserFacingGenerationError(e, "Replace failed"));
       } finally {
         setUploading(false);
         replaceIndexRef.current = null;
@@ -2267,13 +2321,15 @@ export function CarPhotoUpload({
       });
       const data = await readJsonResponse<{
         error?: string;
+        code?: string;
+        source?: string;
         requestId?: string;
         status?: string;
         inputQuality?: InputQualityAssessment;
         policy?: EditPolicy;
       }>(res);
       if (!res.ok) {
-        throw new Error(data.error || "Error");
+        throw buildToolApiError(res, data, "Error");
       }
       if (!data.requestId) throw new Error("The edit was queued without a request ID.");
       return data;
@@ -2298,12 +2354,14 @@ export function CarPhotoUpload({
     });
     const data = await readJsonResponse<{
       error?: string;
+      code?: string;
+      source?: string;
       requestId?: string;
       status?: string;
       url?: string;
     }>(res);
     if (!res.ok) {
-      throw new Error(data.error || "Failed to read edit status.");
+      throw buildToolApiError(res, data, "Failed to read edit status.");
     }
     return data;
   }, []);
@@ -2315,9 +2373,15 @@ export function CarPhotoUpload({
     const res = await fetch(`/api/photo-jobs?photo_set_id=${encodeURIComponent(photoSetId)}`, {
       cache: "no-store",
     });
-    const data = await readJsonResponse<{ jobs?: PersistedPhotoJob[]; error?: string }>(res);
+    const data = await readJsonResponse<{
+      jobs?: PersistedPhotoJob[];
+      error?: string;
+      code?: string;
+      source?: string;
+      requestId?: string;
+    }>(res);
     if (!res.ok) {
-      throw new Error(data.error || "Failed to refresh edit jobs.");
+      throw buildToolApiError(res, data, "Failed to refresh edit jobs.");
     }
 
     const nextPhotos = applyPersistedJobsToPhotos(photosRef.current, data.jobs);
@@ -2397,9 +2461,14 @@ export function CarPhotoUpload({
           jobs: payload,
         }),
       });
-      const data = await readJsonResponse<{ error?: string }>(res);
+      const data = await readJsonResponse<{
+        error?: string;
+        code?: string;
+        source?: string;
+        requestId?: string;
+      }>(res);
       if (!res.ok) {
-        throw new Error(data.error || "Failed to start edit jobs.");
+        throw buildToolApiError(res, data, "Failed to start edit jobs.");
       }
 
       await syncServerPhotoJobs();
@@ -2440,12 +2509,15 @@ export function CarPhotoUpload({
       });
       const data = await readJsonResponse<{
         error?: string;
+        code?: string;
+        source?: string;
+        requestId?: string;
         qa?: PhotoQa;
         outputQuality?: OutputQualityAssessment;
         betterThanInput?: boolean;
       }>(res);
       if (!res.ok) {
-        const error = new Error(data.error || "QA failed") as Error & {
+        const error = buildToolApiError(res, data, "QA failed") as ToolApiError & {
           partialQa?: PhotoQa;
           outputQuality?: OutputQualityAssessment;
           betterThanInput?: boolean;
@@ -2665,7 +2737,7 @@ export function CarPhotoUpload({
         const failedCount = Math.max(0, filesToUpload.length - successfulFromBatch);
         const totalKept = photosRef.current.filter((p) => !p.uploading).length;
         setPhotos((prev) => prev.filter((p) => !p.uploading));
-        const errMsg = e instanceof Error ? e.message : "Upload failed";
+        const errMsg = getUserFacingGenerationError(e, "Upload failed");
         const isNetworkError = /failed to fetch|network error|load failed/i.test(errMsg);
         setError(
           totalKept > 0 && isNetworkError && failedCount > 0

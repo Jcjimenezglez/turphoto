@@ -11,6 +11,7 @@ import {
 } from "@/lib/photo-jobs";
 import { type InputPhotoMeta } from "@/lib/photo-analysis";
 import { MODEL } from "@/lib/enhance-pipeline";
+import { createToolRequestId, toolErrorResponse } from "@/lib/tool-observability";
 
 type PhotoJobRequest = {
   action?: "enqueue" | "cancel";
@@ -33,6 +34,7 @@ function logPhotoJobsApiEvent(event: string, details: Record<string, unknown>) {
 }
 
 export async function GET(req: Request) {
+  const requestId = createToolRequestId("api_photo_jobs");
   try {
     const access = await requireToolApiAccess();
     if (access instanceof NextResponse) return access;
@@ -44,21 +46,24 @@ export async function GET(req: Request) {
     }
 
     logPhotoJobsApiEvent("get_jobs_requested", {
+      requestId,
       photoSetId,
       userId: access.userId,
     });
     const jobs = await syncPhotoJobsForSet(photoSetId, access.userId);
-    return NextResponse.json({ jobs });
+    return NextResponse.json({ jobs, requestId });
   } catch (error) {
-    console.error("GET photo-jobs error:", error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to load photo jobs" },
-      { status: 500 }
-    );
+    return toolErrorResponse({
+      scope: "api/photo-jobs:get",
+      requestId,
+      error,
+      fallbackMessage: "Failed to load photo jobs",
+    });
   }
 }
 
 export async function POST(req: Request) {
+  const requestId = createToolRequestId("api_photo_jobs");
   try {
     const access = await requireToolApiAccess();
     if (access instanceof NextResponse) return access;
@@ -72,6 +77,7 @@ export async function POST(req: Request) {
     if (body.action === "cancel") {
       configureFalServer();
       logPhotoJobsApiEvent("cancel_requested", {
+        requestId,
         photoSetId,
         userId: access.userId,
       });
@@ -83,7 +89,7 @@ export async function POST(req: Request) {
       );
       await cancelPhotoJobsForSet(photoSetId, access.userId);
       const jobs = await listPhotoJobsForSet(photoSetId, access.userId);
-      return NextResponse.json({ jobs });
+      return NextResponse.json({ jobs, requestId });
     }
 
     const inputs: StartPhotoJobInput[] = (body.jobs ?? []).flatMap((job) => {
@@ -109,6 +115,7 @@ export async function POST(req: Request) {
     }
 
     logPhotoJobsApiEvent("enqueue_requested", {
+      requestId,
       photoSetId,
       userId: access.userId,
       photoIndexes: inputs.map((job) => job.photoIndex),
@@ -120,12 +127,13 @@ export async function POST(req: Request) {
       jobs: inputs,
     });
 
-    return NextResponse.json({ jobs });
+    return NextResponse.json({ jobs, requestId });
   } catch (error) {
-    console.error("POST photo-jobs error:", error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to update photo jobs" },
-      { status: 500 }
-    );
+    return toolErrorResponse({
+      scope: "api/photo-jobs:post",
+      requestId,
+      error,
+      fallbackMessage: "Failed to update photo jobs",
+    });
   }
 }

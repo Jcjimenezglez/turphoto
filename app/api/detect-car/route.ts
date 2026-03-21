@@ -21,6 +21,7 @@ import {
 } from "@/lib/generation-routing";
 import { getFalRequestHeaders } from "@/lib/fal-lifecycle";
 import { configureFalServer } from "@/lib/fal-server";
+import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
 // Default: Gemini 3.1 Flash Lite (preview) — better vision ID than 2.5 Flash Lite; cheaper than 3.1 Pro.
@@ -187,7 +188,7 @@ function applyTrimRefinement(options: {
         : null;
 
   let updatedCandidate = false;
-  const identityHypotheses = options.identityHypotheses.map((candidate, index) => {
+  const identityHypotheses = options.identityHypotheses.map((candidate) => {
     if (
       !updatedCandidate &&
       candidate.modelFamily === resolvedIdentity?.modelFamily &&
@@ -584,14 +585,15 @@ function buildHintResolvedIdentity(analysis: PhotoAnalysis): ResolvedIdentity | 
 }
 
 export async function POST(req: Request) {
+  const requestId = createToolRequestId("api_detect_car");
   try {
     const access = await requireToolApiAccess();
     if (access instanceof NextResponse) return access;
-    void access;
+    logToolEvent("api/detect-car", "request_started", { requestId, userId: access.userId });
 
     if (!process.env.FAL_KEY) {
       return NextResponse.json(
-        { error: "FAL_KEY not set" },
+        { error: "FAL_KEY not set", code: "fal_missing_key", source: "fal", requestId },
         { status: 500 }
       );
     }
@@ -607,7 +609,10 @@ export async function POST(req: Request) {
         ? [imageUrl]
         : [];
     if (!urls.length) {
-      return NextResponse.json({ error: "imageUrl or imageUrls required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "imageUrl or imageUrls required", code: "input_missing_image", source: "upload", requestId },
+        { status: 400 }
+      );
     }
 
     const analyses = await Promise.all(
@@ -634,12 +639,18 @@ export async function POST(req: Request) {
       })
     );
 
-    return NextResponse.json({ analyses });
+    logToolEvent("api/detect-car", "request_succeeded", {
+      requestId,
+      userId: access.userId,
+      imageCount: urls.length,
+    });
+    return NextResponse.json({ analyses, requestId });
   } catch (err) {
-    console.error("Detect car error:", err);
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Detection failed" },
-      { status: 500 }
-    );
+    return toolErrorResponse({
+      scope: "api/detect-car",
+      requestId,
+      error: err,
+      fallbackMessage: "Detection failed",
+    });
   }
 }

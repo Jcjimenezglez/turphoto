@@ -10,17 +10,19 @@ import {
 import { configureFalServer } from "@/lib/fal-server";
 import { type InputPhotoMeta } from "@/lib/photo-analysis";
 import { requireToolApiAccess } from "@/lib/tool-access";
+import { classifyToolFailure, createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
 
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
+  const traceId = createToolRequestId("api_enhance");
   try {
     const access = await requireToolApiAccess();
     if (access instanceof NextResponse) return access;
 
     if (!process.env.FAL_KEY) {
       return NextResponse.json(
-        { error: "FAL_KEY not set. Add it in your environment." },
+        { error: "FAL_KEY not set. Add it in your environment.", code: "fal_missing_key", source: "fal", requestId: traceId },
         { status: 500 }
       );
     }
@@ -35,7 +37,7 @@ export async function POST(req: Request) {
       canonicalAnalysis,
       sceneAnchor,
       inputMeta,
-      requestId,
+      providerRequestId,
       requestIds,
     } = (await req.json()) as {
       action?: "submit" | "status" | "cancel";
@@ -46,43 +48,61 @@ export async function POST(req: Request) {
       canonicalAnalysis?: unknown;
       sceneAnchor?: unknown;
       inputMeta?: InputPhotoMeta;
-      requestId?: string;
+      providerRequestId?: string;
       requestIds?: string[];
     };
 
+    logToolEvent("api/enhance", "request_started", {
+      requestId: traceId,
+      userId: access.userId,
+      action: action ?? "submit",
+      background: background ?? null,
+      lighting: lighting ?? null,
+    });
+
     if (action === "cancel") {
-      const ids = Array.isArray(requestIds) ? requestIds : requestId ? [requestId] : [];
+      const ids = Array.isArray(requestIds) ? requestIds : providerRequestId ? [providerRequestId] : [];
       await Promise.allSettled(
         ids.map((id) => fal.queue.cancel(MODEL, { requestId: id }))
       );
-      return NextResponse.json({ cancelled: ids.length });
+      return NextResponse.json({ cancelled: ids.length, traceId });
     }
 
     if (action === "status") {
-      if (!requestId) {
-        return NextResponse.json({ error: "requestId required" }, { status: 400 });
+      if (!providerRequestId) {
+        return NextResponse.json(
+          { error: "requestId required", code: "input_missing_request_id", source: "unknown", requestId: traceId },
+          { status: 400 }
+        );
       }
 
       try {
         const result = await getEnhanceJobStatus({
-          requestId,
+          requestId: providerRequestId,
           userId: access.userId,
         });
-        return NextResponse.json(result);
+        return NextResponse.json({ ...result, traceId });
       } catch (error) {
         const message = error instanceof Error ? error.message : "Failed to deduct photo balance";
         const statusCode = message.includes("No photos remaining") ? 402 : 409;
-        return NextResponse.json({ error: message, requestId }, { status: statusCode });
+        const classified = classifyToolFailure(message);
+        return NextResponse.json(
+          { error: message, code: classified.code, source: classified.source, requestId: traceId, providerRequestId },
+          { status: statusCode }
+        );
       }
     }
 
     if (!imageUrl) {
-      return NextResponse.json({ error: GENERIC_INPUT_ERROR }, { status: 400 });
+      return NextResponse.json(
+        { error: GENERIC_INPUT_ERROR, code: "input_missing_image_url", source: "upload", requestId: traceId },
+        { status: 400 }
+      );
     }
 
     if (!access.canGenerate) {
       return NextResponse.json(
-        { error: "No photos remaining. Add more to continue." },
+        { error: "No photos remaining. Add more to continue.", code: "billing_no_photos_remaining", source: "billing", requestId: traceId },
         { status: 402 }
       );
     }
@@ -97,9 +117,19 @@ export async function POST(req: Request) {
       inputMeta,
       userId: access.userId,
     });
-    return NextResponse.json(result);
+    logToolEvent("api/enhance", "submit_succeeded", {
+      requestId: traceId,
+      userId: access.userId,
+      providerRequestId: result.requestId,
+      providerStatus: result.status,
+    });
+    return NextResponse.json({ ...result, traceId });
   } catch (err) {
-    console.error("Enhance error:", err);
-    return NextResponse.json({ error: getGenericEnhanceError(err) }, { status: 500 });
+    return toolErrorResponse({
+      scope: "api/enhance",
+      requestId: traceId,
+      error: getGenericEnhanceError(err),
+      fallbackMessage: "Enhance failed",
+    });
   }
 }
