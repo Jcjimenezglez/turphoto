@@ -11,16 +11,44 @@ type PreparedUpload = {
   publicUrl: string;
 };
 
+const UPLOAD_IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "webp", "avif"]);
+
+function sanitizeUploadName(value: string) {
+  return value.replace(/[^a-zA-Z0-9._-]+/g, "-");
+}
+
+function isValidUploadImage(file: File) {
+  const ext = (file.name?.split(".").pop() || "").toLowerCase();
+  return Boolean(file.type?.startsWith("image/")) || UPLOAD_IMAGE_EXTS.has(ext);
+}
+
+function normalizeUploadFile(file: File) {
+  const rawName = file.name?.trim() || "photo";
+  const safeName = sanitizeUploadName(rawName);
+  if (safeName === rawName) return file;
+  return new File([file], safeName, {
+    type: file.type,
+    lastModified: file.lastModified,
+  });
+}
+
 async function uploadFilesViaApi(files: File[]): Promise<string[]> {
   const oversized = files.find((file) => file.size > MAX_UPLOAD_FILE_BYTES);
   if (oversized) {
     throw new Error(`"${oversized.name}" is too large. Max 10 MB per photo.`);
   }
 
+  const invalid = files.find((file) => !isValidUploadImage(file));
+  if (invalid) {
+    throw new Error("No photos were added. Try JPG or PNG.");
+  }
+
+  const normalizedFiles = files.map(normalizeUploadFile);
+
   fal.config({ proxyUrl: "/api/fal/proxy" });
 
   const uploads: PreparedUpload[] = await Promise.all(
-    files.map(async (file) => ({
+    normalizedFiles.map(async (file) => ({
       publicUrl: await fal.storage.upload(file, {
         lifecycle: getFalMediaLifecycle(),
       }),
