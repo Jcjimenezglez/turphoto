@@ -337,9 +337,9 @@ const SYSTEM_LOCATION_SEEDS: LocationSeed[] = [
   {
     id: "none",
     label: "Keep same",
-    description: "Just improve",
+    description: "Enhance original photo",
     prompt:
-      "Keep the existing background and location exactly as uploaded. Only improve: remove distractions, reduce noise, sharpen carefully, and keep a neutral white balance with clean whites. Do not add warm yellow/orange grading and do not change the location.",
+      "Enhance the uploaded photo while keeping the same car, the same location, and the same base lighting. Improve clarity, reduce noise, sharpen carefully, keep a neutral white balance with clean whites, and remove distracting background elements that do not help the scene. Keep the location identity the same and do not add warm yellow/orange grading or reinterpret the scene.",
     emoji: "📷",
     gradient: "from-slate-500 to-slate-600",
     countrySlug: DEFAULT_COUNTRY.slug,
@@ -352,7 +352,7 @@ const SYSTEM_LOCATION_SEEDS: LocationSeed[] = [
     groupName: "Quick picks",
     tags: [],
     featured: true,
-    searchTerms: ["original", "no background change", "same background", "improve only"],
+    searchTerms: ["original", "no background change", "same background", "improve only", "enhance original", "cleanup background"],
     status: "active",
   },
   {

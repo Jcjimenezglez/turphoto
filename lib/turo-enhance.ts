@@ -982,7 +982,7 @@ export function buildEnhancePrompt(options: {
   const preserve = car
     ? `TASK: ${keepSameBackground || !policy.allowBackgroundSwap ? "LIGHT CLEANUP" : "BACKGROUND REPLACEMENT"} ONLY. The car in this photo is a ${car}. Keep this EXACT vehicle—do NOT replace it with a Lucid, Mercedes, BMW, or any other car.`
     : keepSameBackground
-      ? "TASK: LIGHT CLEANUP ONLY. Keep the uploaded vehicle and the original location exactly as-is. Only improve quality and remove distractions without changing the scene."
+      ? "TASK: LIGHT CLEANUP ONLY. Keep the uploaded vehicle, the same location identity, and the same base lighting. Improve the photo quality and remove distractions without reinterpreting the scene."
       : TURO_PRESERVE;
   const bg = BACKGROUNDS[options.background] ?? BACKGROUNDS.miami_beach;
   const style = STYLES[options.style ?? "turo"] ?? STYLES.turo;
@@ -990,7 +990,7 @@ export function buildEnhancePrompt(options: {
   const lightingKey = requestedLighting ?? "keep_same";
   const lighting = LIGHTING[lightingKey] ?? LIGHTING.keep_same;
   const policyInstruction = keepSameBackground
-    ? "Keep the exact original location identity and background layout from the upload. Only clean distractions, improve lighting, color, sharpness, and local messiness around the car. Do not replace the environment, move the horizon, change the curb or pavement layout, relocate trees, invent a new skyline, or reinterpret the scene into a different place."
+    ? "Keep the same exact car, the same location identity, the same general background layout, and the same lighting character from the upload. This mode is an enhancement of the original photo, not a new scene generation. You may clean distracting background elements that do not help the composition, such as secondary parked vehicles, clutter, bins, harsh utility elements, or other minor distractions, as long as the image still clearly reads as the same place. Improve lighting, color, sharpness, and local messiness around the car, but do not replace the environment, move the horizon, change the curb or pavement layout, invent a new skyline, widen into a different view, or reinterpret the scene into a different place or time of day."
     : policy.allowBackgroundSwap
     ? policy.fragileVehicleMode
       ? `Generate a conservative version of this requested location around the uploaded vehicle: ${bg} Keep the environment believable and location-similar, but weaken the scene edit rather than changing the car.`
