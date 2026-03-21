@@ -94,8 +94,9 @@ export async function cleanupExpiredUserPhotoAssets(userId: string, retentionDay
   const storageObjects = await listStorageObjectsRecursive(userId);
   const expiredStoragePaths = storageObjects
     .filter((item) => {
-      if (item.created_at && item.created_at < cutoffIso) return true;
-      return expiredPaths.has(item.path) && !activePaths.has(item.path);
+      if (activePaths.has(item.path)) return false;
+      if (expiredPaths.has(item.path)) return true;
+      return Boolean(item.created_at && item.created_at < cutoffIso);
     })
     .map((item) => item.path);
 

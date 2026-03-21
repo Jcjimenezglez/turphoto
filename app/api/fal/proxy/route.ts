@@ -3,7 +3,12 @@ import { createRouteHandler } from "@fal-ai/server-proxy/nextjs";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
 const proxy = createRouteHandler({
-  allowedEndpoints: ["**"],
+  allowedUrlPatterns: ["fal.run/**", "queue.fal.run/**"],
+  allowedEndpoints: [
+    "openrouter/router/vision",
+    "openrouter/router/vision/**",
+    "fal-ai/**",
+  ],
   allowUnauthorizedRequests: false,
   isAuthenticated: async () => true,
 });

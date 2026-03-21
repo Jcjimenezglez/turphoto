@@ -4,8 +4,6 @@ import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
-import { fal } from "@fal-ai/client";
-import { getFalMediaLifecycle } from "@/lib/fal-lifecycle";
 
 type PreparedUpload = {
   publicUrl: string;
@@ -44,16 +42,24 @@ async function uploadFilesViaApi(files: File[]): Promise<string[]> {
   }
 
   const normalizedFiles = files.map(normalizeUploadFile);
+  const formData = new FormData();
+  for (const file of normalizedFiles) {
+    formData.append("files", file, file.name);
+  }
 
-  fal.config({ proxyUrl: "/api/fal/proxy" });
+  const res = await fetch("/api/upload", {
+    method: "POST",
+    body: formData,
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error((data as { error?: string }).error ?? "Upload failed");
+  }
 
-  const uploads: PreparedUpload[] = await Promise.all(
-    normalizedFiles.map(async (file) => ({
-      publicUrl: await fal.storage.upload(file, {
-        lifecycle: getFalMediaLifecycle(),
-      }),
-    }))
-  );
+  const { uploads } = (await res.json()) as { uploads?: PreparedUpload[] };
+  if (!uploads?.length || uploads.length !== normalizedFiles.length) {
+    throw new Error("No photos were added. Try JPG or PNG.");
+  }
 
   return uploads.map((upload) => upload.publicUrl);
 }
