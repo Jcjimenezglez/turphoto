@@ -335,6 +335,16 @@ async function syncPhotoSetFromJobs(photoSetId: string, userId: string) {
   const hasEnhanced = nextEntries.some((entry) => typeof entry.enhanced_url === "string" && entry.enhanced_url);
 
   const nextStatus = hasActive ? "processing" : hasEnhanced ? "done" : hasFailure ? "error" : "draft";
+  const currentEnhancedUrls = Array.isArray(set.enhanced_urls)
+    ? set.enhanced_urls.map((value) => (typeof value === "string" ? value : ""))
+    : [];
+  const photosJsonChanged = JSON.stringify(existingEntries) !== JSON.stringify(nextEntries);
+  const enhancedUrlsChanged = JSON.stringify(currentEnhancedUrls) !== JSON.stringify(nextEnhancedUrls);
+  const statusChanged = set.status !== nextStatus;
+
+  if (!photosJsonChanged && !enhancedUrlsChanged && !statusChanged) {
+    return;
+  }
 
   const { error } = await supabase
     .from("photo_sets")

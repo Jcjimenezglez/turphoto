@@ -338,7 +338,8 @@ const SYSTEM_LOCATION_SEEDS: LocationSeed[] = [
     id: "none",
     label: "Keep same",
     description: "Just improve",
-    prompt: "Keep the existing background. Only improve: remove noise, sharpen, warm color grading. Do not change the location.",
+    prompt:
+      "Keep the existing background and location exactly as uploaded. Only improve: remove distractions, reduce noise, sharpen carefully, and keep a neutral white balance with clean whites. Do not add warm yellow/orange grading and do not change the location.",
     emoji: "📷",
     gradient: "from-slate-500 to-slate-600",
     countrySlug: DEFAULT_COUNTRY.slug,

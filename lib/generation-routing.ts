@@ -218,11 +218,17 @@ export function getGenerationRoutingDecision(options: {
   const authorityParts = deriveAuthorityParts(options.analysis);
   const shotContractId = deriveShotContractId(options.analysis, { fragilityScore });
   const escalationReasons: string[] = [];
+  const compositionSensitive =
+    options.analysis?.cropState === "tight_crop" ||
+    options.analysis?.cropState === "partial_cutoff" ||
+    options.analysis?.cropState === "occluded";
 
   let difficultyScore = fragilityScore * 0.58;
   if (options.requireStrictQa) difficultyScore += 0.12;
   if (options.retryMode) difficultyScore += 0.1;
   if (options.lowInputQuality) difficultyScore += 0.08;
+  if (compositionSensitive) difficultyScore += 0.08;
+  if (options.allowBackgroundSwap === false) difficultyScore += 0.06;
   if (options.analysis?.identityConfidence && options.analysis.identityConfidence < 0.7) difficultyScore += 0.08;
   if (options.analysis?.photoType === "dashboard" || options.analysis?.photoType === "interior") {
     difficultyScore += 0.08;
@@ -235,6 +241,8 @@ export function getGenerationRoutingDecision(options: {
   if (options.lowInputQuality) escalationReasons.push("low_input_quality");
   if (options.retryMode) escalationReasons.push("retry_mode");
   if (options.requireStrictQa) escalationReasons.push("strict_qa");
+  if (compositionSensitive) escalationReasons.push("composition_sensitive");
+  if (options.allowBackgroundSwap === false) escalationReasons.push("same_location_lock");
   if ((options.analysis?.generationContract?.conflictFlags.length ?? 0) > 0) {
     escalationReasons.push("generation_conflicts");
   }
@@ -259,7 +267,7 @@ export function getGenerationRoutingDecision(options: {
     sessionReferenceLimit: shotContractId === "fragile_vehicle" ? 2 : 3,
     trimReferenceLimit:
       shotContractId === "full_exterior" ? 3 : shotContractId === "tight_exterior" ? 2 : 1,
-    retryBudget: boundedDifficulty >= 0.68 ? 2 : 1,
+    retryBudget: boundedDifficulty >= 0.68 || compositionSensitive || options.allowBackgroundSwap === false ? 2 : 1,
   };
 }
 

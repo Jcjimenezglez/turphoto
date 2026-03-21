@@ -76,6 +76,7 @@ export const GENERIC_INPUT_ERROR =
 const PROVIDER_SUBMIT_TIMEOUT_MS = 15_000;
 const PROVIDER_STATUS_TIMEOUT_MS = 8_000;
 const PROVIDER_RESULT_TIMEOUT_MS = 12_000;
+const KEEP_SAME_BACKGROUND_ID = "none";
 
 export type SubmitEnhanceParams = {
   imageUrl: string;
@@ -572,7 +573,9 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
   const parsedSceneAnchor = normalizeSceneAnchor(params.sceneAnchor);
   const editBackground = params.background ?? "miami_beach";
-  const editLighting = normalizeLightingPresetId(params.lighting ?? "sunset");
+  const editLighting = normalizeLightingPresetId(
+    params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "sunset")
+  );
   const policy = getTeslaEditPolicy(mergedAnalysis);
   const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
   const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
@@ -581,7 +584,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     lowInputQuality,
     retryMode: params.retryMode ?? false,
     requireStrictQa: policy.requireStrictQa,
-    allowBackgroundSwap: policy.allowBackgroundSwap,
+    allowBackgroundSwap: policy.allowBackgroundSwap && editBackground !== KEEP_SAME_BACKGROUND_ID,
     baseModel: MODEL,
     hardModel: HARD_MODEL,
   });

@@ -183,6 +183,7 @@ export const BACKGROUNDS: Record<string, string> = {
   studio_white: "Professional studio, white seamless background, clean automotive product shot.",
   studio_grey: "Professional studio, grey seamless background, neutral automotive product shot.",
 };
+const KEEP_SAME_BACKGROUND_ID = "none";
 
 // Lighting presets - pro automotive choices
 export const LIGHTING: Record<string, string> = {
@@ -859,8 +860,12 @@ function buildCompositionPriorityInstruction(analysis?: PhotoAnalysis | null) {
     return " Vehicle-first composition: keep the car fully readable in frame. Do not crop the vehicle tighter, push it off frame, or reduce visible body area just to show more background.";
   }
 
-  if (analysis.cropState === "tight_crop") {
-    return " Vehicle-first composition: keep the same tight framing from the upload. Do not crop the vehicle any tighter and do not cut off more of the car to reveal extra background.";
+  if (
+    analysis.cropState === "tight_crop" ||
+    analysis.cropState === "partial_cutoff" ||
+    analysis.cropState === "occluded"
+  ) {
+    return " Vehicle-first composition: keep the same tight or partial framing from the upload. Do not crop the vehicle any tighter, do not reveal more of the car than the original showed, and do not cut off more of the car to reveal extra background.";
   }
 
   return " Vehicle-first composition: preserve the same framing priority as the upload. Do not cut off more of the car, hide more of the subject, or let the background take over the composition.";
@@ -892,7 +897,7 @@ function buildCompositionLockInstruction(analysis?: PhotoAnalysis | null) {
   }
 
   if (looksLikeDetailShot) {
-    return " Composition lock: this upload is intentionally tight, partial, close, or composition-specific. Keep the same subject scale, crop tension, and off-center framing. Do not zoom out, widen the lens, or recenter it into a stock hero shot.";
+    return " Composition lock: this upload is intentionally tight, partial, close, or composition-specific. Keep the same subject scale, crop tension, and off-center framing. Do not zoom out, widen the lens, recenter it into a stock hero shot, or reveal bodywork that was outside the uploaded frame.";
   }
 
   return "";
@@ -912,7 +917,7 @@ function buildStrictFramingLockInstruction(options: {
     analysis?.cropState === "occluded" ||
     analysis?.photoType === "dashboard" ||
     analysis?.photoType === "trunk"
-      ? " This shot is composition-sensitive: preserve the exact crop tension, subject placement, and visible cutoffs. If the upload is off-center or detail-led, keep it off-center or detail-led."
+      ? " This shot is composition-sensitive: preserve the exact crop tension, subject placement, and visible cutoffs. If the upload is off-center or detail-led, keep it off-center or detail-led. Do not widen to show the full vehicle or recover bodywork that was not visible in the upload."
       : "";
   const orientationLock =
     analysis?.photoType === "exterior"
@@ -970,18 +975,23 @@ export function buildEnhancePrompt(options: {
   lowInputQuality?: boolean;
 }): string {
   const policy = getTeslaEditPolicy(options.analysis);
+  const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
   const car = getSafeCarLabel(options.analysis);
   const preserveSummary = buildPreserveSummary(options.analysis);
   const vehicleFingerprintInstruction = buildVehicleFingerprintInstruction(options.analysis);
   const preserve = car
-    ? `TASK: ${policy.allowBackgroundSwap ? "BACKGROUND REPLACEMENT" : "LIGHT CLEANUP"} ONLY. The car in this photo is a ${car}. Keep this EXACT vehicle—do NOT replace it with a Lucid, Mercedes, BMW, or any other car.`
-    : TURO_PRESERVE;
+    ? `TASK: ${keepSameBackground || !policy.allowBackgroundSwap ? "LIGHT CLEANUP" : "BACKGROUND REPLACEMENT"} ONLY. The car in this photo is a ${car}. Keep this EXACT vehicle—do NOT replace it with a Lucid, Mercedes, BMW, or any other car.`
+    : keepSameBackground
+      ? "TASK: LIGHT CLEANUP ONLY. Keep the uploaded vehicle and the original location exactly as-is. Only improve quality and remove distractions without changing the scene."
+      : TURO_PRESERVE;
   const bg = BACKGROUNDS[options.background] ?? BACKGROUNDS.miami_beach;
   const style = STYLES[options.style ?? "turo"] ?? STYLES.turo;
   const requestedLighting = normalizeLightingPresetId(options.lighting);
   const lightingKey = requestedLighting ?? "keep_same";
   const lighting = LIGHTING[lightingKey] ?? LIGHTING.keep_same;
-  const policyInstruction = policy.allowBackgroundSwap
+  const policyInstruction = keepSameBackground
+    ? "Keep the exact original location identity and background layout from the upload. Only clean distractions, improve lighting, color, sharpness, and local messiness around the car. Do not replace the environment, move the horizon, change the curb or pavement layout, relocate trees, invent a new skyline, or reinterpret the scene into a different place."
+    : policy.allowBackgroundSwap
     ? policy.fragileVehicleMode
       ? `Generate a conservative version of this requested location around the uploaded vehicle: ${bg} Keep the environment believable and location-similar, but weaken the scene edit rather than changing the car.`
       : bg
