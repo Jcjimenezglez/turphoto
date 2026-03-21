@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { listPhotoJobsForSet, syncPhotoJobsForSet } from "@/lib/photo-jobs";
+import { listPhotoJobsForClient, syncPhotoJobsForSet } from "@/lib/photo-jobs";
 import { deleteRemovedPhotoObjects } from "@/lib/supabase-photo-retention";
 import { requireToolApiAccess } from "@/lib/tool-access";
 import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
@@ -18,6 +18,15 @@ function isMissingLocationContextColumn(error: { message?: string; details?: str
     message.includes("background_group_slug") ||
     message.includes("background_selection_source") ||
     message.includes("background_selection_context")
+  );
+}
+
+function isMissingListSummaryColumn(error: { message?: string; details?: string } | null) {
+  const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
+  return (
+    message.includes("list_thumb_enhanced_url") ||
+    message.includes("enhanced_count") ||
+    message.includes("last_activity_at")
   );
 }
 
@@ -71,7 +80,7 @@ export async function GET(
         .single();
 
       if (!legacyError && legacySet) {
-        const jobs = await listPhotoJobsForSet(id, access.userId);
+        const jobs = await listPhotoJobsForClient(id, access.userId);
         return NextResponse.json({ set: legacySet, jobs, requestId });
       }
     }
@@ -80,7 +89,7 @@ export async function GET(
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
-    const jobs = await listPhotoJobsForSet(id, access.userId);
+    const jobs = await listPhotoJobsForClient(id, access.userId);
 
     return NextResponse.json({ set, jobs, requestId });
   } catch (err) {
@@ -151,6 +160,16 @@ export async function PATCH(
     if (body.photos_json !== undefined) updates.photos_json = body.photos_json;
     if (body.status !== undefined) updates.status = body.status;
 
+    if (body.enhanced_urls !== undefined) {
+      const trimmed = body.enhanced_urls.map((u) => (typeof u === "string" ? u.trim() : ""));
+      updates.list_thumb_enhanced_url = trimmed.find((u) => u.length > 0) ?? null;
+      updates.enhanced_count = trimmed.filter((u) => u.length > 0).length;
+    }
+
+    if (Object.keys(updates).length > 0) {
+      updates.last_activity_at = new Date().toISOString();
+    }
+
     if (Object.keys(updates).length === 0) {
       return NextResponse.json(
         { error: "Nothing to update", code: "input_empty_patch", source: "unknown", requestId },
@@ -177,6 +196,20 @@ export async function PATCH(
         delete legacyUpdates.background_group_slug;
         delete legacyUpdates.background_selection_source;
         delete legacyUpdates.background_selection_context;
+        ({ data, error } = await supabase
+          .from("photo_sets")
+          .update(legacyUpdates)
+          .eq("id", id)
+          .eq("user_id", access.userId)
+          .select()
+          .single());
+        if (!error) break;
+      }
+      if (error && isMissingListSummaryColumn(error)) {
+        const legacyUpdates = { ...updates };
+        delete legacyUpdates.list_thumb_enhanced_url;
+        delete legacyUpdates.enhanced_count;
+        delete legacyUpdates.last_activity_at;
         ({ data, error } = await supabase
           .from("photo_sets")
           .update(legacyUpdates)

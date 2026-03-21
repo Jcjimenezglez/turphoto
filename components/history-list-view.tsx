@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { ImageIcon } from "lucide-react";
 import { LazyMount } from "@/components/lazy-mount";
-import { formatVehicleTrimDisplayLabel, getConservativeCarLabel, getPreferredTeslaModelLabel } from "@/lib/photo-analysis";
 import { getHistoryListThumbnailUrl } from "@/lib/photo-display-url";
 
 const CACHE_KEY = "shoturo-history-list";
@@ -12,63 +11,31 @@ const CACHE_MAX_AGE_MS = 2 * 60 * 1000; // 2 minutes - list changes more often t
 const HISTORY_RETENTION_DAYS = 7;
 const HISTORY_EAGER_ITEMS = 2;
 
-type PhotoJsonEntry = {
-  enhanced_url?: string | null;
-  manual_identity?: {
-    make?: string | null;
-    model?: string | null;
-    year?: number | null;
-    color?: string | null;
-  } | null;
-  set_context?: { canonical_analysis?: { make?: string; model?: string; modelLabel?: string; carLabel?: string } };
-  analysis?: { make?: string; model?: string; modelLabel?: string; carLabel?: string };
-};
-
 type PhotoSet = {
   id: string;
   title: string | null;
   original_urls: string[];
   enhanced_urls: string[] | null;
   background_preset: string | null;
-  photos_json?: PhotoJsonEntry[] | null;
+  /** Server-maintained list thumbnail (avoids scanning `photos_json` / full `enhanced_urls`). */
+  list_thumb_enhanced_url?: string | null;
+  enhanced_count?: number | null;
+  last_activity_at?: string | null;
+  /** Only present in cached list from older API responses; list API no longer sends it. */
+  photos_json?: Array<{ enhanced_url?: string | null }> | null;
   status?: string;
   created_at: string;
 };
 
-function getDisplayTitleFromPhotosJson(photosJson: PhotoJsonEntry[] | null | undefined): string {
-  const known = (v: unknown) => v != null && String(v).trim().toLowerCase() !== "unknown";
-  for (const p of photosJson ?? []) {
-    const manual = p?.manual_identity;
-    if (known(manual?.make) && known(manual?.model)) {
-      return [
-        manual?.make?.trim(),
-        formatVehicleTrimDisplayLabel(manual?.model) ??
-          getPreferredTeslaModelLabel({ model: manual?.model }) ??
-          manual?.model?.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
-        manual?.year ? String(manual.year) : null,
-        manual?.color?.trim() || null,
-      ]
-        .filter(Boolean)
-        .join(" ");
-    }
-    const analysis = p?.analysis ?? p?.set_context?.canonical_analysis;
-    if (!analysis) continue;
-    const make = analysis.make?.trim();
-    const safeCarLabel = getConservativeCarLabel(analysis);
-    if (safeCarLabel && known(make) && !/^unknown\b/i.test(safeCarLabel)) return safeCarLabel;
-    const modelRaw = analysis.model;
-    const modelLabel = analysis.modelLabel?.trim();
-    if (known(make)) {
-      const modelStr =
-        modelLabel ??
-        (typeof modelRaw === "string" && known(modelRaw)
-          ? modelRaw.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
-          : null);
-      if (modelStr) return `${make} ${modelStr}`;
-      return make ?? "Untitled";
-    }
-  }
-  return "Untitled";
+function getHistoryListDisplayTitle(set: PhotoSet): string {
+  const raw = set.title?.trim();
+  if (raw && !/^untitled$/i.test(raw)) return raw;
+  const formattedDate = new Date(set.created_at).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+  return `Session ${formattedDate}`;
 }
 
 function dedupeSetsById(sets: PhotoSet[]) {
@@ -188,12 +155,17 @@ export function HistoryListView() {
           <div className="py-2">
             {(sets ?? []).map((set, i) => {
               const enhancedUrls = getEnhancedUrls(set);
-              const thumb = enhancedUrls[0] || set.original_urls?.[0];
+              const thumb =
+                (typeof set.list_thumb_enhanced_url === "string" && set.list_thumb_enhanced_url.trim()) ||
+                enhancedUrls[0] ||
+                set.original_urls?.[0];
               const thumbSrc = thumb ? getHistoryListThumbnailUrl(thumb) : null;
-              const count = enhancedUrls.length || set.original_urls?.length || 0;
+              const count =
+                typeof set.enhanced_count === "number"
+                  ? Math.max(set.enhanced_count, enhancedUrls.length)
+                  : enhancedUrls.length || set.original_urls?.length || 0;
               const isAboveFold = i < 2;
-              const photosJson = set.photos_json;
-              const displayTitle = getDisplayTitleFromPhotosJson(photosJson);
+              const displayTitle = getHistoryListDisplayTitle(set);
               const photoLabel = count === 1 ? "photo" : "photos";
               const formattedDate = new Date(set.created_at).toLocaleDateString("en-US", {
                 month: "numeric",

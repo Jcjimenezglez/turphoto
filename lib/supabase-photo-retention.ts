@@ -5,24 +5,33 @@ import { getSupabasePhotoObjectPathFromUrl } from "@/lib/supabase-photo-url";
 
 export const PHOTO_RETENTION_DAYS = 7;
 
+/**
+ * Egress / cost note: this module lists the whole `photos/{userId}/` prefix in Storage.
+ * That only runs from `cleanupExpiredUserPhotoAssets`, which is called after **creating**
+ * a new photo session (POST /api/photo-sets), not on every HTTP request.
+ * New captures use fal URLs, so the bucket may be empty or small for many users.
+ *
+ * Set `SKIP_PHOTO_STORAGE_SWEEP=true` to skip Storage list/remove while still deleting
+ * expired `photo_jobs` / `photo_sets` rows (avoids Storage API egress if you no longer
+ * write originals to this bucket).
+ */
+
 type PhotoSetRow = {
   id: string;
   original_urls: string[] | null;
-  photos_json?: Array<Record<string, unknown>> | null;
   created_at: string;
 };
 
+/**
+ * Only Supabase Storage URLs produce paths (fal URLs are ignored). We intentionally omit
+ * `photos_json` in retention queries to cut egress; originals should live in `original_urls`.
+ */
 function collectReferencedPaths(sets: PhotoSetRow[]) {
   const paths = new Set<string>();
 
   for (const set of sets) {
     for (const url of set.original_urls ?? []) {
       const path = getSupabasePhotoObjectPathFromUrl(url);
-      if (path) paths.add(path);
-    }
-    for (const entry of set.photos_json ?? []) {
-      const originalUrl = typeof entry?.original_url === "string" ? entry.original_url : null;
-      const path = getSupabasePhotoObjectPathFromUrl(originalUrl);
       if (path) paths.add(path);
     }
   }
@@ -75,12 +84,12 @@ export async function cleanupExpiredUserPhotoAssets(userId: string, retentionDay
   const [{ data: activeSets, error: activeError }, { data: expiredSets, error: expiredError }] = await Promise.all([
     supabase
       .from("photo_sets")
-      .select("id, original_urls, photos_json, created_at")
+      .select("id, original_urls, created_at")
       .eq("user_id", userId)
       .gte("created_at", cutoffIso),
     supabase
       .from("photo_sets")
-      .select("id, original_urls, photos_json, created_at")
+      .select("id, original_urls, created_at")
       .eq("user_id", userId)
       .lt("created_at", cutoffIso),
   ]);
@@ -88,21 +97,26 @@ export async function cleanupExpiredUserPhotoAssets(userId: string, retentionDay
   if (activeError) throw new Error(activeError.message || "Failed to load active photo sets");
   if (expiredError) throw new Error(expiredError.message || "Failed to load expired photo sets");
 
-  const activePaths = collectReferencedPaths((activeSets ?? []) as PhotoSetRow[]);
-  const expiredPaths = collectReferencedPaths((expiredSets ?? []) as PhotoSetRow[]);
+  let deletedStorageObjects = 0;
+  if (process.env.SKIP_PHOTO_STORAGE_SWEEP !== "true") {
+    const activePaths = collectReferencedPaths((activeSets ?? []) as PhotoSetRow[]);
+    const expiredPaths = collectReferencedPaths((expiredSets ?? []) as PhotoSetRow[]);
 
-  const storageObjects = await listStorageObjectsRecursive(userId);
-  const expiredStoragePaths = storageObjects
-    .filter((item) => {
-      if (activePaths.has(item.path)) return false;
-      if (expiredPaths.has(item.path)) return true;
-      return Boolean(item.created_at && item.created_at < cutoffIso);
-    })
-    .map((item) => item.path);
+    const storageObjects = await listStorageObjectsRecursive(userId);
+    const expiredStoragePaths = storageObjects
+      .filter((item) => {
+        if (activePaths.has(item.path)) return false;
+        if (expiredPaths.has(item.path)) return true;
+        return Boolean(item.created_at && item.created_at < cutoffIso);
+      })
+      .map((item) => item.path);
 
-  for (const group of batch(Array.from(new Set(expiredStoragePaths)), 100)) {
-    const { error } = await supabase.storage.from("photos").remove(group);
-    if (error) throw new Error(error.message || "Failed to remove expired storage objects");
+    const uniqueExpiredPaths = Array.from(new Set(expiredStoragePaths));
+    for (const group of batch(uniqueExpiredPaths, 100)) {
+      const { error } = await supabase.storage.from("photos").remove(group);
+      if (error) throw new Error(error.message || "Failed to remove expired storage objects");
+    }
+    deletedStorageObjects = uniqueExpiredPaths.length;
   }
 
   const { error: deleteJobsError } = await supabase
@@ -120,7 +134,7 @@ export async function cleanupExpiredUserPhotoAssets(userId: string, retentionDay
   if (deleteSetsError) throw new Error(deleteSetsError.message || "Failed to delete expired photo sets");
 
   return {
-    deletedStorageObjects: expiredStoragePaths.length,
+    deletedStorageObjects,
     deletedPhotoSets: (expiredSets ?? []).length,
   };
 }

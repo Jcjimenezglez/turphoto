@@ -5,7 +5,7 @@ import { requireToolApiAccess } from "@/lib/tool-access";
 import {
   cancelPhotoJobsForSet,
   enqueuePhotoJobs,
-  listPhotoJobsForSet,
+  listPhotoJobsForClient,
   syncPhotoJobsForSet,
   type StartPhotoJobInput,
 } from "@/lib/photo-jobs";
@@ -81,14 +81,14 @@ export async function POST(req: Request) {
         photoSetId,
         userId: access.userId,
       });
-      const existingJobs = await listPhotoJobsForSet(photoSetId, access.userId);
+      const existingJobs = await listPhotoJobsForClient(photoSetId, access.userId);
       await Promise.allSettled(
         existingJobs
           .filter((job) => job.request_id)
           .map((job) => fal.queue.cancel(MODEL, { requestId: job.request_id as string }))
       );
       await cancelPhotoJobsForSet(photoSetId, access.userId);
-      const jobs = await listPhotoJobsForSet(photoSetId, access.userId);
+      const jobs = await listPhotoJobsForClient(photoSetId, access.userId);
       return NextResponse.json({ jobs, requestId });
     }
 

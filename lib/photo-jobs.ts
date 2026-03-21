@@ -65,6 +65,35 @@ type PhotoJobRow = {
   completed_at: string | null;
 };
 
+/** All columns — used for worker/sync (advanceJob, merge). Explicit list avoids surprises vs select("*"). */
+const PHOTO_JOB_SELECT_FULL =
+  "id, photo_set_id, user_id, photo_index, shot_id, original_url, enhanced_url, background, lighting, analysis, canonical_analysis, scene_anchor, input_meta, input_quality, output_quality, policy, qa, better_than_input, request_id, provider_status, status, error, attempt_count, created_at, updated_at, started_at, completed_at";
+
+/**
+ * Subset for JSON to browser — omits large/heavy fields not needed by applyPersistedJobsToPhotos.
+ * Saves egress on every GET /api/photo-jobs and photo-sets/[id].
+ */
+const PHOTO_JOB_SELECT_CLIENT =
+  "photo_index, status, request_id, provider_status, enhanced_url, error, qa, input_quality, output_quality, policy, better_than_input, created_at, updated_at, started_at";
+
+export type PhotoJobClientRow = Pick<
+  PhotoJobRow,
+  | "photo_index"
+  | "status"
+  | "request_id"
+  | "provider_status"
+  | "enhanced_url"
+  | "error"
+  | "qa"
+  | "input_quality"
+  | "output_quality"
+  | "policy"
+  | "better_than_input"
+  | "created_at"
+  | "updated_at"
+  | "started_at"
+>;
+
 type PhotoSetRow = {
   id: string;
   original_urls: string[];
@@ -99,6 +128,15 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
+function isMissingListSummaryColumn(error: { message?: string; details?: string } | null) {
+  const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
+  return (
+    message.includes("list_thumb_enhanced_url") ||
+    message.includes("enhanced_count") ||
+    message.includes("last_activity_at")
+  );
+}
+
 type JobRuntimePolicy = {
   adaptiveRouting?: SubmittedEnhanceRouting;
   retryMode?: boolean;
@@ -129,11 +167,12 @@ function mergeJobPolicy(existing: unknown, patch: Partial<Record<string, unknown
   };
 }
 
-async function getPhotoSet(photoSetId: string, userId: string) {
+/** Small row for sync — avoids loading `photos_json` when merge can use jobs only. */
+async function getPhotoSetMeta(photoSetId: string, userId: string) {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("photo_sets")
-    .select("id, original_urls, enhanced_urls, photos_json, status")
+    .select("id, original_urls, enhanced_urls, status")
     .eq("id", photoSetId)
     .eq("user_id", userId)
     .maybeSingle();
@@ -145,14 +184,31 @@ async function getPhotoSet(photoSetId: string, userId: string) {
     throw new Error("Photo set not found");
   }
 
-  return data as PhotoSetRow;
+  return data as Pick<PhotoSetRow, "id" | "original_urls" | "enhanced_urls" | "status">;
 }
 
-export async function listPhotoJobsForSet(photoSetId: string, userId: string) {
+/** Loads only `photos_json` when slots need prior client state or jobs are still in-flight. */
+async function getPhotoSetPhotosJsonOnly(photoSetId: string, userId: string) {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("photo_sets")
+    .select("photos_json")
+    .eq("id", photoSetId)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(error.message || "Failed to load photo set photos_json");
+  }
+  const raw = data?.photos_json;
+  return Array.isArray(raw) ? raw : [];
+}
+
+async function listPhotoJobsWithSelect(photoSetId: string, userId: string, select: string) {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("photo_jobs")
-    .select("*")
+    .select(select)
     .eq("photo_set_id", photoSetId)
     .eq("user_id", userId)
     .order("photo_index", { ascending: true });
@@ -161,7 +217,18 @@ export async function listPhotoJobsForSet(photoSetId: string, userId: string) {
     throw new Error(error.message || "Failed to load photo jobs");
   }
 
-  return (data ?? []) as PhotoJobRow[];
+  return data ?? [];
+}
+
+async function listPhotoJobsFull(photoSetId: string, userId: string): Promise<PhotoJobRow[]> {
+  const rows = await listPhotoJobsWithSelect(photoSetId, userId, PHOTO_JOB_SELECT_FULL);
+  return rows as unknown as PhotoJobRow[];
+}
+
+/** Slim rows for API responses to the browser (lower egress). */
+export async function listPhotoJobsForClient(photoSetId: string, userId: string): Promise<PhotoJobClientRow[]> {
+  const rows = await listPhotoJobsWithSelect(photoSetId, userId, PHOTO_JOB_SELECT_CLIENT);
+  return rows as unknown as PhotoJobClientRow[];
 }
 
 async function updatePhotoJob(jobId: string, patch: Partial<PhotoJobRow>) {
@@ -194,14 +261,25 @@ async function claimQueuedJob(jobId: string) {
   return Boolean(data);
 }
 
-async function syncPhotoSetFromJobs(photoSetId: string, userId: string) {
+async function syncPhotoSetFromJobs(photoSetId: string, userId: string, preloadedJobs?: PhotoJobRow[]) {
   const supabase = createAdminClient();
-  const [set, jobs] = await Promise.all([
-    getPhotoSet(photoSetId, userId),
-    listPhotoJobsForSet(photoSetId, userId),
-  ]);
+  const jobs =
+    preloadedJobs !== undefined ? preloadedJobs : await listPhotoJobsFull(photoSetId, userId);
+  const meta = await getPhotoSetMeta(photoSetId, userId);
 
-  const existingEntries = Array.isArray(set.photos_json) ? set.photos_json : [];
+  const jobIndexHas = new Set(jobs.map((j) => j.photo_index));
+  const hasPipelineActivity = jobs.some(
+    (job) => ACTIVE_JOB_STATUSES.has(job.status) || job.status === "queued"
+  );
+  const originalUrls = meta.original_urls ?? [];
+  const anySlotWithoutJob = originalUrls.some((_, index) => !jobIndexHas.has(index));
+
+  const existingEntries: Array<Record<string, unknown>> =
+    hasPipelineActivity || anySlotWithoutJob
+      ? (await getPhotoSetPhotosJsonOnly(photoSetId, userId)) as Array<Record<string, unknown>>
+      : [];
+
+  const set: PhotoSetRow = { ...meta, original_urls: originalUrls, photos_json: existingEntries };
   const nextEntries = set.original_urls.map((originalUrl, index) => {
     const existingEntry = isPlainObject(existingEntries[index]) ? { ...existingEntries[index] } : {};
     const job = jobs.find((item) => item.photo_index === index);
@@ -345,15 +423,33 @@ async function syncPhotoSetFromJobs(photoSetId: string, userId: string) {
     return;
   }
 
-  const { error } = await supabase
-    .from("photo_sets")
-    .update({
-      photos_json: nextEntries,
-      enhanced_urls: nextEnhancedUrls,
-      status: nextStatus,
-    })
-    .eq("id", photoSetId)
-    .eq("user_id", userId);
+  const trimmedEnhanced = nextEnhancedUrls.map((u) => (typeof u === "string" ? u.trim() : ""));
+  const firstThumb = trimmedEnhanced.find((u) => u.length > 0) ?? null;
+  const enhancedCount = trimmedEnhanced.filter((u) => u.length > 0).length;
+
+  const fullUpdate = {
+    photos_json: nextEntries,
+    enhanced_urls: nextEnhancedUrls,
+    status: nextStatus,
+    list_thumb_enhanced_url: firstThumb,
+    enhanced_count: enhancedCount,
+    last_activity_at: new Date().toISOString(),
+  };
+
+  let { error } = await supabase.from("photo_sets").update(fullUpdate).eq("id", photoSetId).eq("user_id", userId);
+
+  if (error && isMissingListSummaryColumn(error)) {
+    const {
+      list_thumb_enhanced_url: _t,
+      enhanced_count: _c,
+      last_activity_at: _l,
+      ...legacyUpdate
+    } = fullUpdate;
+    void _t;
+    void _c;
+    void _l;
+    ({ error } = await supabase.from("photo_sets").update(legacyUpdate).eq("id", photoSetId).eq("user_id", userId));
+  }
 
   if (error) {
     throw new Error(error.message || "Failed to sync photo set jobs");
@@ -621,7 +717,7 @@ async function advanceJob(job: PhotoJobRow) {
 }
 
 export async function syncPhotoJobsForSet(photoSetId: string, userId: string) {
-  let jobs = await listPhotoJobsForSet(photoSetId, userId);
+  let jobs = await listPhotoJobsFull(photoSetId, userId);
   logPhotoJobEvent("sync_started", {
     photoSetId,
     userId,
@@ -636,7 +732,7 @@ export async function syncPhotoJobsForSet(photoSetId: string, userId: string) {
     }
   }
 
-  jobs = await listPhotoJobsForSet(photoSetId, userId);
+  jobs = await listPhotoJobsFull(photoSetId, userId);
   const hasActive = jobs.some((job) => ACTIVE_JOB_STATUSES.has(job.status));
   if (!hasActive) {
     const nextQueued = jobs.find((job) => job.status === "queued");
@@ -648,11 +744,11 @@ export async function syncPhotoJobsForSet(photoSetId: string, userId: string) {
         photoIndex: nextQueued.photo_index,
       });
       await submitQueuedJob(nextQueued);
-      jobs = await listPhotoJobsForSet(photoSetId, userId);
+      jobs = await listPhotoJobsFull(photoSetId, userId);
     }
   }
 
-  await syncPhotoSetFromJobs(photoSetId, userId);
+  await syncPhotoSetFromJobs(photoSetId, userId, jobs);
   logPhotoJobEvent("sync_completed", {
     photoSetId,
     userId,
@@ -662,7 +758,7 @@ export async function syncPhotoJobsForSet(photoSetId: string, userId: string) {
     queuedJobs: jobs.filter((job) => job.status === "queued").length,
     activeJobs: jobs.filter((job) => ACTIVE_JOB_STATUSES.has(job.status)).length,
   });
-  return jobs;
+  return listPhotoJobsForClient(photoSetId, userId);
 }
 
 export async function enqueuePhotoJobs(params: {
@@ -720,7 +816,7 @@ export async function enqueuePhotoJobs(params: {
 
 export async function cancelPhotoJobsForSet(photoSetId: string, userId: string) {
   const supabase = createAdminClient();
-  const jobs = await listPhotoJobsForSet(photoSetId, userId);
+  const jobs = await listPhotoJobsFull(photoSetId, userId);
   const activeRequestIds = jobs
     .filter((job) => (ACTIVE_JOB_STATUSES.has(job.status) || job.status === "queued") && job.request_id)
     .map((job) => job.request_id as string);
