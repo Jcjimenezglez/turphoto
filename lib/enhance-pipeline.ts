@@ -42,6 +42,7 @@ import {
   type RetryDriftClass,
   type ShotContractId,
 } from "@/lib/generation-routing";
+import { getFalMediaLifecycle, getFalRequestHeaders } from "@/lib/fal-lifecycle";
 
 export type EnhanceModelId = "fal-ai/nano-banana-2/edit" | "fal-ai/flux-2-pro/edit";
 
@@ -274,14 +275,18 @@ export async function chargeCompletedEnhance(params: {
 
 async function resolveFalImageUrl(imageUrl: string): Promise<string> {
   configureFalServer();
-  if (/^https?:\/\//i.test(imageUrl)) return imageUrl;
+  if (/^https?:\/\//i.test(imageUrl) && /(?:^|\.)fal\.media$/i.test(new URL(imageUrl).hostname)) {
+    return imageUrl;
+  }
   const res = await fetch(imageUrl, {
     headers: { "User-Agent": "Shoturo/1.0" },
     signal: AbortSignal.timeout(15000),
   });
   if (!res.ok) throw new Error(`Could not fetch image: ${res.status}`);
   const blob = await res.blob();
-  return fal.storage.upload(blob);
+  return fal.storage.upload(blob, {
+    lifecycle: getFalMediaLifecycle(),
+  });
 }
 
 function buildLocationGuidanceInstruction(
@@ -480,6 +485,7 @@ async function runBlockingEnhanceCandidate(options: {
   const result = await withTimeout(
     fal.subscribe(options.model, {
       input: buildEnhanceModelInput(options.model, falImageUrl, options.prompt, options.referenceImageUrls),
+      headers: getFalRequestHeaders({ includeMediaLifecycle: true }),
     }),
     75_000,
     "Blocking candidate generation timed out"
@@ -660,6 +666,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         ...teslaTrimReferenceUrls,
         ...locationReferenceImageUrls,
       ]),
+      headers: getFalRequestHeaders({ includeMediaLifecycle: true }),
     }),
     PROVIDER_SUBMIT_TIMEOUT_MS,
     "Provider submit timed out"

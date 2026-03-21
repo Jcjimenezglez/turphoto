@@ -19,6 +19,7 @@ import {
   deriveEditFragilityScore,
   getAnalysisRoutingDecision,
 } from "@/lib/generation-routing";
+import { getFalRequestHeaders } from "@/lib/fal-lifecycle";
 import { configureFalServer } from "@/lib/fal-server";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
@@ -80,6 +81,7 @@ async function runRawAnalysisVision(options: {
       temperature: 0,
       max_tokens: 1800,
     },
+    headers: getFalRequestHeaders(),
   });
 }
 

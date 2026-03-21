@@ -1,26 +1,13 @@
-import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { fal } from "@fal-ai/client";
+import { getFalMediaLifecycle } from "@/lib/fal-lifecycle";
+import { configureFalServer } from "@/lib/fal-server";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
 const IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "webp", "avif"]);
+const MAX_UPLOAD_FILE_BYTES = 10 * 1024 * 1024;
 
-type UploadRequestFile = {
-  name?: string;
-  type?: string;
-  size?: number;
-};
-
-function sanitizeName(value: string) {
-  return value.replace(/[^a-zA-Z0-9._-]+/g, "-");
-}
-
-function getFileExt(file: UploadRequestFile) {
-  const ext = (file.name?.split(".").pop() || "").toLowerCase();
-  return IMAGE_EXTS.has(ext) ? ext : "jpg";
-}
-
-function isValidImage(file: UploadRequestFile) {
+function isValidImage(file: File) {
   const ext = (file.name?.split(".").pop() || "").toLowerCase();
   return Boolean(file.type?.startsWith("image/")) || IMAGE_EXTS.has(ext);
 }
@@ -29,12 +16,11 @@ export async function POST(req: Request) {
   try {
     const access = await requireToolApiAccess();
     if (access instanceof NextResponse) return access;
-    const supabase = createAdminClient();
+    void access;
+    configureFalServer();
 
-    const body = (await req.json().catch(() => null)) as
-      | { files?: UploadRequestFile[] }
-      | null;
-    const files = body?.files ?? [];
+    const formData = await req.formData().catch(() => null);
+    const files = (formData?.getAll("files") ?? []).filter((value): value is File => value instanceof File);
 
     if (!files.length || files.length > 17) {
       return NextResponse.json(
@@ -43,32 +29,22 @@ export async function POST(req: Request) {
       );
     }
 
-    const uploads = [];
+    const oversized = files.find((file) => file.size > MAX_UPLOAD_FILE_BYTES);
+    if (oversized) {
+      return NextResponse.json(
+        { error: `"${oversized.name}" is too large. Max 10 MB per photo.` },
+        { status: 400 }
+      );
+    }
+
+    const uploads: Array<{ publicUrl: string }> = [];
 
     for (const file of files) {
       if (!isValidImage(file)) continue;
-
-      const fileExt = getFileExt(file);
-      const objectPath =
-        `${access.userId}/${new Date().toISOString().slice(0, 10)}/${randomUUID()}-${sanitizeName(file.name || "photo")}.${fileExt}`;
-
-      const { data: signedUpload, error } = await supabase.storage
-        .from("photos")
-        .createSignedUploadUrl(objectPath);
-
-      if (error || !signedUpload?.token) {
-        throw new Error(error?.message || "Failed to prepare upload");
-      }
-
-      const { data: publicUrlData } = supabase.storage
-        .from("photos")
-        .getPublicUrl(objectPath);
-
       uploads.push({
-        path: objectPath,
-        token: signedUpload.token,
-        publicUrl: publicUrlData.publicUrl,
-        contentType: file.type || `image/${fileExt === "jpg" ? "jpeg" : fileExt}`,
+        publicUrl: await fal.storage.upload(file, {
+          lifecycle: getFalMediaLifecycle(),
+        }),
       });
     }
 
@@ -81,7 +57,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ uploads });
   } catch (err) {
-    console.error("Upload preparation error:", err);
+    console.error("Upload error:", err);
     const msg = err instanceof Error ? err.message : "Upload failed";
     return NextResponse.json({ error: msg }, { status: 500 });
   }

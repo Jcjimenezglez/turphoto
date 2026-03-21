@@ -4,13 +4,9 @@ import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
-import { createClient as createSupabaseClient } from "@/lib/supabase/client";
 
 type PreparedUpload = {
-  path: string;
-  token: string;
   publicUrl: string;
-  contentType: string;
 };
 
 async function uploadFilesViaApi(files: File[]): Promise<string[]> {
@@ -19,16 +15,14 @@ async function uploadFilesViaApi(files: File[]): Promise<string[]> {
     throw new Error(`"${oversized.name}" is too large. Max 10 MB per photo.`);
   }
 
+  const formData = new FormData();
+  for (const file of files) {
+    formData.append("files", file, file.name);
+  }
+
   const res = await fetch("/api/upload", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      files: files.map((file) => ({
-        name: file.name,
-        type: file.type,
-        size: file.size,
-      })),
-    }),
+    body: formData,
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
@@ -40,29 +34,7 @@ async function uploadFilesViaApi(files: File[]): Promise<string[]> {
     throw new Error("No photos were added. Try JPG or PNG.");
   }
 
-  const supabase = createSupabaseClient();
-  const urls = await Promise.all(
-    uploads.map(async (upload, index) => {
-      const file = files[index];
-      if (!file) {
-        throw new Error("Upload failed");
-      }
-
-      const { error } = await supabase.storage
-        .from("photos")
-        .uploadToSignedUrl(upload.path, upload.token, file, {
-          contentType: upload.contentType,
-        });
-
-      if (error) {
-        throw new Error(error.message || `Upload failed for ${file.name || "photo"}`);
-      }
-
-      return upload.publicUrl;
-    })
-  );
-
-  return urls;
+  return uploads.map((upload) => upload.publicUrl);
 }
 import {
   Download,

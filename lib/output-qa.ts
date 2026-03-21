@@ -17,6 +17,7 @@ import {
 } from "@/lib/photo-analysis";
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
 import { classifyRetryDrift, type RetryDriftClass } from "@/lib/generation-routing";
+import { getFalRequestHeaders } from "@/lib/fal-lifecycle";
 import { imageUrlToJpegDataUrl } from "@/lib/vision-utils";
 import { getSessionReferenceContextFromSceneAnchor } from "@/lib/session-360-references";
 
@@ -1290,6 +1291,7 @@ export async function runPhotoQa(options: {
         temperature: 0,
         max_tokens: 320,
       },
+      headers: getFalRequestHeaders(),
     });
 
     const output = (result.data as { output?: string })?.output ?? "{}";
