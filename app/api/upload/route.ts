@@ -167,7 +167,7 @@ export async function POST(req: Request) {
             error && typeof error === "object" && "status" in error
               ? (error as { status?: unknown }).status
               : null,
-          requestId:
+          providerRequestId:
             error && typeof error === "object" && "requestId" in error
               ? (error as { requestId?: unknown }).requestId
               : null,
