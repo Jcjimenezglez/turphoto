@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { fal } from "@fal-ai/client";
+import sharp from "sharp";
 import { getFalMediaLifecycle } from "@/lib/fal-lifecycle";
 import { configureFalServer } from "@/lib/fal-server";
 import { requireToolApiAccess } from "@/lib/tool-access";
@@ -30,6 +31,18 @@ async function normalizeUploadFile(file: File) {
   const safeName = sanitizeUploadName(rawName) || "photo";
   const safeType = getSafeContentType(file);
   const bytes = await file.arrayBuffer();
+
+  if (safeType === "image/avif") {
+    const jpegBytes = await sharp(Buffer.from(bytes))
+      .rotate()
+      .jpeg({ quality: 92 })
+      .toBuffer();
+    return new File([new Uint8Array(jpegBytes)], safeName.replace(/\.avif$/i, ".jpg"), {
+      type: "image/jpeg",
+      lastModified: file.lastModified,
+    });
+  }
+
   return new File([bytes], safeName, {
     type: safeType,
     lastModified: file.lastModified,
