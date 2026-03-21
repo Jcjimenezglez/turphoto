@@ -22,6 +22,25 @@ export type ToolAccess = {
 const LOCAL_DEV_ACCESS_EMAIL = "jcjimenezglez@gmail.com";
 const LOCAL_DEV_ACCESS_CREDITS = 999;
 
+/** Avoid infinite Next.js `loading.tsx` when Supabase is slow or throttled (e.g. egress limits). */
+const TOOL_ACCESS_LOOKUP_TIMEOUT_MS = 12_000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number, timeoutMessage: string): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error(timeoutMessage)), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(t);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(t);
+        reject(err);
+      }
+    );
+  });
+}
+
 function normalizeEmail(value: string | null | undefined) {
   return value?.trim().toLowerCase() ?? "";
 }
@@ -40,7 +59,7 @@ async function hasLocalDevAccessOverride(clerkUserId: string) {
   return normalizeEmail(primaryEmail) === LOCAL_DEV_ACCESS_EMAIL;
 }
 
-export async function getToolAccessForClerkUser(clerkUserId: string): Promise<ToolAccess> {
+async function loadToolAccessForClerkUser(clerkUserId: string): Promise<ToolAccess> {
   const user = await getOrCreateUser(clerkUserId);
   const supabase = createAdminClient();
 
@@ -119,6 +138,14 @@ export async function getToolAccessForClerkUser(clerkUserId: string): Promise<To
   };
 }
 
+export async function getToolAccessForClerkUser(clerkUserId: string): Promise<ToolAccess> {
+  return withTimeout(
+    loadToolAccessForClerkUser(clerkUserId),
+    TOOL_ACCESS_LOOKUP_TIMEOUT_MS,
+    "Account data took too long to load. Your database may be slow or over quota—try again in a moment."
+  );
+}
+
 export async function requireToolPageAccess() {
   const { userId } = await auth();
   if (!userId) redirect("/sign-in");
@@ -142,18 +169,32 @@ export async function requireToolApiAccess() {
     );
   }
 
-  const access = await getToolAccessForClerkUser(userId);
-  if (!access.hasAccess) {
+  try {
+    const access = await getToolAccessForClerkUser(userId);
+    if (!access.hasAccess) {
+      return NextResponse.json(
+        {
+          error: "A previous purchase is required.",
+          code: "billing_access_required",
+          source: "billing",
+          requestId: createToolRequestId("tool_access"),
+        },
+        { status: 403 }
+      );
+    }
+    return access;
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to load account";
+    const isTimeout = /took too long|timeout/i.test(message);
+    console.error("requireToolApiAccess failed:", err);
     return NextResponse.json(
       {
-        error: "A previous purchase is required.",
-        code: "billing_access_required",
-        source: "billing",
+        error: message,
+        code: isTimeout ? "tool_access_timeout" : "tool_access_failed",
+        source: "supabase",
         requestId: createToolRequestId("tool_access"),
       },
-      { status: 403 }
+      { status: isTimeout ? 503 : 500 }
     );
   }
-
-  return access;
 }

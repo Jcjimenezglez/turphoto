@@ -3120,14 +3120,21 @@ export function CarPhotoUpload({
     processingSessionRef.current += 1;
     try {
       if (activeSetIdRef.current) {
-        await fetch("/api/photo-jobs", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "cancel",
-            photoSetId: activeSetIdRef.current,
-          }),
-        });
+        const controller = new AbortController();
+        const cancelTimer = window.setTimeout(() => controller.abort(), 12_000);
+        try {
+          await fetch("/api/photo-jobs", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "cancel",
+              photoSetId: activeSetIdRef.current,
+            }),
+            signal: controller.signal,
+          });
+        } finally {
+          window.clearTimeout(cancelTimer);
+        }
       } else {
         const ids = photosRef.current
           .filter((p) => (p.queued || p.pending) && p.falRequestId)
@@ -3136,12 +3143,13 @@ export function CarPhotoUpload({
       }
     } catch (e) {
       console.warn("Cancel fal.ai jobs failed:", e);
+    } finally {
+      const cleared = clearProcessingUiState(photosRef.current);
+      replacePhotos(cleared);
+      void queuePhotoSetPersist(cleared);
+      serverManagedQueueRef.current = false;
+      setView("edition");
     }
-    const cleared = clearProcessingUiState(photosRef.current);
-    replacePhotos(cleared);
-    void queuePhotoSetPersist(cleared);
-    serverManagedQueueRef.current = false;
-    setView("edition");
   }, [cancelFalJobs, clearProcessingUiState, queuePhotoSetPersist, replacePhotos]);
 
   const saveSet = async () => {
