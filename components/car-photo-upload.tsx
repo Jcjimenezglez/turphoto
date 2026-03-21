@@ -10,6 +10,10 @@ type PreparedUpload = {
 };
 
 const UPLOAD_IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "webp", "avif"]);
+const SERVER_UPLOAD_TARGET_FILE_BYTES = 4 * 1024 * 1024;
+const SERVER_UPLOAD_MAX_DIMENSION = 2500;
+const SERVER_UPLOAD_QUALITY_STEPS = [0.86, 0.8, 0.74, 0.68] as const;
+const SERVER_UPLOAD_SCALE_STEPS = [1, 0.9, 0.8, 0.72] as const;
 
 function sanitizeUploadName(value: string) {
   return value.replace(/[^a-zA-Z0-9._-]+/g, "-");
@@ -30,6 +34,76 @@ function normalizeUploadFile(file: File) {
   });
 }
 
+function replaceFileExtension(fileName: string, nextExtension: string) {
+  const base = fileName.replace(/\.[^.]+$/, "");
+  return `${base || "photo"}.${nextExtension}`;
+}
+
+function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number) {
+  return new Promise<Blob | null>((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), type, quality);
+  });
+}
+
+function loadImageForUpload(file: File) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(image);
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Failed to read image"));
+    };
+    image.src = objectUrl;
+  });
+}
+
+async function optimizeUploadFileForServer(file: File) {
+  const normalized = normalizeUploadFile(file);
+  if (normalized.size <= SERVER_UPLOAD_TARGET_FILE_BYTES) return normalized;
+
+  try {
+    const image = await loadImageForUpload(normalized);
+    let bestFile = normalized;
+    const longestEdge = Math.max(image.naturalWidth || 1, image.naturalHeight || 1);
+    const baseScale = Math.min(1, SERVER_UPLOAD_MAX_DIMENSION / longestEdge);
+
+    for (const scaleStep of SERVER_UPLOAD_SCALE_STEPS) {
+      const scale = Math.min(1, baseScale * scaleStep);
+      const width = Math.max(1, Math.round((image.naturalWidth || 1) * scale));
+      const height = Math.max(1, Math.round((image.naturalHeight || 1) * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) continue;
+      ctx.drawImage(image, 0, 0, width, height);
+
+      for (const quality of SERVER_UPLOAD_QUALITY_STEPS) {
+        const blob = await canvasToBlob(canvas, "image/jpeg", quality);
+        if (!blob) continue;
+        const candidate = new File([blob], replaceFileExtension(normalized.name, "jpg"), {
+          type: "image/jpeg",
+          lastModified: normalized.lastModified,
+        });
+        if (candidate.size < bestFile.size) {
+          bestFile = candidate;
+        }
+        if (candidate.size <= SERVER_UPLOAD_TARGET_FILE_BYTES) {
+          return candidate;
+        }
+      }
+    }
+
+    return bestFile;
+  } catch {
+    return normalized;
+  }
+}
+
 async function uploadFilesViaApi(files: File[]): Promise<string[]> {
   const oversized = files.find((file) => file.size > MAX_UPLOAD_FILE_BYTES);
   if (oversized) {
@@ -41,27 +115,34 @@ async function uploadFilesViaApi(files: File[]): Promise<string[]> {
     throw new Error("No photos were added. Try JPG or PNG.");
   }
 
-  const normalizedFiles = files.map(normalizeUploadFile);
-  const formData = new FormData();
-  for (const file of normalizedFiles) {
+  const preparedFiles = await Promise.all(files.map((file) => optimizeUploadFileForServer(file)));
+  const tooLargeForServer = preparedFiles.find((file) => file.size > SERVER_UPLOAD_TARGET_FILE_BYTES);
+  if (tooLargeForServer) {
+    throw new Error(`"${tooLargeForServer.name}" is too large to upload. Try a smaller photo.`);
+  }
+
+  const uploadedUrls: string[] = [];
+  for (const file of preparedFiles) {
+    const formData = new FormData();
     formData.append("files", file, file.name);
+
+    const res = await fetch("/api/upload", {
+      method: "POST",
+      body: formData,
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error((data as { error?: string }).error ?? "Upload failed");
+    }
+
+    const { uploads } = (await res.json()) as { uploads?: PreparedUpload[] };
+    if (!uploads?.length) {
+      throw new Error("No photos were added. Try JPG or PNG.");
+    }
+    uploadedUrls.push(...uploads.map((upload) => upload.publicUrl));
   }
 
-  const res = await fetch("/api/upload", {
-    method: "POST",
-    body: formData,
-  });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error((data as { error?: string }).error ?? "Upload failed");
-  }
-
-  const { uploads } = (await res.json()) as { uploads?: PreparedUpload[] };
-  if (!uploads?.length || uploads.length !== normalizedFiles.length) {
-    throw new Error("No photos were added. Try JPG or PNG.");
-  }
-
-  return uploads.map((upload) => upload.publicUrl);
+  return uploadedUrls;
 }
 import {
   Download,
