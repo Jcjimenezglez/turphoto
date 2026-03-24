@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ImageIcon } from "lucide-react";
 import { LazyMount } from "@/components/lazy-mount";
 import { getHistoryListThumbnailUrl } from "@/lib/photo-display-url";
+import { getPreferredSetTitle } from "@/lib/photo-set-title";
 
 const CACHE_KEY = "shoturo-history-list";
 const CACHE_MAX_AGE_MS = 2 * 60 * 1000; // 2 minutes - list changes more often than detail
@@ -21,15 +22,19 @@ type PhotoSet = {
   list_thumb_enhanced_url?: string | null;
   enhanced_count?: number | null;
   last_activity_at?: string | null;
-  /** Only present in cached list from older API responses; list API no longer sends it. */
-  photos_json?: Array<{ enhanced_url?: string | null }> | null;
+  /** Used to derive car title for display; includes analysis/manual_identity. */
+  photos_json?: Array<{
+    manual_identity?: { make?: string | null; model?: string | null; year?: number | null; color?: string | null } | null;
+    analysis?: { make?: string | null; model?: string | null; modelLabel?: string | null; yearGuess?: number | null; color?: string | null; carLabel?: string | null } | null;
+    set_context?: { canonical_analysis?: { make?: string | null; model?: string | null; modelLabel?: string | null; yearGuess?: number | null; color?: string | null; carLabel?: string | null } | null } | null;
+  }> | null;
   status?: string;
   created_at: string;
 };
 
 function getHistoryListDisplayTitle(set: PhotoSet): string {
-  const raw = set.title?.trim();
-  if (raw && !/^untitled$/i.test(raw)) return raw;
+  const preferred = getPreferredSetTitle(set);
+  if (preferred !== "Shoturo Export") return preferred;
   const formattedDate = new Date(set.created_at).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",

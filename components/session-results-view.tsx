@@ -19,7 +19,7 @@ import {
   getLightingDisplayLabel,
 } from "@/lib/create-options";
 import { getResolvedLocationDisplayLabel } from "@/lib/location-catalog";
-import { formatVehicleTrimDisplayLabel, getConservativeCarLabel, getPreferredTeslaModelLabel } from "@/lib/photo-analysis";
+import { getPreferredSetTitle } from "@/lib/photo-set-title";
 import { getTuroExportShotName } from "@/lib/turo-shots";
 
 const TURO_SHOT_IDS = [
@@ -105,41 +105,6 @@ type PhotoSet = {
     } | null;
   }>;
 };
-
-function getManualIdentityLabel(
-  manualIdentity?:
-    | {
-        make?: string | null;
-        model?: string | null;
-        year?: number | null;
-        color?: string | null;
-      }
-    | null
-) {
-  if (!manualIdentity?.make || !manualIdentity?.model) return null;
-  const modelLabel =
-    formatVehicleTrimDisplayLabel(manualIdentity.model) ??
-    getPreferredTeslaModelLabel({ model: manualIdentity.model }) ??
-    manualIdentity.model.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-  return [
-    manualIdentity.make,
-    modelLabel,
-    manualIdentity.year ? String(manualIdentity.year) : null,
-    manualIdentity.color?.trim() || null,
-  ]
-    .filter(Boolean)
-    .join(" ");
-}
-
-function getPreferredSetTitle(set: PhotoSet) {
-  return (
-    getManualIdentityLabel(set.photos_json?.find((photo) => photo.manual_identity)?.manual_identity) ??
-    getConservativeCarLabel(set.photos_json?.find((photo) => photo.analysis)?.analysis) ??
-    getConservativeCarLabel(set.photos_json?.[0]?.set_context?.canonical_analysis) ??
-    set.title ??
-    "Shoturo Export"
-  );
-}
 
 function sanitizeDownloadName(value: string | undefined, fallback: string) {
   const clean = (value ?? "")

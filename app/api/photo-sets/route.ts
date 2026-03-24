@@ -138,9 +138,9 @@ export async function GET(req: Request) {
     let error: { message?: string; details?: string } | null = null;
 
     const listSelectWithSummary =
-      "id, title, original_urls, enhanced_urls, background_preset, background_country_slug, background_city_slug, background_group_slug, background_selection_source, background_selection_context, status, created_at, list_thumb_enhanced_url, enhanced_count, last_activity_at";
+      "id, title, original_urls, enhanced_urls, background_preset, background_country_slug, background_city_slug, background_group_slug, background_selection_source, background_selection_context, status, created_at, list_thumb_enhanced_url, enhanced_count, last_activity_at, photos_json";
     const listSelectNoSummary =
-      "id, title, original_urls, enhanced_urls, background_preset, background_country_slug, background_city_slug, background_group_slug, background_selection_source, background_selection_context, status, created_at";
+      "id, title, original_urls, enhanced_urls, background_preset, background_country_slug, background_city_slug, background_group_slug, background_selection_source, background_selection_context, status, created_at, photos_json";
 
     ({ data, error } = await supabase
       .from("photo_sets")
@@ -163,7 +163,7 @@ export async function GET(req: Request) {
     if (error && isMissingLocationContextColumn(error)) {
       ({ data, error } = await supabase
         .from("photo_sets")
-        .select("id, title, original_urls, enhanced_urls, background_preset, status, created_at, list_thumb_enhanced_url, enhanced_count, last_activity_at")
+        .select("id, title, original_urls, enhanced_urls, background_preset, status, created_at, list_thumb_enhanced_url, enhanced_count, last_activity_at, photos_json")
         .eq("user_id", access.userId)
         .gte("created_at", cutoff.toISOString())
         .order("created_at", { ascending: false })
@@ -171,7 +171,7 @@ export async function GET(req: Request) {
       if (error && isMissingListSummaryColumn(error)) {
         ({ data, error } = await supabase
           .from("photo_sets")
-          .select("id, title, original_urls, enhanced_urls, background_preset, status, created_at")
+          .select("id, title, original_urls, enhanced_urls, background_preset, status, created_at, photos_json")
           .eq("user_id", access.userId)
           .gte("created_at", cutoff.toISOString())
           .order("created_at", { ascending: false })
