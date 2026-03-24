@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ImageIcon } from "lucide-react";
 import { LazyMount } from "@/components/lazy-mount";
 import { getHistoryListThumbnailUrl } from "@/lib/photo-display-url";
+import { getPhotoSetOriginalSignatureFromRow } from "@/lib/photo-set-dedupe";
 import { getPreferredSetTitle } from "@/lib/photo-set-title";
 
 const CACHE_KEY = "shoturo-history-list";
@@ -53,15 +54,10 @@ function dedupeSetsById(sets: PhotoSet[]) {
   });
 }
 
-function getSetOriginalSignature(set: PhotoSet) {
-  const urls = set.original_urls?.filter(Boolean) ?? [];
-  return urls.join("||");
-}
-
 function dedupeSetsByOriginals(sets: PhotoSet[]) {
   const byOriginals = new Map<string, PhotoSet>();
   for (const set of sets) {
-    const signature = getSetOriginalSignature(set) || `id:${set.id}`;
+    const signature = getPhotoSetOriginalSignatureFromRow(set) || `id:${set.id}`;
     const existing = byOriginals.get(signature);
     const createdAt = Date.parse(set.created_at);
     const existingCreatedAt = existing ? Date.parse(existing.created_at) : 0;

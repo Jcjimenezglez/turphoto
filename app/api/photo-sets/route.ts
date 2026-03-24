@@ -3,12 +3,20 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { cleanupExpiredUserPhotoAssets } from "@/lib/supabase-photo-retention";
 import { requireToolApiAccess } from "@/lib/tool-access";
 import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
+import { getPhotoSetOriginalSignatureFromRow } from "@/lib/photo-set-dedupe";
 
 function getEnhancedCount(set: {
   enhanced_urls?: unknown;
   photos_json?: unknown;
 }) {
-  /** List endpoint omits photos_json to save egress; count from enhanced_urls only. */
+  if (Array.isArray(set.photos_json)) {
+    const fromJson = set.photos_json.filter((entry) => {
+      if (!entry || typeof entry !== "object") return false;
+      const enhancedUrl = (entry as { enhanced_url?: unknown }).enhanced_url;
+      return typeof enhancedUrl === "string" && enhancedUrl.trim().length > 0;
+    }).length;
+    if (fromJson > 0) return fromJson;
+  }
   if (!Array.isArray(set.enhanced_urls)) return 0;
   return set.enhanced_urls.filter((url) => typeof url === "string" && url.trim().length > 0).length;
 }
@@ -23,29 +31,6 @@ function dedupeSetsById<T extends { id?: unknown }>(sets: T[]) {
   });
 }
 
-function getSetOriginalSignature(set: {
-  original_urls?: unknown;
-  photos_json?: unknown;
-}) {
-  if (Array.isArray(set.original_urls) && set.original_urls.length > 0) {
-    return set.original_urls
-      .filter((url): url is string => typeof url === "string" && url.trim().length > 0)
-      .join("||");
-  }
-
-  if (Array.isArray(set.photos_json) && set.photos_json.length > 0) {
-    return set.photos_json
-      .flatMap((entry) => {
-        if (!entry || typeof entry !== "object") return [];
-        const originalUrl = (entry as { original_url?: unknown }).original_url;
-        return typeof originalUrl === "string" && originalUrl.trim().length > 0 ? [originalUrl] : [];
-      })
-      .join("||");
-  }
-
-  return "";
-}
-
 function dedupeSetsByOriginals<
   T extends {
     id?: unknown;
@@ -56,7 +41,7 @@ function dedupeSetsByOriginals<
 >(sets: T[]) {
   const byOriginals = new Map<string, T>();
   for (const set of sets) {
-    const signature = getSetOriginalSignature(set);
+    const signature = getPhotoSetOriginalSignatureFromRow(set);
     if (!signature) {
       const fallbackId = typeof set.id === "string" ? `id:${set.id}` : "";
       if (fallbackId && !byOriginals.has(fallbackId)) byOriginals.set(fallbackId, set);

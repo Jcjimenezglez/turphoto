@@ -25,6 +25,7 @@ import {
   buildSessionDisagreementLog,
   buildTeslaFailureCorpusEntry,
 } from "@/lib/tesla-failure-corpus";
+import { normalizeOriginalUrlKey } from "@/lib/photo-set-dedupe";
 
 export type PhotoJobStatus =
   | "queued"
@@ -74,11 +75,12 @@ const PHOTO_JOB_SELECT_FULL =
  * Saves egress on every GET /api/photo-jobs and photo-sets/[id].
  */
 const PHOTO_JOB_SELECT_CLIENT =
-  "photo_index, status, request_id, provider_status, enhanced_url, error, qa, input_quality, output_quality, policy, better_than_input, created_at, updated_at, started_at";
+  "photo_index, original_url, status, request_id, provider_status, enhanced_url, error, qa, input_quality, output_quality, policy, better_than_input, created_at, updated_at, started_at";
 
 export type PhotoJobClientRow = Pick<
   PhotoJobRow,
   | "photo_index"
+  | "original_url"
   | "status"
   | "request_id"
   | "provider_status"
@@ -165,6 +167,36 @@ function mergeJobPolicy(existing: unknown, patch: Partial<Record<string, unknown
     ...(isPlainObject(existing) ? existing : {}),
     ...patch,
   };
+}
+
+function jobRecencyMs(job: PhotoJobRow): number {
+  const raw = job.completed_at ?? job.updated_at ?? job.started_at ?? job.created_at ?? "";
+  const t = Date.parse(raw);
+  return Number.isFinite(t) ? t : 0;
+}
+
+/**
+ * Resolves the job row for a slot. Ignores stale rows where `photo_index` matches but
+ * `original_url` belongs to a replaced upload — those caused wrong enhanced images
+ * (e.g. "next session" output on the previous original).
+ */
+function pickJobForPhotoSlot(
+  jobs: PhotoJobRow[],
+  photoIndex: number,
+  slotOriginalUrl: string
+): PhotoJobRow | undefined {
+  const normalizedSlot = normalizeOriginalUrlKey(slotOriginalUrl);
+  const atIndex = jobs.filter((j) => j.photo_index === photoIndex);
+  if (!atIndex.length) return undefined;
+
+  const matching = atIndex.filter((j) => {
+    const ju = (j.original_url ?? "").trim();
+    return !ju || normalizeOriginalUrlKey(ju) === normalizedSlot;
+  });
+
+  if (!matching.length) return undefined;
+
+  return matching.reduce((best, cur) => (jobRecencyMs(cur) >= jobRecencyMs(best) ? cur : best));
 }
 
 /** Small row for sync — avoids loading `photos_json` when merge can use jobs only. */
@@ -267,11 +299,15 @@ async function syncPhotoSetFromJobs(photoSetId: string, userId: string, preloade
     preloadedJobs !== undefined ? preloadedJobs : await listPhotoJobsFull(photoSetId, userId);
   const meta = await getPhotoSetMeta(photoSetId, userId);
 
-  const jobIndexHas = new Set(jobs.map((j) => j.photo_index));
+  const originalUrls = meta.original_urls ?? [];
+  const jobIndexHas = new Set(
+    originalUrls
+      .map((url, index) => (pickJobForPhotoSlot(jobs, index, url) ? index : null))
+      .filter((v): v is number => v !== null)
+  );
   const hasPipelineActivity = jobs.some(
     (job) => ACTIVE_JOB_STATUSES.has(job.status) || job.status === "queued"
   );
-  const originalUrls = meta.original_urls ?? [];
   const anySlotWithoutJob = originalUrls.some((_, index) => !jobIndexHas.has(index));
 
   const existingEntries: Array<Record<string, unknown>> =
@@ -282,11 +318,37 @@ async function syncPhotoSetFromJobs(photoSetId: string, userId: string, preloade
   const set: PhotoSetRow = { ...meta, original_urls: originalUrls, photos_json: existingEntries };
   const nextEntries = set.original_urls.map((originalUrl, index) => {
     const existingEntry = isPlainObject(existingEntries[index]) ? { ...existingEntries[index] } : {};
-    const job = jobs.find((item) => item.photo_index === index);
+    const job = pickJobForPhotoSlot(jobs, index, originalUrl);
     if (!job) {
+      const prevUrl =
+        typeof existingEntry.original_url === "string" ? existingEntry.original_url.trim() : "";
+      const sameOriginal =
+        !prevUrl || normalizeOriginalUrlKey(prevUrl) === normalizeOriginalUrlKey(originalUrl);
+      if (sameOriginal) {
+        return {
+          original_url: originalUrl,
+          ...existingEntry,
+        };
+      }
+      const cleared = { ...existingEntry };
+      delete cleared.enhanced_url;
+      delete cleared.qa;
+      delete cleared.output_quality;
+      delete cleared.fal_request_id;
+      delete cleared.fal_status;
+      delete cleared.error;
+      delete cleared.better_than_input;
+      delete cleared.policy;
+      delete cleared.feedback_summary;
+      delete cleared.cue_tuning_hints;
+      delete cleared.retry_instructions;
+      delete cleared.failure_corpus_entry;
+      delete cleared.adaptive_routing;
+      delete cleared.retry_class;
+      cleared.status = "queued";
       return {
         original_url: originalUrl,
-        ...existingEntry,
+        ...cleared,
       };
     }
 

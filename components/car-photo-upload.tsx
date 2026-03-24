@@ -185,6 +185,7 @@ import {
   type SceneAnchor,
   type VehicleModel,
 } from "@/lib/photo-analysis";
+import { normalizeOriginalUrlKey } from "@/lib/photo-set-dedupe";
 import { getTuroExportShotName } from "@/lib/turo-shots";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
 import { getTeslaEditPolicy, type EditPolicy } from "@/lib/brand-policies";
@@ -523,6 +524,7 @@ type PersistedPhotoSet = {
 
 type PersistedPhotoJob = {
   photo_index: number;
+  original_url?: string | null;
   status?: string | null;
   request_id?: string | null;
   provider_status?: string | null;
@@ -540,11 +542,23 @@ type PersistedPhotoJob = {
 
 function applyPersistedJobsToPhotos(photos: UploadedPhoto[], jobs: PersistedPhotoJob[] | undefined) {
   if (!jobs?.length) return photos;
-  const jobsByIndex = new Map(jobs.map((job) => [job.photo_index, job]));
 
   return photos.map((photo, index) => {
-    const job = jobsByIndex.get(index);
-    if (!job) return photo;
+    const atIndex = jobs.filter((j) => j.photo_index === index);
+    if (!atIndex.length) return photo;
+
+    const slotKey = normalizeOriginalUrlKey(photo.url);
+    const matching = atIndex.filter((j) => {
+      const ju = (j.original_url ?? "").trim();
+      return !ju || normalizeOriginalUrlKey(ju) === slotKey;
+    });
+    if (!matching.length) return photo;
+
+    const job = matching.reduce((best, cur) => {
+      const bt = Date.parse(best.updated_at ?? best.created_at ?? "") || 0;
+      const ct = Date.parse(cur.updated_at ?? cur.created_at ?? "") || 0;
+      return ct >= bt ? cur : best;
+    });
 
     const nextStatus = job.status ?? null;
     return {
