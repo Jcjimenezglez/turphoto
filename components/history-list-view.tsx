@@ -22,8 +22,9 @@ type PhotoSet = {
   list_thumb_enhanced_url?: string | null;
   enhanced_count?: number | null;
   last_activity_at?: string | null;
-  /** Used to derive car title for display; includes analysis/manual_identity. */
+  /** Used to derive car title for display and enhanced URLs; includes analysis/manual_identity. */
   photos_json?: Array<{
+    enhanced_url?: string | null;
     manual_identity?: { make?: string | null; model?: string | null; year?: number | null; color?: string | null } | null;
     analysis?: { make?: string | null; model?: string | null; modelLabel?: string | null; yearGuess?: number | null; color?: string | null; carLabel?: string | null } | null;
     set_context?: { canonical_analysis?: { make?: string | null; model?: string | null; modelLabel?: string | null; yearGuess?: number | null; color?: string | null; carLabel?: string | null } | null } | null;
