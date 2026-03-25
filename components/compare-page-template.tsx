@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import type { ComparePageDef } from "@/lib/seo/compare-pages";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
 import { LandingCta } from "@/components/landing-cta";
@@ -160,12 +160,8 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
               </div>
             </div>
 
-            <div className="mt-12 flex flex-wrap gap-4">
+            <div className="mt-12">
               <MarketingCtaLink size="lg" showArrow className="gap-2" />
-              <Link href="/pricing" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "gap-2")}>
-                View packages
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
             </div>
           </div>
         </section>

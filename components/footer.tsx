@@ -55,6 +55,12 @@ export function Footer() {
               Packages
             </Link>
             <Link
+              href="/compare"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Compare
+            </Link>
+            <Link
               href="/testimonials"
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
@@ -67,14 +73,8 @@ export function Footer() {
               FAQs
             </Link>
             <p className="pt-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              Compare
+              Compare guides
             </p>
-            <Link
-              href="/compare"
-              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              All comparisons
-            </Link>
             <Link
               href="/compare/shoturo-vs-chatgpt"
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
