@@ -10,6 +10,7 @@ import { LandingFaqs } from "@/components/landing-faqs";
 import { LandingCta } from "@/components/landing-cta";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { HideWhenHasToolAccess } from "@/components/hide-when-has-tool-access";
+import { LANDING_CORE_STEPS } from "@/lib/seo/landing-content";
 import { USA_LOCATION_PAGE_COUNT } from "@/lib/seo/usa-pseo";
 
 /** Poner ruta (ej. /demo/hero.mp4) para usar video en vez de before/after */
@@ -148,63 +149,29 @@ export default function LandingPage() {
               No equipment. No experience. No reshoots.
             </h2>
           </div>
-          <div className="grid gap-8 grid-cols-1">
-            <article className="rounded-xl border border-border bg-card overflow-hidden">
-              <div className="p-6 pb-4 border-b border-border">
-                <h3 className="font-semibold text-foreground">Upload</h3>
-                <p className="mt-2 text-sm text-muted-foreground">Add 1–15 photos from your driveway or garage. Set location and lighting.</p>
-              </div>
-              <Image src="/what-you-get/upload-mobile.png" alt="Upload your car photos" width={800} height={600} className="w-full h-auto object-cover block md:hidden" />
-              <Image src="/what-you-get/upload.png" alt="Upload your car photos" width={800} height={600} className="w-full h-auto object-cover hidden md:block" />
-            </article>
-            <article className="rounded-xl border border-border bg-card overflow-hidden">
-              <div className="p-6 pb-4 border-b border-border">
-                <h3 className="font-semibold text-foreground">Pick Location</h3>
-                <p className="mt-2 text-sm text-muted-foreground">Choose a background or keep the same. Ocean view, urban, marina, and more.</p>
-              </div>
-              <Image src="/what-you-get/pick-location-mobile.png" alt="Pick location for your car" width={800} height={600} className="w-full h-auto object-cover block md:hidden" />
-              <Image src="/what-you-get/pick-location.png" alt="Pick location for your car" width={800} height={600} className="w-full h-auto object-cover hidden md:block" />
-            </article>
-            <article className="rounded-xl border border-border bg-card overflow-hidden">
-              <div className="p-6 pb-4 border-b border-border">
-                <h3 className="font-semibold text-foreground">Pick Lighting</h3>
-                <p className="mt-2 text-sm text-muted-foreground">Keep the same or choose day, sunrise, or sunset.</p>
-              </div>
-              <Image src="/what-you-get/pick-lighting-mobile.png" alt="Pick lighting" width={800} height={600} className="w-full h-auto object-cover block md:hidden" />
-              <Image src="/what-you-get/pick-lighting.png" alt="Pick lighting" width={800} height={600} className="w-full h-auto object-cover hidden md:block" />
-            </article>
-            <article className="rounded-xl border border-border bg-card overflow-hidden">
-              <div className="p-6 pb-4 border-b border-border">
-                <h3 className="font-semibold text-foreground">Export</h3>
-                <p className="mt-2 text-sm text-muted-foreground">Turo-ready format in one click. Download or share.</p>
-              </div>
-              <Image src="/what-you-get/export-mobile.png" alt="Turo-ready export" width={800} height={600} className="w-full h-auto object-cover block md:hidden" />
-              <Image src="/what-you-get/export.png" alt="Turo-ready export" width={800} height={600} className="w-full h-auto object-cover hidden md:block" />
-            </article>
-            <article className="rounded-xl border border-border bg-card overflow-hidden">
-              <div className="p-6 pb-4 border-b border-border">
-                <h3 className="font-semibold text-foreground">Compare</h3>
-                <p className="mt-2 text-sm text-muted-foreground">Slide between original and improved to see the transformation.</p>
-              </div>
-              <Image src="/what-you-get/compare-view-mobile.png" alt="Compare original vs improved" width={800} height={600} className="w-full h-auto object-cover block md:hidden" />
-              <Image src="/what-you-get/compare-view.png" alt="Compare original vs improved" width={800} height={600} className="w-full h-auto object-cover hidden md:block" />
-            </article>
-            <article className="rounded-xl border border-border bg-card overflow-hidden">
-              <div className="p-6 pb-4 border-b border-border">
-                <h3 className="font-semibold text-foreground">Original</h3>
-                <p className="mt-2 text-sm text-muted-foreground">Your photo as shot—driveway, garage, or anywhere.</p>
-              </div>
-              <Image src="/what-you-get/original-mobile.png" alt="Original photo" width={800} height={600} className="w-full h-auto object-cover block md:hidden" />
-              <Image src="/what-you-get/original.png" alt="Original photo" width={800} height={600} className="w-full h-auto object-cover hidden md:block" />
-            </article>
-            <article className="rounded-xl border border-border bg-card overflow-hidden">
-              <div className="p-6 pb-4 border-b border-border">
-                <h3 className="font-semibold text-foreground">Improved</h3>
-                <p className="mt-2 text-sm text-muted-foreground">Pro background, better lighting. Ready for your listing, sale, or inventory.</p>
-              </div>
-              <Image src="/what-you-get/improved-mobile.png" alt="Improved photo" width={800} height={600} className="w-full h-auto object-cover block md:hidden" />
-              <Image src="/what-you-get/improved.png" alt="Improved photo" width={800} height={600} className="w-full h-auto object-cover hidden md:block" />
-            </article>
+          <div className="grid grid-cols-1 gap-8">
+            {LANDING_CORE_STEPS.map((item) => (
+              <article key={item.title} className="overflow-hidden rounded-xl border border-border bg-card">
+                <div className="border-b border-border p-6 pb-4">
+                  <h3 className="font-semibold text-foreground">{item.title}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>
+                </div>
+                <Image
+                  src={item.imageMobile}
+                  alt={item.alt}
+                  width={800}
+                  height={600}
+                  className="block h-auto w-full object-cover md:hidden"
+                />
+                <Image
+                  src={item.image}
+                  alt={item.alt}
+                  width={800}
+                  height={600}
+                  className="hidden h-auto w-full object-cover md:block"
+                />
+              </article>
+            ))}
           </div>
         </div>
       </section>

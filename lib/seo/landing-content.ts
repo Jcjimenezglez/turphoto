@@ -9,31 +9,31 @@ export type LandingStep = {
 export const LANDING_CORE_STEPS: LandingStep[] = [
   {
     title: "Upload",
-    description: "Add 1-15 photos from your driveway or garage. Set location and lighting.",
+    description: "Add 1–15 photos from your driveway or garage.",
     image: "/what-you-get/upload.png",
     imageMobile: "/what-you-get/upload-mobile.png",
     alt: "Upload your car photos",
   },
   {
     title: "Pick Location",
-    description: "Choose a background or keep the same. Ocean view, urban, marina, and more.",
+    description: "Choose a background or keep the same—ocean, urban, marina, and more.",
     image: "/what-you-get/pick-location.png",
     imageMobile: "/what-you-get/pick-location-mobile.png",
     alt: "Pick location for your car",
   },
   {
     title: "Pick Lighting",
-    description: "Day, sunrise, sunset, cloudy, or indoor. Or let us pick the best for your car.",
+    description: "Day, sunrise, sunset, cloudy, or indoor—or keep your original light.",
     image: "/what-you-get/pick-lighting.png",
     imageMobile: "/what-you-get/pick-lighting-mobile.png",
     alt: "Pick lighting for your car photos",
   },
   {
-    title: "Export",
-    description: "Turo-ready format in one click. Download or share.",
-    image: "/what-you-get/export.png",
-    imageMobile: "/what-you-get/export-mobile.png",
-    alt: "Turo-ready export",
+    title: "Improved",
+    description: "Pro background and lighting. Listing-ready—download or share when you’re done.",
+    image: "/what-you-get/improved.png",
+    imageMobile: "/what-you-get/improved-mobile.png",
+    alt: "Improved car listing photo",
   },
 ];
 

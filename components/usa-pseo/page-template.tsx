@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   ExternalLink,
   Images,
-  MapPinned,
   Quote,
   Star,
 } from "lucide-react";
@@ -404,15 +403,8 @@ export function UsaSeoPageTemplate({
                 className="overflow-hidden rounded-xl border border-border bg-card"
               >
                 <div className="border-b border-border p-6 pb-4">
-                  <div className="flex items-start gap-3">
-                    <div className="mt-0.5 rounded-full bg-primary/10 p-2 text-primary">
-                      <MapPinned className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-foreground">{step.title}</h3>
-                      <p className="mt-2 text-sm text-muted-foreground">{step.description}</p>
-                    </div>
-                  </div>
+                  <h3 className="font-semibold text-foreground">{step.title}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{step.description}</p>
                 </div>
                 <Image
                   src={step.imageMobile}
