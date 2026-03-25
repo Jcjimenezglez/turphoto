@@ -4,6 +4,7 @@ import { getUsaSitePaths } from "@/lib/seo/usa-pseo";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
+/** Marketing URLs indexed in Search Console (tooling and APIs excluded via robots.txt). */
 const STATIC_PAGES: { path: string; priority: string; changefreq: string }[] = [
   { path: "", priority: "1.0", changefreq: "weekly" },
   { path: "pricing", priority: "0.9", changefreq: "weekly" },
@@ -25,29 +26,46 @@ function escapeXml(unsafe: string): string {
     .replace(/'/g, "&apos;");
 }
 
+function dedupeByPath(pages: { path: string; priority: string; changefreq: string }[]) {
+  const seen = new Set<string>();
+  return pages.filter((p) => {
+    const key = p.path || "";
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 export async function GET() {
   const comparePaths = getCompareSitePaths();
   const comparePages = comparePaths.map((path) => ({
     path,
-    priority: path === "compare" ? "0.78" : "0.75",
+    priority: path === "compare" ? "0.82" : "0.76",
     changefreq: "weekly" as const,
   }));
 
   const pseoPaths = getUsaSitePaths();
-  const pseoPages = pseoPaths.map((path) => ({
-    path: path.replace(/^\//, ""),
-    priority:
-      path === "usa"
-        ? "0.85"
-        : path.startsWith("usa/") && (path.split("/").length === 2 || path.split("/").length === 3)
-          ? "0.8"
-          : path.startsWith("usa/") && path.split("/").length === 4
-            ? "0.75"
-            : "0.7",
-    changefreq: "weekly" as const,
-  }));
-  const lastmod = new Date().toISOString().split("T")[0];
-  const allPages = [...STATIC_PAGES, ...comparePages, ...pseoPages].sort((a, b) =>
+  const pseoPages = pseoPaths.map((path) => {
+    const normalized = path.replace(/^\//, "");
+    return {
+      path: normalized,
+      priority:
+        normalized === "usa"
+          ? "0.85"
+          : normalized.startsWith("usa/") &&
+              (normalized.split("/").length === 2 || normalized.split("/").length === 3)
+            ? "0.8"
+            : normalized.startsWith("usa/") && normalized.split("/").length === 4
+              ? "0.75"
+              : "0.7",
+      changefreq: "weekly" as const,
+    };
+  });
+
+  /** W3C Datetime — Google accepts full ISO 8601 for lastmod. */
+  const lastmod = new Date().toISOString();
+
+  const allPages = dedupeByPath([...STATIC_PAGES, ...comparePages, ...pseoPages]).sort((a, b) =>
     (a.path || "a").localeCompare(b.path || "a")
   );
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -66,8 +84,9 @@ ${allPages
 
   return new NextResponse(xml, {
     headers: {
-      "Content-Type": "application/xml",
-      "Cache-Control": "public, max-age=3600",
+      "Content-Type": "application/xml; charset=utf-8",
+      /** Short CDN cache so Search Console / crawlers see fresh URLs after deploys. */
+      "Cache-Control": "public, max-age=120, s-maxage=600, stale-while-revalidate=86400",
     },
   });
 }
