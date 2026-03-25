@@ -66,6 +66,39 @@ export function Footer() {
             >
               FAQs
             </Link>
+            <p className="pt-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              Compare
+            </p>
+            <Link
+              href="/compare"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              All comparisons
+            </Link>
+            <Link
+              href="/compare/shoturo-vs-chatgpt"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              vs ChatGPT
+            </Link>
+            <Link
+              href="/compare/shoturo-vs-gemini"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              vs Gemini
+            </Link>
+            <Link
+              href="/compare/shoturo-vs-midjourney"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              vs Midjourney
+            </Link>
+            <Link
+              href="/compare/shoturo-vs-canva"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              vs Canva
+            </Link>
             <Link
               href="/privacy"
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"

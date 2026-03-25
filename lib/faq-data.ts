@@ -75,6 +75,16 @@ export const LANDING_FAQ_ITEMS: FaqItem[] = [
       "Shoturo is built specifically as an AI photo editor for vehicles—a photo editor ai that focuses on background replacement and lighting. It's one of the best ai photo editor options for car listings. We're not a generic ai editor; we're tuned for automotive shots.",
   },
   {
+    question: "How does Shoturo compare to ChatGPT or Gemini for car photos?",
+    answer:
+      "Chat assistants can generate or edit images in some setups, but they are not built as automotive listing editors. Shoturo is designed for real vehicle photos, consistent backgrounds and lighting across angles, and listing-ready exports. Use the Compare link in the site footer for guides such as Shoturo vs ChatGPT, vs Gemini, vs Midjourney, vs Canva, and many other tools.",
+  },
+  {
+    question: "Where can I see Shoturo vs other AI image tools?",
+    answer:
+      "Open the Compare page from the site footer. There you will find side-by-side guides (Shoturo vs ChatGPT, vs Midjourney, vs Adobe Firefly, vs Replicate, and more). Each page explains differences for Turo, resale, and dealership listing photos—not generic AI art.",
+  },
+  {
     question: "Is there a free AI photo editor for cars?",
     answer:
       "Shoturo is a paid AI photo editor—each finished photo uses one credit from your package. We don't offer a free tier, but our pricing is designed so one extra rental or sale often covers the cost of your package.",

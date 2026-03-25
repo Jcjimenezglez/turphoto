@@ -1,0 +1,425 @@
+/**
+ * Programmatic compare pages: Shoturo vs third-party tools (car listing / image AI).
+ * Claims stay high-level and category-based; verify pricing/features before major marketing pushes.
+ */
+
+export type CompareRowId =
+  | "primaryFocus"
+  | "vehicleListings"
+  | "preserveVehicle"
+  | "carBackgrounds"
+  | "batchWorkflow"
+  | "easeOfUse"
+  | "pricingModel"
+  | "freeTier"
+  | "api"
+  | "mobile"
+  | "video"
+  | "selfHost";
+
+export type CompetitorKind =
+  | "imageGen"
+  | "generalLLM"
+  | "videoPlatform"
+  | "devtools"
+  | "designSuite"
+  | "headshot"
+  | "mobileEnhance"
+  | "openCommunity"
+  | "aggregator";
+
+export type CompareTableRow = {
+  id: CompareRowId;
+  label: string;
+  shoturo: string;
+  competitor: string;
+};
+
+export type CompareFaqItem = {
+  question: string;
+  answer: string;
+};
+
+export type ComparePageDef = {
+  slug: string;
+  competitorName: string;
+  kind: CompetitorKind;
+  intro: string;
+  tldr: string;
+  bodyParagraphs: string[];
+  tableRows: CompareTableRow[];
+  faqs: CompareFaqItem[];
+  metaTitle: string;
+  metaDescription: string;
+};
+
+const ROW_LABELS: Record<CompareRowId, string> = {
+  primaryFocus: "Primary focus",
+  vehicleListings: "Built for vehicle listing photos",
+  preserveVehicle: "Preserves real vehicle (paint, trim, mods)",
+  carBackgrounds: "Automotive backgrounds & lighting presets",
+  batchWorkflow: "Batch-friendly for multiple angles",
+  easeOfUse: "Ease of use for listing workflows",
+  pricingModel: "Typical pricing model",
+  freeTier: "Free tier",
+  api: "Public API / developer access",
+  mobile: "Mobile experience",
+  video: "Video generation",
+  selfHost: "Self-host / open weights",
+};
+
+const SHOTURO_COLUMN: Record<CompareRowId, string> = {
+  primaryFocus: "Car listing photos—AI backgrounds & lighting",
+  vehicleListings: "Yes—Turo, private sale, dealership inventory",
+  preserveVehicle: "Yes—designed to keep the same car, panels, and condition",
+  carBackgrounds: "Curated scenes and lighting tuned for vehicles",
+  batchWorkflow: "Yes—multiple photos per session",
+  easeOfUse: "Preset-based; minimal prompt engineering",
+  pricingModel: "Pay-per-photo packages (no subscription)",
+  freeTier: "No free tier",
+  api: "No public API (web app)",
+  mobile: "Web app; works in mobile browsers",
+  video: "Photo-focused (no video output)",
+  selfHost: "Cloud SaaS",
+};
+
+const PRESETS: Record<CompetitorKind, Record<CompareRowId, string>> = {
+  imageGen: {
+    primaryFocus: "General AI image generation & creative visuals",
+    vehicleListings: "Not specialized for automotive listings",
+    preserveVehicle: "Variable—depends on prompts and model behavior",
+    carBackgrounds: "Possible with prompts; no car-specific libraries",
+    batchWorkflow: "Limited compared to a listing-oriented editor",
+    easeOfUse: "Requires prompt craft and iteration",
+    pricingModel: "Often subscription or credits (varies by product)",
+    freeTier: "Sometimes limited trials—check current plans",
+    api: "Varies by vendor and tier",
+    mobile: "Varies by product",
+    video: "Some tools offer video features",
+    selfHost: "Typically cloud-only",
+  },
+  generalLLM: {
+    primaryFocus: "Chat, reasoning, and general tasks—image features are add-ons",
+    vehicleListings: "Not a dedicated vehicle listing photo product",
+    preserveVehicle: "Hard to guarantee catalog-accurate vehicle fidelity",
+    carBackgrounds: "Prompt-dependent; no automotive listing workflow",
+    batchWorkflow: "Mostly one-at-a-time inside a chat flow",
+    easeOfUse: "Easy to start; needs detailed instructions for consistent cars",
+    pricingModel: "Often subscription (plan-dependent)",
+    freeTier: "Often yes with usage limits",
+    api: "Available on some plans",
+    mobile: "Often strong apps",
+    video: "Some integrations include video",
+    selfHost: "No",
+  },
+  videoPlatform: {
+    primaryFocus: "AI video generation, effects, and motion",
+    vehicleListings: "Not optimized for static listing stills",
+    preserveVehicle: "Motion workflows differ from catalog photo accuracy",
+    carBackgrounds: "Geared to clips—not still listing packs",
+    batchWorkflow: "Video project timelines—not photo batch editors",
+    easeOfUse: "Requires video-oriented skills",
+    pricingModel: "Often subscription or credits",
+    freeTier: "Sometimes limited free tier",
+    api: "Sometimes available",
+    mobile: "Varies",
+    video: "Core strength",
+    selfHost: "Typically cloud-only",
+  },
+  devtools: {
+    primaryFocus: "Model APIs, inference hosting, and developer workflows",
+    vehicleListings: "You implement your own product experience",
+    preserveVehicle: "Entirely depends on models and pipelines you choose",
+    carBackgrounds: "Bring your own prompts, models, and QA",
+    batchWorkflow: "Possible via code—not a turnkey listing UI",
+    easeOfUse: "Engineering-heavy",
+    pricingModel: "Usage-based / per-run billing common",
+    freeTier: "Often starter credits",
+    api: "Yes—primary interface",
+    mobile: "Not the main use case",
+    video: "Model-dependent",
+    selfHost: "You may run locally or on your cloud",
+  },
+  designSuite: {
+    primaryFocus: "Design templates, marketing graphics, and stock content",
+    vehicleListings: "General design—not listing-first for cars",
+    preserveVehicle: "Manual edits; AI features vary by tool",
+    carBackgrounds: "Templates and stock—not car-specific AI scenes",
+    batchWorkflow: "Possible for graphics; not tuned for vehicle sets",
+    easeOfUse: "Beginner-friendly for layouts and marketing assets",
+    pricingModel: "Often subscription or freemium",
+    freeTier: "Often limited free tier",
+    api: "Limited unless enterprise",
+    mobile: "Often available",
+    video: "Some suites include video tools",
+    selfHost: "No",
+  },
+  headshot: {
+    primaryFocus: "AI portraits and professional headshots",
+    vehicleListings: "Wrong vertical for vehicle listing photography",
+    preserveVehicle: "Optimized for people, not cars",
+    carBackgrounds: "Not applicable to vehicle replacement",
+    batchWorkflow: "Portrait packs—not multi-angle car sets",
+    easeOfUse: "Guided portrait flows",
+    pricingModel: "Usually paid packages or subscription",
+    freeTier: "Rare—check vendor",
+    api: "Usually no",
+    mobile: "Varies",
+    video: "Uncommon",
+    selfHost: "No",
+  },
+  mobileEnhance: {
+    primaryFocus: "Mobile photo enhancement, retouching, and effects",
+    vehicleListings: "Casual polish—not a listing production workflow",
+    preserveVehicle: "Style filters can change perceived look",
+    carBackgrounds: "Limited vs dedicated car background replacement",
+    batchWorkflow: "Phone-centric; limited batch for listings",
+    easeOfUse: "Very easy on a phone",
+    pricingModel: "Often freemium or credits",
+    freeTier: "Often yes with limits",
+    api: "Rare",
+    mobile: "Native apps",
+    video: "Sometimes",
+    selfHost: "No",
+  },
+  openCommunity: {
+    primaryFocus: "Open models, community checkpoints, and DIY tooling",
+    vehicleListings: "You build the workflow—no turnkey listing app",
+    preserveVehicle: "Highly dependent on skills, models, and QA",
+    carBackgrounds: "Possible with the right models and prompts",
+    batchWorkflow: "Feasible via scripts or UIs—not guided for cars",
+    easeOfUse: "Steep learning curve",
+    pricingModel: "Free self-host or platform credits",
+    freeTier: "Often yes (especially if self-hosted)",
+    api: "Varies by front-end",
+    mobile: "Usually limited",
+    video: "Extensions and workflows exist",
+    selfHost: "Often yes",
+  },
+  aggregator: {
+    primaryFocus: "Multi-model hubs for generation and experimentation",
+    vehicleListings: "Generic image workflows—not automotive listing-first",
+    preserveVehicle: "Model-dependent",
+    carBackgrounds: "Prompt-based; no car-specific libraries",
+    batchWorkflow: "Varies by feature set",
+    easeOfUse: "Moderate—picker + parameters",
+    pricingModel: "Credits and/or subscription",
+    freeTier: "Often limited credits",
+    api: "Sometimes",
+    mobile: "Varies",
+    video: "Sometimes",
+    selfHost: "No",
+  },
+};
+
+const ROW_ORDER: CompareRowId[] = [
+  "primaryFocus",
+  "vehicleListings",
+  "preserveVehicle",
+  "carBackgrounds",
+  "batchWorkflow",
+  "easeOfUse",
+  "pricingModel",
+  "freeTier",
+  "api",
+  "mobile",
+  "video",
+  "selfHost",
+];
+
+type RawComparePage = {
+  slug: string;
+  competitorName: string;
+  kind: CompetitorKind;
+  /** Optional per-row overrides for the competitor column */
+  competitorOverrides?: Partial<Record<CompareRowId, string>>;
+};
+
+const KIND_TLDR: Record<CompetitorKind, string> = {
+  imageGen: "creative exploration, moodboards, and stylized renders",
+  generalLLM: "chat, research, and general-purpose assistance",
+  videoPlatform: "motion, clips, and video-first storytelling",
+  devtools: "custom pipelines, APIs, and model experimentation",
+  designSuite: "graphics, templates, and broad marketing assets",
+  headshot: "professional portraits and people-first AI photos",
+  mobileEnhance: "quick phone edits, retouching, and social-ready tweaks",
+  openCommunity: "tinkering with open models and community checkpoints",
+  aggregator: "trying many models from one dashboard",
+};
+
+const KIND_BODY_SECOND: Record<CompetitorKind, string> = {
+  imageGen:
+    "Creative generators are incredible for ideation, but listing photos need repeatability: the same real car, believable reflections, and backgrounds that read as a coherent shoot—not a new concept car each time.",
+  generalLLM:
+    "A general assistant can help you brainstorm prompts, but it usually will not give you a guided, vehicle-safe editing flow with listing-oriented QA across a full set of angles.",
+  videoPlatform:
+    "If your goal is scroll-stopping clips, a video tool may fit. If your goal is a clean still set for Turo or a classifieds gallery, you still want a photo workflow built around the car.",
+  devtools:
+    "Platforms like this are powerful if you are shipping software. For hosts and sellers who want results in minutes, a turnkey car editor avoids building prompts, guardrails, and review steps from scratch.",
+  designSuite:
+    "Design suites shine for flyers, thumbnails, and social posts. Vehicle listings are closer to catalog photography: consistent truthfulness matters more than template variety.",
+  headshot:
+    "Portrait products optimize for faces and studio lighting patterns. Cars need different segmentation, reflection behavior, and background realism to look trustworthy in a listing.",
+  mobileEnhance:
+    "One-tap apps are great for fast sharing. A full listing often needs multiple consistent exterior and interior angles with the same scene language—harder to standardize from casual filters alone.",
+  openCommunity:
+    "The open ecosystem is flexible, but you are responsible for model choice, prompting, and quality control. Shoturo trades some flexibility for a focused car listing path with less trial and error.",
+  aggregator:
+    "Hubs are useful when you want to sample models. Shoturo is narrower on purpose: one workflow tuned for automotive stills instead of a broad playground of styles.",
+};
+
+function buildTable(
+  kind: CompetitorKind,
+  competitorOverrides?: Partial<Record<CompareRowId, string>>
+): CompareTableRow[] {
+  const preset = PRESETS[kind];
+  return ROW_ORDER.map((id) => ({
+    id,
+    label: ROW_LABELS[id],
+    shoturo: SHOTURO_COLUMN[id],
+    competitor: competitorOverrides?.[id] ?? preset[id],
+  }));
+}
+
+function buildFaqs(name: string, kind: CompetitorKind): CompareFaqItem[] {
+  const whenThem =
+    kind === "devtools"
+      ? `${name} is a strong choice when you are building a custom product and want raw model access.`
+      : kind === "openCommunity"
+        ? `${name} is a strong fit if you enjoy tuning models and workflows yourself.`
+        : kind === "videoPlatform"
+          ? `${name} is a strong fit when video is the deliverable, not a ten-photo listing gallery.`
+          : kind === "headshot"
+            ? `${name} is a strong fit when you need people portraits—not vehicle catalog photos.`
+            : `${name} is a strong fit when you want broad creative or general-purpose AI features beyond car listings.`;
+
+  return [
+    {
+      question: `Can I use ${name} for car listing photos?`,
+      answer: `You can sometimes approximate results, but ${name} is not built as an automotive listing editor. Shoturo is designed around real vehicle photos, background replacement, and lighting choices that suit Turo, resale, and inventory listings.`,
+    },
+    {
+      question: `Does ${name} keep my car looking exactly the same?`,
+      answer:
+        kind === "headshot"
+          ? `${name} is built around people and portraits, not vehicle catalog accuracy. For listing photos, Shoturo focuses on preserving the vehicle you photographed—paint, trim, modifications, and visible condition—while changing the scene.`
+          : `With general generators and chat tools, outputs can drift or reinterpret details. Shoturo focuses on preserving the vehicle you photographed—paint, trim, modifications, and visible condition—while changing the scene.`,
+    },
+    {
+      question: `Which is faster for a full set of listing angles?`,
+      answer: `Shoturo is built for batch-friendly listing workflows: upload multiple angles and iterate on backgrounds and lighting with a consistent look. ${name} may be slower or more manual for that specific job depending on how you use it.`,
+    },
+    {
+      question: `When does ${name} make more sense than Shoturo?`,
+      answer: `${whenThem} Shoturo is the better match when you want turnkey, car-first listing photos without building a custom pipeline.`,
+    },
+    {
+      question: "Is Shoturo only for Turo?",
+      answer:
+        "No. Hosts use it heavily for Turo, but it is also useful for private sales, marketplaces, and dealership-style inventory photos whenever you need listing-ready stills.",
+    },
+  ];
+}
+
+function buildPage(raw: RawComparePage): ComparePageDef {
+  const { slug, competitorName, kind, competitorOverrides } = raw;
+  const tableRows = buildTable(kind, competitorOverrides);
+  const tldr = `Shoturo is built for automotive listing photos—your real car in frame, believable backgrounds and lighting, and a batch-friendly workflow. ${competitorName} is stronger for ${KIND_TLDR[kind]}, not for an end-to-end vehicle listing toolkit.`;
+
+  const intro = `${competitorName} is a popular choice in the AI image ecosystem. If you are comparing options for car listing photography—Turo, Facebook Marketplace, dealer inventory, or classifieds—this page explains how that experience differs from Shoturo's focused workflow.`;
+
+  const bodyParagraphs = [
+    "Shoturo assumes you already have real photos of a specific vehicle. The product centers on background replacement and lighting enhancement while keeping the car itself consistent across shots, which is what buyers and renters use to judge condition and trust the listing.",
+    KIND_BODY_SECOND[kind],
+  ];
+
+  return {
+    slug,
+    competitorName,
+    kind,
+    intro,
+    tldr,
+    bodyParagraphs,
+    tableRows,
+    faqs: buildFaqs(competitorName, kind),
+    metaTitle: `Shoturo vs ${competitorName} for car listing photos (2026) | Shoturo`,
+    metaDescription: `Compare Shoturo and ${competitorName} for vehicle listing photos. See which option is built for car backgrounds, batch edits, and Turo-ready stills.`,
+  };
+}
+
+const RAW_COMPARE_PAGES: RawComparePage[] = [
+  { slug: "shoturo-vs-midjourney", competitorName: "Midjourney", kind: "imageGen" },
+  { slug: "shoturo-vs-chatgpt", competitorName: "ChatGPT", kind: "generalLLM" },
+  { slug: "shoturo-vs-gemini", competitorName: "Gemini", kind: "generalLLM" },
+  { slug: "shoturo-vs-headshot-pro", competitorName: "Headshot Pro", kind: "headshot" },
+  { slug: "shoturo-vs-runway", competitorName: "Runway", kind: "videoPlatform" },
+  { slug: "shoturo-vs-kling-ai", competitorName: "Kling AI", kind: "videoPlatform" },
+  { slug: "shoturo-vs-luma", competitorName: "Luma", kind: "videoPlatform" },
+  { slug: "shoturo-vs-pika", competitorName: "Pika", kind: "videoPlatform" },
+  { slug: "shoturo-vs-higgsfield", competitorName: "Higgsfield", kind: "videoPlatform" },
+  { slug: "shoturo-vs-freepik", competitorName: "Freepik", kind: "designSuite" },
+  { slug: "shoturo-vs-krea", competitorName: "Krea", kind: "imageGen" },
+  { slug: "shoturo-vs-leonardo-ai", competitorName: "Leonardo AI", kind: "imageGen" },
+  { slug: "shoturo-vs-ideogram", competitorName: "Ideogram", kind: "imageGen" },
+  {
+    slug: "shoturo-vs-stable-diffusion",
+    competitorName: "Stable Diffusion",
+    kind: "openCommunity",
+  },
+  {
+    slug: "shoturo-vs-flux",
+    competitorName: "Flux",
+    kind: "imageGen",
+    competitorOverrides: {
+      primaryFocus: "High-quality open/commercial image model family (used in many apps)",
+      selfHost: "Model weights may be run locally depending on license and tooling",
+    },
+  },
+  {
+    slug: "shoturo-vs-magnific",
+    competitorName: "Magnific",
+    kind: "imageGen",
+    competitorOverrides: {
+      primaryFocus: "AI upscaling, enhancement, and detail refinement",
+    },
+  },
+  { slug: "shoturo-vs-adobe-firefly", competitorName: "Adobe Firefly", kind: "designSuite" },
+  { slug: "shoturo-vs-claude", competitorName: "Claude", kind: "generalLLM" },
+  { slug: "shoturo-vs-fal", competitorName: "FAL", kind: "devtools" },
+  { slug: "shoturo-vs-replicate", competitorName: "Replicate", kind: "devtools" },
+  { slug: "shoturo-vs-getimg", competitorName: "getimg.ai", kind: "aggregator" },
+  { slug: "shoturo-vs-canva", competitorName: "Canva", kind: "designSuite" },
+  {
+    slug: "shoturo-vs-bing-image-creator",
+    competitorName: "Bing Image Creator",
+    kind: "generalLLM",
+  },
+  { slug: "shoturo-vs-openart", competitorName: "OpenArt", kind: "aggregator" },
+  { slug: "shoturo-vs-meta-ai", competitorName: "Meta AI", kind: "generalLLM" },
+  { slug: "shoturo-vs-aragon", competitorName: "Aragon", kind: "headshot" },
+  { slug: "shoturo-vs-remini", competitorName: "Remini", kind: "mobileEnhance" },
+  { slug: "shoturo-vs-lensa", competitorName: "Lensa", kind: "mobileEnhance" },
+  { slug: "shoturo-vs-civitai", competitorName: "CivitAI", kind: "openCommunity" },
+  { slug: "shoturo-vs-tensor-art", competitorName: "Tensor.art", kind: "openCommunity" },
+];
+
+export const COMPARE_PAGES: ComparePageDef[] = RAW_COMPARE_PAGES.map(buildPage);
+
+const pageBySlug = new Map(COMPARE_PAGES.map((p) => [p.slug, p]));
+
+export function getAllComparePages(): ComparePageDef[] {
+  return COMPARE_PAGES;
+}
+
+export function getComparePageBySlug(slug: string): ComparePageDef | undefined {
+  return pageBySlug.get(slug);
+}
+
+export function getCompareSlugs(): string[] {
+  return COMPARE_PAGES.map((p) => p.slug);
+}
+
+/** Paths without leading slash, for sitemap */
+export function getCompareSitePaths(): string[] {
+  return ["compare", ...COMPARE_PAGES.map((p) => `compare/${p.slug}`)];
+}

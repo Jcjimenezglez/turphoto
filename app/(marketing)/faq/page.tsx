@@ -64,6 +64,9 @@ export default function FaqPage() {
             <Link href="/product" className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
               How it works
             </Link>
+            <Link href="/compare" className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
+              Compare tools
+            </Link>
           </div>
         </div>
 

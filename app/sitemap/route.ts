@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getCompareSitePaths } from "@/lib/seo/compare-pages";
 import { getUsaSitePaths } from "@/lib/seo/usa-pseo";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
@@ -25,6 +26,13 @@ function escapeXml(unsafe: string): string {
 }
 
 export async function GET() {
+  const comparePaths = getCompareSitePaths();
+  const comparePages = comparePaths.map((path) => ({
+    path,
+    priority: path === "compare" ? "0.78" : "0.75",
+    changefreq: "weekly" as const,
+  }));
+
   const pseoPaths = getUsaSitePaths();
   const pseoPages = pseoPaths.map((path) => ({
     path: path.replace(/^\//, ""),
@@ -39,7 +47,7 @@ export async function GET() {
     changefreq: "weekly" as const,
   }));
   const lastmod = new Date().toISOString().split("T")[0];
-  const allPages = [...STATIC_PAGES, ...pseoPages].sort((a, b) =>
+  const allPages = [...STATIC_PAGES, ...comparePages, ...pseoPages].sort((a, b) =>
     (a.path || "a").localeCompare(b.path || "a")
   );
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
