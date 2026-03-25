@@ -26,7 +26,11 @@ export type CompetitorKind =
   | "headshot"
   | "mobileEnhance"
   | "openCommunity"
-  | "aggregator";
+  | "aggregator"
+  /** Dealer / virtual-studio style tools marketed for vehicle listings */
+  | "automotiveListing"
+  /** Cutout and product-style backgrounds (often used for resale listings) */
+  | "productCatalog";
 
 export type CompareTableRow = {
   id: CompareRowId;
@@ -210,6 +214,34 @@ const PRESETS: Record<CompetitorKind, Record<CompareRowId, string>> = {
     video: "Sometimes",
     selfHost: "No",
   },
+  automotiveListing: {
+    primaryFocus: "AI or virtual imagery for automotive commerce (dealers, listings, apps)",
+    vehicleListings: "Yes—positioned for vehicle sales channels (workflow varies)",
+    preserveVehicle: "Varies—some lean on synthetic or template-heavy outputs",
+    carBackgrounds: "Often studio, lot, or branded templates",
+    batchWorkflow: "Varies—some are one-at-a-time mobile flows",
+    easeOfUse: "Usually guided; less prompt-heavy than raw generators",
+    pricingModel: "Often subscription, credits, or dealer packages",
+    freeTier: "Sometimes trial—check vendor",
+    api: "Sometimes for partners or enterprise",
+    mobile: "Often strong",
+    video: "Sometimes (e.g. spins or short clips)",
+    selfHost: "Rare",
+  },
+  productCatalog: {
+    primaryFocus: "Product cutouts, background removal, and quick listing-style compositions",
+    vehicleListings: "Cross-category resale photos—not car-specialized QA",
+    preserveVehicle: "Depends on masking quality; cars have complex reflections",
+    carBackgrounds: "Generic templates and solids—not curated automotive scene libraries",
+    batchWorkflow: "Some plans support batches; check current features",
+    easeOfUse: "Fast for simple cutouts; cars may need extra review",
+    pricingModel: "Often freemium or subscription",
+    freeTier: "Often yes with limits",
+    api: "Sometimes for commerce integrations",
+    mobile: "Strong apps common",
+    video: "Uncommon",
+    selfHost: "No",
+  },
 };
 
 const ROW_ORDER: CompareRowId[] = [
@@ -245,6 +277,8 @@ const KIND_TLDR: Record<CompetitorKind, string> = {
   mobileEnhance: "quick phone edits, retouching, and social-ready tweaks",
   openCommunity: "tinkering with open models and community checkpoints",
   aggregator: "trying many models from one dashboard",
+  automotiveListing: "dealer-style, app-based, or synthetic vehicle listing visuals",
+  productCatalog: "fast cutouts and generic backgrounds for many product categories",
 };
 
 const KIND_BODY_SECOND: Record<CompetitorKind, string> = {
@@ -266,6 +300,10 @@ const KIND_BODY_SECOND: Record<CompetitorKind, string> = {
     "The open ecosystem is flexible, but you are responsible for model choice, prompting, and quality control. Shoturo trades some flexibility for a focused car listing path with less trial and error.",
   aggregator:
     "Hubs are useful when you want to sample models. Shoturo is narrower on purpose: one workflow tuned for automotive stills instead of a broad playground of styles.",
+  automotiveListing:
+    "These tools overlap Shoturo’s audience directly. The meaningful differences are how much they rely on synthetic or template imagery versus your real upload, and how quickly you can produce a coherent multi-angle set that still looks trustworthy to renters and buyers.",
+  productCatalog:
+    "Cutout apps are great for a clean subject on a simple background. Cars are harder than typical products because of glass, paint, and reflections—listing photos also benefit from consistent scene language across angles, not just isolated cutouts.",
 };
 
 function buildTable(
@@ -291,19 +329,34 @@ function buildFaqs(name: string, kind: CompetitorKind): CompareFaqItem[] {
           ? `${name} is a strong fit when video is the deliverable, not a ten-photo listing gallery.`
           : kind === "headshot"
             ? `${name} is a strong fit when you need people portraits—not vehicle catalog photos.`
-            : `${name} is a strong fit when you want broad creative or general-purpose AI features beyond car listings.`;
+            : kind === "automotiveListing"
+              ? `${name} can fit dealer or seller workflows that prioritize its templates, automation, or bundled offering—compare output style to your marketplace’s trust bar.`
+              : kind === "productCatalog"
+                ? `${name} is a strong fit for quick cutouts and simple backgrounds across many resale categories—not only cars.`
+                : `${name} is a strong fit when you want broad creative or general-purpose AI features beyond car listings.`;
+
+  const q1Answer =
+    kind === "automotiveListing"
+      ? `${name} is aimed at vehicle commerce in some form, but products differ: some emphasize synthetic or studio-style renders, others are mobile-first one-shots. Shoturo focuses on starting from your real photo, then swapping background and lighting while keeping the same vehicle believable across a multi-angle listing set.`
+      : kind === "productCatalog"
+        ? `Yes for basic cutouts and simple listing thumbnails. For Turo-style galleries, you often need several exterior and interior angles with consistent scene language—not only a single cutout. Shoturo is built specifically for that automotive listing workflow.`
+        : `You can sometimes approximate results, but ${name} is not built as an automotive listing editor. Shoturo is designed around real vehicle photos, background replacement, and lighting choices that suit Turo, resale, and inventory listings.`;
 
   return [
     {
       question: `Can I use ${name} for car listing photos?`,
-      answer: `You can sometimes approximate results, but ${name} is not built as an automotive listing editor. Shoturo is designed around real vehicle photos, background replacement, and lighting choices that suit Turo, resale, and inventory listings.`,
+      answer: q1Answer,
     },
     {
       question: `Does ${name} keep my car looking exactly the same?`,
       answer:
         kind === "headshot"
           ? `${name} is built around people and portraits, not vehicle catalog accuracy. For listing photos, Shoturo focuses on preserving the vehicle you photographed—paint, trim, modifications, and visible condition—while changing the scene.`
-          : `With general generators and chat tools, outputs can drift or reinterpret details. Shoturo focuses on preserving the vehicle you photographed—paint, trim, modifications, and visible condition—while changing the scene.`,
+          : kind === "automotiveListing"
+            ? `Approaches vary: some automotive apps prioritize a polished marketing look that may feel more synthetic. Shoturo is designed to treat your upload as ground truth for the vehicle and change mainly the environment and light.`
+            : kind === "productCatalog"
+              ? `Cutout tools focus on separating the subject from the background; complex car reflections can be tricky. Shoturo is tuned for vehicle segmentation and listing realism rather than generic product masking.`
+              : `With general generators and chat tools, outputs can drift or reinterpret details. Shoturo focuses on preserving the vehicle you photographed—paint, trim, modifications, and visible condition—while changing the scene.`,
     },
     {
       question: `Which is faster for a full set of listing angles?`,
@@ -324,7 +377,12 @@ function buildFaqs(name: string, kind: CompetitorKind): CompareFaqItem[] {
 function buildPage(raw: RawComparePage): ComparePageDef {
   const { slug, competitorName, kind, competitorOverrides } = raw;
   const tableRows = buildTable(kind, competitorOverrides);
-  const tldr = `Shoturo is built for automotive listing photos—your real car in frame, believable backgrounds and lighting, and a batch-friendly workflow. ${competitorName} is stronger for ${KIND_TLDR[kind]}, not for an end-to-end vehicle listing toolkit.`;
+  const tldr =
+    kind === "automotiveListing"
+      ? `Shoturo and ${competitorName} both speak to car sellers, but they are not the same tradeoff. Shoturo emphasizes real-upload editing, curated automotive scenes, lighting control, and batch-friendly angles for marketplaces. ${competitorName} may lean on different templates, automation, or synthetic styles—check their current positioning and sample outputs.`
+      : kind === "productCatalog"
+        ? `${competitorName} excels at fast cutouts and simple backgrounds across categories. Shoturo is narrower: listing-first automotive stills with backgrounds and lighting tuned for vehicles, meant for multi-photo Turo and resale galleries—not only a single cutout.`
+        : `Shoturo is built for automotive listing photos—your real car in frame, believable backgrounds and lighting, and a batch-friendly workflow. ${competitorName} is stronger for ${KIND_TLDR[kind]}, not for an end-to-end vehicle listing toolkit.`;
 
   const intro = `${competitorName} is a popular choice in the AI image ecosystem. If you are comparing options for car listing photography—Turo, Facebook Marketplace, dealer inventory, or classifieds—this page explains how that experience differs from Shoturo's focused workflow.`;
 
@@ -396,11 +454,27 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
   },
   { slug: "shoturo-vs-openart", competitorName: "OpenArt", kind: "aggregator" },
   { slug: "shoturo-vs-meta-ai", competitorName: "Meta AI", kind: "generalLLM" },
-  { slug: "shoturo-vs-aragon", competitorName: "Aragon", kind: "headshot" },
+  {
+    slug: "shoturo-vs-car-photo-booth",
+    competitorName: "Car Photo Booth",
+    kind: "automotiveListing",
+  },
+  {
+    slug: "shoturo-vs-spyne",
+    competitorName: "Spyne",
+    kind: "automotiveListing",
+    competitorOverrides: {
+      primaryFocus: "AI imaging and workflows aimed at dealers and automotive retail",
+      batchWorkflow: "Often oriented around inventory scale—confirm current product",
+    },
+  },
+  {
+    slug: "shoturo-vs-photoroom",
+    competitorName: "PhotoRoom",
+    kind: "productCatalog",
+  },
   { slug: "shoturo-vs-remini", competitorName: "Remini", kind: "mobileEnhance" },
   { slug: "shoturo-vs-lensa", competitorName: "Lensa", kind: "mobileEnhance" },
-  { slug: "shoturo-vs-civitai", competitorName: "CivitAI", kind: "openCommunity" },
-  { slug: "shoturo-vs-tensor-art", competitorName: "Tensor.art", kind: "openCommunity" },
 ];
 
 export const COMPARE_PAGES: ComparePageDef[] = RAW_COMPARE_PAGES.map(buildPage);

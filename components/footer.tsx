@@ -100,6 +100,12 @@ export function Footer() {
               vs Canva
             </Link>
             <Link
+              href="/compare/shoturo-vs-car-photo-booth"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              vs Car Photo Booth
+            </Link>
+            <Link
               href="/privacy"
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >

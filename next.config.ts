@@ -18,6 +18,22 @@ const nextConfig: NextConfig = {
       { source: "/dashboard", destination: "/home", permanent: true },
       { source: "/create", destination: "/home", permanent: true },
       { source: "/settings", destination: "/home", permanent: true },
+      // Replaced compare targets with automotive-focused pages (keep SEO equity on hub)
+      {
+        source: "/compare/shoturo-vs-aragon",
+        destination: "/compare",
+        permanent: true,
+      },
+      {
+        source: "/compare/shoturo-vs-civitai",
+        destination: "/compare",
+        permanent: true,
+      },
+      {
+        source: "/compare/shoturo-vs-tensor-art",
+        destination: "/compare",
+        permanent: true,
+      },
     ];
   },
   async rewrites() {
