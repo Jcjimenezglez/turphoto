@@ -72,6 +72,18 @@ export function Footer() {
             >
               FAQs
             </Link>
+            <Link
+              href="/privacy"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Privacy
+            </Link>
+            <Link
+              href="/terms"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Terms
+            </Link>
             <p className="pt-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
               Compare guides
             </p>
@@ -104,18 +116,6 @@ export function Footer() {
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               vs Car Photo Booth
-            </Link>
-            <Link
-              href="/privacy"
-              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Privacy
-            </Link>
-            <Link
-              href="/terms"
-              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Terms
             </Link>
           </nav>
           <nav className="flex flex-col gap-2" aria-label="USA guides">

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Swords } from "lucide-react";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
-import { LandingCta } from "@/components/landing-cta";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
@@ -78,8 +77,6 @@ export default function CompareHubPage() {
           </ul>
         </div>
       </section>
-
-      <LandingCta />
     </div>
   );
 }

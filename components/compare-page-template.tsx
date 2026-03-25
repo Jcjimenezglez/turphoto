@@ -2,8 +2,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import type { ComparePageDef } from "@/lib/seo/compare-pages";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
-import { LandingCta } from "@/components/landing-cta";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import { FaqAccordionSection } from "@/components/faq-accordion-section";
 import { buttonVariants } from "@/lib/button-variants";
 import { cn } from "@/lib/utils";
 
@@ -166,29 +166,13 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
           </div>
         </section>
 
-        <section className="w-full border-t border-border bg-muted/20 py-14 md:py-20">
-          <div className="container mx-auto max-w-4xl px-4 md:px-8">
-            <h2 className="text-xl font-bold text-foreground md:text-2xl">
-              Shoturo vs {page.competitorName} — FAQ
-            </h2>
-            <dl className="mt-8 space-y-8">
-              {page.faqs.map((item) => (
-                <div key={item.question}>
-                  <dt className="font-semibold text-foreground">{item.question}</dt>
-                  <dd className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.answer}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
+        <FaqAccordionSection items={page.faqs} />
 
         <section className="w-full py-14 md:py-20">
           <div className="container mx-auto max-w-4xl px-4 md:px-8">
             <CompareMesh currentSlug={page.slug} />
           </div>
         </section>
-
-        <LandingCta />
       </div>
     </>
   );
