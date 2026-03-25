@@ -8,6 +8,7 @@ const STATIC_PAGES: { path: string; priority: string; changefreq: string }[] = [
   { path: "pricing", priority: "0.9", changefreq: "weekly" },
   { path: "product", priority: "0.9", changefreq: "weekly" },
   { path: "testimonials", priority: "0.9", changefreq: "weekly" },
+  { path: "faq", priority: "0.85", changefreq: "weekly" },
   { path: "privacy", priority: "0.3", changefreq: "monthly" },
   { path: "terms", priority: "0.3", changefreq: "monthly" },
   { path: "sign-in", priority: "0.5", changefreq: "monthly" },

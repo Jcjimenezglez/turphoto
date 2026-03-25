@@ -1,42 +1,5 @@
 import { ChevronDown } from "lucide-react";
-
-const TESTIMONIALS_FAQ_ITEMS = [
-  {
-    question: "Are these real Turo hosts?",
-    answer:
-      "Yes. Every testimonial links to a verified Turo listing. You can click through to see their car, reviews, and listing in full.",
-  },
-  {
-    question: "Do hosts use Shoturo for Turo photography?",
-    answer:
-      "Yes. Hosts use Shoturo for Turo photography and ai photography for cars—without hiring a Turo photographer. They upload driveway shots and get results that look like Turo professional photos and ai professional photo quality. It's an AI photo shoot alternative.",
-  },
-  {
-    question: "Do better photos really get more rentals?",
-    answer:
-      "Yes. Hosts report more views, higher conversion, and often better daily rates. Professional car photos and cleanly edited car photos stand out in search and help renters trust the listing faster.",
-  },
-  {
-    question: "What do hosts say about the results?",
-    answer:
-      "Hosts say the AI car photo editor saves them time and money while still delivering polished results. They like how car background replacement makes a driveway photo look like a professional shoot, without scheduling, travel, or a big photography bill.",
-  },
-  {
-    question: "Can I see before and after examples?",
-    answer:
-      "Yes. Visit our Product page for galleries and location examples. You can slide between original and improved to see the transformation.",
-  },
-  {
-    question: "Does it work for different types of cars?",
-    answer:
-      "Yes. Sedans, SUVs, sports cars, trucks—the hosts you see use it across many vehicle types. The AI preserves your car's details and swaps only the background.",
-  },
-  {
-    question: "Is the 4.7 star rating real?",
-    answer:
-      "It reflects feedback from Turo hosts who have used Shoturo. We display verified testimonials with links to their live listings.",
-  },
-];
+import { TESTIMONIALS_FAQ_ITEMS } from "@/lib/faq-data";
 
 export function TestimonialsFaqs() {
   return (

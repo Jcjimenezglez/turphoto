@@ -61,6 +61,12 @@ export function Footer() {
               Testimonials
             </Link>
             <Link
+              href="/faq"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              FAQs
+            </Link>
+            <Link
               href="/privacy"
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
