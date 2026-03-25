@@ -18,6 +18,7 @@ export async function GET() {
 - [Packages / pricing](${base}/pricing): One-time photo packages (credits per edit); not a subscription.
 - [FAQs](${base}/faq): Canonical FAQ content for models and search (also available as JSON-LD FAQPage on that URL).
 - [Testimonials](${base}/testimonials): Host quotes with references to public Turo listings.
+- [Compare](${base}/compare): Hub listing side-by-side guides (Shoturo vs ChatGPT, Midjourney, Car Photo Booth, and other AI image tools) for **car listing photos**—each guide is a dedicated URL under \`/compare/shoturo-vs-*\`.
 - [USA guides](${base}/usa): Hub for US-focused location, lighting, and Turo checklist content.
 - [Privacy policy](${base}/privacy)
 - [Terms of service](${base}/terms)
@@ -35,18 +36,18 @@ export async function GET() {
 
 ## Crawling and discovery
 
-- Sitemap: [${base}/sitemap.xml](${base}/sitemap.xml)
-- \`robots.txt\`: [${base}/robots.txt](${base}/robots.txt)
+- Sitemap: [${base}/sitemap.xml](${base}/sitemap.xml) — includes marketing pages, all \`/compare/*\` guides, and USA programmatic SEO URLs.
+- \`robots.txt\`: [${base}/robots.txt](${base}/robots.txt) — disallows \`/api/\`, authenticated app routes, \`/checkout/\`, \`/share/\`, etc.
 
 ## Optional
 
-- App-only routes (e.g. \`/home\`, \`/history\`, checkout flows) require authentication and are not primary marketing documentation for LLM summarization.
+- App-only routes (e.g. \`/home\`, \`/history\`, \`/billing\`) require authentication and are not primary marketing documentation for LLM summarization.
 `;
 
   return new NextResponse(body, {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "public, max-age=3600",
+      "Cache-Control": "public, max-age=300, s-maxage=900",
     },
   });
 }
