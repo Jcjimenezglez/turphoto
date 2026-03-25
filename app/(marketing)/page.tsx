@@ -19,6 +19,9 @@ export const metadata: Metadata = {
   title: "Shoturo — AI Car Photo Editor. Professional Car Photos in Minutes.",
   description:
     "Upload your car photo and get professional-quality results in under 2 minutes. AI background replacement and lighting enhancement for Turo hosts, car sellers, and dealerships.",
+  other: {
+    "msvalidate.01": "445B496F558FCA640C925E1798F9C504",
+  },
 };
 
 export default function LandingPage() {
