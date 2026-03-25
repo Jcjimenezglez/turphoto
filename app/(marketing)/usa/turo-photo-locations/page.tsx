@@ -8,6 +8,7 @@ import {
   getUsaHelpfulLinks,
   getUsaLocationHref,
   getUsaPageFaqs,
+  getUsaStructuredData,
   USA_COUNTRY,
 } from "@/lib/seo/usa-pseo";
 
@@ -72,6 +73,7 @@ export default function UsaTuroPhotoLocationsPage() {
       resourceLinksTitle="Official USA references"
       resourceLinks={getUsaHelpfulLinks({ type: "evergreen", page: PAGE })}
       faqItems={getUsaPageFaqs({ type: "evergreen", page: PAGE })}
+      structuredData={getUsaStructuredData({ type: "evergreen", page: PAGE })}
     />
   );
 }

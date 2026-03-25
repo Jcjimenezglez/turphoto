@@ -15,6 +15,7 @@ import { LandingCta } from "@/components/landing-cta";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { TESTIMONIALS, TESTIMONIAL_RATING } from "@/lib/landing-testimonials";
 import { LANDING_CORE_STEPS, LANDING_PAIN_COPY } from "@/lib/seo/landing-content";
+import { getSiteUrl } from "@/lib/site-url";
 import type { SeoExample, SeoFaqItem, SeoLink } from "@/lib/seo/usa-pseo";
 
 type BreadcrumbItem = {
@@ -237,6 +238,7 @@ export function UsaSeoPageTemplate({
   structuredData = [],
   children,
 }: Props) {
+  const siteUrl = getSiteUrl();
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -244,7 +246,7 @@ export function UsaSeoPageTemplate({
       "@type": "ListItem",
       position: index + 1,
       name: item.label,
-      item: item.href ? `https://shoturo.com${item.href}` : undefined,
+      item: item.href ? `${siteUrl}${item.href}` : undefined,
     })),
   };
 

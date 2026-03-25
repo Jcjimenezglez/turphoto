@@ -9,6 +9,7 @@ import {
   getUsaEvergreenPage,
   getUsaHelpfulLinks,
   getUsaPageFaqs,
+  getUsaStructuredData,
   USA_COUNTRY,
 } from "@/lib/seo/usa-pseo";
 import { TURO_REQUIRED_SHOTS } from "@/lib/turo-shots";
@@ -100,6 +101,7 @@ export default function UsaTuroPhotoChecklistPage() {
       resourceLinksTitle="Official checklist references"
       resourceLinks={getUsaHelpfulLinks({ type: "evergreen", page: PAGE })}
       faqItems={getUsaPageFaqs({ type: "evergreen", page: PAGE })}
+      structuredData={getUsaStructuredData({ type: "evergreen", page: PAGE })}
     >
       <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
         <div className="container mx-auto max-w-5xl px-4 md:px-8">

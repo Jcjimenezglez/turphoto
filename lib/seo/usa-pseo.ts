@@ -6,6 +6,7 @@ import {
   SELECTABLE_LOCATION_SPOTS,
   type LocationCatalogEntry,
 } from "@/lib/location-catalog";
+import { getSiteUrl } from "@/lib/site-url";
 import { TURO_REQUIRED_SHOTS } from "@/lib/turo-shots";
 
 export type SeoFaqItem = {
@@ -1311,68 +1312,154 @@ export function getUsaPageFaqs(
   ];
 }
 
+function structuredDataWebsitePart(base: string): Record<string, unknown> {
+  return {
+    "@type": "WebSite",
+    "@id": `${base}/#website`,
+    url: base,
+  };
+}
+
 export function getUsaStructuredData(
   input:
     | { type: "country"; country: UsaCountryPage }
     | { type: "city"; city: UsaCityPage }
     | { type: "neighborhood"; neighborhood: UsaNeighborhoodPage }
     | { type: "spot"; spot: UsaSpotPage }
+    | { type: "lighting"; lighting: UsaLightingPage }
+    | { type: "evergreen"; page: UsaEvergreenPage }
 ): Record<string, unknown>[] {
+  const base = getSiteUrl();
+
   if (input.type === "country") {
+    const url = `${base}${getUsaCountryHref()}`;
     return [
       {
         "@context": "https://schema.org",
         "@type": "CollectionPage",
+        "@id": `${url}#collection`,
+        url,
         name: input.country.name,
         description: input.country.summary,
         about: "Car photo locations in the USA",
+        isPartOf: structuredDataWebsitePart(base),
       },
     ];
   }
 
   if (input.type === "city") {
+    const url = `${base}${getUsaCityHref(input.city)}`;
+    const about: Record<string, unknown> = {
+      "@type": "Place",
+      name: input.city.name,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: input.city.name,
+        addressRegion: input.city.stateName,
+        addressCountry: "US",
+      },
+    };
     return [
       {
         "@context": "https://schema.org",
-        "@type": "Place",
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
         name: input.city.name,
-        address: {
-          "@type": "PostalAddress",
-          addressLocality: input.city.name,
-          addressRegion: input.city.stateName,
-          addressCountry: "US",
-        },
+        description: input.city.summary,
+        isPartOf: structuredDataWebsitePart(base),
+        about,
       },
     ];
   }
 
   if (input.type === "neighborhood") {
+    const n = input.neighborhood;
+    const url = `${base}${getUsaNeighborhoodHref(n)}`;
+    const sameAs = getNeighborhoodOutboundLinks(n).map((link) => link.href);
+    const about: Record<string, unknown> = {
+      "@type": "Place",
+      name: n.name,
+      description: n.summary,
+      containedInPlace: {
+        "@type": "Place",
+        name: `${n.cityName}, ${n.stateName}`,
+      },
+    };
+    if (sameAs.length > 0) {
+      about.sameAs = sameAs;
+    }
     return [
       {
         "@context": "https://schema.org",
-        "@type": "Place",
-        name: input.neighborhood.name,
-        description: input.neighborhood.summary,
-        containedInPlace: {
-          "@type": "Place",
-          name: `${input.neighborhood.cityName}, ${input.neighborhood.stateName}`,
-        },
-        sameAs: getNeighborhoodOutboundLinks(input.neighborhood).map((link) => link.href),
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: n.name,
+        description: n.summary,
+        isPartOf: structuredDataWebsitePart(base),
+        about,
       },
     ];
   }
 
+  if (input.type === "spot") {
+    const s = input.spot;
+    const url = `${base}${getUsaSpotHref(s)}`;
+    const sameAs = getSpotOutboundLinks(s).map((link) => link.href);
+    const about: Record<string, unknown> = {
+      "@type": "Place",
+      name: s.name,
+      description: s.summary,
+      containedInPlace: {
+        "@type": "Place",
+        name: `${s.neighborhoodName}, ${s.cityName}, ${s.stateName}`,
+      },
+    };
+    if (sameAs.length > 0) {
+      about.sameAs = sameAs;
+    }
+    return [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: s.name,
+        description: s.summary,
+        isPartOf: structuredDataWebsitePart(base),
+        about,
+      },
+    ];
+  }
+
+  if (input.type === "lighting") {
+    const L = input.lighting;
+    const url = `${base}${getUsaLightingHref(L)}`;
+    return [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: `${L.name} for professional car photos`,
+        description: L.summary,
+        isPartOf: structuredDataWebsitePart(base),
+      },
+    ];
+  }
+
+  const page = input.page;
+  const url = `${base}${getUsaEvergreenHref(page)}`;
   return [
     {
       "@context": "https://schema.org",
-      "@type": "Place",
-      name: input.spot.name,
-      description: input.spot.summary,
-      containedInPlace: {
-        "@type": "Place",
-        name: `${input.spot.neighborhoodName}, ${input.spot.cityName}, ${input.spot.stateName}`,
-      },
-      sameAs: getSpotOutboundLinks(input.spot).map((link) => link.href),
+      "@type": "WebPage",
+      "@id": `${url}#webpage`,
+      url,
+      name: page.title,
+      description: page.summary,
+      isPartOf: structuredDataWebsitePart(base),
     },
   ];
 }

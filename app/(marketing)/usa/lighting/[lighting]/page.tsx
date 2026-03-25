@@ -10,6 +10,7 @@ import {
   getUsaLightingPage,
   getUsaLightingPages,
   getUsaPageFaqs,
+  getUsaStructuredData,
   USA_COUNTRY,
 } from "@/lib/seo/usa-pseo";
 
@@ -82,6 +83,7 @@ export default async function UsaLightingPage({ params }: Props) {
       resourceLinksTitle="Official lighting references"
       resourceLinks={getUsaHelpfulLinks({ type: "lighting", lighting })}
       faqItems={getUsaPageFaqs({ type: "lighting", lighting })}
+      structuredData={getUsaStructuredData({ type: "lighting", lighting })}
     />
   );
 }

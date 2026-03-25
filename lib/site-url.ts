@@ -1,8 +1,4 @@
-export function getSiteUrl() {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  return configured || "https://shoturo.com";
-}
-
-export function toSiteUrl(path: string) {
-  return new URL(path, getSiteUrl()).toString();
+/** Canonical site origin for metadata and JSON-LD (no trailing slash). */
+export function getSiteUrl(): string {
+  return (process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com").replace(/\/$/, "");
 }
