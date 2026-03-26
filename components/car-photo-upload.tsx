@@ -15,7 +15,7 @@ const SERVER_UPLOAD_MAX_DIMENSION = 2500;
 const SERVER_UPLOAD_QUALITY_STEPS = [0.86, 0.8, 0.74, 0.68] as const;
 const SERVER_UPLOAD_SCALE_STEPS = [1, 0.9, 0.8, 0.72] as const;
 /** Wall-clock progress hint while /api/detect-car runs (caps at 100% after this duration). */
-const CAR_ANALYSIS_PROGRESS_MS = 20_000;
+const CAR_ANALYSIS_PROGRESS_MS = 25_000;
 
 function sanitizeUploadName(value: string) {
   return value.replace(/[^a-zA-Z0-9._-]+/g, "-");
