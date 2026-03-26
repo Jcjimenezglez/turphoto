@@ -14,6 +14,8 @@ const SERVER_UPLOAD_TARGET_FILE_BYTES = 4 * 1024 * 1024;
 const SERVER_UPLOAD_MAX_DIMENSION = 2500;
 const SERVER_UPLOAD_QUALITY_STEPS = [0.86, 0.8, 0.74, 0.68] as const;
 const SERVER_UPLOAD_SCALE_STEPS = [1, 0.9, 0.8, 0.72] as const;
+/** Wall-clock progress hint while /api/detect-car runs (caps at 100% after this duration). */
+const CAR_ANALYSIS_PROGRESS_MS = 20_000;
 
 function sanitizeUploadName(value: string) {
   return value.replace(/[^a-zA-Z0-9._-]+/g, "-");
@@ -1054,6 +1056,7 @@ export function CarPhotoUpload({
   const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
   const [view, setView] = useState<CreateView>(createOnly ? "edition" : "home");
   const [detectingCar, setDetectingCar] = useState(false);
+  const [carAnalysisProgressPercent, setCarAnalysisProgressPercent] = useState(0);
   const [background, setBackground] = useState(() => {
     const last = getLastEditSelection();
     return last?.background ?? KEEP_BACKGROUND_ID;
@@ -1173,6 +1176,23 @@ export function CarPhotoUpload({
   useEffect(() => {
     viewRef.current = view;
   }, [view]);
+
+  useEffect(() => {
+    if (!detectingCar) {
+      setCarAnalysisProgressPercent(0);
+      return;
+    }
+    const started = Date.now();
+    const tick = () => {
+      const elapsed = Date.now() - started;
+      setCarAnalysisProgressPercent(
+        Math.min(100, Math.floor((elapsed / CAR_ANALYSIS_PROGRESS_MS) * 100))
+      );
+    };
+    tick();
+    const id = window.setInterval(tick, 250);
+    return () => clearInterval(id);
+  }, [detectingCar]);
 
   useEffect(() => {
     if (didHydrateActiveCreateSessionRef.current) return;
@@ -2224,6 +2244,11 @@ export function CarPhotoUpload({
     generationDisabledReason === "Analyzing your photos..."
       ? ""
       : generationDisabledReason;
+  const carAnalyzingOverlayLabel = useMemo(() => {
+    if (!detectingCar || photos.length === 0) return "Analyzing your photos...0%";
+    const base = photos.length === 1 ? "Analyzing your photo" : "Analyzing your photos";
+    return `${base}...${carAnalysisProgressPercent}%`;
+  }, [detectingCar, photos.length, carAnalysisProgressPercent]);
   const showLowInputQualityNotice = useMemo(() => {
     if (detectingCar || photos.length === 0) return false;
     return photos.some((photo) => {
@@ -3407,7 +3432,7 @@ export function CarPhotoUpload({
                         )}
                         {detectingCar && !photos[0]!.uploading && !photos[0]!.pending && (
                           <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                            <span className="text-white text-center text-sm font-medium">Analyzing your photos...</span>
+                            <span className="text-white text-center text-sm font-medium">{carAnalyzingOverlayLabel}</span>
                           </div>
                         )}
                     </div>
@@ -3488,7 +3513,7 @@ export function CarPhotoUpload({
                             )}
                             {detectingCar && !photo.uploading && !photo.pending && (
                               <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                                <span className="text-white text-center text-sm font-medium">Analyzing your photos...</span>
+                                <span className="text-white text-center text-sm font-medium">{carAnalyzingOverlayLabel}</span>
                               </div>
                             )}
                           </div>
@@ -3629,7 +3654,7 @@ export function CarPhotoUpload({
                 )}
                 {detectingCar && !photos[0]!.uploading && !photos[0]!.pending && (
                   <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                    <span className="text-white text-center text-sm font-medium">Analyzing your photos...</span>
+                    <span className="text-white text-center text-sm font-medium">{carAnalyzingOverlayLabel}</span>
                   </div>
                 )}
                 </div>
@@ -3737,7 +3762,7 @@ export function CarPhotoUpload({
                       )}
                       {detectingCar && !photos.some((p) => p.uploading) && !photos.some((p) => p.pending) && (
                         <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                          <span className="text-white text-center text-sm font-medium">Analyzing your photos...</span>
+                          <span className="text-white text-center text-sm font-medium">{carAnalyzingOverlayLabel}</span>
                         </div>
                       )}
                     </div>
@@ -3837,7 +3862,7 @@ export function CarPhotoUpload({
                     )}
                     {detectingCar && !photos[0]!.uploading && !photos[0]!.pending && (
                       <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                        <span className="text-white text-center text-sm font-medium">Analyzing your photos...</span>
+                        <span className="text-white text-center text-sm font-medium">{carAnalyzingOverlayLabel}</span>
                       </div>
                     )}
                   </div>
@@ -3909,7 +3934,7 @@ export function CarPhotoUpload({
                       )}
                       {detectingCar && !photos.some((p) => p.uploading) && !photos.some((p) => p.pending) && (
                         <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                          <span className="text-white text-center text-sm font-medium">Analyzing your photos...</span>
+                          <span className="text-white text-center text-sm font-medium">{carAnalyzingOverlayLabel}</span>
                         </div>
                       )}
                     </div>
