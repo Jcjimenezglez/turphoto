@@ -1,9 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
-type Props = {
+export type BeforeAfterSliderProps = {
   beforeSrc: string;
   afterSrc: string;
   beforeLabel?: string;
@@ -23,7 +24,7 @@ export function BeforeAfterSlider({
   imageLoading = "lazy",
   priority = false,
   sizes = "100vw",
-}: Props) {
+}: BeforeAfterSliderProps) {
   const [position, setPosition] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
   const beforeClipRef = useRef<HTMLDivElement>(null);
@@ -65,14 +66,15 @@ export function BeforeAfterSlider({
     [flushVisualPosition]
   );
 
-  function handlePointerMove(e: PointerEvent) {
-    handleMove(e.clientX);
-  }
+  const handlePointerMove = useCallback(
+    (e: PointerEvent) => {
+      handleMove(e.clientX);
+    },
+    [handleMove]
+  );
 
-  function stopDragging() {
+  const stopDragging = useCallback(() => {
     window.removeEventListener("pointermove", handlePointerMove);
-    window.removeEventListener("pointerup", stopDragging);
-    window.removeEventListener("pointercancel", stopDragging);
     if (rafRef.current !== null) {
       window.cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -82,7 +84,7 @@ export function BeforeAfterSlider({
       applyVisualPosition(pendingXRef.current);
     }
     if (latestXRef.current !== null) setPosition(latestXRef.current);
-  }
+  }, [applyVisualPosition, handlePointerMove]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
     e.preventDefault();
@@ -105,7 +107,7 @@ export function BeforeAfterSlider({
         window.cancelAnimationFrame(rafRef.current);
       }
     };
-  }, [handleMove, handlePointerMove, stopDragging]);
+  }, [handlePointerMove, stopDragging]);
 
   return (
     <div
@@ -117,13 +119,16 @@ export function BeforeAfterSlider({
         className="absolute inset-0 will-change-[clip-path]"
         style={{ clipPath: `inset(0 0 0 ${position}%)` }}
       >
-        <img
+        <Image
           src={afterSrc}
           alt={afterLabel}
-          className="absolute inset-0 h-full w-full object-cover"
-          loading={imageLoading}
+          fill
+          sizes={sizes}
+          className="object-cover"
+          loading={priority ? undefined : imageLoading}
+          preload={priority}
           fetchPriority={priority ? "high" : "auto"}
-          decoding="async"
+          quality={82}
           draggable={false}
         />
       </div>
@@ -132,13 +137,15 @@ export function BeforeAfterSlider({
         className="absolute inset-0 will-change-[clip-path]"
         style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
       >
-        <img
+        <Image
           src={beforeSrc}
           alt={beforeLabel}
-          className="absolute inset-0 h-full w-full object-cover"
+          fill
+          sizes={sizes}
+          className="object-cover"
           loading={imageLoading}
           fetchPriority={priority ? "high" : "auto"}
-          decoding="async"
+          quality={82}
           draggable={false}
         />
       </div>
@@ -154,7 +161,7 @@ export function BeforeAfterSlider({
         aria-label={`Compare before and after: ${Math.round(position)}%`}
       >
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white border-2 border-border shadow-lg flex items-center justify-center pointer-events-none">
-          <img src="/icon.png" alt="" className="w-5 h-5 object-contain" aria-hidden />
+          <Image src="/icon.png" alt="" width={20} height={20} className="w-5 h-5 object-contain" aria-hidden />
         </div>
       </div>
       {/* Labels - left = Original (hidden when slider near left), right = Improved (hidden when slider near right) */}

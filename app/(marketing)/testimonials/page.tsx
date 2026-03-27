@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 import { Quote, Star } from "lucide-react";
-import { buttonVariants } from "@/lib/button-variants";
 import { TestimonialsFaqs } from "@/components/testimonials-faqs";
 import { LandingCta } from "@/components/landing-cta";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";

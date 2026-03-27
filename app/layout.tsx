@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Inter } from "next/font/google";
 import { SkipLink } from "@/components/skip-link";
 import "./globals.css";
 
-const GOOGLE_ADS_ID = "AW-17981379200";
-const GA4_MEASUREMENT_ID = "G-RBPQ0XHD7P";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
 const SCHEMA_ORG = {
@@ -83,19 +80,6 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased">
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`}
-          strategy="afterInteractive"
-        />
-        <Script id="google-ads" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '${GOOGLE_ADS_ID}');
-            gtag('config', '${GA4_MEASUREMENT_ID}');
-          `}
-        </Script>
         <div id="portal-root" />
         <SkipLink />
         {children}

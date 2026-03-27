@@ -388,8 +388,8 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
     tags: ["ocean", "urban"],
     emoji: "⛵",
     gradient: "from-sky-500 to-blue-600",
-    previewImage: "/locations/matheson-hammock-park-marina.png",
-    softReferenceImage: "/locations/matheson-hammock-park-marina.png",
+    previewImage: "/locations/matheson-hammock-park-marina.webp",
+    softReferenceImage: "/locations/matheson-hammock-park-marina.webp",
     softReferenceStrength: "high_75",
     sceneFingerprint: {
       horizonBand: "very low and flat, with open sky taking most of the frame",
@@ -418,8 +418,8 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
     tags: ["bridge", "urban"],
     emoji: "🌉",
     gradient: "from-sky-500 to-blue-600",
-    previewImage: "/locations/rickenbacker-causeway.png",
-    softReferenceImage: "/locations/rickenbacker-causeway.png",
+    previewImage: "/locations/rickenbacker-causeway.webp",
+    softReferenceImage: "/locations/rickenbacker-causeway.webp",
     softReferenceStrength: "high_75",
     sceneFingerprint: {
       horizonBand: "mid to low, with Miami skyline and open sky meeting in the upper frame",
@@ -447,8 +447,8 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
     tags: ["bridge", "urban"],
     emoji: "🌉",
     gradient: "from-sky-500 to-blue-600",
-    previewImage: "/locations/rickenbacker-causeway.png",
-    softReferenceImage: "/locations/rickenbacker-causeway.png",
+    previewImage: "/locations/rickenbacker-causeway.webp",
+    softReferenceImage: "/locations/rickenbacker-causeway.webp",
     softReferenceStrength: "high_75",
     sceneFingerprint: {
       horizonBand: "mid to low, with Miami skyline and open sky meeting in the upper frame",

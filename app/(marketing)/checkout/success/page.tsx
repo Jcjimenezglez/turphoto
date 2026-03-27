@@ -38,19 +38,23 @@ export default async function CheckoutSuccessPage({ searchParams }: Props) {
             __html: `
 (function(){
   if(window.__shoturo_conversion_sent)return;
-  window.__shoturo_conversion_sent=true;
   var sid=${JSON.stringify(sessionId)};
+  var attempts=0;
   function f(){
     if(typeof gtag==='function'){
+      window.__shoturo_conversion_sent=true;
       gtag('event','conversion',{
         send_to:${JSON.stringify(GOOGLE_ADS_CONVERSION_ID)},
         value:29.99,
         currency:'USD',
         transaction_id:sid
       });
+      return;
     }
+    attempts+=1;
+    if(attempts<50) setTimeout(f,200);
   }
-  if(typeof gtag==='function')f();else setTimeout(f,100);
+  f();
 })();
             `.trim(),
           }}

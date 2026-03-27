@@ -1,20 +1,64 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { buttonVariants } from "@/lib/button-variants";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
+import { DeferredBeforeAfterSlider } from "@/components/deferred-before-after-slider";
 import { MarketingPricingPreview } from "@/components/marketing-pricing-preview";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
-import { ArrowRight, Quote, Star } from "lucide-react";
+import { Quote, Star } from "lucide-react";
 import { LandingFaqs } from "@/components/landing-faqs";
 import { LandingCta } from "@/components/landing-cta";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
-import { HideWhenHasToolAccess } from "@/components/hide-when-has-tool-access";
 import { LANDING_CORE_STEPS } from "@/lib/seo/landing-content";
 import { USA_LOCATION_PAGE_COUNT } from "@/lib/seo/usa-pseo";
 
 /** Poner ruta (ej. /demo/hero.mp4) para usar video en vez de before/after */
 const HERO_VIDEO_SRC: string | null = null;
+
+const LOCATION_EXAMPLES = [
+  {
+    title: "Rickenbacker Causeway",
+    description: "Bridge to Key Biscayne with Miami skyline across the bay. Day lighting.",
+    beforeSrc: "/locations/rickenbacker-original.webp",
+    afterSrc: "/locations/rickenbacker-improved.webp",
+  },
+  {
+    title: "MacArthur Causeway",
+    description: "Bridge across Biscayne Bay. Miami skyline, turquoise water, boats. Day lighting.",
+    beforeSrc: "/locations/macarthur-causeway-original.webp",
+    afterSrc: "/locations/macarthur-causeway-improved.webp",
+  },
+  {
+    title: "Key Biscayne",
+    description: "Island park. Palm trees, turquoise ocean, tropical beachfront. Day lighting.",
+    beforeSrc: "/locations/key-biscayne-original.webp",
+    afterSrc: "/locations/key-biscayne-improved.webp",
+  },
+  {
+    title: "Old Cutler Road",
+    description: "Coral Gables. Scenic tree-lined road with iconic banyan canopy. Day lighting.",
+    beforeSrc: "/locations/old-cutler-original.webp",
+    afterSrc: "/locations/old-cutler-improved.webp",
+  },
+  {
+    title: "Miami Beach",
+    description: "Ocean, palms, iconic beachfront. Sunset lighting.",
+    beforeSrc: "/locations/miami-beach-original.webp",
+    afterSrc: "/locations/miami-beach-improved.webp",
+  },
+  {
+    title: "Wynwood",
+    description: "Arts district. Colorful street art murals, cobblestone streets. Day lighting.",
+    beforeSrc: "/locations/wynwood-original.webp",
+    afterSrc: "/locations/wynwood-improved.webp",
+  },
+  {
+    title: "Design District",
+    description: "Miami. Modern architecture, luxury retail. Cloudy lighting.",
+    beforeSrc: "/locations/design-district-original.webp",
+    afterSrc: "/locations/design-district-improved.webp",
+  },
+] as const;
 
 export const metadata: Metadata = {
   title: "Shoturo — AI Car Photo Editor. Professional Car Photos in Minutes.",
@@ -64,8 +108,8 @@ export default function LandingPage() {
                 />
               ) : (
                 <BeforeAfterSlider
-                  beforeSrc="/demo/after.png"
-                  afterSrc="/demo/before.png"
+                  beforeSrc="/demo/after.webp"
+                  afterSrc="/demo/before.webp"
                   beforeLabel="Photo uploaded"
                   afterLabel="Photo improved"
                   imageLoading="eager"
@@ -162,6 +206,8 @@ export default function LandingPage() {
                   width={800}
                   height={600}
                   className="block h-auto w-full object-cover md:hidden"
+                  sizes="100vw"
+                  loading="lazy"
                 />
                 <Image
                   src={item.image}
@@ -169,6 +215,8 @@ export default function LandingPage() {
                   width={800}
                   height={600}
                   className="hidden h-auto w-full object-cover md:block"
+                  sizes="(min-width: 768px) min(80vw, 800px), 100vw"
+                  loading="lazy"
                 />
               </article>
             ))}
@@ -186,104 +234,23 @@ export default function LandingPage() {
             </h2>
           </div>
           <div className="grid gap-8 grid-cols-1">
-            <article className="rounded-xl border border-border bg-card overflow-hidden">
-              <div className="p-6 pb-4 border-b border-border">
-                <h3 className="font-semibold text-foreground">Rickenbacker Causeway</h3>
-                <p className="mt-2 text-sm text-muted-foreground">Bridge to Key Biscayne with Miami skyline across the bay. Day lighting.</p>
-              </div>
-              <div className="aspect-[4/3] overflow-hidden">
-                <BeforeAfterSlider
-                  beforeSrc="/locations/rickenbacker-original.png"
-                  afterSrc="/locations/rickenbacker-improved.png"
-                  beforeLabel="Original"
-                  afterLabel="Improved"
-                />
-              </div>
-            </article>
-            <article className="rounded-xl border border-border bg-card overflow-hidden">
-              <div className="p-6 pb-4 border-b border-border">
-                <h3 className="font-semibold text-foreground">MacArthur Causeway</h3>
-                <p className="mt-2 text-sm text-muted-foreground">Bridge across Biscayne Bay. Miami skyline, turquoise water, boats. Day lighting.</p>
-              </div>
-              <div className="aspect-[4/3] overflow-hidden">
-                <BeforeAfterSlider
-                  beforeSrc="/locations/macarthur-causeway-original.png"
-                  afterSrc="/locations/macarthur-causeway-improved.png"
-                  beforeLabel="Original"
-                  afterLabel="Improved"
-                />
-              </div>
-            </article>
-            <article className="rounded-xl border border-border bg-card overflow-hidden">
-              <div className="p-6 pb-4 border-b border-border">
-                <h3 className="font-semibold text-foreground">Key Biscayne</h3>
-                <p className="mt-2 text-sm text-muted-foreground">Island park. Palm trees, turquoise ocean, tropical beachfront. Day lighting.</p>
-              </div>
-              <div className="aspect-[4/3] overflow-hidden">
-                <BeforeAfterSlider
-                  beforeSrc="/locations/key-biscayne-original.png"
-                  afterSrc="/locations/key-biscayne-improved.png"
-                  beforeLabel="Original"
-                  afterLabel="Improved"
-                />
-              </div>
-            </article>
-            <article className="rounded-xl border border-border bg-card overflow-hidden">
-              <div className="p-6 pb-4 border-b border-border">
-                <h3 className="font-semibold text-foreground">Old Cutler Road</h3>
-                <p className="mt-2 text-sm text-muted-foreground">Coral Gables. Scenic tree-lined road with iconic banyan canopy. Day lighting.</p>
-              </div>
-              <div className="aspect-[4/3] overflow-hidden">
-                <BeforeAfterSlider
-                  beforeSrc="/locations/old-cutler-original.png"
-                  afterSrc="/locations/old-cutler-improved.png"
-                  beforeLabel="Original"
-                  afterLabel="Improved"
-                />
-              </div>
-            </article>
-            <article className="rounded-xl border border-border bg-card overflow-hidden">
-              <div className="p-6 pb-4 border-b border-border">
-                <h3 className="font-semibold text-foreground">Miami Beach</h3>
-                <p className="mt-2 text-sm text-muted-foreground">Ocean, palms, iconic beachfront. Sunset lighting.</p>
-              </div>
-              <div className="aspect-[4/3] overflow-hidden">
-                <BeforeAfterSlider
-                  beforeSrc="/locations/miami-beach-original.png"
-                  afterSrc="/locations/miami-beach-improved.png"
-                  beforeLabel="Original"
-                  afterLabel="Improved"
-                />
-              </div>
-            </article>
-            <article className="rounded-xl border border-border bg-card overflow-hidden">
-              <div className="p-6 pb-4 border-b border-border">
-                <h3 className="font-semibold text-foreground">Wynwood</h3>
-                <p className="mt-2 text-sm text-muted-foreground">Arts district. Colorful street art murals, cobblestone streets. Day lighting.</p>
-              </div>
-              <div className="aspect-[4/3] overflow-hidden">
-                <BeforeAfterSlider
-                  beforeSrc="/locations/wynwood-original.png"
-                  afterSrc="/locations/wynwood-improved.png"
-                  beforeLabel="Original"
-                  afterLabel="Improved"
-                />
-              </div>
-            </article>
-            <article className="rounded-xl border border-border bg-card overflow-hidden">
-              <div className="p-6 pb-4 border-b border-border">
-                <h3 className="font-semibold text-foreground">Design District</h3>
-                <p className="mt-2 text-sm text-muted-foreground">Miami. Modern architecture, luxury retail. Cloudy lighting.</p>
-              </div>
-              <div className="aspect-[4/3] overflow-hidden">
-                <BeforeAfterSlider
-                  beforeSrc="/locations/design-district-original.png"
-                  afterSrc="/locations/design-district-improved.png"
-                  beforeLabel="Original"
-                  afterLabel="Improved"
-                />
-              </div>
-            </article>
+            {LOCATION_EXAMPLES.map((location) => (
+              <article key={location.title} className="rounded-xl border border-border bg-card overflow-hidden">
+                <div className="p-6 pb-4 border-b border-border">
+                  <h3 className="font-semibold text-foreground">{location.title}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{location.description}</p>
+                </div>
+                <div className="aspect-[4/3] overflow-hidden">
+                  <DeferredBeforeAfterSlider
+                    beforeSrc={location.beforeSrc}
+                    afterSrc={location.afterSrc}
+                    beforeLabel="Original"
+                    afterLabel="Improved"
+                    sizes="(min-width: 1024px) 960px, 100vw"
+                  />
+                </div>
+              </article>
+            ))}
           </div>
           <p className="mt-8 text-center text-sm text-muted-foreground">
             {USA_LOCATION_PAGE_COUNT} live neighborhood and iconic spot pages across Miami-Dade County.
@@ -311,23 +278,21 @@ export default function LandingPage() {
       </section>
 
       {/* 5. PRICING — Plan cards */}
-      <HideWhenHasToolAccess>
-        <section id="pricing" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
-          <div className="container mx-auto max-w-6xl px-4 md:px-8">
-            <div className="mx-auto max-w-2xl text-center mb-12">
-              <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Pricing</p>
-              <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-                Simple pricing. No surprises.
-              </h2>
-              <p className="mt-4 text-muted-foreground">No subscription. No recurring charges.</p>
-            </div>
-            <MarketingPricingPreview />
-            <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">
-              One extra booking per year pays for your package. Better photos drive more rentals and higher daily rates.
-            </p>
+      <section id="pricing" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+          <div className="mx-auto max-w-2xl text-center mb-12">
+            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Pricing</p>
+            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+              Simple pricing. No surprises.
+            </h2>
+            <p className="mt-4 text-muted-foreground">No subscription. No recurring charges.</p>
           </div>
-        </section>
-      </HideWhenHasToolAccess>
+          <MarketingPricingPreview />
+          <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">
+            One extra booking per year pays for your package. Better photos drive more rentals and higher daily rates.
+          </p>
+        </div>
+      </section>
 
       {/* 6. FAQs */}
       <LandingFaqs />

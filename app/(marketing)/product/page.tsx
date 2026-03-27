@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { buttonVariants } from "@/lib/button-variants";
 import { ProductFaqs } from "@/components/product-faqs";
 import { LandingCta } from "@/components/landing-cta";
 import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
@@ -51,8 +50,24 @@ export default function ProductPage() {
                   <h3 className="font-semibold text-foreground">{item.title}</h3>
                   <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>
                 </div>
-                <Image src={item.imageMobile} alt={item.alt} width={800} height={600} className="w-full h-auto object-cover block md:hidden" />
-                <Image src={item.image} alt={item.alt} width={800} height={600} className="w-full h-auto object-cover hidden md:block" />
+                <Image
+                  src={item.imageMobile}
+                  alt={item.alt}
+                  width={800}
+                  height={600}
+                  className="w-full h-auto object-cover block md:hidden"
+                  sizes="100vw"
+                  loading="lazy"
+                />
+                <Image
+                  src={item.image}
+                  alt={item.alt}
+                  width={800}
+                  height={600}
+                  className="w-full h-auto object-cover hidden md:block"
+                  sizes="(min-width: 768px) min(80vw, 800px), 100vw"
+                  loading="lazy"
+                />
               </article>
             ))}
           </div>
@@ -79,7 +94,7 @@ export default function ProductPage() {
                   <p className="mt-2 text-sm text-muted-foreground">{loc.description}</p>
                 </div>
                 <Image
-                  src={loc.afterImage ?? "/locations/miami-beach-improved.png"}
+                  src={loc.afterImage ?? "/locations/miami-beach-improved.webp"}
                   alt={loc.alt ?? `${loc.title} background example`}
                   width={1200}
                   height={900}

@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useUser } from "@clerk/nextjs";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,8 +12,6 @@ import {
 } from "@/components/ui/card";
 import { Check, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { buttonVariants } from "@/lib/button-variants";
-import { BuyMorePhotosForm } from "@/components/buy-more-photos-form";
 
 type PlanFromApi = {
   key: string;
@@ -29,9 +25,7 @@ type PlanFromApi = {
 
 export function PricingCards() {
   const router = useRouter();
-  const { isLoaded, isSignedIn } = useUser();
   const [loading, setLoading] = useState<string | null>(null);
-  const [hasToolAccess, setHasToolAccess] = useState(false);
   const [plans, setPlans] = useState<PlanFromApi[]>([]);
 
   useEffect(() => {
@@ -45,33 +39,11 @@ export function PricingCards() {
       });
   }, []);
 
-  useEffect(() => {
-    if (!isLoaded || !isSignedIn) return;
-    let cancelled = false;
-    fetch("/api/me", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((data: { user?: { hasAccess?: boolean } | null }) => {
-        if (!cancelled) setHasToolAccess(Boolean(data.user?.hasAccess));
-      })
-      .catch(() => {
-        if (!cancelled) setHasToolAccess(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [isLoaded, isSignedIn]);
-
   async function handlePurchase(priceId: string) {
     if (!priceId?.trim()) return;
     setLoading(priceId);
     try {
-      const target = `/checkout/start?price_id=${encodeURIComponent(priceId)}`;
-      if (!isLoaded) return;
-      if (!isSignedIn) {
-        router.push(`/sign-up?checkout_price_id=${encodeURIComponent(priceId)}`);
-        return;
-      }
-      router.push(target);
+      router.push(`/checkout/start?price_id=${encodeURIComponent(priceId)}`);
     } catch {
       setLoading(null);
     }
@@ -79,40 +51,6 @@ export function PricingCards() {
 
   const plansAvailable = plans.length > 0;
 
-  // Users with access: show buy-more form + Go to Home
-  if (isLoaded && isSignedIn && hasToolAccess) {
-    return (
-      <div className="space-y-12">
-        <div className="flex flex-col items-center gap-6">
-          <h2 className="text-xl font-semibold text-foreground">Add more photos</h2>
-          <p className="text-sm text-muted-foreground">
-            Keep your account and history. Buy more photos anytime when you need a new batch of edits.
-          </p>
-          <Link
-            href="/home"
-            className={cn(buttonVariants({ size: "lg" }), "min-h-[44px] px-8")}
-          >
-            Go to Home
-          </Link>
-        </div>
-        <Card className="mx-auto w-full max-w-2xl px-4">
-          <CardHeader className="pt-6 px-0">
-            <CardTitle>Buy more photos</CardTitle>
-            <CardDescription>
-              Keep your account and history. Choose the exact number of additional photos you want.
-            </CardDescription>
-          </CardHeader>
-          <CardFooter className="px-0 pb-6">
-            <div className="w-full">
-              <BuyMorePhotosForm compact />
-            </div>
-          </CardFooter>
-        </Card>
-      </div>
-    );
-  }
-
-  // Users without access: show plans
   if (!plansAvailable) {
     return (
       <div className="py-12 text-center">
