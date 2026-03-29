@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Inter } from "next/font/google";
+import { MarketingAnalytics } from "@/components/marketing-analytics";
 import { SkipLink } from "@/components/skip-link";
 import "./globals.css";
 
@@ -80,6 +82,9 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased">
+        <Suspense fallback={null}>
+          <MarketingAnalytics />
+        </Suspense>
         <div id="portal-root" />
         <SkipLink />
         {children}

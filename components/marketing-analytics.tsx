@@ -1,66 +1,64 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import Script from "next/script";
+import { usePathname, useSearchParams } from "next/navigation";
 
 const GOOGLE_ADS_ID = "AW-17981379200";
 const GA4_MEASUREMENT_ID = "G-RBPQ0XHD7P";
-type MarketingWindow = Window & {
-  __shoturoAnalyticsLoaded?: boolean;
-  dataLayer?: unknown[][];
+
+type AnalyticsWindow = Window & {
+  dataLayer?: unknown[];
   gtag?: (...args: unknown[]) => void;
-  requestIdleCallback?: (
-    callback: IdleRequestCallback,
-    options?: IdleRequestOptions
-  ) => number;
 };
 
 export function MarketingAnalytics() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const hasTrackedInitialPageView = useRef(false);
+
   useEffect(() => {
-    const analyticsWindow = window as MarketingWindow;
-
-    function loadAnalytics() {
-      if (analyticsWindow.__shoturoAnalyticsLoaded) {
-        return;
-      }
-
-      analyticsWindow.__shoturoAnalyticsLoaded = true;
-      analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
-      analyticsWindow.gtag =
-        analyticsWindow.gtag ||
-        function gtag(...args: unknown[]) {
-          analyticsWindow.dataLayer?.push(args);
-        };
-
-      const script = document.createElement("script");
-      script.async = true;
-      script.src = `https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`;
-      document.head.appendChild(script);
-
-      analyticsWindow.gtag("js", new Date());
-      analyticsWindow.gtag("config", GOOGLE_ADS_ID);
-      analyticsWindow.gtag("config", GA4_MEASUREMENT_ID);
-    }
-
-    function scheduleAnalyticsLoad() {
-      const requestIdle = analyticsWindow.requestIdleCallback?.bind(analyticsWindow);
-      if (requestIdle) {
-        requestIdle(() => {
-          analyticsWindow.setTimeout(loadAnalytics, 1500);
-        }, { timeout: 4000 });
-        return;
-      }
-
-      analyticsWindow.setTimeout(loadAnalytics, 2500);
-    }
-
-    if (document.readyState === "complete") {
-      scheduleAnalyticsLoad();
+    if (!pathname) {
       return;
     }
 
-    window.addEventListener("load", scheduleAnalyticsLoad, { once: true });
-    return () => window.removeEventListener("load", scheduleAnalyticsLoad);
-  }, []);
+    if (!hasTrackedInitialPageView.current) {
+      hasTrackedInitialPageView.current = true;
+      return;
+    }
 
-  return null;
+    const analyticsWindow = window as AnalyticsWindow;
+    if (typeof analyticsWindow.gtag !== "function") {
+      return;
+    }
+
+    const search = searchParams?.toString();
+    const pagePath = search ? `${pathname}?${search}` : pathname;
+
+    analyticsWindow.gtag("event", "page_view", {
+      page_path: pagePath,
+      page_location: window.location.href,
+      page_title: document.title,
+      send_to: GA4_MEASUREMENT_ID,
+    });
+  }, [pathname, searchParams]);
+
+  return (
+    <>
+      <Script
+        src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`}
+        strategy="afterInteractive"
+      />
+      <Script id="google-analytics" strategy="afterInteractive">
+        {`
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          window.gtag = window.gtag || gtag;
+          gtag('js', new Date());
+          gtag('config', '${GOOGLE_ADS_ID}');
+          gtag('config', '${GA4_MEASUREMENT_ID}');
+        `}
+      </Script>
+    </>
+  );
 }
