@@ -52,8 +52,6 @@ function buildLocationSeed(analysis?: Partial<PhotoAnalysis> | null) {
 
 export function normalizeLightingPresetId(lightingId: string | null | undefined) {
   if (!lightingId) return "keep_same";
-  if (lightingId === "sunrise") return "dawn";
-  if (lightingId === "day") return "daytime";
   if (lightingId === "golden_hour" || lightingId === "blue_hour" || lightingId === "night") {
     return "sunset";
   }
@@ -194,13 +192,11 @@ export const LIGHTING: Record<string, string> = {
   sunset:
     "Late-day sunlight with restrained warmth, natural neutral whites, soft long shadows, and realistic sunset color without heavy yellow or orange cast. Keep white balance believable: avoid creamy walls, amber pavement, yellow silver trim, or a baked warm filter over the whole image.",
   daytime: "Bright midday daylight with neutral white balance, clean natural contrast, and realistic shadows underneath the car.",
-  day: "Bright midday daylight with neutral white balance, clean natural contrast, and realistic shadows underneath the car.",
   golden_hour:
     "Soft directional golden-hour light with subtle warmth and realistic white balance, avoiding exaggerated yellow or amber filtering or an over-graded orange cast.",
   blue_hour: "Blue hour, cool urban twilight, before sunrise or after sunset, serene moody tones.",
   night: "Night city lighting, urban lights, illuminated buildings, dramatic night automotive shot.",
   dawn: "Dawn lighting with soft morning light, restrained sunrise warmth, and realistic neutral highlights.",
-  sunrise: "Dawn lighting with soft morning light, restrained sunrise warmth, and realistic neutral highlights.",
 };
 
 export const STYLES: Record<string, string> = {
@@ -980,7 +976,6 @@ export function buildEnhancePrompt(options: {
   retryInstructions?: string[];
   /** When true, strengthen trim refs and framing locks (weak upload lighting / resolution). */
   lowInputQuality?: boolean;
-  pixelLockBackgroundPlate?: boolean;
 }): string {
   const policy = getTeslaEditPolicy(options.analysis);
   const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
@@ -997,16 +992,6 @@ export function buildEnhancePrompt(options: {
   const requestedLighting = normalizeLightingPresetId(options.lighting);
   const lightingKey = requestedLighting ?? "keep_same";
   const lighting = LIGHTING[lightingKey] ?? LIGHTING.keep_same;
-  const lightingAuthorityInstruction =
-    lightingKey === "keep_same"
-      ? " Keep the same light direction, same shadow softness, same ambient brightness, and same color temperature that already exists in the upload."
-      : lightingKey === "dawn"
-        ? " The requested lighting is Sunrise. The final scene must read clearly as early-morning light: gentle morning brightness, restrained sunrise warmth, neutral highlights, and a cooler/cleaner feel than sunset. Do not leave the scene reading like studio-neutral, midday, or late-day sunset."
-        : lightingKey === "daytime"
-          ? " The requested lighting is Day. The final scene must read clearly as bright daytime with neutral midday white balance, crisp ambient brightness, and realistic daylight shadows. Do not leave the scene reading like sunrise, sunset, or the original studio lighting."
-          : lightingKey === "sunset"
-            ? " The requested lighting is Sunset. The final scene must read clearly as late-day light with believable warm directionality and softer longer shadows, but without a heavy yellow/orange filter."
-            : "";
   const policyInstruction = keepSameBackground
     ? "Keep the same exact car, the same location identity, the same general background layout, and the same lighting character from the upload. This mode is an enhancement of the original photo, not a new scene generation. You may clean distracting background elements that do not help the composition, such as secondary parked vehicles, clutter, bins, harsh utility elements, or other minor distractions, as long as the image still clearly reads as the same place. Improve lighting, color, sharpness, and local messiness around the car, but do not replace the environment, move the horizon, change the curb or pavement layout, invent a new skyline, widen into a different view, or reinterpret the scene into a different place or time of day."
     : policy.allowBackgroundSwap
@@ -1014,10 +999,6 @@ export function buildEnhancePrompt(options: {
       ? `Generate a conservative version of this requested location around the uploaded vehicle: ${bg} Keep the environment believable and location-similar, but weaken the scene edit rather than changing the car.`
       : bg
     : "Keep the existing background. Only improve lighting, color, sharpness, and cleanup. Do not replace the environment.";
-  const pixelLockEnvironmentInstruction =
-    options.pixelLockBackgroundPlate && !keepSameBackground && policy.allowBackgroundSwap
-      ? " Pixel-lock background stage: the vehicle itself will be restored later from the original upload. Treat any blanked, neutralized, or reserved foreground silhouette as protected space for that same car. Replace the environment decisively around that reserved space so the requested location and lighting are clearly visible. Do not keep the original studio, seamless, gradient, or source background just because it is clean. Do not rebuild a different car inside the reserved silhouette; spend the generation budget on the environment, horizon, foliage, skyline, pavement, and ambient lighting."
-      : "";
   const customizations = preserveSummary.length
     ? ` Preserve these visible details exactly: ${preserveSummary.join(", ")}.`
     : "";
@@ -1055,5 +1036,5 @@ export function buildEnhancePrompt(options: {
       ? ` Retry fixes: ${options.retryInstructions.map((item) => `${item}`).join(" ")}`
       : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${lightingAuthorityInstruction} ${policyInstruction}${pixelLockEnvironmentInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
+  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
 }

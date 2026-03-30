@@ -13,10 +13,6 @@ export type EditPolicy = {
   preservationRiskScore: number;
   preserveChecklist: string[];
   reason: string;
-  outputUrls?: {
-    providerUrl?: string | null;
-    finalUrl?: string | null;
-  };
 };
 
 const TESLA_MODELS = new Set([

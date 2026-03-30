@@ -423,8 +423,6 @@ import { toUserFacingJobError } from "@/lib/user-facing-job-error";
 type UploadedPhoto = {
   url: string;
   enhanced?: string;
-  providerEnhanced?: string;
-  finalEnhanced?: string;
   pending?: boolean;
   queued?: boolean;
   qaPending?: boolean;
@@ -473,8 +471,6 @@ type ResolvedSessionScene = {
 type PersistedPhotoEntry = {
   original_url?: string | null;
   enhanced_url?: string | null;
-  provider_url?: string | null;
-  final_url?: string | null;
   shot_id?: string | null;
   width?: number | null;
   height?: number | null;
@@ -535,8 +531,6 @@ type PersistedPhotoJob = {
   request_id?: string | null;
   provider_status?: string | null;
   enhanced_url?: string | null;
-  provider_url?: string | null;
-  final_url?: string | null;
   error?: string | null;
   qa?: unknown;
   input_quality?: InputQualityAssessment | null;
@@ -547,19 +541,6 @@ type PersistedPhotoJob = {
   updated_at?: string | null;
   started_at?: string | null;
 };
-
-function getOutputUrlsFromPolicy(policy: EditPolicy | null | undefined) {
-  return {
-    providerUrl:
-      typeof policy?.outputUrls?.providerUrl === "string" && policy.outputUrls.providerUrl.trim()
-        ? policy.outputUrls.providerUrl
-        : undefined,
-    finalUrl:
-      typeof policy?.outputUrls?.finalUrl === "string" && policy.outputUrls.finalUrl.trim()
-        ? policy.outputUrls.finalUrl
-        : undefined,
-  };
-}
 
 function applyPersistedJobsToPhotos(photos: UploadedPhoto[], jobs: PersistedPhotoJob[] | undefined) {
   if (!jobs?.length) return photos;
@@ -582,14 +563,9 @@ function applyPersistedJobsToPhotos(photos: UploadedPhoto[], jobs: PersistedPhot
     });
 
     const nextStatus = job.status ?? null;
-    const policyOutputUrls = getOutputUrlsFromPolicy(job.policy ?? undefined);
-    const finalEnhanced = job.final_url ?? policyOutputUrls.finalUrl ?? job.enhanced_url ?? photo.finalEnhanced;
-    const providerEnhanced = job.provider_url ?? policyOutputUrls.providerUrl ?? photo.providerEnhanced;
     return {
       ...photo,
-      enhanced: finalEnhanced,
-      providerEnhanced,
-      finalEnhanced,
+      enhanced: job.enhanced_url ?? photo.enhanced,
       pending: nextStatus === "submitting" || nextStatus === "provider_pending" || nextStatus === "result_pending",
       queued: nextStatus === "queued",
       qaPending: false,
@@ -1039,21 +1015,6 @@ function getUserFacingGenerationError(error: unknown, fallback?: string) {
   return `${fallback ?? GENERIC_GENERATION_ERROR}${requestIdSuffix}`;
 }
 
-function shouldSuppressJobRefreshError(error: unknown) {
-  const typed = error as ToolApiError | undefined;
-  const message = error instanceof Error ? error.message.toLowerCase() : "";
-  const source = typed?.source?.toLowerCase() ?? "";
-  const code = typed?.code?.toLowerCase() ?? "";
-
-  return (
-    source === "supabase" ||
-    code === "tool_access_timeout" ||
-    code === "tool_access_failed" ||
-    message.includes("workspace data") ||
-    message.includes("account data took too long")
-  );
-}
-
 function isTerminalGenerationErrorMessage(message: string) {
   const normalized = message.toLowerCase();
   return (
@@ -1279,23 +1240,17 @@ export function CarPhotoUpload({
         const restoredPhotos: UploadedPhoto[] = set.original_urls.map((originalUrl, index) => {
           const entry = entries[index];
           const falStatus = entry?.fal_status ?? undefined;
-          const policyOutputUrls = getOutputUrlsFromPolicy(entry?.policy ?? undefined);
-          const finalEnhancedUrl =
-            entry?.final_url ?? policyOutputUrls.finalUrl ?? entry?.enhanced_url ?? set.enhanced_urls?.[index] ?? undefined;
-          const providerEnhancedUrl =
-            entry?.provider_url ?? policyOutputUrls.providerUrl ?? undefined;
+          const enhancedUrl = entry?.enhanced_url ?? set.enhanced_urls?.[index] ?? undefined;
           const pending =
             Boolean(entry?.fal_request_id) &&
             falStatus !== "COMPLETED" &&
             falStatus !== "ERROR" &&
-            !finalEnhancedUrl;
-          const qaPending = Boolean(finalEnhancedUrl) && !entry?.qa && entry?.status === "processing";
+            !enhancedUrl;
+          const qaPending = Boolean(enhancedUrl) && !entry?.qa && entry?.status === "processing";
 
           return {
             url: entry?.original_url ?? originalUrl,
-            enhanced: finalEnhancedUrl,
-            providerEnhanced: providerEnhancedUrl,
-            finalEnhanced: finalEnhancedUrl,
+            enhanced: enhancedUrl,
             pending,
             queued: entry?.status === "queued",
             qaPending,
@@ -2076,8 +2031,6 @@ export function CarPhotoUpload({
         fal_status: photo.falStatus ?? null,
         original_url: photo.url,
         enhanced_url: photo.enhanced ?? null,
-        provider_url: photo.providerEnhanced ?? null,
-        final_url: photo.finalEnhanced ?? photo.enhanced ?? null,
         shot_id: photo.shotId,
         width: photo.width ?? null,
         height: photo.height ?? null,
@@ -2113,7 +2066,7 @@ export function CarPhotoUpload({
       const payload = {
         title: title ?? `Session ${new Date().toLocaleDateString()}`,
         original_urls: items.map((photo) => photo.url),
-        enhanced_urls: items.map((photo) => photo.enhanced ?? ""),
+        enhanced_urls: items.filter((photo) => photo.enhanced).map((photo) => photo.enhanced!),
         background_preset: background,
         background_country_slug: background === KEEP_BACKGROUND_ID ? null : locationSelectionMeta.countrySlug,
         background_city_slug: background === KEEP_BACKGROUND_ID ? null : locationSelectionMeta.citySlug,
@@ -3057,14 +3010,12 @@ export function CarPhotoUpload({
       try {
         await syncServerPhotoJobs();
       } catch (error) {
-        if (!cancelled && !shouldSuppressJobRefreshError(error)) {
+        if (!cancelled) {
           const userMessage = getUserFacingGenerationError(
             error,
             "We couldn't refresh your edit progress. Try again."
           );
           setError(userMessage);
-        } else if (!cancelled) {
-          console.warn("Suppressing transient photo job refresh error", error);
         }
       }
     };

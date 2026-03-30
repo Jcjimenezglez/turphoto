@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import sharp from "sharp";
-import { fetchImageBuffer } from "@/lib/vision-utils";
 
 const DEFAULT_WIDTH = 2200;
 const MAX_WIDTH = 3200;
@@ -30,7 +29,16 @@ export async function GET(req: NextRequest) {
       MAX_QUALITY
     );
 
-    const buffer = await fetchImageBuffer(url);
+    const res = await fetch(url, {
+      headers: { "User-Agent": "Shoturo/1.0" },
+      signal: AbortSignal.timeout(20000),
+    });
+
+    if (!res.ok) {
+      return NextResponse.json({ error: "Failed to fetch image" }, { status: 502 });
+    }
+
+    const buffer = Buffer.from(await res.arrayBuffer());
     const optimized = await sharp(buffer)
       .rotate()
       .resize({
@@ -44,7 +52,7 @@ export async function GET(req: NextRequest) {
     return new NextResponse(new Uint8Array(optimized), {
       headers: {
         "Content-Type": "image/webp",
-        "Cache-Control": "public, max-age=60, s-maxage=300",
+        "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
       },
     });
   } catch (err) {
