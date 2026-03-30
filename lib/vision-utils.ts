@@ -4,18 +4,106 @@ import sharp from "sharp";
 import { getTeslaTrimReferenceEntry } from "@/lib/tesla-model-reference-library";
 import { getTeslaTrimManifestImagePaths } from "@/lib/tesla-reference-manifest";
 
+const IMAGE_FETCH_TIMEOUT_MS = 15_000;
+const IMAGE_FETCH_RETRY_DELAYS_MS = [500, 1200, 2200] as const;
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isRetriableImageFetchStatus(status: number) {
+  return status === 408 || status === 425 || status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
+}
+
+function isRetriableImageFetchError(error: unknown) {
+  const message = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
+  return (
+    message.includes("timed out") ||
+    message.includes("timeout") ||
+    message.includes("fetch failed") ||
+    message.includes("bad gateway") ||
+    message.includes("service unavailable") ||
+    message.includes("socket") ||
+    message.includes("econnreset") ||
+    message.includes("enotfound")
+  );
+}
+
+function buildImageFetchErrorMessage(options: {
+  imageUrl: string;
+  status?: number | null;
+  contentType?: string | null;
+  transient?: boolean;
+}) {
+  const hostname = (() => {
+    try {
+      return new URL(options.imageUrl).hostname;
+    } catch {
+      return "image host";
+    }
+  })();
+  const hostLabel = hostname.includes("supabase.co") ? "Supabase image host" : hostname;
+
+  if (options.transient) {
+    return `${hostLabel} is temporarily unavailable${options.status ? ` (${options.status})` : ""}. Please try again.`;
+  }
+  if (options.contentType?.includes("text/html")) {
+    return `${hostLabel} returned an unexpected HTML error page${options.status ? ` (${options.status})` : ""}. Please try again.`;
+  }
+  return `Could not fetch image${options.status ? ` (${options.status})` : ""}.`;
+}
+
 export async function fetchImageBuffer(imageUrl: string) {
-  const res = await fetch(imageUrl, {
-    headers: { "User-Agent": "Shoturo/1.0" },
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!res.ok) throw new Error(`Could not fetch image: ${res.status}`);
-  return Buffer.from(await res.arrayBuffer());
+  let lastError: unknown = null;
+
+  for (let attempt = 0; attempt <= IMAGE_FETCH_RETRY_DELAYS_MS.length; attempt += 1) {
+    try {
+      const res = await fetch(imageUrl, {
+        headers: { "User-Agent": "Shoturo/1.0" },
+        signal: AbortSignal.timeout(IMAGE_FETCH_TIMEOUT_MS),
+      });
+      if (!res.ok) {
+        const contentType = res.headers.get("content-type");
+        const transient = isRetriableImageFetchStatus(res.status);
+        const message = buildImageFetchErrorMessage({
+          imageUrl,
+          status: res.status,
+          contentType,
+          transient,
+        });
+
+        if (transient && attempt < IMAGE_FETCH_RETRY_DELAYS_MS.length) {
+          await sleep(IMAGE_FETCH_RETRY_DELAYS_MS[attempt] ?? 0);
+          continue;
+        }
+
+        throw new Error(message);
+      }
+      return Buffer.from(await res.arrayBuffer());
+    } catch (error) {
+      lastError = error;
+      if (attempt < IMAGE_FETCH_RETRY_DELAYS_MS.length && isRetriableImageFetchError(error)) {
+        await sleep(IMAGE_FETCH_RETRY_DELAYS_MS[attempt] ?? 0);
+        continue;
+      }
+      throw error;
+    }
+  }
+
+  throw lastError instanceof Error
+    ? lastError
+    : new Error(buildImageFetchErrorMessage({ imageUrl, transient: true }));
 }
 
 export async function imageUrlToJpegDataUrl(imageUrl: string): Promise<string> {
   const buffer = await fetchImageBuffer(imageUrl);
   return bufferToJpegDataUrl(buffer);
+}
+
+export function bufferToArrayBuffer(buffer: Buffer) {
+  const copy = new Uint8Array(buffer.byteLength);
+  copy.set(buffer);
+  return copy.buffer;
 }
 
 export async function bufferToJpegDataUrl(buffer: Buffer): Promise<string> {

@@ -37,7 +37,7 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin";
 import { configureFalServer } from "@/lib/fal-server";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
-import { getTeslaTrimReferenceDataUrls, sampleVehicleBodyColorHex } from "@/lib/vision-utils";
+import { bufferToArrayBuffer, fetchImageBuffer, getTeslaTrimReferenceDataUrls, sampleVehicleBodyColorHex } from "@/lib/vision-utils";
 import { LOCATION_CATALOG_BY_ID, type LocationSceneFingerprint } from "@/lib/location-catalog";
 import { getSessionReferenceContextFromSceneAnchor } from "@/lib/session-360-references";
 import {
@@ -537,12 +537,8 @@ async function resolveFalImageUrl(imageUrl: string): Promise<string> {
   if (/^https?:\/\//i.test(imageUrl) && /(?:^|\.)fal\.media$/i.test(new URL(imageUrl).hostname)) {
     return imageUrl;
   }
-  const res = await fetch(imageUrl, {
-    headers: { "User-Agent": "Shoturo/1.0" },
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!res.ok) throw new Error(`Could not fetch image: ${res.status}`);
-  const blob = await res.blob();
+  const buffer = await fetchImageBuffer(imageUrl);
+  const blob = new Blob([bufferToArrayBuffer(buffer)]);
   return fal.storage.upload(blob, {
     lifecycle: getFalMediaLifecycle(),
   });
