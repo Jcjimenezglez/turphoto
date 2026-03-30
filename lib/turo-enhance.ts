@@ -664,6 +664,9 @@ function buildExpertPartLockInstruction(analysis?: PhotoAnalysis | null) {
       "Model Y Juniper lock: keep the refreshed Model Y front-end identity exactly as uploaded. Preserve the continuous front light bar impression, the slim upper light signature, the split headlight layout with the main lamps lower in the fascia, and the smoother minimal front bumper language."
     );
     locks.push(
+      "Preserve the exact Juniper front fascia geometry from the upload: hood leading-edge shape, hood-to-bumper shutline, center nose volume, bumper crown, outer corner volume, and lower intake slot width/height. Do not make the nose rounder, puffier, more bulbous, or more generic than the source."
+    );
+    locks.push(
       "Do not regress this refreshed Model Y into the legacy front end with larger separated headlights, older bumper surfacing, or pre-refresh fascia geometry."
     );
     locks.push(

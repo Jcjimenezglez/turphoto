@@ -564,7 +564,7 @@ function buildTeslaOfficialTrimReferenceGuardrailInstruction(options: {
       ? " The upload has limited lighting or technical quality—lean harder on these trim references for correct exterior identity while keeping the upload's wheels, paint, and stance."
       : "";
   if (trim.startsWith("model_y_")) {
-    return ` Tesla official trim reference images (included after same-session identity photos) show the correct Juniper front-light architecture for this trim: use them only as structural guardrails for visible front-corner and upper-light-line behavior. Never paste, overlay, or replace the uploaded vehicle with a reference car; never copy reference paint, wheels, or body side from official shots when they differ from the upload.${boost}`;
+    return ` Tesla official trim reference images (included after same-session identity photos) show the correct Juniper front-end structure for this trim: use them as structural guardrails for visible front-corner behavior, upper-light-line behavior, front fascia contour, center nose volume, hood-to-bumper intersection, and lower intake opening shape. Never paste, overlay, or replace the uploaded vehicle with a reference car; never copy reference paint, wheels, or body side from official shots when they differ from the upload.${boost}`;
   }
   return ` Tesla official trim reference images show the correct exterior identity for this trim; use them only as structural guardrails. Never paste, overlay, or replace the uploaded vehicle with a reference car; never copy reference paint or wheels when they differ from the upload.${boost}`;
 }
