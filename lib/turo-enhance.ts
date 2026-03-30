@@ -340,6 +340,7 @@ function buildVehicleFingerprintInstruction(analysis?: PhotoAnalysis | null) {
 
   const lines: string[] = [];
   const carLabel = getSafeCarLabel(analysis);
+  const lockedTrimId = getLockedTrimId(analysis.resolvedIdentity);
   if (carLabel) {
     lines.push(`Vehicle fingerprint: same exact ${carLabel}.`);
   } else if (analysis.resolvedIdentity?.generationCode) {
@@ -358,6 +359,10 @@ function buildVehicleFingerprintInstruction(analysis?: PhotoAnalysis | null) {
     if (legacyUpperLampPodsPresent === false) lines.push("Do not add legacy upper headlamp pods.");
     if (frontLampArchitecture === "split_lower_main_lamps") {
       lines.push("Keep the split lower-main-lamp Juniper front architecture.");
+    }
+    if (lockedTrimId === "model_y_base") {
+      lines.push("Base RWD front-corner lock: preserve the outer-eye detail exactly, including the two slim parallel lateral lines / layered side signature when visible. Do not simplify that area into a single blade, single slit, or generic smooth lamp edge.");
+      lines.push("Base RWD hood/nose lock: keep the front hood area clean and unbadged. Do not add a Tesla logo, emblem, badge, or hood mark on the front nose when the uploaded Base RWD appears smooth.");
     }
   }
 
@@ -681,6 +686,12 @@ function buildExpertPartLockInstruction(analysis?: PhotoAnalysis | null) {
     if (lockedTrimId === "model_y_base") {
       locks.push(
         "Base RWD trim lock: keep the Base front signature and trim language. Do not upgrade the uploaded Base RWD into Premium-style front lighting behavior, Premium wheel language, or a more aggressive Performance-like bumper."
+      );
+      locks.push(
+        "Base RWD badge lock: these Juniper Base fronts should stay clean in the hood/nose area. Do not invent or restore a Tesla front logo, emblem, or hood badge."
+      );
+      locks.push(
+        "Base RWD eye-signature lock: keep the exact outer-eye shape and side detailing from the upload, including the visible double-line lateral signature when present. Do not merge it into one line or smooth it into a generic Premium-like light graphic."
       );
     }
   }
