@@ -550,6 +550,25 @@ function isExteriorSideProfileShot(analysis: PhotoAnalysis | null | undefined) {
   return analysis.shotType === "driver_side" || analysis.shotType === "passenger_side";
 }
 
+function isExteriorFrontVisibleShot(analysis: PhotoAnalysis | null | undefined) {
+  if (!analysis || analysis.photoType !== "exterior") return false;
+  if (analysis.viewAngle === "front" || analysis.viewAngle === "front_three_quarter") return true;
+  if (analysis.shotType === "front" || analysis.shotType === "front_3_4") return true;
+  return (analysis.observedFacts?.vehicleAreaVisibility.front ?? 0) >= 0.5;
+}
+
+function getPaintReferenceHint(paintReferenceHex: string | null | undefined): "light" | "dark" | null {
+  if (!paintReferenceHex) return null;
+  const normalized = paintReferenceHex.replace("#", "");
+  if (normalized.length !== 6) return null;
+  const red = Number.parseInt(normalized.slice(0, 2), 16);
+  const green = Number.parseInt(normalized.slice(2, 4), 16);
+  const blue = Number.parseInt(normalized.slice(4, 6), 16);
+  if ([red, green, blue].some((value) => Number.isNaN(value))) return null;
+  const luma = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  return luma >= 150 ? "light" : "dark";
+}
+
 function buildTeslaOfficialTrimReferenceGuardrailInstruction(options: {
   analysis: PhotoAnalysis | null;
   trimReferenceCount: number;
@@ -611,15 +630,22 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const lockedTeslaTrimId = getLockedTrimId(mergedAnalysis?.resolvedIdentity);
   const sideProfileModelY =
     isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorSideProfileShot(mergedAnalysis);
+  const frontVisibleModelY =
+    isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorFrontVisibleShot(mergedAnalysis);
   const preferFrontLighting =
     sideProfileModelY || (lowInputQuality && mergedAnalysis?.brandFamily === "tesla" && mergedAnalysis?.photoType === "exterior");
   const trimRefLimit =
-    sideProfileModelY && lowInputQuality
+    frontVisibleModelY
+      ? Math.max(3, routing.trimReferenceLimit)
+      : sideProfileModelY && lowInputQuality
       ? Math.max(4, routing.trimReferenceLimit)
       : sideProfileModelY || (lowInputQuality && mergedAnalysis?.brandFamily === "tesla")
         ? Math.max(3, routing.trimReferenceLimit)
         : routing.trimReferenceLimit;
 
+  const falImageUrl = await resolveFalImageUrl(params.imageUrl);
+  const paintReferenceHex =
+    mergedAnalysis?.photoType === "exterior" ? await sampleVehicleBodyColorHex(params.imageUrl) : null;
   const teslaTrimReferenceUrls = shouldUseTeslaTrimReference({
     analysis: mergedAnalysis,
     fragileVehicleMode: policy.fragileVehicleMode,
@@ -630,12 +656,10 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         limit: trimRefLimit,
         viewAngle: mergedAnalysis?.viewAngle,
         preferFrontLightingAnchors: preferFrontLighting,
+        preferFrontGeometryAnchors: frontVisibleModelY,
+        preferredColorHint: getPaintReferenceHint(paintReferenceHex),
       })
     : [];
-
-  const falImageUrl = await resolveFalImageUrl(params.imageUrl);
-  const paintReferenceHex =
-    mergedAnalysis?.photoType === "exterior" ? await sampleVehicleBodyColorHex(params.imageUrl) : null;
   const enrichedAnalysis = withPaintReferenceHex(mergedAnalysis, paintReferenceHex);
   const prompt = [
     buildEnhancePrompt({
@@ -952,6 +976,9 @@ export async function generateAndRankEnhanceCandidates(params: {
   const lockedTeslaTrimId = getLockedTrimId(enrichedAnalysis?.resolvedIdentity);
   const sideProfileModelY =
     isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorSideProfileShot(enrichedAnalysis);
+  const frontVisibleModelY =
+    isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorFrontVisibleShot(enrichedAnalysis);
+  const paintReferenceHint = getPaintReferenceHint(paintReferenceHex);
   const teslaTrimReferenceUrls = shouldUseTeslaTrimReference({
     analysis: enrichedAnalysis,
     fragileVehicleMode: getTeslaEditPolicy(enrichedAnalysis).fragileVehicleMode,
@@ -960,7 +987,9 @@ export async function generateAndRankEnhanceCandidates(params: {
   })
     ? await getTeslaTrimReferenceDataUrls(lockedTeslaTrimId, {
         limit:
-          sideProfileModelY && lowInputQuality
+          frontVisibleModelY
+            ? Math.max(3, routing.trimReferenceLimit)
+            : sideProfileModelY && lowInputQuality
             ? Math.max(4, routing.trimReferenceLimit)
             : sideProfileModelY
               ? Math.max(3, routing.trimReferenceLimit)
@@ -969,6 +998,8 @@ export async function generateAndRankEnhanceCandidates(params: {
         preferFrontLightingAnchors:
           sideProfileModelY ||
           (lowInputQuality && enrichedAnalysis?.brandFamily === "tesla" && enrichedAnalysis?.photoType === "exterior"),
+        preferFrontGeometryAnchors: frontVisibleModelY,
+        preferredColorHint: paintReferenceHint,
       })
     : [];
   const prompt = buildEnhancePrompt({
