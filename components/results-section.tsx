@@ -13,6 +13,8 @@ import { cn } from "@/lib/utils";
 type UploadedPhoto = {
   url: string;
   enhanced?: string;
+  providerEnhanced?: string;
+  finalEnhanced?: string;
   pending?: boolean;
   queued?: boolean;
   analysis?: {
@@ -43,6 +45,10 @@ function estimateProgressDurationMs(totalProcessing: number) {
 
 function getDisplayImageSrc(src: string, width = 2560, quality = 85) {
   return getResultsScreenPreviewUrl(src, { width, quality });
+}
+
+function getImprovedComparisonUrl(photo: UploadedPhoto) {
+  return photo.providerEnhanced ?? photo.enhanced ?? photo.finalEnhanced ?? "";
 }
 
 function DesktopStage({
@@ -153,10 +159,14 @@ function DesktopCompareViewer({
     }
   }, [flushVisualPosition]);
 
-  const stopDragging = useCallback(() => {
+  const handlePointerMove = useCallback((e: PointerEvent) => {
+    updatePosition(e.clientX);
+  }, [updatePosition]);
+
+  const stopDragging = useCallback(function stopDraggingHandler() {
     window.removeEventListener("pointermove", handlePointerMove);
-    window.removeEventListener("pointerup", stopDragging);
-    window.removeEventListener("pointercancel", stopDragging);
+    window.removeEventListener("pointerup", stopDraggingHandler);
+    window.removeEventListener("pointercancel", stopDraggingHandler);
     if (rafRef.current !== null) {
       window.cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -166,11 +176,7 @@ function DesktopCompareViewer({
       applyVisualPosition(pendingXRef.current);
       setPosition(pendingXRef.current);
     }
-  }, [applyVisualPosition]);
-
-  const handlePointerMove = useCallback((e: PointerEvent) => {
-    updatePosition(e.clientX);
-  }, [updatePosition]);
+  }, [applyVisualPosition, handlePointerMove]);
 
   const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -440,6 +446,8 @@ export function ResultsSection({
                   photo={{
                     url: enhancedPhotos[0]!.url,
                     enhanced: enhancedPhotos[0]!.enhanced!,
+                    providerEnhanced: enhancedPhotos[0]!.providerEnhanced,
+                    finalEnhanced: enhancedPhotos[0]!.finalEnhanced,
                     index: enhancedPhotos[0]!.index,
                   }}
                   viewMode={viewMode}
@@ -461,6 +469,8 @@ export function ResultsSection({
                     photo={{
                       url: activeEnhancedPhoto.url,
                       enhanced: activeEnhancedPhoto.enhanced!,
+                      providerEnhanced: activeEnhancedPhoto.providerEnhanced,
+                      finalEnhanced: activeEnhancedPhoto.finalEnhanced,
                       index: activeEnhancedPhoto.index,
                       analysis: activeEnhancedPhoto.analysis,
                     }}
@@ -561,6 +571,8 @@ export function ResultsSection({
                   photo={{
                     url: enhancedPhotos[0]!.url,
                     enhanced: enhancedPhotos[0]!.enhanced!,
+                    providerEnhanced: enhancedPhotos[0]!.providerEnhanced,
+                    finalEnhanced: enhancedPhotos[0]!.finalEnhanced,
                     index: enhancedPhotos[0]!.index,
                   }}
                   viewMode={viewMode}
@@ -762,7 +774,14 @@ function ResultPhotoView({
   isLoading,
   eager = false,
 }: {
-  photo: { url: string; enhanced: string; index: number; analysis?: UploadedPhoto["analysis"] };
+  photo: {
+    url: string;
+    enhanced: string;
+    providerEnhanced?: string;
+    finalEnhanced?: string;
+    index: number;
+    analysis?: UploadedPhoto["analysis"];
+  };
   viewMode: "comparison" | "original" | "enhanced";
   isLoading?: boolean;
   eager?: boolean;
@@ -772,7 +791,8 @@ function ResultPhotoView({
   const imageLoading = eager ? "eager" : "lazy";
   const imageFetchPriority = eager ? "high" : "low";
   const originalDisplaySrc = getDisplayImageSrc(photo.url);
-  const enhancedDisplaySrc = getDisplayImageSrc(photo.enhanced);
+  const improvedComparisonSrc = getDisplayImageSrc(getImprovedComparisonUrl(photo));
+  const enhancedDisplaySrc = getDisplayImageSrc(photo.finalEnhanced ?? photo.enhanced);
 
   return (
     <ResultsMediaFrame>
@@ -781,7 +801,7 @@ function ResultPhotoView({
           <div className="h-full w-full md:hidden">
             <BeforeAfterSlider
               beforeSrc={originalDisplaySrc}
-              afterSrc={enhancedDisplaySrc}
+              afterSrc={improvedComparisonSrc}
               beforeLabel="Original"
               afterLabel="Improved"
               className="h-full w-full"
@@ -790,7 +810,7 @@ function ResultPhotoView({
           </div>
           <DesktopCompareViewer
             beforeSrc={originalDisplaySrc}
-            afterSrc={enhancedDisplaySrc}
+            afterSrc={improvedComparisonSrc}
             beforeLabel="Original"
             afterLabel="Improved"
             imageLoading={imageLoading}

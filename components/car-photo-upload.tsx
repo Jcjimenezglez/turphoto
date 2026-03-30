@@ -423,6 +423,8 @@ import { toUserFacingJobError } from "@/lib/user-facing-job-error";
 type UploadedPhoto = {
   url: string;
   enhanced?: string;
+  providerEnhanced?: string;
+  finalEnhanced?: string;
   pending?: boolean;
   queued?: boolean;
   qaPending?: boolean;
@@ -471,6 +473,8 @@ type ResolvedSessionScene = {
 type PersistedPhotoEntry = {
   original_url?: string | null;
   enhanced_url?: string | null;
+  provider_url?: string | null;
+  final_url?: string | null;
   shot_id?: string | null;
   width?: number | null;
   height?: number | null;
@@ -531,6 +535,8 @@ type PersistedPhotoJob = {
   request_id?: string | null;
   provider_status?: string | null;
   enhanced_url?: string | null;
+  provider_url?: string | null;
+  final_url?: string | null;
   error?: string | null;
   qa?: unknown;
   input_quality?: InputQualityAssessment | null;
@@ -541,6 +547,19 @@ type PersistedPhotoJob = {
   updated_at?: string | null;
   started_at?: string | null;
 };
+
+function getOutputUrlsFromPolicy(policy: EditPolicy | null | undefined) {
+  return {
+    providerUrl:
+      typeof policy?.outputUrls?.providerUrl === "string" && policy.outputUrls.providerUrl.trim()
+        ? policy.outputUrls.providerUrl
+        : undefined,
+    finalUrl:
+      typeof policy?.outputUrls?.finalUrl === "string" && policy.outputUrls.finalUrl.trim()
+        ? policy.outputUrls.finalUrl
+        : undefined,
+  };
+}
 
 function applyPersistedJobsToPhotos(photos: UploadedPhoto[], jobs: PersistedPhotoJob[] | undefined) {
   if (!jobs?.length) return photos;
@@ -563,9 +582,14 @@ function applyPersistedJobsToPhotos(photos: UploadedPhoto[], jobs: PersistedPhot
     });
 
     const nextStatus = job.status ?? null;
+    const policyOutputUrls = getOutputUrlsFromPolicy(job.policy ?? undefined);
+    const finalEnhanced = job.final_url ?? policyOutputUrls.finalUrl ?? job.enhanced_url ?? photo.finalEnhanced;
+    const providerEnhanced = job.provider_url ?? policyOutputUrls.providerUrl ?? photo.providerEnhanced;
     return {
       ...photo,
-      enhanced: job.enhanced_url ?? photo.enhanced,
+      enhanced: finalEnhanced,
+      providerEnhanced,
+      finalEnhanced,
       pending: nextStatus === "submitting" || nextStatus === "provider_pending" || nextStatus === "result_pending",
       queued: nextStatus === "queued",
       qaPending: false,
@@ -1255,17 +1279,23 @@ export function CarPhotoUpload({
         const restoredPhotos: UploadedPhoto[] = set.original_urls.map((originalUrl, index) => {
           const entry = entries[index];
           const falStatus = entry?.fal_status ?? undefined;
-          const enhancedUrl = entry?.enhanced_url ?? set.enhanced_urls?.[index] ?? undefined;
+          const policyOutputUrls = getOutputUrlsFromPolicy(entry?.policy ?? undefined);
+          const finalEnhancedUrl =
+            entry?.final_url ?? policyOutputUrls.finalUrl ?? entry?.enhanced_url ?? set.enhanced_urls?.[index] ?? undefined;
+          const providerEnhancedUrl =
+            entry?.provider_url ?? policyOutputUrls.providerUrl ?? undefined;
           const pending =
             Boolean(entry?.fal_request_id) &&
             falStatus !== "COMPLETED" &&
             falStatus !== "ERROR" &&
-            !enhancedUrl;
-          const qaPending = Boolean(enhancedUrl) && !entry?.qa && entry?.status === "processing";
+            !finalEnhancedUrl;
+          const qaPending = Boolean(finalEnhancedUrl) && !entry?.qa && entry?.status === "processing";
 
           return {
             url: entry?.original_url ?? originalUrl,
-            enhanced: enhancedUrl,
+            enhanced: finalEnhancedUrl,
+            providerEnhanced: providerEnhancedUrl,
+            finalEnhanced: finalEnhancedUrl,
             pending,
             queued: entry?.status === "queued",
             qaPending,
@@ -2046,6 +2076,8 @@ export function CarPhotoUpload({
         fal_status: photo.falStatus ?? null,
         original_url: photo.url,
         enhanced_url: photo.enhanced ?? null,
+        provider_url: photo.providerEnhanced ?? null,
+        final_url: photo.finalEnhanced ?? photo.enhanced ?? null,
         shot_id: photo.shotId,
         width: photo.width ?? null,
         height: photo.height ?? null,

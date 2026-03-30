@@ -147,6 +147,10 @@ type JobRuntimePolicy = {
   retryMode?: boolean;
   retryClass?: RetryDriftClass | null;
   retryInstructions?: string[];
+  outputUrls?: {
+    providerUrl?: string | null;
+    finalUrl?: string | null;
+  } | null;
 };
 
 function getJobRuntimePolicy(value: unknown): JobRuntimePolicy {
@@ -166,6 +170,14 @@ function getJobRuntimePolicy(value: unknown): JobRuntimePolicy {
     retryMode: value.retryMode === true,
     retryClass: typeof value.retryClass === "string" ? (value.retryClass as RetryDriftClass) : null,
     retryInstructions,
+    outputUrls:
+      value.outputUrls && isPlainObject(value.outputUrls)
+        ? {
+            providerUrl:
+              typeof value.outputUrls.providerUrl === "string" ? value.outputUrls.providerUrl : null,
+            finalUrl: typeof value.outputUrls.finalUrl === "string" ? value.outputUrls.finalUrl : null,
+          }
+        : null,
   };
 }
 
@@ -375,6 +387,13 @@ async function syncPhotoSetFromJobs(photoSetId: string, userId: string, preloade
       fal_request_id: job.request_id,
       fal_status: job.provider_status ?? existingEntry.fal_status ?? null,
       error: job.error,
+      provider_url:
+        getJobRuntimePolicy(job.policy).outputUrls?.providerUrl ??
+        (typeof existingEntry.provider_url === "string" ? existingEntry.provider_url : null),
+      final_url:
+        getJobRuntimePolicy(job.policy).outputUrls?.finalUrl ??
+        job.enhanced_url ??
+        (typeof existingEntry.final_url === "string" ? existingEntry.final_url : null),
       adaptive_routing:
         getJobRuntimePolicy(job.policy).adaptiveRouting ?? existingEntry.adaptive_routing ?? null,
       retry_class: getJobRuntimePolicy(job.policy).retryClass ?? existingEntry.retry_class ?? null,
@@ -725,6 +744,10 @@ async function advanceJob(job: PhotoJobRow) {
         completed_at: now,
         updated_at: now,
         policy: mergeJobPolicy(job.policy, {
+          outputUrls: {
+            providerUrl: bestCandidate.providerUrl,
+            finalUrl: bestCandidate.url,
+          },
           pixelLock: bestPixelLock,
           retryMode: false,
           retryClass: bestValidation.retryClass,
