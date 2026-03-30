@@ -248,8 +248,8 @@ function frontBadgeExpectedAbsent(analysis?: PhotoAnalysis | null) {
   );
 }
 
-function isModelYRefresh(analysis?: PhotoAnalysis | null) {
-  return analysis?.resolvedIdentity?.generationCode === "model_y_refresh";
+function isModelYJuniper(analysis?: PhotoAnalysis | null) {
+  return analysis?.resolvedIdentity?.generationCode === "model_y_juniper";
 }
 
 function isModel3Highland(analysis?: PhotoAnalysis | null) {
@@ -298,7 +298,7 @@ function buildBadgePresenceQaPrompt(analysis?: PhotoAnalysis | null) {
 }
 
 function buildIdentitySpecificQaPrompt(analysis?: PhotoAnalysis | null) {
-  if (isModelYRefresh(analysis)) {
+  if (isModelYJuniper(analysis)) {
     return ` This vehicle is a refreshed Tesla Model Y / Juniper. Be extra strict about preserving the continuous front light-bar look, the slim upper light signature, the split headlight architecture with the main lamps lower in the fascia, the smoother minimal front bumper language, the exact center nose volume, the hood-to-bumper shutline behavior, the lower intake opening shape, and the Model Y SUV front proportions. Also preserve any visible open-door state exactly as uploaded. Reject outputs that revert it to the legacy Model Y front with larger separated headlights or the old fascia, drift toward a generic rounded Tesla nose or a Model 3 Highland-style sedan front, add legacy upper lamp pods, remove the lower main lamps, puff out the front bumper volume, change the center nose shape, change the hood-to-bumper intersection, change the lower intake slot geometry, break the front light bar, or close a clearly open front door. Use artifact flags modely_juniper_regression, modely_became_model3, juniper_light_bar_removed, juniper_split_headlights_lost, juniper_legacy_front_regression, juniper_model3_highland_drift, legacy_upper_lamp_pods_added, lower_main_lamps_missing, front_light_bar_broken, front_fascia_volume_drift, center_nose_shape_drift, lower_intake_shape_drift, hood_to_bumper_intersection_drift, front_passenger_door_closed_from_open, or front_driver_door_closed_from_open when relevant.${buildTeslaTrimQaPrompt(analysis)}${buildTeslaPaintQaPrompt(analysis)}${buildBadgePresenceQaPrompt(analysis)}${buildBadgeAbsenceQaPrompt(analysis)}`;
   }
 

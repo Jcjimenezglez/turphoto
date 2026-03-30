@@ -124,7 +124,7 @@ function shouldRunEscalatedVisionPass(
 
 function shouldUseExpandedTeslaTrimReferences(analysis: PhotoAnalysis) {
   return (
-    analysis.resolvedIdentity?.generationCode === "model_y_refresh" ||
+    analysis.resolvedIdentity?.generationCode === "model_y_juniper" ||
     analysis.identityConfidence < 0.72 ||
     analysis.cropState === "partial_cutoff" ||
     analysis.cropState === "occluded"
@@ -148,7 +148,7 @@ function shouldRefineTeslaTrimWithOfficialReferences(analysis: PhotoAnalysis) {
     analysis.resolvedIdentity.trimConfidence ?? 0
   );
 
-  if (analysis.resolvedIdentity.generationCode === "model_y_refresh") {
+  if (analysis.resolvedIdentity.generationCode === "model_y_juniper") {
     return trimConfidence < 0.94 || analysis.cropState !== "full_vehicle";
   }
 

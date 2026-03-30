@@ -1037,7 +1037,7 @@ export function inferTeslaGenerationFromYear(
   switch (model) {
     case "model_y":
       return year >= 2025
-        ? { generationCode: "model_y_refresh", yearRange: [2025, 2026] }
+        ? { generationCode: "model_y_juniper", yearRange: [2025, 2026] }
         : { generationCode: "model_y_pre_refresh", yearRange: [2020, 2024] };
     case "model_3":
       return year >= 2024
@@ -1602,12 +1602,12 @@ function isCriticalGenerationPart(part: string) {
 
 function getGenerationSpecificForbiddenDrifts(generationCode: string | null | undefined) {
   switch (generationCode) {
-    case "model_y_refresh":
+    case "model_y_juniper":
       return [
         "do_not_revert_to_legacy_model_y_headlights",
         "do_not_revert_to_old_model_y_front_fascia",
         "do_not_drift_into_model_3_highland_front",
-        "do_not_remove_refresh_model_y_light_bar_impression",
+        "do_not_remove_juniper_model_y_light_bar_impression",
         "do_not_add_legacy_upper_lamp_pods",
         "do_not_remove_lower_main_lamps",
       ];
@@ -1660,7 +1660,7 @@ function getGenerationSpecificForbiddenDrifts(generationCode: string | null | un
 
 function getFaceliftSensitiveAreas(generationCode: string | null | undefined) {
   switch (generationCode) {
-    case "model_y_refresh":
+    case "model_y_juniper":
     case "model_y_pre_refresh":
       return ["frontHeadlights", "frontFascia", "rearCabin", "doorPanels", "glasshouse"];
     case "model_3_highland":

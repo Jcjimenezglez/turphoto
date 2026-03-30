@@ -59,13 +59,13 @@ const TESLA_CUE_LIBRARY: CueLibraryEntry[] = [
         photoWeights: { interior: 0.95, seats: 0.85 },
       },
     },
-    hardNegatives: ["model_y_refresh"],
+    hardNegatives: ["model_y_juniper"],
     generationLocks: ["frontHeadlights", "frontFascia", "rearCabin", "doorPanels"],
   },
   {
     brand: "tesla",
     modelFamily: "model_y",
-    generationCode: "model_y_refresh",
+    generationCode: "model_y_juniper",
     yearRange: [2025, 2026],
     trim: null,
     parts: {
@@ -244,7 +244,7 @@ const TESLA_CUE_LIBRARY: CueLibraryEntry[] = [
         photoWeights: { rear: 1, rear_three_quarter: 0.92, side: 0.25 },
       },
     },
-    hardNegatives: ["model_x_refresh", "model_y_refresh", "model_s_refresh"],
+    hardNegatives: ["model_x_refresh", "model_y_juniper", "model_s_refresh"],
     generationLocks: ["frontHeadlights", "frontFascia", "bodySurfacing", "glasshouse", "wheels"],
   },
   {
@@ -340,7 +340,7 @@ const TESLA_CUE_LIBRARY: CueLibraryEntry[] = [
         photoWeights: { dashboard: 1, interior: 0.9 },
       },
     },
-    hardNegatives: ["model_y_refresh", "model_y_pre_refresh", "model_s_refresh"],
+    hardNegatives: ["model_y_juniper", "model_y_pre_refresh", "model_s_refresh"],
     generationLocks: ["frontHeadlights", "frontFascia", "glasshouse", "bodySurfacing", "dashboard", "wheels"],
   },
 ];
@@ -457,7 +457,7 @@ function getGenerationSynergyBonus(
   let positive = 0;
   let negative = 0;
 
-  if (entry.modelFamily === "model_y" && entry.generationCode === "model_y_refresh") {
+  if (entry.modelFamily === "model_y" && entry.generationCode === "model_y_juniper") {
     const sharpHeadlights = hasCueMatch(observedFacts, "frontHeadlightShape:slim_sharp");
     const frontLightBar = hasCueMatch(observedFacts, "frontLightBarPresent:true");
     const lowerMainLamps = hasCueMatch(observedFacts, "lowerMainLampsPresent:true");
@@ -474,63 +474,63 @@ function getGenerationSynergyBonus(
 
     if (frontLightBar && lowerMainLamps) {
       positive += 0.78;
-      evidence.push("model_y_refresh_lightbar_lower_lamps_combo");
+      evidence.push("model_y_juniper_lightbar_lower_lamps_combo");
     }
     if (frontLightBar && splitLampArchitecture) {
       positive += 0.62;
-      evidence.push("model_y_refresh_split_lamp_architecture");
+      evidence.push("model_y_juniper_split_lamp_architecture");
     }
     if (sharpHeadlights && refreshFascia) {
       positive += 0.72;
-      evidence.push("model_y_refresh_juniper_front_combo");
+      evidence.push("model_y_juniper_front_combo");
     }
     if (sharpHeadlights && modelYGlasshouse) {
       positive += 0.34;
-      evidence.push("model_y_refresh_suv_proportions");
+      evidence.push("model_y_juniper_suv_proportions");
     }
     if (refreshFascia && modelYGlasshouse) {
       positive += 0.28;
-      evidence.push("model_y_refresh_clean_front_suv_combo");
+      evidence.push("model_y_juniper_clean_front_suv_combo");
     }
     if (rearScreen && refreshDoorPanels) {
       positive += 0.68;
-      evidence.push("model_y_refresh_rear_cabin_combo");
+      evidence.push("model_y_juniper_rear_cabin_combo");
     }
     if (sharpHeadlights && rearScreen) {
       positive += 0.45;
-      evidence.push("model_y_refresh_cross_exterior_interior_combo");
+      evidence.push("model_y_juniper_cross_exterior_interior_combo");
     }
     if (sharpHeadlights) {
       positive += 0.24;
-      evidence.push("model_y_refresh_sharp_headlights");
+      evidence.push("model_y_juniper_sharp_headlights");
     }
     if (frontLightBar) {
       positive += 0.28;
-      evidence.push("model_y_refresh_front_lightbar");
+      evidence.push("model_y_juniper_front_lightbar");
     }
     if (lowerMainLamps) {
       positive += 0.24;
-      evidence.push("model_y_refresh_lower_main_lamps");
+      evidence.push("model_y_juniper_lower_main_lamps");
     }
     if (splitLampArchitecture) {
       positive += 0.26;
-      evidence.push("model_y_refresh_split_architecture");
+      evidence.push("model_y_juniper_split_architecture");
     }
     if (refreshFascia) {
       positive += 0.24;
-      evidence.push("model_y_refresh_fascia");
+      evidence.push("model_y_juniper_fascia");
     }
     if (modelYGlasshouse) {
       positive += 0.18;
-      evidence.push("model_y_refresh_model_y_glasshouse");
+      evidence.push("model_y_juniper_model_y_glasshouse");
     }
     if (rearScreen) {
       positive += 0.24;
-      evidence.push("model_y_refresh_rear_screen");
+      evidence.push("model_y_juniper_rear_screen");
     }
     if (refreshDoorPanels) {
       positive += 0.18;
-      evidence.push("model_y_refresh_door_panels");
+      evidence.push("model_y_juniper_door_panels");
     }
     if (rearVentsOnly) {
       negative += 0.4;
@@ -871,7 +871,7 @@ function getVisuallyResolvedExactYear(
   observedFacts: ObservedFacts | null | undefined,
   yearHint: number | null
 ) {
-  if (entry.modelFamily === "model_y" && entry.generationCode === "model_y_refresh" && isModelYJuniperFrontExact2026(observedFacts)) {
+  if (entry.modelFamily === "model_y" && entry.generationCode === "model_y_juniper" && isModelYJuniperFrontExact2026(observedFacts)) {
     return 2026;
   }
   return yearHint && yearHint >= entry.yearRange[0] && yearHint <= entry.yearRange[1] ? yearHint : null;
@@ -881,7 +881,7 @@ function canEntryResolveExactYear(
   entry: CueLibraryEntry,
   observedFacts: ObservedFacts | null | undefined
 ) {
-  if (entry.modelFamily === "model_y" && entry.generationCode === "model_y_refresh" && isModelYJuniperFrontExact2026(observedFacts)) {
+  if (entry.modelFamily === "model_y" && entry.generationCode === "model_y_juniper" && isModelYJuniperFrontExact2026(observedFacts)) {
     return true;
   }
   return canVisuallyResolveExactYear(entry);
@@ -950,7 +950,7 @@ function buildCandidateFromEntry(
   negativeEvidence.push(...hardNegative.evidence);
 
   const resolvedExactYear = getVisuallyResolvedExactYear(entry, observedFacts, yearHint);
-  if (resolvedExactYear === 2026 && entry.modelFamily === "model_y" && entry.generationCode === "model_y_refresh") {
+  if (resolvedExactYear === 2026 && entry.modelFamily === "model_y" && entry.generationCode === "model_y_juniper") {
     positiveScore += 0.34;
     positiveEvidence.push("model_y_juniper_exact_2026_front_signature");
   }

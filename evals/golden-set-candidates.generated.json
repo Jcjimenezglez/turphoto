@@ -79,7 +79,7 @@
             "frontLampArchitecture:split_lower_main_lamps"
           ],
           "suggestedTrim": "model_y_premium",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "exact_year",
           "trimCandidates": [],
           "trimConfidence": 0,
@@ -1095,8 +1095,8 @@
             "doorPanelGeneration:refresh",
             "doorPanelGeneration:refresh",
             "modelHint:model_y",
-            "model_y_refresh_rear_cabin_combo",
-            "model_y_refresh_rear_screen"
+            "model_y_juniper_rear_cabin_combo",
+            "model_y_juniper_rear_screen"
           ],
           "brand": "tesla",
           "exactYear": 2025,
@@ -1105,7 +1105,7 @@
             2026
           ],
           "modelFamily": "model_y",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "user_confirmed",
           "trimCandidates": [],
           "identityConfidence": 0.99,
@@ -4431,7 +4431,7 @@
         "resolvedIdentity": {
           "why": [
             "manual_identity_confirmation",
-            "manual_generation:model_y_refresh",
+            "manual_generation:model_y_juniper",
             "manual_year:2026"
           ],
           "brand": "Tesla",
@@ -4447,7 +4447,7 @@
             "manual_trim_confirmation"
           ],
           "suggestedTrim": "model_y_premium",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "user_confirmed",
           "trimCandidates": [
             "model_y_premium"
@@ -4579,7 +4579,7 @@
         "resolvedIdentity": {
           "why": [
             "manual_identity_confirmation",
-            "manual_generation:model_y_refresh",
+            "manual_generation:model_y_juniper",
             "manual_year:2026"
           ],
           "brand": "Tesla",
@@ -4595,7 +4595,7 @@
             "manual_trim_confirmation"
           ],
           "suggestedTrim": "model_y_premium",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "user_confirmed",
           "trimCandidates": [
             "model_y_premium"
@@ -4749,7 +4749,7 @@
         "resolvedIdentity": {
           "why": [
             "manual_identity_confirmation",
-            "manual_generation:model_y_refresh",
+            "manual_generation:model_y_juniper",
             "manual_year:2026"
           ],
           "brand": "tesla",
@@ -4759,7 +4759,7 @@
             2026
           ],
           "modelFamily": "model_y",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "user_confirmed",
           "trimCandidates": [],
           "identityConfidence": 1,
@@ -6203,8 +6203,8 @@
             "frontFasciaContour:refresh_smooth_minimal",
             "frontFasciaContour:refresh_smooth_minimal",
             "modelHint:model_y",
-            "model_y_refresh_front_combo",
-            "model_y_refresh_sharp_headlights"
+            "model_y_juniper_front_combo",
+            "model_y_juniper_sharp_headlights"
           ],
           "brand": "tesla",
           "exactYear": null,
@@ -6213,7 +6213,7 @@
             2026
           ],
           "modelFamily": "model_y",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "year_range",
           "trimCandidates": [],
           "identityConfidence": 0.99,
@@ -8179,7 +8179,7 @@
         "resolvedIdentity": {
           "why": [
             "manual_identity_confirmation",
-            "manual_generation:model_y_refresh",
+            "manual_generation:model_y_juniper",
             "manual_year:2026"
           ],
           "brand": "Tesla",
@@ -8195,7 +8195,7 @@
             "manual_trim_confirmation"
           ],
           "suggestedTrim": "model_y_premium",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "user_confirmed",
           "trimCandidates": [
             "model_y_premium"
@@ -8359,7 +8359,7 @@
         "resolvedIdentity": {
           "why": [
             "manual_identity_confirmation",
-            "manual_generation:model_y_refresh",
+            "manual_generation:model_y_juniper",
             "manual_year:2026"
           ],
           "brand": "Tesla",
@@ -8375,7 +8375,7 @@
             "manual_trim_confirmation"
           ],
           "suggestedTrim": "model_y_premium",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "user_confirmed",
           "trimCandidates": [
             "model_y_premium"
@@ -8542,7 +8542,7 @@
         "resolvedIdentity": {
           "why": [
             "manual_identity_confirmation",
-            "manual_generation:model_y_refresh",
+            "manual_generation:model_y_juniper",
             "manual_year:2026"
           ],
           "brand": "Tesla",
@@ -8558,7 +8558,7 @@
             "manual_trim_confirmation"
           ],
           "suggestedTrim": "model_y_premium",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "user_confirmed",
           "trimCandidates": [
             "model_y_premium"
@@ -8734,7 +8734,7 @@
         "resolvedIdentity": {
           "why": [
             "manual_identity_confirmation",
-            "manual_generation:model_y_refresh",
+            "manual_generation:model_y_juniper",
             "manual_year:2026"
           ],
           "brand": "Tesla",
@@ -8750,7 +8750,7 @@
             "manual_trim_confirmation"
           ],
           "suggestedTrim": "model_y_premium",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "user_confirmed",
           "trimCandidates": [
             "model_y_premium"
@@ -8918,7 +8918,7 @@
         "resolvedIdentity": {
           "why": [
             "manual_identity_confirmation",
-            "manual_generation:model_y_refresh",
+            "manual_generation:model_y_juniper",
             "manual_year:2026"
           ],
           "brand": "tesla",
@@ -8928,7 +8928,7 @@
             2026
           ],
           "modelFamily": "model_y",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "user_confirmed",
           "trimCandidates": [],
           "identityConfidence": 1,
@@ -11255,7 +11255,7 @@
         "resolvedIdentity": {
           "why": [
             "manual_identity_confirmation",
-            "manual_generation:model_y_refresh",
+            "manual_generation:model_y_juniper",
             "manual_year:2026"
           ],
           "brand": "Tesla",
@@ -11271,7 +11271,7 @@
             "manual_trim_confirmation"
           ],
           "suggestedTrim": "model_y_premium",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "user_confirmed",
           "trimCandidates": [
             "model_y_premium"
@@ -11434,7 +11434,7 @@
         "resolvedIdentity": {
           "why": [
             "manual_identity_confirmation",
-            "manual_generation:model_y_refresh",
+            "manual_generation:model_y_juniper",
             "manual_year:2026"
           ],
           "brand": "Tesla",
@@ -11444,7 +11444,7 @@
             2026
           ],
           "modelFamily": "model_y",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "user_confirmed",
           "trimCandidates": [],
           "identityConfidence": 1,
@@ -11579,7 +11579,7 @@
         "resolvedIdentity": {
           "why": [
             "manual_identity_confirmation",
-            "manual_generation:model_y_refresh",
+            "manual_generation:model_y_juniper",
             "manual_year:2026"
           ],
           "brand": "Tesla",
@@ -11589,7 +11589,7 @@
             2026
           ],
           "modelFamily": "model_y",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "user_confirmed",
           "trimCandidates": [],
           "identityConfidence": 1,
@@ -15605,7 +15605,7 @@
             "frontLampArchitecture:split_lower_main_lamps"
           ],
           "suggestedTrim": "model_y_premium",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "exact_year",
           "trimCandidates": [],
           "trimConfidence": 0,
@@ -15909,7 +15909,7 @@
         "resolvedIdentity": {
           "why": [
             "manual_identity_confirmation",
-            "manual_generation:model_y_refresh",
+            "manual_generation:model_y_juniper",
             "manual_year:2026"
           ],
           "brand": "Tesla",
@@ -15925,7 +15925,7 @@
             "manual_trim_confirmation"
           ],
           "suggestedTrim": "model_y_premium",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "user_confirmed",
           "trimCandidates": [
             "model_y_premium"
@@ -16065,7 +16065,7 @@
         "resolvedIdentity": {
           "why": [
             "manual_identity_confirmation",
-            "manual_generation:model_y_refresh",
+            "manual_generation:model_y_juniper",
             "manual_year:2026"
           ],
           "brand": "Tesla",
@@ -16081,7 +16081,7 @@
             "manual_trim_confirmation"
           ],
           "suggestedTrim": "model_y_premium",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "user_confirmed",
           "trimCandidates": [
             "model_y_premium"
@@ -16223,7 +16223,7 @@
         "resolvedIdentity": {
           "why": [
             "manual_identity_confirmation",
-            "manual_generation:model_y_refresh",
+            "manual_generation:model_y_juniper",
             "manual_year:2026"
           ],
           "brand": "tesla",
@@ -16233,7 +16233,7 @@
             2026
           ],
           "modelFamily": "model_y",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "user_confirmed",
           "trimCandidates": [],
           "identityConfidence": 1,
@@ -17127,7 +17127,7 @@
         "resolvedIdentity": {
           "why": [
             "manual_identity_confirmation",
-            "manual_generation:model_y_refresh",
+            "manual_generation:model_y_juniper",
             "manual_year:2026"
           ],
           "brand": "tesla",
@@ -17137,7 +17137,7 @@
             2026
           ],
           "modelFamily": "model_y",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "user_confirmed",
           "trimCandidates": [],
           "identityConfidence": 1,
@@ -18796,7 +18796,7 @@
             "frontLampArchitecture:split_lower_main_lamps"
           ],
           "suggestedTrim": "model_y_premium",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "exact_year",
           "trimCandidates": [],
           "trimConfidence": 0,
@@ -19002,7 +19002,7 @@
             "frontLampArchitecture:split_lower_main_lamps"
           ],
           "suggestedTrim": "model_y_premium",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "exact_year",
           "trimCandidates": [],
           "trimConfidence": 0,
@@ -20307,7 +20307,7 @@
             "frontLampArchitecture:split_lower_main_lamps"
           ],
           "suggestedTrim": "model_y_premium",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "exact_year",
           "trimCandidates": [
             "model_y_premium"
@@ -20514,7 +20514,7 @@
             "frontLampArchitecture:split_lower_main_lamps"
           ],
           "suggestedTrim": "model_y_premium",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "exact_year",
           "trimCandidates": [
             "model_y_premium"
@@ -20723,7 +20723,7 @@
             "frontLampArchitecture:split_lower_main_lamps"
           ],
           "suggestedTrim": "model_y_premium",
-          "generationCode": "model_y_refresh",
+          "generationCode": "model_y_juniper",
           "resolutionMode": "exact_year",
           "trimCandidates": [
             "model_y_premium"

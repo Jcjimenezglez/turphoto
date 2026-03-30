@@ -87,7 +87,7 @@ const TESLA_TRIM_REFERENCE_LIBRARY: readonly TeslaTrimReferenceEntry[] = [
   {
     trimId: "model_y_base",
     modelFamily: "model_y",
-    generationCode: "model_y_refresh",
+    generationCode: "model_y_juniper",
     displayLabel: "Model Y Base",
     shortTrimLabel: "Base",
     comparisonLabel: "Model Y Base",
@@ -115,7 +115,7 @@ const TESLA_TRIM_REFERENCE_LIBRARY: readonly TeslaTrimReferenceEntry[] = [
   {
     trimId: "model_y_premium",
     modelFamily: "model_y",
-    generationCode: "model_y_refresh",
+    generationCode: "model_y_juniper",
     displayLabel: "Model Y Premium",
     shortTrimLabel: "Premium",
     comparisonLabel: "Model Y Premium",
@@ -145,7 +145,7 @@ const TESLA_TRIM_REFERENCE_LIBRARY: readonly TeslaTrimReferenceEntry[] = [
   {
     trimId: "model_y_performance",
     modelFamily: "model_y",
-    generationCode: "model_y_refresh",
+    generationCode: "model_y_juniper",
     displayLabel: "Model Y Performance",
     shortTrimLabel: "Performance",
     comparisonLabel: "Model Y Performance",

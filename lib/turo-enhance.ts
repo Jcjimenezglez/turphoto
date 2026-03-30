@@ -352,7 +352,7 @@ function buildVehicleFingerprintInstruction(analysis?: PhotoAnalysis | null) {
   const frontLampArchitecture = getObservedFactValue(analysis, "exterior", "frontLampArchitecture");
   const panelStateInstruction = buildPanelStateFingerprint(analysis);
 
-  if (analysis.resolvedIdentity?.generationCode === "model_y_refresh") {
+  if (analysis.resolvedIdentity?.generationCode === "model_y_juniper") {
     if (frontLightBarPresent === true) lines.push("Keep the continuous upper front light bar.");
     if (lowerMainLampsPresent === true) lines.push("Keep the lower main lamps in the fascia.");
     if (legacyUpperLampPodsPresent === false) lines.push("Do not add legacy upper headlamp pods.");
@@ -659,7 +659,7 @@ function buildExpertPartLockInstruction(analysis?: PhotoAnalysis | null) {
     locks.push("Highland lock: do not invent steering-column stalks. Keep the refreshed Model 3 control layout exactly as uploaded.");
   }
 
-  if (resolved?.generationCode === "model_y_refresh") {
+  if (resolved?.generationCode === "model_y_juniper") {
     locks.push(
       "Model Y Juniper lock: keep the refreshed Model Y front-end identity exactly as uploaded. Preserve the continuous front light bar impression, the slim upper light signature, the split headlight layout with the main lamps lower in the fascia, and the smoother minimal front bumper language."
     );
