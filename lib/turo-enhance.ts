@@ -660,9 +660,15 @@ function buildExpertPartLockInstruction(analysis?: PhotoAnalysis | null) {
   }
 
   if (resolved?.generationCode === "model_y_juniper") {
-    locks.push(
-      "Model Y Juniper lock: keep the refreshed Model Y front-end identity exactly as uploaded. Preserve the continuous front light bar impression, the slim upper light signature, the split headlight layout with the main lamps lower in the fascia, and the smoother minimal front bumper language."
-    );
+    if (lockedTrimId === "model_y_base") {
+      locks.push(
+        "Model Y Juniper Base RWD lock: keep the refreshed Model Y Base front-end identity exactly as uploaded. Preserve the slim upper light treatment, the split headlight layout with the main lamps lower in the fascia, and the smoother minimal front bumper language, but do not force a premium-style continuous upper light bar if the upload reads more segmented or less continuously illuminated."
+      );
+    } else {
+      locks.push(
+        "Model Y Juniper lock: keep the refreshed Model Y front-end identity exactly as uploaded. Preserve the continuous front light bar impression, the slim upper light signature, the split headlight layout with the main lamps lower in the fascia, and the smoother minimal front bumper language."
+      );
+    }
     locks.push(
       "Preserve the exact Juniper front fascia geometry from the upload: hood leading-edge shape, hood-to-bumper shutline, center nose volume, bumper crown, outer corner volume, and lower intake slot width/height. Do not make the nose rounder, puffier, more bulbous, or more generic than the source."
     );
@@ -672,6 +678,11 @@ function buildExpertPartLockInstruction(analysis?: PhotoAnalysis | null) {
     locks.push(
       "Do not morph this refreshed Model Y into a Model 3 Highland-style sedan nose. Keep Model Y SUV proportions, crossover glasshouse, and refreshed Model Y front-end geometry."
     );
+    if (lockedTrimId === "model_y_base") {
+      locks.push(
+        "Base RWD trim lock: keep the Base front signature and trim language. Do not upgrade the uploaded Base RWD into Premium-style front lighting behavior, Premium wheel language, or a more aggressive Performance-like bumper."
+      );
+    }
   }
 
   if (resolved?.generationCode === "model_s_refresh" || resolved?.modelFamily === "model_s") {
