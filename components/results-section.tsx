@@ -792,7 +792,7 @@ function ResultPhotoView({
   const imageFetchPriority = eager ? "high" : "low";
   const originalDisplaySrc = getDisplayImageSrc(photo.url);
   const improvedComparisonSrc = getDisplayImageSrc(getImprovedComparisonUrl(photo));
-  const enhancedDisplaySrc = getDisplayImageSrc(photo.finalEnhanced ?? photo.enhanced);
+  const enhancedDisplaySrc = improvedComparisonSrc;
 
   return (
     <ResultsMediaFrame>
