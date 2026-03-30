@@ -3,6 +3,7 @@ import "server-only";
 import { fal } from "@fal-ai/client";
 import { buildEnhancePrompt, normalizeLightingPresetId } from "@/lib/turo-enhance";
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
+import { composeForegroundOverGeneratedBackground, type PixelLockCompositeArtifact } from "@/lib/foreground-compositor";
 import {
   deriveInputQualityAssessment,
   isLowInputQualityForGeneration,
@@ -11,6 +12,7 @@ import {
   getLearningFeedbackSummary,
   mergePhotoWithCanonicalAnalysis,
   normalizePhotoAnalysis,
+  normalizePhotoQa,
   normalizeSceneAnchor,
   withPaintReferenceHex,
   type PhotoAnalysis,
@@ -43,6 +45,7 @@ import {
   type ShotContractId,
 } from "@/lib/generation-routing";
 import { getFalMediaLifecycle, getFalRequestHeaders } from "@/lib/fal-lifecycle";
+import { type VehicleSegmentationArtifact, segmentVehicleForeground } from "@/lib/vehicle-segmentation";
 
 export type EnhanceModelId = "fal-ai/nano-banana-2/edit" | "fal-ai/flux-2-pro/edit";
 
@@ -138,6 +141,21 @@ export type SubmittedEnhanceRouting = {
 export type BlockingEnhanceCandidate = {
   url: string;
   promptVariantId: string;
+  providerUrl?: string;
+  pixelLock?: PixelLockArtifactRecord | null;
+};
+
+export type PixelLockMode = "off" | "shadow" | "canary";
+
+export type PixelLockArtifactRecord = {
+  mode: PixelLockMode;
+  eligible: boolean;
+  enabled: boolean;
+  reason: string | null;
+  segmentation: VehicleSegmentationArtifact | null;
+  segmentationStatus: "skipped" | "ready" | "failed";
+  composite: PixelLockCompositeArtifact | null;
+  fallbackReason: string | null;
 };
 
 export function getRequestId(value: unknown) {
@@ -216,6 +234,192 @@ async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: s
   }
 }
 
+function resolvePixelLockMode(): PixelLockMode {
+  const configured = process.env.PIXEL_LOCK_MODE?.trim().toLowerCase();
+  if (configured === "off" || configured === "shadow" || configured === "canary") {
+    return configured;
+  }
+  return "canary";
+}
+
+function getPixelLockAspectReason(inputMeta?: InputPhotoMeta) {
+  if (!inputMeta?.width || !inputMeta?.height) return null;
+  const aspectRatio = inputMeta.width / Math.max(1, inputMeta.height);
+  if (!Number.isFinite(aspectRatio)) return null;
+  return Math.abs(aspectRatio - 1.5) > 0.35 ? `aspect_ratio_${aspectRatio.toFixed(2)}_not_supported` : null;
+}
+
+function getPixelLockEligibility(options: {
+  analysis: PhotoAnalysis | null;
+  inputMeta?: InputPhotoMeta;
+  allowBackgroundSwap: boolean;
+  shotContractId: ShotContractId;
+}) {
+  const mode = resolvePixelLockMode();
+  if (mode === "off") {
+    return { mode, eligible: false, reason: "pixel_lock_mode_off" } as const;
+  }
+  if (!options.allowBackgroundSwap) {
+    return { mode, eligible: false, reason: "background_swap_not_allowed" } as const;
+  }
+  if (options.analysis?.photoType !== "exterior") {
+    return { mode, eligible: false, reason: "pixel_lock_exterior_only" } as const;
+  }
+  if (options.shotContractId !== "full_exterior") {
+    return { mode, eligible: false, reason: `shot_contract_${options.shotContractId}_not_supported` } as const;
+  }
+  const aspectReason = getPixelLockAspectReason(options.inputMeta);
+  if (aspectReason) {
+    return { mode, eligible: false, reason: aspectReason } as const;
+  }
+  return { mode, eligible: true, reason: null } as const;
+}
+
+async function preparePixelLockArtifacts(options: {
+  imageUrl: string;
+  analysis: PhotoAnalysis | null;
+  inputMeta?: InputPhotoMeta;
+  allowBackgroundSwap: boolean;
+  shotContractId: ShotContractId;
+  existingPixelLock?: PixelLockArtifactRecord | null;
+}): Promise<PixelLockArtifactRecord> {
+  const eligibility = getPixelLockEligibility(options);
+  const existingSegmentation = options.existingPixelLock?.segmentation;
+  if (!eligibility.eligible) {
+    return {
+      mode: eligibility.mode,
+      eligible: false,
+      enabled: false,
+      reason: eligibility.reason,
+      segmentation: existingSegmentation ?? null,
+      segmentationStatus: existingSegmentation ? "ready" : "skipped",
+      composite: options.existingPixelLock?.composite ?? null,
+      fallbackReason: eligibility.reason,
+    };
+  }
+
+  if (existingSegmentation?.maskUrl) {
+    return {
+      mode: eligibility.mode,
+      eligible: true,
+      enabled: eligibility.mode === "canary",
+      reason: null,
+      segmentation: existingSegmentation,
+      segmentationStatus: "ready",
+      composite: options.existingPixelLock?.composite ?? null,
+      fallbackReason: options.existingPixelLock?.fallbackReason ?? null,
+    };
+  }
+  if (options.existingPixelLock?.segmentationStatus === "failed") {
+    return {
+      mode: eligibility.mode,
+      eligible: true,
+      enabled: false,
+      reason: null,
+      segmentation: null,
+      segmentationStatus: "failed",
+      composite: options.existingPixelLock.composite ?? null,
+      fallbackReason: options.existingPixelLock.fallbackReason ?? "Vehicle segmentation failed",
+    };
+  }
+
+  try {
+    const segmentation = await segmentVehicleForeground(options.imageUrl);
+    return {
+      mode: eligibility.mode,
+      eligible: true,
+      enabled: eligibility.mode === "canary",
+      reason: null,
+      segmentation,
+      segmentationStatus: "ready",
+      composite: null,
+      fallbackReason: null,
+    };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Vehicle segmentation failed";
+    return {
+      mode: eligibility.mode,
+      eligible: true,
+      enabled: false,
+      reason: null,
+      segmentation: null,
+      segmentationStatus: "failed",
+      composite: null,
+      fallbackReason: message,
+    };
+  }
+}
+
+function buildPixelLockQaArtifacts(pixelLock?: PixelLockArtifactRecord | null): Partial<PhotoQa> | null {
+  const composite = pixelLock?.composite;
+  if (!pixelLock?.enabled || !composite?.applied) return null;
+  const artifactFlags = new Set<string>();
+  const hardBlockReasons = new Set<string>();
+  const partFailures = new Set<string>();
+  const partScores: Record<string, number | null> = {
+    pixelLockForeground: composite.metrics.foregroundPreservationScore,
+  };
+  const sameVehicleScore = composite.metrics.foregroundPreservationScore;
+
+  if (composite.metrics.foregroundPreservationScore < 0.985) {
+    artifactFlags.add("pixel_lock_foreground_drift");
+    partFailures.add("pixelLockForeground");
+  }
+  if (composite.metrics.maskCoverageRatio < 0.08 || composite.metrics.maskCoverageRatio > 0.78) {
+    artifactFlags.add("foreground_cutout_error");
+    partFailures.add("pixelLockMaskCoverage");
+  }
+  if (composite.metrics.foregroundPreservationScore < 0.96) {
+    hardBlockReasons.add("foreground_pixel_lock_failed");
+  }
+
+  return {
+    sameVehicleScore,
+    sameModelScore: sameVehicleScore,
+    sameColorScore: sameVehicleScore,
+    sameCustomizationScore: sameVehicleScore,
+    artifactFlags: [...artifactFlags],
+    partFailures: [...partFailures],
+    hardBlockReasons: [...hardBlockReasons],
+    partScores,
+  };
+}
+
+function mergeQaWithPixelLock(qa: PhotoQa, pixelLock?: PixelLockArtifactRecord | null): PhotoQa {
+  const adjustments = buildPixelLockQaArtifacts(pixelLock);
+  if (!adjustments) return qa;
+  const artifactFlags = new Set([...(qa.artifactFlags ?? []), ...(adjustments.artifactFlags ?? [])]);
+  const partFailures = new Set([...(qa.partFailures ?? []), ...(adjustments.partFailures ?? [])]);
+  const hardBlockReasons = new Set([...(qa.hardBlockReasons ?? []), ...(adjustments.hardBlockReasons ?? [])]);
+  const mergedQa = normalizePhotoQa({
+    ...qa,
+    sameVehicleScore: Math.min(qa.sameVehicleScore, adjustments.sameVehicleScore ?? qa.sameVehicleScore),
+    sameModelScore: Math.min(qa.sameModelScore, adjustments.sameModelScore ?? qa.sameModelScore),
+    sameColorScore: Math.min(qa.sameColorScore, adjustments.sameColorScore ?? qa.sameColorScore),
+    sameCustomizationScore: Math.min(
+      qa.sameCustomizationScore,
+      adjustments.sameCustomizationScore ?? qa.sameCustomizationScore
+    ),
+    artifactFlags: [...artifactFlags],
+    partFailures: [...partFailures],
+    hardBlockReasons: [...hardBlockReasons],
+    partScores: {
+      ...(qa.partScores ?? {}),
+      ...(adjustments.partScores ?? {}),
+    },
+  });
+
+  if (hardBlockReasons.size > 0 && mergedQa.decision === "pass") {
+    return {
+      ...mergedQa,
+      decision: "retry",
+      reason: "Pixel-lock foreground preservation failed the mask-core safety check.",
+    };
+  }
+
+  return mergedQa;
+}
+
 export async function chargeCompletedEnhance(params: {
   userId: string;
   requestId: string;
@@ -288,6 +492,46 @@ async function resolveFalImageUrl(imageUrl: string): Promise<string> {
   return fal.storage.upload(blob, {
     lifecycle: getFalMediaLifecycle(),
   });
+}
+
+export async function finalizeGeneratedEnhanceImage(options: {
+  originalUrl: string;
+  generatedUrl: string;
+  pixelLock?: PixelLockArtifactRecord | null;
+}) {
+  const pixelLock = options.pixelLock ?? null;
+  if (!pixelLock?.enabled || !pixelLock.segmentation?.maskUrl) {
+    return {
+      finalUrl: options.generatedUrl,
+      pixelLock,
+    };
+  }
+
+  try {
+    const composite = await composeForegroundOverGeneratedBackground({
+      originalUrl: options.originalUrl,
+      generatedBackgroundUrl: options.generatedUrl,
+      maskUrl: pixelLock.segmentation.maskUrl,
+    });
+    return {
+      finalUrl: composite.finalUrl,
+      pixelLock: {
+        ...pixelLock,
+        composite,
+        fallbackReason: null,
+      } satisfies PixelLockArtifactRecord,
+    };
+  } catch (error) {
+    return {
+      finalUrl: options.generatedUrl,
+      pixelLock: {
+        ...pixelLock,
+        enabled: false,
+        composite: null,
+        fallbackReason: error instanceof Error ? error.message : "Pixel-lock composite failed",
+      } satisfies PixelLockArtifactRecord,
+    };
+  }
 }
 
 function buildLocationGuidanceInstruction(
@@ -642,6 +886,13 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       : sideProfileModelY || (lowInputQuality && mergedAnalysis?.brandFamily === "tesla")
         ? Math.max(3, routing.trimReferenceLimit)
         : routing.trimReferenceLimit;
+  const pixelLockPromise = preparePixelLockArtifacts({
+    imageUrl: params.imageUrl,
+    analysis: mergedAnalysis,
+    inputMeta: params.inputMeta,
+    allowBackgroundSwap: policy.allowBackgroundSwap && editBackground !== KEEP_SAME_BACKGROUND_ID,
+    shotContractId: routing.shotContractId,
+  });
 
   const falImageUrl = await resolveFalImageUrl(params.imageUrl);
   const paintReferenceHex =
@@ -707,6 +958,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   if (!requestId) {
     throw new Error(GENERIC_GENERATION_ERROR);
   }
+  const pixelLock = await pixelLockPromise;
 
   return {
     requestId,
@@ -716,6 +968,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       adaptiveRouting: routing,
       authorityParts: deriveAuthorityParts(mergedAnalysis),
       editFragilityScore: deriveEditFragilityScore(mergedAnalysis, { lowInputQuality }),
+      pixelLock,
     },
     inputQuality,
     previewResolution: PREVIEW_RESOLUTION,
@@ -829,6 +1082,7 @@ export async function validateEnhancedPhoto(params: {
   background?: string;
   lighting?: string;
   inputMeta?: InputPhotoMeta;
+  pixelLock?: PixelLockArtifactRecord | null;
 }): Promise<QaValidationResult> {
   const parsedAnalysis = params.analysis ? normalizePhotoAnalysis(params.analysis) : null;
   const parsedCanonicalAnalysis = params.canonicalAnalysis
@@ -842,16 +1096,25 @@ export async function validateEnhancedPhoto(params: {
   const inputQuality = deriveInputQualityAssessment(enrichedAnalysis, params.inputMeta);
   const normalizedLighting = normalizeLightingPresetId(params.lighting ?? "sunset");
   const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
-  const qa = await runPhotoQa({
-    originalUrl: params.originalUrl,
-    enhancedUrl: params.enhancedUrl,
-    analysis: enrichedAnalysis,
-    canonicalAnalysis: null,
-    background: policy.allowBackgroundSwap ? params.background ?? "miami_beach" : "none",
-    lighting: normalizedLighting,
-    sceneAnchor: params.sceneAnchor,
-    lowInputQuality,
-  });
+  const qa = mergeQaWithPixelLock(
+    await runPhotoQa({
+      originalUrl: params.originalUrl,
+      enhancedUrl: params.enhancedUrl,
+      analysis: enrichedAnalysis,
+      canonicalAnalysis: null,
+      background: policy.allowBackgroundSwap ? params.background ?? "miami_beach" : "none",
+      lighting: normalizedLighting,
+      sceneAnchor: params.sceneAnchor,
+      lowInputQuality,
+      pixelLock: params.pixelLock
+        ? {
+            enabled: params.pixelLock.enabled,
+            compositeApplied: Boolean(params.pixelLock.composite?.applied),
+          }
+        : undefined,
+    }),
+    params.pixelLock
+  );
   const outputQuality = deriveOutputQualityAssessment({
     qa,
     requestedBackground: params.background ?? "miami_beach",
@@ -946,6 +1209,7 @@ export async function generateAndRankEnhanceCandidates(params: {
   retryInstructions?: string[];
   model: AdaptiveEnhanceModelId;
   candidateCount: number;
+  pixelLock?: PixelLockArtifactRecord | null;
 }): Promise<Array<BlockingEnhanceCandidate & { validation: QaValidationResult }>> {
   const parsedAnalysis = params.analysis ? normalizePhotoAnalysis(params.analysis) : null;
   const parsedCanonicalAnalysis = params.canonicalAnalysis
@@ -967,6 +1231,14 @@ export async function generateAndRankEnhanceCandidates(params: {
     allowBackgroundSwap: getTeslaEditPolicy(enrichedAnalysis).allowBackgroundSwap,
     baseModel: params.model,
     hardModel: params.model,
+  });
+  const preparedPixelLock = await preparePixelLockArtifacts({
+    imageUrl: params.imageUrl,
+    analysis: enrichedAnalysis,
+    inputMeta: params.inputMeta,
+    allowBackgroundSwap: getTeslaEditPolicy(enrichedAnalysis).allowBackgroundSwap && editBackground !== KEEP_SAME_BACKGROUND_ID,
+    shotContractId: routing.shotContractId,
+    existingPixelLock: params.pixelLock ?? null,
   });
   const sessionIdentityReferenceUrls = getSessionIdentityReferenceUrls(
     params.sceneAnchor,
@@ -1024,25 +1296,33 @@ export async function generateAndRankEnhanceCandidates(params: {
 
   const candidates = await Promise.all(
     promptVariants.map(async (variant) => {
-      const url = await runBlockingEnhanceCandidate({
+      const providerUrl = await runBlockingEnhanceCandidate({
         imageUrl: params.imageUrl,
         prompt: variant.prompt,
         model: params.model,
         referenceImageUrls: [...sessionIdentityReferenceUrls, ...teslaTrimReferenceUrls],
       });
+      const finalized = await finalizeGeneratedEnhanceImage({
+        originalUrl: params.imageUrl,
+        generatedUrl: providerUrl,
+        pixelLock: preparedPixelLock,
+      });
       const validation = await validateEnhancedPhoto({
         originalUrl: params.imageUrl,
-        enhancedUrl: url,
+        enhancedUrl: finalized.finalUrl,
         analysis: enrichedAnalysis,
         canonicalAnalysis: null,
         sceneAnchor: params.sceneAnchor,
         background: editBackground,
         lighting: editLighting,
         inputMeta: params.inputMeta,
+        pixelLock: finalized.pixelLock,
       });
       return {
-        url,
+        url: finalized.finalUrl,
+        providerUrl,
         promptVariantId: variant.id,
+        pixelLock: finalized.pixelLock,
         validation,
       };
     })

@@ -2,9 +2,11 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
+  finalizeGeneratedEnhanceImage,
   generateAndRankEnhanceCandidates,
   getEnhanceJobStatus,
   getGenericEnhanceError,
+  type PixelLockArtifactRecord,
   submitEnhanceJob,
   validateEnhancedPhoto,
   type SubmittedEnhanceRouting,
@@ -141,6 +143,7 @@ function isMissingListSummaryColumn(error: { message?: string; details?: string 
 
 type JobRuntimePolicy = {
   adaptiveRouting?: SubmittedEnhanceRouting;
+  pixelLock?: PixelLockArtifactRecord | null;
   retryMode?: boolean;
   retryClass?: RetryDriftClass | null;
   retryInstructions?: string[];
@@ -156,6 +159,10 @@ function getJobRuntimePolicy(value: unknown): JobRuntimePolicy {
     : [];
   return {
     adaptiveRouting,
+    pixelLock:
+      value.pixelLock && isPlainObject(value.pixelLock)
+        ? (value.pixelLock as unknown as PixelLockArtifactRecord)
+        : null,
     retryMode: value.retryMode === true,
     retryClass: typeof value.retryClass === "string" ? (value.retryClass as RetryDriftClass) : null,
     retryInstructions,
@@ -627,8 +634,8 @@ async function advanceJob(job: PhotoJobRow) {
     });
 
     if (status.status === "COMPLETED") {
-      const enhancedUrl = status.url;
-      if (!enhancedUrl) {
+      const providerUrl = status.url;
+      if (!providerUrl) {
         logPhotoJobEvent("advance_completed_without_image", {
           jobId: job.id,
           photoSetId: job.photo_set_id,
@@ -645,15 +652,21 @@ async function advanceJob(job: PhotoJobRow) {
         });
         return;
       }
+      const primaryPrepared = await finalizeGeneratedEnhanceImage({
+        originalUrl: job.original_url,
+        generatedUrl: providerUrl,
+        pixelLock: runtimePolicy.pixelLock ?? null,
+      });
       const primaryValidation = await validateEnhancedPhoto({
         originalUrl: job.original_url,
-        enhancedUrl,
+        enhancedUrl: primaryPrepared.finalUrl,
         analysis: job.analysis,
         canonicalAnalysis: job.canonical_analysis,
         sceneAnchor: job.scene_anchor,
         background: job.background ?? undefined,
         lighting: job.lighting ?? undefined,
         inputMeta: job.input_meta ?? undefined,
+        pixelLock: primaryPrepared.pixelLock,
       });
       const routedCandidateCount = runtimePolicy.adaptiveRouting?.candidateCount ?? 1;
       const extraCandidates =
@@ -668,6 +681,7 @@ async function advanceJob(job: PhotoJobRow) {
               inputMeta: job.input_meta ?? undefined,
               retryMode: runtimePolicy.retryMode ?? false,
               retryInstructions: runtimePolicy.retryInstructions ?? [],
+              pixelLock: runtimePolicy.pixelLock ?? null,
               model:
                 (runtimePolicy.adaptiveRouting?.model as AdaptiveEnhanceModelId | undefined) ??
                 "fal-ai/nano-banana-2/edit",
@@ -676,14 +690,17 @@ async function advanceJob(job: PhotoJobRow) {
           : [];
       const rankedCandidates = [
         {
-          url: enhancedUrl,
+          url: primaryPrepared.finalUrl,
+          providerUrl,
           promptVariantId: "queued_primary",
+          pixelLock: primaryPrepared.pixelLock,
           validation: primaryValidation,
         },
         ...extraCandidates,
       ].sort((a, b) => b.validation.ranking.total - a.validation.ranking.total);
       const bestCandidate = rankedCandidates[0];
       const bestValidation = bestCandidate.validation;
+      const bestPixelLock = bestCandidate.pixelLock ?? primaryPrepared.pixelLock ?? runtimePolicy.pixelLock ?? null;
       await updatePhotoJob(job.id, {
         provider_status: "COMPLETED",
         status: "done",
@@ -699,13 +716,16 @@ async function advanceJob(job: PhotoJobRow) {
             rankScore: candidate.validation.ranking.total,
             subscores: candidate.validation.ranking.subscores,
             betterThanInput: candidate.validation.betterThanInput,
+            pixelLockApplied: Boolean(candidate.pixelLock?.composite?.applied),
           })),
+          pixelLock: bestPixelLock?.composite ?? null,
         },
         better_than_input: bestValidation.betterThanInput,
         error: null,
         completed_at: now,
         updated_at: now,
         policy: mergeJobPolicy(job.policy, {
+          pixelLock: bestPixelLock,
           retryMode: false,
           retryClass: bestValidation.retryClass,
           retryInstructions: bestValidation.retryInstructions,
