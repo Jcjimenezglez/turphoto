@@ -1015,6 +1015,21 @@ function getUserFacingGenerationError(error: unknown, fallback?: string) {
   return `${fallback ?? GENERIC_GENERATION_ERROR}${requestIdSuffix}`;
 }
 
+function shouldSuppressJobRefreshError(error: unknown) {
+  const typed = error as ToolApiError | undefined;
+  const message = error instanceof Error ? error.message.toLowerCase() : "";
+  const source = typed?.source?.toLowerCase() ?? "";
+  const code = typed?.code?.toLowerCase() ?? "";
+
+  return (
+    source === "supabase" ||
+    code === "tool_access_timeout" ||
+    code === "tool_access_failed" ||
+    message.includes("workspace data") ||
+    message.includes("account data took too long")
+  );
+}
+
 function isTerminalGenerationErrorMessage(message: string) {
   const normalized = message.toLowerCase();
   return (
@@ -2066,7 +2081,7 @@ export function CarPhotoUpload({
       const payload = {
         title: title ?? `Session ${new Date().toLocaleDateString()}`,
         original_urls: items.map((photo) => photo.url),
-        enhanced_urls: items.filter((photo) => photo.enhanced).map((photo) => photo.enhanced!),
+        enhanced_urls: items.map((photo) => photo.enhanced ?? ""),
         background_preset: background,
         background_country_slug: background === KEEP_BACKGROUND_ID ? null : locationSelectionMeta.countrySlug,
         background_city_slug: background === KEEP_BACKGROUND_ID ? null : locationSelectionMeta.citySlug,
@@ -3010,12 +3025,14 @@ export function CarPhotoUpload({
       try {
         await syncServerPhotoJobs();
       } catch (error) {
-        if (!cancelled) {
+        if (!cancelled && !shouldSuppressJobRefreshError(error)) {
           const userMessage = getUserFacingGenerationError(
             error,
             "We couldn't refresh your edit progress. Try again."
           );
           setError(userMessage);
+        } else if (!cancelled) {
+          console.warn("Suppressing transient photo job refresh error", error);
         }
       }
     };
