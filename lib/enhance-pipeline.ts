@@ -401,8 +401,13 @@ function shouldUseTeslaTrimReference(options: {
 }) {
   const resolved = options.analysis?.resolvedIdentity;
   if (!options.analysis || options.analysis.brandFamily !== "tesla") return false;
-  if (!getLockedTrimId(resolved)) return false;
-  if (getLockedTrimConfidence(resolved) < 0.84) return false;
+  const lockedTrimId = getLockedTrimId(resolved);
+  if (!lockedTrimId) return false;
+  const lockedTrimConfidence = getLockedTrimConfidence(resolved);
+  const isJuniperModelYExterior =
+    isModelYJuniperLockedTrim(lockedTrimId) && options.analysis.photoType === "exterior";
+  if (lockedTrimConfidence < (isJuniperModelYExterior ? 0.74 : 0.84)) return false;
+  if (isJuniperModelYExterior) return true;
   if (options.fragileVehicleMode) return true;
   if (options.retryMode) return true;
   if (options.lowInputQuality) return true;

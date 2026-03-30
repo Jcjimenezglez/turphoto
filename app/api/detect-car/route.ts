@@ -10,9 +10,11 @@ import {
 import { scoreTeslaIdentityFromObservedFacts } from "@/lib/tesla-cue-library";
 import { getTeslaTrimEntriesForGeneration } from "@/lib/tesla-model-reference-library";
 import {
+  bufferToJpegDataUrl,
+  fetchImageBuffer,
   getTeslaTrimReferenceDataUrls,
-  imageUrlToJpegDataUrl,
   sampleVehicleBodyColorHex,
+  sampleVehicleBodyColorHexFromBuffer,
 } from "@/lib/vision-utils";
 import {
   deriveAuthorityParts,
@@ -32,6 +34,28 @@ const HARD_VISION_MODEL =
   process.env.ANALYSIS_VISION_MODEL_HARD?.trim() || "google/gemini-3-flash-preview";
 const TESLA_TRIM_LOCK_CONFIDENCE = 0.74;
 const TESLA_TRIM_SUGGESTION_CONFIDENCE = 0.55;
+
+type AnalyzeImageMetrics = {
+  routeProfile: "fast" | "hard";
+  likelyTesla: boolean;
+  usedEscalatedVisionPass: boolean;
+  usedTeslaTrimRefinement: boolean;
+  referenceImagesLoaded: number;
+  timingsMs: {
+    imageFetch: number;
+    imageEncode: number;
+    baseVision: number;
+    hardVision: number;
+    paintSampling: number;
+    trimRefinement: number;
+    total: number;
+  };
+};
+
+type AnalyzeImageResult = {
+  analysis: PhotoAnalysis;
+  metrics: AnalyzeImageMetrics;
+};
 
 function normalizeString(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
@@ -65,6 +89,70 @@ function shouldForceTeslaConfirmation(
   );
 
   return top.score >= 0.68 && (scoreDelta >= 0.06 || hasStrongCueEvidence);
+}
+
+function elapsedSince(startedAt: number) {
+  return Date.now() - startedAt;
+}
+
+function getMaxVisibility(values: Array<number | null | undefined>) {
+  return Math.max(0, ...values.map((value) => value ?? 0));
+}
+
+function shouldRunEscalatedVisionPass(
+  analysis: PhotoAnalysis,
+  routingDecision: ReturnType<typeof getAnalysisRoutingDecision>
+) {
+  if (routingDecision.profile !== "hard") return false;
+  if (analysis.brandFamily === "tesla") {
+    return (
+      analysis.identityConfidence < 0.84 ||
+      analysis.cropState !== "full_vehicle" ||
+      analysis.viewAngle === "front" ||
+      analysis.viewAngle === "front_three_quarter"
+    );
+  }
+  return (
+    analysis.identityConfidence < 0.58 ||
+    analysis.model === "unknown" ||
+    analysis.viewAngle === "unknown" ||
+    analysis.shotType === "unknown" ||
+    analysis.cropState === "partial_cutoff" ||
+    analysis.cropState === "occluded"
+  );
+}
+
+function shouldUseExpandedTeslaTrimReferences(analysis: PhotoAnalysis) {
+  return (
+    analysis.resolvedIdentity?.generationCode === "model_y_refresh" ||
+    analysis.identityConfidence < 0.72 ||
+    analysis.cropState === "partial_cutoff" ||
+    analysis.cropState === "occluded"
+  );
+}
+
+function shouldRefineTeslaTrimWithOfficialReferences(analysis: PhotoAnalysis) {
+  if (analysis.brandFamily !== "tesla" || analysis.photoType !== "exterior") return false;
+  if (!analysis.resolvedIdentity?.modelFamily || !analysis.resolvedIdentity?.generationCode) return false;
+
+  const visibility = analysis.observedFacts?.vehicleAreaVisibility;
+  const frontVisibility = visibility?.front ?? 0;
+  const sideVisibility = getMaxVisibility([visibility?.driverSide, visibility?.passengerSide]);
+  const wheelVisibility = getMaxVisibility([visibility?.wheelFront, visibility?.wheelRear]);
+  const hasUsefulTrimEvidence = frontVisibility >= 0.42 || wheelVisibility >= 0.42 || sideVisibility >= 0.55;
+  if (!hasUsefulTrimEvidence) return false;
+
+  const trimConfidence = Math.max(
+    analysis.resolvedIdentity.lockedTrimConfidence ?? 0,
+    analysis.resolvedIdentity.suggestedTrimConfidence ?? 0,
+    analysis.resolvedIdentity.trimConfidence ?? 0
+  );
+
+  if (analysis.resolvedIdentity.generationCode === "model_y_refresh") {
+    return trimConfidence < 0.94 || analysis.cropState !== "full_vehicle";
+  }
+
+  return trimConfidence < 0.86 || analysis.cropState === "partial_cutoff" || analysis.cropState === "occluded";
 }
 
 async function runRawAnalysisVision(options: {
@@ -223,6 +311,7 @@ async function refineTeslaTrimWithOfficialReferences(options: {
     return {
       resolvedIdentity: options.resolvedIdentity ?? null,
       identityHypotheses: options.identityHypotheses,
+      referenceImageCount: 0,
     };
   }
 
@@ -234,6 +323,7 @@ async function refineTeslaTrimWithOfficialReferences(options: {
     return {
       resolvedIdentity: options.resolvedIdentity ?? null,
       identityHypotheses: options.identityHypotheses,
+      referenceImageCount: 0,
     };
   }
 
@@ -242,7 +332,7 @@ async function refineTeslaTrimWithOfficialReferences(options: {
       trimId: entry.trimId,
       displayLabel: entry.displayLabel,
       refs: await getTeslaTrimReferenceDataUrls(entry.trimId, {
-        limit: 2,
+        limit: shouldUseExpandedTeslaTrimReferences(options.analysis) ? 2 : 1,
         viewAngle: options.analysis.viewAngle,
       }),
     }))
@@ -252,8 +342,11 @@ async function refineTeslaTrimWithOfficialReferences(options: {
     return {
       resolvedIdentity: options.resolvedIdentity ?? null,
       identityHypotheses: options.identityHypotheses,
+      referenceImageCount: 0,
     };
   }
+
+  const referenceImageCount = usable.reduce((count, entry) => count + entry.refs.length, 0);
 
   const referenceList = usable.flatMap((entry, trimIndex) =>
     entry.refs.map((_, refIndex) => {
@@ -281,6 +374,7 @@ async function refineTeslaTrimWithOfficialReferences(options: {
     return {
       resolvedIdentity: options.resolvedIdentity ?? null,
       identityHypotheses: options.identityHypotheses,
+      referenceImageCount,
     };
   }
 
@@ -288,29 +382,36 @@ async function refineTeslaTrimWithOfficialReferences(options: {
     return {
       resolvedIdentity: options.resolvedIdentity ?? null,
       identityHypotheses: options.identityHypotheses,
+      referenceImageCount,
     };
   }
 
   if (confidence < TESLA_TRIM_LOCK_CONFIDENCE) {
-    return applyTrimRefinement({
+    return {
+      ...applyTrimRefinement({
+        resolvedIdentity: options.resolvedIdentity,
+        identityHypotheses: options.identityHypotheses,
+        trimId: bestTrim,
+        trimConfidence: confidence,
+        why: Array.isArray(parsed.why) ? parsed.why.slice(0, 4) : ["official_trim_reference_match_soft"],
+        trimSource: "tesla_official_reference_soft",
+        updateResolvedIdentity: false,
+      }),
+      referenceImageCount,
+    };
+  }
+
+  return {
+    ...applyTrimRefinement({
       resolvedIdentity: options.resolvedIdentity,
       identityHypotheses: options.identityHypotheses,
       trimId: bestTrim,
       trimConfidence: confidence,
-      why: Array.isArray(parsed.why) ? parsed.why.slice(0, 4) : ["official_trim_reference_match_soft"],
-      trimSource: "tesla_official_reference_soft",
-      updateResolvedIdentity: false,
-    });
-  }
-
-  return applyTrimRefinement({
-    resolvedIdentity: options.resolvedIdentity,
-    identityHypotheses: options.identityHypotheses,
-    trimId: bestTrim,
-    trimConfidence: confidence,
-    why: Array.isArray(parsed.why) ? parsed.why.slice(0, 4) : ["official_trim_reference_match"],
-    trimSource: "tesla_official_reference_lock",
-  });
+      why: Array.isArray(parsed.why) ? parsed.why.slice(0, 4) : ["official_trim_reference_match"],
+      trimSource: "tesla_official_reference_lock",
+    }),
+    referenceImageCount,
+  };
 }
 
 function withAdaptiveAnalysisMetadata(
@@ -345,19 +446,27 @@ function chooseHigherConfidenceAnalysis(primary: PhotoAnalysis, escalated: Photo
   return escalatedScore >= primaryScore ? escalated : primary;
 }
 
-async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
+async function analyzeImage(imageUrl: string): Promise<AnalyzeImageResult> {
+  const startedAt = Date.now();
   configureFalServer();
-  const imageDataUrl = await imageUrlToJpegDataUrl(imageUrl);
+  const imageFetchStartedAt = Date.now();
+  const imageBuffer = await fetchImageBuffer(imageUrl);
+  const imageFetchMs = elapsedSince(imageFetchStartedAt);
+  const imageEncodeStartedAt = Date.now();
+  const imageDataUrl = await bufferToJpegDataUrl(imageBuffer);
+  const imageEncodeMs = elapsedSince(imageEncodeStartedAt);
   const prompt =
     'Analyze this uploaded vehicle photo and return JSON only. Separate visible facts from scene/editability, and include a lightweight suggestion block for confirmation UX. Do not return identityHypotheses or resolvedIdentity. Use this top-level shape: {"make":string|null,"model":string|null,"yearGuess":number|null,"color":string|null,"materialProfile":string|null,"wheelSpec":string|null,"accessorySummary":string|null,"vehiclePose":string|null,"cameraProfile":string|null,"customFeatures":[...],"identitySuggestions":{"makeSuggestion":string|null,"makeConfidence":0-1,"modelSuggestion":string|null,"modelConfidence":0-1,"trimSuggestion":string|null,"trimSuggestionConfidence":0-1,"yearSuggestion":number|null,"yearRangeSuggestion":[number,number]|null,"bodyStyleSuggestion":string|null,"brandEvidence":[string],"trimEvidence":[string],"topAlternatives":[string]},"observedFacts":{"vehicleAreaVisibility":{"front":0-1,"rear":0-1,"driverSide":0-1,"passengerSide":0-1,"dashboard":0-1,"rearCabin":0-1,"wheelFront":0-1,"wheelRear":0-1},"exterior":{"frontHeadlightShape":{"value":string|boolean|null,"confidence":0-1},"frontLightBarPresent":{"value":string|boolean|null,"confidence":0-1},"lowerMainLampsPresent":{"value":string|boolean|null,"confidence":0-1},"legacyUpperLampPodsPresent":{"value":string|boolean|null,"confidence":0-1},"frontLampArchitecture":{"value":string|boolean|null,"confidence":0-1},"frontTeslaBadgePresent":{"value":string|boolean|null,"confidence":0-1},"frontTeslaBadgeAbsent":{"value":string|boolean|null,"confidence":0-1},"driverFrontDoorOpen":{"value":string|boolean|null,"confidence":0-1},"passengerFrontDoorOpen":{"value":string|boolean|null,"confidence":0-1},"driverRearDoorOpen":{"value":string|boolean|null,"confidence":0-1},"passengerRearDoorOpen":{"value":string|boolean|null,"confidence":0-1},"hoodOpen":{"value":string|boolean|null,"confidence":0-1},"frunkOpen":{"value":string|boolean|null,"confidence":0-1},"trunkOpen":{"value":string|boolean|null,"confidence":0-1},"liftgateOpen":{"value":string|boolean|null,"confidence":0-1},"taillightSignature":{"value":string|boolean|null,"confidence":0-1},"frontFasciaContour":{"value":string|boolean|null,"confidence":0-1},"bodySurfacingProfile":{"value":string|boolean|null,"confidence":0-1},"glasshouseShape":{"value":string|boolean|null,"confidence":0-1},"mirrorCapColor":{"value":string|boolean|null,"confidence":0-1},"mirrorCapFinish":{"value":string|boolean|null,"confidence":0-1},"windowTrimFinish":{"value":string|boolean|null,"confidence":0-1},"badgeAndEmblemLayout":{"value":string|boolean|null,"confidence":0-1},"frontBrandLogoPresent":{"value":boolean|null,"confidence":0-1},"frontBrandLogoAbsent":{"value":boolean|null,"confidence":0-1},"frontBrandLogoColor":{"value":string|null,"confidence":0-1}},"wheelAndTire":{"wheelDesign":{"value":string|boolean|null,"confidence":0-1},"wheelCoverType":{"value":string|boolean|null,"confidence":0-1},"wheelFinish":{"value":string|boolean|null,"confidence":0-1},"tireBrandVisible":{"value":string|boolean|null,"confidence":0-1},"tireModelVisible":{"value":string|boolean|null,"confidence":0-1},"tireSizeVisible":{"value":string|boolean|null,"confidence":0-1}},"interior":{"dashboardLayout":{"value":string|boolean|null,"confidence":0-1},"doorPanelGeneration":{"value":string|boolean|null,"confidence":0-1},"rearScreenPresent":{"value":string|boolean|null,"confidence":0-1},"rearVentsOnly":{"value":string|boolean|null,"confidence":0-1},"seatPattern":{"value":string|boolean|null,"confidence":0-1},"consoleGeneration":{"value":string|boolean|null,"confidence":0-1}}},"sceneAndEditability":{"photoType":"exterior|interior|dashboard|trunk|seats|unknown","viewAngle":"front|front_three_quarter|side|rear|rear_three_quarter|interior|unknown","shotType":"front_3_4|rear_3_4|front|rear|passenger_side|driver_side|view_from_front_door|front_seats|back_seats_from_front_side|dashboard_mid_backseat|dashboard_closeup|trunk|unknown","facingDirection":"left|right|straight|unknown","editabilityScore":0-1,"motionState":"parked|moving|rolling_shot|unknown","cropState":"full_vehicle|tight_crop|partial_cutoff|occluded|unknown","surfaceState":"dry|wet|rain_spots|dusty|road_spray|unknown","reflectionProfile":string|null,"issues":[string],"riskFlags":[string]}}. For vehiclePose and cameraProfile, describe the composition very concretely so downstream generation can preserve it: centered vs off-center, close-up vs medium vs wide, oblique vs straight-on, dashboard-cluster crop, steering-wheel obstruction, wheel detail, headlight detail, badge close-up, trunk opening straight-on, low-angle wheel shot, partial front-corner crop, symmetric interior, driver-biased interior, passenger-biased interior, etc. For exterior shots, vehiclePose MUST explicitly state the orientation in the frame for any view angle: front 3/4 (e.g. "front three-quarter, nose toward right edge"), rear 3/4 (e.g. "rear three-quarter, tail toward left edge"), side (e.g. "driver side profile, nose toward right"), rear (e.g. "rear straight-on"), etc. If the upload is intentionally strange, tight, detail-led, or composition-specific, say that explicitly instead of normalizing it into a generic hero shot. For identitySuggestions, be helpful: provide the best editable suggestions even when confidence is only medium. If a visible badge, emblem, logo, grille mark, trunk wordmark, or steering-wheel logo clearly indicates a brand, makeSuggestion should reflect it and brandEvidence should mention that visible branding. Keep observedFacts strict and factual, but allow identitySuggestions to be softer. If the exact year is not visually provable, leave yearGuess null, but still provide yearSuggestion or yearRangeSuggestion when a reasonable best guess exists. Keep modelSuggestion to the base model/family only, and trimSuggestion separate. Never infer a cue from a part that is not actually visible. facingDirection means the direction the front nose points within the image frame: left means the nose points toward the left edge of the image, right means it points toward the right edge of the image, and straight means a centered head-on or rear-on alignment. Do not use facingDirection to describe which side of the car is more visible; it is only about the nose direction within the frame. If the photo is exterior-only, keep interior cues unknown or null with low confidence. If the photo is interior-only or dashboard-only, keep exterior front-end cues unknown or null with low confidence. If visibility for a region is below 0.45, prefer unknown rather than a forced guess. For Tesla, use a strict cue taxonomy. Prefer frontHeadlightShape values like slim_sharp, wide_soft, narrow_tapered, broad_rounded, cybertruck_light_bar. frontLightBarPresent, lowerMainLampsPresent, and legacyUpperLampPodsPresent must be explicit booleans only when the front is clearly visible. frontLampArchitecture should prefer split_lower_main_lamps, legacy_upper_headlamp_pods, cybertruck_full_width_bar, or unknown. frontTeslaBadgePresent and frontTeslaBadgeAbsent must be explicit booleans only when the front center nose/fascia area is clearly visible enough to judge whether a Tesla badge/emblem is physically present. If the front badge area is hidden by glare, crop, blur, or reflections, return null or unknown with low confidence instead of guessing. For ALL vehicles when the front is visible: frontBrandLogoPresent must be true when any brand logo, emblem, or badge (Hyundai H, Ford oval, BMW roundel, etc.) is visibly present on the hood or front fascia; frontBrandLogoAbsent must be true when the front is intentionally debadged with no visible logo/emblem; frontBrandLogoColor must describe the visible logo finish when present (e.g. silver, chrome, black, body_color, matte_black). driverFrontDoorOpen, passengerFrontDoorOpen, driverRearDoorOpen, and passengerRearDoorOpen must be explicit booleans only when that specific door seam and opening state are clearly visible; otherwise return null or unknown with low confidence. hoodOpen, frunkOpen, trunkOpen, and liftgateOpen must be explicit booleans only when that specific panel seam and opening state are clearly visible; otherwise return null or unknown with low confidence. Prefer taillightSignature values like model_s_wide_wraparound, cybertruck_full_width, model_y_hatch_signature, model_3_sedan_signature, or unknown. Prefer frontFasciaContour values like refresh_smooth_minimal, pre_refresh_sculpted, highland_clean, pre_highland, model_s_refresh_clean, model_x_refresh_clean, cybertruck_planar. Prefer bodySurfacingProfile values like model_3_compact_sedan, model_y_compact_crossover, model_s_long_low, model_x_large_glass_forward, angular_exoskeleton, or soft_curved_clean when the family-specific cue is not certain. Prefer glasshouseShape values like model_y_like, model_3_sedan_like, model_s_liftback_like, model_x_tall_windshield, cybertruck_triangular. dashboardLayout should prefer highland, pre_highland, model_s_refresh, model_x_refresh, cybertruck, or unknown. consoleGeneration should prefer highland, pre_highland, model_s_refresh, model_x_refresh, cybertruck, or unknown. doorPanelGeneration should prefer refresh, pre_refresh, highland, pre_highland, model_s_refresh, model_x_refresh, cybertruck, or unknown. wheelCoverType may use cybertruck_aero_disc when clearly visible. rearScreenPresent and rearVentsOnly should be explicit booleans only when the rear cabin is clearly visible. Only set rearScreenPresent=true when you can genuinely see a dedicated rear passenger display mounted on the back of the front center console between the two front seats, typically above the lower vents. Only set rearVentsOnly=true when that same rear-console area is clearly visible as vents-only with no screen. Model Y refresh / Juniper usually has a continuous full-width front light bar impression, slimmer sharper upper light signature, split headlight architecture with the main lamps lower in the fascia, smoother minimal front bumper/fascia, and Model Y SUV proportions rather than Model 3 sedan proportions. If those front cues are clearly visible together, treat it as 2026 only, not 2025, 2024, or 2023. Model Y pre-refresh usually has larger integrated upper headlamp pods instead of a Juniper split-lamp layout. When the front is visible, explicitly distinguish Juniper from legacy Model Y using frontLightBarPresent, lowerMainLampsPresent, legacyUpperLampPodsPresent, and frontLampArchitecture rather than only broad headlight adjectives. Model 3 Highland usually has slimmer headlights, cleaner Highland front fascia language, Highland dashboard/console cues, and compact sedan proportions rather than Model S flagship liftback proportions. Model S should remain a full-size liftback sedan with longer lower proportions than Model 3, a Model S glasshouse, smoother mature surfacing, and broader flagship stance. Do not assume Plaid aero unless it is truly visible. Model X should remain a larger SUV/MPV-like Tesla with a taller windshield, more glass-forward cabin, Falcon Wing-door architecture cues when visible, and Model X greenhouse rather than Model Y compact crossover proportions. Cybertruck should remain sharply angular with planar stainless-style body surfacing, wedge silhouette, full-width light bars, geometric wheel openings, and a single-arm wiper when visible, not a generic rounded pickup. When visible, use wheelSpec, accessorySummary, and customFeatures to capture trim-sensitive Tesla clues conservatively, such as Plaid, Performance, Cyberbeast, Dual Motor, or trim-specific exterior hardware. Never invent a trim name unless a badge, wheel package, drive-type cue, or other visible evidence supports it. Color must be the base visible body color or wrap color only, ignoring reflections and warm sunset cast. customFeatures must stay concise and preserve badges, emblems, trim, accessories, rear-screen housing cues, Falcon Wing / single-arm-wiper cues when visible, and body-finish cues.';
   const systemPrompt =
     "You are an automotive image analyst. Reply with valid JSON only. Treat this as forensic visual analysis. Return visible facts, scene/editability, and a lightweight identity suggestion block. Do not solve the full identity candidate stack in this step; downstream code will do that. If a part is not visible, set its value to unknown or null with low confidence. Do not transfer confidence from one visible area to a hidden area. The suggestion block is for UX help: when the brand badge, emblem, logo, grille mark, or wordmark is visible, prefer that brand strongly and mention the evidence. Keep modelSuggestion and trimSuggestion separate. When uncertain, still provide best-effort suggestions plus alternatives rather than returning empty fields everywhere. facingDirection is a strict left-right frame-direction field: left means the vehicle's front nose points toward the left edge of the image, right means it points toward the right edge, and straight means centered head-on or rear-on. Never treat facingDirection as a synonym for driver side, passenger side, or three-quarter visibility. When the front or rear is visible, you MUST set facingDirection to left, right, or straight; use unknown only when the front/rear is not visible. For Tesla, distinguish generations using only visible evidence. Model Y refresh / Juniper must heavily respect the continuous front light bar impression, slim upper light signature, lower main lamps in the fascia, smoother minimal front bumper language, rear screen presence, refresh door-panel cues, and Model Y SUV proportions. If the front clearly shows the continuous Juniper light bar plus lower fascia lamps and does not show legacy separated upper lamp pods, resolve it as 2026 rather than 2025/2024/2023. Model Y pre-refresh must heavily respect larger integrated upper headlamp pods, older fascia language, vents-only rear cabin, and pre-refresh door panels. When the front is visible, explicitly judge frontLightBarPresent, lowerMainLampsPresent, legacyUpperLampPodsPresent, frontLampArchitecture, frontTeslaBadgePresent, and frontTeslaBadgeAbsent. Only mark frontTeslaBadgePresent or frontTeslaBadgeAbsent when the front center badge area is truly readable enough to judge. For every vehicle (Tesla and non-Tesla), when the front hood/fascia is visible, set frontBrandLogoPresent true if any brand logo/emblem is visible, frontBrandLogoAbsent true if the front is debadged, and frontBrandLogoColor (silver, chrome, black, etc.) when a logo is present. When a side is visible, explicitly judge whether each visible door is open or closed; do not infer door state for hidden sides. When a front or rear opening is visible, explicitly judge whether the hood, frunk, trunk, or liftgate is open or closed; do not infer panel state for hidden seams. Rear-screen presence means a real rear passenger display on the back of the front center console between the front seats, not the front touchscreen seen from behind. Do not confuse Model Y refresh / Juniper with Model 3 Highland just because both can have slimmer lighting; if the body and glasshouse are SUV-like, keep the facts SUV-like. Model 3 Highland must heavily respect slim headlights plus Highland dashboard or console cues and compact sedan proportions. Model S facts should preserve full-size liftback proportions, broader flagship stance, and a Model S glasshouse rather than a smaller Model 3 silhouette. Model X facts should preserve the taller greenhouse, windshield, larger SUV body mass, and Falcon Wing-door architecture when visible, not collapse into a Model Y. Cybertruck facts should preserve wedge-like angular planes, planar/stainless body character, full-width light bars, and not describe a rounded truck or generic pickup. Capture trim-sensitive Tesla clues conservatively in wheelSpec, accessorySummary, and customFeatures when they are genuinely visible, including Plaid, Performance, Cyberbeast, Dual Motor, or trim-specific hardware. Never guess a trim from brand familiarity alone. Keep text concise so JSON is not truncated.";
+  const baseVisionStartedAt = Date.now();
   const result = await runRawAnalysisVision({
     imageDataUrl,
     prompt,
     systemPrompt,
     model: VISION_MODEL,
   });
+  const baseVisionMs = elapsedSince(baseVisionStartedAt);
 
   const output = (result.data as { output?: string })?.output ?? "{}";
   const parsed = extractJson(output);
@@ -365,9 +474,12 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
     parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
   let normalized = normalizePhotoAnalysis(parsed);
   const routingDecision = getAnalysisRoutingDecision(normalized);
+  let hardVisionMs = 0;
+  const usedEscalatedVisionPass = shouldRunEscalatedVisionPass(normalized, routingDecision);
 
-  if (routingDecision.profile === "hard") {
+  if (usedEscalatedVisionPass) {
     try {
+      const hardVisionStartedAt = Date.now();
       const escalatedResult = await runRawAnalysisVision({
         imageDataUrl,
         prompt,
@@ -375,6 +487,7 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
           `${systemPrompt} Re-check ambiguous fields carefully. Prefer stricter identity separation, crop/framing fidelity, and trim-sensitive cues when the image is partially occluded or visually fragile.`,
         model: HARD_VISION_MODEL,
       });
+      hardVisionMs = elapsedSince(hardVisionStartedAt);
       const escalatedOutput = (escalatedResult.data as { output?: string })?.output ?? "{}";
       const escalatedParsed = extractJson(escalatedOutput);
       const escalatedNormalized = normalizePhotoAnalysis(escalatedParsed);
@@ -405,11 +518,42 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
     fallbackResolvedIdentity?.brand === "tesla" ||
     scored.resolvedIdentity?.brand === "tesla" ||
     scored.candidates[0]?.brand === "tesla";
-  const paintReferenceHex = likelyTesla ? await sampleVehicleBodyColorHex(imageUrl) : null;
+  let paintSamplingMs = 0;
+  const paintReferenceHex =
+    likelyTesla && normalized.photoType === "exterior"
+      ? await (async () => {
+          const paintSamplingStartedAt = Date.now();
+          const hex = await sampleVehicleBodyColorHexFromBuffer(imageBuffer);
+          paintSamplingMs = elapsedSince(paintSamplingStartedAt);
+          return hex;
+        })()
+      : null;
+
+  const buildMetrics = (options: {
+    analysis: PhotoAnalysis;
+    usedTeslaTrimRefinement: boolean;
+    referenceImagesLoaded?: number;
+    trimRefinementMs?: number;
+  }): AnalyzeImageMetrics => ({
+    routeProfile: routingDecision.profile,
+    likelyTesla,
+    usedEscalatedVisionPass,
+    usedTeslaTrimRefinement: options.usedTeslaTrimRefinement,
+    referenceImagesLoaded: options.referenceImagesLoaded ?? 0,
+    timingsMs: {
+      imageFetch: imageFetchMs,
+      imageEncode: imageEncodeMs,
+      baseVision: baseVisionMs,
+      hardVision: hardVisionMs,
+      paintSampling: paintSamplingMs,
+      trimRefinement: options.trimRefinementMs ?? 0,
+      total: elapsedSince(startedAt),
+    },
+  });
 
   if (normalized.brandFamily !== "tesla") {
     if (!shouldForceTeslaConfirmation(normalized, scored)) {
-      return finalize(normalizePhotoAnalysis({
+      const analysis = finalize(normalizePhotoAnalysis({
         ...parsedRecord,
         ...normalized,
         identityHypotheses: fallbackResolvedIdentity
@@ -437,14 +581,21 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
           : [],
         resolvedIdentity: fallbackResolvedIdentity,
       }));
+      return {
+        analysis,
+        metrics: buildMetrics({ analysis, usedTeslaTrimRefinement: false }),
+      };
     }
 
     const forcedTesla = scored.candidates[0] ?? null;
     if (!forcedTesla) {
-      return normalized;
+      return {
+        analysis: normalized,
+        metrics: buildMetrics({ analysis: normalized, usedTeslaTrimRefinement: false }),
+      };
     }
 
-    return finalize(normalizePhotoAnalysis({
+    const analysis = finalize(normalizePhotoAnalysis({
       ...parsedRecord,
       ...normalized,
       make: "Tesla",
@@ -477,6 +628,10 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
       },
       riskFlags: Array.from(new Set([...(normalized.riskFlags ?? []), "possible_tesla_cross_brand_conflict"])),
     }));
+    return {
+      analysis,
+      metrics: buildMetrics({ analysis, usedTeslaTrimRefinement: false }),
+    };
   }
 
   const baseTeslaAnalysis = normalizePhotoAnalysis({
@@ -516,23 +671,49 @@ async function analyzeImage(imageUrl: string): Promise<PhotoAnalysis> {
   });
 
   if (baseTeslaAnalysis.brandFamily !== "tesla") {
-    return finalize(baseTeslaAnalysis);
+    const analysis = finalize(baseTeslaAnalysis);
+    return {
+      analysis,
+      metrics: buildMetrics({ analysis, usedTeslaTrimRefinement: false }),
+    };
+  }
+
+  if (!shouldRefineTeslaTrimWithOfficialReferences(baseTeslaAnalysis)) {
+    const analysis = finalize(baseTeslaAnalysis);
+    return {
+      analysis,
+      metrics: buildMetrics({ analysis, usedTeslaTrimRefinement: false }),
+    };
   }
 
   try {
+    const trimRefinementStartedAt = Date.now();
     const refined = await refineTeslaTrimWithOfficialReferences({
       imageDataUrl,
       analysis: baseTeslaAnalysis,
       resolvedIdentity: baseTeslaAnalysis.resolvedIdentity,
       identityHypotheses: baseTeslaAnalysis.identityHypotheses,
     });
-    return finalize(normalizePhotoAnalysis({
+    const analysis = finalize(normalizePhotoAnalysis({
       ...baseTeslaAnalysis,
       identityHypotheses: refined.identityHypotheses,
       resolvedIdentity: refined.resolvedIdentity,
     }));
+    return {
+      analysis,
+      metrics: buildMetrics({
+        analysis,
+        usedTeslaTrimRefinement: true,
+        referenceImagesLoaded: refined.referenceImageCount,
+        trimRefinementMs: elapsedSince(trimRefinementStartedAt),
+      }),
+    };
   } catch {
-    return finalize(baseTeslaAnalysis);
+    const analysis = finalize(baseTeslaAnalysis);
+    return {
+      analysis,
+      metrics: buildMetrics({ analysis, usedTeslaTrimRefinement: false }),
+    };
   }
 }
 
@@ -586,6 +767,7 @@ function buildHintResolvedIdentity(analysis: PhotoAnalysis): ResolvedIdentity | 
 
 export async function POST(req: Request) {
   const requestId = createToolRequestId("api_detect_car");
+  const requestStartedAt = Date.now();
   try {
     const access = await requireToolApiAccess();
     if (access instanceof NextResponse) return access;
@@ -615,12 +797,12 @@ export async function POST(req: Request) {
       );
     }
 
-    const analyses = await Promise.all(
-      urls.map(async (url) => {
+    const analysisResults = await Promise.all(
+      urls.map(async (url, index) => {
         try {
           return await analyzeImage(url);
         } catch {
-          return normalizePhotoAnalysis({
+          const analysis = normalizePhotoAnalysis({
             make: null,
             model: "unknown",
             photoType: "unknown",
@@ -635,14 +817,44 @@ export async function POST(req: Request) {
             riskFlags: ["analysis_failed"],
             customFeatures: [],
           });
+          return {
+            analysis,
+            metrics: {
+              routeProfile: "fast",
+              likelyTesla: false,
+              usedEscalatedVisionPass: false,
+              usedTeslaTrimRefinement: false,
+              referenceImagesLoaded: 0,
+              timingsMs: {
+                imageFetch: 0,
+                imageEncode: 0,
+                baseVision: 0,
+                hardVision: 0,
+                paintSampling: 0,
+                trimRefinement: 0,
+                total: 0,
+              },
+            },
+          } satisfies AnalyzeImageResult;
         }
       })
     );
+    const analyses = analysisResults.map((result) => result.analysis);
 
     logToolEvent("api/detect-car", "request_succeeded", {
       requestId,
       userId: access.userId,
       imageCount: urls.length,
+      durationMs: elapsedSince(requestStartedAt),
+      analysisMetrics: analysisResults.map((result, index) => ({
+        index,
+        routeProfile: result.metrics.routeProfile,
+        likelyTesla: result.metrics.likelyTesla,
+        usedEscalatedVisionPass: result.metrics.usedEscalatedVisionPass,
+        usedTeslaTrimRefinement: result.metrics.usedTeslaTrimRefinement,
+        referenceImagesLoaded: result.metrics.referenceImagesLoaded,
+        timingsMs: result.metrics.timingsMs,
+      })),
     });
     return NextResponse.json({ analyses, requestId });
   } catch (err) {

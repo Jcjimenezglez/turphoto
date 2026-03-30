@@ -4,7 +4,7 @@ import sharp from "sharp";
 import { getTeslaTrimReferenceEntry } from "@/lib/tesla-model-reference-library";
 import { getTeslaTrimManifestImagePaths } from "@/lib/tesla-reference-manifest";
 
-async function fetchImageBuffer(imageUrl: string) {
+export async function fetchImageBuffer(imageUrl: string) {
   const res = await fetch(imageUrl, {
     headers: { "User-Agent": "Shoturo/1.0" },
     signal: AbortSignal.timeout(15000),
@@ -18,7 +18,7 @@ export async function imageUrlToJpegDataUrl(imageUrl: string): Promise<string> {
   return bufferToJpegDataUrl(buffer);
 }
 
-async function bufferToJpegDataUrl(buffer: Buffer): Promise<string> {
+export async function bufferToJpegDataUrl(buffer: Buffer): Promise<string> {
   const jpeg = await sharp(buffer)
     .rotate()
     .jpeg({ quality: 90 })
@@ -52,9 +52,8 @@ function toHex(value: number) {
   return Math.max(0, Math.min(255, Math.round(value))).toString(16).padStart(2, "0");
 }
 
-export async function sampleVehicleBodyColorHex(imageUrl: string): Promise<string | null> {
+export async function sampleVehicleBodyColorHexFromBuffer(buffer: Buffer): Promise<string | null> {
   try {
-    const buffer = await fetchImageBuffer(imageUrl);
     const image = sharp(buffer).rotate();
     const metadata = await image.metadata();
     const width = Math.max(32, Math.min(metadata.width ?? 96, 96));
@@ -111,6 +110,15 @@ export async function sampleVehicleBodyColorHex(imageUrl: string): Promise<strin
     const green = best.g / best.weight;
     const blue = best.b / best.weight;
     return `#${toHex(red)}${toHex(green)}${toHex(blue)}`.toUpperCase();
+  } catch {
+    return null;
+  }
+}
+
+export async function sampleVehicleBodyColorHex(imageUrl: string): Promise<string | null> {
+  try {
+    const buffer = await fetchImageBuffer(imageUrl);
+    return await sampleVehicleBodyColorHexFromBuffer(buffer);
   } catch {
     return null;
   }
