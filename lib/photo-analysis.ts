@@ -1073,6 +1073,7 @@ export function buildUserConfirmedResolvedIdentity(options: {
 
   const isTesla = make?.toLowerCase() === "tesla" && model !== "unknown";
   const manualTeslaGeneration = isTesla ? inferTeslaGenerationFromYear(model, yearGuess) : null;
+  const shouldReuseFallbackTrim = !isTesla || Boolean(manualTrim);
   const generationCode =
     manualTeslaGeneration?.generationCode ??
     (isTesla ? fallback?.generationCode ?? null : fallback?.generationCode ?? model ?? null);
@@ -1086,14 +1087,18 @@ export function buildUserConfirmedResolvedIdentity(options: {
     generationCode,
     exactYear: yearGuess,
     yearRange,
-    suggestedTrim: manualTrim ?? fallback?.suggestedTrim ?? fallback?.lockedTrim ?? null,
-    suggestedTrimConfidence: manualTrim ? 1 : fallback?.suggestedTrimConfidence ?? fallback?.lockedTrimConfidence ?? 0,
-    lockedTrim: manualTrim ?? fallback?.lockedTrim ?? null,
-    lockedTrimConfidence: manualTrim ? 1 : fallback?.lockedTrimConfidence ?? 0,
-    trimSource: manualTrim ? "manual_confirmation" : fallback?.trimSource ?? null,
-    trimEvidence: manualTrim ? ["manual_trim_confirmation"] : fallback?.trimEvidence ?? [],
-    trimCandidates: manualTrim ? [manualTrim] : fallback?.trimCandidates ?? [],
-    trimConfidence: manualTrim ? 1 : fallback?.trimConfidence ?? 0,
+    suggestedTrim: manualTrim ?? (shouldReuseFallbackTrim ? fallback?.suggestedTrim ?? fallback?.lockedTrim ?? null : null),
+    suggestedTrimConfidence: manualTrim ? 1 : shouldReuseFallbackTrim ? fallback?.suggestedTrimConfidence ?? fallback?.lockedTrimConfidence ?? 0 : 0,
+    lockedTrim: manualTrim ?? (shouldReuseFallbackTrim ? fallback?.lockedTrim ?? null : null),
+    lockedTrimConfidence: manualTrim ? 1 : shouldReuseFallbackTrim ? fallback?.lockedTrimConfidence ?? 0 : 0,
+    trimSource: manualTrim ? "manual_confirmation" : shouldReuseFallbackTrim ? fallback?.trimSource ?? null : null,
+    trimEvidence: manualTrim
+      ? ["manual_trim_confirmation"]
+      : shouldReuseFallbackTrim
+        ? fallback?.trimEvidence ?? []
+        : ["manual_trim_unresolved"],
+    trimCandidates: manualTrim ? [manualTrim] : shouldReuseFallbackTrim ? fallback?.trimCandidates ?? [] : [],
+    trimConfidence: manualTrim ? 1 : shouldReuseFallbackTrim ? fallback?.trimConfidence ?? 0 : 0,
     identityConfidence: 1,
     exactYearConfidence: yearGuess ? 1 : 0,
     needsUserConfirmation: false,
@@ -1172,11 +1177,16 @@ export function applyUserConfirmedIdentityToAnalysis(
     yearGuess,
     fallbackResolvedIdentity: analysis.resolvedIdentity,
   });
+  const previousTrimId = getLockedTrimId(analysis.resolvedIdentity);
+  const nextTrimId = getLockedTrimId(resolvedIdentity);
+  const trimChanged = previousTrimId !== nextTrimId;
   const identityChanged =
     normalizeText(analysis.make)?.toLowerCase() !== make?.toLowerCase() ||
     normalizeTeslaModel(analysis.model) !== model ||
     analysis.resolvedIdentity?.generationCode !== resolvedIdentity.generationCode ||
-    analysis.resolvedIdentity?.exactYear !== resolvedIdentity.exactYear;
+    analysis.resolvedIdentity?.exactYear !== resolvedIdentity.exactYear ||
+    analysis.resolvedIdentity?.resolutionMode !== "user_confirmed" ||
+    trimChanged;
   const observedFacts = identityChanged
     ? stripIdentitySensitiveObservedFacts(analysis.observedFacts)
     : analysis.observedFacts;
@@ -1186,6 +1196,7 @@ export function applyUserConfirmedIdentityToAnalysis(
     make,
     model,
     modelLabel: getPreferredTeslaModelLabel({ model, resolvedIdentity }) ?? analysis.modelLabel,
+    rawIdentitySuggestions: null,
     yearGuess,
     detectedColor,
     color,
@@ -2480,14 +2491,17 @@ export function mergePhotoWithCanonicalAnalysis(
     analysis.identityHypotheses,
     canonical.identityHypotheses
   );
-  const rawIdentitySuggestions = mergeRawIdentitySuggestions(
-    analysis.rawIdentitySuggestions,
-    canonical.rawIdentitySuggestions
-  );
+  const rawIdentitySuggestions = userConfirmedIdentity
+    ? analysis.rawIdentitySuggestions
+    : mergeRawIdentitySuggestions(analysis.rawIdentitySuggestions, canonical.rawIdentitySuggestions);
 
   const merged = {
     ...analysis,
-    brandFamily: canonical.brandFamily !== "unknown" ? canonical.brandFamily : analysis.brandFamily,
+    brandFamily: userConfirmedIdentity
+      ? analysis.brandFamily
+      : canonical.brandFamily !== "unknown"
+        ? canonical.brandFamily
+        : analysis.brandFamily,
     make,
     model,
     modelLabel: getPreferredTeslaModelLabel({ model, resolvedIdentity }) ?? canonical.modelLabel ?? analysis.modelLabel,
@@ -2508,7 +2522,7 @@ export function mergePhotoWithCanonicalAnalysis(
     customFeatureConfidence: averageFeatureConfidence(customFeatures),
     carLabel,
     observedFacts: analysis.observedFacts ?? canonical.observedFacts,
-    identityHypotheses,
+    identityHypotheses: userConfirmedIdentity ? analysis.identityHypotheses : identityHypotheses,
     resolvedIdentity,
     sceneAndEditability: analysis.sceneAndEditability ?? canonical.sceneAndEditability,
     generationContract: null,

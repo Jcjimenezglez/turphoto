@@ -2713,24 +2713,24 @@ export function CarPhotoUpload({
                 })
             );
             try {
-              const detRes = await fetch("/api/detect-car", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ imageUrls: toAddFiltered.map((photo) => photo.url) }),
-              });
-              if (detRes.ok) {
-                const { analyses } = (await detRes.json()) as { analyses?: PhotoAnalysis[] };
-                if (analyses?.length) {
-                  const analysisByUrl = new Map(
-                    toAddFiltered.map((photo, index) => [photo.url, analyses[index]])
-                  );
+              await Promise.allSettled(
+                toAddFiltered.map(async (candidatePhoto) => {
+                  const detRes = await fetch("/api/detect-car", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ imageUrls: [candidatePhoto.url] }),
+                  });
+                  if (!detRes.ok) return;
+                  const { analyses } = (await detRes.json()) as { analyses?: PhotoAnalysis[] };
+                  const analysis = analyses?.[0];
+                  if (!analysis) return;
                   setPhotos((prev) =>
                     prev.map((photo) =>
-                      analysisByUrl.has(photo.url)
+                      photo.url === candidatePhoto.url
                         ? {
                             ...photo,
-                            analysis: analysisByUrl.get(photo.url),
-                            inputQuality: deriveInputQualityAssessment(analysisByUrl.get(photo.url), {
+                            analysis,
+                            inputQuality: deriveInputQualityAssessment(analysis, {
                               width: photo.width,
                               height: photo.height,
                               warnings: photo.warnings,
@@ -2742,17 +2742,16 @@ export function CarPhotoUpload({
                   if (
                     toAddFiltered.length === 1 &&
                     canonicalAnchorUrlsRef.current.size === 0 &&
-                    analyses[0] &&
-                    shouldRequireManualIdentityConfirmation(analyses[0]).shouldShow
+                    shouldRequireManualIdentityConfirmation(analysis).shouldShow
                   ) {
                     queueMicrotask(() =>
-                      openManualIdentityPrompt(toAddFiltered[0]!.url, analyses[0], {
+                      openManualIdentityPrompt(candidatePhoto.url, analysis, {
                         applyToAllPhotos: true,
                       })
                     );
                   }
-                }
-              }
+                })
+              );
             } catch {
               /* ignore */
             } finally {

@@ -32,6 +32,8 @@ const VISION_MODEL =
   process.env.ANALYSIS_VISION_MODEL?.trim() || "google/gemini-3.1-flash-lite-preview";
 const HARD_VISION_MODEL =
   process.env.ANALYSIS_VISION_MODEL_HARD?.trim() || "google/gemini-3-flash-preview";
+const ANALYSIS_VISION_MAX_TOKENS = Number(process.env.ANALYSIS_VISION_MAX_TOKENS ?? 900);
+const ANALYSIS_TRIM_REFINEMENT_MAX_TOKENS = Number(process.env.ANALYSIS_TRIM_REFINEMENT_MAX_TOKENS ?? 160);
 const TESLA_TRIM_LOCK_CONFIDENCE = 0.74;
 const TESLA_TRIM_SUGGESTION_CONFIDENCE = 0.55;
 
@@ -105,11 +107,15 @@ function shouldRunEscalatedVisionPass(
 ) {
   if (routingDecision.profile !== "hard") return false;
   if (analysis.brandFamily === "tesla") {
+    const hasGenerationConflicts = (analysis.generationContract?.conflictFlags.length ?? 0) > 0;
     return (
-      analysis.identityConfidence < 0.84 ||
-      analysis.cropState !== "full_vehicle" ||
-      analysis.viewAngle === "front" ||
-      analysis.viewAngle === "front_three_quarter"
+      analysis.identityConfidence < 0.62 ||
+      analysis.model === "unknown" ||
+      analysis.viewAngle === "unknown" ||
+      analysis.shotType === "unknown" ||
+      analysis.cropState === "partial_cutoff" ||
+      analysis.cropState === "occluded" ||
+      hasGenerationConflicts
     );
   }
   return (
@@ -124,8 +130,7 @@ function shouldRunEscalatedVisionPass(
 
 function shouldUseExpandedTeslaTrimReferences(analysis: PhotoAnalysis) {
   return (
-    analysis.resolvedIdentity?.generationCode === "model_y_juniper" ||
-    analysis.identityConfidence < 0.72 ||
+    analysis.identityConfidence < 0.58 ||
     analysis.cropState === "partial_cutoff" ||
     analysis.cropState === "occluded"
   );
@@ -134,12 +139,13 @@ function shouldUseExpandedTeslaTrimReferences(analysis: PhotoAnalysis) {
 function shouldRefineTeslaTrimWithOfficialReferences(analysis: PhotoAnalysis) {
   if (analysis.brandFamily !== "tesla" || analysis.photoType !== "exterior") return false;
   if (!analysis.resolvedIdentity?.modelFamily || !analysis.resolvedIdentity?.generationCode) return false;
+  if (analysis.resolvedIdentity.resolutionMode === "user_confirmed") return false;
 
   const visibility = analysis.observedFacts?.vehicleAreaVisibility;
   const frontVisibility = visibility?.front ?? 0;
   const sideVisibility = getMaxVisibility([visibility?.driverSide, visibility?.passengerSide]);
   const wheelVisibility = getMaxVisibility([visibility?.wheelFront, visibility?.wheelRear]);
-  const hasUsefulTrimEvidence = frontVisibility >= 0.42 || wheelVisibility >= 0.42 || sideVisibility >= 0.55;
+  const hasUsefulTrimEvidence = frontVisibility >= 0.56 || wheelVisibility >= 0.56 || sideVisibility >= 0.72;
   if (!hasUsefulTrimEvidence) return false;
 
   const trimConfidence = Math.max(
@@ -149,10 +155,10 @@ function shouldRefineTeslaTrimWithOfficialReferences(analysis: PhotoAnalysis) {
   );
 
   if (analysis.resolvedIdentity.generationCode === "model_y_juniper") {
-    return trimConfidence < 0.94 || analysis.cropState !== "full_vehicle";
+    return analysis.cropState === "full_vehicle" && frontVisibility >= 0.56 && trimConfidence < 0.78;
   }
 
-  return trimConfidence < 0.86 || analysis.cropState === "partial_cutoff" || analysis.cropState === "occluded";
+  return analysis.cropState === "full_vehicle" && (frontVisibility >= 0.56 || wheelVisibility >= 0.62) && trimConfidence < 0.72;
 }
 
 async function runRawAnalysisVision(options: {
@@ -168,7 +174,7 @@ async function runRawAnalysisVision(options: {
       system_prompt: options.systemPrompt,
       model: options.model ?? VISION_MODEL,
       temperature: 0,
-      max_tokens: 1800,
+      max_tokens: ANALYSIS_VISION_MAX_TOKENS,
     },
     headers: getFalRequestHeaders(),
   });
@@ -362,7 +368,7 @@ async function refineTeslaTrimWithOfficialReferences(options: {
         "You are a strict automotive trim-comparison assistant. Do not guess a trim from brand familiarity. Only choose a trim when the upload visually matches the official reference better than the alternatives. If the upload is ambiguous, return bestTrim null with low confidence.",
       model: VISION_MODEL,
       temperature: 0,
-      max_tokens: 220,
+      max_tokens: ANALYSIS_TRIM_REFINEMENT_MAX_TOKENS,
     },
   });
 
