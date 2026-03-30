@@ -7,6 +7,7 @@ import { fetchImageBuffer } from "@/lib/vision-utils";
 
 const DEFAULT_EDGE_EXPAND_PX = 6;
 const DEFAULT_EDGE_FEATHER_PX = 3;
+const DEFAULT_PLATE_BLUR_PX = 10;
 
 export type PixelLockCompositeMetrics = {
   outputWidth: number;
@@ -25,6 +26,14 @@ export type PixelLockCompositeArtifact = {
   edgeFeatherPx: number;
   generatedAt: string;
   metrics: PixelLockCompositeMetrics;
+};
+
+export type BackgroundGenerationPlateArtifact = {
+  plateUrl: string;
+  generatedAt: string;
+  blurPx: number;
+  maskCoverageRatio: number;
+  reservedForegroundCoverageRatio: number;
 };
 
 type RawImage = {
@@ -68,6 +77,21 @@ async function buildMaskBuffers(maskBuffer: Buffer, width: number, height: numbe
     .toBuffer();
 
   return { coreMask, maskForComposite };
+}
+
+async function uploadJpegBuffer(buffer: Buffer) {
+  const uploadBytes = new Uint8Array(
+    buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength)
+  );
+  const uploadArrayBuffer =
+    uploadBytes.buffer instanceof ArrayBuffer
+      ? uploadBytes.buffer
+      : new Uint8Array(uploadBytes).buffer;
+
+  return fal.storage.upload(
+    new Blob([uploadArrayBuffer], { type: "image/jpeg" }),
+    { lifecycle: getFalMediaLifecycle() }
+  );
 }
 
 function getMaskCoverageRatio(mask: Buffer) {
@@ -150,17 +174,7 @@ export async function composeForegroundOverGeneratedBackground(options: {
   ]);
 
   const foregroundDifferenceMean = getForegroundDifferenceMean(originalRaw, finalRaw, coreMask);
-  const uploadBytes = new Uint8Array(
-    finalJpeg.buffer.slice(finalJpeg.byteOffset, finalJpeg.byteOffset + finalJpeg.byteLength)
-  );
-  const uploadArrayBuffer =
-    uploadBytes.buffer instanceof ArrayBuffer
-      ? uploadBytes.buffer
-      : new Uint8Array(uploadBytes).buffer;
-  const finalUrl = await fal.storage.upload(
-    new Blob([uploadArrayBuffer], { type: "image/jpeg" }),
-    { lifecycle: getFalMediaLifecycle() }
-  );
+  const finalUrl = await uploadJpegBuffer(finalJpeg);
 
   return {
     applied: true,
@@ -177,5 +191,76 @@ export async function composeForegroundOverGeneratedBackground(options: {
       foregroundDifferenceMean,
       foregroundPreservationScore: Math.max(0, 1 - foregroundDifferenceMean * 2),
     },
+  };
+}
+
+export async function buildBackgroundGenerationPlate(options: {
+  originalUrl: string;
+  maskUrl: string;
+  blurPx?: number;
+  edgeExpandPx?: number;
+  edgeFeatherPx?: number;
+}): Promise<BackgroundGenerationPlateArtifact> {
+  const blurPx = Math.max(0, options.blurPx ?? DEFAULT_PLATE_BLUR_PX);
+  const edgeExpandPx = Math.max(0, options.edgeExpandPx ?? 12);
+  const edgeFeatherPx = Math.max(0, options.edgeFeatherPx ?? 10);
+  const [originalBuffer, maskBuffer] = await Promise.all([
+    fetchImageBuffer(options.originalUrl),
+    fetchImageBuffer(options.maskUrl),
+  ]);
+  const originalImage = sharp(originalBuffer).rotate();
+  const metadata = await originalImage.metadata();
+  const outputWidth = metadata.width ?? 0;
+  const outputHeight = metadata.height ?? 0;
+  if (!outputWidth || !outputHeight) {
+    throw new Error("Original image did not include image dimensions.");
+  }
+
+  const originalPrepared = await getPreparedBaseImage(originalBuffer, outputWidth, outputHeight);
+  const { coreMask, maskForComposite } = await buildMaskBuffers(
+    maskBuffer,
+    outputWidth,
+    outputHeight,
+    edgeExpandPx,
+    edgeFeatherPx
+  );
+  const reservedForegroundCoverageRatio = getMaskCoverageRatio(coreMask);
+  if (reservedForegroundCoverageRatio < 0.05 || reservedForegroundCoverageRatio > 0.85) {
+    throw new Error(
+      `Background plate mask coverage ${reservedForegroundCoverageRatio.toFixed(3)} is outside the safe range.`
+    );
+  }
+
+  const blurredScene = await originalPrepared
+    .clone()
+    .blur(blurPx)
+    .modulate({ brightness: 0.98, saturation: 0.92 })
+    .ensureAlpha()
+    .png()
+    .toBuffer();
+  const reservedForegroundFill = await sharp({
+    create: {
+      width: outputWidth,
+      height: outputHeight,
+      channels: 4,
+      background: { r: 120, g: 126, b: 134, alpha: 1 },
+    },
+  })
+    .composite([{ input: maskForComposite, blend: "dest-in" }])
+    .png()
+    .toBuffer();
+  const plateJpeg = await sharp(blurredScene)
+    .composite([{ input: reservedForegroundFill, blend: "over" }])
+    .removeAlpha()
+    .jpeg({ quality: 92 })
+    .toBuffer();
+  const plateUrl = await uploadJpegBuffer(plateJpeg);
+
+  return {
+    plateUrl,
+    generatedAt: new Date().toISOString(),
+    blurPx,
+    maskCoverageRatio: reservedForegroundCoverageRatio,
+    reservedForegroundCoverageRatio,
   };
 }

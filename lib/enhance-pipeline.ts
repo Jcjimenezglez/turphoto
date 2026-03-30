@@ -3,7 +3,12 @@ import "server-only";
 import { fal } from "@fal-ai/client";
 import { buildEnhancePrompt, normalizeLightingPresetId } from "@/lib/turo-enhance";
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
-import { composeForegroundOverGeneratedBackground, type PixelLockCompositeArtifact } from "@/lib/foreground-compositor";
+import {
+  buildBackgroundGenerationPlate,
+  composeForegroundOverGeneratedBackground,
+  type BackgroundGenerationPlateArtifact,
+  type PixelLockCompositeArtifact,
+} from "@/lib/foreground-compositor";
 import {
   deriveInputQualityAssessment,
   isLowInputQualityForGeneration,
@@ -154,6 +159,8 @@ export type PixelLockArtifactRecord = {
   reason: string | null;
   segmentation: VehicleSegmentationArtifact | null;
   segmentationStatus: "skipped" | "ready" | "failed";
+  backgroundPlate: BackgroundGenerationPlateArtifact | null;
+  backgroundPlateStatus: "skipped" | "ready" | "failed";
   composite: PixelLockCompositeArtifact | null;
   fallbackReason: string | null;
 };
@@ -293,22 +300,59 @@ async function preparePixelLockArtifacts(options: {
       reason: eligibility.reason,
       segmentation: existingSegmentation ?? null,
       segmentationStatus: existingSegmentation ? "ready" : "skipped",
+      backgroundPlate: options.existingPixelLock?.backgroundPlate ?? null,
+      backgroundPlateStatus: options.existingPixelLock?.backgroundPlate ? "ready" : "skipped",
       composite: options.existingPixelLock?.composite ?? null,
       fallbackReason: eligibility.reason,
     };
   }
 
   if (existingSegmentation?.maskUrl) {
-    return {
-      mode: eligibility.mode,
-      eligible: true,
-      enabled: eligibility.mode === "canary",
-      reason: null,
-      segmentation: existingSegmentation,
-      segmentationStatus: "ready",
-      composite: options.existingPixelLock?.composite ?? null,
-      fallbackReason: options.existingPixelLock?.fallbackReason ?? null,
-    };
+    if (options.existingPixelLock?.backgroundPlate?.plateUrl) {
+      return {
+        mode: eligibility.mode,
+        eligible: true,
+        enabled: eligibility.mode === "canary",
+        reason: null,
+        segmentation: existingSegmentation,
+        segmentationStatus: "ready",
+        backgroundPlate: options.existingPixelLock.backgroundPlate,
+        backgroundPlateStatus: "ready",
+        composite: options.existingPixelLock?.composite ?? null,
+        fallbackReason: options.existingPixelLock?.fallbackReason ?? null,
+      };
+    }
+    try {
+      const backgroundPlate = await buildBackgroundGenerationPlate({
+        originalUrl: options.imageUrl,
+        maskUrl: existingSegmentation.maskUrl,
+      });
+      return {
+        mode: eligibility.mode,
+        eligible: true,
+        enabled: eligibility.mode === "canary",
+        reason: null,
+        segmentation: existingSegmentation,
+        segmentationStatus: "ready",
+        backgroundPlate,
+        backgroundPlateStatus: "ready",
+        composite: options.existingPixelLock?.composite ?? null,
+        fallbackReason: null,
+      };
+    } catch (error) {
+      return {
+        mode: eligibility.mode,
+        eligible: true,
+        enabled: false,
+        reason: null,
+        segmentation: existingSegmentation,
+        segmentationStatus: "ready",
+        backgroundPlate: null,
+        backgroundPlateStatus: "failed",
+        composite: options.existingPixelLock?.composite ?? null,
+        fallbackReason: error instanceof Error ? error.message : "Background plate failed",
+      };
+    }
   }
   if (options.existingPixelLock?.segmentationStatus === "failed") {
     return {
@@ -318,6 +362,8 @@ async function preparePixelLockArtifacts(options: {
       reason: null,
       segmentation: null,
       segmentationStatus: "failed",
+      backgroundPlate: null,
+      backgroundPlateStatus: "failed",
       composite: options.existingPixelLock.composite ?? null,
       fallbackReason: options.existingPixelLock.fallbackReason ?? "Vehicle segmentation failed",
     };
@@ -325,6 +371,10 @@ async function preparePixelLockArtifacts(options: {
 
   try {
     const segmentation = await segmentVehicleForeground(options.imageUrl);
+    const backgroundPlate = await buildBackgroundGenerationPlate({
+      originalUrl: options.imageUrl,
+      maskUrl: segmentation.maskUrl,
+    });
     return {
       mode: eligibility.mode,
       eligible: true,
@@ -332,6 +382,8 @@ async function preparePixelLockArtifacts(options: {
       reason: null,
       segmentation,
       segmentationStatus: "ready",
+      backgroundPlate,
+      backgroundPlateStatus: "ready",
       composite: null,
       fallbackReason: null,
     };
@@ -344,6 +396,8 @@ async function preparePixelLockArtifacts(options: {
       reason: null,
       segmentation: null,
       segmentationStatus: "failed",
+      backgroundPlate: null,
+      backgroundPlateStatus: "failed",
       composite: null,
       fallbackReason: message,
     };
@@ -894,7 +948,10 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     shotContractId: routing.shotContractId,
   });
 
-  const falImageUrl = await resolveFalImageUrl(params.imageUrl);
+  const pixelLock = await pixelLockPromise;
+  const generationSourceUrl =
+    pixelLock.enabled && pixelLock.backgroundPlate?.plateUrl ? pixelLock.backgroundPlate.plateUrl : params.imageUrl;
+  const falImageUrl = await resolveFalImageUrl(generationSourceUrl);
   const paintReferenceHex =
     mergedAnalysis?.photoType === "exterior" ? await sampleVehicleBodyColorHex(params.imageUrl) : null;
   const teslaTrimReferenceUrls = shouldUseTeslaTrimReference({
@@ -923,6 +980,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       retryMode: params.retryMode ?? false,
       retryInstructions: params.retryInstructions ?? [],
       lowInputQuality,
+      pixelLockBackgroundPlate: pixelLock.enabled && Boolean(pixelLock.backgroundPlate?.plateUrl),
     }),
     routing.authorityParts.length
       ? ` Authority parts for reranking and retries: ${routing.authorityParts.join(", ")}.`
@@ -958,8 +1016,6 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   if (!requestId) {
     throw new Error(GENERIC_GENERATION_ERROR);
   }
-  const pixelLock = await pixelLockPromise;
-
   return {
     requestId,
     status: getQueueStatus(job),
@@ -1284,7 +1340,12 @@ export async function generateAndRankEnhanceCandidates(params: {
     retryMode: params.retryMode ?? false,
     retryInstructions: params.retryInstructions ?? [],
     lowInputQuality,
+    pixelLockBackgroundPlate: preparedPixelLock.enabled && Boolean(preparedPixelLock.backgroundPlate?.plateUrl),
   });
+  const generationSourceUrl =
+    preparedPixelLock.enabled && preparedPixelLock.backgroundPlate?.plateUrl
+      ? preparedPixelLock.backgroundPlate.plateUrl
+      : params.imageUrl;
 
   const promptVariants = buildCandidatePromptVariants({
     prompt,
@@ -1297,7 +1358,7 @@ export async function generateAndRankEnhanceCandidates(params: {
   const candidates = await Promise.all(
     promptVariants.map(async (variant) => {
       const providerUrl = await runBlockingEnhanceCandidate({
-        imageUrl: params.imageUrl,
+        imageUrl: generationSourceUrl,
         prompt: variant.prompt,
         model: params.model,
         referenceImageUrls: [...sessionIdentityReferenceUrls, ...teslaTrimReferenceUrls],
