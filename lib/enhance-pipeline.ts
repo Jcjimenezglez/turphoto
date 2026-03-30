@@ -12,7 +12,6 @@ import {
   mergePhotoWithCanonicalAnalysis,
   normalizePhotoAnalysis,
   normalizeSceneAnchor,
-  shouldHonorManualTeslaPaintOverride,
   withPaintReferenceHex,
   type PhotoAnalysis,
   type InputPhotoMeta,
@@ -570,16 +569,6 @@ function getPaintReferenceHint(paintReferenceHex: string | null | undefined): "l
   return luma >= 150 ? "light" : "dark";
 }
 
-function getPreferredTeslaPaintReferenceHint(
-  analysis: PhotoAnalysis | null | undefined,
-  sampledPaintReferenceHex: string | null | undefined
-) {
-  if (shouldHonorManualTeslaPaintOverride(analysis) && analysis?.teslaPaint?.referenceHex) {
-    return getPaintReferenceHint(analysis.teslaPaint.referenceHex);
-  }
-  return getPaintReferenceHint(sampledPaintReferenceHex);
-}
-
 function buildTeslaOfficialTrimReferenceGuardrailInstruction(options: {
   analysis: PhotoAnalysis | null;
   trimReferenceCount: number;
@@ -657,7 +646,6 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const falImageUrl = await resolveFalImageUrl(params.imageUrl);
   const paintReferenceHex =
     mergedAnalysis?.photoType === "exterior" ? await sampleVehicleBodyColorHex(params.imageUrl) : null;
-  const enrichedAnalysis = withPaintReferenceHex(mergedAnalysis, paintReferenceHex);
   const teslaTrimReferenceUrls = shouldUseTeslaTrimReference({
     analysis: mergedAnalysis,
     fragileVehicleMode: policy.fragileVehicleMode,
@@ -669,9 +657,10 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         viewAngle: mergedAnalysis?.viewAngle,
         preferFrontLightingAnchors: preferFrontLighting,
         preferFrontGeometryAnchors: frontVisibleModelY,
-        preferredColorHint: getPreferredTeslaPaintReferenceHint(enrichedAnalysis, paintReferenceHex),
+        preferredColorHint: getPaintReferenceHint(paintReferenceHex),
       })
     : [];
+  const enrichedAnalysis = withPaintReferenceHex(mergedAnalysis, paintReferenceHex);
   const prompt = [
     buildEnhancePrompt({
       background: editBackground,
@@ -989,7 +978,7 @@ export async function generateAndRankEnhanceCandidates(params: {
     isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorSideProfileShot(enrichedAnalysis);
   const frontVisibleModelY =
     isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorFrontVisibleShot(enrichedAnalysis);
-  const paintReferenceHint = getPreferredTeslaPaintReferenceHint(enrichedAnalysis, paintReferenceHex);
+  const paintReferenceHint = getPaintReferenceHint(paintReferenceHex);
   const teslaTrimReferenceUrls = shouldUseTeslaTrimReference({
     analysis: enrichedAnalysis,
     fragileVehicleMode: getTeslaEditPolicy(enrichedAnalysis).fragileVehicleMode,

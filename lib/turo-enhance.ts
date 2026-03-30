@@ -17,7 +17,6 @@ import {
   getLockedTrimConfidence,
   getLockedTrimId,
   getSafeCarLabel,
-  shouldHonorManualTeslaPaintOverride,
   type PhotoAnalysis,
   type SceneAnchor,
 } from "@/lib/photo-analysis";
@@ -390,7 +389,6 @@ function buildVisualPreservationInstruction(
   paintReferenceHex?: string | null
 ) {
   if (!analysis) return "";
-  const manualTeslaPaintOverride = shouldHonorManualTeslaPaintOverride(analysis);
 
   const relevantFeatures = analysis.customFeatures.filter((feature) => feature.confidence >= 0.55);
   const featureLabels = relevantFeatures.map((feature) => feature.label).slice(0, 5);
@@ -423,32 +421,21 @@ function buildVisualPreservationInstruction(
 
   if (analysis.color) {
     const colorLower = analysis.color.toLowerCase();
-    if (manualTeslaPaintOverride && analysis.teslaPaint) {
-      instruction +=
-        ` Intentional Tesla paint override for this edit: keep the exact same uploaded car, but recolor the painted exterior body panels to ${formatTeslaPaintLabel(analysis.teslaPaint)}.`;
-      instruction +=
-        " Only the painted exterior body color may change; keep the same trim, wheels, fascia geometry, badges, glass, black trim, metallic trim, lighting hardware, reflections, and all non-painted materials from the upload.";
-      instruction +=
-        " Match the requested Tesla paint cleanly and consistently across the body without recoloring the interior, tires, wheel faces, badges, trim, lamps, windows, or the background.";
-    } else {
-      instruction += ` Keep the exact visible color and tone: ${analysis.color}.`;
-    }
+    instruction += ` Keep the exact visible color and tone: ${analysis.color}.`;
     if (analysis.teslaPaint) {
       instruction += ` Tesla paint lock: preserve ${formatTeslaPaintLabel(analysis.teslaPaint)} exactly.`;
       if (analysis.teslaPaint.family === "gray") {
         instruction +=
-          manualTeslaPaintOverride
-            ? " Keep this Tesla gray neutral and true to the requested paint target. Do not drift greener, browner, bronze, olive, or muddy under the new scene."
-            : " Keep this Tesla gray neutral and true to the upload. Do not drift greener, browner, bronze, olive, or muddy under the new scene.";
+          " Keep this Tesla gray neutral and true to the upload. Do not drift greener, browner, bronze, olive, or muddy under the new scene.";
       }
     }
-    if (paintReferenceHex && !manualTeslaPaintOverride) {
+    if (paintReferenceHex) {
       instruction += ` Approximate sampled body-paint reference from the upload: ${paintReferenceHex}. Match painted exterior panels to that hue family closely while preserving the original trim, chrome, black, metallic, and glass areas from the upload.`;
     }
-    if (!manualTeslaPaintOverride && /lime\s*green|bright\s*green|vivid\s*green|electric\s*green/i.test(colorLower)) {
+    if (/lime\s*green|bright\s*green|vivid\s*green|electric\s*green/i.test(colorLower)) {
       instruction +=
         " This is bright lime green (similar to #81D930)—keep it that vibrant. Do NOT shift to pear green (#A2B73C), muted green, or yellowish-green.";
-    } else if (!manualTeslaPaintOverride) {
+    } else {
       instruction += " Do not shift to a different shade (e.g. lime green to pear green, racing red to burgundy).";
     }
   } else {
@@ -554,11 +541,6 @@ function buildVisualPreservationInstruction(
     " Do not simplify, upgrade, normalize, or beautify the car into a different trim, cleaner body spec, fresher paint, different wheel design, or more generic showroom version.";
 
   return instruction;
-}
-
-function buildManualTeslaPaintOverrideInstruction(analysis?: PhotoAnalysis | null) {
-  if (!shouldHonorManualTeslaPaintOverride(analysis) || !analysis?.teslaPaint) return "";
-  return ` Requested paint override: keep the same exact uploaded Model Y Base RWD, but render the painted exterior in ${formatTeslaPaintLabel(analysis.teslaPaint)} instead of the upload's original body color. This recolor is intentional and is the only allowed vehicle appearance change; preserve all geometry, trim identity, finish behavior, and non-painted materials exactly.`;
 }
 
 function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requireStrictQa: boolean, retryMode?: boolean) {
@@ -1032,7 +1014,6 @@ export function buildEnhancePrompt(options: {
   const requestedLighting = normalizeLightingPresetId(options.lighting);
   const lightingKey = requestedLighting ?? "keep_same";
   const lighting = LIGHTING[lightingKey] ?? LIGHTING.keep_same;
-  const manualTeslaPaintOverrideInstruction = buildManualTeslaPaintOverrideInstruction(options.analysis);
   const policyInstruction = keepSameBackground
     ? "Keep the same exact car, the same location identity, the same general background layout, and the same lighting character from the upload. This mode is an enhancement of the original photo, not a new scene generation. You may clean distracting background elements that do not help the composition, such as secondary parked vehicles, clutter, bins, harsh utility elements, or other minor distractions, as long as the image still clearly reads as the same place. Improve lighting, color, sharpness, and local messiness around the car, but do not replace the environment, move the horizon, change the curb or pavement layout, invent a new skyline, widen into a different view, or reinterpret the scene into a different place or time of day."
     : policy.allowBackgroundSwap
@@ -1077,5 +1058,5 @@ export function buildEnhancePrompt(options: {
       ? ` Retry fixes: ${options.retryInstructions.map((item) => `${item}`).join(" ")}`
       : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${manualTeslaPaintOverrideInstruction} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
+  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
 }
