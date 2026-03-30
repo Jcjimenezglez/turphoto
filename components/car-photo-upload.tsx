@@ -172,6 +172,7 @@ import {
   getCanonicalBatchAnalysis,
   getLearningFeedbackSummary,
   getPreferredTeslaModelLabel,
+  getSuggestedTeslaTrimLabelForConfirmation,
   getSuggestedTrimId,
   getSuggestedTeslaModelLabelForConfirmation,
   getSafeCarLabel,
@@ -1003,8 +1004,8 @@ function shouldRequireManualIdentityConfirmation(
       modelLabel: analysis.rawIdentitySuggestions?.modelSuggestion ?? analysis.modelLabel,
       resolvedIdentity: analysis.resolvedIdentity,
       identityHypotheses: analysis.identityHypotheses,
+      rawTrimLabel: analysis.rawIdentitySuggestions?.trimSuggestion,
     }) ??
-      analysis.rawIdentitySuggestions?.modelSuggestion ??
       formatTeslaModel(getBestSuggestedModel(analysis)) ??
       analysis.model;
     const range = analysis.resolvedIdentity?.yearRange ?? analysis.rawIdentitySuggestions?.yearRangeSuggestion;
@@ -1653,9 +1654,15 @@ export function CarPhotoUpload({
               modelLabel: analysis?.modelLabel,
               resolvedIdentity: analysis?.resolvedIdentity,
               identityHypotheses: analysis?.identityHypotheses,
+              rawTrimLabel: analysis?.rawIdentitySuggestions?.trimSuggestion,
             }) ?? analysis?.modelLabel,
           fallbackTrimLabel:
-            formatVehicleTrimDisplayLabel(analysis?.rawIdentitySuggestions?.trimSuggestion) ??
+            getSuggestedTeslaTrimLabelForConfirmation({
+              model: getBestSuggestedModel(analysis),
+              resolvedIdentity: analysis?.resolvedIdentity,
+              identityHypotheses: analysis?.identityHypotheses,
+              rawTrimLabel: analysis?.rawIdentitySuggestions?.trimSuggestion,
+            }) ??
             formatVehicleTrimDisplayLabel(
               getSuggestedTrimId({
                 model: getBestSuggestedModel(analysis),

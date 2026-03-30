@@ -1491,6 +1491,43 @@ function getSuggestedTeslaTrimLabel(options: {
   return formatVehicleTrimDisplayLabel(getSuggestedTrimId(options));
 }
 
+function shouldSuppressLegacyTeslaTrimLabel(options: {
+  trimLabel?: string | null;
+  model?: VehicleModel | string | null;
+  resolvedIdentity?: ResolvedIdentity | null;
+}) {
+  const trimLabel = normalizeText(options.trimLabel);
+  if (!trimLabel) return false;
+  const model =
+    typeof options.model === "string" ? normalizeTeslaModel(options.model) : (options.model ?? "unknown");
+  if (model !== "model_y") return false;
+  if (!/\blong range\b/i.test(trimLabel)) return false;
+  const generationCode = options.resolvedIdentity?.generationCode ?? null;
+  const exactYear = options.resolvedIdentity?.exactYear ?? null;
+  const yearRange = options.resolvedIdentity?.yearRange ?? null;
+  return (
+    generationCode === "model_y_juniper" ||
+    Boolean(exactYear && exactYear >= 2025) ||
+    Boolean(yearRange && yearRange[1] >= 2025)
+  );
+}
+
+export function getSuggestedTeslaTrimLabelForConfirmation(options: {
+  model?: VehicleModel | string | null;
+  resolvedIdentity?: ResolvedIdentity | null;
+  identityHypotheses?: IdentityCandidate[] | null;
+  rawTrimLabel?: string | null;
+}) {
+  const supportedTrimLabel = getSuggestedTeslaTrimLabel(options);
+  if (supportedTrimLabel) return supportedTrimLabel;
+  const rawTrimLabel = normalizeText(options.rawTrimLabel);
+  if (!rawTrimLabel) return null;
+  if (shouldSuppressLegacyTeslaTrimLabel({ trimLabel: rawTrimLabel, model: options.model, resolvedIdentity: options.resolvedIdentity })) {
+    return null;
+  }
+  return formatVehicleTrimDisplayLabel(rawTrimLabel);
+}
+
 export function getPreferredTeslaModelLabel(options: {
   model?: VehicleModel | string | null;
   modelLabel?: string | null;
@@ -1514,13 +1551,14 @@ export function getSuggestedTeslaModelLabelForConfirmation(options: {
   modelLabel?: string | null;
   resolvedIdentity?: ResolvedIdentity | null;
   identityHypotheses?: IdentityCandidate[] | null;
+  rawTrimLabel?: string | null;
 }) {
   const rawTrimId =
     typeof options.model === "string" ? normalizeTeslaTrimId(options.model) : null;
   if (rawTrimId) {
     return formatTeslaTrimDisplayLabel(rawTrimId) ?? normalizeText(options.modelLabel);
   }
-  const suggestedTrim = getSuggestedTeslaTrimLabel(options);
+  const suggestedTrim = getSuggestedTeslaTrimLabelForConfirmation(options);
   if (suggestedTrim) return suggestedTrim;
   return getPreferredTeslaModelLabel(options);
 }
