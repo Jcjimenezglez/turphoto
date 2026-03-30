@@ -187,6 +187,7 @@ import {
   type SceneAnchor,
   type VehicleModel,
 } from "@/lib/photo-analysis";
+import { normalizeTeslaTrimId } from "@/lib/tesla-model-reference-library";
 import { normalizeOriginalUrlKey } from "@/lib/photo-set-dedupe";
 import { getTuroExportShotName } from "@/lib/turo-shots";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
@@ -733,6 +734,77 @@ function parseManualYear(value: string) {
   return year >= 2000 && year <= 2100 ? year : null;
 }
 
+function normalizeIdentityText(value: string | null | undefined) {
+  return value?.trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ") ?? "";
+}
+
+function inferTeslaTrimFromFreeformInput(options: {
+  combinedText: string;
+  modelFamily: VehicleModel;
+  parsedYear: number | null;
+}) {
+  const normalized = normalizeIdentityText(options.combinedText);
+  if (!normalized || !options.modelFamily.startsWith("model_")) return null;
+
+  const direct = normalizeTeslaTrimId(normalized);
+  if (direct) return direct;
+
+  if (options.modelFamily === "model_y") {
+    if (/\bperformance\b/.test(normalized)) return "model_y_performance";
+    if (/\bpremium\b/.test(normalized)) return "model_y_premium";
+    if (/\bbase\b|\bstandard\b|\brwd\b|\brear wheel drive\b|\brear wheel drive\b|\bawd\b|\ball wheel drive\b|\ball wheel drive\b/.test(normalized)) {
+      return "model_y_base";
+    }
+    if (options.parsedYear && options.parsedYear >= 2026 && /\blong range\b/.test(normalized)) {
+      return "model_y_premium";
+    }
+  }
+
+  if (options.modelFamily === "model_3") {
+    if (/\bperformance\b/.test(normalized)) return "model_3_performance";
+    if (/\bpremium\b|\bawd\b|\ball wheel drive\b/.test(normalized)) return "model_3_premium";
+    if (/\bbase\b|\brwd\b|\brear wheel drive\b/.test(normalized)) return "model_3_base";
+  }
+
+  return null;
+}
+
+function buildManualTeslaModelString(options: {
+  make: string;
+  modelInput: string;
+  trimInput: string;
+  parsedYear: number | null;
+}) {
+  const combinedInput = [options.modelInput.trim(), options.trimInput.trim()].filter(Boolean).join(" ").trim();
+  const normalizedModel = normalizeTeslaModel(combinedInput);
+  if (options.make.trim().toLowerCase() !== "tesla" || normalizedModel === "unknown") {
+    return {
+      rawModel: combinedInput,
+      normalizedModel,
+    };
+  }
+
+  const inferredTrimId = inferTeslaTrimFromFreeformInput({
+    combinedText: combinedInput,
+    modelFamily: normalizedModel,
+    parsedYear: options.parsedYear,
+  });
+  if (!inferredTrimId) {
+    return {
+      rawModel: combinedInput,
+      normalizedModel,
+    };
+  }
+
+  const modelLabel = (formatTeslaModel(normalizedModel) ?? options.modelInput.trim()) || combinedInput;
+  const trimLabel = formatVehicleTrimDisplayLabel(inferredTrimId)?.replace(new RegExp(`^${modelLabel}\\s*`, "i"), "").trim();
+
+  return {
+    rawModel: [modelLabel, trimLabel].filter(Boolean).join(" ").trim(),
+    normalizedModel,
+  };
+}
+
 function splitManualIdentityModelFields(options: {
   rawModel?: string | null;
   fallbackModel?: VehicleModel | string | null;
@@ -762,12 +834,25 @@ function splitManualIdentityModelFields(options: {
 
   if (rawModel) {
     const normalizedRawModel = normalizeTeslaModel(rawModel);
+    const inferredTrimId = inferTeslaTrimFromFreeformInput({
+      combinedText: rawModel,
+      modelFamily: normalizedRawModel,
+      parsedYear: options.analysis?.resolvedIdentity?.exactYear ?? options.analysis?.yearGuess ?? null,
+    });
     const detectedBaseModel = !isUnknownModel(normalizedRawModel) ? formatTeslaModel(normalizedRawModel) ?? rawModel : "";
     const baseCandidate = detectedBaseModel || baseModelLabel;
     if (baseCandidate && rawModel.toLowerCase().startsWith(baseCandidate.toLowerCase())) {
       return {
         model: baseCandidate,
-        trim: rawModel.slice(baseCandidate.length).trim(),
+        trim:
+          rawModel.slice(baseCandidate.length).trim() ||
+          (inferredTrimId ? formatVehicleTrimDisplayLabel(inferredTrimId)?.replace(new RegExp(`^${baseCandidate}\\s*`, "i"), "").trim() ?? "" : ""),
+      };
+    }
+    if (detectedBaseModel && inferredTrimId) {
+      return {
+        model: detectedBaseModel,
+        trim: formatVehicleTrimDisplayLabel(inferredTrimId)?.replace(new RegExp(`^${detectedBaseModel}\\s*`, "i"), "").trim() ?? "",
       };
     }
     return { model: rawModel, trim: "" };
@@ -1620,15 +1705,19 @@ export function CarPhotoUpload({
     if (!manualIdentityPrompt) return;
 
     const make = manualIdentityPrompt.make.trim();
-    const rawModel = [manualIdentityPrompt.model.trim(), manualIdentityPrompt.trim.trim()].filter(Boolean).join(" ");
-    const normalizedModel = normalizeTeslaModel(rawModel);
     const parsedYear = parseManualYear(manualIdentityPrompt.year);
+    const { rawModel, normalizedModel } = buildManualTeslaModelString({
+      make,
+      modelInput: manualIdentityPrompt.model,
+      trimInput: manualIdentityPrompt.trim,
+      parsedYear,
+    });
     const color = manualIdentityPrompt.color.trim();
     if (!make) {
       setManualIdentityError("Enter the car make.");
       return;
     }
-    if (!manualIdentityPrompt.model.trim() || normalizedModel === "unknown") {
+    if (!rawModel || normalizedModel === "unknown") {
       setManualIdentityError("Enter the car model.");
       return;
     }
