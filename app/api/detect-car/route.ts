@@ -32,8 +32,10 @@ const VISION_MODEL =
   process.env.ANALYSIS_VISION_MODEL?.trim() || "google/gemini-3.1-flash-lite-preview";
 const HARD_VISION_MODEL =
   process.env.ANALYSIS_VISION_MODEL_HARD?.trim() || "google/gemini-3-flash-preview";
-const ANALYSIS_VISION_MAX_TOKENS = Number(process.env.ANALYSIS_VISION_MAX_TOKENS ?? 900);
-const ANALYSIS_TRIM_REFINEMENT_MAX_TOKENS = Number(process.env.ANALYSIS_TRIM_REFINEMENT_MAX_TOKENS ?? 160);
+const ENABLE_ANALYSIS_ESCALATED_PASS = process.env.ENABLE_ANALYSIS_ESCALATED_PASS === "true";
+const ENABLE_TESLA_TRIM_REFINEMENT = process.env.ENABLE_TESLA_TRIM_REFINEMENT === "true";
+const ANALYSIS_VISION_MAX_TOKENS = Number(process.env.ANALYSIS_VISION_MAX_TOKENS ?? 600);
+const ANALYSIS_TRIM_REFINEMENT_MAX_TOKENS = Number(process.env.ANALYSIS_TRIM_REFINEMENT_MAX_TOKENS ?? 120);
 const TESLA_TRIM_LOCK_CONFIDENCE = 0.74;
 const TESLA_TRIM_SUGGESTION_CONFIDENCE = 0.55;
 
@@ -105,6 +107,7 @@ function shouldRunEscalatedVisionPass(
   analysis: PhotoAnalysis,
   routingDecision: ReturnType<typeof getAnalysisRoutingDecision>
 ) {
+  if (!ENABLE_ANALYSIS_ESCALATED_PASS) return false;
   if (routingDecision.profile !== "hard") return false;
   if (analysis.brandFamily === "tesla") {
     const hasGenerationConflicts = (analysis.generationContract?.conflictFlags.length ?? 0) > 0;
@@ -137,6 +140,7 @@ function shouldUseExpandedTeslaTrimReferences(analysis: PhotoAnalysis) {
 }
 
 function shouldRefineTeslaTrimWithOfficialReferences(analysis: PhotoAnalysis) {
+  if (!ENABLE_TESLA_TRIM_REFINEMENT) return false;
   if (analysis.brandFamily !== "tesla" || analysis.photoType !== "exterior") return false;
   if (!analysis.resolvedIdentity?.modelFamily || !analysis.resolvedIdentity?.generationCode) return false;
   if (analysis.resolvedIdentity.resolutionMode === "user_confirmed") return false;
