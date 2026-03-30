@@ -1450,6 +1450,14 @@ export function getLockedTrimConfidence(resolvedIdentity: ResolvedIdentity | nul
   return getLockedTrimId(resolvedIdentity) ? resolvedIdentity.trimConfidence : 0;
 }
 
+export function shouldHonorManualTeslaPaintOverride(analysis: PhotoAnalysis | null | undefined) {
+  if (!analysis?.teslaPaint) return false;
+  if (analysis.resolvedIdentity?.resolutionMode !== "user_confirmed") return false;
+  if (getLockedTrimId(analysis.resolvedIdentity) !== "model_y_base") return false;
+  if (inferBrandFamily(analysis.make, analysis.model) !== "tesla") return false;
+  return Boolean(normalizeText(analysis.detectedColor ?? analysis.color));
+}
+
 export function getSuggestedTrimId(options: {
   resolvedIdentity?: ResolvedIdentity | null;
   identityHypotheses?: IdentityCandidate[] | null;
