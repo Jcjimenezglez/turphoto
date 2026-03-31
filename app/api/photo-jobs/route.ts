@@ -29,6 +29,14 @@ type PhotoJobRequest = {
   }>;
 };
 
+function getJobProviderModel(policy: unknown): string {
+  if (!policy || typeof policy !== "object") return MODEL;
+  const adaptiveRouting = (policy as { adaptiveRouting?: unknown }).adaptiveRouting;
+  if (!adaptiveRouting || typeof adaptiveRouting !== "object") return MODEL;
+  const model = (adaptiveRouting as { model?: unknown }).model;
+  return typeof model === "string" && model.trim() ? model : MODEL;
+}
+
 function logPhotoJobsApiEvent(event: string, details: Record<string, unknown>) {
   console.info("[photo-jobs-api]", { event, ...details });
 }
@@ -85,7 +93,7 @@ export async function POST(req: Request) {
       await Promise.allSettled(
         existingJobs
           .filter((job) => job.request_id)
-          .map((job) => fal.queue.cancel(MODEL, { requestId: job.request_id as string }))
+          .map((job) => fal.queue.cancel(getJobProviderModel(job.policy), { requestId: job.request_id as string }))
       );
       await cancelPhotoJobsForSet(photoSetId, access.userId);
       const jobs = await listPhotoJobsForClient(photoSetId, access.userId);

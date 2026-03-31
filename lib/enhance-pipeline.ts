@@ -6,8 +6,6 @@ import { getTeslaEditPolicy } from "@/lib/brand-policies";
 import {
   deriveInputQualityAssessment,
   isLowInputQualityForGeneration,
-  getLockedTrimConfidence,
-  getLockedTrimId,
   getPreferredTeslaTrimConfidence,
   getPreferredTeslaTrimId,
   getLearningFeedbackSummary,
@@ -1341,7 +1339,10 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     status: getQueueStatus(job),
     policy: {
       ...policy,
-      adaptiveRouting: routing,
+      adaptiveRouting: {
+        ...routing,
+        model: effectiveModel,
+      },
       authorityParts: deriveAuthorityParts(mergedAnalysis),
       editFragilityScore: deriveEditFragilityScore(mergedAnalysis, { lowInputQuality }),
     },
