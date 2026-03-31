@@ -986,6 +986,61 @@ function getObservedFactSignalValues(observedFacts: ObservedFacts | null | undef
   return values;
 }
 
+function buildFallbackTrimCandidatesFromObservedFacts(
+  candidate: IdentityCandidate,
+  options: {
+    observedFacts: ObservedFacts | null | undefined;
+    signalText: string;
+  }
+) {
+  if (candidate.modelFamily !== "model_y" || candidate.generationCode !== "model_y_juniper") {
+    return [];
+  }
+
+  const observedFacts = options.observedFacts;
+  const slimSharp = hasCueMatch(observedFacts, "frontHeadlightShape:slim_sharp");
+  const refreshFascia = hasCueMatch(observedFacts, "frontFasciaContour:refresh_smooth_minimal");
+  const lowerMainLamps = hasCueMatch(observedFacts, "lowerMainLampsPresent:true");
+  const splitLampArchitecture = hasCueMatch(observedFacts, "frontLampArchitecture:split_lower_main_lamps");
+  const debadgedFront =
+    hasCueMatch(observedFacts, "frontTeslaBadgeAbsent:true") || hasCueMatch(observedFacts, "frontBrandLogoAbsent:true");
+  const frontLogoPresent =
+    hasCueMatch(observedFacts, "frontTeslaBadgePresent:true") || hasCueMatch(observedFacts, "frontBrandLogoPresent:true");
+  const legacyUpperLampPods = hasCueMatch(observedFacts, "legacyUpperLampPodsPresent:true");
+
+  const hasPremiumSignals =
+    /\b(helix|aero cover|aero covers|black aero covers|aero disc|aero_disc|premium)\b/.test(options.signalText);
+  const hasPerformanceSignals = /\b(arachnid|performance)\b/.test(options.signalText);
+
+  const baseFrontSignature =
+    slimSharp &&
+    refreshFascia &&
+    (splitLampArchitecture || lowerMainLamps) &&
+    debadgedFront &&
+    !frontLogoPresent &&
+    !legacyUpperLampPods;
+
+  if (!baseFrontSignature || hasPremiumSignals || hasPerformanceSignals) {
+    return [];
+  }
+
+  return [
+    {
+      ...candidate,
+      trim: "model_y_base" as TeslaTrimId,
+      trimMatchScore: 0.73,
+      score: Math.min(0.995, candidate.score + 0.016),
+      positiveEvidence: Array.from(
+        new Set([
+          ...candidate.positiveEvidence,
+          "trim_fallback:model_y_base_front_signature",
+          "trim_fallback:model_y_base_debadged_front",
+        ])
+      ).slice(0, 10),
+    },
+  ];
+}
+
 function expandCandidateWithTrimSignals(
   candidate: IdentityCandidate,
   options: {
@@ -1021,7 +1076,13 @@ function expandCandidateWithTrimSignals(
     .filter((item) => item.score >= 0.6)
     .sort((a, b) => b.score - a.score);
 
-  if (!trimMatches.length) return [candidate];
+  if (!trimMatches.length) {
+    const fallbackTrimCandidates = buildFallbackTrimCandidatesFromObservedFacts(candidate, {
+      observedFacts: options.observedFacts,
+      signalText,
+    });
+    return fallbackTrimCandidates.length ? fallbackTrimCandidates : [candidate];
+  }
 
   return trimMatches.map(({ entry, score }) => ({
     ...candidate,

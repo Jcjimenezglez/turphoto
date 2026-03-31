@@ -164,7 +164,14 @@ function shouldRunEscalatedVisionPass(
 }
 
 function shouldUseExpandedTeslaTrimReferences(analysis: PhotoAnalysis) {
+  const frontVisibility = analysis.observedFacts?.vehicleAreaVisibility?.front ?? 0;
+  const juniperFrontCrop =
+    analysis.resolvedIdentity?.generationCode === "model_y_juniper" &&
+    frontVisibility >= 0.6 &&
+    (analysis.viewAngle === "front" || analysis.viewAngle === "front_three_quarter") &&
+    analysis.cropState !== "occluded";
   return (
+    juniperFrontCrop ||
     analysis.identityConfidence < 0.58 ||
     analysis.cropState === "partial_cutoff" ||
     analysis.cropState === "occluded"
@@ -172,7 +179,6 @@ function shouldUseExpandedTeslaTrimReferences(analysis: PhotoAnalysis) {
 }
 
 function shouldRefineTeslaTrimWithOfficialReferences(analysis: PhotoAnalysis) {
-  if (!ENABLE_TESLA_TRIM_REFINEMENT) return false;
   if (analysis.brandFamily !== "tesla" || analysis.photoType !== "exterior") return false;
   if (!analysis.resolvedIdentity?.modelFamily || !analysis.resolvedIdentity?.generationCode) return false;
   if (analysis.resolvedIdentity.resolutionMode === "user_confirmed") return false;
@@ -190,8 +196,20 @@ function shouldRefineTeslaTrimWithOfficialReferences(analysis: PhotoAnalysis) {
     analysis.resolvedIdentity.trimConfidence ?? 0
   );
 
+  const targetedJuniperFrontRefinement =
+    analysis.resolvedIdentity.generationCode === "model_y_juniper" &&
+    frontVisibility >= 0.6 &&
+    (analysis.viewAngle === "front" || analysis.viewAngle === "front_three_quarter") &&
+    analysis.cropState !== "occluded" &&
+    trimConfidence < 0.82;
+
+  if (!ENABLE_TESLA_TRIM_REFINEMENT && !targetedJuniperFrontRefinement) return false;
+
   if (analysis.resolvedIdentity.generationCode === "model_y_juniper") {
-    return analysis.cropState === "full_vehicle" && frontVisibility >= 0.56 && trimConfidence < 0.78;
+    return (
+      ((analysis.cropState === "full_vehicle" || analysis.cropState === "tight_crop") && frontVisibility >= 0.56) &&
+      trimConfidence < 0.82
+    );
   }
 
   return analysis.cropState === "full_vehicle" && (frontVisibility >= 0.56 || wheelVisibility >= 0.62) && trimConfidence < 0.72;
@@ -374,8 +392,11 @@ async function refineTeslaTrimWithOfficialReferences(options: {
       trimId: entry.trimId,
       displayLabel: entry.displayLabel,
       refs: await getTeslaTrimReferenceDataUrls(entry.trimId, {
-        limit: shouldUseExpandedTeslaTrimReferences(options.analysis) ? 2 : 1,
+        limit: shouldUseExpandedTeslaTrimReferences(options.analysis) ? 3 : 1,
         viewAngle: options.analysis.viewAngle,
+        preferFrontGeometryAnchors:
+          options.analysis.resolvedIdentity?.generationCode === "model_y_juniper" &&
+          (options.analysis.viewAngle === "front" || options.analysis.viewAngle === "front_three_quarter"),
       }),
     }))
   );
@@ -399,7 +420,7 @@ async function refineTeslaTrimWithOfficialReferences(options: {
   const result = await fal.subscribe("openrouter/router/vision", {
     input: {
       image_urls: [options.imageDataUrl, ...usable.flatMap((entry) => entry.refs)],
-      prompt: `Compare these images and return JSON only with keys bestTrim, confidence, why. Image 1 is the user upload. ${referenceList.join(" ")} The reference set is already pre-filtered to similar official views when available, so prioritize matching visible wheel language, bumper/fascia details, stance cues, trim-specific hardware, and model-specific exterior packages. Ignore paint color, background, lighting, and minor reflection differences. Allowed bestTrim values: ${usable.map((entry) => `"${entry.trimId}"`).join(", ")}, or null if the trim is not visually provable. Confidence must be 0-1. why must be a short string array.`,
+      prompt: `Compare these images and return JSON only with keys bestTrim, confidence, why. Image 1 is the user upload. ${referenceList.join(" ")} The reference set is already pre-filtered to similar official views when available, so prioritize matching visible wheel language, bumper/fascia details, stance cues, trim-specific hardware, and model-specific exterior packages. For front-facing or front-corner Tesla shots, pay special attention to the upper lamp signature, lower lamp placement, nose/hood badge presence or absence, and the exact front fascia geometry rather than only wheels. Ignore paint color, background, lighting, and minor reflection differences. Allowed bestTrim values: ${usable.map((entry) => `"${entry.trimId}"`).join(", ")}, or null if the trim is not visually provable. Confidence must be 0-1. why must be a short string array.`,
       system_prompt:
         "You are a strict automotive trim-comparison assistant. Do not guess a trim from brand familiarity. Only choose a trim when the upload visually matches the official reference better than the alternatives. If the upload is ambiguous, return bestTrim null with low confidence.",
       model: VISION_MODEL,

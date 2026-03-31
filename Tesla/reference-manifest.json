@@ -2190,18 +2190,31 @@
       ]
     },
     "model_y_base": {
-      "displayLabel": "Model Y Base",
+      "displayLabel": "Model Y Base RWD",
       "sourceFolder": "Model Y/Rear-Wheel Drive & All-Wheel Drive",
       "selectedDetectionRefs": {
         "primary": [
+          "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Stealth Gray provided.png",
+          "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Pearl White Multi-Coat provided.png",
+          "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Diamond Black provided.png",
+          "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front fascia Stealth Gray detail.png",
+          "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front fascia Diamond Black detail.png",
+          "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front fascia Pearl White Multi-Coat detail.png",
           "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
           "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Driver's side Diamond Black.jpeg",
           "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Rear 3:4 angle Diamond Black.jpeg",
           "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/18’’ Aperture Diamond Black.jpeg"
         ],
         "byAngle": {
-          "front": [],
+          "front": [
+            "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front fascia Stealth Gray detail.png",
+            "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front fascia Diamond Black detail.png",
+            "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front fascia Pearl White Multi-Coat detail.png"
+          ],
           "front_three_quarter": [
+            "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Stealth Gray provided.png",
+            "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Pearl White Multi-Coat provided.png",
+            "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Diamond Black provided.png",
             "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
             "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Pearl White Multi-Coat.jpeg"
           ],
@@ -2221,6 +2234,90 @@
         }
       },
       "images": [
+        {
+          "path": "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Stealth Gray provided.png",
+          "fileName": "Front 3:4 angle Stealth Gray provided.png",
+          "label": "Front 3:4 angle Stealth Gray provided",
+          "colorway": "Stealth Gray",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-provided full vehicle front three-quarter for Juniper Base RWD"
+        },
+        {
+          "path": "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Pearl White Multi-Coat provided.png",
+          "fileName": "Front 3:4 angle Pearl White Multi-Coat provided.png",
+          "label": "Front 3:4 angle Pearl White Multi-Coat provided",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-provided full vehicle front three-quarter for Juniper Base RWD"
+        },
+        {
+          "path": "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Diamond Black provided.png",
+          "fileName": "Front 3:4 angle Diamond Black provided.png",
+          "label": "Front 3:4 angle Diamond Black provided",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front_three_quarter",
+          "category": "exterior_full_vehicle",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-provided full vehicle front three-quarter for Juniper Base RWD"
+        },
+        {
+          "path": "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front fascia Stealth Gray detail.png",
+          "fileName": "Front fascia Stealth Gray detail.png",
+          "label": "Front fascia Stealth Gray detail",
+          "colorway": "Stealth Gray",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front",
+          "category": "exterior_full_vehicle",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-provided front fascia detail for Juniper Base RWD"
+        },
+        {
+          "path": "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front fascia Diamond Black detail.png",
+          "fileName": "Front fascia Diamond Black detail.png",
+          "label": "Front fascia Diamond Black detail",
+          "colorway": "Diamond Black",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front",
+          "category": "exterior_full_vehicle",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-provided front fascia detail for Juniper Base RWD"
+        },
+        {
+          "path": "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front fascia Pearl White Multi-Coat detail.png",
+          "fileName": "Front fascia Pearl White Multi-Coat detail.png",
+          "label": "Front fascia Pearl White Multi-Coat detail",
+          "colorway": "Pearl White Multi-Coat",
+          "wheelPackage": null,
+          "interiorTheme": null,
+          "viewAngle": "front",
+          "category": "exterior_full_vehicle",
+          "priority": 0,
+          "usableForTrimDetection": true,
+          "reviewStatus": "user_labeled",
+          "notes": "User-provided front fascia detail for Juniper Base RWD"
+        },
         {
           "path": "Tesla/Model Y/Rear-Wheel Drive & All-Wheel Drive/Front 3:4 angle Diamond Black.jpeg",
           "fileName": "Front 3:4 angle Diamond Black.jpeg",
