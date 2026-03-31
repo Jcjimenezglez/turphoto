@@ -33,7 +33,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { configureFalServer } from "@/lib/fal-server";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
 import {
+  imageUrlToFrontFasciaTopologyCropDataUrl,
   imageUrlToFrontIdentityCropDataUrl,
+  getTeslaTrimFrontFasciaTopologyCropDataUrls,
   getTeslaTrimFrontIdentityCropDataUrls,
   getTeslaTrimReferenceDataUrls,
   sampleVehicleBodyColorHex,
@@ -649,6 +651,7 @@ function buildModelYBaseRwdWhiteGeometryInstruction(options: {
   analysis: PhotoAnalysis | null | undefined;
   whiteReferenceCount: number;
   frontOnlyGeometryLock?: boolean;
+  topologyReferenceCount?: number;
 }) {
   if (!options.analysis || options.whiteReferenceCount <= 0) return "";
   const trimId = getPreferredTeslaTrimId({
@@ -668,7 +671,11 @@ function buildModelYBaseRwdWhiteGeometryInstruction(options: {
   const frontOnlySuffix = options.frontOnlyGeometryLock
     ? " For this dark front-facing shot, the supplied Pearl White references are the front-end geometry authority. Let dark refs inform only body finish, paint depth, and overall dark-surface rendering; do not let dark refs rewrite the hood line, nose volume, fascia contour, lower opening, or upper light geometry."
     : "";
-  return ` Additional Pearl White Multi-Coat Model Y Base RWD references are included only as shape anchors for the 2026 Juniper body and front-end geometry. Use them to preserve the hood shut line, upper light slit, outer-eye signature, debadged nose, lower intake, and body surfacing readability. Do not copy Pearl White paint, bright exposure, or white-car reflections from those references. Keep the final vehicle paint exactly ${targetPaint}.${frontOnlySuffix}`;
+  const topologySuffix =
+    (options.topologyReferenceCount ?? 0) > 0
+      ? " Additional Pearl White topology crops isolate the front fascia truth: hood-to-bumper shutline, center nose volume, subtle horizontal fascia crease, sensor-circle placement when visible, and lower intake opening shape."
+      : "";
+  return ` Additional Pearl White Multi-Coat Model Y Base RWD references are included only as shape anchors for the 2026 Juniper body and front-end geometry. Use them to preserve the hood shut line, upper light slit, outer-eye signature, debadged nose, lower intake, and body surfacing readability. Do not copy Pearl White paint, bright exposure, or white-car reflections from those references. Keep the final vehicle paint exactly ${targetPaint}.${frontOnlySuffix}${topologySuffix}`;
 }
 
 function buildTeslaOfficialTrimReferenceGuardrailInstruction(options: {
@@ -819,9 +826,25 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         preferredColorHint: paintReferenceHint,
       })
     : [];
+  const originalFrontFasciaTopologyCropReferenceUrls = useModelYBaseRwdDarkFrontOnlyGeometryLock
+    ? [
+        await imageUrlToFrontFasciaTopologyCropDataUrl(params.imageUrl, {
+          facingDirection: mergedAnalysis?.facingDirection,
+          viewAngle: mergedAnalysis?.viewAngle,
+        }),
+      ]
+    : [];
   const teslaWhiteFrontIdentityCropReferenceUrls = useModelYBaseRwdWhiteGeometryAnchors
     ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
         limit: useModelYBaseRwdDarkFrontOnlyGeometryLock ? 2 : 1,
+        viewAngle: mergedAnalysis?.viewAngle,
+        preferredColorHint: "light",
+        preferredColorways: ["Pearl White Multi-Coat"],
+      })
+    : [];
+  const teslaWhiteFrontFasciaTopologyCropReferenceUrls = useModelYBaseRwdDarkFrontOnlyGeometryLock
+    ? await getTeslaTrimFrontFasciaTopologyCropDataUrls(lockedTeslaTrimId, {
+        limit: 2,
         viewAngle: mergedAnalysis?.viewAngle,
         preferredColorHint: "light",
         preferredColorways: ["Pearl White Multi-Coat"],
@@ -854,6 +877,9 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       whiteReferenceCount:
         teslaWhiteShapeReferenceUrls.length + teslaWhiteFrontIdentityCropReferenceUrls.length,
       frontOnlyGeometryLock: useModelYBaseRwdDarkFrontOnlyGeometryLock,
+      topologyReferenceCount:
+        originalFrontFasciaTopologyCropReferenceUrls.length +
+        teslaWhiteFrontFasciaTopologyCropReferenceUrls.length,
     }),
     useSoftBackgroundReference
       ? buildSoftLocationReferenceInstruction(catalogEntry?.softReferenceStrength ?? "soft")
@@ -875,7 +901,9 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         uniqueReferenceUrls([
           ...sessionIdentityReferenceUrls,
           ...originalFrontIdentityCropReferenceUrls,
+          ...originalFrontFasciaTopologyCropReferenceUrls,
           ...teslaWhiteFrontIdentityCropReferenceUrls,
+          ...teslaWhiteFrontFasciaTopologyCropReferenceUrls,
           ...teslaWhiteShapeReferenceUrls,
           ...teslaFrontIdentityCropReferenceUrls,
           ...teslaTrimReferenceUrls,
@@ -1238,9 +1266,25 @@ export async function generateAndRankEnhanceCandidates(params: {
         preferredColorHint: paintReferenceHint,
       })
     : [];
+  const originalFrontFasciaTopologyCropReferenceUrls = useModelYBaseRwdDarkFrontOnlyGeometryLock
+    ? [
+        await imageUrlToFrontFasciaTopologyCropDataUrl(params.imageUrl, {
+          facingDirection: enrichedAnalysis?.facingDirection,
+          viewAngle: enrichedAnalysis?.viewAngle,
+        }),
+      ]
+    : [];
   const teslaWhiteFrontIdentityCropReferenceUrls = useModelYBaseRwdWhiteGeometryAnchors
     ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
         limit: useModelYBaseRwdDarkFrontOnlyGeometryLock ? 2 : 1,
+        viewAngle: enrichedAnalysis?.viewAngle,
+        preferredColorHint: "light",
+        preferredColorways: ["Pearl White Multi-Coat"],
+      })
+    : [];
+  const teslaWhiteFrontFasciaTopologyCropReferenceUrls = useModelYBaseRwdDarkFrontOnlyGeometryLock
+    ? await getTeslaTrimFrontFasciaTopologyCropDataUrls(lockedTeslaTrimId, {
+        limit: 2,
         viewAngle: enrichedAnalysis?.viewAngle,
         preferredColorHint: "light",
         preferredColorways: ["Pearl White Multi-Coat"],
@@ -1276,7 +1320,9 @@ export async function generateAndRankEnhanceCandidates(params: {
         referenceImageUrls: uniqueReferenceUrls([
           ...sessionIdentityReferenceUrls,
           ...originalFrontIdentityCropReferenceUrls,
+          ...originalFrontFasciaTopologyCropReferenceUrls,
           ...teslaWhiteFrontIdentityCropReferenceUrls,
+          ...teslaWhiteFrontFasciaTopologyCropReferenceUrls,
           ...teslaWhiteShapeReferenceUrls,
           ...teslaFrontIdentityCropReferenceUrls,
           ...teslaTrimReferenceUrls,

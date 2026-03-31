@@ -54,6 +54,29 @@ function getFrontIdentityCropRegion(width: number, height: number, options?: Fro
   return { left, top, width: cropWidth, height: cropHeight };
 }
 
+function getFrontFasciaTopologyCropRegion(width: number, height: number, options?: FrontIdentityCropOptions) {
+  const safeWidth = Math.max(1, width);
+  const safeHeight = Math.max(1, height);
+  const cropWidth = Math.max(96, Math.min(safeWidth, Math.round(safeWidth * 0.72)));
+  const cropHeight = Math.max(96, Math.min(safeHeight, Math.round(safeHeight * 0.42)));
+  const viewAngle = options?.viewAngle ?? "unknown";
+  const facingDirection = options?.facingDirection ?? "unknown";
+  let left = Math.round((safeWidth - cropWidth) / 2);
+  let top = Math.max(0, Math.round(safeHeight * 0.22));
+
+  if (viewAngle === "front_three_quarter" || viewAngle === "side") {
+    if (facingDirection === "right") {
+      left = Math.max(0, Math.round(safeWidth * 0.18));
+    } else if (facingDirection === "left") {
+      left = Math.max(0, Math.round(safeWidth * 0.1));
+    }
+  }
+
+  left = Math.max(0, Math.min(left, safeWidth - cropWidth));
+  top = Math.max(0, Math.min(top, safeHeight - cropHeight));
+  return { left, top, width: cropWidth, height: cropHeight };
+}
+
 export async function bufferToFrontIdentityCropDataUrl(
   buffer: Buffer,
   options?: FrontIdentityCropOptions
@@ -76,6 +99,28 @@ export async function imageUrlToFrontIdentityCropDataUrl(
   return bufferToFrontIdentityCropDataUrl(buffer, options);
 }
 
+export async function bufferToFrontFasciaTopologyCropDataUrl(
+  buffer: Buffer,
+  options?: FrontIdentityCropOptions
+): Promise<string> {
+  const image = sharp(buffer).rotate();
+  const metadata = await image.metadata();
+  const crop = getFrontFasciaTopologyCropRegion(metadata.width ?? 512, metadata.height ?? 512, options);
+  const jpeg = await image
+    .extract(crop)
+    .jpeg({ quality: 92 })
+    .toBuffer();
+  return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
+}
+
+export async function imageUrlToFrontFasciaTopologyCropDataUrl(
+  imageUrl: string,
+  options?: FrontIdentityCropOptions
+): Promise<string> {
+  const buffer = await fetchImageBuffer(imageUrl);
+  return bufferToFrontFasciaTopologyCropDataUrl(buffer, options);
+}
+
 async function localImagePathToJpegDataUrl(relativePath: string) {
   const absolutePath = path.join(process.cwd(), relativePath);
   const buffer = await readFile(absolutePath);
@@ -86,6 +131,15 @@ async function localImagePathToFrontIdentityCropDataUrl(relativePath: string, op
   const absolutePath = path.join(process.cwd(), relativePath);
   const buffer = await readFile(absolutePath);
   return bufferToFrontIdentityCropDataUrl(buffer, options);
+}
+
+async function localImagePathToFrontFasciaTopologyCropDataUrl(
+  relativePath: string,
+  options?: FrontIdentityCropOptions
+) {
+  const absolutePath = path.join(process.cwd(), relativePath);
+  const buffer = await readFile(absolutePath);
+  return bufferToFrontFasciaTopologyCropDataUrl(buffer, options);
 }
 
 function rgbToHsl(r: number, g: number, b: number) {
@@ -234,6 +288,39 @@ export async function getTeslaTrimFrontIdentityCropDataUrls(
   const urls = await Promise.allSettled(
     selectedPaths.map((imagePath) =>
       localImagePathToFrontIdentityCropDataUrl(imagePath, {
+        viewAngle: options?.viewAngle,
+      })
+    )
+  );
+  return urls
+    .map((result) => (result.status === "fulfilled" ? result.value : null))
+    .filter((value): value is string => Boolean(value));
+}
+
+export async function getTeslaTrimFrontFasciaTopologyCropDataUrls(
+  trimId: string | null | undefined,
+  options?: {
+    limit?: number;
+    viewAngle?: string | null;
+    preferredColorHint?: "light" | "dark" | null;
+    preferredColorways?: string[] | null;
+  }
+) {
+  const entry = getTeslaTrimReferenceEntry(trimId);
+  if (!entry) return [];
+  const manifestPaths = await getTeslaTrimManifestImagePaths({
+    trimId,
+    viewAngle: options?.viewAngle,
+    limit: options?.limit ?? 2,
+    preferFrontGeometryAnchors: true,
+    preferredColorHint: options?.preferredColorHint,
+    preferredColorways: options?.preferredColorways,
+  });
+  const fallbackLimit = Math.max(1, Math.min(options?.limit ?? 2, entry.referenceImagePaths.length));
+  const selectedPaths = manifestPaths.length > 0 ? manifestPaths : entry.referenceImagePaths.slice(0, fallbackLimit);
+  const urls = await Promise.allSettled(
+    selectedPaths.map((imagePath) =>
+      localImagePathToFrontFasciaTopologyCropDataUrl(imagePath, {
         viewAngle: options?.viewAngle,
       })
     )
