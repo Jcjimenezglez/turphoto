@@ -278,9 +278,11 @@ export function getGenerationRoutingDecision(options: {
     trimReferenceLimit:
       shotContractId === "full_exterior" ? 3 : shotContractId === "tight_exterior" ? 2 : 1,
     retryBudget:
-      sensitiveTeslaExterior || boundedDifficulty >= 0.68 || compositionSensitive || options.allowBackgroundSwap === false
-        ? 2
-        : 1,
+      sensitiveTeslaExterior
+        ? 3
+        : boundedDifficulty >= 0.68 || compositionSensitive || options.allowBackgroundSwap === false
+          ? 2
+          : 1,
   };
 }
 

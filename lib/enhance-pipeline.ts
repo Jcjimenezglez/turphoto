@@ -33,6 +33,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { configureFalServer } from "@/lib/fal-server";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
 import {
+  imageUrlToFrontIdentityCropDataUrl,
   getTeslaTrimFrontIdentityCropDataUrls,
   getTeslaTrimReferenceDataUrls,
   sampleVehicleBodyColorHex,
@@ -727,6 +728,14 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         preferredColorHint: getPaintReferenceHint(paintReferenceHex),
       })
     : [];
+  const originalFrontIdentityCropReferenceUrls = useModelYBaseRwdFrontIdentityCrops
+    ? [
+        await imageUrlToFrontIdentityCropDataUrl(params.imageUrl, {
+          facingDirection: mergedAnalysis?.facingDirection,
+          viewAngle: mergedAnalysis?.viewAngle,
+        }),
+      ]
+    : [];
   const teslaFrontIdentityCropReferenceUrls = useModelYBaseRwdFrontIdentityCrops
     ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
         limit: 3,
@@ -772,6 +781,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       input: buildEnhanceModelInput(effectiveModel, falImageUrl, prompt, [
         ...sessionIdentityReferenceUrls,
         ...teslaTrimReferenceUrls,
+        ...originalFrontIdentityCropReferenceUrls,
         ...teslaFrontIdentityCropReferenceUrls,
         ...effectiveLocationReferenceImageUrls,
       ]),
@@ -1091,6 +1101,14 @@ export async function generateAndRankEnhanceCandidates(params: {
         preferredColorHint: paintReferenceHint,
       })
     : [];
+  const originalFrontIdentityCropReferenceUrls = useModelYBaseRwdFrontIdentityCrops
+    ? [
+        await imageUrlToFrontIdentityCropDataUrl(params.imageUrl, {
+          facingDirection: enrichedAnalysis?.facingDirection,
+          viewAngle: enrichedAnalysis?.viewAngle,
+        }),
+      ]
+    : [];
   const teslaFrontIdentityCropReferenceUrls = useModelYBaseRwdFrontIdentityCrops
     ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
         limit: 3,
@@ -1128,6 +1146,7 @@ export async function generateAndRankEnhanceCandidates(params: {
         referenceImageUrls: [
           ...sessionIdentityReferenceUrls,
           ...teslaTrimReferenceUrls,
+          ...originalFrontIdentityCropReferenceUrls,
           ...teslaFrontIdentityCropReferenceUrls,
         ],
       });

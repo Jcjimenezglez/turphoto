@@ -705,6 +705,7 @@ async function advanceJob(job: PhotoJobRow) {
       });
 
       if (!bestValidation.accepted) {
+        const finalRejectedMessage = "Completed provider output failed vehicle match checks.";
         await updatePhotoJob(job.id, {
           provider_status: "COMPLETED",
           status: shouldRetryRejectedResult ? "queued" : "failed",
@@ -724,7 +725,7 @@ async function advanceJob(job: PhotoJobRow) {
             })),
           },
           better_than_input: bestValidation.betterThanInput,
-          error: shouldRetryRejectedResult ? null : bestValidation.error,
+          error: shouldRetryRejectedResult ? null : finalRejectedMessage,
           completed_at: shouldRetryRejectedResult ? null : now,
           updated_at: now,
           policy: nextPolicy,
