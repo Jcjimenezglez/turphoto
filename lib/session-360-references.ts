@@ -85,10 +85,28 @@ function inferSlotFromAnalysis(analysis?: PhotoAnalysis | null): SessionReferenc
   return null;
 }
 
+function shouldPreferAnalysisSlotOverShotId(analysis?: PhotoAnalysis | null) {
+  if (!analysis) return false;
+  if (analysis.photoType === "dashboard" || analysis.photoType === "interior" || analysis.photoType === "seats") {
+    return true;
+  }
+  if (analysis.photoType === "trunk") return true;
+  if (analysis.photoType !== "exterior") return false;
+  return (
+    analysis.cropState === "tight_crop" ||
+    analysis.cropState === "partial_cutoff" ||
+    analysis.cropState === "occluded" ||
+    analysis.shotType === "unknown"
+  );
+}
+
 export function getSessionReferenceSlot(input: {
   shotId?: string | null;
   analysis?: PhotoAnalysis | null;
 }): SessionReferenceSlot | null {
+  if (shouldPreferAnalysisSlotOverShotId(input.analysis)) {
+    return inferSlotFromAnalysis(input.analysis);
+  }
   const shotKey = normalizeShotKey(input.shotId);
   switch (shotKey) {
     case "front_3_4":

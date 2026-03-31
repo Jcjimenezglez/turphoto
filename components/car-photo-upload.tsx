@@ -320,6 +320,53 @@ const TURO_SHOTS = [
   "hero5",
 ];
 
+function getShotIdFromAnalysis(analysis?: PhotoAnalysis | null): string | null {
+  if (!analysis) return null;
+  switch (analysis.shotType) {
+    case "front_3_4":
+      return "front_3_4";
+    case "rear_3_4":
+      return "rear_3_4";
+    case "front":
+      return "front";
+    case "rear":
+      return "rear";
+    case "driver_side":
+      return "driverside";
+    case "passenger_side":
+      return "passengerside";
+    case "view_from_front_door":
+      return "fromfrontdoor";
+    case "front_seats":
+      return "frontseats";
+    case "dashboard_mid_backseat":
+      return "dashboardbackseat";
+    case "dashboard_closeup":
+      return "dashboardcloseup";
+    case "back_seats_from_front_side":
+      return "backseats";
+    case "trunk":
+      return "trunk";
+    default:
+      return null;
+  }
+}
+
+function shouldIgnoreDefaultShotId(analysis?: PhotoAnalysis | null) {
+  if (!analysis) return false;
+  if (analysis.photoType === "dashboard" || analysis.photoType === "interior" || analysis.photoType === "seats") {
+    return analysis.shotType === "unknown";
+  }
+  if (analysis.photoType === "trunk") return analysis.shotType === "unknown";
+  if (analysis.photoType !== "exterior") return false;
+  return (
+    analysis.cropState === "tight_crop" ||
+    analysis.cropState === "partial_cutoff" ||
+    analysis.cropState === "occluded" ||
+    analysis.shotType === "unknown"
+  );
+}
+
 function shouldLoadCarouselAsset(index: number, activeIndex: number, radius = 1) {
   return Math.abs(index - activeIndex) <= radius;
 }
@@ -1588,6 +1635,16 @@ export function CarPhotoUpload({
     },
     [canonicalBatchAnalysis]
   );
+  const getEffectiveShotId = useCallback(
+    (photo: UploadedPhoto) => {
+      const resolvedAnalysis = resolvePhotoAnalysis(photo);
+      const inferredShotId = getShotIdFromAnalysis(resolvedAnalysis);
+      if (inferredShotId) return inferredShotId;
+      if (shouldIgnoreDefaultShotId(resolvedAnalysis)) return null;
+      return photo.shotId ?? null;
+    },
+    [resolvePhotoAnalysis]
+  );
   const setResolvedSessionScene = useCallback((scene: ResolvedSessionScene | null) => {
     resolvedSessionSceneRef.current = scene;
     setResolvedSessionSceneState(scene);
@@ -2164,7 +2221,7 @@ export function CarPhotoUpload({
         fal_status: photo.falStatus ?? null,
         original_url: photo.url,
         enhanced_url: photo.enhanced ?? null,
-        shot_id: photo.shotId,
+        shot_id: getEffectiveShotId(photo),
         width: photo.width ?? null,
         height: photo.height ?? null,
         warnings: photo.warnings ?? [],
@@ -2190,7 +2247,7 @@ export function CarPhotoUpload({
           }),
         },
       })),
-    [canonicalBatchAnalysis, derivePhotoStatus, resolveBackgroundForPhoto, resolveLightingForPhoto, resolvePhotoAnalysis]
+    [canonicalBatchAnalysis, derivePhotoStatus, getEffectiveShotId, resolveBackgroundForPhoto, resolveLightingForPhoto, resolvePhotoAnalysis]
   );
 
   const buildPhotoSetPayload = useCallback(
@@ -2476,12 +2533,12 @@ export function CarPhotoUpload({
     (photo: UploadedPhoto) => {
       const sessionReferenceContext = buildSessionReferenceContext({
         currentPhotoUrl: photo.url,
-        currentShotId: photo.shotId,
+        currentShotId: getEffectiveShotId(photo),
         currentAnalysis: resolvePhotoAnalysis(photo),
         photos: photosRef.current.map((item) => ({
           url: item.url,
           enhanced: item.enhanced,
-          shotId: item.shotId,
+          shotId: getEffectiveShotId(item),
           analysis: resolvePhotoAnalysis(item),
           betterThanInput: item.betterThanInput,
           error: item.error ?? null,
@@ -2495,7 +2552,7 @@ export function CarPhotoUpload({
         sessionReferenceContext,
       };
     },
-    [resolvePhotoAnalysis]
+    [getEffectiveShotId, resolvePhotoAnalysis]
   );
 
   // Show results as soon as the first image is ready.
@@ -2662,7 +2719,7 @@ export function CarPhotoUpload({
           const resolvedAnalysis = resolvePhotoAnalysis(photo);
           return {
             photoIndex: index,
-            shotId: photo.shotId,
+            shotId: getEffectiveShotId(photo),
             originalUrl: photo.url,
             background: resolveBackgroundForPhoto(photo, resolvedAnalysis),
             lighting: resolveLightingForPhoto(photo, resolvedAnalysis),
@@ -2728,6 +2785,7 @@ export function CarPhotoUpload({
       buildSceneAnchorPayload,
       canonicalBatchAnalysis,
       ensureActivePhotoSetId,
+      getEffectiveShotId,
       resolveBackgroundForPhoto,
       resolveLightingForPhoto,
       resolvePhotoAnalysis,
