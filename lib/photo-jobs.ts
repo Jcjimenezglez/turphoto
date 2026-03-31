@@ -18,7 +18,6 @@ import {
 import { buildRetryInstructions, getFinalQaBlockReason } from "@/lib/output-qa";
 import {
   type AdaptiveEnhanceModelId,
-  isRetryClassWorthAnotherAttempt,
   type RetryDriftClass,
 } from "@/lib/generation-routing";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
@@ -168,13 +167,6 @@ function mergeJobPolicy(existing: unknown, patch: Partial<Record<string, unknown
     ...(isPlainObject(existing) ? existing : {}),
     ...patch,
   };
-}
-
-function shouldRetryAfterRejectedValidation(job: PhotoJobRow, policy: JobRuntimePolicy, accepted: boolean, retryClass: RetryDriftClass) {
-  if (accepted) return false;
-  if (!isRetryClassWorthAnotherAttempt(retryClass)) return false;
-  const retryBudget = Math.max(1, policy.adaptiveRouting?.retryBudget ?? 1);
-  return (job.attempt_count ?? 0) < retryBudget;
 }
 
 function jobRecencyMs(job: PhotoJobRow): number {
@@ -692,29 +684,25 @@ async function advanceJob(job: PhotoJobRow) {
       ].sort((a, b) => b.validation.ranking.total - a.validation.ranking.total);
       const bestCandidate = rankedCandidates[0];
       const bestValidation = bestCandidate.validation;
-      const shouldRetryRejectedResult = shouldRetryAfterRejectedValidation(
-        job,
-        runtimePolicy,
-        bestValidation.accepted,
-        bestValidation.retryClass
-      );
       const nextPolicy = mergeJobPolicy(job.policy, {
-        retryMode: shouldRetryRejectedResult,
+        retryMode: false,
         retryClass: bestValidation.retryClass,
         retryInstructions: bestValidation.retryInstructions,
+        qaRejectedOutput: !bestValidation.accepted,
+        qaRejectedReason: !bestValidation.accepted ? bestValidation.error : null,
       });
 
       if (!bestValidation.accepted) {
-        const finalRejectedMessage = "Completed provider output failed vehicle match checks.";
         await updatePhotoJob(job.id, {
           provider_status: "COMPLETED",
-          status: shouldRetryRejectedResult ? "queued" : "failed",
-          request_id: shouldRetryRejectedResult ? null : job.request_id,
-          enhanced_url: null,
+          status: "done",
+          enhanced_url: bestCandidate.url,
           qa: bestValidation.qa,
           output_quality: {
             ...bestValidation.outputQuality,
             ranking: bestValidation.ranking,
+            qaRejected: true,
+            qaRejectedReason: bestValidation.error,
             candidateDiagnostics: rankedCandidates.map((candidate) => ({
               promptVariantId: candidate.promptVariantId,
               accepted: candidate.validation.accepted,
@@ -725,26 +713,23 @@ async function advanceJob(job: PhotoJobRow) {
             })),
           },
           better_than_input: bestValidation.betterThanInput,
-          error: shouldRetryRejectedResult ? null : finalRejectedMessage,
-          completed_at: shouldRetryRejectedResult ? null : now,
+          error: null,
+          completed_at: now,
           updated_at: now,
           policy: nextPolicy,
         });
-        logPhotoJobEvent(
-          shouldRetryRejectedResult ? "advance_requeued_after_qa_failure" : "advance_failed_after_qa_rejection",
-          {
-            jobId: job.id,
-            photoSetId: job.photo_set_id,
-            userId: job.user_id,
-            photoIndex: job.photo_index,
-            requestId: job.request_id,
-            error: bestValidation.error,
-            feedbackCodes: bestValidation.feedbackSummary.topCodes,
-            retryClass: bestValidation.retryClass,
-            rankScore: bestValidation.ranking.total,
-            selectedPromptVariant: bestCandidate.promptVariantId,
-          }
-        );
+        logPhotoJobEvent("advance_done_with_hidden_qa_warning", {
+          jobId: job.id,
+          photoSetId: job.photo_set_id,
+          userId: job.user_id,
+          photoIndex: job.photo_index,
+          requestId: job.request_id,
+          error: bestValidation.error,
+          feedbackCodes: bestValidation.feedbackSummary.topCodes,
+          retryClass: bestValidation.retryClass,
+          rankScore: bestValidation.ranking.total,
+          selectedPromptVariant: bestCandidate.promptVariantId,
+        });
         return;
       }
 
