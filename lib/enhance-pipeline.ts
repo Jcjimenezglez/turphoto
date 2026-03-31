@@ -815,8 +815,10 @@ function buildEnhanceModelInput(
   return {
     image_urls: [falImageUrl, ...referenceImageUrls],
     prompt,
+    num_images: 1,
     resolution: PREVIEW_RESOLUTION,
     aspect_ratio: "3:2" as const,
+    limit_generations: true,
   };
 }
 
@@ -1341,6 +1343,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     model: effectiveModel,
     promptLength: prompt.length,
     referenceImageCount: referenceImageUrls.length,
+    resolution: effectiveModel === "fal-ai/nano-banana-2/edit" ? PREVIEW_RESOLUTION : "source",
     sessionReferenceCount: sessionIdentityReferenceUrls.length,
     originalSensitiveDetailCropCount: originalSensitiveIdentityDetailCropReferenceUrls.length,
     originalFrontIdentityCropCount: originalFrontIdentityCropReferenceUrls.length,
@@ -1375,12 +1378,14 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   if (!requestId) {
     throw new Error(GENERIC_GENERATION_ERROR);
   }
+
   logEnhanceSubmitEvent("submit_succeeded", {
     model: effectiveModel,
     requestId,
     providerStatus: getQueueStatus(job),
     promptLength: prompt.length,
     referenceImageCount: referenceImageUrls.length,
+    resolution: effectiveModel === "fal-ai/nano-banana-2/edit" ? PREVIEW_RESOLUTION : "source",
     detailType: sensitiveIdentityDetailType,
   });
 
@@ -1397,7 +1402,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       editFragilityScore: deriveEditFragilityScore(mergedAnalysis, { lowInputQuality }),
     },
     inputQuality,
-    previewResolution: PREVIEW_RESOLUTION,
+    previewResolution: effectiveModel === "fal-ai/nano-banana-2/edit" ? PREVIEW_RESOLUTION : "source",
   };
 }
 

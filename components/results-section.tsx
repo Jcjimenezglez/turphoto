@@ -57,7 +57,7 @@ function getProcessingStatusSummary(photos: UploadedPhoto[]) {
   const activePhotos = photos.filter((photo) => photo.pending || photo.queued || photo.qaPending);
   if (!activePhotos.length) {
     return {
-      title: "Processing",
+      title: "Processing" as string | null,
       detail: null as string | null,
       showPercent: true,
     };
@@ -83,8 +83,8 @@ function getProcessingStatusSummary(photos: UploadedPhoto[]) {
 
   if (statuses.includes("IN_QUEUE")) {
     return {
-      title: "Waiting for render slot",
-      detail: "Your request is queued and waiting for the next render slot.",
+      title: null,
+      detail: null,
       showPercent: false,
     };
   }
@@ -466,12 +466,16 @@ export function ResultsSection({
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           )}
-          <div className="flex flex-col items-center gap-1 px-4 text-center">
-            <p className="text-sm font-medium text-foreground">{loadingStatus.title}</p>
-            {loadingStatus.detail ? (
-              <p className="max-w-xs text-xs text-muted-foreground">{loadingStatus.detail}</p>
-            ) : null}
-          </div>
+          {loadingStatus.title || loadingStatus.detail ? (
+            <div className="flex flex-col items-center gap-1 px-4 text-center">
+              {loadingStatus.title ? (
+                <p className="text-sm font-medium text-foreground">{loadingStatus.title}</p>
+              ) : null}
+              {loadingStatus.detail ? (
+                <p className="max-w-xs text-xs text-muted-foreground">{loadingStatus.detail}</p>
+              ) : null}
+            </div>
+          ) : null}
           <p className="text-sm text-muted-foreground text-center px-4 max-w-xs">
             {LOADING_BENEFITS[benefitIndex]}
           </p>
