@@ -15,6 +15,9 @@ type UploadedPhoto = {
   enhanced?: string;
   pending?: boolean;
   queued?: boolean;
+  qaPending?: boolean;
+  falStatus?: string;
+  falRequestId?: string;
   analysis?: {
     viewAngle?: string;
     shotType?: string;
@@ -43,6 +46,66 @@ function estimateProgressDurationMs(totalProcessing: number) {
 
 function getDisplayImageSrc(src: string, width = 2560, quality = 85) {
   return getResultsScreenPreviewUrl(src, { width, quality });
+}
+
+function normalizeFalState(status?: string | null) {
+  const value = typeof status === "string" ? status.trim().toUpperCase() : "";
+  return value || null;
+}
+
+function getProcessingStatusSummary(photos: UploadedPhoto[]) {
+  const activePhotos = photos.filter((photo) => photo.pending || photo.queued || photo.qaPending);
+  if (!activePhotos.length) {
+    return {
+      title: "Processing",
+      detail: null as string | null,
+      showPercent: true,
+    };
+  }
+
+  const statuses = activePhotos.map((photo) => normalizeFalState(photo.falStatus));
+
+  if (activePhotos.some((photo, index) => photo.qaPending || statuses[index] === "RESULT_PENDING")) {
+    return {
+      title: "Finalizing result",
+      detail: "fal.ai finished. We are fetching and validating the image.",
+      showPercent: false,
+    };
+  }
+
+  if (statuses.includes("IN_PROGRESS")) {
+    return {
+      title: "Generating in fal.ai",
+      detail: "The provider is actively rendering your photo now.",
+      showPercent: true,
+    };
+  }
+
+  if (statuses.includes("IN_QUEUE")) {
+    return {
+      title: "Waiting in fal.ai queue",
+      detail: "The request already reached fal.ai and is waiting for a render slot.",
+      showPercent: false,
+    };
+  }
+
+  if (
+    activePhotos.some(
+      (photo, index) => statuses[index] === "SUBMITTING" || (photo.pending && !photo.falRequestId)
+    )
+  ) {
+    return {
+      title: "Sending request to fal.ai",
+      detail: "Preparing the provider request for your photo.",
+      showPercent: false,
+    };
+  }
+
+  return {
+    title: "Preparing photo",
+    detail: "Waiting for the next job slot before sending the request.",
+    showPercent: false,
+  };
 }
 
 function DesktopStage({
@@ -344,6 +407,7 @@ export function ResultsSection({
   const totalProcessing = doneCount + remainingCount;
   const isLoading = processing && totalProcessing > 0;
   const progressDurationMs = estimateProgressDurationMs(totalProcessing || 1);
+  const loadingStatus = getProcessingStatusSummary(photos);
 
   useEffect(() => {
     if (!isLoading || processingStartTime == null) return;
@@ -377,24 +441,36 @@ export function ResultsSection({
     <section className="flex flex-col gap-4 flex-1 min-h-0">
       {showLoadingOnly ? (
         <div className="flex flex-1 min-h-0 flex flex-col items-center justify-center gap-6 rounded-none bg-muted/30 border border-border">
-          <div className="relative">
-            <svg className="h-24 w-24 -rotate-90" viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="8" className="text-muted/30" />
-              <circle
-                cx="50"
-                cy="50"
-                r="42"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="8"
-                strokeLinecap="round"
-                className="text-primary transition-all duration-500"
-                strokeDasharray={`${progressPercent * 2.64} 264`}
-              />
-            </svg>
-            <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-xl font-bold tabular-nums">{progressPercent}%</span>
+          {loadingStatus.showPercent ? (
+            <div className="relative">
+              <svg className="h-24 w-24 -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="8" className="text-muted/30" />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="42"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  className="text-primary transition-all duration-500"
+                  strokeDasharray={`${progressPercent * 2.64} 264`}
+                />
+              </svg>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="text-xl font-bold tabular-nums">{progressPercent}%</span>
+              </div>
             </div>
+          ) : (
+            <div className="flex h-24 w-24 items-center justify-center rounded-full border border-border bg-background/70">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+          )}
+          <div className="flex flex-col items-center gap-1 px-4 text-center">
+            <p className="text-sm font-medium text-foreground">{loadingStatus.title}</p>
+            {loadingStatus.detail ? (
+              <p className="max-w-xs text-xs text-muted-foreground">{loadingStatus.detail}</p>
+            ) : null}
           </div>
           <p className="text-sm text-muted-foreground text-center px-4 max-w-xs">
             {LOADING_BENEFITS[benefitIndex]}
@@ -528,9 +604,12 @@ export function ResultsSection({
               <div className="flex md:hidden items-center justify-between gap-4 rounded-none border border-border bg-muted/30 px-4 py-3 shrink-0">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-foreground">
-                    Processing remaining photos
+                    {loadingStatus.title}
                   </p>
                   <p className="text-xs text-muted-foreground">
+                    {loadingStatus.detail ?? `${doneCount} of ${totalProcessing} images complete`}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground/90">
                     {doneCount} of {totalProcessing} images complete
                   </p>
                   {showDelayedMessage ? (
@@ -545,7 +624,11 @@ export function ResultsSection({
                   ) : null}
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
-                  <span className="text-sm font-semibold tabular-nums">{progressPercent}%</span>
+                  {loadingStatus.showPercent ? (
+                    <span className="text-sm font-semibold tabular-nums">{progressPercent}%</span>
+                  ) : (
+                    <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                  )}
                   <button
                     type="button"
                     onClick={onStop}
@@ -660,9 +743,12 @@ export function ResultsSection({
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-medium text-foreground truncate">
-                            Processing remaining photos
+                            {loadingStatus.title}
                           </p>
                           <p className="text-xs text-muted-foreground">
+                            {loadingStatus.detail ?? `${doneCount} of ${totalProcessing} images complete`}
+                          </p>
+                          <p className="text-[11px] text-muted-foreground/90">
                             {doneCount} of {totalProcessing} images complete
                           </p>
                           {showDelayedMessage && (
@@ -678,7 +764,11 @@ export function ResultsSection({
                         </div>
                       </div>
                       <div className="flex items-center justify-between gap-3">
-                        <span className="text-sm font-semibold tabular-nums">{progressPercent}%</span>
+                        {loadingStatus.showPercent ? (
+                          <span className="text-sm font-semibold tabular-nums">{progressPercent}%</span>
+                        ) : (
+                          <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                        )}
                         <button
                           type="button"
                           onClick={onStop}
