@@ -75,8 +75,8 @@ function getProcessingStatusSummary(photos: UploadedPhoto[]) {
 
   if (statuses.includes("IN_PROGRESS")) {
     return {
-      title: "Generating photo",
-      detail: "Your photo is actively rendering now.",
+      title: null,
+      detail: null,
       showPercent: true,
     };
   }

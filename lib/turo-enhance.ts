@@ -472,6 +472,10 @@ function isWheelDetailShot(analysis?: PhotoAnalysis | null) {
 
 function buildViewAngleLockInstruction(analysis?: PhotoAnalysis | null) {
   if (!analysis) return "";
+  const detailType = getDetailCloseupType(analysis);
+  if (detailType) {
+    return "View-angle lock: this is a local close-up/detail viewpoint. Preserve the exact local detail viewpoint and local subject relationship from the upload. Do not reinterpret it as a full-vehicle front three-quarter, rear three-quarter, side-profile, or rear hero shot.";
+  }
 
   if (analysis.viewAngle === "front_three_quarter" || analysis.shotType === "front_3_4") {
     return "View-angle lock: keep this as a front three-quarter photo. The front corner and front fascia must remain the dominant visible end of the vehicle. Do not reinterpret, rotate, or regenerate it as a rear three-quarter, side, or rear view.";
@@ -1273,6 +1277,7 @@ function buildSceneAnchorInstruction(
   requestedLighting?: string | null
 ) {
   if (!sceneAnchor || analysis?.photoType !== "exterior") return "";
+  if (getDetailCloseupType(analysis)) return "";
 
   const anchorShot =
     sceneAnchor.analysis?.shotType && sceneAnchor.analysis.shotType !== "unknown"
@@ -1353,6 +1358,7 @@ export function buildEnhancePrompt(options: {
   const requestedLighting = normalizeLightingPresetId(options.lighting);
   const lightingKey = requestedLighting ?? "keep_same";
   const lighting = LIGHTING[lightingKey] ?? LIGHTING.keep_same;
+  const detailType = getDetailCloseupType(options.analysis);
   const keepSameLightingInstruction =
     lightingKey === "keep_same"
       ? " Lighting lock: preserve the uploaded photo's original white balance, warmth-versus-coolness, shadow direction, and highlight character. Do not grade the image warmer, more golden, more sunset-like, or more yellow than the upload, even if other session shots were warmer."
@@ -1388,11 +1394,15 @@ export function buildEnhancePrompt(options: {
     options.analysis
   );
   const photoTypeInstruction =
-    options.analysis?.photoType && options.analysis.photoType !== "unknown"
+    detailType
+      ? " The uploaded image is a detail-led close-up. Preserve the exact local subject scale, local seams, visible cutoffs, and close camera distance from the upload."
+      : options.analysis?.photoType && options.analysis.photoType !== "unknown"
       ? ` The uploaded image is a ${options.analysis.photoType} photo from a ${options.analysis.viewAngle.replaceAll("_", " ")} view.`
       : "";
   const shotTypeInstruction =
-    options.analysis?.shotType && options.analysis.shotType !== "unknown"
+    detailType
+      ? ""
+      : options.analysis?.shotType && options.analysis.shotType !== "unknown"
       ? ` Keep the same framing intent as this shot type: ${options.analysis.shotType.replaceAll("_", " ")}.`
       : "";
   const viewAngleInstruction = buildViewAngleLockInstruction(options.analysis);
