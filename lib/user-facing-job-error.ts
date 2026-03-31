@@ -1,6 +1,8 @@
 const INTERNAL_ERROR_PATTERNS = [
   /completed provider output failed vehicle match checks/i,
   /qa unavailable after generation/i,
+  /typeerror:\s*fetch failed/i,
+  /network failure/i,
   /unexpected token [`'"]?/i,
   /is not valid json/i,
   /final qa guard rejected/i,

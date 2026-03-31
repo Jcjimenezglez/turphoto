@@ -4,6 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import {
   getEnhanceJobStatus,
   getGenericEnhanceError,
+  isTerminalQueueStatus,
+  isTransientProviderError,
   submitEnhanceJob,
   validateEnhancedPhoto,
   type SubmittedEnhanceRouting,
@@ -159,6 +161,32 @@ function getJobRuntimePolicy(value: unknown): JobRuntimePolicy {
     retryClass: typeof value.retryClass === "string" ? (value.retryClass as RetryDriftClass) : null,
     retryInstructions,
   };
+}
+
+function getErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function isTransientJobSyncError(error: unknown) {
+  const message = getErrorMessage(error).toLowerCase();
+  return (
+    isTransientProviderError(error) ||
+    message.includes("fetch failed") ||
+    message.includes("network") ||
+    message.includes("socket") ||
+    message.includes("dns")
+  );
+}
+
+function canRecoverJobAfterTransientFailure(job: PhotoJobRow) {
+  const providerStatus = (job.provider_status ?? "").trim();
+  if (job.status !== "failed" || !job.request_id || !providerStatus) {
+    return false;
+  }
+  if (providerStatus === "COMPLETED" || isTerminalQueueStatus(providerStatus)) {
+    return false;
+  }
+  return isTransientJobSyncError(job.error ?? "");
 }
 
 function mergeJobPolicy(existing: unknown, patch: Partial<Record<string, unknown>>) {
@@ -785,17 +813,30 @@ async function advanceJob(job: PhotoJobRow) {
       providerStatus: status.status,
     });
   } catch (error) {
+    const errorMessage = getErrorMessage(error);
+    if (isTransientJobSyncError(error)) {
+      logPhotoJobEvent("advance_transient_error", {
+        jobId: job.id,
+        photoSetId: job.photo_set_id,
+        userId: job.user_id,
+        photoIndex: job.photo_index,
+        requestId: job.request_id,
+        providerStatus: job.provider_status,
+        error: errorMessage,
+      });
+      return;
+    }
     logPhotoJobEvent("advance_failed", {
       jobId: job.id,
       photoSetId: job.photo_set_id,
       userId: job.user_id,
       photoIndex: job.photo_index,
       requestId: job.request_id,
-      error: error instanceof Error ? error.message : String(error),
+      error: errorMessage,
     });
     await updatePhotoJob(job.id, {
       status: "failed",
-      error: error instanceof Error ? error.message : "Failed to advance this edit.",
+      error: errorMessage || "Failed to advance this edit.",
       completed_at: now,
       updated_at: now,
     });
@@ -811,6 +852,32 @@ export async function syncPhotoJobsForSet(photoSetId: string, userId: string) {
     activeJobs: jobs.filter((job) => ACTIVE_JOB_STATUSES.has(job.status)).length,
     queuedJobs: jobs.filter((job) => job.status === "queued").length,
   });
+
+  const recoverableJobs = jobs.filter(canRecoverJobAfterTransientFailure);
+  if (recoverableJobs.length > 0) {
+    const recoveredAt = new Date().toISOString();
+    for (const job of recoverableJobs) {
+      const nextStatus: PhotoJobStatus =
+        job.provider_status === "RESULT_PENDING" ? "result_pending" : "provider_pending";
+      await updatePhotoJob(job.id, {
+        status: nextStatus,
+        error: null,
+        completed_at: null,
+        updated_at: recoveredAt,
+      });
+      logPhotoJobEvent("sync_recovered_transient_failure", {
+        photoSetId,
+        userId,
+        jobId: job.id,
+        photoIndex: job.photo_index,
+        requestId: job.request_id,
+        providerStatus: job.provider_status,
+        previousError: job.error,
+        recoveredStatus: nextStatus,
+      });
+    }
+    jobs = await listPhotoJobsFull(photoSetId, userId);
+  }
 
   for (const job of jobs) {
     if (ACTIVE_JOB_STATUSES.has(job.status)) {
