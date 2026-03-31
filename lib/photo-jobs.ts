@@ -988,9 +988,11 @@ export async function enqueuePhotoJobs(params: {
     photoSetId: params.photoSetId,
     userId: params.userId,
     photoIndexes: params.jobs.map((job) => job.photoIndex),
+    existingActivePhotoIndexes: Array.from(activeJobByPhotoIndex.keys()),
     skippedPhotoIndexes,
     enqueuedPhotoIndexes: payload.map((job) => job.photo_index),
     totalJobs: params.jobs.length,
+    freshEnqueueCount: payload.length,
   });
 
   return syncPhotoJobsForSet(params.photoSetId, params.userId);

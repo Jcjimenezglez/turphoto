@@ -230,6 +230,12 @@ const GENERIC_INPUT_ERROR =
 const ACTIVE_CREATE_SET_ID_KEY = "shoturo-active-create-set-id";
 const LAST_EDIT_SELECTION_KEY = "shoturo-last-edit-selection";
 const QUEUED_JOB_WATCHDOG_MS = 4000;
+const ACTIVE_PERSISTED_JOB_STATUSES = new Set([
+  "queued",
+  "submitting",
+  "provider_pending",
+  "result_pending",
+]);
 
 type LastEditSelection = {
   background: string;
@@ -626,6 +632,14 @@ function setStoredActiveCreateSetId(id: string | null) {
   } catch {
     // ignore localStorage issues
   }
+}
+
+function isPersistedJobActive(status?: string | null) {
+  return ACTIVE_PERSISTED_JOB_STATUSES.has((status ?? "").trim().toLowerCase());
+}
+
+function logCreateFlowEvent(event: string, details: Record<string, unknown>) {
+  console.info("[create-flow]", { event, ...details });
 }
 
 async function readJsonResponse<T>(res: Response): Promise<T> {
@@ -1294,9 +1308,15 @@ export function CarPhotoUpload({
         return;
       }
 
+      logCreateFlowEvent("restore_requested", { storedSetId });
+
       try {
         const res = await fetch(`/api/photo-sets/${storedSetId}`, { cache: "no-store" });
         if (!res.ok) {
+          logCreateFlowEvent("restore_cleared_missing_set", {
+            storedSetId,
+            reason: "photo_set_fetch_failed",
+          });
           setStoredActiveCreateSetId(null);
           return;
         }
@@ -1304,6 +1324,10 @@ export function CarPhotoUpload({
         const data = (await res.json()) as { set?: PersistedPhotoSet; jobs?: PersistedPhotoJob[] };
         const set = data.set;
         if (!set) {
+          logCreateFlowEvent("restore_cleared_missing_set", {
+            storedSetId,
+            reason: "set_not_found",
+          });
           setStoredActiveCreateSetId(null);
           return;
         }
@@ -1319,6 +1343,13 @@ export function CarPhotoUpload({
           alreadyWorkingOnAnotherSet ||
           alreadyHasLiveDraft
         ) {
+          logCreateFlowEvent("restore_skipped_live_state", {
+            storedSetId,
+            cancelled,
+            latestStoredSetId,
+            activeSetId: activeSetIdRef.current,
+            alreadyHasLiveDraft,
+          });
           return;
         }
 
@@ -1327,19 +1358,13 @@ export function CarPhotoUpload({
           const entry = entries[index];
           const falStatus = entry?.fal_status ?? undefined;
           const enhancedUrl = entry?.enhanced_url ?? set.enhanced_urls?.[index] ?? undefined;
-          const pending =
-            Boolean(entry?.fal_request_id) &&
-            falStatus !== "COMPLETED" &&
-            falStatus !== "ERROR" &&
-            !enhancedUrl;
-          const qaPending = Boolean(enhancedUrl) && !entry?.qa && entry?.status === "processing";
 
           return {
             url: entry?.original_url ?? originalUrl,
             enhanced: enhancedUrl,
-            pending,
-            queued: entry?.status === "queued",
-            qaPending,
+            pending: false,
+            queued: false,
+            qaPending: false,
             shotId: entry?.shot_id ?? TURO_SHOTS[Math.min(index, TURO_SHOTS.length - 1)],
             width: entry?.width ?? undefined,
             height: entry?.height ?? undefined,
@@ -1368,9 +1393,14 @@ export function CarPhotoUpload({
 
         const hydratedPhotos = applyPersistedJobsToPhotos(restoredPhotos, data.jobs);
         const hasActiveWork =
-          set.status === "processing" ||
-          hydratedPhotos.some((photo) => photo.pending || photo.queued || photo.qaPending);
+          (data.jobs ?? []).some((job) => isPersistedJobActive(job.status)) ||
+          hydratedPhotos.some((photo) => photo.pending || photo.queued);
         if (!hasActiveWork) {
+          logCreateFlowEvent("restore_discarded_inactive", {
+            storedSetId,
+            setStatus: set.status ?? null,
+            jobStatuses: (data.jobs ?? []).map((job) => job.status ?? null),
+          });
           setStoredActiveCreateSetId(null);
           return;
         }
@@ -1426,15 +1456,22 @@ export function CarPhotoUpload({
         setProcessingIndices(
           hydratedPhotos
             .map((photo, index) => ({ photo, index }))
-            .filter(({ photo }) => photo.pending || photo.queued || photo.qaPending)
+            .filter(({ photo }) => photo.pending || photo.queued)
             .map(({ index }) => index)
         );
         setProcessingStartTime(getProcessingStartTimeFromJobs(data.jobs) ?? Date.now());
         const hasEnhanced = hydratedPhotos.some((photo) => photo.enhanced);
-        const hasProcessing = hydratedPhotos.some((photo) => photo.pending || photo.queued || photo.qaPending);
+        const hasProcessing = hydratedPhotos.some((photo) => photo.pending || photo.queued);
         setProcessing(hasProcessing);
         setView(hasEnhanced ? "results" : hasProcessing ? "loading" : "edition");
+        logCreateFlowEvent("restore_resumed", {
+          storedSetId,
+          hasEnhanced,
+          hasProcessing,
+          activeJobs: (data.jobs ?? []).filter((job) => isPersistedJobActive(job.status)).length,
+        });
       } catch {
+        logCreateFlowEvent("restore_failed", { storedSetId });
         setStoredActiveCreateSetId(null);
       } finally {
         didHydrateActiveCreateSessionRef.current = true;
@@ -2080,7 +2117,7 @@ export function CarPhotoUpload({
     if (photo.queued) return "queued";
     if (photo.error) return "error";
     if (photo.enhanced) return "done";
-    return "queued";
+    return "draft";
   }, []);
 
   const deriveSetStatus = useCallback(
@@ -2156,29 +2193,54 @@ export function CarPhotoUpload({
     [canonicalBatchAnalysis, derivePhotoStatus, resolveBackgroundForPhoto, resolveLightingForPhoto, resolvePhotoAnalysis]
   );
 
+  const buildPhotoSetPayload = useCallback(
+    (items: UploadedPhoto[], title?: string) => {
+      const nextStatus = deriveSetStatus(items);
+      return {
+        nextStatus,
+        payload: {
+          title: title ?? `Session ${new Date().toLocaleDateString()}`,
+          original_urls: items.map((photo) => photo.url),
+          enhanced_urls: items.filter((photo) => photo.enhanced).map((photo) => photo.enhanced!),
+          background_preset: background,
+          background_country_slug: background === KEEP_BACKGROUND_ID ? null : locationSelectionMeta.countrySlug,
+          background_city_slug: background === KEEP_BACKGROUND_ID ? null : locationSelectionMeta.citySlug,
+          background_group_slug: background === KEEP_BACKGROUND_ID ? null : locationSelectionMeta.groupSlug,
+          background_selection_source: locationSelectionMeta.selectionSource,
+          background_selection_context: {
+            query: locationSelectionMeta.query,
+            tagSlugs: locationSelectionMeta.tagSlugs,
+            sort: locationSelectionMeta.sort,
+            usedSearch: locationSelectionMeta.usedSearch,
+            usedFilters: locationSelectionMeta.usedFilters,
+            usedSort: locationSelectionMeta.usedSort,
+          },
+          photos_json: buildPhotosJson(items),
+          status: nextStatus,
+        },
+      };
+    },
+    [background, buildPhotosJson, deriveSetStatus, locationSelectionMeta]
+  );
+
+  const persistExistingPhotoSetState = useCallback(
+    async (photoSetId: string, items: UploadedPhoto[], title?: string) => {
+      const { payload } = buildPhotoSetPayload(items, title);
+      const res = await fetch(`/api/photo-sets/${photoSetId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error("Failed to update session");
+      return photoSetId;
+    },
+    [buildPhotoSetPayload]
+  );
+
   const persistPhotoSet = useCallback(
     async (items: UploadedPhoto[], title?: string) => {
-      const nextStatus = deriveSetStatus(items);
-      const payload = {
-        title: title ?? `Session ${new Date().toLocaleDateString()}`,
-        original_urls: items.map((photo) => photo.url),
-        enhanced_urls: items.filter((photo) => photo.enhanced).map((photo) => photo.enhanced!),
-        background_preset: background,
-        background_country_slug: background === KEEP_BACKGROUND_ID ? null : locationSelectionMeta.countrySlug,
-        background_city_slug: background === KEEP_BACKGROUND_ID ? null : locationSelectionMeta.citySlug,
-        background_group_slug: background === KEEP_BACKGROUND_ID ? null : locationSelectionMeta.groupSlug,
-        background_selection_source: locationSelectionMeta.selectionSource,
-        background_selection_context: {
-          query: locationSelectionMeta.query,
-          tagSlugs: locationSelectionMeta.tagSlugs,
-          sort: locationSelectionMeta.sort,
-          usedSearch: locationSelectionMeta.usedSearch,
-          usedFilters: locationSelectionMeta.usedFilters,
-          usedSort: locationSelectionMeta.usedSort,
-        },
-        photos_json: buildPhotosJson(items),
-        status: nextStatus,
-      };
+      const { nextStatus, payload } = buildPhotoSetPayload(items, title);
+      const shouldTrackActiveSet = nextStatus === "processing";
 
       if (activeSetIdRef.current) {
         const res = await fetch(`/api/photo-sets/${activeSetIdRef.current}`, {
@@ -2187,7 +2249,7 @@ export function CarPhotoUpload({
           body: JSON.stringify(payload),
         });
         if (!res.ok) throw new Error("Failed to update session");
-        setStoredActiveCreateSetId(items.length > 0 ? activeSetIdRef.current : null);
+        setStoredActiveCreateSetId(shouldTrackActiveSet ? activeSetIdRef.current : null);
         return activeSetIdRef.current;
       }
 
@@ -2204,7 +2266,7 @@ export function CarPhotoUpload({
         const data = await readJsonResponse<{ error?: string; set?: { id?: string } }>(res);
         if (!res.ok || !data.set?.id) throw new Error(data.error || "Failed to create session");
         activeSetIdRef.current = data.set.id;
-        setStoredActiveCreateSetId(items.length > 0 || nextStatus === "processing" ? data.set.id : null);
+        setStoredActiveCreateSetId(shouldTrackActiveSet ? data.set.id : null);
         return data.set.id;
       })();
 
@@ -2217,7 +2279,7 @@ export function CarPhotoUpload({
         }
       }
     },
-    [background, buildPhotosJson, deriveSetStatus, locationSelectionMeta]
+    [buildPhotoSetPayload]
   );
 
   const queuePhotoSetPersist = useCallback(
@@ -2239,16 +2301,29 @@ export function CarPhotoUpload({
   persistFnRef.current = queuePhotoSetPersist;
   persistPhotoSetRef.current = persistPhotoSet;
 
+  const persistClearedPhotoSet = useCallback(
+    async (photoSetId: string | null, items: UploadedPhoto[]) => {
+      if (!photoSetId) return null;
+      try {
+        return await persistExistingPhotoSetState(photoSetId, items);
+      } catch (persistError) {
+        console.error("Photo set clear sync failed:", persistError);
+        return null;
+      }
+    },
+    [persistExistingPhotoSetState]
+  );
+
   const ensureActivePhotoSetId = useCallback(
     async (items: UploadedPhoto[]) => {
       if (activeSetIdRef.current) return activeSetIdRef.current;
 
       const setId = await persistPhotoSetRef.current(items, displayTitle ?? undefined);
       activeSetIdRef.current = setId;
-      setStoredActiveCreateSetId(setId);
+      setStoredActiveCreateSetId(deriveSetStatus(items) === "processing" ? setId : null);
       return setId;
     },
-    [displayTitle]
+    [deriveSetStatus, displayTitle]
   );
 
   const cancelFalJobs = useCallback(async (requestIds: string[], keepalive = false) => {
@@ -2309,9 +2384,15 @@ export function CarPhotoUpload({
     setProcessing(false);
     setProcessingIndices([]);
     setProcessingStartTime(null);
+    serverManagedQueueRef.current = false;
     activeSetIdRef.current = null;
     creatingSetPromiseRef.current = null;
     setStoredActiveCreateSetId(null);
+
+    logCreateFlowEvent("processing_ui_cleared", {
+      photoCount: items.length,
+      hadActivePhoto: items.some((photo) => photo.pending || photo.queued || photo.qaPending),
+    });
 
     return cleared;
   }, []);
@@ -2504,51 +2585,70 @@ export function CarPhotoUpload({
     return data;
   }, []);
 
-  const syncServerPhotoJobs = useCallback(async () => {
-    const photoSetId = activeSetIdRef.current;
-    if (!photoSetId) return [];
+  const syncServerPhotoJobs = useCallback(
+    async (reason: "active_poll" | "post_enqueue" | "restore_resume" = "active_poll") => {
+      const photoSetId = activeSetIdRef.current;
+      if (!photoSetId) return [];
 
-    const res = await fetch(`/api/photo-jobs?photo_set_id=${encodeURIComponent(photoSetId)}`, {
-      cache: "no-store",
-    });
-    const data = await readJsonResponse<{
-      jobs?: PersistedPhotoJob[];
-      error?: string;
-      code?: string;
-      source?: string;
-      requestId?: string;
-    }>(res);
-    if (!res.ok) {
-      throw buildToolApiError(res, data, "Failed to refresh edit jobs.");
-    }
+      logCreateFlowEvent("sync_requested", {
+        photoSetId,
+        reason,
+      });
+      const res = await fetch(
+        `/api/photo-jobs?photo_set_id=${encodeURIComponent(photoSetId)}&reason=${encodeURIComponent(reason)}`,
+        {
+          cache: "no-store",
+        }
+      );
+      const data = await readJsonResponse<{
+        jobs?: PersistedPhotoJob[];
+        error?: string;
+        code?: string;
+        source?: string;
+        requestId?: string;
+      }>(res);
+      if (!res.ok) {
+        throw buildToolApiError(res, data, "Failed to refresh edit jobs.");
+      }
 
-    const nextPhotos = applyPersistedJobsToPhotos(photosRef.current, data.jobs);
-    replacePhotos(nextPhotos);
+      const nextPhotos = applyPersistedJobsToPhotos(photosRef.current, data.jobs);
+      replacePhotos(nextPhotos);
 
-    const nextProcessingIndices = nextPhotos
-      .map((photo, index) => ({ photo, index }))
-      .filter(({ photo }) => photo.pending || photo.queued || photo.qaPending)
-      .map(({ index }) => index);
-    const hasProcessing = nextProcessingIndices.length > 0;
-    setProcessingIndices(nextProcessingIndices);
-    setProcessing(hasProcessing);
-    serverManagedQueueRef.current = hasProcessing && (data.jobs?.length ?? 0) > 0;
-    if (hasProcessing) {
-      const nextStartTime = getProcessingStartTimeFromJobs(data.jobs) ?? Date.now();
-      setProcessingStartTime((previous) => previous ?? nextStartTime);
-    } else {
-      setProcessingStartTime(null);
-    }
+      const nextProcessingIndices = nextPhotos
+        .map((photo, index) => ({ photo, index }))
+        .filter(({ photo }) => photo.pending || photo.queued || photo.qaPending)
+        .map(({ index }) => index);
+      const hasProcessing = nextProcessingIndices.length > 0;
+      setProcessingIndices(nextProcessingIndices);
+      setProcessing(hasProcessing);
+      serverManagedQueueRef.current = hasProcessing && (data.jobs?.length ?? 0) > 0;
+      if (hasProcessing) {
+        const nextStartTime = getProcessingStartTimeFromJobs(data.jobs) ?? Date.now();
+        setProcessingStartTime((previous) => previous ?? nextStartTime);
+      } else {
+        setProcessingStartTime(null);
+      }
 
-    const terminalErrors = nextPhotos
-      .map((photo) => photo.error)
-      .filter((message): message is string => Boolean(message));
-    const hasAnyGeneratedPhoto = nextPhotos.some((photo) => Boolean(photo.enhanced));
-    const shouldShowTerminalBatchError = !hasProcessing && !hasAnyGeneratedPhoto;
-    setError(shouldShowTerminalBatchError ? (terminalErrors[0] ?? null) : null);
+      const terminalErrors = nextPhotos
+        .map((photo) => photo.error)
+        .filter((message): message is string => Boolean(message));
+      const hasAnyGeneratedPhoto = nextPhotos.some((photo) => Boolean(photo.enhanced));
+      const shouldShowTerminalBatchError = !hasProcessing && !hasAnyGeneratedPhoto;
+      setError(shouldShowTerminalBatchError ? (terminalErrors[0] ?? null) : null);
 
-    return data.jobs ?? [];
-  }, [replacePhotos]);
+      logCreateFlowEvent("sync_completed", {
+        photoSetId,
+        reason,
+        requestId: data.requestId ?? null,
+        totalJobs: data.jobs?.length ?? 0,
+        activeJobs: data.jobs?.filter((job) => isPersistedJobActive(job.status)).length ?? 0,
+        hasProcessing,
+      });
+
+      return data.jobs ?? [];
+    },
+    [replacePhotos]
+  );
 
   const enqueueServerPhotoJobs = useCallback(
     async (indices: number[]) => {
@@ -2590,11 +2690,18 @@ export function CarPhotoUpload({
 
       if (!payload.length) return;
 
+      logCreateFlowEvent("enqueue_requested", {
+        photoSetId,
+        photoIndexes: payload.map((job) => job.photoIndex),
+        totalJobs: payload.length,
+      });
+
       const res = await fetch("/api/photo-jobs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "enqueue",
+          reason: "fresh_enqueue",
           photoSetId,
           jobs: payload,
         }),
@@ -2609,7 +2716,13 @@ export function CarPhotoUpload({
         throw buildToolApiError(res, data, "Failed to start edit jobs.");
       }
 
-      await syncServerPhotoJobs();
+      logCreateFlowEvent("enqueue_completed", {
+        photoSetId,
+        requestId: data.requestId ?? null,
+        photoIndexes: payload.map((job) => job.photoIndex),
+      });
+
+      await syncServerPhotoJobs("post_enqueue");
     },
     [
       buildSceneAnchorPayload,
@@ -3006,6 +3119,7 @@ export function CarPhotoUpload({
     const snapshot = photosRef.current;
     const activeJobs = snapshot.filter((photo) => photo.pending).length;
     if (activeJobs >= MAX_CONCURRENT_ENHANCE) {
+      setProcessingStartTime((previous) => previous ?? Date.now());
       setProcessing(true);
       return;
     }
@@ -3013,7 +3127,11 @@ export function CarPhotoUpload({
       .map((photo, index) => ({ photo, index }))
       .filter(({ photo }) => photo.queued && !photo.pending && !photo.falRequestId);
     if (!queuedCandidates.length) {
-      setProcessing(snapshot.some((photo) => photo.pending || photo.queued));
+      const hasProcessing = snapshot.some((photo) => photo.pending || photo.queued);
+      setProcessing(hasProcessing);
+      if (hasProcessing) {
+        setProcessingStartTime((previous) => previous ?? Date.now());
+      }
       return;
     }
     const waitingForSessionScene =
@@ -3021,10 +3139,12 @@ export function CarPhotoUpload({
       !hasLockedSessionScene() &&
       snapshot.some((photo) => photo.qaPending);
     if (waitingForSessionScene) {
+      setProcessingStartTime((previous) => previous ?? Date.now());
       setProcessing(true);
       return;
     }
     const nextIndex = queuedCandidates[0]!.index;
+    setProcessingStartTime((previous) => previous ?? Date.now());
     setProcessing(true);
     const startedPhotos = updatePhotoAt(nextIndex, (photo) => ({
       ...photo,
@@ -3079,7 +3199,11 @@ export function CarPhotoUpload({
       return;
     }
 
-    setProcessing(photos.some((photo) => photo.pending || photo.queued));
+    const hasProcessing = photos.some((photo) => photo.pending || photo.queued);
+    setProcessing(hasProcessing);
+    if (hasProcessing) {
+      setProcessingStartTime((previous) => previous ?? Date.now());
+    }
   }, [photos, startNextQueuedJob]);
 
   useEffect(() => {
@@ -3106,7 +3230,7 @@ export function CarPhotoUpload({
 
     const refresh = async () => {
       try {
-        await syncServerPhotoJobs();
+        await syncServerPhotoJobs("active_poll");
       } catch (error) {
         if (!cancelled) {
           const userMessage = getUserFacingGenerationError(
@@ -3144,6 +3268,10 @@ export function CarPhotoUpload({
 
     setError(null);
     serverManagedQueueRef.current = true;
+    setProcessingIndices([i]);
+    setProcessingStartTime((previous) => previous ?? Date.now());
+    setProcessing(true);
+    setView("loading");
     const queuedPhotos = updatePhotoAt(i, (photo) => ({
       ...photo,
       queued: true,
@@ -3167,9 +3295,10 @@ export function CarPhotoUpload({
         `Photo ${i + 1} could not be processed. Try again.`
       );
       setError(userMessage);
+      const clearedSetId = activeSetIdRef.current;
       const cleared = clearProcessingUiState(photosRef.current);
       replacePhotos(cleared);
-      void queuePhotoSetPersist(cleared);
+      void persistClearedPhotoSet(clearedSetId, cleared);
     }
   };
 
@@ -3196,8 +3325,12 @@ export function CarPhotoUpload({
       serverManagedQueueRef.current = photosRef.current.some(
         (photo) => photo.pending || photo.queued || photo.qaPending
       );
-      setProcessing(photosRef.current.some((photo) => photo.pending || photo.queued));
-      if (photosRef.current.some((p) => p.enhanced)) {
+      const hasProcessing = photosRef.current.some((photo) => photo.pending || photo.queued);
+      setProcessing(hasProcessing);
+      if (hasProcessing) {
+        setProcessingStartTime((previous) => previous ?? Date.now());
+      }
+      if (!hasProcessing && photosRef.current.some((p) => p.enhanced)) {
         setProcessingIndices([]);
         setProcessingStartTime(null);
       }
@@ -3247,9 +3380,10 @@ export function CarPhotoUpload({
       );
       setError(userMessage);
       setView("edition");
+      const clearedSetId = activeSetIdRef.current;
       const cleared = clearProcessingUiState(photosRef.current);
       replacePhotos(cleared);
-      void queuePhotoSetPersist(cleared);
+      void persistClearedPhotoSet(clearedSetId, cleared);
     }
   };
 
@@ -3265,6 +3399,7 @@ export function CarPhotoUpload({
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               action: "cancel",
+              reason: "user_stop",
               photoSetId: activeSetIdRef.current,
             }),
             signal: controller.signal,
@@ -3281,13 +3416,13 @@ export function CarPhotoUpload({
     } catch (e) {
       console.warn("Cancel fal.ai jobs failed:", e);
     } finally {
+      const clearedSetId = activeSetIdRef.current;
       const cleared = clearProcessingUiState(photosRef.current);
       replacePhotos(cleared);
-      void queuePhotoSetPersist(cleared);
-      serverManagedQueueRef.current = false;
+      void persistClearedPhotoSet(clearedSetId, cleared);
       setView("edition");
     }
-  }, [cancelFalJobs, clearProcessingUiState, queuePhotoSetPersist, replacePhotos]);
+  }, [cancelFalJobs, clearProcessingUiState, persistClearedPhotoSet, replacePhotos]);
 
   const saveSet = async () => {
     const enhanced = photos.filter((p) => p.enhanced).map((p) => p.enhanced!);

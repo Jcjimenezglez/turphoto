@@ -15,6 +15,7 @@ import { createToolRequestId, toolErrorResponse } from "@/lib/tool-observability
 
 type PhotoJobRequest = {
   action?: "enqueue" | "cancel";
+  reason?: string;
   photoSetId?: string;
   jobs?: Array<{
     photoIndex?: number;
@@ -49,6 +50,7 @@ export async function GET(req: Request) {
 
     const { searchParams } = new URL(req.url);
     const photoSetId = searchParams.get("photo_set_id")?.trim();
+    const reason = searchParams.get("reason")?.trim() || null;
     if (!photoSetId) {
       return NextResponse.json({ error: "photo_set_id required" }, { status: 400 });
     }
@@ -56,6 +58,7 @@ export async function GET(req: Request) {
     logPhotoJobsApiEvent("get_jobs_requested", {
       requestId,
       photoSetId,
+      reason,
       userId: access.userId,
     });
     const jobs = await syncPhotoJobsForSet(photoSetId, access.userId);
@@ -87,6 +90,7 @@ export async function POST(req: Request) {
       logPhotoJobsApiEvent("cancel_requested", {
         requestId,
         photoSetId,
+        reason: body.reason ?? null,
         userId: access.userId,
       });
       const existingJobs = await listPhotoJobsForClient(photoSetId, access.userId);
@@ -125,6 +129,7 @@ export async function POST(req: Request) {
     logPhotoJobsApiEvent("enqueue_requested", {
       requestId,
       photoSetId,
+      reason: body.reason ?? null,
       userId: access.userId,
       photoIndexes: inputs.map((job) => job.photoIndex),
       totalJobs: inputs.length,

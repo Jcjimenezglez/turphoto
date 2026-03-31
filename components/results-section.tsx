@@ -69,7 +69,7 @@ function getProcessingStatusSummary(photos: UploadedPhoto[]) {
     return {
       title: "Finalizing result",
       detail: "The edit finished. We are fetching and validating the image.",
-      showPercent: false,
+      showPercent: true,
     };
   }
 
@@ -85,7 +85,7 @@ function getProcessingStatusSummary(photos: UploadedPhoto[]) {
     return {
       title: null,
       detail: null,
-      showPercent: false,
+      showPercent: true,
     };
   }
 
@@ -95,16 +95,16 @@ function getProcessingStatusSummary(photos: UploadedPhoto[]) {
     )
   ) {
     return {
-      title: "Preparing request",
-      detail: "Preparing the render request for your photo.",
-      showPercent: false,
+      title: null,
+      detail: null,
+      showPercent: true,
     };
   }
 
   return {
-    title: "Preparing photo",
-    detail: "Waiting for the next job slot before sending the request.",
-    showPercent: false,
+    title: null,
+    detail: null,
+    showPercent: true,
   };
 }
 
@@ -441,31 +441,25 @@ export function ResultsSection({
     <section className="flex flex-col gap-4 flex-1 min-h-0">
       {showLoadingOnly ? (
         <div className="flex flex-1 min-h-0 flex flex-col items-center justify-center gap-6 rounded-none bg-muted/30 border border-border">
-          {loadingStatus.showPercent ? (
-            <div className="relative">
-              <svg className="h-24 w-24 -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="8" className="text-muted/30" />
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="42"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                  className="text-primary transition-all duration-500"
-                  strokeDasharray={`${progressPercent * 2.64} 264`}
-                />
-              </svg>
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-xl font-bold tabular-nums">{progressPercent}%</span>
-              </div>
+          <div className="relative">
+            <svg className="h-24 w-24 -rotate-90" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="8" className="text-muted/30" />
+              <circle
+                cx="50"
+                cy="50"
+                r="42"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="8"
+                strokeLinecap="round"
+                className="text-primary transition-all duration-500"
+                strokeDasharray={`${progressPercent * 2.64} 264`}
+              />
+            </svg>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <span className="text-xl font-bold tabular-nums">{progressPercent}%</span>
             </div>
-          ) : (
-            <div className="flex h-24 w-24 items-center justify-center rounded-full border border-border bg-background/70">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            </div>
-          )}
+          </div>
           {loadingStatus.title || loadingStatus.detail ? (
             <div className="flex flex-col items-center gap-1 px-4 text-center">
               {loadingStatus.title ? (
@@ -607,12 +601,12 @@ export function ResultsSection({
             {isLoading ? (
               <div className="flex md:hidden items-center justify-between gap-4 rounded-none border border-border bg-muted/30 px-4 py-3 shrink-0">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-foreground">
-                    {loadingStatus.title}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {loadingStatus.detail ?? `${doneCount} of ${totalProcessing} images complete`}
-                  </p>
+                  {loadingStatus.title ? (
+                    <p className="text-sm font-medium text-foreground">{loadingStatus.title}</p>
+                  ) : null}
+                  {loadingStatus.detail ? (
+                    <p className="text-xs text-muted-foreground">{loadingStatus.detail}</p>
+                  ) : null}
                   <p className="text-[11px] text-muted-foreground/90">
                     {doneCount} of {totalProcessing} images complete
                   </p>
@@ -628,11 +622,7 @@ export function ResultsSection({
                   ) : null}
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
-                  {loadingStatus.showPercent ? (
-                    <span className="text-sm font-semibold tabular-nums">{progressPercent}%</span>
-                  ) : (
-                    <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                  )}
+                  <span className="text-sm font-semibold tabular-nums">{progressPercent}%</span>
                   <button
                     type="button"
                     onClick={onStop}
@@ -746,12 +736,12 @@ export function ResultsSection({
                     <div className="flex flex-col gap-3">
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium text-foreground truncate">
-                            {loadingStatus.title}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            {loadingStatus.detail ?? `${doneCount} of ${totalProcessing} images complete`}
-                          </p>
+                          {loadingStatus.title ? (
+                            <p className="text-sm font-medium text-foreground truncate">{loadingStatus.title}</p>
+                          ) : null}
+                          {loadingStatus.detail ? (
+                            <p className="text-xs text-muted-foreground">{loadingStatus.detail}</p>
+                          ) : null}
                           <p className="text-[11px] text-muted-foreground/90">
                             {doneCount} of {totalProcessing} images complete
                           </p>
@@ -768,11 +758,7 @@ export function ResultsSection({
                         </div>
                       </div>
                       <div className="flex items-center justify-between gap-3">
-                        {loadingStatus.showPercent ? (
-                          <span className="text-sm font-semibold tabular-nums">{progressPercent}%</span>
-                        ) : (
-                          <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                        )}
+                        <span className="text-sm font-semibold tabular-nums">{progressPercent}%</span>
                         <button
                           type="button"
                           onClick={onStop}
