@@ -63,17 +63,26 @@ async function loadToolAccessForClerkUser(clerkUserId: string): Promise<ToolAcce
   const user = await getOrCreateUser(clerkUserId);
   const supabase = createAdminClient();
 
-  const [
-    { data: userRecord, error: userError },
-    { data: fulfillments, error: fulfillmentError },
-    { data: claimedPurchases, error: claimedPurchasesError },
-  ] =
-    await Promise.all([
-      supabase
-        .from("users")
-        .select("credits, plan")
-        .eq("id", user.id)
-        .single(),
+  const { data: userRecord, error: userError } = await supabase
+    .from("users")
+    .select("credits, plan")
+    .eq("id", user.id)
+    .single();
+
+  if (userError || !userRecord) {
+    console.error("Tool access user lookup error:", userError);
+    throw new Error(userError?.message || "Failed to load user access");
+  }
+
+  const credits = userRecord.credits ?? 0;
+  const hasDirectAccess = Boolean(userRecord.plan) || credits > 0;
+
+  let hasPreviousPurchase = hasDirectAccess;
+  if (!hasPreviousPurchase) {
+    const [
+      { data: fulfillments, error: fulfillmentError },
+      { data: claimedPurchases, error: claimedPurchasesError },
+    ] = await Promise.all([
       supabase
         .from("checkout_fulfillments")
         .select("stripe_session_id")
@@ -87,27 +96,20 @@ async function loadToolAccessForClerkUser(clerkUserId: string): Promise<ToolAcce
         .limit(1),
     ]);
 
-  if (userError || !userRecord) {
-    console.error("Tool access user lookup error:", userError);
-    throw new Error(userError?.message || "Failed to load user access");
-  }
+    if (fulfillmentError) {
+      console.error("Tool access fulfillment lookup error:", fulfillmentError);
+      throw new Error(fulfillmentError.message || "Failed to load checkout access");
+    }
 
-  if (fulfillmentError) {
-    console.error("Tool access fulfillment lookup error:", fulfillmentError);
-    throw new Error(fulfillmentError.message || "Failed to load checkout access");
-  }
+    if (claimedPurchasesError) {
+      console.error("Tool access claimed purchase lookup error:", claimedPurchasesError);
+      throw new Error(claimedPurchasesError.message || "Failed to load claimed purchase access");
+    }
 
-  if (claimedPurchasesError) {
-    console.error("Tool access claimed purchase lookup error:", claimedPurchasesError);
-    throw new Error(claimedPurchasesError.message || "Failed to load claimed purchase access");
+    hasPreviousPurchase =
+      (fulfillments?.length ?? 0) > 0 ||
+      (claimedPurchases?.length ?? 0) > 0;
   }
-
-  const credits = userRecord.credits ?? 0;
-  const hasPreviousPurchase =
-    Boolean(userRecord.plan) ||
-    credits > 0 ||
-    (fulfillments?.length ?? 0) > 0 ||
-    (claimedPurchases?.length ?? 0) > 0;
 
   // hasAccess = account access. canGenerate = permission to spend remaining balance.
   const canGenerate = hasToolEntitlement(null, credits);

@@ -45,6 +45,41 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+const LEGACY_LOCATION_CONTEXT_KEYS = [
+  "background_country_slug",
+  "background_city_slug",
+  "background_group_slug",
+  "background_selection_source",
+  "background_selection_context",
+] as const;
+
+const LEGACY_LIST_SUMMARY_KEYS = [
+  "list_thumb_enhanced_url",
+  "enhanced_count",
+  "last_activity_at",
+] as const;
+
+function deleteKeys(
+  target: Record<string, unknown>,
+  keys: readonly string[]
+) {
+  let changed = false;
+  for (const key of keys) {
+    if (key in target) {
+      delete target[key];
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+function downgradePhotoSetPatchToLegacySchema(target: Record<string, unknown>) {
+  return (
+    deleteKeys(target, LEGACY_LOCATION_CONTEXT_KEYS) ||
+    deleteKeys(target, LEGACY_LIST_SUMMARY_KEYS)
+  );
+}
+
 export async function GET(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -209,6 +244,16 @@ export async function PATCH(
         delete pendingUpdates.list_thumb_enhanced_url;
         delete pendingUpdates.enhanced_count;
         delete pendingUpdates.last_activity_at;
+        ({ data, error } = await supabase
+          .from("photo_sets")
+          .update(pendingUpdates)
+          .eq("id", id)
+          .eq("user_id", access.userId)
+          .select()
+          .single());
+        if (!error) break;
+      }
+      if (error && downgradePhotoSetPatchToLegacySchema(pendingUpdates)) {
         ({ data, error } = await supabase
           .from("photo_sets")
           .update(pendingUpdates)
