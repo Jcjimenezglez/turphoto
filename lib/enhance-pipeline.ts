@@ -820,6 +820,22 @@ function buildEnhanceModelInput(
   };
 }
 
+function getReferenceImageLimitForModel(model: AdaptiveEnhanceModelId) {
+  if (model === "fal-ai/nano-banana-2/edit") {
+    return 3;
+  }
+  return Number.POSITIVE_INFINITY;
+}
+
+function selectReferenceImageUrlsForModel(
+  model: AdaptiveEnhanceModelId,
+  urls: Array<string | null | undefined>
+) {
+  const uniqueUrls = uniqueReferenceUrls(urls);
+  const limit = getReferenceImageLimitForModel(model);
+  return Number.isFinite(limit) ? uniqueUrls.slice(0, limit) : uniqueUrls;
+}
+
 function extractGeneratedImageUrl(result: unknown) {
   if (!result || typeof result !== "object") return null;
   const record = result as Record<string, unknown>;
@@ -1304,25 +1320,26 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     .filter(Boolean)
     .join(" ");
   const effectiveModel = forceModelYBaseRwdIdentityMode ? "fal-ai/nano-banana-2/edit" : routing.model;
+  const referenceImageUrls = selectReferenceImageUrlsForModel(effectiveModel, [
+    ...originalSensitiveIdentityDetailCropReferenceUrls,
+    ...originalFrontIdentityCropReferenceUrls,
+    ...originalFrontFasciaTopologyCropReferenceUrls,
+    ...teslaSensitiveIdentityDetailCropReferenceUrls,
+    ...teslaFrontIdentityCropReferenceUrls,
+    ...teslaWhiteFrontIdentityCropReferenceUrls,
+    ...teslaWhiteFrontFasciaTopologyCropReferenceUrls,
+    ...teslaWhiteShapeReferenceUrls,
+    ...teslaTrimReferenceUrls,
+    ...sessionIdentityReferenceUrls,
+    ...effectiveLocationReferenceImageUrls,
+  ]);
   const job = await withTimeout(
     fal.queue.submit(effectiveModel, {
       input: buildEnhanceModelInput(
         effectiveModel,
         falImageUrl,
         prompt,
-        uniqueReferenceUrls([
-          ...sessionIdentityReferenceUrls,
-          ...originalSensitiveIdentityDetailCropReferenceUrls,
-          ...originalFrontIdentityCropReferenceUrls,
-          ...originalFrontFasciaTopologyCropReferenceUrls,
-          ...teslaWhiteFrontIdentityCropReferenceUrls,
-          ...teslaWhiteFrontFasciaTopologyCropReferenceUrls,
-          ...teslaWhiteShapeReferenceUrls,
-          ...teslaSensitiveIdentityDetailCropReferenceUrls,
-          ...teslaFrontIdentityCropReferenceUrls,
-          ...teslaTrimReferenceUrls,
-          ...effectiveLocationReferenceImageUrls,
-        ])
+        referenceImageUrls
       ),
       headers: getFalRequestHeaders({ includeMediaLifecycle: true }),
     }),
@@ -1753,22 +1770,23 @@ export async function generateAndRankEnhanceCandidates(params: {
   const candidates = await Promise.all(
     promptVariants.map(async (variant) => {
       const effectiveModel = forceModelYBaseRwdIdentityMode ? "fal-ai/nano-banana-2/edit" : params.model;
+      const referenceImageUrls = selectReferenceImageUrlsForModel(effectiveModel, [
+        ...originalSensitiveIdentityDetailCropReferenceUrls,
+        ...originalFrontIdentityCropReferenceUrls,
+        ...originalFrontFasciaTopologyCropReferenceUrls,
+        ...teslaWhiteFrontIdentityCropReferenceUrls,
+        ...teslaWhiteFrontFasciaTopologyCropReferenceUrls,
+        ...teslaWhiteShapeReferenceUrls,
+        ...teslaSensitiveIdentityDetailCropReferenceUrls,
+        ...teslaFrontIdentityCropReferenceUrls,
+        ...teslaTrimReferenceUrls,
+        ...sessionIdentityReferenceUrls,
+      ]);
       const url = await runBlockingEnhanceCandidate({
         imageUrl: params.imageUrl,
         prompt: variant.prompt,
         model: effectiveModel,
-        referenceImageUrls: uniqueReferenceUrls([
-          ...sessionIdentityReferenceUrls,
-          ...originalSensitiveIdentityDetailCropReferenceUrls,
-          ...originalFrontIdentityCropReferenceUrls,
-          ...originalFrontFasciaTopologyCropReferenceUrls,
-          ...teslaWhiteFrontIdentityCropReferenceUrls,
-          ...teslaWhiteFrontFasciaTopologyCropReferenceUrls,
-          ...teslaWhiteShapeReferenceUrls,
-          ...teslaSensitiveIdentityDetailCropReferenceUrls,
-          ...teslaFrontIdentityCropReferenceUrls,
-          ...teslaTrimReferenceUrls,
-        ]),
+        referenceImageUrls,
       });
       const validation = await validateEnhancedPhoto({
         originalUrl: params.imageUrl,

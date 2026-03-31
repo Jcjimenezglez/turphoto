@@ -68,23 +68,23 @@ function getProcessingStatusSummary(photos: UploadedPhoto[]) {
   if (activePhotos.some((photo, index) => photo.qaPending || statuses[index] === "RESULT_PENDING")) {
     return {
       title: "Finalizing result",
-      detail: "fal.ai finished. We are fetching and validating the image.",
+      detail: "The edit finished. We are fetching and validating the image.",
       showPercent: false,
     };
   }
 
   if (statuses.includes("IN_PROGRESS")) {
     return {
-      title: "Generating in fal.ai",
-      detail: "The provider is actively rendering your photo now.",
+      title: "Generating photo",
+      detail: "Your photo is actively rendering now.",
       showPercent: true,
     };
   }
 
   if (statuses.includes("IN_QUEUE")) {
     return {
-      title: "Waiting in fal.ai queue",
-      detail: "The request already reached fal.ai and is waiting for a render slot.",
+      title: "Waiting for render slot",
+      detail: "Your request is queued and waiting for the next render slot.",
       showPercent: false,
     };
   }
@@ -95,8 +95,8 @@ function getProcessingStatusSummary(photos: UploadedPhoto[]) {
     )
   ) {
     return {
-      title: "Sending request to fal.ai",
-      detail: "Preparing the provider request for your photo.",
+      title: "Preparing request",
+      detail: "Preparing the render request for your photo.",
       showPercent: false,
     };
   }
