@@ -179,26 +179,26 @@ export async function PATCH(
 
     let data: Record<string, unknown> | null = null;
     let error: { message?: string; details?: string } | null = null;
+    const pendingUpdates = { ...updates };
 
     for (let attempt = 0; attempt < 3; attempt += 1) {
       ({ data, error } = await supabase
         .from("photo_sets")
-        .update(updates)
+        .update(pendingUpdates)
         .eq("id", id)
-          .eq("user_id", access.userId)
+        .eq("user_id", access.userId)
         .select()
         .single());
       if (!error) break;
       if (error && isMissingLocationContextColumn(error)) {
-        const legacyUpdates = { ...updates };
-        delete legacyUpdates.background_country_slug;
-        delete legacyUpdates.background_city_slug;
-        delete legacyUpdates.background_group_slug;
-        delete legacyUpdates.background_selection_source;
-        delete legacyUpdates.background_selection_context;
+        delete pendingUpdates.background_country_slug;
+        delete pendingUpdates.background_city_slug;
+        delete pendingUpdates.background_group_slug;
+        delete pendingUpdates.background_selection_source;
+        delete pendingUpdates.background_selection_context;
         ({ data, error } = await supabase
           .from("photo_sets")
-          .update(legacyUpdates)
+          .update(pendingUpdates)
           .eq("id", id)
           .eq("user_id", access.userId)
           .select()
@@ -206,25 +206,23 @@ export async function PATCH(
         if (!error) break;
       }
       if (error && isMissingListSummaryColumn(error)) {
-        const legacyUpdates = { ...updates };
-        delete legacyUpdates.list_thumb_enhanced_url;
-        delete legacyUpdates.enhanced_count;
-        delete legacyUpdates.last_activity_at;
+        delete pendingUpdates.list_thumb_enhanced_url;
+        delete pendingUpdates.enhanced_count;
+        delete pendingUpdates.last_activity_at;
         ({ data, error } = await supabase
           .from("photo_sets")
-          .update(legacyUpdates)
+          .update(pendingUpdates)
           .eq("id", id)
           .eq("user_id", access.userId)
           .select()
           .single());
         if (!error) break;
       }
-      if (error && isMissingPhotosJsonColumn(error) && "photos_json" in updates) {
-        const legacyUpdates = { ...updates };
-        delete legacyUpdates.photos_json;
+      if (error && isMissingPhotosJsonColumn(error) && "photos_json" in pendingUpdates) {
+        delete pendingUpdates.photos_json;
         ({ data, error } = await supabase
           .from("photo_sets")
-          .update(legacyUpdates)
+          .update(pendingUpdates)
           .eq("id", id)
           .eq("user_id", access.userId)
           .select()
@@ -236,7 +234,12 @@ export async function PATCH(
     }
 
     if (error) {
-      console.error("Photo set update error:", error);
+      console.error("Photo set update error:", {
+        requestId,
+        photoSetId: id,
+        updateKeys: Object.keys(pendingUpdates),
+        error,
+      });
       return NextResponse.json({ error: "Failed to update" }, { status: 500 });
     }
     if (!data) {
