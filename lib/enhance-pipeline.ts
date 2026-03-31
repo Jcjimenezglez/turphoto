@@ -635,8 +635,8 @@ function buildTeslaOfficialTrimReferenceGuardrailInstruction(options: {
     options.lowInputQuality
       ? " The upload has limited lighting or technical quality—lean harder on these trim references for correct exterior identity while keeping the upload's wheels, paint, and stance."
       : "";
-  if (trim === "model_y_base" && options.trimReferenceCount >= 6) {
-    return ` The six supplied Model Y Base RWD reference images are mandatory identity anchors for this edit. Match their Base RWD Juniper front geometry, upper-light behavior, lower-lamp placement, clean debadged nose, and overall Base front language as a hard constraint while still preserving the uploaded car's paint, wheels, reflections, and pose. Never drift toward the legacy pre-refresh Model Y, a Premium-style continuous light bar, or a different trim.${boost}`;
+  if (trim === "model_y_base" && options.trimReferenceCount >= 3) {
+    return ` The supplied Model Y Base RWD reference images are mandatory identity anchors for this edit. Match their Base RWD Juniper front geometry, upper-light behavior, lower-lamp placement, clean debadged nose, and overall Base front language as a hard constraint while still preserving the uploaded car's paint, wheels, reflections, and pose. Never drift toward the legacy pre-refresh Model Y, a Premium-style continuous light bar, or a different trim.${boost}`;
   }
   if (trim.startsWith("model_y_")) {
     return ` Tesla official trim reference images (included after same-session identity photos) show the correct Juniper front-end structure for this trim: use them as structural guardrails for visible front-corner behavior, upper-light-line behavior, front fascia contour, center nose volume, hood-to-bumper intersection, and lower intake opening shape. Never paste, overlay, or replace the uploaded vehicle with a reference car; never copy reference paint, wheels, or body side from official shots when they differ from the upload.${boost}`;
@@ -700,9 +700,9 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const useModelYBaseRwdFrontIdentityCrops = shouldUseModelYBaseRwdFrontIdentityCrops(lockedTeslaTrimId, mergedAnalysis);
   const trimRefLimit =
     forceModelYBaseRwdIdentityMode
-      ? 6
+      ? 3
       : forceModelYBaseRwdSixPack
-      ? 6
+      ? 3
       : frontVisibleModelY
       ? Math.max(3, routing.trimReferenceLimit)
       : sideProfileModelY && lowInputQuality
@@ -738,7 +738,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     : [];
   const teslaFrontIdentityCropReferenceUrls = useModelYBaseRwdFrontIdentityCrops
     ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
-        limit: 3,
+        limit: 2,
         viewAngle: mergedAnalysis?.viewAngle,
         preferredColorHint: getPaintReferenceHint(paintReferenceHex),
       })
@@ -1083,9 +1083,9 @@ export async function generateAndRankEnhanceCandidates(params: {
     ? await getTeslaTrimReferenceDataUrls(lockedTeslaTrimId, {
         limit:
           forceModelYBaseRwdIdentityMode
-            ? 6
+            ? 3
             : forceModelYBaseRwdSixPack
-            ? 6
+            ? 3
             : frontVisibleModelY
             ? Math.max(3, routing.trimReferenceLimit)
             : sideProfileModelY && lowInputQuality
@@ -1111,7 +1111,7 @@ export async function generateAndRankEnhanceCandidates(params: {
     : [];
   const teslaFrontIdentityCropReferenceUrls = useModelYBaseRwdFrontIdentityCrops
     ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
-        limit: 3,
+        limit: 2,
         viewAngle: enrichedAnalysis?.viewAngle,
         preferredColorHint: paintReferenceHint,
       })

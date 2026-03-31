@@ -261,7 +261,9 @@ export function getGenerationRoutingDecision(options: {
     defaultHardModel !== options.baseModel;
 
   const candidateCount = sensitiveTeslaExterior
-    ? 3
+    ? options.retryMode
+      ? 2
+      : 1
     : options.retryMode || boundedDifficulty >= 0.72 || compositionSensitive || options.requireStrictQa
       ? 2
       : 1;
