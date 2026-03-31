@@ -1018,6 +1018,17 @@ function buildSessionReferenceInstruction(
   return ` Attached same-session images show the same exact car from other angles in this upload set. Treat them as identity anchors, not composition templates or alternate backgrounds. Preserve the uploaded photo's own crop, pose, and camera angle while borrowing only identity truth from the session references. ${summary}${shotSpecificInstruction}`;
 }
 
+function buildForcedModelYBaseRwdInstruction(analysis?: PhotoAnalysis | null) {
+  const trimId = getPreferredTeslaTrimId({
+    model: analysis?.model,
+    resolvedIdentity: analysis?.resolvedIdentity,
+    identityHypotheses: analysis?.identityHypotheses,
+    rawTrimLabel: analysis?.rawIdentitySuggestions?.trimSuggestion,
+  });
+  if (trimId !== "model_y_base" || analysis?.photoType !== "exterior") return "";
+  return " Absolute identity lock for this edit: the output must remain the same exact 2026 Tesla Model Y Base RWD / Juniper as the upload and attached references. This is non-negotiable. Keep the Juniper Base front only: slim upper light treatment, lower main lamps in the fascia, clean debadged nose, Base RWD front geometry, Base wheel-cover language, and Model Y crossover proportions. Do not output a 2020-2024 pre-refresh Model Y, a 2023-2025 Long Range-style legacy front, a rounded old nose, legacy upper headlamp pods, a Premium-style continuous upper light bar, a Model 3 Highland-like front, or any AWD/Premium/Performance reinterpretation. If the requested background or lighting conflicts with preserving this exact Base RWD Juniper identity, weaken the background or lighting change and keep the car exact.";
+}
+
 export function buildEnhancePrompt(options: {
   background: string;
   lighting?: string;
@@ -1089,6 +1100,7 @@ export function buildEnhancePrompt(options: {
     options.retryInstructions?.length
       ? ` Retry fixes: ${options.retryInstructions.map((item) => `${item}`).join(" ")}`
       : "";
+  const forcedModelYBaseRwdInstruction = buildForcedModelYBaseRwdInstruction(options.analysis);
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
+  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
 }

@@ -465,13 +465,23 @@ function buildCandidatePromptVariants(options: {
   count: number;
   retryClass?: RetryDriftClass | null;
 }) {
-  const variants = [{ id: "primary", prompt: options.prompt }];
+  const preferredTrimId = getPreferredTeslaTrimId({
+    model: options.analysis?.model,
+    resolvedIdentity: options.analysis?.resolvedIdentity,
+    identityHypotheses: options.analysis?.identityHypotheses,
+    rawTrimLabel: options.analysis?.rawIdentitySuggestions?.trimSuggestion,
+  });
+  const forceModelYBaseRwdIdentityMode = shouldForceModelYBaseRwdIdentityMode(preferredTrimId, options.analysis);
+  const absoluteIdentitySuffix = forceModelYBaseRwdIdentityMode
+    ? " Candidate bias: absolute Base RWD Juniper identity first. Keep the exact 2026 Model Y Base RWD front, debadged nose, Base wheel-cover language, and Juniper-only fascia. If the requested scene conflicts, weaken the scene and keep the car exact."
+    : "";
+  const variants = [{ id: "primary", prompt: `${options.prompt}${absoluteIdentitySuffix}` }];
   if (options.count <= 1) return variants;
 
   variants.push({
     id: "identity_bias",
     prompt:
-      `${options.prompt} Candidate bias: preserve vehicle identity and framing above all else. If scene styling conflicts with the uploaded car, reduce scene strength and keep the car unchanged.`,
+      `${options.prompt}${absoluteIdentitySuffix} Candidate bias: preserve vehicle identity and framing above all else. If scene styling conflicts with the uploaded car, reduce scene strength and keep the car unchanged.`,
   });
 
   if (options.count >= 3) {
@@ -485,7 +495,7 @@ function buildCandidatePromptVariants(options: {
             : "Candidate bias: favor a conservative edit with cleaner geometry and fewer artifacts.";
     variants.push({
       id: "balanced_alt",
-      prompt: `${options.prompt} ${thirdVariantSuffix}`,
+      prompt: `${options.prompt}${absoluteIdentitySuffix} ${thirdVariantSuffix}`,
     });
   }
 
@@ -571,6 +581,10 @@ function isExteriorFrontVisibleShot(analysis: PhotoAnalysis | null | undefined) 
 
 function shouldForceModelYBaseRwdSixPack(trimId: string | null | undefined, analysis: PhotoAnalysis | null | undefined) {
   return trimId === "model_y_base" && isExteriorFrontVisibleShot(analysis);
+}
+
+function shouldForceModelYBaseRwdIdentityMode(trimId: string | null | undefined, analysis: PhotoAnalysis | null | undefined) {
+  return trimId === "model_y_base" && analysis?.photoType === "exterior";
 }
 
 function getPaintReferenceHint(paintReferenceHex: string | null | undefined): "light" | "dark" | null {
@@ -664,8 +678,11 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const preferFrontLighting =
     sideProfileModelY || (lowInputQuality && mergedAnalysis?.brandFamily === "tesla" && mergedAnalysis?.photoType === "exterior");
   const forceModelYBaseRwdSixPack = shouldForceModelYBaseRwdSixPack(lockedTeslaTrimId, mergedAnalysis);
+  const forceModelYBaseRwdIdentityMode = shouldForceModelYBaseRwdIdentityMode(lockedTeslaTrimId, mergedAnalysis);
   const trimRefLimit =
-    forceModelYBaseRwdSixPack
+    forceModelYBaseRwdIdentityMode
+      ? 6
+      : forceModelYBaseRwdSixPack
       ? 6
       : frontVisibleModelY
       ? Math.max(3, routing.trimReferenceLimit)
@@ -692,6 +709,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         preferredColorHint: getPaintReferenceHint(paintReferenceHex),
       })
     : [];
+  const effectiveLocationReferenceImageUrls = forceModelYBaseRwdIdentityMode ? [] : locationReferenceImageUrls;
   const enrichedAnalysis = withPaintReferenceHex(mergedAnalysis, paintReferenceHex);
   const prompt = [
     buildEnhancePrompt({
@@ -723,14 +741,13 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   ]
     .filter(Boolean)
     .join(" ");
-  const effectiveModel =
-    forceModelYBaseRwdSixPack && routing.model === "fal-ai/flux-2-pro/edit" ? "fal-ai/nano-banana-2/edit" : routing.model;
+  const effectiveModel = forceModelYBaseRwdIdentityMode ? "fal-ai/nano-banana-2/edit" : routing.model;
   const job = await withTimeout(
     fal.queue.submit(effectiveModel, {
       input: buildEnhanceModelInput(effectiveModel, falImageUrl, prompt, [
         ...sessionIdentityReferenceUrls,
         ...teslaTrimReferenceUrls,
-        ...locationReferenceImageUrls,
+        ...effectiveLocationReferenceImageUrls,
       ]),
       headers: getFalRequestHeaders({ includeMediaLifecycle: true }),
     }),
@@ -1018,6 +1035,7 @@ export async function generateAndRankEnhanceCandidates(params: {
   const frontVisibleModelY =
     isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorFrontVisibleShot(enrichedAnalysis);
   const forceModelYBaseRwdSixPack = shouldForceModelYBaseRwdSixPack(lockedTeslaTrimId, enrichedAnalysis);
+  const forceModelYBaseRwdIdentityMode = shouldForceModelYBaseRwdIdentityMode(lockedTeslaTrimId, enrichedAnalysis);
   const paintReferenceHint = getPaintReferenceHint(paintReferenceHex);
   const teslaTrimReferenceUrls = shouldUseTeslaTrimReference({
     analysis: enrichedAnalysis,
@@ -1027,7 +1045,9 @@ export async function generateAndRankEnhanceCandidates(params: {
   })
     ? await getTeslaTrimReferenceDataUrls(lockedTeslaTrimId, {
         limit:
-          forceModelYBaseRwdSixPack
+          forceModelYBaseRwdIdentityMode
+            ? 6
+            : forceModelYBaseRwdSixPack
             ? 6
             : frontVisibleModelY
             ? Math.max(3, routing.trimReferenceLimit)
@@ -1066,8 +1086,7 @@ export async function generateAndRankEnhanceCandidates(params: {
 
   const candidates = await Promise.all(
     promptVariants.map(async (variant) => {
-      const effectiveModel =
-        forceModelYBaseRwdSixPack && params.model === "fal-ai/flux-2-pro/edit" ? "fal-ai/nano-banana-2/edit" : params.model;
+      const effectiveModel = forceModelYBaseRwdIdentityMode ? "fal-ai/nano-banana-2/edit" : params.model;
       const url = await runBlockingEnhanceCandidate({
         imageUrl: params.imageUrl,
         prompt: variant.prompt,
