@@ -59,6 +59,270 @@ function hasHardBlock(qa: PhotoQa | null | undefined, pattern: RegExp) {
   return Boolean(qa?.hardBlockReasons.some((reason) => pattern.test(reason)));
 }
 
+function getDetailCloseupType(
+  analysis?: PhotoAnalysis | null
+): "wheel" | "light" | "badge" | "screen" | "mirror" | "trim" | "rear_corner" | "charge_port" | "fender_marker" | "rear_badge_trunk" | "generic" | null {
+  if (!analysis) return null;
+  const cueText = [
+    analysis.cameraProfile?.toLowerCase() ?? "",
+    analysis.vehiclePose?.toLowerCase() ?? "",
+    analysis.shotType?.toLowerCase() ?? "",
+    analysis.wheelSpec?.toLowerCase() ?? "",
+    analysis.customFeatures.map((feature) => feature.label.toLowerCase()).join(" "),
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const compositionSensitive =
+    analysis.cropState === "tight_crop" ||
+    analysis.cropState === "partial_cutoff" ||
+    analysis.cropState === "occluded" ||
+    /close|closeup|close-up|detail|macro|tight|cropped|partial|cutoff|off-center|off center|oblique/i.test(
+      cueText
+    );
+  const wheelVisibility = Math.max(
+    analysis.observedFacts?.vehicleAreaVisibility.wheelFront ?? 0,
+    analysis.observedFacts?.vehicleAreaVisibility.wheelRear ?? 0
+  );
+  const wheelFeaturePresent = analysis.customFeatures.some(
+    (feature) => feature.confidence >= 0.55 && /wheel|rim|tire|tyre|wheel cover|aero cover/i.test(feature.label)
+  );
+  const mirrorCuePresent = /mirror|mirror cap|side mirror|wing mirror/i.test(cueText);
+  const trimCuePresent =
+    /door handle|handle|window trim|chrome delete|beltline|surround trim|side trim|applique|pillar trim/i.test(
+      cueText
+    );
+  const rearCornerCuePresent =
+    /rear quarter|rear-quarter|rear corner|bumper corner|rear bumper|rear fascia corner|quarter panel|rear valance/i.test(
+      cueText
+    );
+  const chargePortCuePresent =
+    /charge port|charge-port|charging port|charging-port|port door|charge door|charge flap/i.test(cueText);
+  const fenderMarkerCuePresent =
+    /side marker|side repeater|fender camera|fender marker|side camera|turn repeater|blinker repeater/i.test(
+      cueText
+    );
+  const rearBadgeTrunkCuePresent =
+    /rear badge|rear emblem|rear logo|trunk badge|liftgate badge|trunk shutline|liftgate shutline|rear wordmark/i.test(
+      cueText
+    );
+  if (
+    analysis.photoType === "exterior" &&
+    wheelVisibility >= 0.34 &&
+    (analysis.cropState !== "full_vehicle" ||
+      wheelFeaturePresent ||
+      /wheel|rim|tire|tyre|wheel[\s_-]?cover|aero[\s_-]?cover/i.test(cueText))
+  ) {
+    return "wheel";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    /headlight|taillight|tail light|lamp|light bar|lightbar|drl|daytime running/i.test(cueText) &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "light";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    /logo|badge|emblem|wordmark|crest/i.test(cueText) &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "badge";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    mirrorCuePresent &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "mirror";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    trimCuePresent &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "trim";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    rearCornerCuePresent &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "rear_corner";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    chargePortCuePresent &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "charge_port";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    fenderMarkerCuePresent &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "fender_marker";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    rearBadgeTrunkCuePresent &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "rear_badge_trunk";
+  }
+  if (
+    (analysis.photoType === "dashboard" || analysis.photoType === "interior") &&
+    (analysis.shotType === "dashboard_closeup" ||
+      /screen|display|touchscreen|cluster|instrument|infotainment/i.test(cueText) ||
+      compositionSensitive)
+  ) {
+    return "screen";
+  }
+  if (compositionSensitive) return "generic";
+  return null;
+}
+
+function getSensitiveIdentityDetailType(
+  analysis?: PhotoAnalysis | null
+): "front_light" | "rear_light" | "badge" | "screen" | "mirror" | "trim" | "rear_corner" | "charge_port" | "fender_marker" | "rear_badge_trunk" | null {
+  const detailType = getDetailCloseupType(analysis);
+  if (
+    !analysis ||
+    (detailType !== "light" &&
+      detailType !== "badge" &&
+      detailType !== "screen" &&
+      detailType !== "mirror" &&
+      detailType !== "trim" &&
+      detailType !== "rear_corner" &&
+      detailType !== "charge_port" &&
+      detailType !== "fender_marker" &&
+      detailType !== "rear_badge_trunk")
+  ) {
+    return null;
+  }
+
+  const resolvedDetailType =
+    detailType === "light"
+      ? analysis.viewAngle === "rear" ||
+        analysis.viewAngle === "rear_three_quarter" ||
+        (analysis.observedFacts?.exterior.taillightSignature?.confidence ?? 0) >= 0.72
+        ? "rear_light"
+        : "front_light"
+      : detailType;
+
+  const hasCriticalDetailFeature = analysis.customFeatures.some(
+    (feature) =>
+      feature.confidence >= 0.55 &&
+      (feature.severity === "critical" || feature.severity === "important") &&
+      (resolvedDetailType === "front_light" || resolvedDetailType === "rear_light"
+        ? /headlight|taillight|tail light|lamp|light bar|lightbar|drl/i.test(feature.label)
+        : resolvedDetailType === "badge"
+        ? /logo|badge|emblem|wordmark|crest/i.test(feature.label)
+        : resolvedDetailType === "screen"
+        ? /screen|display|touchscreen|cluster|instrument|infotainment/i.test(feature.label)
+        : resolvedDetailType === "mirror"
+        ? /mirror|mirror cap|side mirror|wing mirror/i.test(feature.label)
+        : resolvedDetailType === "rear_corner"
+        ? /rear quarter|rear-quarter|rear corner|bumper corner|rear bumper|rear fascia corner|quarter panel|rear valance/i.test(
+            feature.label
+          )
+        : resolvedDetailType === "charge_port"
+        ? /charge port|charge-port|charging port|charging-port|port door|charge door|charge flap/i.test(
+            feature.label
+          )
+        : resolvedDetailType === "fender_marker"
+        ? /side marker|side repeater|fender camera|fender marker|side camera|turn repeater|blinker repeater/i.test(
+            feature.label
+          )
+        : resolvedDetailType === "rear_badge_trunk"
+        ? /rear badge|rear emblem|rear logo|trunk badge|liftgate badge|trunk shutline|liftgate shutline|rear wordmark/i.test(
+            feature.label
+          )
+        : /door handle|handle|window trim|chrome delete|beltline|surround trim|side trim|applique|pillar trim/i.test(
+            feature.label
+          ))
+  );
+  const hasSensitiveRisk = hasRiskFlag(
+    analysis,
+    resolvedDetailType === "front_light" || resolvedDetailType === "rear_light"
+      ? /tesla|trim|generation_sensitive|preserve_exact_shade|color_sensitive/i
+      : resolvedDetailType === "badge"
+      ? /tesla|trim|generation_sensitive|badge|logo|emblem/i
+      : resolvedDetailType === "screen"
+      ? /dashboard|screen|interior_layout|generation_sensitive/i
+      : resolvedDetailType === "mirror"
+      ? /mirror|trim|generation_sensitive/i
+      : resolvedDetailType === "rear_corner"
+      ? /rear|bumper|taillight|generation_sensitive/i
+      : resolvedDetailType === "charge_port"
+      ? /charge_port|charge-port|charging_port|port_door|rear|generation_sensitive/i
+      : resolvedDetailType === "fender_marker"
+      ? /marker|repeater|camera|fender|generation_sensitive/i
+      : resolvedDetailType === "rear_badge_trunk"
+      ? /rear_badge|trunk|liftgate|badge|generation_sensitive/i
+      : /trim|door_handle|chrome_delete|generation_sensitive/i
+  );
+  const detailObservationConfidence =
+    resolvedDetailType === "front_light"
+      ? Math.max(
+          analysis.observedFacts?.exterior.frontHeadlightShape?.confidence ?? 0,
+          analysis.observedFacts?.exterior.frontLightBarPresent?.confidence ?? 0,
+          analysis.observedFacts?.exterior.lowerMainLampsPresent?.confidence ?? 0
+        )
+      : resolvedDetailType === "rear_light"
+      ? Math.max(
+          analysis.observedFacts?.exterior.taillightSignature?.confidence ?? 0
+        )
+      : resolvedDetailType === "badge"
+      ? Math.max(
+          analysis.observedFacts?.exterior.frontBrandLogoPresent?.confidence ?? 0,
+          analysis.observedFacts?.exterior.frontBrandLogoAbsent?.confidence ?? 0,
+          analysis.observedFacts?.exterior.frontTeslaBadgePresent?.confidence ?? 0,
+          analysis.observedFacts?.exterior.frontTeslaBadgeAbsent?.confidence ?? 0,
+          analysis.observedFacts?.exterior.badgeAndEmblemLayout?.confidence ?? 0
+        )
+      : resolvedDetailType === "screen"
+      ? Math.max(
+          analysis.observedFacts?.interior.dashboardLayout?.confidence ?? 0,
+          analysis.observedFacts?.interior.consoleGeneration?.confidence ?? 0,
+          analysis.observedFacts?.interior.rearScreenPresent?.confidence ?? 0
+        )
+      : resolvedDetailType === "mirror"
+      ? Math.max(
+          analysis.observedFacts?.exterior.mirrorCapColor?.confidence ?? 0,
+          analysis.observedFacts?.exterior.mirrorCapFinish?.confidence ?? 0
+        )
+      : resolvedDetailType === "rear_corner"
+      ? Math.max(
+          analysis.observedFacts?.exterior.taillightSignature?.confidence ?? 0,
+          analysis.observedFacts?.exterior.bodySurfacingProfile?.confidence ?? 0
+        )
+      : resolvedDetailType === "charge_port"
+      ? Math.max(
+          analysis.observedFacts?.exterior.taillightSignature?.confidence ?? 0,
+          analysis.observedFacts?.exterior.bodySurfacingProfile?.confidence ?? 0
+        )
+      : resolvedDetailType === "fender_marker"
+      ? Math.max(
+          analysis.observedFacts?.exterior.frontFasciaContour?.confidence ?? 0,
+          analysis.observedFacts?.exterior.bodySurfacingProfile?.confidence ?? 0
+        )
+      : resolvedDetailType === "rear_badge_trunk"
+      ? Math.max(
+          analysis.observedFacts?.exterior.badgeAndEmblemLayout?.confidence ?? 0,
+          analysis.observedFacts?.exterior.taillightSignature?.confidence ?? 0,
+          analysis.observedFacts?.exterior.bodySurfacingProfile?.confidence ?? 0
+        )
+      : Math.max(
+          analysis.observedFacts?.exterior.windowTrimFinish?.confidence ?? 0,
+          analysis.observedFacts?.exterior.bodySurfacingProfile?.confidence ?? 0
+        );
+
+  return hasCriticalDetailFeature || hasSensitiveRisk || detailObservationConfidence >= 0.72
+    ? resolvedDetailType
+    : null;
+}
+
 export function deriveEditFragilityScore(
   analysis: PhotoAnalysis | null | undefined,
   options?: { lowInputQuality?: boolean }
@@ -134,6 +398,48 @@ export function deriveAuthorityParts(analysis: PhotoAnalysis | null | undefined)
   }
   if (analysis.customFeatures.some((feature) => /wheel|rim|cover/i.test(feature.label))) {
     parts.add("wheels");
+  }
+  if (getSensitiveIdentityDetailType(analysis) === "front_light") {
+    parts.add("frontHeadlights");
+    parts.add("frontFascia");
+  }
+  if (getSensitiveIdentityDetailType(analysis) === "rear_light") {
+    parts.add("taillights");
+    parts.add("bodySurfacing");
+  }
+  if (getSensitiveIdentityDetailType(analysis) === "badge") {
+    parts.add("badges");
+    parts.add("frontFascia");
+  }
+  if (getSensitiveIdentityDetailType(analysis) === "screen") {
+    parts.add("dashboard");
+    parts.add("centerConsole");
+  }
+  if (getSensitiveIdentityDetailType(analysis) === "mirror") {
+    parts.add("mirrorCaps");
+    parts.add("windowTrim");
+  }
+  if (getSensitiveIdentityDetailType(analysis) === "trim") {
+    parts.add("windowTrim");
+    parts.add("doorPanels");
+  }
+  if (getSensitiveIdentityDetailType(analysis) === "rear_corner") {
+    parts.add("taillights");
+    parts.add("bodySurfacing");
+    parts.add("rearCabin");
+  }
+  if (getSensitiveIdentityDetailType(analysis) === "charge_port") {
+    parts.add("taillights");
+    parts.add("bodySurfacing");
+  }
+  if (getSensitiveIdentityDetailType(analysis) === "fender_marker") {
+    parts.add("frontFascia");
+    parts.add("bodySurfacing");
+  }
+  if (getSensitiveIdentityDetailType(analysis) === "rear_badge_trunk") {
+    parts.add("badges");
+    parts.add("rearCabin");
+    parts.add("bodySurfacing");
   }
 
   return Array.from(parts).slice(0, 8);
@@ -224,6 +530,7 @@ export function getGenerationRoutingDecision(options: {
     (frontVisibility >= 0.48 ||
       hasRiskFlag(options.analysis, /tesla|trim|generation_sensitive|preserve_exact_shade|color_sensitive/i));
   const escalationReasons: string[] = [];
+  const sensitiveIdentityDetailType = getSensitiveIdentityDetailType(options.analysis);
   const compositionSensitive =
     options.analysis?.cropState === "tight_crop" ||
     options.analysis?.cropState === "partial_cutoff" ||
@@ -234,6 +541,7 @@ export function getGenerationRoutingDecision(options: {
   if (options.retryMode) difficultyScore += 0.1;
   if (options.lowInputQuality) difficultyScore += 0.08;
   if (compositionSensitive) difficultyScore += 0.08;
+  if (sensitiveIdentityDetailType) difficultyScore += 0.12;
   if (options.allowBackgroundSwap === false) difficultyScore += 0.06;
   if (options.analysis?.identityConfidence && options.analysis.identityConfidence < 0.7) difficultyScore += 0.08;
   if (options.analysis?.photoType === "dashboard" || options.analysis?.photoType === "interior") {
@@ -248,6 +556,7 @@ export function getGenerationRoutingDecision(options: {
   if (options.retryMode) escalationReasons.push("retry_mode");
   if (options.requireStrictQa) escalationReasons.push("strict_qa");
   if (compositionSensitive) escalationReasons.push("composition_sensitive");
+  if (sensitiveIdentityDetailType) escalationReasons.push(`sensitive_${sensitiveIdentityDetailType}_detail`);
   if (options.allowBackgroundSwap === false) escalationReasons.push("same_location_lock");
   if ((options.analysis?.generationContract?.conflictFlags.length ?? 0) > 0) {
     escalationReasons.push("generation_conflicts");
@@ -260,7 +569,7 @@ export function getGenerationRoutingDecision(options: {
     Boolean(defaultHardModel) &&
     defaultHardModel !== options.baseModel;
 
-  const candidateCount = 1;
+  const candidateCount = sensitiveIdentityDetailType ? 3 : 1;
 
   return {
     model: useHardModel ? defaultHardModel : options.baseModel,
@@ -270,9 +579,15 @@ export function getGenerationRoutingDecision(options: {
     shotContractId,
     authorityParts,
     escalationReasons,
-    sessionReferenceLimit: shotContractId === "fragile_vehicle" ? 2 : 3,
+    sessionReferenceLimit: sensitiveIdentityDetailType ? 4 : shotContractId === "fragile_vehicle" ? 2 : 3,
     trimReferenceLimit:
-      shotContractId === "full_exterior" ? 3 : shotContractId === "tight_exterior" ? 2 : 1,
+      sensitiveIdentityDetailType
+        ? 4
+        : shotContractId === "full_exterior"
+        ? 3
+        : shotContractId === "tight_exterior"
+        ? 2
+        : 1,
     retryBudget: 0,
   };
 }
@@ -306,7 +621,7 @@ export function classifyRetryDrift(options: {
   if (
     hasArtifactFlag(
       qa,
-      /crop_tightened|vehicle_cut_off_more|background_overpowered_vehicle|interior_background_intrusion|angle_drift|pose_drift|camera_position_changed|view_angle_changed|framing_mismatch|zoom_drift|field_of_view_widened|off_center_became_centered|closeup_became_wide|detail_shot_regression|hero_shot_regression/i
+      /crop_tightened|vehicle_cut_off_more|background_overpowered_vehicle|interior_background_intrusion|angle_drift|pose_drift|camera_position_changed|view_angle_changed|framing_mismatch|zoom_drift|field_of_view_widened|off_center_became_centered|closeup_became_wide|detail_shot_regression|hero_shot_regression|detail_light_crop_drift|detail_rear_light_crop_drift|detail_badge_crop_drift|detail_screen_crop_drift|detail_mirror_crop_drift|detail_trim_crop_drift|detail_rear_corner_crop_drift|detail_charge_port_crop_drift|detail_fender_marker_crop_drift|detail_rear_badge_trunk_crop_drift/i
     ) ||
     hasHardBlock(qa, /frontHeadlights_mismatch|frontFascia_mismatch|bodySurfacing_mismatch|glasshouse_mismatch/i)
   ) {
@@ -318,7 +633,7 @@ export function classifyRetryDrift(options: {
   if (hasArtifactFlag(qa, /lighting|warmer_than_anchor|cooler_than_anchor|color_temperature_drift|yellow_cast|amber_cast|warm_white_balance_drift|neutral_surface_warmed|white_paint_warmed/i)) {
     return "lighting_mismatch";
   }
-  if (hasArtifactFlag(qa, /interior_layout_drift|rear_screen_missing|rear_vents_invented|driver_view_became_centered|recentered_dashboard/i)) {
+  if (hasArtifactFlag(qa, /interior_layout_drift|rear_screen_missing|rear_vents_invented|driver_view_became_centered|recentered_dashboard|detail_screen_crop_drift/i)) {
     return "interior_layout_drift";
   }
   if (

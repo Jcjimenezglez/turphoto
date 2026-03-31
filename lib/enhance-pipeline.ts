@@ -33,8 +33,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { configureFalServer } from "@/lib/fal-server";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
 import {
+  imageUrlToExteriorIdentityDetailCropDataUrl,
   imageUrlToFrontFasciaTopologyCropDataUrl,
   imageUrlToFrontIdentityCropDataUrl,
+  getTeslaTrimExteriorIdentityDetailCropDataUrls,
   getTeslaTrimFrontFasciaTopologyCropDataUrls,
   getTeslaTrimFrontIdentityCropDataUrls,
   getTeslaTrimReferenceDataUrls,
@@ -299,12 +301,358 @@ async function resolveFalImageUrl(imageUrl: string): Promise<string> {
   });
 }
 
+function getDetailCloseupType(
+  analysis?: PhotoAnalysis | null
+): "wheel" | "light" | "badge" | "screen" | "mirror" | "trim" | "rear_corner" | "charge_port" | "fender_marker" | "rear_badge_trunk" | "generic" | null {
+  if (!analysis) return null;
+  const cueText = [
+    analysis.cameraProfile?.toLowerCase() ?? "",
+    analysis.vehiclePose?.toLowerCase() ?? "",
+    analysis.shotType?.toLowerCase() ?? "",
+    analysis.wheelSpec?.toLowerCase() ?? "",
+    analysis.customFeatures.map((feature) => feature.label.toLowerCase()).join(" "),
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const compositionSensitive =
+    analysis.cropState === "tight_crop" ||
+    analysis.cropState === "partial_cutoff" ||
+    analysis.cropState === "occluded" ||
+    /close|closeup|close-up|detail|macro|tight|cropped|partial|cutoff|off-center|off center|oblique/i.test(
+      cueText
+    );
+  const wheelVisibility = Math.max(
+    analysis.observedFacts?.vehicleAreaVisibility.wheelFront ?? 0,
+    analysis.observedFacts?.vehicleAreaVisibility.wheelRear ?? 0
+  );
+  const wheelFeaturePresent = analysis.customFeatures.some(
+    (feature) => feature.confidence >= 0.55 && /wheel|rim|tire|tyre|wheel cover|aero cover/i.test(feature.label)
+  );
+  const mirrorCuePresent = /mirror|mirror cap|side mirror|wing mirror/i.test(cueText);
+  const trimCuePresent =
+    /door handle|handle|window trim|chrome delete|beltline|surround trim|side trim|applique|pillar trim/i.test(
+      cueText
+    );
+  const rearCornerCuePresent =
+    /rear quarter|rear-quarter|rear corner|bumper corner|rear bumper|rear fascia corner|quarter panel|rear valance/i.test(
+      cueText
+    );
+  const chargePortCuePresent =
+    /charge port|charge-port|charging port|charging-port|port door|charge door|charge flap/i.test(cueText);
+  const fenderMarkerCuePresent =
+    /side marker|side repeater|fender camera|fender marker|side camera|turn repeater|blinker repeater/i.test(
+      cueText
+    );
+  const rearBadgeTrunkCuePresent =
+    /rear badge|rear emblem|rear logo|trunk badge|liftgate badge|trunk shutline|liftgate shutline|rear wordmark/i.test(
+      cueText
+    );
+  if (
+    analysis.photoType === "exterior" &&
+    wheelVisibility >= 0.34 &&
+    (analysis.cropState !== "full_vehicle" ||
+      wheelFeaturePresent ||
+      /wheel|rim|tire|tyre|wheel[\s_-]?cover|aero[\s_-]?cover/i.test(cueText))
+  ) {
+    return "wheel";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    /headlight|taillight|tail light|lamp|light bar|lightbar|drl|daytime running/i.test(cueText) &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "light";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    /logo|badge|emblem|wordmark|crest/i.test(cueText) &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "badge";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    mirrorCuePresent &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "mirror";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    trimCuePresent &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "trim";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    rearCornerCuePresent &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "rear_corner";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    chargePortCuePresent &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "charge_port";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    fenderMarkerCuePresent &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "fender_marker";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    rearBadgeTrunkCuePresent &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "rear_badge_trunk";
+  }
+  if (
+    (analysis.photoType === "dashboard" || analysis.photoType === "interior") &&
+    (analysis.shotType === "dashboard_closeup" ||
+      /screen|display|touchscreen|cluster|instrument|infotainment/i.test(cueText) ||
+      compositionSensitive)
+  ) {
+    return "screen";
+  }
+  if (compositionSensitive) {
+    return "generic";
+  }
+  return null;
+}
+
+function getSensitiveIdentityDetailType(
+  analysis?: PhotoAnalysis | null
+): "front_light" | "rear_light" | "badge" | "screen" | "mirror" | "trim" | "rear_corner" | "charge_port" | "fender_marker" | "rear_badge_trunk" | null {
+  const detailType = getDetailCloseupType(analysis);
+  if (
+    !analysis ||
+    (detailType !== "light" &&
+      detailType !== "badge" &&
+      detailType !== "screen" &&
+      detailType !== "mirror" &&
+      detailType !== "trim" &&
+      detailType !== "rear_corner" &&
+      detailType !== "charge_port" &&
+      detailType !== "fender_marker" &&
+      detailType !== "rear_badge_trunk")
+  ) {
+    return null;
+  }
+
+  const resolvedDetailType =
+    detailType === "light"
+      ? analysis.viewAngle === "rear" ||
+        analysis.viewAngle === "rear_three_quarter" ||
+        (analysis.observedFacts?.exterior.taillightSignature?.confidence ?? 0) >= 0.72
+        ? "rear_light"
+        : "front_light"
+      : detailType;
+
+  const hasCriticalDetailFeature = analysis.customFeatures.some(
+    (feature) =>
+      feature.confidence >= 0.55 &&
+      (feature.severity === "critical" || feature.severity === "important") &&
+      (resolvedDetailType === "front_light" || resolvedDetailType === "rear_light"
+        ? /headlight|taillight|tail light|lamp|light bar|lightbar|drl/i.test(feature.label)
+        : resolvedDetailType === "badge"
+        ? /logo|badge|emblem|wordmark|crest/i.test(feature.label)
+        : resolvedDetailType === "screen"
+        ? /screen|display|touchscreen|cluster|instrument|infotainment/i.test(feature.label)
+        : resolvedDetailType === "mirror"
+        ? /mirror|mirror cap|side mirror|wing mirror/i.test(feature.label)
+        : resolvedDetailType === "rear_corner"
+        ? /rear quarter|rear-quarter|rear corner|bumper corner|rear bumper|rear fascia corner|quarter panel|rear valance/i.test(
+            feature.label
+          )
+        : resolvedDetailType === "charge_port"
+        ? /charge port|charge-port|charging port|charging-port|port door|charge door|charge flap/i.test(
+            feature.label
+          )
+        : resolvedDetailType === "fender_marker"
+        ? /side marker|side repeater|fender camera|fender marker|side camera|turn repeater|blinker repeater/i.test(
+            feature.label
+          )
+        : resolvedDetailType === "rear_badge_trunk"
+        ? /rear badge|rear emblem|rear logo|trunk badge|liftgate badge|trunk shutline|liftgate shutline|rear wordmark/i.test(
+            feature.label
+          )
+        : /door handle|handle|window trim|chrome delete|beltline|surround trim|side trim|applique|pillar trim/i.test(
+            feature.label
+          ))
+  );
+  const hasSensitiveRisk = (analysis.riskFlags ?? []).some((flag) =>
+    resolvedDetailType === "front_light" || resolvedDetailType === "rear_light"
+      ? /tesla|trim|generation_sensitive|preserve_exact_shade|color_sensitive/i.test(flag)
+      : resolvedDetailType === "badge"
+      ? /tesla|trim|generation_sensitive|badge|logo|emblem/i.test(flag)
+      : resolvedDetailType === "screen"
+      ? /dashboard|screen|interior_layout|generation_sensitive/i.test(flag)
+      : resolvedDetailType === "mirror"
+      ? /mirror|trim|generation_sensitive/i.test(flag)
+      : resolvedDetailType === "rear_corner"
+      ? /rear|bumper|taillight|generation_sensitive/i.test(flag)
+      : resolvedDetailType === "charge_port"
+      ? /charge_port|charge-port|charging_port|port_door|rear|generation_sensitive/i.test(flag)
+      : resolvedDetailType === "fender_marker"
+      ? /marker|repeater|camera|fender|generation_sensitive/i.test(flag)
+      : resolvedDetailType === "rear_badge_trunk"
+      ? /rear_badge|trunk|liftgate|badge|generation_sensitive/i.test(flag)
+      : /trim|door_handle|chrome_delete|generation_sensitive/i.test(flag)
+  );
+  const detailObservationConfidence =
+    resolvedDetailType === "front_light"
+      ? Math.max(
+          analysis.observedFacts?.exterior.frontHeadlightShape?.confidence ?? 0,
+          analysis.observedFacts?.exterior.frontLightBarPresent?.confidence ?? 0,
+          analysis.observedFacts?.exterior.lowerMainLampsPresent?.confidence ?? 0
+        )
+      : resolvedDetailType === "rear_light"
+      ? Math.max(
+          analysis.observedFacts?.exterior.taillightSignature?.confidence ?? 0
+        )
+      : resolvedDetailType === "badge"
+      ? Math.max(
+          analysis.observedFacts?.exterior.frontBrandLogoPresent?.confidence ?? 0,
+          analysis.observedFacts?.exterior.frontBrandLogoAbsent?.confidence ?? 0,
+          analysis.observedFacts?.exterior.frontTeslaBadgePresent?.confidence ?? 0,
+          analysis.observedFacts?.exterior.frontTeslaBadgeAbsent?.confidence ?? 0,
+          analysis.observedFacts?.exterior.badgeAndEmblemLayout?.confidence ?? 0
+        )
+      : resolvedDetailType === "screen"
+      ? Math.max(
+          analysis.observedFacts?.interior.dashboardLayout?.confidence ?? 0,
+          analysis.observedFacts?.interior.consoleGeneration?.confidence ?? 0,
+          analysis.observedFacts?.interior.rearScreenPresent?.confidence ?? 0
+        )
+      : resolvedDetailType === "mirror"
+      ? Math.max(
+          analysis.observedFacts?.exterior.mirrorCapColor?.confidence ?? 0,
+          analysis.observedFacts?.exterior.mirrorCapFinish?.confidence ?? 0
+        )
+      : resolvedDetailType === "rear_corner"
+      ? Math.max(
+          analysis.observedFacts?.exterior.taillightSignature?.confidence ?? 0,
+          analysis.observedFacts?.exterior.bodySurfacingProfile?.confidence ?? 0
+        )
+      : resolvedDetailType === "charge_port"
+      ? Math.max(
+          analysis.observedFacts?.exterior.taillightSignature?.confidence ?? 0,
+          analysis.observedFacts?.exterior.bodySurfacingProfile?.confidence ?? 0
+        )
+      : resolvedDetailType === "fender_marker"
+      ? Math.max(
+          analysis.observedFacts?.exterior.frontFasciaContour?.confidence ?? 0,
+          analysis.observedFacts?.exterior.bodySurfacingProfile?.confidence ?? 0
+        )
+      : resolvedDetailType === "rear_badge_trunk"
+      ? Math.max(
+          analysis.observedFacts?.exterior.badgeAndEmblemLayout?.confidence ?? 0,
+          analysis.observedFacts?.exterior.taillightSignature?.confidence ?? 0,
+          analysis.observedFacts?.exterior.bodySurfacingProfile?.confidence ?? 0
+        )
+      : Math.max(
+          analysis.observedFacts?.exterior.windowTrimFinish?.confidence ?? 0,
+          analysis.observedFacts?.exterior.bodySurfacingProfile?.confidence ?? 0
+        );
+
+  return hasCriticalDetailFeature || hasSensitiveRisk || detailObservationConfidence >= 0.72
+    ? resolvedDetailType
+    : null;
+}
+
+function buildSensitiveIdentityDetailReferenceInstruction(options: {
+  analysis?: PhotoAnalysis | null;
+  detailType: "front_light" | "rear_light" | "badge" | "screen" | "mirror" | "trim" | "rear_corner" | "charge_port" | "fender_marker" | "rear_badge_trunk" | null;
+  originalCropCount: number;
+  trimCropCount: number;
+}) {
+  if (!options.analysis || !options.detailType) return "";
+  const detailLabel =
+    options.detailType === "front_light"
+      ? "front-lamp-detail"
+      : options.detailType === "rear_light"
+      ? "rear-light-detail"
+      : options.detailType === "badge"
+      ? "badge/logo-detail"
+      : options.detailType === "screen"
+      ? "screen-detail"
+      : options.detailType === "mirror"
+      ? "mirror-detail"
+      : options.detailType === "trim"
+      ? "trim-detail"
+      : options.detailType === "rear_corner"
+      ? "rear-corner-detail"
+      : options.detailType === "charge_port"
+      ? "charge-port-detail"
+      : options.detailType === "fender_marker"
+      ? "fender-marker-detail"
+      : "rear-badge-trunk-detail";
+  const originalText =
+    options.originalCropCount > 0
+      ? ` Attached original ${detailLabel} crops are the highest-priority local identity authority for this shot.`
+      : "";
+  const trimText =
+    options.trimCropCount > 0
+      ? ` Attached trim-reference ${detailLabel} crops are secondary structural truth anchors for reranking and retries.`
+      : "";
+  const preserveText =
+    options.detailType === "front_light"
+      ? " In reranking and retries, prioritize exact lamp shape, internal light signature, local panel seams, and crop fidelity over background strength."
+      : options.detailType === "rear_light"
+      ? " In reranking and retries, prioritize exact taillight signature, lamp shape, local rear-panel seams, and crop fidelity over background strength."
+      : options.detailType === "badge"
+      ? " In reranking and retries, prioritize exact badge/logo placement, finish, legibility, surrounding panel geometry, and crop fidelity over background strength."
+      : options.detailType === "screen"
+      ? " In reranking and retries, prioritize exact screen size in frame, bezel/trim geometry, obstruction pattern, and crop fidelity over background strength."
+      : options.detailType === "mirror"
+      ? " In reranking and retries, prioritize exact mirror-cap geometry, nearby glass/trim relationship, and crop fidelity over background strength."
+      : options.detailType === "trim"
+      ? " In reranking and retries, prioritize exact local trim or door-handle geometry, finish, nearby seams, and crop fidelity over background strength."
+      : options.detailType === "rear_corner"
+      ? " In reranking and retries, prioritize exact rear-corner geometry, taillight-to-bumper relationship, quarter-panel seams, and crop fidelity over background strength."
+      : options.detailType === "charge_port"
+      ? " In reranking and retries, prioritize exact charge-port door geometry, local cutlines, nearby rear-quarter relationships, and crop fidelity over background strength."
+      : options.detailType === "fender_marker"
+      ? " In reranking and retries, prioritize exact front-fender side-marker or camera geometry, nearby fender seam relationships, and crop fidelity over background strength."
+      : " In reranking and retries, prioritize exact rear badge placement, trunk/liftgate shutline geometry, nearby rear-panel relationships, and crop fidelity over background strength.";
+  return `${originalText}${trimText}${preserveText}`;
+}
+
 function buildLocationGuidanceInstruction(
   analysis?: PhotoAnalysis | null,
   preferSimilarLocationOnly = false
 ) {
   if (!analysis) {
     return "Generate the requested location organically around the uploaded vehicle as one coherent photo. Do not crop, paste, reuse, or borrow literal patches from any reference image.";
+  }
+  const detailType = getDetailCloseupType(analysis);
+
+  if (detailType === "screen") {
+    return "For this screen/dashboard close-up, preserve the exact interior detail composition from the upload. Keep the same screen scale, trim visibility, and framing, while any outside scene remains secondary through existing openings only.";
+  }
+  if (detailType === "mirror") {
+    return "For this mirror close-up, preserve the exact mirror-led composition from the upload. Generate only subtle, plausible background pixels where background is already visible. Do not widen into a broader exterior or side-profile shot.";
+  }
+  if (detailType === "trim") {
+    return "For this trim or door-handle detail, preserve the exact local trim composition from the upload. Only generate subtle background pixels in already-visible background zones. Do not widen or reveal substantially more bodywork.";
+  }
+  if (detailType === "rear_corner") {
+    return "For this rear-corner / bumper-corner detail, preserve the exact rear-quarter composition from the upload. Only generate subtle background pixels where background is already visible. Do not widen into a broader rear three-quarter beauty shot.";
+  }
+  if (detailType === "charge_port") {
+    return "For this charge-port close-up, preserve the exact port-area composition from the upload. Only generate subtle background pixels in already-visible background zones. Do not widen into a broader rear-quarter exterior shot.";
+  }
+  if (detailType === "fender_marker") {
+    return "For this front-fender side-marker / camera detail, preserve the exact local fender composition from the upload. Only generate subtle background pixels where background is already visible. Do not widen into a broader side-profile or front-quarter shot.";
+  }
+  if (detailType === "rear_badge_trunk") {
+    return "For this rear badge / trunk-shutline detail, preserve the exact rear-panel composition from the upload. Only generate subtle background pixels in already-visible background zones. Do not widen into a broader rear view.";
   }
 
   if (analysis.photoType === "interior" || analysis.photoType === "dashboard" || analysis.photoType === "seats") {
@@ -313,6 +661,19 @@ function buildLocationGuidanceInstruction(
 
   if (analysis.photoType === "trunk") {
     return "Generate a similar version of the requested location outside the open trunk scene, not an exact copied view. Keep the hatch, cargo opening, and vehicle framing unchanged while letting the environment feel like the same location family.";
+  }
+
+  if (detailType === "wheel") {
+    return "For this wheel-detail shot, preserve the exact wheel-led composition from the upload. Generate only subtle, plausible background pixels in the areas that are already background. Do not use the requested location to widen the scene, reveal more bodywork, shift the wheel within the frame, or recompose the photo into a broader exterior view.";
+  }
+  if (detailType === "light") {
+    return "For this lamp close-up, preserve the exact headlight/taillight/light-bar composition from the upload. Only generate subtle, plausible background pixels where background is already visible. Do not zoom out, reveal more of the vehicle, or turn it into a wider exterior shot.";
+  }
+  if (detailType === "badge") {
+    return "For this badge/logo detail, preserve the exact badge-led composition from the upload. Only generate subtle background pixels in already-visible background zones. Do not widen the view, recenter the badge, or reveal more bodywork.";
+  }
+  if (detailType === "generic") {
+    return "For this close vehicle detail, preserve the exact close-up composition from the upload. Generate only subtle, plausible background pixels in the areas already visible as background, and do not widen or recompose the photo into a broader hero shot.";
   }
 
   if (analysis.cropState === "tight_crop") {
@@ -484,16 +845,39 @@ function buildCandidatePromptVariants(options: {
     rawTrimLabel: options.analysis?.rawIdentitySuggestions?.trimSuggestion,
   });
   const forceModelYBaseRwdIdentityMode = shouldForceModelYBaseRwdIdentityMode(preferredTrimId, options.analysis);
+  const sensitiveIdentityDetailType = getSensitiveIdentityDetailType(options.analysis);
   const absoluteIdentitySuffix = forceModelYBaseRwdIdentityMode
     ? " Candidate bias: absolute Base RWD Juniper identity first. Keep the exact 2026 Model Y Base RWD front, debadged nose, Base wheel-cover language, and Juniper-only fascia. If the requested scene conflicts, weaken the scene and keep the car exact."
     : "";
-  const variants = [{ id: "primary", prompt: `${options.prompt}${absoluteIdentitySuffix}` }];
+  const sensitiveDetailSuffix =
+    sensitiveIdentityDetailType === "front_light"
+      ? " Candidate bias: front-lamp-detail authority first. Prioritize exact headlight/light-bar crop fidelity, internal light signature, and local front-seam geometry over background strength."
+      : sensitiveIdentityDetailType === "rear_light"
+      ? " Candidate bias: rear-light-detail authority first. Prioritize exact taillight crop fidelity, rear light signature, and local rear-seam geometry over background strength."
+      : sensitiveIdentityDetailType === "badge"
+      ? " Candidate bias: badge/logo-detail authority first. Prioritize exact badge placement, finish, legibility, and surrounding panel crop over background strength."
+      : sensitiveIdentityDetailType === "screen"
+      ? " Candidate bias: screen-detail authority first. Prioritize exact screen crop fidelity, bezel/trim geometry, and local cabin layout over background strength."
+      : sensitiveIdentityDetailType === "mirror"
+      ? " Candidate bias: mirror-detail authority first. Prioritize exact mirror-cap geometry, nearby glass/trim relationship, and local crop fidelity over background strength."
+      : sensitiveIdentityDetailType === "trim"
+      ? " Candidate bias: trim-detail authority first. Prioritize exact local trim or door-handle geometry, finish, nearby seams, and crop fidelity over background strength."
+      : sensitiveIdentityDetailType === "rear_corner"
+      ? " Candidate bias: rear-corner-detail authority first. Prioritize exact taillight-to-bumper relationship, rear-quarter surfacing, and local crop fidelity over background strength."
+      : sensitiveIdentityDetailType === "charge_port"
+      ? " Candidate bias: charge-port-detail authority first. Prioritize exact port-door geometry, local cutlines, nearby rear-quarter relationships, and crop fidelity over background strength."
+      : sensitiveIdentityDetailType === "fender_marker"
+      ? " Candidate bias: fender-marker-detail authority first. Prioritize exact side-marker or camera geometry, nearby fender seam relationships, and local crop fidelity over background strength."
+      : sensitiveIdentityDetailType === "rear_badge_trunk"
+      ? " Candidate bias: rear-badge-trunk-detail authority first. Prioritize exact rear badge placement, trunk/liftgate shutline geometry, and local crop fidelity over background strength."
+      : "";
+  const variants = [{ id: "primary", prompt: `${options.prompt}${absoluteIdentitySuffix}${sensitiveDetailSuffix}` }];
   if (options.count <= 1) return variants;
 
   variants.push({
     id: "identity_bias",
     prompt:
-      `${options.prompt}${absoluteIdentitySuffix} Candidate bias: preserve vehicle identity and framing above all else. If scene styling conflicts with the uploaded car, reduce scene strength and keep the car unchanged.`,
+      `${options.prompt}${absoluteIdentitySuffix}${sensitiveDetailSuffix} Candidate bias: preserve vehicle identity and framing above all else. If scene styling conflicts with the uploaded car, reduce scene strength and keep the car unchanged.`,
   });
 
   if (options.count >= 3) {
@@ -507,7 +891,7 @@ function buildCandidatePromptVariants(options: {
             : "Candidate bias: favor a conservative edit with cleaner geometry and fewer artifacts.";
     variants.push({
       id: "balanced_alt",
-      prompt: `${options.prompt}${absoluteIdentitySuffix} ${thirdVariantSuffix}`,
+      prompt: `${options.prompt}${absoluteIdentitySuffix}${sensitiveDetailSuffix} ${thirdVariantSuffix}`,
     });
   }
 
@@ -759,6 +1143,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const forceModelYBaseRwdSixPack = shouldForceModelYBaseRwdSixPack(lockedTeslaTrimId, mergedAnalysis);
   const forceModelYBaseRwdIdentityMode = shouldForceModelYBaseRwdIdentityMode(lockedTeslaTrimId, mergedAnalysis);
   const useModelYBaseRwdFrontIdentityCrops = shouldUseModelYBaseRwdFrontIdentityCrops(lockedTeslaTrimId, mergedAnalysis);
+  const sensitiveIdentityDetailType = getSensitiveIdentityDetailType(mergedAnalysis);
   const trimRefLimit =
     forceModelYBaseRwdIdentityMode
       ? 3
@@ -771,6 +1156,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       : sideProfileModelY || (lowInputQuality && mergedAnalysis?.brandFamily === "tesla")
         ? Math.max(3, routing.trimReferenceLimit)
         : routing.trimReferenceLimit;
+  const detailTrimRefLimit = sensitiveIdentityDetailType ? Math.max(2, routing.trimReferenceLimit) : 0;
 
   const falImageUrl = await resolveFalImageUrl(params.imageUrl);
   const paintReferenceHex =
@@ -850,6 +1236,28 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         preferredColorways: ["Pearl White Multi-Coat"],
       })
     : [];
+  const originalSensitiveIdentityDetailCropReferenceUrls = sensitiveIdentityDetailType
+    ? [
+        await imageUrlToExteriorIdentityDetailCropDataUrl(params.imageUrl, {
+          detailType: sensitiveIdentityDetailType,
+          facingDirection: mergedAnalysis?.facingDirection,
+          viewAngle: mergedAnalysis?.viewAngle,
+          shotType: mergedAnalysis?.shotType,
+          photoType: mergedAnalysis?.photoType,
+        }),
+      ]
+    : [];
+  const teslaSensitiveIdentityDetailCropReferenceUrls =
+    sensitiveIdentityDetailType && lockedTeslaTrimId
+      ? await getTeslaTrimExteriorIdentityDetailCropDataUrls(lockedTeslaTrimId, {
+          detailType: sensitiveIdentityDetailType,
+          limit: detailTrimRefLimit,
+          viewAngle: mergedAnalysis?.viewAngle,
+          shotType: mergedAnalysis?.shotType,
+          photoType: mergedAnalysis?.photoType,
+          preferredColorHint: paintReferenceHint,
+        })
+      : [];
   const effectiveLocationReferenceImageUrls = forceModelYBaseRwdIdentityMode ? [] : locationReferenceImageUrls;
   const enrichedAnalysis = withPaintReferenceHex(mergedAnalysis, paintReferenceHex);
   const prompt = [
@@ -881,6 +1289,12 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         originalFrontFasciaTopologyCropReferenceUrls.length +
         teslaWhiteFrontFasciaTopologyCropReferenceUrls.length,
     }),
+    buildSensitiveIdentityDetailReferenceInstruction({
+      analysis: mergedAnalysis,
+      detailType: sensitiveIdentityDetailType,
+      originalCropCount: originalSensitiveIdentityDetailCropReferenceUrls.length,
+      trimCropCount: teslaSensitiveIdentityDetailCropReferenceUrls.length,
+    }),
     useSoftBackgroundReference
       ? buildSoftLocationReferenceInstruction(catalogEntry?.softReferenceStrength ?? "soft")
       : "",
@@ -900,11 +1314,13 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         prompt,
         uniqueReferenceUrls([
           ...sessionIdentityReferenceUrls,
+          ...originalSensitiveIdentityDetailCropReferenceUrls,
           ...originalFrontIdentityCropReferenceUrls,
           ...originalFrontFasciaTopologyCropReferenceUrls,
           ...teslaWhiteFrontIdentityCropReferenceUrls,
           ...teslaWhiteFrontFasciaTopologyCropReferenceUrls,
           ...teslaWhiteShapeReferenceUrls,
+          ...teslaSensitiveIdentityDetailCropReferenceUrls,
           ...teslaFrontIdentityCropReferenceUrls,
           ...teslaTrimReferenceUrls,
           ...effectiveLocationReferenceImageUrls,
@@ -1198,6 +1614,7 @@ export async function generateAndRankEnhanceCandidates(params: {
   const forceModelYBaseRwdSixPack = shouldForceModelYBaseRwdSixPack(lockedTeslaTrimId, enrichedAnalysis);
   const forceModelYBaseRwdIdentityMode = shouldForceModelYBaseRwdIdentityMode(lockedTeslaTrimId, enrichedAnalysis);
   const useModelYBaseRwdFrontIdentityCrops = shouldUseModelYBaseRwdFrontIdentityCrops(lockedTeslaTrimId, enrichedAnalysis);
+  const sensitiveIdentityDetailType = getSensitiveIdentityDetailType(enrichedAnalysis);
   const paintReferenceHint = getPaintReferenceHint(paintReferenceHex);
   const useModelYBaseRwdWhiteGeometryAnchors = shouldUseModelYBaseRwdWhiteGeometryAnchors(
     lockedTeslaTrimId,
@@ -1290,6 +1707,28 @@ export async function generateAndRankEnhanceCandidates(params: {
         preferredColorways: ["Pearl White Multi-Coat"],
       })
     : [];
+  const originalSensitiveIdentityDetailCropReferenceUrls = sensitiveIdentityDetailType
+    ? [
+        await imageUrlToExteriorIdentityDetailCropDataUrl(params.imageUrl, {
+          detailType: sensitiveIdentityDetailType,
+          facingDirection: enrichedAnalysis?.facingDirection,
+          viewAngle: enrichedAnalysis?.viewAngle,
+          shotType: enrichedAnalysis?.shotType,
+          photoType: enrichedAnalysis?.photoType,
+        }),
+      ]
+    : [];
+  const teslaSensitiveIdentityDetailCropReferenceUrls =
+    sensitiveIdentityDetailType && lockedTeslaTrimId
+      ? await getTeslaTrimExteriorIdentityDetailCropDataUrls(lockedTeslaTrimId, {
+          detailType: sensitiveIdentityDetailType,
+          limit: Math.max(2, routing.trimReferenceLimit),
+          viewAngle: enrichedAnalysis?.viewAngle,
+          shotType: enrichedAnalysis?.shotType,
+          photoType: enrichedAnalysis?.photoType,
+          preferredColorHint: paintReferenceHint,
+        })
+      : [];
   const prompt = buildEnhancePrompt({
     background: editBackground,
     lighting: editLighting,
@@ -1306,7 +1745,7 @@ export async function generateAndRankEnhanceCandidates(params: {
     prompt,
     analysis: enrichedAnalysis,
     shotContractId: routing.shotContractId,
-    count: params.candidateCount,
+    count: Math.max(params.candidateCount, routing.candidateCount),
     retryClass: null,
   });
 
@@ -1319,11 +1758,13 @@ export async function generateAndRankEnhanceCandidates(params: {
         model: effectiveModel,
         referenceImageUrls: uniqueReferenceUrls([
           ...sessionIdentityReferenceUrls,
+          ...originalSensitiveIdentityDetailCropReferenceUrls,
           ...originalFrontIdentityCropReferenceUrls,
           ...originalFrontFasciaTopologyCropReferenceUrls,
           ...teslaWhiteFrontIdentityCropReferenceUrls,
           ...teslaWhiteFrontFasciaTopologyCropReferenceUrls,
           ...teslaWhiteShapeReferenceUrls,
+          ...teslaSensitiveIdentityDetailCropReferenceUrls,
           ...teslaFrontIdentityCropReferenceUrls,
           ...teslaTrimReferenceUrls,
         ]),

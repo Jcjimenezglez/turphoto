@@ -337,6 +337,186 @@ function buildFacingDirectionLock(analysis?: PhotoAnalysis | null): string {
   return "";
 }
 
+function getDetailCloseupType(
+  analysis?: PhotoAnalysis | null
+): "wheel" | "light" | "badge" | "screen" | "mirror" | "trim" | "rear_corner" | "charge_port" | "fender_marker" | "rear_badge_trunk" | "generic" | null {
+  if (!analysis) return null;
+  const cameraProfile = analysis.cameraProfile?.toLowerCase() ?? "";
+  const vehiclePose = analysis.vehiclePose?.toLowerCase() ?? "";
+  const shotType = analysis.shotType?.toLowerCase() ?? "";
+  const wheelSpec = analysis.wheelSpec?.toLowerCase() ?? "";
+  const featureLabels = analysis.customFeatures.map((feature) => feature.label.toLowerCase()).join(" ");
+  const cueText = [cameraProfile, vehiclePose, shotType, wheelSpec, featureLabels].filter(Boolean).join(" ");
+  const compositionSensitive =
+    analysis.cropState === "tight_crop" ||
+    analysis.cropState === "partial_cutoff" ||
+    analysis.cropState === "occluded" ||
+    /close|closeup|close-up|detail|macro|tight|cropped|partial|cutoff|off-center|off center|oblique/i.test(
+      cueText
+    );
+  const wheelVisibility = Math.max(
+    analysis.observedFacts?.vehicleAreaVisibility.wheelFront ?? 0,
+    analysis.observedFacts?.vehicleAreaVisibility.wheelRear ?? 0
+  );
+  const wheelFeaturePresent = analysis.customFeatures.some(
+    (feature) => feature.confidence >= 0.55 && /wheel|rim|tire|tyre|wheel cover|aero cover/i.test(feature.label)
+  );
+  const wheelCuePresent = /wheel|rim|tire|tyre|wheel[\s_-]?cover|aero[\s_-]?cover/i.test(cueText);
+  const lightCuePresent = /headlight|taillight|tail light|lamp|light bar|lightbar|drl|daytime running/i.test(
+    cueText
+  );
+  const badgeCuePresent = /logo|badge|emblem|wordmark|crest/i.test(cueText);
+  const screenCuePresent = /screen|display|touchscreen|cluster|instrument|infotainment/i.test(cueText);
+  const mirrorCuePresent = /mirror|mirror cap|side mirror|wing mirror/i.test(cueText);
+  const trimCuePresent =
+    /door handle|handle|window trim|chrome delete|beltline|surround trim|side trim|applique|pillar trim/i.test(
+      cueText
+    );
+  const rearCornerCuePresent =
+    /rear quarter|rear-quarter|rear corner|bumper corner|rear bumper|rear fascia corner|quarter panel|rear valance/i.test(
+      cueText
+    );
+  const chargePortCuePresent =
+    /charge port|charge-port|charging port|charging-port|port door|charge door|charge flap/i.test(cueText);
+  const fenderMarkerCuePresent =
+    /side marker|side repeater|fender camera|fender marker|side camera|turn repeater|blinker repeater/i.test(
+      cueText
+    );
+  const rearBadgeTrunkCuePresent =
+    /rear badge|rear emblem|rear logo|trunk badge|liftgate badge|trunk shutline|liftgate shutline|rear wordmark/i.test(
+      cueText
+    );
+
+  if (
+    analysis.photoType === "exterior" &&
+    wheelVisibility >= 0.34 &&
+    (analysis.cropState !== "full_vehicle" || wheelCuePresent || wheelFeaturePresent)
+  ) {
+    return "wheel";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    lightCuePresent &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "light";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    badgeCuePresent &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "badge";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    mirrorCuePresent &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "mirror";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    trimCuePresent &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "trim";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    rearCornerCuePresent &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "rear_corner";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    chargePortCuePresent &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "charge_port";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    fenderMarkerCuePresent &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "fender_marker";
+  }
+  if (
+    analysis.photoType === "exterior" &&
+    rearBadgeTrunkCuePresent &&
+    (compositionSensitive || analysis.cropState !== "full_vehicle")
+  ) {
+    return "rear_badge_trunk";
+  }
+  if (
+    (analysis.photoType === "dashboard" || analysis.photoType === "interior") &&
+    (analysis.shotType === "dashboard_closeup" || screenCuePresent || compositionSensitive)
+  ) {
+    return "screen";
+  }
+  if (compositionSensitive) {
+    return "generic";
+  }
+  return null;
+}
+
+function isWheelDetailShot(analysis?: PhotoAnalysis | null) {
+  return getDetailCloseupType(analysis) === "wheel";
+}
+
+function buildViewAngleLockInstruction(analysis?: PhotoAnalysis | null) {
+  if (!analysis) return "";
+
+  if (analysis.viewAngle === "front_three_quarter" || analysis.shotType === "front_3_4") {
+    return "View-angle lock: keep this as a front three-quarter photo. The front corner and front fascia must remain the dominant visible end of the vehicle. Do not reinterpret, rotate, or regenerate it as a rear three-quarter, side, or rear view.";
+  }
+  if (analysis.viewAngle === "rear_three_quarter" || analysis.shotType === "rear_3_4") {
+    return "View-angle lock: keep this as a rear three-quarter photo. The rear corner, taillights, liftgate/trunk area, and rear bumper must remain the dominant visible end of the vehicle. Do not reinterpret, rotate, or regenerate it as a front three-quarter, side, or front view.";
+  }
+  if (analysis.viewAngle === "front" || analysis.shotType === "front") {
+    return "View-angle lock: keep this as a front view. Do not convert it into any rear-facing, side, or three-quarter angle.";
+  }
+  if (analysis.viewAngle === "rear" || analysis.shotType === "rear") {
+    return "View-angle lock: keep this as a rear view. Do not convert it into any front-facing, side, or three-quarter angle.";
+  }
+  if (analysis.viewAngle === "side" || analysis.shotType === "driver_side" || analysis.shotType === "passenger_side") {
+    return "View-angle lock: keep this as the same side-profile / side-biased view from the upload. Do not rotate it into a front or rear three-quarter shot.";
+  }
+  return "";
+}
+
+function buildSensitiveDetailLockInstruction(analysis?: PhotoAnalysis | null) {
+  const detailType = getDetailCloseupType(analysis);
+  switch (detailType) {
+    case "wheel":
+      return " Sensitive detail lock: preserve the exact wheel close-up composition, including wheel size in frame, wheel-center placement, tire profile, wheel-to-arch spacing, and the same visible surrounding bodywork.";
+    case "light":
+      return " Sensitive detail lock: preserve the exact headlight / taillight / light-bar close-up. Keep the same lamp size in frame, the same visible body seams around it, the same internal light signature, and the same crop tension. Do not widen into a broader exterior shot.";
+    case "badge":
+      return " Sensitive detail lock: preserve the exact logo / badge / emblem close-up. Keep the same badge scale, placement, finish, legibility, and surrounding body-panel crop. Do not recenter it, widen the shot, or invent extra car body around it.";
+    case "screen":
+      return " Sensitive detail lock: preserve the exact screen/detail composition, including screen size in frame, bezel thickness, nearby dashboard geometry, steering-wheel obstruction when present, and the same crop tension. Do not recenter or widen into a generic cabin shot.";
+    case "mirror":
+      return " Sensitive detail lock: preserve the exact mirror close-up, including mirror size in frame, mirror-cap geometry, nearby window trim/body-panel relationship, and the same crop tension. Do not widen into a broader side-view shot.";
+    case "trim":
+      return " Sensitive detail lock: preserve the exact trim / door-handle close-up, including handle or trim size in frame, nearby panel seams, local chrome-delete or surround finish, and the same crop tension. Do not widen into a broader exterior composition.";
+    case "rear_corner":
+      return " Sensitive detail lock: preserve the exact rear-corner / bumper-corner close-up, including taillight-to-bumper relationship, quarter-panel seams, lower bumper surfacing, and the same crop tension. Do not widen into a broader rear three-quarter beauty shot.";
+    case "charge_port":
+      return " Sensitive detail lock: preserve the exact charge-port close-up, including port-door size in frame, hinge/cutline placement, nearby taillight or quarter-panel relationship, and the same crop tension. Do not widen or normalize it into a broader rear-quarter shot.";
+    case "fender_marker":
+      return " Sensitive detail lock: preserve the exact front-fender side-marker / camera close-up, including marker-or-camera size in frame, nearby fender seam, wheel-arch relationship, and the same crop tension. Do not widen into a broader side profile or front-quarter shot.";
+    case "rear_badge_trunk":
+      return " Sensitive detail lock: preserve the exact rear badge / trunk-shutline close-up, including badge scale, trunk or liftgate shutline placement, nearby taillight relationship, and the same crop tension. Do not widen into a broader rear shot.";
+    case "generic":
+      return " Sensitive detail lock: this is a close-up/detail-led composition. Preserve the same subject scale, same surrounding cutoffs, and same negative-space balance. Do not widen, reveal extra bodywork, or normalize it into a generic beauty shot.";
+    default:
+      return "";
+  }
+}
+
 function buildVehicleFingerprintInstruction(analysis?: PhotoAnalysis | null) {
   if (!analysis) return "";
 
@@ -885,12 +1065,16 @@ function buildShotFamilyContractInstruction(analysis?: PhotoAnalysis | null) {
   const authorityInstruction = authorityParts.length
     ? ` Authority parts for this shot: ${authorityParts.join(", ")}.`
     : "";
+  const detailLockInstruction = buildSensitiveDetailLockInstruction(analysis);
+  const closeupDetailInstruction = getDetailCloseupType(analysis)
+    ? " Detail-shot contract: preserve the same close-up camera distance, crop pressure, subject placement, and visible cutoffs. Do not widen into a larger exterior/interior hero composition."
+    : "";
 
   switch (shotContractId) {
     case "full_exterior":
       return ` Shot contract: full exterior. Keep the entire vehicle readable in frame, preserve the uploaded vehicle-to-background balance, and do not trade visible body area for a prettier scene.${authorityInstruction}`;
     case "tight_exterior":
-      return ` Shot contract: tight exterior. Preserve the same crop pressure and camera distance. Do not widen the field of view or reveal extra scenery/bodywork.${authorityInstruction}`;
+      return ` Shot contract: tight exterior. Preserve the same crop pressure and camera distance. Do not widen the field of view or reveal extra scenery/bodywork.${closeupDetailInstruction}${detailLockInstruction}${authorityInstruction}`;
     case "interior_cabin":
       return ` Shot contract: interior cabin. Preserve the original cabin camera position, seat-to-dashboard relationship, trim breakup, and visible door/window openings. Background changes must stay secondary.${authorityInstruction}`;
     case "dashboard_detail":
@@ -907,6 +1091,41 @@ function buildShotFamilyContractInstruction(analysis?: PhotoAnalysis | null) {
 function buildCompositionPriorityInstruction(analysis?: PhotoAnalysis | null) {
   if (!analysis) {
     return " Vehicle-first composition: the car is the subject. Do not sacrifice visible vehicle area to show more background.";
+  }
+
+  const detailType = getDetailCloseupType(analysis);
+  if (detailType === "light") {
+    return " Vehicle-first composition: this is a light/detail photo. Keep the lamp and its surrounding panel cutoffs as the dominant subject at the same scale and in the same frame position. Do not zoom out or rebalance the image to show more car or more scenery.";
+  }
+  if (detailType === "badge") {
+    return " Vehicle-first composition: this is a badge/logo detail photo. Keep the badge area as the dominant subject at the same scale and in the same frame position. Do not widen or recenter into a broader vehicle shot.";
+  }
+  if (detailType === "screen") {
+    return " Vehicle-first composition: this is a screen/dashboard detail photo. Keep the same screen-led framing, the same obstruction pattern, and the same local dashboard composition. Do not widen into a more generic centered cabin view.";
+  }
+  if (detailType === "mirror") {
+    return " Vehicle-first composition: this is a mirror detail photo. Keep the mirror area as the dominant subject at the same scale and in the same frame position. Do not widen into a broader side-profile or exterior shot.";
+  }
+  if (detailType === "trim") {
+    return " Vehicle-first composition: this is a trim / door-handle detail photo. Keep the local trim area as the dominant subject at the same scale and in the same frame position. Do not widen into a broader vehicle shot.";
+  }
+  if (detailType === "rear_corner") {
+    return " Vehicle-first composition: this is a rear-corner / bumper-corner detail photo. Keep the rear corner as the dominant subject at the same scale and in the same frame position. Do not widen into a broader rear-three-quarter hero shot.";
+  }
+  if (detailType === "charge_port") {
+    return " Vehicle-first composition: this is a charge-port detail photo. Keep the port area as the dominant subject at the same scale and in the same frame position. Do not widen into a broader rear-quarter exterior shot.";
+  }
+  if (detailType === "fender_marker") {
+    return " Vehicle-first composition: this is a front-fender side-marker / camera detail photo. Keep the local marker or camera area as the dominant subject at the same scale and in the same frame position. Do not widen into a broader side or front-quarter shot.";
+  }
+  if (detailType === "rear_badge_trunk") {
+    return " Vehicle-first composition: this is a rear badge / trunk-shutline detail photo. Keep the badge and local trunk area as the dominant subject at the same scale and in the same frame position. Do not widen into a broader rear shot.";
+  }
+  if (detailType === "generic") {
+    return " Vehicle-first composition: this is a close-up/detail-led photo. Keep the same local subject scale and same surrounding cutoffs. Do not zoom out, reveal more of the vehicle, or let the background take over the composition.";
+  }
+  if (isWheelDetailShot(analysis)) {
+    return " Vehicle-first composition: this is a wheel-led detail photo. Keep the wheel and surrounding fender/body cutoffs as the dominant subject at the same scale and in the same frame position. Do not zoom out, reveal more doors/bodywork, or rebalance the frame to show more scenery.";
   }
 
   if (analysis.photoType === "interior" || analysis.photoType === "dashboard" || analysis.photoType === "seats") {
@@ -937,7 +1156,7 @@ function buildCompositionLockInstruction(analysis?: PhotoAnalysis | null) {
     analysis.cropState === "tight_crop" ||
     analysis.cropState === "partial_cutoff" ||
     analysis.cropState === "occluded" ||
-    /close|detail|macro|tight|cropped|partial|cutoff|off-center|off center|oblique|steering|cluster|badge|wheel|headlight|taillight|mirror|door handle|screen/i.test(
+    /close|detail|macro|tight|cropped|partial|cutoff|off-center|off center|oblique|steering|cluster|badge|wheel|headlight|taillight|mirror|door handle|screen|rear quarter|rear corner|bumper|charge port|port door|side marker|repeater|fender camera|rear badge|trunk shutline|liftgate shutline/i.test(
       `${cameraProfile} ${vehiclePose}`
     );
 
@@ -951,6 +1170,41 @@ function buildCompositionLockInstruction(analysis?: PhotoAnalysis | null) {
 
   if (analysis.photoType === "trunk") {
     return " Composition lock: preserve the exact rear opening framing and camera distance. Do not widen into a full rear beauty shot or change how much cargo opening is visible.";
+  }
+
+  const detailType = getDetailCloseupType(analysis);
+  if (isWheelDetailShot(analysis)) {
+    return " Composition lock: this upload is a wheel close-up / wheel-led crop. Keep the exact wheel size in frame, the same wheel-center placement, the same fender-arch cutoff, the same amount of visible door or bumper, and the same left-right balance of wheel versus background. Do not invent extra car body, do not zoom out, and do not turn this into a broader exterior composition.";
+  }
+  if (detailType === "light") {
+    return " Composition lock: this upload is a headlight/taillight detail shot. Keep the exact lamp size in frame, the same body-panel seams around it, the same visible lamp internals/signature, and the same left-right balance. Do not widen or reinterpret it as a larger exterior shot.";
+  }
+  if (detailType === "badge") {
+    return " Composition lock: this upload is a badge/logo/emblem detail shot. Keep the exact badge size in frame, the same panel crop, and the same off-center or centered placement from the upload. Do not zoom out or reveal more vehicle area.";
+  }
+  if (detailType === "screen") {
+    return " Composition lock: this upload is a screen/dashboard close-up. Keep the exact screen size in frame, the same bezel and trim visibility, the same steering-wheel or dashboard obstruction, and the same close crop. Do not widen into a generic dashboard hero shot.";
+  }
+  if (detailType === "mirror") {
+    return " Composition lock: this upload is a mirror close-up. Keep the exact mirror size in frame, the same mirror-cap placement, the same nearby glass/trim/body relationship, and the same crop tension. Do not zoom out or widen into a larger side shot.";
+  }
+  if (detailType === "trim") {
+    return " Composition lock: this upload is a trim / door-handle detail shot. Keep the exact local trim size in frame, the same handle or trim placement, the same nearby seams, and the same crop tension. Do not widen or reveal more bodywork.";
+  }
+  if (detailType === "rear_corner") {
+    return " Composition lock: this upload is a rear-corner / bumper-corner detail shot. Keep the exact taillight-to-bumper relationship, same rear-quarter panel seams, same lower-bumper visibility, and the same crop tension. Do not zoom out or reveal more of the rear three-quarter view.";
+  }
+  if (detailType === "charge_port") {
+    return " Composition lock: this upload is a charge-port detail shot. Keep the exact port-door size in frame, the same cutlines, the same nearby rear-quarter geometry, and the same crop tension. Do not widen or turn it into a broader rear-corner composition.";
+  }
+  if (detailType === "fender_marker") {
+    return " Composition lock: this upload is a front-fender side-marker / camera detail shot. Keep the exact marker-or-camera size in frame, the same nearby fender seam and wheel-arch relationship, and the same crop tension. Do not widen into a broader side or front-quarter shot.";
+  }
+  if (detailType === "rear_badge_trunk") {
+    return " Composition lock: this upload is a rear badge / trunk-shutline detail shot. Keep the exact badge size in frame, the same trunk or liftgate shutline placement, nearby rear-panel crop, and the same crop tension. Do not widen into a broader rear composition.";
+  }
+  if (detailType === "generic") {
+    return " Composition lock: this upload is an intentional close-up/detail crop. Keep the exact subject scale, same crop tension, same visible cutoffs, and same negative-space balance. Do not zoom out, widen the lens, or normalize it into a stock hero shot.";
   }
 
   if (looksLikeDetailShot) {
@@ -968,7 +1222,7 @@ function buildStrictFramingLockInstruction(options: {
   const extra = options.lowInputQuality
     ? " Because the source photo is technically weaker, do not try to “fix” composition by reframing—only replace background/environment pixels."
     : "";
-  const detailExtra =
+  const compositionSensitiveExtra =
     analysis?.cropState === "tight_crop" ||
     analysis?.cropState === "partial_cutoff" ||
     analysis?.cropState === "occluded" ||
@@ -976,11 +1230,37 @@ function buildStrictFramingLockInstruction(options: {
     analysis?.photoType === "trunk"
       ? " This shot is composition-sensitive: preserve the exact crop tension, subject placement, and visible cutoffs. If the upload is off-center or detail-led, keep it off-center or detail-led. Do not widen to show the full vehicle or recover bodywork that was not visible in the upload."
       : "";
+  const detailType = getDetailCloseupType(analysis);
+  const detailExtra =
+    detailType === "wheel"
+      ? " This is specifically a wheel-detail composition: preserve the exact wheel dominance, wheel-to-arch spacing, amount of visible rocker/door/bumper, and the same empty background areas around the wheel. Do not recompose it into a cleaner or more centered hero shot."
+      : detailType === "light"
+      ? " This is specifically a lamp-detail composition: preserve the exact lamp crop, surrounding seams, and local framing. Do not zoom out or turn it into a broader exterior view."
+      : detailType === "badge"
+      ? " This is specifically a badge/logo detail composition: preserve the exact badge scale, placement, panel crop, and surrounding negative space. Do not widen or recompose it."
+      : detailType === "screen"
+      ? " This is specifically a screen/dashboard detail composition: preserve the exact screen size, local dashboard trim visibility, and any steering-wheel obstruction. Do not widen or recenter it."
+      : detailType === "mirror"
+      ? " This is specifically a mirror detail composition: preserve the exact mirror crop, mirror-cap geometry, and local surrounding trim/body relationship. Do not widen or recompose it."
+      : detailType === "trim"
+      ? " This is specifically a trim / door-handle detail composition: preserve the exact local trim crop, handle-or-trim scale, surrounding seams, and negative space. Do not widen or normalize it."
+      : detailType === "rear_corner"
+      ? " This is specifically a rear-corner / bumper-corner detail composition: preserve the exact taillight-to-bumper crop, rear-quarter seam placement, lower bumper visibility, and local negative space. Do not widen or beautify it into a broader rear three-quarter shot."
+      : detailType === "charge_port"
+      ? " This is specifically a charge-port detail composition: preserve the exact port-door crop, local cutlines, nearby taillight or quarter-panel relationship, and surrounding negative space. Do not widen or normalize it."
+      : detailType === "fender_marker"
+      ? " This is specifically a front-fender side-marker / camera detail composition: preserve the exact local marker-or-camera crop, fender seam relationship, wheel-arch proximity, and surrounding negative space. Do not widen or recompose it."
+      : detailType === "rear_badge_trunk"
+      ? " This is specifically a rear badge / trunk-shutline detail composition: preserve the exact badge scale, local shutline placement, nearby taillight relationship, and surrounding negative space. Do not widen or normalize it."
+      : detailType === "generic"
+      ? " This is specifically a close-up/detail composition: preserve the exact local subject scale, surrounding cutoffs, and negative-space balance. Do not widen or normalize it."
+      : "";
   const orientationLock =
     analysis?.photoType === "exterior"
       ? " Preserve the vehicle's exact pose and orientation from the upload—whether front 3/4, rear 3/4, side, or rear; do not mirror or flip."
       : "";
-  return ` Framing and camera lock: preserve the upload's exact field of view, scale, perspective, horizon placement, and aspect ratio. Do not zoom in or out, re-crop, convert a side profile into a three-quarter view, widen the lens, move the camera, or recenter an intentionally offset composition.${orientationLock}${detailExtra}${extra}`;
+  const viewAngleLock = buildViewAngleLockInstruction(analysis);
+  return ` Framing and camera lock: preserve the upload's exact field of view, scale, perspective, horizon placement, and aspect ratio. Do not zoom in or out, re-crop, convert a side profile into a three-quarter view, widen the lens, move the camera, or recenter an intentionally offset composition.${orientationLock}${viewAngleLock ? ` ${viewAngleLock}` : ""}${compositionSensitiveExtra}${detailExtra}${extra}`;
 }
 
 function buildSceneAnchorInstruction(sceneAnchor?: SceneAnchor | null, analysis?: PhotoAnalysis | null) {
@@ -1095,6 +1375,7 @@ export function buildEnhancePrompt(options: {
     options.analysis?.shotType && options.analysis.shotType !== "unknown"
       ? ` Keep the same framing intent as this shot type: ${options.analysis.shotType.replaceAll("_", " ")}.`
       : "";
+  const viewAngleInstruction = buildViewAngleLockInstruction(options.analysis);
   const facingInstruction = buildFacingDirectionLock(options.analysis);
   const shouldUseStrictPrompt = options.retryMode || policy.requireStrictQa || policy.preservationRisk !== "low";
   const retryInstruction = shouldUseStrictPrompt
@@ -1106,5 +1387,5 @@ export function buildEnhancePrompt(options: {
       : "";
   const forcedModelYBaseRwdInstruction = buildForcedModelYBaseRwdInstruction(options.analysis);
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
+  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
 }

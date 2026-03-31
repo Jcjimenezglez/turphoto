@@ -31,6 +31,24 @@ type FrontIdentityCropOptions = {
   viewAngle?: string | null;
 };
 
+type IdentityDetailCropType =
+  | "front_light"
+  | "rear_light"
+  | "badge"
+  | "screen"
+  | "mirror"
+  | "trim"
+  | "rear_corner"
+  | "charge_port"
+  | "fender_marker"
+  | "rear_badge_trunk";
+
+type IdentityDetailCropOptions = FrontIdentityCropOptions & {
+  detailType: IdentityDetailCropType;
+  shotType?: string | null;
+  photoType?: string | null;
+};
+
 function getFrontIdentityCropRegion(width: number, height: number, options?: FrontIdentityCropOptions) {
   const safeWidth = Math.max(1, width);
   const safeHeight = Math.max(1, height);
@@ -69,6 +87,259 @@ function getFrontFasciaTopologyCropRegion(width: number, height: number, options
       left = Math.max(0, Math.round(safeWidth * 0.18));
     } else if (facingDirection === "left") {
       left = Math.max(0, Math.round(safeWidth * 0.1));
+    }
+  }
+
+  left = Math.max(0, Math.min(left, safeWidth - cropWidth));
+  top = Math.max(0, Math.min(top, safeHeight - cropHeight));
+  return { left, top, width: cropWidth, height: cropHeight };
+}
+
+function getExteriorIdentityDetailCropRegion(
+  width: number,
+  height: number,
+  options: IdentityDetailCropOptions
+) {
+  const safeWidth = Math.max(1, width);
+  const safeHeight = Math.max(1, height);
+  const viewAngle = options.viewAngle ?? "unknown";
+  const facingDirection = options.facingDirection ?? "unknown";
+  const shotType = options.shotType ?? "unknown";
+  const isBadge = options.detailType === "badge";
+  const isRearLight = options.detailType === "rear_light";
+  const isScreen = options.detailType === "screen";
+  const isMirror = options.detailType === "mirror";
+  const isTrim = options.detailType === "trim";
+  const isRearCorner = options.detailType === "rear_corner";
+  const isChargePort = options.detailType === "charge_port";
+  const isFenderMarker = options.detailType === "fender_marker";
+  const isRearBadgeTrunk = options.detailType === "rear_badge_trunk";
+  const cropWidth = Math.max(
+    isScreen
+      ? 96
+      : isBadge
+      ? 80
+      : isMirror
+      ? 84
+      : isTrim
+      ? 92
+      : isChargePort
+      ? 80
+      : isFenderMarker
+      ? 78
+      : isRearBadgeTrunk
+      ? 88
+      : isRearCorner
+      ? 96
+      : 96,
+    Math.min(
+      safeWidth,
+      Math.round(
+        safeWidth *
+          (isScreen
+            ? 0.42
+            : isBadge
+            ? 0.42
+            : isMirror
+            ? 0.28
+            : isTrim
+            ? 0.32
+            : isChargePort
+            ? 0.22
+            : isFenderMarker
+            ? 0.2
+            : isRearBadgeTrunk
+            ? 0.26
+            : isRearCorner
+            ? 0.34
+            : 0.4)
+      )
+    )
+  );
+  const cropHeight = Math.max(
+    isScreen
+      ? 84
+      : isBadge
+      ? 64
+      : isMirror
+      ? 84
+      : isTrim
+      ? 72
+      : isChargePort
+      ? 80
+      : isFenderMarker
+      ? 76
+      : isRearBadgeTrunk
+      ? 72
+      : isRearCorner
+      ? 92
+      : 96,
+    Math.min(
+      safeHeight,
+      Math.round(
+        safeHeight *
+          (isScreen
+            ? 0.32
+            : isBadge
+            ? 0.3
+            : isMirror
+            ? 0.32
+            : isTrim
+            ? 0.24
+            : isChargePort
+            ? 0.26
+            : isFenderMarker
+            ? 0.24
+            : isRearBadgeTrunk
+            ? 0.2
+            : isRearCorner
+            ? 0.34
+            : 0.38)
+      )
+    )
+  );
+  let left = Math.round((safeWidth - cropWidth) / 2);
+  let top = Math.max(
+    0,
+    Math.round(
+      safeHeight *
+        (isScreen
+          ? 0.16
+          : isBadge
+          ? 0.24
+          : isMirror
+          ? 0.18
+          : isTrim
+          ? 0.34
+          : isChargePort
+          ? 0.26
+          : isFenderMarker
+          ? 0.24
+          : isRearBadgeTrunk
+          ? 0.18
+          : isRearCorner
+          ? 0.28
+          : 0.18)
+    )
+  );
+
+  if (isScreen) {
+    left = Math.max(0, Math.round((safeWidth - cropWidth) / 2));
+    top = Math.max(
+      0,
+      Math.round(
+        safeHeight *
+          (shotType === "dashboard_closeup" ? 0.14 : viewAngle === "interior" ? 0.18 : 0.16)
+      )
+    );
+  } else if (isMirror) {
+    top = Math.max(0, Math.round(safeHeight * 0.18));
+    if (viewAngle === "front_three_quarter" || viewAngle === "side") {
+      if (facingDirection === "right") {
+        left = Math.max(0, Math.round(safeWidth * 0.44));
+      } else if (facingDirection === "left") {
+        left = Math.max(0, Math.round(safeWidth * 0.18));
+      }
+    } else if (viewAngle === "rear_three_quarter") {
+      if (facingDirection === "right") {
+        left = Math.max(0, Math.round(safeWidth * 0.22));
+      } else if (facingDirection === "left") {
+        left = Math.max(0, Math.round(safeWidth * 0.4));
+      }
+    }
+  } else if (isTrim) {
+    top = Math.max(0, Math.round(safeHeight * 0.34));
+    if (
+      viewAngle === "front_three_quarter" ||
+      viewAngle === "rear_three_quarter" ||
+      viewAngle === "side" ||
+      shotType === "driver_side" ||
+      shotType === "passenger_side"
+    ) {
+      if (facingDirection === "right") {
+        left = Math.max(0, Math.round(safeWidth * 0.34));
+      } else if (facingDirection === "left") {
+        left = Math.max(0, Math.round(safeWidth * 0.22));
+      }
+    }
+  } else if (isRearCorner) {
+    top = Math.max(0, Math.round(safeHeight * 0.24));
+    if (viewAngle === "rear_three_quarter" || viewAngle === "side" || shotType === "rear_3_4") {
+      if (facingDirection === "right") {
+        left = Math.max(0, Math.round(safeWidth * 0.06));
+      } else if (facingDirection === "left") {
+        left = Math.max(0, Math.round(safeWidth * 0.38));
+      }
+    } else if (viewAngle === "rear") {
+      left = Math.max(0, Math.round((safeWidth - cropWidth) / 2));
+    }
+  } else if (isChargePort) {
+    top = Math.max(0, Math.round(safeHeight * 0.22));
+    if (viewAngle === "rear_three_quarter" || viewAngle === "side" || shotType === "rear_3_4") {
+      if (facingDirection === "right") {
+        left = Math.max(0, Math.round(safeWidth * 0.18));
+      } else if (facingDirection === "left") {
+        left = Math.max(0, Math.round(safeWidth * 0.58));
+      }
+    } else if (viewAngle === "rear") {
+      left = Math.max(0, Math.round(safeWidth * 0.18));
+    }
+  } else if (isFenderMarker) {
+    top = Math.max(0, Math.round(safeHeight * 0.26));
+    if (viewAngle === "front_three_quarter" || viewAngle === "side" || shotType === "front_3_4") {
+      if (facingDirection === "right") {
+        left = Math.max(0, Math.round(safeWidth * 0.48));
+      } else if (facingDirection === "left") {
+        left = Math.max(0, Math.round(safeWidth * 0.12));
+      }
+    } else if (viewAngle === "front") {
+      left = Math.max(0, Math.round(safeWidth * 0.18));
+    }
+  } else if (isRearBadgeTrunk) {
+    top = Math.max(0, Math.round(safeHeight * 0.18));
+    if (viewAngle === "rear") {
+      left = Math.max(0, Math.round((safeWidth - cropWidth) / 2));
+    } else if (viewAngle === "rear_three_quarter" || shotType === "rear_3_4") {
+      if (facingDirection === "right") {
+        left = Math.max(0, Math.round(safeWidth * 0.28));
+      } else if (facingDirection === "left") {
+        left = Math.max(0, Math.round(safeWidth * 0.2));
+      }
+    }
+  } else if (!isBadge && !isRearLight) {
+    if (viewAngle === "front_three_quarter" || viewAngle === "side") {
+      if (facingDirection === "right") {
+        left = Math.max(0, Math.round(safeWidth * 0.42));
+      } else if (facingDirection === "left") {
+        left = Math.max(0, Math.round(safeWidth * 0.08));
+      }
+    } else if (viewAngle === "front") {
+      left = Math.max(0, Math.round((safeWidth - cropWidth) / 2));
+    }
+  } else if (isRearLight) {
+    top = Math.max(0, Math.round(safeHeight * 0.2));
+    if (viewAngle === "rear_three_quarter" || viewAngle === "side") {
+      if (facingDirection === "right") {
+        left = Math.max(0, Math.round(safeWidth * 0.08));
+      } else if (facingDirection === "left") {
+        left = Math.max(0, Math.round(safeWidth * 0.42));
+      }
+    } else if (viewAngle === "rear") {
+      left = Math.max(0, Math.round((safeWidth - cropWidth) / 2));
+    }
+  } else {
+    if (viewAngle === "front_three_quarter") {
+      if (facingDirection === "right") {
+        left = Math.max(0, Math.round(safeWidth * 0.32));
+      } else if (facingDirection === "left") {
+        left = Math.max(0, Math.round(safeWidth * 0.16));
+      }
+    } else if (viewAngle === "rear_three_quarter") {
+      if (facingDirection === "right") {
+        left = Math.max(0, Math.round(safeWidth * 0.16));
+      } else if (facingDirection === "left") {
+        left = Math.max(0, Math.round(safeWidth * 0.32));
+      }
     }
   }
 
@@ -121,6 +392,32 @@ export async function imageUrlToFrontFasciaTopologyCropDataUrl(
   return bufferToFrontFasciaTopologyCropDataUrl(buffer, options);
 }
 
+export async function bufferToExteriorIdentityDetailCropDataUrl(
+  buffer: Buffer,
+  options: IdentityDetailCropOptions
+): Promise<string> {
+  const image = sharp(buffer).rotate();
+  const metadata = await image.metadata();
+  const crop = getExteriorIdentityDetailCropRegion(
+    metadata.width ?? 512,
+    metadata.height ?? 512,
+    options
+  );
+  const jpeg = await image
+    .extract(crop)
+    .jpeg({ quality: 92 })
+    .toBuffer();
+  return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
+}
+
+export async function imageUrlToExteriorIdentityDetailCropDataUrl(
+  imageUrl: string,
+  options: IdentityDetailCropOptions
+): Promise<string> {
+  const buffer = await fetchImageBuffer(imageUrl);
+  return bufferToExteriorIdentityDetailCropDataUrl(buffer, options);
+}
+
 async function localImagePathToJpegDataUrl(relativePath: string) {
   const absolutePath = path.join(process.cwd(), relativePath);
   const buffer = await readFile(absolutePath);
@@ -140,6 +437,15 @@ async function localImagePathToFrontFasciaTopologyCropDataUrl(
   const absolutePath = path.join(process.cwd(), relativePath);
   const buffer = await readFile(absolutePath);
   return bufferToFrontFasciaTopologyCropDataUrl(buffer, options);
+}
+
+async function localImagePathToExteriorIdentityDetailCropDataUrl(
+  relativePath: string,
+  options: IdentityDetailCropOptions
+) {
+  const absolutePath = path.join(process.cwd(), relativePath);
+  const buffer = await readFile(absolutePath);
+  return bufferToExteriorIdentityDetailCropDataUrl(buffer, options);
 }
 
 function rgbToHsl(r: number, g: number, b: number) {
@@ -322,6 +628,45 @@ export async function getTeslaTrimFrontFasciaTopologyCropDataUrls(
     selectedPaths.map((imagePath) =>
       localImagePathToFrontFasciaTopologyCropDataUrl(imagePath, {
         viewAngle: options?.viewAngle,
+      })
+    )
+  );
+  return urls
+    .map((result) => (result.status === "fulfilled" ? result.value : null))
+    .filter((value): value is string => Boolean(value));
+}
+
+export async function getTeslaTrimExteriorIdentityDetailCropDataUrls(
+  trimId: string | null | undefined,
+  options: {
+    detailType: IdentityDetailCropType;
+    limit?: number;
+    viewAngle?: string | null;
+    shotType?: string | null;
+    photoType?: string | null;
+    preferredColorHint?: "light" | "dark" | null;
+    preferredColorways?: string[] | null;
+  }
+) {
+  const entry = getTeslaTrimReferenceEntry(trimId);
+  if (!entry) return [];
+  const manifestPaths = await getTeslaTrimManifestImagePaths({
+    trimId,
+    viewAngle: options.viewAngle,
+    limit: options.limit ?? 2,
+    preferFrontGeometryAnchors: options.detailType === "front_light",
+    preferredColorHint: options.preferredColorHint,
+    preferredColorways: options.preferredColorways,
+  });
+  const fallbackLimit = Math.max(1, Math.min(options.limit ?? 2, entry.referenceImagePaths.length));
+  const selectedPaths = manifestPaths.length > 0 ? manifestPaths : entry.referenceImagePaths.slice(0, fallbackLimit);
+  const urls = await Promise.allSettled(
+    selectedPaths.map((imagePath) =>
+      localImagePathToExteriorIdentityDetailCropDataUrl(imagePath, {
+        detailType: options.detailType,
+        viewAngle: options.viewAngle,
+        shotType: options.shotType,
+        photoType: options.photoType,
       })
     )
   );
