@@ -836,6 +836,10 @@ function selectReferenceImageUrlsForModel(
   return Number.isFinite(limit) ? uniqueUrls.slice(0, limit) : uniqueUrls;
 }
 
+function logEnhanceSubmitEvent(event: string, details: Record<string, unknown>) {
+  console.info("[enhance-submit]", { event, ...details });
+}
+
 function extractGeneratedImageUrl(result: unknown) {
   if (!result || typeof result !== "object") return null;
   const record = result as Record<string, unknown>;
@@ -1333,6 +1337,27 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     ...sessionIdentityReferenceUrls,
     ...effectiveLocationReferenceImageUrls,
   ]);
+  logEnhanceSubmitEvent("submit_prepared", {
+    model: effectiveModel,
+    promptLength: prompt.length,
+    referenceImageCount: referenceImageUrls.length,
+    sessionReferenceCount: sessionIdentityReferenceUrls.length,
+    originalSensitiveDetailCropCount: originalSensitiveIdentityDetailCropReferenceUrls.length,
+    originalFrontIdentityCropCount: originalFrontIdentityCropReferenceUrls.length,
+    originalFrontTopologyCropCount: originalFrontFasciaTopologyCropReferenceUrls.length,
+    trimSensitiveDetailCropCount: teslaSensitiveIdentityDetailCropReferenceUrls.length,
+    trimFrontIdentityCropCount: teslaFrontIdentityCropReferenceUrls.length,
+    whiteFrontIdentityCropCount: teslaWhiteFrontIdentityCropReferenceUrls.length,
+    whiteFrontTopologyCropCount: teslaWhiteFrontFasciaTopologyCropReferenceUrls.length,
+    whiteShapeReferenceCount: teslaWhiteShapeReferenceUrls.length,
+    trimReferenceCount: teslaTrimReferenceUrls.length,
+    locationReferenceCount: effectiveLocationReferenceImageUrls.length,
+    detailType: sensitiveIdentityDetailType,
+    shotType: mergedAnalysis?.shotType ?? null,
+    viewAngle: mergedAnalysis?.viewAngle ?? null,
+    photoType: mergedAnalysis?.photoType ?? null,
+    lowInputQuality,
+  });
   const job = await withTimeout(
     fal.queue.submit(effectiveModel, {
       input: buildEnhanceModelInput(
@@ -1350,6 +1375,14 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   if (!requestId) {
     throw new Error(GENERIC_GENERATION_ERROR);
   }
+  logEnhanceSubmitEvent("submit_succeeded", {
+    model: effectiveModel,
+    requestId,
+    providerStatus: getQueueStatus(job),
+    promptLength: prompt.length,
+    referenceImageCount: referenceImageUrls.length,
+    detailType: sensitiveIdentityDetailType,
+  });
 
   return {
     requestId,
@@ -1405,6 +1438,14 @@ export async function getEnhanceJobStatus(params: {
   const queueStatus = getQueueStatus(status);
 
   if (isTerminalQueueStatus(queueStatus)) {
+    console.error("[enhance-submit]", {
+      event: "provider_terminal_status",
+      requestId: params.requestId,
+      model,
+      providerStatus: queueStatus,
+      providerError: getProviderErrorMessage(status),
+      rawStatus: status,
+    });
     return {
       requestId: params.requestId,
       status: queueStatus,
