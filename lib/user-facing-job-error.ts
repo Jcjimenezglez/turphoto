@@ -18,6 +18,9 @@ const INTERNAL_ERROR_PATTERNS = [
 export function toUserFacingJobError(error: string | null | undefined) {
   const message = typeof error === "string" ? error.trim() : "";
   if (!message) return null;
+  if (/^<?none>?$/i.test(message) || /^null$/i.test(message)) {
+    return null;
+  }
   if (/completed provider output failed vehicle match checks/i.test(message)) {
     return "This edit finished, but we rejected it because the car no longer matched the upload closely enough. Try again.";
   }

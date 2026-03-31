@@ -15,6 +15,9 @@ type UploadedPhoto = {
   enhanced?: string;
   pending?: boolean;
   queued?: boolean;
+  qaPending?: boolean;
+  falStatus?: string;
+  falRequestId?: string;
   analysis?: {
     viewAngle?: string;
     shotType?: string;
@@ -43,6 +46,79 @@ function estimateProgressDurationMs(totalProcessing: number) {
 
 function getDisplayImageSrc(src: string, width = 2560, quality = 85) {
   return getResultsScreenPreviewUrl(src, { width, quality });
+}
+
+function normalizeFalState(status?: string | null) {
+  const value = typeof status === "string" ? status.trim().toUpperCase() : "";
+  if (!value) return null;
+  return value;
+}
+
+function getProviderStatusSummary(photos: UploadedPhoto[]) {
+  const activePhotos = photos.filter((photo) => photo.pending || photo.queued || photo.qaPending);
+  if (!activePhotos.length) {
+    return {
+      title: "Processing complete",
+      detail: null,
+    };
+  }
+
+  let queuedCount = 0;
+  let submittingCount = 0;
+  let inQueueCount = 0;
+  let generatingCount = 0;
+  let finalizingCount = 0;
+
+  for (const photo of activePhotos) {
+    const status = normalizeFalState(photo.falStatus);
+    if (photo.qaPending || status === "COMPLETED" || status === "RESULT_PENDING") {
+      finalizingCount += 1;
+      continue;
+    }
+    if (status === "IN_PROGRESS") {
+      generatingCount += 1;
+      continue;
+    }
+    if (status === "IN_QUEUE") {
+      inQueueCount += 1;
+      continue;
+    }
+    if (status === "SUBMITTING" || (photo.pending && !photo.falRequestId)) {
+      submittingCount += 1;
+      continue;
+    }
+    queuedCount += 1;
+  }
+
+  const totalActive = activePhotos.length;
+  if (generatingCount > 0) {
+    return {
+      title: generatingCount === 1 ? "Generating in fal.ai" : `Generating in fal.ai (${generatingCount})`,
+      detail: `${generatingCount} of ${totalActive} active ${totalActive === 1 ? "photo is" : "photos are"} rendering now.`,
+    };
+  }
+  if (inQueueCount > 0) {
+    return {
+      title: inQueueCount === 1 ? "Queued in fal.ai" : `Queued in fal.ai (${inQueueCount})`,
+      detail: "The request was sent to the provider and is waiting for a generation slot.",
+    };
+  }
+  if (submittingCount > 0) {
+    return {
+      title: submittingCount === 1 ? "Submitting to fal.ai" : `Submitting to fal.ai (${submittingCount})`,
+      detail: "Preparing the request and sending it to the provider now.",
+    };
+  }
+  if (finalizingCount > 0) {
+    return {
+      title: finalizingCount === 1 ? "Finalizing image" : `Finalizing images (${finalizingCount})`,
+      detail: "The provider finished. We are fetching or validating the result.",
+    };
+  }
+  return {
+    title: queuedCount === 1 ? "Queued locally" : `Queued locally (${queuedCount})`,
+    detail: "Waiting for the next job slot before sending the request to fal.ai.",
+  };
 }
 
 function DesktopStage({
@@ -120,6 +196,7 @@ function DesktopCompareViewer({
   const latestXRef = useRef<number | null>(50);
   const pendingXRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
+  const stopDraggingRef = useRef<() => void>(() => {});
   const [position, setPosition] = useState(50);
 
   const applyVisualPosition = useCallback((x: number) => {
@@ -153,10 +230,14 @@ function DesktopCompareViewer({
     }
   }, [flushVisualPosition]);
 
+  const handlePointerMove = useCallback((e: PointerEvent) => {
+    updatePosition(e.clientX);
+  }, [updatePosition]);
+
   const stopDragging = useCallback(() => {
     window.removeEventListener("pointermove", handlePointerMove);
-    window.removeEventListener("pointerup", stopDragging);
-    window.removeEventListener("pointercancel", stopDragging);
+    window.removeEventListener("pointerup", stopDraggingRef.current);
+    window.removeEventListener("pointercancel", stopDraggingRef.current);
     if (rafRef.current !== null) {
       window.cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -166,11 +247,10 @@ function DesktopCompareViewer({
       applyVisualPosition(pendingXRef.current);
       setPosition(pendingXRef.current);
     }
-  }, [applyVisualPosition]);
-
-  const handlePointerMove = useCallback((e: PointerEvent) => {
-    updatePosition(e.clientX);
-  }, [updatePosition]);
+  }, [applyVisualPosition, handlePointerMove]);
+  useEffect(() => {
+    stopDraggingRef.current = stopDragging;
+  }, [stopDragging]);
 
   const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -340,6 +420,7 @@ export function ResultsSection({
   const totalProcessing = doneCount + remainingCount;
   const isLoading = processing && totalProcessing > 0;
   const progressDurationMs = estimateProgressDurationMs(totalProcessing || 1);
+  const providerStatus = getProviderStatusSummary(photos);
 
   useEffect(() => {
     if (!isLoading || processingStartTime == null) return;
@@ -395,6 +476,12 @@ export function ResultsSection({
           <p className="text-sm text-muted-foreground text-center px-4 max-w-xs">
             {LOADING_BENEFITS[benefitIndex]}
           </p>
+          <div className="flex flex-col items-center gap-1 px-4 text-center">
+            <p className="text-sm font-medium text-foreground">{providerStatus.title}</p>
+            {providerStatus.detail ? (
+              <p className="max-w-xs text-xs text-muted-foreground">{providerStatus.detail}</p>
+            ) : null}
+          </div>
           {showDelayedMessage ? (
             <p className="text-xs text-muted-foreground text-center px-4 max-w-xs">
               This is taking longer than usual. Your remaining photos are still processing.
@@ -524,9 +611,12 @@ export function ResultsSection({
               <div className="flex md:hidden items-center justify-between gap-4 rounded-none border border-border bg-muted/30 px-4 py-3 shrink-0">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-foreground">
-                    Processing remaining photos
+                    {providerStatus.title}
                   </p>
                   <p className="text-xs text-muted-foreground">
+                    {providerStatus.detail ?? `${doneCount} of ${totalProcessing} images complete`}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground/90">
                     {doneCount} of {totalProcessing} images complete
                   </p>
                   {showDelayedMessage ? (
@@ -656,9 +746,12 @@ export function ResultsSection({
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-medium text-foreground truncate">
-                            Processing remaining photos
+                            {providerStatus.title}
                           </p>
                           <p className="text-xs text-muted-foreground">
+                            {providerStatus.detail ?? `${doneCount} of ${totalProcessing} images complete`}
+                          </p>
+                          <p className="text-[11px] text-muted-foreground/90">
                             {doneCount} of {totalProcessing} images complete
                           </p>
                           {showDelayedMessage && (
