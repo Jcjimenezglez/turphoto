@@ -260,13 +260,7 @@ export function getGenerationRoutingDecision(options: {
     Boolean(defaultHardModel) &&
     defaultHardModel !== options.baseModel;
 
-  const candidateCount = sensitiveTeslaExterior
-    ? options.retryMode
-      ? 2
-      : 1
-    : options.retryMode || boundedDifficulty >= 0.72 || compositionSensitive || options.requireStrictQa
-      ? 2
-      : 1;
+  const candidateCount = 1;
 
   return {
     model: useHardModel ? defaultHardModel : options.baseModel,
@@ -279,12 +273,7 @@ export function getGenerationRoutingDecision(options: {
     sessionReferenceLimit: shotContractId === "fragile_vehicle" ? 2 : 3,
     trimReferenceLimit:
       shotContractId === "full_exterior" ? 3 : shotContractId === "tight_exterior" ? 2 : 1,
-    retryBudget:
-      sensitiveTeslaExterior
-        ? 3
-        : boundedDifficulty >= 0.68 || compositionSensitive || options.allowBackgroundSwap === false
-          ? 2
-          : 1,
+    retryBudget: 0,
   };
 }
 

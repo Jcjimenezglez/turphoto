@@ -2,7 +2,6 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
-  generateAndRankEnhanceCandidates,
   getEnhanceJobStatus,
   getGenericEnhanceError,
   submitEnhanceJob,
@@ -655,32 +654,12 @@ async function advanceJob(job: PhotoJobRow) {
         lighting: job.lighting ?? undefined,
         inputMeta: job.input_meta ?? undefined,
       });
-      const routedCandidateCount = runtimePolicy.adaptiveRouting?.candidateCount ?? 1;
-      const extraCandidates =
-        routedCandidateCount > 1
-          ? await generateAndRankEnhanceCandidates({
-              imageUrl: job.original_url,
-              analysis: job.analysis,
-              canonicalAnalysis: job.canonical_analysis,
-              sceneAnchor: job.scene_anchor,
-              background: job.background ?? undefined,
-              lighting: job.lighting ?? undefined,
-              inputMeta: job.input_meta ?? undefined,
-              retryMode: runtimePolicy.retryMode ?? false,
-              retryInstructions: runtimePolicy.retryInstructions ?? [],
-              model:
-                (runtimePolicy.adaptiveRouting?.model as AdaptiveEnhanceModelId | undefined) ??
-                "fal-ai/nano-banana-2/edit",
-              candidateCount: Math.max(0, routedCandidateCount - 1),
-            })
-          : [];
       const rankedCandidates = [
         {
           url: enhancedUrl,
           promptVariantId: "queued_primary",
           validation: primaryValidation,
         },
-        ...extraCandidates,
       ].sort((a, b) => b.validation.ranking.total - a.validation.ranking.total);
       const bestCandidate = rankedCandidates[0];
       const bestValidation = bestCandidate.validation;
@@ -875,7 +854,32 @@ export async function enqueuePhotoJobs(params: {
 }) {
   const supabase = createAdminClient();
   const now = new Date().toISOString();
-  const payload = params.jobs.map((job) => ({
+  const existingJobs = await listPhotoJobsFull(params.photoSetId, params.userId);
+  const activeJobByPhotoIndex = new Map<number, PhotoJobRow>();
+  for (const job of existingJobs) {
+    if (job.status === "queued" || ACTIVE_JOB_STATUSES.has(job.status)) {
+      activeJobByPhotoIndex.set(job.photo_index, job);
+    }
+  }
+
+  const skippedPhotoIndexes: number[] = [];
+  const payload = params.jobs
+    .filter((job) => {
+      const existingJob = activeJobByPhotoIndex.get(job.photoIndex);
+      if (!existingJob) {
+        return true;
+      }
+
+      const sameOriginal =
+        normalizeOriginalUrlKey(existingJob.original_url) === normalizeOriginalUrlKey(job.originalUrl);
+      if (!sameOriginal) {
+        return true;
+      }
+
+      skippedPhotoIndexes.push(job.photoIndex);
+      return false;
+    })
+    .map((job) => ({
     photo_set_id: params.photoSetId,
     user_id: params.userId,
     photo_index: job.photoIndex,
@@ -903,18 +907,22 @@ export async function enqueuePhotoJobs(params: {
     updated_at: now,
   }));
 
-  const { error } = await supabase
-    .from("photo_jobs")
-    .upsert(payload, { onConflict: "photo_set_id,photo_index" });
+  if (payload.length > 0) {
+    const { error } = await supabase
+      .from("photo_jobs")
+      .upsert(payload, { onConflict: "photo_set_id,photo_index" });
 
-  if (error) {
-    throw new Error(error.message || "Failed to enqueue photo jobs");
+    if (error) {
+      throw new Error(error.message || "Failed to enqueue photo jobs");
+    }
   }
 
   logPhotoJobEvent("enqueue_requested", {
     photoSetId: params.photoSetId,
     userId: params.userId,
     photoIndexes: params.jobs.map((job) => job.photoIndex),
+    skippedPhotoIndexes,
+    enqueuedPhotoIndexes: payload.map((job) => job.photo_index),
     totalJobs: params.jobs.length,
   });
 
