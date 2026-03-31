@@ -188,6 +188,7 @@ export async function getTeslaTrimReferenceDataUrls(
     preferFrontLightingAnchors?: boolean;
     preferFrontGeometryAnchors?: boolean;
     preferredColorHint?: "light" | "dark" | null;
+    preferredColorways?: string[] | null;
   }
 ) {
   const entry = getTeslaTrimReferenceEntry(trimId);
@@ -199,6 +200,7 @@ export async function getTeslaTrimReferenceDataUrls(
     preferFrontLightingAnchors: options?.preferFrontLightingAnchors,
     preferFrontGeometryAnchors: options?.preferFrontGeometryAnchors,
     preferredColorHint: options?.preferredColorHint,
+    preferredColorways: options?.preferredColorways,
   });
   const fallbackLimit = Math.max(1, Math.min(options?.limit ?? 2, entry.referenceImagePaths.length));
   const selectedPaths = manifestPaths.length > 0 ? manifestPaths : entry.referenceImagePaths.slice(0, fallbackLimit);
@@ -214,6 +216,7 @@ export async function getTeslaTrimFrontIdentityCropDataUrls(
     limit?: number;
     viewAngle?: string | null;
     preferredColorHint?: "light" | "dark" | null;
+    preferredColorways?: string[] | null;
   }
 ) {
   const entry = getTeslaTrimReferenceEntry(trimId);
@@ -224,6 +227,7 @@ export async function getTeslaTrimFrontIdentityCropDataUrls(
     limit: options?.limit ?? 2,
     preferFrontGeometryAnchors: true,
     preferredColorHint: options?.preferredColorHint,
+    preferredColorways: options?.preferredColorways,
   });
   const fallbackLimit = Math.max(1, Math.min(options?.limit ?? 2, entry.referenceImagePaths.length));
   const selectedPaths = manifestPaths.length > 0 ? manifestPaths : entry.referenceImagePaths.slice(0, fallbackLimit);

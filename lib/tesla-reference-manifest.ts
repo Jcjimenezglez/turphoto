@@ -134,6 +134,25 @@ function colorHintWeight(colorway: string | null | undefined, preferredColorHint
   return isLight ? 2 : 0;
 }
 
+function preferredColorwayWeight(
+  colorway: string | null | undefined,
+  preferredColorways?: string[] | null
+) {
+  if (!preferredColorways?.length) return 0;
+  const normalized = colorway?.trim().toLowerCase() ?? "";
+  if (!normalized) return 3;
+  const exactIndex = preferredColorways.findIndex((entry) => normalized === entry.trim().toLowerCase());
+  if (exactIndex >= 0) return exactIndex;
+  const partialIndex = preferredColorways.findIndex((entry) => normalized.includes(entry.trim().toLowerCase()));
+  if (partialIndex >= 0) return preferredColorways.length + partialIndex;
+  return preferredColorways.length * 2 + 1;
+}
+
+function angleWeight(viewAngle: TeslaReferenceViewAngle, preferredAngles: string[]) {
+  const index = preferredAngles.indexOf(viewAngle);
+  return index >= 0 ? index : preferredAngles.length + 2;
+}
+
 export async function getTeslaTrimManifestImagePaths(options: {
   trimId: string | null | undefined;
   viewAngle?: string | null;
@@ -144,6 +163,8 @@ export async function getTeslaTrimManifestImagePaths(options: {
   preferFrontGeometryAnchors?: boolean;
   /** Light vs dark uploaded paint cue to pick closer official refs. */
   preferredColorHint?: "light" | "dark" | null;
+  /** Exact Tesla factory color names to prioritize when available. */
+  preferredColorways?: string[] | null;
 }) {
   const manifest = await getTeslaReferenceManifest();
   const trim = options.trimId ? manifest?.trims[options.trimId] : null;
@@ -157,6 +178,8 @@ export async function getTeslaTrimManifestImagePaths(options: {
   );
   const angleSelected = preferredAngles.flatMap((angle) => trim.selectedDetectionRefs.byAngle[angle] ?? []);
   const fallbackPrimary = trim.selectedDetectionRefs.primary ?? [];
+  const imageByPath = new Map(trim.images.map((image) => [image.path, image]));
+  const preferredSelected = uniquePaths([...angleSelected, ...fallbackPrimary]);
   const ranked = trim.images
     .filter((image) =>
       image.usableForTrimDetection &&
@@ -171,5 +194,22 @@ export async function getTeslaTrimManifestImagePaths(options: {
         a.priority - b.priority
     );
 
-  return uniquePaths([...angleSelected, ...fallbackPrimary, ...ranked.map((image) => image.path)]).slice(0, limit);
+  return uniquePaths([...preferredSelected, ...ranked.map((image) => image.path)])
+    .sort((pathA, pathB) => {
+      const imageA = imageByPath.get(pathA);
+      const imageB = imageByPath.get(pathB);
+      return (
+        preferredColorwayWeight(imageA?.colorway, options.preferredColorways) -
+          preferredColorwayWeight(imageB?.colorway, options.preferredColorways) ||
+        angleWeight(imageA?.viewAngle ?? "unknown", preferredAngles) -
+          angleWeight(imageB?.viewAngle ?? "unknown", preferredAngles) ||
+        colorHintWeight(imageA?.colorway, options.preferredColorHint) -
+          colorHintWeight(imageB?.colorway, options.preferredColorHint) ||
+        categoryWeight(imageA?.category ?? "unknown", options.preferFrontGeometryAnchors) -
+          categoryWeight(imageB?.category ?? "unknown", options.preferFrontGeometryAnchors) ||
+        (imageA?.priority ?? Number.MAX_SAFE_INTEGER) - (imageB?.priority ?? Number.MAX_SAFE_INTEGER) ||
+        preferredSelected.indexOf(pathA) - preferredSelected.indexOf(pathB)
+      );
+    })
+    .slice(0, limit);
 }
