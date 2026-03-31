@@ -429,11 +429,12 @@ function getDetailCloseupType(
 
 function getSensitiveIdentityDetailType(
   analysis?: PhotoAnalysis | null
-): "front_light" | "rear_light" | "badge" | "screen" | "mirror" | "trim" | "rear_corner" | "charge_port" | "fender_marker" | "rear_badge_trunk" | null {
+): "wheel" | "front_light" | "rear_light" | "badge" | "screen" | "mirror" | "trim" | "rear_corner" | "charge_port" | "fender_marker" | "rear_badge_trunk" | null {
   const detailType = getDetailCloseupType(analysis);
   if (
     !analysis ||
-    (detailType !== "light" &&
+    (detailType !== "wheel" &&
+      detailType !== "light" &&
       detailType !== "badge" &&
       detailType !== "screen" &&
       detailType !== "mirror" &&
@@ -459,7 +460,9 @@ function getSensitiveIdentityDetailType(
     (feature) =>
       feature.confidence >= 0.55 &&
       (feature.severity === "critical" || feature.severity === "important") &&
-      (resolvedDetailType === "front_light" || resolvedDetailType === "rear_light"
+      (resolvedDetailType === "wheel"
+        ? /wheel|rim|tire|tyre|wheel cover|aero cover|center cap|hub|sidewall/i.test(feature.label)
+        : resolvedDetailType === "front_light" || resolvedDetailType === "rear_light"
         ? /headlight|taillight|tail light|lamp|light bar|lightbar|drl/i.test(feature.label)
         : resolvedDetailType === "badge"
         ? /logo|badge|emblem|wordmark|crest/i.test(feature.label)
@@ -488,7 +491,9 @@ function getSensitiveIdentityDetailType(
           ))
   );
   const hasSensitiveRisk = (analysis.riskFlags ?? []).some((flag) =>
-    resolvedDetailType === "front_light" || resolvedDetailType === "rear_light"
+    resolvedDetailType === "wheel"
+      ? /wheel|rim|tire|tyre|wheel_cover|aero_cover|center_cap|hub|sidewall/i.test(flag)
+      : resolvedDetailType === "front_light" || resolvedDetailType === "rear_light"
       ? /tesla|trim|generation_sensitive|preserve_exact_shade|color_sensitive/i.test(flag)
       : resolvedDetailType === "badge"
       ? /tesla|trim|generation_sensitive|badge|logo|emblem/i.test(flag)
@@ -507,7 +512,16 @@ function getSensitiveIdentityDetailType(
       : /trim|door_handle|chrome_delete|generation_sensitive/i.test(flag)
   );
   const detailObservationConfidence =
-    resolvedDetailType === "front_light"
+    resolvedDetailType === "wheel"
+      ? Math.max(
+          analysis.observedFacts?.vehicleAreaVisibility.wheelFront ?? 0,
+          analysis.observedFacts?.vehicleAreaVisibility.wheelRear ?? 0,
+          analysis.observedFacts?.wheelAndTire.wheelDesign?.confidence ?? 0,
+          analysis.observedFacts?.wheelAndTire.wheelCoverType?.confidence ?? 0,
+          analysis.observedFacts?.wheelAndTire.wheelFinish?.confidence ?? 0,
+          analysis.observedFacts?.wheelAndTire.tireBrandVisible?.confidence ?? 0
+        )
+      : resolvedDetailType === "front_light"
       ? Math.max(
           analysis.observedFacts?.exterior.frontHeadlightShape?.confidence ?? 0,
           analysis.observedFacts?.exterior.frontLightBarPresent?.confidence ?? 0,
@@ -569,13 +583,15 @@ function getSensitiveIdentityDetailType(
 
 function buildSensitiveIdentityDetailReferenceInstruction(options: {
   analysis?: PhotoAnalysis | null;
-  detailType: "front_light" | "rear_light" | "badge" | "screen" | "mirror" | "trim" | "rear_corner" | "charge_port" | "fender_marker" | "rear_badge_trunk" | null;
+  detailType: "wheel" | "front_light" | "rear_light" | "badge" | "screen" | "mirror" | "trim" | "rear_corner" | "charge_port" | "fender_marker" | "rear_badge_trunk" | null;
   originalCropCount: number;
   trimCropCount: number;
 }) {
   if (!options.analysis || !options.detailType) return "";
   const detailLabel =
-    options.detailType === "front_light"
+    options.detailType === "wheel"
+      ? "wheel-detail"
+      : options.detailType === "front_light"
       ? "front-lamp-detail"
       : options.detailType === "rear_light"
       ? "rear-light-detail"
@@ -603,7 +619,9 @@ function buildSensitiveIdentityDetailReferenceInstruction(options: {
       ? ` Attached trim-reference ${detailLabel} crops are secondary structural truth anchors for reranking and retries.`
       : "";
   const preserveText =
-    options.detailType === "front_light"
+    options.detailType === "wheel"
+      ? " In reranking and retries, prioritize exact wheel scale in frame, wheel-center placement, wheel-to-arch spacing, tire sidewall clarity, local body cutoffs, and crop fidelity over background strength."
+      : options.detailType === "front_light"
       ? " In reranking and retries, prioritize exact lamp shape, internal light signature, local panel seams, and crop fidelity over background strength."
       : options.detailType === "rear_light"
       ? " In reranking and retries, prioritize exact taillight signature, lamp shape, local rear-panel seams, and crop fidelity over background strength."
@@ -949,6 +967,7 @@ function getSessionIdentityReferenceUrls(
   analysis?: PhotoAnalysis | null,
   limit = 3
 ) {
+  if (analysis?.photoType === "exterior" && getDetailCloseupType(analysis)) return [];
   const sessionReferenceContext = getSessionReferenceContextFromSceneAnchor(sceneAnchor);
   if (!sessionReferenceContext) return [];
   const prioritized = [...sessionReferenceContext.selectedReferences].sort((a, b) => {
@@ -1157,10 +1176,16 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     identityHypotheses: mergedAnalysis?.identityHypotheses,
     rawTrimLabel: mergedAnalysis?.rawIdentitySuggestions?.trimSuggestion,
   });
+  const detailCloseupType = getDetailCloseupType(mergedAnalysis);
+  const suppressBroadHeroReferences = mergedAnalysis?.photoType === "exterior" && Boolean(detailCloseupType);
   const sideProfileModelY =
-    isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorSideProfileShot(mergedAnalysis);
+    isModelYJuniperLockedTrim(lockedTeslaTrimId) &&
+    isExteriorSideProfileShot(mergedAnalysis) &&
+    !suppressBroadHeroReferences;
   const frontVisibleModelY =
-    isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorFrontVisibleShot(mergedAnalysis);
+    isModelYJuniperLockedTrim(lockedTeslaTrimId) &&
+    isExteriorFrontVisibleShot(mergedAnalysis) &&
+    !suppressBroadHeroReferences;
   const preferFrontLighting =
     sideProfileModelY || (lowInputQuality && mergedAnalysis?.brandFamily === "tesla" && mergedAnalysis?.photoType === "exterior");
   const forceModelYBaseRwdSixPack = shouldForceModelYBaseRwdSixPack(lockedTeslaTrimId, mergedAnalysis);
@@ -1201,7 +1226,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     retryMode: params.retryMode ?? false,
     lowInputQuality,
   });
-  const teslaTrimReferenceUrls = shouldAttachTeslaTrimReferences
+  const teslaTrimReferenceUrls = shouldAttachTeslaTrimReferences && !suppressBroadHeroReferences
     ? await getTeslaTrimReferenceDataUrls(lockedTeslaTrimId, {
         limit: useModelYBaseRwdDarkFrontOnlyGeometryLock ? 2 : trimRefLimit,
         viewAngle: useModelYBaseRwdDarkFrontOnlyGeometryLock ? "side" : mergedAnalysis?.viewAngle,
@@ -1210,7 +1235,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         preferredColorHint: paintReferenceHint,
       })
     : [];
-  const teslaWhiteShapeReferenceUrls = useModelYBaseRwdWhiteGeometryAnchors
+  const teslaWhiteShapeReferenceUrls = useModelYBaseRwdWhiteGeometryAnchors && !suppressBroadHeroReferences
     ? await getTeslaTrimReferenceDataUrls(lockedTeslaTrimId, {
         limit: useModelYBaseRwdDarkFrontOnlyGeometryLock ? 1 : 2,
         viewAngle: mergedAnalysis?.viewAngle,
@@ -1219,7 +1244,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         preferredColorways: ["Pearl White Multi-Coat"],
       })
     : [];
-  const originalFrontIdentityCropReferenceUrls = useModelYBaseRwdFrontIdentityCrops
+  const originalFrontIdentityCropReferenceUrls = useModelYBaseRwdFrontIdentityCrops && !suppressBroadHeroReferences
     ? [
         await imageUrlToFrontIdentityCropDataUrl(params.imageUrl, {
           facingDirection: mergedAnalysis?.facingDirection,
@@ -1228,14 +1253,14 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       ]
     : [];
   const teslaFrontIdentityCropReferenceUrls =
-    useModelYBaseRwdFrontIdentityCrops && !useModelYBaseRwdDarkFrontOnlyGeometryLock
+    useModelYBaseRwdFrontIdentityCrops && !useModelYBaseRwdDarkFrontOnlyGeometryLock && !suppressBroadHeroReferences
     ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
         limit: 2,
         viewAngle: mergedAnalysis?.viewAngle,
         preferredColorHint: paintReferenceHint,
       })
     : [];
-  const originalFrontFasciaTopologyCropReferenceUrls = useModelYBaseRwdDarkFrontOnlyGeometryLock
+  const originalFrontFasciaTopologyCropReferenceUrls = useModelYBaseRwdDarkFrontOnlyGeometryLock && !suppressBroadHeroReferences
     ? [
         await imageUrlToFrontFasciaTopologyCropDataUrl(params.imageUrl, {
           facingDirection: mergedAnalysis?.facingDirection,
@@ -1243,7 +1268,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         }),
       ]
     : [];
-  const teslaWhiteFrontIdentityCropReferenceUrls = useModelYBaseRwdWhiteGeometryAnchors
+  const teslaWhiteFrontIdentityCropReferenceUrls = useModelYBaseRwdWhiteGeometryAnchors && !suppressBroadHeroReferences
     ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
         limit: useModelYBaseRwdDarkFrontOnlyGeometryLock ? 2 : 1,
         viewAngle: mergedAnalysis?.viewAngle,
@@ -1251,7 +1276,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         preferredColorways: ["Pearl White Multi-Coat"],
       })
     : [];
-  const teslaWhiteFrontFasciaTopologyCropReferenceUrls = useModelYBaseRwdDarkFrontOnlyGeometryLock
+  const teslaWhiteFrontFasciaTopologyCropReferenceUrls = useModelYBaseRwdDarkFrontOnlyGeometryLock && !suppressBroadHeroReferences
     ? await getTeslaTrimFrontFasciaTopologyCropDataUrls(lockedTeslaTrimId, {
         limit: 2,
         viewAngle: mergedAnalysis?.viewAngle,
@@ -1361,7 +1386,9 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     detailType: sensitiveIdentityDetailType,
     shotType: mergedAnalysis?.shotType ?? null,
     viewAngle: mergedAnalysis?.viewAngle ?? null,
+    cropState: mergedAnalysis?.cropState ?? null,
     photoType: mergedAnalysis?.photoType ?? null,
+    heroReferencesSuppressed: suppressBroadHeroReferences,
     lowInputQuality,
   });
   const job = await withTimeout(
@@ -1390,6 +1417,10 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     referenceImageCount: referenceImageUrls.length,
     resolution: effectiveModel === "fal-ai/nano-banana-2/edit" ? PREVIEW_RESOLUTION : "source",
     detailType: sensitiveIdentityDetailType,
+    shotType: mergedAnalysis?.shotType ?? null,
+    viewAngle: mergedAnalysis?.viewAngle ?? null,
+    cropState: mergedAnalysis?.cropState ?? null,
+    heroReferencesSuppressed: suppressBroadHeroReferences,
   });
 
   return {
@@ -1674,10 +1705,16 @@ export async function generateAndRankEnhanceCandidates(params: {
     identityHypotheses: enrichedAnalysis?.identityHypotheses,
     rawTrimLabel: enrichedAnalysis?.rawIdentitySuggestions?.trimSuggestion,
   });
+  const detailCloseupType = getDetailCloseupType(enrichedAnalysis);
+  const suppressBroadHeroReferences = enrichedAnalysis?.photoType === "exterior" && Boolean(detailCloseupType);
   const sideProfileModelY =
-    isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorSideProfileShot(enrichedAnalysis);
+    isModelYJuniperLockedTrim(lockedTeslaTrimId) &&
+    isExteriorSideProfileShot(enrichedAnalysis) &&
+    !suppressBroadHeroReferences;
   const frontVisibleModelY =
-    isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorFrontVisibleShot(enrichedAnalysis);
+    isModelYJuniperLockedTrim(lockedTeslaTrimId) &&
+    isExteriorFrontVisibleShot(enrichedAnalysis) &&
+    !suppressBroadHeroReferences;
   const forceModelYBaseRwdSixPack = shouldForceModelYBaseRwdSixPack(lockedTeslaTrimId, enrichedAnalysis);
   const forceModelYBaseRwdIdentityMode = shouldForceModelYBaseRwdIdentityMode(lockedTeslaTrimId, enrichedAnalysis);
   const useModelYBaseRwdFrontIdentityCrops = shouldUseModelYBaseRwdFrontIdentityCrops(lockedTeslaTrimId, enrichedAnalysis);
@@ -1699,7 +1736,7 @@ export async function generateAndRankEnhanceCandidates(params: {
     retryMode: params.retryMode ?? false,
     lowInputQuality,
   });
-  const teslaTrimReferenceUrls = shouldAttachTeslaTrimReferences
+  const teslaTrimReferenceUrls = shouldAttachTeslaTrimReferences && !suppressBroadHeroReferences
     ? await getTeslaTrimReferenceDataUrls(lockedTeslaTrimId, {
         limit:
           useModelYBaseRwdDarkFrontOnlyGeometryLock
@@ -1725,7 +1762,7 @@ export async function generateAndRankEnhanceCandidates(params: {
         preferredColorHint: paintReferenceHint,
       })
     : [];
-  const teslaWhiteShapeReferenceUrls = useModelYBaseRwdWhiteGeometryAnchors
+  const teslaWhiteShapeReferenceUrls = useModelYBaseRwdWhiteGeometryAnchors && !suppressBroadHeroReferences
     ? await getTeslaTrimReferenceDataUrls(lockedTeslaTrimId, {
         limit: useModelYBaseRwdDarkFrontOnlyGeometryLock ? 1 : 2,
         viewAngle: enrichedAnalysis?.viewAngle,
@@ -1734,7 +1771,7 @@ export async function generateAndRankEnhanceCandidates(params: {
         preferredColorways: ["Pearl White Multi-Coat"],
       })
     : [];
-  const originalFrontIdentityCropReferenceUrls = useModelYBaseRwdFrontIdentityCrops
+  const originalFrontIdentityCropReferenceUrls = useModelYBaseRwdFrontIdentityCrops && !suppressBroadHeroReferences
     ? [
         await imageUrlToFrontIdentityCropDataUrl(params.imageUrl, {
           facingDirection: enrichedAnalysis?.facingDirection,
@@ -1743,14 +1780,14 @@ export async function generateAndRankEnhanceCandidates(params: {
       ]
     : [];
   const teslaFrontIdentityCropReferenceUrls =
-    useModelYBaseRwdFrontIdentityCrops && !useModelYBaseRwdDarkFrontOnlyGeometryLock
+    useModelYBaseRwdFrontIdentityCrops && !useModelYBaseRwdDarkFrontOnlyGeometryLock && !suppressBroadHeroReferences
     ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
         limit: 2,
         viewAngle: enrichedAnalysis?.viewAngle,
         preferredColorHint: paintReferenceHint,
       })
     : [];
-  const originalFrontFasciaTopologyCropReferenceUrls = useModelYBaseRwdDarkFrontOnlyGeometryLock
+  const originalFrontFasciaTopologyCropReferenceUrls = useModelYBaseRwdDarkFrontOnlyGeometryLock && !suppressBroadHeroReferences
     ? [
         await imageUrlToFrontFasciaTopologyCropDataUrl(params.imageUrl, {
           facingDirection: enrichedAnalysis?.facingDirection,
@@ -1758,7 +1795,7 @@ export async function generateAndRankEnhanceCandidates(params: {
         }),
       ]
     : [];
-  const teslaWhiteFrontIdentityCropReferenceUrls = useModelYBaseRwdWhiteGeometryAnchors
+  const teslaWhiteFrontIdentityCropReferenceUrls = useModelYBaseRwdWhiteGeometryAnchors && !suppressBroadHeroReferences
     ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
         limit: useModelYBaseRwdDarkFrontOnlyGeometryLock ? 2 : 1,
         viewAngle: enrichedAnalysis?.viewAngle,
@@ -1766,7 +1803,7 @@ export async function generateAndRankEnhanceCandidates(params: {
         preferredColorways: ["Pearl White Multi-Coat"],
       })
     : [];
-  const teslaWhiteFrontFasciaTopologyCropReferenceUrls = useModelYBaseRwdDarkFrontOnlyGeometryLock
+  const teslaWhiteFrontFasciaTopologyCropReferenceUrls = useModelYBaseRwdDarkFrontOnlyGeometryLock && !suppressBroadHeroReferences
     ? await getTeslaTrimFrontFasciaTopologyCropDataUrls(lockedTeslaTrimId, {
         limit: 2,
         viewAngle: enrichedAnalysis?.viewAngle,

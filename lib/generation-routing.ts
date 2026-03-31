@@ -187,11 +187,12 @@ function getDetailCloseupType(
 
 function getSensitiveIdentityDetailType(
   analysis?: PhotoAnalysis | null
-): "front_light" | "rear_light" | "badge" | "screen" | "mirror" | "trim" | "rear_corner" | "charge_port" | "fender_marker" | "rear_badge_trunk" | null {
+): "wheel" | "front_light" | "rear_light" | "badge" | "screen" | "mirror" | "trim" | "rear_corner" | "charge_port" | "fender_marker" | "rear_badge_trunk" | null {
   const detailType = getDetailCloseupType(analysis);
   if (
     !analysis ||
-    (detailType !== "light" &&
+    (detailType !== "wheel" &&
+      detailType !== "light" &&
       detailType !== "badge" &&
       detailType !== "screen" &&
       detailType !== "mirror" &&
@@ -217,7 +218,9 @@ function getSensitiveIdentityDetailType(
     (feature) =>
       feature.confidence >= 0.55 &&
       (feature.severity === "critical" || feature.severity === "important") &&
-      (resolvedDetailType === "front_light" || resolvedDetailType === "rear_light"
+      (resolvedDetailType === "wheel"
+        ? /wheel|rim|tire|tyre|wheel cover|aero cover|center cap|hub|sidewall/i.test(feature.label)
+        : resolvedDetailType === "front_light" || resolvedDetailType === "rear_light"
         ? /headlight|taillight|tail light|lamp|light bar|lightbar|drl/i.test(feature.label)
         : resolvedDetailType === "badge"
         ? /logo|badge|emblem|wordmark|crest/i.test(feature.label)
@@ -247,7 +250,9 @@ function getSensitiveIdentityDetailType(
   );
   const hasSensitiveRisk = hasRiskFlag(
     analysis,
-    resolvedDetailType === "front_light" || resolvedDetailType === "rear_light"
+    resolvedDetailType === "wheel"
+      ? /wheel|rim|tire|tyre|wheel_cover|aero_cover|center_cap|hub|sidewall/i
+      : resolvedDetailType === "front_light" || resolvedDetailType === "rear_light"
       ? /tesla|trim|generation_sensitive|preserve_exact_shade|color_sensitive/i
       : resolvedDetailType === "badge"
       ? /tesla|trim|generation_sensitive|badge|logo|emblem/i
@@ -266,7 +271,16 @@ function getSensitiveIdentityDetailType(
       : /trim|door_handle|chrome_delete|generation_sensitive/i
   );
   const detailObservationConfidence =
-    resolvedDetailType === "front_light"
+    resolvedDetailType === "wheel"
+      ? Math.max(
+          analysis.observedFacts?.vehicleAreaVisibility.wheelFront ?? 0,
+          analysis.observedFacts?.vehicleAreaVisibility.wheelRear ?? 0,
+          analysis.observedFacts?.wheelAndTire.wheelDesign?.confidence ?? 0,
+          analysis.observedFacts?.wheelAndTire.wheelCoverType?.confidence ?? 0,
+          analysis.observedFacts?.wheelAndTire.wheelFinish?.confidence ?? 0,
+          analysis.observedFacts?.wheelAndTire.tireBrandVisible?.confidence ?? 0
+        )
+      : resolvedDetailType === "front_light"
       ? Math.max(
           analysis.observedFacts?.exterior.frontHeadlightShape?.confidence ?? 0,
           analysis.observedFacts?.exterior.frontLightBarPresent?.confidence ?? 0,
@@ -405,6 +419,11 @@ export function deriveAuthorityParts(analysis: PhotoAnalysis | null | undefined)
   if (getSensitiveIdentityDetailType(analysis) === "front_light") {
     parts.add("frontHeadlights");
     parts.add("frontFascia");
+  }
+  if (getSensitiveIdentityDetailType(analysis) === "wheel") {
+    parts.add("wheels");
+    parts.add("tires");
+    parts.add("bodySurfacing");
   }
   if (getSensitiveIdentityDetailType(analysis) === "rear_light") {
     parts.add("taillights");
@@ -582,9 +601,12 @@ export function getGenerationRoutingDecision(options: {
     shotContractId,
     authorityParts,
     escalationReasons,
-    sessionReferenceLimit: sensitiveIdentityDetailType ? 4 : shotContractId === "fragile_vehicle" ? 2 : 3,
+    sessionReferenceLimit:
+      sensitiveIdentityDetailType === "wheel" ? 0 : sensitiveIdentityDetailType ? 4 : shotContractId === "fragile_vehicle" ? 2 : 3,
     trimReferenceLimit:
-      sensitiveIdentityDetailType
+      sensitiveIdentityDetailType === "wheel"
+        ? 2
+        : sensitiveIdentityDetailType
         ? 4
         : shotContractId === "full_exterior"
         ? 3
@@ -618,13 +640,13 @@ export function classifyRetryDrift(options: {
   ) {
     return "trim_mismatch";
   }
-  if (hasArtifactFlag(qa, /wheel|tire|wheel_cover|wheel_detail_simplified/i)) {
+  if (hasArtifactFlag(qa, /wheel|tire|wheel_cover|wheel_detail_simplified|wheel_detail_crop_drift|wheel_detail_became_hero|wheel_arch_spacing_drift|extra_bodywork_revealed/i)) {
     return "wheel_drift";
   }
   if (
     hasArtifactFlag(
       qa,
-      /crop_tightened|vehicle_cut_off_more|background_overpowered_vehicle|interior_background_intrusion|angle_drift|pose_drift|camera_position_changed|view_angle_changed|framing_mismatch|zoom_drift|field_of_view_widened|off_center_became_centered|closeup_became_wide|detail_shot_regression|hero_shot_regression|detail_light_crop_drift|detail_rear_light_crop_drift|detail_badge_crop_drift|detail_screen_crop_drift|detail_mirror_crop_drift|detail_trim_crop_drift|detail_rear_corner_crop_drift|detail_charge_port_crop_drift|detail_fender_marker_crop_drift|detail_rear_badge_trunk_crop_drift/i
+      /crop_tightened|vehicle_cut_off_more|background_overpowered_vehicle|interior_background_intrusion|angle_drift|pose_drift|camera_position_changed|view_angle_changed|framing_mismatch|zoom_drift|field_of_view_widened|off_center_became_centered|closeup_became_wide|detail_shot_regression|hero_shot_regression|wheel_detail_crop_drift|wheel_detail_became_hero|wheel_arch_spacing_drift|extra_bodywork_revealed|detail_light_crop_drift|detail_rear_light_crop_drift|detail_badge_crop_drift|detail_screen_crop_drift|detail_mirror_crop_drift|detail_trim_crop_drift|detail_rear_corner_crop_drift|detail_charge_port_crop_drift|detail_fender_marker_crop_drift|detail_rear_badge_trunk_crop_drift/i
     ) ||
     hasHardBlock(qa, /frontHeadlights_mismatch|frontFascia_mismatch|bodySurfacing_mismatch|glasshouse_mismatch/i)
   ) {

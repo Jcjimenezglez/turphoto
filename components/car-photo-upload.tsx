@@ -183,6 +183,7 @@ import {
   normalizePhotoQa,
   normalizeSceneAnchor,
   normalizeTeslaModel,
+  isExteriorDetailShotType,
   type PhotoAnalysis,
   type PhotoQa,
   type SceneAnchor,
@@ -322,6 +323,7 @@ const TURO_SHOTS = [
 
 function getShotIdFromAnalysis(analysis?: PhotoAnalysis | null): string | null {
   if (!analysis) return null;
+  if (isExteriorDetailShotType(analysis.shotType)) return null;
   switch (analysis.shotType) {
     case "front_3_4":
       return "front_3_4";
@@ -354,6 +356,7 @@ function getShotIdFromAnalysis(analysis?: PhotoAnalysis | null): string | null {
 
 function shouldIgnoreDefaultShotId(analysis?: PhotoAnalysis | null) {
   if (!analysis) return false;
+  if (isExteriorDetailShotType(analysis.shotType)) return true;
   if (analysis.photoType === "dashboard" || analysis.photoType === "interior" || analysis.photoType === "seats") {
     return analysis.shotType === "unknown";
   }

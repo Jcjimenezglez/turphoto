@@ -1296,6 +1296,7 @@ function buildSessionReferenceInstruction(
   sessionReferenceContext?: SessionReferenceContext | null,
   analysis?: PhotoAnalysis | null
 ) {
+  if (getDetailCloseupType(analysis)) return "";
   const references = sessionReferenceContext?.selectedReferences ?? [];
   if (!references.length) return "";
 
@@ -1373,6 +1374,9 @@ export function buildEnhancePrompt(options: {
   const customizations = preserveSummary.length
     ? ` Preserve these visible details exactly: ${preserveSummary.join(", ")}.`
     : "";
+  const basePrompt = detailType
+    ? "Professional automotive retouching for an existing close-up. Preserve the exact original crop, camera distance, field of view, subject placement, and negative-space balance. Do not center the vehicle, do not widen the scene, do not turn the detail into a full-car hero shot, and do not reveal bodywork or scenery that was outside the uploaded frame. Keep realistic white balance, sharp focus, and natural camera response."
+    : TURO_BASE_PROMPT;
   const finishInstruction = buildVisualPreservationInstruction(options.analysis, options.paintReferenceHex);
   const riskInstruction = buildRiskInstruction(options.analysis, policy.requireStrictQa, options.retryMode);
   const expertPartLockInstruction = buildExpertPartLockInstruction(options.analysis);
@@ -1405,6 +1409,9 @@ export function buildEnhancePrompt(options: {
       : options.analysis?.shotType && options.analysis.shotType !== "unknown"
       ? ` Keep the same framing intent as this shot type: ${options.analysis.shotType.replaceAll("_", " ")}.`
       : "";
+  const localCropLockInstruction = detailType
+    ? " Preserve the exact local crop from the upload. Never reveal more of the vehicle, wheel arch, doors, bumpers, glass, or background than the source image already showed."
+    : "";
   const viewAngleInstruction = buildViewAngleLockInstruction(options.analysis);
   const facingInstruction = buildFacingDirectionLock(options.analysis);
   const shouldUseStrictPrompt = options.retryMode || policy.requireStrictQa || policy.preservationRisk !== "low";
@@ -1417,5 +1424,5 @@ export function buildEnhancePrompt(options: {
       : "";
   const forcedModelYBaseRwdInstruction = buildForcedModelYBaseRwdInstruction(options.analysis);
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${keepSameLightingInstruction} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
+  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${basePrompt} ${lighting} ${keepSameLightingInstruction} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${localCropLockInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
 }

@@ -32,6 +32,7 @@ type FrontIdentityCropOptions = {
 };
 
 type IdentityDetailCropType =
+  | "wheel"
   | "front_light"
   | "rear_light"
   | "badge"
@@ -105,6 +106,7 @@ function getExteriorIdentityDetailCropRegion(
   const viewAngle = options.viewAngle ?? "unknown";
   const facingDirection = options.facingDirection ?? "unknown";
   const shotType = options.shotType ?? "unknown";
+  const isWheel = options.detailType === "wheel";
   const isBadge = options.detailType === "badge";
   const isRearLight = options.detailType === "rear_light";
   const isScreen = options.detailType === "screen";
@@ -116,6 +118,8 @@ function getExteriorIdentityDetailCropRegion(
   const isRearBadgeTrunk = options.detailType === "rear_badge_trunk";
   const cropWidth = Math.max(
     isScreen
+      ? 96
+      : isWheel
       ? 96
       : isBadge
       ? 80
@@ -138,6 +142,8 @@ function getExteriorIdentityDetailCropRegion(
         safeWidth *
           (isScreen
             ? 0.42
+            : isWheel
+            ? 0.46
             : isBadge
             ? 0.42
             : isMirror
@@ -159,6 +165,8 @@ function getExteriorIdentityDetailCropRegion(
   const cropHeight = Math.max(
     isScreen
       ? 84
+      : isWheel
+      ? 96
       : isBadge
       ? 64
       : isMirror
@@ -180,6 +188,8 @@ function getExteriorIdentityDetailCropRegion(
         safeHeight *
           (isScreen
             ? 0.32
+            : isWheel
+            ? 0.46
             : isBadge
             ? 0.3
             : isMirror
@@ -205,6 +215,8 @@ function getExteriorIdentityDetailCropRegion(
       safeHeight *
         (isScreen
           ? 0.16
+          : isWheel
+          ? 0.4
           : isBadge
           ? 0.24
           : isMirror
@@ -232,6 +244,30 @@ function getExteriorIdentityDetailCropRegion(
           (shotType === "dashboard_closeup" ? 0.14 : viewAngle === "interior" ? 0.18 : 0.16)
       )
     );
+  } else if (isWheel) {
+    top = Math.max(0, Math.round(safeHeight * 0.4));
+    if (
+      viewAngle === "front_three_quarter" ||
+      viewAngle === "side" ||
+      shotType === "front_3_4" ||
+      shotType === "driver_side" ||
+      shotType === "passenger_side" ||
+      shotType === "wheel_closeup"
+    ) {
+      if (facingDirection === "right") {
+        left = Math.max(0, Math.round(safeWidth * 0.34));
+      } else if (facingDirection === "left") {
+        left = Math.max(0, Math.round(safeWidth * 0.08));
+      }
+    } else if (viewAngle === "rear_three_quarter" || shotType === "rear_3_4") {
+      if (facingDirection === "right") {
+        left = Math.max(0, Math.round(safeWidth * 0.08));
+      } else if (facingDirection === "left") {
+        left = Math.max(0, Math.round(safeWidth * 0.34));
+      }
+    } else if (viewAngle === "front" || viewAngle === "rear") {
+      left = Math.max(0, Math.round((safeWidth - cropWidth) / 2));
+    }
   } else if (isMirror) {
     top = Math.max(0, Math.round(safeHeight * 0.18));
     if (viewAngle === "front_three_quarter" || viewAngle === "side") {

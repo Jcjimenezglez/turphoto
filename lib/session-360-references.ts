@@ -1,4 +1,4 @@
-import type { PhotoAnalysis } from "@/lib/photo-analysis";
+import { isExteriorDetailShotType, type PhotoAnalysis } from "@/lib/photo-analysis";
 
 export type SessionReferenceSlot =
   | "front_3_4"
@@ -13,6 +13,7 @@ export type SessionReferenceSlot =
   | "dashboardcloseup"
   | "backseats"
   | "trunk"
+  | "detail_exterior"
   | "other_exterior"
   | "other_interior";
 
@@ -48,6 +49,7 @@ function normalizeShotKey(value: string | null | undefined) {
 
 function inferSlotFromAnalysis(analysis?: PhotoAnalysis | null): SessionReferenceSlot | null {
   if (!analysis) return null;
+  if (isExteriorDetailShotType(analysis.shotType)) return "detail_exterior";
   switch (analysis.shotType) {
     case "front_3_4":
       return "front_3_4";
@@ -92,6 +94,7 @@ function shouldPreferAnalysisSlotOverShotId(analysis?: PhotoAnalysis | null) {
   }
   if (analysis.photoType === "trunk") return true;
   if (analysis.photoType !== "exterior") return false;
+  if (isExteriorDetailShotType(analysis.shotType)) return true;
   return (
     analysis.cropState === "tight_crop" ||
     analysis.cropState === "partial_cutoff" ||
@@ -163,6 +166,8 @@ function getPreferredSlotsForTarget(slot: SessionReferenceSlot | null): SessionR
       return ["backseats", "dashboardbackseat", "frontseats"];
     case "trunk":
       return ["trunk", "rear_3_4", "rear"];
+    case "detail_exterior":
+      return [];
     case "other_exterior":
       return ["front_3_4", "front", "driverside", "passengerside", "rear_3_4"];
     case "other_interior":
@@ -198,6 +203,8 @@ function getReferenceLabel(slot: SessionReferenceSlot) {
       return "Back seats from front side";
     case "trunk":
       return "Trunk";
+    case "detail_exterior":
+      return "Exterior detail reference";
     case "other_exterior":
       return "Exterior reference";
     case "other_interior":
@@ -267,6 +274,7 @@ export function buildSessionReferenceContext(options: {
     shotId: options.currentShotId,
     analysis: options.currentAnalysis,
   });
+  if (currentSlot === "detail_exterior") return null;
   const preferredSlots = getPreferredSlotsForTarget(currentSlot);
   const candidates = options.photos
     .filter((photo) => photo.url !== options.currentPhotoUrl)

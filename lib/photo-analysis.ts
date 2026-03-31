@@ -38,6 +38,8 @@ export type ShotType =
   | "rear"
   | "passenger_side"
   | "driver_side"
+  | "wheel_closeup"
+  | "exterior_detail"
   | "view_from_front_door"
   | "front_seats"
   | "back_seats_from_front_side"
@@ -909,6 +911,18 @@ function normalizeShotType(value: unknown): ShotType {
     case "driverside":
     case "left_side":
       return "driver_side";
+    case "wheel_closeup":
+    case "wheel_detail":
+    case "wheel_close_up":
+    case "wheel_macro":
+      return "wheel_closeup";
+    case "exterior_detail":
+    case "detail_closeup":
+    case "detail_close_up":
+    case "closeup_detail":
+    case "close_up_detail":
+    case "detail":
+      return "exterior_detail";
     case "view_from_front_door":
     case "from_front_door":
     case "front_door_view":
@@ -949,6 +963,118 @@ function inferLegacyShotType(photoType: PhotoType, viewAngle: ViewAngle): ShotTy
     if (viewAngle === "rear") return "rear";
   }
   return "unknown";
+}
+
+export function isExteriorDetailShotType(shotType: ShotType | null | undefined) {
+  return shotType === "wheel_closeup" || shotType === "exterior_detail";
+}
+
+export function getExteriorDetailShotType(
+  analysis?: Pick<
+    PhotoAnalysis,
+    | "photoType"
+    | "shotType"
+    | "viewAngle"
+    | "cropState"
+    | "cameraProfile"
+    | "vehiclePose"
+    | "wheelSpec"
+    | "customFeatures"
+    | "observedFacts"
+  > | null
+): Extract<ShotType, "wheel_closeup" | "exterior_detail"> | null {
+  if (!analysis || analysis.photoType !== "exterior") return null;
+  if (isExteriorDetailShotType(analysis.shotType)) return analysis.shotType;
+
+  const cueText = [
+    analysis.cameraProfile?.toLowerCase() ?? "",
+    analysis.vehiclePose?.toLowerCase() ?? "",
+    analysis.shotType?.toLowerCase() ?? "",
+    analysis.wheelSpec?.toLowerCase() ?? "",
+    analysis.customFeatures.map((feature) => feature.label.toLowerCase()).join(" "),
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const compositionSensitive =
+    analysis.cropState === "tight_crop" ||
+    analysis.cropState === "partial_cutoff" ||
+    analysis.cropState === "occluded" ||
+    /close|closeup|close-up|detail|macro|tight|cropped|partial|cutoff|off-center|off center|oblique/i.test(
+      cueText
+    );
+  const wheelVisibility = Math.max(
+    analysis.observedFacts?.vehicleAreaVisibility.wheelFront ?? 0,
+    analysis.observedFacts?.vehicleAreaVisibility.wheelRear ?? 0
+  );
+  const wheelFeaturePresent = analysis.customFeatures.some(
+    (feature) => feature.confidence >= 0.55 && /wheel|rim|tire|tyre|wheel cover|aero cover/i.test(feature.label)
+  );
+  const wheelCuePresent =
+    /wheel|rim|tire|tyre|wheel[\s_-]?cover|aero[\s_-]?cover|center[\s_-]?cap|hub|sidewall|wheel[\s_-]?arch|fender[\s_-]?arch/i.test(
+      cueText
+    );
+  if (
+    ((wheelVisibility >= 0.34 &&
+      (analysis.cropState !== "full_vehicle" || compositionSensitive || wheelFeaturePresent || wheelCuePresent)) ||
+      (wheelVisibility >= 0.24 && (compositionSensitive || wheelFeaturePresent || wheelCuePresent)))
+  ) {
+    return "wheel_closeup";
+  }
+
+  const explicitExteriorDetailCue =
+    /headlight|taillight|tail light|lamp|light bar|lightbar|logo|badge|emblem|wordmark|crest|mirror|mirror cap|side mirror|door handle|window trim|chrome delete|rear quarter|rear corner|bumper corner|charge port|charge door|side marker|repeater|fender marker|trunk shutline|liftgate shutline/i.test(
+      cueText
+    );
+  if (
+    compositionSensitive &&
+    (explicitExteriorDetailCue ||
+      analysis.shotType === "unknown" ||
+      analysis.shotType === "front_3_4" ||
+      analysis.shotType === "rear_3_4")
+  ) {
+    return "exterior_detail";
+  }
+
+  return null;
+}
+
+function resolveStructuralAnalysisFields(baseAnalysis: PhotoAnalysis) {
+  const inferredLegacyShotType =
+    baseAnalysis.shotType === "unknown" ? inferLegacyShotType(baseAnalysis.photoType, baseAnalysis.viewAngle) : baseAnalysis.shotType;
+  const exteriorDetailShotType = getExteriorDetailShotType({
+    ...baseAnalysis,
+    shotType: inferredLegacyShotType,
+  });
+  const resolvedShotType =
+    exteriorDetailShotType ??
+    (baseAnalysis.shotType === "unknown" ? inferredLegacyShotType : baseAnalysis.shotType);
+  const resolvedViewAngle =
+    exteriorDetailShotType && (baseAnalysis.viewAngle === "front_three_quarter" || baseAnalysis.viewAngle === "rear_three_quarter")
+      ? "unknown"
+      : baseAnalysis.viewAngle;
+
+  return {
+    shotType: resolvedShotType,
+    viewAngle: resolvedViewAngle,
+    sceneAndEditability: {
+      ...(baseAnalysis.sceneAndEditability ?? {
+        photoType: baseAnalysis.photoType,
+        viewAngle: resolvedViewAngle,
+        shotType: resolvedShotType,
+        facingDirection: baseAnalysis.facingDirection,
+        motionState: baseAnalysis.motionState,
+        cropState: baseAnalysis.cropState,
+        surfaceState: baseAnalysis.surfaceState,
+        reflectionProfile: baseAnalysis.reflectionProfile,
+        issues: baseAnalysis.issues,
+        riskFlags: baseAnalysis.riskFlags,
+        editabilityScore: baseAnalysis.editabilityScore,
+      }),
+      viewAngle: resolvedViewAngle,
+      shotType: resolvedShotType,
+      cropState: baseAnalysis.cropState,
+    } satisfies SceneAndEditability,
+  };
 }
 
 function normalizeGenericModel(value: string) {
@@ -2156,7 +2282,7 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
     teslaPaint,
     photoType,
     viewAngle,
-    shotType: shotType === "unknown" ? inferLegacyShotType(photoType, viewAngle) : shotType,
+    shotType,
     facingDirection:
       sceneAndEditability?.facingDirection ?? normalizeFacingDirection(record.facingDirection),
     editabilityScore:
@@ -2188,7 +2314,7 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
       ({
         photoType,
         viewAngle,
-        shotType: shotType === "unknown" ? inferLegacyShotType(photoType, viewAngle) : shotType,
+        shotType,
         facingDirection: normalizeFacingDirection(record.facingDirection),
         motionState: normalizeMotionState(record.motionState),
         cropState: normalizeCropState(record.cropState),
@@ -2206,8 +2332,11 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
       : undefined,
   } satisfies PhotoAnalysis;
 
+  const structuralFields = resolveStructuralAnalysisFields(baseAnalysis);
+
   return {
     ...baseAnalysis,
+    ...structuralFields,
     generationContract:
       normalizeGenerationContract(
         record.generationContract ??
@@ -2637,6 +2766,8 @@ export function mergePhotoWithCanonicalAnalysis(
   const rawIdentitySuggestions = userConfirmedIdentity
     ? analysis.rawIdentitySuggestions
     : mergeRawIdentitySuggestions(analysis.rawIdentitySuggestions, canonical.rawIdentitySuggestions);
+  const preserveAnalysisStructure =
+    isExteriorDetailShotType(analysis.shotType) || Boolean(getExteriorDetailShotType(analysis));
 
   const merged = {
     ...analysis,
@@ -2654,7 +2785,16 @@ export function mergePhotoWithCanonicalAnalysis(
     color,
     paintReferenceHex,
     teslaPaint,
-    shotType: analysis.shotType !== "unknown" ? analysis.shotType : canonical.shotType,
+    viewAngle: preserveAnalysisStructure
+      ? analysis.viewAngle
+      : analysis.viewAngle !== "unknown"
+        ? analysis.viewAngle
+        : canonical.viewAngle,
+    shotType: preserveAnalysisStructure
+      ? analysis.shotType
+      : analysis.shotType !== "unknown"
+        ? analysis.shotType
+        : canonical.shotType,
     facingDirection: analysis.facingDirection !== "unknown" ? analysis.facingDirection : canonical.facingDirection,
     identityConfidence: Math.max(analysis.identityConfidence, Math.min(0.98, canonical.identityConfidence * 0.98)),
     materialProfile,
@@ -2667,7 +2807,43 @@ export function mergePhotoWithCanonicalAnalysis(
     observedFacts: analysis.observedFacts ?? canonical.observedFacts,
     identityHypotheses: userConfirmedIdentity ? analysis.identityHypotheses : identityHypotheses,
     resolvedIdentity,
-    sceneAndEditability: analysis.sceneAndEditability ?? canonical.sceneAndEditability,
+    cropState: preserveAnalysisStructure ? analysis.cropState : analysis.cropState ?? canonical.cropState,
+    sceneAndEditability: {
+      ...(canonical.sceneAndEditability ?? analysis.sceneAndEditability ?? {
+        photoType: preserveAnalysisStructure ? analysis.photoType : canonical.photoType,
+        viewAngle: preserveAnalysisStructure
+          ? analysis.viewAngle
+          : analysis.viewAngle !== "unknown"
+            ? analysis.viewAngle
+            : canonical.viewAngle,
+        shotType: preserveAnalysisStructure
+          ? analysis.shotType
+          : analysis.shotType !== "unknown"
+            ? analysis.shotType
+            : canonical.shotType,
+        facingDirection:
+          analysis.facingDirection !== "unknown" ? analysis.facingDirection : canonical.facingDirection,
+        motionState: analysis.motionState !== "unknown" ? analysis.motionState : canonical.motionState,
+        cropState: preserveAnalysisStructure ? analysis.cropState : canonical.cropState,
+        surfaceState: analysis.surfaceState !== "unknown" ? analysis.surfaceState : canonical.surfaceState,
+        reflectionProfile: analysis.reflectionProfile ?? canonical.reflectionProfile,
+        issues: [...analysis.issues, ...canonical.issues],
+        riskFlags: [...analysis.riskFlags, ...canonical.riskFlags],
+        editabilityScore: Math.max(analysis.editabilityScore, canonical.editabilityScore),
+      }),
+      photoType: analysis.photoType !== "unknown" ? analysis.photoType : canonical.photoType,
+      viewAngle: preserveAnalysisStructure
+        ? analysis.viewAngle
+        : analysis.viewAngle !== "unknown"
+          ? analysis.viewAngle
+          : canonical.viewAngle,
+      shotType: preserveAnalysisStructure
+        ? analysis.shotType
+        : analysis.shotType !== "unknown"
+          ? analysis.shotType
+          : canonical.shotType,
+      cropState: preserveAnalysisStructure ? analysis.cropState : analysis.cropState ?? canonical.cropState,
+    },
     generationContract: null,
   } satisfies PhotoAnalysis;
 

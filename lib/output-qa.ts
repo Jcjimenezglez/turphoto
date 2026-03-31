@@ -468,7 +468,7 @@ export function buildRetryInstructions(options: {
 
   if (
     qa?.artifactFlags.some((flag) =>
-      /crop_tightened|vehicle_cut_off_more|background_overpowered_vehicle|interior_background_intrusion|field_of_view_widened|off_center_became_centered|closeup_became_wide|detail_shot_regression|hero_shot_regression|detail_light_crop_drift|detail_rear_light_crop_drift|detail_badge_crop_drift|detail_screen_crop_drift|detail_mirror_crop_drift|detail_trim_crop_drift|detail_rear_corner_crop_drift|detail_charge_port_crop_drift|detail_fender_marker_crop_drift|detail_rear_badge_trunk_crop_drift/i.test(
+      /crop_tightened|vehicle_cut_off_more|background_overpowered_vehicle|interior_background_intrusion|field_of_view_widened|off_center_became_centered|closeup_became_wide|detail_shot_regression|hero_shot_regression|wheel_detail_crop_drift|wheel_detail_became_hero|wheel_arch_spacing_drift|extra_bodywork_revealed|detail_light_crop_drift|detail_rear_light_crop_drift|detail_badge_crop_drift|detail_screen_crop_drift|detail_mirror_crop_drift|detail_trim_crop_drift|detail_rear_corner_crop_drift|detail_charge_port_crop_drift|detail_fender_marker_crop_drift|detail_rear_badge_trunk_crop_drift/i.test(
         flag
       )
     )
@@ -652,6 +652,15 @@ export function buildRetryInstructions(options: {
   if (qa?.artifactFlags.some((flag) => /tire_sidewall_blurred|wheel_detail_simplified|wheel_cover_simplified/i.test(flag))) {
     instructions.push("Preserve wheel-cover geometry and any readable tire sidewall lettering or numbering with higher clarity.");
   }
+  if (
+    qa?.artifactFlags.some((flag) =>
+      /wheel_detail_crop_drift|wheel_detail_became_hero|wheel_arch_spacing_drift|extra_bodywork_revealed|field_of_view_widened|closeup_became_wide|detail_shot_regression|hero_shot_regression/i.test(
+        flag
+      )
+    )
+  ) {
+    instructions.push("Keep the output as the same wheel-led close-up. Do not zoom out, reveal more bodywork, recenter the wheel, or turn it into a broader exterior hero composition.");
+  }
 
   if (
     qa?.artifactFlags.some((flag) =>
@@ -717,45 +726,49 @@ export function scoreQaCandidate(options: {
   const sensitiveDetailPenalty = sensitiveIdentityDetailType
     ? Number(
         qa.artifactFlags.some((flag) =>
-          sensitiveIdentityDetailType === "front_light"
-            ? /detail_light_crop_drift|front_identity_crop_drift|front_corner_identity_drift|frontHeadlights_mismatch|front_light_bar_broken|lower_main_lamps_missing|legacy_upper_lamp_pods_added/i.test(
+          sensitiveIdentityDetailType === "wheel"
+            ? /wheel_detail_crop_drift|wheel_detail_became_hero|wheel_arch_spacing_drift|extra_bodywork_revealed|field_of_view_widened|closeup_became_wide|detail_shot_regression|hero_shot_regression|wheels_mismatch|wheel_detail_simplified|wheel_cover_simplified|tire_sidewall_blurred/i.test(
                 flag
               )
-            : sensitiveIdentityDetailType === "rear_light"
-            ? /detail_rear_light_crop_drift|taillights_mismatch|rear_to_front_swap/i.test(flag)
-            : sensitiveIdentityDetailType === "badge"
-            ? /detail_badge_crop_drift|missing_badge|wrong_badge|missing_logo|wrong_logo|missing_emblem|wrong_emblem|badge_drift|logo_drift|emblem_drift|badge_finish_changed|logo_finish_changed|emblem_finish_changed/i.test(
-                flag
-              )
-            : sensitiveIdentityDetailType === "screen"
-            ? /detail_screen_crop_drift|dashboard_mismatch|centerConsole_mismatch|rear_screen_missing|recentered_dashboard|interior_layout_drift/i.test(
-                flag
-              )
-            : sensitiveIdentityDetailType === "mirror"
-            ? /detail_mirror_crop_drift|mirrorCaps_mismatch|windowTrim_mismatch|mirror_flip|orientation_flip/i.test(
-                flag
-              )
-            : sensitiveIdentityDetailType === "trim"
-            ? /detail_trim_crop_drift|windowTrim_mismatch|doorPanels_mismatch|chrome_delete_drift|door_handle_drift/i.test(
-                flag
-              )
-            : sensitiveIdentityDetailType === "rear_corner"
-            ? /detail_rear_corner_crop_drift|taillights_mismatch|rearCabin_mismatch|bodySurfacing_mismatch|rear_to_front_swap/i.test(
-                flag
-              )
-            : sensitiveIdentityDetailType === "charge_port"
-            ? /detail_charge_port_crop_drift|charge_port_drift|bodySurfacing_mismatch|taillights_mismatch/i.test(
-                flag
-              )
-            : sensitiveIdentityDetailType === "fender_marker"
-            ? /detail_fender_marker_crop_drift|frontFascia_mismatch|bodySurfacing_mismatch|front_to_rear_swap/i.test(
-                flag
-              )
-            : /detail_rear_badge_trunk_crop_drift|badges_mismatch|rearCabin_mismatch|bodySurfacing_mismatch/i.test(
-                flag
-              )
+            : sensitiveIdentityDetailType === "front_light"
+              ? /detail_light_crop_drift|front_identity_crop_drift|front_corner_identity_drift|frontHeadlights_mismatch|front_light_bar_broken|lower_main_lamps_missing|legacy_upper_lamp_pods_added/i.test(
+                  flag
+                )
+              : sensitiveIdentityDetailType === "rear_light"
+                ? /detail_rear_light_crop_drift|taillights_mismatch|rear_to_front_swap/i.test(flag)
+                : sensitiveIdentityDetailType === "badge"
+                  ? /detail_badge_crop_drift|missing_badge|wrong_badge|missing_logo|wrong_logo|missing_emblem|wrong_emblem|badge_drift|logo_drift|emblem_drift|badge_finish_changed|logo_finish_changed|emblem_finish_changed/i.test(
+                      flag
+                    )
+                  : sensitiveIdentityDetailType === "screen"
+                    ? /detail_screen_crop_drift|dashboard_mismatch|centerConsole_mismatch|rear_screen_missing|recentered_dashboard|interior_layout_drift/i.test(
+                        flag
+                      )
+                    : sensitiveIdentityDetailType === "mirror"
+                      ? /detail_mirror_crop_drift|mirrorCaps_mismatch|windowTrim_mismatch|mirror_flip|orientation_flip/i.test(
+                          flag
+                        )
+                      : sensitiveIdentityDetailType === "trim"
+                        ? /detail_trim_crop_drift|windowTrim_mismatch|doorPanels_mismatch|chrome_delete_drift|door_handle_drift/i.test(
+                            flag
+                          )
+                        : sensitiveIdentityDetailType === "rear_corner"
+                          ? /detail_rear_corner_crop_drift|taillights_mismatch|rearCabin_mismatch|bodySurfacing_mismatch|rear_to_front_swap/i.test(
+                              flag
+                            )
+                          : sensitiveIdentityDetailType === "charge_port"
+                            ? /detail_charge_port_crop_drift|charge_port_drift|bodySurfacing_mismatch|taillights_mismatch/i.test(
+                                flag
+                              )
+                            : sensitiveIdentityDetailType === "fender_marker"
+                              ? /detail_fender_marker_crop_drift|frontFascia_mismatch|bodySurfacing_mismatch|front_to_rear_swap/i.test(
+                                  flag
+                                )
+                              : /detail_rear_badge_trunk_crop_drift|badges_mismatch|rearCabin_mismatch|bodySurfacing_mismatch/i.test(
+                                  flag
+                                )
         )
-      ) * 0.08
+      ) * (sensitiveIdentityDetailType === "wheel" ? 0.14 : 0.08)
     : 0;
   const decisionBonus =
     qa.decision === "pass" ? 0.08 : qa.decision === "pass_with_warning" ? 0.03 : qa.decision === "retry" ? -0.05 : -0.12;
@@ -770,8 +783,8 @@ export function scoreQaCandidate(options: {
   );
   const geometry = clamp01(
     qa.sameVehicleScore * 0.4 +
-      (1 - Number(qa.artifactFlags.some((flag) => /geometry|warp|proportion|pose_drift|angle_drift/i.test(flag)))) * 0.2 +
-      (1 - Number(qa.artifactFlags.some((flag) => /crop_tightened|vehicle_cut_off_more|view_angle_changed|framing_mismatch|zoom_drift/i.test(flag)))) * 0.2 +
+      (1 - Number(qa.artifactFlags.some((flag) => /geometry|warp|proportion|pose_drift|angle_drift|wheel_arch_spacing_drift/i.test(flag)))) * 0.2 +
+      (1 - Number(qa.artifactFlags.some((flag) => /crop_tightened|vehicle_cut_off_more|view_angle_changed|framing_mismatch|zoom_drift|wheel_detail_crop_drift|wheel_detail_became_hero|extra_bodywork_revealed/i.test(flag)))) * 0.2 +
       (1 - Number(qa.hardBlockReasons.some((reason) => /frontHeadlights_mismatch|frontFascia_mismatch|bodySurfacing_mismatch|glasshouse_mismatch/i.test(reason)))) *
         0.2 -
       sensitiveDetailPenalty
@@ -811,6 +824,12 @@ function getExpectedQaParts(analysis?: PhotoAnalysis | null) {
   const observed = analysis?.observedFacts;
   const resolved = analysis?.resolvedIdentity;
   const sensitiveDetailType = getSensitiveIdentityDetailType(analysis);
+
+  if (sensitiveDetailType === "wheel") {
+    parts.add("wheels");
+    parts.add("tires");
+    parts.add("bodySurfacing");
+  }
 
   if (resolved?.generationCode) {
     parts.add("generation");
@@ -907,6 +926,11 @@ function buildPartFailureMap(qa: PhotoQa) {
     if (/doorPanel|door_panel|interior_trim_recolored|console_trim_recolored/i.test(flag)) push("doorPanels", flag);
     if (/wheel|rim|wheel_cover/i.test(flag)) push("wheels", flag);
     if (/tire|sidewall/i.test(flag)) push("tires", flag);
+    if (/wheel_detail_crop_drift|wheel_detail_became_hero|wheel_arch_spacing_drift|extra_bodywork_revealed/i.test(flag)) {
+      push("wheels", flag);
+      push("tires", flag);
+      push("bodySurfacing", flag);
+    }
     if (/mirror_cap|mirror/i.test(flag)) push("mirrorCaps", flag);
     if (/window_trim|chrome_delete|trim/i.test(flag)) push("windowTrim", flag);
     if (/detail_mirror_crop_drift/i.test(flag)) {
@@ -1069,7 +1093,7 @@ function enforceVehicleFirstQa(qa: PhotoQa, analysis?: PhotoAnalysis | null) {
   );
   const hasCompositionDrift = hasArtifactFlag(
     qa,
-    /crop_tightened|vehicle_cut_off_more|background_overpowered_vehicle|interior_background_intrusion|field_of_view_widened|off_center_became_centered|closeup_became_wide|detail_shot_regression|hero_shot_regression|detail_light_crop_drift|detail_rear_light_crop_drift|detail_badge_crop_drift|detail_screen_crop_drift|detail_mirror_crop_drift|detail_trim_crop_drift|detail_rear_corner_crop_drift|detail_charge_port_crop_drift|detail_fender_marker_crop_drift|detail_rear_badge_trunk_crop_drift|framing_mismatch|zoom_drift|camera_position_changed/i
+    /crop_tightened|vehicle_cut_off_more|background_overpowered_vehicle|interior_background_intrusion|field_of_view_widened|off_center_became_centered|closeup_became_wide|detail_shot_regression|hero_shot_regression|wheel_detail_crop_drift|wheel_detail_became_hero|wheel_arch_spacing_drift|extra_bodywork_revealed|detail_light_crop_drift|detail_rear_light_crop_drift|detail_badge_crop_drift|detail_screen_crop_drift|detail_mirror_crop_drift|detail_trim_crop_drift|detail_rear_corner_crop_drift|detail_charge_port_crop_drift|detail_fender_marker_crop_drift|detail_rear_badge_trunk_crop_drift|framing_mismatch|zoom_drift|camera_position_changed/i
   );
   const hasPanelStateDrift = hasArtifactFlag(
     qa,
@@ -1552,11 +1576,12 @@ function isWheelDetailShot(analysis?: PhotoAnalysis | null) {
 
 function getSensitiveIdentityDetailType(
   analysis?: PhotoAnalysis | null
-): "front_light" | "rear_light" | "badge" | "screen" | "mirror" | "trim" | "rear_corner" | "charge_port" | "fender_marker" | "rear_badge_trunk" | null {
+): "wheel" | "front_light" | "rear_light" | "badge" | "screen" | "mirror" | "trim" | "rear_corner" | "charge_port" | "fender_marker" | "rear_badge_trunk" | null {
   const detailType = getDetailCloseupType(analysis);
   if (
     !analysis ||
-    (detailType !== "light" &&
+    (detailType !== "wheel" &&
+      detailType !== "light" &&
       detailType !== "badge" &&
       detailType !== "screen" &&
       detailType !== "mirror" &&
@@ -1582,7 +1607,9 @@ function getSensitiveIdentityDetailType(
     (feature) =>
       feature.confidence >= 0.55 &&
       (feature.severity === "critical" || feature.severity === "important") &&
-      (resolvedDetailType === "front_light" || resolvedDetailType === "rear_light"
+      (resolvedDetailType === "wheel"
+        ? /wheel|rim|tire|tyre|wheel cover|aero cover|center cap|hub|sidewall/i.test(feature.label)
+        : resolvedDetailType === "front_light" || resolvedDetailType === "rear_light"
         ? /headlight|taillight|tail light|lamp|light bar|lightbar|drl/i.test(feature.label)
         : resolvedDetailType === "badge"
         ? /logo|badge|emblem|wordmark|crest/i.test(feature.label)
@@ -1611,7 +1638,16 @@ function getSensitiveIdentityDetailType(
           ))
   );
   const detailObservationConfidence =
-    resolvedDetailType === "front_light"
+    resolvedDetailType === "wheel"
+      ? Math.max(
+          analysis.observedFacts?.vehicleAreaVisibility.wheelFront ?? 0,
+          analysis.observedFacts?.vehicleAreaVisibility.wheelRear ?? 0,
+          analysis.observedFacts?.wheelAndTire.wheelDesign?.confidence ?? 0,
+          analysis.observedFacts?.wheelAndTire.wheelCoverType?.confidence ?? 0,
+          analysis.observedFacts?.wheelAndTire.wheelFinish?.confidence ?? 0,
+          analysis.observedFacts?.wheelAndTire.tireBrandVisible?.confidence ?? 0
+        )
+      : resolvedDetailType === "front_light"
       ? Math.max(
           analysis.observedFacts?.exterior.frontHeadlightShape?.confidence ?? 0,
           analysis.observedFacts?.exterior.frontLightBarPresent?.confidence ?? 0,
@@ -1667,7 +1703,9 @@ function getSensitiveIdentityDetailType(
         );
   const hasSensitiveRisk = Boolean(
     analysis.riskFlags.some((flag) =>
-      resolvedDetailType === "front_light" || resolvedDetailType === "rear_light"
+      resolvedDetailType === "wheel"
+        ? /wheel|rim|tire|tyre|wheel_cover|aero_cover|center_cap|hub|sidewall/i.test(flag)
+        : resolvedDetailType === "front_light" || resolvedDetailType === "rear_light"
         ? /tesla|trim|generation_sensitive|preserve_exact_shade|color_sensitive/i.test(flag)
         : resolvedDetailType === "badge"
         ? /tesla|trim|generation_sensitive|badge|logo|emblem/i.test(flag)
@@ -1694,6 +1732,7 @@ function getSensitiveIdentityDetailType(
 
 function buildQaViewAngleStrictnessPrompt(analysis?: PhotoAnalysis | null) {
   if (!analysis) return "";
+  if (getDetailCloseupType(analysis)) return "";
 
   if (analysis.viewAngle === "front_three_quarter" || analysis.shotType === "front_3_4") {
     return " VIEW-ANGLE LOCK: Image 1 is a front three-quarter shot. Image 2 must remain front three-quarter, with the front corner and front fascia still the dominant visible end. Fail or retry if Image 2 becomes rear three-quarter, side, rear, or otherwise front-to-rear swapped. Use artifact flags view_angle_changed, angle_drift, pose_drift, front_to_rear_swap, or hero_shot_regression when relevant.";
@@ -1825,7 +1864,7 @@ function buildQaFramingStrictnessPrompt(analysis?: PhotoAnalysis | null, lowInpu
   }
 
   if (wheelDetail) {
-    return " WHEEL-DETAIL FRAMING LOCK: Image 1 is a wheel-led close-up/detail composition. Image 2 must preserve the exact wheel size in frame, wheel-center placement, wheel-to-fender relationship, visible body cutoffs, negative-space balance around the wheel, field of view, camera distance, and zoom/crop from Image 1. Do not widen to reveal more of the vehicle, do not move the wheel to a nicer centered position, and do not transform a wheel detail into a broader exterior hero shot. Fail or retry if Image 2 reframes, zooms out, reveals substantially more bodywork or scenery, or changes the wheel-led composition intent. Use artifact flags framing_mismatch, zoom_drift, crop_tightened, angle_drift, view_angle_changed, field_of_view_widened, off_center_became_centered, closeup_became_wide, or detail_shot_regression when relevant.";
+    return " WHEEL-DETAIL FRAMING LOCK: Image 1 is a wheel-led close-up/detail composition. Image 2 must preserve the exact wheel size in frame, wheel-center placement, wheel-to-fender relationship, visible body cutoffs, negative-space balance around the wheel, field of view, camera distance, and zoom/crop from Image 1. Do not widen to reveal more of the vehicle, do not move the wheel to a nicer centered position, and do not transform a wheel detail into a broader exterior hero shot. Fail or retry if Image 2 reframes, zooms out, reveals substantially more bodywork or scenery, or changes the wheel-led composition intent. Use artifact flags wheel_detail_crop_drift, wheel_detail_became_hero, wheel_arch_spacing_drift, extra_bodywork_revealed, framing_mismatch, zoom_drift, crop_tightened, angle_drift, view_angle_changed, field_of_view_widened, off_center_became_centered, closeup_became_wide, or detail_shot_regression when relevant.";
   }
   if (detailType === "light") {
     return " LIGHT-DETAIL FRAMING LOCK: Image 1 is a headlight/taillight/light-bar close-up. Image 2 must preserve the exact lamp size in frame, surrounding body seams, local crop tension, subject placement, and zoom/crop from Image 1. Do not widen into a broader exterior composition.";
@@ -2028,7 +2067,9 @@ export async function runPhotoQa(options: {
     const sensitiveDetailCropPrompt =
       sensitiveDetailCropStartIndex !== null
         ? ` Images ${sensitiveDetailCropStartIndex}-${sensitiveDetailCropStartIndex + 1} are high-priority ${
-            sensitiveIdentityDetailType === "front_light"
+            sensitiveIdentityDetailType === "wheel"
+              ? "wheel-detail"
+              : sensitiveIdentityDetailType === "front_light"
               ? "front-lamp-detail"
               : sensitiveIdentityDetailType === "rear_light"
               ? "rear-light-detail"
@@ -2048,7 +2089,9 @@ export async function runPhotoQa(options: {
               ? "fender-marker-detail"
               : "rear-badge-trunk-detail"
           } identity crops from Image 1 and Image 2. Treat them as the most local identity authority for this shot. If these crops drift even when the full-frame scene looks plausible, score the vehicle low and use artifact flags ${
-            sensitiveIdentityDetailType === "front_light"
+            sensitiveIdentityDetailType === "wheel"
+              ? "wheel_detail_crop_drift, wheel_detail_became_hero, wheel_arch_spacing_drift, extra_bodywork_revealed, wheels_mismatch, or tire_sidewall_blurred"
+              : sensitiveIdentityDetailType === "front_light"
               ? "detail_light_crop_drift, front_identity_crop_drift, or frontHeadlights_mismatch"
               : sensitiveIdentityDetailType === "rear_light"
               ? "detail_rear_light_crop_drift or taillights_mismatch"
