@@ -363,6 +363,15 @@ function shouldUseFrontIdentityCropQa(analysis?: PhotoAnalysis | null) {
   );
 }
 
+function shouldUseModelYBaseRwdDarkFrontOnlyQaRefs(analysis?: PhotoAnalysis | null) {
+  return (
+    isModelYBaseRwdJuniper(analysis) &&
+    analysis?.photoType === "exterior" &&
+    (analysis.viewAngle === "front" || analysis.viewAngle === "front_three_quarter") &&
+    analysis.teslaPaint?.darkTone === true
+  );
+}
+
 function mergeReasons(...parts: Array<string | null | undefined>) {
   return parts.map((part) => part?.trim()).filter(Boolean).join(" ");
 }
@@ -1329,8 +1338,11 @@ export async function runPhotoQa(options: {
     const trimReferenceLimit = shouldForceModelYBaseRwdQaIdentityRefs(mergedAnalysis) ? 6 : 3;
     const trimReferenceDataUrls = lockedTeslaTrimId
       ? await getTeslaTrimReferenceDataUrls(lockedTeslaTrimId, {
-          limit: trimReferenceLimit,
-          viewAngle: mergedAnalysis?.viewAngle,
+          limit: shouldUseModelYBaseRwdDarkFrontOnlyQaRefs(mergedAnalysis) ? 2 : trimReferenceLimit,
+          viewAngle: shouldUseModelYBaseRwdDarkFrontOnlyQaRefs(mergedAnalysis)
+            ? "side"
+            : mergedAnalysis?.viewAngle,
+          preferredColorHint: mergedAnalysis?.teslaPaint?.darkTone ? "dark" : null,
         })
       : [];
     const useFrontIdentityCropQa = shouldUseFrontIdentityCropQa(mergedAnalysis);
@@ -1351,6 +1363,10 @@ export async function runPhotoQa(options: {
         ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
             limit: 2,
             viewAngle: mergedAnalysis?.viewAngle,
+            preferredColorHint: shouldUseModelYBaseRwdDarkFrontOnlyQaRefs(mergedAnalysis) ? "light" : undefined,
+            preferredColorways: shouldUseModelYBaseRwdDarkFrontOnlyQaRefs(mergedAnalysis)
+              ? ["Pearl White Multi-Coat"]
+              : undefined,
           })
         : [];
     const identitySpecificQaPrompt = buildIdentitySpecificQaPrompt(mergedAnalysis);
@@ -1385,7 +1401,7 @@ export async function runPhotoQa(options: {
       : "";
     const trimFrontIdentityCropStartIndex = trimReferenceStartIndex + trimReferenceDataUrls.length;
     const trimFrontIdentityCropPrompt = trimFrontIdentityCropDataUrls.length
-      ? ` Images ${trimFrontIdentityCropStartIndex}-${trimFrontIdentityCropStartIndex + trimFrontIdentityCropDataUrls.length - 1} are official front-identity crop references for the detected Tesla trim. Use them as the highest-sensitivity check for nose shape, upper-light behavior, eye signature, lower intake structure, and badge absence or presence. If Image 2 matches the scene but not these front crops, fail or retry it as vehicle drift.`
+      ? ` Images ${trimFrontIdentityCropStartIndex}-${trimFrontIdentityCropStartIndex + trimFrontIdentityCropDataUrls.length - 1} are official front-identity crop references for the detected Tesla trim${shouldUseModelYBaseRwdDarkFrontOnlyQaRefs(mergedAnalysis) ? ", using Pearl White shape anchors for this dark Model Y Base shot," : ""}. Use them as the highest-sensitivity check for nose shape, hood line, upper-light behavior, eye signature, lower intake structure, and badge absence or presence. If Image 2 matches the scene but not these front crops, fail or retry it as vehicle drift.`
       : "";
     const anchorImageIndex =
       anchorDataUrl

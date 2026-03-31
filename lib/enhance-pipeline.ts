@@ -634,9 +634,21 @@ function shouldUseModelYBaseRwdWhiteGeometryAnchors(
   );
 }
 
+function shouldUseModelYBaseRwdDarkFrontOnlyGeometryLock(
+  trimId: string | null | undefined,
+  analysis: PhotoAnalysis | null | undefined,
+  paintReferenceHint: "light" | "dark" | null
+) {
+  return (
+    shouldUseModelYBaseRwdWhiteGeometryAnchors(trimId, analysis, paintReferenceHint) &&
+    (analysis?.viewAngle === "front" || analysis?.viewAngle === "front_three_quarter")
+  );
+}
+
 function buildModelYBaseRwdWhiteGeometryInstruction(options: {
   analysis: PhotoAnalysis | null | undefined;
   whiteReferenceCount: number;
+  frontOnlyGeometryLock?: boolean;
 }) {
   if (!options.analysis || options.whiteReferenceCount <= 0) return "";
   const trimId = getPreferredTeslaTrimId({
@@ -653,7 +665,10 @@ function buildModelYBaseRwdWhiteGeometryInstruction(options: {
     return "";
   }
   const targetPaint = options.analysis.teslaPaint?.displayName ?? "the requested dark paint";
-  return ` Additional Pearl White Multi-Coat Model Y Base RWD references are included only as shape anchors for the 2026 Juniper body and front-end geometry. Use them to preserve the hood shut line, upper light slit, outer-eye signature, debadged nose, lower intake, and body surfacing readability. Do not copy Pearl White paint, bright exposure, or white-car reflections from those references. Keep the final vehicle paint exactly ${targetPaint}.`;
+  const frontOnlySuffix = options.frontOnlyGeometryLock
+    ? " For this dark front-facing shot, the supplied Pearl White references are the front-end geometry authority. Let dark refs inform only body finish, paint depth, and overall dark-surface rendering; do not let dark refs rewrite the hood line, nose volume, fascia contour, lower opening, or upper light geometry."
+    : "";
+  return ` Additional Pearl White Multi-Coat Model Y Base RWD references are included only as shape anchors for the 2026 Juniper body and front-end geometry. Use them to preserve the hood shut line, upper light slit, outer-eye signature, debadged nose, lower intake, and body surfacing readability. Do not copy Pearl White paint, bright exposure, or white-car reflections from those references. Keep the final vehicle paint exactly ${targetPaint}.${frontOnlySuffix}`;
 }
 
 function buildTeslaOfficialTrimReferenceGuardrailInstruction(options: {
@@ -759,23 +774,29 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     mergedAnalysis,
     paintReferenceHint
   );
-  const teslaTrimReferenceUrls = shouldUseTeslaTrimReference({
+  const useModelYBaseRwdDarkFrontOnlyGeometryLock = shouldUseModelYBaseRwdDarkFrontOnlyGeometryLock(
+    lockedTeslaTrimId,
+    mergedAnalysis,
+    paintReferenceHint
+  );
+  const shouldAttachTeslaTrimReferences = shouldUseTeslaTrimReference({
     analysis: mergedAnalysis,
     fragileVehicleMode: policy.fragileVehicleMode,
     retryMode: params.retryMode ?? false,
     lowInputQuality,
-  })
+  });
+  const teslaTrimReferenceUrls = shouldAttachTeslaTrimReferences
     ? await getTeslaTrimReferenceDataUrls(lockedTeslaTrimId, {
-        limit: trimRefLimit,
-        viewAngle: mergedAnalysis?.viewAngle,
-        preferFrontLightingAnchors: preferFrontLighting,
-        preferFrontGeometryAnchors: frontVisibleModelY,
+        limit: useModelYBaseRwdDarkFrontOnlyGeometryLock ? 2 : trimRefLimit,
+        viewAngle: useModelYBaseRwdDarkFrontOnlyGeometryLock ? "side" : mergedAnalysis?.viewAngle,
+        preferFrontLightingAnchors: useModelYBaseRwdDarkFrontOnlyGeometryLock ? false : preferFrontLighting,
+        preferFrontGeometryAnchors: useModelYBaseRwdDarkFrontOnlyGeometryLock ? false : frontVisibleModelY,
         preferredColorHint: paintReferenceHint,
       })
     : [];
   const teslaWhiteShapeReferenceUrls = useModelYBaseRwdWhiteGeometryAnchors
     ? await getTeslaTrimReferenceDataUrls(lockedTeslaTrimId, {
-        limit: 2,
+        limit: useModelYBaseRwdDarkFrontOnlyGeometryLock ? 1 : 2,
         viewAngle: mergedAnalysis?.viewAngle,
         preferFrontGeometryAnchors: true,
         preferredColorHint: "light",
@@ -790,7 +811,8 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         }),
       ]
     : [];
-  const teslaFrontIdentityCropReferenceUrls = useModelYBaseRwdFrontIdentityCrops
+  const teslaFrontIdentityCropReferenceUrls =
+    useModelYBaseRwdFrontIdentityCrops && !useModelYBaseRwdDarkFrontOnlyGeometryLock
     ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
         limit: 2,
         viewAngle: mergedAnalysis?.viewAngle,
@@ -799,7 +821,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     : [];
   const teslaWhiteFrontIdentityCropReferenceUrls = useModelYBaseRwdWhiteGeometryAnchors
     ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
-        limit: 1,
+        limit: useModelYBaseRwdDarkFrontOnlyGeometryLock ? 2 : 1,
         viewAngle: mergedAnalysis?.viewAngle,
         preferredColorHint: "light",
         preferredColorways: ["Pearl White Multi-Coat"],
@@ -831,6 +853,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       analysis: enrichedAnalysis,
       whiteReferenceCount:
         teslaWhiteShapeReferenceUrls.length + teslaWhiteFrontIdentityCropReferenceUrls.length,
+      frontOnlyGeometryLock: useModelYBaseRwdDarkFrontOnlyGeometryLock,
     }),
     useSoftBackgroundReference
       ? buildSoftLocationReferenceInstruction(catalogEntry?.softReferenceStrength ?? "soft")
@@ -851,11 +874,11 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         prompt,
         uniqueReferenceUrls([
           ...sessionIdentityReferenceUrls,
-          ...teslaWhiteShapeReferenceUrls,
-          ...teslaTrimReferenceUrls,
           ...originalFrontIdentityCropReferenceUrls,
           ...teslaWhiteFrontIdentityCropReferenceUrls,
+          ...teslaWhiteShapeReferenceUrls,
           ...teslaFrontIdentityCropReferenceUrls,
+          ...teslaTrimReferenceUrls,
           ...effectiveLocationReferenceImageUrls,
         ])
       ),
@@ -1153,15 +1176,23 @@ export async function generateAndRankEnhanceCandidates(params: {
     enrichedAnalysis,
     paintReferenceHint
   );
-  const teslaTrimReferenceUrls = shouldUseTeslaTrimReference({
+  const useModelYBaseRwdDarkFrontOnlyGeometryLock = shouldUseModelYBaseRwdDarkFrontOnlyGeometryLock(
+    lockedTeslaTrimId,
+    enrichedAnalysis,
+    paintReferenceHint
+  );
+  const shouldAttachTeslaTrimReferences = shouldUseTeslaTrimReference({
     analysis: enrichedAnalysis,
     fragileVehicleMode: getTeslaEditPolicy(enrichedAnalysis).fragileVehicleMode,
     retryMode: params.retryMode ?? false,
     lowInputQuality,
-  })
+  });
+  const teslaTrimReferenceUrls = shouldAttachTeslaTrimReferences
     ? await getTeslaTrimReferenceDataUrls(lockedTeslaTrimId, {
         limit:
-          forceModelYBaseRwdIdentityMode
+          useModelYBaseRwdDarkFrontOnlyGeometryLock
+            ? 2
+            : forceModelYBaseRwdIdentityMode
             ? 3
             : forceModelYBaseRwdSixPack
             ? 3
@@ -1172,17 +1203,19 @@ export async function generateAndRankEnhanceCandidates(params: {
             : sideProfileModelY
               ? Math.max(3, routing.trimReferenceLimit)
               : routing.trimReferenceLimit,
-        viewAngle: enrichedAnalysis?.viewAngle,
+        viewAngle: useModelYBaseRwdDarkFrontOnlyGeometryLock ? "side" : enrichedAnalysis?.viewAngle,
         preferFrontLightingAnchors:
-          sideProfileModelY ||
+          useModelYBaseRwdDarkFrontOnlyGeometryLock
+            ? false
+            : sideProfileModelY ||
           (lowInputQuality && enrichedAnalysis?.brandFamily === "tesla" && enrichedAnalysis?.photoType === "exterior"),
-        preferFrontGeometryAnchors: frontVisibleModelY,
+        preferFrontGeometryAnchors: useModelYBaseRwdDarkFrontOnlyGeometryLock ? false : frontVisibleModelY,
         preferredColorHint: paintReferenceHint,
       })
     : [];
   const teslaWhiteShapeReferenceUrls = useModelYBaseRwdWhiteGeometryAnchors
     ? await getTeslaTrimReferenceDataUrls(lockedTeslaTrimId, {
-        limit: 2,
+        limit: useModelYBaseRwdDarkFrontOnlyGeometryLock ? 1 : 2,
         viewAngle: enrichedAnalysis?.viewAngle,
         preferFrontGeometryAnchors: true,
         preferredColorHint: "light",
@@ -1197,7 +1230,8 @@ export async function generateAndRankEnhanceCandidates(params: {
         }),
       ]
     : [];
-  const teslaFrontIdentityCropReferenceUrls = useModelYBaseRwdFrontIdentityCrops
+  const teslaFrontIdentityCropReferenceUrls =
+    useModelYBaseRwdFrontIdentityCrops && !useModelYBaseRwdDarkFrontOnlyGeometryLock
     ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
         limit: 2,
         viewAngle: enrichedAnalysis?.viewAngle,
@@ -1206,7 +1240,7 @@ export async function generateAndRankEnhanceCandidates(params: {
     : [];
   const teslaWhiteFrontIdentityCropReferenceUrls = useModelYBaseRwdWhiteGeometryAnchors
     ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
-        limit: 1,
+        limit: useModelYBaseRwdDarkFrontOnlyGeometryLock ? 2 : 1,
         viewAngle: enrichedAnalysis?.viewAngle,
         preferredColorHint: "light",
         preferredColorways: ["Pearl White Multi-Coat"],
@@ -1241,11 +1275,11 @@ export async function generateAndRankEnhanceCandidates(params: {
         model: effectiveModel,
         referenceImageUrls: uniqueReferenceUrls([
           ...sessionIdentityReferenceUrls,
-          ...teslaWhiteShapeReferenceUrls,
-          ...teslaTrimReferenceUrls,
           ...originalFrontIdentityCropReferenceUrls,
           ...teslaWhiteFrontIdentityCropReferenceUrls,
+          ...teslaWhiteShapeReferenceUrls,
           ...teslaFrontIdentityCropReferenceUrls,
+          ...teslaTrimReferenceUrls,
         ]),
       });
       const validation = await validateEnhancedPhoto({
