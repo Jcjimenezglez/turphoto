@@ -1512,6 +1512,52 @@ function shouldSuppressLegacyTeslaTrimLabel(options: {
   );
 }
 
+function shouldForceModelYBaseRwdConfirmationTrim(options: {
+  model?: VehicleModel | string | null;
+  resolvedIdentity?: ResolvedIdentity | null;
+  identityHypotheses?: IdentityCandidate[] | null;
+  rawTrimLabel?: string | null;
+}) {
+  const model =
+    typeof options.model === "string" ? normalizeTeslaModel(options.model) : (options.model ?? "unknown");
+  if (model !== "model_y") return false;
+
+  const generationCode = options.resolvedIdentity?.generationCode ?? null;
+  const exactYear = options.resolvedIdentity?.exactYear ?? null;
+  const yearRange = options.resolvedIdentity?.yearRange ?? null;
+  const isJuniper =
+    generationCode === "model_y_juniper" ||
+    Boolean(exactYear && exactYear >= 2025) ||
+    Boolean(yearRange && yearRange[1] >= 2025);
+  if (!isJuniper) return false;
+
+  const existingSuggestedTrim = getSuggestedTrimId(options);
+  if (existingSuggestedTrim) return false;
+
+  const rawTrimLabel = normalizeText(options.rawTrimLabel);
+  const evidenceText = [
+    rawTrimLabel,
+    ...(options.resolvedIdentity?.trimEvidence ?? []),
+    ...(options.resolvedIdentity?.why ?? []),
+    ...(options.identityHypotheses ?? []).flatMap((candidate) => [
+      candidate.trim,
+      ...(candidate.positiveEvidence ?? []),
+      ...(candidate.negativeEvidence ?? []),
+    ]),
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  if (
+    /\b(premium|performance|plaid|helix|arachnid|all wheel drive|all-wheel drive|awd|dual motor)\b/.test(evidenceText)
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
 export function getSuggestedTeslaTrimLabelForConfirmation(options: {
   model?: VehicleModel | string | null;
   resolvedIdentity?: ResolvedIdentity | null;
@@ -1521,6 +1567,9 @@ export function getSuggestedTeslaTrimLabelForConfirmation(options: {
   const supportedTrimLabel = getSuggestedTeslaTrimLabel(options);
   if (supportedTrimLabel) return supportedTrimLabel;
   const rawTrimLabel = normalizeText(options.rawTrimLabel);
+  if (shouldForceModelYBaseRwdConfirmationTrim(options)) {
+    return formatVehicleTrimDisplayLabel("model_y_base");
+  }
   if (!rawTrimLabel) return null;
   if (shouldSuppressLegacyTeslaTrimLabel({ trimLabel: rawTrimLabel, model: options.model, resolvedIdentity: options.resolvedIdentity })) {
     return null;
