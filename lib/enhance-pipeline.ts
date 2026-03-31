@@ -569,6 +569,10 @@ function isExteriorFrontVisibleShot(analysis: PhotoAnalysis | null | undefined) 
   return (analysis.observedFacts?.vehicleAreaVisibility.front ?? 0) >= 0.5;
 }
 
+function shouldForceModelYBaseRwdSixPack(trimId: string | null | undefined, analysis: PhotoAnalysis | null | undefined) {
+  return trimId === "model_y_base" && isExteriorFrontVisibleShot(analysis);
+}
+
 function getPaintReferenceHint(paintReferenceHex: string | null | undefined): "light" | "dark" | null {
   if (!paintReferenceHex) return null;
   const normalized = paintReferenceHex.replace("#", "");
@@ -599,6 +603,9 @@ function buildTeslaOfficialTrimReferenceGuardrailInstruction(options: {
     options.lowInputQuality
       ? " The upload has limited lighting or technical quality—lean harder on these trim references for correct exterior identity while keeping the upload's wheels, paint, and stance."
       : "";
+  if (trim === "model_y_base" && options.trimReferenceCount >= 6) {
+    return ` The six supplied Model Y Base RWD reference images are mandatory identity anchors for this edit. Match their Base RWD Juniper front geometry, upper-light behavior, lower-lamp placement, clean debadged nose, and overall Base front language as a hard constraint while still preserving the uploaded car's paint, wheels, reflections, and pose. Never drift toward the legacy pre-refresh Model Y, a Premium-style continuous light bar, or a different trim.${boost}`;
+  }
   if (trim.startsWith("model_y_")) {
     return ` Tesla official trim reference images (included after same-session identity photos) show the correct Juniper front-end structure for this trim: use them as structural guardrails for visible front-corner behavior, upper-light-line behavior, front fascia contour, center nose volume, hood-to-bumper intersection, and lower intake opening shape. Never paste, overlay, or replace the uploaded vehicle with a reference car; never copy reference paint, wheels, or body side from official shots when they differ from the upload.${boost}`;
   }
@@ -656,8 +663,11 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorFrontVisibleShot(mergedAnalysis);
   const preferFrontLighting =
     sideProfileModelY || (lowInputQuality && mergedAnalysis?.brandFamily === "tesla" && mergedAnalysis?.photoType === "exterior");
+  const forceModelYBaseRwdSixPack = shouldForceModelYBaseRwdSixPack(lockedTeslaTrimId, mergedAnalysis);
   const trimRefLimit =
-    frontVisibleModelY
+    forceModelYBaseRwdSixPack
+      ? 6
+      : frontVisibleModelY
       ? Math.max(3, routing.trimReferenceLimit)
       : sideProfileModelY && lowInputQuality
       ? Math.max(4, routing.trimReferenceLimit)
@@ -713,9 +723,11 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   ]
     .filter(Boolean)
     .join(" ");
+  const effectiveModel =
+    forceModelYBaseRwdSixPack && routing.model === "fal-ai/flux-2-pro/edit" ? "fal-ai/nano-banana-2/edit" : routing.model;
   const job = await withTimeout(
-    fal.queue.submit(routing.model, {
-      input: buildEnhanceModelInput(routing.model, falImageUrl, prompt, [
+    fal.queue.submit(effectiveModel, {
+      input: buildEnhanceModelInput(effectiveModel, falImageUrl, prompt, [
         ...sessionIdentityReferenceUrls,
         ...teslaTrimReferenceUrls,
         ...locationReferenceImageUrls,
@@ -1005,6 +1017,7 @@ export async function generateAndRankEnhanceCandidates(params: {
     isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorSideProfileShot(enrichedAnalysis);
   const frontVisibleModelY =
     isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorFrontVisibleShot(enrichedAnalysis);
+  const forceModelYBaseRwdSixPack = shouldForceModelYBaseRwdSixPack(lockedTeslaTrimId, enrichedAnalysis);
   const paintReferenceHint = getPaintReferenceHint(paintReferenceHex);
   const teslaTrimReferenceUrls = shouldUseTeslaTrimReference({
     analysis: enrichedAnalysis,
@@ -1014,7 +1027,9 @@ export async function generateAndRankEnhanceCandidates(params: {
   })
     ? await getTeslaTrimReferenceDataUrls(lockedTeslaTrimId, {
         limit:
-          frontVisibleModelY
+          forceModelYBaseRwdSixPack
+            ? 6
+            : frontVisibleModelY
             ? Math.max(3, routing.trimReferenceLimit)
             : sideProfileModelY && lowInputQuality
             ? Math.max(4, routing.trimReferenceLimit)
@@ -1051,10 +1066,12 @@ export async function generateAndRankEnhanceCandidates(params: {
 
   const candidates = await Promise.all(
     promptVariants.map(async (variant) => {
+      const effectiveModel =
+        forceModelYBaseRwdSixPack && params.model === "fal-ai/flux-2-pro/edit" ? "fal-ai/nano-banana-2/edit" : params.model;
       const url = await runBlockingEnhanceCandidate({
         imageUrl: params.imageUrl,
         prompt: variant.prompt,
-        model: params.model,
+        model: effectiveModel,
         referenceImageUrls: [...sessionIdentityReferenceUrls, ...teslaTrimReferenceUrls],
       });
       const validation = await validateEnhancedPhoto({
