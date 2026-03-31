@@ -86,6 +86,10 @@ function getDetailCloseupType(
   const wheelFeaturePresent = analysis.customFeatures.some(
     (feature) => feature.confidence >= 0.55 && /wheel|rim|tire|tyre|wheel cover|aero cover/i.test(feature.label)
   );
+  const wheelCuePresent =
+    /wheel|rim|tire|tyre|wheel[\s_-]?cover|aero[\s_-]?cover|center[\s_-]?cap|hub|sidewall|wheel[\s_-]?arch|fender[\s_-]?arch/i.test(
+      cueText
+    );
   const mirrorCuePresent = /mirror|mirror cap|side mirror|wing mirror/i.test(cueText);
   const trimCuePresent =
     /door handle|handle|window trim|chrome delete|beltline|surround trim|side trim|applique|pillar trim/i.test(
@@ -107,10 +111,9 @@ function getDetailCloseupType(
     );
   if (
     analysis.photoType === "exterior" &&
-    wheelVisibility >= 0.34 &&
-    (analysis.cropState !== "full_vehicle" ||
-      wheelFeaturePresent ||
-      /wheel|rim|tire|tyre|wheel[\s_-]?cover|aero[\s_-]?cover/i.test(cueText))
+    ((wheelVisibility >= 0.34 &&
+      (analysis.cropState !== "full_vehicle" || compositionSensitive || wheelFeaturePresent || wheelCuePresent)) ||
+      (wheelVisibility >= 0.24 && (compositionSensitive || wheelFeaturePresent || wheelCuePresent)))
   ) {
     return "wheel";
   }

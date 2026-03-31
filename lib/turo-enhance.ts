@@ -190,7 +190,7 @@ const KEEP_SAME_BACKGROUND_ID = "none";
 // Lighting presets - pro automotive choices
 export const LIGHTING: Record<string, string> = {
   keep_same:
-    "Preserve the original lighting from the upload. Only improve clarity, sharpness, and color consistency. Do not add new lighting direction, warmth, or shadows that were not in the original.",
+    "Preserve the original lighting from the upload exactly. Only improve clarity, sharpness, and color consistency. Do not add new lighting direction, warmth, golden-hour tone, yellow cast, orange cast, sunset color, or new shadows that were not in the original. Keep the original white balance and neutral surfaces faithful to the upload.",
   sunset:
     "Late-day sunlight with restrained warmth, natural neutral whites, soft long shadows, and realistic sunset color without heavy yellow or orange cast. Keep white balance believable: avoid creamy walls, amber pavement, yellow silver trim, or a baked warm filter over the whole image.",
   daytime: "Bright midday daylight with neutral white balance, clean natural contrast, and realistic shadows underneath the car.",
@@ -361,7 +361,10 @@ function getDetailCloseupType(
   const wheelFeaturePresent = analysis.customFeatures.some(
     (feature) => feature.confidence >= 0.55 && /wheel|rim|tire|tyre|wheel cover|aero cover/i.test(feature.label)
   );
-  const wheelCuePresent = /wheel|rim|tire|tyre|wheel[\s_-]?cover|aero[\s_-]?cover/i.test(cueText);
+  const wheelCuePresent =
+    /wheel|rim|tire|tyre|wheel[\s_-]?cover|aero[\s_-]?cover|center[\s_-]?cap|hub|sidewall|wheel[\s_-]?arch|fender[\s_-]?arch/i.test(
+      cueText
+    );
   const lightCuePresent = /headlight|taillight|tail light|lamp|light bar|lightbar|drl|daytime running/i.test(
     cueText
   );
@@ -389,8 +392,9 @@ function getDetailCloseupType(
 
   if (
     analysis.photoType === "exterior" &&
-    wheelVisibility >= 0.34 &&
-    (analysis.cropState !== "full_vehicle" || wheelCuePresent || wheelFeaturePresent)
+    ((wheelVisibility >= 0.34 &&
+      (analysis.cropState !== "full_vehicle" || compositionSensitive || wheelCuePresent || wheelFeaturePresent)) ||
+      (wheelVisibility >= 0.24 && (compositionSensitive || wheelCuePresent || wheelFeaturePresent)))
   ) {
     return "wheel";
   }
@@ -1263,7 +1267,11 @@ function buildStrictFramingLockInstruction(options: {
   return ` Framing and camera lock: preserve the upload's exact field of view, scale, perspective, horizon placement, and aspect ratio. Do not zoom in or out, re-crop, convert a side profile into a three-quarter view, widen the lens, move the camera, or recenter an intentionally offset composition.${orientationLock}${viewAngleLock ? ` ${viewAngleLock}` : ""}${compositionSensitiveExtra}${detailExtra}${extra}`;
 }
 
-function buildSceneAnchorInstruction(sceneAnchor?: SceneAnchor | null, analysis?: PhotoAnalysis | null) {
+function buildSceneAnchorInstruction(
+  sceneAnchor?: SceneAnchor | null,
+  analysis?: PhotoAnalysis | null,
+  requestedLighting?: string | null
+) {
   if (!sceneAnchor || analysis?.photoType !== "exterior") return "";
 
   const anchorShot =
@@ -1272,7 +1280,11 @@ function buildSceneAnchorInstruction(sceneAnchor?: SceneAnchor | null, analysis?
       : "approved exterior";
   const anchorCar = getSafeCarLabel(sceneAnchor.analysis);
 
-  return ` Match the established session scene from the first approved exterior result as closely as possible. Keep the same location identity as that anchor: same skyline side and building massing, same water-versus-pavement relationship, same foliage type and density, same horizon height, same road or curb character, and the same overall scene placement. Reuse the same requested background preset (${sceneAnchor.background}) and the same lighting preset (${sceneAnchor.lighting}) as the anchor ${anchorShot}.${anchorCar ? ` The anchor scene was established around the same ${anchorCar}.` : ""} Match the anchor's warmth versus coolness, time-of-day color temperature, shadow softness, and highlight behavior. Do not reinterpret this session into a warmer, cooler, or different location variant. Keep the scene consistent while preserving this upload's own camera angle, crop, and vehicle position.`;
+  const keepSameLighting = normalizeLightingPresetId(requestedLighting) === "keep_same";
+  const lightingInstruction = keepSameLighting
+    ? " Keep the same location identity as the anchor, but do not inherit the anchor's warmth, white balance, or time-of-day cast. Preserve the uploaded photo's own lighting character, neutral balance, and original warmth-versus-coolness instead."
+    : ` Reuse the same requested background preset (${sceneAnchor.background}) and the same lighting preset (${sceneAnchor.lighting}) as the anchor ${anchorShot}. Match the anchor's warmth versus coolness, time-of-day color temperature, shadow softness, and highlight behavior. Do not reinterpret this session into a warmer, cooler, or different location variant.`;
+  return ` Match the established session scene from the first approved exterior result as closely as possible. Keep the same location identity as that anchor: same skyline side and building massing, same water-versus-pavement relationship, same foliage type and density, same horizon height, same road or curb character, and the same overall scene placement.${anchorCar ? ` The anchor scene was established around the same ${anchorCar}.` : ""}${lightingInstruction} Keep the scene consistent while preserving this upload's own camera angle, crop, and vehicle position.`;
 }
 
 function buildSessionReferenceInstruction(
@@ -1341,6 +1353,10 @@ export function buildEnhancePrompt(options: {
   const requestedLighting = normalizeLightingPresetId(options.lighting);
   const lightingKey = requestedLighting ?? "keep_same";
   const lighting = LIGHTING[lightingKey] ?? LIGHTING.keep_same;
+  const keepSameLightingInstruction =
+    lightingKey === "keep_same"
+      ? " Lighting lock: preserve the uploaded photo's original white balance, warmth-versus-coolness, shadow direction, and highlight character. Do not grade the image warmer, more golden, more sunset-like, or more yellow than the upload, even if other session shots were warmer."
+      : "";
   const policyInstruction = keepSameBackground
     ? "Keep the same exact car, the same location identity, the same general background layout, and the same lighting character from the upload. This mode is an enhancement of the original photo, not a new scene generation. You may clean distracting background elements that do not help the composition, such as secondary parked vehicles, clutter, bins, harsh utility elements, or other minor distractions, as long as the image still clearly reads as the same place. Improve lighting, color, sharpness, and local messiness around the car, but do not replace the environment, move the horizon, change the curb or pavement layout, invent a new skyline, widen into a different view, or reinterpret the scene into a different place or time of day."
     : policy.allowBackgroundSwap
@@ -1362,7 +1378,11 @@ export function buildEnhancePrompt(options: {
     analysis: options.analysis,
     lowInputQuality: options.lowInputQuality,
   });
-  const sceneAnchorInstruction = buildSceneAnchorInstruction(options.sceneAnchor, options.analysis);
+  const sceneAnchorInstruction = buildSceneAnchorInstruction(
+    options.sceneAnchor,
+    options.analysis,
+    options.lighting
+  );
   const sessionReferenceInstruction = buildSessionReferenceInstruction(
     options.sessionReferenceContext,
     options.analysis
@@ -1387,5 +1407,5 @@ export function buildEnhancePrompt(options: {
       : "";
   const forcedModelYBaseRwdInstruction = buildForcedModelYBaseRwdInstruction(options.analysis);
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
+  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${TURO_BASE_PROMPT} ${lighting} ${keepSameLightingInstruction} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
 }
