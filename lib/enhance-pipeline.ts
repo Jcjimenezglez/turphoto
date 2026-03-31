@@ -32,7 +32,11 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin";
 import { configureFalServer } from "@/lib/fal-server";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
-import { getTeslaTrimReferenceDataUrls, sampleVehicleBodyColorHex } from "@/lib/vision-utils";
+import {
+  getTeslaTrimFrontIdentityCropDataUrls,
+  getTeslaTrimReferenceDataUrls,
+  sampleVehicleBodyColorHex,
+} from "@/lib/vision-utils";
 import { LOCATION_CATALOG_BY_ID, type LocationSceneFingerprint } from "@/lib/location-catalog";
 import { getSessionReferenceContextFromSceneAnchor } from "@/lib/session-360-references";
 import {
@@ -416,9 +420,14 @@ function shouldUseTeslaTrimReference(options: {
     identityHypotheses: options.analysis.identityHypotheses,
     rawTrimLabel: options.analysis.rawIdentitySuggestions?.trimSuggestion,
   });
+  const forceModelYBaseRwdTrimRefs =
+    preferredTrimId === "model_y_base" &&
+    resolved?.generationCode === "model_y_juniper" &&
+    options.analysis.photoType === "exterior" &&
+    (options.analysis.viewAngle === "front" || options.analysis.viewAngle === "front_three_quarter");
   const isJuniperModelYExterior =
     isModelYJuniperLockedTrim(preferredTrimId) && options.analysis.photoType === "exterior";
-  if (preferredTrimConfidence < (isJuniperModelYExterior ? 0.74 : 0.84)) return false;
+  if (preferredTrimConfidence < (forceModelYBaseRwdTrimRefs ? 0.52 : isJuniperModelYExterior ? 0.74 : 0.84)) return false;
   if (isJuniperModelYExterior) return true;
   if (options.fragileVehicleMode) return true;
   if (options.retryMode) return true;
@@ -587,6 +596,14 @@ function shouldForceModelYBaseRwdIdentityMode(trimId: string | null | undefined,
   return trimId === "model_y_base" && analysis?.photoType === "exterior";
 }
 
+function shouldUseModelYBaseRwdFrontIdentityCrops(trimId: string | null | undefined, analysis: PhotoAnalysis | null | undefined) {
+  return (
+    trimId === "model_y_base" &&
+    analysis?.photoType === "exterior" &&
+    (analysis.viewAngle === "front" || analysis.viewAngle === "front_three_quarter")
+  );
+}
+
 function getPaintReferenceHint(paintReferenceHex: string | null | undefined): "light" | "dark" | null {
   if (!paintReferenceHex) return null;
   const normalized = paintReferenceHex.replace("#", "");
@@ -679,6 +696,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     sideProfileModelY || (lowInputQuality && mergedAnalysis?.brandFamily === "tesla" && mergedAnalysis?.photoType === "exterior");
   const forceModelYBaseRwdSixPack = shouldForceModelYBaseRwdSixPack(lockedTeslaTrimId, mergedAnalysis);
   const forceModelYBaseRwdIdentityMode = shouldForceModelYBaseRwdIdentityMode(lockedTeslaTrimId, mergedAnalysis);
+  const useModelYBaseRwdFrontIdentityCrops = shouldUseModelYBaseRwdFrontIdentityCrops(lockedTeslaTrimId, mergedAnalysis);
   const trimRefLimit =
     forceModelYBaseRwdIdentityMode
       ? 6
@@ -706,6 +724,13 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         viewAngle: mergedAnalysis?.viewAngle,
         preferFrontLightingAnchors: preferFrontLighting,
         preferFrontGeometryAnchors: frontVisibleModelY,
+        preferredColorHint: getPaintReferenceHint(paintReferenceHex),
+      })
+    : [];
+  const teslaFrontIdentityCropReferenceUrls = useModelYBaseRwdFrontIdentityCrops
+    ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
+        limit: 3,
+        viewAngle: mergedAnalysis?.viewAngle,
         preferredColorHint: getPaintReferenceHint(paintReferenceHex),
       })
     : [];
@@ -747,6 +772,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       input: buildEnhanceModelInput(effectiveModel, falImageUrl, prompt, [
         ...sessionIdentityReferenceUrls,
         ...teslaTrimReferenceUrls,
+        ...teslaFrontIdentityCropReferenceUrls,
         ...effectiveLocationReferenceImageUrls,
       ]),
       headers: getFalRequestHeaders({ includeMediaLifecycle: true }),
@@ -1036,6 +1062,7 @@ export async function generateAndRankEnhanceCandidates(params: {
     isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorFrontVisibleShot(enrichedAnalysis);
   const forceModelYBaseRwdSixPack = shouldForceModelYBaseRwdSixPack(lockedTeslaTrimId, enrichedAnalysis);
   const forceModelYBaseRwdIdentityMode = shouldForceModelYBaseRwdIdentityMode(lockedTeslaTrimId, enrichedAnalysis);
+  const useModelYBaseRwdFrontIdentityCrops = shouldUseModelYBaseRwdFrontIdentityCrops(lockedTeslaTrimId, enrichedAnalysis);
   const paintReferenceHint = getPaintReferenceHint(paintReferenceHex);
   const teslaTrimReferenceUrls = shouldUseTeslaTrimReference({
     analysis: enrichedAnalysis,
@@ -1061,6 +1088,13 @@ export async function generateAndRankEnhanceCandidates(params: {
           sideProfileModelY ||
           (lowInputQuality && enrichedAnalysis?.brandFamily === "tesla" && enrichedAnalysis?.photoType === "exterior"),
         preferFrontGeometryAnchors: frontVisibleModelY,
+        preferredColorHint: paintReferenceHint,
+      })
+    : [];
+  const teslaFrontIdentityCropReferenceUrls = useModelYBaseRwdFrontIdentityCrops
+    ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
+        limit: 3,
+        viewAngle: enrichedAnalysis?.viewAngle,
         preferredColorHint: paintReferenceHint,
       })
     : [];
@@ -1091,7 +1125,11 @@ export async function generateAndRankEnhanceCandidates(params: {
         imageUrl: params.imageUrl,
         prompt: variant.prompt,
         model: effectiveModel,
-        referenceImageUrls: [...sessionIdentityReferenceUrls, ...teslaTrimReferenceUrls],
+        referenceImageUrls: [
+          ...sessionIdentityReferenceUrls,
+          ...teslaTrimReferenceUrls,
+          ...teslaFrontIdentityCropReferenceUrls,
+        ],
       });
       const validation = await validateEnhancedPhoto({
         originalUrl: params.imageUrl,

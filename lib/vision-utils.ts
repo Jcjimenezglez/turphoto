@@ -26,10 +26,66 @@ export async function bufferToJpegDataUrl(buffer: Buffer): Promise<string> {
   return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
 }
 
+type FrontIdentityCropOptions = {
+  facingDirection?: string | null;
+  viewAngle?: string | null;
+};
+
+function getFrontIdentityCropRegion(width: number, height: number, options?: FrontIdentityCropOptions) {
+  const safeWidth = Math.max(1, width);
+  const safeHeight = Math.max(1, height);
+  const cropWidth = Math.max(64, Math.min(safeWidth, Math.round(safeWidth * 0.58)));
+  const cropHeight = Math.max(64, Math.min(safeHeight, Math.round(safeHeight * 0.54)));
+  const viewAngle = options?.viewAngle ?? "unknown";
+  const facingDirection = options?.facingDirection ?? "unknown";
+  const centerTop = Math.max(0, Math.round(safeHeight * 0.16));
+  let left = Math.round((safeWidth - cropWidth) / 2);
+
+  if (viewAngle === "front_three_quarter" || viewAngle === "side") {
+    if (facingDirection === "right") {
+      left = Math.max(0, Math.round(safeWidth * 0.3));
+    } else if (facingDirection === "left") {
+      left = Math.max(0, Math.round(safeWidth * 0.12));
+    }
+  }
+
+  left = Math.max(0, Math.min(left, safeWidth - cropWidth));
+  const top = Math.max(0, Math.min(centerTop, safeHeight - cropHeight));
+  return { left, top, width: cropWidth, height: cropHeight };
+}
+
+export async function bufferToFrontIdentityCropDataUrl(
+  buffer: Buffer,
+  options?: FrontIdentityCropOptions
+): Promise<string> {
+  const image = sharp(buffer).rotate();
+  const metadata = await image.metadata();
+  const crop = getFrontIdentityCropRegion(metadata.width ?? 512, metadata.height ?? 512, options);
+  const jpeg = await image
+    .extract(crop)
+    .jpeg({ quality: 92 })
+    .toBuffer();
+  return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
+}
+
+export async function imageUrlToFrontIdentityCropDataUrl(
+  imageUrl: string,
+  options?: FrontIdentityCropOptions
+): Promise<string> {
+  const buffer = await fetchImageBuffer(imageUrl);
+  return bufferToFrontIdentityCropDataUrl(buffer, options);
+}
+
 async function localImagePathToJpegDataUrl(relativePath: string) {
   const absolutePath = path.join(process.cwd(), relativePath);
   const buffer = await readFile(absolutePath);
   return bufferToJpegDataUrl(buffer);
+}
+
+async function localImagePathToFrontIdentityCropDataUrl(relativePath: string, options?: FrontIdentityCropOptions) {
+  const absolutePath = path.join(process.cwd(), relativePath);
+  const buffer = await readFile(absolutePath);
+  return bufferToFrontIdentityCropDataUrl(buffer, options);
 }
 
 function rgbToHsl(r: number, g: number, b: number) {
@@ -147,6 +203,37 @@ export async function getTeslaTrimReferenceDataUrls(
   const fallbackLimit = Math.max(1, Math.min(options?.limit ?? 2, entry.referenceImagePaths.length));
   const selectedPaths = manifestPaths.length > 0 ? manifestPaths : entry.referenceImagePaths.slice(0, fallbackLimit);
   const urls = await Promise.allSettled(selectedPaths.map((imagePath) => localImagePathToJpegDataUrl(imagePath)));
+  return urls
+    .map((result) => (result.status === "fulfilled" ? result.value : null))
+    .filter((value): value is string => Boolean(value));
+}
+
+export async function getTeslaTrimFrontIdentityCropDataUrls(
+  trimId: string | null | undefined,
+  options?: {
+    limit?: number;
+    viewAngle?: string | null;
+    preferredColorHint?: "light" | "dark" | null;
+  }
+) {
+  const entry = getTeslaTrimReferenceEntry(trimId);
+  if (!entry) return [];
+  const manifestPaths = await getTeslaTrimManifestImagePaths({
+    trimId,
+    viewAngle: options?.viewAngle,
+    limit: options?.limit ?? 2,
+    preferFrontGeometryAnchors: true,
+    preferredColorHint: options?.preferredColorHint,
+  });
+  const fallbackLimit = Math.max(1, Math.min(options?.limit ?? 2, entry.referenceImagePaths.length));
+  const selectedPaths = manifestPaths.length > 0 ? manifestPaths : entry.referenceImagePaths.slice(0, fallbackLimit);
+  const urls = await Promise.allSettled(
+    selectedPaths.map((imagePath) =>
+      localImagePathToFrontIdentityCropDataUrl(imagePath, {
+        viewAngle: options?.viewAngle,
+      })
+    )
+  );
   return urls
     .map((result) => (result.status === "fulfilled" ? result.value : null))
     .filter((value): value is string => Boolean(value));

@@ -165,12 +165,19 @@ function shouldRunEscalatedVisionPass(
 
 function shouldUseExpandedTeslaTrimReferences(analysis: PhotoAnalysis) {
   const frontVisibility = analysis.observedFacts?.vehicleAreaVisibility?.front ?? 0;
+  const modelYBaseFrontProbe =
+    analysis.resolvedIdentity?.generationCode === "model_y_juniper" &&
+    analysis.photoType === "exterior" &&
+    frontVisibility >= 0.48 &&
+    (analysis.viewAngle === "front" || analysis.viewAngle === "front_three_quarter") &&
+    analysis.cropState !== "occluded";
   const juniperFrontCrop =
     analysis.resolvedIdentity?.generationCode === "model_y_juniper" &&
     frontVisibility >= 0.6 &&
     (analysis.viewAngle === "front" || analysis.viewAngle === "front_three_quarter") &&
     analysis.cropState !== "occluded";
   return (
+    modelYBaseFrontProbe ||
     juniperFrontCrop ||
     analysis.identityConfidence < 0.58 ||
     analysis.cropState === "partial_cutoff" ||
@@ -198,17 +205,17 @@ function shouldRefineTeslaTrimWithOfficialReferences(analysis: PhotoAnalysis) {
 
   const targetedJuniperFrontRefinement =
     analysis.resolvedIdentity.generationCode === "model_y_juniper" &&
-    frontVisibility >= 0.6 &&
+    frontVisibility >= 0.48 &&
     (analysis.viewAngle === "front" || analysis.viewAngle === "front_three_quarter") &&
     analysis.cropState !== "occluded" &&
-    trimConfidence < 0.82;
+    trimConfidence < 0.86;
 
   if (!ENABLE_TESLA_TRIM_REFINEMENT && !targetedJuniperFrontRefinement) return false;
 
   if (analysis.resolvedIdentity.generationCode === "model_y_juniper") {
     return (
-      ((analysis.cropState === "full_vehicle" || analysis.cropState === "tight_crop") && frontVisibility >= 0.56) &&
-      trimConfidence < 0.82
+      ((analysis.cropState === "full_vehicle" || analysis.cropState === "tight_crop") && frontVisibility >= 0.48) &&
+      trimConfidence < 0.86
     );
   }
 

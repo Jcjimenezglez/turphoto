@@ -217,6 +217,12 @@ export function getGenerationRoutingDecision(options: {
   });
   const authorityParts = deriveAuthorityParts(options.analysis);
   const shotContractId = deriveShotContractId(options.analysis, { fragilityScore });
+  const frontVisibility = options.analysis?.observedFacts?.vehicleAreaVisibility.front ?? 0;
+  const sensitiveTeslaExterior =
+    options.analysis?.brandFamily === "tesla" &&
+    options.analysis?.photoType === "exterior" &&
+    (frontVisibility >= 0.48 ||
+      hasRiskFlag(options.analysis, /tesla|trim|generation_sensitive|preserve_exact_shade|color_sensitive/i));
   const escalationReasons: string[] = [];
   const compositionSensitive =
     options.analysis?.cropState === "tight_crop" ||
@@ -254,7 +260,11 @@ export function getGenerationRoutingDecision(options: {
     Boolean(defaultHardModel) &&
     defaultHardModel !== options.baseModel;
 
-  const candidateCount = 1;
+  const candidateCount = sensitiveTeslaExterior
+    ? 3
+    : options.retryMode || boundedDifficulty >= 0.72 || compositionSensitive || options.requireStrictQa
+      ? 2
+      : 1;
 
   return {
     model: useHardModel ? defaultHardModel : options.baseModel,
@@ -267,7 +277,10 @@ export function getGenerationRoutingDecision(options: {
     sessionReferenceLimit: shotContractId === "fragile_vehicle" ? 2 : 3,
     trimReferenceLimit:
       shotContractId === "full_exterior" ? 3 : shotContractId === "tight_exterior" ? 2 : 1,
-    retryBudget: boundedDifficulty >= 0.68 || compositionSensitive || options.allowBackgroundSwap === false ? 2 : 1,
+    retryBudget:
+      sensitiveTeslaExterior || boundedDifficulty >= 0.68 || compositionSensitive || options.allowBackgroundSwap === false
+        ? 2
+        : 1,
   };
 }
 

@@ -1026,7 +1026,11 @@ function buildForcedModelYBaseRwdInstruction(analysis?: PhotoAnalysis | null) {
     rawTrimLabel: analysis?.rawIdentitySuggestions?.trimSuggestion,
   });
   if (trimId !== "model_y_base" || analysis?.photoType !== "exterior") return "";
-  return " Absolute identity lock for this edit: the output must remain the same exact 2026 Tesla Model Y Base RWD / Juniper as the upload and attached references. This is non-negotiable. Keep the Juniper Base front only: slim upper light treatment, lower main lamps in the fascia, clean debadged nose, Base RWD front geometry, Base wheel-cover language, and Model Y crossover proportions. Do not output a 2020-2024 pre-refresh Model Y, a 2023-2025 Long Range-style legacy front, a rounded old nose, legacy upper headlamp pods, a Premium-style continuous upper light bar, a Model 3 Highland-like front, or any AWD/Premium/Performance reinterpretation. If the requested background or lighting conflicts with preserving this exact Base RWD Juniper identity, weaken the background or lighting change and keep the car exact.";
+  const frontCropBias =
+    analysis.viewAngle === "front" || analysis.viewAngle === "front_three_quarter"
+      ? " Attached front-identity crops are local truth anchors for the hood leading edge, upper light slit, outer-eye signature, center nose volume, lower intake geometry, and badge absence or presence. Treat those front crops as higher priority than any generic Tesla prior."
+      : "";
+  return ` Absolute identity lock for this edit: the output must remain the same exact 2026 Tesla Model Y Base RWD / Juniper as the upload and attached references. This is non-negotiable. Keep the Juniper Base front only: slim upper light treatment, lower main lamps in the fascia, clean debadged nose, Base RWD front geometry, Base wheel-cover language, and Model Y crossover proportions. Do not output a 2020-2024 pre-refresh Model Y, a 2023-2025 Long Range-style legacy front, a rounded old nose, legacy upper headlamp pods, a Premium-style continuous upper light bar, a Model 3 Highland-like front, or any AWD/Premium/Performance reinterpretation.${frontCropBias} If the requested background or lighting conflicts with preserving this exact Base RWD Juniper identity, weaken the background or lighting change and keep the car exact.`;
 }
 
 export function buildEnhancePrompt(options: {
