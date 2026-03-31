@@ -4,7 +4,7 @@ import { getTeslaTrimQaGuidance } from "@/lib/tesla-model-reference-library";
 import { formatTeslaPaintLabel } from "@/lib/tesla-paint-codes";
 import {
   formatVehicleTrimDisplayLabel,
-  getLockedTrimId,
+  getPreferredTeslaTrimId,
   getSafeCarLabel,
   getQualityLabel,
   mergePhotoWithCanonicalAnalysis,
@@ -280,7 +280,12 @@ function buildTeslaPaintQaPrompt(analysis?: PhotoAnalysis | null) {
 }
 
 function buildTeslaTrimQaPrompt(analysis?: PhotoAnalysis | null) {
-  const trimId = getLockedTrimId(analysis?.resolvedIdentity);
+  const trimId = getPreferredTeslaTrimId({
+    model: analysis?.model,
+    resolvedIdentity: analysis?.resolvedIdentity,
+    identityHypotheses: analysis?.identityHypotheses,
+    rawTrimLabel: analysis?.rawIdentitySuggestions?.trimSuggestion,
+  });
   const trimLabel = formatVehicleTrimDisplayLabel(trimId);
   if (!trimLabel) return "";
   const trimGuidance = getTeslaTrimQaGuidance(trimId);
@@ -439,8 +444,16 @@ export function buildRetryInstructions(options: {
     );
   }
   if (qa?.artifactFlags.some((flag) => /tesla_trim_drift|plaid_trim_drift|performance_trim_drift|cyberbeast_trim_drift/i.test(flag))) {
+    const preferredTrimLabel = formatVehicleTrimDisplayLabel(
+      getPreferredTeslaTrimId({
+        model: analysis?.model,
+        resolvedIdentity: analysis?.resolvedIdentity,
+        identityHypotheses: analysis?.identityHypotheses,
+        rawTrimLabel: analysis?.rawIdentitySuggestions?.trimSuggestion,
+      })
+    );
     instructions.push(
-      `Keep the Tesla trim identity exact${formatVehicleTrimDisplayLabel(getLockedTrimId(analysis?.resolvedIdentity)) ? `: ${formatVehicleTrimDisplayLabel(getLockedTrimId(analysis?.resolvedIdentity))}` : ""}. Do not invent trim-specific hardware that was not visible, and do not remove trim-specific cues that were visible in the upload.`
+      `Keep the Tesla trim identity exact${preferredTrimLabel ? `: ${preferredTrimLabel}` : ""}. Do not invent trim-specific hardware that was not visible, and do not remove trim-specific cues that were visible in the upload.`
     );
   }
 

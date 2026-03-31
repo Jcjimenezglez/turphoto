@@ -1477,6 +1477,59 @@ export function getSuggestedTrimId(options: {
   return bestSuggestedTrimCandidate?.trim ?? null;
 }
 
+export function getPreferredTeslaTrimId(options: {
+  resolvedIdentity?: ResolvedIdentity | null;
+  identityHypotheses?: IdentityCandidate[] | null;
+  model?: VehicleModel | string | null;
+  rawTrimLabel?: string | null;
+}) {
+  const suggestedTrimId = getSuggestedTrimId(options);
+  if (suggestedTrimId) return suggestedTrimId;
+  if (shouldForceModelYBaseRwdConfirmationTrim(options)) return "model_y_base";
+  const rawTrimLabel = normalizeText(options.rawTrimLabel);
+  if (!rawTrimLabel) return null;
+  if (shouldSuppressLegacyTeslaTrimLabel({ trimLabel: rawTrimLabel, model: options.model, resolvedIdentity: options.resolvedIdentity })) {
+    return null;
+  }
+  return normalizeTeslaTrimId(rawTrimLabel) ?? rawTrimLabel;
+}
+
+export function getPreferredTeslaTrimConfidence(options: {
+  resolvedIdentity?: ResolvedIdentity | null;
+  identityHypotheses?: IdentityCandidate[] | null;
+  model?: VehicleModel | string | null;
+  rawTrimLabel?: string | null;
+}) {
+  const preferredTrimId = getPreferredTeslaTrimId(options);
+  if (!preferredTrimId) return 0;
+
+  const lockedTrimId = getLockedTrimId(options.resolvedIdentity);
+  if (lockedTrimId === preferredTrimId) {
+    return getLockedTrimConfidence(options.resolvedIdentity);
+  }
+
+  if (options.resolvedIdentity?.suggestedTrim === preferredTrimId) {
+    return Math.max(
+      options.resolvedIdentity.suggestedTrimConfidence ?? 0,
+      options.resolvedIdentity.trimConfidence ?? 0
+    );
+  }
+
+  const model =
+    typeof options.model === "string" ? normalizeTeslaModel(options.model) : (options.model ?? "unknown");
+  const hypothesisConfidence =
+    [...(options.identityHypotheses ?? [])]
+      .filter(
+        (candidate) =>
+          normalizeTeslaModel(candidate.modelFamily ?? null) === model && candidate.trim === preferredTrimId
+      )
+      .sort((a, b) => b.trimMatchScore - a.trimMatchScore || b.score - a.score)[0]?.trimMatchScore ?? 0;
+
+  if (hypothesisConfidence > 0) return hypothesisConfidence;
+  if (preferredTrimId === "model_y_base" && shouldForceModelYBaseRwdConfirmationTrim(options)) return 0.76;
+  return 0;
+}
+
 function shouldUseResolvedTeslaTrimLabel(resolvedIdentity: ResolvedIdentity | null | undefined) {
   const lockedTrim = getLockedTrimId(resolvedIdentity);
   if (!lockedTrim) return false;
@@ -1564,12 +1617,9 @@ export function getSuggestedTeslaTrimLabelForConfirmation(options: {
   identityHypotheses?: IdentityCandidate[] | null;
   rawTrimLabel?: string | null;
 }) {
-  const supportedTrimLabel = getSuggestedTeslaTrimLabel(options);
+  const supportedTrimLabel = formatVehicleTrimDisplayLabel(getPreferredTeslaTrimId(options));
   if (supportedTrimLabel) return supportedTrimLabel;
   const rawTrimLabel = normalizeText(options.rawTrimLabel);
-  if (shouldForceModelYBaseRwdConfirmationTrim(options)) {
-    return formatVehicleTrimDisplayLabel("model_y_base");
-  }
   if (!rawTrimLabel) return null;
   if (shouldSuppressLegacyTeslaTrimLabel({ trimLabel: rawTrimLabel, model: options.model, resolvedIdentity: options.resolvedIdentity })) {
     return null;
@@ -1909,9 +1959,15 @@ export function buildGenerationContract(analysis?: PhotoAnalysis | null): Genera
     mustPreserveFeatures.unshift(`Preserve the detected generation exactly: ${resolved.generationCode}.`);
     mustPreserveParts.add("generation");
   }
-  if (shouldUseResolvedTeslaTrimLabel(resolved)) {
+  const preferredTrimId = getPreferredTeslaTrimId({
+    model: analysis.model,
+    resolvedIdentity: resolved,
+    identityHypotheses: analysis.identityHypotheses,
+    rawTrimLabel: analysis.rawIdentitySuggestions?.trimSuggestion,
+  });
+  if (formatVehicleTrimDisplayLabel(preferredTrimId)) {
     mustPreserveFeatures.unshift(
-      `Preserve the detected Tesla trim exactly: ${formatVehicleTrimDisplayLabel(getLockedTrimId(resolved))}.`
+      `Preserve the detected Tesla trim exactly: ${formatVehicleTrimDisplayLabel(preferredTrimId)}.`
     );
     mustPreserveParts.add("generation");
   }

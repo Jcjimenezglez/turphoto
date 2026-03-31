@@ -16,6 +16,8 @@ import {
   formatVehicleTrimDisplayLabel,
   getLockedTrimConfidence,
   getLockedTrimId,
+  getPreferredTeslaTrimConfidence,
+  getPreferredTeslaTrimId,
   getSafeCarLabel,
   type PhotoAnalysis,
   type SceneAnchor,
@@ -340,7 +342,12 @@ function buildVehicleFingerprintInstruction(analysis?: PhotoAnalysis | null) {
 
   const lines: string[] = [];
   const carLabel = getSafeCarLabel(analysis);
-  const lockedTrimId = getLockedTrimId(analysis.resolvedIdentity);
+  const lockedTrimId = getPreferredTeslaTrimId({
+    model: analysis.model,
+    resolvedIdentity: analysis.resolvedIdentity,
+    identityHypotheses: analysis.identityHypotheses,
+    rawTrimLabel: analysis.rawIdentitySuggestions?.trimSuggestion,
+  });
   if (carLabel) {
     lines.push(`Vehicle fingerprint: same exact ${carLabel}.`);
   } else if (analysis.resolvedIdentity?.generationCode) {
@@ -591,9 +598,20 @@ function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requir
         " For this dark Tesla gray, do not let lighting or scene reflections turn the body greener, browner, bronze, or warmer than the original upload.";
     }
   }
-  const lockedTrimId = getLockedTrimId(analysis?.resolvedIdentity);
+  const lockedTrimId = getPreferredTeslaTrimId({
+    model: analysis?.model,
+    resolvedIdentity: analysis?.resolvedIdentity,
+    identityHypotheses: analysis?.identityHypotheses,
+    rawTrimLabel: analysis?.rawIdentitySuggestions?.trimSuggestion,
+  });
   const resolvedTrimLabel = formatVehicleTrimDisplayLabel(lockedTrimId);
-  if (resolvedTrimLabel && (getLockedTrimConfidence(analysis?.resolvedIdentity) >= 0.74 || retryMode)) {
+  const resolvedTrimConfidence = getPreferredTeslaTrimConfidence({
+    model: analysis?.model,
+    resolvedIdentity: analysis?.resolvedIdentity,
+    identityHypotheses: analysis?.identityHypotheses,
+    rawTrimLabel: analysis?.rawIdentitySuggestions?.trimSuggestion,
+  });
+  if (resolvedTrimLabel && (resolvedTrimConfidence >= 0.74 || retryMode)) {
     instruction += ` Tesla trim-specific risk: ${resolvedTrimLabel} must stay exact. Use any official trim reference only as a guardrail for visible trim language, never as permission to replace the uploaded car with a cleaner stock version.`;
   }
 
@@ -647,9 +665,20 @@ function buildExpertPartLockInstruction(analysis?: PhotoAnalysis | null) {
   if (resolved?.generationCode) {
     locks.push(`Preserve the detected vehicle generation exactly: ${resolved.generationCode}.`);
   }
-  const lockedTrimId = getLockedTrimId(resolved);
+  const lockedTrimId = getPreferredTeslaTrimId({
+    model: analysis?.model,
+    resolvedIdentity: resolved,
+    identityHypotheses: analysis?.identityHypotheses,
+    rawTrimLabel: analysis?.rawIdentitySuggestions?.trimSuggestion,
+  });
   const resolvedTrimLabel = formatVehicleTrimDisplayLabel(lockedTrimId);
-  if (resolvedTrimLabel && getLockedTrimConfidence(resolved) >= 0.74) {
+  const resolvedTrimConfidence = getPreferredTeslaTrimConfidence({
+    model: analysis?.model,
+    resolvedIdentity: resolved,
+    identityHypotheses: analysis?.identityHypotheses,
+    rawTrimLabel: analysis?.rawIdentitySuggestions?.trimSuggestion,
+  });
+  if (resolvedTrimLabel && resolvedTrimConfidence >= 0.74) {
     locks.push(`Tesla trim lock: keep the detected ${resolvedTrimLabel} identity exactly as uploaded.`);
     const trimPromptLock = getTeslaTrimPromptLock(lockedTrimId);
     if (trimPromptLock) locks.push(trimPromptLock);

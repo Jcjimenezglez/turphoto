@@ -8,6 +8,8 @@ import {
   isLowInputQualityForGeneration,
   getLockedTrimConfidence,
   getLockedTrimId,
+  getPreferredTeslaTrimConfidence,
+  getPreferredTeslaTrimId,
   getLearningFeedbackSummary,
   mergePhotoWithCanonicalAnalysis,
   normalizePhotoAnalysis,
@@ -401,12 +403,22 @@ function shouldUseTeslaTrimReference(options: {
 }) {
   const resolved = options.analysis?.resolvedIdentity;
   if (!options.analysis || options.analysis.brandFamily !== "tesla") return false;
-  const lockedTrimId = getLockedTrimId(resolved);
-  if (!lockedTrimId) return false;
-  const lockedTrimConfidence = getLockedTrimConfidence(resolved);
+  const preferredTrimId = getPreferredTeslaTrimId({
+    model: options.analysis.model,
+    resolvedIdentity: resolved,
+    identityHypotheses: options.analysis.identityHypotheses,
+    rawTrimLabel: options.analysis.rawIdentitySuggestions?.trimSuggestion,
+  });
+  if (!preferredTrimId) return false;
+  const preferredTrimConfidence = getPreferredTeslaTrimConfidence({
+    model: options.analysis.model,
+    resolvedIdentity: resolved,
+    identityHypotheses: options.analysis.identityHypotheses,
+    rawTrimLabel: options.analysis.rawIdentitySuggestions?.trimSuggestion,
+  });
   const isJuniperModelYExterior =
-    isModelYJuniperLockedTrim(lockedTrimId) && options.analysis.photoType === "exterior";
-  if (lockedTrimConfidence < (isJuniperModelYExterior ? 0.74 : 0.84)) return false;
+    isModelYJuniperLockedTrim(preferredTrimId) && options.analysis.photoType === "exterior";
+  if (preferredTrimConfidence < (isJuniperModelYExterior ? 0.74 : 0.84)) return false;
   if (isJuniperModelYExterior) return true;
   if (options.fragileVehicleMode) return true;
   if (options.retryMode) return true;
@@ -576,7 +588,12 @@ function buildTeslaOfficialTrimReferenceGuardrailInstruction(options: {
 }) {
   if (options.trimReferenceCount <= 0 || !options.analysis) return "";
   if (options.analysis.brandFamily !== "tesla") return "";
-  const trim = getLockedTrimId(options.analysis.resolvedIdentity);
+  const trim = getPreferredTeslaTrimId({
+    model: options.analysis.model,
+    resolvedIdentity: options.analysis.resolvedIdentity,
+    identityHypotheses: options.analysis.identityHypotheses,
+    rawTrimLabel: options.analysis.rawIdentitySuggestions?.trimSuggestion,
+  });
   if (!trim) return "";
   const boost =
     options.lowInputQuality
@@ -627,7 +644,12 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     mergedAnalysis,
     routing.sessionReferenceLimit
   );
-  const lockedTeslaTrimId = getLockedTrimId(mergedAnalysis?.resolvedIdentity);
+  const lockedTeslaTrimId = getPreferredTeslaTrimId({
+    model: mergedAnalysis?.model,
+    resolvedIdentity: mergedAnalysis?.resolvedIdentity,
+    identityHypotheses: mergedAnalysis?.identityHypotheses,
+    rawTrimLabel: mergedAnalysis?.rawIdentitySuggestions?.trimSuggestion,
+  });
   const sideProfileModelY =
     isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorSideProfileShot(mergedAnalysis);
   const frontVisibleModelY =
@@ -973,7 +995,12 @@ export async function generateAndRankEnhanceCandidates(params: {
     enrichedAnalysis,
     routing.sessionReferenceLimit
   );
-  const lockedTeslaTrimId = getLockedTrimId(enrichedAnalysis?.resolvedIdentity);
+  const lockedTeslaTrimId = getPreferredTeslaTrimId({
+    model: enrichedAnalysis?.model,
+    resolvedIdentity: enrichedAnalysis?.resolvedIdentity,
+    identityHypotheses: enrichedAnalysis?.identityHypotheses,
+    rawTrimLabel: enrichedAnalysis?.rawIdentitySuggestions?.trimSuggestion,
+  });
   const sideProfileModelY =
     isModelYJuniperLockedTrim(lockedTeslaTrimId) && isExteriorSideProfileShot(enrichedAnalysis);
   const frontVisibleModelY =
