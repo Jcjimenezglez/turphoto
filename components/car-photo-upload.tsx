@@ -2309,6 +2309,9 @@ export function CarPhotoUpload({
     setProcessing(false);
     setProcessingIndices([]);
     setProcessingStartTime(null);
+    activeSetIdRef.current = null;
+    creatingSetPromiseRef.current = null;
+    setStoredActiveCreateSetId(null);
 
     return cleared;
   }, []);

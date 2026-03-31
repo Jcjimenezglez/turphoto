@@ -1,6 +1,5 @@
 import "server-only";
 
-import { fal } from "@fal-ai/client";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   getEnhanceJobStatus,
@@ -11,7 +10,6 @@ import {
   validateEnhancedPhoto,
   type SubmittedEnhanceRouting,
 } from "@/lib/enhance-pipeline";
-import { configureFalServer } from "@/lib/fal-server";
 import {
   getLearningFeedbackSummary,
   normalizePhotoAnalysis,
@@ -124,8 +122,6 @@ const ACTIVE_JOB_STATUSES = new Set<PhotoJobStatus>([
   "provider_pending",
   "result_pending",
 ]);
-const MAX_PROVIDER_RECOVERY_ATTEMPTS = 2;
-const STALE_PROVIDER_QUEUE_MS = 3 * 60 * 1000;
 
 function logPhotoJobEvent(event: string, details: Record<string, unknown>) {
   console.info("[photo-jobs]", { event, ...details });
@@ -171,10 +167,6 @@ function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : String(error);
 }
 
-function normalizeProviderRetryMessage(value: unknown) {
-  return getErrorMessage(value).trim().toLowerCase();
-}
-
 function isTransientJobSyncError(error: unknown) {
   const message = getErrorMessage(error).toLowerCase();
   return (
@@ -195,92 +187,6 @@ function canRecoverJobAfterTransientFailure(job: PhotoJobRow) {
     return false;
   }
   return isTransientJobSyncError(job.error ?? "");
-}
-
-function canRetryProviderAttempt(job: PhotoJobRow) {
-  return (job.attempt_count ?? 0) < MAX_PROVIDER_RECOVERY_ATTEMPTS;
-}
-
-function shouldRetryProviderTerminalFailure(
-  job: PhotoJobRow,
-  providerStatus: string,
-  error: string | null | undefined
-) {
-  if (!canRetryProviderAttempt(job)) return false;
-  const normalized = normalizeProviderRetryMessage(error ?? "");
-  if (providerStatus === "CANCELLED") {
-    return normalized.includes("request was cancelled") && normalized !== "stopped by user.";
-  }
-  if (providerStatus !== "FAILED") return false;
-  return normalized === "" || normalized === "<none>" || normalized.includes("request was cancelled");
-}
-
-function shouldRetryStaleQueuedProviderJob(job: PhotoJobRow, providerStatus: string) {
-  if (providerStatus !== "IN_QUEUE" || !canRetryProviderAttempt(job)) return false;
-  const startedAt = Date.parse(job.started_at ?? job.created_at ?? "");
-  if (!Number.isFinite(startedAt)) return false;
-  return Date.now() - startedAt >= STALE_PROVIDER_QUEUE_MS;
-}
-
-async function requeueJobForProviderRecovery(
-  job: PhotoJobRow,
-  reason: string,
-  details: Record<string, unknown>
-) {
-  const now = new Date().toISOString();
-  const runtimePolicy = getJobRuntimePolicy(job.policy);
-  const model = runtimePolicy.adaptiveRouting?.model as AdaptiveEnhanceModelId | undefined;
-
-  if (job.request_id && model) {
-    try {
-      configureFalServer();
-      await fal.queue.cancel(model, { requestId: job.request_id });
-      logPhotoJobEvent("provider_recovery_cancel_succeeded", {
-        jobId: job.id,
-        photoSetId: job.photo_set_id,
-        userId: job.user_id,
-        photoIndex: job.photo_index,
-        requestId: job.request_id,
-        model,
-        reason,
-      });
-    } catch (error) {
-      logPhotoJobEvent("provider_recovery_cancel_failed", {
-        jobId: job.id,
-        photoSetId: job.photo_set_id,
-        userId: job.user_id,
-        photoIndex: job.photo_index,
-        requestId: job.request_id,
-        model,
-        reason,
-        error: getErrorMessage(error),
-      });
-    }
-  }
-
-  await updatePhotoJob(job.id, {
-    status: "queued",
-    request_id: null,
-    provider_status: null,
-    error: null,
-    started_at: null,
-    completed_at: null,
-    updated_at: now,
-    policy: mergeJobPolicy(job.policy, {
-      providerRecoveryReason: reason,
-      providerRecoveryAt: now,
-    }),
-  });
-
-  logPhotoJobEvent("provider_recovery_requeued", {
-    jobId: job.id,
-    photoSetId: job.photo_set_id,
-    userId: job.user_id,
-    photoIndex: job.photo_index,
-    reason,
-    attemptCount: job.attempt_count,
-    ...details,
-  });
 }
 
 function mergeJobPolicy(existing: unknown, patch: Partial<Record<string, unknown>>) {
@@ -747,15 +653,6 @@ async function advanceJob(job: PhotoJobRow) {
       model: runtimePolicy.adaptiveRouting?.model as AdaptiveEnhanceModelId | undefined,
     });
 
-    if (shouldRetryStaleQueuedProviderJob(job, status.status)) {
-      await requeueJobForProviderRecovery(job, "stale_in_queue", {
-        requestId: job.request_id,
-        providerStatus: status.status,
-        startedAt: job.started_at ?? job.created_at,
-      });
-      return;
-    }
-
     if (status.status === "COMPLETED") {
       const enhancedUrl = status.url;
       if (!enhancedUrl) {
@@ -883,14 +780,6 @@ async function advanceJob(job: PhotoJobRow) {
     }
 
     if (status.status === "FAILED" || status.status === "CANCELLED") {
-      if (shouldRetryProviderTerminalFailure(job, status.status, status.error)) {
-        await requeueJobForProviderRecovery(job, "provider_terminal_inconsistency", {
-          requestId: job.request_id,
-          providerStatus: status.status,
-          error: status.error,
-        });
-        return;
-      }
       logPhotoJobEvent("advance_terminal_provider_status", {
         jobId: job.id,
         photoSetId: job.photo_set_id,
