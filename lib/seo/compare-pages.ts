@@ -1,5 +1,5 @@
 /**
- * Programmatic compare pages: Shoturo vs third-party tools (car listing / image AI).
+ * Programmatic compare pages: Shoturo vs third-party tools for product and listing photos.
  * Claims stay high-level and category-based; verify pricing/features before major marketing pushes.
  */
 
@@ -59,9 +59,9 @@ export type ComparePageDef = {
 
 const ROW_LABELS: Record<CompareRowId, string> = {
   primaryFocus: "Primary focus",
-  vehicleListings: "Built for vehicle listing photos",
-  preserveVehicle: "Preserves real vehicle (paint, trim, mods)",
-  carBackgrounds: "Automotive backgrounds & lighting presets",
+  vehicleListings: "Built for listing photos",
+  preserveVehicle: "Preserves the real subject",
+  carBackgrounds: "Backgrounds & lighting presets",
   batchWorkflow: "Batch-friendly for multiple angles",
   easeOfUse: "Ease of use for listing workflows",
   pricingModel: "Typical pricing model",
@@ -73,10 +73,10 @@ const ROW_LABELS: Record<CompareRowId, string> = {
 };
 
 const SHOTURO_COLUMN: Record<CompareRowId, string> = {
-  primaryFocus: "Car listing photos—AI backgrounds & lighting",
-  vehicleListings: "Yes—Turo, private sale, dealership inventory",
-  preserveVehicle: "Yes—designed to keep the same car, panels, and condition",
-  carBackgrounds: "Curated scenes and lighting tuned for vehicles",
+  primaryFocus: "Product and listing photos - AI backgrounds & lighting",
+  vehicleListings: "Yes - marketplaces, ecommerce, and car listings",
+  preserveVehicle: "Yes - designed to keep the same uploaded subject",
+  carBackgrounds: "Curated scenes and lighting for cleaner listing presentation",
   batchWorkflow: "Yes—multiple photos per session",
   easeOfUse: "Preset-based; minimal prompt engineering",
   pricingModel: "Pay-per-photo packages (no subscription)",
@@ -216,7 +216,7 @@ const PRESETS: Record<CompetitorKind, Record<CompareRowId, string>> = {
   },
   automotiveListing: {
     primaryFocus: "AI or virtual imagery for automotive commerce (dealers, listings, apps)",
-    vehicleListings: "Yes—positioned for vehicle sales channels (workflow varies)",
+    vehicleListings: "Yes - positioned for vehicle sales channels (workflow varies)",
     preserveVehicle: "Varies—some lean on synthetic or template-heavy outputs",
     carBackgrounds: "Often studio, lot, or branded templates",
     batchWorkflow: "Varies—some are one-at-a-time mobile flows",
@@ -230,9 +230,9 @@ const PRESETS: Record<CompetitorKind, Record<CompareRowId, string>> = {
   },
   productCatalog: {
     primaryFocus: "Product cutouts, background removal, and quick listing-style compositions",
-    vehicleListings: "Cross-category resale photos—not car-specialized QA",
-    preserveVehicle: "Depends on masking quality; cars have complex reflections",
-    carBackgrounds: "Generic templates and solids—not curated automotive scene libraries",
+    vehicleListings: "Cross-category resale photos and simple listing workflows",
+    preserveVehicle: "Depends on masking quality and subject complexity",
+    carBackgrounds: "Generic templates and solids rather than Shoturo's listing-first workflow",
     batchWorkflow: "Some plans support batches; check current features",
     easeOfUse: "Fast for simple cutouts; cars may need extra review",
     pricingModel: "Often freemium or subscription",
@@ -283,27 +283,27 @@ const KIND_TLDR: Record<CompetitorKind, string> = {
 
 const KIND_BODY_SECOND: Record<CompetitorKind, string> = {
   imageGen:
-    "Creative generators are incredible for ideation, but listing photos need repeatability: the same real car, believable reflections, and backgrounds that read as a coherent shoot—not a new concept car each time.",
+    "Creative generators are incredible for ideation, but listing photos need repeatability: the same real subject, believable lighting, and backgrounds that read as a coherent photo set.",
   generalLLM:
-    "A general assistant can help you brainstorm prompts, but it usually will not give you a guided, vehicle-safe editing flow with listing-oriented QA across a full set of angles.",
+    "A general assistant can help you brainstorm prompts, but it usually will not give you a guided editing flow built around publish-ready listing images.",
   videoPlatform:
     "If your goal is scroll-stopping clips, a video tool may fit. If your goal is a clean still set for Turo or a classifieds gallery, you still want a photo workflow built around the car.",
   devtools:
     "Platforms like this are powerful if you are shipping software. For hosts and sellers who want results in minutes, a turnkey car editor avoids building prompts, guardrails, and review steps from scratch.",
   designSuite:
-    "Design suites shine for flyers, thumbnails, and social posts. Vehicle listings are closer to catalog photography: consistent truthfulness matters more than template variety.",
+    "Design suites shine for flyers, thumbnails, and social posts. Listing photos are closer to catalog photography, where clarity and consistency matter more than template variety.",
   headshot:
     "Portrait products optimize for faces and studio lighting patterns. Cars need different segmentation, reflection behavior, and background realism to look trustworthy in a listing.",
   mobileEnhance:
-    "One-tap apps are great for fast sharing. A full listing often needs multiple consistent exterior and interior angles with the same scene language—harder to standardize from casual filters alone.",
+    "One-tap apps are great for fast sharing. A strong listing workflow usually needs more consistency than casual filters alone can give.",
   openCommunity:
     "The open ecosystem is flexible, but you are responsible for model choice, prompting, and quality control. Shoturo trades some flexibility for a focused car listing path with less trial and error.",
   aggregator:
     "Hubs are useful when you want to sample models. Shoturo is narrower on purpose: one workflow tuned for automotive stills instead of a broad playground of styles.",
   automotiveListing:
-    "These tools overlap Shoturo’s audience directly. The meaningful differences are how much they rely on synthetic or template imagery versus your real upload, and how quickly you can produce a coherent multi-angle set that still looks trustworthy to renters and buyers.",
+    "These tools overlap Shoturo's strongest original audience directly. The meaningful differences are how much they rely on synthetic or template imagery versus your real upload, and how quickly they produce trustworthy listing photos.",
   productCatalog:
-    "Cutout apps are great for a clean subject on a simple background. Cars are harder than typical products because of glass, paint, and reflections—listing photos also benefit from consistent scene language across angles, not just isolated cutouts.",
+    "Cutout apps are great for a clean subject on a simple background. Shoturo is narrower on purpose: it combines cleanup, background changes, and lighting for publish-ready listing photos rather than isolated cutouts alone.",
 };
 
 function buildTable(

@@ -8,7 +8,7 @@ import { LandingCta } from "@/components/landing-cta";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 
 export const metadata: Metadata = {
-  title: "Shoturo Reviews — What Car Owners Are Saying",
+  title: "Shoturo Reviews - Customer Proof",
 };
 
 export default function TestimonialsPage() {
@@ -22,12 +22,17 @@ export default function TestimonialsPage() {
                 <Star key={i} className="h-5 w-5 fill-amber-400 text-amber-400" aria-hidden />
               ))}
               <span className="ml-2 text-sm font-medium text-muted-foreground">
-                {TESTIMONIAL_RATING} — Trusted by Turo hosts and car owners
+                {TESTIMONIAL_RATING} - Trusted by Turo hosts and sellers
               </span>
             </div>
             <h1 className="text-3xl font-bold text-foreground md:text-4xl">
-              What car owners are saying
+              Real customer proof from Shoturo&apos;s strongest use case
             </h1>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
+              These testimonials come from the car-listing and Turo workflow that gave
+              Shoturo its earliest traction. The broader pivot keeps this proof instead
+              of replacing it with generic claims.
+            </p>
             <div className="mt-6">
               <MarketingCtaLink size="lg" />
             </div>

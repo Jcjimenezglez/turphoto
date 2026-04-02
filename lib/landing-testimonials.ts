@@ -1,5 +1,6 @@
 /**
- * Testimonials from real Turo hosts.
+ * Real customer testimonials.
+ * Current proof is strongest in the Turo / car-listing vertical.
  */
 export const TESTIMONIAL_RATING = 4.7;
 

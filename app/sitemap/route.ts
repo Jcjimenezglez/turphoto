@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCompareSitePaths } from "@/lib/seo/compare-pages";
-import { getUsaSitePaths } from "@/lib/seo/usa-pseo";
+import { getAllMarketingSeoPaths } from "@/lib/seo/marketing-pages";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
@@ -11,6 +11,9 @@ const STATIC_PAGES: { path: string; priority: string; changefreq: string }[] = [
   { path: "product", priority: "0.9", changefreq: "weekly" },
   { path: "testimonials", priority: "0.9", changefreq: "weekly" },
   { path: "faq", priority: "0.85", changefreq: "weekly" },
+  { path: "tools", priority: "0.85", changefreq: "weekly" },
+  { path: "platforms", priority: "0.85", changefreq: "weekly" },
+  { path: "use-cases", priority: "0.85", changefreq: "weekly" },
   { path: "privacy", priority: "0.3", changefreq: "monthly" },
   { path: "terms", priority: "0.3", changefreq: "monthly" },
   { path: "sign-in", priority: "0.5", changefreq: "monthly" },
@@ -44,20 +47,17 @@ export async function GET() {
     changefreq: "weekly" as const,
   }));
 
-  const pseoPaths = getUsaSitePaths();
-  const pseoPages = pseoPaths.map((path) => {
+  const marketingPaths = getAllMarketingSeoPaths();
+  const marketingPages = marketingPaths.map((path) => {
     const normalized = path.replace(/^\//, "");
     return {
       path: normalized,
       priority:
-        normalized === "usa"
-          ? "0.85"
-          : normalized.startsWith("usa/") &&
-              (normalized.split("/").length === 2 || normalized.split("/").length === 3)
-            ? "0.8"
-            : normalized.startsWith("usa/") && normalized.split("/").length === 4
-              ? "0.75"
-              : "0.7",
+        normalized === "blog" || normalized === "tools" || normalized === "platforms" || normalized === "use-cases"
+          ? "0.8"
+          : normalized.startsWith("tools/") || normalized.startsWith("platforms/") || normalized.startsWith("use-cases/")
+            ? "0.78"
+            : "0.7",
       changefreq: "weekly" as const,
     };
   });
@@ -65,7 +65,7 @@ export async function GET() {
   /** W3C Datetime — Google accepts full ISO 8601 for lastmod. */
   const lastmod = new Date().toISOString();
 
-  const allPages = dedupeByPath([...STATIC_PAGES, ...comparePages, ...pseoPages]).sort((a, b) =>
+  const allPages = dedupeByPath([...STATIC_PAGES, ...comparePages, ...marketingPages]).sort((a, b) =>
     (a.path || "a").localeCompare(b.path || "a")
   );
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

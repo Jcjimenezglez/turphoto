@@ -1,90 +1,68 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Quote, Star } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
-import { DeferredBeforeAfterSlider } from "@/components/deferred-before-after-slider";
+import { LandingCta } from "@/components/landing-cta";
+import { LandingFaqs } from "@/components/landing-faqs";
+import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { MarketingPricingPreview } from "@/components/marketing-pricing-preview";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
-import { Quote, Star } from "lucide-react";
-import { LandingFaqs } from "@/components/landing-faqs";
-import { LandingCta } from "@/components/landing-cta";
-import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { LANDING_CORE_STEPS } from "@/lib/seo/landing-content";
-import { USA_LOCATION_PAGE_COUNT } from "@/lib/seo/usa-pseo";
+import {
+  getToolPages,
+  getUseCasePages,
+} from "@/lib/seo/marketing-pages";
 
-/** Poner ruta (ej. /demo/hero.mp4) para usar video en vez de before/after */
 const HERO_VIDEO_SRC: string | null = null;
 
-const LOCATION_EXAMPLES = [
-  {
-    title: "Rickenbacker Causeway",
-    description: "Bridge to Key Biscayne with Miami skyline across the bay. Day lighting.",
-    beforeSrc: "/locations/rickenbacker-original.webp",
-    afterSrc: "/locations/rickenbacker-improved.webp",
-  },
-  {
-    title: "MacArthur Causeway",
-    description: "Bridge across Biscayne Bay. Miami skyline, turquoise water, boats. Day lighting.",
-    beforeSrc: "/locations/macarthur-causeway-original.webp",
-    afterSrc: "/locations/macarthur-causeway-improved.webp",
-  },
-  {
-    title: "Key Biscayne",
-    description: "Island park. Palm trees, turquoise ocean, tropical beachfront. Day lighting.",
-    beforeSrc: "/locations/key-biscayne-original.webp",
-    afterSrc: "/locations/key-biscayne-improved.webp",
-  },
-  {
-    title: "Old Cutler Road",
-    description: "Coral Gables. Scenic tree-lined road with iconic banyan canopy. Day lighting.",
-    beforeSrc: "/locations/old-cutler-original.webp",
-    afterSrc: "/locations/old-cutler-improved.webp",
-  },
-  {
-    title: "Miami Beach",
-    description: "Ocean, palms, iconic beachfront. Sunset lighting.",
-    beforeSrc: "/locations/miami-beach-original.webp",
-    afterSrc: "/locations/miami-beach-improved.webp",
-  },
-  {
-    title: "Wynwood",
-    description: "Arts district. Colorful street art murals, cobblestone streets. Day lighting.",
-    beforeSrc: "/locations/wynwood-original.webp",
-    afterSrc: "/locations/wynwood-improved.webp",
-  },
-  {
-    title: "Design District",
-    description: "Miami. Modern architecture, luxury retail. Cloudy lighting.",
-    beforeSrc: "/locations/design-district-original.webp",
-    afterSrc: "/locations/design-district-improved.webp",
-  },
+const USE_CASE_LABELS = [
+  { title: "Cars", description: "Turo, resale, and dealership-style listings" },
+  { title: "Clothing", description: "Catalog and storefront product images" },
+  { title: "Furniture", description: "Marketplace and ecommerce listings" },
+  { title: "Food", description: "Menus, delivery apps, and digital catalogs" },
+  { title: "Jewelry", description: "Small-item listings that need cleaner presentation" },
 ] as const;
 
 export const metadata: Metadata = {
-  title: "Shoturo — AI Car Photo Editor. Professional Car Photos in Minutes.",
+  title: "Shoturo - AI Photo Editor | Professional Listing Photos",
   description:
-    "Upload your car photo and get professional-quality results in under 2 minutes. AI background replacement and lighting enhancement for Turo hosts, car sellers, and dealerships.",
+    "Transform product and listing photos into cleaner, more professional images with AI background replacement and lighting enhancement.",
   other: {
     "msvalidate.01": "445B496F558FCA640C925E1798F9C504",
   },
 };
 
 export default function LandingPage() {
+  const toolPages = getToolPages();
+  const useCasePages = getUseCasePages();
+
   return (
     <div className="landing-grid relative min-h-screen overflow-hidden bg-background">
       <div className="hero-orb hidden md:block left-[-8rem] top-24 h-72 w-72 bg-cyan-200" />
       <div className="hero-orb hidden md:block right-[-6rem] top-32 h-80 w-80 bg-amber-200" />
 
-      {/* 1. HERO — Hook + See the difference (before/after) + CTA */}
       <section className="relative w-full pt-14 pb-16 md:pt-20 md:pb-20 lg:pt-24 lg:pb-24">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="text-center mb-8 lg:mb-10">
             <h1 className="text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              Fire your car photographer.
+              AI photo editor for product and listing photos.
             </h1>
-            <p className="mx-auto mt-6 max-w-lg text-base text-muted-foreground md:max-w-xl md:text-lg">
-              Upload any car photo. Get professional shots with perfect lighting and clean backgrounds - in under 2 minutes. No photographer. No equipment. No reshoots.
+            <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground md:text-lg">
+              Upload a real photo, change the background, improve the lighting, and
+              download a cleaner image that is ready for your storefront, marketplace,
+              or listing page.
             </p>
+            <div className="mx-auto mt-6 flex max-w-3xl flex-wrap items-center justify-center gap-2">
+              {USE_CASE_LABELS.map((item) => (
+                <span
+                  key={item.title}
+                  className="rounded-full border border-border bg-muted/40 px-3 py-1.5 text-xs text-muted-foreground md:text-sm"
+                >
+                  <strong className="text-foreground">{item.title}</strong> - {item.description}
+                </span>
+              ))}
+            </div>
             <div className="mt-8 flex justify-center">
               <MarketingCtaLink
                 className="min-h-[52px] inline-flex items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20"
@@ -93,7 +71,6 @@ export default function LandingPage() {
               />
             </div>
           </div>
-          {/* Video o imagen en hero */}
           <div className="max-w-4xl mx-auto">
             <div className="aspect-[4/3] overflow-hidden rounded-xl border border-border shadow-2xl lg:rounded-2xl bg-muted/30">
               {HERO_VIDEO_SRC ? (
@@ -104,12 +81,12 @@ export default function LandingPage() {
                   loop
                   playsInline
                   className="h-full w-full object-cover"
-                  aria-label="Demostración de Shoturo"
+                  aria-label="Shoturo demo"
                 />
               ) : (
                 <BeforeAfterSlider
-                  beforeSrc="/demo/after.webp"
-                  afterSrc="/demo/before.webp"
+                  beforeSrc="/demo/before.webp"
+                  afterSrc="/demo/after.webp"
                   beforeLabel="Photo uploaded"
                   afterLabel="Photo improved"
                   imageLoading="eager"
@@ -122,7 +99,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 2. TESTIMONIALS — What hosts are saying */}
       <section id="testimonials" className="relative w-full py-16 md:py-24 lg:py-28">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
@@ -130,11 +106,18 @@ export default function LandingPage() {
               {[1, 2, 3, 4, 5].map((i) => (
                 <Star key={i} className="h-5 w-5 fill-amber-400 text-amber-400" aria-hidden />
               ))}
-              <span className="ml-2 text-sm font-medium text-muted-foreground">{TESTIMONIAL_RATING} — Trusted by Turo hosts and car owners</span>
+              <span className="ml-2 text-sm font-medium text-muted-foreground">
+                {TESTIMONIAL_RATING} - Trusted by sellers and Turo hosts
+              </span>
             </div>
             <h2 className="text-2xl font-bold text-foreground md:text-4xl">
-              What car owners are saying
+              Real proof from Shoturo&apos;s strongest vertical
             </h2>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
+              Shoturo&apos;s live proof today is strongest in car listings and Turo. The
+              pivot keeps that credibility while broadening the site to product and
+              listing-photo workflows.
+            </p>
           </div>
           <div className="grid gap-6 md:grid-cols-2">
             {TESTIMONIALS.map((t, i) => (
@@ -163,7 +146,7 @@ export default function LandingPage() {
                         {t.name}
                       </Link>
                     </cite>
-                    <span className="text-muted-foreground"> — {t.role}</span>
+                    <span className="text-muted-foreground"> - {t.role}</span>
                   </div>
                 </footer>
               </blockquote>
@@ -172,25 +155,27 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 2b. PAIN — The problem (moved below the hero fold for mobile LCP) */}
       <section className="w-full border-y border-border bg-muted/30 py-12 md:py-16">
         <div className="container mx-auto max-w-3xl px-4 md:px-8 text-center">
           <h2 className="text-2xl font-bold text-foreground md:text-3xl">
-            Scheduling. Waiting. Rescheduling.
+            Create pro visuals that help listings sell.
           </h2>
           <p className="mt-4 text-muted-foreground leading-relaxed">
-            Every new car, every scratch repair, every season-you book a photographer again. Wait days or weeks. Reschedule when life happens. Plus $150-300 per session. Shoturo: upload now, done in minutes.
+            The bottleneck is usually not getting a photo. It is getting a photo that
+            looks clean, bright, and ready to publish. Shoturo helps you fix the part
+            that hurts conversion fastest: presentation.
           </p>
         </div>
       </section>
 
-      {/* 4. WHAT YOU GET — Tool screenshots */}
       <section id="product" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">What you get</p>
+            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+              How it works
+            </p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              No equipment. No experience. No reshoots.
+              Fast background and lighting edits without the clutter.
             </h2>
           </div>
           <div className="grid grid-cols-1 gap-8">
@@ -224,80 +209,147 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 4b. LOCATION EXAMPLES — Compare by location */}
-      <section id="locations" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+      <section id="tools" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Location examples</p>
+            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+              Tools
+            </p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              Professional backgrounds for your car
+              Start with the highest-intent workflows
             </h2>
           </div>
-          <div className="grid gap-8 grid-cols-1">
-            {LOCATION_EXAMPLES.map((location) => (
-              <article key={location.title} className="rounded-xl border border-border bg-card overflow-hidden">
-                <div className="p-6 pb-4 border-b border-border">
-                  <h3 className="font-semibold text-foreground">{location.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{location.description}</p>
-                </div>
-                <div className="aspect-[4/3] overflow-hidden">
-                  <DeferredBeforeAfterSlider
-                    beforeSrc={location.beforeSrc}
-                    afterSrc={location.afterSrc}
-                    beforeLabel="Original"
-                    afterLabel="Improved"
-                    sizes="(min-width: 1024px) 960px, 100vw"
-                  />
-                </div>
+          <div className="grid gap-6 md:grid-cols-3">
+            {toolPages.map((page) => (
+              <article key={page.slug} className="rounded-xl border border-border bg-card p-6">
+                <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Tool
+                </p>
+                <h3 className="mt-3 text-lg font-semibold text-foreground">{page.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  {page.metaDescription}
+                </p>
+                <Link
+                  href={page.path}
+                  className="mt-6 inline-flex text-sm font-medium text-foreground underline underline-offset-4"
+                >
+                  Explore page
+                </Link>
               </article>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section id="use-cases" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+        <div className="container mx-auto max-w-5xl px-4 md:px-8">
+          <div className="mx-auto max-w-2xl text-center mb-12">
+            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+              Use cases
+            </p>
+            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+              Built for selling workflows, not bloated editing suites
+            </h2>
+          </div>
+          <div className="grid gap-6 md:grid-cols-3">
+            {useCasePages.map((page) => (
+              <article key={page.slug} className="rounded-xl border border-border bg-card p-6">
+                <div className="aspect-[4/3] overflow-hidden rounded-lg border border-border bg-muted/20">
+                  <Image
+                    src={page.examples[0]?.afterImage ?? "/what-you-get/improved.webp"}
+                    alt={page.examples[0]?.alt ?? page.title}
+                    width={1200}
+                    height={900}
+                    className="h-full w-full object-cover"
+                    sizes="(min-width: 768px) 33vw, 100vw"
+                  />
+                </div>
+                <h3 className="mt-5 text-lg font-semibold text-foreground">{page.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  {page.metaDescription}
+                </p>
+                <Link
+                  href={page.path}
+                  className="mt-6 inline-flex text-sm font-medium text-foreground underline underline-offset-4"
+                >
+                  Explore use case
+                </Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="platforms" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+        <div className="container mx-auto max-w-5xl px-4 md:px-8">
+          <div className="mx-auto max-w-2xl text-center mb-12">
+            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+              Platforms
+            </p>
+            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+              Stronger images for the places where people actually sell
+            </h2>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Link href="/platforms/shopify" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/30">
+              <h3 className="font-semibold text-foreground">Shopify</h3>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Cleaner storefront images for product pages and catalogs.
+              </p>
+            </Link>
+            <Link href="/platforms/amazon" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/30">
+              <h3 className="font-semibold text-foreground">Amazon</h3>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Better listing presentation for search and category pages.
+              </p>
+            </Link>
+            <Link href="/platforms/ebay" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/30">
+              <h3 className="font-semibold text-foreground">eBay</h3>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Cleaner resale photos without a slower editing workflow.
+              </p>
+            </Link>
+            <Link href="/platforms/facebook-marketplace" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/30">
+              <h3 className="font-semibold text-foreground">Facebook Marketplace</h3>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Faster upgrades for local listings and selling photos.
+              </p>
+            </Link>
+          </div>
           <p className="mt-8 text-center text-sm text-muted-foreground">
-            {USA_LOCATION_PAGE_COUNT} live neighborhood and iconic spot pages across Miami-Dade County.
-          </p>
-          <p className="mt-3 text-center text-sm text-muted-foreground">
-            Explore the{" "}
-            <Link href="/usa/miami" className="text-foreground underline underline-offset-4">
-              Miami
-            </Link>
-            ,{" "}
-            <Link href="/usa/miami-beach" className="text-foreground underline underline-offset-4">
-              Miami Beach
-            </Link>
-            , and other{" "}
-            <Link href="/usa" className="text-foreground underline underline-offset-4">
-              USA location hubs
-            </Link>
-            , or review the{" "}
-            <Link href="/usa/turo-photo-checklist" className="text-foreground underline underline-offset-4">
-              USA Turo photo checklist
+            Cars and Turo stay as a strong vertical inside the broader product and
+            listing-photo brand.
+            <Link href="/platforms/turo" className="ml-1 text-foreground underline underline-offset-4">
+              Explore Turo
             </Link>
             .
           </p>
         </div>
       </section>
 
-      {/* 5. PRICING — Plan cards */}
       <section id="pricing" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Pricing</p>
+            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+              Pricing
+            </p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              Simple pricing. No surprises.
+              Simple pricing. No subscription pressure.
             </h2>
-            <p className="mt-4 text-muted-foreground">No subscription. No recurring charges.</p>
+            <p className="mt-4 text-muted-foreground">
+              Buy credits when you need them and use them across your listing-photo
+              workflow.
+            </p>
           </div>
           <MarketingPricingPreview />
           <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">
-            One extra booking per year pays for your package. Better photos drive more rentals and higher daily rates.
+            Better presentation can move listings faster, whether you sell products,
+            marketplace inventory, or vehicles.
           </p>
         </div>
       </section>
 
-      {/* 6. FAQs */}
       <LandingFaqs />
-
-      {/* 7. CTA */}
       <LandingCta />
     </div>
   );

@@ -5,7 +5,7 @@ export async function GET() {
   const base = getSiteUrl();
   const body = `# Shoturo
 
-> Shoturo is an AI car photo editor for Turo hosts, private sellers, and dealerships. Upload a phone or driveway photo, pick backgrounds and lighting, and export listing-ready vehicle images in minutes—without hiring a photographer.
+> Shoturo is an AI photo editor for product and listing photos. Upload a real photo, improve the background and lighting, and export a cleaner image for ecommerce, marketplaces, and car listings.
 
 ## Contact
 
@@ -17,26 +17,29 @@ export async function GET() {
 - [Product](${base}/product): How the AI editor works and what to expect from outputs.
 - [Packages / pricing](${base}/pricing): One-time photo packages (credits per edit); not a subscription.
 - [FAQs](${base}/faq): Canonical FAQ content for models and search (also available as JSON-LD FAQPage on that URL).
-- [Testimonials](${base}/testimonials): Host quotes with references to public Turo listings.
-- [Compare](${base}/compare): Hub listing side-by-side guides (Shoturo vs ChatGPT, Midjourney, Car Photo Booth, and other AI image tools) for **car listing photos**—each guide is a dedicated URL under \`/compare/shoturo-vs-*\`.
-- [USA guides](${base}/usa): Hub for US-focused location, lighting, and Turo checklist content.
+- [Testimonials](${base}/testimonials): Real customer proof, currently strongest in the Turo / car-listing workflow.
+- [Compare](${base}/compare): Side-by-side guides for **product and listing photo workflows** against general AI image tools.
+- [Tools](${base}/tools): Tool pages for background removal, background changing, and photo enhancement.
+- [Platforms](${base}/platforms): Platform-specific listing photo guides (Shopify, Amazon, eBay, Facebook Marketplace, Turo).
+- [Use cases](${base}/use-cases): Use-case pages for ecommerce product photos, marketplace listings, and selling cars online.
+- [Blog](${base}/blog): Placeholder route for future editorial content.
 - [Privacy policy](${base}/privacy)
 - [Terms of service](${base}/terms)
 
 ## Services
 
-- AI background replacement and lighting enhancement optimized for **vehicle listing photos**.
-- Outputs intended for Turo and similar marketplaces (export-oriented workflow in the product).
+- AI background replacement and lighting enhancement optimized for **product and listing photos**.
+- Strongest validated use case today: **car listings and Turo-host workflows** inside the broader listing-photo positioning.
 
 ## What Shoturo is not
 
-- Not a generic AI image editor for arbitrary subjects—it is tuned for **cars and listing use cases**.
+- Not a Photoshop-style general creative suite for arbitrary design work.
 - Not Turo or any rental marketplace; Shoturo is a **photo editing** product.
 - Not a source of legal, tax, or insurance advice.
 
 ## Crawling and discovery
 
-- Sitemap: [${base}/sitemap.xml](${base}/sitemap.xml) — includes marketing pages, all \`/compare/*\` guides, and USA programmatic SEO URLs.
+- Sitemap: [${base}/sitemap.xml](${base}/sitemap.xml) — includes marketing pages, compare guides, and the current \`tools\`, \`platforms\`, \`use-cases\`, and \`blog\` routes.
 - \`robots.txt\`: [${base}/robots.txt](${base}/robots.txt) — disallows \`/api/\`, authenticated app routes, \`/checkout/\`, \`/share/\`, etc.
 
 ## Optional

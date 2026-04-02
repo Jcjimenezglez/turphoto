@@ -87,11 +87,11 @@ export function PricingCards() {
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-emerald-500 shrink-0" />
-                  33 location backgrounds
+                  Background replacement
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-emerald-500 shrink-0" />
-                  4 climates
+                  Lighting enhancement
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-emerald-500 shrink-0" />
@@ -99,7 +99,7 @@ export function PricingCards() {
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-emerald-500 shrink-0" />
-                  Vehicle preservation
+                  Real-photo workflow
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-emerald-500 shrink-0" />
@@ -111,7 +111,7 @@ export function PricingCards() {
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-emerald-500 shrink-0" />
-                  Turo-ready export
+                  Listing-ready export
                 </li>
               </ul>
             </CardHeader>

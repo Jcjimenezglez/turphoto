@@ -16,14 +16,16 @@ const SCHEMA_ORG = {
       name: "Shoturo",
       url: SITE_URL,
       logo: `${SITE_URL}/icon.png`,
-      description: "Professional car photos for Turo without a photographer. Upload driveway photos and get AI-enhanced shots with premium backgrounds.",
+      description:
+        "AI photo editor for product and listing photos. Upload a real image, improve the background and lighting, and create a cleaner listing-ready result.",
     },
     {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
       name: "Shoturo",
       url: SITE_URL,
-      description: "Upload driveway photos and get professional shots with premium backgrounds, ready for Turo",
+      description:
+        "Upload a real photo and turn it into a cleaner product or listing image with AI background replacement and lighting enhancement.",
       publisher: { "@id": `${SITE_URL}/#organization` },
     },
   ],
@@ -37,11 +39,13 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Shoturo - Professional car photos for Turo without a photographer",
-  description: "Upload driveway photos and get professional shots with premium backgrounds, ready for Turo",
+  title: "Shoturo - AI Photo Editor for Listing Photos",
+  description:
+    "Upload a real photo and turn it into a cleaner product or listing image with AI background replacement and lighting enhancement.",
   openGraph: {
-    title: "Shoturo - Professional car photos for Turo without a photographer",
-    description: "Upload driveway photos and get professional shots with premium backgrounds, ready for Turo",
+    title: "Shoturo - AI Photo Editor for Listing Photos",
+    description:
+      "Upload a real photo and turn it into a cleaner product or listing image with AI background replacement and lighting enhancement.",
     url: SITE_URL,
     siteName: "Shoturo",
     type: "website",
@@ -50,14 +54,15 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Before and after: car photo improved with AI — driveway to professional background",
+        alt: "Before and after listing photo improved with AI",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Shoturo - Professional car photos for Turo without a photographer",
-    description: "Upload driveway photos and get professional shots with premium backgrounds, ready for Turo",
+    title: "Shoturo - AI Photo Editor for Listing Photos",
+    description:
+      "Upload a real photo and turn it into a cleaner product or listing image with AI background replacement and lighting enhancement.",
     images: ["/og-image.png"],
   },
   icons: {

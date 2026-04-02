@@ -9,36 +9,36 @@ export type LandingStep = {
 export const LANDING_CORE_STEPS: LandingStep[] = [
   {
     title: "Upload",
-    description: "Add 1–15 photos from your driveway or garage.",
+    description: "Add a real product or listing photo from your phone or camera.",
     image: "/what-you-get/upload.webp",
     imageMobile: "/what-you-get/upload-mobile.webp",
-    alt: "Upload your car photos",
+    alt: "Upload a product or listing photo",
   },
   {
-    title: "Pick Location",
-    description: "Choose a background or keep the same—ocean, urban, marina, and more.",
+    title: "Change background",
+    description: "Replace the scene or keep the same background if the original photo already works.",
     image: "/what-you-get/pick-location.webp",
     imageMobile: "/what-you-get/pick-location-mobile.webp",
-    alt: "Pick location for your car",
+    alt: "Choose a better background for a listing photo",
   },
   {
-    title: "Pick Lighting",
-    description: "Day, sunrise, sunset, cloudy, or indoor—or keep your original light.",
+    title: "Improve lighting",
+    description: "Adjust the lighting so the subject looks cleaner, brighter, and more professional.",
     image: "/what-you-get/pick-lighting.webp",
     imageMobile: "/what-you-get/pick-lighting-mobile.webp",
-    alt: "Pick lighting for your car photos",
+    alt: "Improve lighting for a product or listing photo",
   },
   {
-    title: "Improved",
-    description: "Pro background and lighting. Listing-ready—download or share when you’re done.",
+    title: "Download",
+    description: "Export a polished image that is ready for your storefront, marketplace, or listing page.",
     image: "/what-you-get/improved.webp",
     imageMobile: "/what-you-get/improved-mobile.webp",
-    alt: "Improved car listing photo",
+    alt: "Improved product or listing photo",
   },
 ];
 
 export const LANDING_PAIN_COPY = {
-  title: "Scheduling. Waiting. Rescheduling.",
+  title: "A better photo is often the fastest conversion win.",
   body:
-    "Every new car, every scratch repair, every season-you book a photographer again. Wait days or weeks. Reschedule when life happens. Plus $150-300 per session. Shoturo: upload now, done in minutes.",
+    "Most sellers already have a usable photo. The problem is the background, the lighting, or the overall presentation. Shoturo turns that ordinary upload into a cleaner, more professional listing image in minutes.",
 };

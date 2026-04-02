@@ -46,7 +46,7 @@ function CompareMesh({ currentSlug }: { currentSlug: string }) {
         Compare Shoturo with other tools
       </h2>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-        More side-by-side guides for car listing photos and AI image workflows.
+        More side-by-side guides for product and listing photo workflows.
       </p>
       <ul className="mt-8 columns-1 gap-x-10 sm:columns-2 lg:columns-3">
         {pages.map((p) => (
@@ -124,8 +124,8 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
             <div className="mt-12">
               <h2 className="text-xl font-bold text-foreground md:text-2xl">Feature comparison</h2>
               <p className="mt-2 text-sm text-muted-foreground">
-                High-level differences for <strong className="text-foreground">vehicle listing photos</strong>.
-                Third-party products change often—verify details on the vendor&apos;s site.
+                High-level differences for <strong className="text-foreground">product and listing photos</strong>.
+                Third-party products change often; verify details on the vendor&apos;s site.
               </p>
               <div className="mt-6 overflow-x-auto rounded-xl border border-border">
                 <table className="w-full min-w-[640px] border-collapse text-left text-sm">

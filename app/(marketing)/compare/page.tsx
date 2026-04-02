@@ -7,16 +7,16 @@ import { MarketingCtaLink } from "@/components/marketing-cta-link";
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
 export const metadata: Metadata = {
-  title: "Compare Shoturo vs AI image tools for car photos | Shoturo",
+  title: "Compare Shoturo vs AI photo tools | Shoturo",
   description:
-    "Side-by-side guides: Shoturo vs ChatGPT, Midjourney, Canva, and more—for Turo listings, resale, and dealership vehicle photos.",
+    "Side-by-side guides: Shoturo vs ChatGPT, Midjourney, Canva, and more for product and listing photo workflows.",
   alternates: {
     canonical: `${BASE_URL}/compare`,
   },
   openGraph: {
-    title: "Compare Shoturo vs AI image tools for car photos | Shoturo",
+    title: "Compare Shoturo vs AI photo tools | Shoturo",
     description:
-      "See how Shoturo stacks up for vehicle listing photos against popular AI generators and editors.",
+      "See how Shoturo stacks up for product and listing photo workflows against popular AI generators and editors.",
     url: `${BASE_URL}/compare`,
     type: "website",
   },
@@ -45,10 +45,9 @@ export default function CompareHubPage() {
             Compare Shoturo with other AI image tools
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-            Shoturo is built for <strong className="text-foreground">real car listing photos</strong>—background
-            replacement, lighting, and batch-friendly workflows for Turo, private sales, and inventory. These
-            guides compare that focus to general AI image generators, chat tools, design apps, and developer
-            platforms.
+            Shoturo is built for <strong className="text-foreground">real product and listing photos</strong>:
+            background replacement, lighting improvement, and cleaner publish-ready images. These guides compare
+            that focus to general AI generators, chat tools, design suites, and developer platforms.
           </p>
           <div className="mt-8">
             <MarketingCtaLink size="lg" />

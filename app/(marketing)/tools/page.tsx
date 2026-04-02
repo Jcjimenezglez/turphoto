@@ -1,0 +1,58 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Wrench } from "lucide-react";
+import { getToolPages } from "@/lib/seo/marketing-pages";
+
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
+
+export const metadata: Metadata = {
+  title: "AI Photo Editing Tools | Shoturo",
+  description:
+    "Explore Shoturo's AI tools for background removal, background changes, and listing-photo enhancement.",
+  alternates: {
+    canonical: `${BASE_URL}/tools`,
+  },
+};
+
+export default function ToolsPage() {
+  const pages = getToolPages();
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8 md:py-20">
+      <div className="mx-auto max-w-3xl text-center">
+        <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+          Tools
+        </p>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground md:text-5xl">
+          AI tools for cleaner product and listing photos
+        </h1>
+        <p className="mt-4 text-muted-foreground md:text-lg">
+          Start with the highest-intent workflows: remove the background, change the
+          scene, or improve the lighting before you publish.
+        </p>
+      </div>
+      <ul className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {pages.map((page) => (
+          <li key={page.slug}>
+            <Link
+              href={page.path}
+              className="block rounded-xl border border-border bg-card p-5 transition-transform hover:-translate-y-0.5"
+            >
+              <div className="flex items-start gap-3">
+                <div className="rounded-full bg-primary/10 p-2 text-primary">
+                  <Wrench className="h-4 w-4" />
+                </div>
+                <div>
+                  <h2 className="font-semibold text-foreground">{page.title}</h2>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {page.metaDescription}
+                  </p>
+                </div>
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

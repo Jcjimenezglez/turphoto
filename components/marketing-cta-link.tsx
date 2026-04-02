@@ -15,8 +15,8 @@ type MarketingCtaLinkProps = {
 
 export function MarketingCtaLink({
   className,
-  href = "/pricing",
-  label = "Choose a package",
+  href = "/sign-up",
+  label = "Start for free",
   ariaLabel,
   size = "lg",
   variant = "default",

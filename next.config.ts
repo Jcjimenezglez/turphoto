@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
       { source: "/dashboard", destination: "/home", permanent: true },
       { source: "/create", destination: "/home", permanent: true },
       { source: "/settings", destination: "/home", permanent: true },
-      // Replaced compare targets with automotive-focused pages (keep SEO equity on hub)
+      // Replaced compare targets while preserving hub equity
       {
         source: "/compare/shoturo-vs-aragon",
         destination: "/compare",
@@ -35,6 +35,14 @@ const nextConfig: NextConfig = {
         destination: "/compare",
         permanent: true,
       },
+      { source: "/usa/turo-photo-checklist", destination: "/platforms/turo", permanent: true },
+      { source: "/usa/turo-photo-locations", destination: "/use-cases/sell-car-online", permanent: true },
+      { source: "/usa/turo-photo-lighting", destination: "/tools/photo-enhancer", permanent: true },
+      { source: "/usa/lighting/:lighting", destination: "/tools/photo-enhancer", permanent: true },
+      { source: "/usa/:city/:neighborhood/:spot", destination: "/platforms/turo", permanent: true },
+      { source: "/usa/:city/:neighborhood", destination: "/use-cases/sell-car-online", permanent: true },
+      { source: "/usa/:city", destination: "/use-cases/sell-car-online", permanent: true },
+      { source: "/usa", destination: "/use-cases/sell-car-online", permanent: true },
     ];
   },
   async rewrites() {
