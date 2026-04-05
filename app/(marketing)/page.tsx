@@ -44,15 +44,15 @@ export default function LandingPage() {
               Turn any product or listing photo into a cleaner, more professional
               image with AI background replacement and lighting enhancement.
             </p>
-            <p className="mx-auto mt-4 max-w-2xl text-sm font-medium text-muted-foreground md:text-base">
-              For e-commerce, marketplaces, and car listings
-            </p>
-            <div className="mt-8 flex justify-center">
+            <div className="mt-8 flex flex-col items-center gap-3">
               <MarketingCtaLink
                 className="min-h-[52px] inline-flex items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20"
                 size="lg"
                 showArrow
               />
+              <p className="max-w-2xl text-center text-[12px] font-normal text-muted-foreground">
+                For e-commerce, marketplaces, and car listings
+              </p>
             </div>
           </div>
           <div className="max-w-4xl mx-auto">
