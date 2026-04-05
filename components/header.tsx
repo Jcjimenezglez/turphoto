@@ -29,7 +29,7 @@ export function Header() {
           aria-label="Main navigation"
         >
           <Link href="/pricing" className={navLinkClass}>
-            Packages
+            Pricing
           </Link>
           <Link href="/compare" className={navLinkClass}>
             Compare

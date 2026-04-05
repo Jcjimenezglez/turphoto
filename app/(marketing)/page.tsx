@@ -38,11 +38,11 @@ export default function LandingPage() {
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="text-center mb-8 lg:mb-10">
             <h1 className="text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              Create listing photos that sell
+              Create listing photos that sell.
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground md:text-lg">
-              Turn any product or listing photo into a cleaner, more professional
-              image with AI background replacement and lighting enhancement.
+              Take a picture of something you sell. We make it look nicer with a new
+              background and brighter light.
             </p>
             <div className="mt-8 flex flex-col items-center gap-3">
               <MarketingCtaLink
@@ -71,8 +71,8 @@ export default function LandingPage() {
                 <BeforeAfterSlider
                   beforeSrc="/demo/before.webp"
                   afterSrc="/demo/after.webp"
-                  beforeLabel="Photo uploaded"
-                  afterLabel="Photo improved"
+                  beforeLabel="Before"
+                  afterLabel="After"
                   imageLoading="eager"
                   priority
                   sizes="(min-width: 1024px) 896px, 100vw"
@@ -95,12 +95,11 @@ export default function LandingPage() {
               </span>
             </div>
             <h2 className="text-2xl font-bold text-foreground md:text-4xl">
-              Real proof from Shoturo&apos;s strongest vertical
+              What sellers say
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
-              Shoturo&apos;s live proof today is strongest in car listings and Turo. The
-              pivot keeps that credibility while broadening the site to product and
-              listing-photo workflows.
+              Many reviews are from Turo hosts fixing car photos. Shoturo works the same
+              way when you sell anything online and want a clean, clear picture.
             </p>
           </div>
           <div className="grid gap-6 md:grid-cols-2">

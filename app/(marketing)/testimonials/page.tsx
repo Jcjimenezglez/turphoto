@@ -26,12 +26,11 @@ export default function TestimonialsPage() {
               </span>
             </div>
             <h1 className="text-3xl font-bold text-foreground md:text-4xl">
-              Real customer proof from Shoturo&apos;s strongest use case
+              What sellers say
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
-              These testimonials come from the car-listing and Turo workflow that gave
-              Shoturo its earliest traction. The broader pivot keeps this proof instead
-              of replacing it with generic claims.
+              Most of these quotes are from Turo hosts who fixed their car photos. The
+              same tool helps anyone selling online who wants a clean, clear picture.
             </p>
             <div className="mt-6">
               <MarketingCtaLink size="lg" />

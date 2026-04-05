@@ -45,7 +45,7 @@ export function Footer() {
               href="/pricing"
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              Packages
+              Pricing
             </Link>
             <Link
               href="/compare"

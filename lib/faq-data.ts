@@ -72,7 +72,7 @@ export const LANDING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Is there a free tier?",
     answer:
-      "The marketing CTA now says Start for free in anticipation of a freemium path, but the current product is still sold through photo packages and credits.",
+      "No. The editor runs on credits from paid photo packages; you need a package to generate results.",
   },
   {
     question: "What if I'm not happy with the result?",
@@ -123,7 +123,7 @@ export const PRICING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Is Shoturo free?",
     answer:
-      "Shoturo currently uses paid packages of credits. One finished photo uses one credit. The site messaging anticipates a freemium path, but the live billing model today is still package-based.",
+      "No. Shoturo is sold through paid photo packages (credits). One finished photo uses one credit, and you need an active package balance to use the editor.",
   },
   {
     question: "Why use Shoturo instead of a generic photo editor?",
