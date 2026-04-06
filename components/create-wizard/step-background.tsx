@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import Image from "next/image";
-import { Search } from "lucide-react";
+import { Check, ChevronDown, MapPin, Search, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { KEEP_BACKGROUND_ID } from "@/lib/create-options";
 import type { LocationPickerOption } from "@/lib/create-options";
@@ -14,8 +14,17 @@ import {
   POPULAR_LOCATION_CITY_SLUGS_BY_COUNTRY,
   type LocationSelectionMeta,
 } from "@/lib/location-catalog";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 type LocationFilterTab = "all" | "neighborhoods" | "iconic_spots" | "spots";
+type ResultsView = "recommended" | "all";
 
 type CountryOption = {
   slug: string;
@@ -127,6 +136,20 @@ function getFilterTabs(
   ];
 }
 
+function getLocationKindLabel(option: LocationPickerOption) {
+  if (option.id === KEEP_BACKGROUND_ID) return "Keep same";
+  if (option.kind === "spot") return option.iconic ? "Iconic spot" : "Spot";
+  return "Neighborhood";
+}
+
+function getLocationContext(option: LocationPickerOption) {
+  if (option.kind === "spot") {
+    return [option.neighborhoodName, option.cityName, option.countryName].filter(Boolean).join(" / ");
+  }
+
+  return [option.cityName, option.countryName].filter(Boolean).join(" / ");
+}
+
 function LocationButton({
   option,
   selected,
@@ -144,24 +167,26 @@ function LocationButton({
   const isSelected = selected === option.id;
   const isSpot = option.kind === "spot";
   const previewImage = option.previewImage;
+  const kindLabel = getLocationKindLabel(option);
+  const contextLabel = getLocationContext(option);
 
   return (
     <button
       type="button"
       onClick={() => onSelect(option.id, buildSelectionMeta(option, query, usedFilters))}
       className={cn(
-        "flex min-h-[88px] flex-col items-start gap-2 rounded-[16px] border px-4 py-3 text-left transition-all",
+        "flex min-h-[108px] flex-col items-start gap-3 rounded-[16px] border px-4 py-3 text-left transition-all",
         isSelected
           ? "border-foreground bg-foreground text-background"
           : "border-border bg-muted/30 text-foreground hover:bg-muted"
       )}
     >
-      <div className="flex w-full items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-2.5">
+      <div className="flex w-full items-start gap-3">
+        <div className="flex min-w-0 items-start gap-3">
           {previewImage ? (
             <div
               className={cn(
-                "relative h-12 w-16 shrink-0 overflow-hidden rounded-[10px]",
+                "relative h-14 w-16 shrink-0 overflow-hidden rounded-[12px]",
                 isSelected ? "ring-2 ring-background/30" : ""
               )}
             >
@@ -170,66 +195,268 @@ function LocationButton({
           ) : (
             <div
               className={cn(
-                "rounded-full p-2",
+                "rounded-full p-2.5",
                 isSelected ? "bg-background/15 text-background" : "bg-background text-muted-foreground"
               )}
             >
               <Icon className="h-4 w-4" />
             </div>
           )}
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold leading-tight">{option.label}</p>
-            {option.desc ? (
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span
+                className={cn(
+                  "rounded-full px-2 py-1 text-[10px] font-semibold uppercase tracking-wide",
+                  isSelected ? "bg-background/15 text-background" : "bg-background text-muted-foreground"
+                )}
+              >
+                {kindLabel}
+              </span>
+              {option.featured ? (
+                <span
+                  className={cn(
+                    "rounded-full px-2 py-1 text-[10px] font-semibold uppercase tracking-wide",
+                    isSelected ? "bg-background/15 text-background" : "bg-background text-muted-foreground"
+                  )}
+                >
+                  Featured
+                </span>
+              ) : null}
+            </div>
+            <p className="mt-2 line-clamp-2 text-sm font-semibold leading-tight">{option.label}</p>
+            {contextLabel ? (
               <p
                 className={cn(
-                  "mt-1 text-xs leading-relaxed",
+                  "mt-1 text-xs font-medium leading-relaxed",
                   isSelected ? "text-background/80" : "text-muted-foreground"
                 )}
               >
-                {option.desc}
+                {contextLabel}
               </p>
             ) : null}
           </div>
         </div>
       </div>
-      <div className="flex flex-wrap gap-1.5">
-        <span
+      {option.desc && option.id !== KEEP_BACKGROUND_ID ? (
+        <p
           className={cn(
-            "rounded-full px-2 py-1 text-[11px] font-medium",
-            isSelected ? "bg-background/15 text-background" : "bg-background text-muted-foreground"
+            "line-clamp-2 text-xs leading-relaxed",
+            isSelected ? "text-background/80" : "text-muted-foreground"
           )}
         >
-          {option.id === KEEP_BACKGROUND_ID
-            ? "Keep same"
-            : isSpot
-              ? option.iconic
-                ? "Iconic spot"
-                : "Spot"
-              : "Neighborhood"}
-        </span>
-        {option.cityName ? (
+          {option.desc}
+        </p>
+      ) : null}
+      {isSpot && option.neighborhoodName ? (
+        <div className="flex flex-wrap gap-1.5">
           <span
             className={cn(
               "rounded-full px-2 py-1 text-[11px] font-medium",
               isSelected ? "bg-background/15 text-background" : "bg-background text-muted-foreground"
             )}
           >
-            {option.cityName}
-            {option.countryName ? `, ${option.countryName}` : ""}
+            In {option.neighborhoodName}
           </span>
-        ) : null}
-        {isSpot && option.neighborhoodName ? (
-          <span
-            className={cn(
-              "rounded-full px-2 py-1 text-[11px] font-medium",
-              isSelected ? "bg-background/15 text-background" : "bg-background text-muted-foreground"
-            )}
-          >
-            {option.neighborhoodName}
-          </span>
+        </div>
+      ) : null}
+    </button>
+  );
+}
+
+function FilterSelect({
+  label,
+  value,
+  onValueChange,
+  children,
+}: {
+  label: string;
+  value: string;
+  onValueChange: (value: string | null) => void;
+  children: ReactNode;
+}) {
+  return (
+    <div className="space-y-2">
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <Select value={value} onValueChange={onValueChange}>
+        <SelectTrigger className="h-11 w-full rounded-[14px] bg-background px-3 text-sm">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent align="start" sideOffset={6} className="max-h-80 rounded-[14px]">
+          {children}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+function CityPicker({
+  value,
+  selectedCity,
+  totalCities,
+  popularCities,
+  secondaryCities,
+  onClear,
+  onSelectCity,
+}: {
+  value: string;
+  selectedCity: CityOption | null;
+  totalCities: number;
+  popularCities: CityOption[];
+  secondaryCities: CityOption[];
+  onClear: () => void;
+  onSelectCity: (city: CityOption) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filterCities = (cities: CityOption[]) =>
+    cities.filter((city) =>
+      [city.name, city.countryName, city.slug]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(normalizedQuery)
+    );
+
+  const filteredPopularCities = normalizedQuery ? filterCities(popularCities) : popularCities;
+  const filteredSecondaryCities = normalizedQuery ? filterCities(secondaryCities) : secondaryCities;
+  const selectedLabel = selectedCity ? selectedCity.name : "All cities";
+  const selectedHint = selectedCity ? selectedCity.countryName : `${totalCities} available`;
+  const hasMatches = filteredPopularCities.length > 0 || filteredSecondaryCities.length > 0;
+
+  return (
+    <div className="space-y-2">
+      <p className="text-xs font-medium text-muted-foreground">City</p>
+      <div className="space-y-2">
+        <button
+          type="button"
+          onClick={() => setOpen((current) => !current)}
+          className={cn(
+            "flex h-11 w-full items-center justify-between rounded-[14px] border border-input bg-background px-3 text-left text-sm transition-colors",
+            open ? "border-ring ring-3 ring-ring/20" : "hover:bg-muted/40"
+          )}
+        >
+          <div className="min-w-0">
+            <p className="truncate font-medium text-foreground">{selectedLabel}</p>
+            <p className="truncate text-xs text-muted-foreground">{selectedHint}</p>
+          </div>
+          <ChevronDown
+            className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", open ? "rotate-180" : "")}
+          />
+        </button>
+
+        {open ? (
+          <div className="rounded-[16px] border border-border bg-background p-2 shadow-sm">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Search city"
+                className="h-10 rounded-[12px] pl-9"
+              />
+            </div>
+
+            <div className="mt-2 max-h-72 overflow-y-auto pr-1">
+              <button
+                type="button"
+                onClick={() => {
+                  onClear();
+                  setSearchQuery("");
+                  setOpen(false);
+                }}
+                className={cn(
+                  "flex w-full items-center justify-between rounded-[12px] px-3 py-2 text-left text-sm transition-colors",
+                  value === "all" ? "bg-muted text-foreground" : "hover:bg-muted/60"
+                )}
+              >
+                <span>
+                  <span className="block font-medium">All cities</span>
+                  <span className="block text-xs text-muted-foreground">Browse curated locations across the selected country</span>
+                </span>
+                {value === "all" ? <Check className="h-4 w-4 text-foreground" /> : null}
+              </button>
+
+              {filteredPopularCities.length > 0 ? (
+                <div className="mt-3">
+                  <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    Popular cities
+                  </p>
+                  <div className="space-y-1">
+                    {filteredPopularCities.map((city) => {
+                      const isSelected = selectedCity?.slug === city.slug && selectedCity.countrySlug === city.countrySlug;
+                      return (
+                        <button
+                          key={`city-popular-${city.countrySlug}:${city.slug}`}
+                          type="button"
+                          onClick={() => {
+                            onSelectCity(city);
+                            setSearchQuery("");
+                            setOpen(false);
+                          }}
+                          className={cn(
+                            "flex w-full items-center justify-between rounded-[12px] px-3 py-2 text-left text-sm transition-colors",
+                            isSelected ? "bg-muted text-foreground" : "hover:bg-muted/60"
+                          )}
+                        >
+                          <span>
+                            <span className="block font-medium">{city.name}</span>
+                            <span className="block text-xs text-muted-foreground">{city.countryName}</span>
+                          </span>
+                          {isSelected ? <Check className="h-4 w-4 text-foreground" /> : null}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+
+              {filteredSecondaryCities.length > 0 ? (
+                <div className="mt-3">
+                  <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    More cities
+                  </p>
+                  <div className="space-y-1">
+                    {filteredSecondaryCities.map((city) => {
+                      const isSelected = selectedCity?.slug === city.slug && selectedCity.countrySlug === city.countrySlug;
+                      return (
+                        <button
+                          key={`city-${city.countrySlug}:${city.slug}`}
+                          type="button"
+                          onClick={() => {
+                            onSelectCity(city);
+                            setSearchQuery("");
+                            setOpen(false);
+                          }}
+                          className={cn(
+                            "flex w-full items-center justify-between rounded-[12px] px-3 py-2 text-left text-sm transition-colors",
+                            isSelected ? "bg-muted text-foreground" : "hover:bg-muted/60"
+                          )}
+                        >
+                          <span>
+                            <span className="block font-medium">{city.name}</span>
+                            <span className="block text-xs text-muted-foreground">{city.countryName}</span>
+                          </span>
+                          {isSelected ? <Check className="h-4 w-4 text-foreground" /> : null}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+
+              {!hasMatches ? (
+                <p className="px-3 py-4 text-sm text-muted-foreground">
+                  No cities match that search.
+                </p>
+              ) : null}
+            </div>
+          </div>
         ) : null}
       </div>
-    </button>
+    </div>
   );
 }
 
@@ -246,9 +473,10 @@ export function StepBackground({
   const [filterTab, setFilterTab] = useState<LocationFilterTab>("all");
   const [countryFilter, setCountryFilter] = useState<string>("all");
   const [cityFilter, setCityFilter] = useState<string>("all");
-  const [showAllCities, setShowAllCities] = useState(false);
   const [customCountry, setCustomCountry] = useState<string>("usa");
   const [customCity, setCustomCity] = useState("");
+  const [customCityOpen, setCustomCityOpen] = useState(false);
+  const [resultsView, setResultsView] = useState<ResultsView>("recommended");
 
   const keepSame = useMemo(() => options.find((option) => option.id === KEEP_BACKGROUND_ID), [options]);
 
@@ -289,32 +517,28 @@ export function StepBackground({
     [cities, countryFilter]
   );
   const popularCitiesForCountry = useMemo(() => {
-    const allowedCountries =
-      countryFilter === "all"
-        ? Object.keys(POPULAR_LOCATION_CITY_SLUGS_BY_COUNTRY)
-        : [countryFilter];
     return citiesForCountry.filter((city) => {
       const popular = POPULAR_LOCATION_CITY_SLUGS_BY_COUNTRY[city.countrySlug] ?? [];
-      return allowedCountries.includes(city.countrySlug) && popular.includes(city.slug);
+      return popular.includes(city.slug);
     });
-  }, [citiesForCountry, countryFilter]);
-  const effectiveCustomCountry = countryFilter === "all" ? customCountry : countryFilter;
+  }, [citiesForCountry]);
+  const secondaryCitiesForCountry = useMemo(() => {
+    const popularSlugs = new Set(popularCitiesForCountry.map((city) => `${city.countrySlug}:${city.slug}`));
+    return citiesForCountry.filter((city) => !popularSlugs.has(`${city.countrySlug}:${city.slug}`));
+  }, [citiesForCountry, popularCitiesForCountry]);
+  const effectiveCustomCountry = customCountry;
   const effectiveCityFilter =
     cityFilter !== "all" && !citiesForCountry.some((city) => city.slug === cityFilter) ? "all" : cityFilter;
-  const hasSearch = Boolean(query.trim());
-  const hasExplicitCountryFilter = countryFilter !== "all";
-  const hasExplicitCityFilter = effectiveCityFilter !== "all";
-  const shouldCondenseCityList = !hasSearch && !hasExplicitCityFilter && !showAllCities;
-  const visibleCitiesForCountry = useMemo(() => {
-    if (!shouldCondenseCityList) return citiesForCountry;
-    const popularSlugs = new Set(
-      (POPULAR_LOCATION_CITY_SLUGS_BY_COUNTRY[countryFilter] ??
-        POPULAR_LOCATION_CITY_SLUGS_BY_COUNTRY.usa.concat(POPULAR_LOCATION_CITY_SLUGS_BY_COUNTRY.canada))
+  const selectedCityOption = useMemo(() => {
+    if (effectiveCityFilter === "all") return null;
+    return (
+      citiesForCountry.find((city) => city.slug === effectiveCityFilter) ??
+      cities.find((city) => city.slug === effectiveCityFilter) ??
+      null
     );
-    const popularCities = citiesForCountry.filter((city) => popularSlugs.has(city.slug));
-    if (hasExplicitCountryFilter) return popularCities;
-    return popularCities.slice(0, 10);
-  }, [citiesForCountry, shouldCondenseCityList, countryFilter, hasExplicitCountryFilter]);
+  }, [cities, citiesForCountry, effectiveCityFilter]);
+  const hasSearch = Boolean(query.trim());
+  const hasExplicitCityFilter = effectiveCityFilter !== "all";
 
   const filteredBaseOptions = useMemo(
     () =>
@@ -396,7 +620,7 @@ export function StepBackground({
     });
   }, [activeItems, countryFilter]);
   const visibleSections = useMemo(() => {
-    if (hasSearch || hasExplicitCityFilter || showAllCities) return sections;
+    if (hasSearch || hasExplicitCityFilter) return sections;
     const popularSlugs = new Set(
       countryFilter === "all"
         ? [
@@ -405,10 +629,10 @@ export function StepBackground({
           ]
         : (POPULAR_LOCATION_CITY_SLUGS_BY_COUNTRY[countryFilter] ?? [])
     );
-    const filtered = sections.filter((section) => popularSlugs.has(section.citySlug));
+    const filtered = sections.filter((section) => popularSlugs.has(section.citySlug)).slice(0, countryFilter === "all" ? 8 : 6);
     if (filtered.length > 0) return filtered;
     return sections;
-  }, [sections, hasSearch, hasExplicitCityFilter, showAllCities, countryFilter]);
+  }, [sections, hasSearch, hasExplicitCityFilter, countryFilter]);
 
   const filterTabs = getFilterTabs(
     filteredBaseOptions.length,
@@ -419,10 +643,19 @@ export function StepBackground({
   const featuredSpotLimit = effectiveCityFilter !== "all" ? 6 : countryFilter !== "all" ? 8 : 10;
   const featuredSpotPicks = featuredSpots.slice(0, featuredSpotLimit);
   const featuredSpotIds = new Set(featuredSpotPicks.map((option) => option.id));
-  const visibleSectionsWithoutFeatured =
+  const recommendedSectionsWithoutFeatured =
     filterTab === "neighborhoods" || featuredSpotPicks.length === 0
       ? visibleSections
       : visibleSections
+          .map((section) => ({
+            ...section,
+            items: section.items.filter((option) => !featuredSpotIds.has(option.id)),
+          }))
+          .filter((section) => section.items.length > 0);
+  const allSectionsWithoutFeatured =
+    filterTab === "neighborhoods" || featuredSpotPicks.length === 0
+      ? sections
+      : sections
           .map((section) => ({
             ...section,
             items: section.items.filter((option) => !featuredSpotIds.has(option.id)),
@@ -434,73 +667,106 @@ export function StepBackground({
   const parsedCustom = customId ? parseCustomLocationId(customId) : null;
   const selectedCustom = parseCustomLocationId(selected);
   const usedFilters = hasSearch || countryFilter !== "all" || cityFilter !== "all";
+  const canShowRecommendedView = !hasSearch && !hasExplicitCityFilter;
+  const effectiveResultsView = canShowRecommendedView ? resultsView : "all";
+  const displayedSections =
+    effectiveResultsView === "recommended" ? recommendedSectionsWithoutFeatured : allSectionsWithoutFeatured;
 
-  const hasResults = Boolean(keepSame) || visibleSections.some((section) => section.items.length > 0);
+  const hasResults =
+    Boolean(keepSame) ||
+    featuredSpotPicks.length > 0 ||
+    displayedSections.some((section) => section.items.length > 0);
 
   return (
     <div className="flex flex-1 flex-col gap-5 text-left">
       <div className="space-y-2">
         <p className="text-sm text-foreground">
-          Pick a curated location in USA or Canada, or use your own city if it is not in the list.
+          Pick a curated location in USA or Canada. Start with a city, then choose the best backdrop.
         </p>
       </div>
 
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <input
-          type="search"
-          placeholder="Search by city, neighborhood, spot, state, or country"
-          aria-label="Search locations"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className="w-full rounded-[12px] border border-border bg-muted/30 py-2.5 pl-9 pr-4 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-        />
-      </div>
+      <div className="rounded-[20px] border border-border bg-muted/20 p-4 md:p-5">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            type="search"
+            placeholder="Search by city, neighborhood, spot, state, or country"
+            aria-label="Search locations"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            className="h-11 rounded-[14px] bg-background pl-9 pr-4"
+          />
+        </div>
 
-      <div className="space-y-2">
-        <p className="text-xs font-medium text-muted-foreground">Country</p>
-        <div className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              setCountryFilter("all");
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
+          <FilterSelect
+            label="Country"
+            value={countryFilter}
+            onValueChange={(value) => {
+              if (!value) return;
+              setCountryFilter(value);
               setCityFilter("all");
-              setShowAllCities(false);
             }}
-            className={cn(
-              "rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
-              countryFilter === "all"
-                ? "bg-foreground text-background"
-                : "bg-muted/50 text-muted-foreground hover:bg-muted"
-            )}
           >
-            All countries
-          </button>
-          {countries.map((country) => (
-            <button
-              key={country.slug}
-              type="button"
-              onClick={() => {
-                setCountryFilter(country.slug);
-                setCityFilter("all");
-                setShowAllCities(false);
-              }}
-              className={cn(
-                "rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
-                countryFilter === country.slug
-                  ? "bg-foreground text-background"
-                  : "bg-muted/50 text-muted-foreground hover:bg-muted"
-              )}
-            >
-              {country.name}
-            </button>
-          ))}
+            <SelectItem value="all">All countries</SelectItem>
+            {countries.map((country) => (
+              <SelectItem key={country.slug} value={country.slug}>
+                {country.name}
+              </SelectItem>
+            ))}
+          </FilterSelect>
+
+          <CityPicker
+            value={effectiveCityFilter}
+            selectedCity={selectedCityOption}
+            totalCities={citiesForCountry.length}
+            popularCities={popularCitiesForCountry}
+            secondaryCities={secondaryCitiesForCountry}
+            onClear={() => setCityFilter("all")}
+            onSelectCity={(city) => {
+              setCountryFilter(city.countrySlug);
+              setCityFilter(city.slug);
+            }}
+          />
+
+          <FilterSelect
+            label="Category"
+            value={filterTab}
+            onValueChange={(value) => {
+              if (!value) return;
+              setFilterTab(value as LocationFilterTab);
+            }}
+          >
+            {filterTabs.map((tab) => (
+              <SelectItem key={tab.id} value={tab.id}>
+                {tab.label}
+              </SelectItem>
+            ))}
+          </FilterSelect>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <span className="rounded-full bg-background px-2.5 py-1">
+            {filteredBaseOptions.length} locations
+          </span>
+          <span className="rounded-full bg-background px-2.5 py-1">
+            {citiesForCountry.length} cities
+          </span>
+          {!hasSearch && !hasExplicitCityFilter ? (
+            <span className="rounded-full bg-background px-2.5 py-1">
+              Showing the clearest options first
+            </span>
+          ) : null}
         </div>
       </div>
 
-      <div className="space-y-2">
-        <p className="text-xs font-medium text-muted-foreground">Popular cities</p>
-        <div className="flex flex-wrap gap-1.5">
+      {popularCitiesForCountry.length > 0 && !hasSearch ? (
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-muted-foreground" />
+            <p className="text-xs font-medium text-muted-foreground">Popular cities</p>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
           {popularCitiesForCountry.map((city) => (
             <button
               key={`popular-${city.countrySlug}:${city.slug}`}
@@ -508,7 +774,6 @@ export function StepBackground({
               onClick={() => {
                 setCountryFilter(city.countrySlug);
                 setCityFilter(city.slug);
-                setShowAllCities(false);
               }}
               className={cn(
                 "rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
@@ -520,167 +785,54 @@ export function StepBackground({
               {city.name}
             </button>
           ))}
+          </div>
         </div>
-      </div>
-
-      <div className="space-y-2">
-        <p className="text-xs font-medium text-muted-foreground">City</p>
-        <div className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              setCityFilter("all");
-            }}
-            className={cn(
-              "rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
-                effectiveCityFilter === "all"
-                ? "bg-foreground text-background"
-                : "bg-muted/50 text-muted-foreground hover:bg-muted"
-            )}
-          >
-            All cities
-          </button>
-          {visibleCitiesForCountry.map((city) => (
-            <button
-              key={`${city.countrySlug}:${city.slug}`}
-              type="button"
-              onClick={() => {
-                setCityFilter(city.slug);
-                setShowAllCities(false);
-              }}
-              className={cn(
-                "rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
-                effectiveCityFilter === city.slug
-                  ? "bg-foreground text-background"
-                  : "bg-muted/50 text-muted-foreground hover:bg-muted"
-              )}
-            >
-              {city.name}
-            </button>
-          ))}
-          {shouldCondenseCityList && citiesForCountry.length > visibleCitiesForCountry.length ? (
-            <button
-              type="button"
-              onClick={() => setShowAllCities(true)}
-              className="rounded-full px-3 py-1.5 text-sm font-medium bg-muted/50 text-muted-foreground hover:bg-muted"
-            >
-              More cities
-            </button>
-          ) : null}
-          {showAllCities && citiesForCountry.length > 0 ? (
-            <button
-              type="button"
-              onClick={() => setShowAllCities(false)}
-              className="rounded-full px-3 py-1.5 text-sm font-medium bg-muted/50 text-muted-foreground hover:bg-muted"
-            >
-              Less cities
-            </button>
-          ) : null}
-        </div>
-        {!hasSearch && !hasExplicitCityFilter && !showAllCities ? (
-          <p className="text-xs text-muted-foreground">
-            Showing the most important cities first. Use search or “More cities” for secondary markets.
-          </p>
-        ) : null}
-      </div>
-
-      <div className="space-y-2">
-        <p className="text-xs font-medium text-muted-foreground">Category</p>
-        <div className="flex flex-wrap gap-1.5">
-          {filterTabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setFilterTab(tab.id)}
-              className={cn(
-                "rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
-                filterTab === tab.id
-                  ? "bg-foreground text-background"
-                  : "bg-muted/50 text-muted-foreground hover:bg-muted"
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <section className="rounded-[16px] border border-border bg-muted/20 p-4">
-        <div className="space-y-1">
-          <h3 className="text-sm font-semibold text-foreground">Can&apos;t find your city?</h3>
-          <p className="text-xs text-muted-foreground">
-            Type any city in USA or Canada and we&apos;ll generate a clean location prompt for it.
-          </p>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {countries.map((country) => (
-            <button
-              key={`custom-${country.slug}`}
-              type="button"
-              onClick={() => {
-                setCustomCountry(country.slug);
-                setCountryFilter(country.slug);
-                setCityFilter("all");
-              }}
-              className={cn(
-                "rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
-                effectiveCustomCountry === country.slug
-                  ? "bg-foreground text-background"
-                  : "bg-background text-muted-foreground hover:bg-muted"
-              )}
-            >
-              {country.name}
-            </button>
-          ))}
-        </div>
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-          <input
-            type="text"
-            value={customCity}
-            onChange={(event) => setCustomCity(event.target.value)}
-            placeholder={effectiveCustomCountry === "canada" ? "Example: Quebec City" : "Example: Austin"}
-            className="min-w-0 flex-1 rounded-[12px] border border-border bg-background px-3 py-2.5 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-          />
-          <button
-            type="button"
-            disabled={!parsedCustom}
-            onClick={() => {
-              if (!customId || !parsedCustom) return;
-              onSelect(customId, {
-                countrySlug: parsedCustom.countrySlug,
-                citySlug: parsedCustom.citySlug,
-                groupSlug: null,
-                tagSlugs: [],
-                query: query.trim() || trimmedCustomCity,
-                sort: null,
-                usedSearch: Boolean(query.trim()),
-                usedFilters: usedFilters || Boolean(trimmedCustomCity),
-                usedSort: false,
-                selectionSource: "manual",
-              });
-            }}
-            className={cn(
-              "rounded-[12px] px-4 py-2.5 text-sm font-medium transition-colors",
-              parsedCustom
-                ? "bg-foreground text-background hover:opacity-90"
-                : "cursor-not-allowed bg-muted text-muted-foreground"
-            )}
-          >
-            Use custom city
-          </button>
-        </div>
-        {selectedCustom ? (
-          <p className="mt-2 text-xs text-muted-foreground">
-            Selected custom city: {selectedCustom.cityName}, {selectedCustom.countryName}
-          </p>
-        ) : null}
-      </section>
+      ) : null}
 
       <div className="flex flex-1 flex-col gap-6 overflow-y-auto pb-2">
+        {canShowRecommendedView ? (
+          <section className="space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-semibold text-foreground">Results</h3>
+                <p className="text-xs text-muted-foreground">
+                  Start with the clearest picks, or open the full catalog.
+                </p>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2 rounded-[16px] border border-border bg-muted/20 p-1">
+              <button
+                type="button"
+                onClick={() => setResultsView("recommended")}
+                className={cn(
+                  "rounded-[12px] px-3 py-2 text-sm font-medium transition-colors",
+                  effectiveResultsView === "recommended"
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:bg-background/60"
+                )}
+              >
+                Recommended
+              </button>
+              <button
+                type="button"
+                onClick={() => setResultsView("all")}
+                className={cn(
+                  "rounded-[12px] px-3 py-2 text-sm font-medium transition-colors",
+                  effectiveResultsView === "all"
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:bg-background/60"
+                )}
+              >
+                All results
+              </button>
+            </div>
+          </section>
+        ) : null}
+
         {keepSame ? (
           <section>
             <h3 className="mb-3 text-sm font-semibold text-muted-foreground">Quick pick</h3>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               <LocationButton
                 option={keepSame}
                 selected={selected}
@@ -702,7 +854,7 @@ export function StepBackground({
                 </p>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {featuredSpotPicks.map((option) => (
                 <LocationButton
                   key={`featured-${option.id}`}
@@ -717,13 +869,13 @@ export function StepBackground({
           </section>
         ) : null}
 
-        {visibleSectionsWithoutFeatured.map((section) => (
+        {displayedSections.map((section) => (
           <section key={section.key}>
             <h3 className="mb-3 text-sm font-semibold text-muted-foreground">
               {section.title}
               <span className="ml-2 font-normal text-muted-foreground/80">({section.items.length})</span>
             </h3>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {section.items.map((option) => (
                 <LocationButton
                   key={option.id}
@@ -738,6 +890,94 @@ export function StepBackground({
           </section>
         ))}
       </div>
+
+      <section className="rounded-[16px] border border-border bg-muted/20 p-4">
+        <button
+          type="button"
+          onClick={() => setCustomCityOpen((open) => !open)}
+          className="flex w-full items-center justify-between gap-3 text-left"
+        >
+          <div>
+            <h3 className="text-sm font-semibold text-foreground">Need another city?</h3>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Type any city in USA or Canada and we&apos;ll generate a clean location prompt for it.
+            </p>
+          </div>
+          <ChevronDown
+            className={cn(
+              "h-4 w-4 shrink-0 text-muted-foreground transition-transform",
+              customCityOpen ? "rotate-180" : ""
+            )}
+          />
+        </button>
+
+        {selectedCustom && !customCityOpen ? (
+          <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-background px-3 py-1.5 text-xs text-muted-foreground">
+            <MapPin className="h-3.5 w-3.5" />
+            {selectedCustom.cityName}, {selectedCustom.countryName}
+          </div>
+        ) : null}
+
+        {customCityOpen ? (
+          <div className="mt-4 space-y-3">
+            <FilterSelect
+              label="Custom city country"
+              value={effectiveCustomCountry}
+              onValueChange={(value) => {
+                if (!value) return;
+                setCustomCountry(value);
+              }}
+            >
+              {countries.map((country) => (
+                <SelectItem key={`custom-${country.slug}`} value={country.slug}>
+                  {country.name}
+                </SelectItem>
+              ))}
+            </FilterSelect>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Input
+                type="text"
+                value={customCity}
+                onChange={(event) => setCustomCity(event.target.value)}
+                placeholder={effectiveCustomCountry === "canada" ? "Example: Quebec City" : "Example: Austin"}
+                className="h-11 rounded-[14px] bg-background"
+              />
+              <button
+                type="button"
+                disabled={!parsedCustom}
+                onClick={() => {
+                  if (!customId || !parsedCustom) return;
+                  onSelect(customId, {
+                    countrySlug: parsedCustom.countrySlug,
+                    citySlug: parsedCustom.citySlug,
+                    groupSlug: null,
+                    tagSlugs: [],
+                    query: query.trim() || trimmedCustomCity,
+                    sort: null,
+                    usedSearch: Boolean(query.trim()),
+                    usedFilters: usedFilters || Boolean(trimmedCustomCity),
+                    usedSort: false,
+                    selectionSource: "manual",
+                  });
+                }}
+                className={cn(
+                  "rounded-[14px] px-4 py-2.5 text-sm font-medium transition-colors sm:min-w-[144px]",
+                  parsedCustom
+                    ? "bg-foreground text-background hover:opacity-90"
+                    : "cursor-not-allowed bg-muted text-muted-foreground"
+                )}
+              >
+                Use custom city
+              </button>
+            </div>
+            {selectedCustom ? (
+              <p className="text-xs text-muted-foreground">
+                Selected custom city: {selectedCustom.cityName}, {selectedCustom.countryName}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+      </section>
 
       {!hasResults ? (
         <p className="text-sm text-muted-foreground">
