@@ -10,14 +10,14 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 export const metadata: Metadata = {
   title: "FAQs — Shoturo",
   description:
-    "Answers about Shoturo: AI photo editing for product and listing photos, packages, backgrounds, exports, and the strongest use cases today.",
+    "Answers about Shoturo: AI photo editing for car photos, packages, backgrounds, exports, and the strongest use cases today.",
   alternates: {
     canonical: "/faq",
   },
   openGraph: {
     title: "FAQs — Shoturo",
     description:
-      "Answers about AI photo editing for product and listing photos: how it works, pricing, and the workflows Shoturo fits best.",
+      "Answers about AI photo editing for car photos: how it works, pricing, and the workflows Shoturo fits best.",
     url: `${SITE_URL}/faq`,
   },
 };
@@ -55,7 +55,7 @@ export default function FaqPage() {
             Frequently asked questions
           </h1>
           <p className="mt-4 text-muted-foreground md:text-lg">
-            Everything about Shoturo in one place: product, packages, listing-photo
+            Everything about Shoturo in one place: product, packages, car-photo
             workflows, and the strongest validated use cases today.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

@@ -5,7 +5,7 @@ export async function GET() {
   const base = getSiteUrl();
   const body = `# Shoturo
 
-> Shoturo is an AI photo editor for product and listing photos. Upload a real photo, improve the background and lighting, and export a cleaner image for ecommerce, marketplaces, and car listings.
+> Shoturo is an AI photo editor for car photos. Upload a real car photo, improve the background and lighting, and export a cleaner image for car listings, Turo, and selling online.
 
 ## Contact
 
@@ -14,22 +14,22 @@ export async function GET() {
 ## Key pages
 
 - [Home](${base}/): Product promise, before/after examples, and primary CTA.
-- [Product](${base}/product): How the AI editor works and what to expect from outputs.
+- [Product](${base}/product): How the AI editor works and what to expect from car-photo outputs.
 - [Packages / pricing](${base}/pricing): One-time photo packages (credits per edit); not a subscription.
 - [FAQs](${base}/faq): Canonical FAQ content for models and search (also available as JSON-LD FAQPage on that URL).
-- [Testimonials](${base}/testimonials): Real customer proof, currently strongest in the Turo / car-listing workflow.
-- [Compare](${base}/compare): Side-by-side guides for **product and listing photo workflows** against general AI image tools.
-- [Tools](${base}/tools): Tool pages for background removal, background changing, and photo enhancement.
-- [Platforms](${base}/platforms): Platform-specific listing photo guides (Shopify, Amazon, eBay, Facebook Marketplace, Turo).
-- [Use cases](${base}/use-cases): Use-case pages for ecommerce product photos, marketplace listings, and selling cars online.
+- [Testimonials](${base}/testimonials): Real customer proof from Turo hosts and other car sellers.
+- [Compare](${base}/compare): Side-by-side guides for **car photo editing** against general AI image tools.
+- [Tools](${base}/tools): Tool pages for car-photo background removal, background changing, and enhancement.
+- [Platforms](${base}/platforms): Platform-specific guides for Turo and selling cars on major marketplaces.
+- [Use cases](${base}/use-cases): Use-case pages for selling cars online, marketplaces, and car-photo workflows.
 - [Blog](${base}/blog): Placeholder route for future editorial content.
 - [Privacy policy](${base}/privacy)
 - [Terms of service](${base}/terms)
 
 ## Services
 
-- AI background replacement and lighting enhancement optimized for **product and listing photos**.
-- Strongest validated use case today: **car listings and Turo-host workflows** inside the broader listing-photo positioning.
+- AI background replacement and lighting enhancement optimized for **car photos and car listings**.
+- Strongest validated use case today: **car listings, Turo hosts, resale marketplaces, and dealership-style inventory**.
 
 ## What Shoturo is not
 

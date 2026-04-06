@@ -43,10 +43,10 @@ function CompareMesh({ currentSlug }: { currentSlug: string }) {
   return (
     <section className="mt-16 border-t border-border pt-12" aria-labelledby="compare-mesh-heading">
       <h2 id="compare-mesh-heading" className="text-xl font-bold text-foreground md:text-2xl">
-        Compare Shoturo with other tools
+        More comparisons
       </h2>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-        More side-by-side guides for product and listing photo workflows.
+        More side-by-side guides for car-photo editing workflows.
       </p>
       <ul className="mt-8 columns-1 gap-x-10 sm:columns-2 lg:columns-3">
         {pages.map((p) => (
@@ -113,6 +113,16 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
               </p>
             </div>
 
+            <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+              <MarketingCtaLink size="lg" showArrow className="gap-2" />
+              <Link
+                href="#comparison-table"
+                className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              >
+                Jump to comparison
+              </Link>
+            </div>
+
             <div className="mt-10 space-y-4">
               {page.bodyParagraphs.map((para, i) => (
                 <p key={i} className="text-base leading-relaxed text-muted-foreground">
@@ -121,10 +131,10 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
               ))}
             </div>
 
-            <div className="mt-12">
+            <div id="comparison-table" className="mt-12">
               <h2 className="text-xl font-bold text-foreground md:text-2xl">Feature comparison</h2>
               <p className="mt-2 text-sm text-muted-foreground">
-                High-level differences for <strong className="text-foreground">product and listing photos</strong>.
+                High-level differences for <strong className="text-foreground">car-photo editing</strong>.
                 Third-party products change often; verify details on the vendor&apos;s site.
               </p>
               <div className="mt-6 overflow-x-auto rounded-xl border border-border">
@@ -158,10 +168,6 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
                   </tbody>
                 </table>
               </div>
-            </div>
-
-            <div className="mt-12">
-              <MarketingCtaLink size="lg" showArrow className="gap-2" />
             </div>
           </div>
         </section>

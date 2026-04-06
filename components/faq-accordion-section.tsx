@@ -20,9 +20,7 @@ export function FaqAccordionSection({ items, id = "faqs" }: Props) {
       <div className="container mx-auto max-w-2xl px-4 md:px-8">
         <div className="mx-auto mb-12 max-w-2xl text-center">
           <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">FAQs</p>
-          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-            Frequently asked questions
-          </h2>
+          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">Common questions</h2>
         </div>
         <div className="space-y-2">
           {items.map((item) => (

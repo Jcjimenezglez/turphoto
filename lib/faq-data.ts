@@ -7,12 +7,12 @@ export const LANDING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "How does Shoturo work?",
     answer:
-      "Shoturo is an AI photo editor for product and listing photos. Upload a real photo, improve the background, adjust the lighting, and export a cleaner image that is ready for a storefront, marketplace, or listing page.",
+      "Shoturo is an AI photo editor for car photos. Upload a real car photo, improve the background, adjust the lighting, and export a cleaner image that is ready for a listing.",
   },
   {
     question: "What kind of photos is Shoturo best for?",
     answer:
-      "Shoturo is best for product and listing photos where the goal is a cleaner, more professional image. It is especially relevant for ecommerce products, marketplace listings, and car listings.",
+      "Shoturo is best for car photos where the goal is a cleaner, more professional listing image. It works especially well for Turo hosts, private sellers, resale marketplaces, and dealership-style inventory.",
   },
   {
     question: "Is Shoturo a background remover?",
@@ -32,12 +32,12 @@ export const LANDING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Is Shoturo a generic design editor?",
     answer:
-      "No. Shoturo is not positioned as a Photoshop replacement. It is focused on practical listing-photo improvements: background cleanup, background replacement, lighting improvement, and cleaner presentation.",
+      "No. Shoturo is not a Photoshop replacement. It is focused on practical car-photo improvements: background cleanup, background replacement, lighting improvement, and cleaner presentation for listings.",
   },
   {
     question: "Can I use Shoturo for cars?",
     answer:
-      "Yes. Cars remain one of Shoturo's strongest use cases, especially for Turo, resale, and dealership-style listing photos. The pivot broadens the brand without removing that strength.",
+      "Yes. Cars are Shoturo's main focus right now, especially for Turo, resale, and dealership-style listing photos.",
   },
   {
     question: "How long does each photo take?",
@@ -57,17 +57,17 @@ export const LANDING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Why does Shoturo focus on listing photos?",
     answer:
-      "Because cleaner listing photos are one of the fastest ways to improve trust and conversion. The product is built around that practical outcome, not around broad creative editing.",
+      "Because cleaner car listing photos are one of the fastest ways to improve trust and conversion. The product is built around that practical outcome, not around broad creative editing.",
   },
   {
     question: "Can I use Shoturo for online selling?",
     answer:
-      "Yes. Shoturo is a strong fit for ecommerce product photos, marketplace listings, and car-selling workflows where the image needs to look cleaner and more professional before it is published.",
+      "Yes. Shoturo is a strong fit for selling cars online when the photo needs to look cleaner and more professional before it is published.",
   },
   {
     question: "Will the site still support Turo and car-listing content?",
     answer:
-      "Yes. Turo and car listings stay as one strong vertical inside the new information architecture, with dedicated use-case and platform pages.",
+      "Yes. Turo and car listings are still central to the product, with dedicated use-case and platform pages.",
   },
   {
     question: "Is there a free tier?",
@@ -90,7 +90,7 @@ export const PRODUCT_FAQ_ITEMS: FaqItem[] = [
   {
     question: "What is Shoturo best at?",
     answer:
-      "Shoturo is strongest when you need a practical AI workflow for product and listing photos: clean background, better scene, better lighting, and a result that is ready to publish faster.",
+      "Shoturo is strongest when you need a practical AI workflow for car photos: clean background, better scene, better lighting, and a result that is ready to publish faster.",
   },
   {
     question: "Do I need a photographer or equipment?",
@@ -110,7 +110,7 @@ export const PRODUCT_FAQ_ITEMS: FaqItem[] = [
   {
     question: "What's the export format?",
     answer:
-      "Export is designed to be ready for listings, product pages, inventory uploads, and other web publishing use cases. The goal is a polished image with minimal extra work.",
+      "Export is designed to be ready for listings, inventory uploads, and car-selling pages. The goal is a polished image with minimal extra work.",
   },
 ];
 
@@ -128,7 +128,7 @@ export const PRICING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Why use Shoturo instead of a generic photo editor?",
     answer:
-      "Shoturo is faster when the job is simple and commercial: improve a real product or listing photo so it looks cleaner and more professional. A generic editor gives you more freedom, but usually more work too.",
+      "Shoturo is faster when the job is simple and commercial: improve a real car photo so it looks cleaner and more professional. A generic editor gives you more freedom, but usually more work too.",
   },
   {
     question: "Do my photos expire?",
@@ -158,7 +158,7 @@ export const PRICING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Can I use credits across different kinds of listings?",
     answer:
-      "Yes. Credits live on your account and can be used across the workflows you run inside the product.",
+      "Yes. Credits live on your account and can be used across the car-photo workflows you run inside the product.",
   },
   {
     question: "Is there a refund policy?",
@@ -181,12 +181,12 @@ export const TESTIMONIALS_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Are these real customers?",
     answer:
-      "Yes. The current testimonial proof is strongest in the Turo vertical, and each quote links back to a real public host profile.",
+      "Yes. The current testimonial proof is strongest with Turo hosts and car sellers, and each quote links back to a real public host profile.",
   },
   {
     question: "Why are so many testimonials from Turo hosts?",
     answer:
-      "Because cars and Turo listings are the strongest validated use case Shoturo has today. The pivot broadens the brand, but keeps that proof instead of throwing it away.",
+      "Because Turo and car listings are the strongest validated use case Shoturo has today, so that is where the clearest proof comes from.",
   },
   {
     question: "What do customers say about the results?",
@@ -199,9 +199,9 @@ export const TESTIMONIALS_FAQ_ITEMS: FaqItem[] = [
       "Yes. Visit our Product page for galleries and location examples. You can slide between original and improved to see the transformation.",
   },
   {
-    question: "Does the testimonial page still matter after the pivot?",
+    question: "Why does the testimonial page matter?",
     answer:
-      "Yes. It anchors the brand in real-world proof while the rest of the site expands into broader product and listing photo positioning.",
+      "Yes. It anchors the brand in real-world proof from actual car-photo customers while the rest of the site explains the broader car-listing use cases.",
   },
 ];
 

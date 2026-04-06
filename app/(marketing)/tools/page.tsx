@@ -6,9 +6,9 @@ import { getToolPages } from "@/lib/seo/marketing-pages";
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
 export const metadata: Metadata = {
-  title: "AI Photo Editing Tools | Shoturo",
+  title: "AI Car Photo Editing Tools | Shoturo",
   description:
-    "Explore Shoturo's AI tools for background removal, background changes, and listing-photo enhancement.",
+    "Explore Shoturo's AI tools for car-photo background removal, background changes, and listing enhancement.",
   alternates: {
     canonical: `${BASE_URL}/tools`,
   },
@@ -24,11 +24,11 @@ export default function ToolsPage() {
           Tools
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-          AI tools for cleaner product and listing photos
+          AI tools for cleaner car photos
         </h1>
         <p className="mt-4 text-muted-foreground md:text-lg">
-          Start with the highest-intent workflows: remove the background, change the
-          scene, or improve the lighting before you publish.
+          Remove the background, change the scene, or improve the lighting before
+          you publish.
         </p>
       </div>
       <ul className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-3">

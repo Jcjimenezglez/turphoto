@@ -17,7 +17,7 @@ const SCHEMA_ORG = {
       url: SITE_URL,
       logo: `${SITE_URL}/icon.png`,
       description:
-        "AI photo editor for product and listing photos. Upload a real image, improve the background and lighting, and create a cleaner listing-ready result.",
+        "AI photo editor for car photos. Upload a real car photo, improve the background and lighting, and create a cleaner image for listings, Turo, and selling online.",
     },
     {
       "@type": "WebSite",
@@ -25,7 +25,7 @@ const SCHEMA_ORG = {
       name: "Shoturo",
       url: SITE_URL,
       description:
-        "Upload a real photo and turn it into a cleaner product or listing image with AI background replacement and lighting enhancement.",
+        "Upload a real car photo and turn it into a cleaner listing image with better background and lighting using Shoturo.",
       publisher: { "@id": `${SITE_URL}/#organization` },
     },
   ],
@@ -39,13 +39,13 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Shoturo - AI Photo Editor for Listing Photos",
+  title: "Shoturo - AI Photo Editor for Car Photos",
   description:
-    "Upload a real photo and turn it into a cleaner product or listing image with AI background replacement and lighting enhancement.",
+    "Upload a real car photo and turn it into a cleaner listing image with better background and lighting using Shoturo.",
   openGraph: {
-    title: "Shoturo - AI Photo Editor for Listing Photos",
+    title: "Shoturo - AI Photo Editor for Car Photos",
     description:
-      "Upload a real photo and turn it into a cleaner product or listing image with AI background replacement and lighting enhancement.",
+      "Upload a real car photo and turn it into a cleaner listing image with better background and lighting using Shoturo.",
     url: SITE_URL,
     siteName: "Shoturo",
     type: "website",
@@ -54,15 +54,15 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Before and after listing photo improved with AI",
+        alt: "Before and after car photo improved with Shoturo",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Shoturo - AI Photo Editor for Listing Photos",
+    title: "Shoturo - AI Photo Editor for Car Photos",
     description:
-      "Upload a real photo and turn it into a cleaner product or listing image with AI background replacement and lighting enhancement.",
+      "Upload a real car photo and turn it into a cleaner listing image with better background and lighting using Shoturo.",
     images: ["/og-image.png"],
   },
   icons: {

@@ -26,9 +26,8 @@ export function Footer() {
               />
             </Link>
             <p className="max-w-xs text-sm text-muted-foreground">
-              AI photo editor for product and listing photos. Upload a real image,
-              improve the background and lighting, and create a cleaner result in
-              minutes.
+              AI photo editor for car photos. Upload a real car photo, improve the
+              background and lighting, and create a cleaner listing image in minutes.
             </p>
           </div>
           <nav className="flex flex-col gap-2" aria-label="Footer navigation">

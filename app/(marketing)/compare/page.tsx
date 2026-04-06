@@ -9,14 +9,14 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 export const metadata: Metadata = {
   title: "Compare Shoturo vs AI photo tools | Shoturo",
   description:
-    "Side-by-side guides: Shoturo vs ChatGPT, Midjourney, Canva, and more for product and listing photo workflows.",
+    "Side-by-side guides: Shoturo vs ChatGPT, Midjourney, Canva, and more for car-photo editing workflows.",
   alternates: {
     canonical: `${BASE_URL}/compare`,
   },
   openGraph: {
     title: "Compare Shoturo vs AI photo tools | Shoturo",
     description:
-      "See how Shoturo stacks up for product and listing photo workflows against popular AI generators and editors.",
+      "See how Shoturo stacks up for car-photo editing workflows against popular AI generators and editors.",
     url: `${BASE_URL}/compare`,
     type: "website",
   },
@@ -42,12 +42,12 @@ export default function CompareHubPage() {
           </nav>
 
           <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-            Compare Shoturo with other AI image tools
+            Compare Shoturo against other AI tools
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-            Shoturo is built for <strong className="text-foreground">real product and listing photos</strong>:
-            background replacement, lighting improvement, and cleaner publish-ready images. These guides compare
-            that focus to general AI generators, chat tools, design suites, and developer platforms.
+            Shoturo is built for <strong className="text-foreground">real car photos</strong>:
+            cleaner backgrounds, better lighting, and publish-ready listing images.
+            These guides show how that differs from broader AI tools.
           </p>
           <div className="mt-8">
             <MarketingCtaLink size="lg" />
@@ -57,8 +57,8 @@ export default function CompareHubPage() {
             Shoturo vs…
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            {pages.length} comparisons. Third-party products change frequently; use each guide as orientation, then
-            confirm details on the vendor&apos;s site.
+            {pages.length} comparisons. Third-party products change frequently, so
+            use each guide as orientation and confirm details on the vendor&apos;s site.
           </p>
 
           <ul className="mt-10 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" role="list">

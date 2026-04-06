@@ -8,7 +8,7 @@ export function LandingCta() {
           Start creating
         </p>
         <h2 className="mt-4 text-2xl font-bold text-foreground md:text-4xl">
-          Create cleaner product and listing photos in minutes.
+          Create cleaner car photos in minutes.
         </h2>
         <div className="mt-10 flex justify-center">
           <MarketingCtaLink className="min-h-[52px] px-10" />

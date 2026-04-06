@@ -8,7 +8,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 export const metadata: Metadata = {
   title: "Shoturo Blog",
   description:
-    "Guides and ideas for better product and listing photos. Shoturo's blog structure is ready for future SEO content.",
+    "Guides and ideas for better car photos. Shoturo's blog structure is ready for future SEO content.",
   alternates: {
     canonical: `${BASE_URL}/blog`,
   },
@@ -22,11 +22,11 @@ export default function BlogPage() {
           Blog
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-          Guides for better product and listing photos
+          Guides for better car photos
         </h1>
         <p className="mt-4 text-muted-foreground md:text-lg">
-          This route is live and ready for future editorial content around online
-          selling, marketplaces, product imagery, and Shoturo workflows.
+          This route is live and ready for future editorial content around Turo,
+          marketplaces, dealerships, and car-photo workflows.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link href="/tools/background-remover" className={cn(buttonVariants({ size: "lg" }))}>

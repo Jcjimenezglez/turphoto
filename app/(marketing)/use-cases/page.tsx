@@ -6,9 +6,9 @@ import { getUseCasePages } from "@/lib/seo/marketing-pages";
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
 export const metadata: Metadata = {
-  title: "Listing Photo Use Cases | Shoturo",
+  title: "Car Photo Use Cases | Shoturo",
   description:
-    "Explore Shoturo use cases for ecommerce product photos, marketplace listings, and selling cars online.",
+    "Explore Shoturo use cases for Turo hosts, marketplaces, dealerships, and selling cars online.",
   alternates: {
     canonical: `${BASE_URL}/use-cases`,
   },
@@ -24,11 +24,11 @@ export default function UseCasesPage() {
           Use cases
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-          Use Shoturo where cleaner listing photos drive better results
+          Use Shoturo where cleaner car photos drive better results
         </h1>
         <p className="mt-4 text-muted-foreground md:text-lg">
-          Start from the job to be done: improve ecommerce product photos, marketplace
-          images, or car listings without a slower editing workflow.
+          Improve Turo photos, marketplace listings, dealership inventory, or
+          private-sale car photos without a slower editing workflow.
         </p>
       </div>
       <ul className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-3">

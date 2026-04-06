@@ -12,9 +12,9 @@ import {
 } from "@/lib/seo/marketing-pages";
 
 export const metadata: Metadata = {
-  title: "Shoturo - How It Works",
+  title: "How Shoturo Works for Car Photos",
   description:
-    "See how Shoturo improves product and listing photos with AI background replacement and lighting enhancement.",
+    "See how Shoturo improves real car photos with better background and lighting for cleaner listings.",
 };
 
 export default function ProductPage() {
@@ -27,12 +27,12 @@ export default function ProductPage() {
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
             <h1 className="text-3xl font-bold text-foreground md:text-4xl">
-              See what Shoturo can do for your listing photos
+              See what Shoturo can do for your car photos
             </h1>
             <p className="mt-4 text-muted-foreground md:text-lg">
-              Shoturo is built for a simple job: take a real uploaded photo, improve
-              the background, improve the lighting, and give you a cleaner image that
-              is ready to publish.
+              Shoturo is built for a simple job: take a real uploaded car photo,
+              improve the background, improve the lighting, and give you a cleaner
+              image that is ready to publish.
             </p>
           </div>
           <DeferredHomeGallery />
@@ -44,7 +44,7 @@ export default function ProductPage() {
           <div className="mx-auto max-w-2xl text-center mb-12">
             <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">What you get</p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              A fast workflow for cleaner product and listing images
+              A fast workflow for cleaner car listing images
             </h2>
             <div className="mt-6">
               <MarketingCtaLink size="lg" />
@@ -86,7 +86,7 @@ export default function ProductPage() {
           <div className="mx-auto max-w-2xl text-center mb-12">
             <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Tools</p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              Start with the workflow that matches the job
+              Start with the workflow that matches the car-photo job
             </h2>
             <div className="mt-6">
               <MarketingCtaLink size="lg" />
@@ -118,7 +118,7 @@ export default function ProductPage() {
               Use cases
             </p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              Built for the moments where better presentation changes outcomes
+              Built for the moments where better car photos change outcomes
             </h2>
           </div>
           <div className="grid gap-6 md:grid-cols-3">

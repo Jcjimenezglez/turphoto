@@ -119,8 +119,8 @@ function ExampleCard({ example }: { example: SeoExample }) {
         </div>
       ) : (
         <div className="flex min-h-52 items-center justify-center bg-muted/40 p-8 text-center text-sm text-muted-foreground">
-          Use this page as a playbook for creating cleaner, more professional product
-          and listing photos.
+          Use this page as a playbook for creating cleaner, more professional car
+          listing photos.
         </div>
       )}
     </article>
@@ -158,7 +158,7 @@ function FaqSection({ items }: { items: SeoFaqItem[] }) {
             FAQs
           </p>
           <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-            Frequently asked questions
+            Common questions
           </h2>
         </div>
         <div className="space-y-2">
@@ -262,8 +262,8 @@ export function MarketingSeoPageTemplate({
   resourceLinks = [],
   faqItems,
   structuredData = [],
-  socialProofLabel = "Trusted by Turo hosts, sellers, and teams who need cleaner listing photos",
-  socialProofTitle = "Proof that Shoturo works in the real world",
+  socialProofLabel = "Trusted by Turo hosts and car sellers",
+  socialProofTitle = "What car sellers say",
   children,
 }: Props) {
   const siteUrl = getSiteUrl();
@@ -299,19 +299,25 @@ export function MarketingSeoPageTemplate({
               <p className="mx-auto mt-6 max-w-3xl text-base leading-relaxed text-muted-foreground md:text-lg">
                 {description}
               </p>
-              <div className="mt-8 flex justify-center">
+              <div className="mt-8 flex flex-col items-center gap-3">
                 <MarketingCtaLink
                   className="inline-flex min-h-[52px] items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20"
                   size="lg"
                   showArrow
                 />
+                <Link
+                  href="#examples"
+                  className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                >
+                  See examples
+                </Link>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="relative w-full py-16 md:py-24 lg:py-28">
+      <section id="proof" className="relative w-full py-16 md:py-24 lg:py-28">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="mx-auto mb-12 max-w-2xl text-center">
             <div className="mb-4 inline-flex items-center gap-1">
@@ -362,11 +368,11 @@ export function MarketingSeoPageTemplate({
         </div>
       </section>
 
-      <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+      <section id="overview" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-              Why this page matters
+              Overview
             </p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
               {overviewTitle}
@@ -395,7 +401,7 @@ export function MarketingSeoPageTemplate({
         </div>
       </section>
 
-      <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+      <section id="examples" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="mx-auto mb-12 max-w-2xl text-center">
             <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
@@ -413,7 +419,7 @@ export function MarketingSeoPageTemplate({
         </div>
       </section>
 
-      <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+      <section id="how-it-works" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">

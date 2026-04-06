@@ -8,7 +8,9 @@ import { LandingCta } from "@/components/landing-cta";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 
 export const metadata: Metadata = {
-  title: "Shoturo Reviews - Customer Proof",
+  title: "Shoturo Reviews for Car Photos",
+  description:
+    "Read reviews from Turo hosts and car sellers using Shoturo to create cleaner, more professional listing photos.",
 };
 
 export default function TestimonialsPage() {
@@ -22,15 +24,16 @@ export default function TestimonialsPage() {
                 <Star key={i} className="h-5 w-5 fill-amber-400 text-amber-400" aria-hidden />
               ))}
               <span className="ml-2 text-sm font-medium text-muted-foreground">
-                {TESTIMONIAL_RATING} - Trusted by Turo hosts and sellers
+                {TESTIMONIAL_RATING} - Trusted by Turo hosts and car sellers
               </span>
             </div>
             <h1 className="text-3xl font-bold text-foreground md:text-4xl">
-              What sellers say
+              What car sellers say
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
-              Most of these quotes are from Turo hosts who fixed their car photos. The
-              same tool helps anyone selling online who wants a clean, clear picture.
+              Most of these quotes are from Turo hosts and car sellers who used
+              Shoturo to make their listing photos look cleaner, brighter, and more
+              professional.
             </p>
             <div className="mt-6">
               <MarketingCtaLink size="lg" />

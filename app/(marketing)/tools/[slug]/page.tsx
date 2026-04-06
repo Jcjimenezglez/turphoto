@@ -70,7 +70,7 @@ export default async function ToolPage({ params }: Props) {
       faqItems={page.faqItems}
       structuredData={page.structuredData}
       stepItems={getDefaultMarketingSteps()}
-      socialProofTitle="Real proof from Shoturo's strongest listing-photo workflows"
+      socialProofTitle="What car sellers say"
     />
   );
 }

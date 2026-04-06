@@ -70,7 +70,7 @@ export default async function UseCasePage({ params }: Props) {
       faqItems={page.faqItems}
       structuredData={page.structuredData}
       stepItems={getDefaultMarketingSteps()}
-      socialProofTitle="Proof from the workflows where Shoturo already performs best"
+      socialProofTitle="What car sellers say"
     />
   );
 }

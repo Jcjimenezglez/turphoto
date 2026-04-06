@@ -9,17 +9,14 @@ import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { MarketingPricingPreview } from "@/components/marketing-pricing-preview";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 import { LANDING_CORE_STEPS } from "@/lib/seo/landing-content";
-import {
-  getToolPages,
-  getUseCasePages,
-} from "@/lib/seo/marketing-pages";
+import { getToolPages } from "@/lib/seo/marketing-pages";
 
 const HERO_VIDEO_SRC: string | null = null;
 
 export const metadata: Metadata = {
-  title: "Shoturo - AI Photo Editor | Professional Listing Photos",
+  title: "Shoturo - AI Photo Editor for Car Photos",
   description:
-    "Transform product and listing photos into cleaner, more professional images with AI background replacement and lighting enhancement.",
+    "Upload a real car photo and turn it into a cleaner listing image with better background and lighting using Shoturo.",
   other: {
     "msvalidate.01": "445B496F558FCA640C925E1798F9C504",
   },
@@ -27,7 +24,6 @@ export const metadata: Metadata = {
 
 export default function LandingPage() {
   const toolPages = getToolPages();
-  const useCasePages = getUseCasePages();
 
   return (
     <div className="landing-grid relative min-h-screen overflow-hidden bg-background">
@@ -38,11 +34,11 @@ export default function LandingPage() {
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="text-center mb-8 lg:mb-10">
             <h1 className="text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              Create listing photos that sell.
+              AI photo editor for car photos.
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground md:text-lg">
-              Take a picture of something you sell. We make it look nicer with a new
-              background and brighter light.
+              Upload a real car photo. We clean up the background and lighting so your
+              listing looks more professional.
             </p>
             <div className="mt-8 flex flex-col items-center gap-3">
               <MarketingCtaLink
@@ -51,7 +47,7 @@ export default function LandingPage() {
                 showArrow
               />
               <p className="max-w-2xl text-center text-[12px] font-normal text-muted-foreground">
-                For e-commerce, marketplaces, and car listings
+                For Turo hosts, private sellers, and dealerships
               </p>
             </div>
           </div>
@@ -91,15 +87,15 @@ export default function LandingPage() {
                 <Star key={i} className="h-5 w-5 fill-amber-400 text-amber-400" aria-hidden />
               ))}
               <span className="ml-2 text-sm font-medium text-muted-foreground">
-                {TESTIMONIAL_RATING} - Trusted by sellers and Turo hosts
+                {TESTIMONIAL_RATING} - Trusted by Turo hosts and car sellers
               </span>
             </div>
             <h2 className="text-2xl font-bold text-foreground md:text-4xl">
               What sellers say
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
-              Many reviews are from Turo hosts fixing car photos. Shoturo works the same
-              way when you sell anything online and want a clean, clear picture.
+              Real proof from the people who use Shoturo most: Turo hosts and car
+              sellers who want cleaner listing photos without another photo shoot.
             </p>
           </div>
           <div className="grid gap-6 md:grid-cols-2">
@@ -141,12 +137,12 @@ export default function LandingPage() {
       <section className="w-full border-y border-border bg-muted/30 py-12 md:py-16">
         <div className="container mx-auto max-w-3xl px-4 md:px-8 text-center">
           <h2 className="text-2xl font-bold text-foreground md:text-3xl">
-            Create pro visuals that help listings sell.
+            Create cleaner car photos that help listings sell.
           </h2>
           <p className="mt-4 text-muted-foreground leading-relaxed">
-            The bottleneck is usually not getting a photo. It is getting a photo that
-            looks clean, bright, and ready to publish. Shoturo helps you fix the part
-            that hurts conversion fastest: presentation.
+            The bottleneck is usually not taking the photo. It is making the photo look
+            clean, bright, and ready to publish. Shoturo helps you fix the part that
+            hurts car listings fastest: presentation.
           </p>
         </div>
       </section>
@@ -158,7 +154,7 @@ export default function LandingPage() {
               How it works
             </p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              Fast background and lighting edits without the clutter.
+              Fast background and lighting edits for real car photos.
             </h2>
           </div>
           <div className="grid grid-cols-1 gap-8">
@@ -199,7 +195,7 @@ export default function LandingPage() {
               Tools
             </p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              Start with the highest-intent workflows
+              Start with the car-photo jobs that matter most
             </h2>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
@@ -231,34 +227,79 @@ export default function LandingPage() {
               Use cases
             </p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              Built for selling workflows, not bloated editing suites
+              Built for the ways people sell cars today
             </h2>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
-            {useCasePages.map((page) => (
-              <article key={page.slug} className="rounded-xl border border-border bg-card p-6">
-                <div className="aspect-[4/3] overflow-hidden rounded-lg border border-border bg-muted/20">
-                  <Image
-                    src={page.examples[0]?.afterImage ?? "/what-you-get/improved.webp"}
-                    alt={page.examples[0]?.alt ?? page.title}
-                    width={1200}
-                    height={900}
-                    className="h-full w-full object-cover"
-                    sizes="(min-width: 768px) 33vw, 100vw"
-                  />
-                </div>
-                <h3 className="mt-5 text-lg font-semibold text-foreground">{page.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  {page.metaDescription}
-                </p>
-                <Link
-                  href={page.path}
-                  className="mt-6 inline-flex text-sm font-medium text-foreground underline underline-offset-4"
-                >
-                  Explore use case
-                </Link>
-              </article>
-            ))}
+            <article className="rounded-xl border border-border bg-card p-6">
+              <div className="aspect-[4/3] overflow-hidden rounded-lg border border-border bg-muted/20">
+                <Image
+                  src="/locations/miami-beach-improved.webp"
+                  alt="Car photo improved for selling a car online"
+                  width={1200}
+                  height={900}
+                  className="h-full w-full object-cover"
+                  sizes="(min-width: 768px) 33vw, 100vw"
+                />
+              </div>
+              <h3 className="mt-5 text-lg font-semibold text-foreground">Sell a car online</h3>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                Turn ordinary driveway or parking-lot photos into cleaner car listing
+                images for resale sites and classified listings.
+              </p>
+              <Link
+                href="/use-cases/sell-car-online"
+                className="mt-6 inline-flex text-sm font-medium text-foreground underline underline-offset-4"
+              >
+                Explore use case
+              </Link>
+            </article>
+            <article className="rounded-xl border border-border bg-card p-6">
+              <div className="aspect-[4/3] overflow-hidden rounded-lg border border-border bg-muted/20">
+                <Image
+                  src="/locations/rickenbacker-improved.webp"
+                  alt="Car photo improved for a Turo listing"
+                  width={1200}
+                  height={900}
+                  className="h-full w-full object-cover"
+                  sizes="(min-width: 768px) 33vw, 100vw"
+                />
+              </div>
+              <h3 className="mt-5 text-lg font-semibold text-foreground">Turo hosts</h3>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                Create cleaner hero angles for Turo without reshooting the car every time
+                you want a better listing.
+              </p>
+              <Link
+                href="/platforms/turo"
+                className="mt-6 inline-flex text-sm font-medium text-foreground underline underline-offset-4"
+              >
+                Explore use case
+              </Link>
+            </article>
+            <article className="rounded-xl border border-border bg-card p-6">
+              <div className="aspect-[4/3] overflow-hidden rounded-lg border border-border bg-muted/20">
+                <Image
+                  src="/locations/design-district-improved.webp"
+                  alt="Car photo improved for Facebook Marketplace"
+                  width={1200}
+                  height={900}
+                  className="h-full w-full object-cover"
+                  sizes="(min-width: 768px) 33vw, 100vw"
+                />
+              </div>
+              <h3 className="mt-5 text-lg font-semibold text-foreground">Marketplace listings</h3>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                Clean up car photos for Facebook Marketplace, eBay, and other places
+                where buyers judge the listing from the first image.
+              </p>
+              <Link
+                href="/platforms/facebook-marketplace"
+                className="mt-6 inline-flex text-sm font-medium text-foreground underline underline-offset-4"
+              >
+                Explore use case
+              </Link>
+            </article>
           </div>
         </div>
       </section>
@@ -270,20 +311,20 @@ export default function LandingPage() {
               Platforms
             </p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              Stronger images for the places where people actually sell
+              Better car photos for the places people actually shop
             </h2>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <Link href="/platforms/shopify" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/30">
-              <h3 className="font-semibold text-foreground">Shopify</h3>
+            <Link href="/platforms/turo" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/30">
+              <h3 className="font-semibold text-foreground">Turo</h3>
               <p className="mt-2 text-sm text-muted-foreground">
-                Cleaner storefront images for product pages and catalogs.
+                Cleaner hero shots and listing photos for hosts.
               </p>
             </Link>
-            <Link href="/platforms/amazon" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/30">
-              <h3 className="font-semibold text-foreground">Amazon</h3>
+            <Link href="/platforms/facebook-marketplace" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/30">
+              <h3 className="font-semibold text-foreground">Facebook Marketplace</h3>
               <p className="mt-2 text-sm text-muted-foreground">
-                Better listing presentation for search and category pages.
+                Faster upgrades for local car listings and resale photos.
               </p>
             </Link>
             <Link href="/platforms/ebay" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/30">
@@ -292,18 +333,18 @@ export default function LandingPage() {
                 Cleaner resale photos without a slower editing workflow.
               </p>
             </Link>
-            <Link href="/platforms/facebook-marketplace" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/30">
-              <h3 className="font-semibold text-foreground">Facebook Marketplace</h3>
+            <Link href="/use-cases/sell-car-online" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/30">
+              <h3 className="font-semibold text-foreground">Private sale</h3>
               <p className="mt-2 text-sm text-muted-foreground">
-                Faster upgrades for local listings and selling photos.
+                Better-looking car photos for classified listings and one-off sales.
               </p>
             </Link>
           </div>
           <p className="mt-8 text-center text-sm text-muted-foreground">
-            Cars and Turo stay as a strong vertical inside the broader product and
-            listing-photo brand.
-            <Link href="/platforms/turo" className="ml-1 text-foreground underline underline-offset-4">
-              Explore Turo
+            Shoturo is built around one simple job: make real car photos look more
+            professional before you publish them.
+            <Link href="/product" className="ml-1 text-foreground underline underline-offset-4">
+              See how it works
             </Link>
             .
           </p>
@@ -320,14 +361,14 @@ export default function LandingPage() {
               Simple pricing. No subscription pressure.
             </h2>
             <p className="mt-4 text-muted-foreground">
-              Buy credits when you need them and use them across your listing-photo
+              Buy credits when you need them and use them across your car-photo editing
               workflow.
             </p>
           </div>
           <MarketingPricingPreview />
           <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">
-            Better presentation can move listings faster, whether you sell products,
-            marketplace inventory, or vehicles.
+            Better car photos can make listings feel more trustworthy, whether you sell
+            on Turo, Facebook Marketplace, eBay, or your own inventory page.
           </p>
         </div>
       </section>
