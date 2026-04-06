@@ -2,7 +2,7 @@
 
 import { type ReactNode, useMemo, useState } from "react";
 import Image from "next/image";
-import { Check, ChevronDown, MapPin, Search, Sparkles } from "lucide-react";
+import { Check, ChevronDown, MapPin, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { KEEP_BACKGROUND_ID } from "@/lib/create-options";
 import type { LocationPickerOption } from "@/lib/create-options";
@@ -24,8 +24,6 @@ import {
 } from "@/components/ui/select";
 
 type LocationFilterTab = "all" | "neighborhoods" | "iconic_spots" | "spots";
-type ResultsView = "recommended" | "all";
-
 type CountryOption = {
   slug: string;
   name: string;
@@ -476,7 +474,6 @@ export function StepBackground({
   const [customCountry, setCustomCountry] = useState<string>("usa");
   const [customCity, setCustomCity] = useState("");
   const [customCityOpen, setCustomCityOpen] = useState(false);
-  const [resultsView, setResultsView] = useState<ResultsView>("recommended");
 
   const keepSame = useMemo(() => options.find((option) => option.id === KEEP_BACKGROUND_ID), [options]);
 
@@ -619,21 +616,6 @@ export function StepBackground({
       return countryOrder || cityPriority || a.cityName.localeCompare(b.cityName);
     });
   }, [activeItems, countryFilter]);
-  const visibleSections = useMemo(() => {
-    if (hasSearch || hasExplicitCityFilter) return sections;
-    const popularSlugs = new Set(
-      countryFilter === "all"
-        ? [
-            ...POPULAR_LOCATION_CITY_SLUGS_BY_COUNTRY.usa,
-            ...POPULAR_LOCATION_CITY_SLUGS_BY_COUNTRY.canada,
-          ]
-        : (POPULAR_LOCATION_CITY_SLUGS_BY_COUNTRY[countryFilter] ?? [])
-    );
-    const filtered = sections.filter((section) => popularSlugs.has(section.citySlug)).slice(0, countryFilter === "all" ? 8 : 6);
-    if (filtered.length > 0) return filtered;
-    return sections;
-  }, [sections, hasSearch, hasExplicitCityFilter, countryFilter]);
-
   const filterTabs = getFilterTabs(
     filteredBaseOptions.length,
     neighborhoods.length,
@@ -643,15 +625,6 @@ export function StepBackground({
   const featuredSpotLimit = effectiveCityFilter !== "all" ? 6 : countryFilter !== "all" ? 8 : 10;
   const featuredSpotPicks = featuredSpots.slice(0, featuredSpotLimit);
   const featuredSpotIds = new Set(featuredSpotPicks.map((option) => option.id));
-  const recommendedSectionsWithoutFeatured =
-    filterTab === "neighborhoods" || featuredSpotPicks.length === 0
-      ? visibleSections
-      : visibleSections
-          .map((section) => ({
-            ...section,
-            items: section.items.filter((option) => !featuredSpotIds.has(option.id)),
-          }))
-          .filter((section) => section.items.length > 0);
   const allSectionsWithoutFeatured =
     filterTab === "neighborhoods" || featuredSpotPicks.length === 0
       ? sections
@@ -667,10 +640,7 @@ export function StepBackground({
   const parsedCustom = customId ? parseCustomLocationId(customId) : null;
   const selectedCustom = parseCustomLocationId(selected);
   const usedFilters = hasSearch || countryFilter !== "all" || cityFilter !== "all";
-  const canShowRecommendedView = !hasSearch && !hasExplicitCityFilter;
-  const effectiveResultsView = canShowRecommendedView ? resultsView : "all";
-  const displayedSections =
-    effectiveResultsView === "recommended" ? recommendedSectionsWithoutFeatured : allSectionsWithoutFeatured;
+  const displayedSections = allSectionsWithoutFeatured;
 
   const hasResults =
     Boolean(keepSame) ||
@@ -760,75 +730,7 @@ export function StepBackground({
         </div>
       </div>
 
-      {popularCitiesForCountry.length > 0 && !hasSearch ? (
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-muted-foreground" />
-            <p className="text-xs font-medium text-muted-foreground">Popular cities</p>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-          {popularCitiesForCountry.map((city) => (
-            <button
-              key={`popular-${city.countrySlug}:${city.slug}`}
-              type="button"
-              onClick={() => {
-                setCountryFilter(city.countrySlug);
-                setCityFilter(city.slug);
-              }}
-              className={cn(
-                "rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
-                effectiveCityFilter === city.slug && countryFilter === city.countrySlug
-                  ? "bg-foreground text-background"
-                  : "bg-background text-muted-foreground hover:bg-muted"
-              )}
-            >
-              {city.name}
-            </button>
-          ))}
-          </div>
-        </div>
-      ) : null}
-
       <div className="flex flex-1 flex-col gap-6 overflow-y-auto pb-2">
-        {canShowRecommendedView ? (
-          <section className="space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-semibold text-foreground">Results</h3>
-                <p className="text-xs text-muted-foreground">
-                  Start with the clearest picks, or open the full catalog.
-                </p>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-2 rounded-[16px] border border-border bg-muted/20 p-1">
-              <button
-                type="button"
-                onClick={() => setResultsView("recommended")}
-                className={cn(
-                  "rounded-[12px] px-3 py-2 text-sm font-medium transition-colors",
-                  effectiveResultsView === "recommended"
-                    ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground hover:bg-background/60"
-                )}
-              >
-                Recommended
-              </button>
-              <button
-                type="button"
-                onClick={() => setResultsView("all")}
-                className={cn(
-                  "rounded-[12px] px-3 py-2 text-sm font-medium transition-colors",
-                  effectiveResultsView === "all"
-                    ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground hover:bg-background/60"
-                )}
-              >
-                All results
-              </button>
-            </div>
-          </section>
-        ) : null}
-
         {keepSame ? (
           <section>
             <h3 className="mb-3 text-sm font-semibold text-muted-foreground">Quick pick</h3>
