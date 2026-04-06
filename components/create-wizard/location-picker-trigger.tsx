@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { StepBackground } from "./step-background";
 import { useMediaQuery } from "@/lib/use-media-query";
 import type { LocationPickerOption } from "@/lib/create-options";
-import type { LocationSelectionMeta } from "@/lib/location-catalog";
+import { getLocationDisplayPath, type LocationSelectionMeta } from "@/lib/location-catalog";
 
 export function LocationPickerTrigger({
   options,
@@ -44,7 +44,9 @@ export function LocationPickerTrigger({
     ? selectedOption.kind === "spot" && selectedOption.neighborhoodName
       ? `${selectedOption.neighborhoodName} / ${selectedOption.label}`
       : selectedOption.label
-    : "Location";
+    : selected && selected !== "none"
+      ? getLocationDisplayPath(selected, { includeCountry: false })
+      : "Location";
 
   const handleSelect = (id: string, meta?: LocationSelectionMeta) => {
     onSelect(id, meta);

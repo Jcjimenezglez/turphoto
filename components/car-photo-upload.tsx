@@ -212,6 +212,7 @@ import { ShareModal } from "@/components/share-modal";
 import { Input } from "@/components/ui/input";
 import {
   getResolvedLocationDisplayLabel,
+  isSelectableLocationId,
   type LocationSelectionMeta,
 } from "@/lib/location-catalog";
 
@@ -258,6 +259,23 @@ type ToolApiError = Error & {
   requestId?: string;
 };
 
+function createDefaultLocationSelectionMeta(
+  selectionSource: LocationSelectionMeta["selectionSource"] = "manual"
+): LocationSelectionMeta {
+  return {
+    countrySlug: "usa",
+    citySlug: null,
+    groupSlug: null,
+    tagSlugs: [],
+    query: null,
+    sort: null,
+    usedSearch: false,
+    usedFilters: false,
+    usedSort: false,
+    selectionSource,
+  };
+}
+
 function getLastEditSelection(): LastEditSelection | null {
   try {
     const raw = localStorage.getItem(LAST_EDIT_SELECTION_KEY);
@@ -266,9 +284,7 @@ function getLastEditSelection(): LastEditSelection | null {
     if (!parsed || typeof parsed !== "object") return null;
     const { background, lighting, locationSelectionMeta } = parsed as Record<string, unknown>;
     if (typeof background !== "string" || typeof lighting !== "string") return null;
-    const validBg =
-      background === KEEP_BACKGROUND_ID ||
-      TURO_BACKGROUND_OPTIONS.some((o) => o.id === background);
+    const validBg = background === KEEP_BACKGROUND_ID || isSelectableLocationId(background);
     const validLight =
       lighting === KEEP_LIGHTING_ID || TURO_LIGHTING_OPTIONS.some((o) => o.id === lighting);
     if (!validBg || !validLight) return null;
@@ -276,18 +292,7 @@ function getLastEditSelection(): LastEditSelection | null {
     return {
       background,
       lighting,
-      locationSelectionMeta: meta ?? {
-        countrySlug: "usa",
-        citySlug: "miami",
-        groupSlug: null,
-        tagSlugs: [],
-        query: null,
-        sort: null,
-        usedSearch: false,
-        usedFilters: false,
-        usedSort: false,
-        selectionSource: "manual",
-      },
+      locationSelectionMeta: meta ?? createDefaultLocationSelectionMeta("manual"),
     };
   } catch {
     return null;
@@ -1213,20 +1218,7 @@ export function CarPhotoUpload({
   });
   const [locationSelectionMeta, setLocationSelectionMeta] = useState<LocationSelectionMeta>(() => {
     const last = getLastEditSelection();
-    return (
-      last?.locationSelectionMeta ?? {
-        countrySlug: "usa",
-        citySlug: "miami",
-        groupSlug: null,
-        tagSlugs: [],
-        query: null,
-        sort: null,
-        usedSearch: false,
-        usedFilters: false,
-        usedSort: false,
-        selectionSource: "auto",
-      }
-    );
+    return last?.locationSelectionMeta ?? createDefaultLocationSelectionMeta("auto");
   });
   const [lighting, setLighting] = useState(() => {
     const last = getLastEditSelection();
@@ -1293,20 +1285,7 @@ export function CarPhotoUpload({
     setDetectingCar(false);
     const last = getLastEditSelection();
     setBackground(last?.background ?? KEEP_BACKGROUND_ID);
-    setLocationSelectionMeta(
-      last?.locationSelectionMeta ?? {
-        countrySlug: "usa",
-        citySlug: "miami",
-        groupSlug: null,
-        tagSlugs: [],
-        query: null,
-        sort: null,
-        usedSearch: false,
-        usedFilters: false,
-        usedSort: false,
-        selectionSource: "auto",
-      }
-    );
+    setLocationSelectionMeta(last?.locationSelectionMeta ?? createDefaultLocationSelectionMeta("auto"));
     setLighting(last?.lighting ?? KEEP_LIGHTING_ID);
     setUploading(false);
     setProcessing(false);
@@ -1467,8 +1446,13 @@ export function CarPhotoUpload({
           set.background_preset === "auto" ? KEEP_BACKGROUND_ID : (set.background_preset ?? KEEP_BACKGROUND_ID)
         );
         setLocationSelectionMeta({
+          ...createDefaultLocationSelectionMeta(
+            set.background_selection_source === "manual" || set.background_selection_source === "auto"
+              ? set.background_selection_source
+              : "manual"
+          ),
           countrySlug: set.background_country_slug ?? "usa",
-          citySlug: set.background_city_slug ?? "miami",
+          citySlug: set.background_city_slug ?? null,
           groupSlug: set.background_group_slug ?? null,
           tagSlugs: set.background_selection_context?.tagSlugs ?? [],
           query: set.background_selection_context?.query ?? null,
@@ -1476,10 +1460,6 @@ export function CarPhotoUpload({
           usedSearch: Boolean(set.background_selection_context?.usedSearch),
           usedFilters: Boolean(set.background_selection_context?.usedFilters),
           usedSort: Boolean(set.background_selection_context?.usedSort),
-          selectionSource:
-            set.background_selection_source === "manual" || set.background_selection_source === "auto"
-              ? set.background_selection_source
-              : "manual",
         });
         const derivedAutoTitle = getPersistedAutoSessionTitle(entries, restoredPhotos);
         const trimmedPersistedTitle = set.title?.trim() ?? "";
@@ -1681,19 +1661,7 @@ export function CarPhotoUpload({
     [lighting]
   );
   const handleBackgroundSelect = useCallback((id: string, meta?: LocationSelectionMeta) => {
-    const nextMeta =
-      meta ?? {
-        countrySlug: "usa",
-        citySlug: "miami",
-        groupSlug: null,
-        tagSlugs: [],
-        query: null,
-        sort: null,
-        usedSearch: false,
-        usedFilters: false,
-        usedSort: false,
-        selectionSource: "manual",
-      };
+    const nextMeta = meta ?? createDefaultLocationSelectionMeta("manual");
     setBackground(id);
     setLocationSelectionMeta(nextMeta);
     saveLastEditSelection({

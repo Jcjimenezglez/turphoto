@@ -1,4 +1,5 @@
 import { MIAMI_DADE_CITIES } from "./miami-dade-locations";
+import { CURATED_NORTH_AMERICA_CITIES } from "./north-america-locations";
 
 export const AUTO_LOCATION_ID = "auto";
 
@@ -94,6 +95,14 @@ type LocationSeed = Omit<LocationCatalogEntry, "slug"> & {
   slug?: string;
 };
 
+type ParsedCustomLocation = {
+  id: string;
+  countrySlug: string;
+  countryName: string;
+  citySlug: string;
+  cityName: string;
+};
+
 const DEFAULT_COUNTRY = {
   slug: "usa",
   name: "USA",
@@ -109,15 +118,70 @@ const DEFAULT_CITY = {
   name: "Miami",
 } as const;
 
-const FEATURED_LOCATION_IDS = new Set([
-  "rickenbacker",
-  "macarthur",
-  "key_biscayne",
-  "old_cutler",
-  "miami_beach",
-  "wynwood",
-  "design_district",
-]);
+export const CUSTOM_LOCATION_ID_PREFIX = "custom_city:";
+
+export const POPULAR_LOCATION_CITY_SLUGS_BY_COUNTRY: Record<string, readonly string[]> = {
+  usa: [
+    "miami",
+    "new-york",
+    "los-angeles",
+    "las-vegas",
+    "san-francisco",
+    "chicago",
+    "miami-beach",
+    "san-diego",
+    "seattle",
+    "dallas",
+    "houston",
+    "atlanta",
+    "orlando",
+    "coral-gables",
+  ],
+  canada: ["toronto", "vancouver", "montreal", "calgary", "ottawa", "edmonton"],
+};
+
+const FEATURED_SPOT_SLUGS_BY_CITY: Record<string, readonly string[]> = {
+  miami: ["wynwood-walls", "brickell-bay-drive", "bill-baggs-lighthouse", "bayside-marketplace"],
+  "miami-beach": ["ocean-drive", "lummus-park", "miami-beach-boardwalk"],
+  "coral-gables": ["old-cutler-banyan-tunnel", "miracle-mile-shops-cafes"],
+  "new-york": ["dumbo-waterfront", "brooklyn-bridge-park", "hudson-yards", "soho-cast-iron-streets"],
+  "los-angeles": ["rodeo-drive", "ocean-avenue", "palisades-park", "grand-avenue"],
+  "las-vegas": ["las-vegas-boulevard", "bellagio-district", "red-rock-scenic-pullout"],
+  "san-francisco": ["ferry-building-waterfront", "crissy-field", "presidio-overlook"],
+  chicago: ["chicago-riverwalk", "north-avenue-beach-skyline", "fulton-market-streets"],
+  "san-diego": ["coast-boulevard", "harbor-island-marina", "fifth-avenue"],
+  seattle: ["queen-anne-skyline", "pike-place-overlook", "lake-union-waterfront"],
+  dallas: ["mckinney-avenue", "deep-ellum-murals", "white-rock-waterfront"],
+  houston: ["buffalo-bayou-park", "river-oaks-boulevard", "discovery-green"],
+  atlanta: ["peachtree-street", "buckhead-village", "eastside-trail"],
+  orlando: ["park-avenue-winter-park", "lake-eola-promenade", "convention-district"],
+  toronto: ["polson-pier-view", "bloor-luxury-row", "stone-lane-district"],
+  vancouver: ["coal-harbour-seawall", "canada-place-edge", "water-street"],
+  montreal: ["old-port-quays", "place-jacques-cartier", "lachine-canal"],
+  calgary: ["bow-river-promenade", "stephen-avenue", "riverfront-avenue"],
+  ottawa: ["rideau-locks-view", "wellington-street", "canal-promenade"],
+  edmonton: ["victoria-promenade", "whyte-avenue", "ice-district-plaza"],
+};
+
+const FEATURED_NEIGHBORHOOD_SLUGS_BY_CURATED_CITY: Record<string, readonly string[]> = {
+  "new-york": ["brooklyn-waterfront", "midtown-skyline"],
+  "los-angeles": ["beverly-hills", "santa-monica"],
+  "las-vegas": ["the-strip", "red-rock-edge"],
+  "san-francisco": ["golden-gate-views", "embarcadero"],
+  chicago: ["lakefront", "river-north"],
+  "san-diego": ["la-jolla", "harbor-island"],
+  seattle: ["kerry-park-views", "pike-place-waterfront"],
+  dallas: ["uptown", "white-rock-lake"],
+  houston: ["river-oaks", "buffalo-bayou"],
+  atlanta: ["buckhead", "midtown"],
+  orlando: ["winter-park", "lake-eola"],
+  toronto: ["toronto-waterfront", "yorkville"],
+  vancouver: ["coal-harbour", "gastown"],
+  montreal: ["old-montreal", "griffintown"],
+  calgary: ["princes-island", "downtown-calgary"],
+  ottawa: ["rideau-canal", "parliament-waterfront"],
+  edmonton: ["river-valley", "old-strathcona"],
+};
 
 const LOCATION_SLUG_OVERRIDES: Record<string, string> = {
   // Miami (legacy compat)
@@ -189,6 +253,30 @@ function buildSearchTerms(
     .filter(Boolean);
 }
 
+function buildRegionalSearchTerms(options: {
+  label: string;
+  description: string;
+  groupName: string;
+  tags: readonly LocationFilter[];
+  countryName: string;
+  stateName: string;
+  cityName: string;
+  extra?: readonly string[];
+}) {
+  return [
+    options.label,
+    options.description,
+    options.groupName,
+    options.cityName,
+    options.stateName,
+    options.countryName,
+    ...options.tags,
+    ...(options.extra ?? []),
+  ]
+    .map((value) => value.trim())
+    .filter(Boolean);
+}
+
 function slugifyLocationName(value: string) {
   return value
     .toLowerCase()
@@ -199,6 +287,67 @@ function slugifyLocationName(value: string) {
     .replace(/^-|-$/g, "");
 }
 
+function decodeCustomLocationPart(value: string) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+function getCountryNameFromSlug(countrySlug: string) {
+  return countrySlug === "canada" ? "Canada" : "USA";
+}
+
+export function isCustomLocationId(id: string | null | undefined) {
+  return Boolean(id && id.startsWith(CUSTOM_LOCATION_ID_PREFIX));
+}
+
+export function buildCustomLocationId(countrySlug: string, cityName: string) {
+  const normalizedCountry = countrySlug === "canada" ? "canada" : "usa";
+  return `${CUSTOM_LOCATION_ID_PREFIX}${normalizedCountry}:${encodeURIComponent(cityName.trim())}`;
+}
+
+export function parseCustomLocationId(id: string | null | undefined): ParsedCustomLocation | null {
+  if (typeof id !== "string" || !id.startsWith(CUSTOM_LOCATION_ID_PREFIX)) return null;
+  const raw = id.slice(CUSTOM_LOCATION_ID_PREFIX.length);
+  const separatorIndex = raw.indexOf(":");
+  if (separatorIndex === -1) return null;
+  const countrySlug = raw.slice(0, separatorIndex) || "usa";
+  const encodedCityName = raw.slice(separatorIndex + 1);
+  const cityName = decodeCustomLocationPart(encodedCityName).trim();
+  if (!cityName) return null;
+  return {
+    id,
+    countrySlug,
+    countryName: getCountryNameFromSlug(countrySlug),
+    citySlug: slugifyLocationName(cityName),
+    cityName,
+  };
+}
+
+export function buildCustomLocationPrompt(id: string | null | undefined) {
+  const parsed = parseCustomLocationId(id);
+  if (!parsed) return null;
+  return `${parsed.cityName}, ${parsed.countryName}. Professional automotive photography backdrop, clean premium streets, believable local skyline or neighborhood cues, tidy pavement, realistic North American architecture, listing-ready environment, and a polished but natural city context without readable signs or crowds.`;
+}
+
+export function getLocationCityPriority(countrySlug: string | null | undefined, citySlug: string | null | undefined) {
+  if (!countrySlug || !citySlug) return Number.POSITIVE_INFINITY;
+  const ordered = POPULAR_LOCATION_CITY_SLUGS_BY_COUNTRY[countrySlug];
+  if (!ordered) return Number.POSITIVE_INFINITY;
+  const index = ordered.indexOf(citySlug);
+  return index === -1 ? Number.POSITIVE_INFINITY : index;
+}
+
+export function getFeaturedSpotPriority(citySlug: string | null | undefined, spotSlug: string | null | undefined) {
+  if (!citySlug || !spotSlug) return Number.POSITIVE_INFINITY;
+  const ordered = FEATURED_SPOT_SLUGS_BY_CITY[citySlug];
+  if (!ordered) return Number.POSITIVE_INFINITY;
+  const index = ordered.indexOf(spotSlug);
+  return index === -1 ? Number.POSITIVE_INFINITY : index;
+}
+
 /** Infer tags for LOCATION_GROUPS / turo-enhance based on location name */
 function inferMiamiTags(name: string): LocationFilter[] {
   const low = name.toLowerCase();
@@ -206,6 +355,30 @@ function inferMiamiTags(name: string): LocationFilter[] {
   if (/\b(bay|waterfront|marina|beach|island|key)\b/.test(low)) return ["ocean", "urban"];
   if (/\b(park|garden|hammock|canopy)\b/.test(low)) return ["nature", "urban"];
   return ["urban"];
+}
+
+function inferRegionalTags(name: string): LocationFilter[] {
+  const low = name.toLowerCase();
+  const tags = new Set<LocationFilter>();
+  if (/\b(bridge|causeway|viaduct)\b/.test(low)) tags.add("bridge");
+  if (/\b(marina|harbor|harbour|port)\b/.test(low)) tags.add("marina");
+  if (/\b(beach|coast|coastal|ocean|bay|waterfront|shore|shoreline|pier|seawall|canal|lake|river|quay|quays)\b/.test(low)) {
+    tags.add("ocean");
+  }
+  if (/\b(park|garden|gardens|trail|mount|mountain|canyon|cliff|cliffs|grove|lagoon|ravine|valley|green)\b/.test(low)) {
+    tags.add("nature");
+  }
+  if (
+    tags.size === 0 ||
+    /\b(downtown|midtown|uptown|district|quarter|market|avenue|boulevard|street|village|yards|loop|arts|core|plaza|square|promenade|skyline)\b/.test(
+      low
+    )
+  ) {
+    tags.add("urban");
+  }
+  if (tags.has("bridge")) tags.add("urban");
+  if (tags.has("marina")) tags.add("ocean");
+  return Array.from(tags);
 }
 
 const FEATURED_NEIGHBORHOOD_SLUGS_BY_CITY: Record<string, Set<string>> = {
@@ -223,8 +396,49 @@ const FEATURED_NEIGHBORHOOD_SLUGS_BY_CITY: Record<string, Set<string>> = {
   "coral-gables": new Set(["miracle-mile", "old-cutler-road"]),
 };
 
+function isCuratedFeaturedNeighborhood(citySlug: string, neighborhoodSlug: string) {
+  const curated = FEATURED_NEIGHBORHOOD_SLUGS_BY_CURATED_CITY[citySlug];
+  return curated ? curated.includes(neighborhoodSlug) : false;
+}
+
+function isFeaturedSpotForCity(citySlug: string, spotSlug: string) {
+  const curated = FEATURED_SPOT_SLUGS_BY_CITY[citySlug];
+  return curated ? curated.includes(spotSlug) : false;
+}
+
 function getGroupDisplay(groupSlug: LocationFilter) {
   return groupSlug === "urban" ? "Urban" : groupSlug === "ocean" ? "Ocean" : groupSlug === "nature" ? "Nature" : groupSlug === "bridge" ? "Bridge" : groupSlug === "marina" ? "Marina" : "Urban";
+}
+
+function getPrimaryGroup(tags: readonly LocationFilter[]) {
+  if (tags.includes("marina")) return "marina";
+  if (tags.includes("bridge")) return "bridge";
+  if (tags.includes("ocean")) return "ocean";
+  if (tags.includes("nature")) return "nature";
+  return "urban";
+}
+
+function getGroupVisuals(groupSlug: LocationFilter) {
+  return {
+    emoji:
+      groupSlug === "ocean"
+        ? "🌊"
+        : groupSlug === "nature"
+        ? "🌴"
+        : groupSlug === "bridge"
+        ? "🌉"
+        : groupSlug === "marina"
+        ? "⛵"
+        : "🏙️",
+    gradient:
+      groupSlug === "ocean"
+        ? "from-cyan-400 to-blue-500"
+        : groupSlug === "nature"
+        ? "from-emerald-500 to-teal-500"
+        : groupSlug === "bridge"
+        ? "from-sky-500 to-blue-600"
+        : "from-slate-600 to-indigo-700",
+  };
 }
 
 function buildMiamiDadeLocationSeeds(): LocationSeed[] {
@@ -300,7 +514,7 @@ function buildMiamiDadeLocationSeeds(): LocationSeed[] {
           groupSlug: sPrimary,
           groupName: sGroupName,
           tags: sTags,
-          featured: i === 0 && isFeatured,
+          featured: isFeaturedSpotForCity(citySlug, s.slug) || (i === 0 && isFeatured),
           searchTerms: buildSearchTerms(s.name, `${s.name} in ${n.name}`, sGroupName, sTags, [n.name, cityName.toLowerCase()]),
           status: "active",
           kind: "spot",
@@ -319,6 +533,107 @@ function buildMiamiDadeLocationSeeds(): LocationSeed[] {
 }
 
 const MIAMI_DADE_LOCATION_SEEDS = buildMiamiDadeLocationSeeds();
+
+function buildCuratedNorthAmericaLocationSeeds(): LocationSeed[] {
+  const seeds: LocationSeed[] = [];
+  for (const cityData of CURATED_NORTH_AMERICA_CITIES) {
+    for (let neighborhoodIndex = 0; neighborhoodIndex < cityData.neighborhoods.length; neighborhoodIndex += 1) {
+      const neighborhood = cityData.neighborhoods[neighborhoodIndex]!;
+      const neighborhoodId = `${cityData.slug.replaceAll("-", "_")}_${neighborhood.slug.replaceAll("-", "_")}`;
+      const neighborhoodTags = inferRegionalTags(`${neighborhood.name} ${cityData.name}`);
+      const groupSlug = getPrimaryGroup(neighborhoodTags);
+      const groupName = getGroupDisplay(groupSlug);
+      const visuals = getGroupVisuals(groupSlug);
+
+      seeds.push({
+        id: neighborhoodId,
+        slug: neighborhood.slug,
+        label: neighborhood.name,
+        description: `${neighborhood.name} in ${cityData.name}`,
+        prompt: `${neighborhood.name} in ${cityData.name}, ${cityData.stateName}, ${cityData.countryName}. Professional automotive photography backdrop, realistic local context, listing-ready, believable ${cityData.name} environment.`,
+        emoji: visuals.emoji,
+        gradient: visuals.gradient,
+        countrySlug: cityData.countrySlug,
+        countryName: cityData.countryName,
+        stateSlug: cityData.stateSlug,
+        stateName: cityData.stateName,
+        citySlug: cityData.slug,
+        cityName: cityData.name,
+        groupSlug,
+        groupName,
+        tags: neighborhoodTags,
+        featured: isCuratedFeaturedNeighborhood(cityData.slug, neighborhood.slug) || neighborhoodIndex === 0,
+        searchTerms: buildRegionalSearchTerms({
+          label: neighborhood.name,
+          description: `${neighborhood.name} in ${cityData.name}`,
+          groupName,
+          tags: neighborhoodTags,
+          countryName: cityData.countryName,
+          stateName: cityData.stateName,
+          cityName: cityData.name,
+          extra: [cityData.slug, cityData.stateSlug],
+        }),
+        status: "active",
+        kind: "neighborhood",
+        neighborhoodSlug: neighborhood.slug,
+        neighborhoodName: neighborhood.name,
+        seoEnabled: cityData.countrySlug === "usa",
+      });
+
+      for (let spotIndex = 0; spotIndex < neighborhood.spots.length; spotIndex += 1) {
+        const spot = neighborhood.spots[spotIndex]!;
+        const spotId = `${neighborhoodId}_${spot.slug.replaceAll("-", "_")}`;
+        const spotTags = inferRegionalTags(`${spot.name} ${neighborhood.name} ${cityData.name}`);
+        const spotGroup = getPrimaryGroup(spotTags);
+        const spotGroupName = getGroupDisplay(spotGroup);
+        const spotVisuals = getGroupVisuals(spotGroup);
+
+        seeds.push({
+          id: spotId,
+          slug: spot.slug,
+          label: spot.name,
+          description: `${spot.name} in ${neighborhood.name}`,
+          prompt: `${spot.name} in ${neighborhood.name}, ${cityData.name}, ${cityData.stateName}, ${cityData.countryName}. Professional automotive photography backdrop, realistic local context, listing-ready, believable ${cityData.name} environment.`,
+          emoji: spotVisuals.emoji,
+          gradient: spotVisuals.gradient,
+          countrySlug: cityData.countrySlug,
+          countryName: cityData.countryName,
+          stateSlug: cityData.stateSlug,
+          stateName: cityData.stateName,
+          citySlug: cityData.slug,
+          cityName: cityData.name,
+          groupSlug: spotGroup,
+          groupName: spotGroupName,
+          tags: spotTags,
+          featured:
+            isFeaturedSpotForCity(cityData.slug, spot.slug) || (neighborhoodIndex === 0 && spotIndex === 0),
+          searchTerms: buildRegionalSearchTerms({
+            label: spot.name,
+            description: `${spot.name} in ${neighborhood.name}`,
+            groupName: spotGroupName,
+            tags: spotTags,
+            countryName: cityData.countryName,
+            stateName: cityData.stateName,
+            cityName: cityData.name,
+            extra: [neighborhood.name, neighborhood.slug, cityData.slug, cityData.stateSlug],
+          }),
+          status: "active",
+          kind: "spot",
+          parentId: neighborhoodId,
+          neighborhoodSlug: neighborhood.slug,
+          neighborhoodName: neighborhood.name,
+          spotSlug: spot.slug,
+          spotName: spot.name,
+          iconic: spotIndex === 0,
+          seoEnabled: cityData.countrySlug === "usa",
+        });
+      }
+    }
+  }
+  return seeds;
+}
+
+const CURATED_NORTH_AMERICA_LOCATION_SEEDS = buildCuratedNorthAmericaLocationSeeds();
 
 export const OFFICIAL_MIAMI_DADE_NEIGHBORHOOD_IDS = new Set(
   MIAMI_DADE_CITIES.flatMap((c) =>
@@ -472,6 +787,7 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
 export const LOCATION_CATALOG: readonly LocationCatalogEntry[] = [
   ...SYSTEM_LOCATION_SEEDS,
   ...MIAMI_DADE_LOCATION_SEEDS,
+  ...CURATED_NORTH_AMERICA_LOCATION_SEEDS,
 ].map((entry) => ({
   ...entry,
   slug: entry.slug ?? buildLocationSlug(entry.id),
@@ -580,11 +896,15 @@ export function getLocationCities(countrySlug?: string) {
 
 export function getLocationLabel(id: string | null | undefined) {
   if (!id || id === AUTO_LOCATION_ID) return "Keep same";
+  const custom = parseCustomLocationId(id);
+  if (custom) return custom.cityName;
   return getLocationCatalogEntry(id)?.label ?? id;
 }
 
 export function getLocationBreadcrumbLabel(id: string | null | undefined) {
   if (!id || id === AUTO_LOCATION_ID) return "Keep same";
+  const custom = parseCustomLocationId(id);
+  if (custom) return `${custom.countryName} / ${custom.cityName}`;
   const entry = getLocationCatalogEntry(id);
   if (!entry) return id;
   if (id === "none") return entry.label;
@@ -602,6 +922,13 @@ export function getLocationDisplayPath(
   options?: { includeCountry?: boolean; includeCity?: boolean }
 ) {
   if (!id || id === AUTO_LOCATION_ID) return "Keep same";
+  const custom = parseCustomLocationId(id);
+  if (custom) {
+    const segments: string[] = [];
+    if (options?.includeCountry) segments.push(custom.countryName);
+    if (options?.includeCity !== false) segments.push(custom.cityName);
+    return segments.join(" / ");
+  }
   const entry = getLocationCatalogEntry(id);
   if (!entry) return id;
   if (id === "none") return entry.label;
@@ -630,7 +957,7 @@ export function getResolvedLocationDisplayLabel(
 }
 
 export function isSelectableLocationId(id: string | null | undefined) {
-  return Boolean(id && id !== AUTO_LOCATION_ID && LOCATION_CATALOG_BY_ID.has(id));
+  return Boolean(id && id !== AUTO_LOCATION_ID && (LOCATION_CATALOG_BY_ID.has(id) || isCustomLocationId(id)));
 }
 
 export function getLocationSlug(id: string) {

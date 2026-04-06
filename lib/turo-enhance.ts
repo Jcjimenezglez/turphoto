@@ -1,12 +1,13 @@
 /**
  * Turo photography rules - from official Turo photographer guidelines.
- * Miami-only backgrounds. Car details: minimal reflections, steering straight.
+ * Curated North American backgrounds. Car details: minimal reflections, steering straight.
  */
 
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
 import { getTeslaTrimPromptLock } from "@/lib/tesla-model-reference-library";
 import { formatTeslaPaintLabel } from "@/lib/tesla-paint-codes";
 import {
+  buildCustomLocationPrompt,
   LOCATION_GROUPS,
   LOCATION_PROMPTS,
 } from "@/lib/location-catalog";
@@ -60,9 +61,13 @@ export function normalizeLightingPresetId(lightingId: string | null | undefined)
   return lightingId;
 }
 
-/** Pick best location per Turo: interiors → studio, exteriors → varied Miami scenes. */
+function resolveBackgroundPrompt(backgroundId: string) {
+  return buildCustomLocationPrompt(backgroundId) ?? BACKGROUNDS[backgroundId] ?? BACKGROUNDS.miami_beach;
+}
+
+/** Pick best location per Turo: interiors → studio, exteriors → varied city scenes. */
 export function pickBestLocation(analysis?: Partial<PhotoAnalysis> | null): string {
-  if (!analysis) return "south_beach";
+  if (!analysis) return "new_york_brooklyn_waterfront_dumbo_waterfront";
   const photoType = (analysis.photoType ?? "").toLowerCase();
   const isInterior = ["interior", "dashboard", "trunk", "seats"].includes(photoType);
   if (isInterior) return "studio";
@@ -179,7 +184,7 @@ export const SAME_CAR_PRIORITY =
 export const TURO_BASE_PROMPT =
   "Professional automotive photography. Vehicle centered, flat horizon, no wide-angle distortion, sharp focus, no grain, consistent color, realistic white balance, and realistic camera response. Preserve the vehicle's original finish, gloss or matte level, metallic or stainless response, and environmental reflections exactly; only update those reflections as needed to stay physically plausible for the new location and lighting. Preserve neutral surfaces realistically: white paint, silver trim, grey pavement, beige concrete, and white walls should stay neutral and believable instead of shifting to creamy yellow, amber, bronze, or orange from an editorial grade. Sunset warmth should come from believable light direction and highlights, not from a global yellow/orange filter. Preserve the exact open-versus-closed state of the hood, frunk, trunk, liftgate, doors, windows, and other movable panels exactly as uploaded. Never open a closed panel and never close an opened panel unless the user explicitly asked for that transformation. Background free of distractions. Do not generate readable text, letters, signs, store names, or words in the background—keep sky, buildings, foliage, water, and pavement text-free. Text on the vehicle (badges, logos, emblems) must be preserved only when they are actually visible in the upload; if a front logo, emblem, or badge is not clearly visible in the source, do not invent or restore one. Text behind the car tends to look bad and should be avoided. Do not invent people, drivers, passengers, pedestrians, or silhouettes unless they are clearly visible in the original upload.";
 
-// Miami FL - real locations (base + sub-views)
+// Curated locations (catalog-driven)
 export const BACKGROUNDS: Record<string, string> = {
   ...LOCATION_PROMPTS,
   studio_white: "Professional studio, white seamless background, clean automotive product shot.",
@@ -1354,7 +1359,7 @@ export function buildEnhancePrompt(options: {
     : keepSameBackground
       ? "TASK: LIGHT CLEANUP ONLY. Keep the uploaded vehicle, the same location identity, and the same base lighting. Improve the photo quality and remove distractions without reinterpreting the scene."
       : TURO_PRESERVE;
-  const bg = BACKGROUNDS[options.background] ?? BACKGROUNDS.miami_beach;
+  const bg = resolveBackgroundPrompt(options.background);
   const style = STYLES[options.style ?? "turo"] ?? STYLES.turo;
   const requestedLighting = normalizeLightingPresetId(options.lighting);
   const lightingKey = requestedLighting ?? "keep_same";
