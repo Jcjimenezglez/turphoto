@@ -1,5 +1,6 @@
 import {
   getLocationCatalogEntryBySlug,
+  getLocationCities,
   getLocationNeighborhoodsForCity,
   getLocationSpotsForNeighborhood,
   SELECTABLE_LOCATION_NEIGHBORHOODS,
@@ -126,38 +127,18 @@ const USA_COUNTRY_PAGE: UsaCountryPage = {
   slug: "usa",
   name: "USA",
   summary:
-    "A USA-first hub for Shoturo's city, neighborhood, and iconic car photo location pages across Miami-Dade County.",
+    "A USA-first hub for Shoturo's city, neighborhood, and iconic car photo location pages across major listing-ready markets.",
   heroDescription:
     "Browse Shoturo's geographic location framework from USA hub to city, neighborhood, and iconic spot pages so you can choose a backdrop that fits the car and listing intent.",
   primaryKeyword: "usa car photo locations",
-  citySlugs: [
-    "miami",
-    "miami-beach",
-    "coral-gables",
-    "aventura",
-    "doral",
-    "florida-city",
-    "hialeah",
-    "hialeah-gardens",
-    "homestead",
-    "miami-gardens",
-    "miami-springs",
-    "north-miami",
-    "north-miami-beach",
-    "north-bay-village",
-    "opa-locka",
-    "south-miami",
-    "sunny-isles-beach",
-    "sweetwater",
-    "west-miami",
-  ],
+  citySlugs: getLocationCities("usa").map((city) => city.slug),
 };
 
-function defaultCityConfig(slug: string, name: string) {
+function defaultCityConfig(slug: string, name: string, stateSlug = "florida", stateName = "Florida") {
   return {
     name,
-    stateSlug: "florida",
-    stateName: "Florida",
+    stateSlug,
+    stateName,
     summary: `Professional car photos in ${name} using real neighborhood hubs and iconic local spots instead of one flat list of generic backgrounds.`,
     heroDescription: `Start at the ${name} hub, then drill down into neighborhoods and iconic spots to pick the right backdrop for your listing.`,
     primaryKeyword: `professional car photos ${name.toLowerCase()}`,
@@ -484,19 +465,34 @@ const USA_SPOT_PAGES: UsaSpotPage[] = SELECTABLE_LOCATION_SPOTS
   .filter((entry) => entry.countrySlug === "usa")
   .map(buildSpotPage);
 
-const USA_CITY_PAGES: UsaCityPage[] = Object.entries(CITY_CONFIG).map(([slug, city]) => ({
-  slug,
-  name: city.name,
-  stateSlug: city.stateSlug,
-  stateName: city.stateName,
-  countrySlug: "usa",
-  summary: city.summary,
-  heroDescription: city.heroDescription,
-  primaryKeyword: city.primaryKeyword,
-  featuredNeighborhoodSlugs: [...city.featuredNeighborhoodSlugs],
-  neighborhoodSlugs: USA_NEIGHBORHOOD_PAGES.filter((page) => page.citySlug === slug).map((page) => page.slug),
-  featuredSpotIds: [...city.featuredSpotIds],
-}));
+const USA_CITY_PAGES: UsaCityPage[] = getLocationCities("usa").map((city) => {
+  const config =
+    CITY_CONFIG[city.slug] ?? defaultCityConfig(city.slug, city.name, city.stateSlug, city.stateName);
+  const neighborhoodPages = USA_NEIGHBORHOOD_PAGES.filter((page) => page.citySlug === city.slug);
+  const spotPages = USA_SPOT_PAGES.filter((page) => page.citySlug === city.slug);
+  const featuredNeighborhoodSlugs =
+    config.featuredNeighborhoodSlugs.length > 0
+      ? [...config.featuredNeighborhoodSlugs]
+      : neighborhoodPages.filter((page) => page.featured).map((page) => page.slug).slice(0, 4);
+  const featuredSpotIds =
+    config.featuredSpotIds.length > 0
+      ? [...config.featuredSpotIds]
+      : spotPages.filter((page) => page.featured).map((page) => page.id).slice(0, 6);
+
+  return {
+    slug: city.slug,
+    name: config.name,
+    stateSlug: city.stateSlug,
+    stateName: city.stateName,
+    countrySlug: "usa",
+    summary: config.summary,
+    heroDescription: config.heroDescription,
+    primaryKeyword: config.primaryKeyword,
+    featuredNeighborhoodSlugs,
+    neighborhoodSlugs: neighborhoodPages.map((page) => page.slug),
+    featuredSpotIds,
+  };
+});
 
 const USA_LIGHTING_PAGES: UsaLightingPage[] = (["day", "sunrise", "sunset", "cloudy", "indoor"] as const).map(
   (slug) => ({
