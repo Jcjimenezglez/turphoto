@@ -34,20 +34,21 @@ export default function LandingPage() {
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="text-center mb-8 lg:mb-10">
             <h1 className="text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              AI photo editor for car photos.
+              Create car photos that help your listing sell.
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground md:text-lg">
-              Upload a real car photo. We clean up the background and lighting so your
-              listing looks more professional.
+              Upload a real car photo. Shoturo improves the background and lighting so
+              your listing looks cleaner and more professional.
             </p>
             <div className="mt-8 flex flex-col items-center gap-3">
               <MarketingCtaLink
-                className="min-h-[52px] inline-flex items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20"
+                className="min-h-[52px] inline-flex w-[220px] items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20"
                 size="lg"
                 showArrow
               />
-              <p className="max-w-2xl text-center text-[12px] font-normal text-muted-foreground">
-                For Turo hosts, private sellers, and dealerships
+              <p className="w-[220px] text-center text-[12px] font-normal text-muted-foreground">
+                AI photo editor for car photos. For Turo hosts, private sellers, and
+                dealerships.
               </p>
             </div>
           </div>
