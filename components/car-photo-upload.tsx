@@ -1910,6 +1910,7 @@ export function CarPhotoUpload({
   }, [displayTitle]);
 
   const openEditTitle = useCallback(() => {
+    if (detectingCar) return;
     const sourcePhoto = photosRef.current[carouselIndex] ?? photosRef.current[0];
     const sourceAnalysis = sourcePhoto ? resolvePhotoAnalysis(sourcePhoto) : canonicalBatchAnalysis;
     openManualIdentityPrompt(sourcePhoto?.url ?? null, sourceAnalysis, {
@@ -1918,7 +1919,7 @@ export function CarPhotoUpload({
       source: "edit_title",
       reason: "Update this car for the session. These details help us generate better results.",
     });
-  }, [canonicalBatchAnalysis, carouselIndex, openManualIdentityPrompt, resolvePhotoAnalysis]);
+  }, [canonicalBatchAnalysis, carouselIndex, detectingCar, openManualIdentityPrompt, resolvePhotoAnalysis]);
 
   // Sync tool header based on view (toolHeader excluded to avoid render loop)
   useEffect(() => {
@@ -2072,6 +2073,7 @@ export function CarPhotoUpload({
         if (compareIndex === index) setCompareIndex(null);
 
         void (async () => {
+          setDetectingCar(true);
           const photo = photosRef.current[index];
           if (!photo) return;
           let width = 0, height = 0, warnings: string[] = [];
@@ -2119,6 +2121,7 @@ export function CarPhotoUpload({
             }
           } catch { /* ignore */ }
           finally {
+            setDetectingCar(false);
             if (canonicalAnchorUrlsRef.current.size === 0) {
               const analyzed = photosRef.current.filter((p) => !p.uploading);
               if (analyzed.length > 0) {
@@ -2893,6 +2896,7 @@ export function CarPhotoUpload({
 
         if (allUrls.length > 0) {
           void (async () => {
+            setDetectingCar(true);
             const newPhotos: UploadedPhoto[] = allUrls.map((url, i) => {
               const idx = countBeforeAdd + i;
               return {
@@ -2984,6 +2988,7 @@ export function CarPhotoUpload({
             } catch {
               /* ignore */
             } finally {
+              setDetectingCar(false);
               if (canonicalAnchorUrlsRef.current.size === 0) {
                 const analyzed = photosRef.current.filter((p) => !p.uploading);
                 if (analyzed.length > 0) {
@@ -4215,8 +4220,15 @@ export function CarPhotoUpload({
                       <div className="px-4 py-4 border-b border-border">
                         <div className="flex items-center justify-between gap-2 min-w-0">
                           <p className="truncate text-sm font-medium text-foreground flex-1">{displayTitle ?? "Untitled"}</p>
-                          <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" aria-label="Edit title" onClick={openEditTitle}>
-                            <Pencil className="h-4 w-4 text-muted-foreground" />
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            className="h-9 w-9 shrink-0"
+                            aria-label="Edit title"
+                            onClick={openEditTitle}
+                            disabled={detectingCar}
+                          >
+                            <Pencil className={cn("h-4 w-4 text-muted-foreground", detectingCar && "opacity-50")} />
                           </Button>
                         </div>
                       </div>
