@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, MapPin, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { KEEP_BACKGROUND_ID } from "@/lib/create-options";
 import type { LocationPickerOption } from "@/lib/create-options";
@@ -185,7 +185,7 @@ function ChoiceButton({
       type="button"
       onClick={() => onSelect(option.id, buildSelectionMeta(option, query, usedFilters))}
       className={cn(
-        "flex min-h-[88px] min-w-0 items-center gap-3 overflow-hidden rounded-[16px] border-2 px-4 py-4 text-left transition-all",
+        "flex min-h-[112px] min-w-0 flex-col items-start gap-3 overflow-hidden rounded-[16px] border-2 px-4 py-4 text-left transition-all",
         isSelected
           ? "border-foreground bg-foreground text-background"
           : "border-border bg-muted/30 text-foreground hover:bg-muted"
@@ -199,7 +199,7 @@ function ChoiceButton({
       >
         <Icon className="h-5 w-5" />
       </div>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 w-full">
         <p className="text-sm font-semibold leading-tight">{option.label}</p>
         {hint ? (
           <p className={cn("mt-1 text-xs", isSelected ? "text-background/80" : "text-muted-foreground")}>
@@ -225,16 +225,26 @@ function CityButton({
       type="button"
       onClick={() => onSelect(city)}
       className={cn(
-        "flex min-w-[132px] shrink-0 flex-col items-start justify-center overflow-hidden rounded-[14px] border-2 px-4 py-3 text-left transition-all snap-start",
+        "flex min-w-[132px] shrink-0 flex-col items-start justify-start gap-3 overflow-hidden rounded-[14px] border-2 px-4 py-3 text-left transition-all snap-start",
         active
           ? "border-foreground bg-foreground text-background"
           : "border-border bg-muted/30 text-foreground hover:bg-muted"
       )}
     >
-      <span className="text-sm font-semibold leading-tight">{city.name}</span>
-      <span className={cn("mt-1 text-xs", active ? "text-background/80" : "text-muted-foreground")}>
-        {[getStateAbbreviation(city.stateName) ?? city.stateName, city.countryName].filter(Boolean).join(", ")}
-      </span>
+      <div
+        className={cn(
+          "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
+          active ? "bg-background/15 text-background" : "bg-background text-muted-foreground"
+        )}
+      >
+        <MapPin className="h-5 w-5" />
+      </div>
+      <div className="min-w-0 w-full">
+        <span className="block text-sm font-semibold leading-tight">{city.name}</span>
+        <span className={cn("mt-1 block text-xs", active ? "text-background/80" : "text-muted-foreground")}>
+          {[getStateAbbreviation(city.stateName) ?? city.stateName, city.countryName].filter(Boolean).join(", ")}
+        </span>
+      </div>
     </button>
   );
 }
