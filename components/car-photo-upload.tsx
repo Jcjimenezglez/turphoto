@@ -768,103 +768,6 @@ function buildManualCarLabel(
   return parts.length ? parts.join(" ") : null;
 }
 
-function toDisplayCase(value: string | null | undefined) {
-  if (!value) return null;
-  return value
-    .trim()
-    .split(/\s+/)
-    .map((token) =>
-      token
-        .split("-")
-        .map((part) => {
-          const upper = part.toUpperCase();
-          if (["AWD", "RWD", "FWD", "4WD", "EV", "SUV"].includes(upper)) return upper;
-          if (/^\d/.test(part) || part.includes("/")) return part;
-          return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
-        })
-        .join("-")
-    )
-    .join(" ");
-}
-
-type VehicleIdentitySummary = {
-  headline: string;
-  rows: Array<{ label: string; value: string }>;
-};
-
-function buildVehicleIdentitySummary(
-  analysis: PhotoAnalysis | null | undefined
-): VehicleIdentitySummary | null {
-  if (!analysis) return null;
-  const make = toDisplayCase(analysis.make ?? analysis.rawIdentitySuggestions?.makeSuggestion ?? null);
-  const baseModel =
-    getPreferredTeslaModelLabel({
-      model: analysis.model,
-      modelLabel: analysis.modelLabel ?? analysis.rawIdentitySuggestions?.modelSuggestion ?? null,
-      resolvedIdentity: analysis.resolvedIdentity,
-    }) ??
-    formatVehicleTrimDisplayLabel(analysis.model) ??
-    formatTeslaModel(analysis.model) ??
-    toDisplayCase(analysis.rawIdentitySuggestions?.modelSuggestion ?? null);
-  const model =
-    analysis.resolvedIdentity?.generationCode === "model_y_juniper"
-      ? `${baseModel ?? "Model Y"} (Juniper)`
-      : analysis.resolvedIdentity?.generationCode === "model_3_highland"
-        ? `${baseModel ?? "Model 3"} (Highland)`
-        : baseModel;
-  const rawTrim =
-    analysis.resolvedIdentity?.lockedTrim ??
-    analysis.resolvedIdentity?.suggestedTrim ??
-    analysis.rawIdentitySuggestions?.trimSuggestion ??
-    null;
-  const trim = rawTrim ? formatVehicleTrimDisplayLabel(normalizeTeslaTrimId(rawTrim)) ?? toDisplayCase(rawTrim) : null;
-  const year =
-    analysis.resolvedIdentity?.exactYear
-      ? String(analysis.resolvedIdentity.exactYear)
-      : analysis.resolvedIdentity?.yearRange
-        ? analysis.resolvedIdentity.yearRange[0] === analysis.resolvedIdentity.yearRange[1]
-          ? String(analysis.resolvedIdentity.yearRange[0])
-          : `${analysis.resolvedIdentity.yearRange[0]}/${analysis.resolvedIdentity.yearRange[1]}`
-        : analysis.rawIdentitySuggestions?.yearRangeSuggestion
-          ? `${analysis.rawIdentitySuggestions.yearRangeSuggestion[0]}/${analysis.rawIdentitySuggestions.yearRangeSuggestion[1]}`
-          : analysis.yearGuess
-            ? String(analysis.yearGuess)
-            : analysis.rawIdentitySuggestions?.yearSuggestion
-              ? String(analysis.rawIdentitySuggestions.yearSuggestion)
-              : null;
-  const exteriorColor = toDisplayCase(analysis.color ?? analysis.detectedColor ?? null);
-  const interiorColor = toDisplayCase(analysis.interiorColor ?? null);
-  const headline = [make, model].filter(Boolean).join(" ").trim();
-  const rows = [
-    make ? { label: "Make", value: make } : null,
-    model ? { label: "Model", value: model } : null,
-    trim ? { label: "Trim", value: trim } : null,
-    year ? { label: "Year", value: year } : null,
-    exteriorColor ? { label: "Exterior color", value: exteriorColor } : null,
-    interiorColor ? { label: "Interior color", value: interiorColor } : null,
-  ].filter((row): row is { label: string; value: string } => Boolean(row));
-  if (!headline && rows.length === 0) return null;
-  return {
-    headline: headline || rows[0]?.value || "Vehicle",
-    rows,
-  };
-}
-
-function VehicleIdentitySummaryCard({ summary }: { summary: VehicleIdentitySummary }) {
-  return (
-    <div className="rounded-[14px] border border-border bg-muted/30 px-3 py-3">
-      <dl className="space-y-1.5">
-        {summary.rows.map((row) => (
-          <div key={row.label} className="text-sm leading-5">
-            <dt className="inline font-medium text-foreground">{row.label}:</dt>{" "}
-            <dd className="inline text-muted-foreground">{row.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
-}
-
 function getPersistedAutoSessionTitle(entries: PersistedPhotoEntry[], photos: UploadedPhoto[]) {
   const manualLabel =
     photos
@@ -2057,17 +1960,6 @@ export function CarPhotoUpload({
 
   const displayTitle = customSessionTitle ?? currentCarTitle;
   const showBlockingCarAnalysisOverlay = detectingCar && !currentCarTitle;
-  const vehicleIdentitySummary = useMemo(
-    () =>
-      buildVehicleIdentitySummary(
-        photos
-          .map((photo) => resolvePhotoAnalysis(photo))
-          .find((analysis) => Boolean((analysis?.make && analysis.make.trim()) || (analysis && analysis.model !== "unknown"))) ??
-          canonicalBatchAnalysis ??
-          primaryAnalysis
-      ),
-    [canonicalBatchAnalysis, photos, primaryAnalysis, resolvePhotoAnalysis]
-  );
 
   const handleShare = useCallback(async () => {
     const items = photosRef.current;
@@ -3762,11 +3654,6 @@ export function CarPhotoUpload({
                     </button>
                   )}
                 </div>
-                {vehicleIdentitySummary ? (
-                  <div className="px-4 pt-3">
-                    <VehicleIdentitySummaryCard summary={vehicleIdentitySummary} />
-                  </div>
-                ) : null}
                 <div className="pt-4 flex justify-center">
                   {photos.length === 1 ? (
                     <div
@@ -4358,9 +4245,7 @@ export function CarPhotoUpload({
                     <div className="flex flex-1 flex-col min-h-0 overflow-y-auto">
                       <div className="px-4 py-4 border-b border-border">
                         <div className="flex items-center justify-between gap-2 min-w-0">
-                          <p className="truncate text-sm font-medium text-foreground flex-1">
-                            {vehicleIdentitySummary?.headline ?? displayTitle ?? "Untitled"}
-                          </p>
+                          <p className="truncate text-sm font-medium text-foreground flex-1">{displayTitle ?? "Untitled"}</p>
                           <Button
                             variant="outline"
                             size="icon"
@@ -4372,11 +4257,6 @@ export function CarPhotoUpload({
                             <Pencil className={cn("h-4 w-4 text-muted-foreground", detectingCar && "opacity-50")} />
                           </Button>
                         </div>
-                        {vehicleIdentitySummary ? (
-                          <div className="mt-3">
-                            <VehicleIdentitySummaryCard summary={vehicleIdentitySummary} />
-                          </div>
-                        ) : null}
                       </div>
                       <div className="px-4 py-4 border-b border-border">
                         <div className="flex items-center justify-between gap-2">
