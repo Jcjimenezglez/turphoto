@@ -1,48 +1,104 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ChevronDown, MapPin, Search } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { KEEP_BACKGROUND_ID } from "@/lib/create-options";
 import type { LocationPickerOption } from "@/lib/create-options";
 import {
-  buildCustomLocationId,
   getLocationCityPriority,
   parseCustomLocationId,
-  POPULAR_LOCATION_CITY_SLUGS_BY_COUNTRY,
   type LocationSelectionMeta,
 } from "@/lib/location-catalog";
 import { Input } from "@/components/ui/input";
 
-type CountryFilter = "all" | "usa" | "canada";
-
-type CountryOption = {
-  slug: string;
-  name: string;
-};
-
 type CityOption = {
   slug: string;
   name: string;
+  stateName?: string;
   countrySlug: string;
   countryName: string;
 };
 
-const COUNTRY_ORDER = ["usa", "canada"];
+const STATE_ABBREVIATIONS: Record<string, string> = {
+  Alberta: "AB",
+  "British Columbia": "BC",
+  California: "CA",
+  Calgary: "AB",
+  Florida: "FL",
+  Georgia: "GA",
+  Illinois: "IL",
+  Nevada: "NV",
+  "New York": "NY",
+  Ontario: "ON",
+  Quebec: "QC",
+  Texas: "TX",
+  Washington: "WA",
+};
+
+const CITY_SEARCH_ALIASES: Record<string, string[]> = {
+  "usa:atlanta": ["GA"],
+  "canada:calgary": ["AB"],
+  "usa:chicago": ["IL"],
+  "usa:coral-gables": ["FL"],
+  "usa:dallas": ["TX"],
+  "canada:edmonton": ["AB"],
+  "usa:houston": ["TX"],
+  "usa:las-vegas": ["NV"],
+  "usa:los-angeles": ["CA"],
+  "usa:miami": ["FL"],
+  "usa:miami-beach": ["FL"],
+  "canada:montreal": ["QC"],
+  "usa:new-york": ["NY"],
+  "usa:orlando": ["FL"],
+  "canada:ottawa": ["ON"],
+  "usa:san-diego": ["CA"],
+  "usa:san-francisco": ["CA"],
+  "usa:seattle": ["WA"],
+  "canada:toronto": ["ON"],
+  "canada:vancouver": ["BC"],
+};
+
+function getStateAbbreviation(stateName: string | null | undefined) {
+  if (!stateName) return null;
+  return STATE_ABBREVIATIONS[stateName] ?? null;
+}
+
+function getCitySearchTerms(city: CityOption) {
+  const stateAbbreviation = getStateAbbreviation(city.stateName);
+  const aliases = CITY_SEARCH_ALIASES[`${city.countrySlug}:${city.slug}`] ?? [];
+
+  return [city.name, city.stateName, stateAbbreviation, city.countryName, city.slug, ...aliases]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+}
 
 function matchesSearch(option: LocationPickerOption, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
+
+  const stateAbbreviation = getStateAbbreviation(option.stateName);
+  const cityAliases =
+    option.countrySlug && option.citySlug
+      ? CITY_SEARCH_ALIASES[`${option.countrySlug}:${option.citySlug}`] ?? []
+      : [];
 
   const haystack = [
     option.label,
     option.desc,
     option.countryName,
     option.stateName,
+    stateAbbreviation,
     option.cityName,
     option.groupName,
     option.neighborhoodName,
     option.spotName,
+    option.id.replaceAll("_", " "),
+    option.citySlug?.replaceAll("-", " "),
+    option.neighborhoodSlug?.replaceAll("-", " "),
+    option.spotSlug?.replaceAll("-", " "),
+    ...cityAliases,
     ...(option.searchTerms ?? []),
   ]
     .filter(Boolean)
@@ -55,12 +111,7 @@ function matchesSearch(option: LocationPickerOption, query: string): boolean {
 function matchesCitySearch(city: CityOption, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
-
-  return [city.name, city.countryName, city.slug]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase()
-    .includes(q);
+  return getCitySearchTerms(city).includes(q);
 }
 
 function buildSelectionMeta(
@@ -82,26 +133,8 @@ function buildSelectionMeta(
   };
 }
 
-function sortCountries(a: CountryOption, b: CountryOption) {
-  const aIndex = COUNTRY_ORDER.indexOf(a.slug);
-  const bIndex = COUNTRY_ORDER.indexOf(b.slug);
-
-  if (aIndex !== -1 || bIndex !== -1) {
-    return (aIndex === -1 ? Number.POSITIVE_INFINITY : aIndex) - (bIndex === -1 ? Number.POSITIVE_INFINITY : bIndex);
-  }
-
-  return a.name.localeCompare(b.name);
-}
-
 function sortCities(a: CityOption, b: CityOption) {
-  const countryOrder = sortCountries(
-    { slug: a.countrySlug, name: a.countryName },
-    { slug: b.countrySlug, name: b.countryName }
-  );
-  const cityPriority =
-    getLocationCityPriority(a.countrySlug, a.slug) - getLocationCityPriority(b.countrySlug, b.slug);
-
-  return countryOrder || cityPriority || a.name.localeCompare(b.name);
+  return a.name.localeCompare(b.name) || a.countryName.localeCompare(b.countryName);
 }
 
 function sortLocations(a: LocationPickerOption, b: LocationPickerOption) {
@@ -120,10 +153,14 @@ function sortLocations(a: LocationPickerOption, b: LocationPickerOption) {
 }
 
 function getOptionHint(option: LocationPickerOption) {
-  if (option.id === KEEP_BACKGROUND_ID) return "Use your photo";
-  if (option.kind === "spot" && option.neighborhoodName) return option.neighborhoodName;
-  if (option.cityName && option.countryName) return `${option.cityName}, ${option.countryName}`;
-  return option.cityName ?? option.countryName ?? "";
+  const stateAbbreviation = getStateAbbreviation(option.stateName);
+  const locationParts = [option.cityName, stateAbbreviation ?? option.stateName, option.countryName].filter(Boolean);
+
+  if (option.kind === "spot" && option.neighborhoodName) {
+    return [option.neighborhoodName, ...locationParts].join(", ");
+  }
+
+  return locationParts.join(", ");
 }
 
 function ChoiceButton({
@@ -188,7 +225,7 @@ function CityButton({
       type="button"
       onClick={() => onSelect(city)}
       className={cn(
-        "flex min-h-[72px] flex-col items-start justify-center rounded-[16px] border-2 px-4 py-3 text-left transition-all",
+        "flex min-w-[132px] shrink-0 flex-col items-start justify-center rounded-[14px] border-2 px-4 py-3 text-left transition-all snap-start",
         active
           ? "border-foreground bg-foreground text-background"
           : "border-border bg-muted/30 text-foreground hover:bg-muted"
@@ -196,7 +233,7 @@ function CityButton({
     >
       <span className="text-sm font-semibold leading-tight">{city.name}</span>
       <span className={cn("mt-1 text-xs", active ? "text-background/80" : "text-muted-foreground")}>
-        {city.countryName}
+        {[getStateAbbreviation(city.stateName) ?? city.stateName, city.countryName].filter(Boolean).join(", ")}
       </span>
     </button>
   );
@@ -212,13 +249,11 @@ export function StepBackground({
   onSelect: (id: string, meta?: LocationSelectionMeta) => void;
 }) {
   const [query, setQuery] = useState("");
-  const [countryFilter, setCountryFilter] = useState<CountryFilter>("all");
   const [activeCityKey, setActiveCityKey] = useState<string | null>(null);
-  const [customCountry, setCustomCountry] = useState<"usa" | "canada">("usa");
-  const [customCity, setCustomCity] = useState("");
-  const [customCityOpen, setCustomCityOpen] = useState(false);
+  const cityScrollerRef = useRef<HTMLDivElement | null>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
 
-  const keepSame = useMemo(() => options.find((option) => option.id === KEEP_BACKGROUND_ID), [options]);
   const selectedOption = useMemo(() => options.find((option) => option.id === selected) ?? null, [options, selected]);
   const selectedCustom = useMemo(() => parseCustomLocationId(selected), [selected]);
 
@@ -240,6 +275,7 @@ export function StepBackground({
       map.set(`${option.countrySlug}:${option.citySlug}`, {
         slug: option.citySlug,
         name: option.cityName,
+        stateName: option.stateName,
         countrySlug: option.countrySlug,
         countryName: option.countryName,
       });
@@ -255,34 +291,19 @@ export function StepBackground({
         ? `${selectedOption.countrySlug}:${selectedOption.citySlug}`
         : "";
 
-  const effectiveCityKey = activeCityKey === null ? selectedCityKey : activeCityKey;
-
-  const visibleCities = useMemo(
-    () => cities.filter((city) => countryFilter === "all" || city.countrySlug === countryFilter),
-    [cities, countryFilter]
-  );
-
-  const popularCities = useMemo(
-    () =>
-      visibleCities.filter((city) => {
-        const popular = POPULAR_LOCATION_CITY_SLUGS_BY_COUNTRY[city.countrySlug] ?? [];
-        return popular.includes(city.slug);
-      }),
-    [visibleCities]
-  );
-
   const cityResults = useMemo(() => {
-    const base = query.trim() ? visibleCities.filter((city) => matchesCitySearch(city, query)) : popularCities;
-    return base.slice(0, query.trim() ? 12 : 10);
-  }, [popularCities, query, visibleCities]);
+    return query.trim() ? cities.filter((city) => matchesCitySearch(city, query)) : cities;
+  }, [cities, query]);
+
+  const fallbackCityKey = cityResults[0] ? `${cityResults[0].countrySlug}:${cityResults[0].slug}` : "";
+  const effectiveCityKey = activeCityKey === null ? selectedCityKey || fallbackCityKey : activeCityKey || fallbackCityKey;
 
   const activeCity =
-    visibleCities.find((city) => `${city.countrySlug}:${city.slug}` === effectiveCityKey) ??
     cities.find((city) => `${city.countrySlug}:${city.slug}` === effectiveCityKey) ??
     null;
 
   const placeOptions = useMemo(() => {
-    const base = locationOptions.filter((option) => countryFilter === "all" || option.countrySlug === countryFilter);
+    const base = locationOptions;
 
     if (activeCity) {
       return base
@@ -296,72 +317,56 @@ export function StepBackground({
     }
 
     return [];
-  }, [activeCity, countryFilter, locationOptions, query]);
+  }, [activeCity, locationOptions, query]);
 
-  const usedFilters = Boolean(query.trim()) || countryFilter !== "all" || Boolean(activeCity);
-  const trimmedCustomCity = customCity.trim();
-  const customId = trimmedCustomCity ? buildCustomLocationId(customCountry, trimmedCustomCity) : null;
-  const parsedCustom = customId ? parseCustomLocationId(customId) : null;
+  const usedFilters = Boolean(query.trim()) || Boolean(activeCity);
+
+  useEffect(() => {
+    const node = cityScrollerRef.current;
+    if (!node) return;
+
+    const updateScrollState = () => {
+      const maxScrollLeft = node.scrollWidth - node.clientWidth;
+      setCanScrollLeft(node.scrollLeft > 8);
+      setCanScrollRight(maxScrollLeft - node.scrollLeft > 8);
+    };
+
+    updateScrollState();
+    node.addEventListener("scroll", updateScrollState, { passive: true });
+    window.addEventListener("resize", updateScrollState);
+
+    return () => {
+      node.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, [cityResults]);
+
+  const scrollCities = (direction: "left" | "right") => {
+    const node = cityScrollerRef.current;
+    if (!node) return;
+
+    const amount = Math.max(220, Math.floor(node.clientWidth * 0.8));
+    node.scrollBy({
+      left: direction === "right" ? amount : -amount,
+      behavior: "smooth",
+    });
+  };
 
   return (
     <div className="flex flex-1 flex-col gap-5 text-left">
       <p className="text-sm text-muted-foreground">Pick a city, then tap the background you want.</p>
-
-      {keepSame ? (
-        <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">Quick pick</h3>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ChoiceButton
-              option={keepSame}
-              selected={selected}
-              query={query}
-              usedFilters={usedFilters}
-              onSelect={onSelect}
-            />
-          </div>
-        </section>
-      ) : null}
 
       <section className="space-y-3">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
-            placeholder="Search city or place"
+            placeholder="Search country, state, city, or place"
             aria-label="Search locations"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             className="h-11 rounded-[14px] bg-background pl-9 pr-4"
           />
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {[
-            { id: "all", label: "All" },
-            { id: "usa", label: "USA" },
-            { id: "canada", label: "Canada" },
-          ].map((country) => {
-            const isActive = countryFilter === country.id;
-
-            return (
-              <button
-                key={country.id}
-                type="button"
-                onClick={() => {
-                  setCountryFilter(country.id as CountryFilter);
-                  setActiveCityKey("");
-                }}
-                className={cn(
-                  "rounded-full border px-3 py-1.5 text-sm transition-colors",
-                  isActive
-                    ? "border-foreground bg-foreground text-background"
-                    : "border-border bg-background text-foreground hover:bg-muted"
-                )}
-              >
-                {country.label}
-              </button>
-            );
-          })}
         </div>
       </section>
 
@@ -369,33 +374,49 @@ export function StepBackground({
         <div className="flex items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-semibold text-foreground">Choose a city</h3>
-            <p className="text-xs text-muted-foreground">
-              {query.trim() ? "Search results" : "Popular cities first"}
-            </p>
+            <p className="text-xs text-muted-foreground">{query.trim() ? "Matching cities" : "Swipe left or right"}</p>
           </div>
-          {activeCity ? (
-            <button
-              type="button"
-              onClick={() => setActiveCityKey("")}
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Clear city
-            </button>
-          ) : null}
+          <div className="flex items-center gap-2">
+            {canScrollLeft ? (
+              <button
+                type="button"
+                onClick={() => scrollCities("left")}
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                aria-label="Scroll cities left"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+            ) : null}
+            {canScrollRight ? (
+              <button
+                type="button"
+                onClick={() => scrollCities("right")}
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                aria-label="Scroll cities right"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            ) : null}
+          </div>
         </div>
 
         {cityResults.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {cityResults.map((city) => (
-              <CityButton
-                key={`${city.countrySlug}:${city.slug}`}
-                city={city}
-                active={effectiveCityKey === `${city.countrySlug}:${city.slug}`}
-                onSelect={(nextCity) => {
-                  setActiveCityKey(`${nextCity.countrySlug}:${nextCity.slug}`);
-                }}
-              />
-            ))}
+          <div
+            ref={cityScrollerRef}
+            className="-mx-1 overflow-x-auto pb-1 touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            <div className="flex min-w-max snap-x gap-3 px-1">
+              {cityResults.map((city) => (
+                <CityButton
+                  key={`${city.countrySlug}:${city.slug}`}
+                  city={city}
+                  active={effectiveCityKey === `${city.countrySlug}:${city.slug}`}
+                  onSelect={(nextCity) => {
+                    setActiveCityKey(`${nextCity.countrySlug}:${nextCity.slug}`);
+                  }}
+                />
+              ))}
+            </div>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">No cities match that search.</p>
@@ -433,102 +454,9 @@ export function StepBackground({
           <p className="text-sm text-muted-foreground">
             {query.trim()
               ? "No places match that search."
-              : "Pick a city first to see the available places."}
+              : "No places available for that city."}
           </p>
         )}
-      </section>
-
-      <section className="rounded-[16px] border border-border bg-muted/20 p-4">
-        <button
-          type="button"
-          onClick={() => setCustomCityOpen((open) => !open)}
-          className="flex w-full items-center justify-between gap-3 text-left"
-        >
-          <div>
-            <h3 className="text-sm font-semibold text-foreground">Use another city</h3>
-            <p className="mt-1 text-xs text-muted-foreground">Type any city in USA or Canada.</p>
-          </div>
-          <ChevronDown
-            className={cn(
-              "h-4 w-4 shrink-0 text-muted-foreground transition-transform",
-              customCityOpen ? "rotate-180" : ""
-            )}
-          />
-        </button>
-
-        {selectedCustom && !customCityOpen ? (
-          <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-background px-3 py-1.5 text-xs text-muted-foreground">
-            <MapPin className="h-3.5 w-3.5" />
-            {selectedCustom.cityName}, {selectedCustom.countryName}
-          </div>
-        ) : null}
-
-        {customCityOpen ? (
-          <div className="mt-4 space-y-3">
-            <div className="flex flex-wrap gap-2">
-              {[
-                { id: "usa", label: "USA" },
-                { id: "canada", label: "Canada" },
-              ].map((country) => {
-                const isActive = customCountry === country.id;
-
-                return (
-                  <button
-                    key={country.id}
-                    type="button"
-                    onClick={() => setCustomCountry(country.id as "usa" | "canada")}
-                    className={cn(
-                      "rounded-full border px-3 py-1.5 text-sm transition-colors",
-                      isActive
-                        ? "border-foreground bg-foreground text-background"
-                        : "border-border bg-background text-foreground hover:bg-muted"
-                    )}
-                  >
-                    {country.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <Input
-                type="text"
-                value={customCity}
-                onChange={(event) => setCustomCity(event.target.value)}
-                placeholder={customCountry === "canada" ? "Example: Quebec City" : "Example: Austin"}
-                className="h-11 rounded-[14px] bg-background"
-              />
-              <button
-                type="button"
-                disabled={!parsedCustom}
-                onClick={() => {
-                  if (!customId || !parsedCustom) return;
-
-                  onSelect(customId, {
-                    countrySlug: parsedCustom.countrySlug,
-                    citySlug: parsedCustom.citySlug,
-                    groupSlug: null,
-                    tagSlugs: [],
-                    query: query.trim() || trimmedCustomCity,
-                    sort: null,
-                    usedSearch: Boolean(query.trim()),
-                    usedFilters: usedFilters || Boolean(trimmedCustomCity),
-                    usedSort: false,
-                    selectionSource: "manual",
-                  });
-                }}
-                className={cn(
-                  "rounded-[14px] px-4 py-2.5 text-sm font-medium transition-colors sm:min-w-[144px]",
-                  parsedCustom
-                    ? "bg-foreground text-background hover:opacity-90"
-                    : "cursor-not-allowed bg-muted text-muted-foreground"
-                )}
-              >
-                Use city
-              </button>
-            </div>
-          </div>
-        ) : null}
       </section>
     </div>
   );
