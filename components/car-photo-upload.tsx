@@ -514,6 +514,7 @@ type UploadedPhoto = {
 type ManualIdentityPromptState = {
   photoUrl: string | null;
   applyToAllPhotos: boolean;
+  source?: "improve_gate" | "single_photo" | "edit_title";
   make: string;
   model: string;
   trim: string;
@@ -1231,6 +1232,7 @@ export function CarPhotoUpload({
   const [error, setError] = useState<string | null>(null);
   const [manualIdentityPrompt, setManualIdentityPrompt] = useState<ManualIdentityPromptState | null>(null);
   const [manualIdentityError, setManualIdentityError] = useState<string | null>(null);
+  const [hasAcknowledgedImproveIdentityCheck, setHasAcknowledgedImproveIdentityCheck] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [customSessionTitle, setCustomSessionTitle] = useState<string | null>(null);
@@ -1265,6 +1267,7 @@ export function CarPhotoUpload({
   const viewRef = useRef<CreateView>(createOnly ? "edition" : "home");
   const dismissedIdentityPromptUrlsRef = useRef(new Set<string>());
   const canonicalAnchorUrlsRef = useRef<Set<string>>(new Set());
+  const photoUrlSignature = useMemo(() => photos.map((photo) => photo.url).join("|"), [photos]);
 
   useEffect(() => {
     photosRef.current = [];
@@ -1294,6 +1297,7 @@ export function CarPhotoUpload({
     setError(null);
     setManualIdentityPrompt(null);
     setManualIdentityError(null);
+    setHasAcknowledgedImproveIdentityCheck(false);
     setCompareIndex(null);
     setCarouselIndex(0);
     setSelectedPhotoIndex(null);
@@ -1305,6 +1309,10 @@ export function CarPhotoUpload({
   useEffect(() => {
     viewRef.current = view;
   }, [view]);
+
+  useEffect(() => {
+    setHasAcknowledgedImproveIdentityCheck(false);
+  }, [photoUrlSignature]);
 
   useEffect(() => {
     if (!detectingCar) {
@@ -1691,6 +1699,7 @@ export function CarPhotoUpload({
         force?: boolean;
         applyToAllPhotos?: boolean;
         reason?: string | null;
+        source?: "improve_gate" | "single_photo" | "edit_title";
       }
     ) => {
       if (!options?.force) {
@@ -1707,6 +1716,7 @@ export function CarPhotoUpload({
       setManualIdentityPrompt({
         photoUrl,
         applyToAllPhotos: Boolean(options?.applyToAllPhotos),
+        source: options?.source ?? "single_photo",
         make:
           existingManual?.make ?? getBestSuggestedMake(analysis),
         ...splitManualIdentityModelFields({
@@ -1749,20 +1759,6 @@ export function CarPhotoUpload({
       });
     },
     []
-  );
-
-  const getSinglePhotoIdentityPromptTarget = useCallback(
-    (items: UploadedPhoto[]) => {
-      if (items.length !== 1) return null;
-      const [photo] = items;
-      if (!photo || photo.uploading || detectingCar) return null;
-
-      const analysis = resolvePhotoAnalysis(photo);
-      if (viewRef.current !== "edition") return null;
-      if (dismissedIdentityPromptUrlsRef.current.has(photo.url)) return null;
-      return shouldRequireManualIdentityConfirmation(analysis, photo.manualIdentity).shouldShow ? photo : null;
-    },
-    [detectingCar, resolvePhotoAnalysis]
   );
 
   const getPendingAnalysisReason = useCallback(
@@ -1858,6 +1854,9 @@ export function CarPhotoUpload({
     } else if (customSessionTitle && customSessionTitle === previousAutoTitle) {
       setCustomSessionTitle(null);
     }
+    if (manualIdentityPrompt.source === "improve_gate") {
+      setHasAcknowledgedImproveIdentityCheck(true);
+    }
     setManualIdentityPrompt(null);
     setManualIdentityError(null);
     setError(null);
@@ -1908,6 +1907,7 @@ export function CarPhotoUpload({
     openManualIdentityPrompt(sourcePhoto?.url ?? null, sourceAnalysis, {
       force: true,
       applyToAllPhotos: true,
+      source: "edit_title",
       reason:
         "Update the vehicle identity used for this session. These values override analysis and generation. The color field applies to photos of the same type as the current shot.",
     });
@@ -2109,11 +2109,6 @@ export function CarPhotoUpload({
                     warnings: photo.warnings,
                   }),
                 }));
-                if (shouldRequireManualIdentityConfirmation(analysis).shouldShow) {
-                  queueMicrotask(() =>
-                    openManualIdentityPrompt(photo.url, analysis, { applyToAllPhotos: true })
-                  );
-                }
               }
             }
           } catch { /* ignore */ }
@@ -2980,17 +2975,6 @@ export function CarPhotoUpload({
                         : photo
                     )
                   );
-                  if (
-                    toAddFiltered.length === 1 &&
-                    canonicalAnchorUrlsRef.current.size === 0 &&
-                    shouldRequireManualIdentityConfirmation(analysis).shouldShow
-                  ) {
-                    queueMicrotask(() =>
-                      openManualIdentityPrompt(candidatePhoto.url, analysis, {
-                        applyToAllPhotos: true,
-                      })
-                    );
-                  }
                 })
               );
             } catch {
@@ -3338,17 +3322,22 @@ export function CarPhotoUpload({
       return;
     }
 
-    processingSessionRef.current += 1;
-    setError(null);
-    serverManagedQueueRef.current = true;
-    const singlePhotoPromptTarget = getSinglePhotoIdentityPromptTarget(photosRef.current);
-    if (singlePhotoPromptTarget) {
-      serverManagedQueueRef.current = false;
-      openManualIdentityPrompt(singlePhotoPromptTarget.url, singlePhotoPromptTarget.analysis, {
+    if (!hasAcknowledgedImproveIdentityCheck) {
+      const sourcePhoto = photosRef.current[carouselIndex] ?? photosRef.current[0];
+      const sourceAnalysis = sourcePhoto ? resolvePhotoAnalysis(sourcePhoto) : canonicalBatchAnalysis ?? primaryAnalysis;
+      openManualIdentityPrompt(sourcePhoto?.url ?? null, sourceAnalysis, {
+        force: true,
         applyToAllPhotos: true,
+        source: "improve_gate",
+        reason:
+          "Update the vehicle identity used for this session. These values override analysis and generation. The color field applies to photos of the same type as the current shot.",
       });
       return;
     }
+
+    processingSessionRef.current += 1;
+    setError(null);
+    serverManagedQueueRef.current = true;
     const toProcess = getPhotosToProcess(photosRef.current);
     if (!toProcess.length) {
       serverManagedQueueRef.current = photosRef.current.some(
@@ -4335,6 +4324,9 @@ export function CarPhotoUpload({
         open={Boolean(manualIdentityPrompt)}
         onOpenChange={(open) => {
           if (open) return;
+          if (manualIdentityPrompt?.source === "improve_gate") {
+            setHasAcknowledgedImproveIdentityCheck(true);
+          }
           if (manualIdentityPrompt?.photoUrl && !manualIdentityPrompt.applyToAllPhotos) {
             dismissedIdentityPromptUrlsRef.current.add(manualIdentityPrompt.photoUrl);
           }

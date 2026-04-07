@@ -286,7 +286,7 @@ function getCityGroupLabel(city: CityOption) {
 
 function getCityDisplayLabel(city: CityOption) {
   const suffix = [getStateAbbreviation(city.stateName) ?? city.stateName].filter(Boolean).join(", ");
-  return suffix ? `${city.name} (${suffix})` : city.name;
+  return suffix ? `${city.name}, ${suffix}` : city.name;
 }
 
 export function StepBackground({
@@ -403,7 +403,7 @@ export function StepBackground({
 
       <section className="min-w-0 space-y-3">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">Choose a city</h3>
+          <h3 className="text-sm font-semibold text-foreground">Pick a city</h3>
           <p className="text-xs text-muted-foreground">
             {query.trim() ? "Matching cities" : "Open the dropdown and pick one"}
           </p>
@@ -413,7 +413,7 @@ export function StepBackground({
           <Select value={effectiveCityKey} onValueChange={setActiveCityKey}>
             <SelectTrigger className="h-11 w-full rounded-[14px] bg-background px-4 text-left">
               <SelectValue>
-                {activeCity ? getCityDisplayLabel(activeCity) : "Choose a city"}
+                {activeCity ? getCityDisplayLabel(activeCity) : "Pick a city"}
               </SelectValue>
             </SelectTrigger>
             <SelectContent className="max-h-80">
@@ -422,7 +422,7 @@ export function StepBackground({
                   <SelectLabel>{group.label}</SelectLabel>
                   {group.entries.map((city) => (
                     <SelectItem key={getCityKey(city)} value={getCityKey(city)}>
-                      {city.name}
+                      {getCityDisplayLabel(city)}
                     </SelectItem>
                   ))}
                 </SelectGroup>
@@ -437,7 +437,7 @@ export function StepBackground({
       <section className="min-w-0 space-y-3">
         <div className="min-w-0">
           <h3 className="text-sm font-semibold text-foreground">
-            {activeCity ? `Choose a place in ${activeCity.name}` : query.trim() ? "Matching places" : "Choose a place"}
+            {activeCity ? `Pick a place in ${activeCity.name}` : query.trim() ? "Matching places" : "Pick a place"}
           </h3>
           <p className="text-xs text-muted-foreground">
             {activeCity
