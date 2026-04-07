@@ -1928,7 +1928,7 @@ export function CarPhotoUpload({
     } else if (customSessionTitle && customSessionTitle === previousAutoTitle) {
       setCustomSessionTitle(null);
     }
-    if (manualIdentityPrompt.source === "improve_gate") {
+    if (manualIdentityPrompt) {
       setHasAcknowledgedImproveIdentityCheck(true);
     }
     setManualIdentityPrompt(null);
@@ -4373,7 +4373,7 @@ export function CarPhotoUpload({
         open={Boolean(manualIdentityPrompt)}
         onOpenChange={(open) => {
           if (open) return;
-          if (manualIdentityPrompt?.source === "improve_gate") {
+          if (manualIdentityPrompt) {
             setHasAcknowledgedImproveIdentityCheck(true);
           }
           if (manualIdentityPrompt?.photoUrl && !manualIdentityPrompt.applyToAllPhotos) {
