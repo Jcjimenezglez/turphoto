@@ -285,7 +285,7 @@ function getCityGroupLabel(city: CityOption) {
 }
 
 function getCityDisplayLabel(city: CityOption) {
-  const suffix = [getStateAbbreviation(city.stateName) ?? city.stateName, city.countryName].filter(Boolean).join(", ");
+  const suffix = [getStateAbbreviation(city.stateName) ?? city.stateName].filter(Boolean).join(", ");
   return suffix ? `${city.name} (${suffix})` : city.name;
 }
 

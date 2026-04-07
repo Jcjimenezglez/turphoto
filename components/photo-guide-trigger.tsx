@@ -108,6 +108,25 @@ const INTERIOR_MATCHES = INTERIOR_SHOTS.map((shot) => ({
   match: (analysis: PhotoAnalysis) => matchesShotId(analysis, shot.id),
 }));
 
+const GUIDE_IMAGE_SRC_BY_SLOT_ID: Record<string, string> = {
+  front_3_4: "/photo-guide/front_3_4.png",
+  rear_3_4: "/photo-guide/rear_3_4.png",
+  front: "/photo-guide/front.png",
+  driverside: "/photo-guide/driverside.png",
+  rear: "/photo-guide/rear.png",
+  passengerside: "/photo-guide/passengerside.png",
+  fromfrontdoor: "/photo-guide/fromfrontdoor.png",
+  frontseats: "/photo-guide/frontseats.png",
+  dashboardbackseat: "/photo-guide/backseats.png",
+  dashboardcloseup: "/photo-guide/dashboardbackseat.png",
+  backseats: "/photo-guide/dashboardcloseup.png",
+  trunk: "/photo-guide/trunk.png",
+};
+
+function getGuideImageSrc(slotId: string) {
+  return GUIDE_IMAGE_SRC_BY_SLOT_ID[slotId] ?? `/photo-guide/${slotId}.png`;
+}
+
 function GuideContent({ photos }: { photos: GuidePhoto[] }) {
   const { exteriorUrls, interiorUrls } = useMemo(() => {
     const list = Array.isArray(photos) ? photos : [];
@@ -127,7 +146,7 @@ function GuideContent({ photos }: { photos: GuidePhoto[] }) {
   return (
     <div className="flex flex-col gap-4 text-left">
       <p className="text-sm text-muted-foreground">
-        Turo requires at least 12 photos. You can add extras if you like. Your uploaded photos appear in the matching slots—empty slots show what you still need.
+        These are the ideal photos to have for each car. Your uploaded photos appear in the matching slots, and empty slots show the shots you still need.
       </p>
       <div
         className="grid grid-cols-2"
@@ -153,7 +172,7 @@ function GuideContent({ photos }: { photos: GuidePhoto[] }) {
                   />
                 ) : (
                   <img
-                    src={`/photo-guide/${EXTERIOR_SHOTS[i]!.id}.png`}
+                    src={getGuideImageSrc(EXTERIOR_SHOTS[i]!.id)}
                     alt={EXTERIOR_SHOTS[i]!.label}
                     className="w-full h-full object-cover opacity-35"
                   />
@@ -177,7 +196,7 @@ function GuideContent({ photos }: { photos: GuidePhoto[] }) {
                   />
                 ) : (
                   <img
-                    src={`/photo-guide/${INTERIOR_SHOTS[i]!.id}.png`}
+                    src={getGuideImageSrc(INTERIOR_SHOTS[i]!.id)}
                     alt={INTERIOR_SHOTS[i]!.label}
                     className="w-full h-full object-cover opacity-35"
                   />
