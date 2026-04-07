@@ -21,19 +21,70 @@ type CityOption = {
 };
 
 const STATE_ABBREVIATIONS: Record<string, string> = {
+  Alabama: "AL",
+  Alaska: "AK",
   Alberta: "AB",
+  Arizona: "AZ",
+  Arkansas: "AR",
   "British Columbia": "BC",
   California: "CA",
-  Calgary: "AB",
+  Colorado: "CO",
+  Connecticut: "CT",
+  Delaware: "DE",
+  "District of Columbia": "DC",
   Florida: "FL",
   Georgia: "GA",
+  Hawaii: "HI",
+  Idaho: "ID",
   Illinois: "IL",
+  Indiana: "IN",
+  Iowa: "IA",
+  Kansas: "KS",
+  Kentucky: "KY",
+  Louisiana: "LA",
+  Maine: "ME",
+  Manitoba: "MB",
+  Maryland: "MD",
+  Massachusetts: "MA",
+  Michigan: "MI",
+  Minnesota: "MN",
+  Mississippi: "MS",
+  Missouri: "MO",
+  Montana: "MT",
+  Nebraska: "NE",
   Nevada: "NV",
+  "New Brunswick": "NB",
+  "New Hampshire": "NH",
+  "New Jersey": "NJ",
+  "New Mexico": "NM",
   "New York": "NY",
+  "Newfoundland and Labrador": "NL",
+  "North Carolina": "NC",
+  "North Dakota": "ND",
+  "Northwest Territories": "NT",
+  "Nova Scotia": "NS",
+  Nunavut: "NU",
+  Ohio: "OH",
   Ontario: "ON",
+  Oklahoma: "OK",
+  Oregon: "OR",
+  Pennsylvania: "PA",
+  "Prince Edward Island": "PE",
   Quebec: "QC",
+  "Rhode Island": "RI",
+  Saskatchewan: "SK",
+  "South Carolina": "SC",
+  "South Dakota": "SD",
+  Tennessee: "TN",
   Texas: "TX",
+  Utah: "UT",
+  Vermont: "VT",
+  Virginia: "VA",
   Washington: "WA",
+  "West Virginia": "WV",
+  Wisconsin: "WI",
+  Wyoming: "WY",
+  Yukon: "YT",
 };
 
 const CITY_SEARCH_ALIASES: Record<string, string[]> = {
@@ -134,7 +185,12 @@ function buildSelectionMeta(
 }
 
 function sortCities(a: CityOption, b: CityOption) {
-  return a.name.localeCompare(b.name) || a.countryName.localeCompare(b.countryName);
+  return (
+    getLocationCityPriority(a.countrySlug, a.slug) - getLocationCityPriority(b.countrySlug, b.slug) ||
+    a.name.localeCompare(b.name) ||
+    (a.stateName ?? "").localeCompare(b.stateName ?? "") ||
+    a.countryName.localeCompare(b.countryName)
+  );
 }
 
 function sortLocations(a: LocationPickerOption, b: LocationPickerOption) {

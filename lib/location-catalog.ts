@@ -1,5 +1,10 @@
 import { MIAMI_DADE_CITIES } from "./miami-dade-locations";
-import { CURATED_NORTH_AMERICA_CITIES } from "./north-america-locations";
+import {
+  CURATED_CITY_PRIORITY_SLUGS_BY_COUNTRY,
+  CURATED_FEATURED_NEIGHBORHOOD_SLUGS_BY_CITY,
+  CURATED_FEATURED_SPOT_SLUGS_BY_CITY,
+  CURATED_NORTH_AMERICA_CITIES,
+} from "./north-america-locations";
 
 export const AUTO_LOCATION_ID = "auto";
 
@@ -121,67 +126,19 @@ const DEFAULT_CITY = {
 export const CUSTOM_LOCATION_ID_PREFIX = "custom_city:";
 
 export const POPULAR_LOCATION_CITY_SLUGS_BY_COUNTRY: Record<string, readonly string[]> = {
-  usa: [
-    "miami",
-    "new-york",
-    "los-angeles",
-    "las-vegas",
-    "san-francisco",
-    "chicago",
-    "miami-beach",
-    "san-diego",
-    "seattle",
-    "dallas",
-    "houston",
-    "atlanta",
-    "orlando",
-    "coral-gables",
-  ],
-  canada: ["toronto", "vancouver", "montreal", "calgary", "ottawa", "edmonton"],
+  usa: ["miami", "miami-beach", "coral-gables", ...CURATED_CITY_PRIORITY_SLUGS_BY_COUNTRY.usa],
+  canada: CURATED_CITY_PRIORITY_SLUGS_BY_COUNTRY.canada,
 };
 
 const FEATURED_SPOT_SLUGS_BY_CITY: Record<string, readonly string[]> = {
   miami: ["wynwood-walls", "brickell-bay-drive", "bill-baggs-lighthouse", "bayside-marketplace"],
   "miami-beach": ["ocean-drive", "lummus-park", "miami-beach-boardwalk"],
   "coral-gables": ["old-cutler-banyan-tunnel", "miracle-mile-shops-cafes"],
-  "new-york": ["dumbo-waterfront", "brooklyn-bridge-park", "hudson-yards", "soho-cast-iron-streets"],
-  "los-angeles": ["rodeo-drive", "ocean-avenue", "palisades-park", "grand-avenue"],
-  "las-vegas": ["las-vegas-boulevard", "bellagio-district", "red-rock-scenic-pullout"],
-  "san-francisco": ["ferry-building-waterfront", "crissy-field", "presidio-overlook"],
-  chicago: ["chicago-riverwalk", "north-avenue-beach-skyline", "fulton-market-streets"],
-  "san-diego": ["coast-boulevard", "harbor-island-marina", "fifth-avenue"],
-  seattle: ["queen-anne-skyline", "pike-place-overlook", "lake-union-waterfront"],
-  dallas: ["mckinney-avenue", "deep-ellum-murals", "white-rock-waterfront"],
-  houston: ["buffalo-bayou-park", "river-oaks-boulevard", "discovery-green"],
-  atlanta: ["peachtree-street", "buckhead-village", "eastside-trail"],
-  orlando: ["park-avenue-winter-park", "lake-eola-promenade", "convention-district"],
-  toronto: ["polson-pier-view", "bloor-luxury-row", "stone-lane-district"],
-  vancouver: ["coal-harbour-seawall", "canada-place-edge", "water-street"],
-  montreal: ["old-port-quays", "place-jacques-cartier", "lachine-canal"],
-  calgary: ["bow-river-promenade", "stephen-avenue", "riverfront-avenue"],
-  ottawa: ["rideau-locks-view", "wellington-street", "canal-promenade"],
-  edmonton: ["victoria-promenade", "whyte-avenue", "ice-district-plaza"],
+  ...CURATED_FEATURED_SPOT_SLUGS_BY_CITY,
 };
 
-const FEATURED_NEIGHBORHOOD_SLUGS_BY_CURATED_CITY: Record<string, readonly string[]> = {
-  "new-york": ["brooklyn-waterfront", "midtown-skyline"],
-  "los-angeles": ["beverly-hills", "santa-monica"],
-  "las-vegas": ["the-strip", "red-rock-edge"],
-  "san-francisco": ["golden-gate-views", "embarcadero"],
-  chicago: ["lakefront", "river-north"],
-  "san-diego": ["la-jolla", "harbor-island"],
-  seattle: ["kerry-park-views", "pike-place-waterfront"],
-  dallas: ["uptown", "white-rock-lake"],
-  houston: ["river-oaks", "buffalo-bayou"],
-  atlanta: ["buckhead", "midtown"],
-  orlando: ["winter-park", "lake-eola"],
-  toronto: ["toronto-waterfront", "yorkville"],
-  vancouver: ["coal-harbour", "gastown"],
-  montreal: ["old-montreal", "griffintown"],
-  calgary: ["princes-island", "downtown-calgary"],
-  ottawa: ["rideau-canal", "parliament-waterfront"],
-  edmonton: ["river-valley", "old-strathcona"],
-};
+const FEATURED_NEIGHBORHOOD_SLUGS_BY_CURATED_CITY: Record<string, readonly string[]> =
+  CURATED_FEATURED_NEIGHBORHOOD_SLUGS_BY_CITY;
 
 const LOCATION_SLUG_OVERRIDES: Record<string, string> = {
   // Miami (legacy compat)

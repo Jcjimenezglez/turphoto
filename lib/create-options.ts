@@ -26,6 +26,7 @@ import {
   LOCATION_FILTER_LABELS,
   type LocationCatalogStatus,
 } from "./location-catalog";
+import { CURATED_CITY_PRIORITY_SLUGS_BY_COUNTRY } from "./north-america-locations";
 import { LIGHTING } from "./turo-enhance";
 
 export type BackgroundOption = {
@@ -99,23 +100,8 @@ function getLocationIcon(entry: (typeof LOCATION_CATALOG)[number]): LucideIcon {
 const KEEP_BACKGROUND_ID = "none";
 
 const TURO_PRIORITY_CITY_SLUGS_BY_COUNTRY = {
-  usa: new Set([
-    "miami",
-    "miami-beach",
-    "coral-gables",
-    "new-york",
-    "los-angeles",
-    "las-vegas",
-    "san-francisco",
-    "chicago",
-    "san-diego",
-    "seattle",
-    "dallas",
-    "houston",
-    "atlanta",
-    "orlando",
-  ]),
-  canada: new Set(["toronto", "vancouver", "montreal", "calgary", "ottawa", "edmonton"]),
+  usa: new Set(["miami", "miami-beach", "coral-gables", ...CURATED_CITY_PRIORITY_SLUGS_BY_COUNTRY.usa]),
+  canada: new Set(CURATED_CITY_PRIORITY_SLUGS_BY_COUNTRY.canada),
 } as const;
 
 const TURO_STRICT_CURATION_CITY_SLUGS = new Set(["miami", "miami-beach", "coral-gables"]);
