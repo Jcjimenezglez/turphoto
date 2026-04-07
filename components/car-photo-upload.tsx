@@ -508,6 +508,7 @@ type UploadedPhoto = {
     model: string;
     year?: number | null;
     color?: string | null;
+    interiorColor?: string | null;
   };
 };
 
@@ -520,6 +521,7 @@ type ManualIdentityPromptState = {
   trim: string;
   year: string;
   color: string;
+  interiorColor: string;
   colorLabel: string;
   reason?: string | null;
 };
@@ -554,6 +556,7 @@ type PersistedPhotoEntry = {
     model?: string | null;
     year?: number | null;
     color?: string | null;
+    interiorColor?: string | null;
   } | null;
   feedback_summary?: unknown;
   cue_tuning_hints?: string[] | null;
@@ -1423,6 +1426,7 @@ export function CarPhotoUpload({
                     model: entry.manual_identity.model,
                     year: entry.manual_identity.year ?? null,
                     color: entry.manual_identity.color ?? null,
+                    interiorColor: entry.manual_identity.interiorColor ?? null,
                   }
                 : undefined,
           };
@@ -1754,6 +1758,7 @@ export function CarPhotoUpload({
           analysis?.yearGuess?.toString() ??
           "",
         color: existingManual?.color ?? analysis?.color ?? "",
+        interiorColor: existingManual?.interiorColor ?? analysis?.interiorColor ?? "",
         colorLabel: getManualColorLabel(analysis),
         reason: options?.reason ?? getIdentityConfirmationReason(analysis),
       });
@@ -1781,6 +1786,7 @@ export function CarPhotoUpload({
       parsedYear,
     });
     const color = manualIdentityPrompt.color.trim();
+    const interiorColor = manualIdentityPrompt.interiorColor.trim();
     if (!make) {
       setManualIdentityError("Enter the car make.");
       return;
@@ -1823,6 +1829,7 @@ export function CarPhotoUpload({
               model: rawModel,
               year: parsedYear,
               color: shouldApplyColor ? color || null : photo.manualIdentity?.color ?? null,
+              interiorColor: interiorColor || (photo.manualIdentity?.interiorColor ?? null),
             },
           };
         })
@@ -1838,6 +1845,7 @@ export function CarPhotoUpload({
                     model: rawModel,
                     year: parsedYear,
                     color: color || null,
+                    interiorColor: interiorColor || null,
                   },
                 }
               : photo
@@ -1908,8 +1916,7 @@ export function CarPhotoUpload({
       force: true,
       applyToAllPhotos: true,
       source: "edit_title",
-      reason:
-        "Update the vehicle identity used for this session. These values override analysis and generation. The color field applies to photos of the same type as the current shot.",
+      reason: "Update this car for the session. These details help us generate better results.",
     });
   }, [canonicalBatchAnalysis, carouselIndex, openManualIdentityPrompt, resolvePhotoAnalysis]);
 
@@ -2065,7 +2072,6 @@ export function CarPhotoUpload({
         if (compareIndex === index) setCompareIndex(null);
 
         void (async () => {
-          setDetectingCar(true);
           const photo = photosRef.current[index];
           if (!photo) return;
           let width = 0, height = 0, warnings: string[] = [];
@@ -2113,7 +2119,6 @@ export function CarPhotoUpload({
             }
           } catch { /* ignore */ }
           finally {
-            setDetectingCar(false);
             if (canonicalAnchorUrlsRef.current.size === 0) {
               const analyzed = photosRef.current.filter((p) => !p.uploading);
               if (analyzed.length > 0) {
@@ -2888,7 +2893,6 @@ export function CarPhotoUpload({
 
         if (allUrls.length > 0) {
           void (async () => {
-            setDetectingCar(true);
             const newPhotos: UploadedPhoto[] = allUrls.map((url, i) => {
               const idx = countBeforeAdd + i;
               return {
@@ -2980,7 +2984,6 @@ export function CarPhotoUpload({
             } catch {
               /* ignore */
             } finally {
-              setDetectingCar(false);
               if (canonicalAnchorUrlsRef.current.size === 0) {
                 const analyzed = photosRef.current.filter((p) => !p.uploading);
                 if (analyzed.length > 0) {
@@ -3329,8 +3332,7 @@ export function CarPhotoUpload({
         force: true,
         applyToAllPhotos: true,
         source: "improve_gate",
-        reason:
-          "Update the vehicle identity used for this session. These values override analysis and generation. The color field applies to photos of the same type as the current shot.",
+        reason: "Update this car for the session. These details help us generate better results.",
       });
       return;
     }
@@ -4434,27 +4436,51 @@ export function CarPhotoUpload({
                 className="font-medium text-foreground placeholder:text-muted-foreground/50"
               />
             </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-muted-foreground" htmlFor="manual-car-color">
-                Exterior color
-              </label>
-              <Input
-                id="manual-car-color"
-                value={manualIdentityPrompt?.color ?? ""}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setManualIdentityPrompt((current) =>
-                    current
-                      ? {
-                          ...current,
-                          color: value,
-                        }
-                      : current
-                  );
-                }}
-                placeholder="Rosso Corsa or color code"
-                className="font-medium text-foreground placeholder:text-muted-foreground/50"
-              />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-sm font-medium text-muted-foreground" htmlFor="manual-car-color">
+                  Exterior color
+                </label>
+                <Input
+                  id="manual-car-color"
+                  value={manualIdentityPrompt?.color ?? ""}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setManualIdentityPrompt((current) =>
+                      current
+                        ? {
+                            ...current,
+                            color: value,
+                          }
+                        : current
+                    );
+                  }}
+                  placeholder="Stealth Gray"
+                  className="font-medium text-foreground placeholder:text-muted-foreground/50"
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-sm font-medium text-muted-foreground" htmlFor="manual-car-interior-color">
+                  Interior color
+                </label>
+                <Input
+                  id="manual-car-interior-color"
+                  value={manualIdentityPrompt?.interiorColor ?? ""}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setManualIdentityPrompt((current) =>
+                      current
+                        ? {
+                            ...current,
+                            interiorColor: value,
+                          }
+                        : current
+                    );
+                  }}
+                  placeholder="Black"
+                  className="font-medium text-foreground placeholder:text-muted-foreground/50"
+                />
+              </div>
             </div>
             {manualIdentityError ? (
               <p className="text-sm text-destructive">{manualIdentityError}</p>

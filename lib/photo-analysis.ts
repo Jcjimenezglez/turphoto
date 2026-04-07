@@ -248,6 +248,7 @@ export type PhotoAnalysis = {
   rawIdentitySuggestions: RawIdentitySuggestions | null;
   yearGuess: number | null;
   detectedColor: string | null;
+  interiorColor?: string | null;
   color: string | null;
   paintReferenceHex: string | null;
   teslaPaint: TeslaPaintMatch | null;
@@ -1277,6 +1278,7 @@ export function applyUserConfirmedIdentityToAnalysis(
         model: string;
         year?: number | null;
         color?: string | null;
+        interiorColor?: string | null;
       }
     | null
     | undefined
@@ -1287,6 +1289,7 @@ export function applyUserConfirmedIdentityToAnalysis(
   const model = normalizeTeslaModel(manualIdentity.model);
   const yearGuess = manualIdentity.year ?? analysis.yearGuess;
   const detectedColor = normalizeText(manualIdentity.color) ?? analysis.detectedColor ?? analysis.color;
+  const interiorColor = normalizeText(manualIdentity.interiorColor) ?? analysis.interiorColor ?? null;
   const paintReferenceHex = analysis.paintReferenceHex;
   const { color, teslaPaint, riskFlags } = buildTeslaPaintState({
     make,
@@ -1325,6 +1328,7 @@ export function applyUserConfirmedIdentityToAnalysis(
     rawIdentitySuggestions: null,
     yearGuess,
     detectedColor,
+    interiorColor,
     color,
     paintReferenceHex,
     teslaPaint,
@@ -2242,6 +2246,7 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
   const reflectionProfile =
     sceneAndEditability?.reflectionProfile ?? normalizeText(record.reflectionProfile);
   const rawColor = normalizeText(record.detectedColor ?? record.detected_color ?? record.color);
+  const interiorColor = normalizeText(record.interiorColor ?? record.interior_color);
   const rawMaterialProfile = normalizeText(record.materialProfile);
   const yearGuess =
     resolvedIdentity?.exactYear ??
@@ -2277,6 +2282,7 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
     rawIdentitySuggestions,
     yearGuess,
     detectedColor,
+    interiorColor,
     color,
     paintReferenceHex,
     teslaPaint,
@@ -2427,6 +2433,12 @@ export function getCanonicalBatchAnalysis(analyses: Array<PhotoAnalysis | undefi
       .sort((a, b) => b.identityConfidence - a.identityConfidence)[0]?.detectedColor ??
     base.detectedColor ??
     base.color;
+  const interiorColor =
+    [...candidates]
+      .filter((analysis) => analysis.interiorColor)
+      .sort((a, b) => b.identityConfidence - a.identityConfidence)[0]?.interiorColor ??
+    base.interiorColor ??
+    null;
   const paintReferenceHex =
     [...candidates]
       .filter((analysis) => analysis.paintReferenceHex)
@@ -2457,6 +2469,7 @@ export function getCanonicalBatchAnalysis(analyses: Array<PhotoAnalysis | undefi
     rawIdentitySuggestions,
     yearGuess,
     detectedColor,
+    interiorColor,
     color,
     paintReferenceHex,
     teslaPaint,
@@ -2748,6 +2761,7 @@ export function mergePhotoWithCanonicalAnalysis(
     canonical.yearGuess ??
     analysis.yearGuess;
   const detectedColor = analysis.detectedColor ?? canonical.detectedColor ?? canonical.color ?? analysis.color;
+  const interiorColor = analysis.interiorColor ?? canonical.interiorColor ?? null;
   const paintReferenceHex = analysis.paintReferenceHex ?? canonical.paintReferenceHex;
   const { color, teslaPaint, riskFlags } = buildTeslaPaintState({
     make,
@@ -2782,6 +2796,7 @@ export function mergePhotoWithCanonicalAnalysis(
     rawIdentitySuggestions,
     yearGuess,
     detectedColor,
+    interiorColor,
     color,
     paintReferenceHex,
     teslaPaint,
