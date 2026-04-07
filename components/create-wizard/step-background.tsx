@@ -281,7 +281,7 @@ function getCityKey(city: CityOption) {
 }
 
 function getCityGroupLabel(city: CityOption) {
-  return [city.stateName, city.countryName].filter(Boolean).join(", ");
+  return city.countryName;
 }
 
 function getCityDisplayLabel(city: CityOption) {
