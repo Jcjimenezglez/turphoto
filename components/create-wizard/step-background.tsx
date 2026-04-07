@@ -185,7 +185,7 @@ function ChoiceButton({
       type="button"
       onClick={() => onSelect(option.id, buildSelectionMeta(option, query, usedFilters))}
       className={cn(
-        "flex min-h-[88px] items-center gap-3 rounded-[16px] border-2 px-4 py-4 text-left transition-all",
+        "flex min-h-[88px] min-w-0 items-center gap-3 overflow-hidden rounded-[16px] border-2 px-4 py-4 text-left transition-all",
         isSelected
           ? "border-foreground bg-foreground text-background"
           : "border-border bg-muted/30 text-foreground hover:bg-muted"
@@ -199,7 +199,7 @@ function ChoiceButton({
       >
         <Icon className="h-5 w-5" />
       </div>
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold leading-tight">{option.label}</p>
         {hint ? (
           <p className={cn("mt-1 text-xs", isSelected ? "text-background/80" : "text-muted-foreground")}>
@@ -225,7 +225,7 @@ function CityButton({
       type="button"
       onClick={() => onSelect(city)}
       className={cn(
-        "flex min-w-[132px] shrink-0 flex-col items-start justify-center rounded-[14px] border-2 px-4 py-3 text-left transition-all snap-start",
+        "flex min-w-[132px] shrink-0 flex-col items-start justify-center overflow-hidden rounded-[14px] border-2 px-4 py-3 text-left transition-all snap-start",
         active
           ? "border-foreground bg-foreground text-background"
           : "border-border bg-muted/30 text-foreground hover:bg-muted"
@@ -353,10 +353,10 @@ export function StepBackground({
   };
 
   return (
-    <div className="flex flex-1 flex-col gap-5 text-left">
+    <div className="flex w-full min-w-0 max-w-full flex-1 flex-col gap-5 overflow-x-hidden text-left">
       <p className="text-sm text-muted-foreground">Pick a city, then tap the background you want.</p>
 
-      <section className="space-y-3">
+      <section className="min-w-0 space-y-3">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -370,7 +370,7 @@ export function StepBackground({
         </div>
       </section>
 
-      <section className="space-y-3">
+      <section className="min-w-0 space-y-3">
         <div className="flex items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-semibold text-foreground">Choose a city</h3>
@@ -403,9 +403,9 @@ export function StepBackground({
         {cityResults.length > 0 ? (
           <div
             ref={cityScrollerRef}
-            className="-mx-1 overflow-x-auto pb-1 touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="w-full min-w-0 max-w-full overflow-x-auto pb-1 touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            <div className="flex min-w-max snap-x gap-3 px-1">
+            <div className="inline-flex min-w-max snap-x gap-3">
               {cityResults.map((city) => (
                 <CityButton
                   key={`${city.countrySlug}:${city.slug}`}
@@ -423,8 +423,8 @@ export function StepBackground({
         )}
       </section>
 
-      <section className="space-y-3">
-        <div>
+      <section className="min-w-0 space-y-3">
+        <div className="min-w-0">
           <h3 className="text-sm font-semibold text-foreground">
             {activeCity ? `Choose a place in ${activeCity.name}` : query.trim() ? "Matching places" : "Choose a place"}
           </h3>
@@ -438,7 +438,7 @@ export function StepBackground({
         </div>
 
         {placeOptions.length > 0 ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
             {placeOptions.map((option) => (
               <ChoiceButton
                 key={option.id}
