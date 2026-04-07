@@ -96,7 +96,7 @@ export function LocationPickerTrigger({
 
       {isDesktop ? (
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogContent className="sm:max-w-3xl md:max-w-5xl max-h-[85vh] overflow-y-auto p-4">
+          <DialogContent className="max-w-4xl max-h-[85vh] overflow-y-auto p-4">
             <DialogTitle className="text-base font-semibold">Pick location</DialogTitle>
             {pickerContent}
           </DialogContent>

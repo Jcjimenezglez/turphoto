@@ -98,11 +98,72 @@ function getLocationIcon(entry: (typeof LOCATION_CATALOG)[number]): LucideIcon {
 
 const KEEP_BACKGROUND_ID = "none";
 
+const TURO_PRIORITY_CITY_SLUGS_BY_COUNTRY = {
+  usa: new Set([
+    "miami",
+    "miami-beach",
+    "coral-gables",
+    "new-york",
+    "los-angeles",
+    "las-vegas",
+    "san-francisco",
+    "chicago",
+    "san-diego",
+    "seattle",
+    "dallas",
+    "houston",
+    "atlanta",
+    "orlando",
+  ]),
+  canada: new Set(["toronto", "vancouver", "montreal", "calgary", "ottawa", "edmonton"]),
+} as const;
+
+const TURO_STRICT_CURATION_CITY_SLUGS = new Set(["miami", "miami-beach", "coral-gables"]);
+
+const TURO_CURATED_SOUTH_FLORIDA_ENTRY_IDS = new Set([
+  "wynwood",
+  "wynwood_wynwood_walls",
+  "brickell",
+  "brickell_brickell_avenue_skyline",
+  "coconut_grove",
+  "coconut_grove_biscayne_bay_waterfront",
+  "design_district",
+  "design_district_ne_2nd_avenue_luxury_row",
+  "key_biscayne",
+  "key_biscayne_bill_baggs_lighthouse",
+  "rickenbacker_causeway",
+  "rickenbacker_causeway_rickenbacker_bridge",
+  "miami_beach_south_beach",
+  "miami_beach_south_beach_ocean_drive",
+  "miami_beach_south_beach_lummus_park",
+  "miami_beach_mid_beach",
+  "miami_beach_mid_beach_collins_avenue_waterfront",
+  "miami_beach_north_beach",
+  "miami_beach_north_beach_miami_beach_boardwalk",
+  "coral_gables_miracle_mile",
+  "coral_gables_miracle_mile_miracle_mile_shops_cafes",
+  "coral_gables_old_cutler_road",
+  "coral_gables_old_cutler_road_old_cutler_banyan_tunnel",
+  "coral_gables_old_cutler_road_old_cutler_road_canopy",
+]);
+
+function shouldIncludeTuroPickerLocation(entry: (typeof LOCATION_CATALOG)[number]) {
+  if (LOCATION_PROMPTS[entry.id] == null || entry.id === "studio") return false;
+  if (entry.id === KEEP_BACKGROUND_ID) return true;
+
+  const allowedCities =
+    TURO_PRIORITY_CITY_SLUGS_BY_COUNTRY[
+      entry.countrySlug as keyof typeof TURO_PRIORITY_CITY_SLUGS_BY_COUNTRY
+    ];
+
+  if (!allowedCities?.has(entry.citySlug)) return false;
+  if (!TURO_STRICT_CURATION_CITY_SLUGS.has(entry.citySlug)) return true;
+
+  return TURO_CURATED_SOUTH_FLORIDA_ENTRY_IDS.has(entry.id);
+}
+
 export const TURO_BACKGROUND_OPTIONS: LocationPickerOption[] = [
-  ...LOCATION_CATALOG.filter(
-    (entry) =>
-      LOCATION_PROMPTS[entry.id] != null && entry.id !== "studio"
-  ).map((entry) => ({
+  ...LOCATION_CATALOG.filter(shouldIncludeTuroPickerLocation).map((entry) => ({
     id: entry.id,
     label: entry.label,
     desc: entry.description,
