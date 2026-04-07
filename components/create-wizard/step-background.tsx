@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, MapPin, Search } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { KEEP_BACKGROUND_ID } from "@/lib/create-options";
 import type { LocationPickerOption } from "@/lib/create-options";
@@ -11,6 +11,15 @@ import {
   type LocationSelectionMeta,
 } from "@/lib/location-catalog";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 type CityOption = {
   slug: string;
@@ -267,42 +276,17 @@ function ChoiceButton({
   );
 }
 
-function CityButton({
-  city,
-  active,
-  onSelect,
-}: {
-  city: CityOption;
-  active: boolean;
-  onSelect: (city: CityOption) => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={() => onSelect(city)}
-      className={cn(
-        "flex min-w-[132px] shrink-0 flex-col items-start justify-start gap-3 overflow-hidden rounded-[14px] border-2 px-4 py-3 text-left transition-all snap-start",
-        active
-          ? "border-foreground bg-foreground text-background"
-          : "border-border bg-muted/30 text-foreground hover:bg-muted"
-      )}
-    >
-      <div
-        className={cn(
-          "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
-          active ? "bg-background/15 text-background" : "bg-background text-muted-foreground"
-        )}
-      >
-        <MapPin className="h-5 w-5" />
-      </div>
-      <div className="min-w-0 w-full">
-        <span className="block text-sm font-semibold leading-tight">{city.name}</span>
-        <span className={cn("mt-1 block text-xs", active ? "text-background/80" : "text-muted-foreground")}>
-          {[getStateAbbreviation(city.stateName) ?? city.stateName, city.countryName].filter(Boolean).join(", ")}
-        </span>
-      </div>
-    </button>
-  );
+function getCityKey(city: CityOption) {
+  return `${city.countrySlug}:${city.slug}`;
+}
+
+function getCityGroupLabel(city: CityOption) {
+  return [city.stateName, city.countryName].filter(Boolean).join(", ");
+}
+
+function getCityDisplayLabel(city: CityOption) {
+  const suffix = [getStateAbbreviation(city.stateName) ?? city.stateName, city.countryName].filter(Boolean).join(", ");
+  return suffix ? `${city.name} (${suffix})` : city.name;
 }
 
 export function StepBackground({
@@ -316,9 +300,6 @@ export function StepBackground({
 }) {
   const [query, setQuery] = useState("");
   const [activeCityKey, setActiveCityKey] = useState<string | null>(null);
-  const cityScrollerRef = useRef<HTMLDivElement | null>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
 
   const selectedOption = useMemo(() => options.find((option) => option.id === selected) ?? null, [options, selected]);
   const selectedCustom = useMemo(() => parseCustomLocationId(selected), [selected]);
@@ -361,12 +342,27 @@ export function StepBackground({
     return query.trim() ? cities.filter((city) => matchesCitySearch(city, query)) : cities;
   }, [cities, query]);
 
-  const fallbackCityKey = cityResults[0] ? `${cityResults[0].countrySlug}:${cityResults[0].slug}` : "";
+  const groupedCityResults = useMemo(() => {
+    const groups = new Map<string, CityOption[]>();
+
+    for (const city of cityResults) {
+      const label = getCityGroupLabel(city);
+      const existing = groups.get(label);
+      if (existing) existing.push(city);
+      else groups.set(label, [city]);
+    }
+
+    return [...groups.entries()].map(([label, entries]) => ({
+      label,
+      entries,
+    }));
+  }, [cityResults]);
+
+  const fallbackCityKey = cityResults[0] ? getCityKey(cityResults[0]) : "";
   const effectiveCityKey = activeCityKey === null ? selectedCityKey || fallbackCityKey : activeCityKey || fallbackCityKey;
 
   const activeCity =
-    cities.find((city) => `${city.countrySlug}:${city.slug}` === effectiveCityKey) ??
-    null;
+    cities.find((city) => getCityKey(city) === effectiveCityKey) ?? null;
 
   const placeOptions = useMemo(() => {
     const base = locationOptions;
@@ -387,37 +383,6 @@ export function StepBackground({
 
   const usedFilters = Boolean(query.trim()) || Boolean(activeCity);
 
-  useEffect(() => {
-    const node = cityScrollerRef.current;
-    if (!node) return;
-
-    const updateScrollState = () => {
-      const maxScrollLeft = node.scrollWidth - node.clientWidth;
-      setCanScrollLeft(node.scrollLeft > 8);
-      setCanScrollRight(maxScrollLeft - node.scrollLeft > 8);
-    };
-
-    updateScrollState();
-    node.addEventListener("scroll", updateScrollState, { passive: true });
-    window.addEventListener("resize", updateScrollState);
-
-    return () => {
-      node.removeEventListener("scroll", updateScrollState);
-      window.removeEventListener("resize", updateScrollState);
-    };
-  }, [cityResults]);
-
-  const scrollCities = (direction: "left" | "right") => {
-    const node = cityScrollerRef.current;
-    if (!node) return;
-
-    const amount = Math.max(220, Math.floor(node.clientWidth * 0.8));
-    node.scrollBy({
-      left: direction === "right" ? amount : -amount,
-      behavior: "smooth",
-    });
-  };
-
   return (
     <div className="flex w-full min-w-0 max-w-full flex-1 flex-col gap-5 overflow-x-hidden text-left">
       <p className="text-sm text-muted-foreground">Pick a city, then tap the background you want.</p>
@@ -437,53 +402,33 @@ export function StepBackground({
       </section>
 
       <section className="min-w-0 space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h3 className="text-sm font-semibold text-foreground">Choose a city</h3>
-            <p className="text-xs text-muted-foreground">{query.trim() ? "Matching cities" : "Swipe left or right"}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            {canScrollLeft ? (
-              <button
-                type="button"
-                onClick={() => scrollCities("left")}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                aria-label="Scroll cities left"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-            ) : null}
-            {canScrollRight ? (
-              <button
-                type="button"
-                onClick={() => scrollCities("right")}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                aria-label="Scroll cities right"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            ) : null}
-          </div>
+        <div>
+          <h3 className="text-sm font-semibold text-foreground">Choose a city</h3>
+          <p className="text-xs text-muted-foreground">
+            {query.trim() ? "Matching cities" : "Open the dropdown and pick one"}
+          </p>
         </div>
 
         {cityResults.length > 0 ? (
-          <div
-            ref={cityScrollerRef}
-            className="w-full min-w-0 max-w-full overflow-x-auto pb-1 touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            <div className="inline-flex min-w-max snap-x gap-3">
-              {cityResults.map((city) => (
-                <CityButton
-                  key={`${city.countrySlug}:${city.slug}`}
-                  city={city}
-                  active={effectiveCityKey === `${city.countrySlug}:${city.slug}`}
-                  onSelect={(nextCity) => {
-                    setActiveCityKey(`${nextCity.countrySlug}:${nextCity.slug}`);
-                  }}
-                />
+          <Select value={effectiveCityKey} onValueChange={setActiveCityKey}>
+            <SelectTrigger className="h-11 w-full rounded-[14px] bg-background px-4 text-left">
+              <SelectValue>
+                {activeCity ? getCityDisplayLabel(activeCity) : "Choose a city"}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent className="max-h-80">
+              {groupedCityResults.map((group) => (
+                <SelectGroup key={group.label}>
+                  <SelectLabel>{group.label}</SelectLabel>
+                  {group.entries.map((city) => (
+                    <SelectItem key={getCityKey(city)} value={getCityKey(city)}>
+                      {city.name}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
               ))}
-            </div>
-          </div>
+            </SelectContent>
+          </Select>
         ) : (
           <p className="text-sm text-muted-foreground">No cities match that search.</p>
         )}
