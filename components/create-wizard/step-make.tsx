@@ -14,6 +14,7 @@ export function StepMake({
   allDone,
   hasAnyEnhanced,
   fullWidth,
+  primaryActionLabel,
 }: {
   photoCount: number;
   onMakePro: () => void;
@@ -25,9 +26,11 @@ export function StepMake({
   allDone: boolean;
   hasAnyEnhanced: boolean;
   fullWidth?: boolean;
+  primaryActionLabel?: string;
 }) {
   const isDisabled = processing || uploading || Boolean(disabledReason);
   const showReason = disabledReasonDisplay ?? disabledReason;
+  const buttonLabel = processing ? "Improving..." : uploading ? "Uploading..." : primaryActionLabel ?? "Improve photos";
 
   return (
     <div className="flex flex-1 flex-col gap-4">
@@ -53,7 +56,7 @@ export function StepMake({
             ) : (
               <Sparkles className="h-6 w-6" />
             )}
-            {processing ? "Improving..." : uploading ? "Uploading..." : "Improve photos"}
+            {buttonLabel}
           </button>
         </div>
       )}

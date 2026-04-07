@@ -14,7 +14,7 @@ const SERVER_UPLOAD_TARGET_FILE_BYTES = 4 * 1024 * 1024;
 const SERVER_UPLOAD_MAX_DIMENSION = 2500;
 const SERVER_UPLOAD_QUALITY_STEPS = [0.86, 0.8, 0.74, 0.68] as const;
 const SERVER_UPLOAD_SCALE_STEPS = [1, 0.9, 0.8, 0.72] as const;
-/** Wall-clock progress hint while /api/detect-car runs (caps at 100% after this duration). */
+/** Wall-clock progress hint while /api/detect-car runs (caps at 99% until completion). */
 const CAR_ANALYSIS_PROGRESS_MS = 10_000;
 
 function sanitizeUploadName(value: string) {
@@ -1326,7 +1326,7 @@ export function CarPhotoUpload({
     const tick = () => {
       const elapsed = Date.now() - started;
       setCarAnalysisProgressPercent(
-        Math.min(100, Math.floor((elapsed / CAR_ANALYSIS_PROGRESS_MS) * 100))
+        Math.min(99, Math.floor((elapsed / CAR_ANALYSIS_PROGRESS_MS) * 100))
       );
     };
     tick();
@@ -3845,6 +3845,7 @@ export function CarPhotoUpload({
                     disabledReasonDisplay={generationDisabledReasonDisplay}
                     allDone={allDone}
                     hasAnyEnhanced={hasAnyEnhanced}
+                    primaryActionLabel={detectingCar ? "Identifying..." : undefined}
                   />
                 </div>
 
@@ -4317,6 +4318,7 @@ export function CarPhotoUpload({
                         allDone={allDone}
                         hasAnyEnhanced={hasAnyEnhanced}
                         fullWidth
+                        primaryActionLabel={detectingCar ? "Identifying..." : undefined}
                       />
                     </div>
                   </div>
