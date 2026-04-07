@@ -61,6 +61,8 @@ type AnalyzeImageResult = {
   metrics: AnalyzeImageMetrics;
 };
 
+type AnalyzeImageMode = "quick" | "full";
+
 function normalizeString(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
@@ -517,7 +519,12 @@ function chooseHigherConfidenceAnalysis(primary: PhotoAnalysis, escalated: Photo
   return escalatedScore >= primaryScore ? escalated : primary;
 }
 
-async function analyzeImage(imageUrl: string): Promise<AnalyzeImageResult> {
+async function analyzeImage(
+  imageUrl: string,
+  options: { mode?: AnalyzeImageMode } = {}
+): Promise<AnalyzeImageResult> {
+  const mode = options.mode ?? "full";
+  const quickMode = mode === "quick";
   const startedAt = Date.now();
   configureFalServer();
   const imageFetchStartedAt = Date.now();
@@ -546,7 +553,7 @@ async function analyzeImage(imageUrl: string): Promise<AnalyzeImageResult> {
   let normalized = sanitizeLegacyTeslaSuggestions(normalizePhotoAnalysis(parsed));
   const routingDecision = getAnalysisRoutingDecision(normalized);
   let hardVisionMs = 0;
-  const usedEscalatedVisionPass = shouldRunEscalatedVisionPass(normalized, routingDecision);
+  const usedEscalatedVisionPass = !quickMode && shouldRunEscalatedVisionPass(normalized, routingDecision);
 
   if (usedEscalatedVisionPass) {
     try {
@@ -591,7 +598,7 @@ async function analyzeImage(imageUrl: string): Promise<AnalyzeImageResult> {
     scored.candidates[0]?.brand === "tesla";
   let paintSamplingMs = 0;
   const paintReferenceHex =
-    likelyTesla && normalized.photoType === "exterior"
+    !quickMode && likelyTesla && normalized.photoType === "exterior"
       ? await (async () => {
           const paintSamplingStartedAt = Date.now();
           const hex = await sampleVehicleBodyColorHexFromBuffer(imageBuffer);
@@ -749,6 +756,14 @@ async function analyzeImage(imageUrl: string): Promise<AnalyzeImageResult> {
     };
   }
 
+  if (quickMode) {
+    const analysis = finalize(baseTeslaAnalysis);
+    return {
+      analysis,
+      metrics: buildMetrics({ analysis, usedTeslaTrimRefinement: false }),
+    };
+  }
+
   if (!shouldRefineTeslaTrimWithOfficialReferences(baseTeslaAnalysis)) {
     const analysis = finalize(baseTeslaAnalysis);
     return {
@@ -852,10 +867,12 @@ export async function POST(req: Request) {
     }
     configureFalServer();
 
-    const { imageUrl, imageUrls } = (await req.json()) as {
+    const { imageUrl, imageUrls, analysisMode } = (await req.json()) as {
       imageUrl?: string;
       imageUrls?: string[];
+      analysisMode?: AnalyzeImageMode;
     };
+    const mode: AnalyzeImageMode = analysisMode === "quick" ? "quick" : "full";
     const urls = Array.isArray(imageUrls)
       ? imageUrls.filter(Boolean)
       : imageUrl
@@ -871,7 +888,7 @@ export async function POST(req: Request) {
     const analysisResults = await Promise.all(
       urls.map(async (url, index) => {
         try {
-          return await analyzeImage(url);
+          return await analyzeImage(url, { mode });
         } catch {
           const analysis = sanitizeLegacyTeslaSuggestions(normalizePhotoAnalysis({
             make: null,
@@ -927,7 +944,7 @@ export async function POST(req: Request) {
         timingsMs: result.metrics.timingsMs,
       })),
     });
-    return NextResponse.json({ analyses, requestId });
+    return NextResponse.json({ analyses, requestId, analysisMode: mode });
   } catch (err) {
     return toolErrorResponse({
       scope: "api/detect-car",

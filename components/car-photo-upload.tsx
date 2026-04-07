@@ -1767,11 +1767,77 @@ export function CarPhotoUpload({
   );
 
   const getPendingAnalysisReason = useCallback(
-    (items: UploadedPhoto[]) => {
+    (items: UploadedPhoto[], provisionalTitle?: string | null) => {
       if (!detectingCar || items.length === 0) return null;
-      return items.length === 1 ? "Analyzing your photo..." : "Analyzing your photos...";
+      if (provisionalTitle) return `Looks like ${provisionalTitle}. Finalizing details...`;
+      return items.length === 1 ? "Identifying your car..." : "Identifying your photos...";
     },
     [detectingCar]
+  );
+
+  const applyDetectedAnalysisToPhoto = useCallback(
+    (
+      photoUrl: string,
+      analysis: PhotoAnalysis,
+      fallbackMeta?: { width?: number; height?: number; warnings?: string[] }
+    ) => {
+      setPhotos((prev) =>
+        prev.map((photo) =>
+          photo.url === photoUrl
+            ? {
+                ...photo,
+                analysis,
+                inputQuality: deriveInputQualityAssessment(analysis, {
+                  width: photo.width ?? fallbackMeta?.width,
+                  height: photo.height ?? fallbackMeta?.height,
+                  warnings: photo.warnings?.length ? photo.warnings : fallbackMeta?.warnings,
+                }),
+              }
+            : photo
+        )
+      );
+    },
+    []
+  );
+
+  const requestPhotoAnalysis = useCallback(async (photoUrl: string, analysisMode: "quick" | "full") => {
+    const detRes = await fetch("/api/detect-car", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ imageUrls: [photoUrl], analysisMode }),
+    });
+    if (!detRes.ok) return null;
+    const { analyses } = (await detRes.json()) as { analyses?: PhotoAnalysis[] };
+    return analyses?.[0] ?? null;
+  }, []);
+
+  const runPhotoAnalysisPipeline = useCallback(
+    async (photoUrl: string, fallbackMeta?: { width?: number; height?: number; warnings?: string[] }) => {
+      let latestAnalysis: PhotoAnalysis | null = null;
+
+      try {
+        const quickAnalysis = await requestPhotoAnalysis(photoUrl, "quick");
+        if (quickAnalysis) {
+          latestAnalysis = quickAnalysis;
+          applyDetectedAnalysisToPhoto(photoUrl, quickAnalysis, fallbackMeta);
+        }
+      } catch {
+        /* ignore */
+      }
+
+      try {
+        const fullAnalysis = await requestPhotoAnalysis(photoUrl, "full");
+        if (fullAnalysis) {
+          latestAnalysis = fullAnalysis;
+          applyDetectedAnalysisToPhoto(photoUrl, fullAnalysis, fallbackMeta);
+        }
+      } catch {
+        /* ignore */
+      }
+
+      return latestAnalysis;
+    },
+    [applyDetectedAnalysisToPhoto, requestPhotoAnalysis]
   );
 
   const saveManualIdentity = useCallback(() => {
@@ -1889,6 +1955,12 @@ export function CarPhotoUpload({
   );
 
   const displayTitle = customSessionTitle ?? currentCarTitle;
+  const showBlockingCarAnalysisOverlay = detectingCar && !currentCarTitle;
+  const carAnalysisStatusMessage = useMemo(() => {
+    if (!detectingCar) return null;
+    if (currentCarTitle) return `Looks like ${currentCarTitle}. Finalizing details...`;
+    return photos.length === 1 ? "Identifying your car..." : "Identifying your photos...";
+  }, [currentCarTitle, detectingCar, photos.length]);
 
   const handleShare = useCallback(async () => {
     const items = photosRef.current;
@@ -2099,28 +2171,8 @@ export function CarPhotoUpload({
           } catch { /* ignore */ }
           updatePhotoAt(index, (p) => ({ ...p, width, height, warnings }));
           try {
-            const detRes = await fetch("/api/detect-car", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ imageUrls: [photo.url] }),
-            });
-            if (detRes.ok) {
-              const { analyses } = (await detRes.json()) as { analyses?: PhotoAnalysis[] };
-              if (analyses?.[0]) {
-                const analysis = analyses[0];
-                updatePhotoAt(index, (p) => ({
-                  ...p,
-                  analysis,
-                  inputQuality: deriveInputQualityAssessment(analysis, {
-                    width: photo.width,
-                    height: photo.height,
-                    warnings: photo.warnings,
-                  }),
-                }));
-              }
-            }
-          } catch { /* ignore */ }
-          finally {
+            await runPhotoAnalysisPipeline(photo.url, { width, height, warnings });
+          } finally {
             setDetectingCar(false);
             if (canonicalAnchorUrlsRef.current.size === 0) {
               const analyzed = photosRef.current.filter((p) => !p.uploading);
@@ -2139,7 +2191,7 @@ export function CarPhotoUpload({
         replaceIndexRef.current = null;
       }
     },
-    [compareIndex, openManualIdentityPrompt, updatePhotoAt, uploading]
+    [compareIndex, runPhotoAnalysisPipeline, updatePhotoAt, uploading]
   );
 
   const derivePhotoStatus = useCallback((photo: UploadedPhoto) => {
@@ -2446,18 +2498,14 @@ export function CarPhotoUpload({
   const hasAnyEnhanced = photos.some((p) => p.enhanced);
   const remainingToProcess = getPhotosToProcess(photos).length;
   const allDone = photos.length > 0 && remainingToProcess === 0;
-  const pendingAnalysisReason = getPendingAnalysisReason(photos);
+  const pendingAnalysisReason = getPendingAnalysisReason(photos, currentCarTitle);
   const generationDisabledReason = !canGenerate
     ? "You are out of photos. Add more to continue."
     : pendingAnalysisReason;
-  const generationDisabledReasonDisplay =
-    generationDisabledReason === "Analyzing your photo..." ||
-    generationDisabledReason === "Analyzing your photos..."
-      ? ""
-      : generationDisabledReason;
+  const generationDisabledReasonDisplay = generationDisabledReason;
   const carAnalyzingOverlayLabel = useMemo(() => {
-    if (!detectingCar || photos.length === 0) return "Analyzing your photos...0%";
-    const base = photos.length === 1 ? "Analyzing your photo" : "Analyzing your photos";
+    if (!detectingCar || photos.length === 0) return "Identifying your photos...0%";
+    const base = photos.length === 1 ? "Identifying your car" : "Identifying your photos";
     return `${base}...${carAnalysisProgressPercent}%`;
   }, [detectingCar, photos.length, carAnalysisProgressPercent]);
   const showLowInputQualityNotice = useMemo(() => {
@@ -2958,35 +3006,14 @@ export function CarPhotoUpload({
             );
             try {
               await Promise.allSettled(
-                toAddFiltered.map(async (candidatePhoto) => {
-                  const detRes = await fetch("/api/detect-car", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ imageUrls: [candidatePhoto.url] }),
-                  });
-                  if (!detRes.ok) return;
-                  const { analyses } = (await detRes.json()) as { analyses?: PhotoAnalysis[] };
-                  const analysis = analyses?.[0];
-                  if (!analysis) return;
-                  setPhotos((prev) =>
-                    prev.map((photo) =>
-                      photo.url === candidatePhoto.url
-                        ? {
-                            ...photo,
-                            analysis,
-                            inputQuality: deriveInputQualityAssessment(analysis, {
-                              width: photo.width,
-                              height: photo.height,
-                              warnings: photo.warnings,
-                            }),
-                          }
-                        : photo
-                    )
-                  );
-                })
+                toAddFiltered.map((candidatePhoto) =>
+                  runPhotoAnalysisPipeline(candidatePhoto.url, {
+                    width: candidatePhoto.width,
+                    height: candidatePhoto.height,
+                    warnings: candidatePhoto.warnings,
+                  })
+                )
               );
-            } catch {
-              /* ignore */
             } finally {
               setDetectingCar(false);
               if (canonicalAnchorUrlsRef.current.size === 0) {
@@ -3019,7 +3046,7 @@ export function CarPhotoUpload({
         setUploading(false);
       }
     },
-    [addPhotos, openManualIdentityPrompt, uploading]
+    [addPhotos, runPhotoAnalysisPipeline, uploading]
   );
 
   useEffect(() => {
@@ -3688,7 +3715,7 @@ export function CarPhotoUpload({
                             <Loader2 className="h-8 w-8 animate-spin text-white" />
                           </div>
                         )}
-                        {detectingCar && !photos[0]!.uploading && !photos[0]!.pending && (
+                        {showBlockingCarAnalysisOverlay && !photos[0]!.uploading && !photos[0]!.pending && (
                           <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                             <span className="text-white text-center text-sm font-medium">{carAnalyzingOverlayLabel}</span>
                           </div>
@@ -3769,7 +3796,7 @@ export function CarPhotoUpload({
                                 <Loader2 className="h-8 w-8 animate-spin text-white" />
                               </div>
                             )}
-                            {detectingCar && !photo.uploading && !photo.pending && (
+                            {showBlockingCarAnalysisOverlay && !photo.uploading && !photo.pending && (
                               <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                                 <span className="text-white text-center text-sm font-medium">{carAnalyzingOverlayLabel}</span>
                               </div>
@@ -3804,6 +3831,11 @@ export function CarPhotoUpload({
                       onSelect={handleLightingSelect}
                     />
                   </div>
+                  {carAnalysisStatusMessage ? (
+                    <div className="rounded-[14px] bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+                      {carAnalysisStatusMessage}
+                    </div>
+                  ) : null}
                   {showLowInputQualityNotice && <LowInputQualityNotice />}
                 </div>
               </div>
@@ -3910,7 +3942,7 @@ export function CarPhotoUpload({
                     <Loader2 className="h-8 w-8 animate-spin text-white" />
                   </div>
                 )}
-                {detectingCar && !photos[0]!.uploading && !photos[0]!.pending && (
+                {showBlockingCarAnalysisOverlay && !photos[0]!.uploading && !photos[0]!.pending && (
                   <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                     <span className="text-white text-center text-sm font-medium">{carAnalyzingOverlayLabel}</span>
                   </div>
@@ -4018,7 +4050,7 @@ export function CarPhotoUpload({
                           <Loader2 className="h-8 w-8 animate-spin text-white" />
                         </div>
                       )}
-                      {detectingCar && !photos.some((p) => p.uploading) && !photos.some((p) => p.pending) && (
+                      {showBlockingCarAnalysisOverlay && !photos.some((p) => p.uploading) && !photos.some((p) => p.pending) && (
                         <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                           <span className="text-white text-center text-sm font-medium">{carAnalyzingOverlayLabel}</span>
                         </div>
@@ -4118,7 +4150,7 @@ export function CarPhotoUpload({
                         <Loader2 className="h-8 w-8 animate-spin text-white" />
                       </div>
                     )}
-                    {detectingCar && !photos[0]!.uploading && !photos[0]!.pending && (
+                    {showBlockingCarAnalysisOverlay && !photos[0]!.uploading && !photos[0]!.pending && (
                       <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                         <span className="text-white text-center text-sm font-medium">{carAnalyzingOverlayLabel}</span>
                       </div>
@@ -4190,7 +4222,7 @@ export function CarPhotoUpload({
                           <Loader2 className="h-8 w-8 animate-spin text-white" />
                         </div>
                       )}
-                      {detectingCar && !photos.some((p) => p.uploading) && !photos.some((p) => p.pending) && (
+                      {showBlockingCarAnalysisOverlay && !photos.some((p) => p.uploading) && !photos.some((p) => p.pending) && (
                         <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                           <span className="text-white text-center text-sm font-medium">{carAnalyzingOverlayLabel}</span>
                         </div>
@@ -4231,6 +4263,9 @@ export function CarPhotoUpload({
                             <Pencil className={cn("h-4 w-4 text-muted-foreground", detectingCar && "opacity-50")} />
                           </Button>
                         </div>
+                        {carAnalysisStatusMessage ? (
+                          <p className="mt-2 text-xs text-muted-foreground">{carAnalysisStatusMessage}</p>
+                        ) : null}
                       </div>
                       <div className="px-4 py-4 border-b border-border">
                         <div className="flex items-center justify-between gap-2">
