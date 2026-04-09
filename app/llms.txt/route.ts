@@ -22,6 +22,9 @@ export async function GET() {
 - [Tools](${base}/tools): Tool pages for car-photo background removal, background changing, and enhancement.
 - [Platforms](${base}/platforms): Platform-specific guides for Turo and selling cars on major marketplaces.
 - [Use cases](${base}/use-cases): Use-case pages for selling cars online, marketplaces, and car-photo workflows.
+- [USA locations](${base}/usa): Country hub for USA car-photo location pages.
+- [Canada locations](${base}/canada): Country hub for Canada car-photo location pages.
+- [Lighting guides](${base}/lighting/day): Public lighting pages mapped to the current in-tool lighting options.
 - [Blog](${base}/blog): Placeholder route for future editorial content.
 - [Privacy policy](${base}/privacy)
 - [Terms of service](${base}/terms)
@@ -30,6 +33,7 @@ export async function GET() {
 
 - AI background replacement and lighting enhancement optimized for **car photos and car listings**.
 - Strongest validated use case today: **car listings, Turo hosts, resale marketplaces, and dealership-style inventory**.
+- Public location SEO coverage is organized as **country -> city -> location -> spot** pages across USA and Canada, plus reusable lighting pages.
 
 ## What Shoturo is not
 
@@ -39,7 +43,7 @@ export async function GET() {
 
 ## Crawling and discovery
 
-- Sitemap: [${base}/sitemap.xml](${base}/sitemap.xml) — includes marketing pages, compare guides, and the current \`tools\`, \`platforms\`, \`use-cases\`, and \`blog\` routes.
+- Sitemap: [${base}/sitemap.xml](${base}/sitemap.xml) — includes marketing pages, compare guides, USA/Canada location pages, and public lighting routes.
 - \`robots.txt\`: [${base}/robots.txt](${base}/robots.txt) — disallows \`/api/\`, authenticated app routes, \`/checkout/\`, \`/share/\`, etc.
 
 ## Optional
