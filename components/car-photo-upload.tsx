@@ -473,14 +473,14 @@ import {
   TURO_BACKGROUND_OPTIONS,
   TURO_LIGHTING_OPTIONS,
 } from "@/lib/create-options";
-import {
-  LocationPickerTrigger,
-  LightingPickerTrigger,
-  StepMake,
-} from "@/components/create-wizard";
 import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
+import {
+  DeferredLightingPickerTrigger,
+  DeferredLocationPickerTrigger,
+  DeferredPhotoGuideTrigger,
+  DeferredStepMake,
+} from "@/components/deferred-edit-controls";
 import { DeferredResultsSection } from "@/components/deferred-results-section";
-import { PhotoGuideTrigger } from "@/components/photo-guide-trigger";
 import { toUserFacingJobError } from "@/lib/user-facing-job-error";
 
 type UploadedPhoto = {
@@ -3637,7 +3637,7 @@ export function CarPhotoUpload({
                 <div className="flex items-center justify-between gap-2 px-4">
                   <div className="flex flex-col items-start gap-0 min-w-0 flex-1 text-left">
                     <span className="text-sm text-foreground">Photos {photos.length}/{MAX_PHOTOS}</span>
-                    <PhotoGuideTrigger
+                    <DeferredPhotoGuideTrigger
                       photos={photos.map((p) => ({ url: p.url, analysis: p.analysis }))}
                       className="text-left"
                     />
@@ -3819,12 +3819,12 @@ export function CarPhotoUpload({
                 </div>
                 <div className="flex flex-col gap-4 px-4 pt-4 pb-4">
                   <div className="flex flex-col sm:flex-row flex-wrap gap-2">
-                    <LocationPickerTrigger
+                    <DeferredLocationPickerTrigger
                       options={TURO_BACKGROUND_OPTIONS}
                       selected={background}
                       onSelect={handleBackgroundSelect}
                     />
-                    <LightingPickerTrigger
+                    <DeferredLightingPickerTrigger
                       options={TURO_LIGHTING_OPTIONS}
                       selected={lighting}
                       onSelect={handleLightingSelect}
@@ -3835,7 +3835,7 @@ export function CarPhotoUpload({
               </div>
               <div className="flex-shrink-0 p-4 border-t border-border bg-background md:hidden">
                   {!canGenerate && <OutOfPhotosNotice remainingPhotos={remainingPhotos} />}
-                <StepMake
+                <DeferredStepMake
                     photoCount={photos.length}
                     onMakePro={processAll}
                     onViewResults={undefined}
@@ -3856,7 +3856,7 @@ export function CarPhotoUpload({
                   <div className="flex md:hidden items-center justify-between gap-2 px-4">
                     <div className="flex flex-col items-start gap-0 min-w-0 flex-1 text-left">
                       <span className="text-sm text-foreground">Photos {photos.length}/{MAX_PHOTOS}</span>
-                      <PhotoGuideTrigger
+                      <DeferredPhotoGuideTrigger
                         photos={photos.map((p) => ({ url: p.url, analysis: p.analysis }))}
                         className="text-left"
                       />
@@ -4263,7 +4263,7 @@ export function CarPhotoUpload({
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex flex-col items-start gap-0 min-w-0 flex-1 text-left">
                             <span className="text-sm text-foreground">Photos {photos.length}/{MAX_PHOTOS}</span>
-                            <PhotoGuideTrigger
+                            <DeferredPhotoGuideTrigger
                               photos={photos.map((p) => ({ url: p.url, analysis: p.analysis }))}
                               className="text-left"
                             />
@@ -4282,13 +4282,13 @@ export function CarPhotoUpload({
                         </div>
                       </div>
                       <div className="flex flex-col border-b border-border">
-                        <LocationPickerTrigger
+                        <DeferredLocationPickerTrigger
                           options={TURO_BACKGROUND_OPTIONS}
                           selected={background}
                           onSelect={handleBackgroundSelect}
                           className="rounded-none border-b border-border px-4 py-4"
                         />
-                        <LightingPickerTrigger
+                        <DeferredLightingPickerTrigger
                           options={TURO_LIGHTING_OPTIONS}
                           selected={lighting}
                           onSelect={handleLightingSelect}
@@ -4307,7 +4307,7 @@ export function CarPhotoUpload({
                           <LowInputQualityNotice />
                         </div>
                       )}
-                      <StepMake
+                      <DeferredStepMake
                         photoCount={photos.length}
                         onMakePro={processAll}
                         onViewResults={undefined}
