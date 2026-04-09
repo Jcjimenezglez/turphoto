@@ -43,7 +43,7 @@ export function Header() {
           <Link href="/compare" className={navLinkClass}>
             Compare
           </Link>
-          <Link href="/platforms" className={navLinkClass}>
+          <Link href="/use-cases" className={navLinkClass}>
             Use Cases
           </Link>
           <Link href="/testimonials" className={navLinkClass}>
@@ -88,7 +88,7 @@ export function Header() {
             <Link href="/compare" className={mobileNavLinkClass} onClick={() => setIsMenuOpen(false)}>
               Compare
             </Link>
-            <Link href="/platforms" className={mobileNavLinkClass} onClick={() => setIsMenuOpen(false)}>
+            <Link href="/use-cases" className={mobileNavLinkClass} onClick={() => setIsMenuOpen(false)}>
               Use Cases
             </Link>
             <Link href="/testimonials" className={mobileNavLinkClass} onClick={() => setIsMenuOpen(false)}>
