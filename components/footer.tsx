@@ -10,11 +10,25 @@ export function Footer() {
   const toolLinks = getFooterToolLinks();
   const platformLinks = getFooterPlatformLinks();
   const useCaseLinks = getFooterUseCaseLinks();
+  const locationAndGuideLinks = [
+    { href: "/usa", label: "USA locations" },
+    { href: "/canada", label: "Canada locations" },
+    { href: "/blog", label: "Blog" },
+    { href: "/pricing/private-sellers-vs-dealerships", label: "Pricing guide" },
+    { href: "/use-cases/vehicle-listing-photos", label: "Vehicle listing photos" },
+  ];
+  const compareGuideLinks = [
+    { href: "/compare/shoturo-vs-spyne", label: "vs Spyne" },
+    { href: "/compare/shoturo-vs-car-studio-ai", label: "vs Car Studio AI" },
+    { href: "/compare/shoturo-vs-autofox", label: "vs Autofox" },
+    { href: "/compare/shoturo-vs-motorcut", label: "vs MotorCut" },
+    { href: "/compare/shoturo-vs-carbg", label: "vs CarBG" },
+  ];
 
   return (
     <footer className="w-full border-t border-border/70 bg-background">
       <div className="container mx-auto max-w-6xl px-4 py-12 md:px-8 md:py-20 lg:max-w-7xl lg:py-24">
-        <div className="grid gap-12 text-left md:grid-cols-[minmax(0,1.2fr)_repeat(4,minmax(0,1fr))]">
+        <div className="grid gap-12 text-left md:grid-cols-[minmax(0,1.2fr)_repeat(5,minmax(0,1fr))]">
           <div className="flex flex-col gap-4">
             <Link href="/" className="flex items-center text-foreground">
               <Image
@@ -83,6 +97,12 @@ export function Footer() {
               FAQs
             </Link>
             <Link
+              href="/blog"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Blog
+            </Link>
+            <Link
               href="/privacy"
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
@@ -137,25 +157,33 @@ export function Footer() {
               </Link>
             ))}
           </nav>
+          <nav className="flex flex-col gap-2" aria-label="Location and guide pages">
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              Guides
+            </p>
+            {locationAndGuideLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
           <nav className="flex flex-col gap-2" aria-label="Compare guides">
             <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
               Compare Guides
             </p>
-            <Link href="/compare/shoturo-vs-chatgpt" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
-              vs ChatGPT
-            </Link>
-            <Link href="/compare/shoturo-vs-gemini" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
-              vs Gemini
-            </Link>
-            <Link href="/compare/shoturo-vs-midjourney" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
-              vs Midjourney
-            </Link>
-            <Link href="/compare/shoturo-vs-canva" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
-              vs Canva
-            </Link>
-            <Link href="/compare/shoturo-vs-car-photo-booth" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
-              vs Car Photo Booth
-            </Link>
+            {compareGuideLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {link.label}
+              </Link>
+            ))}
           </nav>
         </div>
         <div className="mt-12 border-t border-border pt-8 text-sm text-muted-foreground">
