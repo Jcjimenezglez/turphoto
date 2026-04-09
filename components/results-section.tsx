@@ -44,8 +44,28 @@ function estimateProgressDurationMs(totalProcessing: number) {
   return BASE_PROGRESS_DURATION_MS + Math.max(0, totalProcessing - 1) * EXTRA_IMAGE_PROGRESS_DURATION_MS;
 }
 
-function getDisplayImageSrc(src: string, width = 2560, quality = 85) {
+function getDisplayImageSrc(src: string, width = 1600, quality = 82) {
   return getResultsScreenPreviewUrl(src, { width, quality });
+}
+
+function useDesktopResultsMedia() {
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(min-width: 768px)");
+    const sync = () => setIsDesktop(mediaQuery.matches);
+    sync();
+
+    if (typeof mediaQuery.addEventListener === "function") {
+      mediaQuery.addEventListener("change", sync);
+      return () => mediaQuery.removeEventListener("change", sync);
+    }
+
+    mediaQuery.addListener(sync);
+    return () => mediaQuery.removeListener(sync);
+  }, []);
+
+  return isDesktop;
 }
 
 function normalizeFalState(status?: string | null) {
@@ -852,33 +872,39 @@ function ResultPhotoView({
   eager?: boolean;
 }) {
   const [enhancedLoaded, setEnhancedLoaded] = useState(false);
+  const isDesktop = useDesktopResultsMedia();
   const isOriginal = viewMode === "original";
   const imageLoading = eager ? "eager" : "lazy";
   const imageFetchPriority = eager ? "high" : "low";
-  const originalDisplaySrc = getDisplayImageSrc(photo.url);
-  const enhancedDisplaySrc = getDisplayImageSrc(photo.enhanced);
+  const previewWidth = isDesktop ? 1600 : 960;
+  const previewQuality = isDesktop ? 82 : 74;
+  const originalDisplaySrc = getDisplayImageSrc(photo.url, previewWidth, previewQuality);
+  const enhancedDisplaySrc = getDisplayImageSrc(photo.enhanced, previewWidth, previewQuality);
 
   return (
     <ResultsMediaFrame>
       {viewMode === "comparison" ? (
         <>
-          <div className="h-full w-full md:hidden">
-            <BeforeAfterSlider
+          {isDesktop ? (
+            <DesktopCompareViewer
               beforeSrc={originalDisplaySrc}
               afterSrc={enhancedDisplaySrc}
               beforeLabel="Original"
               afterLabel="Improved"
-              className="h-full w-full"
               imageLoading={imageLoading}
             />
-          </div>
-          <DesktopCompareViewer
-            beforeSrc={originalDisplaySrc}
-            afterSrc={enhancedDisplaySrc}
-            beforeLabel="Original"
-            afterLabel="Improved"
-            imageLoading={imageLoading}
-          />
+          ) : (
+            <div className="h-full w-full">
+              <BeforeAfterSlider
+                beforeSrc={originalDisplaySrc}
+                afterSrc={enhancedDisplaySrc}
+                beforeLabel="Original"
+                afterLabel="Improved"
+                className="h-full w-full"
+                imageLoading={imageLoading}
+              />
+            </div>
+          )}
         </>
       ) : isOriginal ? (
         <img

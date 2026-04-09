@@ -123,9 +123,8 @@ export async function GET(req: Request) {
     let error: { message?: string; details?: string } | null = null;
 
     const listSelectWithSummary =
-      "id, title, original_urls, enhanced_urls, background_preset, background_country_slug, background_city_slug, background_group_slug, background_selection_source, background_selection_context, status, created_at, list_thumb_enhanced_url, enhanced_count, last_activity_at, photos_json";
-    const listSelectNoSummary =
-      "id, title, original_urls, enhanced_urls, background_preset, background_country_slug, background_city_slug, background_group_slug, background_selection_source, background_selection_context, status, created_at, photos_json";
+      "id, title, original_urls, enhanced_urls, created_at, list_thumb_enhanced_url, enhanced_count";
+    const listSelectNoSummary = "id, title, original_urls, enhanced_urls, created_at";
 
     ({ data, error } = await supabase
       .from("photo_sets")
@@ -148,7 +147,7 @@ export async function GET(req: Request) {
     if (error && isMissingLocationContextColumn(error)) {
       ({ data, error } = await supabase
         .from("photo_sets")
-        .select("id, title, original_urls, enhanced_urls, background_preset, status, created_at, list_thumb_enhanced_url, enhanced_count, last_activity_at, photos_json")
+        .select("id, title, original_urls, enhanced_urls, created_at, list_thumb_enhanced_url, enhanced_count")
         .eq("user_id", access.userId)
         .gte("created_at", cutoff.toISOString())
         .order("created_at", { ascending: false })
@@ -156,7 +155,7 @@ export async function GET(req: Request) {
       if (error && isMissingListSummaryColumn(error)) {
         ({ data, error } = await supabase
           .from("photo_sets")
-          .select("id, title, original_urls, enhanced_urls, background_preset, status, created_at, photos_json")
+          .select("id, title, original_urls, enhanced_urls, created_at")
           .eq("user_id", access.userId)
           .gte("created_at", cutoff.toISOString())
           .order("created_at", { ascending: false })
@@ -171,8 +170,12 @@ export async function GET(req: Request) {
 
     const raw = (data ?? []) as Array<{
       id?: string;
+      title?: string | null;
+      original_urls?: string[] | null;
       enhanced_urls?: string[] | null;
-      status?: string | null;
+      list_thumb_enhanced_url?: string | null;
+      enhanced_count?: number | null;
+      created_at?: string;
     }>;
     const sets = dedupeSetsById(
       dedupeSetsByOriginals(raw.filter((set) => getEnhancedCount(set) > 0))

@@ -478,9 +478,9 @@ import {
   LightingPickerTrigger,
   StepMake,
 } from "@/components/create-wizard";
+import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
+import { DeferredResultsSection } from "@/components/deferred-results-section";
 import { PhotoGuideTrigger } from "@/components/photo-guide-trigger";
-import { ResultsSection } from "@/components/results-section";
-import { HomeGallery } from "@/components/home-gallery";
 import { toUserFacingJobError } from "@/lib/user-facing-job-error";
 
 type UploadedPhoto = {
@@ -3611,7 +3611,7 @@ export function CarPhotoUpload({
                     See what Shoturo can do
                   </h2>
                 </div>
-                <HomeGallery variant="landing" />
+                <DeferredHomeGallery />
               </div>
             </section>
           </div>
@@ -4333,7 +4333,7 @@ export function CarPhotoUpload({
                 ? "p-0 overflow-y-auto scrollbar-hide"
                 : "overflow-hidden p-0"
             )}>
-              <ResultsSection
+              <DeferredResultsSection
                 photos={photos}
                 processingIndices={processingIndices}
                 processing={processing}

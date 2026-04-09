@@ -6,7 +6,6 @@ import { ImageIcon } from "lucide-react";
 import { LazyMount } from "@/components/lazy-mount";
 import { getHistoryListThumbnailUrl } from "@/lib/photo-display-url";
 import { getPhotoSetOriginalSignatureFromRow } from "@/lib/photo-set-dedupe";
-import { getPreferredSetTitle } from "@/lib/photo-set-title";
 
 const CACHE_KEY = "shoturo-history-list";
 const CACHE_MAX_AGE_MS = 2 * 60 * 1000; // 2 minutes - list changes more often than detail
@@ -19,25 +18,15 @@ type PhotoSet = {
   title: string | null;
   original_urls: string[];
   enhanced_urls: string[] | null;
-  background_preset: string | null;
   /** Server-maintained list thumbnail (avoids scanning `photos_json` / full `enhanced_urls`). */
   list_thumb_enhanced_url?: string | null;
   enhanced_count?: number | null;
-  last_activity_at?: string | null;
-  /** Used to derive car title for display and enhanced URLs; includes analysis/manual_identity. */
-  photos_json?: Array<{
-    enhanced_url?: string | null;
-    manual_identity?: { make?: string | null; model?: string | null; year?: number | null; color?: string | null } | null;
-    analysis?: { make?: string | null; model?: string | null; modelLabel?: string | null; yearGuess?: number | null; color?: string | null; carLabel?: string | null } | null;
-    set_context?: { canonical_analysis?: { make?: string | null; model?: string | null; modelLabel?: string | null; yearGuess?: number | null; color?: string | null; carLabel?: string | null } | null } | null;
-  }> | null;
-  status?: string;
   created_at: string;
 };
 
 function getHistoryListDisplayTitle(set: PhotoSet): string {
-  const preferred = getPreferredSetTitle(set);
-  if (preferred !== "Shoturo Export") return preferred;
+  const preferred = set.title?.trim();
+  if (preferred) return preferred;
   const formattedDate = new Date(set.created_at).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
@@ -92,15 +81,6 @@ function setCachedList(sets: PhotoSet[]) {
   } catch {
     // localStorage full
   }
-}
-
-function getEnhancedUrls(set: PhotoSet) {
-  const photoJsonUrls = (set.photos_json ?? [])
-    .map((entry) => entry?.enhanced_url ?? null)
-    .filter((url): url is string => Boolean(url));
-
-  if (photoJsonUrls.length > 0) return photoJsonUrls;
-  return (set.enhanced_urls ?? []).filter((url): url is string => Boolean(url));
 }
 
 export function HistoryListView() {
@@ -158,7 +138,7 @@ export function HistoryListView() {
           <div className="px-4 py-4 sm:px-6">
             <div className="grid grid-cols-2 gap-4 sm:gap-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {(sets ?? []).map((set, i) => {
-                const enhancedUrls = getEnhancedUrls(set);
+                const enhancedUrls = (set.enhanced_urls ?? []).filter((url): url is string => Boolean(url));
                 const thumb =
                   (typeof set.list_thumb_enhanced_url === "string" && set.list_thumb_enhanced_url.trim()) ||
                   enhancedUrls[0] ||

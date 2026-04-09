@@ -21,10 +21,10 @@ export function getHistoryListThumbnailUrl(url: string | null | undefined): stri
   return trimmed;
 }
 
-/** ~1140px layout × 2 DPR, capped by /api/image-preview MAX_WIDTH. Original URLs stay used for download. */
-const RESULTS_PREVIEW_DEFAULT_WIDTH = 2560;
-/** WebP @ ~85: visually matches full-res on typical laptop/tablet screens; download still uses originals. */
-const RESULTS_PREVIEW_DEFAULT_QUALITY = 85;
+/** On-screen previews should stay sharp on Retina without decoding oversized 2.5K assets everywhere. */
+const RESULTS_PREVIEW_DEFAULT_WIDTH = 1600;
+/** Slightly lower quality keeps bytes/decode cost down while preserving listing-detail clarity. */
+const RESULTS_PREVIEW_DEFAULT_QUALITY = 82;
 
 /**
  * On-screen Results / compare / share views. Full-resolution URLs are still used for export/download.
