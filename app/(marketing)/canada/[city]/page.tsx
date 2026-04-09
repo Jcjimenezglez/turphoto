@@ -1,0 +1,77 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { LocationSeoPageTemplate } from "@/components/location-seo/page-template";
+import {
+  getLocationSeoCityPage,
+  getLocationSeoCityPages,
+  getLocationSeoCountryPage,
+} from "@/lib/seo/location-pages";
+
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
+const COUNTRY_PAGE = getLocationSeoCountryPage("canada");
+
+type Props = {
+  params: Promise<{ city: string }>;
+};
+
+export async function generateStaticParams() {
+  return getLocationSeoCityPages("canada").map((city) => ({ city: city.slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { city: citySlug } = await params;
+  const city = getLocationSeoCityPage("canada", citySlug);
+  if (!city) return {};
+
+  const canonical = `${BASE_URL}${city.href}`;
+
+  return {
+    title: city.metaTitle,
+    description: city.metaDescription,
+    alternates: {
+      canonical,
+    },
+    openGraph: {
+      title: city.metaTitle,
+      description: city.heroDescription,
+      url: canonical,
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: city.metaTitle,
+      description: city.heroDescription,
+    },
+  };
+}
+
+export default async function CanadaCityPage({ params }: Props) {
+  const { city: citySlug } = await params;
+  const city = getLocationSeoCityPage("canada", citySlug);
+  if (!city) notFound();
+
+  return (
+    <LocationSeoPageTemplate
+      kicker={`${city.countryName} city hub`}
+      title={city.title}
+      description={city.heroDescription}
+      breadcrumbItems={[
+        { label: "Home", href: "/" },
+        { label: city.countryName, href: COUNTRY_PAGE?.href ?? "/canada" },
+        { label: city.name },
+      ]}
+      overviewTitle={city.overviewTitle}
+      overviewBody={city.overviewBody}
+      highlightItems={city.highlightItems}
+      examplesKicker={city.examplesKicker}
+      examplesTitle={city.examplesTitle}
+      examples={city.examples}
+      internalLinksTitle={city.internalLinksTitle}
+      internalLinks={city.internalLinks}
+      resourceLinksTitle={city.resourceLinksTitle}
+      resourceLinks={city.resourceLinks}
+      faqItems={city.faqItems}
+      structuredData={city.structuredData}
+    />
+  );
+}

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCompareSitePaths } from "@/lib/seo/compare-pages";
+import { getLocationSeoSitePaths } from "@/lib/seo/location-pages";
 import { getAllMarketingSeoPaths } from "@/lib/seo/marketing-pages";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
@@ -62,10 +63,27 @@ export async function GET() {
     };
   });
 
+  const locationPaths = getLocationSeoSitePaths();
+  const locationPages = locationPaths.map((path) => {
+    const normalized = path.replace(/^\//, "");
+    return {
+      path: normalized,
+      priority:
+        normalized === "usa" || normalized === "canada"
+          ? "0.78"
+          : normalized.startsWith("lighting/")
+            ? "0.74"
+            : normalized.split("/").length <= 2
+              ? "0.76"
+              : "0.68",
+      changefreq: "weekly" as const,
+    };
+  });
+
   /** W3C Datetime — Google accepts full ISO 8601 for lastmod. */
   const lastmod = new Date().toISOString();
 
-  const allPages = dedupeByPath([...STATIC_PAGES, ...comparePages, ...marketingPages]).sort((a, b) =>
+  const allPages = dedupeByPath([...STATIC_PAGES, ...comparePages, ...marketingPages, ...locationPages]).sort((a, b) =>
     (a.path || "a").localeCompare(b.path || "a")
   );
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

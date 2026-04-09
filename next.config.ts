@@ -37,12 +37,8 @@ const nextConfig: NextConfig = {
       },
       { source: "/usa/turo-photo-checklist", destination: "/platforms/turo", permanent: true },
       { source: "/usa/turo-photo-locations", destination: "/use-cases/sell-car-online", permanent: true },
-      { source: "/usa/turo-photo-lighting", destination: "/tools/photo-enhancer", permanent: true },
-      { source: "/usa/lighting/:lighting", destination: "/tools/photo-enhancer", permanent: true },
-      { source: "/usa/:city/:neighborhood/:spot", destination: "/platforms/turo", permanent: true },
-      { source: "/usa/:city/:neighborhood", destination: "/use-cases/sell-car-online", permanent: true },
-      { source: "/usa/:city", destination: "/use-cases/sell-car-online", permanent: true },
-      { source: "/usa", destination: "/use-cases/sell-car-online", permanent: true },
+      { source: "/usa/turo-photo-lighting", destination: "/lighting/day", permanent: true },
+      { source: "/usa/lighting/:lighting", destination: "/lighting/:lighting", permanent: true },
     ];
   },
   async rewrites() {

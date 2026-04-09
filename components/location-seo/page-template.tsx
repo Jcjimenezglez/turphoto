@@ -14,15 +14,15 @@ import { LandingCta } from "@/components/landing-cta";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { TESTIMONIALS, TESTIMONIAL_RATING } from "@/lib/landing-testimonials";
 import { LANDING_CORE_STEPS, LANDING_PAIN_COPY } from "@/lib/seo/landing-content";
+import type { SeoExample, SeoFaqItem, SeoLink } from "@/lib/seo/location-pages";
 import { getSiteUrl } from "@/lib/site-url";
-import type { SeoExample, SeoFaqItem, SeoLink } from "@/lib/seo/usa-pseo";
 
 type BreadcrumbItem = {
   label: string;
   href?: string;
 };
 
-type Props = {
+export type LocationSeoPageTemplateProps = {
   kicker: string;
   title: string;
   description: string;
@@ -108,7 +108,7 @@ function ExampleCard({ example }: { example: SeoExample }) {
         </div>
       ) : (
         <div className="flex min-h-52 items-center justify-center bg-muted/40 p-8 text-center text-sm text-muted-foreground">
-          This landing uses the same USA-first location framework as Shoturo&apos;s main site and can scale with new city assets over time.
+          This landing uses Shoturo&apos;s shared location framework and can scale as new countries and city assets go live.
         </div>
       )}
     </article>
@@ -218,7 +218,7 @@ function LinkGrid({
   );
 }
 
-export function UsaSeoPageTemplate({
+export function LocationSeoPageTemplate({
   kicker,
   title,
   description,
@@ -229,14 +229,14 @@ export function UsaSeoPageTemplate({
   examplesKicker = "Examples",
   examplesTitle,
   examples,
-  internalLinksTitle = "Explore related USA pages",
+  internalLinksTitle = "Explore related location pages",
   internalLinks = [],
   resourceLinksTitle = "Official links and references",
   resourceLinks = [],
   faqItems,
   structuredData = [],
   children,
-}: Props) {
+}: LocationSeoPageTemplateProps) {
   const siteUrl = getSiteUrl();
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
