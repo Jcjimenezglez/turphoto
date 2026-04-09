@@ -1,16 +1,22 @@
 import { buildSupabasePhotoTransformUrl } from "@/lib/supabase-photo-url";
 
+/** History grid cards (~200–280px CSS wide × 2 DPR); keep under ~900px cap for CDN/worker limits. */
+const HISTORY_GRID_THUMB_WIDTH = 640;
+const HISTORY_GRID_THUMB_QUALITY = 82;
+
 /**
- * History list thumbnails (~48px CSS). Supabase uses built-in transforms; remote (e.g. fal.media)
- * uses `/api/thumb` so we never pull a 4K asset for a tiny square.
+ * History grid thumbnails. Supabase Image Transform; remote (e.g. fal.media) uses `/api/thumb`.
  */
 export function getHistoryListThumbnailUrl(url: string | null | undefined): string {
   if (!url?.trim()) return "";
   const trimmed = url.trim();
-  const supa = buildSupabasePhotoTransformUrl(trimmed, { width: 192, quality: 65 });
+  const supa = buildSupabasePhotoTransformUrl(trimmed, {
+    width: HISTORY_GRID_THUMB_WIDTH,
+    quality: HISTORY_GRID_THUMB_QUALITY,
+  });
   if (supa) return supa;
   if (/^https?:\/\//i.test(trimmed)) {
-    return `/api/thumb?url=${encodeURIComponent(trimmed)}`;
+    return `/api/thumb?url=${encodeURIComponent(trimmed)}&w=${HISTORY_GRID_THUMB_WIDTH}&q=72`;
   }
   return trimmed;
 }
