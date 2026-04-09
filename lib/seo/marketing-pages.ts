@@ -362,6 +362,97 @@ const TOOL_PAGES: MarketingSeoPage[] = [
     ],
     structuredData: [breadcrumbSchema("AI Photo Enhancer", "/tools/photo-enhancer")],
   },
+  {
+    slug: "car-photo-background-removal",
+    path: "/tools/car-photo-background-removal",
+    kicker: "AI photo editing tool",
+    title: "AI background removal tool for car selling photos",
+    description:
+      "Use Shoturo to remove distracting backgrounds from car selling photos, replace the scene, and improve lighting so the listing looks cleaner and easier to trust.",
+    metaTitle: "AI Background Removal Tool for Car Selling Photos | Shoturo",
+    metaDescription:
+      "Remove backgrounds from car selling photos with AI. Create cleaner listing images for private sellers, Turo hosts, and dealerships with Shoturo.",
+    overviewTitle: "Why car selling photos need more than a generic background remover",
+    overviewBody: [
+      "Car selling photos often start with a usable vehicle shot and a weak environment. A cluttered driveway, uneven wall, parking lot, or harsh light can drag down the whole listing even when the car itself looks good.",
+      "Shoturo is built for this exact job: start with a real car photo, remove or replace the background, improve the lighting, and export something that feels listing-ready instead of half-edited.",
+      "That makes this page especially relevant for private sellers, Turo hosts, and dealership-style teams that need better presentation without building a full manual retouching workflow.",
+    ],
+    highlightItems: [
+      "Built for car selling photos, not generic cutout work",
+      "Background cleanup and lighting enhancement in one flow",
+      "Useful for private sellers, Turo hosts, and dealerships",
+      "Strong fit when you want cleaner listing images from real photos",
+    ],
+    examplesKicker: "Selling-photo examples",
+    examplesTitle: "Where car-photo background removal helps most",
+    examples: [
+      {
+        title: "Private-sale hero image",
+        description: "Clean up a driveway or lot photo so the first image looks more trustworthy before buyers open the listing.",
+        beforeImage: "/locations/miami-beach-original.webp",
+        afterImage: "/locations/miami-beach-improved.webp",
+        alt: "Private seller car photo before and after background removal",
+      },
+      {
+        title: "Turo-ready upgrade",
+        description: "Replace a distracting original scene and improve lighting so the same real car feels more polished in search results.",
+        beforeImage: "/locations/rickenbacker-original.webp",
+        afterImage: "/locations/rickenbacker-improved.webp",
+        alt: "Turo car photo before and after background removal",
+      },
+      {
+        title: "Marketplace clarity",
+        description: "Make car selling photos easier to trust when the original background makes the listing feel casual or rushed.",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
+        alt: "Car selling photo before and after Shoturo cleanup",
+      },
+    ],
+    internalLinksTitle: "Related pages",
+    internalLinks: [
+      {
+        href: "/use-cases/vehicle-listing-photos",
+        label: "Best AI car photo editor for vehicle listings",
+        description: "See the broader listing workflow this tool supports.",
+      },
+      {
+        href: "/pricing/private-sellers-vs-dealerships",
+        label: "Pricing for private sellers and dealerships",
+        description: "See how credit packages fit different listing volumes.",
+      },
+      {
+        href: "/compare/shoturo-vs-spyne",
+        label: "Shoturo vs Spyne",
+        description: "Compare Shoturo with a dealer-style automotive imaging platform.",
+      },
+    ],
+    faqItems: [
+      {
+        question: "Is this an AI background removal tool for car selling photos?",
+        answer:
+          "Yes. This page is specifically about removing or replacing weak backgrounds in car selling photos, then improving the lighting so the final image looks ready for a listing.",
+      },
+      {
+        question: "Is Shoturo better than a generic background remover for vehicle listings?",
+        answer:
+          "It is a better fit when the goal is a cleaner vehicle listing image rather than a generic cutout. Shoturo keeps the real car in frame and combines background cleanup with lighting improvement in the same workflow.",
+      },
+      {
+        question: "Who is this page for?",
+        answer:
+          "It is most useful for private sellers, Turo hosts, marketplaces, and dealership-style teams that want cleaner car listing photos without a full reshoot or manual editing stack.",
+      },
+      {
+        question: "Can I keep the same car and just improve the surroundings?",
+        answer:
+          "Yes. Shoturo is built around starting from a real uploaded car photo, then changing the environment and lighting while keeping the vehicle believable and consistent.",
+      },
+    ],
+    structuredData: [
+      breadcrumbSchema("AI background removal tool for car selling photos", "/tools/car-photo-background-removal"),
+    ],
+  },
 ];
 
 const PLATFORM_PAGES: MarketingSeoPage[] = [
@@ -812,6 +903,97 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
     ],
     structuredData: [breadcrumbSchema("Sell a car online", "/use-cases/sell-car-online")],
   },
+  {
+    slug: "vehicle-listing-photos",
+    path: "/use-cases/vehicle-listing-photos",
+    kicker: "Use case",
+    title: "Best AI car photo editor for vehicle listings",
+    description:
+      "Use Shoturo when you need a practical AI car photo editor for vehicle listings: better background, better lighting, and cleaner listing-ready images from real photos.",
+    metaTitle: "Best AI Car Photo Editor for Vehicle Listings | Shoturo",
+    metaDescription:
+      "Looking for the best AI car photo editor for vehicle listings? See how Shoturo helps private sellers, Turo hosts, and dealerships create cleaner listing images.",
+    overviewTitle: "What makes an AI car photo editor good for vehicle listings",
+    overviewBody: [
+      "The best AI car photo editor for vehicle listings is not the one with the broadest creative features. It is the one that helps you turn a real vehicle photo into a cleaner, more trustworthy listing image with less work.",
+      "Shoturo is built for that exact outcome: improve the background, improve the lighting, and preserve the real car so the photo feels publish-ready instead of synthetic or over-designed.",
+      "That makes this page relevant for private sellers, Turo hosts, marketplaces, and dealerships that need stronger vehicle listings without rebuilding their photo workflow from scratch.",
+    ],
+    highlightItems: [
+      "Built around real vehicle listings, not generic prompt-first image generation",
+      "Strong fit for private sellers, Turo hosts, and dealership inventory",
+      "Combines background replacement and lighting enhancement in one workflow",
+      "Better suited to listing trust than highly stylized creative tools",
+    ],
+    examplesKicker: "Listing examples",
+    examplesTitle: "Why Shoturo works for vehicle listings",
+    examples: [
+      {
+        title: "Private seller listing",
+        description: "Use a cleaner background and stronger light to make a one-car listing feel more premium and easier to trust.",
+        beforeImage: "/locations/miami-beach-original.webp",
+        afterImage: "/locations/miami-beach-improved.webp",
+        alt: "Private seller vehicle listing photo before and after",
+      },
+      {
+        title: "Turo hero angle",
+        description: "Create a stronger first image for a vehicle listing without changing the actual car buyers or renters will see.",
+        beforeImage: "/locations/rickenbacker-original.webp",
+        afterImage: "/locations/rickenbacker-improved.webp",
+        alt: "Turo hero angle before and after Shoturo",
+      },
+      {
+        title: "Marketplace batch",
+        description: "Upgrade listing consistency across multiple angles when the vehicle photos are usable but visually uneven.",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
+        alt: "Vehicle listing batch example with Shoturo",
+      },
+    ],
+    internalLinksTitle: "Related pages",
+    internalLinks: [
+      {
+        href: "/tools/car-photo-background-removal",
+        label: "AI background removal tool for car selling photos",
+        description: "See the exact workflow for cleaning up weak car-photo scenes.",
+      },
+      {
+        href: "/pricing/private-sellers-vs-dealerships",
+        label: "AI car photo editor pricing for private sellers and dealerships",
+        description: "Match package size to listing volume and team type.",
+      },
+      {
+        href: "/compare/shoturo-vs-autofox",
+        label: "Shoturo vs Autofox",
+        description: "Compare Shoturo with another automotive listing tool.",
+      },
+    ],
+    faqItems: [
+      {
+        question: "What is the best AI car photo editor for vehicle listings?",
+        answer:
+          "The best fit is the tool that improves real vehicle photos for listing trust, not just for creativity. Shoturo is built specifically to improve backgrounds and lighting for car listings while keeping the real car believable.",
+      },
+      {
+        question: "Is Shoturo good for private sellers and dealerships?",
+        answer:
+          "Yes. The same workflow can help private sellers publishing one listing and dealership-style teams improving repeated inventory photos, as long as the goal is cleaner real-photo presentation.",
+      },
+      {
+        question: "How is Shoturo different from generic AI image tools?",
+        answer:
+          "Shoturo is not built around prompt-first image generation. It is designed around editing a real uploaded car photo so the result works better for a vehicle listing.",
+      },
+      {
+        question: "Does this help with Turo too?",
+        answer:
+          "Yes. Turo is one of Shoturo's strongest use cases because hosts need cleaner hero shots and more trustworthy listing galleries from real vehicle photos.",
+      },
+    ],
+    structuredData: [
+      breadcrumbSchema("Best AI car photo editor for vehicle listings", "/use-cases/vehicle-listing-photos"),
+    ],
+  },
 ];
 
 function bySlug<T extends MarketingSeoPage>(pages: T[], slug: string) {
@@ -838,6 +1020,7 @@ export function getPlatformPages() {
 
 export function getUseCasePages() {
   return [
+    ...USE_CASE_PAGES.filter((page) => page.slug === "vehicle-listing-photos"),
     ...USE_CASE_PAGES.filter((page) => page.slug === "sell-car-online"),
     ...USE_CASE_PAGES.filter((page) => page.slug === "marketplace-listings"),
     ...USE_CASE_PAGES.filter((page) => page.slug === "ecommerce-product-photos"),

@@ -156,6 +156,21 @@ export const PRICING_FAQ_ITEMS: FaqItem[] = [
       "The smallest package is usually enough for a single listing or a small batch of experiments. If you expect retries, alternate looks, or multiple items, the next tier is safer.",
   },
   {
+    question: "Which package is best for private sellers?",
+    answer:
+      "Private sellers usually need enough credits for a full listing set plus a few retries. If you are editing 5-20 photos for one car, choose a package that covers the full gallery so your hero angle, detail shots, and alternates stay consistent.",
+  },
+  {
+    question: "Which package is best for Turo hosts?",
+    answer:
+      "Turo hosts often refresh hero photos, seasonal looks, and multiple vehicle angles. A mid-size package is usually the safest starting point because it gives you room to test different backgrounds and lighting for the same listing.",
+  },
+  {
+    question: "Which package is best for dealerships or inventory teams?",
+    answer:
+      "Dealerships and inventory teams usually need more credits because they work across repeated batches, multiple angles, and several vehicles at once. Shoturo is strongest for teams that want a flexible pay-as-you-go workflow instead of committing to a dealer-style platform contract first.",
+  },
+  {
     question: "Can I use credits across different kinds of listings?",
     answer:
       "Yes. Credits live on your account and can be used across the car-photo workflows you run inside the product.",
@@ -169,6 +184,11 @@ export const PRICING_FAQ_ITEMS: FaqItem[] = [
     question: "Why can Shoturo be cheaper than a reshoot?",
     answer:
       "Because you start from a photo you already have. That removes a lot of the cost and delay that comes with arranging another shoot just to improve the presentation.",
+  },
+  {
+    question: "How does Shoturo pricing compare with dealership photo tools?",
+    answer:
+      "Shoturo uses simple credit packages instead of pushing a recurring dealer-style subscription. That makes it easier for private sellers, Turo hosts, and smaller inventory teams that want listing-ready car photos without buying into a full workflow stack first.",
   },
   {
     question: "Can I use my credits across multiple items or listings?",

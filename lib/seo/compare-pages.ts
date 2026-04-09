@@ -469,6 +469,43 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
     },
   },
   {
+    slug: "shoturo-vs-car-studio-ai",
+    competitorName: "Car Studio AI",
+    kind: "automotiveListing",
+    competitorOverrides: {
+      primaryFocus: "Automotive studio-style imagery and listing presentation workflows",
+      preserveVehicle: "Varies—check how synthetic the final look becomes for your workflow",
+      batchWorkflow: "Often oriented around inventory volume and repeated dealership output",
+    },
+  },
+  {
+    slug: "shoturo-vs-autofox",
+    competitorName: "Autofox",
+    kind: "automotiveListing",
+    competitorOverrides: {
+      primaryFocus: "Automotive listing visuals and dealer-oriented merchandising workflows",
+      pricingModel: "Often dealer-focused pricing or custom plans",
+    },
+  },
+  {
+    slug: "shoturo-vs-motorcut",
+    competitorName: "MotorCut",
+    kind: "automotiveListing",
+    competitorOverrides: {
+      primaryFocus: "Automotive photo cleanup and listing imagery",
+      easeOfUse: "More guided than raw generators—confirm current workflow depth",
+    },
+  },
+  {
+    slug: "shoturo-vs-carbg",
+    competitorName: "CarBG",
+    kind: "automotiveListing",
+    competitorOverrides: {
+      primaryFocus: "Car background replacement and automotive scene cleanup",
+      carBackgrounds: "Centered on car backgrounds—compare realism and workflow breadth",
+    },
+  },
+  {
     slug: "shoturo-vs-photoroom",
     competitorName: "PhotoRoom",
     kind: "productCatalog",

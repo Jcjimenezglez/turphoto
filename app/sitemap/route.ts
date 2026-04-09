@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { getCompareSitePaths } from "@/lib/seo/compare-pages";
+import { getBlogSitePaths } from "@/lib/seo/blog-pages";
 import { getLocationSeoSitePaths } from "@/lib/seo/location-pages";
 import { getAllMarketingSeoPaths } from "@/lib/seo/marketing-pages";
+import { getPricingGuideSitePaths } from "@/lib/seo/pricing-pages";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
@@ -63,6 +65,13 @@ export async function GET() {
     };
   });
 
+  const editorialPaths = [...getBlogSitePaths(), ...getPricingGuideSitePaths()];
+  const editorialPages = editorialPaths.map((path) => ({
+    path: path.replace(/^\//, ""),
+    priority: "0.76" as const,
+    changefreq: "weekly" as const,
+  }));
+
   const locationPaths = getLocationSeoSitePaths();
   const locationPages = locationPaths.map((path) => {
     const normalized = path.replace(/^\//, "");
@@ -83,7 +92,13 @@ export async function GET() {
   /** W3C Datetime — Google accepts full ISO 8601 for lastmod. */
   const lastmod = new Date().toISOString();
 
-  const allPages = dedupeByPath([...STATIC_PAGES, ...comparePages, ...marketingPages, ...locationPages]).sort((a, b) =>
+  const allPages = dedupeByPath([
+    ...STATIC_PAGES,
+    ...comparePages,
+    ...marketingPages,
+    ...editorialPages,
+    ...locationPages,
+  ]).sort((a, b) =>
     (a.path || "a").localeCompare(b.path || "a")
   );
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

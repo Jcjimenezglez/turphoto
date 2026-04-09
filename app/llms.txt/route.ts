@@ -22,10 +22,11 @@ export async function GET() {
 - [Tools](${base}/tools): Tool pages for car-photo background removal, background changing, and enhancement.
 - [Platforms](${base}/platforms): Platform-specific guides for Turo and selling cars on major marketplaces.
 - [Use cases](${base}/use-cases): Use-case pages for selling cars online, marketplaces, and car-photo workflows.
+- [Pricing guide](${base}/pricing/private-sellers-vs-dealerships): Audience-specific pricing guidance for private sellers, Turo hosts, and dealerships.
 - [USA locations](${base}/usa): Country hub for USA car-photo location pages.
 - [Canada locations](${base}/canada): Country hub for Canada car-photo location pages.
 - [Lighting guides](${base}/lighting/day): Public lighting pages mapped to the current in-tool lighting options.
-- [Blog](${base}/blog): Placeholder route for future editorial content.
+- [Blog](${base}/blog): Editorial guides for comparisons, pricing, and vehicle-listing workflows.
 - [Privacy policy](${base}/privacy)
 - [Terms of service](${base}/terms)
 
@@ -43,7 +44,7 @@ export async function GET() {
 
 ## Crawling and discovery
 
-- Sitemap: [${base}/sitemap.xml](${base}/sitemap.xml) — includes marketing pages, compare guides, USA/Canada location pages, and public lighting routes.
+- Sitemap: [${base}/sitemap.xml](${base}/sitemap.xml) — includes marketing pages, compare guides, blog articles, pricing guides, USA/Canada location pages, and public lighting routes.
 - \`robots.txt\`: [${base}/robots.txt](${base}/robots.txt) — disallows \`/api/\`, authenticated app routes, \`/checkout/\`, \`/share/\`, etc.
 
 ## Optional

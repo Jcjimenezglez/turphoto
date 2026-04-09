@@ -6,6 +6,7 @@ import { LandingCta } from "@/components/landing-cta";
 import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { LANDING_CORE_STEPS } from "@/lib/seo/landing-content";
+import { getAllComparePages } from "@/lib/seo/compare-pages";
 import {
   getToolPages,
   getUseCasePages,
@@ -20,6 +21,9 @@ export const metadata: Metadata = {
 export default function ProductPage() {
   const toolPages = getToolPages();
   const useCasePages = getUseCasePages();
+  const featuredComparePages = getAllComparePages().filter((page) =>
+    ["shoturo-vs-spyne", "shoturo-vs-autofox", "shoturo-vs-car-studio-ai"].includes(page.slug)
+  );
 
   return (
     <div className="min-h-screen bg-background">
@@ -144,6 +148,39 @@ export default function ProductPage() {
                     Explore use case
                   </Link>
                 </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+        <div className="container mx-auto max-w-5xl px-4 md:px-8">
+          <div className="mx-auto max-w-2xl text-center mb-12">
+            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+              Compare
+            </p>
+            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+              See how Shoturo fits against dealer-style automotive tools
+            </h2>
+            <p className="mt-4 text-muted-foreground md:text-lg">
+              These are the tools buyers and sellers research most when comparing AI car
+              photo workflows for listings.
+            </p>
+          </div>
+          <div className="grid gap-6 md:grid-cols-3">
+            {featuredComparePages.map((page) => (
+              <article key={page.slug} className="rounded-xl border border-border bg-card p-6">
+                <h3 className="font-semibold text-foreground">Shoturo vs {page.competitorName}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  {page.metaDescription}
+                </p>
+                <Link
+                  href={`/compare/${page.slug}`}
+                  className="mt-5 inline-flex text-sm font-medium text-foreground underline underline-offset-4"
+                >
+                  Explore comparison
+                </Link>
               </article>
             ))}
           </div>

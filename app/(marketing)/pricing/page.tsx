@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Shield } from "lucide-react";
+import { PricingAudienceGuides } from "@/components/pricing-audience-guides";
 import { PricingCards } from "@/components/pricing-cards";
 import { PricingFaqs } from "@/components/pricing-faqs";
 
 export const metadata: Metadata = {
-  title: "Car Photo Editing Pricing | Shoturo",
+  title: "Car Photo Editing Pricing for Private Sellers and Dealerships | Shoturo",
   description:
-    "Buy credits for Shoturo's AI car photo editor. Improve car listing photos with better background and lighting, without a subscription.",
+    "Buy credits for Shoturo's AI car photo editor. Improve car listing photos with better background and lighting for private sellers, Turo hosts, and dealerships without a subscription.",
 };
 
 export default function PricingPage() {
@@ -14,15 +16,40 @@ export default function PricingPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8 md:py-20 lg:max-w-7xl lg:py-24">
       <div className="mx-auto max-w-3xl text-center">
         <h1 className="text-3xl font-bold tracking-tight leading-snug md:text-5xl lg:text-6xl">
-          Packages for cleaner car photos.
+          Pricing for private sellers, Turo hosts, and dealership-style car photos.
         </h1>
         <p className="mt-4 text-muted-foreground md:text-lg lg:text-xl">
           Buy credits when you need them. Use Shoturo to upgrade car-listing photos
-          without a heavier editing workflow.
+          with better background and lighting, without locking yourself into a
+          subscription-first workflow.
         </p>
         <div className="mt-8 inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-muted/50 px-5 py-3 text-sm md:text-base">
           <Shield className="h-4 w-4 text-emerald-500 shrink-0" />
           <span>No subscription. No recurring charges.</span>
+        </div>
+      </div>
+
+      <div className="mx-auto mt-10 grid max-w-5xl gap-4 md:grid-cols-3">
+        <div className="rounded-2xl border border-border bg-card p-5">
+          <h2 className="font-semibold text-foreground">Private sellers</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Best when you need a full gallery for one vehicle and want the flexibility
+            to retry hero angles before you publish.
+          </p>
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-5">
+          <h2 className="font-semibold text-foreground">Turo hosts</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Useful for hosts refreshing listing photos, seasonally updating hero images,
+            or testing multiple backgrounds for the same car.
+          </p>
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-5">
+          <h2 className="font-semibold text-foreground">Dealerships</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Fits inventory teams that want pay-as-you-go credits for repeated car-photo
+            batches without committing to a dealer-style suite first.
+          </p>
         </div>
       </div>
 
@@ -36,6 +63,45 @@ export default function PricingPage() {
         Better car photos help listings feel more trustworthy, whether you sell on
         Turo, Marketplace, eBay, or your own inventory page.
       </p>
+
+      <PricingAudienceGuides />
+
+      <section className="mx-auto max-w-5xl pb-8">
+        <div className="rounded-2xl border border-border bg-muted/30 p-6 md:p-8">
+          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+            Compare and plan
+          </p>
+          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-3xl">
+            Use pricing with the workflow that matches your listing volume
+          </h2>
+          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground md:text-base">
+            Shoturo works best when you already have real vehicle photos and need a
+            faster way to improve presentation. If you want to decide between a
+            private-seller workflow, a Turo-focused workflow, or dealer-style tools,
+            start with the pages below.
+          </p>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <Link href="/pricing/private-sellers-vs-dealerships" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/40">
+              <h3 className="font-semibold text-foreground">Pricing guide</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                See how Shoturo pricing fits private sellers, Turo hosts, and dealership teams.
+              </p>
+            </Link>
+            <Link href="/compare/shoturo-vs-spyne" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/40">
+              <h3 className="font-semibold text-foreground">Compare with Spyne</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Understand how Shoturo differs from dealer-style automotive imaging platforms.
+              </p>
+            </Link>
+            <Link href="/use-cases/vehicle-listing-photos" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/40">
+              <h3 className="font-semibold text-foreground">Vehicle listing guide</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                See the best-fit workflow when the goal is cleaner listing photos that convert.
+              </p>
+            </Link>
+          </div>
+        </div>
+      </section>
 
       <PricingFaqs />
     </div>
