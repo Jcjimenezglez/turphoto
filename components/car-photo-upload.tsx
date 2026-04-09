@@ -805,7 +805,8 @@ function parseManualYear(value: string) {
   const numeric = Number(trimmed);
   if (!Number.isFinite(numeric)) return null;
   const year = Math.round(numeric);
-  return year >= 2000 && year <= 2100 ? year : null;
+  const currentYear = new Date().getFullYear();
+  return year >= 1886 && year <= currentYear + 1 ? year : null;
 }
 
 function normalizeIdentityText(value: string | null | undefined) {

@@ -13,6 +13,7 @@ export type BeforeAfterSliderProps = {
   imageLoading?: "eager" | "lazy";
   priority?: boolean;
   sizes?: string;
+  unoptimized?: boolean;
 };
 
 export function BeforeAfterSlider({
@@ -24,6 +25,7 @@ export function BeforeAfterSlider({
   imageLoading = "lazy",
   priority = false,
   sizes = "100vw",
+  unoptimized = false,
 }: BeforeAfterSliderProps) {
   const [position, setPosition] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -124,6 +126,7 @@ export function BeforeAfterSlider({
           alt={afterLabel}
           fill
           sizes={sizes}
+          unoptimized={unoptimized}
           className="object-cover"
           loading={priority ? undefined : imageLoading}
           preload={priority}
@@ -142,6 +145,7 @@ export function BeforeAfterSlider({
           alt={beforeLabel}
           fill
           sizes={sizes}
+          unoptimized={unoptimized}
           className="object-cover"
           loading={imageLoading}
           fetchPriority={priority ? "high" : "auto"}

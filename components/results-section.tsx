@@ -902,6 +902,7 @@ function ResultPhotoView({
                 afterLabel="Improved"
                 className="h-full w-full"
                 imageLoading={imageLoading}
+                unoptimized
               />
             </div>
           )}
