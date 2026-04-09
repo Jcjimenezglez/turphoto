@@ -11,7 +11,8 @@ import { getPreferredSetTitle } from "@/lib/photo-set-title";
 const CACHE_KEY = "shoturo-history-list";
 const CACHE_MAX_AGE_MS = 2 * 60 * 1000; // 2 minutes - list changes more often than detail
 const HISTORY_RETENTION_DAYS = 7;
-const HISTORY_EAGER_ITEMS = 2;
+/** First visible cells in the grid get eager image loading. */
+const HISTORY_EAGER_ITEMS = 8;
 
 type PhotoSet = {
   id: string;
@@ -154,73 +155,77 @@ export function HistoryListView() {
             </p>
           </div>
         ) : (
-          <div className="py-2">
-            {(sets ?? []).map((set, i) => {
-              const enhancedUrls = getEnhancedUrls(set);
-              const thumb =
-                (typeof set.list_thumb_enhanced_url === "string" && set.list_thumb_enhanced_url.trim()) ||
-                enhancedUrls[0] ||
-                set.original_urls?.[0];
-              const thumbSrc = thumb ? getHistoryListThumbnailUrl(thumb) : null;
-              const count =
-                typeof set.enhanced_count === "number"
-                  ? Math.max(set.enhanced_count, enhancedUrls.length)
-                  : enhancedUrls.length || set.original_urls?.length || 0;
-              const isAboveFold = i < 2;
-              const displayTitle = getHistoryListDisplayTitle(set);
-              const photoLabel = count === 1 ? "photo" : "photos";
-              const formattedDate = new Date(set.created_at).toLocaleDateString("en-US", {
-                month: "numeric",
-                day: "numeric",
-                year: "numeric",
-              });
-              return (
-                <LazyMount
-                  key={set.id}
-                  eager={i < HISTORY_EAGER_ITEMS}
-                  rootMargin="500px"
-                  fallback={
-                    <div className="flex items-center gap-3 px-4 py-3 border-b border-border/40 last:border-0">
-                      <div className="h-12 w-12 shrink-0 rounded-lg bg-muted/70 animate-pulse" />
-                      <div className="min-w-0 flex-1 space-y-2">
-                        <div className="h-3 w-32 rounded bg-muted/70 animate-pulse" />
-                        <div className="h-3 w-24 rounded bg-muted/50 animate-pulse" />
-                      </div>
-                    </div>
-                  }
-                >
-                  <Link
-                    href={`/history/${set.id}`}
-                    prefetch={false}
-                    className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors border-b border-border/40 last:border-0 text-foreground"
-                    style={{ contentVisibility: "auto", containIntrinsicSize: "72px" }}
-                  >
-                    <div className="h-12 w-12 shrink-0 rounded-lg overflow-hidden bg-muted">
-                      {thumb ? (
-                        <img
-                          src={thumbSrc || thumb}
-                          alt=""
-                          className="h-full w-full object-cover"
-                          loading={isAboveFold ? "eager" : "lazy"}
-                          fetchPriority={isAboveFold ? "high" : "low"}
-                          decoding="async"
-                        />
-                      ) : (
-                        <div className="h-12 w-12 flex items-center justify-center">
-                          <ImageIcon className="h-6 w-6 text-muted-foreground" />
+          <div className="px-4 py-4 sm:px-6">
+            <div className="grid grid-cols-2 gap-4 sm:gap-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              {(sets ?? []).map((set, i) => {
+                const enhancedUrls = getEnhancedUrls(set);
+                const thumb =
+                  (typeof set.list_thumb_enhanced_url === "string" && set.list_thumb_enhanced_url.trim()) ||
+                  enhancedUrls[0] ||
+                  set.original_urls?.[0];
+                const thumbSrc = thumb ? getHistoryListThumbnailUrl(thumb) : null;
+                const count =
+                  typeof set.enhanced_count === "number"
+                    ? Math.max(set.enhanced_count, enhancedUrls.length)
+                    : enhancedUrls.length || set.original_urls?.length || 0;
+                const isAboveFold = i < HISTORY_EAGER_ITEMS;
+                const displayTitle = getHistoryListDisplayTitle(set);
+                const photoLabel = count === 1 ? "photo" : "photos";
+                const formattedDate = new Date(set.created_at).toLocaleDateString("en-US", {
+                  month: "numeric",
+                  day: "numeric",
+                  year: "numeric",
+                });
+                return (
+                  <LazyMount
+                    key={set.id}
+                    eager={i < HISTORY_EAGER_ITEMS}
+                    rootMargin="500px"
+                    fallback={
+                      <div className="flex flex-col gap-2">
+                        <div className="aspect-[4/3] w-full rounded-xl bg-muted/70 animate-pulse" />
+                        <div className="space-y-2 px-0.5">
+                          <div className="h-3.5 w-full max-w-[90%] rounded bg-muted/70 animate-pulse" />
+                          <div className="h-3 w-2/3 rounded bg-muted/50 animate-pulse" />
                         </div>
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium truncate text-foreground">{displayTitle}</p>
-                      <p className="text-xs text-foreground/80">
-                        {count} {photoLabel} · {formattedDate}
-                      </p>
-                    </div>
-                  </Link>
-                </LazyMount>
-              );
-            })}
+                      </div>
+                    }
+                  >
+                    <Link
+                      href={`/history/${set.id}`}
+                      prefetch={false}
+                      className="group flex flex-col gap-2 rounded-xl text-foreground outline-none transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                      style={{ contentVisibility: "auto", containIntrinsicSize: "220px 200px" }}
+                    >
+                      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-muted ring-1 ring-border/30 transition-shadow group-hover:ring-border/50">
+                        {thumb ? (
+                          <img
+                            src={thumbSrc || thumb}
+                            alt=""
+                            className="h-full w-full object-cover"
+                            loading={isAboveFold ? "eager" : "lazy"}
+                            fetchPriority={isAboveFold ? "high" : "low"}
+                            decoding="async"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center">
+                            <ImageIcon className="h-10 w-10 text-muted-foreground" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="min-w-0 px-0.5 pb-0.5">
+                        <p className="text-sm font-medium leading-snug text-foreground line-clamp-2">
+                          {displayTitle}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {count} {photoLabel} · {formattedDate}
+                        </p>
+                      </div>
+                    </Link>
+                  </LazyMount>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>
