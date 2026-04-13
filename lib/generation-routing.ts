@@ -1,6 +1,6 @@
 import type { PhotoAnalysis, PhotoQa } from "@/lib/photo-analysis";
 
-export type AdaptiveEnhanceModelId = "fal-ai/nano-banana-2/edit" | "fal-ai/flux-2-pro/edit";
+export type AdaptiveEnhanceModelId = "fal-ai/nano-banana-2/edit";
 
 export type AnalysisRoutingProfile = "fast" | "hard";
 

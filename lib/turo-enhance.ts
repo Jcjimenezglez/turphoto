@@ -1336,6 +1336,40 @@ function buildForcedModelYBaseRwdInstruction(analysis?: PhotoAnalysis | null) {
   return ` Absolute identity lock for this edit: the output must remain the same exact 2026 Tesla Model Y Base RWD / Juniper as the upload and attached references. This is non-negotiable. Keep the Juniper Base front only: slim upper light treatment, lower main lamps in the fascia, clean debadged nose, Base RWD front geometry, Base wheel-cover language, and Model Y crossover proportions. Do not output a 2020-2024 pre-refresh Model Y, a 2023-2025 Long Range-style legacy front, a rounded old nose, legacy upper headlamp pods, a Premium-style continuous upper light bar, a Model 3 Highland-like front, or any AWD/Premium/Performance reinterpretation.${frontCropBias} If the requested background or lighting conflicts with preserving this exact Base RWD Juniper identity, weaken the background or lighting change and keep the car exact.`;
 }
 
+function buildUploadAuthorityInstruction(analysis?: PhotoAnalysis | null) {
+  const detailType = getDetailCloseupType(analysis);
+  if (detailType) {
+    return " Upload authority lock: the uploaded photo is the hard template for this edit. Preserve the exact crop, subject scale, camera distance, negative-space balance, and local vehicle cutoffs from the upload. The background is only supporting context. If the requested background tries to widen, recenter, beautify, or reinterpret the shot, weaken the background and keep the uploaded composition unchanged.";
+  }
+  if (
+    analysis?.cropState === "tight_crop" ||
+    analysis?.cropState === "partial_cutoff" ||
+    analysis?.cropState === "occluded"
+  ) {
+    return " Upload authority lock: preserve the uploaded framing as the hard template. Keep the same crop pressure, subject placement, and visible cutoffs. The background is secondary and must never drive a reframe or a wider composition.";
+  }
+  if (analysis?.photoType === "interior" || analysis?.photoType === "dashboard" || analysis?.photoType === "trunk") {
+    return " Upload authority lock: preserve the uploaded camera position and cabin/opening composition as the hard template. The background is secondary support through the already visible openings only.";
+  }
+  return " Upload authority lock: the uploaded photo is the primary truth. Preserve the exact car, pose, framing intent, and visible vehicle area from the upload. Treat the background only as supporting context around the car, never as the reason to change the shot.";
+}
+
+function buildBackgroundSupportInstruction(analysis?: PhotoAnalysis | null) {
+  const detailType = getDetailCloseupType(analysis);
+  if (detailType) {
+    return " Background role: supporting only. For this close-up, the environment may stay minimal, generic, or nearly unchanged if that is what it takes to preserve the uploaded car detail and composition exactly.";
+  }
+  if (
+    analysis?.photoType === "interior" ||
+    analysis?.photoType === "dashboard" ||
+    analysis?.photoType === "seats" ||
+    analysis?.photoType === "trunk"
+  ) {
+    return " Background role: supporting only. Keep the vehicle interior/opening as the subject and let the exterior scene remain secondary through existing glass or openings.";
+  }
+  return " Background role: supporting only. The environment should help the car, not compete with it, dominate it, or change the framing.";
+}
+
 export function buildEnhancePrompt(options: {
   background: string;
   lighting?: string;
@@ -1354,6 +1388,7 @@ export function buildEnhancePrompt(options: {
   const car = getSafeCarLabel(options.analysis);
   const preserveSummary = buildPreserveSummary(options.analysis);
   const vehicleFingerprintInstruction = buildVehicleFingerprintInstruction(options.analysis);
+  const uploadAuthorityInstruction = buildUploadAuthorityInstruction(options.analysis);
   const preserve = car
     ? `TASK: ${keepSameBackground || !policy.allowBackgroundSwap ? "LIGHT CLEANUP" : "BACKGROUND REPLACEMENT"} ONLY. The car in this photo is a ${car}. Keep this EXACT vehicle—do NOT replace it with a Lucid, Mercedes, BMW, or any other car.`
     : keepSameBackground
@@ -1365,6 +1400,7 @@ export function buildEnhancePrompt(options: {
   const lightingKey = requestedLighting ?? "keep_same";
   const lighting = LIGHTING[lightingKey] ?? LIGHTING.keep_same;
   const detailType = getDetailCloseupType(options.analysis);
+  const backgroundSupportInstruction = buildBackgroundSupportInstruction(options.analysis);
   const keepSameLightingInstruction =
     lightingKey === "keep_same"
       ? " Lighting lock: preserve the uploaded photo's original white balance, warmth-versus-coolness, shadow direction, and highlight character. Do not grade the image warmer, more golden, more sunset-like, or more yellow than the upload, even if other session shots were warmer."
@@ -1432,5 +1468,5 @@ export function buildEnhancePrompt(options: {
       : "";
   const forcedModelYBaseRwdInstruction = buildForcedModelYBaseRwdInstruction(options.analysis);
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${vehicleFingerprintInstruction} ${preserve} ${SAME_CAR_PRIORITY} ${basePrompt} ${lighting} ${keepSameLightingInstruction} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${localCropLockInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${interiorColorInstruction}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
+  return `${vehicleFingerprintInstruction} ${preserve} ${uploadAuthorityInstruction} ${backgroundSupportInstruction} ${SAME_CAR_PRIORITY} ${basePrompt} ${lighting} ${keepSameLightingInstruction} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${localCropLockInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${interiorColorInstruction}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${riskInstruction}${retryInstruction}${retryFixes}${endReminder}`;
 }

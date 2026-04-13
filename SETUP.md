@@ -41,6 +41,13 @@ cp .env.example .env.local
   - **Local dev**: Add endpoint `https://your-ngrok-or-tunnel-url.ngrok.io/api/webhooks/stripe` (or use Stripe CLI: `stripe listen --forward-to localhost:3000/api/webhooks/stripe`)
   - **Production**: Add endpoint `https://your-domain.vercel.app/api/webhooks/stripe` → Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` → Copy **Signing secret**
 
+### Image generation
+- Required server-side key: `FAL_KEY`
+- The enhance pipeline is fixed to `fal-ai/nano-banana-2/edit`
+- Do not set `FAL_ENHANCE_MODEL`
+- Do not set `FAL_ENHANCE_MODEL_HARD`
+- If those deprecated variables exist in Vercel, remove them with `vercel env rm`
+
 ## 2. Supabase migration
 
 In Supabase SQL Editor, run the contents of `supabase/migrations/001_initial_schema.sql`.
@@ -57,7 +64,8 @@ npx supabase db push
 2. Go to https://vercel.com/new
 3. Import the Shoturo repository
 4. Add all environment variables
-5. Deploy
+5. For image generation, set only `FAL_KEY` for this pipeline. Do not add `FAL_ENHANCE_MODEL` or `FAL_ENHANCE_MODEL_HARD`.
+6. Deploy
 
 For local development: `npm run dev`
 

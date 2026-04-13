@@ -425,15 +425,6 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
     kind: "openCommunity",
   },
   {
-    slug: "shoturo-vs-flux",
-    competitorName: "Flux",
-    kind: "imageGen",
-    competitorOverrides: {
-      primaryFocus: "High-quality open/commercial image model family (used in many apps)",
-      selfHost: "Model weights may be run locally depending on license and tooling",
-    },
-  },
-  {
     slug: "shoturo-vs-magnific",
     competitorName: "Magnific",
     kind: "imageGen",

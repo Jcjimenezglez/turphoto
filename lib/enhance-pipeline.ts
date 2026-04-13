@@ -53,24 +53,15 @@ import {
 } from "@/lib/generation-routing";
 import { getFalMediaLifecycle, getFalRequestHeaders } from "@/lib/fal-lifecycle";
 
-export type EnhanceModelId = "fal-ai/nano-banana-2/edit" | "fal-ai/flux-2-pro/edit";
+export type EnhanceModelId = "fal-ai/nano-banana-2/edit";
 
 const DEFAULT_MODEL: EnhanceModelId = "fal-ai/nano-banana-2/edit";
-const FLUX_IMAGE_SIZE_4K_3X2 = { width: 3840, height: 2560 } as const;
 
 function resolveEnhanceModel(): EnhanceModelId {
-  const configured = process.env.FAL_ENHANCE_MODEL?.trim();
-  if (configured === "fal-ai/flux-2-pro/edit" || configured === "fal-ai/nano-banana-2/edit") {
-    return configured;
-  }
   return DEFAULT_MODEL;
 }
 
 function resolveHardEnhanceModel(): AdaptiveEnhanceModelId | null {
-  const configured = process.env.FAL_ENHANCE_MODEL_HARD?.trim();
-  if (configured === "fal-ai/flux-2-pro/edit" || configured === "fal-ai/nano-banana-2/edit") {
-    return configured;
-  }
   return null;
 }
 
@@ -824,15 +815,6 @@ function buildEnhanceModelInput(
   prompt: string,
   referenceImageUrls: string[] = []
 ) {
-  if (model === "fal-ai/flux-2-pro/edit") {
-    return {
-      image_urls: [falImageUrl],
-      prompt,
-      image_size: FLUX_IMAGE_SIZE_4K_3X2,
-      output_format: "jpeg" as const,
-    };
-  }
-
   return {
     image_urls: [falImageUrl, ...referenceImageUrls],
     prompt,
@@ -844,10 +826,8 @@ function buildEnhanceModelInput(
 }
 
 function getReferenceImageLimitForModel(model: AdaptiveEnhanceModelId) {
-  if (model === "fal-ai/nano-banana-2/edit") {
-    return 3;
-  }
-  return Number.POSITIVE_INFINITY;
+  void model;
+  return 3;
 }
 
 function selectReferenceImageUrlsForModel(
@@ -912,13 +892,17 @@ function buildCandidatePromptVariants(options: {
       : sensitiveIdentityDetailType === "rear_badge_trunk"
       ? " Candidate bias: rear-badge-trunk-detail authority first. Prioritize exact rear badge placement, trunk/liftgate shutline geometry, and local crop fidelity over background strength."
       : "";
-  const variants = [{ id: "primary", prompt: `${options.prompt}${absoluteIdentitySuffix}${sensitiveDetailSuffix}` }];
+  const compositionSuffix =
+    sensitiveIdentityDetailType || options.shotContractId === "tight_exterior" || options.shotContractId === "dashboard_detail"
+      ? " Candidate bias: uploaded composition first. Keep the same crop, camera distance, subject scale, negative-space balance, and visible cutoffs. If scene styling conflicts, simplify the scene and keep the upload framing."
+      : "";
+  const variants = [{ id: "primary", prompt: `${options.prompt}${absoluteIdentitySuffix}${sensitiveDetailSuffix}${compositionSuffix}` }];
   if (options.count <= 1) return variants;
 
   variants.push({
     id: "identity_bias",
     prompt:
-      `${options.prompt}${absoluteIdentitySuffix}${sensitiveDetailSuffix} Candidate bias: preserve vehicle identity and framing above all else. If scene styling conflicts with the uploaded car, reduce scene strength and keep the car unchanged.`,
+      `${options.prompt}${absoluteIdentitySuffix}${sensitiveDetailSuffix}${compositionSuffix} Candidate bias: preserve vehicle identity and framing above all else. If scene styling conflicts with the uploaded car, reduce scene strength and keep the car unchanged.`,
   });
 
   if (options.count >= 3) {
@@ -1307,6 +1291,18 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         })
       : [];
   const effectiveLocationReferenceImageUrls = forceModelYBaseRwdIdentityMode ? [] : locationReferenceImageUrls;
+  const authorityReferenceCandidates = [
+    ...originalSensitiveIdentityDetailCropReferenceUrls,
+    ...originalFrontIdentityCropReferenceUrls,
+    ...originalFrontFasciaTopologyCropReferenceUrls,
+    ...teslaSensitiveIdentityDetailCropReferenceUrls,
+    ...teslaFrontIdentityCropReferenceUrls,
+    ...teslaWhiteFrontIdentityCropReferenceUrls,
+    ...teslaWhiteFrontFasciaTopologyCropReferenceUrls,
+    ...teslaWhiteShapeReferenceUrls,
+    ...teslaTrimReferenceUrls,
+    ...sessionIdentityReferenceUrls,
+  ];
   const enrichedAnalysis = withPaintReferenceHex(mergedAnalysis, paintReferenceHex);
   const prompt = [
     buildEnhancePrompt({
@@ -1353,18 +1349,9 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   ]
     .filter(Boolean)
     .join(" ");
-  const effectiveModel = forceModelYBaseRwdIdentityMode ? "fal-ai/nano-banana-2/edit" : routing.model;
+  const effectiveModel = "fal-ai/nano-banana-2/edit";
   const referenceImageUrls = selectReferenceImageUrlsForModel(effectiveModel, [
-    ...originalSensitiveIdentityDetailCropReferenceUrls,
-    ...originalFrontIdentityCropReferenceUrls,
-    ...originalFrontFasciaTopologyCropReferenceUrls,
-    ...teslaSensitiveIdentityDetailCropReferenceUrls,
-    ...teslaFrontIdentityCropReferenceUrls,
-    ...teslaWhiteFrontIdentityCropReferenceUrls,
-    ...teslaWhiteFrontFasciaTopologyCropReferenceUrls,
-    ...teslaWhiteShapeReferenceUrls,
-    ...teslaTrimReferenceUrls,
-    ...sessionIdentityReferenceUrls,
+    ...authorityReferenceCandidates,
     ...effectiveLocationReferenceImageUrls,
   ]);
   logEnhanceSubmitEvent("submit_prepared", {
@@ -1389,6 +1376,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     cropState: mergedAnalysis?.cropState ?? null,
     photoType: mergedAnalysis?.photoType ?? null,
     heroReferencesSuppressed: suppressBroadHeroReferences,
+    authorityReferenceCount: authorityReferenceCandidates.length,
     lowInputQuality,
   });
   const job = await withTimeout(
@@ -1855,8 +1843,8 @@ export async function generateAndRankEnhanceCandidates(params: {
 
   const candidates = await Promise.all(
     promptVariants.map(async (variant) => {
-      const effectiveModel = forceModelYBaseRwdIdentityMode ? "fal-ai/nano-banana-2/edit" : params.model;
-      const referenceImageUrls = selectReferenceImageUrlsForModel(effectiveModel, [
+      const effectiveModel = "fal-ai/nano-banana-2/edit";
+      const authorityReferenceCandidates = [
         ...originalSensitiveIdentityDetailCropReferenceUrls,
         ...originalFrontIdentityCropReferenceUrls,
         ...originalFrontFasciaTopologyCropReferenceUrls,
@@ -1867,7 +1855,8 @@ export async function generateAndRankEnhanceCandidates(params: {
         ...teslaFrontIdentityCropReferenceUrls,
         ...teslaTrimReferenceUrls,
         ...sessionIdentityReferenceUrls,
-      ]);
+      ];
+      const referenceImageUrls = selectReferenceImageUrlsForModel(effectiveModel, authorityReferenceCandidates);
       const url = await runBlockingEnhanceCandidate({
         imageUrl: params.imageUrl,
         prompt: variant.prompt,
