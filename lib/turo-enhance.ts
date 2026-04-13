@@ -1357,7 +1357,7 @@ function buildUploadAuthorityInstruction(analysis?: PhotoAnalysis | null) {
 function buildBackgroundSupportInstruction(analysis?: PhotoAnalysis | null) {
   const detailType = getDetailCloseupType(analysis);
   if (detailType) {
-    return " Background role: supporting only. For this close-up, the environment may stay minimal, generic, or nearly unchanged if that is what it takes to preserve the uploaded car detail and composition exactly.";
+    return " Background role: supporting only. For this close-up, the environment must stay secondary to the uploaded car crop and may remain soft, simple, blurred, or minimal if that is what it takes to preserve the uploaded composition exactly.";
   }
   if (
     analysis?.photoType === "interior" ||
@@ -1368,6 +1368,45 @@ function buildBackgroundSupportInstruction(analysis?: PhotoAnalysis | null) {
     return " Background role: supporting only. Keep the vehicle interior/opening as the subject and let the exterior scene remain secondary through existing glass or openings.";
   }
   return " Background role: supporting only. The environment should help the car, not compete with it, dominate it, or change the framing.";
+}
+
+function buildScopedBackgroundSwapInstruction(options: {
+  keepSameBackground: boolean;
+  analysis?: PhotoAnalysis | null;
+  backgroundPrompt: string;
+}) {
+  if (options.keepSameBackground) return "";
+  const detailType = getDetailCloseupType(options.analysis);
+  const compositionSensitive =
+    options.analysis?.cropState === "tight_crop" ||
+    options.analysis?.cropState === "partial_cutoff" ||
+    options.analysis?.cropState === "occluded";
+  if (!(detailType || compositionSensitive)) return "";
+
+  const detailLabel =
+    detailType === "wheel"
+      ? "wheel-detail"
+      : detailType === "light"
+      ? "lamp-detail"
+      : detailType === "badge"
+      ? "badge-detail"
+      : detailType === "screen"
+      ? "screen-detail"
+      : detailType === "mirror"
+      ? "mirror-detail"
+      : detailType === "trim"
+      ? "trim-detail"
+      : detailType === "rear_corner"
+      ? "rear-corner-detail"
+      : detailType === "charge_port"
+      ? "charge-port-detail"
+      : detailType === "fender_marker"
+      ? "fender-marker-detail"
+      : detailType === "rear_badge_trunk"
+      ? "rear-badge-detail"
+      : "close-detail";
+
+  return ` Constrained background replacement: treat the uploaded ${detailLabel} photo as a frozen base image. Replace only pixels that are already visible as background in the upload. Keep all visible vehicle pixels, the exact crop, subject scale, wheel/body placement, local cutoffs, floor contact, and shadow footprint locked to the source image. Use only a restrained, simplified version of the requested backdrop in those existing background zones: ${options.backgroundPrompt} Do not zoom out, do not reveal more of the car, do not reveal more ground, and do not turn this edit into a new full-vehicle composition. If the requested backdrop does not fit naturally inside the same visible background zones, weaken, blur, or simplify the backdrop instead of changing the car or framing.`;
 }
 
 export function buildEnhancePrompt(options: {
@@ -1401,12 +1440,19 @@ export function buildEnhancePrompt(options: {
   const lighting = LIGHTING[lightingKey] ?? LIGHTING.keep_same;
   const detailType = getDetailCloseupType(options.analysis);
   const backgroundSupportInstruction = buildBackgroundSupportInstruction(options.analysis);
+  const scopedBackgroundSwapInstruction = buildScopedBackgroundSwapInstruction({
+    keepSameBackground,
+    analysis: options.analysis,
+    backgroundPrompt: bg,
+  });
   const keepSameLightingInstruction =
     lightingKey === "keep_same"
       ? " Lighting lock: preserve the uploaded photo's original white balance, warmth-versus-coolness, shadow direction, and highlight character. Do not grade the image warmer, more golden, more sunset-like, or more yellow than the upload, even if other session shots were warmer."
       : "";
   const policyInstruction = keepSameBackground
     ? "Keep the same exact car, the same location identity, the same general background layout, and the same lighting character from the upload. This mode is an enhancement of the original photo, not a new scene generation. You may clean distracting background elements that do not help the composition, such as secondary parked vehicles, clutter, bins, harsh utility elements, or other minor distractions, as long as the image still clearly reads as the same place. Improve lighting, color, sharpness, and local messiness around the car, but do not replace the environment, move the horizon, change the curb or pavement layout, invent a new skyline, widen into a different view, or reinterpret the scene into a different place or time of day."
+    : scopedBackgroundSwapInstruction
+    ? scopedBackgroundSwapInstruction
     : policy.allowBackgroundSwap
     ? policy.fragileVehicleMode
       ? `Generate a conservative version of this requested location around the uploaded vehicle: ${bg} Keep the environment believable and location-similar, but weaken the scene edit rather than changing the car.`
