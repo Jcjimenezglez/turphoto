@@ -32,6 +32,7 @@ export async function POST(req: Request) {
       action,
       imageUrl,
       background,
+      backgroundImageUrl,
       lighting,
       analysis,
       canonicalAnalysis,
@@ -43,6 +44,7 @@ export async function POST(req: Request) {
       action?: "submit" | "status" | "cancel";
       imageUrl: string;
       background?: string;
+      backgroundImageUrl?: string;
       lighting?: string;
       analysis?: unknown;
       canonicalAnalysis?: unknown;
@@ -110,6 +112,7 @@ export async function POST(req: Request) {
     const result = await submitEnhanceJob({
       imageUrl,
       background,
+      backgroundImageUrl,
       lighting,
       analysis,
       canonicalAnalysis,

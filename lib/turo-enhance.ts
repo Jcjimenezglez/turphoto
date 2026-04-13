@@ -214,6 +214,15 @@ export const STYLES: Record<string, string> = {
   premium: "Luxury premium look, clean polished, high-end automotive.",
 };
 
+type SimpleEnhancePromptOptions = {
+  background: string;
+  lighting?: string;
+  analysis?: PhotoAnalysis | null;
+  hasBackgroundPlate: boolean;
+  backgroundLabel?: string | null;
+  backgroundPrompt?: string | null;
+};
+
 function getObservedFactValue(
   analysis: PhotoAnalysis | null | undefined,
   section: "exterior" | "wheelAndTire" | "interior",
@@ -1407,6 +1416,36 @@ function buildScopedBackgroundSwapInstruction(options: {
       : "close-detail";
 
   return ` Constrained background replacement: treat the uploaded ${detailLabel} photo as a frozen base image. Replace only pixels that are already visible as background in the upload. Keep all visible vehicle pixels, the exact crop, subject scale, wheel/body placement, local cutoffs, floor contact, and shadow footprint locked to the source image. Use only a restrained, simplified version of the requested backdrop in those existing background zones: ${options.backgroundPrompt} Do not zoom out, do not reveal more of the car, do not reveal more ground, and do not turn this edit into a new full-vehicle composition. If the requested backdrop does not fit naturally inside the same visible background zones, weaken, blur, or simplify the backdrop instead of changing the car or framing.`;
+}
+
+export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
+  const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
+  const requestedLighting = normalizeLightingPresetId(options.lighting);
+  const lighting = LIGHTING[requestedLighting ?? "keep_same"] ?? LIGHTING.keep_same;
+  const detailType = getDetailCloseupType(options.analysis);
+  const backgroundTarget = options.backgroundLabel?.trim() || options.backgroundPrompt?.trim() || "the chosen background";
+  const photoLabel = detailType
+    ? detailType === "wheel"
+      ? "wheel close-up"
+      : detailType === "light"
+      ? "lamp close-up"
+      : detailType === "badge"
+      ? "badge close-up"
+      : detailType === "screen"
+      ? "screen close-up"
+      : "close-up"
+    : options.analysis?.photoType === "interior" || options.analysis?.photoType === "dashboard"
+    ? "interior photo"
+    : "car photo";
+  const backgroundInstruction = keepSameBackground
+    ? "Keep the existing background and only do light cleanup."
+    : options.hasBackgroundPlate
+    ? `Use image 2 only as the background/environment reference for ${backgroundTarget}.`
+    : `Use a simple version of ${backgroundTarget} as the background.`;
+  const closeupInstruction = detailType
+    ? "This is a tight close-up. Keep the exact crop, same subject scale, same wheel/body placement, same cutoffs, and replace only the background pixels that are already visible."
+    : "Keep the exact framing, crop, camera angle, subject scale, and visible vehicle area from image 1.";
+  return `Edit image 1 only. Preserve the exact uploaded ${photoLabel} and keep the car identical. Do not redesign, restyle, zoom out, reveal more of the vehicle, or move the camera. ${backgroundInstruction} Replace only already-visible background areas from image 1. Treat image 1 as the frozen base composition and keep all visible vehicle pixels, wheel/body placement, local cutoffs, and ground contact locked to the source. ${closeupInstruction} ${lighting}`;
 }
 
 export function buildEnhancePrompt(options: {

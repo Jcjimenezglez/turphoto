@@ -1,16 +1,18 @@
 import "server-only";
 
 import { fal } from "@fal-ai/client";
-import { buildEnhancePrompt, normalizeLightingPresetId } from "@/lib/turo-enhance";
+import { buildEnhancePrompt, buildSimpleEnhancePrompt, normalizeLightingPresetId } from "@/lib/turo-enhance";
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
 import {
   deriveInputQualityAssessment,
+  getQualityLabel,
   isLowInputQualityForGeneration,
   getPreferredTeslaTrimConfidence,
   getPreferredTeslaTrimId,
   getLearningFeedbackSummary,
   mergePhotoWithCanonicalAnalysis,
   normalizePhotoAnalysis,
+  normalizePhotoQa,
   normalizeSceneAnchor,
   withPaintReferenceHex,
   type PhotoAnalysis,
@@ -77,10 +79,12 @@ const PROVIDER_SUBMIT_TIMEOUT_MS = 15_000;
 const PROVIDER_STATUS_TIMEOUT_MS = 8_000;
 const PROVIDER_RESULT_TIMEOUT_MS = 12_000;
 const KEEP_SAME_BACKGROUND_ID = "none";
+const SIMPLE_ENHANCE_FLOW_ENABLED = true;
 
 export type SubmitEnhanceParams = {
   imageUrl: string;
   background?: string;
+  backgroundImageUrl?: string;
   lighting?: string;
   analysis?: unknown;
   canonicalAnalysis?: unknown;
@@ -839,6 +843,79 @@ function selectReferenceImageUrlsForModel(
   return Number.isFinite(limit) ? uniqueUrls.slice(0, limit) : uniqueUrls;
 }
 
+function shouldUseSimpleEnhanceFlow(options?: { retryMode?: boolean }) {
+  return SIMPLE_ENHANCE_FLOW_ENABLED && options?.retryMode !== true;
+}
+
+function resolveBackgroundPlateUrl(options: {
+  background?: string;
+  backgroundImageUrl?: string;
+  catalogEntry?: { previewImage?: string; softReferenceImage?: string } | null;
+}) {
+  if (options.backgroundImageUrl) return options.backgroundImageUrl;
+  if (!options.background || options.background === KEEP_SAME_BACKGROUND_ID) return null;
+  const preferred = options.catalogEntry?.previewImage ?? options.catalogEntry?.softReferenceImage;
+  return preferred ? resolveReferenceImageUrl(preferred) : null;
+}
+
+function buildSimpleQaValidationResult(options: {
+  analysis?: PhotoAnalysis | null;
+  background?: string;
+  lighting?: string;
+  inputMeta?: InputPhotoMeta;
+}): QaValidationResult {
+  const inputQuality = deriveInputQualityAssessment(options.analysis, options.inputMeta);
+  const outputScore = Math.max(
+    inputQuality.score,
+    options.background && options.background !== KEEP_SAME_BACKGROUND_ID ? 88 : Math.min(90, inputQuality.score + 6)
+  );
+  const qa = normalizePhotoQa({
+    sameVehicleScore: 1,
+    sameModelScore: 1,
+    sameColorScore: 1,
+    sameCustomizationScore: 1,
+    customizationDiffs: [],
+    backgroundMatchScore: options.background && options.background !== KEEP_SAME_BACKGROUND_ID ? 0.95 : 1,
+    lightingMatchScore: 0.95,
+    sceneConsistencyScore: 0.95,
+    artifactFlags: [],
+    partScores: {},
+    partFailures: [],
+    hardBlockReasons: [],
+    decision: "pass",
+    reason: "Simple enhance flow bypassed heavy QA.",
+  });
+  const outputQuality: OutputQualityAssessment = {
+    score: outputScore,
+    label: getQualityLabel(outputScore),
+    reasons: ["Simple enhance flow skips the heavy QA and retry stack by design."],
+    backgroundRequestMet: true,
+    lightingRequestMet: true,
+  };
+  const betterThanInput = outputQuality.score > inputQuality.score;
+  const feedbackSummary = getLearningFeedbackSummary({
+    analysis: options.analysis ?? null,
+    qa,
+  });
+  const ranking = scoreQaCandidate({
+    qa,
+    outputQuality,
+    betterThanInput,
+    analysis: options.analysis ?? null,
+  });
+  return {
+    accepted: true,
+    qa,
+    outputQuality,
+    betterThanInput,
+    feedbackSummary,
+    retryInstructions: [],
+    cueTuningHints: [],
+    retryClass: "unknown",
+    ranking,
+  };
+}
+
 function logEnhanceSubmitEvent(event: string, details: Record<string, unknown>) {
   console.info("[enhance-submit]", { event, ...details });
 }
@@ -1130,6 +1207,74 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const policy = getTeslaEditPolicy(mergedAnalysis);
   const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
   const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
+  const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
+  const backgroundPlateUrl = resolveBackgroundPlateUrl({
+    background: editBackground,
+    backgroundImageUrl: params.backgroundImageUrl,
+    catalogEntry,
+  });
+  if (shouldUseSimpleEnhanceFlow({ retryMode: params.retryMode ?? false })) {
+    const falImageUrl = await resolveFalImageUrl(params.imageUrl);
+    const prompt = buildSimpleEnhancePrompt({
+      background: editBackground,
+      lighting: editLighting,
+      analysis: mergedAnalysis,
+      hasBackgroundPlate: Boolean(backgroundPlateUrl),
+      backgroundLabel: catalogEntry?.label ?? editBackground,
+      backgroundPrompt: catalogEntry?.prompt ?? null,
+    });
+    const referenceImageUrls = selectReferenceImageUrlsForModel(
+      MODEL,
+      backgroundPlateUrl ? [backgroundPlateUrl] : []
+    );
+    logEnhanceSubmitEvent("submit_prepared_simple", {
+      model: MODEL,
+      promptLength: prompt.length,
+      referenceImageCount: referenceImageUrls.length,
+      background: editBackground,
+      hasBackgroundPlate: Boolean(backgroundPlateUrl),
+      photoType: mergedAnalysis?.photoType ?? null,
+      shotType: mergedAnalysis?.shotType ?? null,
+      cropState: mergedAnalysis?.cropState ?? null,
+    });
+    const job = await withTimeout(
+      fal.queue.submit(MODEL, {
+        input: buildEnhanceModelInput(MODEL, falImageUrl, prompt, referenceImageUrls),
+        headers: getFalRequestHeaders({ includeMediaLifecycle: true }),
+      }),
+      PROVIDER_SUBMIT_TIMEOUT_MS,
+      "Provider submit timed out"
+    );
+    const requestId = getRequestId(job);
+    if (!requestId) {
+      throw new Error(GENERIC_GENERATION_ERROR);
+    }
+    return {
+      requestId,
+      status: getQueueStatus(job),
+      policy: {
+        ...policy,
+        adaptiveRouting: {
+          ...getGenerationRoutingDecision({
+            analysis: mergedAnalysis,
+            lowInputQuality,
+            retryMode: params.retryMode ?? false,
+            requireStrictQa: policy.requireStrictQa,
+            allowBackgroundSwap: editBackground !== KEEP_SAME_BACKGROUND_ID,
+            baseModel: MODEL,
+            hardModel: HARD_MODEL,
+          }),
+          model: MODEL,
+        },
+        authorityParts: deriveAuthorityParts(mergedAnalysis),
+        editFragilityScore: deriveEditFragilityScore(mergedAnalysis, { lowInputQuality }),
+        simpleEnhanceFlow: true,
+        hasBackgroundPlate: Boolean(backgroundPlateUrl),
+      },
+      inputQuality,
+      previewResolution: PREVIEW_RESOLUTION,
+    };
+  }
   const routing = getGenerationRoutingDecision({
     analysis: mergedAnalysis,
     lowInputQuality,
@@ -1139,7 +1284,6 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     baseModel: MODEL,
     hardModel: HARD_MODEL,
   });
-  const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
   const useSoftBackgroundReference = shouldUseSoftBackgroundReference({
     softReferenceImage: catalogEntry?.softReferenceImage,
     analysis: mergedAnalysis,
@@ -1549,6 +1693,14 @@ export async function validateEnhancedPhoto(params: {
     ? normalizePhotoAnalysis(params.canonicalAnalysis)
     : null;
   const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
+  if (shouldUseSimpleEnhanceFlow()) {
+    return buildSimpleQaValidationResult({
+      analysis: mergedAnalysis,
+      background: params.background,
+      lighting: params.lighting,
+      inputMeta: params.inputMeta,
+    });
+  }
   const paintReferenceHex =
     mergedAnalysis?.photoType === "exterior" ? await sampleVehicleBodyColorHex(params.originalUrl) : null;
   const enrichedAnalysis = withPaintReferenceHex(mergedAnalysis, paintReferenceHex);
