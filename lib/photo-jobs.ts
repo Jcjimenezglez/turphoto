@@ -11,6 +11,7 @@ import {
   type SubmittedEnhanceRouting,
 } from "@/lib/enhance-pipeline";
 import {
+  getExteriorDetailShotType,
   getLearningFeedbackSummary,
   normalizePhotoAnalysis,
   normalizePhotoQa,
@@ -165,6 +166,18 @@ function getJobRuntimePolicy(value: unknown): JobRuntimePolicy {
 
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : String(error);
+}
+
+function shouldHideRejectedOutput(analysis: ReturnType<typeof normalizePhotoAnalysis>, retryClass: RetryDriftClass | null) {
+  if (!analysis) return retryClass === "crop_drift" || retryClass === "wheel_drift" || retryClass === "interior_layout_drift";
+  const compositionLockedInput =
+    Boolean(getExteriorDetailShotType(analysis)) ||
+    analysis.photoType === "dashboard" ||
+    analysis.cropState === "tight_crop" ||
+    analysis.cropState === "partial_cutoff" ||
+    analysis.cropState === "occluded";
+  if (compositionLockedInput) return true;
+  return retryClass === "crop_drift" || retryClass === "wheel_drift" || retryClass === "interior_layout_drift";
 }
 
 function isTransientJobSyncError(error: unknown) {
@@ -691,6 +704,7 @@ async function advanceJob(job: PhotoJobRow) {
       ].sort((a, b) => b.validation.ranking.total - a.validation.ranking.total);
       const bestCandidate = rankedCandidates[0];
       const bestValidation = bestCandidate.validation;
+      const normalizedAnalysis = normalizePhotoAnalysis(job.analysis);
       const nextPolicy = mergeJobPolicy(job.policy, {
         retryMode: false,
         retryClass: bestValidation.retryClass,
@@ -700,6 +714,47 @@ async function advanceJob(job: PhotoJobRow) {
       });
 
       if (!bestValidation.accepted) {
+        const hideRejectedOutput = shouldHideRejectedOutput(normalizedAnalysis, bestValidation.retryClass);
+        if (hideRejectedOutput) {
+          await updatePhotoJob(job.id, {
+            provider_status: "COMPLETED",
+            status: "failed",
+            enhanced_url: null,
+            qa: bestValidation.qa,
+            output_quality: {
+              ...bestValidation.outputQuality,
+              ranking: bestValidation.ranking,
+              qaRejected: true,
+              qaRejectedReason: bestValidation.error,
+              candidateDiagnostics: rankedCandidates.map((candidate) => ({
+                promptVariantId: candidate.promptVariantId,
+                accepted: candidate.validation.accepted,
+                retryClass: candidate.validation.retryClass,
+                rankScore: candidate.validation.ranking.total,
+                subscores: candidate.validation.ranking.subscores,
+                betterThanInput: candidate.validation.betterThanInput,
+              })),
+            },
+            better_than_input: bestValidation.betterThanInput,
+            error: bestValidation.error,
+            completed_at: now,
+            updated_at: now,
+            policy: nextPolicy,
+          });
+          logPhotoJobEvent("advance_failed_qa_rejected_output", {
+            jobId: job.id,
+            photoSetId: job.photo_set_id,
+            userId: job.user_id,
+            photoIndex: job.photo_index,
+            requestId: job.request_id,
+            error: bestValidation.error,
+            feedbackCodes: bestValidation.feedbackSummary.topCodes,
+            retryClass: bestValidation.retryClass,
+            rankScore: bestValidation.ranking.total,
+            selectedPromptVariant: bestCandidate.promptVariantId,
+          });
+          return;
+        }
         await updatePhotoJob(job.id, {
           provider_status: "COMPLETED",
           status: "done",

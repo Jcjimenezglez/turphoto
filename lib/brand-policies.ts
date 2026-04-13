@@ -1,4 +1,8 @@
-import type { CustomFeatureSeverity, PhotoAnalysis } from "@/lib/photo-analysis";
+import {
+  getExteriorDetailShotType,
+  type CustomFeatureSeverity,
+  type PhotoAnalysis,
+} from "@/lib/photo-analysis";
 
 export type EditMode = "background_replace" | "cleanup_only";
 export type PreservationRisk = "low" | "medium" | "high";
@@ -109,6 +113,9 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
   const criticalCustomizations = hasFeatureSeverity(analysis, "critical");
   const visibleBrandCue = hasVisibleBrandCue(analysis);
   const teslaKnown = analysis.brandFamily === "tesla" && TESLA_MODELS.has(analysis.model);
+  const exteriorDetailShotType = getExteriorDetailShotType(analysis);
+  const compositionLockedDetailShot =
+    Boolean(exteriorDetailShotType) || analysis.photoType === "dashboard";
   const hasVisibleOpenPanel =
     hasHighConfidenceBooleanFact(analysis, "driverFrontDoorOpen", true) ||
     hasHighConfidenceBooleanFact(analysis, "passengerFrontDoorOpen", true) ||
@@ -140,17 +147,21 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
     analysis.customFeatureConfidence >= 0.45 ||
     preservationRisk !== "low" ||
     fragileVehicleMode;
+  const allowBackgroundSwap = !compositionLockedDetailShot;
+  const mode: EditMode = allowBackgroundSwap ? "background_replace" : "cleanup_only";
 
   return {
     brandFamily: analysis.brandFamily === "tesla" ? "tesla" : "other",
-    mode: "background_replace",
-    allowBackgroundSwap: true,
+    mode,
+    allowBackgroundSwap,
     requireStrictQa,
     fragileVehicleMode,
     preservationRisk,
     preservationRiskScore,
     preserveChecklist: checklist,
-    reason: !teslaKnown
+    reason: compositionLockedDetailShot
+      ? "Composition-locked detail shot: preserve the uploaded framing and avoid background scene regeneration"
+      : !teslaKnown
       ? "Proceed with requested background but keep strict vehicle-preservation QA"
       : fragileVehicleMode
         ? "Requested background with fragile-shot Tesla preservation mode"
