@@ -650,6 +650,11 @@ const SYSTEM_LOCATION_SEEDS: LocationSeed[] = [
 ];
 
 const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>> = {
+  coconut_grove: {
+    previewImage: "/locations/coconut-grove.png",
+    softReferenceImage: "/locations/coconut-grove.png",
+    softReferenceStrength: "high_75",
+  },
   southwest_coconut_grove_matheson_hammock_park_marina: {
     prompt:
       "Matheson Hammock Park & Marina in Miami, Florida. Keep the image feeling like the real location: a calm bay, very low flat horizon, faint distant skyline, pale blue sky with soft white cloud streaks, light tan wet sand and weathered asphalt, a shallow reflective waterfront edge, and sparse shoreline vegetation in the distance. The scene should stay open, minimal, quiet, and uncluttered with no extra docks, boats, people, buildings, barriers, or dramatic tropical exaggeration. Background objects like the palm tree, shrub, skyline, shoreline curve, or puddle reflections are supporting cues only and must never dominate the composition or force a copied framing. Professional automotive photography backdrop, realistic Miami marina and park environment, listing-ready.",
