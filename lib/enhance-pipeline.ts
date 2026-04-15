@@ -889,8 +889,25 @@ function selectReferenceImageUrlsForModel(
   return Number.isFinite(limit) ? uniqueUrls.slice(0, limit) : uniqueUrls;
 }
 
-function shouldUseSimpleEnhanceFlow(options?: { retryMode?: boolean }) {
-  return SIMPLE_ENHANCE_FLOW_ENABLED && options?.retryMode !== true;
+function shouldUseSimpleEnhanceFlow(options?: {
+  retryMode?: boolean;
+  background?: string;
+  analysis?: PhotoAnalysis | null;
+}) {
+  if (!SIMPLE_ENHANCE_FLOW_ENABLED || options?.retryMode === true) return false;
+
+  const requestedBackground = options?.background;
+  const fullVehicleBackgroundSwap =
+    requestedBackground &&
+    requestedBackground !== KEEP_SAME_BACKGROUND_ID &&
+    options?.analysis?.photoType === "exterior" &&
+    options.analysis.cropState === "full_vehicle";
+
+  // Full-vehicle location swaps need the richer prompt stack, scene fingerprints,
+  // and location editorial guidance from the main flow.
+  if (fullVehicleBackgroundSwap) return false;
+
+  return true;
 }
 
 function resolveBackgroundPlateUrl(options: {
@@ -1259,7 +1276,13 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     backgroundImageUrl: params.backgroundImageUrl,
     catalogEntry,
   });
-  if (shouldUseSimpleEnhanceFlow({ retryMode: params.retryMode ?? false })) {
+  if (
+    shouldUseSimpleEnhanceFlow({
+      retryMode: params.retryMode ?? false,
+      background: editBackground,
+      analysis: mergedAnalysis,
+    })
+  ) {
     const falImageUrl = await resolveFalImageUrl(params.imageUrl);
     const prompt = buildSimpleEnhancePrompt({
       background: editBackground,
@@ -1747,7 +1770,12 @@ export async function validateEnhancedPhoto(params: {
     ? normalizePhotoAnalysis(params.canonicalAnalysis)
     : null;
   const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
-  if (shouldUseSimpleEnhanceFlow()) {
+  if (
+    shouldUseSimpleEnhanceFlow({
+      background: params.background,
+      analysis: mergedAnalysis,
+    })
+  ) {
     return buildSimpleQaValidationResult({
       analysis: mergedAnalysis,
       background: params.background,
