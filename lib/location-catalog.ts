@@ -652,10 +652,27 @@ const SYSTEM_LOCATION_SEEDS: LocationSeed[] = [
 const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>> = {
   coconut_grove: {
     prompt:
-      "Coconut Grove, Miami, Florida. A walkable village setting with shaded streets, historic and boutique retail facades, tropical tree canopy (banyans, palms, oaks), brick or paver sidewalks, and calm residential-scale traffic. Bright natural daylight, open sky between branches, no crowds, no readable signage. Professional automotive photography backdrop, realistic Grove village atmosphere, listing-ready. Replace the entire environment around the vehicle with a new Grove-appropriate street scene—do not preserve water, causeways, distant downtown skylines, or bay horizons from the source photo.",
+      "Coconut Grove in Miami, Florida. Keep the image feeling like the real location: a shaded village street with mature tropical tree canopy arching overhead, blue or muted boutique retail facades, large arched storefront windows, clean sidewalks, and a calm upscale neighborhood feel. The scene should read as leafy, walkable, and urban-village rather than coastal overlook, with no bay water, causeway barriers, open skyline panorama, crowds, or dramatic staging. Trees and storefront architecture are supporting cues only and must never dominate or force an exact copied composition. Professional automotive photography backdrop, realistic Coconut Grove streetscape, listing-ready.",
+    editorialContext:
+      "Treat Coconut Grove as prompt-only guidance. Generate a location-similar shaded village street scene around the uploaded vehicle, but do not force an exact copied composition if it would change the car.",
     previewImage: "/locations/coconut-grove.png",
     softReferenceImage: "/locations/coconut-grove.png",
     softReferenceStrength: "high_75",
+    sceneFingerprint: {
+      horizonBand: "mostly hidden by street trees and low-rise storefronts, with only small patches of open sky visible through the canopy",
+      skylineBand: "none; do not introduce distant downtown towers or an open waterfront skyline",
+      waterZones: "none; this is a dry inland village street scene with no bay, marina, or shoreline visible",
+      shorelineBand: "none; avoid seawalls, guardrails, causeway edges, or waterfront barriers",
+      dryVehiclePlatform: "clean dry asphalt or paved curbside street surface with subtle lane markings, curb edge, and sidewalk relationship",
+      puddleZones: "none or minimal; the street should read dry and tidy",
+      forbiddenForegroundZones: "do not create bay water, skyline reflections, causeway paving, or a wide open coastal horizon under or behind the car",
+      vegetationAnchors: "mature branching street trees form a canopy across the upper frame, with trunks and foliage lining the sidewalk beside boutique storefronts",
+      placementRules: [
+        "Keep all tires fully on dry street or paved curbside ground.",
+        "Do not introduce water, seawalls, or open-bay horizons anywhere in the scene.",
+        "Storefront facades and tree canopy stay as mid-ground and background context; the vehicle remains the hero in the foreground.",
+      ],
+    },
   },
   southwest_coconut_grove_matheson_hammock_park_marina: {
     prompt:
