@@ -1423,6 +1423,11 @@ export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
   const requestedLighting = normalizeLightingPresetId(options.lighting);
   const lighting = LIGHTING[requestedLighting ?? "keep_same"] ?? LIGHTING.keep_same;
   const detailType = getDetailCloseupType(options.analysis);
+  const fullExteriorSwap =
+    !keepSameBackground &&
+    !detailType &&
+    options.analysis?.photoType === "exterior" &&
+    options.analysis?.cropState === "full_vehicle";
   const backgroundTarget = options.backgroundLabel?.trim() || options.backgroundPrompt?.trim() || "the chosen background";
   const photoLabel = detailType
     ? detailType === "wheel"
@@ -1445,7 +1450,15 @@ export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
   const closeupInstruction = detailType
     ? "This is a tight close-up. Keep the exact crop, same subject scale, same wheel/body placement, same cutoffs, and replace only the background pixels that are already visible."
     : "Keep the exact framing, crop, camera angle, subject scale, and visible vehicle area from image 1.";
-  return `Edit image 1 only. Preserve the exact uploaded ${photoLabel} and keep the car identical. Do not redesign, restyle, zoom out, reveal more of the vehicle, or move the camera. ${backgroundInstruction} Replace only already-visible background areas from image 1. Treat image 1 as the frozen base composition and keep all visible vehicle pixels, wheel/body placement, local cutoffs, and ground contact locked to the source. ${closeupInstruction} ${lighting}`;
+  const replacementInstruction = keepSameBackground
+    ? "Keep the existing environment layout."
+    : fullExteriorSwap
+    ? "Replace all non-vehicle pixels from image 1 as needed to create one coherent version of the requested location. Do not preserve or blend the original pavement, road texture, curbs, parking deck, walls, barriers, water, skyline, trees, or sky from the upload. Keep only the car, its exact pose, framing, subject scale, wheel placement, and believable tire contact."
+    : "Replace only already-visible background areas from image 1.";
+  const compositionInstruction = fullExteriorSwap
+    ? "Treat image 1 as the frozen vehicle composition only, not as a frozen environment plate. You may regenerate the ground and surroundings around the car to fit the new location, but do not move the car, change its scale, or alter its visible geometry."
+    : "Treat image 1 as the frozen base composition and keep all visible vehicle pixels, wheel/body placement, local cutoffs, and ground contact locked to the source.";
+  return `Edit image 1 only. Preserve the exact uploaded ${photoLabel} and keep the car identical. Do not redesign, restyle, zoom out, reveal more of the vehicle, or move the camera. ${backgroundInstruction} ${replacementInstruction} ${compositionInstruction} ${closeupInstruction} ${lighting}`;
 }
 
 export function buildEnhancePrompt(options: {
