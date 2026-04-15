@@ -58,3 +58,6 @@ next-env.d.ts
 /evals/reports/golden-set-selection-review.json
 /evals/reports/golden-set-proposals.json
 /evals/reports/golden-set-proposals.md
+
+# local source location assets
+/Locations/*.png
