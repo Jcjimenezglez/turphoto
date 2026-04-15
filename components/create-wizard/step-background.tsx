@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -244,27 +245,51 @@ function ChoiceButton({
   const Icon = option.icon;
   const isSelected = selected === option.id;
   const hint = getOptionHint(option);
+  const hasPreviewImage = Boolean(option.previewImage);
 
   return (
     <button
       type="button"
       onClick={() => onSelect(option.id, buildSelectionMeta(option, query, usedFilters))}
       className={cn(
-        "flex min-h-[112px] min-w-0 flex-col items-start gap-3 overflow-hidden rounded-[16px] border-2 px-4 py-4 text-left transition-all",
+        "flex min-h-[112px] min-w-0 flex-col items-start gap-3 overflow-hidden rounded-[16px] border-2 text-left transition-all",
         isSelected
           ? "border-foreground bg-foreground text-background"
           : "border-border bg-muted/30 text-foreground hover:bg-muted"
       )}
     >
-      <div
-        className={cn(
-          "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
-          isSelected ? "bg-background/15 text-background" : "bg-background text-muted-foreground"
-        )}
-      >
-        <Icon className="h-5 w-5" />
-      </div>
-      <div className="min-w-0 w-full">
+      {hasPreviewImage ? (
+        <div className="relative h-36 w-full overflow-hidden">
+          <Image
+            src={option.previewImage!}
+            alt={`${option.label} preview`}
+            fill
+            sizes="(min-width: 640px) 280px, 100vw"
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
+          <div
+            className={cn(
+              "absolute left-4 top-4 flex h-10 w-10 shrink-0 items-center justify-center rounded-full backdrop-blur-sm",
+              isSelected ? "bg-background/20 text-background" : "bg-background/85 text-muted-foreground"
+            )}
+          >
+            <Icon className="h-5 w-5" />
+          </div>
+        </div>
+      ) : (
+        <div className="px-4 pt-4">
+          <div
+            className={cn(
+              "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
+              isSelected ? "bg-background/15 text-background" : "bg-background text-muted-foreground"
+            )}
+          >
+            <Icon className="h-5 w-5" />
+          </div>
+        </div>
+      )}
+      <div className="min-w-0 w-full px-4 pb-4">
         <p className="text-sm font-semibold leading-tight">{option.label}</p>
         {hint ? (
           <p className={cn("mt-1 text-xs", isSelected ? "text-background/80" : "text-muted-foreground")}>
