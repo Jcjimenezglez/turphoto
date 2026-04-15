@@ -42,7 +42,7 @@ import {
   getTeslaTrimReferenceDataUrls,
   sampleVehicleBodyColorHex,
 } from "@/lib/vision-utils";
-import { LOCATION_CATALOG_BY_ID, type LocationSceneFingerprint } from "@/lib/location-catalog";
+import { LOCATION_CATALOG_BY_ID, type LocationFilter, type LocationSceneFingerprint } from "@/lib/location-catalog";
 import { getSessionReferenceContextFromSceneAnchor } from "@/lib/session-360-references";
 import {
   classifyRetryDrift,
@@ -705,29 +705,75 @@ function buildLocationGuidanceInstruction(
   return "Generate the requested location as one coherent photo around the uploaded vehicle. Do not crop, paste, reuse, or borrow literal pieces of any reference image. Preserve broad place cues like horizon height, waterfront feel, skyline distance, shoreline character, reflective ground behavior, sparse vegetation, cloud distribution, and overall openness of the location, but do not over-emphasize any single background object such as one palm tree, shrub, or skyline fragment.";
 }
 
+/** Waterfront/causeway refs: horizon, water, skyline. Urban/village refs: facades, canopy, pavers—avoids pushing bay+skyline cues onto Grove-style scenes. */
+type SoftReferenceEnvironmentProfile = "waterfront" | "urban";
+
+function getSoftReferenceEnvironmentProfile(
+  catalogEntry?: { tags?: readonly LocationFilter[] } | null
+): SoftReferenceEnvironmentProfile {
+  const tags = catalogEntry?.tags ?? [];
+  if (tags.includes("ocean") || tags.includes("marina") || tags.includes("bridge")) {
+    return "waterfront";
+  }
+  return "urban";
+}
+
+function buildSoftRefFullExteriorEnvironmentLockInstruction() {
+  return "Full environment swap (full exterior): The first input image is only the vehicle and its immediate contact with the ground. Completely replace the original photograph's environment—do not blend, ghost, composite, or retain its water, bay, distant skyline towers, seawalls, barriers, original pavement pattern, parking markings, background trees, or sky from the upload. Rebuild the scene around the same car using the requested location text plus the additional location reference for place identity. The result must read as one coherent photo in the new place, not a mix of two locations.";
+}
+
 function buildSoftLocationReferenceInstruction(
-  strength: "soft" | "medium" | "high" | "high_75" | "high_85" | "very_high" | "max" = "soft"
+  strength: "soft" | "medium" | "high" | "high_75" | "high_85" | "very_high" | "max" = "soft",
+  profile: SoftReferenceEnvironmentProfile = "waterfront"
 ) {
+  const wf = {
+    max: "Match horizon height, shoreline character, water-versus-pavement balance, skyline distance, sky openness, reflective ground behavior, and vegetation density as exactly as possible",
+    very_high:
+      "Match horizon height, shoreline character, water-versus-pavement balance, skyline distance, sky openness, reflective ground behavior, and vegetation density as closely as possible",
+    high_75:
+      "Match horizon height, shoreline character, water-versus-pavement balance, skyline distance, sky openness, reflective ground behavior, and vegetation density with restraint",
+    high_85:
+      "Match horizon height, shoreline character, water-versus-pavement balance, skyline distance, sky openness, reflective ground behavior, and vegetation density closely",
+    high: "Match place cues like horizon height, shoreline character, water-versus-pavement balance, skyline distance, sky openness, reflective ground, and vegetation density very closely",
+    medium:
+      "Match broad place cues like horizon height, shoreline character, water-versus-pavement balance, skyline distance, sky openness, reflective ground behavior, and vegetation density more closely than a normal soft reference",
+    soft: "Match broad place cues like horizon, shoreline, water-versus-pavement balance, sky openness, and vegetation density",
+  };
+  const ur = {
+    max: "Match street scale, facade colors and materials, tree canopy density, sidewalk and paving character, building massing versus sky, and overall village or retail-street atmosphere as exactly as possible",
+    very_high:
+      "Match street scale, facade colors and materials, tree canopy density, sidewalk and paving character, building massing versus sky, and overall village or retail-street atmosphere as closely as possible",
+    high_75:
+      "Match street scale, facade colors and materials, tree canopy density, sidewalk and paving character, building massing versus sky, and overall village or retail-street atmosphere with restraint",
+    high_85:
+      "Match street scale, facade colors and materials, tree canopy density, sidewalk and paving character, building massing versus sky, and overall village or retail-street atmosphere closely",
+    high: "Match place cues like street scale, facade palette, tree canopy, sidewalk and paving character, building massing versus sky, and retail-village atmosphere very closely",
+    medium:
+      "Match broad place cues like street scale, facade character, tree canopy, sidewalk and paving, and open sky versus buildings more closely than a normal soft reference",
+    soft: "Match broad place cues like street scale, open sky versus buildings, sidewalk character, tree canopy, and facade palette",
+  };
+  const cue = profile === "urban" ? ur : wf;
+
   if (strength === "max") {
-    return "Use any additional location image as a maximum-strength background guide, effectively a 100% place-match target for broad environmental cues. Match horizon height, shoreline character, water-versus-pavement balance, skyline distance, sky openness, reflective ground behavior, and vegetation density as exactly as possible, but do not copy exact framing, object placement, or composition. Under no circumstances may the location reference change the car, doors, lights, wheels, reflections, pose, crop, or any vehicle detail.";
+    return `Use any additional location image as a maximum-strength background guide, effectively a 100% place-match target for broad environmental cues. ${cue.max}, but do not copy exact framing, object placement, or composition. Under no circumstances may the location reference change the car, doors, lights, wheels, reflections, pose, crop, or any vehicle detail.`;
   }
   if (strength === "very_high") {
-    return "Use any additional location image as an ultra-strong background guide, roughly equivalent to a 95% place-match target for broad environmental cues. Match horizon height, shoreline character, water-versus-pavement balance, skyline distance, sky openness, reflective ground behavior, and vegetation density as closely as possible, but do not copy exact framing, object placement, or composition. Never let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.";
+    return `Use any additional location image as an ultra-strong background guide, roughly equivalent to a 95% place-match target for broad environmental cues. ${cue.very_high}, but do not copy exact framing, object placement, or composition. Never let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.`;
   }
   if (strength === "high_75") {
-    return "Use any additional location image as a strong background guide, roughly equivalent to a 75% place-match target for broad environmental cues. Match horizon height, shoreline character, water-versus-pavement balance, skyline distance, sky openness, reflective ground behavior, and vegetation density with restraint, but do not copy exact framing, object placement, or composition. Never let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.";
+    return `Use any additional location image as a strong background guide, roughly equivalent to a 75% place-match target for broad environmental cues. ${cue.high_75}, but do not copy exact framing, object placement, or composition. Never let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.`;
   }
   if (strength === "high_85") {
-    return "Use any additional location image as a strong background guide, roughly equivalent to an 85% place-match target for broad environmental cues. Match horizon height, shoreline character, water-versus-pavement balance, skyline distance, sky openness, reflective ground behavior, and vegetation density closely, but do not copy exact framing, object placement, or composition. Never let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.";
+    return `Use any additional location image as a strong background guide, roughly equivalent to an 85% place-match target for broad environmental cues. ${cue.high_85}, but do not copy exact framing, object placement, or composition. Never let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.`;
   }
   if (strength === "high") {
-    return "Use any additional location image as a high-strength background guide. Match place cues like horizon height, shoreline character, water-versus-pavement balance, skyline distance, sky openness, reflective ground, and vegetation density very closely, but do not copy exact framing or object placement. Never let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.";
+    return `Use any additional location image as a high-strength background guide. ${cue.high}, but do not copy exact framing or object placement. Never let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.`;
   }
   if (strength === "medium") {
-    return "Use any additional location image only as a medium-strength background guide. Match broad place cues like horizon height, shoreline character, water-versus-pavement balance, skyline distance, sky openness, reflective ground behavior, and vegetation density more closely than a normal soft reference, but do not copy framing, object placement, or exact composition. Do not let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.";
+    return `Use any additional location image only as a medium-strength background guide. ${cue.medium}, but do not copy framing, object placement, or exact composition. Do not let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.`;
   }
 
-  return "Use any additional location image only as a weak background guide. Match broad place cues like horizon, shoreline, water-versus-pavement balance, sky openness, and vegetation density, but do not copy framing, object placement, or exact composition. Do not let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.";
+  return `Use any additional location image only as a weak background guide. ${cue.soft}, but do not copy framing, object placement, or exact composition. Do not let the location reference change the car, doors, lights, wheels, reflections, pose, or crop.`;
 }
 
 function buildLocationSceneFingerprintInstruction(
@@ -1484,7 +1530,15 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       trimCropCount: teslaSensitiveIdentityDetailCropReferenceUrls.length,
     }),
     useSoftBackgroundReference
-      ? buildSoftLocationReferenceInstruction(catalogEntry?.softReferenceStrength ?? "soft")
+      ? buildSoftLocationReferenceInstruction(
+          catalogEntry?.softReferenceStrength ?? "soft",
+          getSoftReferenceEnvironmentProfile(catalogEntry)
+        )
+      : "",
+    useSoftBackgroundReference &&
+    mergedAnalysis?.photoType === "exterior" &&
+    mergedAnalysis?.cropState === "full_vehicle"
+      ? buildSoftRefFullExteriorEnvironmentLockInstruction()
       : "",
     buildLocationSceneFingerprintInstruction(catalogEntry?.sceneFingerprint, mergedAnalysis),
     catalogEntry?.editorialContext

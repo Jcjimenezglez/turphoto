@@ -651,6 +651,8 @@ const SYSTEM_LOCATION_SEEDS: LocationSeed[] = [
 
 const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>> = {
   coconut_grove: {
+    prompt:
+      "Coconut Grove, Miami, Florida. A walkable village setting with shaded streets, historic and boutique retail facades, tropical tree canopy (banyans, palms, oaks), brick or paver sidewalks, and calm residential-scale traffic. Bright natural daylight, open sky between branches, no crowds, no readable signage. Professional automotive photography backdrop, realistic Grove village atmosphere, listing-ready. Replace the entire environment around the vehicle with a new Grove-appropriate street scene—do not preserve water, causeways, distant downtown skylines, or bay horizons from the source photo.",
     previewImage: "/locations/coconut-grove.png",
     softReferenceImage: "/locations/coconut-grove.png",
     softReferenceStrength: "high_75",
