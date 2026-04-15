@@ -19,6 +19,7 @@
     "eval:golden": "node scripts/run-offline-evals.mjs evals/golden-set-v1.json --json evals/reports/golden-set-v1-baseline.json",
     "supabase:prune": "node scripts/prune-supabase-assets.mjs",
     "db:setup": "node scripts/setup-db.mjs",
+    "credits:reconcile": "NODE_OPTIONS=--conditions=react-server tsx scripts/reconcile-stuck-checkouts.ts",
     "deploy": "git push origin main",
     "stripe:setup": "node scripts/setup-stripe-and-vercel.mjs"
   },
@@ -58,6 +59,7 @@
     "patch-package": "^8.0.1",
     "postgres": "^3.4.8",
     "tailwindcss": "^4",
+    "tsx": "^4.21.0",
     "typescript": "^5"
   }
 }

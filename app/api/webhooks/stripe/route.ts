@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { recordCheckoutPurchaseFromWebhook } from "@/lib/checkout-fulfillment";
+import { reconcileCheckoutPurchase, recordCheckoutPurchaseFromWebhook } from "@/lib/checkout-fulfillment";
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
 
@@ -32,7 +32,21 @@ export async function POST(req: Request) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
         if ((session.payment_status === "paid" || session.payment_status === "no_payment_required") && session.mode === "payment") {
-          await recordCheckoutPurchaseFromWebhook(session);
+          const record = await recordCheckoutPurchaseFromWebhook(session);
+          const reconcileResult = await reconcileCheckoutPurchase(session.id, record.initiatedClerkUserId);
+
+          if (reconcileResult.status !== "claimed" && reconcileResult.status !== "already_claimed") {
+            console.warn("Checkout purchase still pending after webhook reconciliation:", {
+              sessionId: session.id,
+              initiatedClerkUserId: record.initiatedClerkUserId,
+              purchaseType: record.purchaseType,
+              claimStatus: reconcileResult.claimStatus,
+              status: reconcileResult.status,
+              code: reconcileResult.code,
+              reason: reconcileResult.reason,
+              retryable: reconcileResult.retryable,
+            });
+          }
         }
         break;
       }

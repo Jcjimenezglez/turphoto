@@ -1,7 +1,7 @@
 import "server-only";
 
 import Stripe from "stripe";
-import { clerkClient } from "@clerk/nextjs/server";
+import { createClerkClient } from "@clerk/backend";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCreditsByPriceId, isPlanPriceId, normalizePlanFromPriceId } from "@/lib/billing-server";
 import { getStripe } from "@/lib/stripe";
@@ -87,6 +87,18 @@ export type CheckoutPurchaseStatus = {
   claimStatus: CheckoutClaimStatus;
   claimReviewReason: string | null;
   isClaimedByCurrentUser: boolean;
+};
+
+export type CheckoutReconcileResult = {
+  sessionId: string;
+  status: "claimed" | "already_claimed" | "needs_review" | "unclaimed" | "claim_failed";
+  claimStatus: CheckoutClaimStatus;
+  initiatedClerkUserId: string | null;
+  claimedClerkUserId: string | null;
+  claimedEmail: string | null;
+  reason: string | null;
+  retryable: boolean;
+  code: string | null;
 };
 
 export type CheckoutClaimResult =
@@ -473,8 +485,27 @@ async function ensureCheckoutPurchaseRecordBySessionId(sessionId: string) {
   return ensureCheckoutPurchaseRecord(session);
 }
 
+async function getStoredCheckoutPurchaseRecord(sessionId: string) {
+  const row = await loadCheckoutPurchaseRow(sessionId);
+  return row ? mapRowToPurchaseRecord(row) : null;
+}
+
+export async function getCheckoutPurchaseRecord(sessionId: string) {
+  return (await getStoredCheckoutPurchaseRecord(sessionId)) ?? ensureCheckoutPurchaseRecordBySessionId(sessionId);
+}
+
 async function getCurrentClerkUser(clerkUserId: string) {
-  const client = await clerkClient();
+  const secretKey = process.env.CLERK_SECRET_KEY;
+  if (!secretKey) {
+    throw wrapCheckoutAccessError("clerk_user", new Error("Missing CLERK_SECRET_KEY"), {
+      code: "clerk_secret_missing",
+      retryable: false,
+      statusCode: 500,
+      publicMessage: ACCESS_SUPPORT_MESSAGE,
+    });
+  }
+
+  const client = createClerkClient({ secretKey });
 
   try {
     return await client.users.getUser(clerkUserId);
@@ -656,7 +687,7 @@ function getClaimMismatchReason(record: CheckoutPurchaseRecord, currentEmail: st
 }
 
 export async function claimCheckoutPurchase(sessionId: string, clerkUserId: string): Promise<CheckoutClaimResult> {
-  const record = await ensureCheckoutPurchaseRecordBySessionId(sessionId);
+  const record = await getCheckoutPurchaseRecord(sessionId);
   const clerkUser = await getCurrentClerkUser(clerkUserId);
   const currentEmail = getPrimaryEmail(clerkUser);
   const currentEmails = clerkUser.emailAddresses.map((item) => normalizeEmail(item.emailAddress)).filter(Boolean);
@@ -830,7 +861,7 @@ export async function getCheckoutPurchaseStatus(
   sessionId: string,
   currentClerkUserId?: string | null
 ): Promise<CheckoutPurchaseStatus> {
-  const record = await ensureCheckoutPurchaseRecordBySessionId(sessionId);
+  const record = await getCheckoutPurchaseRecord(sessionId);
 
   logCheckoutEvent("status_loaded", {
     sessionId,
@@ -853,6 +884,152 @@ export async function getCheckoutPurchaseStatus(
   };
 }
 
+function mapClaimResultToReconcileResult(
+  record: CheckoutPurchaseRecord,
+  result: CheckoutClaimResult
+): CheckoutReconcileResult {
+  if (result.status === "claimed") {
+    return {
+      sessionId: record.sessionId,
+      status: "claimed",
+      claimStatus: "claimed",
+      initiatedClerkUserId: record.initiatedClerkUserId,
+      claimedClerkUserId: record.claimedClerkUserId,
+      claimedEmail: record.claimedEmail,
+      reason: null,
+      retryable: false,
+      code: null,
+    };
+  }
+
+  if (result.status === "already_claimed") {
+    return {
+      sessionId: record.sessionId,
+      status: "already_claimed",
+      claimStatus: record.claimStatus,
+      initiatedClerkUserId: record.initiatedClerkUserId,
+      claimedClerkUserId: record.claimedClerkUserId,
+      claimedEmail: result.claimedEmail ?? record.claimedEmail,
+      reason: result.claimedEmail ? `Purchase already claimed by ${result.claimedEmail}.` : "Purchase already claimed.",
+      retryable: false,
+      code: "already_claimed",
+    };
+  }
+
+  return {
+    sessionId: record.sessionId,
+    status: "needs_review",
+    claimStatus: record.claimStatus,
+    initiatedClerkUserId: record.initiatedClerkUserId,
+    claimedClerkUserId: record.claimedClerkUserId,
+    claimedEmail: record.claimedEmail,
+    reason: result.reason,
+    retryable: false,
+    code: "needs_review",
+  };
+}
+
+export async function reconcileCheckoutPurchase(
+  sessionId: string,
+  preferredClerkUserId?: string | null
+): Promise<CheckoutReconcileResult> {
+  const record = await getCheckoutPurchaseRecord(sessionId);
+  const clerkUserId = preferredClerkUserId ?? record.initiatedClerkUserId;
+
+  if (record.claimStatus === "claimed") {
+    return {
+      sessionId: record.sessionId,
+      status: "already_claimed",
+      claimStatus: record.claimStatus,
+      initiatedClerkUserId: record.initiatedClerkUserId,
+      claimedClerkUserId: record.claimedClerkUserId,
+      claimedEmail: record.claimedEmail,
+      reason: record.claimedEmail ? `Purchase already claimed by ${record.claimedEmail}.` : "Purchase already claimed.",
+      retryable: false,
+      code: "already_claimed",
+    };
+  }
+
+  if (!clerkUserId) {
+    return {
+      sessionId: record.sessionId,
+      status: "unclaimed",
+      claimStatus: record.claimStatus,
+      initiatedClerkUserId: record.initiatedClerkUserId,
+      claimedClerkUserId: record.claimedClerkUserId,
+      claimedEmail: record.claimedEmail,
+      reason: "No initiated Clerk user ID is attached to this purchase.",
+      retryable: false,
+      code: "missing_initiated_clerk_user_id",
+    };
+  }
+
+  try {
+    const result = await claimCheckoutPurchase(sessionId, clerkUserId);
+    const refreshedRecord = await getCheckoutPurchaseRecord(sessionId);
+    return mapClaimResultToReconcileResult(refreshedRecord, result);
+  } catch (error) {
+    if (error instanceof CheckoutAccessError) {
+      const latestRecord = await loadCheckoutPurchaseRow(sessionId).catch(() => null);
+
+      return {
+        sessionId,
+        status: "claim_failed",
+        claimStatus: latestRecord?.claim_status ?? record.claimStatus,
+        initiatedClerkUserId: latestRecord?.initiated_clerk_user_id ?? record.initiatedClerkUserId,
+        claimedClerkUserId: latestRecord?.claimed_clerk_user_id ?? record.claimedClerkUserId,
+        claimedEmail: latestRecord?.claimed_email ?? record.claimedEmail,
+        reason: error.publicMessage,
+        retryable: error.retryable,
+        code: error.code,
+      };
+    }
+
+    throw error;
+  }
+}
+
+export async function listPaidUnclaimedCheckoutPurchases(limit = 100): Promise<CheckoutPurchaseRecord[]> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("checkout_purchase_claims")
+    .select("*")
+    .eq("payment_status", "paid")
+    .neq("claim_status", "claimed")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    throw wrapCheckoutAccessError("purchase_record", error, {
+      code: "purchase_record_list_failed",
+    });
+  }
+
+  return (data ?? []).map((row) => mapRowToPurchaseRecord(row as CheckoutPurchaseClaimRow));
+}
+
+export async function reconcilePendingCheckoutPurchases(options?: {
+  limit?: number;
+  sessionIds?: string[];
+}): Promise<CheckoutReconcileResult[]> {
+  const sessionIds = options?.sessionIds?.map((value) => value.trim()).filter(Boolean) ?? [];
+
+  if (sessionIds.length > 0) {
+    const results: CheckoutReconcileResult[] = [];
+    for (const sessionId of sessionIds) {
+      results.push(await reconcileCheckoutPurchase(sessionId));
+    }
+    return results;
+  }
+
+  const pendingRecords = await listPaidUnclaimedCheckoutPurchases(options?.limit ?? 100);
+  const results: CheckoutReconcileResult[] = [];
+  for (const record of pendingRecords) {
+    results.push(await reconcileCheckoutPurchase(record.sessionId, record.initiatedClerkUserId));
+  }
+  return results;
+}
+
 export async function recordCheckoutPurchaseFromWebhook(session: Stripe.Checkout.Session) {
   const record = await ensureCheckoutPurchaseRecord(session);
   logCheckoutEvent("purchase_recorded_from_webhook", {
@@ -868,7 +1045,7 @@ export async function recordCheckoutPurchaseFromWebhook(session: Stripe.Checkout
 }
 
 export async function createCheckoutAccessLink(sessionId: string) {
-  const record = await ensureCheckoutPurchaseRecordBySessionId(sessionId);
+  const record = await getCheckoutPurchaseRecord(sessionId);
 
   return {
     email: record.checkoutEmail,
