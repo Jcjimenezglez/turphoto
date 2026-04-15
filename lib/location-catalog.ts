@@ -652,25 +652,25 @@ const SYSTEM_LOCATION_SEEDS: LocationSeed[] = [
 const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>> = {
   coconut_grove: {
     prompt:
-      "Coconut Grove in Miami, Florida. Keep the image feeling like the real location: a shaded village street with mature tropical tree canopy arching overhead, blue or muted boutique retail facades, large arched storefront windows, clean sidewalks, and a calm upscale neighborhood feel. The scene should read as leafy, walkable, and urban-village rather than coastal overlook, with no bay water, causeway barriers, open skyline panorama, crowds, or dramatic staging. Trees and storefront architecture are supporting cues only and must never dominate or force an exact copied composition. Professional automotive photography backdrop, realistic Coconut Grove streetscape, listing-ready.",
+      "Coconut Grove in Miami, Florida. Keep the image feeling like the real location: an upscale tropical residential entrance with mature banyans and tall palms, elegant Mediterranean-style homes or estate facades, low coral-stone walls, a broad clean driveway or roadway, and a calm bay view visible in the distance. The scene should feel lush, refined, and residential-coastal rather than urban village or causeway overlook, with no downtown skyline, no bridge barriers, no cobblestone lookout, and no retail storefront street scene. Palms, banyans, stone walls, and distant anchored boats are supporting cues only and must never force an exact copied composition. Professional automotive photography backdrop, realistic Coconut Grove waterfront-residential atmosphere, listing-ready.",
     editorialContext:
-      "Treat Coconut Grove as prompt-only guidance. Generate a location-similar shaded village street scene around the uploaded vehicle, but do not force an exact copied composition if it would change the car.",
+      "Treat Coconut Grove as prompt-only guidance. Generate a location-similar tropical residential waterfront entrance around the uploaded vehicle, but do not force an exact copied composition if it would change the car.",
     previewImage: "/locations/coconut-grove.png",
     softReferenceImage: "/locations/coconut-grove.png",
     softReferenceStrength: "high_75",
     sceneFingerprint: {
-      horizonBand: "mostly hidden by street trees and low-rise storefronts, with only small patches of open sky visible through the canopy",
-      skylineBand: "none; do not introduce distant downtown towers or an open waterfront skyline",
-      waterZones: "none; this is a dry inland village street scene with no bay, marina, or shoreline visible",
-      shorelineBand: "none; avoid seawalls, guardrails, causeway edges, or waterfront barriers",
-      dryVehiclePlatform: "clean dry asphalt or paved curbside street surface with subtle lane markings, curb edge, and sidewalk relationship",
-      puddleZones: "none or minimal; the street should read dry and tidy",
-      forbiddenForegroundZones: "do not create bay water, skyline reflections, causeway paving, or a wide open coastal horizon under or behind the car",
-      vegetationAnchors: "mature branching street trees form a canopy across the upper frame, with trunks and foliage lining the sidewalk beside boutique storefronts",
+      horizonBand: "low and partially open, with bay water visible in the distance beyond a landscaped entrance framed by palms and banyans",
+      skylineBand: "none; do not introduce downtown towers, city skyline clusters, or bridge structures",
+      waterZones: "distant calm bay water only in the far background, with small anchored boats possible near the horizon",
+      shorelineBand: "subtle lawn or landscaped edge before the distant bay; avoid seawalls, causeway rails, or urban waterfront barriers",
+      dryVehiclePlatform: "broad clean dry driveway or smooth roadway in the foreground where the vehicle sits fully grounded",
+      puddleZones: "none or minimal; the foreground should read as dry, clean, and upscale",
+      forbiddenForegroundZones: "do not create causeway cobblestones, parking-deck concrete, downtown bay overlook geometry, or low traffic barriers from the upload",
+      vegetationAnchors: "tall palms and large banyan canopies framing both sides of the scene, with estate landscaping and low coral-stone walls near the entrance",
       placementRules: [
-        "Keep all tires fully on dry street or paved curbside ground.",
-        "Do not introduce water, seawalls, or open-bay horizons anywhere in the scene.",
-        "Storefront facades and tree canopy stay as mid-ground and background context; the vehicle remains the hero in the foreground.",
+        "Keep all tires fully on dry driveway or roadway ground.",
+        "Do not introduce downtown skyline towers, causeway barriers, or retail storefront facades.",
+        "Palms, stone walls, estate facades, and distant bay cues stay as mid-ground and background context; the vehicle remains the hero in the foreground.",
       ],
     },
   },
