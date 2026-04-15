@@ -4,6 +4,7 @@ export default clerkMiddleware();
 
 export const config = {
   matcher: [
+    "/admin(.*)",
     "/billing(.*)",
     "/checkout(.*)",
     "/home(.*)",
