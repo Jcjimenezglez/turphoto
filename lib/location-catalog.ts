@@ -657,7 +657,7 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
       "Treat Coconut Grove as prompt-only guidance. Generate a location-similar tropical residential waterfront entrance around the uploaded vehicle, but do not force an exact copied composition if it would change the car.",
     previewImage: "/locations/coconut-grove.png",
     softReferenceImage: "/locations/coconut-grove.png",
-    softReferenceStrength: "high_75",
+    softReferenceStrength: "high_85",
     sceneFingerprint: {
       horizonBand: "low and partially open, with bay water visible in the distance beyond a landscaped entrance framed by palms and banyans",
       skylineBand: "none; do not introduce downtown towers, city skyline clusters, or bridge structures",
