@@ -267,15 +267,7 @@ function ChoiceButton({
             sizes="(min-width: 640px) 280px, 100vw"
             className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
-          <div
-            className={cn(
-              "absolute left-4 top-4 flex h-10 w-10 shrink-0 items-center justify-center rounded-full backdrop-blur-sm",
-              isSelected ? "bg-background/20 text-background" : "bg-background/85 text-muted-foreground"
-            )}
-          >
-            <Icon className="h-5 w-5" />
-          </div>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
         </div>
       ) : (
         <div className="px-4 pt-4">
