@@ -9,7 +9,11 @@ export type SupportAdminIdentity = {
   email: string | null;
 };
 
-const DEFAULT_SUPPORT_ADMIN_EMAILS = ["jcjimenezglez@gmail.com"];
+const DEFAULT_SUPPORT_ADMIN_EMAILS = [
+  "jcjimenezglez@gmail.com",
+  "jcjimeneglez@gmail.com",
+];
+const DEFAULT_SUPPORT_ADMIN_CLERK_USER_IDS = ["user_3B20dr5JZXZunCTroZki6alRwC9"];
 
 function normalizeEmail(value: string | null | undefined) {
   return value?.trim().toLowerCase() ?? null;
@@ -32,7 +36,7 @@ async function loadSupportAdminIdentity(clerkUserId: string): Promise<SupportAdm
     null;
 
   const allowedEmails = parseCsv(process.env.ADMIN_EMAILS, DEFAULT_SUPPORT_ADMIN_EMAILS).map(normalizeEmail);
-  const allowedClerkUserIds = parseCsv(process.env.ADMIN_CLERK_USER_IDS);
+  const allowedClerkUserIds = parseCsv(process.env.ADMIN_CLERK_USER_IDS, DEFAULT_SUPPORT_ADMIN_CLERK_USER_IDS);
   const normalizedPrimaryEmail = normalizeEmail(primaryEmail);
 
   if (
