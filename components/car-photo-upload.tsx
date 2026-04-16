@@ -158,7 +158,6 @@ import {
   Trash2,
   ImagePlus,
   Share,
-  Pencil,
   ChevronLeft,
   ChevronRight,
   X,
@@ -200,16 +199,7 @@ import { useAddPhotos } from "@/contexts/add-photos-context";
 import { useToolHeader } from "@/contexts/tool-header-context";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { ShareModal } from "@/components/share-modal";
-import { Input } from "@/components/ui/input";
 import {
   getResolvedLocationDisplayLabel,
   isSelectableLocationId,
@@ -1981,18 +1971,6 @@ export function CarPhotoUpload({
     setShareModalOpen(true);
   }, [displayTitle]);
 
-  const openEditTitle = useCallback(() => {
-    if (detectingCar) return;
-    const sourcePhoto = photosRef.current[carouselIndex] ?? photosRef.current[0];
-    const sourceAnalysis = sourcePhoto ? resolvePhotoAnalysis(sourcePhoto) : canonicalBatchAnalysis;
-    openManualIdentityPrompt(sourcePhoto?.url ?? null, sourceAnalysis, {
-      force: true,
-      applyToAllPhotos: true,
-      source: "edit_title",
-      reason: "Update this car for the session. These details help us generate better results.",
-    });
-  }, [canonicalBatchAnalysis, carouselIndex, detectingCar, openManualIdentityPrompt, resolvePhotoAnalysis]);
-
   // Sync tool header based on view (toolHeader excluded to avoid render loop)
   useEffect(() => {
     const setState = toolHeader?.setHeaderState;
@@ -2014,16 +1992,13 @@ export function CarPhotoUpload({
     if (view === "edition") {
       setState({
         type: "edition",
-        title: displayTitle,
         onClose: handleClose,
-        onEditTitle: openEditTitle,
       });
       return () => setState({ type: "default" });
     }
     if (view === "loading") {
       setState({
         type: "loading",
-        title: displayTitle,
         onStop: stopProcessing,
         onClose: () => {
           stopProcessing();
@@ -2035,7 +2010,6 @@ export function CarPhotoUpload({
     if (view === "results") {
       setState({
         type: "results",
-        title: displayTitle,
         onClose: () => {
           if (photosRef.current.some((photo) => photo.pending || photo.queued || photo.qaPending)) {
             void stopProcessing();
@@ -2047,13 +2021,12 @@ export function CarPhotoUpload({
           }
           handleClose();
         },
-        onEditTitle: openEditTitle,
       });
       return () => setState({ type: "default" });
     }
     setState({ type: "default" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- toolHeader causes render loop if in deps
-  }, [addPhotos, displayTitle, view, photos, openEditTitle, router]);
+  }, [addPhotos, displayTitle, view, photos, router]);
 
   const filePrefix = useMemo(() => {
     const first = (user?.firstName ?? "").trim();
@@ -3324,18 +3297,6 @@ export function CarPhotoUpload({
       return;
     }
 
-    if (!hasAcknowledgedImproveIdentityCheck) {
-      const sourcePhoto = photosRef.current[carouselIndex] ?? photosRef.current[0];
-      const sourceAnalysis = sourcePhoto ? resolvePhotoAnalysis(sourcePhoto) : canonicalBatchAnalysis ?? primaryAnalysis;
-      openManualIdentityPrompt(sourcePhoto?.url ?? null, sourceAnalysis, {
-        force: true,
-        applyToAllPhotos: true,
-        source: "improve_gate",
-        reason: "Update this car for the session. These details help us generate better results.",
-      });
-      return;
-    }
-
     processingSessionRef.current += 1;
     setError(null);
     serverManagedQueueRef.current = true;
@@ -4213,21 +4174,6 @@ export function CarPhotoUpload({
                   <div className="hidden md:flex md:w-[340px] md:shrink-0 md:flex-col md:border-l md:border-border md:bg-background md:overflow-hidden">
                     <div className="flex flex-1 flex-col min-h-0 overflow-y-auto">
                       <div className="px-4 py-4 border-b border-border">
-                        <div className="flex items-center justify-between gap-2 min-w-0">
-                          <p className="truncate text-sm font-medium text-foreground flex-1">{displayTitle ?? "Untitled"}</p>
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            className="h-9 w-9 shrink-0"
-                            aria-label="Edit title"
-                            onClick={openEditTitle}
-                            disabled={detectingCar}
-                          >
-                            <Pencil className={cn("h-4 w-4 text-muted-foreground", detectingCar && "opacity-50")} />
-                          </Button>
-                        </div>
-                      </div>
-                      <div className="px-4 py-4 border-b border-border">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex flex-col items-start gap-0 min-w-0 flex-1 text-left">
                             <span className="text-sm text-foreground">Photos {photos.length}/{MAX_PHOTOS}</span>
@@ -4317,8 +4263,6 @@ export function CarPhotoUpload({
                     : "Keep same"
                 }
                 onShare={handleShare}
-                title={displayTitle}
-                onEditTitle={openEditTitle}
                 onClose={
                   (() => {
                     const s = toolHeader?.headerState;
@@ -4330,176 +4274,6 @@ export function CarPhotoUpload({
           </div>
         ) : null}
       </div>
-      <Dialog
-        open={Boolean(manualIdentityPrompt)}
-        onOpenChange={(open) => {
-          if (open) return;
-          if (manualIdentityPrompt) {
-            setHasAcknowledgedImproveIdentityCheck(true);
-          }
-          if (manualIdentityPrompt?.photoUrl && !manualIdentityPrompt.applyToAllPhotos) {
-            dismissedIdentityPromptUrlsRef.current.add(manualIdentityPrompt.photoUrl);
-          }
-          setManualIdentityPrompt(null);
-          setManualIdentityError(null);
-        }}
-      >
-        <DialogContent className="w-[calc(100vw-2rem)] max-w-md" showCloseButton={false}>
-          <DialogHeader>
-            <DialogTitle>{manualIdentityPrompt?.applyToAllPhotos ? "Update vehicle identity" : "Confirm car identity"}</DialogTitle>
-            <DialogDescription>
-              {manualIdentityPrompt?.reason ??
-                "We couldn't recognize this car confidently. Tell us the make, model, and year so we can edit the right vehicle."}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-muted-foreground" htmlFor="manual-car-make">
-                Make
-              </label>
-              <Input
-                id="manual-car-make"
-                value={manualIdentityPrompt?.make ?? ""}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setManualIdentityPrompt((current) =>
-                    current
-                      ? {
-                          ...current,
-                          make: value,
-                        }
-                      : current
-                  );
-                }}
-                placeholder="Ferrari"
-                className="font-medium text-foreground placeholder:text-muted-foreground/50"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-muted-foreground" htmlFor="manual-car-model">
-                  Model
-                </label>
-                <Input
-                  id="manual-car-model"
-                  value={manualIdentityPrompt?.model ?? ""}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    setManualIdentityPrompt((current) =>
-                      current
-                        ? {
-                            ...current,
-                            model: value,
-                          }
-                        : current
-                    );
-                  }}
-                  placeholder="296 GTB"
-                  className="font-medium text-foreground placeholder:text-muted-foreground/50"
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-muted-foreground" htmlFor="manual-car-trim">
-                  Trim
-                </label>
-                <Input
-                  id="manual-car-trim"
-                  value={manualIdentityPrompt?.trim ?? ""}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    setManualIdentityPrompt((current) =>
-                      current
-                        ? {
-                            ...current,
-                            trim: value,
-                          }
-                        : current
-                    );
-                  }}
-                  placeholder="Trim / Variant"
-                  className="font-medium text-foreground placeholder:text-muted-foreground/50"
-                />
-              </div>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-muted-foreground" htmlFor="manual-car-year">
-                Year
-              </label>
-              <Input
-                id="manual-car-year"
-                inputMode="numeric"
-                value={manualIdentityPrompt?.year ?? ""}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setManualIdentityPrompt((current) =>
-                    current
-                      ? {
-                          ...current,
-                          year: value,
-                        }
-                      : current
-                  );
-                }}
-                placeholder="2024"
-                className="font-medium text-foreground placeholder:text-muted-foreground/50"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-muted-foreground" htmlFor="manual-car-color">
-                  Exterior color
-                </label>
-                <Input
-                  id="manual-car-color"
-                  value={manualIdentityPrompt?.color ?? ""}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    setManualIdentityPrompt((current) =>
-                      current
-                        ? {
-                            ...current,
-                            color: value,
-                          }
-                        : current
-                    );
-                  }}
-                  placeholder="Stealth Gray"
-                  className="font-medium text-foreground placeholder:text-muted-foreground/50"
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-muted-foreground" htmlFor="manual-car-interior-color">
-                  Interior color
-                </label>
-                <Input
-                  id="manual-car-interior-color"
-                  value={manualIdentityPrompt?.interiorColor ?? ""}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    setManualIdentityPrompt((current) =>
-                      current
-                        ? {
-                            ...current,
-                            interiorColor: value,
-                          }
-                        : current
-                    );
-                  }}
-                  placeholder="Black"
-                  className="font-medium text-foreground placeholder:text-muted-foreground/50"
-                />
-              </div>
-            </div>
-            {manualIdentityError ? (
-              <p className="text-sm text-destructive">{manualIdentityError}</p>
-            ) : null}
-          </div>
-          <DialogFooter>
-            <Button onClick={saveManualIdentity}>Save</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
       <ShareModal
         open={shareModalOpen}
         onOpenChange={(open) => {
