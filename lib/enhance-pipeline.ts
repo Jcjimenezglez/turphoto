@@ -891,34 +891,10 @@ function selectReferenceImageUrlsForModel(
 
 function shouldUseSimpleEnhanceFlow(options?: {
   retryMode?: boolean;
-  background?: string;
-  analysis?: PhotoAnalysis | null;
 }) {
   if (!SIMPLE_ENHANCE_FLOW_ENABLED || options?.retryMode === true) return false;
 
-  const requestedBackground = options?.background;
-  const fullVehicleBackgroundSwap =
-    requestedBackground &&
-    requestedBackground !== KEEP_SAME_BACKGROUND_ID &&
-    options?.analysis?.photoType === "exterior" &&
-    options.analysis.cropState === "full_vehicle";
-
-  // Full-vehicle location swaps need the richer prompt stack, scene fingerprints,
-  // and location editorial guidance from the main flow.
-  if (fullVehicleBackgroundSwap) return false;
-
   return true;
-}
-
-function resolveBackgroundPlateUrl(options: {
-  background?: string;
-  backgroundImageUrl?: string;
-  catalogEntry?: { previewImage?: string; softReferenceImage?: string } | null;
-}) {
-  if (options.backgroundImageUrl) return options.backgroundImageUrl;
-  if (!options.background || options.background === KEEP_SAME_BACKGROUND_ID) return null;
-  const preferred = options.catalogEntry?.previewImage ?? options.catalogEntry?.softReferenceImage;
-  return preferred ? resolveReferenceImageUrl(preferred) : null;
 }
 
 function buildSimpleQaValidationResult(options: {
@@ -1261,8 +1237,13 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const parsedCanonicalAnalysis = params.canonicalAnalysis
     ? normalizePhotoAnalysis(params.canonicalAnalysis)
     : null;
-  const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
-  const parsedSceneAnchor = normalizeSceneAnchor(params.sceneAnchor);
+  const useSimpleEnhanceFlow = shouldUseSimpleEnhanceFlow({
+    retryMode: params.retryMode ?? false,
+  });
+  const mergedAnalysis = useSimpleEnhanceFlow
+    ? parsedAnalysis
+    : mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
+  const parsedSceneAnchor = useSimpleEnhanceFlow ? null : normalizeSceneAnchor(params.sceneAnchor);
   const editBackground = params.background ?? "miami_beach";
   const editLighting = normalizeLightingPresetId(
     params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "sunset")
@@ -1271,37 +1252,21 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
   const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
-  const backgroundPlateUrl = resolveBackgroundPlateUrl({
-    background: editBackground,
-    backgroundImageUrl: params.backgroundImageUrl,
-    catalogEntry,
-  });
-  if (
-    shouldUseSimpleEnhanceFlow({
-      retryMode: params.retryMode ?? false,
-      background: editBackground,
-      analysis: mergedAnalysis,
-    })
-  ) {
+  if (useSimpleEnhanceFlow) {
     const falImageUrl = await resolveFalImageUrl(params.imageUrl);
     const prompt = buildSimpleEnhancePrompt({
       background: editBackground,
       lighting: editLighting,
       analysis: mergedAnalysis,
-      hasBackgroundPlate: Boolean(backgroundPlateUrl),
       backgroundLabel: catalogEntry?.label ?? editBackground,
       backgroundPrompt: catalogEntry?.prompt ?? null,
     });
-    const referenceImageUrls = selectReferenceImageUrlsForModel(
-      MODEL,
-      backgroundPlateUrl ? [backgroundPlateUrl] : []
-    );
+    const referenceImageUrls: string[] = [];
     logEnhanceSubmitEvent("submit_prepared_simple", {
       model: MODEL,
       promptLength: prompt.length,
       referenceImageCount: referenceImageUrls.length,
       background: editBackground,
-      hasBackgroundPlate: Boolean(backgroundPlateUrl),
       photoType: mergedAnalysis?.photoType ?? null,
       shotType: mergedAnalysis?.shotType ?? null,
       cropState: mergedAnalysis?.cropState ?? null,
@@ -1338,7 +1303,6 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         authorityParts: deriveAuthorityParts(mergedAnalysis),
         editFragilityScore: deriveEditFragilityScore(mergedAnalysis, { lowInputQuality }),
         simpleEnhanceFlow: true,
-        hasBackgroundPlate: Boolean(backgroundPlateUrl),
       },
       inputQuality,
       previewResolution: PREVIEW_RESOLUTION,

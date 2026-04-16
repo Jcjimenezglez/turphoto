@@ -2607,9 +2607,6 @@ export function CarPhotoUpload({
           imageUrl: photo.url,
           background: resolvedBackground,
           lighting: resolvedLighting,
-          analysis: resolvedAnalysis,
-          canonicalAnalysis: canonicalBatchAnalysis,
-          sceneAnchor: buildSceneAnchorPayload(photo),
           inputMeta: {
             width: photo.width,
             height: photo.height,
@@ -2633,8 +2630,6 @@ export function CarPhotoUpload({
       return data;
     },
     [
-      buildSceneAnchorPayload,
-      canonicalBatchAnalysis,
       resolveBackgroundForPhoto,
       resolveLightingForPhoto,
       resolvePhotoAnalysis,
@@ -2745,9 +2740,6 @@ export function CarPhotoUpload({
             originalUrl: photo.url,
             background: resolveBackgroundForPhoto(photo, resolvedAnalysis),
             lighting: resolveLightingForPhoto(photo, resolvedAnalysis),
-            analysis: resolvedAnalysis,
-            canonicalAnalysis: canonicalBatchAnalysis,
-            sceneAnchor: buildSceneAnchorPayload(photo),
             inputMeta: {
               width: photo.width,
               height: photo.height,
@@ -2761,9 +2753,6 @@ export function CarPhotoUpload({
         originalUrl: string;
         background: string | null;
         lighting: string | null;
-        analysis: PhotoAnalysis | null;
-        canonicalAnalysis: PhotoAnalysis | null;
-        sceneAnchor: SceneAnchor | null;
         inputMeta: { width?: number; height?: number; warnings?: string[] };
       }>;
 
@@ -2804,8 +2793,6 @@ export function CarPhotoUpload({
       await syncServerPhotoJobs("post_enqueue");
     },
     [
-      buildSceneAnchorPayload,
-      canonicalBatchAnalysis,
       ensureActivePhotoSetId,
       getEffectiveShotId,
       resolveBackgroundForPhoto,
