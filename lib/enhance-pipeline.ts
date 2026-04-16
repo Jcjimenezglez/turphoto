@@ -1734,12 +1734,7 @@ export async function validateEnhancedPhoto(params: {
     ? normalizePhotoAnalysis(params.canonicalAnalysis)
     : null;
   const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
-  if (
-    shouldUseSimpleEnhanceFlow({
-      background: params.background,
-      analysis: mergedAnalysis,
-    })
-  ) {
+  if (shouldUseSimpleEnhanceFlow()) {
     return buildSimpleQaValidationResult({
       analysis: mergedAnalysis,
       background: params.background,
