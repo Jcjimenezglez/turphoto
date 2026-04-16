@@ -1420,38 +1420,21 @@ function buildScopedBackgroundSwapInstruction(options: {
 export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
   const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
   const requestedLighting = normalizeLightingPresetId(options.lighting);
-  const lighting = LIGHTING[requestedLighting ?? "keep_same"] ?? LIGHTING.keep_same;
-  const detailType = getDetailCloseupType(options.analysis);
-  const fullExteriorSwap =
-    !keepSameBackground &&
-    !detailType &&
-    options.analysis?.photoType === "exterior" &&
-    options.analysis?.cropState === "full_vehicle";
-  const backgroundTarget = options.backgroundLabel?.trim() || options.backgroundPrompt?.trim() || "the chosen background";
-  const photoLabel = detailType
-    ? detailType === "wheel"
-      ? "wheel close-up"
-      : detailType === "light"
-      ? "lamp close-up"
-      : detailType === "badge"
-      ? "badge close-up"
-      : detailType === "screen"
-      ? "screen close-up"
-      : "close-up"
-    : options.analysis?.photoType === "interior" || options.analysis?.photoType === "dashboard"
-    ? "interior photo"
-    : "car photo";
-  const locationInstruction = keepSameBackground
-    ? "Keep the original background and only clean up the photo."
-    : fullExteriorSwap
-    ? `Make a realistic photo of this same car in ${backgroundTarget}. Use the uploaded image only as reference for the car's appearance, paint, trim, wheels, and approximate angle. Replace the original background completely. Do not keep or blend the original pavement, road, parking lines, curbs, trees, sky, or surroundings from the upload.`
-    : `Make a realistic photo of this same ${photoLabel} in ${backgroundTarget}. Use the uploaded image only as reference for the car. Replace only the background pixels already visible in the upload, and do not reveal more of the vehicle.`;
-  const framingInstruction = detailType
-    ? "Keep the exact crop, subject scale, wheel/body placement, and visible cutoffs from image 1."
-    : fullExteriorSwap
-    ? "Keep a similar framing, camera angle, and subject scale from image 1, but rebuild the ground and environment naturally for the new location."
-    : "Keep the same framing, camera angle, and subject scale from image 1.";
-  return `Edit image 1 only. Keep the car identical. ${locationInstruction} ${framingInstruction} ${lighting}`;
+  const backgroundTarget = options.backgroundLabel?.trim() || options.backgroundPrompt?.trim() || "the chosen location";
+  const lightingTarget =
+    requestedLighting === "keep_same" || !requestedLighting
+      ? "the same lighting"
+      : requestedLighting === "daytime"
+      ? "daytime lighting"
+      : requestedLighting === "dawn"
+      ? "dawn lighting"
+      : `${requestedLighting} lighting`;
+
+  if (keepSameBackground) {
+    return `Make a photo of this car with ${lightingTarget}.`;
+  }
+
+  return `Make a photo of this car in ${backgroundTarget} with ${lightingTarget}.`;
 }
 
 export function buildEnhancePrompt(options: {

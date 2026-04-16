@@ -2145,7 +2145,6 @@ export function CarPhotoUpload({
         if (compareIndex === index) setCompareIndex(null);
 
         void (async () => {
-          setDetectingCar(true);
           const photo = photosRef.current[index];
           if (!photo) return;
           let width = 0, height = 0, warnings: string[] = [];
@@ -2170,15 +2169,10 @@ export function CarPhotoUpload({
             }
           } catch { /* ignore */ }
           updatePhotoAt(index, (p) => ({ ...p, width, height, warnings }));
-          try {
-            await runPhotoAnalysisPipeline(photo.url, { width, height, warnings });
-          } finally {
-            setDetectingCar(false);
-            if (canonicalAnchorUrlsRef.current.size === 0) {
-              const analyzed = photosRef.current.filter((p) => !p.uploading);
-              if (analyzed.length > 0) {
-                canonicalAnchorUrlsRef.current = new Set(analyzed.map((p) => p.url));
-              }
+          if (canonicalAnchorUrlsRef.current.size === 0) {
+            const readyPhotos = photosRef.current.filter((p) => !p.uploading);
+            if (readyPhotos.length > 0) {
+              canonicalAnchorUrlsRef.current = new Set(readyPhotos.map((p) => p.url));
             }
           }
         })();
@@ -2931,7 +2925,6 @@ export function CarPhotoUpload({
 
         if (allUrls.length > 0) {
           void (async () => {
-            setDetectingCar(true);
             const newPhotos: UploadedPhoto[] = allUrls.map((url, i) => {
               const idx = countBeforeAdd + i;
               return {
@@ -2991,23 +2984,10 @@ export function CarPhotoUpload({
                   return u ? { ...photo, width: u.width, height: u.height, warnings: u.warnings } : photo;
                 })
             );
-            try {
-              await Promise.allSettled(
-                toAddFiltered.map((candidatePhoto) =>
-                  runPhotoAnalysisPipeline(candidatePhoto.url, {
-                    width: candidatePhoto.width,
-                    height: candidatePhoto.height,
-                    warnings: candidatePhoto.warnings,
-                  })
-                )
-              );
-            } finally {
-              setDetectingCar(false);
-              if (canonicalAnchorUrlsRef.current.size === 0) {
-                const analyzed = photosRef.current.filter((p) => !p.uploading);
-                if (analyzed.length > 0) {
-                  canonicalAnchorUrlsRef.current = new Set(analyzed.map((p) => p.url));
-                }
+            if (canonicalAnchorUrlsRef.current.size === 0) {
+              const readyPhotos = photosRef.current.filter((p) => !p.uploading);
+              if (readyPhotos.length > 0) {
+                canonicalAnchorUrlsRef.current = new Set(readyPhotos.map((p) => p.url));
               }
             }
           })();
