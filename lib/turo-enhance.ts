@@ -1567,11 +1567,11 @@ function getLightingPresetDescriptor(lightingId: string | null | undefined): Lig
       };
     case "sunset":
       return {
-        mood: "a golden-hour scene",
+        mood: "a soft late-afternoon scene, just before sunset, mostly neutral with only a hint of warmth near the horizon",
         environment:
-          "Warm orange, pink, and magenta tones in the sky, buildings catching warm side light, soft long shadows in the environment. The warmth lives in the sky, sun-facing building walls, and distant light — not as a flat filter over everything.",
+          "Pale peach and soft pink tones ONLY in the sky near the horizon, fading to a neutral light blue overhead. Buildings, pavement, palm trees, and the rest of the environment read close to their real colors — not orange, not amber, not gold. The scene should look like a natural photo taken a little before sunset, NOT an editorial golden-hour grade. No heavy orange wash, no amber glow, no golden filter on anything.",
         whiteBalance:
-          "Warm in the sky and backlit elements (~3500-4000K), but cool neutral tones remain visible in shaded areas and in the car's existing shadows. No flat orange filter on the car or pavement.",
+          "Mostly neutral (~4800-5200K). Only the sky near the horizon carries a subtle warm tint. The car, pavement, buildings, vegetation, and everything else stay close to neutral white balance — whites stay white, silvers stay silver, grey pavement stays grey. No yellow cast, no orange cast, no amber cast, no gold cast anywhere outside a small warm gradient near the horizon.",
       };
     case "blue_hour":
       return {
