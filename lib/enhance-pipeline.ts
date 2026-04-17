@@ -1,7 +1,14 @@
 import "server-only";
 
 import { fal } from "@fal-ai/client";
-import { buildEnhancePrompt, buildSimpleEnhancePrompt, normalizeLightingPresetId } from "@/lib/turo-enhance";
+import {
+  buildEnhancePrompt,
+  buildSimpleEnhancePrompt,
+  normalizeLightingPresetId,
+  resolvePromptLightingText,
+  resolvePromptLocationLabelText,
+  resolvePromptLocationSceneText,
+} from "@/lib/turo-enhance";
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
 import {
   deriveInputQualityAssessment,
@@ -892,7 +899,8 @@ function selectReferenceImageUrlsForModel(
 function shouldUseSimpleEnhanceFlow(options?: {
   retryMode?: boolean;
 }) {
-  if (!SIMPLE_ENHANCE_FLOW_ENABLED || options?.retryMode === true) return false;
+  void options;
+  if (!SIMPLE_ENHANCE_FLOW_ENABLED) return false;
 
   return true;
 }
@@ -1252,6 +1260,23 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
   const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
+  const useSoftBackgroundReference = shouldUseSoftBackgroundReference({
+    softReferenceImage: catalogEntry?.softReferenceImage,
+    analysis: mergedAnalysis,
+    fragileVehicleMode: policy.fragileVehicleMode,
+  });
+  const locationReferenceImageUrls =
+    useSoftBackgroundReference && catalogEntry?.softReferenceImage
+      ? [resolveReferenceImageUrl(catalogEntry.softReferenceImage)]
+      : [];
+  const locationLabelText = resolvePromptLocationLabelText(editBackground, {
+    backgroundLabel: catalogEntry?.label ?? null,
+  });
+  const locationSceneText = resolvePromptLocationSceneText(editBackground, {
+    backgroundPrompt: catalogEntry?.prompt ?? null,
+    backgroundLabel: catalogEntry?.label ?? null,
+  });
+  const lightingText = resolvePromptLightingText(editLighting);
   if (useSimpleEnhanceFlow) {
     const falImageUrl = await resolveFalImageUrl(params.imageUrl);
     const prompt = buildSimpleEnhancePrompt({
@@ -1260,8 +1285,12 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       analysis: mergedAnalysis,
       backgroundLabel: catalogEntry?.label ?? editBackground,
       backgroundPrompt: catalogEntry?.prompt ?? null,
+      locationLabelText,
+      locationSceneText,
+      lightingText,
+      hasBackgroundReference: locationReferenceImageUrls.length > 0,
     });
-    const referenceImageUrls: string[] = [];
+    const referenceImageUrls = locationReferenceImageUrls;
     logEnhanceSubmitEvent("submit_prepared_simple", {
       model: MODEL,
       promptLength: prompt.length,
@@ -1317,15 +1346,6 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     baseModel: MODEL,
     hardModel: HARD_MODEL,
   });
-  const useSoftBackgroundReference = shouldUseSoftBackgroundReference({
-    softReferenceImage: catalogEntry?.softReferenceImage,
-    analysis: mergedAnalysis,
-    fragileVehicleMode: policy.fragileVehicleMode,
-  });
-  const locationReferenceImageUrls =
-    useSoftBackgroundReference && catalogEntry?.softReferenceImage
-      ? [resolveReferenceImageUrl(catalogEntry.softReferenceImage)]
-      : [];
   const sessionIdentityReferenceUrls = getSessionIdentityReferenceUrls(
     params.sceneAnchor,
     mergedAnalysis,
@@ -1491,6 +1511,9 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       paintReferenceHex,
       retryMode: params.retryMode ?? false,
       retryInstructions: params.retryInstructions ?? [],
+      locationLabelText,
+      locationSceneText,
+      lightingText,
       lowInputQuality,
     }),
     routing.authorityParts.length
@@ -2023,6 +2046,9 @@ export async function generateAndRankEnhanceCandidates(params: {
     paintReferenceHex,
     retryMode: params.retryMode ?? false,
     retryInstructions: params.retryInstructions ?? [],
+    locationLabelText,
+    locationSceneText,
+    lightingText,
     lowInputQuality,
   });
 

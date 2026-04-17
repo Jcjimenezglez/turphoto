@@ -581,7 +581,6 @@ async function submitQueuedJob(job: PhotoJobRow) {
   }
 
   try {
-    const runtimePolicy = getJobRuntimePolicy(job.policy);
     const submitted = await submitEnhanceJob({
       imageUrl: job.original_url,
       background: job.background ?? undefined,
@@ -590,8 +589,6 @@ async function submitQueuedJob(job: PhotoJobRow) {
       canonicalAnalysis: job.canonical_analysis,
       sceneAnchor: job.scene_anchor,
       inputMeta: job.input_meta ?? undefined,
-      retryMode: runtimePolicy.retryMode ?? false,
-      retryInstructions: runtimePolicy.retryInstructions ?? [],
       userId: job.user_id,
     });
 

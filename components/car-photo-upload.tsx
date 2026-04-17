@@ -199,6 +199,15 @@ import { useAddPhotos } from "@/contexts/add-photos-context";
 import { useToolHeader } from "@/contexts/tool-header-context";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { ShareModal } from "@/components/share-modal";
 import {
   getResolvedLocationDisplayLabel,
@@ -1226,7 +1235,6 @@ export function CarPhotoUpload({
   const [error, setError] = useState<string | null>(null);
   const [manualIdentityPrompt, setManualIdentityPrompt] = useState<ManualIdentityPromptState | null>(null);
   const [manualIdentityError, setManualIdentityError] = useState<string | null>(null);
-  const [hasAcknowledgedImproveIdentityCheck, setHasAcknowledgedImproveIdentityCheck] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [customSessionTitle, setCustomSessionTitle] = useState<string | null>(null);
@@ -1261,7 +1269,6 @@ export function CarPhotoUpload({
   const viewRef = useRef<CreateView>(createOnly ? "edition" : "home");
   const dismissedIdentityPromptUrlsRef = useRef(new Set<string>());
   const canonicalAnchorUrlsRef = useRef<Set<string>>(new Set());
-  const photoUrlSignature = useMemo(() => photos.map((photo) => photo.url).join("|"), [photos]);
 
   useEffect(() => {
     photosRef.current = [];
@@ -1291,7 +1298,6 @@ export function CarPhotoUpload({
     setError(null);
     setManualIdentityPrompt(null);
     setManualIdentityError(null);
-    setHasAcknowledgedImproveIdentityCheck(false);
     setCompareIndex(null);
     setCarouselIndex(0);
     setSelectedPhotoIndex(null);
@@ -1303,10 +1309,6 @@ export function CarPhotoUpload({
   useEffect(() => {
     viewRef.current = view;
   }, [view]);
-
-  useEffect(() => {
-    setHasAcknowledgedImproveIdentityCheck(false);
-  }, [photoUrlSignature]);
 
   useEffect(() => {
     if (!detectingCar) {
@@ -1923,9 +1925,6 @@ export function CarPhotoUpload({
     } else if (customSessionTitle && customSessionTitle === previousAutoTitle) {
       setCustomSessionTitle(null);
     }
-    if (manualIdentityPrompt) {
-      setHasAcknowledgedImproveIdentityCheck(true);
-    }
     setManualIdentityPrompt(null);
     setManualIdentityError(null);
     setError(null);
@@ -1951,6 +1950,16 @@ export function CarPhotoUpload({
 
   const displayTitle = customSessionTitle ?? currentCarTitle;
   const showBlockingCarAnalysisOverlay = detectingCar && !currentCarTitle;
+  const openVehicleDetailsEditor = useCallback(() => {
+    const sourcePhoto = photosRef.current[carouselIndex] ?? photosRef.current[0] ?? null;
+    const sourceAnalysis = sourcePhoto ? resolvePhotoAnalysis(sourcePhoto) : null;
+    openManualIdentityPrompt(sourcePhoto?.url ?? null, sourceAnalysis, {
+      force: true,
+      applyToAllPhotos: true,
+      source: "single_photo",
+      reason: "Optional: update the detected vehicle details if the car was identified incorrectly.",
+    });
+  }, [carouselIndex, openManualIdentityPrompt, resolvePhotoAnalysis]);
 
   const handleShare = useCallback(async () => {
     const items = photosRef.current;
@@ -2142,6 +2151,12 @@ export function CarPhotoUpload({
             }
           } catch { /* ignore */ }
           updatePhotoAt(index, (p) => ({ ...p, width, height, warnings }));
+          setDetectingCar(true);
+          try {
+            await runPhotoAnalysisPipeline(photo.url, { width, height, warnings });
+          } finally {
+            setDetectingCar(false);
+          }
           if (canonicalAnchorUrlsRef.current.size === 0) {
             const readyPhotos = photosRef.current.filter((p) => !p.uploading);
             if (readyPhotos.length > 0) {
@@ -2957,6 +2972,20 @@ export function CarPhotoUpload({
                   return u ? { ...photo, width: u.width, height: u.height, warnings: u.warnings } : photo;
                 })
             );
+            setDetectingCar(true);
+            try {
+              await Promise.allSettled(
+                toAddFiltered.map((photo) =>
+                  runPhotoAnalysisPipeline(photo.url, {
+                    width: photo.width,
+                    height: photo.height,
+                    warnings: photo.warnings,
+                  })
+                )
+              );
+            } finally {
+              setDetectingCar(false);
+            }
             if (canonicalAnchorUrlsRef.current.size === 0) {
               const readyPhotos = photosRef.current.filter((p) => !p.uploading);
               if (readyPhotos.length > 0) {
@@ -3314,6 +3343,28 @@ export function CarPhotoUpload({
         setProcessingIndices([]);
         setProcessingStartTime(null);
       }
+      return;
+    }
+
+    const sourcePhoto =
+      photosRef.current[carouselIndex] ??
+      photosRef.current[toProcess[0]?.index ?? 0] ??
+      photosRef.current[0] ??
+      null;
+    const sourceAnalysis = sourcePhoto ? resolvePhotoAnalysis(sourcePhoto) : null;
+    const identityCheck = shouldRequireManualIdentityConfirmation(
+      sourceAnalysis,
+      sourcePhoto?.manualIdentity
+    );
+    if (identityCheck.shouldShow) {
+      openManualIdentityPrompt(sourcePhoto?.url ?? null, sourceAnalysis, {
+        force: true,
+        applyToAllPhotos: true,
+        source: "improve_gate",
+        reason:
+          identityCheck.reason ??
+          "We couldn't identify the vehicle confidently enough. Confirm the car details before editing.",
+      });
       return;
     }
 
@@ -3758,6 +3809,11 @@ export function CarPhotoUpload({
                       selected={lighting}
                       onSelect={handleLightingSelect}
                     />
+                  </div>
+                  <div>
+                    <Button type="button" variant="outline" size="sm" onClick={openVehicleDetailsEditor}>
+                      Vehicle details (optional)
+                    </Button>
                   </div>
                   {showLowInputQualityNotice && <LowInputQualityNotice />}
                 </div>
@@ -4221,6 +4277,11 @@ export function CarPhotoUpload({
                           <LowInputQualityNotice />
                         </div>
                       )}
+                      <div className="mb-4">
+                        <Button type="button" variant="outline" className="w-full" onClick={openVehicleDetailsEditor}>
+                          Vehicle details (optional)
+                        </Button>
+                      </div>
                       <DeferredStepMake
                         photoCount={photos.length}
                         onMakePro={processAll}
@@ -4274,6 +4335,138 @@ export function CarPhotoUpload({
           </div>
         ) : null}
       </div>
+      <Dialog
+        open={Boolean(manualIdentityPrompt)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setManualIdentityPrompt(null);
+            setManualIdentityError(null);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>Confirm vehicle details</DialogTitle>
+            <DialogDescription>
+              {manualIdentityPrompt?.reason ??
+                "Review the detected make, model, year, and colors before generating."}
+            </DialogDescription>
+          </DialogHeader>
+          {manualIdentityPrompt && (
+            <div className="grid gap-4 py-2">
+              <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid gap-2">
+                  <label className="text-sm font-medium text-foreground" htmlFor="manual-identity-make">
+                    Make
+                  </label>
+                  <Input
+                    id="manual-identity-make"
+                    value={manualIdentityPrompt.make}
+                    onChange={(event) =>
+                      setManualIdentityPrompt((current) =>
+                        current ? { ...current, make: event.target.value } : current
+                      )
+                    }
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <label className="text-sm font-medium text-foreground" htmlFor="manual-identity-year">
+                    Year
+                  </label>
+                  <Input
+                    id="manual-identity-year"
+                    inputMode="numeric"
+                    value={manualIdentityPrompt.year}
+                    onChange={(event) =>
+                      setManualIdentityPrompt((current) =>
+                        current ? { ...current, year: event.target.value } : current
+                      )
+                    }
+                  />
+                </div>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <div className="grid gap-2">
+                  <label className="text-sm font-medium text-foreground" htmlFor="manual-identity-model">
+                    Model
+                  </label>
+                  <Input
+                    id="manual-identity-model"
+                    value={manualIdentityPrompt.model}
+                    onChange={(event) =>
+                      setManualIdentityPrompt((current) =>
+                        current ? { ...current, model: event.target.value } : current
+                      )
+                    }
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <label className="text-sm font-medium text-foreground" htmlFor="manual-identity-trim">
+                    Trim
+                  </label>
+                  <Input
+                    id="manual-identity-trim"
+                    value={manualIdentityPrompt.trim}
+                    onChange={(event) =>
+                      setManualIdentityPrompt((current) =>
+                        current ? { ...current, trim: event.target.value } : current
+                      )
+                    }
+                  />
+                </div>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid gap-2">
+                  <label className="text-sm font-medium text-foreground" htmlFor="manual-identity-color">
+                    {manualIdentityPrompt.colorLabel}
+                  </label>
+                  <Input
+                    id="manual-identity-color"
+                    value={manualIdentityPrompt.color}
+                    onChange={(event) =>
+                      setManualIdentityPrompt((current) =>
+                        current ? { ...current, color: event.target.value } : current
+                      )
+                    }
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <label className="text-sm font-medium text-foreground" htmlFor="manual-identity-interior-color">
+                    Interior color
+                  </label>
+                  <Input
+                    id="manual-identity-interior-color"
+                    value={manualIdentityPrompt.interiorColor}
+                    onChange={(event) =>
+                      setManualIdentityPrompt((current) =>
+                        current ? { ...current, interiorColor: event.target.value } : current
+                      )
+                    }
+                  />
+                </div>
+              </div>
+              {manualIdentityError ? (
+                <p className="text-sm text-destructive">{manualIdentityError}</p>
+              ) : null}
+            </div>
+          )}
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setManualIdentityPrompt(null);
+                setManualIdentityError(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button type="button" onClick={saveManualIdentity}>
+              Save details
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <ShareModal
         open={shareModalOpen}
         onOpenChange={(open) => {
