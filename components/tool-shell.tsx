@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { UserMenu } from "@/components/user-menu";
 import { CreditsBadge } from "@/components/credits-badge";
-import { X, ArrowLeft, Plus, History, Home } from "lucide-react";
+import { X, ArrowLeft, Pencil, Plus, History, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToolHeader, type ToolHeaderState } from "@/contexts/tool-header-context";
 import { useAddPhotos } from "@/contexts/add-photos-context";
@@ -109,7 +109,11 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
                 <X className="h-5 w-5 text-muted-foreground" />
               )}
             </Button>
-            <div className="flex-1 px-2 text-left min-w-0" />
+            <div className="flex-1 px-2 text-left min-w-0">
+              {"title" in headerState && headerState.title ? (
+                <p className="truncate text-sm font-medium text-foreground">{headerState.title}</p>
+              ) : null}
+            </div>
           </header>
         )}
 
@@ -144,7 +148,18 @@ function MobileTopBar({ headerState, pathname }: { headerState: Exclude<ToolHead
           <ArrowLeft className="h-5 w-5 text-muted-foreground" />
         )}
       </Button>
-      <div className="flex-1 px-2 text-left min-w-0" />
+      <div className="flex-1 px-2 text-left min-w-0">
+        {"title" in headerState && headerState.title ? (
+          <p className="truncate text-sm font-medium text-foreground">{headerState.title}</p>
+        ) : null}
+      </div>
+      {(headerState.type === "edition" || headerState.type === "results") &&
+      "onEditTitle" in headerState &&
+      headerState.onEditTitle ? (
+        <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" aria-label="Edit title" onClick={headerState.onEditTitle}>
+          <Pencil className="h-4 w-4 text-muted-foreground" />
+        </Button>
+      ) : null}
     </>
   );
 }

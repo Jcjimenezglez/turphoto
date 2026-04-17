@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Loader2, Download, Square, Share, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Loader2, Download, Square, Share, Pencil, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { Button } from "@/components/ui/button";
 import { PhotoGuideTrigger } from "@/components/photo-guide-trigger";
@@ -388,6 +388,8 @@ export function ResultsSection({
   hideDownloadButton,
   onShare,
   onClose,
+  title,
+  onEditTitle,
 }: {
   photos: UploadedPhoto[];
   processingIndices: number[];
@@ -402,6 +404,8 @@ export function ResultsSection({
   hideDownloadButton?: boolean;
   onShare?: () => void;
   onClose?: () => void;
+  title?: string | null;
+  onEditTitle?: () => void;
 }) {
   const [viewMode, setViewMode] = useState<"comparison" | "original" | "enhanced">("comparison");
   const [timeProgress, setTimeProgress] = useState(0);
@@ -733,9 +737,17 @@ export function ResultsSection({
           <div className="hidden md:flex md:w-[340px] md:shrink-0 md:flex-col md:border-l md:border-border md:bg-background md:overflow-hidden">
               <div className="flex flex-1 flex-col min-h-0 overflow-y-auto">
                 <div className="px-4 py-4 border-b border-border">
+                  <div className="flex items-center justify-between gap-2 min-w-0">
+                    <p className="truncate text-sm font-medium text-foreground flex-1">{title ?? "Untitled"}</p>
+                    {onEditTitle && (
+                      <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" aria-label="Edit title" onClick={onEditTitle}>
+                        <Pencil className="h-4 w-4 text-muted-foreground" />
+                      </Button>
+                    )}
+                  </div>
                   <PhotoGuideTrigger
                     photos={photos.map((p) => ({ url: p.url, analysis: p.analysis ? normalizePhotoAnalysis(p.analysis) : undefined }))}
-                    className="block"
+                    className="mt-2 block"
                   />
                 </div>
                 {/* Desktop: progress bar in panel when generating */}

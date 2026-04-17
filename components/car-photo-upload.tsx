@@ -158,6 +158,7 @@ import {
   Trash2,
   ImagePlus,
   Share,
+  Pencil,
   ChevronLeft,
   ChevronRight,
   X,
@@ -1950,16 +1951,17 @@ export function CarPhotoUpload({
 
   const displayTitle = customSessionTitle ?? currentCarTitle;
   const showBlockingCarAnalysisOverlay = detectingCar && !currentCarTitle;
-  const openVehicleDetailsEditor = useCallback(() => {
+  const openEditTitle = useCallback(() => {
+    if (detectingCar) return;
     const sourcePhoto = photosRef.current[carouselIndex] ?? photosRef.current[0] ?? null;
     const sourceAnalysis = sourcePhoto ? resolvePhotoAnalysis(sourcePhoto) : null;
     openManualIdentityPrompt(sourcePhoto?.url ?? null, sourceAnalysis, {
       force: true,
       applyToAllPhotos: true,
-      source: "single_photo",
-      reason: "Optional: update the detected vehicle details if the car was identified incorrectly.",
+      source: "edit_title",
+      reason: "Update this car for the session. These details help us generate better results.",
     });
-  }, [carouselIndex, openManualIdentityPrompt, resolvePhotoAnalysis]);
+  }, [carouselIndex, detectingCar, openManualIdentityPrompt, resolvePhotoAnalysis]);
 
   const handleShare = useCallback(async () => {
     const items = photosRef.current;
@@ -2001,13 +2003,16 @@ export function CarPhotoUpload({
     if (view === "edition") {
       setState({
         type: "edition",
+        title: displayTitle,
         onClose: handleClose,
+        onEditTitle: openEditTitle,
       });
       return () => setState({ type: "default" });
     }
     if (view === "loading") {
       setState({
         type: "loading",
+        title: displayTitle,
         onStop: stopProcessing,
         onClose: () => {
           stopProcessing();
@@ -2019,6 +2024,7 @@ export function CarPhotoUpload({
     if (view === "results") {
       setState({
         type: "results",
+        title: displayTitle,
         onClose: () => {
           if (photosRef.current.some((photo) => photo.pending || photo.queued || photo.qaPending)) {
             void stopProcessing();
@@ -2030,12 +2036,13 @@ export function CarPhotoUpload({
           }
           handleClose();
         },
+        onEditTitle: openEditTitle,
       });
       return () => setState({ type: "default" });
     }
     setState({ type: "default" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- toolHeader causes render loop if in deps
-  }, [addPhotos, displayTitle, view, photos, router]);
+  }, [addPhotos, displayTitle, view, photos, openEditTitle, router]);
 
   const filePrefix = useMemo(() => {
     const first = (user?.firstName ?? "").trim();
@@ -3810,11 +3817,6 @@ export function CarPhotoUpload({
                       onSelect={handleLightingSelect}
                     />
                   </div>
-                  <div>
-                    <Button type="button" variant="outline" size="sm" onClick={openVehicleDetailsEditor}>
-                      Vehicle details (optional)
-                    </Button>
-                  </div>
                   {showLowInputQualityNotice && <LowInputQualityNotice />}
                 </div>
               </div>
@@ -4230,12 +4232,25 @@ export function CarPhotoUpload({
                   <div className="hidden md:flex md:w-[340px] md:shrink-0 md:flex-col md:border-l md:border-border md:bg-background md:overflow-hidden">
                     <div className="flex flex-1 flex-col min-h-0 overflow-y-auto">
                       <div className="px-4 py-4 border-b border-border">
+                        <div className="flex items-center justify-between gap-2 min-w-0">
+                          <p className="truncate text-sm font-medium text-foreground flex-1">{displayTitle ?? "Untitled"}</p>
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            className="h-9 w-9 shrink-0"
+                            aria-label="Edit title"
+                            onClick={openEditTitle}
+                            disabled={detectingCar}
+                          >
+                            <Pencil className={cn("h-4 w-4 text-muted-foreground", detectingCar && "opacity-50")} />
+                          </Button>
+                        </div>
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex flex-col items-start gap-0 min-w-0 flex-1 text-left">
                             <span className="text-sm text-foreground">Photos {photos.length}/{MAX_PHOTOS}</span>
                             <DeferredPhotoGuideTrigger
                               photos={photos.map((p) => ({ url: p.url, analysis: p.analysis }))}
-                              className="text-left"
+                              className="mt-2 text-left"
                             />
                           </div>
                           {photos.length < MAX_PHOTOS && (
@@ -4277,11 +4292,6 @@ export function CarPhotoUpload({
                           <LowInputQualityNotice />
                         </div>
                       )}
-                      <div className="mb-4">
-                        <Button type="button" variant="outline" className="w-full" onClick={openVehicleDetailsEditor}>
-                          Vehicle details (optional)
-                        </Button>
-                      </div>
                       <DeferredStepMake
                         photoCount={photos.length}
                         onMakePro={processAll}
@@ -4324,6 +4334,8 @@ export function CarPhotoUpload({
                     : "Keep same"
                 }
                 onShare={handleShare}
+                title={displayTitle}
+                onEditTitle={openEditTitle}
                 onClose={
                   (() => {
                     const s = toolHeader?.headerState;

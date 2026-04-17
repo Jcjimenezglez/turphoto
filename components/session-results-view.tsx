@@ -8,6 +8,14 @@ import { useToolHeader } from "@/contexts/tool-header-context";
 import { ShareModal } from "@/components/share-modal";
 import { Button } from "@/components/ui/button";
 import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
   getLightingDisplayLabel,
 } from "@/lib/create-options";
 import { getResolvedLocationDisplayLabel } from "@/lib/location-catalog";
@@ -112,8 +120,10 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
   const toolHeader = useToolHeader();
   const [downloading, setDownloading] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [editTitleOpen, setEditTitleOpen] = useState(false);
   const preferredTitle = useMemo(() => getPreferredSetTitle(set), [set]);
   const [displayTitle, setDisplayTitle] = useState<string>(() => preferredTitle);
+  const [editInputValue, setEditInputValue] = useState("");
   const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/share/${set.id}` : "";
 
   useEffect(() => {
@@ -221,16 +231,35 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
     }
   }, [archiveBaseName, filePrefix, photos, set.photos_json]);
 
+  const saveEditedTitle = useCallback(async () => {
+    const trimmed = editInputValue.trim();
+    if (!trimmed) return;
+    const res = await fetch(`/api/photo-sets/${set.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: trimmed }),
+    });
+    if (res.ok) {
+      setDisplayTitle(trimmed);
+      setEditTitleOpen(false);
+    }
+  }, [editInputValue, set.id]);
+
   useEffect(() => {
     const setState = toolHeader?.setHeaderState;
     if (!setState) return;
     setState({
       type: "results",
+      title: displayTitle,
       onClose: () => router.push("/history"),
+      onEditTitle: () => {
+        setEditInputValue(displayTitle);
+        setEditTitleOpen(true);
+      },
     });
     return () => setState({ type: "default" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- photos from set is stable; setHeaderState identity causes loop
-  }, [set.id]);
+  }, [set.id, displayTitle]);
 
   if (photos.filter((p) => p.enhanced).length === 0) {
     return (
@@ -261,6 +290,11 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
           locationLabel={locationLabel}
           lightingLabel={lightingLabel}
           onShare={() => setShareModalOpen(true)}
+          title={displayTitle}
+          onEditTitle={() => {
+            setEditInputValue(displayTitle);
+            setEditTitleOpen(true);
+          }}
           onClose={() => router.push("/history")}
         />
       </div>
@@ -269,6 +303,22 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
         onOpenChange={setShareModalOpen}
         shareUrl={shareUrl || null}
       />
+      <Dialog open={editTitleOpen} onOpenChange={setEditTitleOpen}>
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-md" showCloseButton>
+          <DialogHeader>
+            <DialogTitle>Edit title</DialogTitle>
+          </DialogHeader>
+          <Input
+            value={editInputValue}
+            onChange={(e) => setEditInputValue(e.target.value)}
+            placeholder="Session title"
+            className="font-mono"
+          />
+          <DialogFooter>
+            <Button onClick={saveEditedTitle}>Save</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
