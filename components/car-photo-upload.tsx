@@ -3353,28 +3353,6 @@ export function CarPhotoUpload({
       return;
     }
 
-    const sourcePhoto =
-      photosRef.current[carouselIndex] ??
-      photosRef.current[toProcess[0]?.index ?? 0] ??
-      photosRef.current[0] ??
-      null;
-    const sourceAnalysis = sourcePhoto ? resolvePhotoAnalysis(sourcePhoto) : null;
-    const identityCheck = shouldRequireManualIdentityConfirmation(
-      sourceAnalysis,
-      sourcePhoto?.manualIdentity
-    );
-    if (identityCheck.shouldShow) {
-      openManualIdentityPrompt(sourcePhoto?.url ?? null, sourceAnalysis, {
-        force: true,
-        applyToAllPhotos: true,
-        source: "improve_gate",
-        reason:
-          identityCheck.reason ??
-          "We couldn't identify the vehicle confidently enough. Confirm the car details before editing.",
-      });
-      return;
-    }
-
     setProcessingIndices(toProcess.map((t) => t.index));
     setProcessingStartTime(Date.now());
     setProcessing(true);
@@ -4245,6 +4223,8 @@ export function CarPhotoUpload({
                             <Pencil className={cn("h-4 w-4 text-muted-foreground", detectingCar && "opacity-50")} />
                           </Button>
                         </div>
+                      </div>
+                      <div className="px-4 py-4 border-b border-border">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex flex-col items-start gap-0 min-w-0 flex-1 text-left">
                             <span className="text-sm text-foreground">Photos {photos.length}/{MAX_PHOTOS}</span>
@@ -4356,7 +4336,7 @@ export function CarPhotoUpload({
           }
         }}
       >
-        <DialogContent className="sm:max-w-xl">
+        <DialogContent className="w-[570px] max-w-[calc(100vw-2rem)] max-h-[85vh] overflow-x-hidden overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Confirm vehicle details</DialogTitle>
             <DialogDescription>
