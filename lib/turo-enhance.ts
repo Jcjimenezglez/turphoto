@@ -1449,7 +1449,7 @@ function buildScopedBackgroundSwapInstruction(options: {
 }
 
 function buildAngleDescriptor(analysis?: PhotoAnalysis | null): string {
-  if (!analysis) return "camera angle and framing";
+  if (!analysis) return "eye-level exterior angle";
 
   const photoType = analysis.photoType;
   if (photoType === "interior" || photoType === "seats") {
@@ -1476,19 +1476,20 @@ function buildAngleDescriptor(analysis?: PhotoAnalysis | null): string {
   })();
 
   const cameraProfile = (analysis.cameraProfile ?? "").toLowerCase();
-  let heightLabel = "";
-  if (/low angle|from below|ground level|worm|close to (the )?ground|below eye/i.test(cameraProfile)) {
+  const vehiclePose = (analysis.vehiclePose ?? "").toLowerCase();
+  const combined = `${cameraProfile} ${vehiclePose}`;
+
+  let heightLabel = "eye-level";
+  if (/low angle|from below|ground level|worm|close to (the )?ground|below eye|knee[-\s]?level/i.test(combined)) {
     heightLabel = "low";
-  } else if (/high angle|from above|bird|top-down|elevated|above eye/i.test(cameraProfile)) {
+  } else if (/high angle|from above|bird|top-down|elevated|above eye|drone/i.test(combined)) {
     heightLabel = "high";
-  } else if (/eye[-\s]?level|chest[-\s]?level/i.test(cameraProfile)) {
+  } else if (/eye[-\s]?level|chest[-\s]?level|standing/i.test(combined)) {
     heightLabel = "eye-level";
   }
 
-  if (heightLabel && viewLabel) return `${heightLabel} ${viewLabel} angle`;
-  if (viewLabel) return `${viewLabel} angle`;
-  if (heightLabel) return `${heightLabel}-angle framing`;
-  return "camera angle and framing";
+  if (viewLabel) return `${heightLabel} ${viewLabel} angle`;
+  return `${heightLabel} exterior angle`;
 }
 
 type LightingPresetDescriptor = {
@@ -1581,16 +1582,22 @@ function buildSceneEditContractInstruction(options: {
   const taskLine = keepSameBackground
     ? "keep the original location from the uploaded photo and only adjust the environment's ambient color response"
     : hasBackgroundReference
-      ? `replace only the background with ${options.locationLabelText} (use image 2 as the location reference for the new environment)`
-      : `replace only the background with ${options.locationLabelText}`;
+      ? `replace the entire environment around the car with ${options.locationLabelText} (use image 2 as the location reference for the new environment)`
+      : `replace the entire environment around the car with ${options.locationLabelText}`;
 
   const framingLine = `Using the uploaded car photo as the absolute reference for camera angle and composition, ${taskLine}. Do not reframe, do not zoom out, do not raise or lower the camera, do not rotate or mirror the car. Match the original ${angleDesc} pixel-for-pixel — the car must occupy the same area of the frame, at the same size, at the same tilt, facing the same direction.`;
+
+  const subjectLine = keepSameBackground
+    ? ""
+    : "Subject lock: the car is the ONLY element preserved from the uploaded photo. The pavement, ground, curbs, paint stripes, parking lines, walls, sidewalks, and every other non-vehicle element from the upload must be completely replaced by the new scene. Do not reuse, keep, or blend the original ground texture, cobblestone, bricks, concrete, parking markings, or curb under or around the car — those belong to the new location now.";
 
   const lightingBlock = `Lighting: preserve the existing light direction, shadow placement, highlights, and paint reflections on the car exactly as they appear in the uploaded photo. The shadow under the vehicle and the car's existing highlights must remain identical to the original. Do not re-light the car, do not add rim light, do not add a golden-hour glow on the body, do not change where light hits the body. The surrounding environment should read as ${lighting.mood}: ${lighting.environment} Adjust only the ambient color of the sky, buildings, pavement, and scene elements to match that mood, so the environment feels coherent with the light already on the car.
 
 White balance: ${lighting.whiteBalance}`;
 
-  const parts: string[] = [framingLine, "", lightingBlock];
+  const parts: string[] = [framingLine];
+  if (subjectLine) parts.push("", subjectLine);
+  parts.push("", lightingBlock);
 
   if (!keepSameBackground) {
     parts.push("", `Background: ${options.locationSceneText}`);
