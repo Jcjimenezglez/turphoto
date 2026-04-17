@@ -1,10 +1,12 @@
 import { auth, clerkClient } from "@clerk/nextjs/server";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isCreditPackPriceId, isPlanPriceId, normalizePlanFromPriceId } from "@/lib/billing-server";
 import { getCustomCreditsAmountCents, isValidCustomCredits } from "@/lib/credit-packs";
 import { getSiteUrl } from "@/lib/site-url";
+import { REFERRAL_COOKIE_NAME, findUserByReferralCode, normalizeReferralCode } from "@/lib/referrals";
 
 function logCheckoutSessionEvent(
   event: string,
@@ -77,6 +79,86 @@ async function ensureCheckoutUser(clerkUserId: string) {
   };
 }
 
+function extractClientIp(req: Request): string | null {
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  const realIp = req.headers.get("x-real-ip");
+  return realIp?.trim() || null;
+}
+
+type ResolvedReferral = {
+  code: string;
+  referrerUserId: string;
+  referrerEmail: string | null;
+} | null;
+
+async function resolveReferralForPlanPurchase(params: {
+  cookieValue: string | null;
+  buyerUserId: string;
+  buyerEmail: string | null;
+  buyerIp: string | null;
+}): Promise<ResolvedReferral> {
+  const code = normalizeReferralCode(params.cookieValue);
+  if (!code) return null;
+
+  const referrer = await findUserByReferralCode(code);
+  if (!referrer) return null;
+  if (referrer.id === params.buyerUserId) return null;
+
+  const buyerEmail = params.buyerEmail?.trim().toLowerCase() ?? null;
+  const referrerEmail = referrer.email?.trim().toLowerCase() ?? null;
+  if (buyerEmail && referrerEmail && buyerEmail === referrerEmail) return null;
+
+  const supabase = createAdminClient();
+
+  const { count: priorFulfillments, error: priorError } = await supabase
+    .from("checkout_fulfillments")
+    .select("stripe_session_id", { count: "exact", head: true })
+    .eq("user_id", params.buyerUserId);
+  if (priorError) {
+    console.error("[referrals] prior fulfillment check failed", priorError);
+    return null;
+  }
+  if ((priorFulfillments ?? 0) > 0) return null;
+
+  const { data: buyerRow, error: buyerError } = await supabase
+    .from("users")
+    .select("referred_by_user_id, signup_ip")
+    .eq("id", params.buyerUserId)
+    .maybeSingle();
+  if (buyerError) {
+    console.error("[referrals] buyer row lookup failed", buyerError);
+    return null;
+  }
+  if (buyerRow?.referred_by_user_id && buyerRow.referred_by_user_id !== referrer.id) {
+    return null;
+  }
+
+  const update: Record<string, unknown> = {};
+  if (!buyerRow?.referred_by_user_id) update.referred_by_user_id = referrer.id;
+  if (!buyerRow?.signup_ip && params.buyerIp) update.signup_ip = params.buyerIp;
+
+  if (Object.keys(update).length > 0) {
+    const { error: updateError } = await supabase
+      .from("users")
+      .update(update)
+      .eq("id", params.buyerUserId);
+    if (updateError) {
+      console.error("[referrals] persist buyer referral failed", updateError);
+      return null;
+    }
+  }
+
+  return {
+    code,
+    referrerUserId: referrer.id,
+    referrerEmail: referrer.email ?? null,
+  };
+}
+
 export async function POST(req: Request) {
   try {
     const stripe = getStripe();
@@ -101,6 +183,25 @@ export async function POST(req: Request) {
 
       const checkoutUser = await ensureCheckoutUser(userId);
       const planKey = normalizePlanFromPriceId(normalizedPriceId);
+
+      const cookieStore = await cookies();
+      const referralCookie = cookieStore.get(REFERRAL_COOKIE_NAME)?.value ?? null;
+      const buyerIp = extractClientIp(req);
+      const referral = await resolveReferralForPlanPurchase({
+        cookieValue: referralCookie,
+        buyerUserId: checkoutUser.userId,
+        buyerEmail: checkoutUser.email,
+        buyerIp,
+      });
+
+      const referralMetadata = referral
+        ? {
+            referral_code: referral.code,
+            referral_referrer_user_id: referral.referrerUserId,
+            ...(buyerIp ? { referral_buyer_ip: buyerIp } : {}),
+          }
+        : {};
+
       const session = await stripe.checkout.sessions.create({
         mode: "payment",
         customer: checkoutUser.stripeCustomerId,
@@ -116,7 +217,15 @@ export async function POST(req: Request) {
           clerk_user_id: userId,
           supabase_user_id: checkoutUser.userId,
           ...(checkoutUser.email ? { checkout_email: checkoutUser.email } : {}),
+          ...referralMetadata,
         },
+        ...(referral
+          ? {
+              payment_intent_data: {
+                metadata: referralMetadata,
+              },
+            }
+          : {}),
       });
 
       logCheckoutSessionEvent("plan_checkout_created", {
@@ -127,6 +236,8 @@ export async function POST(req: Request) {
         priceId: normalizedPriceId,
         stripeCustomerId: checkoutUser.stripeCustomerId,
         sessionId: session.id,
+        referralCode: referral?.code ?? null,
+        referralReferrerUserId: referral?.referrerUserId ?? null,
       });
 
       return NextResponse.json({ url: session.url });

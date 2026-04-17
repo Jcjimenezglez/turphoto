@@ -20,6 +20,7 @@
     "supabase:prune": "node scripts/prune-supabase-assets.mjs",
     "db:setup": "node scripts/setup-db.mjs",
     "credits:reconcile": "NODE_OPTIONS=--conditions=react-server tsx scripts/reconcile-stuck-checkouts.ts",
+    "test:referrals": "tsx scripts/test-referrals.ts",
     "deploy": "git push origin main",
     "stripe:setup": "node scripts/setup-stripe-and-vercel.mjs"
   },

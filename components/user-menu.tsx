@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ReferralModal } from "@/components/referral-modal";
 import { cn } from "@/lib/utils";
 
 export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
@@ -17,6 +18,7 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
   const { openUserProfile, signOut } = useClerk();
   const router = useRouter();
   const [credits, setCredits] = useState<number | null>(null);
+  const [referralOpen, setReferralOpen] = useState(false);
 
   useEffect(() => {
     if (!isLoaded || !user) return;
@@ -88,6 +90,9 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
         <DropdownMenuItem onClick={() => router.push("/pricing")}>
           Pricing
         </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setReferralOpen(true)}>
+          Referrals
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           variant="destructive"
@@ -96,6 +101,7 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
           Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
+      <ReferralModal open={referralOpen} onOpenChange={setReferralOpen} />
     </DropdownMenu>
   );
 }

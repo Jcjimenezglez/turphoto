@@ -5,6 +5,7 @@ import { createClerkClient } from "@clerk/backend";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCreditsByPriceId, isPlanPriceId, normalizePlanFromPriceId } from "@/lib/billing-server";
 import { getStripe } from "@/lib/stripe";
+import { REFERRAL_CREDITS_CAP } from "@/lib/referrals";
 
 type CheckoutPurchaseType = "plan" | "credit_pack";
 type CheckoutAccessStage =
@@ -56,6 +57,7 @@ type CheckoutPurchaseClaimRow = {
 
 export type CheckoutPurchaseRecord = {
   sessionId: string;
+  paymentIntentId: string | null;
   stripeCustomerId: string | null;
   initiatedClerkUserId: string | null;
   checkoutEmail: string | null;
@@ -74,6 +76,9 @@ export type CheckoutPurchaseRecord = {
   lastClaimAttemptEmail: string | null;
   claimReviewReason: string | null;
   claimEvents: ClaimEvent[];
+  referralCode: string | null;
+  referralReferrerUserId: string | null;
+  referralBuyerIp: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -221,9 +226,16 @@ function appendClaimEvent(existing: ClaimEvent[] | null | unknown, event: ClaimE
   return [...toClaimEvents(existing), event].slice(-20);
 }
 
-function mapRowToPurchaseRecord(row: CheckoutPurchaseClaimRow): CheckoutPurchaseRecord {
+function mapRowToPurchaseRecord(
+  row: CheckoutPurchaseClaimRow,
+  overrides?: Partial<Pick<
+    CheckoutPurchaseRecord,
+    "referralCode" | "referralReferrerUserId" | "referralBuyerIp" | "paymentIntentId"
+  >>
+): CheckoutPurchaseRecord {
   return {
     sessionId: row.stripe_session_id,
+    paymentIntentId: overrides?.paymentIntentId ?? null,
     stripeCustomerId: row.stripe_customer_id,
     initiatedClerkUserId: row.initiated_clerk_user_id,
     checkoutEmail: row.checkout_email,
@@ -242,9 +254,25 @@ function mapRowToPurchaseRecord(row: CheckoutPurchaseClaimRow): CheckoutPurchase
     lastClaimAttemptEmail: row.last_claim_attempt_email,
     claimReviewReason: row.claim_review_reason,
     claimEvents: toClaimEvents(row.claim_events),
+    referralCode: overrides?.referralCode ?? null,
+    referralReferrerUserId: overrides?.referralReferrerUserId ?? null,
+    referralBuyerIp: overrides?.referralBuyerIp ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
+}
+
+function getReferralMetadata(session: Stripe.Checkout.Session) {
+  const code = session.metadata?.referral_code?.trim() || null;
+  const referrerUserId = session.metadata?.referral_referrer_user_id?.trim() || null;
+  const buyerIp = session.metadata?.referral_buyer_ip?.trim() || null;
+  return { code, referrerUserId, buyerIp };
+}
+
+function getSessionPaymentIntentId(session: Stripe.Checkout.Session): string | null {
+  if (!session.payment_intent) return null;
+  if (typeof session.payment_intent === "string") return session.payment_intent;
+  return session.payment_intent.id ?? null;
 }
 
 async function getCheckoutPriceId(session: Stripe.Checkout.Session) {
@@ -332,8 +360,11 @@ async function resolveCheckoutPurchase(session: Stripe.Checkout.Session) {
     });
   }
 
+  const referral = getReferralMetadata(session);
+
   return {
     sessionId: session.id,
+    paymentIntentId: getSessionPaymentIntentId(session),
     stripeCustomerId: typeof session.customer === "string" ? session.customer : null,
     initiatedClerkUserId: session.metadata?.clerk_user_id?.trim() || null,
     checkoutEmail,
@@ -342,6 +373,9 @@ async function resolveCheckoutPurchase(session: Stripe.Checkout.Session) {
     planKey: purchaseType === "plan" ? normalizePlanFromPriceId(priceId) : null,
     creditsGranted: customCredits ?? getCreditsByPriceId(priceId),
     paymentStatus: session.payment_status,
+    referralCode: referral.code,
+    referralReferrerUserId: referral.referrerUserId,
+    referralBuyerIp: referral.buyerIp,
   };
 }
 
@@ -403,6 +437,12 @@ export async function ensureCheckoutPurchaseRecord(session: Stripe.Checkout.Sess
   const existing = await loadCheckoutPurchaseRow(session.id);
   const supabase = createAdminClient();
   const now = new Date().toISOString();
+  const overrides = {
+    paymentIntentId: purchase.paymentIntentId,
+    referralCode: purchase.referralCode,
+    referralReferrerUserId: purchase.referralReferrerUserId,
+    referralBuyerIp: purchase.referralBuyerIp,
+  } as const;
 
   if (existing) {
     const nextEvents =
@@ -441,7 +481,7 @@ export async function ensureCheckoutPurchaseRecord(session: Stripe.Checkout.Sess
       });
     }
 
-    return mapRowToPurchaseRecord(data as CheckoutPurchaseClaimRow);
+    return mapRowToPurchaseRecord(data as CheckoutPurchaseClaimRow, overrides);
   }
 
   const { data, error } = await supabase
@@ -477,7 +517,7 @@ export async function ensureCheckoutPurchaseRecord(session: Stripe.Checkout.Sess
     });
   }
 
-  return mapRowToPurchaseRecord(data as CheckoutPurchaseClaimRow);
+  return mapRowToPurchaseRecord(data as CheckoutPurchaseClaimRow, overrides);
 }
 
 async function ensureCheckoutPurchaseRecordBySessionId(sessionId: string) {
@@ -606,6 +646,306 @@ async function loadExistingFulfillment(sessionId: string) {
   } | null;
 }
 
+type ReferralBlockReason =
+  | "shared_email"
+  | "shared_ip"
+  | "shared_card"
+  | "referrer_not_found"
+  | "self_referral";
+
+type ReferralRewardStatus =
+  | "granted"
+  | "voided"
+  | "blocked_abuse"
+  | "blocked_cap"
+  | "blocked_not_first_purchase";
+
+async function insertReferralRewardRow(params: {
+  referrerUserId: string;
+  referredUserId: string;
+  fulfillmentSessionId: string;
+  creditsGranted: number;
+  status: ReferralRewardStatus;
+  blockReason: string | null;
+}) {
+  const supabase = createAdminClient();
+  const { error } = await supabase.from("referral_rewards").insert({
+    referrer_user_id: params.referrerUserId,
+    referred_user_id: params.referredUserId,
+    fulfillment_session_id: params.fulfillmentSessionId,
+    credits_granted: params.creditsGranted,
+    status: params.status,
+    block_reason: params.blockReason,
+  });
+
+  if (error) {
+    const message = `${error.message || ""}`.toLowerCase();
+    if (message.includes("duplicate") || message.includes("unique")) {
+      return false;
+    }
+    throw new Error(error.message || "Failed to insert referral reward");
+  }
+  return true;
+}
+
+async function incrementReferrerCredits(params: {
+  referrerUserId: string;
+  credits: number;
+}) {
+  if (params.credits <= 0) return;
+  const supabase = createAdminClient();
+
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const { data: row, error } = await supabase
+      .from("users")
+      .select("credits, referral_credits_earned")
+      .eq("id", params.referrerUserId)
+      .maybeSingle();
+
+    if (error || !row) {
+      throw new Error(error?.message || "Failed to load referrer");
+    }
+
+    const beforeCredits = row.credits ?? 0;
+    const beforeEarned = row.referral_credits_earned ?? 0;
+    const afterCredits = beforeCredits + params.credits;
+    const afterEarned = beforeEarned + params.credits;
+
+    const { data: updated, error: updateError } = await supabase
+      .from("users")
+      .update({ credits: afterCredits, referral_credits_earned: afterEarned })
+      .eq("id", params.referrerUserId)
+      .eq("credits", beforeCredits)
+      .eq("referral_credits_earned", beforeEarned)
+      .select("id")
+      .maybeSingle();
+
+    if (updateError) {
+      throw new Error(updateError.message || "Failed to update referrer credits");
+    }
+
+    if (updated) {
+      await supabase.from("credit_adjustments").insert({
+        user_id: params.referrerUserId,
+        admin_clerk_user_id: "system:referral_program",
+        admin_email: null,
+        delta: params.credits,
+        before_credits: beforeCredits,
+        after_credits: afterCredits,
+        reason: "referral_reward",
+      });
+      return;
+    }
+  }
+
+  throw new Error("Referrer balance changed while applying reward");
+}
+
+async function buyerPaymentMethodFingerprint(
+  sessionId: string,
+  fallbackPaymentIntentId: string | null
+): Promise<string | null> {
+  const stripe = getStripe();
+
+  try {
+    const session = await stripe.checkout.sessions.retrieve(sessionId, {
+      expand: ["payment_intent.payment_method"],
+    });
+    const paymentIntent =
+      session.payment_intent && typeof session.payment_intent !== "string"
+        ? session.payment_intent
+        : null;
+    const method =
+      paymentIntent?.payment_method && typeof paymentIntent.payment_method !== "string"
+        ? paymentIntent.payment_method
+        : null;
+    const fp = method?.card?.fingerprint ?? null;
+    if (fp) return fp;
+  } catch (error) {
+    console.warn("[referrals] retrieve checkout session for fingerprint failed", error);
+  }
+
+  if (fallbackPaymentIntentId) {
+    try {
+      const pi = await stripe.paymentIntents.retrieve(fallbackPaymentIntentId, {
+        expand: ["payment_method"],
+      });
+      const method = typeof pi.payment_method !== "string" ? pi.payment_method : null;
+      return method?.card?.fingerprint ?? null;
+    } catch (error) {
+      console.warn("[referrals] retrieve payment intent for fingerprint failed", error);
+    }
+  }
+
+  return null;
+}
+
+async function referrerHasSharedCardFingerprint(params: {
+  referrerStripeCustomerId: string | null;
+  buyerFingerprint: string | null;
+}): Promise<boolean> {
+  if (!params.buyerFingerprint || !params.referrerStripeCustomerId) return false;
+
+  const stripe = getStripe();
+  try {
+    const methods = await stripe.customers.listPaymentMethods(
+      params.referrerStripeCustomerId,
+      { type: "card", limit: 20 }
+    );
+    return methods.data.some((pm) => pm.card?.fingerprint === params.buyerFingerprint);
+  } catch (error) {
+    console.warn("[referrals] listPaymentMethods failed", error);
+    return false;
+  }
+}
+
+async function processReferralReward(record: CheckoutPurchaseRecord, buyer: {
+  userId: string;
+  email: string | null;
+}) {
+  if (record.purchaseType !== "plan") return;
+  if (!record.referralCode || !record.referralReferrerUserId) return;
+  if (record.referralReferrerUserId === buyer.userId) {
+    await insertReferralRewardRow({
+      referrerUserId: record.referralReferrerUserId,
+      referredUserId: buyer.userId,
+      fulfillmentSessionId: record.sessionId,
+      creditsGranted: 0,
+      status: "blocked_abuse",
+      blockReason: "self_referral" satisfies ReferralBlockReason,
+    }).catch(() => false);
+    return;
+  }
+
+  const supabase = createAdminClient();
+
+  const { count: fulfillmentCount, error: countError } = await supabase
+    .from("checkout_fulfillments")
+    .select("stripe_session_id", { count: "exact", head: true })
+    .eq("user_id", buyer.userId);
+  if (countError) {
+    console.error("[referrals] buyer fulfillment count failed", countError);
+    return;
+  }
+
+  if ((fulfillmentCount ?? 0) > 1) {
+    await insertReferralRewardRow({
+      referrerUserId: record.referralReferrerUserId,
+      referredUserId: buyer.userId,
+      fulfillmentSessionId: record.sessionId,
+      creditsGranted: 0,
+      status: "blocked_not_first_purchase",
+      blockReason: null,
+    }).catch(() => false);
+    return;
+  }
+
+  const { data: referrer, error: referrerError } = await supabase
+    .from("users")
+    .select("id, email, signup_ip, stripe_customer_id, referral_credits_earned")
+    .eq("id", record.referralReferrerUserId)
+    .maybeSingle();
+
+  if (referrerError || !referrer) {
+    console.error("[referrals] referrer lookup failed", referrerError);
+    await insertReferralRewardRow({
+      referrerUserId: record.referralReferrerUserId,
+      referredUserId: buyer.userId,
+      fulfillmentSessionId: record.sessionId,
+      creditsGranted: 0,
+      status: "blocked_abuse",
+      blockReason: "referrer_not_found" satisfies ReferralBlockReason,
+    }).catch(() => false);
+    return;
+  }
+
+  const referrerEmail = referrer.email?.trim().toLowerCase() ?? null;
+  const buyerEmail = buyer.email?.trim().toLowerCase() ?? null;
+  if (referrerEmail && buyerEmail && referrerEmail === buyerEmail) {
+    await insertReferralRewardRow({
+      referrerUserId: referrer.id,
+      referredUserId: buyer.userId,
+      fulfillmentSessionId: record.sessionId,
+      creditsGranted: 0,
+      status: "blocked_abuse",
+      blockReason: "shared_email" satisfies ReferralBlockReason,
+    }).catch(() => false);
+    return;
+  }
+
+  if (record.referralBuyerIp && referrer.signup_ip && record.referralBuyerIp === referrer.signup_ip) {
+    await insertReferralRewardRow({
+      referrerUserId: referrer.id,
+      referredUserId: buyer.userId,
+      fulfillmentSessionId: record.sessionId,
+      creditsGranted: 0,
+      status: "blocked_abuse",
+      blockReason: "shared_ip" satisfies ReferralBlockReason,
+    }).catch(() => false);
+    return;
+  }
+
+  const buyerFingerprint = await buyerPaymentMethodFingerprint(
+    record.sessionId,
+    record.paymentIntentId
+  );
+  const sharedCard = await referrerHasSharedCardFingerprint({
+    referrerStripeCustomerId: referrer.stripe_customer_id ?? null,
+    buyerFingerprint,
+  });
+  if (sharedCard) {
+    await insertReferralRewardRow({
+      referrerUserId: referrer.id,
+      referredUserId: buyer.userId,
+      fulfillmentSessionId: record.sessionId,
+      creditsGranted: 0,
+      status: "blocked_abuse",
+      blockReason: "shared_card" satisfies ReferralBlockReason,
+    }).catch(() => false);
+    return;
+  }
+
+  const earned = referrer.referral_credits_earned ?? 0;
+  const remaining = Math.max(REFERRAL_CREDITS_CAP - earned, 0);
+  if (remaining <= 0) {
+    await insertReferralRewardRow({
+      referrerUserId: referrer.id,
+      referredUserId: buyer.userId,
+      fulfillmentSessionId: record.sessionId,
+      creditsGranted: 0,
+      status: "blocked_cap",
+      blockReason: null,
+    }).catch(() => false);
+    return;
+  }
+
+  const grantAmount = Math.min(record.creditsGranted, remaining);
+  const inserted = await insertReferralRewardRow({
+    referrerUserId: referrer.id,
+    referredUserId: buyer.userId,
+    fulfillmentSessionId: record.sessionId,
+    creditsGranted: grantAmount,
+    status: "granted",
+    blockReason: null,
+  });
+
+  if (!inserted) return;
+
+  await incrementReferrerCredits({
+    referrerUserId: referrer.id,
+    credits: grantAmount,
+  });
+
+  logCheckoutEvent("referral_reward_granted", {
+    sessionId: record.sessionId,
+    referrerUserId: referrer.id,
+    referredUserId: buyer.userId,
+    creditsGranted: grantAmount,
+    creditsPurchased: record.creditsGranted,
+    cappedAt500: grantAmount < record.creditsGranted,
+  });
+}
+
 async function grantPurchaseToUser(record: CheckoutPurchaseRecord, current: {
   clerkUserId: string;
   email: string | null;
@@ -667,6 +1007,18 @@ async function grantPurchaseToUser(record: CheckoutPurchaseRecord, current: {
       await supabase.from("checkout_fulfillments").delete().eq("stripe_session_id", record.sessionId);
       throw wrapCheckoutAccessError("credit_grant", error, {
         code: "credit_grant_rollback",
+      });
+    }
+
+    try {
+      await processReferralReward(record, {
+        userId: supabaseUser.id,
+        email: supabaseUser.email ?? current.email ?? record.checkoutEmail,
+      });
+    } catch (error) {
+      console.error("[referrals] processReferralReward failed", {
+        sessionId: record.sessionId,
+        error,
       });
     }
   }
