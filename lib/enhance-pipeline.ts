@@ -1889,6 +1889,15 @@ export async function generateAndRankEnhanceCandidates(params: {
   const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
   const editBackground = params.background ?? "miami_beach";
   const editLighting = normalizeLightingPresetId(params.lighting ?? "sunset");
+  const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
+  const locationLabelText = resolvePromptLocationLabelText(editBackground, {
+    backgroundLabel: catalogEntry?.label ?? null,
+  });
+  const locationSceneText = resolvePromptLocationSceneText(editBackground, {
+    backgroundPrompt: catalogEntry?.prompt ?? null,
+    backgroundLabel: catalogEntry?.label ?? null,
+  });
+  const lightingText = resolvePromptLightingText(editLighting);
   const routing = getGenerationRoutingDecision({
     analysis: enrichedAnalysis,
     lowInputQuality,
