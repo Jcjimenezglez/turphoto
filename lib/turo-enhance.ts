@@ -1458,93 +1458,21 @@ function buildSceneEditContractInstruction(options: {
   hasBackgroundReference?: boolean;
 }) {
   const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
-  const detailType = getDetailCloseupType(options.analysis);
-  const constrainedBackgroundEdit =
-    Boolean(detailType) ||
-    options.analysis?.cropState === "tight_crop" ||
-    options.analysis?.cropState === "partial_cutoff" ||
-    options.analysis?.cropState === "occluded";
   const keepSameLighting = normalizeLightingPresetId(options.lighting) === "keep_same";
   const hasBackgroundReference = options.hasBackgroundReference === true && !keepSameBackground;
 
-  const taskLine = hasBackgroundReference
-    ? `Edit image 1 only. Keep the uploaded car completely unchanged. Use image 2 only as the background/environment reference for ${options.locationLabelText}. Replace the background of image 1 with the environment from image 2 and apply ${options.lightingText}.`
-    : keepSameBackground
-    ? `Task: Keep the original location from the uploaded image and ${keepSameLighting ? "preserve" : "apply"} ${options.lightingText}. Keep the car completely unchanged.`
-    : constrainedBackgroundEdit
-      ? `Task: Replace only the already-visible background around the uploaded car photo with ${options.locationLabelText} and apply ${options.lightingText}. Keep the car completely unchanged.`
-      : `Task: Replace the background of the uploaded car photo with ${options.locationLabelText} and apply ${options.lightingText}. Keep the car completely unchanged.`;
-
-  const lines = [
-    taskLine,
-    "",
-    "CAR — preserve from the upload EXACTLY:",
-    "- Same vehicle identity, paint color, trim, wheels, tires, badges, glass, mirrors, and visible custom parts",
-    "- Same camera ANGLE and HEIGHT (low angle stays low, eye-level stays eye-level, high angle stays high)",
-    "- Same FACING DIRECTION (if the car faces left keep it facing left; if it faces right keep it facing right; never mirror or flip)",
-    "- Same crop, framing, subject size in frame, lens perspective, and horizon position",
-    "- Same pose and body orientation (front 3/4 stays front 3/4; side stays side; rear stays rear)",
-    "- Do NOT rotate the car, move the camera, widen, zoom, recenter, or recompose the shot — the composition is fixed",
-    "- Keep the car grounded naturally with realistic tire contact on the new or preserved surface",
-    "",
-  ];
+  if (hasBackgroundReference) {
+    return `Take this car photo and place it at ${options.locationLabelText} (use image 2 as the location reference) with ${options.lightingText}. Keep the car exactly as it appears in the upload — same car, same angle, same direction, same framing. Neutral white balance, no yellow or warm filter. Photorealistic, same aspect ratio.`;
+  }
 
   if (keepSameBackground) {
-    lines.push(
-      "SCENE — keep the original location:",
-      "- Keep the same location identity and overall background layout from the upload",
-      "- Do not replace the environment, move the horizon, change the curb or pavement layout, invent a new skyline, or reinterpret the scene into a different place",
-      "- You may only clean small distractions if the image still clearly reads as the same location",
-      ""
-    );
-  } else if (constrainedBackgroundEdit) {
-    lines.push(
-      `BACKGROUND — replace only visible background areas with ${options.locationLabelText}:`,
-      hasBackgroundReference
-        ? `- Rebuild only the already-visible background regions using image 2 as the location/background reference for ${options.locationLabelText}`
-        : `- Rebuild only the already-visible background regions as ${options.locationSceneText}`,
-      "- Do not reveal more of the car, more ground, or a wider scene than the upload already shows",
-      "- Do not keep, copy, or blend original pavement, curbs, trees, sky, buildings, or other background elements inside those visible background zones",
-      ""
-    );
-  } else {
-    lines.push(
-      `BACKGROUND — replace completely with ${options.locationLabelText}:`,
-      hasBackgroundReference
-        ? `- Rebuild the full environment around the car using image 2 only as the location/background reference for ${options.locationLabelText}`
-        : `- Rebuild the full environment around the car as ${options.locationSceneText}`,
-      "- Do not keep, copy, blend, or reference any part of the original background",
-      "- No original pavement, curbs, parking lines, buildings, trees, sky, skyline, or ground texture from the upload",
-      hasBackgroundReference
-        ? "- Match the real environmental character, depth, scale, and place cues from image 2 while keeping the car from image 1 unchanged"
-        : `- The new environment should look like a real photo taken at ${options.locationLabelText}, with natural depth, realistic scale, and believable surroundings`,
-      ""
-    );
+    const lightingPart = keepSameLighting
+      ? "keep the original lighting"
+      : `apply ${options.lightingText} with neutral white balance and no yellow or warm filter`;
+    return `Enhance this car photo: keep the same car and the same location from the upload, and ${lightingPart}. Keep the car exactly as it appears — same angle, same direction, same framing. Photorealistic, same aspect ratio.`;
   }
 
-  if (keepSameLighting) {
-    lines.push(
-      "LIGHTING — preserve the uploaded lighting:",
-      "- Preserve the original lighting direction, white balance, and shadow behavior from the upload",
-      "- Only improve clarity, sharpness, and color consistency",
-      "- Do not add a new time of day, new warmth, new yellow/orange cast, or new shadow direction",
-      ""
-    );
-  } else {
-    lines.push(
-      `LIGHTING — apply ${options.lightingText}:`,
-      `- Apply ${options.lightingText} with NEUTRAL white balance across the entire scene`,
-      "- No yellow, orange, amber, gold, or warm filter over the image — the photo must look real and unfiltered, not editorial",
-      "- Whites stay white, silvers stay silver, grey pavement stays grey, skies stay natural",
-      "- Update the car's reflections, highlights, and ground shadow to match the new lighting naturally",
-      "- Keep the car's base color, finish, and material identity intact",
-      ""
-    );
-  }
-
-  lines.push("Output: one photorealistic image, same aspect ratio as the upload, no text, no watermarks, no UI.");
-
-  return lines.join("\n");
+  return `Take this car photo and place it at ${options.locationSceneText} with ${options.lightingText}. Keep the car exactly as it appears in the upload — same car, same angle, same direction, same framing. Neutral white balance, no yellow or warm filter. Photorealistic, same aspect ratio.`;
 }
 
 export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
