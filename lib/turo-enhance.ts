@@ -1448,6 +1448,59 @@ function buildScopedBackgroundSwapInstruction(options: {
   return ` Constrained background replacement: treat the uploaded ${detailLabel} photo as a frozen base image. Replace only pixels that are already visible as background in the upload. Keep all visible vehicle pixels, the exact crop, subject scale, wheel/body placement, local cutoffs, floor contact, and shadow footprint locked to the source image. Use only a restrained, simplified version of the requested backdrop in those existing background zones: ${options.backgroundPrompt} Do not zoom out, do not reveal more of the car, do not reveal more ground, and do not turn this edit into a new full-vehicle composition. If the requested backdrop does not fit naturally inside the same visible background zones, weaken, blur, or simplify the backdrop instead of changing the car or framing.`;
 }
 
+function buildLightingBlock(lightingId: string | null | undefined): string {
+  const normalized = normalizeLightingPresetId(lightingId);
+  switch (normalized) {
+    case "keep_same":
+      return `LIGHTING — PRESERVE EXACTLY:
+Keep the car's existing light direction, shadow placement, highlights, reflections, and paint tone identical to the uploaded photo. The shadow under the vehicle must remain unchanged. Do not re-light the car. Do not add rim light, golden hour glow, or warm filter. Match the surrounding environment's ambient light and color temperature to the lighting already present on the car — if the upload is overcast, the scene is overcast; if the upload is sunny, the scene is sunny with matching sun direction.
+
+WHITE BALANCE: Neutral. No yellow, orange, or warm color cast on the car, pavement, or buildings unless that cast is already present in the uploaded photo.`;
+
+    case "daytime":
+      return `LIGHTING — DAYTIME:
+Bright, even midday light. Soft overhead sun, minimal harsh shadows, clear blue sky with light clouds. The car's paint should read true-to-color with crisp but not contrasty highlights. Shadow directly under the vehicle, short and soft. No golden glow, no orange tones, no long dramatic shadows.
+
+WHITE BALANCE: Neutral daylight (~5500K). No warm filter anywhere in the image.`;
+
+    case "dawn":
+      return `LIGHTING — SUNRISE:
+Early morning light, sun low on the horizon from the east. Soft warm tones on the car's right-facing surfaces, long but soft shadows stretching to the west. Gentle pink and peach tones in the sky, fading to pale blue overhead. Light is diffused and flattering, not harsh. The car's paint picks up a subtle warm highlight only on surfaces facing the sun.
+
+WHITE BALANCE: Warm but controlled (~4000-4500K). Warmth concentrated in sky and sun-facing surfaces only, not a global orange filter.`;
+
+    case "sunset":
+      return `LIGHTING — SUNSET:
+Golden hour, sun low on the horizon from the west. Warm golden light on the car's left-facing surfaces, long soft shadows stretching to the east. Orange, pink, and magenta tones in the sky. Rich warm highlights on the car's paint where it faces the sun, cool shadow areas where it doesn't. Cinematic but not overexposed.
+
+WHITE BALANCE: Warm (~3500-4000K), with strong directional color — not a flat orange cast. Cool blues should still be visible in shadows and east-facing surfaces.`;
+
+    case "blue_hour":
+      return `LIGHTING — BLUE HOUR:
+Cool twilight, just before sunrise or after sunset. Soft ambient blue and purple tones in the sky, faint warm glow near the horizon. The car's paint picks up cool tones with low-contrast, soft lighting. No harsh shadows, no direct sun highlights.
+
+WHITE BALANCE: Cool (~7000K). No warm filter; warmth is only a faint accent near the horizon.`;
+
+    case "night":
+      return `LIGHTING — NIGHT:
+Dark environment lit by realistic urban light — street lamps, building glow, signage. The car is illuminated by ambient city light with subtle reflections on the paint, darker shadows, dramatic but natural. No daylight, no sun.
+
+WHITE BALANCE: Neutral to slightly cool overall. Streetlight warmth is a local accent, never a global yellow filter over the whole image.`;
+
+    case "studio":
+      return `LIGHTING — STUDIO:
+Clean, even studio lighting. Soft diffused light from above and sides, minimal shadows, seamless neutral gradient background. The car's paint reads true-to-color with smooth highlights and no harsh contrast.
+
+WHITE BALANCE: Neutral (~5500K). No color cast.`;
+
+    default:
+      return `LIGHTING — ${normalized.toUpperCase().replaceAll("_", " ")}:
+Natural, realistic lighting that suits the scene. Keep the car's light direction and shadow placement consistent with the uploaded photo.
+
+WHITE BALANCE: Neutral. No yellow or warm color cast unless the preset explicitly calls for warm light.`;
+  }
+}
+
 function buildSceneEditContractInstruction(options: {
   background: string;
   lighting?: string | null;
@@ -1458,21 +1511,29 @@ function buildSceneEditContractInstruction(options: {
   hasBackgroundReference?: boolean;
 }) {
   const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
-  const keepSameLighting = normalizeLightingPresetId(options.lighting) === "keep_same";
   const hasBackgroundReference = options.hasBackgroundReference === true && !keepSameBackground;
 
-  if (hasBackgroundReference) {
-    return `Take this car photo and place it at ${options.locationLabelText} (use image 2 as the location reference) with ${options.lightingText}. Keep the car exactly as it appears in the upload — same car, same angle, same direction, same framing. Neutral white balance, no yellow or warm filter. Photorealistic, same aspect ratio.`;
+  const taskLine = keepSameBackground
+    ? "keep the original location from the uploaded photo and only adjust the lighting and overall color response"
+    : hasBackgroundReference
+      ? `replace only the background with ${options.locationLabelText} (use image 2 as the location reference for the new environment)`
+      : `replace only the background with ${options.locationLabelText}`;
+
+  const lightingBlock = buildLightingBlock(options.lighting);
+
+  const parts: string[] = [
+    `Using the uploaded car photo as the absolute reference for camera angle and composition, ${taskLine}. Do not reframe, do not zoom out, do not change the camera height or tilt, do not flip or rotate the car. Match the original angle pixel-for-pixel — the car must occupy the same area of the frame, at the same size, at the same tilt, facing the same direction.`,
+    "",
+    lightingBlock,
+  ];
+
+  if (!keepSameBackground) {
+    parts.push("", `REPLACE: Background is ${options.locationSceneText}`);
   }
 
-  if (keepSameBackground) {
-    const lightingPart = keepSameLighting
-      ? "keep the original lighting"
-      : `apply ${options.lightingText} with neutral white balance and no yellow or warm filter`;
-    return `Enhance this car photo: keep the same car and the same location from the upload, and ${lightingPart}. Keep the car exactly as it appears — same angle, same direction, same framing. Photorealistic, same aspect ratio.`;
-  }
+  parts.push("", "Output: one photorealistic image, same aspect ratio as the upload. No text, no watermarks, no UI.");
 
-  return `Take this car photo and place it at ${options.locationSceneText} with ${options.lightingText}. Keep the car exactly as it appears in the upload — same car, same angle, same direction, same framing. Neutral white balance, no yellow or warm filter. Photorealistic, same aspect ratio.`;
+  return parts.join("\n");
 }
 
 export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
