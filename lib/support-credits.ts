@@ -3,6 +3,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { reconcileCheckoutPurchase, type CheckoutReconcileResult } from "@/lib/checkout-fulfillment";
 import type { SupportAdminIdentity } from "@/lib/admin-access";
+import { REFERRAL_CREDITS_CAP, buildReferralLink } from "@/lib/referrals-shared";
 
 type UserRow = {
   id: string;
@@ -12,6 +13,9 @@ type UserRow = {
   plan: string | null;
   stripe_customer_id: string | null;
   created_at: string;
+  referral_code: string | null;
+  referred_by_user_id: string | null;
+  referral_credits_earned: number | null;
 };
 
 type FulfillmentRow = {
@@ -112,6 +116,46 @@ export type SupportCreditsAudit = {
     adminEmail: string | null;
     createdAt: string;
   }>;
+  referrals: {
+    code: string | null;
+    link: string | null;
+    cap: number;
+    creditsEarned: number;
+    creditsRemainingCap: number;
+    invitedCount: number;
+    convertedCount: number;
+    blockedCount: number;
+    referredBy: {
+      id: string;
+      clerkUserId: string;
+      email: string | null;
+      referralCode: string | null;
+    } | null;
+    invited: Array<{
+      id: string;
+      clerkUserId: string;
+      email: string | null;
+      createdAt: string;
+      planPurchaseCount: number;
+      creditPackPurchaseCount: number;
+    }>;
+    rewards: Array<{
+      id: string;
+      referredUserId: string;
+      referredEmail: string | null;
+      referredClerkUserId: string | null;
+      fulfillmentSessionId: string;
+      creditsGranted: number;
+      status:
+        | "granted"
+        | "voided"
+        | "blocked_abuse"
+        | "blocked_cap"
+        | "blocked_not_first_purchase";
+      blockReason: string | null;
+      createdAt: string;
+    }>;
+  };
 };
 
 function normalizeQuery(query: string) {
@@ -124,10 +168,13 @@ async function findUserByQuery(query: string): Promise<UserRow | null> {
 
   const supabase = createAdminClient();
 
+  const userSelect =
+    "id, clerk_user_id, email, credits, plan, stripe_customer_id, created_at, referral_code, referred_by_user_id, referral_credits_earned";
+
   if (normalizedQuery.startsWith("user_")) {
     const { data, error } = await supabase
       .from("users")
-      .select("id, clerk_user_id, email, credits, plan, stripe_customer_id, created_at")
+      .select(userSelect)
       .eq("clerk_user_id", normalizedQuery)
       .maybeSingle();
 
@@ -137,13 +184,183 @@ async function findUserByQuery(query: string): Promise<UserRow | null> {
 
   const { data, error } = await supabase
     .from("users")
-    .select("id, clerk_user_id, email, credits, plan, stripe_customer_id, created_at")
+    .select(userSelect)
     .ilike("email", normalizedQuery)
     .limit(1)
     .maybeSingle();
 
   if (error) throw new Error(error.message || "Failed to load user");
   return (data as UserRow | null) ?? null;
+}
+
+type ReferralRewardRow = {
+  id: string;
+  referred_user_id: string;
+  fulfillment_session_id: string;
+  credits_granted: number;
+  status:
+    | "granted"
+    | "voided"
+    | "blocked_abuse"
+    | "blocked_cap"
+    | "blocked_not_first_purchase";
+  block_reason: string | null;
+  created_at: string;
+};
+
+type InvitedUserRow = {
+  id: string;
+  clerk_user_id: string;
+  email: string | null;
+  created_at: string;
+};
+
+type ReferrerInfoRow = {
+  id: string;
+  clerk_user_id: string;
+  email: string | null;
+  referral_code: string | null;
+};
+
+type InvitedFulfillmentCountRow = {
+  user_id: string;
+  purchase_type: "plan" | "credit_pack";
+};
+
+async function buildReferralsSection(user: UserRow): Promise<SupportCreditsAudit["referrals"]> {
+  const supabase = createAdminClient();
+
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    "https://shoturo.com";
+
+  const [
+    { data: invitedData, error: invitedError },
+    { data: rewardsData, error: rewardsError },
+    referrerLookup,
+  ] = await Promise.all([
+    supabase
+      .from("users")
+      .select("id, clerk_user_id, email, created_at")
+      .eq("referred_by_user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(100),
+    supabase
+      .from("referral_rewards")
+      .select("id, referred_user_id, fulfillment_session_id, credits_granted, status, block_reason, created_at")
+      .eq("referrer_user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(100),
+    user.referred_by_user_id
+      ? supabase
+          .from("users")
+          .select("id, clerk_user_id, email, referral_code")
+          .eq("id", user.referred_by_user_id)
+          .maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
+  ]);
+
+  if (invitedError) throw new Error(invitedError.message || "Failed to load invited users");
+  if (rewardsError) throw new Error(rewardsError.message || "Failed to load referral rewards");
+  const referrerError = (referrerLookup as { error: { message: string } | null }).error;
+  if (referrerError) throw new Error(referrerError.message || "Failed to load referrer");
+
+  const invitedUsers = (invitedData ?? []) as InvitedUserRow[];
+  const rewards = (rewardsData ?? []) as ReferralRewardRow[];
+  const referrer = (referrerLookup as { data: ReferrerInfoRow | null }).data ?? null;
+
+  const invitedIds = invitedUsers.map((row) => row.id);
+  const rewardReferredIds = Array.from(new Set(rewards.map((row) => row.referred_user_id)));
+  const allRelatedIds = Array.from(new Set([...invitedIds, ...rewardReferredIds]));
+
+  const [invitedFulfillmentsQuery, referredUsersLookup] = await Promise.all([
+    invitedIds.length
+      ? supabase
+          .from("checkout_fulfillments")
+          .select("user_id, purchase_type")
+          .in("user_id", invitedIds)
+      : Promise.resolve({ data: [] as InvitedFulfillmentCountRow[], error: null }),
+    rewardReferredIds.length
+      ? supabase
+          .from("users")
+          .select("id, clerk_user_id, email")
+          .in("id", rewardReferredIds)
+      : Promise.resolve({ data: [] as Array<{ id: string; clerk_user_id: string; email: string | null }>, error: null }),
+  ]);
+
+  if (invitedFulfillmentsQuery.error) {
+    throw new Error(invitedFulfillmentsQuery.error.message || "Failed to load invited fulfillments");
+  }
+  if (referredUsersLookup.error) {
+    throw new Error(referredUsersLookup.error.message || "Failed to load referred users");
+  }
+
+  const invitedFulfillments = (invitedFulfillmentsQuery.data ?? []) as InvitedFulfillmentCountRow[];
+  const referredUserById = new Map(
+    ((referredUsersLookup.data ?? []) as Array<{ id: string; clerk_user_id: string; email: string | null }>).map((row) => [
+      row.id,
+      row,
+    ])
+  );
+  // Include invited users in the lookup too, since some referred_user_ids (e.g. blocked-not-first) may also appear.
+  for (const row of invitedUsers) {
+    referredUserById.set(row.id, { id: row.id, clerk_user_id: row.clerk_user_id, email: row.email });
+  }
+  void allRelatedIds;
+
+  const planCountByUser = new Map<string, number>();
+  const creditPackCountByUser = new Map<string, number>();
+  for (const row of invitedFulfillments) {
+    const target = row.purchase_type === "plan" ? planCountByUser : creditPackCountByUser;
+    target.set(row.user_id, (target.get(row.user_id) ?? 0) + 1);
+  }
+
+  const creditsEarned = user.referral_credits_earned ?? 0;
+  const creditsRemainingCap = Math.max(REFERRAL_CREDITS_CAP - creditsEarned, 0);
+  const convertedCount = rewards.filter((row) => row.status === "granted").length;
+  const blockedCount = rewards.filter((row) => row.status.startsWith("blocked")).length;
+
+  return {
+    code: user.referral_code,
+    link: user.referral_code ? buildReferralLink(siteUrl, user.referral_code) : null,
+    cap: REFERRAL_CREDITS_CAP,
+    creditsEarned,
+    creditsRemainingCap,
+    invitedCount: invitedUsers.length,
+    convertedCount,
+    blockedCount,
+    referredBy: referrer
+      ? {
+          id: referrer.id,
+          clerkUserId: referrer.clerk_user_id,
+          email: referrer.email,
+          referralCode: referrer.referral_code,
+        }
+      : null,
+    invited: invitedUsers.map((row) => ({
+      id: row.id,
+      clerkUserId: row.clerk_user_id,
+      email: row.email,
+      createdAt: row.created_at,
+      planPurchaseCount: planCountByUser.get(row.id) ?? 0,
+      creditPackPurchaseCount: creditPackCountByUser.get(row.id) ?? 0,
+    })),
+    rewards: rewards.map((row) => {
+      const referredUser = referredUserById.get(row.referred_user_id) ?? null;
+      return {
+        id: row.id,
+        referredUserId: row.referred_user_id,
+        referredEmail: referredUser?.email ?? null,
+        referredClerkUserId: referredUser?.clerk_user_id ?? null,
+        fulfillmentSessionId: row.fulfillment_session_id,
+        creditsGranted: row.credits_granted,
+        status: row.status,
+        blockReason: row.block_reason,
+        createdAt: row.created_at,
+      };
+    }),
+  };
 }
 
 export async function getSupportCreditsAudit(query: string): Promise<SupportCreditsAudit | null> {
@@ -158,6 +375,7 @@ export async function getSupportCreditsAudit(query: string): Promise<SupportCred
     { data: purchaseClaimsData, error: purchaseClaimsError },
     { data: adjustmentsData, error: adjustmentsError },
     { count: usedCreditsCount, error: usedCreditsError },
+    referrals,
   ] = await Promise.all([
     supabase
       .from("checkout_fulfillments")
@@ -184,6 +402,7 @@ export async function getSupportCreditsAudit(query: string): Promise<SupportCred
       .from("enhance_charges")
       .select("id", { count: "exact", head: true })
       .eq("user_id", user.id),
+    buildReferralsSection(user),
   ]);
 
   if (fulfillmentsError) throw new Error(fulfillmentsError.message || "Failed to load fulfillments");
@@ -259,6 +478,7 @@ export async function getSupportCreditsAudit(query: string): Promise<SupportCred
       adminEmail: row.admin_email,
       createdAt: row.created_at,
     })),
+    referrals,
   };
 }
 

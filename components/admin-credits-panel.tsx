@@ -155,6 +155,124 @@ export function AdminCreditsPanel({ query, audit }: AdminCreditsPanelProps) {
               <Metric label="Pending credits" value={`${audit.summary.pendingCredits}`} />
               <Metric label="Manual adjustments" value={`${audit.summary.adjustedCredits}`} />
               <Metric label="Balance with pending" value={`${audit.summary.reconstructedBalanceWithPending}`} />
+              <Metric
+                label="Referrals"
+                value={
+                  audit.referrals.code
+                    ? `${audit.referrals.invitedCount} invited • ${audit.referrals.convertedCount} converted`
+                    : "No referral code yet"
+                }
+              />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Referral program</CardTitle>
+              <CardDescription>
+                Who this user has invited, how many have converted, and blocked attempts.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <Metric label="Referral code" value={audit.referrals.code ?? "Not generated yet"} />
+                <Metric
+                  label="Referral link"
+                  value={audit.referrals.link ?? "Buy a plan to generate"}
+                />
+                <Metric
+                  label="Referred by"
+                  value={
+                    audit.referrals.referredBy
+                      ? audit.referrals.referredBy.email ??
+                        audit.referrals.referredBy.clerkUserId
+                      : "Not referred"
+                  }
+                />
+                <Metric label="Invited" value={`${audit.referrals.invitedCount}`} />
+                <Metric label="Converted" value={`${audit.referrals.convertedCount}`} />
+                <Metric label="Blocked attempts" value={`${audit.referrals.blockedCount}`} />
+                <Metric
+                  label="Credits earned"
+                  value={`${audit.referrals.creditsEarned} / ${audit.referrals.cap}`}
+                />
+                <Metric
+                  label="Cap remaining"
+                  value={`${audit.referrals.creditsRemainingCap}`}
+                />
+              </div>
+
+              <div className="space-y-3">
+                <h3 className="text-sm font-semibold text-foreground">Invited users</h3>
+                {audit.referrals.invited.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
+                    No one has signed up with this user&apos;s referral link yet.
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {audit.referrals.invited.map((invited) => {
+                      const label =
+                        invited.planPurchaseCount > 0
+                          ? "converted"
+                          : invited.creditPackPurchaseCount > 0
+                            ? "credit pack only"
+                            : "signed up";
+                      return (
+                        <div
+                          key={invited.id}
+                          className="rounded-xl border border-border px-4 py-3 text-sm"
+                        >
+                          <p className="font-medium text-foreground">
+                            {invited.email ?? invited.clerkUserId}
+                          </p>
+                          <p className="text-muted-foreground">
+                            {label} • {invited.planPurchaseCount} plan • {invited.creditPackPurchaseCount} credit packs
+                          </p>
+                          <p className="text-muted-foreground">
+                            {new Date(invited.createdAt).toLocaleString()}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-3">
+                <h3 className="text-sm font-semibold text-foreground">Reward log</h3>
+                {audit.referrals.rewards.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
+                    No referral rewards yet.
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {audit.referrals.rewards.map((reward) => (
+                      <div
+                        key={reward.id}
+                        className="rounded-xl border border-border px-4 py-3 text-sm"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="font-medium text-foreground">
+                            {reward.referredEmail ??
+                              reward.referredClerkUserId ??
+                              reward.referredUserId}
+                          </p>
+                          <StatusBadge status={reward.status} />
+                        </div>
+                        <p className="text-muted-foreground">
+                          {reward.creditsGranted} credits
+                          {reward.blockReason ? ` • ${reward.blockReason}` : ""}
+                          {" • "}
+                          {reward.fulfillmentSessionId}
+                        </p>
+                        <p className="text-muted-foreground">
+                          {new Date(reward.createdAt).toLocaleString()}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </CardContent>
           </Card>
 
@@ -321,5 +439,38 @@ function Metric({ label, value }: { label: string; value: string }) {
       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
       <p className="mt-2 text-sm font-medium text-foreground break-all">{value}</p>
     </div>
+  );
+}
+
+function StatusBadge({
+  status,
+}: {
+  status:
+    | "granted"
+    | "voided"
+    | "blocked_abuse"
+    | "blocked_cap"
+    | "blocked_not_first_purchase";
+}) {
+  const styles: Record<typeof status, string> = {
+    granted: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    voided: "border-border bg-muted text-muted-foreground",
+    blocked_abuse: "border-destructive/30 bg-destructive/5 text-destructive",
+    blocked_cap: "border-amber-200 bg-amber-50 text-amber-800",
+    blocked_not_first_purchase: "border-amber-200 bg-amber-50 text-amber-800",
+  };
+  const labels: Record<typeof status, string> = {
+    granted: "granted",
+    voided: "voided",
+    blocked_abuse: "blocked (abuse)",
+    blocked_cap: "blocked (cap)",
+    blocked_not_first_purchase: "blocked (not first purchase)",
+  };
+  return (
+    <span
+      className={`rounded-full border px-2 py-0.5 text-xs font-medium ${styles[status]}`}
+    >
+      {labels[status]}
+    </span>
   );
 }
