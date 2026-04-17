@@ -114,6 +114,12 @@ export function Footer() {
             >
               Terms
             </Link>
+            <Link
+              href="/referral-program"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Referral program
+            </Link>
           </nav>
           <nav className="flex flex-col gap-2" aria-label="Tools">
             <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">

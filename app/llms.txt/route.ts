@@ -29,6 +29,7 @@ export async function GET() {
 - [Blog](${base}/blog): Editorial guides for comparisons, pricing, and vehicle-listing workflows.
 - [Privacy policy](${base}/privacy)
 - [Terms of service](${base}/terms)
+- [Referral program](${base}/referral-program): How customer referrals work, eligibility, rewards, and the lifetime cap.
 
 ## Services
 
