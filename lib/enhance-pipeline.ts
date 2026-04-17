@@ -1254,7 +1254,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const parsedSceneAnchor = useSimpleEnhanceFlow ? null : normalizeSceneAnchor(params.sceneAnchor);
   const editBackground = params.background ?? "miami_beach";
   const editLighting = normalizeLightingPresetId(
-    params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "sunset")
+    params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
   );
   const policy = getTeslaEditPolicy(mergedAnalysis);
   const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
@@ -1770,7 +1770,7 @@ export async function validateEnhancedPhoto(params: {
   const enrichedAnalysis = withPaintReferenceHex(mergedAnalysis, paintReferenceHex);
   const policy = getTeslaEditPolicy(enrichedAnalysis);
   const inputQuality = deriveInputQualityAssessment(enrichedAnalysis, params.inputMeta);
-  const normalizedLighting = normalizeLightingPresetId(params.lighting ?? "sunset");
+  const normalizedLighting = normalizeLightingPresetId(params.lighting ?? "daytime");
   const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
   const qa = await runPhotoQa({
     originalUrl: params.originalUrl,
@@ -1888,7 +1888,7 @@ export async function generateAndRankEnhanceCandidates(params: {
   const inputQuality = deriveInputQualityAssessment(enrichedAnalysis, params.inputMeta);
   const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
   const editBackground = params.background ?? "miami_beach";
-  const editLighting = normalizeLightingPresetId(params.lighting ?? "sunset");
+  const editLighting = normalizeLightingPresetId(params.lighting ?? "daytime");
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
   const locationLabelText = resolvePromptLocationLabelText(editBackground, {
     backgroundLabel: catalogEntry?.label ?? null,

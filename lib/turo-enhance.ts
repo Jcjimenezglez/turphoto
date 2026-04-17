@@ -105,11 +105,11 @@ export function resolvePromptLightingText(lightingId: string | null | undefined)
     case "keep_same":
       return "the original uploaded lighting";
     case "daytime":
-      return "bright neutral daytime lighting";
+      return "neutral daytime lighting with realistic white balance";
     case "dawn":
-      return "soft dawn lighting";
+      return "soft, neutral morning lighting";
     case "sunset":
-      return "restrained warm late-day lighting";
+      return "soft late-afternoon lighting with neutral white balance";
     case "studio":
       return "clean neutral studio lighting";
     default:
@@ -183,46 +183,18 @@ export function pickBestLocation(analysis?: Partial<PhotoAnalysis> | null): stri
   );
 }
 
-/** Pick best lighting per Turo: varied by scene/material/risk, not always sunset. */
+/** Pick best lighting per Turo: default to neutral daytime to avoid yellow cast. */
 export function pickBestLighting(
   analysis?: Partial<PhotoAnalysis> | null
 ): string {
-  if (!analysis) return "sunset";
+  if (!analysis) return "daytime";
 
   const photoType = (analysis.photoType ?? "").toLowerCase();
   const isInterior = ["interior", "dashboard", "trunk", "seats"].includes(photoType);
 
   if (isInterior) return "studio";
 
-  if (
-    analysis.surfaceState === "wet" ||
-    analysis.surfaceState === "rain_spots" ||
-    analysis.surfaceState === "road_spray"
-  ) {
-    return "daytime";
-  }
-
-  const seed = buildLocationSeed(analysis);
-  const cues = [
-    analysis.viewAngle,
-    analysis.shotType,
-    analysis.color,
-    analysis.materialProfile,
-    ...(analysis.riskFlags ?? []),
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-
-  if (analysis.motionState === "moving" || /city|skyline|urban|downtown/i.test(cues)) {
-    return pickStableOption(["daytime", "sunset"], seed, "daytime");
-  }
-
-  if (/black|dark|grey|gray|silver|stainless/i.test(cues)) {
-    return pickStableOption(["daytime", "sunset"], seed, "daytime");
-  }
-
-  return pickStableOption(["sunset", "daytime", "dawn"], seed, "sunset");
+  return "daytime";
 }
 
 // Task: BACKGROUND REPLACEMENT ONLY. The car stays exactly as in the photo.
@@ -244,24 +216,25 @@ export const BACKGROUNDS: Record<string, string> = {
 };
 const KEEP_SAME_BACKGROUND_ID = "none";
 
-// Lighting presets - pro automotive choices
+// Lighting presets - neutral white balance, no yellow cast
 export const LIGHTING: Record<string, string> = {
   keep_same:
-    "Preserve the original lighting from the upload exactly. Only improve clarity, sharpness, and color consistency. Do not add new lighting direction, warmth, golden-hour tone, yellow cast, orange cast, sunset color, or new shadows that were not in the original. Keep the original white balance and neutral surfaces faithful to the upload.",
+    "Preserve the original lighting from the upload exactly. Only improve clarity, sharpness, and color consistency. Do not add new lighting direction, warmth, yellow cast, orange cast, or new shadows that were not in the original. Keep the original white balance faithful to the upload.",
   sunset:
-    "Late-day sunlight with restrained warmth, natural neutral whites, soft long shadows, and realistic sunset color without heavy yellow or orange cast. Keep white balance believable: avoid creamy walls, amber pavement, yellow silver trim, or a baked warm filter over the whole image.",
-  daytime: "Bright midday daylight with neutral white balance, clean natural contrast, and realistic shadows underneath the car.",
+    "Soft late-afternoon light with NEUTRAL white balance. Keep whites white, silvers silver, pavement grey, and skies natural. Do NOT add yellow, orange, amber, gold, or warm filter over the image. Shadows stay soft and the overall image should look like a real unfiltered photo, not an editorial sunset grade.",
+  daytime:
+    "Bright neutral daylight. NEUTRAL white balance with no yellow or warm tint. Whites stay white, greys stay grey, skies stay natural blue or overcast grey. Clean natural contrast and realistic soft shadows. No amber or golden filter.",
   golden_hour:
-    "Soft directional golden-hour light with subtle warmth and realistic white balance, avoiding exaggerated yellow or amber filtering or an over-graded orange cast.",
-  blue_hour: "Blue hour, cool urban twilight, before sunrise or after sunset, serene moody tones.",
-  night: "Night city lighting, urban lights, illuminated buildings, dramatic night automotive shot.",
-  dawn: "Dawn lighting with soft morning light, restrained sunrise warmth, and realistic neutral highlights.",
+    "Very subtle late-day light with NEUTRAL white balance. Do not apply a yellow, orange, amber, or golden filter. The image should still look neutral and realistic, not editorialized.",
+  blue_hour: "Cool neutral twilight, before sunrise or after sunset. No yellow or warm tint.",
+  night: "Night lighting, neutral and realistic. No yellow or sodium-vapor filter over the image.",
+  dawn: "Soft morning light with NEUTRAL white balance. No yellow, warm, or amber cast.",
 };
 
 export const STYLES: Record<string, string> = {
   turo:
-    "Balanced professional automotive tone, clean and inviting but still realistic. Avoid heavy yellow, amber, orange, or overly warm color filtering. Prefer neutral white balance and realistic dealership/Turo-style color over editorial grading.",
-  natural: "Natural tones, subtle enhancement, realistic look with neutral white balance and no baked warm filter.",
+    "Clean, neutral, realistic automotive photo. NEUTRAL white balance. No yellow, amber, orange, gold, or warm color cast. Looks like a real unfiltered photo, not an editorial grade.",
+  natural: "Natural tones with neutral white balance and no warm filter.",
   cinematic: "Cinematic contrast, dramatic lighting, magazine quality.",
   premium: "Luxury premium look, clean polished, high-end automotive.",
 };
@@ -1505,11 +1478,14 @@ function buildSceneEditContractInstruction(options: {
   const lines = [
     taskLine,
     "",
-    "CAR — preserve from the upload:",
-    "- Same exact vehicle identity, paint color, trim, wheels, tires, badges, glass, mirrors, and visible custom parts",
-    "- Same camera view, framing intent, crop, subject size, perspective, and general pose as the upload",
-    "- Do not redesign, restyle, rotate, widen, zoom out, mirror, or reposition the car",
-    "- Keep the car grounded naturally in the scene with realistic tire contact on the new or preserved surface",
+    "CAR — preserve from the upload EXACTLY:",
+    "- Same vehicle identity, paint color, trim, wheels, tires, badges, glass, mirrors, and visible custom parts",
+    "- Same camera ANGLE and HEIGHT (low angle stays low, eye-level stays eye-level, high angle stays high)",
+    "- Same FACING DIRECTION (if the car faces left keep it facing left; if it faces right keep it facing right; never mirror or flip)",
+    "- Same crop, framing, subject size in frame, lens perspective, and horizon position",
+    "- Same pose and body orientation (front 3/4 stays front 3/4; side stays side; rear stays rear)",
+    "- Do NOT rotate the car, move the camera, widen, zoom, recenter, or recompose the shot — the composition is fixed",
+    "- Keep the car grounded naturally with realistic tire contact on the new or preserved surface",
     "",
   ];
 
@@ -1549,7 +1525,7 @@ function buildSceneEditContractInstruction(options: {
   if (keepSameLighting) {
     lines.push(
       "LIGHTING — preserve the uploaded lighting:",
-      "- Preserve the original lighting direction, white balance, warmth-versus-coolness, and shadow behavior from the upload",
+      "- Preserve the original lighting direction, white balance, and shadow behavior from the upload",
       "- Only improve clarity, sharpness, and color consistency",
       "- Do not add a new time of day, new warmth, new yellow/orange cast, or new shadow direction",
       ""
@@ -1557,9 +1533,11 @@ function buildSceneEditContractInstruction(options: {
   } else {
     lines.push(
       `LIGHTING — apply ${options.lightingText}:`,
-      `- Apply ${options.lightingText} consistently across the entire scene`,
-      "- Update the car's reflections, highlights, glass response, and ground shadow to match the requested lighting naturally",
-      "- Keep the car's base color, finish, and material identity intact; only the lighting response should change",
+      `- Apply ${options.lightingText} with NEUTRAL white balance across the entire scene`,
+      "- No yellow, orange, amber, gold, or warm filter over the image — the photo must look real and unfiltered, not editorial",
+      "- Whites stay white, silvers stay silver, grey pavement stays grey, skies stay natural",
+      "- Update the car's reflections, highlights, and ground shadow to match the new lighting naturally",
+      "- Keep the car's base color, finish, and material identity intact",
       ""
     );
   }
