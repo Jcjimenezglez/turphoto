@@ -1492,6 +1492,46 @@ function buildAngleDescriptor(analysis?: PhotoAnalysis | null): string {
   return `${heightLabel} exterior angle`;
 }
 
+function buildCarOrientationDescriptor(analysis?: PhotoAnalysis | null): string {
+  if (!analysis) return "";
+
+  const photoType = analysis.photoType;
+  if (photoType === "interior" || photoType === "dashboard" || photoType === "seats" || photoType === "trunk") {
+    return "";
+  }
+
+  const facing = getEffectiveFacingDirection(analysis);
+  const viewAngle = analysis.viewAngle;
+
+  const bodyOrientation = (() => {
+    switch (viewAngle) {
+      case "front":
+        return "body facing the camera head-on";
+      case "rear":
+        return "body facing away from the camera";
+      case "side":
+        return "body fully parallel to the frame (pure side profile)";
+      case "front_three_quarter":
+        return "body rotated at a three-quarter angle showing the front corner";
+      case "rear_three_quarter":
+        return "body rotated at a three-quarter angle showing the rear corner";
+      default:
+        return null;
+    }
+  })();
+
+  const facingPart = (() => {
+    if (facing === "left") return "front of the car pointing toward the LEFT side of the frame";
+    if (facing === "right") return "front of the car pointing toward the RIGHT side of the frame";
+    if (facing === "straight") return "front of the car pointing straight toward the viewer";
+    return null;
+  })();
+
+  const parts = [bodyOrientation, facingPart].filter((value): value is string => Boolean(value));
+  if (!parts.length) return "";
+  return parts.join(", ");
+}
+
 type LightingPresetDescriptor = {
   mood: string;
   environment: string;
@@ -1577,6 +1617,7 @@ function buildSceneEditContractInstruction(options: {
   const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
   const hasBackgroundReference = options.hasBackgroundReference === true && !keepSameBackground;
   const angleDesc = buildAngleDescriptor(options.analysis);
+  const orientationDesc = buildCarOrientationDescriptor(options.analysis);
   const lighting = getLightingPresetDescriptor(options.lighting);
 
   const taskLine = keepSameBackground
@@ -1585,7 +1626,11 @@ function buildSceneEditContractInstruction(options: {
       ? `replace the entire environment around the car with ${options.locationLabelText} (use image 2 as the location reference for the new environment)`
       : `replace the entire environment around the car with ${options.locationLabelText}`;
 
-  const framingLine = `Using the uploaded car photo as the absolute reference for camera angle and composition, ${taskLine}. Do not reframe, do not zoom out, do not raise or lower the camera, do not rotate or mirror the car. Match the original ${angleDesc} pixel-for-pixel — the car must occupy the same area of the frame, at the same size, at the same tilt, facing the same direction.`;
+  const framingLine = `Using the uploaded car photo as the absolute reference for camera angle and composition, ${taskLine}. Do not reframe, do not zoom out, do not raise or lower the camera, do not rotate or mirror the car. Match the original ${angleDesc} pixel-for-pixel — the car must occupy the same area of the frame, at the same size, at the same tilt.`;
+
+  const orientationLine = orientationDesc
+    ? `Car orientation lock — match the uploaded photo exactly: ${orientationDesc}. Do not rotate the car, do not yaw it toward or away from the camera, do not pivot it onto a different axis, do not change how much of the front, side, or rear is visible. If the upload shows the car at a three-quarter rotation, keep the exact same three-quarter rotation — not a harder-angled three-quarter, not a softer almost-side view.`
+    : "";
 
   const subjectLine = keepSameBackground
     ? ""
@@ -1596,6 +1641,7 @@ function buildSceneEditContractInstruction(options: {
 White balance: ${lighting.whiteBalance}`;
 
   const parts: string[] = [framingLine];
+  if (orientationLine) parts.push("", orientationLine);
   if (subjectLine) parts.push("", subjectLine);
   parts.push("", lightingBlock);
 
