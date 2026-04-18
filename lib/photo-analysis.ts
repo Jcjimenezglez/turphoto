@@ -860,6 +860,31 @@ function exteriorBodyVisibilityMax(vis: VehicleAreaVisibility): number {
   return Math.max(vis.front, vis.rear, vis.driverSide, vis.passengerSide, vis.wheelFront, vis.wheelRear);
 }
 
+function embeddedSyntheticExteriorOnScreen(analysis: PhotoAnalysis): boolean {
+  const scene = analysis.sceneAndEditability;
+  if (!scene?.embeddedSyntheticExteriorInDisplay) return false;
+  return (scene.embeddedSyntheticExteriorConfidence ?? 0) >= 0.26;
+}
+
+function observedFactsSuggestInteriorCabin(analysis: PhotoAnalysis): boolean {
+  const obs = analysis.observedFacts;
+  if (!obs) return false;
+  const pack = `${JSON.stringify(obs.interior)} ${JSON.stringify(obs.exterior)}`.toLowerCase();
+  return /instrument|cluster|infotainment|touchscreen|stalk|gear selector|prndl|shifter|steering column|engine start|start\s*stop|cockpit|speedometer|hvac|climate vent|dash|parking camera|surround view|360|bird|top.?down/i.test(
+    pack
+  );
+}
+
+function customFeaturesSuggestInterior(analysis: PhotoAnalysis): boolean {
+  return analysis.customFeatures.some(
+    (f) =>
+      f.confidence >= 0.38 &&
+      /stalk|shifter|cluster|screen|dashboard|cockpit|steering|start\s*stop|gear|infotainment|prndl|column|console|vent/i.test(
+        f.label.toLowerCase()
+      )
+  );
+}
+
 /** Vision sometimes labels cockpit macros as exterior; use observables to recover interior routing. */
 function shouldReclassifyInteriorLedShot(analysis: PhotoAnalysis): boolean {
   const pt = analysis.photoType;
@@ -870,6 +895,13 @@ function shouldReclassifyInteriorLedShot(analysis: PhotoAnalysis): boolean {
   if (issues.includes(RECLASSIFIED_INTERIOR_FROM_EXTERIOR_ISSUE) || sceneIssues.includes(RECLASSIFIED_INTERIOR_FROM_EXTERIOR_ISSUE)) {
     return false;
   }
+
+  const eligible = pt === "exterior" || pt === "unknown";
+  if (!eligible) return false;
+
+  if (embeddedSyntheticExteriorOnScreen(analysis)) return true;
+  if (observedFactsSuggestInteriorCabin(analysis)) return true;
+  if (customFeaturesSuggestInterior(analysis)) return true;
 
   const vis = analysis.observedFacts?.vehicleAreaVisibility;
   if (!vis) return false;
@@ -884,21 +916,31 @@ function shouldReclassifyInteriorLedShot(analysis: PhotoAnalysis): boolean {
     );
 
   const tight = analysis.cropState === "tight_crop" || analysis.cropState === "partial_cutoff";
+  const wheelsLow = vis.wheelFront < 0.22 && vis.wheelRear < 0.22;
 
   if (dash >= 0.4 && ext <= 0.45 && rearCab <= 0.55) return true;
   if (tight && dash >= 0.28 && ext <= 0.42) return true;
+  if (tight && dash >= 0.18 && ext <= 0.48) return true;
   if (interiorCue && dash >= 0.22 && ext <= 0.52) return true;
   if (tight && dash - ext >= 0.12) return true;
   if (dash - ext >= 0.18 && ext <= 0.5) return true;
+  if (tight && wheelsLow && ext <= 0.42 && dash >= 0.12) return true;
 
   return false;
 }
 
 function pickInteriorPhotoTypeFromLedObservables(analysis: PhotoAnalysis): "dashboard" | "interior" {
-  const vis = analysis.observedFacts!.vehicleAreaVisibility;
+  const vis = analysis.observedFacts?.vehicleAreaVisibility;
+  const tight = analysis.cropState === "tight_crop" || analysis.cropState === "partial_cutoff";
+
+  if (embeddedSyntheticExteriorOnScreen(analysis) || observedFactsSuggestInteriorCabin(analysis) || customFeaturesSuggestInterior(analysis)) {
+    return tight ? "dashboard" : "interior";
+  }
+
+  if (!vis) return "interior";
+
   const dash = vis.dashboard;
   const rearCab = vis.rearCabin;
-  const tight = analysis.cropState === "tight_crop" || analysis.cropState === "partial_cutoff";
 
   if (tight && dash >= 0.22) return "dashboard";
   if (dash >= 0.36) return "dashboard";

@@ -326,22 +326,6 @@ const TURO_SHOTS = [
   "hero5",
 ];
 
-function formatEditStrategyForUi(strategy: PhotoAnalysis["editStrategy"] | undefined): string | null {
-  if (!strategy) return null;
-  switch (strategy) {
-    case "EXTERIOR_ENV_SWAP":
-      return "Edit mode: exterior background";
-    case "INTERIOR_GLASS_ENV_SWAP":
-      return "Edit mode: interior (through-glass only)";
-    case "INTERIOR_CONSTRAINED_AMBIENT":
-      return "Edit mode: interior detail (subtle ambient)";
-    case "TRUNK_OPENING":
-      return "Edit mode: trunk opening";
-    default:
-      return null;
-  }
-}
-
 function getShotIdFromAnalysis(analysis?: PhotoAnalysis | null): string | null {
   if (!analysis) return null;
   if (isExteriorDetailShotType(analysis.shotType)) return null;
@@ -4239,14 +4223,6 @@ export function CarPhotoUpload({
                             <Pencil className={cn("h-4 w-4 text-muted-foreground", detectingCar && "opacity-50")} />
                           </Button>
                         </div>
-                        {(() => {
-                          if (detectingCar || !photos[carouselIndex]) return null;
-                          const label = formatEditStrategyForUi(
-                            resolvePhotoAnalysis(photos[carouselIndex])?.editStrategy
-                          );
-                          if (!label) return null;
-                          return <p className="mt-1 truncate text-xs text-muted-foreground">{label}</p>;
-                        })()}
                       </div>
                       <div className="px-4 py-4 border-b border-border">
                         <div className="flex items-center justify-between gap-2">

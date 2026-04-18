@@ -119,4 +119,73 @@ const realExterior = normalizePhotoAnalysis({
 assert.equal(realExterior.editStrategy, "EXTERIOR_ENV_SWAP");
 assert.equal(realExterior.photoType, "exterior");
 
+// Bird's-eye / surround UI on a screen inside the cabin — never treat as full exterior swap.
+const embeddedSurroundUi = normalizePhotoAnalysis({
+  make: "Cadillac",
+  model: "unknown",
+  photoType: "exterior",
+  cropState: "tight_crop",
+  shotType: "front_3_4",
+  viewAngle: "front_three_quarter",
+  observedFacts: {
+    vehicleAreaVisibility: {
+      front: 0.62,
+      rear: 0.1,
+      driverSide: 0.22,
+      passengerSide: 0.18,
+      dashboard: 0.2,
+      rearCabin: 0.06,
+      wheelFront: 0.42,
+      wheelRear: 0.12,
+    },
+    exterior: {},
+    wheelAndTire: {},
+    interior: {},
+  },
+  sceneAndEditability: {
+    photoType: "exterior",
+    viewAngle: "front_three_quarter",
+    shotType: "front_3_4",
+    facingDirection: "straight",
+    motionState: "unknown",
+    cropState: "tight_crop",
+    surfaceState: "clean",
+    reflectionProfile: null,
+    issues: [],
+    riskFlags: [],
+    editabilityScore: 0.65,
+    sceneDomain: "exterior",
+    glassExposure: "large",
+    embeddedSyntheticExteriorInDisplay: true,
+    embeddedSyntheticExteriorConfidence: 0.82,
+    framingClass: "unknown",
+  },
+});
+assert.notEqual(embeddedSurroundUi.editStrategy, "EXTERIOR_ENV_SWAP");
+
+// Tight frame, almost no wheels, modest dash scores — still cabin macro, not hero exterior.
+const lowDashWheelsHidden = normalizePhotoAnalysis({
+  make: "Cadillac",
+  model: "unknown",
+  photoType: "exterior",
+  cropState: "tight_crop",
+  shotType: "front_3_4",
+  observedFacts: {
+    vehicleAreaVisibility: {
+      front: 0.14,
+      rear: 0.08,
+      driverSide: 0.1,
+      passengerSide: 0.09,
+      dashboard: 0.14,
+      rearCabin: 0.1,
+      wheelFront: 0.06,
+      wheelRear: 0.05,
+    },
+    exterior: {},
+    wheelAndTire: {},
+    interior: {},
+  },
+});
+assert.equal(lowDashWheelsHidden.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
+
 console.log("editStrategy tests passed");
