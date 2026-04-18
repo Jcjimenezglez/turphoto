@@ -89,6 +89,16 @@ const PROVIDER_RESULT_TIMEOUT_MS = 12_000;
 const KEEP_SAME_BACKGROUND_ID = "none";
 const SIMPLE_ENHANCE_FLOW_ENABLED = true;
 
+/** Catalog location swaps on interior macro/detail shots cause bad seams; honor policy and skip. */
+function resolveEffectiveEnhanceBackground(
+  requestedBackground: string | undefined,
+  analysis: PhotoAnalysis | null
+): string {
+  const policy = getTeslaEditPolicy(analysis);
+  if (!policy.allowBackgroundSwap) return KEEP_SAME_BACKGROUND_ID;
+  return requestedBackground ?? "miami_beach";
+}
+
 export type SubmitEnhanceParams = {
   imageUrl: string;
   background?: string;
@@ -1125,11 +1135,11 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     ? parsedAnalysis
     : mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
   const parsedSceneAnchor = useSimpleEnhanceFlow ? null : normalizeSceneAnchor(params.sceneAnchor);
-  const editBackground = params.background ?? "miami_beach";
+  const policy = getTeslaEditPolicy(mergedAnalysis);
+  const editBackground = resolveEffectiveEnhanceBackground(params.background, mergedAnalysis);
   const editLighting = normalizeLightingPresetId(
     params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
   );
-  const policy = getTeslaEditPolicy(mergedAnalysis);
   const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
   const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
@@ -1631,9 +1641,10 @@ export async function validateEnhancedPhoto(params: {
     : null;
   const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
   if (shouldUseSimpleEnhanceFlow()) {
+    const effectiveBackground = resolveEffectiveEnhanceBackground(params.background, mergedAnalysis);
     return buildSimpleQaValidationResult({
       analysis: mergedAnalysis,
-      background: params.background,
+      background: effectiveBackground,
       lighting: params.lighting,
       inputMeta: params.inputMeta,
     });
@@ -1642,22 +1653,25 @@ export async function validateEnhancedPhoto(params: {
     mergedAnalysis?.photoType === "exterior" ? await sampleVehicleBodyColorHex(params.originalUrl) : null;
   const enrichedAnalysis = withPaintReferenceHex(mergedAnalysis, paintReferenceHex);
   const policy = getTeslaEditPolicy(enrichedAnalysis);
+  const effectiveBackground = resolveEffectiveEnhanceBackground(params.background, enrichedAnalysis);
   const inputQuality = deriveInputQualityAssessment(enrichedAnalysis, params.inputMeta);
-  const normalizedLighting = normalizeLightingPresetId(params.lighting ?? "daytime");
+  const normalizedLighting = normalizeLightingPresetId(
+    params.lighting ?? (effectiveBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
+  );
   const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
   const qa = await runPhotoQa({
     originalUrl: params.originalUrl,
     enhancedUrl: params.enhancedUrl,
     analysis: enrichedAnalysis,
     canonicalAnalysis: null,
-    background: policy.allowBackgroundSwap ? params.background ?? "miami_beach" : "none",
+    background: effectiveBackground,
     lighting: normalizedLighting,
     sceneAnchor: params.sceneAnchor,
     lowInputQuality,
   });
   const outputQuality = deriveOutputQualityAssessment({
     qa,
-    requestedBackground: params.background ?? "miami_beach",
+    requestedBackground: effectiveBackground,
     requestedLighting: normalizedLighting,
     allowBackgroundSwap: policy.allowBackgroundSwap,
   });
@@ -1758,10 +1772,13 @@ export async function generateAndRankEnhanceCandidates(params: {
   const paintReferenceHex =
     mergedAnalysis?.photoType === "exterior" ? await sampleVehicleBodyColorHex(params.imageUrl) : null;
   const enrichedAnalysis = withPaintReferenceHex(mergedAnalysis, paintReferenceHex);
+  const policy = getTeslaEditPolicy(enrichedAnalysis);
   const inputQuality = deriveInputQualityAssessment(enrichedAnalysis, params.inputMeta);
   const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
-  const editBackground = params.background ?? "miami_beach";
-  const editLighting = normalizeLightingPresetId(params.lighting ?? "daytime");
+  const editBackground = resolveEffectiveEnhanceBackground(params.background, enrichedAnalysis);
+  const editLighting = normalizeLightingPresetId(
+    params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
+  );
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
   const locationLabelText = resolvePromptLocationLabelText(editBackground, {
     backgroundLabel: catalogEntry?.label ?? null,
@@ -1775,8 +1792,8 @@ export async function generateAndRankEnhanceCandidates(params: {
     analysis: enrichedAnalysis,
     lowInputQuality,
     retryMode: params.retryMode ?? false,
-    requireStrictQa: getTeslaEditPolicy(enrichedAnalysis).requireStrictQa,
-    allowBackgroundSwap: getTeslaEditPolicy(enrichedAnalysis).allowBackgroundSwap,
+    requireStrictQa: policy.requireStrictQa,
+    allowBackgroundSwap: policy.allowBackgroundSwap && editBackground !== KEEP_SAME_BACKGROUND_ID,
     baseModel: params.model,
     hardModel: params.model,
   });
@@ -1818,7 +1835,7 @@ export async function generateAndRankEnhanceCandidates(params: {
   );
   const shouldAttachTeslaTrimReferences = shouldUseTeslaTrimReference({
     analysis: enrichedAnalysis,
-    fragileVehicleMode: getTeslaEditPolicy(enrichedAnalysis).fragileVehicleMode,
+    fragileVehicleMode: policy.fragileVehicleMode,
     retryMode: params.retryMode ?? false,
     lowInputQuality,
   });

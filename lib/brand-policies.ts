@@ -1,4 +1,5 @@
 import {
+  deriveEditStrategy,
   getExteriorDetailShotType,
   type CustomFeatureSeverity,
   type PhotoAnalysis,
@@ -146,8 +147,11 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
     analysis.customFeatureConfidence >= 0.45 ||
     preservationRisk !== "low" ||
     fragileVehicleMode;
-  const allowBackgroundSwap = true;
-  const mode: EditMode = "background_replace";
+  const editStrategy = analysis.editStrategy ?? deriveEditStrategy(analysis);
+  /** Full location swaps through tiny glass / macro crops cause seams and "cuts"; cleanup-only is safer. */
+  const interiorMacroLocationSwapUnsafe = editStrategy === "INTERIOR_CONSTRAINED_AMBIENT";
+  const allowBackgroundSwap = !interiorMacroLocationSwapUnsafe;
+  const mode: EditMode = allowBackgroundSwap ? "background_replace" : "cleanup_only";
 
   return {
     brandFamily: analysis.brandFamily === "tesla" ? "tesla" : "other",
@@ -158,7 +162,9 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
     preservationRisk,
     preservationRiskScore,
     preserveChecklist: checklist,
-    reason: compositionLockedDetailShot
+    reason: interiorMacroLocationSwapUnsafe
+      ? "Interior macro/detail: disable catalog location swap to avoid compositing cuts; lighting and cleanup only"
+      : compositionLockedDetailShot
       ? "Composition-locked detail shot: allow only constrained background replacement while preserving the uploaded framing"
       : !teslaKnown
       ? "Proceed with requested background but keep strict vehicle-preservation QA"
