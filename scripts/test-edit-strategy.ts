@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { deriveEditStrategy, normalizePhotoAnalysis, type PhotoAnalysis } from "../lib/photo-analysis";
+import { normalizePhotoAnalysis, type PhotoAnalysis } from "../lib/photo-analysis";
 
 function minimalAnalysis(partial: Partial<PhotoAnalysis> & Pick<PhotoAnalysis, "photoType">): PhotoAnalysis {
   return normalizePhotoAnalysis({
@@ -11,14 +11,14 @@ function minimalAnalysis(partial: Partial<PhotoAnalysis> & Pick<PhotoAnalysis, "
     cropState: partial.cropState ?? "unknown",
     observedFacts: partial.observedFacts ?? {
       vehicleAreaVisibility: {
-        front: 0,
-        rear: 0,
-        driverSide: 0,
-        passengerSide: 0,
-        dashboard: 0.5,
-        rearCabin: 0.2,
-        wheelFront: 0,
-        wheelRear: 0,
+        front: 0.55,
+        rear: 0.12,
+        driverSide: 0.22,
+        passengerSide: 0.18,
+        dashboard: 0.06,
+        rearCabin: 0.08,
+        wheelFront: 0.28,
+        wheelRear: 0.14,
       },
       exterior: {},
       wheelAndTire: {},
@@ -64,5 +64,59 @@ assert.equal(cabin.editStrategy, "INTERIOR_GLASS_ENV_SWAP");
 
 const trunk = minimalAnalysis({ photoType: "trunk", cropState: "full_vehicle" });
 assert.equal(trunk.editStrategy, "TRUNK_OPENING");
+
+// Vision mis-tags interior cockpit macro as exterior; observables should recover interior strategy.
+const mislabeledCockpit = normalizePhotoAnalysis({
+  make: "Cadillac",
+  model: "unknown",
+  photoType: "exterior",
+  shotType: "front_3_4",
+  viewAngle: "front_three_quarter",
+  cropState: "tight_crop",
+  observedFacts: {
+    vehicleAreaVisibility: {
+      front: 0.12,
+      rear: 0.08,
+      driverSide: 0.1,
+      passengerSide: 0.09,
+      dashboard: 0.48,
+      rearCabin: 0.15,
+      wheelFront: 0.05,
+      wheelRear: 0.04,
+    },
+    exterior: {},
+    wheelAndTire: {},
+    interior: {},
+  },
+});
+assert.equal(mislabeledCockpit.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
+assert.equal(mislabeledCockpit.photoType, "dashboard");
+assert.ok(mislabeledCockpit.issues.includes("reclassified_interior_from_exterior_vision"));
+
+const realExterior = normalizePhotoAnalysis({
+  make: "Cadillac",
+  model: "unknown",
+  photoType: "exterior",
+  shotType: "front_3_4",
+  viewAngle: "front_three_quarter",
+  cropState: "full_vehicle",
+  observedFacts: {
+    vehicleAreaVisibility: {
+      front: 0.72,
+      rear: 0.2,
+      driverSide: 0.35,
+      passengerSide: 0.28,
+      dashboard: 0.08,
+      rearCabin: 0.05,
+      wheelFront: 0.4,
+      wheelRear: 0.22,
+    },
+    exterior: {},
+    wheelAndTire: {},
+    interior: {},
+  },
+});
+assert.equal(realExterior.editStrategy, "EXTERIOR_ENV_SWAP");
+assert.equal(realExterior.photoType, "exterior");
 
 console.log("editStrategy tests passed");

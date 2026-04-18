@@ -543,13 +543,31 @@ function normalizeObservedFacts(value: unknown): ObservedFacts | null {
   if (!value || typeof value !== "object") return null;
   const record = value as Record<string, unknown>;
   const observedFacts: ObservedFacts = {
-    vehicleAreaVisibility: normalizeVehicleAreaVisibility(record.vehicleAreaVisibility),
+    vehicleAreaVisibility: normalizeVehicleAreaVisibility(
+      record.vehicleAreaVisibility ?? record.vehicle_area_visibility
+    ),
     exterior: normalizeObservationSection(record.exterior),
     wheelAndTire: normalizeObservationSection(record.wheelAndTire ?? record.wheel_and_tire),
     interior: normalizeObservationSection(record.interior),
   };
 
+  const vis = observedFacts.vehicleAreaVisibility;
+  const hasVisibilityPayload =
+    record.vehicleAreaVisibility !== undefined || record.vehicle_area_visibility !== undefined;
+  const hasNonzeroVisibility =
+    vis.dashboard +
+      vis.rearCabin +
+      vis.front +
+      vis.rear +
+      vis.driverSide +
+      vis.passengerSide +
+      vis.wheelFront +
+      vis.wheelRear >
+    0.0001;
+
   const hasContent =
+    hasVisibilityPayload ||
+    hasNonzeroVisibility ||
     Object.keys(observedFacts.exterior).length > 0 ||
     Object.keys(observedFacts.wheelAndTire).length > 0 ||
     Object.keys(observedFacts.interior).length > 0;
@@ -834,6 +852,107 @@ function isInteriorLikelyMacro(analysis: Pick<PhotoAnalysis, "photoType" | "shot
   if (/close|macro|detail|cluster|steering|stalk|shifter|screen|display|console|button|knob/i.test(cue)) return true;
   if (analysis.cropState !== "full_vehicle") return true;
   return false;
+}
+
+const RECLASSIFIED_INTERIOR_FROM_EXTERIOR_ISSUE = "reclassified_interior_from_exterior_vision";
+
+function exteriorBodyVisibilityMax(vis: VehicleAreaVisibility): number {
+  return Math.max(vis.front, vis.rear, vis.driverSide, vis.passengerSide, vis.wheelFront, vis.wheelRear);
+}
+
+/** Vision sometimes labels cockpit macros as exterior; use observables to recover interior routing. */
+function shouldReclassifyInteriorLedShot(analysis: PhotoAnalysis): boolean {
+  const pt = analysis.photoType;
+  if (pt === "trunk" || pt === "interior" || pt === "seats" || pt === "dashboard") return false;
+
+  const issues = analysis.issues ?? [];
+  const sceneIssues = analysis.sceneAndEditability?.issues ?? [];
+  if (issues.includes(RECLASSIFIED_INTERIOR_FROM_EXTERIOR_ISSUE) || sceneIssues.includes(RECLASSIFIED_INTERIOR_FROM_EXTERIOR_ISSUE)) {
+    return false;
+  }
+
+  const vis = analysis.observedFacts?.vehicleAreaVisibility;
+  if (!vis) return false;
+
+  const dash = vis.dashboard;
+  const ext = exteriorBodyVisibilityMax(vis);
+  const rearCab = vis.rearCabin;
+  const cue = `${analysis.cameraProfile ?? ""} ${analysis.vehiclePose ?? ""} ${analysis.shotType}`.toLowerCase();
+  const interiorCue =
+    /interior|dashboard|cabin|cockpit|steering|cluster|stalk|shifter|knob|console|infotainment|screen|display|start\s*stop|engine\s*start/i.test(
+      cue
+    );
+
+  const tight = analysis.cropState === "tight_crop" || analysis.cropState === "partial_cutoff";
+
+  if (dash >= 0.4 && ext <= 0.45 && rearCab <= 0.55) return true;
+  if (tight && dash >= 0.28 && ext <= 0.42) return true;
+  if (interiorCue && dash >= 0.22 && ext <= 0.52) return true;
+  if (tight && dash - ext >= 0.12) return true;
+  if (dash - ext >= 0.18 && ext <= 0.5) return true;
+
+  return false;
+}
+
+function pickInteriorPhotoTypeFromLedObservables(analysis: PhotoAnalysis): "dashboard" | "interior" {
+  const vis = analysis.observedFacts!.vehicleAreaVisibility;
+  const dash = vis.dashboard;
+  const rearCab = vis.rearCabin;
+  const tight = analysis.cropState === "tight_crop" || analysis.cropState === "partial_cutoff";
+
+  if (tight && dash >= 0.22) return "dashboard";
+  if (dash >= 0.36) return "dashboard";
+  if (dash >= 0.26 && rearCab < 0.35) return "dashboard";
+  return "interior";
+}
+
+function isFullCarHeroShot(shotType: ShotType): boolean {
+  return (
+    shotType === "front_3_4" ||
+    shotType === "rear_3_4" ||
+    shotType === "front" ||
+    shotType === "rear" ||
+    shotType === "driver_side" ||
+    shotType === "passenger_side"
+  );
+}
+
+function applyMislabeledExteriorInteriorCorrection(analysis: PhotoAnalysis): PhotoAnalysis {
+  if (!shouldReclassifyInteriorLedShot(analysis)) return analysis;
+
+  const nextPhotoType = pickInteriorPhotoTypeFromLedObservables(analysis);
+  const nextSceneDomain: SceneDomain = nextPhotoType === "dashboard" ? "interior_macro" : "interior_cabin";
+
+  let nextShotType = analysis.shotType;
+  if (nextPhotoType === "dashboard" && isFullCarHeroShot(nextShotType)) {
+    nextShotType = "dashboard_closeup";
+  } else if (nextPhotoType === "interior" && isFullCarHeroShot(nextShotType)) {
+    nextShotType = "unknown";
+  }
+
+  const scene = analysis.sceneAndEditability;
+  const issue = RECLASSIFIED_INTERIOR_FROM_EXTERIOR_ISSUE;
+
+  const nextScene = scene
+    ? {
+        ...scene,
+        photoType: nextPhotoType,
+        sceneDomain: nextSceneDomain,
+        shotType: nextShotType,
+        issues: Array.from(new Set([...scene.issues, issue])).slice(0, 8),
+      }
+    : null;
+
+  const baseIssues = [...(analysis.issues ?? [])];
+
+  return {
+    ...analysis,
+    photoType: nextPhotoType,
+    viewAngle: "interior",
+    shotType: nextShotType,
+    sceneAndEditability: nextScene,
+    issues: Array.from(new Set([...baseIssues, issue])).slice(0, 16),
+  };
 }
 
 /** Deterministic strategy for prompts, routing, and QA. */
@@ -1593,13 +1712,14 @@ export function applyUserConfirmedIdentityToAnalysis(
     editStrategy: analysis.editStrategy,
   } as PhotoAnalysis;
 
-  const sceneFilled = nextAnalysis.sceneAndEditability
-    ? applySceneCompositionDefaults(nextAnalysis, nextAnalysis.sceneAndEditability)
+  const correctedNext = applyMislabeledExteriorInteriorCorrection(nextAnalysis);
+  const sceneFilled = correctedNext.sceneAndEditability
+    ? applySceneCompositionDefaults(correctedNext, correctedNext.sceneAndEditability)
     : null;
   const withScene = {
-    ...nextAnalysis,
+    ...correctedNext,
     sceneAndEditability: sceneFilled,
-    editStrategy: deriveEditStrategy({ ...nextAnalysis, sceneAndEditability: sceneFilled } as PhotoAnalysis),
+    editStrategy: deriveEditStrategy({ ...correctedNext, sceneAndEditability: sceneFilled } as PhotoAnalysis),
   };
 
   return {
@@ -2597,7 +2717,10 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
   } as PhotoAnalysis;
 
   const structuralFields = resolveStructuralAnalysisFields(baseAnalysis);
-  const mergedStructural = { ...baseAnalysis, ...structuralFields };
+  const mergedStructural = applyMislabeledExteriorInteriorCorrection({
+    ...baseAnalysis,
+    ...structuralFields,
+  } as PhotoAnalysis);
   const sceneFilled = mergedStructural.sceneAndEditability
     ? applySceneCompositionDefaults(mergedStructural, mergedStructural.sceneAndEditability)
     : null;
@@ -2751,13 +2874,14 @@ export function getCanonicalBatchAnalysis(analyses: Array<PhotoAnalysis | undefi
     editStrategy: base.editStrategy,
   } as PhotoAnalysis;
 
-  const sceneFilled = merged.sceneAndEditability
-    ? applySceneCompositionDefaults(merged, merged.sceneAndEditability)
+  const correctedMerged = applyMislabeledExteriorInteriorCorrection(merged);
+  const sceneFilled = correctedMerged.sceneAndEditability
+    ? applySceneCompositionDefaults(correctedMerged, correctedMerged.sceneAndEditability)
     : null;
   const withScene = {
-    ...merged,
+    ...correctedMerged,
     sceneAndEditability: sceneFilled,
-    editStrategy: deriveEditStrategy({ ...merged, sceneAndEditability: sceneFilled } as PhotoAnalysis),
+    editStrategy: deriveEditStrategy({ ...correctedMerged, sceneAndEditability: sceneFilled } as PhotoAnalysis),
   };
 
   return {
@@ -3158,13 +3282,14 @@ export function mergePhotoWithCanonicalAnalysis(
     editStrategy: analysis.editStrategy,
   } as PhotoAnalysis;
 
-  const sceneFilled = merged.sceneAndEditability
-    ? applySceneCompositionDefaults(merged, merged.sceneAndEditability)
+  const correctedMerged = applyMislabeledExteriorInteriorCorrection(merged);
+  const sceneFilled = correctedMerged.sceneAndEditability
+    ? applySceneCompositionDefaults(correctedMerged, correctedMerged.sceneAndEditability)
     : null;
   const withScene = {
-    ...merged,
+    ...correctedMerged,
     sceneAndEditability: sceneFilled,
-    editStrategy: deriveEditStrategy({ ...merged, sceneAndEditability: sceneFilled } as PhotoAnalysis),
+    editStrategy: deriveEditStrategy({ ...correctedMerged, sceneAndEditability: sceneFilled } as PhotoAnalysis),
   };
 
   return {
