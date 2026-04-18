@@ -185,6 +185,27 @@ export type ResolvedIdentity = {
   why: string[];
 };
 
+/** Where the camera lives and what class of background edit applies. */
+export type SceneDomain = "exterior" | "interior_cabin" | "interior_macro" | "trunk" | "ambiguous";
+
+/** How much real window glass exposes the outside world (not screen UI). */
+export type GlassExposureBand = "none" | "sliver" | "moderate" | "large" | "unknown";
+
+/** Canonical edit mode: prompts, routing, and QA read this only (plus scene fields). */
+export type EditStrategy =
+  | "EXTERIOR_ENV_SWAP"
+  | "INTERIOR_GLASS_ENV_SWAP"
+  | "INTERIOR_CONSTRAINED_AMBIENT"
+  | "TRUNK_OPENING";
+
+export type SceneFramingClass =
+  | "cabin_wide"
+  | "dashboard_detail"
+  | "control_macro"
+  | "exterior_hero"
+  | "trunk_opening"
+  | "unknown";
+
 export type SceneAndEditability = {
   photoType: PhotoType;
   viewAngle: ViewAngle;
@@ -197,6 +218,12 @@ export type SceneAndEditability = {
   issues: string[];
   riskFlags: string[];
   editabilityScore: number;
+  sceneDomain: SceneDomain;
+  glassExposure: GlassExposureBand;
+  /** True when a dashboard/infotainment screen shows a synthetic exterior (360 cam, maps), not real glass. */
+  embeddedSyntheticExteriorInDisplay: boolean;
+  embeddedSyntheticExteriorConfidence: number;
+  framingClass: SceneFramingClass;
 };
 
 export type ExpertFeature = {
@@ -277,6 +304,8 @@ export type PhotoAnalysis = {
   resolvedIdentity: ResolvedIdentity | null;
   sceneAndEditability: SceneAndEditability | null;
   generationContract: GenerationContract | null;
+  /** Derived from scene composition + photo type; drives prompts and QA. */
+  editStrategy: EditStrategy;
   editFragilityScore?: number;
   authorityParts?: string[];
 };
@@ -683,9 +712,202 @@ function mergeRawIdentitySuggestions(
   } satisfies RawIdentitySuggestions;
 }
 
+function normalizeSceneDomain(value: unknown): SceneDomain | null {
+  const v = normalizeText(value)?.toLowerCase().replace(/[\s-]+/g, "_");
+  switch (v) {
+    case "exterior":
+      return "exterior";
+    case "interior_cabin":
+    case "interior":
+    case "cabin":
+      return "interior_cabin";
+    case "interior_macro":
+    case "macro":
+    case "dashboard_macro":
+      return "interior_macro";
+    case "trunk":
+      return "trunk";
+    case "ambiguous":
+    case "mixed":
+    case "unknown_scene":
+      return "ambiguous";
+    default:
+      return null;
+  }
+}
+
+function normalizeGlassExposure(value: unknown): GlassExposureBand | null {
+  const v = normalizeText(value)?.toLowerCase();
+  switch (v) {
+    case "none":
+    case "no_windows":
+      return "none";
+    case "sliver":
+    case "minimal":
+    case "tiny":
+      return "sliver";
+    case "moderate":
+    case "medium":
+      return "moderate";
+    case "large":
+    case "wide":
+    case "expansive":
+      return "large";
+    case "unknown":
+      return "unknown";
+    default:
+      return null;
+  }
+}
+
+function normalizeSceneFramingClass(value: unknown): SceneFramingClass | null {
+  const v = normalizeText(value)?.toLowerCase().replace(/[\s-]+/g, "_");
+  switch (v) {
+    case "cabin_wide":
+    case "cabinwide":
+      return "cabin_wide";
+    case "dashboard_detail":
+    case "dashboarddetail":
+      return "dashboard_detail";
+    case "control_macro":
+    case "controlmacro":
+      return "control_macro";
+    case "exterior_hero":
+    case "exteriorhero":
+      return "exterior_hero";
+    case "trunk_opening":
+      return "trunk_opening";
+    case "unknown":
+      return "unknown";
+    default:
+      return null;
+  }
+}
+
+function inferSceneDomainFromPhotoType(photoType: PhotoType): SceneDomain {
+  switch (photoType) {
+    case "trunk":
+      return "trunk";
+    case "exterior":
+      return "exterior";
+    case "dashboard":
+      return "interior_macro";
+    case "interior":
+    case "seats":
+      return "interior_cabin";
+    default:
+      return "ambiguous";
+  }
+}
+
+function inferGlassExposureHeuristic(
+  analysis: Pick<PhotoAnalysis, "photoType" | "shotType" | "cropState" | "observedFacts">,
+  domain: SceneDomain
+): GlassExposureBand {
+  if (domain === "exterior" || domain === "trunk") return "large";
+  if (domain === "interior_macro" || analysis.photoType === "dashboard") {
+    return analysis.shotType === "dashboard_closeup" ? "sliver" : "moderate";
+  }
+  const rear = analysis.observedFacts?.vehicleAreaVisibility.rearCabin ?? 0;
+  const dash = analysis.observedFacts?.vehicleAreaVisibility.dashboard ?? 0;
+  if (analysis.shotType === "back_seats_from_front_side" || rear >= 0.5) return "large";
+  if (analysis.shotType === "dashboard_mid_backseat" || analysis.shotType === "front_seats") return rear >= 0.35 ? "moderate" : "sliver";
+  if (analysis.cropState === "full_vehicle" && dash >= 0.4) return "moderate";
+  if (analysis.cropState !== "full_vehicle" || analysis.shotType === "dashboard_closeup") return "sliver";
+  return "moderate";
+}
+
+function inferFramingClassFromAnalysis(analysis: Pick<PhotoAnalysis, "photoType" | "shotType" | "cropState">): SceneFramingClass {
+  if (analysis.photoType === "trunk") return "trunk_opening";
+  if (analysis.photoType === "exterior" && analysis.cropState === "full_vehicle") return "exterior_hero";
+  if (analysis.photoType === "dashboard" || analysis.shotType === "dashboard_closeup") return "dashboard_detail";
+  if (analysis.photoType === "interior" && analysis.cropState !== "full_vehicle") return "control_macro";
+  if (analysis.photoType === "interior" || analysis.photoType === "seats") return "cabin_wide";
+  return "unknown";
+}
+
+function isInteriorLikelyMacro(analysis: Pick<PhotoAnalysis, "photoType" | "shotType" | "cropState" | "cameraProfile" | "vehiclePose">): boolean {
+  if (analysis.photoType === "dashboard") return true;
+  if (analysis.photoType !== "interior") return false;
+  if (analysis.shotType === "dashboard_closeup") return true;
+  const cue = `${analysis.cameraProfile ?? ""} ${analysis.vehiclePose ?? ""} ${analysis.shotType}`.toLowerCase();
+  if (/close|macro|detail|cluster|steering|stalk|shifter|screen|display|console|button|knob/i.test(cue)) return true;
+  if (analysis.cropState !== "full_vehicle") return true;
+  return false;
+}
+
+/** Deterministic strategy for prompts, routing, and QA. */
+export function deriveEditStrategy(analysis: PhotoAnalysis): EditStrategy {
+  const scene = analysis.sceneAndEditability;
+  const domain: SceneDomain = scene?.sceneDomain ?? inferSceneDomainFromPhotoType(analysis.photoType);
+  const glass = scene?.glassExposure ?? inferGlassExposureHeuristic(analysis, domain);
+
+  if (analysis.photoType === "trunk" || domain === "trunk") return "TRUNK_OPENING";
+
+  const visionSaysInterior = domain === "interior_cabin" || domain === "interior_macro";
+  if (analysis.photoType === "exterior" && !visionSaysInterior) {
+    return "EXTERIOR_ENV_SWAP";
+  }
+
+  const isInteriorPhoto =
+    analysis.photoType === "interior" ||
+    analysis.photoType === "seats" ||
+    analysis.photoType === "dashboard";
+  const interiorClass = isInteriorPhoto || visionSaysInterior;
+
+  if (!interiorClass) return "EXTERIOR_ENV_SWAP";
+
+  if (domain === "interior_macro" || analysis.photoType === "dashboard" || isInteriorLikelyMacro(analysis)) {
+    return "INTERIOR_CONSTRAINED_AMBIENT";
+  }
+
+  if (domain === "ambiguous") {
+    return isInteriorLikelyMacro(analysis) ? "INTERIOR_CONSTRAINED_AMBIENT" : "INTERIOR_GLASS_ENV_SWAP";
+  }
+
+  if (glass === "none" || glass === "sliver" || glass === "unknown") return "INTERIOR_CONSTRAINED_AMBIENT";
+  return "INTERIOR_GLASS_ENV_SWAP";
+}
+
+function applySceneCompositionDefaults(
+  analysis: PhotoAnalysis,
+  scene: SceneAndEditability
+): SceneAndEditability {
+  const domain = scene.sceneDomain ?? inferSceneDomainFromPhotoType(analysis.photoType);
+  const glass = scene.glassExposure ?? inferGlassExposureHeuristic(analysis, domain);
+  const framing = scene.framingClass ?? inferFramingClassFromAnalysis(analysis);
+  const embedded = scene.embeddedSyntheticExteriorInDisplay;
+  const embeddedConf = Number.isFinite(scene.embeddedSyntheticExteriorConfidence)
+    ? scene.embeddedSyntheticExteriorConfidence
+    : 0;
+  const issues = [...scene.issues];
+  if (analysis.photoType === "exterior" && (domain === "interior_cabin" || domain === "interior_macro")) {
+    issues.push("photoType_sceneDomain_mismatch_review");
+  }
+  return {
+    ...scene,
+    sceneDomain: domain,
+    glassExposure: glass,
+    framingClass: framing,
+    embeddedSyntheticExteriorInDisplay: embedded,
+    embeddedSyntheticExteriorConfidence: Math.min(1, Math.max(0, embeddedConf)),
+    issues: Array.from(new Set(issues)).slice(0, 8),
+  };
+}
+
 function normalizeSceneAndEditability(value: unknown): SceneAndEditability | null {
   if (!value || typeof value !== "object") return null;
   const record = value as Record<string, unknown>;
+  const embeddedRaw = record.embeddedSyntheticExteriorInDisplay ?? record.embedded_synthetic_exterior_in_display;
+  const embeddedConfRaw =
+    record.embeddedSyntheticExteriorConfidence ?? record.embedded_synthetic_exterior_confidence;
+  const embedded = normalizeBoolean(embeddedRaw);
+  const embeddedConf =
+    typeof embeddedConfRaw === "number" && Number.isFinite(embeddedConfRaw)
+      ? normalizeScore(embeddedConfRaw, 0)
+      : typeof embeddedConfRaw === "string"
+        ? normalizeScore(Number(embeddedConfRaw), 0)
+        : 0;
   return {
     photoType: normalizePhotoType(record.photoType),
     viewAngle: normalizeViewAngle(record.viewAngle),
@@ -698,6 +920,11 @@ function normalizeSceneAndEditability(value: unknown): SceneAndEditability | nul
     issues: normalizeIssueList(record.issues),
     riskFlags: normalizeIssueList(record.riskFlags),
     editabilityScore: normalizeScore(record.editabilityScore, 0.5),
+    sceneDomain: normalizeSceneDomain(record.sceneDomain) ?? "ambiguous",
+    glassExposure: normalizeGlassExposure(record.glassExposure) ?? "unknown",
+    embeddedSyntheticExteriorInDisplay: embedded === true,
+    embeddedSyntheticExteriorConfidence: embedded === true ? Math.max(embeddedConf, 0.45) : embeddedConf,
+    framingClass: normalizeSceneFramingClass(record.framingClass) ?? "unknown",
   };
 }
 
@@ -1054,27 +1281,35 @@ function resolveStructuralAnalysisFields(baseAnalysis: PhotoAnalysis) {
       ? "unknown"
       : baseAnalysis.viewAngle;
 
+  const sceneFallbackDomain = inferSceneDomainFromPhotoType(baseAnalysis.photoType);
+  const sceneBase: SceneAndEditability = {
+    ...(baseAnalysis.sceneAndEditability ?? {
+      photoType: baseAnalysis.photoType,
+      viewAngle: resolvedViewAngle,
+      shotType: resolvedShotType,
+      facingDirection: baseAnalysis.facingDirection,
+      motionState: baseAnalysis.motionState,
+      cropState: baseAnalysis.cropState,
+      surfaceState: baseAnalysis.surfaceState,
+      reflectionProfile: baseAnalysis.reflectionProfile,
+      issues: baseAnalysis.issues,
+      riskFlags: baseAnalysis.riskFlags,
+      editabilityScore: baseAnalysis.editabilityScore,
+      sceneDomain: sceneFallbackDomain,
+      glassExposure: inferGlassExposureHeuristic(baseAnalysis, sceneFallbackDomain),
+      embeddedSyntheticExteriorInDisplay: false,
+      embeddedSyntheticExteriorConfidence: 0,
+      framingClass: inferFramingClassFromAnalysis(baseAnalysis),
+    }),
+    viewAngle: resolvedViewAngle,
+    shotType: resolvedShotType,
+    cropState: baseAnalysis.cropState,
+  };
+
   return {
     shotType: resolvedShotType,
     viewAngle: resolvedViewAngle,
-    sceneAndEditability: {
-      ...(baseAnalysis.sceneAndEditability ?? {
-        photoType: baseAnalysis.photoType,
-        viewAngle: resolvedViewAngle,
-        shotType: resolvedShotType,
-        facingDirection: baseAnalysis.facingDirection,
-        motionState: baseAnalysis.motionState,
-        cropState: baseAnalysis.cropState,
-        surfaceState: baseAnalysis.surfaceState,
-        reflectionProfile: baseAnalysis.reflectionProfile,
-        issues: baseAnalysis.issues,
-        riskFlags: baseAnalysis.riskFlags,
-        editabilityScore: baseAnalysis.editabilityScore,
-      }),
-      viewAngle: resolvedViewAngle,
-      shotType: resolvedShotType,
-      cropState: baseAnalysis.cropState,
-    } satisfies SceneAndEditability,
+    sceneAndEditability: sceneBase,
   };
 }
 
@@ -1355,11 +1590,21 @@ export function applyUserConfirmedIdentityToAnalysis(
     observedFacts,
     resolvedIdentity,
     generationContract: null,
-  } satisfies PhotoAnalysis;
+    editStrategy: analysis.editStrategy,
+  } as PhotoAnalysis;
+
+  const sceneFilled = nextAnalysis.sceneAndEditability
+    ? applySceneCompositionDefaults(nextAnalysis, nextAnalysis.sceneAndEditability)
+    : null;
+  const withScene = {
+    ...nextAnalysis,
+    sceneAndEditability: sceneFilled,
+    editStrategy: deriveEditStrategy({ ...nextAnalysis, sceneAndEditability: sceneFilled } as PhotoAnalysis),
+  };
 
   return {
-    ...nextAnalysis,
-    generationContract: buildGenerationContract(nextAnalysis),
+    ...withScene,
+    generationContract: buildGenerationContract(withScene),
   };
 }
 
@@ -2329,6 +2574,18 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
         issues: normalizeIssueList(record.issues),
         riskFlags: normalizeIssueList(record.riskFlags),
         editabilityScore: normalizeScore(record.editabilityScore, 0.5),
+        sceneDomain: inferSceneDomainFromPhotoType(photoType),
+        glassExposure: inferGlassExposureHeuristic(
+          { photoType, shotType, cropState: normalizeCropState(record.cropState), observedFacts },
+          inferSceneDomainFromPhotoType(photoType)
+        ),
+        embeddedSyntheticExteriorInDisplay: false,
+        embeddedSyntheticExteriorConfidence: 0,
+        framingClass: inferFramingClassFromAnalysis({
+          photoType,
+          shotType,
+          cropState: normalizeCropState(record.cropState),
+        }),
       } satisfies SceneAndEditability),
     generationContract: null,
     editFragilityScore:
@@ -2336,20 +2593,29 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
     authorityParts: Array.isArray(record.authorityParts)
       ? record.authorityParts.filter((item): item is string => typeof item === "string").slice(0, 8)
       : undefined,
-  } satisfies PhotoAnalysis;
+    editStrategy: "EXTERIOR_ENV_SWAP",
+  } as PhotoAnalysis;
 
   const structuralFields = resolveStructuralAnalysisFields(baseAnalysis);
+  const mergedStructural = { ...baseAnalysis, ...structuralFields };
+  const sceneFilled = mergedStructural.sceneAndEditability
+    ? applySceneCompositionDefaults(mergedStructural, mergedStructural.sceneAndEditability)
+    : null;
+  const withScene = {
+    ...mergedStructural,
+    sceneAndEditability: sceneFilled,
+    editStrategy: deriveEditStrategy({ ...mergedStructural, sceneAndEditability: sceneFilled } as PhotoAnalysis),
+  };
 
   return {
-    ...baseAnalysis,
-    ...structuralFields,
+    ...withScene,
     generationContract:
       normalizeGenerationContract(
         record.generationContract ??
           record.generation_contract ??
           record.expertGenerationContract ??
           record.expert_generation_contract
-      ) ?? buildGenerationContract(baseAnalysis),
+      ) ?? buildGenerationContract(withScene as PhotoAnalysis),
   };
 }
 
@@ -2482,11 +2748,21 @@ export function getCanonicalBatchAnalysis(analyses: Array<PhotoAnalysis | undefi
     identityHypotheses,
     resolvedIdentity,
     generationContract: null,
-  } satisfies PhotoAnalysis;
+    editStrategy: base.editStrategy,
+  } as PhotoAnalysis;
+
+  const sceneFilled = merged.sceneAndEditability
+    ? applySceneCompositionDefaults(merged, merged.sceneAndEditability)
+    : null;
+  const withScene = {
+    ...merged,
+    sceneAndEditability: sceneFilled,
+    editStrategy: deriveEditStrategy({ ...merged, sceneAndEditability: sceneFilled } as PhotoAnalysis),
+  };
 
   return {
-    ...merged,
-    generationContract: buildGenerationContract(merged),
+    ...withScene,
+    generationContract: buildGenerationContract(withScene),
   };
 }
 
@@ -2783,6 +3059,16 @@ export function mergePhotoWithCanonicalAnalysis(
   const preserveAnalysisStructure =
     isExteriorDetailShotType(analysis.shotType) || Boolean(getExteriorDetailShotType(analysis));
 
+  const mergedPhotoType = analysis.photoType !== "unknown" ? analysis.photoType : canonical.photoType;
+  const mergedShotType = preserveAnalysisStructure
+    ? analysis.shotType
+    : analysis.shotType !== "unknown"
+      ? analysis.shotType
+      : canonical.shotType;
+  const mergedCropState = preserveAnalysisStructure ? analysis.cropState : analysis.cropState ?? canonical.cropState;
+  const mergedObserved = analysis.observedFacts ?? canonical.observedFacts;
+  const sceneFallbackDomain = inferSceneDomainFromPhotoType(mergedPhotoType);
+
   const merged = {
     ...analysis,
     brandFamily: userConfirmedIdentity
@@ -2825,46 +3111,65 @@ export function mergePhotoWithCanonicalAnalysis(
     cropState: preserveAnalysisStructure ? analysis.cropState : analysis.cropState ?? canonical.cropState,
     sceneAndEditability: {
       ...(canonical.sceneAndEditability ?? analysis.sceneAndEditability ?? {
-        photoType: preserveAnalysisStructure ? analysis.photoType : canonical.photoType,
+        photoType: mergedPhotoType,
         viewAngle: preserveAnalysisStructure
           ? analysis.viewAngle
           : analysis.viewAngle !== "unknown"
             ? analysis.viewAngle
             : canonical.viewAngle,
-        shotType: preserveAnalysisStructure
-          ? analysis.shotType
-          : analysis.shotType !== "unknown"
-            ? analysis.shotType
-            : canonical.shotType,
+        shotType: mergedShotType,
         facingDirection:
           analysis.facingDirection !== "unknown" ? analysis.facingDirection : canonical.facingDirection,
         motionState: analysis.motionState !== "unknown" ? analysis.motionState : canonical.motionState,
-        cropState: preserveAnalysisStructure ? analysis.cropState : canonical.cropState,
+        cropState: mergedCropState,
         surfaceState: analysis.surfaceState !== "unknown" ? analysis.surfaceState : canonical.surfaceState,
         reflectionProfile: analysis.reflectionProfile ?? canonical.reflectionProfile,
         issues: [...analysis.issues, ...canonical.issues],
         riskFlags: [...analysis.riskFlags, ...canonical.riskFlags],
         editabilityScore: Math.max(analysis.editabilityScore, canonical.editabilityScore),
+        sceneDomain: sceneFallbackDomain,
+        glassExposure: inferGlassExposureHeuristic(
+          {
+            photoType: mergedPhotoType,
+            shotType: mergedShotType,
+            cropState: mergedCropState,
+            observedFacts: mergedObserved,
+          },
+          sceneFallbackDomain
+        ),
+        embeddedSyntheticExteriorInDisplay: false,
+        embeddedSyntheticExteriorConfidence: 0,
+        framingClass: inferFramingClassFromAnalysis({
+          photoType: mergedPhotoType,
+          shotType: mergedShotType,
+          cropState: mergedCropState,
+        }),
       }),
-      photoType: analysis.photoType !== "unknown" ? analysis.photoType : canonical.photoType,
+      photoType: mergedPhotoType,
       viewAngle: preserveAnalysisStructure
         ? analysis.viewAngle
         : analysis.viewAngle !== "unknown"
           ? analysis.viewAngle
           : canonical.viewAngle,
-      shotType: preserveAnalysisStructure
-        ? analysis.shotType
-        : analysis.shotType !== "unknown"
-          ? analysis.shotType
-          : canonical.shotType,
-      cropState: preserveAnalysisStructure ? analysis.cropState : analysis.cropState ?? canonical.cropState,
+      shotType: mergedShotType,
+      cropState: mergedCropState,
     },
     generationContract: null,
-  } satisfies PhotoAnalysis;
+    editStrategy: analysis.editStrategy,
+  } as PhotoAnalysis;
+
+  const sceneFilled = merged.sceneAndEditability
+    ? applySceneCompositionDefaults(merged, merged.sceneAndEditability)
+    : null;
+  const withScene = {
+    ...merged,
+    sceneAndEditability: sceneFilled,
+    editStrategy: deriveEditStrategy({ ...merged, sceneAndEditability: sceneFilled } as PhotoAnalysis),
+  };
 
   return {
-    ...merged,
-    generationContract: buildGenerationContract(merged),
+    ...withScene,
+    generationContract: buildGenerationContract(withScene),
   };
 }
 
@@ -2891,7 +3196,8 @@ export function withPaintReferenceHex(
     riskFlags,
     carLabel: buildCarLabel(analysis.make, analysis.model, analysis.yearGuess, color, analysis.resolvedIdentity),
     generationContract: null,
-  } satisfies PhotoAnalysis;
+    editStrategy: analysis.editStrategy,
+  } as PhotoAnalysis;
   return {
     ...nextAnalysis,
     generationContract: buildGenerationContract(nextAnalysis),

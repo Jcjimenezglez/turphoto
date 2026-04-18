@@ -1,4 +1,5 @@
-import type { PhotoAnalysis, PhotoQa } from "@/lib/photo-analysis";
+import { deriveEditStrategy, type EditStrategy, type PhotoAnalysis, type PhotoQa } from "@/lib/photo-analysis";
+import { getDetailCloseupType } from "@/lib/vehicle-detail-closeup";
 
 export type AdaptiveEnhanceModelId = "fal-ai/nano-banana-2/edit";
 
@@ -22,6 +23,7 @@ export type RetryDriftClass =
   | "lighting_mismatch"
   | "artifact"
   | "interior_layout_drift"
+  | "interior_scene_contract_drift"
   | "unknown";
 
 export type AnalysisRoutingDecision = {
@@ -57,132 +59,6 @@ function hasArtifactFlag(qa: PhotoQa | null | undefined, pattern: RegExp) {
 
 function hasHardBlock(qa: PhotoQa | null | undefined, pattern: RegExp) {
   return Boolean(qa?.hardBlockReasons.some((reason) => pattern.test(reason)));
-}
-
-function getDetailCloseupType(
-  analysis?: PhotoAnalysis | null
-): "wheel" | "light" | "badge" | "screen" | "mirror" | "trim" | "rear_corner" | "charge_port" | "fender_marker" | "rear_badge_trunk" | "generic" | null {
-  if (!analysis) return null;
-  const cueText = [
-    analysis.cameraProfile?.toLowerCase() ?? "",
-    analysis.vehiclePose?.toLowerCase() ?? "",
-    analysis.shotType?.toLowerCase() ?? "",
-    analysis.wheelSpec?.toLowerCase() ?? "",
-    analysis.customFeatures.map((feature) => feature.label.toLowerCase()).join(" "),
-  ]
-    .filter(Boolean)
-    .join(" ");
-  const compositionSensitive =
-    analysis.cropState === "tight_crop" ||
-    analysis.cropState === "partial_cutoff" ||
-    analysis.cropState === "occluded" ||
-    /close|closeup|close-up|detail|macro|tight|cropped|partial|cutoff|off-center|off center|oblique/i.test(
-      cueText
-    );
-  const wheelVisibility = Math.max(
-    analysis.observedFacts?.vehicleAreaVisibility.wheelFront ?? 0,
-    analysis.observedFacts?.vehicleAreaVisibility.wheelRear ?? 0
-  );
-  const wheelFeaturePresent = analysis.customFeatures.some(
-    (feature) => feature.confidence >= 0.55 && /wheel|rim|tire|tyre|wheel cover|aero cover/i.test(feature.label)
-  );
-  const wheelCuePresent =
-    /wheel|rim|tire|tyre|wheel[\s_-]?cover|aero[\s_-]?cover|center[\s_-]?cap|hub|sidewall|wheel[\s_-]?arch|fender[\s_-]?arch/i.test(
-      cueText
-    );
-  const mirrorCuePresent = /mirror|mirror cap|side mirror|wing mirror/i.test(cueText);
-  const trimCuePresent =
-    /door handle|handle|window trim|chrome delete|beltline|surround trim|side trim|applique|pillar trim/i.test(
-      cueText
-    );
-  const rearCornerCuePresent =
-    /rear quarter|rear-quarter|rear corner|bumper corner|rear bumper|rear fascia corner|quarter panel|rear valance/i.test(
-      cueText
-    );
-  const chargePortCuePresent =
-    /charge port|charge-port|charging port|charging-port|port door|charge door|charge flap/i.test(cueText);
-  const fenderMarkerCuePresent =
-    /side marker|side repeater|fender camera|fender marker|side camera|turn repeater|blinker repeater/i.test(
-      cueText
-    );
-  const rearBadgeTrunkCuePresent =
-    /rear badge|rear emblem|rear logo|trunk badge|liftgate badge|trunk shutline|liftgate shutline|rear wordmark/i.test(
-      cueText
-    );
-  if (
-    analysis.photoType === "exterior" &&
-    ((wheelVisibility >= 0.34 &&
-      (analysis.cropState !== "full_vehicle" || compositionSensitive || wheelFeaturePresent || wheelCuePresent)) ||
-      (wheelVisibility >= 0.24 && (compositionSensitive || wheelFeaturePresent || wheelCuePresent)))
-  ) {
-    return "wheel";
-  }
-  if (
-    analysis.photoType === "exterior" &&
-    /headlight|taillight|tail light|lamp|light bar|lightbar|drl|daytime running/i.test(cueText) &&
-    (compositionSensitive || analysis.cropState !== "full_vehicle")
-  ) {
-    return "light";
-  }
-  if (
-    analysis.photoType === "exterior" &&
-    /logo|badge|emblem|wordmark|crest/i.test(cueText) &&
-    (compositionSensitive || analysis.cropState !== "full_vehicle")
-  ) {
-    return "badge";
-  }
-  if (
-    analysis.photoType === "exterior" &&
-    mirrorCuePresent &&
-    (compositionSensitive || analysis.cropState !== "full_vehicle")
-  ) {
-    return "mirror";
-  }
-  if (
-    analysis.photoType === "exterior" &&
-    trimCuePresent &&
-    (compositionSensitive || analysis.cropState !== "full_vehicle")
-  ) {
-    return "trim";
-  }
-  if (
-    analysis.photoType === "exterior" &&
-    rearCornerCuePresent &&
-    (compositionSensitive || analysis.cropState !== "full_vehicle")
-  ) {
-    return "rear_corner";
-  }
-  if (
-    analysis.photoType === "exterior" &&
-    chargePortCuePresent &&
-    (compositionSensitive || analysis.cropState !== "full_vehicle")
-  ) {
-    return "charge_port";
-  }
-  if (
-    analysis.photoType === "exterior" &&
-    fenderMarkerCuePresent &&
-    (compositionSensitive || analysis.cropState !== "full_vehicle")
-  ) {
-    return "fender_marker";
-  }
-  if (
-    analysis.photoType === "exterior" &&
-    rearBadgeTrunkCuePresent &&
-    (compositionSensitive || analysis.cropState !== "full_vehicle")
-  ) {
-    return "rear_badge_trunk";
-  }
-  if (
-    (analysis.photoType === "dashboard" || analysis.photoType === "interior") &&
-    (analysis.shotType === "dashboard_closeup" ||
-      /screen|display|touchscreen|cluster|instrument|infotainment/i.test(cueText) ||
-      compositionSensitive)
-  ) {
-    return "screen";
-  }
-  if (compositionSensitive) return "generic";
-  return null;
 }
 
 function getSensitiveIdentityDetailType(
@@ -467,19 +343,36 @@ export function deriveAuthorityParts(analysis: PhotoAnalysis | null | undefined)
   return Array.from(parts).slice(0, 8);
 }
 
+function shotContractFromEditStrategy(
+  analysis: PhotoAnalysis,
+  strategy: EditStrategy,
+  fragilityScore: number
+): ShotContractId {
+  if (fragilityScore >= 0.76) return "fragile_vehicle";
+  switch (strategy) {
+    case "TRUNK_OPENING":
+      return "trunk_opening";
+    case "INTERIOR_CONSTRAINED_AMBIENT":
+      return analysis.photoType === "dashboard" ? "dashboard_detail" : "interior_cabin";
+    case "INTERIOR_GLASS_ENV_SWAP":
+      return "interior_cabin";
+    case "EXTERIOR_ENV_SWAP":
+      if (analysis.photoType === "exterior" && analysis.cropState === "full_vehicle") return "full_exterior";
+      if (analysis.photoType === "exterior") return "tight_exterior";
+      return "generic";
+    default:
+      return "generic";
+  }
+}
+
 export function deriveShotContractId(
   analysis: PhotoAnalysis | null | undefined,
   options?: { fragilityScore?: number }
 ): ShotContractId {
   const fragilityScore = options?.fragilityScore ?? deriveEditFragilityScore(analysis);
   if (!analysis) return fragilityScore >= 0.72 ? "fragile_vehicle" : "generic";
-  if (fragilityScore >= 0.76) return "fragile_vehicle";
-  if (analysis.photoType === "dashboard") return "dashboard_detail";
-  if (analysis.photoType === "interior" || analysis.photoType === "seats") return "interior_cabin";
-  if (analysis.photoType === "trunk") return "trunk_opening";
-  if (analysis.photoType === "exterior" && analysis.cropState === "full_vehicle") return "full_exterior";
-  if (analysis.photoType === "exterior") return "tight_exterior";
-  return "generic";
+  const strategy = analysis.editStrategy ?? deriveEditStrategy(analysis);
+  return shotContractFromEditStrategy(analysis, strategy, fragilityScore);
 }
 
 export function getAnalysisRoutingDecision(analysis: PhotoAnalysis | null | undefined): AnalysisRoutingDecision {
@@ -660,6 +553,14 @@ export function classifyRetryDrift(options: {
   }
   if (hasArtifactFlag(qa, /interior_layout_drift|rear_screen_missing|rear_vents_invented|driver_view_became_centered|recentered_dashboard|detail_screen_crop_drift/i)) {
     return "interior_layout_drift";
+  }
+  if (
+    hasHardBlock(qa, /interior_edit_became_exterior_hero|interior_scene_contract/i) ||
+    ((options.analysis?.editStrategy === "INTERIOR_GLASS_ENV_SWAP" ||
+      options.analysis?.editStrategy === "INTERIOR_CONSTRAINED_AMBIENT") &&
+      hasArtifactFlag(qa, /hero_shot_regression|front_to_rear_swap|rear_to_front_swap|detail_shot_regression/i))
+  ) {
+    return "interior_scene_contract_drift";
   }
   if (
     hasArtifactFlag(

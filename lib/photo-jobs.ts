@@ -169,7 +169,13 @@ function getErrorMessage(error: unknown) {
 }
 
 function shouldHideRejectedOutput(analysis: ReturnType<typeof normalizePhotoAnalysis>, retryClass: RetryDriftClass | null) {
-  if (!analysis) return retryClass === "crop_drift" || retryClass === "wheel_drift" || retryClass === "interior_layout_drift";
+  if (!analysis)
+    return (
+      retryClass === "crop_drift" ||
+      retryClass === "wheel_drift" ||
+      retryClass === "interior_layout_drift" ||
+      retryClass === "interior_scene_contract_drift"
+    );
   const compositionLockedInput =
     Boolean(getExteriorDetailShotType(analysis)) ||
     analysis.photoType === "dashboard" ||
@@ -177,7 +183,12 @@ function shouldHideRejectedOutput(analysis: ReturnType<typeof normalizePhotoAnal
     analysis.cropState === "partial_cutoff" ||
     analysis.cropState === "occluded";
   if (compositionLockedInput) return true;
-  return retryClass === "crop_drift" || retryClass === "wheel_drift" || retryClass === "interior_layout_drift";
+  return (
+    retryClass === "crop_drift" ||
+    retryClass === "wheel_drift" ||
+    retryClass === "interior_layout_drift" ||
+    retryClass === "interior_scene_contract_drift"
+  );
 }
 
 function isTransientJobSyncError(error: unknown) {

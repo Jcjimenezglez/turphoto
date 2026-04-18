@@ -8872,7 +8872,8 @@
         "facingDirection": "straight",
         "vehiclePose": "interior_dashboard_detail",
         "cameraProfile": "eye_level",
-        "cropState": "tight_crop"
+        "cropState": "tight_crop",
+        "editStrategy": "INTERIOR_CONSTRAINED_AMBIENT"
       },
       "expectedPreservation": {
         "mustKeepShotFamily": true,
