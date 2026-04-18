@@ -1647,6 +1647,14 @@ function buildTrunkSceneEditContractInstruction(options: {
   return parts.join("\n");
 }
 
+/** LCD/cluster pixels must not receive catalog scenery as fake reflections or replacements. */
+function buildEmittingDisplayLockInstruction(analysis?: PhotoAnalysis | null): string {
+  if (!analysis) return "";
+  const detail = getDetailCloseupType(analysis);
+  if (detail !== "screen" && analysis.photoType !== "dashboard") return "";
+  return " Emitting-display lock: digital instrument cluster and center-screen pixels are emissive LCD/OLED UI, not transparent side glass. Never paint catalog skies, streets, palm trees, or location scenery into those displays as fake reflections or full-screen replacements. Preserve the upload's on-screen UI (maps, camera feeds, PRNDL, widgets); only subtle sharpening, glare control, or white balance on the bezel or glass surface are acceptable—not new scenic imagery inside the active screen area.";
+}
+
 function buildSceneEditContractInstruction(options: {
   background: string;
   lighting?: string | null;
@@ -1682,7 +1690,7 @@ export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
     });
   const lightingText = options.lightingText ?? resolvePromptLightingText(options.lighting);
 
-  return buildSceneEditContractInstruction({
+  const contract = buildSceneEditContractInstruction({
     background: options.background,
     lighting: options.lighting,
     analysis: options.analysis,
@@ -1691,6 +1699,8 @@ export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
     lightingText,
     hasBackgroundReference: options.hasBackgroundReference,
   });
+  const displayLock = buildEmittingDisplayLockInstruction(options.analysis);
+  return displayLock ? `${contract}${displayLock}` : contract;
 }
 
 export function buildEnhancePrompt(options: {
@@ -1825,5 +1835,6 @@ export function buildEnhancePrompt(options: {
     ? " Preserve the car's general pose, size, and view angle, but do not treat the uploaded floor, pavement pattern, curb geometry, horizon line, or exact background composition as locked. Rebuild the ground and surroundings naturally for the requested background and lighting."
     : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  return `${vehicleFingerprintInstruction} ${preserve} ${uploadAuthorityInstruction} ${backgroundSupportInstruction} ${SAME_CAR_PRIORITY} ${basePrompt} ${lighting} ${keepSameLightingInstruction} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${localCropLockInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${interiorColorInstruction}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${fullVehicleSwapOverride}${riskInstruction}${strictIdentityInstruction}${correctionPriorities}${endReminder}`;
+  const emittingDisplayLockInstruction = buildEmittingDisplayLockInstruction(options.analysis);
+  return `${vehicleFingerprintInstruction} ${preserve} ${uploadAuthorityInstruction} ${backgroundSupportInstruction} ${SAME_CAR_PRIORITY} ${basePrompt} ${lighting} ${keepSameLightingInstruction} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${localCropLockInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${interiorColorInstruction}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${emittingDisplayLockInstruction}${fullVehicleSwapOverride}${riskInstruction}${strictIdentityInstruction}${correctionPriorities}${endReminder}`;
 }

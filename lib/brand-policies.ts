@@ -4,6 +4,7 @@ import {
   type CustomFeatureSeverity,
   type PhotoAnalysis,
 } from "@/lib/photo-analysis";
+import { getDetailCloseupType } from "@/lib/vehicle-detail-closeup";
 
 export type EditMode = "background_replace" | "cleanup_only";
 export type PreservationRisk = "low" | "medium" | "high";
@@ -148,8 +149,10 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
     preservationRisk !== "low" ||
     fragileVehicleMode;
   const editStrategy = analysis.editStrategy ?? deriveEditStrategy(analysis);
-  /** Full location swaps through tiny glass / macro crops cause seams and "cuts"; cleanup-only is safer. */
-  const interiorMacroLocationSwapUnsafe = editStrategy === "INTERIOR_CONSTRAINED_AMBIENT";
+  const cockpitScreenCloseup = getDetailCloseupType(analysis) === "screen";
+  /** Full location swaps through tiny glass / LCD-led crops cause seams, cuts, or fake scenery on displays. */
+  const interiorMacroLocationSwapUnsafe =
+    editStrategy === "INTERIOR_CONSTRAINED_AMBIENT" || cockpitScreenCloseup;
   const allowBackgroundSwap = !interiorMacroLocationSwapUnsafe;
   const mode: EditMode = allowBackgroundSwap ? "background_replace" : "cleanup_only";
 
@@ -163,7 +166,9 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
     preservationRiskScore,
     preserveChecklist: checklist,
     reason: interiorMacroLocationSwapUnsafe
-      ? "Interior macro/detail: disable catalog location swap to avoid compositing cuts; lighting and cleanup only"
+      ? cockpitScreenCloseup && editStrategy !== "INTERIOR_CONSTRAINED_AMBIENT"
+        ? "Cockpit screen/detail close-up: disable catalog location swap; preserve LCD/cluster pixels and enhance only"
+        : "Interior macro/detail: disable catalog location swap to avoid compositing cuts; lighting and cleanup only"
       : compositionLockedDetailShot
       ? "Composition-locked detail shot: allow only constrained background replacement while preserving the uploaded framing"
       : !teslaKnown

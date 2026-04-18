@@ -44,7 +44,10 @@ export function getDetailCloseupType(analysis?: PhotoAnalysis | null): Exclude<D
     );
   const lightCuePresent = /headlight|taillight|tail light|lamp|light bar|lightbar|drl|daytime running/i.test(cueText);
   const badgeCuePresent = /logo|badge|emblem|wordmark|crest/i.test(cueText);
-  const screenCuePresent = /screen|display|touchscreen|cluster|instrument|infotainment/i.test(cueText);
+  const screenCuePresent =
+    /screen|display|touchscreen|cluster|instrument|infotainment|stalk|shifter|prndl|gear selector|column shift|digital cluster|center stack|start\s*stop|engine\s*start|parking camera|360|bird|top.?down|maps?\s*ui/i.test(
+      cueText
+    );
   const mirrorCuePresent = /mirror|mirror cap|side mirror|wing mirror/i.test(cueText);
   const trimCuePresent =
     /door handle|handle|window trim|chrome delete|beltline|surround trim|side trim|applique|pillar trim/i.test(cueText);
@@ -124,6 +127,14 @@ export function getDetailCloseupType(analysis?: PhotoAnalysis | null): Exclude<D
     (compositionSensitive || analysis.cropState !== "full_vehicle")
   ) {
     return "rear_badge_trunk";
+  }
+  const dashboardVisibility = analysis.observedFacts?.vehicleAreaVisibility.dashboard ?? 0;
+  if (
+    (analysis.photoType === "exterior" || analysis.photoType === "unknown") &&
+    (compositionSensitive || analysis.shotType === "dashboard_closeup") &&
+    (screenCuePresent || dashboardVisibility >= 0.3)
+  ) {
+    return "screen";
   }
   if (
     (analysis.photoType === "dashboard" || analysis.photoType === "interior") &&
