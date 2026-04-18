@@ -1053,7 +1053,7 @@ function buildCompositionPriorityInstruction(analysis?: PhotoAnalysis | null) {
   }
 
   if (analysis.photoType === "interior" || analysis.photoType === "dashboard" || analysis.photoType === "seats") {
-    return " Vehicle-first composition: this is an interior-focused photo and the cabin must remain the subject. Keep the same interior framing, door opening, dashboard visibility, steering-wheel visibility, seat visibility, and window opening sizes as the upload. The replacement background should only appear through glass or existing openings and must stay secondary. Do not widen the scene, push the cabin aside, or reveal extra outside scenery at the expense of the interior.";
+    return " Vehicle-first composition: this is an interior-focused photo and the cabin must remain the subject. Keep the same interior framing, door opening, dashboard visibility, steering-wheel visibility, seat visibility, and window opening sizes as the upload. Preserve the same balance of cabin mass versus glass/sky in the frame as the upload. The replacement background should only appear through glass or existing openings and must stay secondary. Do not widen the scene, push the cabin aside, shrink the cabin, or reveal extra outside scenery at the expense of the interior.";
   }
 
   if (analysis.cropState === "full_vehicle") {
@@ -1261,10 +1261,15 @@ function buildUploadAuthorityInstruction(analysis?: PhotoAnalysis | null) {
   ) {
     return " Upload authority lock: preserve the uploaded framing as the hard template. Keep the same crop pressure, subject placement, and visible cutoffs. The background is secondary and must never drive a reframe or a wider composition.";
   }
-  if (analysis?.photoType === "interior" || analysis?.photoType === "dashboard" || analysis?.photoType === "trunk") {
-    return " Upload authority lock: preserve the uploaded camera position and cabin/opening composition as the hard template. The background is secondary support through the already visible openings only.";
+  if (
+    analysis?.photoType === "interior" ||
+    analysis?.photoType === "dashboard" ||
+    analysis?.photoType === "seats" ||
+    analysis?.photoType === "trunk"
+  ) {
+    return " Upload authority lock: preserve the uploaded camera position and cabin/opening composition as the hard template. The background is secondary support through the already visible openings only. Never crop tighter on the cabin, never shrink seats, dash, or door panels in the frame, and never push the interior off-center just to show more of the outside world.";
   }
-  return " Upload authority lock: the uploaded photo is the primary truth. Preserve the exact car, pose, framing intent, and visible vehicle area from the upload. Treat the background only as supporting context around the car, never as the reason to change the shot.";
+  return " Upload authority lock: the uploaded photo is the primary truth. Preserve the exact car, pose, framing intent, and visible vehicle area from the upload. Treat the background only as supporting context around the car, never as the reason to change the shot. Never crop the vehicle tighter, never reduce how much of the frame the car occupies, and never shrink the car to foreground the new scenery.";
 }
 
 function buildBackgroundSupportInstruction(analysis?: PhotoAnalysis | null) {
@@ -1280,7 +1285,7 @@ function buildBackgroundSupportInstruction(analysis?: PhotoAnalysis | null) {
   ) {
     return " Background role: supporting only. Keep the vehicle interior/opening as the subject and let the exterior scene remain secondary through existing glass or openings.";
   }
-  return " Background role: supporting only. The environment should help the car, not compete with it, dominate it, or change the framing.";
+  return " Background role: supporting only. The environment should help the car, not compete with it, dominate it, or change the framing. The vehicle must keep the same share of the frame as the upload—never crop it tighter or shrink it to show more background.";
 }
 
 function buildScopedBackgroundSwapInstruction(options: {
@@ -1295,17 +1300,21 @@ function buildScopedBackgroundSwapInstruction(options: {
     options.analysis?.cropState === "tight_crop" ||
     options.analysis?.cropState === "partial_cutoff" ||
     options.analysis?.cropState === "occluded";
-  if (!(detailType || compositionSensitive)) return "";
 
   if (strategy === "INTERIOR_GLASS_ENV_SWAP" || strategy === "INTERIOR_CONSTRAINED_AMBIENT") {
     const detailLabel =
       detailType === "screen"
         ? "screen-detail"
         : detailType === "trim"
-        ? "trim-detail"
-        : "interior-close-detail";
-    return ` Constrained interior/cockpit edit: treat the uploaded ${detailLabel} photo as a frozen cabin base. Replace only pixels that already read as the outside world through real side/rear/windshield glass (or faint environmental reflections on glossy interior surfaces). Keep all dashboard leather, plastic, stitching, pillars, headliner, seats, belts, physical screen bezels, stalks, and controls locked to the source crop and geometry. Use a restrained version of: ${options.backgroundPrompt} Do not zoom out, do not delete the cabin to paste a full exterior scene, and do not turn this into a hero exterior shot. If the backdrop cannot fit naturally, blur or simplify it rather than reframing the cabin.`;
+          ? "trim-detail"
+          : "interior-close-detail";
+    if (detailType || compositionSensitive) {
+      return ` Constrained interior/cockpit edit: treat the uploaded ${detailLabel} photo as a frozen cabin base. Replace only pixels that already read as the outside world through real side/rear/windshield glass (or faint environmental reflections on glossy interior surfaces). Keep all dashboard leather, plastic, stitching, pillars, headliner, seats, belts, physical screen bezels, stalks, and controls locked to the source crop and geometry. Use a restrained version of: ${options.backgroundPrompt} Do not zoom out, do not delete the cabin to paste a full exterior scene, and do not turn this into a hero exterior shot. If the backdrop cannot fit naturally, blur or simplify it rather than reframing the cabin.`;
+    }
+    return ` Interior/cockpit framing discipline: the cabin (seats, dash, console, wheel, door cards, pillars, glass shapes) must stay the dominant subject at the same scale and in the same frame position as the upload. Replace only scenery visible through real window/windshield glass with a restrained take on: ${options.backgroundPrompt} Never crop tighter on the interior, never shrink the cabin to a thin band, never push the car interior off-center, and never sacrifice visible seats or dash area to expand the exterior view. If the new location cannot read naturally through the existing glass, keep more of the original outside content and only add subtle color/lighting echoes of the requested place.`;
   }
+
+  if (!(detailType || compositionSensitive)) return "";
 
   const detailLabel =
     detailType === "wheel"
@@ -1516,7 +1525,7 @@ function buildExteriorSceneEditContractInstruction(options: {
       ? `replace the entire environment around the car with ${options.locationLabelText} (use image 2 as the location reference for the new environment)`
       : `replace the entire environment around the car with ${options.locationLabelText}`;
 
-  const framingLine = `Using the uploaded car photo as the absolute reference for camera angle and composition, ${taskLine}. Do not reframe, do not zoom out, do not raise or lower the camera, do not rotate or mirror the car. Match the original ${angleDesc} pixel-for-pixel — the car must occupy the same area of the frame, at the same size, at the same tilt.`;
+  const framingLine = `Using the uploaded car photo as the absolute reference for camera angle and composition, ${taskLine}. Do not reframe, do not zoom out, do not raise or lower the camera, do not rotate or mirror the car. Match the original ${angleDesc} pixel-for-pixel — the car must occupy the same area of the frame, at the same size, at the same tilt. The vehicle body must stay the dominant subject; never crop it tighter, never push it to the edge of frame, and never shrink the car to show more of the new environment.`;
 
   const orientationLine = orientationDesc
     ? `Car orientation lock — match the uploaded photo exactly: ${orientationDesc}. Do not rotate the car, do not yaw it toward or away from the camera, do not pivot it onto a different axis, do not change how much of the front, side, or rear is visible. If the upload shows the car at a three-quarter rotation, keep the exact same three-quarter rotation — not a harder-angled three-quarter, not a softer almost-side view.`
@@ -1563,12 +1572,12 @@ function buildInteriorGlassSceneEditContractInstruction(options: {
       ? `replace ONLY the real-world scenery visible through the vehicle's transparent side, rear, and windshield glass with ${options.locationLabelText} (use image 2 as the location reference when provided)`
       : `replace ONLY the real-world scenery visible through the vehicle's transparent side, rear, and windshield glass with ${options.locationLabelText}`;
 
-  const framingLine = `Using the uploaded interior photo as the absolute reference for camera position, cabin layout, and composition, ${taskLine}. Match the original ${angleDesc} pixel-for-pixel — preserve the same interior framing, the same seat-to-dashboard relationship, the same pillar and headliner visibility, and the same glass shapes and positions. Do not reframe, do not zoom out, do not generate an exterior hero shot of the car, and do not rotate or mirror the cabin.`;
+  const framingLine = `Using the uploaded interior photo as the absolute reference for camera position, cabin layout, and composition, ${taskLine}. Match the original ${angleDesc} pixel-for-pixel — preserve the same interior framing, the same seat-to-dashboard relationship, the same pillar and headliner visibility, and the same glass shapes and positions. The car interior must remain the primary mass in the frame; any street, lot, or sky visible through glass stays secondary. Do not reframe, do not zoom out, do not generate an exterior hero shot of the car, and do not rotate or mirror the cabin.`;
 
   const subjectLock =
     keepSameBackground
       ? ""
-      : `Subject lock: preserve the ENTIRE vehicle interior from the upload as non-negotiable geometry and materials: seats, belts, door panels, dashboard, console, steering wheel, stalks, screens (as physical displays), pillars, headliner, and all trim. The ONLY pixels that may change to the new location are those showing the outside world through real window glass (and sunroof glass when present). Do NOT treat infotainment map or 360-camera imagery as "windows to replace" unless it is clearly a reflection on physical glass; keep on-screen UI readable and consistent with the upload unless the user explicitly asked otherwise. Do not float isolated controls in empty space — the cabin must remain fully intact.`;
+      : `Subject lock: preserve the ENTIRE vehicle interior from the upload as non-negotiable geometry and materials: seats, belts, door panels, dashboard, console, steering wheel, stalks, screens (as physical displays), pillars, headliner, and all trim. The ONLY pixels that may change to the new location are those showing the outside world through real window glass (and sunroof glass when present). Do NOT treat infotainment map or 360-camera imagery as "windows to replace" unless it is clearly a reflection on physical glass; keep on-screen UI readable and consistent with the upload unless the user explicitly asked otherwise. Do not float isolated controls in empty space — the cabin must remain fully intact. Do not shrink how much cabin versus glass appears in the frame compared to the upload.`;
 
   const lightingBlock = `Lighting: keep cabin materials and their highlights anchored to the upload. Adjust only secondary ambient fill and the light admitted through glass so it feels coherent with ${lighting.mood}: ${lighting.environment} Do not invent a new sun direction inside the cabin that contradicts the original shadows on seats and dashboard. White balance: ${lighting.whiteBalance}`;
 
@@ -1594,7 +1603,7 @@ function buildInteriorMacroSceneEditContractInstruction(options: {
     ? "keep the same tight interior composition and only make subtle ambient color cleanup"
     : `apply a restrained sense of ${options.locationLabelText} as soft, secondary ambient context — visible mostly as gentle color in any small real-glass patches, faint reflections on glossy interior surfaces, and simplified blurred exterior bokeh. Do NOT replace the image with a wide exterior establishing shot.`;
 
-  const framingLine = `This is an interior close-up / dashboard-led photo (detected glass exposure: ${glass}). ${taskLine} Lock the original crop, camera distance, stalk and button placement, and dashboard geometry pixel-for-pixel. Do not widen the field of view, do not reveal more cabin than the upload, and do not generate a full-vehicle exterior listing shot.`;
+  const framingLine = `This is an interior close-up / dashboard-led photo (detected glass exposure: ${glass}). ${taskLine} Lock the original crop, camera distance, stalk and button placement, and dashboard geometry pixel-for-pixel. Physical controls and trim stay primary; any scenery through the windshield or on screens stays secondary. Do not widen the field of view, do not reveal more cabin than the upload, do not crop tighter on the dash or stalk to show more sky or pavement, and do not generate a full-vehicle exterior listing shot.`;
 
   const lightingBlock = `Lighting: preserve the upload's cabin lighting character. You may only gently bias ambient mood toward ${lighting.mood}: ${lighting.environment} White balance: ${lighting.whiteBalance}`;
 

@@ -423,7 +423,7 @@ export function buildRetryInstructions(options: {
     interior_layout_drift:
       "Preserve the exact cabin architecture and camera angle. Keep dashboard, center console, rear-screen layout, and seat geometry fixed.",
     interior_scene_contract_drift:
-      "Edit strategy was interior: keep the cabin as the locked base image. Do not generate an exterior hero shot, do not widen a close-up, and only place the requested location through real window glass or as very soft ambient/reflection per INTERIOR_GLASS_ENV_SWAP or INTERIOR_CONSTRAINED_AMBIENT.",
+      "Edit strategy was interior: keep the cabin as the locked base image. Do not generate an exterior hero shot, do not widen a close-up, and only place the requested location through real window glass or as very soft ambient/reflection per INTERIOR_GLASS_ENV_SWAP or INTERIOR_CONSTRAINED_AMBIENT. Never shrink how much of the frame the interior occupies, never crop tighter on seats or dash to expand the outside view, and never push the cabin off-center so the background wins.",
   };
   const retryClassPrompt = retryClassPrompts[retryClass];
   if (retryClassPrompt) {
@@ -1940,9 +1940,9 @@ export async function runPhotoQa(options: {
     const viewAngleStrictnessPrompt = buildQaViewAngleStrictnessPrompt(mergedAnalysis);
     const editStrategyQaPrompt =
       mergedAnalysis?.editStrategy === "INTERIOR_GLASS_ENV_SWAP"
-        ? " EDIT STRATEGY LOCK (INTERIOR_GLASS_ENV_SWAP): Image 1 is an interior cabin photo. Image 2 must remain an interior cabin photo with the same cockpit geometry. Fail or retry if Image 2 becomes an exterior three-quarter, rear hero, or full-vehicle listing shot, or if major cabin surfaces disappear leaving isolated controls floating on a new scene. Scenery from the requested location must appear only through real side/rear/windshield glass (not as a replacement for dashboard materials)."
+        ? " EDIT STRATEGY LOCK (INTERIOR_GLASS_ENV_SWAP): Image 1 is an interior cabin photo. Image 2 must remain an interior cabin photo with the same cockpit geometry and the same approximate share of the frame occupied by seats, dash, and door panels versus glass. Fail or retry if Image 2 becomes an exterior three-quarter, rear hero, or full-vehicle listing shot, if major cabin surfaces disappear leaving isolated controls floating on a new scene, or if the cabin is visibly shrunk, tight-cropped, or pushed aside so the outside view dominates. Scenery from the requested location must appear only through real side/rear/windshield glass (not as a replacement for dashboard materials)."
         : mergedAnalysis?.editStrategy === "INTERIOR_CONSTRAINED_AMBIENT"
-        ? " EDIT STRATEGY LOCK (INTERIOR_CONSTRAINED_AMBIENT): Image 1 is a tight interior or dashboard-led composition. Image 2 must keep the same close crop and local subject scale. Fail or retry if Image 2 widens into a generic exterior hero shot or reframes as a full-car beauty image."
+        ? " EDIT STRATEGY LOCK (INTERIOR_CONSTRAINED_AMBIENT): Image 1 is a tight interior or dashboard-led composition. Image 2 must keep the same close crop and local subject scale, with physical controls and trim keeping at least the same visual weight versus any windshield or screen content. Fail or retry if Image 2 widens into a generic exterior hero shot, reframes as a full-car beauty image, or crops tighter on the dash/stalk/seats to show more exterior scenery."
         : "";
     const imageUrls = [
       originalDataUrl,
