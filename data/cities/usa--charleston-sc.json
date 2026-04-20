@@ -1,0 +1,52 @@
+{
+  "citySlug": "charleston-sc",
+  "countrySlug": "usa",
+  "cityName": "Charleston",
+  "stateName": "South Carolina",
+  "geo": {
+    "lat": 32.77632,
+    "lon": -79.93275
+  },
+  "timezone": "America/New_York",
+  "population": 132609,
+  "weather": {
+    "bestPhotoMonths": [
+      "April",
+      "June",
+      "July",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      7.4,
+      8.5,
+      9.8,
+      12.2,
+      10.5,
+      11.8,
+      11.7,
+      9.2,
+      10.6,
+      8.1,
+      9.4,
+      7.2
+    ],
+    "avgDryDaysByMonth": [
+      23,
+      22,
+      23,
+      26,
+      15,
+      13,
+      7,
+      9,
+      19,
+      20,
+      25,
+      23
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

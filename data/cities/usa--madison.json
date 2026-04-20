@@ -1,0 +1,52 @@
+{
+  "citySlug": "madison",
+  "countrySlug": "usa",
+  "cityName": "Madison",
+  "stateName": "Wisconsin",
+  "geo": {
+    "lat": 43.07305,
+    "lon": -89.40123
+  },
+  "timezone": "America/Chicago",
+  "population": 280305,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      6.6,
+      6.8,
+      7.9,
+      8.3,
+      10,
+      11.4,
+      11.2,
+      10.9,
+      10.8,
+      8,
+      5.7,
+      3.9
+    ],
+    "avgDryDaysByMonth": [
+      31,
+      20,
+      19,
+      21,
+      24,
+      16,
+      17,
+      20,
+      25,
+      21,
+      23,
+      22
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

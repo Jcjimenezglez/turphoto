@@ -1,0 +1,52 @@
+{
+  "citySlug": "moncton",
+  "countrySlug": "canada",
+  "cityName": "Moncton",
+  "stateName": "New Brunswick",
+  "geo": {
+    "lat": 46.09454,
+    "lon": -64.7965
+  },
+  "timezone": "America/Moncton",
+  "population": 108620,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      4.1,
+      6.8,
+      6.8,
+      6.7,
+      7.1,
+      11.4,
+      12,
+      12.4,
+      10.6,
+      7.2,
+      5.4,
+      4.8
+    ],
+    "avgDryDaysByMonth": [
+      17,
+      18,
+      18,
+      15,
+      18,
+      21,
+      22,
+      25,
+      26,
+      20,
+      18,
+      15
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

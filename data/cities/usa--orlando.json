@@ -1,0 +1,52 @@
+{
+  "citySlug": "orlando",
+  "countrySlug": "usa",
+  "cityName": "Orlando",
+  "stateName": "Florida",
+  "geo": {
+    "lat": 28.53834,
+    "lon": -81.37924
+  },
+  "timezone": "America/New_York",
+  "population": 307573,
+  "weather": {
+    "bestPhotoMonths": [
+      "March",
+      "April",
+      "May",
+      "October"
+    ],
+    "avgSunHoursByMonth": [
+      8.1,
+      8.5,
+      10.4,
+      12.3,
+      11.1,
+      11.2,
+      11.2,
+      11,
+      9.9,
+      10.3,
+      9.7,
+      8.6
+    ],
+    "avgDryDaysByMonth": [
+      26,
+      19,
+      25,
+      26,
+      13,
+      9,
+      9,
+      3,
+      10,
+      21,
+      28,
+      26
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

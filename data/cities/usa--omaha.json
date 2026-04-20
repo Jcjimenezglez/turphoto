@@ -1,0 +1,52 @@
+{
+  "citySlug": "omaha",
+  "countrySlug": "usa",
+  "cityName": "Omaha",
+  "stateName": "Nebraska",
+  "geo": {
+    "lat": 41.25626,
+    "lon": -95.94043
+  },
+  "timezone": "America/Chicago",
+  "population": 486051,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      7.4,
+      7,
+      8.6,
+      9.2,
+      10.5,
+      12.1,
+      11.7,
+      10.8,
+      10.3,
+      7.8,
+      6.5,
+      6.1
+    ],
+    "avgDryDaysByMonth": [
+      28,
+      24,
+      21,
+      23,
+      21,
+      17,
+      16,
+      23,
+      24,
+      25,
+      23,
+      27
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

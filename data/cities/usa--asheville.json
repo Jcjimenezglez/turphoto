@@ -1,0 +1,52 @@
+{
+  "citySlug": "asheville",
+  "countrySlug": "usa",
+  "cityName": "Asheville",
+  "stateName": "North Carolina",
+  "geo": {
+    "lat": 35.60095,
+    "lon": -82.55402
+  },
+  "timezone": "America/New_York",
+  "population": 95056,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      6.9,
+      7.8,
+      9,
+      9.7,
+      9.6,
+      12.8,
+      12.2,
+      10.4,
+      11.1,
+      8.9,
+      8.4,
+      6.5
+    ],
+    "avgDryDaysByMonth": [
+      24,
+      16,
+      25,
+      20,
+      12,
+      14,
+      9,
+      14,
+      18,
+      25,
+      26,
+      24
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

@@ -1,0 +1,52 @@
+{
+  "citySlug": "jacksonville",
+  "countrySlug": "usa",
+  "cityName": "Jacksonville",
+  "stateName": "Florida",
+  "geo": {
+    "lat": 30.33218,
+    "lon": -81.65565
+  },
+  "timezone": "America/New_York",
+  "population": 954614,
+  "weather": {
+    "bestPhotoMonths": [
+      "April",
+      "May",
+      "June",
+      "July"
+    ],
+    "avgSunHoursByMonth": [
+      8.2,
+      8.8,
+      9.9,
+      12.4,
+      11.3,
+      11.6,
+      11.8,
+      11.3,
+      10.7,
+      9.4,
+      9.7,
+      7.7
+    ],
+    "avgDryDaysByMonth": [
+      23,
+      21,
+      25,
+      26,
+      20,
+      8,
+      10,
+      6,
+      18,
+      20,
+      30,
+      26
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

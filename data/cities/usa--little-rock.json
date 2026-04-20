@@ -1,0 +1,52 @@
+{
+  "citySlug": "little-rock",
+  "countrySlug": "usa",
+  "cityName": "Little Rock",
+  "stateName": "Arkansas",
+  "geo": {
+    "lat": 34.74648,
+    "lon": -92.28959
+  },
+  "timezone": "America/Chicago",
+  "population": 202591,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      8,
+      6.5,
+      9.6,
+      9.6,
+      9.2,
+      11.8,
+      12.8,
+      11.2,
+      10.6,
+      8.9,
+      7.9,
+      6.9
+    ],
+    "avgDryDaysByMonth": [
+      25,
+      19,
+      25,
+      23,
+      12,
+      14,
+      16,
+      20,
+      24,
+      22,
+      24,
+      24
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

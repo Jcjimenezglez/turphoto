@@ -1,0 +1,52 @@
+{
+  "citySlug": "hialeah-gardens",
+  "countrySlug": "usa",
+  "cityName": "Hialeah Gardens",
+  "stateName": "Florida",
+  "geo": {
+    "lat": 25.8651,
+    "lon": -80.3245
+  },
+  "timezone": "America/New_York",
+  "population": 23926,
+  "weather": {
+    "bestPhotoMonths": [
+      "February",
+      "March",
+      "April",
+      "May"
+    ],
+    "avgSunHoursByMonth": [
+      8.6,
+      10.4,
+      10.8,
+      12.3,
+      12.2,
+      11,
+      11.1,
+      11.3,
+      8.8,
+      10.2,
+      9.7,
+      9.5
+    ],
+    "avgDryDaysByMonth": [
+      25,
+      21,
+      19,
+      22,
+      18,
+      13,
+      11,
+      6,
+      2,
+      12,
+      24,
+      24
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

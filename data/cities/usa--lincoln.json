@@ -1,0 +1,52 @@
+{
+  "citySlug": "lincoln",
+  "countrySlug": "usa",
+  "cityName": "Lincoln",
+  "stateName": "Nebraska",
+  "geo": {
+    "lat": 40.8,
+    "lon": -96.66696
+  },
+  "timezone": "America/Chicago",
+  "population": 294757,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      7.2,
+      7.1,
+      8.4,
+      9.5,
+      11.2,
+      12.5,
+      12,
+      11,
+      10.1,
+      7.9,
+      7.7,
+      6.5
+    ],
+    "avgDryDaysByMonth": [
+      29,
+      24,
+      23,
+      23,
+      21,
+      19,
+      19,
+      21,
+      21,
+      22,
+      24,
+      28
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

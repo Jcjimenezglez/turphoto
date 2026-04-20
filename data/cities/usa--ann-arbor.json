@@ -1,0 +1,52 @@
+{
+  "citySlug": "ann-arbor",
+  "countrySlug": "usa",
+  "cityName": "Ann Arbor",
+  "stateName": "Michigan",
+  "geo": {
+    "lat": 42.27756,
+    "lon": -83.74088
+  },
+  "timezone": "America/Detroit",
+  "population": 117070,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      4.2,
+      4.5,
+      7.6,
+      8.7,
+      8.7,
+      12,
+      12.3,
+      11.9,
+      10.7,
+      8.7,
+      5.6,
+      3.9
+    ],
+    "avgDryDaysByMonth": [
+      21,
+      15,
+      19,
+      20,
+      20,
+      16,
+      16,
+      23,
+      24,
+      23,
+      22,
+      19
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

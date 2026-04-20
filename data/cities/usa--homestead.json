@@ -1,0 +1,52 @@
+{
+  "citySlug": "homestead",
+  "countrySlug": "usa",
+  "cityName": "Homestead",
+  "stateName": "Florida",
+  "geo": {
+    "lat": 25.46872,
+    "lon": -80.47756
+  },
+  "timezone": "America/New_York",
+  "population": 80737,
+  "weather": {
+    "bestPhotoMonths": [
+      "February",
+      "March",
+      "April",
+      "May"
+    ],
+    "avgSunHoursByMonth": [
+      8.6,
+      10.2,
+      10.8,
+      12.3,
+      12.4,
+      10.8,
+      11.1,
+      11.3,
+      8.8,
+      10.1,
+      9.5,
+      9.4
+    ],
+    "avgDryDaysByMonth": [
+      25,
+      22,
+      23,
+      24,
+      21,
+      13,
+      9,
+      4,
+      2,
+      11,
+      24,
+      25
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

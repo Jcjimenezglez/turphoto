@@ -1,0 +1,52 @@
+{
+  "citySlug": "morgantown",
+  "countrySlug": "usa",
+  "cityName": "Morgantown",
+  "stateName": "West Virginia",
+  "geo": {
+    "lat": 39.62953,
+    "lon": -79.9559
+  },
+  "timezone": "America/New_York",
+  "population": 30708,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      4.4,
+      5.6,
+      8.1,
+      8.2,
+      9.2,
+      11.4,
+      11.3,
+      11.7,
+      10,
+      8.2,
+      6,
+      3.6
+    ],
+    "avgDryDaysByMonth": [
+      23,
+      15,
+      23,
+      18,
+      12,
+      13,
+      14,
+      23,
+      21,
+      24,
+      18,
+      18
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

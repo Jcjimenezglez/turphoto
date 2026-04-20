@@ -1,0 +1,52 @@
+{
+  "citySlug": "colorado-springs",
+  "countrySlug": "usa",
+  "cityName": "Colorado Springs",
+  "stateName": "Colorado",
+  "geo": {
+    "lat": 38.83388,
+    "lon": -104.82136
+  },
+  "timezone": "America/Denver",
+  "population": 456568,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      7.8,
+      9,
+      10.7,
+      10.6,
+      11,
+      12.7,
+      12.3,
+      11.6,
+      11,
+      10.1,
+      8.7,
+      8.4
+    ],
+    "avgDryDaysByMonth": [
+      25,
+      25,
+      25,
+      23,
+      21,
+      22,
+      25,
+      20,
+      26,
+      26,
+      26,
+      27
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

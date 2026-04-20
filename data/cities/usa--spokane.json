@@ -1,0 +1,52 @@
+{
+  "citySlug": "spokane",
+  "countrySlug": "usa",
+  "cityName": "Spokane",
+  "stateName": "Washington",
+  "geo": {
+    "lat": 47.65966,
+    "lon": -117.42908
+  },
+  "timezone": "America/Los_Angeles",
+  "population": 213272,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      4.9,
+      5,
+      7.7,
+      11.9,
+      12.5,
+      14,
+      13.8,
+      12,
+      11,
+      8,
+      4.3,
+      3.1
+    ],
+    "avgDryDaysByMonth": [
+      24,
+      14,
+      20,
+      22,
+      22,
+      29,
+      29,
+      28,
+      26,
+      21,
+      15,
+      11
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

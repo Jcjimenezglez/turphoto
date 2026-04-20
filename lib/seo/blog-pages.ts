@@ -1,5 +1,7 @@
 import type { MarketingSeoPage } from "@/lib/seo/marketing-pages";
 
+export const BLOG_PAGES_LAST_UPDATED = "2026-04-20";
+
 function articleSchema(title: string, path: string) {
   return {
     "@context": "https://schema.org",

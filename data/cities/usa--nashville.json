@@ -1,0 +1,52 @@
+{
+  "citySlug": "nashville",
+  "countrySlug": "usa",
+  "cityName": "Nashville",
+  "stateName": "Tennessee",
+  "geo": {
+    "lat": 36.16589,
+    "lon": -86.78444
+  },
+  "timezone": "America/Chicago",
+  "population": 689447,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      6.4,
+      6.5,
+      8.8,
+      9.7,
+      8.9,
+      11.5,
+      12.6,
+      11.6,
+      10.5,
+      8.7,
+      7.3,
+      5.7
+    ],
+    "avgDryDaysByMonth": [
+      25,
+      17,
+      23,
+      16,
+      11,
+      11,
+      12,
+      23,
+      20,
+      24,
+      18,
+      22
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

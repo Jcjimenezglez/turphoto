@@ -1,0 +1,52 @@
+{
+  "citySlug": "charlottesville",
+  "countrySlug": "usa",
+  "cityName": "Charlottesville",
+  "stateName": "Virginia",
+  "geo": {
+    "lat": 38.02931,
+    "lon": -78.47668
+  },
+  "timezone": "America/New_York",
+  "population": 46597,
+  "weather": {
+    "bestPhotoMonths": [
+      "March",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      7.4,
+      6.4,
+      9.2,
+      8.9,
+      9.3,
+      11.8,
+      12.3,
+      10.2,
+      9,
+      8.8,
+      7.7,
+      6.5
+    ],
+    "avgDryDaysByMonth": [
+      27,
+      18,
+      24,
+      19,
+      15,
+      17,
+      17,
+      28,
+      21,
+      24,
+      25,
+      25
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

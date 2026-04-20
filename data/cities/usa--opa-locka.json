@@ -1,0 +1,52 @@
+{
+  "citySlug": "opa-locka",
+  "countrySlug": "usa",
+  "cityName": "Opa-locka",
+  "stateName": "Florida",
+  "geo": {
+    "lat": 25.90232,
+    "lon": -80.25033
+  },
+  "timezone": "America/New_York",
+  "population": 16565,
+  "weather": {
+    "bestPhotoMonths": [
+      "March",
+      "April",
+      "May",
+      "June"
+    ],
+    "avgSunHoursByMonth": [
+      8.5,
+      10.4,
+      10.7,
+      12.3,
+      12.1,
+      11,
+      11.1,
+      11.2,
+      8.7,
+      10.1,
+      9.6,
+      9.5
+    ],
+    "avgDryDaysByMonth": [
+      23,
+      19,
+      21,
+      23,
+      18,
+      12,
+      10,
+      8,
+      3,
+      11,
+      23,
+      24
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

@@ -1,0 +1,52 @@
+{
+  "citySlug": "jersey-city",
+  "countrySlug": "usa",
+  "cityName": "Jersey City",
+  "stateName": "New Jersey",
+  "geo": {
+    "lat": 40.72816,
+    "lon": -74.07764
+  },
+  "timezone": "America/New_York",
+  "population": 264290,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      7.4,
+      6.9,
+      8.8,
+      8.2,
+      8.4,
+      9.9,
+      12.1,
+      11.1,
+      9.6,
+      8.4,
+      6.7,
+      5.9
+    ],
+    "avgDryDaysByMonth": [
+      24,
+      19,
+      23,
+      20,
+      14,
+      18,
+      16,
+      24,
+      22,
+      22,
+      20,
+      23
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

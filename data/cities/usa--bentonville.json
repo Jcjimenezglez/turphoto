@@ -1,0 +1,52 @@
+{
+  "citySlug": "bentonville",
+  "countrySlug": "usa",
+  "cityName": "Bentonville",
+  "stateName": "Arkansas",
+  "geo": {
+    "lat": 36.37285,
+    "lon": -94.20882
+  },
+  "timezone": "America/Chicago",
+  "population": 44499,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      6.8,
+      6.7,
+      9.2,
+      8.8,
+      9.9,
+      11.5,
+      12.4,
+      11.2,
+      10.4,
+      8.2,
+      8.3,
+      7.7
+    ],
+    "avgDryDaysByMonth": [
+      25,
+      19,
+      24,
+      19,
+      18,
+      15,
+      22,
+      24,
+      21,
+      24,
+      23,
+      29
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

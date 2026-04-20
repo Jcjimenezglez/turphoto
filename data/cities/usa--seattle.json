@@ -1,0 +1,52 @@
+{
+  "citySlug": "seattle",
+  "countrySlug": "usa",
+  "cityName": "Seattle",
+  "stateName": "Washington",
+  "geo": {
+    "lat": 47.60621,
+    "lon": -122.33207
+  },
+  "timezone": "America/Los_Angeles",
+  "population": 737015,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      5.5,
+      5.1,
+      6,
+      9.9,
+      10.6,
+      12,
+      13.2,
+      11.5,
+      9.9,
+      6.6,
+      3.6,
+      3.5
+    ],
+    "avgDryDaysByMonth": [
+      23,
+      14,
+      12,
+      19,
+      21,
+      27,
+      30,
+      26,
+      25,
+      17,
+      9,
+      9
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

@@ -1,0 +1,52 @@
+{
+  "citySlug": "virginia-beach",
+  "countrySlug": "usa",
+  "cityName": "Virginia Beach",
+  "stateName": "Virginia",
+  "geo": {
+    "lat": 36.85293,
+    "lon": -75.97799
+  },
+  "timezone": "America/New_York",
+  "population": 452745,
+  "weather": {
+    "bestPhotoMonths": [
+      "April",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      8,
+      7.1,
+      9.5,
+      10.5,
+      10,
+      12,
+      12.5,
+      10.8,
+      8.1,
+      7.8,
+      8.3,
+      6.5
+    ],
+    "avgDryDaysByMonth": [
+      26,
+      13,
+      25,
+      21,
+      16,
+      16,
+      16,
+      19,
+      18,
+      21,
+      24,
+      22
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

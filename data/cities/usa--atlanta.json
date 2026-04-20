@@ -1,0 +1,52 @@
+{
+  "citySlug": "atlanta",
+  "countrySlug": "usa",
+  "cityName": "Atlanta",
+  "stateName": "Georgia",
+  "geo": {
+    "lat": 33.749,
+    "lon": -84.38798
+  },
+  "timezone": "America/New_York",
+  "population": 510823,
+  "weather": {
+    "bestPhotoMonths": [
+      "April",
+      "June",
+      "July",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      7.4,
+      8.1,
+      9.4,
+      10.5,
+      9.4,
+      11.5,
+      12.5,
+      9.7,
+      11.3,
+      8.4,
+      8.8,
+      6.4
+    ],
+    "avgDryDaysByMonth": [
+      22,
+      20,
+      23,
+      20,
+      13,
+      11,
+      14,
+      10,
+      25,
+      25,
+      22,
+      23
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

@@ -1,0 +1,52 @@
+{
+  "citySlug": "juneau",
+  "countrySlug": "usa",
+  "cityName": "Juneau",
+  "stateName": "Alaska",
+  "geo": {
+    "lat": 58.30194,
+    "lon": -134.41972
+  },
+  "timezone": "America/Juneau",
+  "population": 31555,
+  "weather": {
+    "bestPhotoMonths": [
+      "March",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      1.1,
+      4.7,
+      5.8,
+      5.3,
+      4.5,
+      7.3,
+      9.2,
+      9,
+      5.6,
+      3.3,
+      1.2,
+      2.2
+    ],
+    "avgDryDaysByMonth": [
+      7,
+      18,
+      13,
+      9,
+      4,
+      10,
+      14,
+      17,
+      11,
+      7,
+      7,
+      14
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

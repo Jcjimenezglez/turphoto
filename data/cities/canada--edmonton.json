@@ -1,0 +1,52 @@
+{
+  "citySlug": "edmonton",
+  "countrySlug": "canada",
+  "cityName": "Edmonton",
+  "stateName": "Alberta",
+  "geo": {
+    "lat": 53.55014,
+    "lon": -113.46871
+  },
+  "timezone": "America/Edmonton",
+  "population": 1010899,
+  "weather": {
+    "bestPhotoMonths": [
+      "April",
+      "June",
+      "July",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      4.4,
+      8,
+      7.7,
+      11.2,
+      11.4,
+      12.5,
+      12.8,
+      11.5,
+      11.1,
+      7.5,
+      5.4,
+      2.8
+    ],
+    "avgDryDaysByMonth": [
+      21,
+      26,
+      23,
+      25,
+      19,
+      15,
+      23,
+      17,
+      27,
+      21,
+      22,
+      14
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

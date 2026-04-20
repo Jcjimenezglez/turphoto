@@ -1,0 +1,52 @@
+{
+  "citySlug": "dallas",
+  "countrySlug": "usa",
+  "cityName": "Dallas",
+  "stateName": "Texas",
+  "geo": {
+    "lat": 32.78306,
+    "lon": -96.80667
+  },
+  "timezone": "America/Chicago",
+  "population": 1300092,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      7.8,
+      7.2,
+      9.8,
+      9,
+      10.8,
+      11.1,
+      11.7,
+      11.5,
+      11.2,
+      10,
+      8.9,
+      7.2
+    ],
+    "avgDryDaysByMonth": [
+      25,
+      23,
+      24,
+      21,
+      20,
+      18,
+      19,
+      18,
+      24,
+      27,
+      25,
+      29
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

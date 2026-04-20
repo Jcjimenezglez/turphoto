@@ -1,0 +1,52 @@
+{
+  "citySlug": "portland-me",
+  "countrySlug": "usa",
+  "cityName": "Portland",
+  "stateName": "Maine",
+  "geo": {
+    "lat": 43.65737,
+    "lon": -70.2589
+  },
+  "timezone": "America/New_York",
+  "population": 66881,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      7.4,
+      7.2,
+      7.3,
+      7.9,
+      7.3,
+      10.4,
+      10.9,
+      12.6,
+      10.1,
+      8.2,
+      5.8,
+      5.8
+    ],
+    "avgDryDaysByMonth": [
+      25,
+      19,
+      21,
+      13,
+      14,
+      22,
+      16,
+      26,
+      24,
+      24,
+      22,
+      22
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

@@ -1,0 +1,52 @@
+{
+  "citySlug": "huntsville",
+  "countrySlug": "usa",
+  "cityName": "Huntsville",
+  "stateName": "Alabama",
+  "geo": {
+    "lat": 34.7304,
+    "lon": -86.58594
+  },
+  "timezone": "America/Chicago",
+  "population": 215006,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      6.9,
+      7.3,
+      9,
+      10.1,
+      8.9,
+      12,
+      12.9,
+      10.9,
+      10.6,
+      8.9,
+      7.7,
+      6.1
+    ],
+    "avgDryDaysByMonth": [
+      26,
+      17,
+      23,
+      19,
+      7,
+      14,
+      19,
+      16,
+      19,
+      22,
+      24,
+      24
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

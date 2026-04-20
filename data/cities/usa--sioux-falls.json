@@ -1,0 +1,52 @@
+{
+  "citySlug": "sioux-falls",
+  "countrySlug": "usa",
+  "cityName": "Sioux Falls",
+  "stateName": "South Dakota",
+  "geo": {
+    "lat": 43.54997,
+    "lon": -96.70033
+  },
+  "timezone": "America/Chicago",
+  "population": 171544,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      7,
+      7.3,
+      8.6,
+      9.1,
+      10.8,
+      11.7,
+      12.3,
+      11,
+      10.5,
+      7.5,
+      5.9,
+      5.1
+    ],
+    "avgDryDaysByMonth": [
+      31,
+      23,
+      25,
+      19,
+      21,
+      17,
+      18,
+      20,
+      23,
+      24,
+      24,
+      24
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

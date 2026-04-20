@@ -1,0 +1,52 @@
+{
+  "citySlug": "reno",
+  "countrySlug": "usa",
+  "cityName": "Reno",
+  "stateName": "Nevada",
+  "geo": {
+    "lat": 39.52963,
+    "lon": -119.8138
+  },
+  "timezone": "America/Los_Angeles",
+  "population": 241445,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      8.8,
+      8.3,
+      9,
+      11.1,
+      13.1,
+      13.9,
+      13.8,
+      12.9,
+      11.2,
+      9.4,
+      7.9,
+      7.4
+    ],
+    "avgDryDaysByMonth": [
+      27,
+      20,
+      24,
+      26,
+      28,
+      29,
+      30,
+      27,
+      27,
+      24,
+      22,
+      22
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

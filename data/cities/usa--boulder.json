@@ -1,0 +1,52 @@
+{
+  "citySlug": "boulder",
+  "countrySlug": "usa",
+  "cityName": "Boulder",
+  "stateName": "Colorado",
+  "geo": {
+    "lat": 40.01499,
+    "lon": -105.27055
+  },
+  "timezone": "America/Denver",
+  "population": 107349,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      7.8,
+      8.2,
+      10.2,
+      10.8,
+      11.9,
+      12.8,
+      13.1,
+      12.4,
+      11.2,
+      9.6,
+      8.5,
+      7.6
+    ],
+    "avgDryDaysByMonth": [
+      24,
+      19,
+      24,
+      19,
+      19,
+      26,
+      25,
+      21,
+      24,
+      25,
+      30,
+      27
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

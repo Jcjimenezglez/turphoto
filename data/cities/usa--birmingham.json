@@ -1,0 +1,52 @@
+{
+  "citySlug": "birmingham",
+  "countrySlug": "usa",
+  "cityName": "Birmingham",
+  "stateName": "Alabama",
+  "geo": {
+    "lat": 33.52066,
+    "lon": -86.80249
+  },
+  "timezone": "America/Chicago",
+  "population": 212461,
+  "weather": {
+    "bestPhotoMonths": [
+      "April",
+      "June",
+      "July",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      7.1,
+      7.6,
+      9.4,
+      10.6,
+      9.8,
+      11.5,
+      12.8,
+      10.5,
+      11.1,
+      9.2,
+      8.6,
+      6.6
+    ],
+    "avgDryDaysByMonth": [
+      25,
+      19,
+      21,
+      22,
+      12,
+      5,
+      14,
+      14,
+      22,
+      22,
+      24,
+      23
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

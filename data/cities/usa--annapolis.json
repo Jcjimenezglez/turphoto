@@ -1,0 +1,52 @@
+{
+  "citySlug": "annapolis",
+  "countrySlug": "usa",
+  "cityName": "Annapolis",
+  "stateName": "Maryland",
+  "geo": {
+    "lat": 38.97859,
+    "lon": -76.49184
+  },
+  "timezone": "America/New_York",
+  "population": 40812,
+  "weather": {
+    "bestPhotoMonths": [
+      "March",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      7.4,
+      6.8,
+      9.5,
+      8.8,
+      9.4,
+      10.9,
+      12.1,
+      9.9,
+      8.8,
+      8.7,
+      7.3,
+      5.9
+    ],
+    "avgDryDaysByMonth": [
+      23,
+      20,
+      24,
+      21,
+      15,
+      16,
+      13,
+      23,
+      15,
+      23,
+      21,
+      24
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

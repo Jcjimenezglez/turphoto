@@ -1,0 +1,52 @@
+{
+  "citySlug": "west-miami",
+  "countrySlug": "usa",
+  "cityName": "West Miami",
+  "stateName": "Florida",
+  "geo": {
+    "lat": 25.76343,
+    "lon": -80.29616
+  },
+  "timezone": "America/New_York",
+  "population": 5965,
+  "weather": {
+    "bestPhotoMonths": [
+      "February",
+      "March",
+      "April",
+      "May"
+    ],
+    "avgSunHoursByMonth": [
+      8.6,
+      10.3,
+      10.7,
+      12.3,
+      12.3,
+      10.8,
+      11.1,
+      11.3,
+      8.8,
+      10.2,
+      9.6,
+      9.4
+    ],
+    "avgDryDaysByMonth": [
+      24,
+      23,
+      18,
+      23,
+      17,
+      11,
+      10,
+      7,
+      2,
+      10,
+      24,
+      24
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

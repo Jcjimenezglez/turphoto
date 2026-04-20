@@ -1,0 +1,52 @@
+{
+  "citySlug": "knoxville",
+  "countrySlug": "usa",
+  "cityName": "Knoxville",
+  "stateName": "Tennessee",
+  "geo": {
+    "lat": 35.96064,
+    "lon": -83.92074
+  },
+  "timezone": "America/New_York",
+  "population": 185291,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      6,
+      7.5,
+      9.3,
+      10.1,
+      9.6,
+      12.5,
+      12.7,
+      11.5,
+      10.5,
+      9,
+      7.8,
+      6.7
+    ],
+    "avgDryDaysByMonth": [
+      23,
+      16,
+      23,
+      19,
+      10,
+      13,
+      18,
+      16,
+      19,
+      23,
+      20,
+      23
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

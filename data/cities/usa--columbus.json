@@ -1,0 +1,52 @@
+{
+  "citySlug": "columbus",
+  "countrySlug": "usa",
+  "cityName": "Columbus",
+  "stateName": "Ohio",
+  "geo": {
+    "lat": 39.96118,
+    "lon": -82.99879
+  },
+  "timezone": "America/New_York",
+  "population": 913175,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      5.7,
+      5.5,
+      8.2,
+      8.5,
+      8.7,
+      11.7,
+      11.4,
+      11.7,
+      11.2,
+      8.5,
+      5.5,
+      4.2
+    ],
+    "avgDryDaysByMonth": [
+      24,
+      17,
+      22,
+      18,
+      11,
+      13,
+      14,
+      25,
+      24,
+      24,
+      19,
+      18
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

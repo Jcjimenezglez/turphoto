@@ -1,0 +1,52 @@
+{
+  "citySlug": "tucson",
+  "countrySlug": "usa",
+  "cityName": "Tucson",
+  "stateName": "Arizona",
+  "geo": {
+    "lat": 32.22174,
+    "lon": -110.92648
+  },
+  "timezone": "America/Phoenix",
+  "population": 531641,
+  "weather": {
+    "bestPhotoMonths": [
+      "April",
+      "May",
+      "June",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      9.6,
+      10.3,
+      10.8,
+      12.5,
+      12.4,
+      13.2,
+      12.3,
+      12.4,
+      11.5,
+      10.5,
+      9.3,
+      8.6
+    ],
+    "avgDryDaysByMonth": [
+      28,
+      27,
+      26,
+      28,
+      29,
+      29,
+      27,
+      31,
+      21,
+      28,
+      24,
+      28
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

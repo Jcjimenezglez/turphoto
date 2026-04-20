@@ -1,0 +1,52 @@
+{
+  "citySlug": "burlington",
+  "countrySlug": "usa",
+  "cityName": "Burlington",
+  "stateName": "Vermont",
+  "geo": {
+    "lat": 44.47588,
+    "lon": -73.21207
+  },
+  "timezone": "America/New_York",
+  "population": 42452,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      5.2,
+      6.2,
+      7.2,
+      8.2,
+      6.8,
+      11.6,
+      12.5,
+      12.4,
+      10.3,
+      8,
+      4.2,
+      4.2
+    ],
+    "avgDryDaysByMonth": [
+      18,
+      15,
+      18,
+      15,
+      12,
+      15,
+      19,
+      24,
+      23,
+      19,
+      12,
+      15
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

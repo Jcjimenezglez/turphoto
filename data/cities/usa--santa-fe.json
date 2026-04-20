@@ -1,0 +1,52 @@
+{
+  "citySlug": "santa-fe",
+  "countrySlug": "usa",
+  "cityName": "Santa Fe",
+  "stateName": "New Mexico",
+  "geo": {
+    "lat": 35.68698,
+    "lon": -105.9378
+  },
+  "timezone": "America/Denver",
+  "population": 87505,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      9.2,
+      10.1,
+      11,
+      11.7,
+      12.8,
+      13.2,
+      13,
+      12.5,
+      11.5,
+      10.2,
+      9.4,
+      9.1
+    ],
+    "avgDryDaysByMonth": [
+      29,
+      24,
+      27,
+      25,
+      23,
+      22,
+      21,
+      24,
+      22,
+      24,
+      27,
+      29
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

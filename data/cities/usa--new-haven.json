@@ -1,0 +1,52 @@
+{
+  "citySlug": "new-haven",
+  "countrySlug": "usa",
+  "cityName": "New Haven",
+  "stateName": "Connecticut",
+  "geo": {
+    "lat": 41.30815,
+    "lon": -72.92816
+  },
+  "timezone": "America/New_York",
+  "population": 130322,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      7.2,
+      7,
+      8.5,
+      8.4,
+      8.2,
+      10,
+      11.7,
+      11.5,
+      9.8,
+      8.4,
+      6.6,
+      5.7
+    ],
+    "avgDryDaysByMonth": [
+      26,
+      19,
+      21,
+      19,
+      15,
+      21,
+      20,
+      23,
+      24,
+      24,
+      19,
+      24
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

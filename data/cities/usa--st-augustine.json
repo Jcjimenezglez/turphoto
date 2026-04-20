@@ -1,0 +1,52 @@
+{
+  "citySlug": "st-augustine",
+  "countrySlug": "usa",
+  "cityName": "St. Augustine",
+  "stateName": "Florida",
+  "geo": {
+    "lat": 29.89469,
+    "lon": -81.31452
+  },
+  "timezone": "America/New_York",
+  "population": 12975,
+  "weather": {
+    "bestPhotoMonths": [
+      "April",
+      "May",
+      "June",
+      "July"
+    ],
+    "avgSunHoursByMonth": [
+      7.8,
+      8.2,
+      9.8,
+      12.5,
+      11.5,
+      11.8,
+      12,
+      11.5,
+      10.8,
+      9.7,
+      9.6,
+      7.7
+    ],
+    "avgDryDaysByMonth": [
+      24,
+      21,
+      23,
+      25,
+      20,
+      11,
+      10,
+      4,
+      13,
+      17,
+      28,
+      27
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

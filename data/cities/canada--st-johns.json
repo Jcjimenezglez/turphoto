@@ -1,0 +1,52 @@
+{
+  "citySlug": "st-johns",
+  "countrySlug": "canada",
+  "cityName": "St. John's",
+  "stateName": "Newfoundland and Labrador",
+  "geo": {
+    "lat": 47.56494,
+    "lon": -52.70931
+  },
+  "timezone": "America/St_Johns",
+  "population": 110525,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      2.8,
+      3.6,
+      4.6,
+      5.8,
+      7,
+      10.1,
+      9.9,
+      9.6,
+      7.9,
+      5,
+      4.4,
+      3.2
+    ],
+    "avgDryDaysByMonth": [
+      17,
+      15,
+      10,
+      16,
+      20,
+      21,
+      20,
+      24,
+      23,
+      22,
+      8,
+      10
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

@@ -1,0 +1,52 @@
+{
+  "citySlug": "gulfport",
+  "countrySlug": "usa",
+  "cityName": "Gulfport",
+  "stateName": "Mississippi",
+  "geo": {
+    "lat": 30.36742,
+    "lon": -89.09282
+  },
+  "timezone": "America/Chicago",
+  "population": 71856,
+  "weather": {
+    "bestPhotoMonths": [
+      "April",
+      "June",
+      "July",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      7.6,
+      8.3,
+      9.9,
+      11,
+      10.8,
+      12.4,
+      12.1,
+      10.5,
+      11.4,
+      9.7,
+      9.7,
+      7
+    ],
+    "avgDryDaysByMonth": [
+      20,
+      20,
+      22,
+      20,
+      13,
+      10,
+      13,
+      9,
+      28,
+      23,
+      27,
+      19
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

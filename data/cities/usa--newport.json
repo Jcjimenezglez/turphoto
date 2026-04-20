@@ -1,0 +1,52 @@
+{
+  "citySlug": "newport",
+  "countrySlug": "usa",
+  "cityName": "Newport",
+  "stateName": "Rhode Island",
+  "geo": {
+    "lat": 39.09145,
+    "lon": -84.49578
+  },
+  "timezone": "America/New_York",
+  "population": 15354,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      6.1,
+      6.3,
+      7.9,
+      8.5,
+      9.4,
+      11.8,
+      11.7,
+      12.1,
+      11.1,
+      8.3,
+      5.4,
+      4.5
+    ],
+    "avgDryDaysByMonth": [
+      22,
+      16,
+      19,
+      17,
+      12,
+      15,
+      13,
+      26,
+      24,
+      25,
+      19,
+      19
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

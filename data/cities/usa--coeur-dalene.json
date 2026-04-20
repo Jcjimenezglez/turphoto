@@ -1,0 +1,52 @@
+{
+  "citySlug": "coeur-dalene",
+  "countrySlug": "usa",
+  "cityName": "Coeur d'Alene",
+  "stateName": "Idaho",
+  "geo": {
+    "lat": 47.67768,
+    "lon": -116.78047
+  },
+  "timezone": "America/Los_Angeles",
+  "population": 49122,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      4.9,
+      4.7,
+      7.1,
+      11.4,
+      12.3,
+      13.5,
+      13.6,
+      12.1,
+      10.9,
+      7.8,
+      4.1,
+      2.8
+    ],
+    "avgDryDaysByMonth": [
+      24,
+      12,
+      15,
+      19,
+      23,
+      27,
+      28,
+      27,
+      26,
+      17,
+      12,
+      8
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

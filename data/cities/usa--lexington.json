@@ -1,0 +1,52 @@
+{
+  "citySlug": "lexington",
+  "countrySlug": "usa",
+  "cityName": "Lexington",
+  "stateName": "Kentucky",
+  "geo": {
+    "lat": 37.98869,
+    "lon": -84.47772
+  },
+  "timezone": "America/New_York",
+  "population": 320347,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      6.3,
+      6.7,
+      8.4,
+      9,
+      9.9,
+      12.2,
+      11.8,
+      12,
+      10.8,
+      8.3,
+      6.3,
+      4.4
+    ],
+    "avgDryDaysByMonth": [
+      21,
+      17,
+      21,
+      14,
+      13,
+      14,
+      15,
+      27,
+      22,
+      23,
+      18,
+      20
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

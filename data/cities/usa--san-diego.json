@@ -1,0 +1,52 @@
+{
+  "citySlug": "san-diego",
+  "countrySlug": "usa",
+  "cityName": "San Diego",
+  "stateName": "California",
+  "geo": {
+    "lat": 32.71571,
+    "lon": -117.16472
+  },
+  "timezone": "America/Los_Angeles",
+  "population": 1394928,
+  "weather": {
+    "bestPhotoMonths": [
+      "April",
+      "May",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      9.7,
+      8.8,
+      9.7,
+      11.1,
+      11,
+      10.7,
+      12.1,
+      11.5,
+      10.7,
+      9.8,
+      8.5,
+      8.1
+    ],
+    "avgDryDaysByMonth": [
+      29,
+      24,
+      20,
+      27,
+      28,
+      28,
+      31,
+      30,
+      28,
+      28,
+      23,
+      25
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

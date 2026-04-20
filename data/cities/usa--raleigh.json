@@ -1,0 +1,52 @@
+{
+  "citySlug": "raleigh",
+  "countrySlug": "usa",
+  "cityName": "Raleigh",
+  "stateName": "North Carolina",
+  "geo": {
+    "lat": 35.7721,
+    "lon": -78.63861
+  },
+  "timezone": "America/New_York",
+  "population": 482295,
+  "weather": {
+    "bestPhotoMonths": [
+      "April",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      7.5,
+      7.1,
+      9.2,
+      10.9,
+      9.7,
+      12.1,
+      11,
+      9.9,
+      9.1,
+      8.1,
+      9,
+      6.8
+    ],
+    "avgDryDaysByMonth": [
+      26,
+      18,
+      24,
+      24,
+      16,
+      13,
+      12,
+      19,
+      21,
+      24,
+      24,
+      23
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

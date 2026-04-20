@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LocationSeoPageTemplate } from "@/components/location-seo/page-template";
-import { getLocationSeoSpotPage } from "@/lib/seo/location-pages";
+import {
+  LOCATION_SEO_LAST_UPDATED,
+  getLocationSeoSpotPage,
+} from "@/lib/seo/location-pages";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 export const revalidate = 3600;
@@ -63,8 +66,11 @@ export default async function CanadaSpotPage({ params }: Props) {
       internalLinks={spot.internalLinks}
       resourceLinksTitle={spot.resourceLinksTitle}
       resourceLinks={spot.resourceLinks}
+      factsTitle={spot.factsTitle}
+      facts={spot.facts}
       faqItems={spot.faqItems}
       structuredData={spot.structuredData}
+      lastUpdated={spot.lastUpdated ?? LOCATION_SEO_LAST_UPDATED}
     />
   );
 }

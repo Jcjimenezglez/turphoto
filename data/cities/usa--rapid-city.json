@@ -1,0 +1,52 @@
+{
+  "citySlug": "rapid-city",
+  "countrySlug": "usa",
+  "cityName": "Rapid City",
+  "stateName": "South Dakota",
+  "geo": {
+    "lat": 44.08054,
+    "lon": -103.23101
+  },
+  "timezone": "America/Denver",
+  "population": 73569,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      6.5,
+      7.6,
+      8.3,
+      9.4,
+      10.2,
+      12.4,
+      12.2,
+      12.6,
+      10.6,
+      8.6,
+      7.6,
+      6.2
+    ],
+    "avgDryDaysByMonth": [
+      26,
+      20,
+      22,
+      20,
+      20,
+      20,
+      22,
+      24,
+      26,
+      25,
+      25,
+      24
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

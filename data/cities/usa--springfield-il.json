@@ -1,0 +1,52 @@
+{
+  "citySlug": "springfield-il",
+  "countrySlug": "usa",
+  "cityName": "Springfield",
+  "stateName": "Illinois",
+  "geo": {
+    "lat": 39.80172,
+    "lon": -89.64371
+  },
+  "timezone": "America/Chicago",
+  "population": 114394,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      7.1,
+      6.9,
+      9.4,
+      8.4,
+      10.7,
+      10.7,
+      11.5,
+      12.3,
+      10.7,
+      9,
+      6.6,
+      4.8
+    ],
+    "avgDryDaysByMonth": [
+      26,
+      21,
+      22,
+      17,
+      22,
+      17,
+      14,
+      23,
+      25,
+      27,
+      24,
+      23
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

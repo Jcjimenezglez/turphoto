@@ -1,0 +1,52 @@
+{
+  "citySlug": "bellevue",
+  "countrySlug": "usa",
+  "cityName": "Bellevue",
+  "stateName": "Washington",
+  "geo": {
+    "lat": 47.61038,
+    "lon": -122.20068
+  },
+  "timezone": "America/Los_Angeles",
+  "population": 139820,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      5.4,
+      4.9,
+      5.8,
+      9.8,
+      10.3,
+      11.6,
+      13.1,
+      11.4,
+      9.6,
+      6.5,
+      3.5,
+      3.3
+    ],
+    "avgDryDaysByMonth": [
+      23,
+      13,
+      11,
+      17,
+      17,
+      27,
+      29,
+      27,
+      25,
+      15,
+      8,
+      8
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

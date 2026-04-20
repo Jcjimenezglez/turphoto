@@ -1,0 +1,52 @@
+{
+  "citySlug": "san-antonio",
+  "countrySlug": "usa",
+  "cityName": "San Antonio",
+  "stateName": "Texas",
+  "geo": {
+    "lat": 29.42412,
+    "lon": -98.49363
+  },
+  "timezone": "America/Chicago",
+  "population": 1434625,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "August",
+      "September",
+      "October"
+    ],
+    "avgSunHoursByMonth": [
+      6.6,
+      7,
+      9.8,
+      10.6,
+      10.8,
+      11.5,
+      10,
+      12.2,
+      10.8,
+      10.5,
+      8.4,
+      6.6
+    ],
+    "avgDryDaysByMonth": [
+      24,
+      25,
+      24,
+      20,
+      16,
+      18,
+      14,
+      24,
+      27,
+      29,
+      22,
+      29
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

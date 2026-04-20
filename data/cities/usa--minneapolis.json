@@ -1,0 +1,52 @@
+{
+  "citySlug": "minneapolis",
+  "countrySlug": "usa",
+  "cityName": "Minneapolis",
+  "stateName": "Minnesota",
+  "geo": {
+    "lat": 44.97997,
+    "lon": -93.26384
+  },
+  "timezone": "America/Chicago",
+  "population": 410939,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      6.3,
+      7.1,
+      8.6,
+      8.6,
+      10,
+      10.1,
+      12.4,
+      10.7,
+      10.2,
+      7.4,
+      5.5,
+      3.5
+    ],
+    "avgDryDaysByMonth": [
+      30,
+      21,
+      26,
+      15,
+      21,
+      15,
+      18,
+      24,
+      18,
+      19,
+      25,
+      20
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import type { ComparePageDef } from "@/lib/seo/compare-pages";
@@ -5,6 +6,7 @@ import { getAllComparePages } from "@/lib/seo/compare-pages";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { FaqAccordionSection } from "@/components/faq-accordion-section";
 import { buttonVariants } from "@/lib/button-variants";
+import { formatSeoDate, normalizeSeoDate } from "@/lib/seo/freshness";
 import { cn } from "@/lib/utils";
 
 function JsonLd({ data }: { data: Record<string, unknown> }) {
@@ -68,6 +70,7 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    dateModified: normalizeSeoDate(page.lastUpdated),
     mainEntity: page.faqs.map((item) => ({
       "@type": "Question",
       name: item.question,
@@ -77,10 +80,27 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
       },
     })),
   };
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: `Shoturo vs ${page.competitorName}: which is better? (2026)`,
+    description: page.metaDescription,
+    dateModified: normalizeSeoDate(page.lastUpdated),
+    url: `https://shoturo.com/compare/${page.slug}`,
+    author: {
+      "@type": "Organization",
+      name: "Shoturo",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Shoturo",
+    },
+  };
 
   return (
     <>
       <JsonLd data={faqJsonLd} />
+      <JsonLd data={articleJsonLd} />
       <div className="min-h-screen bg-background">
         <section className="w-full pt-24 pb-12 md:pt-28 md:pb-16">
           <div className="container mx-auto max-w-4xl px-4 md:px-8">
@@ -106,11 +126,32 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
             <p className="mt-6 text-base leading-relaxed text-muted-foreground md:text-lg">
               {page.intro}
             </p>
+            <p className="mt-4 text-sm text-muted-foreground">
+              Last updated <time dateTime={normalizeSeoDate(page.lastUpdated)}>{formatSeoDate(page.lastUpdated)}</time>.
+              Pricing and feature framing last manually reviewed{" "}
+              <time dateTime={normalizeSeoDate(page.lastVerifiedAt)}>{formatSeoDate(page.lastVerifiedAt)}</time>.
+            </p>
 
             <div className="mt-8 rounded-xl border border-border bg-muted/30 p-6 md:p-8">
               <p className="text-sm font-semibold text-foreground">
                 <span className="text-primary">TL;DR:</span> {page.tldr}
               </p>
+            </div>
+
+            <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card">
+              <div className="relative aspect-[16/9]">
+                <Image
+                  src={page.heroImage}
+                  alt={page.heroImageAlt}
+                  fill
+                  className="object-cover"
+                  sizes="(min-width: 1024px) 960px, 100vw"
+                />
+              </div>
+              <div className="border-t border-border p-5 text-sm text-muted-foreground">
+                A real Shoturo output example to keep each compare page anchored in the
+                product&apos;s listing workflow.
+              </div>
             </div>
 
             <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
@@ -130,6 +171,45 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
                 </p>
               ))}
             </div>
+
+            <div className="mt-10 grid gap-4 md:grid-cols-3">
+              <article className="rounded-xl border border-border bg-card p-5">
+                <p className="text-sm font-medium text-muted-foreground">Shoturo fits best</p>
+                <p className="mt-2 text-sm leading-relaxed text-foreground">{page.shoturoBestFor}</p>
+              </article>
+              <article className="rounded-xl border border-border bg-card p-5">
+                <p className="text-sm font-medium text-muted-foreground">{page.competitorName} fits best</p>
+                <p className="mt-2 text-sm leading-relaxed text-foreground">{page.competitorBestFor}</p>
+              </article>
+              <article className="rounded-xl border border-border bg-card p-5">
+                <p className="text-sm font-medium text-muted-foreground">Verify before buying</p>
+                <ul className="mt-2 space-y-2 text-sm leading-relaxed text-foreground">
+                  {page.verifyBeforeBuying.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </article>
+            </div>
+
+            {page.sourceLinks.length ? (
+              <div className="mt-10 rounded-xl border border-border bg-card p-6">
+                <h2 className="text-lg font-semibold text-foreground md:text-xl">Official links to verify now</h2>
+                <ul className="mt-4 space-y-2">
+                  {page.sourceLinks.map((link) => (
+                    <li key={link.href}>
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
 
             <div id="comparison-table" className="mt-12">
               <h2 className="text-xl font-bold text-foreground md:text-2xl">Feature comparison</h2>

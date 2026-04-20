@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { MarketingSeoPageTemplate } from "@/components/marketing-seo/page-template";
 import { getDefaultMarketingSteps } from "@/lib/seo/marketing-pages";
 import {
+  PRICING_GUIDES_LAST_UPDATED,
   getPricingGuidePageBySlug,
   getPricingGuideSlugs,
 } from "@/lib/seo/pricing-pages";
@@ -67,10 +68,13 @@ export default async function PricingGuidePage({ params }: Props) {
       internalLinks={page.internalLinks}
       resourceLinksTitle={page.resourceLinksTitle}
       resourceLinks={page.resourceLinks}
+      factsTitle={page.factsTitle}
+      facts={page.facts}
       faqItems={page.faqItems}
       structuredData={page.structuredData}
-      stepItems={getDefaultMarketingSteps()}
+      stepItems={page.stepItems ?? getDefaultMarketingSteps()}
       socialProofTitle="What car sellers say"
+      lastUpdated={page.lastUpdated ?? PRICING_GUIDES_LAST_UPDATED}
     />
   );
 }

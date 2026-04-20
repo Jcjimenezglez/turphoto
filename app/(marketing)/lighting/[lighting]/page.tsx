@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LocationSeoPageTemplate } from "@/components/location-seo/page-template";
-import { getLocationSeoLightingPage } from "@/lib/seo/location-pages";
+import {
+  LOCATION_SEO_LAST_UPDATED,
+  getLocationSeoLightingPage,
+} from "@/lib/seo/location-pages";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 export const revalidate = 3600;
@@ -63,8 +66,11 @@ export default async function LightingPage({ params }: Props) {
       internalLinks={lighting.internalLinks}
       resourceLinksTitle={lighting.resourceLinksTitle}
       resourceLinks={lighting.resourceLinks}
+      factsTitle={lighting.factsTitle}
+      facts={lighting.facts}
       faqItems={lighting.faqItems}
       structuredData={lighting.structuredData}
+      lastUpdated={lighting.lastUpdated ?? LOCATION_SEO_LAST_UPDATED}
     />
   );
 }

@@ -1,0 +1,52 @@
+{
+  "citySlug": "kansas-city-ks",
+  "countrySlug": "usa",
+  "cityName": "Kansas City",
+  "stateName": "Kansas",
+  "geo": {
+    "lat": 39.11417,
+    "lon": -94.62746
+  },
+  "timezone": "America/Chicago",
+  "population": 151306,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      7.3,
+      6.7,
+      9.2,
+      8.3,
+      10.9,
+      11.5,
+      11.9,
+      11,
+      9.8,
+      7.9,
+      7.4,
+      6.4
+    ],
+    "avgDryDaysByMonth": [
+      25,
+      26,
+      24,
+      19,
+      18,
+      17,
+      13,
+      24,
+      22,
+      21,
+      24,
+      28
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

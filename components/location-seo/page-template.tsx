@@ -13,8 +13,13 @@ import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { LandingCta } from "@/components/landing-cta";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { TESTIMONIALS, TESTIMONIAL_RATING } from "@/lib/landing-testimonials";
+import {
+  addDateModifiedToStructuredData,
+  formatSeoDate,
+  normalizeSeoDate,
+} from "@/lib/seo/freshness";
 import { LANDING_CORE_STEPS, LANDING_PAIN_COPY } from "@/lib/seo/landing-content";
-import type { SeoExample, SeoFaqItem, SeoLink } from "@/lib/seo/location-pages";
+import type { SeoExample, SeoFact, SeoFaqItem, SeoLink } from "@/lib/seo/location-pages";
 import { getSiteUrl } from "@/lib/site-url";
 
 type BreadcrumbItem = {
@@ -37,8 +42,11 @@ export type LocationSeoPageTemplateProps = {
   internalLinks?: SeoLink[];
   resourceLinksTitle?: string;
   resourceLinks?: SeoLink[];
+  factsTitle?: string;
+  facts?: SeoFact[];
   faqItems: SeoFaqItem[];
   structuredData?: Record<string, unknown>[];
+  lastUpdated?: string;
   children?: ReactNode;
 };
 
@@ -123,10 +131,11 @@ function ExampleCard({ example }: { example: SeoExample }) {
   );
 }
 
-function FaqSection({ items }: { items: SeoFaqItem[] }) {
+function FaqSection({ items, lastUpdated }: { items: SeoFaqItem[]; lastUpdated?: string }) {
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    ...(lastUpdated ? { dateModified: normalizeSeoDate(lastUpdated) } : {}),
     mainEntity: items.map((item) => ({
       "@type": "Question",
       name: item.question,
@@ -158,6 +167,34 @@ function FaqSection({ items }: { items: SeoFaqItem[] }) {
               </summary>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{item.answer}</p>
             </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FactsGrid({ title, facts }: { title: string; facts: SeoFact[] }) {
+  if (!facts.length) return null;
+
+  return (
+    <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+      <div className="container mx-auto max-w-5xl px-4 md:px-8">
+        <div className="mx-auto mb-10 max-w-2xl text-center">
+          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+            Local data
+          </p>
+          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">{title}</h2>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          {facts.map((fact) => (
+            <article key={`${fact.label}-${fact.value}`} className="rounded-2xl border border-border bg-card p-5">
+              <p className="text-sm font-medium text-muted-foreground">{fact.label}</p>
+              <p className="mt-2 text-lg font-semibold text-foreground">{fact.value}</p>
+              {fact.detail ? (
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{fact.detail}</p>
+              ) : null}
+            </article>
           ))}
         </div>
       </div>
@@ -233,14 +270,18 @@ export function LocationSeoPageTemplate({
   internalLinks = [],
   resourceLinksTitle = "Official links and references",
   resourceLinks = [],
+  factsTitle = "Verified details for this location",
+  facts = [],
   faqItems,
   structuredData = [],
+  lastUpdated,
   children,
 }: LocationSeoPageTemplateProps) {
   const siteUrl = getSiteUrl();
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    ...(lastUpdated ? { dateModified: normalizeSeoDate(lastUpdated) } : {}),
     itemListElement: breadcrumbItems.map((item, index) => ({
       "@type": "ListItem",
       position: index + 1,
@@ -248,11 +289,12 @@ export function LocationSeoPageTemplate({
       item: item.href ? `${siteUrl}${item.href}` : undefined,
     })),
   };
+  const datedStructuredData = addDateModifiedToStructuredData(structuredData, lastUpdated);
 
   return (
     <div className="min-h-screen bg-background">
       <JsonLd data={breadcrumbJsonLd} />
-      {structuredData.map((item, index) => (
+      {datedStructuredData.map((item, index) => (
         <JsonLd key={index} data={item} />
       ))}
 
@@ -270,6 +312,11 @@ export function LocationSeoPageTemplate({
               <p className="mx-auto mt-6 max-w-3xl text-base leading-relaxed text-muted-foreground md:text-lg">
                 {description}
               </p>
+              {lastUpdated ? (
+                <p className="mt-4 text-sm text-muted-foreground">
+                  Last updated <time dateTime={normalizeSeoDate(lastUpdated)}>{formatSeoDate(lastUpdated)}</time>
+                </p>
+              ) : null}
               <div className="mt-8 flex justify-center">
                 <MarketingCtaLink
                   className="inline-flex min-h-[52px] items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20"
@@ -281,6 +328,8 @@ export function LocationSeoPageTemplate({
           </div>
         </div>
       </section>
+
+      <FactsGrid title={factsTitle} facts={facts} />
 
       <section className="relative w-full py-16 md:py-24 lg:py-28">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
@@ -434,7 +483,7 @@ export function LocationSeoPageTemplate({
       </section>
 
       {children}
-      <FaqSection items={faqItems} />
+      <FaqSection items={faqItems} lastUpdated={lastUpdated} />
       <LandingCta />
     </div>
   );

@@ -1,0 +1,52 @@
+{
+  "citySlug": "des-moines",
+  "countrySlug": "usa",
+  "cityName": "Des Moines",
+  "stateName": "Iowa",
+  "geo": {
+    "lat": 41.60054,
+    "lon": -93.60911
+  },
+  "timezone": "America/Chicago",
+  "population": 214133,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      7,
+      7.3,
+      8.6,
+      8.5,
+      10.8,
+      11.6,
+      11.8,
+      11.2,
+      10.5,
+      7.8,
+      6.6,
+      4.4
+    ],
+    "avgDryDaysByMonth": [
+      29,
+      24,
+      22,
+      18,
+      21,
+      16,
+      17,
+      23,
+      23,
+      22,
+      24,
+      24
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

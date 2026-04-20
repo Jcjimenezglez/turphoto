@@ -1,0 +1,52 @@
+{
+  "citySlug": "fort-worth",
+  "countrySlug": "usa",
+  "cityName": "Fort Worth",
+  "stateName": "Texas",
+  "geo": {
+    "lat": 32.72541,
+    "lon": -97.32085
+  },
+  "timezone": "America/Chicago",
+  "population": 918915,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      7.7,
+      7.5,
+      10.1,
+      9.2,
+      11,
+      11.3,
+      11.5,
+      11.7,
+      11.1,
+      10.1,
+      8.9,
+      7.6
+    ],
+    "avgDryDaysByMonth": [
+      26,
+      22,
+      25,
+      20,
+      20,
+      17,
+      20,
+      21,
+      24,
+      28,
+      26,
+      30
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

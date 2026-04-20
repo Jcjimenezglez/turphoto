@@ -1,0 +1,52 @@
+{
+  "citySlug": "moab",
+  "countrySlug": "usa",
+  "cityName": "Moab",
+  "stateName": "Utah",
+  "geo": {
+    "lat": 38.57332,
+    "lon": -109.54984
+  },
+  "timezone": "America/Denver",
+  "population": 5235,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      8.6,
+      9.4,
+      9.8,
+      12.1,
+      13.2,
+      13.9,
+      13.6,
+      12.4,
+      11.6,
+      10,
+      9,
+      8.3
+    ],
+    "avgDryDaysByMonth": [
+      31,
+      23,
+      27,
+      27,
+      26,
+      26,
+      31,
+      30,
+      28,
+      24,
+      27,
+      28
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

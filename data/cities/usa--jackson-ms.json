@@ -1,0 +1,52 @@
+{
+  "citySlug": "jackson-ms",
+  "countrySlug": "usa",
+  "cityName": "Jackson",
+  "stateName": "Mississippi",
+  "geo": {
+    "lat": 32.29876,
+    "lon": -90.18481
+  },
+  "timezone": "America/Chicago",
+  "population": 153701,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      7.2,
+      7.5,
+      9.4,
+      10.2,
+      9.4,
+      12.4,
+      12.6,
+      11.3,
+      11.1,
+      9.6,
+      8.7,
+      7.3
+    ],
+    "avgDryDaysByMonth": [
+      22,
+      21,
+      21,
+      21,
+      15,
+      14,
+      14,
+      18,
+      23,
+      20,
+      27,
+      22
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

@@ -1,0 +1,52 @@
+{
+  "citySlug": "charleston-wv",
+  "countrySlug": "usa",
+  "cityName": "Charleston",
+  "stateName": "West Virginia",
+  "geo": {
+    "lat": 38.34982,
+    "lon": -81.63262
+  },
+  "timezone": "America/New_York",
+  "population": 46838,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      5.1,
+      6.1,
+      8.2,
+      8.5,
+      9.2,
+      12.1,
+      11.7,
+      11.6,
+      10.2,
+      8.9,
+      6.2,
+      3.7
+    ],
+    "avgDryDaysByMonth": [
+      22,
+      15,
+      19,
+      16,
+      12,
+      14,
+      14,
+      26,
+      21,
+      24,
+      17,
+      17
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

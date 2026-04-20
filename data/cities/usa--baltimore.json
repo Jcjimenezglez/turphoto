@@ -1,0 +1,52 @@
+{
+  "citySlug": "baltimore",
+  "countrySlug": "usa",
+  "cityName": "Baltimore",
+  "stateName": "Maryland",
+  "geo": {
+    "lat": 39.29038,
+    "lon": -76.61219
+  },
+  "timezone": "America/New_York",
+  "population": 576498,
+  "weather": {
+    "bestPhotoMonths": [
+      "March",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      7.2,
+      7,
+      9.3,
+      8.5,
+      8.8,
+      10.2,
+      11.6,
+      10.1,
+      8.6,
+      9,
+      7.3,
+      5.9
+    ],
+    "avgDryDaysByMonth": [
+      24,
+      21,
+      23,
+      19,
+      15,
+      15,
+      13,
+      24,
+      18,
+      23,
+      21,
+      22
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

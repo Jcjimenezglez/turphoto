@@ -1,0 +1,52 @@
+{
+  "citySlug": "yellowknife",
+  "countrySlug": "canada",
+  "cityName": "Yellowknife",
+  "stateName": "Northwest Territories",
+  "geo": {
+    "lat": 62.45411,
+    "lon": -114.37248
+  },
+  "timezone": "America/Edmonton",
+  "population": 20340,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      2.9,
+      5.5,
+      10.1,
+      9.4,
+      13,
+      15.2,
+      13.2,
+      12.9,
+      8.6,
+      3.4,
+      1.5,
+      2.7
+    ],
+    "avgDryDaysByMonth": [
+      25,
+      23,
+      29,
+      24,
+      26,
+      29,
+      25,
+      25,
+      24,
+      24,
+      23,
+      28
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

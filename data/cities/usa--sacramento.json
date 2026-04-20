@@ -1,0 +1,52 @@
+{
+  "citySlug": "sacramento",
+  "countrySlug": "usa",
+  "cityName": "Sacramento",
+  "stateName": "California",
+  "geo": {
+    "lat": 38.58157,
+    "lon": -121.4944
+  },
+  "timezone": "America/Los_Angeles",
+  "population": 524943,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      8.5,
+      6.9,
+      8.7,
+      11.2,
+      13.6,
+      14,
+      13.8,
+      13.1,
+      11.2,
+      8.5,
+      6.4,
+      4.1
+    ],
+    "avgDryDaysByMonth": [
+      29,
+      17,
+      16,
+      26,
+      30,
+      30,
+      30,
+      31,
+      29,
+      24,
+      23,
+      20
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

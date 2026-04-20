@@ -1,5 +1,7 @@
 import type { MarketingSeoPage } from "@/lib/seo/marketing-pages";
 
+export const PRICING_GUIDES_LAST_UPDATED = "2026-04-20";
+
 function pricingSchema(title: string, path: string) {
   return {
     "@context": "https://schema.org",
@@ -8,12 +10,6 @@ function pricingSchema(title: string, path: string) {
     applicationCategory: "PhotoEditingApplication",
     operatingSystem: "Web",
     url: `https://shoturo.com${path}`,
-    offers: {
-      "@type": "Offer",
-      price: "30",
-      priceCurrency: "USD",
-      availability: "https://schema.org/InStock",
-    },
   };
 }
 

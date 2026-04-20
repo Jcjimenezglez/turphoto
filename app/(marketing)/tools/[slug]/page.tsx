@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MarketingSeoPageTemplate } from "@/components/marketing-seo/page-template";
 import {
+  MARKETING_SEO_LAST_UPDATED,
   getDefaultMarketingSteps,
   getToolPageBySlug,
   getToolSlugs,
@@ -67,10 +68,13 @@ export default async function ToolPage({ params }: Props) {
       internalLinks={page.internalLinks}
       resourceLinksTitle={page.resourceLinksTitle}
       resourceLinks={page.resourceLinks}
+      factsTitle={page.factsTitle}
+      facts={page.facts}
       faqItems={page.faqItems}
       structuredData={page.structuredData}
-      stepItems={getDefaultMarketingSteps()}
+      stepItems={page.stepItems ?? getDefaultMarketingSteps()}
       socialProofTitle="What car sellers say"
+      lastUpdated={page.lastUpdated ?? MARKETING_SEO_LAST_UPDATED}
     />
   );
 }

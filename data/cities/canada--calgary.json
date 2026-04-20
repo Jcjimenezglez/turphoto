@@ -1,0 +1,52 @@
+{
+  "citySlug": "calgary",
+  "countrySlug": "canada",
+  "cityName": "Calgary",
+  "stateName": "Alberta",
+  "geo": {
+    "lat": 51.05011,
+    "lon": -114.08529
+  },
+  "timezone": "America/Edmonton",
+  "population": 1019942,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      5.7,
+      7.8,
+      6.9,
+      10.5,
+      12,
+      13.4,
+      11.4,
+      12.1,
+      11.3,
+      8.7,
+      5.8,
+      4.4
+    ],
+    "avgDryDaysByMonth": [
+      24,
+      24,
+      26,
+      21,
+      21,
+      13,
+      14,
+      25,
+      28,
+      26,
+      23,
+      20
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

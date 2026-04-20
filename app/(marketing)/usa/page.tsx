@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LocationSeoPageTemplate } from "@/components/location-seo/page-template";
-import { getLocationSeoCountryPage } from "@/lib/seo/location-pages";
+import {
+  LOCATION_SEO_LAST_UPDATED,
+  getLocationSeoCountryPage,
+} from "@/lib/seo/location-pages";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 const PAGE = getLocationSeoCountryPage("usa");
@@ -47,8 +50,11 @@ export default function UsaCountryPage() {
       internalLinks={PAGE.internalLinks}
       resourceLinksTitle={PAGE.resourceLinksTitle}
       resourceLinks={PAGE.resourceLinks}
+      factsTitle={PAGE.factsTitle}
+      facts={PAGE.facts}
       faqItems={PAGE.faqItems}
       structuredData={PAGE.structuredData}
+      lastUpdated={PAGE.lastUpdated ?? LOCATION_SEO_LAST_UPDATED}
     />
   );
 }

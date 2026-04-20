@@ -1,0 +1,52 @@
+{
+  "citySlug": "bloomington",
+  "countrySlug": "usa",
+  "cityName": "Bloomington",
+  "stateName": "Indiana",
+  "geo": {
+    "lat": 39.16533,
+    "lon": -86.52639
+  },
+  "timezone": "America/Indiana/Indianapolis",
+  "population": 84067,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      6.6,
+      6.3,
+      7.7,
+      8.8,
+      10,
+      11.1,
+      11.7,
+      12.1,
+      10.9,
+      8.2,
+      5.6,
+      5.2
+    ],
+    "avgDryDaysByMonth": [
+      23,
+      17,
+      21,
+      14,
+      17,
+      14,
+      13,
+      25,
+      24,
+      25,
+      21,
+      21
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

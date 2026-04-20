@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LocationSeoPageTemplate } from "@/components/location-seo/page-template";
 import {
+  LOCATION_SEO_LAST_UPDATED,
   getLocationSeoCityPage,
   getLocationSeoCityPages,
   getLocationSeoCountryPage,
@@ -70,8 +71,11 @@ export default async function CanadaCityPage({ params }: Props) {
       internalLinks={city.internalLinks}
       resourceLinksTitle={city.resourceLinksTitle}
       resourceLinks={city.resourceLinks}
+      factsTitle={city.factsTitle}
+      facts={city.facts}
       faqItems={city.faqItems}
       structuredData={city.structuredData}
+      lastUpdated={city.lastUpdated ?? LOCATION_SEO_LAST_UPDATED}
     />
   );
 }

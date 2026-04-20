@@ -1,0 +1,52 @@
+{
+  "citySlug": "denver",
+  "countrySlug": "usa",
+  "cityName": "Denver",
+  "stateName": "Colorado",
+  "geo": {
+    "lat": 39.73915,
+    "lon": -104.9847
+  },
+  "timezone": "America/Denver",
+  "population": 729019,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      7.8,
+      8.7,
+      10.3,
+      10.5,
+      11.5,
+      12.6,
+      12.6,
+      12.1,
+      10.9,
+      9.5,
+      8.5,
+      8.1
+    ],
+    "avgDryDaysByMonth": [
+      25,
+      23,
+      24,
+      23,
+      17,
+      22,
+      25,
+      20,
+      21,
+      25,
+      29,
+      28
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

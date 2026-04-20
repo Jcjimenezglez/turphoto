@@ -1,0 +1,52 @@
+{
+  "citySlug": "vancouver",
+  "countrySlug": "canada",
+  "cityName": "Vancouver",
+  "stateName": "British Columbia",
+  "geo": {
+    "lat": 49.24966,
+    "lon": -123.11934
+  },
+  "timezone": "America/Vancouver",
+  "population": 600000,
+  "weather": {
+    "bestPhotoMonths": [
+      "April",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      5.3,
+      4.7,
+      5.3,
+      10.7,
+      10.9,
+      12,
+      13.9,
+      11.8,
+      10.1,
+      5.8,
+      3.1,
+      1.9
+    ],
+    "avgDryDaysByMonth": [
+      23,
+      13,
+      6,
+      21,
+      17,
+      23,
+      30,
+      27,
+      25,
+      10,
+      12,
+      6
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

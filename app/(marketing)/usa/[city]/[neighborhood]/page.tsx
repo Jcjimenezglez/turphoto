@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { LocationSeoPageTemplate } from "@/components/location-seo/page-template";
 import {
+  LOCATION_SEO_LAST_UPDATED,
   getLocationLegacyRedirect,
   getLocationSeoNeighborhoodPage,
 } from "@/lib/seo/location-pages";
@@ -79,8 +80,11 @@ export default async function UsaNeighborhoodPage({ params }: Props) {
       internalLinks={neighborhood.internalLinks}
       resourceLinksTitle={neighborhood.resourceLinksTitle}
       resourceLinks={neighborhood.resourceLinks}
+      factsTitle={neighborhood.factsTitle}
+      facts={neighborhood.facts}
       faqItems={neighborhood.faqItems}
       structuredData={neighborhood.structuredData}
+      lastUpdated={neighborhood.lastUpdated ?? LOCATION_SEO_LAST_UPDATED}
     />
   );
 }

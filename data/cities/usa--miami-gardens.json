@@ -1,0 +1,52 @@
+{
+  "citySlug": "miami-gardens",
+  "countrySlug": "usa",
+  "cityName": "Miami Gardens",
+  "stateName": "Florida",
+  "geo": {
+    "lat": 25.94204,
+    "lon": -80.2456
+  },
+  "timezone": "America/New_York",
+  "population": 113187,
+  "weather": {
+    "bestPhotoMonths": [
+      "March",
+      "April",
+      "May",
+      "July"
+    ],
+    "avgSunHoursByMonth": [
+      8.4,
+      10.4,
+      10.7,
+      12.3,
+      11.9,
+      11,
+      11.1,
+      11.2,
+      8.6,
+      10,
+      9.5,
+      9.4
+    ],
+    "avgDryDaysByMonth": [
+      24,
+      17,
+      20,
+      24,
+      18,
+      9,
+      12,
+      7,
+      1,
+      12,
+      23,
+      24
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

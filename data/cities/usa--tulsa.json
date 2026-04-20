@@ -1,0 +1,52 @@
+{
+  "citySlug": "tulsa",
+  "countrySlug": "usa",
+  "cityName": "Tulsa",
+  "stateName": "Oklahoma",
+  "geo": {
+    "lat": 36.15398,
+    "lon": -95.99277
+  },
+  "timezone": "America/Chicago",
+  "population": 413066,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      7.1,
+      7,
+      9.5,
+      8.2,
+      10.5,
+      11,
+      12.8,
+      10.5,
+      10.6,
+      8.4,
+      8,
+      7.8
+    ],
+    "avgDryDaysByMonth": [
+      25,
+      21,
+      26,
+      17,
+      21,
+      15,
+      19,
+      21,
+      20,
+      24,
+      25,
+      31
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

@@ -1,0 +1,52 @@
+{
+  "citySlug": "rehoboth-beach",
+  "countrySlug": "usa",
+  "cityName": "Rehoboth Beach",
+  "stateName": "Delaware",
+  "geo": {
+    "lat": 38.72095,
+    "lon": -75.07601
+  },
+  "timezone": "America/New_York",
+  "population": 1458,
+  "weather": {
+    "bestPhotoMonths": [
+      "March",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      7.3,
+      6.9,
+      9.1,
+      9.3,
+      9.3,
+      10.3,
+      11.8,
+      10.3,
+      8.7,
+      8.4,
+      7.7,
+      6
+    ],
+    "avgDryDaysByMonth": [
+      21,
+      16,
+      26,
+      21,
+      18,
+      16,
+      16,
+      21,
+      17,
+      23,
+      22,
+      22
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

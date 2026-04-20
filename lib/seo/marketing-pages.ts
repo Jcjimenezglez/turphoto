@@ -1,3 +1,10 @@
+import { TURO_REQUIRED_SHOTS } from "@/lib/turo-shots";
+import {
+  MAX_UPLOAD_FILE_BYTES,
+  MAX_UPLOAD_FILES,
+  SUPPORTED_UPLOAD_EXTENSIONS,
+} from "@/lib/upload-policy";
+
 export type SeoFaqItem = {
   question: string;
   answer: string;
@@ -17,6 +24,12 @@ export type SeoExample = {
   beforeImage?: string;
   afterImage?: string;
   alt?: string;
+};
+
+export type SeoFact = {
+  label: string;
+  value: string;
+  detail?: string;
 };
 
 export type MarketingStep = {
@@ -45,9 +58,15 @@ export type MarketingSeoPage = {
   internalLinks: SeoLink[];
   resourceLinksTitle?: string;
   resourceLinks?: SeoLink[];
+  factsTitle?: string;
+  facts?: SeoFact[];
   faqItems: SeoFaqItem[];
   structuredData?: Record<string, unknown>[];
+  stepItems?: MarketingStep[];
+  lastUpdated?: string;
 };
+
+export const MARKETING_SEO_LAST_UPDATED = "2026-04-20";
 
 const DEFAULT_STEPS: MarketingStep[] = [
   {
@@ -88,12 +107,6 @@ function breadcrumbSchema(title: string, path: string) {
     applicationCategory: "PhotoEditingApplication",
     operatingSystem: "Web",
     url: `https://shoturo.com${path}`,
-    offers: {
-      "@type": "Offer",
-      price: "30",
-      priceCurrency: "USD",
-      availability: "https://schema.org/InStock",
-    },
   };
 }
 
@@ -996,8 +1009,251 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
   },
 ];
 
+function formatFileSizeMb(bytes: number) {
+  return `${Math.round(bytes / (1024 * 1024))} MB`;
+}
+
+function buildGenericToolFacts(context: string): SeoFact[] {
+  return [
+    {
+      label: "Supported uploads",
+      value: SUPPORTED_UPLOAD_EXTENSIONS.map((ext) => ext.toUpperCase()).join(", "),
+      detail: "AVIF, HEIC, and HEIF uploads are normalized to JPEG on the server before processing.",
+    },
+    {
+      label: "Max file size",
+      value: `${formatFileSizeMb(MAX_UPLOAD_FILE_BYTES)} per photo`,
+      detail: `The upload API rejects larger files before they enter the ${context} workflow.`,
+    },
+    {
+      label: "Max batch size",
+      value: `${MAX_UPLOAD_FILES} photos`,
+      detail: "Enough for a full listing gallery and a few alternate hero angles in one session.",
+    },
+    {
+      label: "Output flow",
+      value: "Upload -> background -> lighting -> export",
+      detail: "Matches the live Shoturo flow used by sellers and Turo hosts today.",
+    },
+  ];
+}
+
+const FACTS_BY_SLUG: Record<string, SeoFact[]> = {
+  "background-remover": buildGenericToolFacts("background remover"),
+  "background-changer": buildGenericToolFacts("background changer"),
+  "photo-enhancer": buildGenericToolFacts("photo enhancer"),
+  "car-photo-background-removal": buildGenericToolFacts("car-photo background removal"),
+  shopify: [
+    {
+      label: "Storefront role",
+      value: "Hero image + collection consistency",
+      detail: "Best for vehicle inventory pages where the first product image drives trust.",
+    },
+    {
+      label: "Shoturo workflow",
+      value: `${MAX_UPLOAD_FILES}-photo batch support`,
+      detail: "Useful when one Shopify listing needs several cleaned-up vehicle angles.",
+    },
+  ],
+  amazon: [
+    {
+      label: "Main image rule",
+      value: "Pure white background",
+      detail: "Amazon's main image guidance still expects a clean white backdrop and a tightly framed product.",
+    },
+    {
+      label: "Zoom threshold",
+      value: "1000 px on longest side",
+      detail: "Amazon recommends at least 1000 px on the longest side for zoom-capable imagery.",
+    },
+  ],
+  ebay: [
+    {
+      label: "Recommended resolution",
+      value: "1600 x 1600 px",
+      detail: "eBay recommends high-resolution photos so buyers can inspect details before clicking.",
+    },
+    {
+      label: "Photo slots",
+      value: "Up to 24 images",
+      detail: "Useful when one listing needs multiple exterior, interior, or defect-detail angles.",
+    },
+  ],
+  "facebook-marketplace": [
+    {
+      label: "Listing photo slots",
+      value: "Up to 10 photos",
+      detail: "Marketplace relies heavily on the first image, but sellers can still add supporting angles.",
+    },
+    {
+      label: "Suggested longest side",
+      value: "Around 1200 px",
+      detail: "Keeps Marketplace photos clear without overcomplicating the listing workflow.",
+    },
+  ],
+  turo: [
+    {
+      label: "Required base shots",
+      value: `${TURO_REQUIRED_SHOTS.filter((shot) => shot.group !== "extras").length} required angles`,
+      detail: "Derived from Turo's official photographer guide for exterior and interior coverage.",
+    },
+    {
+      label: "Optional hero shots",
+      value: `${TURO_REQUIRED_SHOTS.filter((shot) => shot.group === "extras").length} extra images`,
+      detail: "Useful for attention-grabbing first images once the required coverage is complete.",
+    },
+  ],
+  "sell-car-online": [
+    {
+      label: "Best batch size",
+      value: `6-${MAX_UPLOAD_FILES} real photos`,
+      detail: "Enough for a front hero angle, supporting exteriors, and interior proof without another reshoot.",
+    },
+    {
+      label: "Workflow goal",
+      value: "Clean real-photo listing trust",
+      detail: "The core job is not synthetic generation; it is stronger resale presentation from real car photos.",
+    },
+  ],
+  "vehicle-listing-photos": [
+    {
+      label: "Best fit",
+      value: "Real uploaded vehicles",
+      detail: "Shoturo is strongest when the vehicle is already photographed and needs cleaner presentation.",
+    },
+    {
+      label: "Batch workflow",
+      value: `${MAX_UPLOAD_FILES}-photo sessions`,
+      detail: "Supports repeated gallery angles without switching tools mid-listing.",
+    },
+  ],
+  "marketplace-listings": [
+    {
+      label: "Primary KPI",
+      value: "First-image trust",
+      detail: "Marketplace buyers scan fast, so small presentation gains can matter more than long listing copy.",
+    },
+    {
+      label: "Input expectation",
+      value: "Real photos first",
+      detail: "Best results come from ordinary phone photos that need cleanup, not synthetic inventory generation.",
+    },
+  ],
+  "ecommerce-product-photos": [
+    {
+      label: "Use-case status",
+      value: "Secondary workflow",
+      detail: "This page exists for broader listing demand, but Shoturo still fits automotive photos best.",
+    },
+    {
+      label: "Best scenario",
+      value: "Simple cleanup jobs",
+      detail: "The strongest non-car fit is still basic listing cleanup rather than complex design work.",
+    },
+  ],
+};
+
+const FACTS_TITLE_BY_SLUG: Record<string, string> = {
+  turo: "Verified Turo photo workflow facts",
+  "facebook-marketplace": "Verified Marketplace photo facts",
+  ebay: "Verified eBay photo facts",
+  amazon: "Verified Amazon image facts",
+  shopify: "Verified Shopify workflow facts",
+};
+
+const PLATFORM_RESOURCE_LINKS: Record<string, SeoLink[]> = {
+  turo: [
+    {
+      href: "https://help.turo.com/en_us/listing-photos-guide-rJBHuRQSh",
+      label: "Official Turo listing photos guide",
+      description: "Turo's current shot list, lighting, and allowed-photo guidance for hosts.",
+      external: true,
+    },
+    {
+      href: "https://turo.com/us/en/car-rental/united-states/photographers",
+      label: "Official Turo photographer requirements",
+      description: "Reference for required angles, crops, and hero-image best practices.",
+      external: true,
+    },
+  ],
+  "facebook-marketplace": [
+    {
+      href: "https://www.facebook.com/help/561376580709359",
+      label: "Official Facebook Marketplace selling guide",
+      description: "The base flow Facebook documents for creating a Marketplace listing.",
+      external: true,
+    },
+  ],
+  ebay: [
+    {
+      href: "https://www.ebay.com/help/selling/listings/adding-pictures-listings?id=4148",
+      label: "Official eBay picture requirements",
+      description: "Image count, file size, and listing-photo rules from eBay Help.",
+      external: true,
+    },
+    {
+      href: "https://www.ebay.com/sellercenter/listings/photo-tips",
+      label: "Official eBay photo tips",
+      description: "Seller Center guidance for stronger hero images and gallery order.",
+      external: true,
+    },
+  ],
+  amazon: [
+    {
+      href: "https://sellercentral.amazon.com/help/hub/reference/external/1881?locale=en-US",
+      label: "Official Amazon product image requirements",
+      description: "Seller Central help page for main-image and gallery-image compliance.",
+      external: true,
+    },
+  ],
+  shopify: [
+    {
+      href: "https://shopify.com/blog/195059273-product-photography-guide",
+      label: "Official Shopify product photography guide",
+      description: "Shopify's own advice on product photography, white backgrounds, and lifestyle imagery.",
+      external: true,
+    },
+  ],
+};
+
+function buildSpecificSteps(page: MarketingSeoPage): MarketingStep[] {
+  const firstExample = page.examples[0]?.afterImage ?? "/what-you-get/improved.webp";
+  const secondExample = page.examples[1]?.afterImage ?? firstExample;
+
+  return [
+    DEFAULT_STEPS[0]!,
+    {
+      title: "Match the use case",
+      description: `Use ${page.title} to turn a real uploaded image into a cleaner listing asset for this workflow.`,
+      image: firstExample,
+      imageMobile: firstExample,
+      alt: page.examples[0]?.alt ?? `${page.title} example`,
+    },
+    {
+      title: "Refine the final look",
+      description: "Adjust the scene and lighting until the image reads clearly in search results and gallery views.",
+      image: secondExample,
+      imageMobile: secondExample,
+      alt: page.examples[1]?.alt ?? `${page.title} refined example`,
+    },
+    DEFAULT_STEPS[3]!,
+  ];
+}
+
+function enrichMarketingPage(page: MarketingSeoPage): MarketingSeoPage {
+  return {
+    ...page,
+    lastUpdated: page.lastUpdated ?? MARKETING_SEO_LAST_UPDATED,
+    factsTitle: page.factsTitle ?? FACTS_TITLE_BY_SLUG[page.slug] ?? "Verified details for this workflow",
+    facts: page.facts ?? FACTS_BY_SLUG[page.slug] ?? [],
+    resourceLinks: page.resourceLinks ?? PLATFORM_RESOURCE_LINKS[page.slug] ?? [],
+    stepItems: page.stepItems ?? buildSpecificSteps(page),
+  };
+}
+
 function bySlug<T extends MarketingSeoPage>(pages: T[], slug: string) {
-  return pages.find((page) => page.slug === slug) ?? null;
+  const page = pages.find((entry) => entry.slug === slug) ?? null;
+  return page ? (enrichMarketingPage(page) as T) : null;
 }
 
 export function getDefaultMarketingSteps() {
@@ -1005,7 +1261,7 @@ export function getDefaultMarketingSteps() {
 }
 
 export function getToolPages() {
-  return TOOL_PAGES;
+  return TOOL_PAGES.map(enrichMarketingPage);
 }
 
 export function getPlatformPages() {
@@ -1015,7 +1271,7 @@ export function getPlatformPages() {
     ...PLATFORM_PAGES.filter((page) => page.slug === "ebay"),
     ...PLATFORM_PAGES.filter((page) => page.slug === "amazon"),
     ...PLATFORM_PAGES.filter((page) => page.slug === "shopify"),
-  ];
+  ].map(enrichMarketingPage);
 }
 
 export function getUseCasePages() {
@@ -1024,7 +1280,7 @@ export function getUseCasePages() {
     ...USE_CASE_PAGES.filter((page) => page.slug === "sell-car-online"),
     ...USE_CASE_PAGES.filter((page) => page.slug === "marketplace-listings"),
     ...USE_CASE_PAGES.filter((page) => page.slug === "ecommerce-product-photos"),
-  ];
+  ].map(enrichMarketingPage);
 }
 
 export function getToolPageBySlug(slug: string) {

@@ -1,0 +1,52 @@
+{
+  "citySlug": "sunny-isles-beach",
+  "countrySlug": "usa",
+  "cityName": "Sunny Isles Beach",
+  "stateName": "Florida",
+  "geo": {
+    "lat": 25.95065,
+    "lon": -80.12282
+  },
+  "timezone": "America/New_York",
+  "population": 22123,
+  "weather": {
+    "bestPhotoMonths": [
+      "March",
+      "April",
+      "May",
+      "June"
+    ],
+    "avgSunHoursByMonth": [
+      8.5,
+      10.4,
+      10.8,
+      12.3,
+      12,
+      11.1,
+      11.2,
+      11.4,
+      8.8,
+      10.2,
+      9.5,
+      9.4
+    ],
+    "avgDryDaysByMonth": [
+      24,
+      18,
+      18,
+      20,
+      17,
+      13,
+      8,
+      7,
+      2,
+      10,
+      20,
+      22
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

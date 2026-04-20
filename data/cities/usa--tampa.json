@@ -1,0 +1,52 @@
+{
+  "citySlug": "tampa",
+  "countrySlug": "usa",
+  "cityName": "Tampa",
+  "stateName": "Florida",
+  "geo": {
+    "lat": 27.94752,
+    "lon": -82.45843
+  },
+  "timezone": "America/New_York",
+  "population": 384959,
+  "weather": {
+    "bestPhotoMonths": [
+      "March",
+      "April",
+      "May",
+      "July"
+    ],
+    "avgSunHoursByMonth": [
+      8.3,
+      9.2,
+      10.4,
+      12.3,
+      11.5,
+      11.5,
+      11.5,
+      10.4,
+      9.9,
+      10.2,
+      9.7,
+      8.7
+    ],
+    "avgDryDaysByMonth": [
+      25,
+      23,
+      25,
+      28,
+      17,
+      6,
+      11,
+      11,
+      10,
+      21,
+      28,
+      26
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

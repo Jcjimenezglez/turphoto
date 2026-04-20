@@ -1,0 +1,52 @@
+{
+  "citySlug": "worcester",
+  "countrySlug": "usa",
+  "cityName": "Worcester",
+  "stateName": "Massachusetts",
+  "geo": {
+    "lat": 42.26259,
+    "lon": -71.80229
+  },
+  "timezone": "America/New_York",
+  "population": 206518,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      7.4,
+      7.3,
+      8.2,
+      8.3,
+      8.2,
+      9.9,
+      11.2,
+      12.1,
+      9.8,
+      7.9,
+      6.6,
+      6.3
+    ],
+    "avgDryDaysByMonth": [
+      22,
+      20,
+      25,
+      17,
+      14,
+      18,
+      17,
+      25,
+      23,
+      23,
+      20,
+      20
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

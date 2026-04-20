@@ -1,0 +1,52 @@
+{
+  "citySlug": "buffalo",
+  "countrySlug": "usa",
+  "cityName": "Buffalo",
+  "stateName": "New York",
+  "geo": {
+    "lat": 42.88645,
+    "lon": -78.87837
+  },
+  "timezone": "America/New_York",
+  "population": 258071,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      4.4,
+      4.8,
+      6.6,
+      7.9,
+      8.3,
+      12.5,
+      12.5,
+      11.8,
+      10.9,
+      8.1,
+      5.3,
+      3.4
+    ],
+    "avgDryDaysByMonth": [
+      18,
+      13,
+      19,
+      16,
+      14,
+      19,
+      19,
+      20,
+      26,
+      20,
+      14,
+      15
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

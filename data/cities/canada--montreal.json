@@ -1,0 +1,52 @@
+{
+  "citySlug": "montreal",
+  "countrySlug": "canada",
+  "cityName": "Montreal",
+  "stateName": "Quebec",
+  "geo": {
+    "lat": 45.50884,
+    "lon": -73.58781
+  },
+  "timezone": "America/Toronto",
+  "population": 1762949,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      4.4,
+      6.1,
+      7.1,
+      8.5,
+      7.3,
+      11.7,
+      12.4,
+      12.2,
+      10.5,
+      7.9,
+      3.2,
+      4.6
+    ],
+    "avgDryDaysByMonth": [
+      17,
+      16,
+      14,
+      15,
+      13,
+      19,
+      18,
+      25,
+      24,
+      23,
+      10,
+      14
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

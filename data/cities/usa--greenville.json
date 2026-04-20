@@ -1,0 +1,52 @@
+{
+  "citySlug": "greenville",
+  "countrySlug": "usa",
+  "cityName": "Greenville",
+  "stateName": "South Carolina",
+  "geo": {
+    "lat": 34.85262,
+    "lon": -82.39401
+  },
+  "timezone": "America/New_York",
+  "population": 64579,
+  "weather": {
+    "bestPhotoMonths": [
+      "April",
+      "June",
+      "July",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      7.7,
+      8.1,
+      9.5,
+      10.1,
+      9.1,
+      12.1,
+      12.6,
+      9.2,
+      10.9,
+      8.5,
+      8.9,
+      6.2
+    ],
+    "avgDryDaysByMonth": [
+      25,
+      22,
+      25,
+      20,
+      10,
+      10,
+      19,
+      14,
+      22,
+      24,
+      27,
+      26
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

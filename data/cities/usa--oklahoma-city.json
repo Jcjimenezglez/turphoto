@@ -1,0 +1,52 @@
+{
+  "citySlug": "oklahoma-city",
+  "countrySlug": "usa",
+  "cityName": "Oklahoma City",
+  "stateName": "Oklahoma",
+  "geo": {
+    "lat": 35.46756,
+    "lon": -97.51643
+  },
+  "timezone": "America/Chicago",
+  "population": 681054,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      7.7,
+      7.8,
+      9.6,
+      8.7,
+      11.1,
+      10.9,
+      12.3,
+      10.2,
+      10.6,
+      9.1,
+      8.5,
+      7.8
+    ],
+    "avgDryDaysByMonth": [
+      27,
+      25,
+      26,
+      16,
+      21,
+      17,
+      20,
+      17,
+      23,
+      22,
+      26,
+      30
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

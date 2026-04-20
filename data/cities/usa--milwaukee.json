@@ -1,0 +1,52 @@
+{
+  "citySlug": "milwaukee",
+  "countrySlug": "usa",
+  "cityName": "Milwaukee",
+  "stateName": "Wisconsin",
+  "geo": {
+    "lat": 43.0389,
+    "lon": -87.90647
+  },
+  "timezone": "America/Chicago",
+  "population": 600155,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      6.9,
+      6.3,
+      8.1,
+      8.9,
+      9.6,
+      12.1,
+      11.5,
+      11.8,
+      10.9,
+      8.4,
+      5.9,
+      4.4
+    ],
+    "avgDryDaysByMonth": [
+      29,
+      20,
+      19,
+      20,
+      20,
+      18,
+      19,
+      25,
+      24,
+      22,
+      21,
+      23
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

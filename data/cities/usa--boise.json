@@ -1,0 +1,52 @@
+{
+  "citySlug": "boise",
+  "countrySlug": "usa",
+  "cityName": "Boise",
+  "stateName": "Idaho",
+  "geo": {
+    "lat": 43.6135,
+    "lon": -116.20345
+  },
+  "timezone": "America/Boise",
+  "population": 235684,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      7.3,
+      6.5,
+      8.8,
+      11.5,
+      12.7,
+      14.1,
+      13.6,
+      12.4,
+      11.3,
+      8.7,
+      7.2,
+      5.8
+    ],
+    "avgDryDaysByMonth": [
+      23,
+      11,
+      21,
+      26,
+      24,
+      29,
+      30,
+      30,
+      29,
+      23,
+      21,
+      17
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

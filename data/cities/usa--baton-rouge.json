@@ -1,0 +1,52 @@
+{
+  "citySlug": "baton-rouge",
+  "countrySlug": "usa",
+  "cityName": "Baton Rouge",
+  "stateName": "Louisiana",
+  "geo": {
+    "lat": 30.44332,
+    "lon": -91.18747
+  },
+  "timezone": "America/Chicago",
+  "population": 227470,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      7.4,
+      8,
+      9.1,
+      10.7,
+      10.5,
+      12.4,
+      11.8,
+      11.4,
+      11.5,
+      10.3,
+      9.4,
+      7.7
+    ],
+    "avgDryDaysByMonth": [
+      22,
+      21,
+      22,
+      21,
+      15,
+      14,
+      14,
+      18,
+      20,
+      24,
+      26,
+      21
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

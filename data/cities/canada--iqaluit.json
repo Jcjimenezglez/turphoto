@@ -1,0 +1,52 @@
+{
+  "citySlug": "iqaluit",
+  "countrySlug": "canada",
+  "cityName": "Iqaluit",
+  "stateName": "Nunavut",
+  "geo": {
+    "lat": 63.74697,
+    "lon": -68.51727
+  },
+  "timezone": "America/Iqaluit",
+  "population": 7429,
+  "weather": {
+    "bestPhotoMonths": [
+      "March",
+      "April",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      1.4,
+      5.5,
+      7.5,
+      8,
+      7.7,
+      8,
+      10.7,
+      8,
+      4.3,
+      1.6,
+      1.2,
+      1.3
+    ],
+    "avgDryDaysByMonth": [
+      19,
+      23,
+      21,
+      21,
+      17,
+      15,
+      19,
+      18,
+      20,
+      14,
+      19,
+      22
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

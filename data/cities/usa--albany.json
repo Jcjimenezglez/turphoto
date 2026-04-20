@@ -1,0 +1,52 @@
+{
+  "citySlug": "albany",
+  "countrySlug": "usa",
+  "cityName": "Albany",
+  "stateName": "New York",
+  "geo": {
+    "lat": 42.65258,
+    "lon": -73.75623
+  },
+  "timezone": "America/New_York",
+  "population": 101228,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      6.1,
+      6.6,
+      7.7,
+      7.8,
+      7.9,
+      10.1,
+      12,
+      12.1,
+      9.9,
+      8.4,
+      5.7,
+      5.1
+    ],
+    "avgDryDaysByMonth": [
+      25,
+      17,
+      22,
+      16,
+      13,
+      16,
+      21,
+      22,
+      23,
+      22,
+      17,
+      22
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

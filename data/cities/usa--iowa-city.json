@@ -1,0 +1,52 @@
+{
+  "citySlug": "iowa-city",
+  "countrySlug": "usa",
+  "cityName": "Iowa City",
+  "stateName": "Iowa",
+  "geo": {
+    "lat": 41.66113,
+    "lon": -91.53017
+  },
+  "timezone": "America/Chicago",
+  "population": 74220,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      6.9,
+      7.6,
+      9,
+      9.3,
+      10.8,
+      11.4,
+      10.7,
+      11.7,
+      10.9,
+      8.4,
+      6.3,
+      3.6
+    ],
+    "avgDryDaysByMonth": [
+      29,
+      24,
+      18,
+      20,
+      26,
+      17,
+      18,
+      22,
+      23,
+      21,
+      23,
+      22
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

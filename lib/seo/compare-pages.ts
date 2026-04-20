@@ -3,6 +3,8 @@
  * Claims stay high-level and category-based; verify pricing/features before major marketing pushes.
  */
 
+export const COMPARE_PAGES_LAST_UPDATED = "2026-04-20";
+
 export type CompareRowId =
   | "primaryFocus"
   | "vehicleListings"
@@ -44,6 +46,11 @@ export type CompareFaqItem = {
   answer: string;
 };
 
+export type CompareLink = {
+  label: string;
+  href: string;
+};
+
 export type ComparePageDef = {
   slug: string;
   competitorName: string;
@@ -55,6 +62,14 @@ export type ComparePageDef = {
   faqs: CompareFaqItem[];
   metaTitle: string;
   metaDescription: string;
+  lastUpdated: string;
+  lastVerifiedAt: string;
+  heroImage: string;
+  heroImageAlt: string;
+  shoturoBestFor: string;
+  competitorBestFor: string;
+  verifyBeforeBuying: string[];
+  sourceLinks: CompareLink[];
 };
 
 const ROW_LABELS: Record<CompareRowId, string> = {
@@ -86,6 +101,42 @@ const SHOTURO_COLUMN: Record<CompareRowId, string> = {
   video: "Photo-focused (no video output)",
   selfHost: "Cloud SaaS",
 };
+
+const COMPARE_HERO_IMAGES = [
+  "/gallery/ju_front_3_4-e43a1093-01cb-4a52-91a9-8829d055da07.png",
+  "/gallery/ju_front_3_4-02941ee2-920d-4ca6-8cd8-1b9b74ee2ed3.png",
+  "/gallery/ju_front-ed6de990-3f4b-49a5-89c5-8cb7f12c52c6.png",
+  "/gallery/ju_front-e807f23d-7b05-49ab-ac22-c8fcc2ff941d.png",
+  "/gallery/ju_rear_3_4-4180b3ad-2064-455d-a973-132d4db03716.png",
+  "/gallery/ju_front_3_4-790d63e0-3d75-4d42-b4e8-3728616ce480.png",
+  "/gallery/ju_rear_3_4-e6d49fe1-2689-4a44-a1ce-6253ae3caf3d.png",
+  "/gallery/ju_front-4cd9012f-3137-4015-aca1-c0b7978f05b8.png",
+  "/gallery/ju_front_3_4-26c39404-a86d-4387-b6bb-c7a50466b841.png",
+  "/gallery/ju_rear_3_4-d13c8527-0ec7-45b3-8e8e-f441b03fc99c.png",
+  "/gallery/ju_front_3_4-09196378-9198-4b77-b466-69b539dfe67e.png",
+  "/gallery/ju_front_3_4-5bb17b02-35a6-46fe-9169-16ae92622c9a.webp",
+  "/gallery/ju_front_3_4-043b4b5d-2d95-4939-8502-22255d12f7e8.png",
+  "/gallery/ju_rear_3_4-00cbbdf9-81bd-4f25-afd1-13446bb3d47c.png",
+  "/gallery/ju_front-0c5d4942-386a-4d50-b31a-44eb90078dc5.png",
+  "/gallery/ju_rear_3_4-438773e0-1961-4364-85f4-7f84a66b934b.png",
+  "/gallery/ju_front_3_4-6f111867-8d65-44bd-adad-1cd526c48310.png",
+  "/gallery/ju_rear_3_4-8198bbc5-425c-4a63-b0a4-1198c67d5163.png",
+  "/gallery/ju_front-45ccc87b-4347-470d-952a-9530dd9cd7c2.png",
+  "/gallery/ju_front_3_4-9a5be423-8cd5-4621-8e9a-06506646f96a.png",
+  "/gallery/ju_rear_3_4-3dd2e288-8e71-43e3-a17d-395b8dc1db51.png",
+  "/locations/miami-beach-improved.webp",
+  "/locations/rickenbacker-improved.webp",
+  "/locations/design-district-improved.webp",
+  "/locations/old-cutler-improved.webp",
+  "/locations/key-biscayne-improved.webp",
+  "/locations/wynwood-improved.webp",
+  "/locations/macarthur-causeway-improved.webp",
+  "/what-you-get/improved.webp",
+  "/what-you-get/export.webp",
+  "/what-you-get/compare-view.webp",
+  "/demo/after.webp",
+  "/locations/rickenbacker-causeway.webp",
+];
 
 const PRESETS: Record<CompetitorKind, Record<CompareRowId, string>> = {
   imageGen: {
@@ -265,6 +316,9 @@ type RawComparePage = {
   kind: CompetitorKind;
   /** Optional per-row overrides for the competitor column */
   competitorOverrides?: Partial<Record<CompareRowId, string>>;
+  shoturoOverrides?: Partial<Record<CompareRowId, string>>;
+  lastVerifiedAt?: string;
+  sourceLinks?: CompareLink[];
 };
 
 const KIND_TLDR: Record<CompetitorKind, string> = {
@@ -306,17 +360,124 @@ const KIND_BODY_SECOND: Record<CompetitorKind, string> = {
     "Cutout apps are great for a clean subject on a simple background. Shoturo is narrower on purpose: it combines cleanup, background changes, and lighting for publish-ready listing photos rather than isolated cutouts alone.",
 };
 
+function getShoturoOverrides(
+  kind: CompetitorKind,
+  competitorName: string
+): Partial<Record<CompareRowId, string>> {
+  if (kind === "automotiveListing") {
+    return {
+      primaryFocus: `Real-upload car photo editing for teams comparing Shoturo with ${competitorName}`,
+      preserveVehicle: "Yes - tuned to keep the same photographed vehicle believable across listing angles",
+      batchWorkflow: "Batch-friendly for hosts, sellers, and smaller inventory refreshes",
+      pricingModel: "Credit-based packages for listing galleries instead of a dealer software contract",
+    };
+  }
+
+  if (kind === "productCatalog") {
+    return {
+      primaryFocus: `Car-first listing cleanup instead of generic cutouts like ${competitorName}`,
+      carBackgrounds: "Curated car-friendly scenes plus lighting tuned for listings",
+      batchWorkflow: "Better fit for multi-angle vehicle galleries than one-off cutouts",
+      easeOfUse: "Preset-based car workflow with less cleanup after export",
+    };
+  }
+
+  if (kind === "mobileEnhance") {
+    return {
+      primaryFocus: `Listing-ready car edits with more workflow control than quick-phone polish apps like ${competitorName}`,
+      preserveVehicle: "Built to protect listing trust, not to stylize the subject aggressively",
+      batchWorkflow: "Designed for repeated listing angles instead of single-photo retouching",
+      pricingModel: "Pay as needed for listings, without a mobile-app subscription requirement",
+    };
+  }
+
+  if (kind === "devtools" || kind === "openCommunity") {
+    return {
+      primaryFocus: `Turnkey car-photo workflow instead of building your own stack around ${competitorName}`,
+      easeOfUse: "No engineering setup, prompts, or pipeline QA required",
+      api: "No public API - optimized for sellers and hosts who want output fast",
+      batchWorkflow: "Session-based editing for listing galleries instead of coded orchestration",
+    };
+  }
+
+  return {
+    primaryFocus: `Car-photo listing workflow instead of the broader ${competitorName} use case`,
+    preserveVehicle: "Built around the real uploaded vehicle rather than broad prompt interpretation",
+    batchWorkflow: "Multi-angle listing flow for hosts, marketplaces, and resale galleries",
+    easeOfUse: "Preset-based editing with less prompt work and less drift between angles",
+  };
+}
+
 function buildTable(
   kind: CompetitorKind,
-  competitorOverrides?: Partial<Record<CompareRowId, string>>
+  competitorName: string,
+  competitorOverrides?: Partial<Record<CompareRowId, string>>,
+  shoturoOverrides?: Partial<Record<CompareRowId, string>>
 ): CompareTableRow[] {
   const preset = PRESETS[kind];
+  const shoturoColumn = {
+    ...SHOTURO_COLUMN,
+    ...getShoturoOverrides(kind, competitorName),
+    ...shoturoOverrides,
+  };
   return ROW_ORDER.map((id) => ({
     id,
     label: ROW_LABELS[id],
-    shoturo: SHOTURO_COLUMN[id],
+    shoturo: shoturoColumn[id],
     competitor: competitorOverrides?.[id] ?? preset[id],
   }));
+}
+
+function buildDecisionAngles(kind: CompetitorKind, competitorName: string) {
+  if (kind === "automotiveListing") {
+    return {
+      shoturoBestFor:
+        "Hosts, private sellers, and smaller inventory teams that already have real photos and want cleaner listing-ready output fast.",
+      competitorBestFor: `${competitorName} makes more sense if its broader dealer tooling, automation, or bundled workflow is the real buying reason for your team.`,
+      verifyBeforeBuying: [
+        "How synthetic or template-heavy the output feels compared with your real upload",
+        "Whether pricing starts at self-serve or only makes sense at dealer volume",
+        "How many listing angles you can process without manual cleanup after export",
+      ],
+    };
+  }
+
+  if (kind === "productCatalog") {
+    return {
+      shoturoBestFor:
+        "Vehicle listings where you want better scene realism, lighting, and consistency across multiple car angles.",
+      competitorBestFor: `${competitorName} fits faster if the job is only a clean cutout or a generic commerce thumbnail.`,
+      verifyBeforeBuying: [
+        "How well each tool handles reflections and windows on real cars",
+        "Whether the output still looks like a believable marketplace listing photo",
+        "How much manual fixing is needed after masking complex edges",
+      ],
+    };
+  }
+
+  if (kind === "devtools" || kind === "openCommunity") {
+    return {
+      shoturoBestFor:
+        "Operators who want a ready-to-use workflow instead of building prompts, guardrails, and QA around car listing images.",
+      competitorBestFor: `${competitorName} is better if your team wants raw model access and is comfortable owning the pipeline.`,
+      verifyBeforeBuying: [
+        "Whether you need software infrastructure or just listing-ready output",
+        "How much QA is required to keep one real vehicle consistent across angles",
+        "The engineering time hidden behind a lower API or open-model cost",
+      ],
+    };
+  }
+
+  return {
+    shoturoBestFor:
+      "Sellers and hosts who care more about believable real-photo listings than about broad creative generation or social content.",
+    competitorBestFor: `${competitorName} is better if the main goal is broad creative experimentation outside vehicle listings.`,
+    verifyBeforeBuying: [
+      "How much prompt work is needed to stay close to the real uploaded car",
+      "Whether the product is optimized for still listings or for a different medium",
+      "How repeatable the workflow is across a full gallery, not just one hero image",
+    ],
+  };
 }
 
 function buildFaqs(name: string, kind: CompetitorKind): CompareFaqItem[] {
@@ -375,8 +536,10 @@ function buildFaqs(name: string, kind: CompetitorKind): CompareFaqItem[] {
 }
 
 function buildPage(raw: RawComparePage): ComparePageDef {
-  const { slug, competitorName, kind, competitorOverrides } = raw;
-  const tableRows = buildTable(kind, competitorOverrides);
+  const { slug, competitorName, kind, competitorOverrides, shoturoOverrides } = raw;
+  const compareIndex = RAW_COMPARE_PAGES.findIndex((page) => page.slug === slug);
+  const tableRows = buildTable(kind, competitorName, competitorOverrides, shoturoOverrides);
+  const decisionAngles = buildDecisionAngles(kind, competitorName);
   const tldr =
     kind === "automotiveListing"
       ? `Shoturo and ${competitorName} both speak to car sellers, but they are not the same tradeoff. Shoturo emphasizes real-upload editing, curated automotive scenes, lighting control, and batch-friendly angles for marketplaces. ${competitorName} may lean on different templates, automation, or synthetic styles—check their current positioning and sample outputs.`
@@ -402,6 +565,14 @@ function buildPage(raw: RawComparePage): ComparePageDef {
     faqs: buildFaqs(competitorName, kind),
     metaTitle: `Shoturo vs ${competitorName} for car listing photos (2026) | Shoturo`,
     metaDescription: `Compare Shoturo and ${competitorName} for vehicle listing photos. See which option is built for car backgrounds, batch edits, and Turo-ready stills.`,
+    lastUpdated: COMPARE_PAGES_LAST_UPDATED,
+    lastVerifiedAt: raw.lastVerifiedAt ?? COMPARE_PAGES_LAST_UPDATED,
+    heroImage: COMPARE_HERO_IMAGES[compareIndex % COMPARE_HERO_IMAGES.length],
+    heroImageAlt: `Shoturo workflow example for teams comparing against ${competitorName}`,
+    shoturoBestFor: decisionAngles.shoturoBestFor,
+    competitorBestFor: decisionAngles.competitorBestFor,
+    verifyBeforeBuying: decisionAngles.verifyBeforeBuying,
+    sourceLinks: raw.sourceLinks ?? [],
   };
 }
 
@@ -457,6 +628,9 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
     competitorOverrides: {
       primaryFocus: "AI imaging and workflows aimed at dealers and automotive retail",
       batchWorkflow: "Often oriented around inventory scale—confirm current product",
+      pricingModel: "Typically custom or contact-sales leaning for dealer workflows",
+      freeTier: "Check current trial availability on the vendor site",
+      api: "Check current partner or enterprise access",
     },
   },
   {
@@ -467,6 +641,8 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
       primaryFocus: "Automotive studio-style imagery and listing presentation workflows",
       preserveVehicle: "Varies—check how synthetic the final look becomes for your workflow",
       batchWorkflow: "Often oriented around inventory volume and repeated dealership output",
+      pricingModel: "Usually plan-based or custom—verify current packaging",
+      video: "Check current motion or merchandising add-ons",
     },
   },
   {
@@ -476,6 +652,9 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
     competitorOverrides: {
       primaryFocus: "Automotive listing visuals and dealer-oriented merchandising workflows",
       pricingModel: "Often dealer-focused pricing or custom plans",
+      batchWorkflow: "Often built around dealer inventory scale or merchandising packages",
+      freeTier: "Verify current trial availability",
+      api: "Check partner access and implementation scope",
     },
   },
   {
@@ -485,6 +664,9 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
     competitorOverrides: {
       primaryFocus: "Automotive photo cleanup and listing imagery",
       easeOfUse: "More guided than raw generators—confirm current workflow depth",
+      pricingModel: "Verify whether the current offer is package-based or subscription-led",
+      batchWorkflow: "Check how repeated multi-angle sets are handled today",
+      carBackgrounds: "Automotive-specific cleanup focus—compare realism and control depth",
     },
   },
   {
@@ -494,6 +676,9 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
     competitorOverrides: {
       primaryFocus: "Car background replacement and automotive scene cleanup",
       carBackgrounds: "Centered on car backgrounds—compare realism and workflow breadth",
+      preserveVehicle: "Check how closely the real uploaded vehicle stays intact",
+      pricingModel: "Verify current self-serve versus custom pricing",
+      freeTier: "Check current trial or starter tier status",
     },
   },
   {

@@ -1,0 +1,52 @@
+{
+  "citySlug": "phoenix",
+  "countrySlug": "usa",
+  "cityName": "Phoenix",
+  "stateName": "Arizona",
+  "geo": {
+    "lat": 33.44838,
+    "lon": -112.07404
+  },
+  "timezone": "America/Phoenix",
+  "population": 1650070,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      9.1,
+      9.9,
+      10.2,
+      12.3,
+      12.4,
+      13,
+      12.5,
+      12.7,
+      11.1,
+      10.2,
+      8.8,
+      8.4
+    ],
+    "avgDryDaysByMonth": [
+      30,
+      28,
+      24,
+      29,
+      28,
+      27,
+      28,
+      28,
+      23,
+      26,
+      24,
+      29
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

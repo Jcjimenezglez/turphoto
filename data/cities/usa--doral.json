@@ -1,0 +1,52 @@
+{
+  "citySlug": "doral",
+  "countrySlug": "usa",
+  "cityName": "Doral",
+  "stateName": "Florida",
+  "geo": {
+    "lat": 25.81954,
+    "lon": -80.35533
+  },
+  "timezone": "America/New_York",
+  "population": 75874,
+  "weather": {
+    "bestPhotoMonths": [
+      "February",
+      "March",
+      "April",
+      "May"
+    ],
+    "avgSunHoursByMonth": [
+      8.3,
+      10.3,
+      10.7,
+      12.2,
+      12.1,
+      10.8,
+      11,
+      11,
+      8.5,
+      10.2,
+      9.7,
+      9.4
+    ],
+    "avgDryDaysByMonth": [
+      24,
+      23,
+      24,
+      23,
+      17,
+      11,
+      9,
+      5,
+      1,
+      11,
+      24,
+      27
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

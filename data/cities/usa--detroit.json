@@ -1,0 +1,52 @@
+{
+  "citySlug": "detroit",
+  "countrySlug": "usa",
+  "cityName": "Detroit",
+  "stateName": "Michigan",
+  "geo": {
+    "lat": 42.33143,
+    "lon": -83.04575
+  },
+  "timezone": "America/Detroit",
+  "population": 677116,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      4.6,
+      4.6,
+      7.7,
+      8.9,
+      8.7,
+      12,
+      12.5,
+      11.9,
+      10.7,
+      8.8,
+      5.3,
+      3.9
+    ],
+    "avgDryDaysByMonth": [
+      22,
+      16,
+      21,
+      21,
+      19,
+      16,
+      17,
+      25,
+      24,
+      24,
+      22,
+      19
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

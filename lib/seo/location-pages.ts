@@ -6,6 +6,11 @@ import {
 } from "@/lib/location-catalog";
 import { TURO_LIGHTING_OPTIONS } from "@/lib/create-options";
 import {
+  describeBestPhotoWindow,
+  getCityFacts,
+  type CityFacts,
+} from "@/lib/seo/city-facts";
+import {
   getLocationCityHref,
   getLocationCountryHref,
   getLocationNeighborhoodHref,
@@ -41,6 +46,12 @@ export type SeoExample = {
   alt?: string;
 };
 
+export type SeoFact = {
+  label: string;
+  value: string;
+  detail?: string;
+};
+
 export type LocationSeoCountryPage = {
   slug: string;
   name: string;
@@ -60,9 +71,12 @@ export type LocationSeoCountryPage = {
   internalLinks: SeoLink[];
   resourceLinksTitle: string;
   resourceLinks: SeoLink[];
+  factsTitle?: string;
+  facts?: SeoFact[];
   faqItems: SeoFaqItem[];
   structuredData: Record<string, unknown>[];
   citySlugs: string[];
+  lastUpdated?: string;
 };
 
 export type LocationSeoCityPage = {
@@ -88,10 +102,13 @@ export type LocationSeoCityPage = {
   internalLinks: SeoLink[];
   resourceLinksTitle: string;
   resourceLinks: SeoLink[];
+  factsTitle?: string;
+  facts?: SeoFact[];
   faqItems: SeoFaqItem[];
   structuredData: Record<string, unknown>[];
   neighborhoodCount: number;
   spotCount: number;
+  lastUpdated?: string;
 };
 
 export type LocationSeoNeighborhoodPage = {
@@ -118,9 +135,12 @@ export type LocationSeoNeighborhoodPage = {
   internalLinks: SeoLink[];
   resourceLinksTitle: string;
   resourceLinks: SeoLink[];
+  factsTitle?: string;
+  facts?: SeoFact[];
   faqItems: SeoFaqItem[];
   structuredData: Record<string, unknown>[];
   spotCount: number;
+  lastUpdated?: string;
 };
 
 export type LocationSeoSpotPage = {
@@ -149,8 +169,11 @@ export type LocationSeoSpotPage = {
   internalLinks: SeoLink[];
   resourceLinksTitle: string;
   resourceLinks: SeoLink[];
+  factsTitle?: string;
+  facts?: SeoFact[];
   faqItems: SeoFaqItem[];
   structuredData: Record<string, unknown>[];
+  lastUpdated?: string;
 };
 
 export type LocationSeoLightingPage = {
@@ -173,9 +196,14 @@ export type LocationSeoLightingPage = {
   internalLinks: SeoLink[];
   resourceLinksTitle: string;
   resourceLinks: SeoLink[];
+  factsTitle?: string;
+  facts?: SeoFact[];
   faqItems: SeoFaqItem[];
   structuredData: Record<string, unknown>[];
+  lastUpdated?: string;
 };
+
+export const LOCATION_SEO_LAST_UPDATED = "2026-04-20";
 
 const COUNTRY_REFERENCE_LINKS: Record<string, SeoLink[]> = {
   usa: [
@@ -231,9 +259,142 @@ function getCountryLabel(countrySlug: string) {
   return countrySlug === "canada" ? "Canada" : "USA";
 }
 
+function formatPopulation(population: number | undefined) {
+  if (!population) return null;
+  return new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(population);
+}
+
+function buildCountryFacts(
+  cityCount: number,
+  neighborhoodCount: number,
+  spotCount: number
+): SeoFact[] {
+  return [
+    {
+      label: "Active city hubs",
+      value: String(cityCount),
+      detail: "City-level pages currently available in the public roadmap.",
+    },
+    {
+      label: "Neighborhood hubs",
+      value: String(neighborhoodCount),
+      detail: "Deeper location pages linked from the country rollout.",
+    },
+    {
+      label: "Spot-level pages",
+      value: String(spotCount),
+      detail: "Specific landmarks and street-level pages currently published.",
+    },
+  ];
+}
+
+function buildCityFacts(
+  city: LocationCity,
+  cityFacts: CityFacts | null,
+  neighborhoodCount: number,
+  spotCount: number
+): SeoFact[] {
+  const facts: SeoFact[] = [
+    {
+      label: "Mapped neighborhood hubs",
+      value: String(neighborhoodCount),
+      detail: `${city.name} location hubs currently linked from this city page.`,
+    },
+    {
+      label: "Mapped spot pages",
+      value: String(spotCount),
+      detail: `More specific spot-level pages already published for ${city.name}.`,
+    },
+  ];
+
+  if (cityFacts?.population) {
+    facts.push({
+      label: "Population",
+      value: formatPopulation(cityFacts.population) ?? "Unknown",
+      detail: "Open-Meteo geocoding reference used to ground the city profile.",
+    });
+  }
+
+  if (cityFacts?.timezone) {
+    facts.push({
+      label: "Timezone",
+      value: cityFacts.timezone,
+      detail: "Useful when planning sunrise or golden-hour listing photos.",
+    });
+  }
+
+  if (cityFacts?.weather?.bestPhotoMonths?.length) {
+    facts.push({
+      label: "Best photo window",
+      value: cityFacts.weather.bestPhotoMonths.join(", "),
+      detail: `Based on ${cityFacts.weather.analysisYear} sunshine and precipitation patterns from Open-Meteo.`,
+    });
+  }
+
+  if (cityFacts?.weather?.avgSunHoursByMonth?.length) {
+    const topSunHours = Math.max(...cityFacts.weather.avgSunHoursByMonth);
+    facts.push({
+      label: "Peak average sun",
+      value: `${topSunHours.toFixed(1)} hrs/day`,
+      detail: "Average daily sunshine during the city's strongest photo month.",
+    });
+  }
+
+  return facts;
+}
+
+function buildLocationFacts(entry: LocationCatalogEntry, cityFacts: CityFacts | null, spotCount?: number): SeoFact[] {
+  const facts: SeoFact[] = [
+    {
+      label: "Primary scene group",
+      value: entry.groupName,
+      detail: `This page sits inside ${entry.cityName}'s ${entry.groupName.toLowerCase()} location cluster.`,
+    },
+    {
+      label: "City",
+      value: `${entry.cityName}, ${entry.stateName}`,
+      detail: `Published inside the shared ${entry.countryName} geo library for Shoturo.`,
+    },
+  ];
+
+  if (typeof spotCount === "number") {
+    facts.push({
+      label: "Linked spot pages",
+      value: String(spotCount),
+      detail: `Specific spot-level pages published beneath ${entry.label}.`,
+    });
+  }
+
+  const bestWindow = describeBestPhotoWindow(cityFacts);
+  if (bestWindow) {
+    facts.push({
+      label: "Best city photo months",
+      value: bestWindow,
+      detail: `Derived from ${entry.cityName} weather data, then reused for this location cluster.`,
+    });
+  }
+
+  return facts;
+}
+
+function buildLocationEditorialContext(entry: LocationCatalogEntry, cityFacts: CityFacts | null) {
+  if (entry.editorialContext?.trim()) return entry.editorialContext.trim();
+
+  const bestWindow = describeBestPhotoWindow(cityFacts);
+  const weatherSentence = bestWindow
+    ? `The city-level weather data currently points to ${bestWindow} as the easiest outdoor window for cleaner light and lower rain risk.`
+    : `This page stays flexible so the same location identity can work across different seasons and listing refreshes.`;
+
+  if (entry.kind === "spot") {
+    return `${entry.label} is the tighter spot-level option inside ${entry.neighborhoodName} when you want a stronger place signal than a broad neighborhood page. The goal is not to recreate one exact landmark photo, but to keep the uploaded vehicle believable while giving the final listing a more intentional local backdrop. ${weatherSentence}`;
+  }
+
+  return `${entry.label} works as a broader location hub inside ${entry.cityName}, giving listings a clearer sense of place without forcing one exact landmark composition. It is useful when the city page feels too generic but the final image still needs room to adapt around the real uploaded vehicle. ${weatherSentence}`;
+}
+
 function getCountryIntro(countrySlug: string, cityCount: number, neighborhoodCount: number, spotCount: number) {
   const countryName = getCountryLabel(countrySlug);
-  return `${countryName} now rolls up city hubs, neighborhood-style locations, and iconic spots inside one shared location system for Shoturo.`;
+  return `${countryName} now rolls up ${cityCount} city hubs, ${neighborhoodCount} neighborhood-style locations, and ${spotCount} iconic spots inside one shared location system for Shoturo.`;
 }
 
 function getCountryExamples(countrySlug: string): SeoExample[] {
@@ -325,25 +486,34 @@ function getSiblingCityLinks(countrySlug: string, currentCitySlug: string): SeoL
     }));
 }
 
-function getCityFaqs(city: LocationCity, neighborhoodCount: number, spotCount: number): SeoFaqItem[] {
+function getCityFaqs(
+  city: LocationCity,
+  cityFacts: CityFacts | null,
+  neighborhoodCount: number,
+  spotCount: number
+): SeoFaqItem[] {
+  const bestWindow = describeBestPhotoWindow(cityFacts);
+
   return [
     {
       question: `What makes ${city.name} useful for car photo backgrounds?`,
-      answer: `${city.name} gives you a city-level starting point, then lets you branch into more specific areas and spots so the backdrop feels more intentional than a random replacement scene.`,
+      answer: `${city.name} gives you a city-level starting point, then lets you branch into more specific areas and spots so the backdrop feels more intentional than a random replacement scene. That matters most when you want a believable local identity without locking the listing into one exact landmark.`,
     },
     {
       question: `How many locations are mapped for ${city.name}?`,
       answer: `${city.name} currently has ${neighborhoodCount} location hubs and ${spotCount} deeper spots in the live roadmap.`,
     },
     {
-      question: `Will more ${city.name} locations be added later?`,
-      answer: `Yes. The new shared geo model is designed so Shoturo can grow each city over time without rebuilding the full route system every time a new location is added.`,
+      question: `When are the easiest months for outdoor car photos in ${city.name}?`,
+      answer: bestWindow
+        ? `The strongest current photo window is ${bestWindow}, based on recent sunshine and precipitation patterns from Open-Meteo. That gives hosts and sellers a better starting point when they want cleaner natural light outdoors.`
+        : `The easiest months depend on light, rain, and how reflective the city feels at street level. This page will show a more specific window as more city-level weather data is added.`,
     },
   ];
 }
 
-function getCityStructuredData(city: LocationSeoCityPage) {
-  return [
+function getCityStructuredData(city: LocationSeoCityPage, cityFacts: CityFacts | null) {
+  const items: Record<string, unknown>[] = [
     {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
@@ -352,6 +522,23 @@ function getCityStructuredData(city: LocationSeoCityPage) {
       url: `${getSiteUrl()}${city.href}`,
     },
   ];
+
+  if (cityFacts?.geo) {
+    items.push({
+      "@context": "https://schema.org",
+      "@type": "Place",
+      name: `${city.name}, ${city.stateName}`,
+      url: `${getSiteUrl()}${city.href}`,
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: cityFacts.geo.lat,
+        longitude: cityFacts.geo.lon,
+      },
+      ...(cityFacts.population ? { population: cityFacts.population } : {}),
+    });
+  }
+
+  return items;
 }
 
 function getNeighborhoodInternalLinks(entry: LocationCatalogEntry) {
@@ -395,24 +582,34 @@ function getSpotInternalLinks(entry: LocationCatalogEntry) {
   ];
 }
 
-function getNeighborhoodFaqs(entry: LocationCatalogEntry, spotCount: number): SeoFaqItem[] {
+function getNeighborhoodFaqs(
+  entry: LocationCatalogEntry,
+  cityFacts: CityFacts | null,
+  spotCount: number
+): SeoFaqItem[] {
+  const bestWindow = describeBestPhotoWindow(cityFacts);
+
   return [
     {
       question: `Why use ${entry.label} for car photos?`,
-      answer: `${entry.label} gives you a location-level backdrop inside ${entry.cityName} that is more specific than a city hub but still flexible enough to keep the uploaded vehicle believable.`,
+      answer: `${entry.label} gives you a location-level backdrop inside ${entry.cityName} that is more specific than a city hub but still flexible enough to keep the uploaded vehicle believable. It is usually the right middle ground when you want stronger place identity without committing to one iconic landmark.`,
     },
     {
       question: `How many spot pages exist inside ${entry.label}?`,
       answer: `${entry.label} currently has ${spotCount} deeper spot entries in the active roadmap for ${entry.cityName}.`,
     },
     {
-      question: `Is ${entry.label} tied to one exact composition?`,
-      answer: `No. Shoturo treats ${entry.label} as a location reference, not a requirement to recreate one exact photograph. The goal is a believable listing-ready scene around the real vehicle.`,
+      question: `When is ${entry.label} easiest to use for outdoor listing photos?`,
+      answer: bestWindow
+        ? `${entry.label} usually works best during ${bestWindow}, because those months give ${entry.cityName} a more reliable balance of light and dry days for cleaner outdoor car photos.`
+        : `The best timing depends on light, weather, and how busy the surrounding scene feels. This page stays flexible so the listing can still use the location reference without recreating one exact day.`,
     },
   ];
 }
 
-function getSpotFaqs(entry: LocationCatalogEntry): SeoFaqItem[] {
+function getSpotFaqs(entry: LocationCatalogEntry, cityFacts: CityFacts | null): SeoFaqItem[] {
+  const bestWindow = describeBestPhotoWindow(cityFacts);
+
   return [
     {
       question: `What makes ${entry.label} different from the broader ${entry.neighborhoodName} page?`,
@@ -423,8 +620,10 @@ function getSpotFaqs(entry: LocationCatalogEntry): SeoFaqItem[] {
       answer: `Not exactly. Shoturo uses ${entry.label} as scene guidance so the final image feels consistent with the place while still protecting the vehicle and composition from unrealistic changes.`,
     },
     {
-      question: `Can I still use this even if my original photo was taken somewhere else?`,
-      answer: `Yes. The whole point of the location system is to adapt the uploaded car into a stronger, believable listing backdrop even when the original scene was weak.`,
+      question: `When is ${entry.label} most useful for listing photos?`,
+      answer: bestWindow
+        ? `${entry.label} is easiest to use during ${bestWindow}, when ${entry.cityName} tends to deliver the cleanest balance of sunshine and lower-rain outdoor conditions.`
+        : `It is most useful when you want a stronger place signal than the original upload provided, even if your source photo was taken somewhere else.`,
     },
   ];
 }
@@ -540,9 +739,12 @@ export function getLocationSeoCountryPages(): LocationSeoCountryPage[] {
       internalLinks: getCountryInternalLinks(country.slug),
       resourceLinksTitle: `Official ${country.name} references`,
       resourceLinks: COUNTRY_REFERENCE_LINKS[country.slug] ?? [],
+      factsTitle: `${country.name} rollout snapshot`,
+      facts: buildCountryFacts(cityPages.length, neighborhoodCount, spotCount),
       faqItems: getCountryFaqs(country.slug),
       structuredData: [],
       citySlugs: cityPages.map((city) => city.slug),
+      lastUpdated: LOCATION_SEO_LAST_UPDATED,
     };
 
     page.structuredData = getCountryStructuredData(page);
@@ -558,6 +760,7 @@ export function getLocationSeoCityPages(countrySlug: string): LocationSeoCityPag
   return getPublicCityPages(countrySlug).map((city) => {
     const neighborhoodCount = getPublicNeighborhoodPages(countrySlug, city.slug).length;
     const spotCount = getPublicSpotPages(countrySlug, city.slug).length;
+    const cityFacts = getCityFacts(countrySlug, city.slug);
     const featuredExamples = getFeaturedLocationsForCity(city.slug, countrySlug)
       .slice(0, 6)
       .map(buildLocationExample);
@@ -593,13 +796,16 @@ export function getLocationSeoCityPages(countrySlug: string): LocationSeoCityPag
       internalLinks: getSiblingCityLinks(countrySlug, city.slug),
       resourceLinksTitle: `Official ${city.name} references`,
       resourceLinks: [],
-      faqItems: getCityFaqs(city, neighborhoodCount, spotCount),
+      factsTitle: `${city.name} market snapshot`,
+      facts: buildCityFacts(city, cityFacts, neighborhoodCount, spotCount),
+      faqItems: getCityFaqs(city, cityFacts, neighborhoodCount, spotCount),
       structuredData: [],
       neighborhoodCount,
       spotCount,
+      lastUpdated: cityFacts?.lastUpdated ?? LOCATION_SEO_LAST_UPDATED,
     };
 
-    page.structuredData = getCityStructuredData(page);
+    page.structuredData = getCityStructuredData(page, cityFacts);
     return page;
   });
 }
@@ -617,6 +823,8 @@ export function getLocationSeoNeighborhoodPage(
   if (!entry) return null;
 
   const spotPages = getPublicSpotPages(countrySlug, citySlug, neighborhoodSlug);
+  const cityFacts = getCityFacts(countrySlug, citySlug);
+  const editorialContext = buildLocationEditorialContext(entry, cityFacts);
   const examples = spotPages.slice(0, 4).map((spot) => ({
     title: spot.label,
     description: spot.description,
@@ -638,14 +846,11 @@ export function getLocationSeoNeighborhoodPage(
     title: `${entry.label} car photos in ${entry.cityName}, ${entry.stateName}`,
     metaTitle: `${entry.label} Car Photos in ${entry.cityName}, ${entry.countryName} | Shoturo`,
     metaDescription: `Explore ${entry.label} as a car photo location in ${entry.cityName}, ${entry.countryName}.`,
-    heroDescription:
-      entry.editorialContext ??
-      `${entry.label} works as a location-level backdrop inside ${entry.cityName} for cleaner, more intentional car listing photos.`,
+    heroDescription: editorialContext,
     overviewTitle: `Why ${entry.label} works for professional car photos`,
     overviewBody: [
       `${entry.description} in ${entry.cityName}.`,
-      entry.editorialContext ??
-        `Use ${entry.label} when you want a location identity stronger than a city hub but broader than one exact landmark.`,
+      editorialContext,
       `This location currently branches into ${spotPages.length} deeper spot pages in the active roadmap.`,
     ],
     highlightItems: [
@@ -660,9 +865,12 @@ export function getLocationSeoNeighborhoodPage(
     internalLinks: getNeighborhoodInternalLinks(entry),
     resourceLinksTitle: "References",
     resourceLinks: [],
-    faqItems: getNeighborhoodFaqs(entry, spotPages.length),
+    factsTitle: `${entry.label} location snapshot`,
+    facts: buildLocationFacts(entry, cityFacts, spotPages.length),
+    faqItems: getNeighborhoodFaqs(entry, cityFacts, spotPages.length),
     structuredData: [],
     spotCount: spotPages.length,
+    lastUpdated: cityFacts?.lastUpdated ?? LOCATION_SEO_LAST_UPDATED,
   };
 
   page.structuredData = getNeighborhoodStructuredData(page);
@@ -677,6 +885,8 @@ export function getLocationSeoSpotPage(
 ) {
   const entry = getPublicSpotPage(countrySlug, citySlug, neighborhoodSlug, spotSlug);
   if (!entry) return null;
+  const cityFacts = getCityFacts(countrySlug, citySlug);
+  const editorialContext = buildLocationEditorialContext(entry, cityFacts);
 
   const page: LocationSeoSpotPage = {
     slug: entry.slug,
@@ -693,14 +903,11 @@ export function getLocationSeoSpotPage(
     title: `${entry.label} car photos in ${entry.cityName}, ${entry.stateName}`,
     metaTitle: `${entry.label} Car Photos in ${entry.cityName}, ${entry.countryName} | Shoturo`,
     metaDescription: `Explore ${entry.label} as a spot-level car photo backdrop in ${entry.cityName}, ${entry.countryName}.`,
-    heroDescription:
-      entry.editorialContext ??
-      `${entry.label} is a spot-level backdrop inside ${entry.neighborhoodName} for more specific, listing-ready car photos.`,
+    heroDescription: editorialContext,
     overviewTitle: `Why ${entry.label} works for professional car photos`,
     overviewBody: [
       `${entry.description} in ${entry.neighborhoodName}, ${entry.cityName}.`,
-      entry.editorialContext ??
-        `Use ${entry.label} when you want a tighter landmark or street identity than the broader ${entry.neighborhoodName} location page.`,
+      editorialContext,
       "Shoturo treats this as place guidance, not as an exact-photo recreation requirement.",
     ],
     highlightItems: [
@@ -722,8 +929,11 @@ export function getLocationSeoSpotPage(
     internalLinks: getSpotInternalLinks(entry),
     resourceLinksTitle: "References",
     resourceLinks: [],
-    faqItems: getSpotFaqs(entry),
+    factsTitle: `${entry.label} location snapshot`,
+    facts: buildLocationFacts(entry, cityFacts),
+    faqItems: getSpotFaqs(entry, cityFacts),
     structuredData: [],
+    lastUpdated: cityFacts?.lastUpdated ?? LOCATION_SEO_LAST_UPDATED,
   };
 
   page.structuredData = getSpotStructuredData(page);
@@ -763,8 +973,22 @@ export function getLocationSeoLightingPages(countrySlug: string) {
       internalLinks: [],
       resourceLinksTitle: "Official lighting references",
       resourceLinks: [BASE_TURO_LIGHTING_LINK],
+      factsTitle: `${label} lighting snapshot`,
+      facts: [
+        {
+          label: "Maps to tool preset",
+          value: config.toolLightingId,
+          detail: "This public guide matches a real Shoturo lighting option.",
+        },
+        {
+          label: "Best fit",
+          value: config.bestFor[0] ?? "Listing-ready lighting",
+          detail: "Public guidance aligned to the product's automotive workflow.",
+        },
+      ],
       faqItems: [],
       structuredData: [],
+      lastUpdated: LOCATION_SEO_LAST_UPDATED,
     };
 
     page.internalLinks = getLightingInternalLinks(countrySlug, page.slug);

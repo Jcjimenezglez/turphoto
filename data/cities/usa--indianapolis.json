@@ -1,0 +1,52 @@
+{
+  "citySlug": "indianapolis",
+  "countrySlug": "usa",
+  "cityName": "Indianapolis",
+  "stateName": "Indiana",
+  "geo": {
+    "lat": 39.76838,
+    "lon": -86.15804
+  },
+  "timezone": "America/Indiana/Indianapolis",
+  "population": 887642,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      6.2,
+      6.3,
+      7.4,
+      8.8,
+      9.2,
+      11.2,
+      11.7,
+      11.9,
+      11,
+      8.5,
+      5.4,
+      4.7
+    ],
+    "avgDryDaysByMonth": [
+      22,
+      19,
+      19,
+      19,
+      16,
+      12,
+      13,
+      25,
+      24,
+      27,
+      21,
+      20
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

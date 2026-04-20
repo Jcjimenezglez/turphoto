@@ -1,0 +1,52 @@
+{
+  "citySlug": "st-paul",
+  "countrySlug": "usa",
+  "cityName": "St. Paul",
+  "stateName": "Minnesota",
+  "geo": {
+    "lat": 57.78852,
+    "lon": -152.40533
+  },
+  "timezone": "America/Anchorage",
+  "population": 6253,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      2.2,
+      2.9,
+      5.6,
+      5.5,
+      7.5,
+      8.5,
+      8.5,
+      9,
+      5,
+      5.7,
+      3.5,
+      3.2
+    ],
+    "avgDryDaysByMonth": [
+      9,
+      12,
+      13,
+      10,
+      7,
+      15,
+      14,
+      17,
+      8,
+      14,
+      14,
+      21
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

@@ -1,0 +1,52 @@
+{
+  "citySlug": "sweetwater",
+  "countrySlug": "usa",
+  "cityName": "Sweetwater",
+  "stateName": "Florida",
+  "geo": {
+    "lat": 25.76343,
+    "lon": -80.37311
+  },
+  "timezone": "America/New_York",
+  "population": 20840,
+  "weather": {
+    "bestPhotoMonths": [
+      "February",
+      "March",
+      "April",
+      "May"
+    ],
+    "avgSunHoursByMonth": [
+      8.3,
+      10.2,
+      10.6,
+      12.2,
+      12.1,
+      10.6,
+      10.8,
+      10.9,
+      8.5,
+      10.1,
+      9.6,
+      9.3
+    ],
+    "avgDryDaysByMonth": [
+      23,
+      23,
+      21,
+      22,
+      21,
+      11,
+      8,
+      4,
+      2,
+      10,
+      23,
+      26
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

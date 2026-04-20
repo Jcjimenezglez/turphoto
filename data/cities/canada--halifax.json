@@ -1,0 +1,52 @@
+{
+  "citySlug": "halifax",
+  "countrySlug": "canada",
+  "cityName": "Halifax",
+  "stateName": "Nova Scotia",
+  "geo": {
+    "lat": 44.64269,
+    "lon": -63.57688
+  },
+  "timezone": "America/Halifax",
+  "population": 439819,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      4.3,
+      6.1,
+      7,
+      7.5,
+      7.6,
+      10.9,
+      10.7,
+      11.6,
+      9.8,
+      8.2,
+      4.4,
+      4.2
+    ],
+    "avgDryDaysByMonth": [
+      22,
+      13,
+      16,
+      15,
+      17,
+      18,
+      21,
+      25,
+      22,
+      21,
+      17,
+      17
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

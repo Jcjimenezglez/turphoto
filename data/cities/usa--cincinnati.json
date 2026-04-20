@@ -1,0 +1,52 @@
+{
+  "citySlug": "cincinnati",
+  "countrySlug": "usa",
+  "cityName": "Cincinnati",
+  "stateName": "Ohio",
+  "geo": {
+    "lat": 39.12711,
+    "lon": -84.51439
+  },
+  "timezone": "America/New_York",
+  "population": 311097,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      6.1,
+      6.2,
+      7.7,
+      8.5,
+      9.4,
+      11.7,
+      11.6,
+      12.2,
+      11,
+      8.4,
+      5.3,
+      4.6
+    ],
+    "avgDryDaysByMonth": [
+      23,
+      16,
+      20,
+      15,
+      11,
+      13,
+      15,
+      27,
+      24,
+      24,
+      20,
+      19
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

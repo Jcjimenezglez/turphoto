@@ -1,0 +1,52 @@
+{
+  "citySlug": "toronto",
+  "countrySlug": "canada",
+  "cityName": "Toronto",
+  "stateName": "Ontario",
+  "geo": {
+    "lat": 43.70643,
+    "lon": -79.39864
+  },
+  "timezone": "America/Toronto",
+  "population": 2600000,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      5.1,
+      5.1,
+      7,
+      8.8,
+      8.7,
+      12.5,
+      13.3,
+      11.8,
+      10.8,
+      8.5,
+      5.5,
+      4.1
+    ],
+    "avgDryDaysByMonth": [
+      23,
+      16,
+      21,
+      21,
+      16,
+      21,
+      21,
+      25,
+      24,
+      22,
+      20,
+      18
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

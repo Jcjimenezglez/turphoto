@@ -1,0 +1,52 @@
+{
+  "citySlug": "key-west",
+  "countrySlug": "usa",
+  "cityName": "Key West",
+  "stateName": "Florida",
+  "geo": {
+    "lat": 24.55524,
+    "lon": -81.78163
+  },
+  "timezone": "America/New_York",
+  "population": 25755,
+  "weather": {
+    "bestPhotoMonths": [
+      "March",
+      "April",
+      "May",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      8.6,
+      9.9,
+      11.3,
+      12.5,
+      12.8,
+      11.9,
+      11.5,
+      11.9,
+      9.7,
+      10.5,
+      9.4,
+      9.9
+    ],
+    "avgDryDaysByMonth": [
+      26,
+      26,
+      28,
+      25,
+      26,
+      13,
+      13,
+      14,
+      11,
+      12,
+      24,
+      25
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

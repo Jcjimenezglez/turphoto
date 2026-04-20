@@ -1,0 +1,52 @@
+{
+  "citySlug": "bismarck",
+  "countrySlug": "usa",
+  "cityName": "Bismarck",
+  "stateName": "North Dakota",
+  "geo": {
+    "lat": 46.80833,
+    "lon": -100.78374
+  },
+  "timezone": "America/Chicago",
+  "population": 75092,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      6.4,
+      7.4,
+      8.3,
+      9.1,
+      11.2,
+      11.3,
+      12.5,
+      11.7,
+      9.7,
+      7.9,
+      6.5,
+      4.8
+    ],
+    "avgDryDaysByMonth": [
+      28,
+      23,
+      29,
+      20,
+      20,
+      21,
+      17,
+      23,
+      23,
+      25,
+      24,
+      23
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

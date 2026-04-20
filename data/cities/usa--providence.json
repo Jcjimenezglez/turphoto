@@ -1,0 +1,52 @@
+{
+  "citySlug": "providence",
+  "countrySlug": "usa",
+  "cityName": "Providence",
+  "stateName": "Rhode Island",
+  "geo": {
+    "lat": 41.82399,
+    "lon": -71.41283
+  },
+  "timezone": "America/New_York",
+  "population": 190934,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      7.6,
+      7,
+      7.9,
+      8.3,
+      8.7,
+      10,
+      11,
+      11.5,
+      9.6,
+      8.1,
+      6.4,
+      6.4
+    ],
+    "avgDryDaysByMonth": [
+      23,
+      19,
+      21,
+      15,
+      18,
+      22,
+      19,
+      23,
+      24,
+      24,
+      19,
+      20
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

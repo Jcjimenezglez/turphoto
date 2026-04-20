@@ -1,0 +1,52 @@
+{
+  "citySlug": "cleveland",
+  "countrySlug": "usa",
+  "cityName": "Cleveland",
+  "stateName": "Ohio",
+  "geo": {
+    "lat": 41.4995,
+    "lon": -81.69541
+  },
+  "timezone": "America/New_York",
+  "population": 388072,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      3.9,
+      4.8,
+      8.1,
+      8.7,
+      9.5,
+      11.8,
+      12.4,
+      11.9,
+      10.9,
+      9,
+      5,
+      3.5
+    ],
+    "avgDryDaysByMonth": [
+      16,
+      15,
+      20,
+      17,
+      17,
+      20,
+      18,
+      23,
+      25,
+      21,
+      16,
+      16
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

@@ -1,0 +1,52 @@
+{
+  "citySlug": "scottsdale",
+  "countrySlug": "usa",
+  "cityName": "Scottsdale",
+  "stateName": "Arizona",
+  "geo": {
+    "lat": 33.50921,
+    "lon": -111.89903
+  },
+  "timezone": "America/Phoenix",
+  "population": 236839,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      9.2,
+      9.9,
+      10.3,
+      12.3,
+      12.5,
+      13,
+      12.4,
+      12.7,
+      11.1,
+      10.2,
+      8.8,
+      8.4
+    ],
+    "avgDryDaysByMonth": [
+      30,
+      28,
+      23,
+      29,
+      30,
+      27,
+      29,
+      28,
+      22,
+      26,
+      23,
+      29
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

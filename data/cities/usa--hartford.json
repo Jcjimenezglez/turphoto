@@ -1,0 +1,52 @@
+{
+  "citySlug": "hartford",
+  "countrySlug": "usa",
+  "cityName": "Hartford",
+  "stateName": "Connecticut",
+  "geo": {
+    "lat": 41.76371,
+    "lon": -72.68509
+  },
+  "timezone": "America/New_York",
+  "population": 121054,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      7.2,
+      6.5,
+      8.3,
+      8,
+      8,
+      10,
+      11.3,
+      11.5,
+      9.8,
+      8.2,
+      6.4,
+      5.8
+    ],
+    "avgDryDaysByMonth": [
+      26,
+      18,
+      20,
+      21,
+      15,
+      21,
+      18,
+      24,
+      22,
+      24,
+      20,
+      21
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

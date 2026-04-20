@@ -1,0 +1,52 @@
+{
+  "citySlug": "austin",
+  "countrySlug": "usa",
+  "cityName": "Austin",
+  "stateName": "Texas",
+  "geo": {
+    "lat": 30.26715,
+    "lon": -97.74306
+  },
+  "timezone": "America/Chicago",
+  "population": 974447,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "August",
+      "September",
+      "October"
+    ],
+    "avgSunHoursByMonth": [
+      6.1,
+      6.5,
+      9.6,
+      9.9,
+      10.6,
+      11.6,
+      9.7,
+      12.2,
+      10.9,
+      10.5,
+      8.3,
+      6.3
+    ],
+    "avgDryDaysByMonth": [
+      22,
+      21,
+      23,
+      19,
+      15,
+      16,
+      17,
+      22,
+      27,
+      28,
+      23,
+      27
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

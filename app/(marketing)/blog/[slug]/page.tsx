@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MarketingSeoPageTemplate } from "@/components/marketing-seo/page-template";
 import { getDefaultMarketingSteps } from "@/lib/seo/marketing-pages";
-import { getBlogPageBySlug, getBlogSlugs } from "@/lib/seo/blog-pages";
+import {
+  BLOG_PAGES_LAST_UPDATED,
+  getBlogPageBySlug,
+  getBlogSlugs,
+} from "@/lib/seo/blog-pages";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
@@ -64,10 +68,13 @@ export default async function BlogDetailPage({ params }: Props) {
       internalLinks={page.internalLinks}
       resourceLinksTitle={page.resourceLinksTitle}
       resourceLinks={page.resourceLinks}
+      factsTitle={page.factsTitle}
+      facts={page.facts}
       faqItems={page.faqItems}
       structuredData={page.structuredData}
-      stepItems={getDefaultMarketingSteps()}
+      stepItems={page.stepItems ?? getDefaultMarketingSteps()}
       socialProofTitle="What car sellers say"
+      lastUpdated={page.lastUpdated ?? BLOG_PAGES_LAST_UPDATED}
     />
   );
 }

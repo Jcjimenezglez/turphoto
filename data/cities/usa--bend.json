@@ -1,0 +1,52 @@
+{
+  "citySlug": "bend",
+  "countrySlug": "usa",
+  "cityName": "Bend",
+  "stateName": "Oregon",
+  "geo": {
+    "lat": 44.05817,
+    "lon": -121.31531
+  },
+  "timezone": "America/Los_Angeles",
+  "population": 87014,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      6.5,
+      5.8,
+      7.4,
+      11.8,
+      12.5,
+      14.2,
+      13.7,
+      13.4,
+      11.1,
+      8.1,
+      6.2,
+      4.5
+    ],
+    "avgDryDaysByMonth": [
+      23,
+      11,
+      16,
+      25,
+      25,
+      27,
+      26,
+      26,
+      24,
+      23,
+      23,
+      16
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

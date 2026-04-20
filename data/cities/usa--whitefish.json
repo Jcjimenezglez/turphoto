@@ -1,0 +1,52 @@
+{
+  "citySlug": "whitefish",
+  "countrySlug": "usa",
+  "cityName": "Whitefish",
+  "stateName": "Montana",
+  "geo": {
+    "lat": 48.41108,
+    "lon": -114.33763
+  },
+  "timezone": "America/Denver",
+  "population": 7073,
+  "weather": {
+    "bestPhotoMonths": [
+      "May",
+      "June",
+      "July",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      5,
+      5.2,
+      8.1,
+      11,
+      12.9,
+      13.5,
+      13,
+      11.8,
+      11,
+      8.9,
+      4.4,
+      3
+    ],
+    "avgDryDaysByMonth": [
+      26,
+      14,
+      16,
+      17,
+      21,
+      25,
+      26,
+      26,
+      28,
+      21,
+      16,
+      12
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

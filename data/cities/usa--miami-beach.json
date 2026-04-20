@@ -1,0 +1,52 @@
+{
+  "citySlug": "miami-beach",
+  "countrySlug": "usa",
+  "cityName": "Miami Beach",
+  "stateName": "Florida",
+  "geo": {
+    "lat": 25.79065,
+    "lon": -80.13005
+  },
+  "timezone": "America/New_York",
+  "population": 92312,
+  "weather": {
+    "bestPhotoMonths": [
+      "March",
+      "April",
+      "May",
+      "August"
+    ],
+    "avgSunHoursByMonth": [
+      8.7,
+      10.4,
+      10.9,
+      12.3,
+      12.2,
+      11.1,
+      11.3,
+      11.5,
+      9.1,
+      10.2,
+      9.6,
+      9.5
+    ],
+    "avgDryDaysByMonth": [
+      23,
+      17,
+      19,
+      19,
+      20,
+      13,
+      12,
+      12,
+      2,
+      9,
+      22,
+      21
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

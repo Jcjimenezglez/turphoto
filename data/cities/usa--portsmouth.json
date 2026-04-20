@@ -1,0 +1,52 @@
+{
+  "citySlug": "portsmouth",
+  "countrySlug": "usa",
+  "cityName": "Portsmouth",
+  "stateName": "New Hampshire",
+  "geo": {
+    "lat": 43.07704,
+    "lon": -70.75766
+  },
+  "timezone": "America/New_York",
+  "population": 21530,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      7.5,
+      7,
+      7.5,
+      7.9,
+      8.1,
+      10.4,
+      11.4,
+      12.5,
+      9.9,
+      8.3,
+      6.4,
+      6
+    ],
+    "avgDryDaysByMonth": [
+      24,
+      19,
+      20,
+      14,
+      16,
+      21,
+      20,
+      24,
+      23,
+      25,
+      22,
+      22
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

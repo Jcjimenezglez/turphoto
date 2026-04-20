@@ -1,0 +1,52 @@
+{
+  "citySlug": "north-miami-beach",
+  "countrySlug": "usa",
+  "cityName": "North Miami Beach",
+  "stateName": "Florida",
+  "geo": {
+    "lat": 25.93315,
+    "lon": -80.16255
+  },
+  "timezone": "America/New_York",
+  "population": 43971,
+  "weather": {
+    "bestPhotoMonths": [
+      "March",
+      "April",
+      "May",
+      "June"
+    ],
+    "avgSunHoursByMonth": [
+      8.6,
+      10.4,
+      10.8,
+      12.3,
+      12.1,
+      11.1,
+      11.3,
+      11.4,
+      8.9,
+      10.2,
+      9.6,
+      9.4
+    ],
+    "avgDryDaysByMonth": [
+      23,
+      18,
+      17,
+      21,
+      20,
+      12,
+      10,
+      6,
+      2,
+      10,
+      19,
+      21
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}

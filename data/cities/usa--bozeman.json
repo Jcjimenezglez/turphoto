@@ -1,0 +1,52 @@
+{
+  "citySlug": "bozeman",
+  "countrySlug": "usa",
+  "cityName": "Bozeman",
+  "stateName": "Montana",
+  "geo": {
+    "lat": 45.67965,
+    "lon": -111.03856
+  },
+  "timezone": "America/Denver",
+  "population": 43405,
+  "weather": {
+    "bestPhotoMonths": [
+      "June",
+      "July",
+      "August",
+      "September"
+    ],
+    "avgSunHoursByMonth": [
+      5.6,
+      7.1,
+      8.7,
+      10.6,
+      11.8,
+      13.4,
+      14,
+      12.3,
+      11.2,
+      8.2,
+      7.1,
+      5.1
+    ],
+    "avgDryDaysByMonth": [
+      23,
+      16,
+      21,
+      16,
+      20,
+      25,
+      27,
+      30,
+      28,
+      20,
+      25,
+      17
+    ],
+    "analysisYear": 2025,
+    "fetchedAt": "2026-04-20T04:59:18.038Z",
+    "source": "open-meteo"
+  },
+  "lastUpdated": "2026-04-20"
+}
