@@ -37,7 +37,7 @@ export async function GET() {
 - AI background replacement and lighting enhancement optimized for **car photos and car listings**.
 - Strongest validated use case today: **car listings, Turo hosts, resale marketplaces, and dealership-style inventory**.
 - Public location SEO coverage is organized as **country -> city -> location -> spot** pages across USA and Canada, plus reusable lighting pages.
-- Public SEO pages now expose visible **last updated** signals and matching `dateModified` structured data.
+- Public SEO pages now expose visible **last updated** signals and matching \`dateModified\` structured data.
 - City pages can include cached, verifiable **weather and geo facts** (Open-Meteo-based) to ground local guidance.
 - Compare pages now include **manual verification timestamps** and per-competitor differentiation instead of only a shared template.
 
