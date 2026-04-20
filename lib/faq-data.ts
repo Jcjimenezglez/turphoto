@@ -201,7 +201,7 @@ export const TESTIMONIALS_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Are these real customers?",
     answer:
-      "Yes. The current testimonial proof is strongest with Turo hosts and car sellers, and each quote links back to a real public host profile.",
+      "Yes. The current testimonial proof is strongest with Turo hosts and car sellers, and each quote links back to a real public Turo host profile or vehicle listing.",
   },
   {
     question: "Why are so many testimonials from Turo hosts?",

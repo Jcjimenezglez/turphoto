@@ -41,8 +41,17 @@ export const TESTIMONIALS = [
     quote:
       "Quick and easy. My car photos look professional now. More views, more bookings.",
     name: "Luis",
-    role: "Turo host",
+    role: "Turo host, Orlando",
     turoUrl: "https://turo.com/us/en/host/16636994",
     avatar: "/testimonials/luis.png",
+  },
+  {
+    quote:
+      "My Model Y needed stronger listing photos on Turo. I uploaded in Shoturo and had clean, pro-looking shots the same day—no photoshoot.",
+    name: "Julio",
+    role: "Turo host, Miami",
+    turoUrl:
+      "https://turo.com/us/en/suv-rental/united-states/miami-fl/tesla/model-y/3642808",
+    avatar: "/testimonials/julio.png",
   },
 ];
