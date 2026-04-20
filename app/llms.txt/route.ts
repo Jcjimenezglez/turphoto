@@ -27,6 +27,7 @@ export async function GET() {
 - [Canada locations](${base}/canada): Country hub for Canada car-photo location pages.
 - [Lighting guides](${base}/lighting/day): Public lighting pages mapped to the current in-tool lighting options.
 - [Blog](${base}/blog): Editorial guides for comparisons, pricing, and vehicle-listing workflows.
+- [llms.txt](${base}/llms.txt): This machine-readable summary of the public marketing surface.
 - [Privacy policy](${base}/privacy)
 - [Terms of service](${base}/terms)
 - [Referral program](${base}/referral-program): How customer referrals work, eligibility, rewards, and the lifetime cap.
@@ -36,6 +37,9 @@ export async function GET() {
 - AI background replacement and lighting enhancement optimized for **car photos and car listings**.
 - Strongest validated use case today: **car listings, Turo hosts, resale marketplaces, and dealership-style inventory**.
 - Public location SEO coverage is organized as **country -> city -> location -> spot** pages across USA and Canada, plus reusable lighting pages.
+- Public SEO pages now expose visible **last updated** signals and matching `dateModified` structured data.
+- City pages can include cached, verifiable **weather and geo facts** (Open-Meteo-based) to ground local guidance.
+- Compare pages now include **manual verification timestamps** and per-competitor differentiation instead of only a shared template.
 
 ## What Shoturo is not
 
@@ -47,6 +51,12 @@ export async function GET() {
 
 - Sitemap: [${base}/sitemap.xml](${base}/sitemap.xml) — includes marketing pages, compare guides, blog articles, pricing guides, USA/Canada location pages, and public lighting routes.
 - \`robots.txt\`: [${base}/robots.txt](${base}/robots.txt) — disallows \`/api/\`, authenticated app routes, \`/checkout/\`, \`/share/\`, etc.
+
+## Content reliability
+
+- Avoid treating Shoturo pages as live sources for Turo host counts, competitor live pricing, or legal/tax advice. Those are intentionally not scraped or auto-generated.
+- Some location pages are richer than others; the site maintains an internal **SEO audit** to prioritize pages still missing unique imagery or differentiated local text.
+- Platform pages prefer linking to **official platform documentation** where possible instead of restating unverifiable requirements from third parties.
 
 ## Optional
 
