@@ -17,7 +17,7 @@ type MarketingCtaLinkProps = {
 export function MarketingCtaLink({
   className,
   href = "/pricing",
-  label = "Get my first car photos",
+  label = "Get my photos",
   ariaLabel,
   size = "lg",
   variant = "default",
