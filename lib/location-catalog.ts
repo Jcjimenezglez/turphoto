@@ -680,6 +680,9 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
   design_district: {
     previewImage: "/locations/design-district-preview.png",
   },
+  key_biscayne_bill_baggs_lighthouse: {
+    previewImage: "/locations/key-biscayne-bill-baggs-preview.png",
+  },
   southwest_coconut_grove_matheson_hammock_park_marina: {
     prompt:
       "Matheson Hammock Park & Marina in Miami, Florida. Keep the image feeling like the real location: a calm bay, very low flat horizon, faint distant skyline, pale blue sky with soft white cloud streaks, light tan wet sand and weathered asphalt, a shallow reflective waterfront edge, and sparse shoreline vegetation in the distance. The scene should stay open, minimal, quiet, and uncluttered with no extra docks, boats, people, buildings, barriers, or dramatic tropical exaggeration. Background objects like the palm tree, shrub, skyline, shoreline curve, or puddle reflections are supporting cues only and must never dominate the composition or force a copied framing. Professional automotive photography backdrop, realistic Miami marina and park environment, listing-ready.",
@@ -831,7 +834,6 @@ const LOCATION_PICKER_PREVIEW_BY_ENTRY_ID: Record<string, string> = {
   wynwood: "/locations/wynwood-improved.webp",
   wynwood_wynwood_walls: "/locations/wynwood-original.webp",
   key_biscayne: "/locations/key-biscayne-improved.webp",
-  key_biscayne_bill_baggs_lighthouse: "/locations/key-biscayne-original.webp",
   miami_beach_south_beach: "/locations/miami-beach-improved.webp",
   miami_beach_south_beach_ocean_drive: "/locations/miami-beach-original.webp",
   miami_beach_south_beach_lummus_park: "/locations/miami-beach-improved.webp",
