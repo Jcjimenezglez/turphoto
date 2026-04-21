@@ -502,8 +502,11 @@ export function StepBackground({
               </SelectValue>
             </SelectTrigger>
             <SelectContent className="max-h-80">
-              <SelectItem value={KEEP_SAME_CITY_KEY}>Keep same location</SelectItem>
-              <SelectItem value={STUDIO_CITY_KEY}>Studio</SelectItem>
+              <SelectGroup>
+                <SelectLabel>Quick picks</SelectLabel>
+                <SelectItem value={KEEP_SAME_CITY_KEY}>Keep same location</SelectItem>
+                <SelectItem value={STUDIO_CITY_KEY}>Studio</SelectItem>
+              </SelectGroup>
               {groupedCityResults.length > 0 ? <SelectSeparator /> : null}
               {groupedCityResults.map((group) => (
                 <SelectGroup key={group.label}>
