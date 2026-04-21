@@ -674,14 +674,23 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
       ],
     },
   },
+  coconut_grove_biscayne_bay_waterfront: {
+    previewImage: "/locations/biscayne-bay-waterfront-preview.png",
+  },
   brickell: {
     previewImage: "/locations/brickell-preview.png",
+  },
+  brickell_brickell_avenue_skyline: {
+    previewImage: "/locations/brickell-avenue-skyline-preview.png",
   },
   design_district: {
     previewImage: "/locations/design-district-preview.png",
   },
   wynwood: {
     previewImage: "/locations/wynwood-preview.png",
+  },
+  wynwood_wynwood_walls: {
+    previewImage: "/locations/wynwood-walls-preview.png",
   },
   key_biscayne: {
     previewImage: "/locations/key-biscayne-preview.png",
