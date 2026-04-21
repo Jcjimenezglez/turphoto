@@ -420,7 +420,8 @@ export function StepBackground({
   const fallbackCityKey = cityResults[0] ? getCityKey(cityResults[0]) : "";
   const effectiveCityKey = activeCityKey === null ? selectedCityKey || fallbackCityKey : activeCityKey || fallbackCityKey;
 
-  const handleCitySelect = (value: string) => {
+  const handleCitySelect = (value: string | null) => {
+    if (value == null) return;
     if (value === KEEP_SAME_CITY_KEY) {
       onSelect(KEEP_BACKGROUND_ID, buildKeepSameSelectionMeta());
       setActiveCityKey(KEEP_SAME_CITY_KEY);
