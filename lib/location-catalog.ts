@@ -680,6 +680,9 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
   design_district: {
     previewImage: "/locations/design-district-preview.png",
   },
+  wynwood: {
+    previewImage: "/locations/wynwood-preview.png",
+  },
   key_biscayne: {
     previewImage: "/locations/key-biscayne-preview.png",
   },
