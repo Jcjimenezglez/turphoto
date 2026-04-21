@@ -686,6 +686,9 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
   design_district: {
     previewImage: "/locations/design-district-preview.png",
   },
+  design_district_ne_2nd_avenue_luxury_row: {
+    previewImage: "/locations/design-district-ne-2nd-luxury-row-preview.png",
+  },
   wynwood: {
     previewImage: "/locations/wynwood-preview.png",
   },
@@ -767,8 +770,8 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
     tags: ["bridge", "urban"],
     emoji: "🌉",
     gradient: "from-sky-500 to-blue-600",
-    previewImage: "/locations/rickenbacker-causeway.webp",
-    softReferenceImage: "/locations/rickenbacker-causeway.webp",
+    previewImage: "/locations/rickenbacker-causeway-bridge-preview.png",
+    softReferenceImage: "/locations/rickenbacker-causeway-bridge-preview.png",
     softReferenceStrength: "high_75",
     sceneFingerprint: {
       horizonBand: "mid to low, with Miami skyline and open sky meeting in the upper frame",
