@@ -777,31 +777,71 @@ export const LOCATION_CATALOG: readonly LocationCatalogEntry[] = [
 
 export const LOCATION_CATALOG_BY_ID = new Map(LOCATION_CATALOG.map((entry) => [entry.id, entry]));
 
-const GROUP_PICKER_PREVIEW_FALLBACK: Record<LocationFilter, string> = {
-  ocean: "/locations/miami-beach-improved.webp",
-  urban: "/locations/wynwood-improved.webp",
-  nature: "/locations/coconut-grove.png",
-  bridge: "/locations/rickenbacker-causeway.webp",
-  marina: "/locations/matheson-hammock-park-marina.webp",
-  studio: "/locations/coconut-grove.png",
+/**
+ * Editorial previews (coconut grove, Matheson, Rickenbacker) stay on `entry.previewImage` in LOCATION_HIERARCHY_OVERRIDES.
+ * Generic fallbacks below intentionally avoid those assets so other locations do not reuse them.
+ */
+const GROUP_PICKER_PREVIEW_ROTATION_POOLS: Record<LocationFilter, readonly string[]> = {
+  ocean: [
+    "/locations/miami-beach-improved.webp",
+    "/locations/miami-beach-original.webp",
+    "/locations/key-biscayne-improved.webp",
+    "/locations/key-biscayne-original.webp",
+  ],
+  urban: [
+    "/locations/wynwood-improved.webp",
+    "/locations/wynwood-original.webp",
+    "/locations/design-district-improved.webp",
+    "/locations/design-district-original.webp",
+    "/locations/macarthur-causeway-improved.webp",
+    "/locations/macarthur-causeway-original.webp",
+  ],
+  nature: ["/locations/old-cutler-improved.webp", "/locations/old-cutler-original.webp", "/locations/key-biscayne-original.webp"],
+  bridge: ["/locations/macarthur-causeway-improved.webp", "/locations/macarthur-causeway-original.webp"],
+  marina: ["/locations/key-biscayne-improved.webp", "/locations/key-biscayne-original.webp", "/locations/miami-beach-improved.webp"],
+  studio: ["/locations/design-district-improved.webp", "/locations/wynwood-improved.webp"],
 };
 
-const DEFAULT_LOCATION_PICKER_PREVIEW = "/locations/wynwood-improved.webp";
+const DEFAULT_LOCATION_PICKER_PREVIEW_POOL = [
+  "/locations/design-district-original.webp",
+  "/locations/miami-beach-original.webp",
+  "/locations/wynwood-original.webp",
+] as const;
+
+function pickerPreviewFromRotation(entryId: string, pool: readonly string[]): string {
+  if (pool.length === 0) return DEFAULT_LOCATION_PICKER_PREVIEW_POOL[0]!;
+  let h = 0;
+  for (let i = 0; i < entryId.length; i += 1) {
+    h = (h * 31 + entryId.charCodeAt(i)) >>> 0;
+  }
+  return pool[h % pool.length]!;
+}
 
 /**
- * Neighborhood-level picker thumbnails. Spots inherit via parentId when they do not set their own preview.
- * Uses assets under public/locations/.
+ * Turo strict-curated Miami / Miami Beach / Coral Gables — distinct previews per neighborhood/spot.
+ * Entries with editorial `previewImage` (e.g. coconut_grove, Rickenbacker) are not listed; they resolve via catalog overrides.
  */
 const LOCATION_PICKER_PREVIEW_BY_ENTRY_ID: Record<string, string> = {
   wynwood: "/locations/wynwood-improved.webp",
-  brickell: "/locations/design-district-improved.webp",
+  wynwood_wynwood_walls: "/locations/wynwood-original.webp",
+  brickell: "/locations/macarthur-causeway-improved.webp",
+  brickell_brickell_avenue_skyline: "/locations/design-district-improved.webp",
   design_district: "/locations/design-district-improved.webp",
+  design_district_ne_2nd_avenue_luxury_row: "/locations/design-district-original.webp",
   key_biscayne: "/locations/key-biscayne-improved.webp",
+  key_biscayne_bill_baggs_lighthouse: "/locations/key-biscayne-original.webp",
   miami_beach_south_beach: "/locations/miami-beach-improved.webp",
-  miami_beach_mid_beach: "/locations/miami-beach-improved.webp",
-  miami_beach_north_beach: "/locations/miami-beach-improved.webp",
-  coral_gables_miracle_mile: "/locations/old-cutler-improved.webp",
-  coral_gables_old_cutler_road: "/locations/old-cutler-improved.webp",
+  miami_beach_south_beach_ocean_drive: "/locations/miami-beach-original.webp",
+  miami_beach_south_beach_lummus_park: "/locations/miami-beach-improved.webp",
+  miami_beach_mid_beach: "/locations/miami-beach-original.webp",
+  miami_beach_mid_beach_collins_avenue_waterfront: "/locations/miami-beach-improved.webp",
+  miami_beach_north_beach: "/locations/miami-beach-original.webp",
+  miami_beach_north_beach_miami_beach_boardwalk: "/locations/miami-beach-improved.webp",
+  coral_gables_miracle_mile: "/locations/design-district-original.webp",
+  coral_gables_miracle_mile_miracle_mile_shops_cafes: "/locations/old-cutler-improved.webp",
+  coral_gables_old_cutler_road: "/locations/old-cutler-original.webp",
+  coral_gables_old_cutler_road_old_cutler_banyan_tunnel: "/locations/old-cutler-improved.webp",
+  coral_gables_old_cutler_road_old_cutler_road_canopy: "/locations/old-cutler-original.webp",
 };
 
 /**
@@ -818,10 +858,10 @@ export function getLocationPickerPreviewImage(entry: LocationCatalogEntry): stri
     if (parent) return getLocationPickerPreviewImage(parent);
   }
   const group = entry.groupSlug as LocationFilter | undefined;
-  if (group && GROUP_PICKER_PREVIEW_FALLBACK[group]) {
-    return GROUP_PICKER_PREVIEW_FALLBACK[group];
+  if (group && GROUP_PICKER_PREVIEW_ROTATION_POOLS[group]?.length) {
+    return pickerPreviewFromRotation(entry.id, GROUP_PICKER_PREVIEW_ROTATION_POOLS[group]!);
   }
-  return DEFAULT_LOCATION_PICKER_PREVIEW;
+  return pickerPreviewFromRotation(entry.id, DEFAULT_LOCATION_PICKER_PREVIEW_POOL);
 }
 
 export const LOCATION_CATALOG_BY_CITY_AND_SLUG = new Map(
