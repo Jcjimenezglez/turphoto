@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { KEEP_BACKGROUND_ID } from "@/lib/create-options";
 import type { LocationPickerOption } from "@/lib/create-options";
 import {
+  getLocationCatalogEntry,
   getLocationCityPriority,
   parseCustomLocationId,
   type LocationSelectionMeta,
@@ -18,9 +19,46 @@ import {
   SelectGroup,
   SelectItem,
   SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
+/** Sentinel values for the city Select (not real country:city keys). */
+const KEEP_SAME_CITY_KEY = "__keep_same_location__";
+const STUDIO_CITY_KEY = "__studio_location__";
+const STUDIO_LOCATION_ID = "studio";
+
+function buildKeepSameSelectionMeta(): LocationSelectionMeta {
+  return {
+    countrySlug: null,
+    citySlug: null,
+    groupSlug: null,
+    tagSlugs: [],
+    query: null,
+    sort: null,
+    usedSearch: false,
+    usedFilters: false,
+    usedSort: false,
+    selectionSource: "manual",
+  };
+}
+
+function buildStudioSelectionMeta(): LocationSelectionMeta {
+  const entry = getLocationCatalogEntry(STUDIO_LOCATION_ID);
+  return {
+    countrySlug: entry?.countrySlug ?? "usa",
+    citySlug: entry?.citySlug ?? "miami",
+    groupSlug: entry?.groupSlug ?? "studio",
+    tagSlugs: entry?.tags ?? ["studio"],
+    query: null,
+    sort: null,
+    usedSearch: false,
+    usedFilters: false,
+    usedSort: false,
+    selectionSource: "manual",
+  };
+}
 
 type CityOption = {
   slug: string;
@@ -349,11 +387,15 @@ export function StepBackground({
   }, [locationOptions]);
 
   const selectedCityKey =
-    selectedCustom != null
-      ? `${selectedCustom.countrySlug}:${selectedCustom.citySlug}`
-      : selectedOption?.countrySlug && selectedOption.citySlug && selectedOption.id !== KEEP_BACKGROUND_ID
-        ? `${selectedOption.countrySlug}:${selectedOption.citySlug}`
-        : "";
+    selected === KEEP_BACKGROUND_ID
+      ? KEEP_SAME_CITY_KEY
+      : selected === STUDIO_LOCATION_ID
+        ? STUDIO_CITY_KEY
+        : selectedCustom != null
+          ? `${selectedCustom.countrySlug}:${selectedCustom.citySlug}`
+          : selectedOption?.countrySlug && selectedOption.citySlug && selectedOption.id !== KEEP_BACKGROUND_ID
+            ? `${selectedOption.countrySlug}:${selectedOption.citySlug}`
+            : "";
 
   const cityResults = useMemo(() => {
     return query.trim() ? cities.filter((city) => matchesCitySearch(city, query)) : cities;
@@ -378,8 +420,24 @@ export function StepBackground({
   const fallbackCityKey = cityResults[0] ? getCityKey(cityResults[0]) : "";
   const effectiveCityKey = activeCityKey === null ? selectedCityKey || fallbackCityKey : activeCityKey || fallbackCityKey;
 
+  const handleCitySelect = (value: string) => {
+    if (value === KEEP_SAME_CITY_KEY) {
+      onSelect(KEEP_BACKGROUND_ID, buildKeepSameSelectionMeta());
+      setActiveCityKey(KEEP_SAME_CITY_KEY);
+      return;
+    }
+    if (value === STUDIO_CITY_KEY) {
+      onSelect(STUDIO_LOCATION_ID, buildStudioSelectionMeta());
+      setActiveCityKey(STUDIO_CITY_KEY);
+      return;
+    }
+    setActiveCityKey(value);
+  };
+
   const activeCity =
-    cities.find((city) => getCityKey(city) === effectiveCityKey) ?? null;
+    effectiveCityKey === KEEP_SAME_CITY_KEY || effectiveCityKey === STUDIO_CITY_KEY
+      ? null
+      : cities.find((city) => getCityKey(city) === effectiveCityKey) ?? null;
 
   const placeOptions = useMemo(() => {
     const base = locationOptions;
@@ -426,14 +484,26 @@ export function StepBackground({
           </p>
         </div>
 
-        {cityResults.length > 0 ? (
-          <Select value={effectiveCityKey} onValueChange={setActiveCityKey}>
+        {cities.length > 0 ? (
+          <Select
+            value={effectiveCityKey || KEEP_SAME_CITY_KEY}
+            onValueChange={handleCitySelect}
+          >
             <SelectTrigger className="h-11 w-full rounded-[14px] bg-background px-4 text-left">
               <SelectValue>
-                {activeCity ? getCityDisplayLabel(activeCity) : "Pick a city"}
+                {effectiveCityKey === KEEP_SAME_CITY_KEY || selected === KEEP_BACKGROUND_ID
+                  ? "Keep same location"
+                  : effectiveCityKey === STUDIO_CITY_KEY || selected === STUDIO_LOCATION_ID
+                    ? "Studio"
+                    : activeCity
+                      ? getCityDisplayLabel(activeCity)
+                      : "Pick a city"}
               </SelectValue>
             </SelectTrigger>
             <SelectContent className="max-h-80">
+              <SelectItem value={KEEP_SAME_CITY_KEY}>Keep same location</SelectItem>
+              <SelectItem value={STUDIO_CITY_KEY}>Studio</SelectItem>
+              {groupedCityResults.length > 0 ? <SelectSeparator /> : null}
               {groupedCityResults.map((group) => (
                 <SelectGroup key={group.label}>
                   <SelectLabel>{group.label}</SelectLabel>
