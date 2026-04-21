@@ -227,6 +227,9 @@ export const MIAMI_DADE_CITIES: MiamiDadeCity[] = [
   city("west-miami", "West Miami", WEST_MIAMI_NEIGHBORHOODS),
 ];
 
+/** City slugs that belong to Miami-Dade County — used to filter the create-flow location picker. */
+export const MIAMI_DADE_CITY_SLUGS = new Set(MIAMI_DADE_CITIES.map((c) => c.slug));
+
 export const MIAMI_DADE_CITY_COUNT = MIAMI_DADE_CITIES.length;
 
 export const MIAMI_DADE_NEIGHBORHOOD_COUNT = MIAMI_DADE_CITIES.reduce(
