@@ -100,6 +100,9 @@ function getLocationIcon(entry: (typeof LOCATION_CATALOG)[number]): LucideIcon {
 
 const KEEP_BACKGROUND_ID = "none";
 
+/** Location picker shows photo thumbnails only here; other municipalities stay icon-only until we add assets. */
+const TURO_PICKER_PREVIEW_CITY_SLUGS = new Set(["miami"]);
+
 const TURO_STRICT_CURATION_CITY_SLUGS = new Set(["miami", "miami-beach", "coral-gables"]);
 
 const TURO_CURATED_SOUTH_FLORIDA_ENTRY_IDS = new Set([
@@ -169,7 +172,13 @@ export const TURO_BACKGROUND_OPTIONS: LocationPickerOption[] = [
     status: entry.status,
     searchTerms: entry.searchTerms,
     breadcrumbLabel: getLocationBreadcrumbLabel(entry.id),
-    previewImage: getLocationPickerPreviewImage(entry),
+    previewImage: (() => {
+      const src = getLocationPickerPreviewImage(entry);
+      if (!src || !entry.citySlug || !TURO_PICKER_PREVIEW_CITY_SLUGS.has(entry.citySlug)) {
+        return undefined;
+      }
+      return src;
+    })(),
   })),
 ];
 
