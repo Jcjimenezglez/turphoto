@@ -680,6 +680,9 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
   design_district: {
     previewImage: "/locations/design-district-preview.png",
   },
+  key_biscayne: {
+    previewImage: "/locations/key-biscayne-preview.png",
+  },
   key_biscayne_bill_baggs_lighthouse: {
     previewImage: "/locations/key-biscayne-bill-baggs-preview.png",
   },
@@ -833,7 +836,6 @@ function pickerPreviewFromRotation(entryId: string, pool: readonly string[]): st
 const LOCATION_PICKER_PREVIEW_BY_ENTRY_ID: Record<string, string> = {
   wynwood: "/locations/wynwood-improved.webp",
   wynwood_wynwood_walls: "/locations/wynwood-original.webp",
-  key_biscayne: "/locations/key-biscayne-improved.webp",
   miami_beach_south_beach: "/locations/miami-beach-improved.webp",
   miami_beach_south_beach_ocean_drive: "/locations/miami-beach-original.webp",
   miami_beach_south_beach_lummus_park: "/locations/miami-beach-improved.webp",
