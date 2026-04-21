@@ -23,6 +23,7 @@ import {
   LOCATION_CATALOG,
   LOCATION_PROMPTS,
   getLocationBreadcrumbLabel,
+  getLocationPickerPreviewImage,
   LOCATION_FILTER_LABELS,
   type LocationCatalogStatus,
 } from "./location-catalog";
@@ -168,7 +169,7 @@ export const TURO_BACKGROUND_OPTIONS: LocationPickerOption[] = [
     status: entry.status,
     searchTerms: entry.searchTerms,
     breadcrumbLabel: getLocationBreadcrumbLabel(entry.id),
-    previewImage: entry.previewImage,
+    previewImage: getLocationPickerPreviewImage(entry),
   })),
 ];
 

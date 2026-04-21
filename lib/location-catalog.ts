@@ -776,6 +776,54 @@ export const LOCATION_CATALOG: readonly LocationCatalogEntry[] = [
 }));
 
 export const LOCATION_CATALOG_BY_ID = new Map(LOCATION_CATALOG.map((entry) => [entry.id, entry]));
+
+const GROUP_PICKER_PREVIEW_FALLBACK: Record<LocationFilter, string> = {
+  ocean: "/locations/miami-beach-improved.webp",
+  urban: "/locations/wynwood-improved.webp",
+  nature: "/locations/coconut-grove.png",
+  bridge: "/locations/rickenbacker-causeway.webp",
+  marina: "/locations/matheson-hammock-park-marina.webp",
+  studio: "/locations/coconut-grove.png",
+};
+
+const DEFAULT_LOCATION_PICKER_PREVIEW = "/locations/wynwood-improved.webp";
+
+/**
+ * Neighborhood-level picker thumbnails. Spots inherit via parentId when they do not set their own preview.
+ * Uses assets under public/locations/.
+ */
+const LOCATION_PICKER_PREVIEW_BY_ENTRY_ID: Record<string, string> = {
+  wynwood: "/locations/wynwood-improved.webp",
+  brickell: "/locations/design-district-improved.webp",
+  design_district: "/locations/design-district-improved.webp",
+  key_biscayne: "/locations/key-biscayne-improved.webp",
+  miami_beach_south_beach: "/locations/miami-beach-improved.webp",
+  miami_beach_mid_beach: "/locations/miami-beach-improved.webp",
+  miami_beach_north_beach: "/locations/miami-beach-improved.webp",
+  coral_gables_miracle_mile: "/locations/old-cutler-improved.webp",
+  coral_gables_old_cutler_road: "/locations/old-cutler-improved.webp",
+};
+
+/**
+ * Resolved preview image for the create-flow location grid (always returns a path when the entry is a real location).
+ * Prefer entry.previewImage / softReferenceImage, then curated neighborhood map, then parent neighborhood, then tag group.
+ */
+export function getLocationPickerPreviewImage(entry: LocationCatalogEntry): string {
+  if (entry.previewImage) return entry.previewImage;
+  if (entry.softReferenceImage) return entry.softReferenceImage;
+  const mapped = LOCATION_PICKER_PREVIEW_BY_ENTRY_ID[entry.id];
+  if (mapped) return mapped;
+  if (entry.parentId) {
+    const parent = LOCATION_CATALOG_BY_ID.get(entry.parentId);
+    if (parent) return getLocationPickerPreviewImage(parent);
+  }
+  const group = entry.groupSlug as LocationFilter | undefined;
+  if (group && GROUP_PICKER_PREVIEW_FALLBACK[group]) {
+    return GROUP_PICKER_PREVIEW_FALLBACK[group];
+  }
+  return DEFAULT_LOCATION_PICKER_PREVIEW;
+}
+
 export const LOCATION_CATALOG_BY_CITY_AND_SLUG = new Map(
   LOCATION_CATALOG.map((entry) => [`${entry.countrySlug}:${entry.citySlug}:${entry.slug}`, entry])
 );
