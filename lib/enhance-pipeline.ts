@@ -18,6 +18,7 @@ import {
   getPreferredTeslaTrimId,
   getLearningFeedbackSummary,
   mergePhotoWithCanonicalAnalysis,
+  deriveEnhanceFrameKind,
   normalizePhotoAnalysis,
   normalizePhotoQa,
   normalizeSceneAnchor,
@@ -868,6 +869,21 @@ function buildCandidatePromptVariants(options: {
   count: number;
   retryClass?: RetryDriftClass | null;
 }) {
+  if (options.analysis && deriveEnhanceFrameKind(options.analysis) === "interior_lighting_cleanup") {
+    const variants = [{ id: "primary", prompt: options.prompt }];
+    if (options.count <= 1) return variants;
+    variants.push({
+      id: "identity_bias",
+      prompt: `${options.prompt} Candidate bias: preserve cabin geometry, materials, and on-screen UI over stronger grading.`,
+    });
+    if (options.count >= 3) {
+      variants.push({
+        id: "balanced_alt",
+        prompt: `${options.prompt} Candidate bias: conservative exposure and noise cleanup with minimal color change.`,
+      });
+    }
+    return variants.slice(0, options.count);
+  }
   const preferredTrimId = getPreferredTeslaTrimId({
     model: options.analysis?.model,
     resolvedIdentity: options.analysis?.resolvedIdentity,
@@ -1162,6 +1178,8 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     backgroundLabel: catalogEntry?.label ?? null,
   });
   const lightingText = resolvePromptLightingText(editLighting);
+  const isInteriorLightingCleanupFrame =
+    mergedAnalysis != null && deriveEnhanceFrameKind(mergedAnalysis) === "interior_lighting_cleanup";
   if (useSimpleEnhanceFlow) {
     const falImageUrl = await resolveFalImageUrl(params.imageUrl);
     const prompt = buildSimpleEnhancePrompt({
@@ -1174,6 +1192,10 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       locationSceneText,
       lightingText,
       hasBackgroundReference: locationReferenceImageUrls.length > 0,
+      sessionReferenceContext: getSessionReferenceContextFromSceneAnchor(params.sceneAnchor),
+      retryMode: params.retryMode ?? false,
+      retryInstructions: params.retryInstructions ?? [],
+      lowInputQuality,
     });
     const referenceImageUrls = locationReferenceImageUrls;
     logEnhanceSubmitEvent("submit_prepared_simple", {
@@ -1386,62 +1408,65 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     ...sessionIdentityReferenceUrls,
   ];
   const enrichedAnalysis = withPaintReferenceHex(mergedAnalysis, paintReferenceHex);
-  const prompt = [
-    buildEnhancePrompt({
-      background: editBackground,
-      lighting: editLighting,
-      analysis: enrichedAnalysis,
-      sceneAnchor: parsedSceneAnchor,
-      sessionReferenceContext: getSessionReferenceContextFromSceneAnchor(params.sceneAnchor),
-      paintReferenceHex,
-      retryMode: params.retryMode ?? false,
-      retryInstructions: params.retryInstructions ?? [],
-      locationLabelText,
-      locationSceneText,
-      lightingText,
-      lowInputQuality,
-    }),
-    routing.authorityParts.length
-      ? ` Authority parts for reranking and retries: ${routing.authorityParts.join(", ")}.`
-      : "",
-    buildTeslaOfficialTrimReferenceGuardrailInstruction({
-      analysis: mergedAnalysis,
-      trimReferenceCount: teslaTrimReferenceUrls.length,
-      lowInputQuality,
-    }),
-    buildModelYBaseRwdWhiteGeometryInstruction({
-      analysis: enrichedAnalysis,
-      whiteReferenceCount:
-        teslaWhiteShapeReferenceUrls.length + teslaWhiteFrontIdentityCropReferenceUrls.length,
-      frontOnlyGeometryLock: useModelYBaseRwdDarkFrontOnlyGeometryLock,
-      topologyReferenceCount:
-        originalFrontFasciaTopologyCropReferenceUrls.length +
-        teslaWhiteFrontFasciaTopologyCropReferenceUrls.length,
-    }),
-    buildSensitiveIdentityDetailReferenceInstruction({
-      analysis: mergedAnalysis,
-      detailType: sensitiveIdentityDetailType,
-      originalCropCount: originalSensitiveIdentityDetailCropReferenceUrls.length,
-      trimCropCount: teslaSensitiveIdentityDetailCropReferenceUrls.length,
-    }),
-    useSoftBackgroundReference
-      ? buildSoftLocationReferenceInstruction(
-          catalogEntry?.softReferenceStrength ?? "soft",
-          getSoftReferenceEnvironmentProfile(catalogEntry)
-        )
-      : "",
-    useSoftBackgroundReference &&
-    mergedAnalysis?.photoType === "exterior" &&
-    mergedAnalysis?.cropState === "full_vehicle"
-      ? buildSoftRefFullExteriorEnvironmentLockInstruction()
-      : "",
-    buildLocationSceneFingerprintInstruction(catalogEntry?.sceneFingerprint, mergedAnalysis),
-    catalogEntry?.editorialContext
-      ? buildLocationGuidanceInstruction(mergedAnalysis, policy.fragileVehicleMode)
-      : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const promptCore = buildEnhancePrompt({
+    background: editBackground,
+    lighting: editLighting,
+    analysis: enrichedAnalysis,
+    sceneAnchor: parsedSceneAnchor,
+    sessionReferenceContext: getSessionReferenceContextFromSceneAnchor(params.sceneAnchor),
+    paintReferenceHex,
+    retryMode: params.retryMode ?? false,
+    retryInstructions: params.retryInstructions ?? [],
+    locationLabelText,
+    locationSceneText,
+    lightingText,
+    lowInputQuality,
+  });
+  const prompt = isInteriorLightingCleanupFrame
+    ? promptCore
+    : [
+        promptCore,
+        routing.authorityParts.length
+          ? ` Authority parts for reranking and retries: ${routing.authorityParts.join(", ")}.`
+          : "",
+        buildTeslaOfficialTrimReferenceGuardrailInstruction({
+          analysis: mergedAnalysis,
+          trimReferenceCount: teslaTrimReferenceUrls.length,
+          lowInputQuality,
+        }),
+        buildModelYBaseRwdWhiteGeometryInstruction({
+          analysis: enrichedAnalysis,
+          whiteReferenceCount:
+            teslaWhiteShapeReferenceUrls.length + teslaWhiteFrontIdentityCropReferenceUrls.length,
+          frontOnlyGeometryLock: useModelYBaseRwdDarkFrontOnlyGeometryLock,
+          topologyReferenceCount:
+            originalFrontFasciaTopologyCropReferenceUrls.length +
+            teslaWhiteFrontFasciaTopologyCropReferenceUrls.length,
+        }),
+        buildSensitiveIdentityDetailReferenceInstruction({
+          analysis: mergedAnalysis,
+          detailType: sensitiveIdentityDetailType,
+          originalCropCount: originalSensitiveIdentityDetailCropReferenceUrls.length,
+          trimCropCount: teslaSensitiveIdentityDetailCropReferenceUrls.length,
+        }),
+        useSoftBackgroundReference
+          ? buildSoftLocationReferenceInstruction(
+              catalogEntry?.softReferenceStrength ?? "soft",
+              getSoftReferenceEnvironmentProfile(catalogEntry)
+            )
+          : "",
+        useSoftBackgroundReference &&
+        mergedAnalysis?.photoType === "exterior" &&
+        mergedAnalysis?.cropState === "full_vehicle"
+          ? buildSoftRefFullExteriorEnvironmentLockInstruction()
+          : "",
+        buildLocationSceneFingerprintInstruction(catalogEntry?.sceneFingerprint, mergedAnalysis),
+        catalogEntry?.editorialContext
+          ? buildLocationGuidanceInstruction(mergedAnalysis, policy.fragileVehicleMode)
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
   const effectiveModel = MODEL;
   const referenceImageUrls = selectReferenceImageUrlsForModel(effectiveModel, [
     ...authorityReferenceCandidates,

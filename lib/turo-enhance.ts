@@ -17,7 +17,6 @@ import {
   buildPreserveSummary,
   deriveEditStrategy,
   deriveEnhanceFrameKind,
-  isInteriorLightingOnlyEnhance,
   formatVehicleTrimDisplayLabel,
   getLockedTrimConfidence,
   getLockedTrimId,
@@ -34,7 +33,7 @@ const ENHANCE_FRAME_KIND_PROMPT: Record<EnhanceFrameKind, string> = {
   exterior_listing:
     "ENHANCE_KIND: exterior_listing — outdoor environment around the vehicle may be replaced per the chosen location; preserve the same vehicle, pose, and framing.",
   interior_lighting_cleanup:
-    "ENHANCE_KIND: interior_lighting_cleanup — upload is cabin-only (no outdoor scene to composite). Apply lighting and cleanup only; ignore every catalog location preset; never output an exterior hero of the car.",
+    "ENHANCE_KIND: interior_lighting_cleanup — cabin frame; lighting refinement and image cleanup only.",
   interior_through_glass:
     "ENHANCE_KIND: interior_through_glass — outdoor scenery may change only where real side/windshield glass shows the world; cabin geometry and materials stay locked.",
   trunk_opening:
@@ -266,6 +265,10 @@ type SimpleEnhancePromptOptions = {
   locationSceneText?: string | null;
   lightingText?: string | null;
   hasBackgroundReference?: boolean;
+  sessionReferenceContext?: SessionReferenceContext | null;
+  retryMode?: boolean;
+  retryInstructions?: string[];
+  lowInputQuality?: boolean;
 };
 
 function getObservedFactValue(
@@ -1670,32 +1673,6 @@ function buildTrunkSceneEditContractInstruction(options: {
   return parts.join("\n");
 }
 
-/**
- * Cabin-only / sealed crops: omit every catalog location preset (any city, bridge, beach, studio outdoor, etc.) and all
- * exterior-swap phrasing—there is nothing to replace. Use the normal INTERIOR_GLASS contract when real window glass
- * should still receive a location.
- */
-function shouldUseNoLocationInteriorContract(analysis: PhotoAnalysis): boolean {
-  return deriveEnhanceFrameKind(analysis) === "interior_lighting_cleanup";
-}
-
-function buildInteriorLightingOnlySceneContract(options: {
-  lighting?: string | null;
-  lightingText: string;
-}): string {
-  const lighting = getLightingPresetDescriptor(options.lighting);
-  return [
-    "CLASSIFICATION: interior_lighting_cleanup — analysis treats this upload as a cabin-only frame (no usable outdoor background).",
-    "INTERIOR-ONLY EDIT: The frame is entirely inside the vehicle (console, seats, dash, bins, screens, trim). There is no meaningful outdoor background to replace.",
-    "Ignore the user's selected background/location preset entirely for this image—whether it is a city, waterfront, bridge, neighborhood, or any other catalog entry. Those choices do not apply here; do not name them, imply them, or composite them.",
-    "Do NOT synthesize an exterior listing view, a bridge, skyline, water, roads, parking lots, or new ground under the car. Do NOT reframe into an outside three-quarter or full-vehicle hero shot.",
-    "Preserve the upload crop, camera angle, geometry, materials, and on-screen UI. Only refine exposure, contrast, cleanliness, and color toward the requested lighting mood.",
-    `Lighting intent (${options.lightingText}): ${lighting.mood}. ${lighting.environment}`,
-    `White balance: ${lighting.whiteBalance}`,
-    "Output: one photorealistic image, same aspect ratio as the upload. No text, no watermarks, no UI.",
-  ].join("\n\n");
-}
-
 /** LCD/cluster pixels must not receive catalog scenery as fake reflections or replacements. */
 function buildEmittingDisplayLockInstruction(analysis?: PhotoAnalysis | null): string {
   if (!analysis) return "";
@@ -1713,12 +1690,6 @@ function buildSceneEditContractInstruction(options: {
   lightingText: string;
   hasBackgroundReference?: boolean;
 }) {
-  if (options.analysis && shouldUseNoLocationInteriorContract(options.analysis)) {
-    return buildInteriorLightingOnlySceneContract({
-      lighting: options.lighting,
-      lightingText: options.lightingText,
-    });
-  }
   const strategy = resolveEditStrategyForPrompt(options.analysis);
   switch (strategy) {
     case "INTERIOR_GLASS_ENV_SWAP":
@@ -1733,7 +1704,132 @@ function buildSceneEditContractInstruction(options: {
   }
 }
 
+function getCabinLightingPresetNarrative(lightingId: string | null | undefined): string {
+  const key = normalizeLightingPresetId(lightingId);
+  switch (key) {
+    case "keep_same":
+      return LIGHTING.keep_same;
+    case "daytime":
+      return "Bright, even cabin illumination with neutral daylight white balance. Lift shadows gently on upholstery and plastics; keep highlights controlled. No yellow or amber wash.";
+    case "dawn":
+      return `${LIGHTING.dawn} Keep seat surfaces, dash, and grey/black trim neutral—warmth only where light naturally strikes glossy areas.`;
+    case "sunset":
+      return "Natural late-day light: allow believable warm highlights on glossy cabin surfaces and edges; keep shadowed plastics and fabric neutral. Avoid a flat orange filter—warmth should read as directional admitted light, not a global color grade.";
+    case "studio":
+      return "Soft, even wrap light with neutral white balance; smooth speculars on leather, vinyl, and glass; avoid harsh hotspots.";
+    case "blue_hour":
+      return `${LIGHTING.blue_hour} Apply as cool ambient fill in the cabin; any warmth stays local to small practical lights already visible.`;
+    case "night":
+      return `${LIGHTING.night} Keep cabin read realistic under low light; control noise; avoid a yellow haze over the entire frame.`;
+    default:
+      return `Apply ${key.replaceAll("_", " ")} lighting to cabin materials with photographic white balance and believable highlights.`;
+  }
+}
+
+function buildCabinEmittingDisplayLockInstruction(analysis: PhotoAnalysis): string {
+  const detail = getDetailCloseupType(analysis);
+  if (detail !== "screen" && analysis.photoType !== "dashboard") return "";
+  return "Emitting-display lock: cluster and infotainment pixels stay true to the upload's UI—only subtle exposure, glare, or bezel cleanup; never replace active pixels with unrelated imagery.";
+}
+
+function buildInteriorLightingCleanupSessionReferenceInstruction(
+  sessionReferenceContext?: SessionReferenceContext | null,
+  analysis?: PhotoAnalysis | null
+): string {
+  if (getDetailCloseupType(analysis)) return "";
+  const references = sessionReferenceContext?.selectedReferences ?? [];
+  if (!references.length) return "";
+  const summary = references
+    .map((reference, index) => `Ref ${index + 1}: ${reference.label.toLowerCase()} (${reference.source}).`)
+    .join(" ");
+  const shotSpecificInstruction =
+    analysis?.photoType === "dashboard" || analysis?.photoType === "interior" || analysis?.photoType === "seats"
+      ? " For this cabin shot, use those references to preserve dashboard layout, seat shape, door panels, console structure, and trim breaks. Identity only—do not change this upload's framing."
+      : analysis?.photoType === "trunk"
+        ? " Preserve cargo-area trim and opening geometry consistent with references; identity only."
+        : " Preserve visible identity cues from references without changing this upload's framing.";
+  return `Attached same-session images show the same vehicle from other angles. ${summary}${shotSpecificInstruction}`;
+}
+
+export type InteriorLightingCleanupPromptOptions = {
+  analysis: PhotoAnalysis;
+  lighting?: string | null;
+  lightingText?: string | null;
+  retryMode?: boolean;
+  retryInstructions?: string[];
+  lowInputQuality?: boolean;
+  sessionReferenceContext?: SessionReferenceContext | null;
+};
+
+/**
+ * Standalone prompt for `interior_lighting_cleanup` only: lighting + image cleanup, no catalog or environmental swap language.
+ */
+export function buildInteriorLightingCleanupOnlyPrompt(options: InteriorLightingCleanupPromptOptions): string {
+  const { analysis } = options;
+  const lightingText = options.lightingText ?? resolvePromptLightingText(options.lighting);
+  const lightingKey = normalizeLightingPresetId(options.lighting);
+  const keepSameLighting =
+    lightingKey === "keep_same"
+      ? "Lighting lock: preserve the upload's white balance, warmth versus coolness, shadow direction on cabin surfaces, and highlight character. Do not grade warmer, cooler, more golden, or more sunset-like than the source unless correcting a clear exposure fault."
+      : "";
+  const lightingPreset = getCabinLightingPresetNarrative(options.lighting);
+  const cleanup =
+    "Image cleanup: improve clarity, micro-contrast, and perceived sharpness; reduce mild noise; remove small dust, lint, or sensor spots if present without inventing new texture or panel gaps.";
+  const framing =
+    "Preserve the exact crop, perspective, scale, and aspect ratio from the upload. The result must stay the same interior/cabin framing—do not widen into a distant listing-style shot dominated by the full vehicle body.";
+  const car = getSafeCarLabel(analysis);
+  const vehicleLine = car
+    ? `Vehicle lock: keep the same ${car} and all visible interior trim, materials, and controls—no substitute vehicle or simplified stock interior.`
+    : "Vehicle lock: keep the same vehicle identity and interior trim as the upload—no substitute vehicle or simplified stock interior.";
+  const interiorColor = analysis.interiorColor
+    ? `Keep the interior palette exactly as uploaded: ${analysis.interiorColor}.`
+    : "";
+  const preserveSummary = buildPreserveSummary(analysis);
+  const customizations = preserveSummary.length
+    ? `Preserve these visible details exactly: ${preserveSummary.join(", ")}.`
+    : "";
+  const sessionInstruction = buildInteriorLightingCleanupSessionReferenceInstruction(
+    options.sessionReferenceContext ?? null,
+    analysis
+  );
+  const displayLock = buildCabinEmittingDisplayLockInstruction(analysis);
+  const weakSource = options.lowInputQuality
+    ? "Source quality note: prefer conservative exposure and noise handling—do not reframe or invent new cabin geometry to compensate."
+    : "";
+  const correctionPriorities =
+    options.retryInstructions?.length
+      ? `Correction priorities: ${options.retryInstructions.map((item) => `${item}`).join(" ")}`
+      : "";
+  const parts = [
+    "Task: professional interior cabin retouch—lighting refinement and image cleanup only.",
+    `Lighting preset (${lightingText}): ${lightingPreset}`,
+    keepSameLighting,
+    cleanup,
+    framing,
+    vehicleLine,
+    interiorColor,
+    customizations,
+    weakSource,
+    sessionInstruction,
+    displayLock,
+    correctionPriorities,
+    "Output: one photorealistic image at the same aspect ratio. No added text or watermarks.",
+  ].filter(Boolean);
+  return parts.join(" ");
+}
+
 export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
+  if (options.analysis && deriveEnhanceFrameKind(options.analysis) === "interior_lighting_cleanup") {
+    return buildInteriorLightingCleanupOnlyPrompt({
+      analysis: options.analysis,
+      lighting: options.lighting,
+      lightingText: options.lightingText ?? resolvePromptLightingText(options.lighting),
+      sessionReferenceContext: options.sessionReferenceContext ?? null,
+      retryMode: options.retryMode,
+      retryInstructions: options.retryInstructions,
+      lowInputQuality: options.lowInputQuality,
+    });
+  }
   const locationLabelText =
     options.locationLabelText ??
     resolvePromptLocationLabelText(options.background, { backgroundLabel: options.backgroundLabel });
@@ -1778,6 +1874,17 @@ export function buildEnhancePrompt(options: {
   /** When true, strengthen trim refs and framing locks (weak upload lighting / resolution). */
   lowInputQuality?: boolean;
 }): string {
+  if (options.analysis && deriveEnhanceFrameKind(options.analysis) === "interior_lighting_cleanup") {
+    return buildInteriorLightingCleanupOnlyPrompt({
+      analysis: options.analysis,
+      lighting: options.lighting,
+      lightingText: options.lightingText ?? resolvePromptLightingText(options.lighting),
+      retryMode: options.retryMode,
+      retryInstructions: options.retryInstructions,
+      lowInputQuality: options.lowInputQuality,
+      sessionReferenceContext: options.sessionReferenceContext ?? null,
+    });
+  }
   const policy = getTeslaEditPolicy(options.analysis);
   const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
   const enhanceFrameKind = options.analysis ? deriveEnhanceFrameKind(options.analysis) : null;
@@ -1908,11 +2015,7 @@ export function buildEnhancePrompt(options: {
     editStrategyForPrompt === "INTERIOR_GLASS_ENV_SWAP" || editStrategyForPrompt === "INTERIOR_CONSTRAINED_AMBIENT"
       ? " Shot-type lock: this job is an interior/cabin edit—the output must remain an interior/cabin view of the same vehicle. Never produce a full-vehicle exterior hero, three-quarter exterior listing shot, or any composition that replaces the cabin with an outdoor car portrait."
       : "";
-  const interiorLightingOnlyCue =
-    options.analysis && shouldUseNoLocationInteriorContract(options.analysis)
-      ? " Interior lighting-only: prioritize the selected lighting preset on cabin materials. Every catalog location option is inapplicable for this frame—do not reference or hallucinate any outdoor place, regardless of which preset was chosen in the UI."
-      : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
   const emittingDisplayLockInstruction = buildEmittingDisplayLockInstruction(options.analysis);
-  return `${enhanceKindPreamble}${vehicleFingerprintInstruction} ${preserve} ${uploadAuthorityInstruction} ${backgroundSupportInstruction} ${SAME_CAR_PRIORITY} ${basePrompt} ${lighting} ${keepSameLightingInstruction} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${localCropLockInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${interiorColorInstruction}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${emittingDisplayLockInstruction}${interiorShotTypeLock}${interiorLightingOnlyCue}${fullVehicleSwapOverride}${riskInstruction}${strictIdentityInstruction}${correctionPriorities}${endReminder}`;
+  return `${enhanceKindPreamble}${vehicleFingerprintInstruction} ${preserve} ${uploadAuthorityInstruction} ${backgroundSupportInstruction} ${SAME_CAR_PRIORITY} ${basePrompt} ${lighting} ${keepSameLightingInstruction} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${localCropLockInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${interiorColorInstruction}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${emittingDisplayLockInstruction}${interiorShotTypeLock}${fullVehicleSwapOverride}${riskInstruction}${strictIdentityInstruction}${correctionPriorities}${endReminder}`;
 }
