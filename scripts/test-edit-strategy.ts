@@ -188,4 +188,31 @@ const lowDashWheelsHidden = normalizePhotoAnalysis({
 });
 assert.equal(lowDashWheelsHidden.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
 
+// Between-seat / console shot: vision often inflates driverSide+passengerSide (seat bolsters); must not block interior recovery.
+const betweenSeatCupHolder = normalizePhotoAnalysis({
+  make: "Tesla",
+  model: "model_y",
+  photoType: "exterior",
+  shotType: "unknown",
+  viewAngle: "unknown",
+  cropState: "full_vehicle",
+  observedFacts: {
+    vehicleAreaVisibility: {
+      front: 0.02,
+      rear: 0.01,
+      driverSide: 0.78,
+      passengerSide: 0.76,
+      dashboard: 0.06,
+      rearCabin: 0.14,
+      wheelFront: 0,
+      wheelRear: 0,
+    },
+    exterior: {},
+    wheelAndTire: {},
+    interior: {},
+  },
+});
+assert.equal(betweenSeatCupHolder.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
+assert.equal(betweenSeatCupHolder.enhanceFrameKind, "interior_lighting_cleanup");
+
 console.log("editStrategy tests passed");

@@ -861,7 +861,7 @@ function isInteriorLikelyMacro(
   if (analysis.shotType === "dashboard_closeup") return true;
   const vis = analysis.observedFacts?.vehicleAreaVisibility;
   if (vis) {
-    const extMax = Math.max(vis.front, vis.rear, vis.driverSide, vis.passengerSide, vis.wheelFront, vis.wheelRear);
+    const extMax = exteriorBodyVisibilityMax(vis);
     if ((vis.dashboard ?? 0) >= 0.38 && extMax <= 0.28) return true;
   }
   const cue = `${analysis.cameraProfile ?? ""} ${analysis.vehiclePose ?? ""} ${analysis.shotType}`.toLowerCase();
@@ -874,8 +874,12 @@ function isInteriorLikelyMacro(
 
 const RECLASSIFIED_INTERIOR_FROM_EXTERIOR_ISSUE = "reclassified_interior_from_exterior_vision";
 
+/**
+ * Exterior sheet metal + wheels only. `driverSide` / `passengerSide` are often high on between-seat
+ * cabin shots (seat bolsters) and must not be treated as proof of an exterior listing frame.
+ */
 function exteriorBodyVisibilityMax(vis: VehicleAreaVisibility): number {
-  return Math.max(vis.front, vis.rear, vis.driverSide, vis.passengerSide, vis.wheelFront, vis.wheelRear);
+  return Math.max(vis.front, vis.rear, vis.wheelFront, vis.wheelRear);
 }
 
 function embeddedSyntheticExteriorOnScreen(analysis: PhotoAnalysis): boolean {
@@ -910,15 +914,7 @@ function customFeaturesSuggestInterior(analysis: PhotoAnalysis): boolean {
 function observedFactsShowNoExteriorPresence(analysis: PhotoAnalysis): boolean {
   const vis = analysis.observedFacts?.vehicleAreaVisibility;
   if (!vis) return false;
-  const extMax = Math.max(
-    vis.front ?? 0,
-    vis.rear ?? 0,
-    vis.driverSide ?? 0,
-    vis.passengerSide ?? 0,
-    vis.wheelFront ?? 0,
-    vis.wheelRear ?? 0
-  );
-  return extMax < 0.14;
+  return exteriorBodyVisibilityMax(vis) < 0.14;
 }
 
 function shotTypeImpliesCabin(analysis: PhotoAnalysis): boolean {
@@ -953,7 +949,7 @@ export function isInteriorOnlyMislabeledExterior(analysis: PhotoAnalysis): boole
 
   const vis = analysis.observedFacts?.vehicleAreaVisibility;
   if (vis) {
-    const extMax = Math.max(vis.front, vis.rear, vis.driverSide, vis.passengerSide, vis.wheelFront, vis.wheelRear);
+    const extMax = exteriorBodyVisibilityMax(vis);
     const wheelMax = Math.max(vis.wheelFront, vis.wheelRear);
     const cabinSignal = Math.max(vis.dashboard ?? 0, vis.rearCabin ?? 0);
     const cabinSum = (vis.dashboard ?? 0) + (vis.rearCabin ?? 0);
@@ -1151,6 +1147,20 @@ export function deriveEditStrategy(analysis: PhotoAnalysis): EditStrategy {
 
   if (domain === "ambiguous") {
     return isInteriorLikelyMacro(a) ? "INTERIOR_CONSTRAINED_AMBIENT" : "INTERIOR_GLASS_ENV_SWAP";
+  }
+
+  const vis = a.observedFacts?.vehicleAreaVisibility;
+  if (
+    vis &&
+    interiorClass &&
+    exteriorBodyVisibilityMax(vis) < 0.14 &&
+    (vis.dashboard ?? 0) < 0.28 &&
+    (vis.rearCabin ?? 0) < 0.36 &&
+    a.shotType !== "back_seats_from_front_side" &&
+    a.shotType !== "dashboard_mid_backseat"
+  ) {
+    // Tunnel / console / footwell: no meaningful through-glass vista — do not run glass env swap.
+    return "INTERIOR_CONSTRAINED_AMBIENT";
   }
 
   if (glass === "none" || glass === "sliver" || glass === "unknown") return "INTERIOR_CONSTRAINED_AMBIENT";
