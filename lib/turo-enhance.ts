@@ -17,6 +17,7 @@ import {
   buildPreserveSummary,
   deriveEditStrategy,
   isInteriorLightingOnlyEnhance,
+  isInteriorOnlyMislabeledExterior,
   formatVehicleTrimDisplayLabel,
   getLockedTrimConfidence,
   getLockedTrimId,
@@ -1657,6 +1658,34 @@ function buildTrunkSceneEditContractInstruction(options: {
   return parts.join("\n");
 }
 
+/**
+ * Cabin-only / sealed crops: omit every catalog location preset (any city, bridge, beach, studio outdoor, etc.) and all
+ * exterior-swap phrasing—there is nothing to replace. Use the normal INTERIOR_GLASS contract when real window glass
+ * should still receive a location.
+ */
+function shouldUseNoLocationInteriorContract(analysis: PhotoAnalysis): boolean {
+  if (isInteriorOnlyMislabeledExterior(analysis)) return true;
+  if (analysis.photoType === "dashboard") return true;
+  if (resolveEditStrategyForPrompt(analysis) === "INTERIOR_GLASS_ENV_SWAP") return false;
+  return isInteriorLightingOnlyEnhance(analysis);
+}
+
+function buildInteriorLightingOnlySceneContract(options: {
+  lighting?: string | null;
+  lightingText: string;
+}): string {
+  const lighting = getLightingPresetDescriptor(options.lighting);
+  return [
+    "INTERIOR-ONLY EDIT: The frame is entirely inside the vehicle (console, seats, dash, bins, screens, trim). There is no meaningful outdoor background to replace.",
+    "Ignore the user's selected background/location preset entirely for this image—whether it is a city, waterfront, bridge, neighborhood, or any other catalog entry. Those choices do not apply here; do not name them, imply them, or composite them.",
+    "Do NOT synthesize an exterior listing view, a bridge, skyline, water, roads, parking lots, or new ground under the car. Do NOT reframe into an outside three-quarter or full-vehicle hero shot.",
+    "Preserve the upload crop, camera angle, geometry, materials, and on-screen UI. Only refine exposure, contrast, cleanliness, and color toward the requested lighting mood.",
+    `Lighting intent (${options.lightingText}): ${lighting.mood}. ${lighting.environment}`,
+    `White balance: ${lighting.whiteBalance}`,
+    "Output: one photorealistic image, same aspect ratio as the upload. No text, no watermarks, no UI.",
+  ].join("\n\n");
+}
+
 /** LCD/cluster pixels must not receive catalog scenery as fake reflections or replacements. */
 function buildEmittingDisplayLockInstruction(analysis?: PhotoAnalysis | null): string {
   if (!analysis) return "";
@@ -1674,6 +1703,12 @@ function buildSceneEditContractInstruction(options: {
   lightingText: string;
   hasBackgroundReference?: boolean;
 }) {
+  if (options.analysis && shouldUseNoLocationInteriorContract(options.analysis)) {
+    return buildInteriorLightingOnlySceneContract({
+      lighting: options.lighting,
+      lightingText: options.lightingText,
+    });
+  }
   const strategy = resolveEditStrategyForPrompt(options.analysis);
   switch (strategy) {
     case "INTERIOR_GLASS_ENV_SWAP":
@@ -1783,7 +1818,7 @@ export function buildEnhancePrompt(options: {
       ? " Lighting lock: preserve the uploaded photo's original white balance, warmth-versus-coolness, shadow direction, and highlight character. Do not grade the image warmer, more golden, more sunset-like, or more yellow than the upload, even if other session shots were warmer."
       : "";
   const interiorCleanupPolicy = !policy.allowBackgroundSwap
-    ? "Keep everything visible inside the vehicle. Only improve lighting, white balance, contrast, sharpness, and subtle cleanup. Ignore any requested catalog location name—there is no meaningful outdoor background to replace in this frame. Do not invent skylines, roads, water, or full exterior car views; do not paste location scenery onto interior plastics, fabric, armrests, storage bins, or seats."
+    ? "Keep everything visible inside the vehicle. Only improve lighting, white balance, contrast, sharpness, and subtle cleanup. Ignore every catalog or preset location the user may have chosen—none of them apply when there is no outdoor scene to swap. Do not invent skylines, roads, water, or full exterior car views; do not paste any location scenery onto interior plastics, fabric, armrests, storage bins, or seats."
     : "";
   const policyInstruction = keepSameBackground
     ? [sceneEditContractInstruction, interiorCleanupPolicy].filter(Boolean).join("\n\n")
@@ -1858,8 +1893,8 @@ export function buildEnhancePrompt(options: {
       ? " Shot-type lock: this job is an interior/cabin edit—the output must remain an interior/cabin view of the same vehicle. Never produce a full-vehicle exterior hero, three-quarter exterior listing shot, or any composition that replaces the cabin with an outdoor car portrait."
       : "";
   const interiorLightingOnlyCue =
-    options.analysis && isInteriorLightingOnlyEnhance(options.analysis)
-      ? " Interior lighting-only: prioritize the selected lighting preset on cabin materials and glass edges only. Treat any user-picked location as inapplicable—do not hallucinate outdoor environments where the upload shows only interior surfaces."
+    options.analysis && shouldUseNoLocationInteriorContract(options.analysis)
+      ? " Interior lighting-only: prioritize the selected lighting preset on cabin materials. Every catalog location option is inapplicable for this frame—do not reference or hallucinate any outdoor place, regardless of which preset was chosen in the UI."
       : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
   const emittingDisplayLockInstruction = buildEmittingDisplayLockInstruction(options.analysis);

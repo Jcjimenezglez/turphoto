@@ -894,6 +894,35 @@ function customFeaturesSuggestInterior(analysis: PhotoAnalysis): boolean {
   );
 }
 
+/**
+ * Strong cabin-only framing mislabeled as exterior/unknown: no wheels, little body sheet metal, clear cabin signal.
+ * Used before EXTERIOR_ENV_SWAP so console/tunnel shots never get full outdoor location prompts.
+ */
+export function isInteriorOnlyMislabeledExterior(analysis: PhotoAnalysis): boolean {
+  if (analysis.photoType !== "exterior" && analysis.photoType !== "unknown") return false;
+
+  const vis = analysis.observedFacts?.vehicleAreaVisibility;
+  if (vis) {
+    const extMax = Math.max(vis.front, vis.rear, vis.driverSide, vis.passengerSide, vis.wheelFront, vis.wheelRear);
+    const wheelMax = Math.max(vis.wheelFront, vis.wheelRear);
+    const cabinSignal = Math.max(vis.dashboard ?? 0, vis.rearCabin ?? 0);
+    if (wheelMax < 0.22 && extMax < 0.42 && cabinSignal >= 0.2) return true;
+  }
+
+  const tight = analysis.cropState === "tight_crop" || analysis.cropState === "partial_cutoff";
+  const cue = `${analysis.cameraProfile ?? ""} ${analysis.vehiclePose ?? ""} ${analysis.shotType}`.toLowerCase();
+  if (
+    tight &&
+    (/console|armrest|cup|tunnel|between.?seats|center stack|storage|bin|wireless charge|phone tray/i.test(cue) ||
+      observedFactsSuggestInteriorCabin(analysis) ||
+      customFeaturesSuggestInterior(analysis))
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
 /** Vision sometimes labels cockpit macros as exterior; use observables to recover interior routing. */
 function shouldReclassifyInteriorLedShot(analysis: PhotoAnalysis): boolean {
   const pt = analysis.photoType;
@@ -907,6 +936,8 @@ function shouldReclassifyInteriorLedShot(analysis: PhotoAnalysis): boolean {
 
   const eligible = pt === "exterior" || pt === "unknown";
   if (!eligible) return false;
+
+  if (isInteriorOnlyMislabeledExterior(analysis)) return true;
 
   // Shot types that are always cabin/interior; vision sometimes tags these as exterior.
   if (
@@ -1039,6 +1070,9 @@ export function deriveEditStrategy(analysis: PhotoAnalysis): EditStrategy {
   if (a.photoType === "trunk" || domain === "trunk") return "TRUNK_OPENING";
 
   const visionSaysInterior = domain === "interior_cabin" || domain === "interior_macro";
+  if (isInteriorOnlyMislabeledExterior(a)) {
+    return "INTERIOR_CONSTRAINED_AMBIENT";
+  }
   if (a.photoType === "exterior" && !visionSaysInterior) {
     return "EXTERIOR_ENV_SWAP";
   }
@@ -1065,9 +1099,12 @@ export function deriveEditStrategy(analysis: PhotoAnalysis): EditStrategy {
 
 /**
  * Interior jobs where there is little or no real through-glass exterior to swap: enhance lighting/grade only;
- * catalog locations must not be pasted into solid trim, seats, or console plastics.
+ * catalog/preset locations must not be pasted into solid trim, seats, or console plastics.
  */
 export function isInteriorLightingOnlyEnhance(analysis: PhotoAnalysis): boolean {
+  if (analysis.photoType === "dashboard") return true;
+  if (isInteriorOnlyMislabeledExterior(analysis)) return true;
+
   const strategy = deriveEditStrategy(analysis);
   if (strategy === "INTERIOR_CONSTRAINED_AMBIENT") return true;
   if (strategy !== "INTERIOR_GLASS_ENV_SWAP") return false;
