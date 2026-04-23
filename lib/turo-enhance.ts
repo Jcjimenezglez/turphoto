@@ -16,6 +16,7 @@ import {
   buildGenerationContract,
   buildPreserveSummary,
   deriveEditStrategy,
+  isInteriorLightingOnlyEnhance,
   formatVehicleTrimDisplayLabel,
   getLockedTrimConfidence,
   getLockedTrimId,
@@ -1781,15 +1782,19 @@ export function buildEnhancePrompt(options: {
     lightingKey === "keep_same"
       ? " Lighting lock: preserve the uploaded photo's original white balance, warmth-versus-coolness, shadow direction, and highlight character. Do not grade the image warmer, more golden, more sunset-like, or more yellow than the upload, even if other session shots were warmer."
       : "";
+  const interiorCleanupPolicy = !policy.allowBackgroundSwap
+    ? "Keep everything visible inside the vehicle. Only improve lighting, white balance, contrast, sharpness, and subtle cleanup. Ignore any requested catalog location name—there is no meaningful outdoor background to replace in this frame. Do not invent skylines, roads, water, or full exterior car views; do not paste location scenery onto interior plastics, fabric, armrests, storage bins, or seats."
+    : "";
   const policyInstruction = keepSameBackground
-    ? sceneEditContractInstruction
+    ? [sceneEditContractInstruction, interiorCleanupPolicy].filter(Boolean).join("\n\n")
+    : !policy.allowBackgroundSwap
+    ? interiorCleanupPolicy
     : scopedBackgroundSwapInstruction
     ? `${sceneEditContractInstruction} ${scopedBackgroundSwapInstruction}`
-    : policy.allowBackgroundSwap
-    ? policy.fragileVehicleMode
-      ? `${sceneEditContractInstruction} Generate a conservative version of this requested location around the uploaded vehicle. Keep the environment believable and location-similar, but weaken the scene edit rather than changing the car.`
-      : sceneEditContractInstruction
-    : "Keep the existing background. Only improve lighting, color, sharpness, and cleanup. Do not replace the environment.";
+    : policy.allowBackgroundSwap && policy.fragileVehicleMode
+    ? `${sceneEditContractInstruction} Generate a conservative version of this requested location around the uploaded vehicle. Keep the environment believable and location-similar, but weaken the scene edit rather than changing the car.`
+    : sceneEditContractInstruction ||
+      "Keep the existing background. Only improve lighting, color, sharpness, and cleanup. Do not replace the environment.";
   const customizations = preserveSummary.length
     ? ` Preserve these visible details exactly: ${preserveSummary.join(", ")}.`
     : "";
@@ -1852,7 +1857,11 @@ export function buildEnhancePrompt(options: {
     editStrategyForPrompt === "INTERIOR_GLASS_ENV_SWAP" || editStrategyForPrompt === "INTERIOR_CONSTRAINED_AMBIENT"
       ? " Shot-type lock: this job is an interior/cabin edit—the output must remain an interior/cabin view of the same vehicle. Never produce a full-vehicle exterior hero, three-quarter exterior listing shot, or any composition that replaces the cabin with an outdoor car portrait."
       : "";
+  const interiorLightingOnlyCue =
+    options.analysis && isInteriorLightingOnlyEnhance(options.analysis)
+      ? " Interior lighting-only: prioritize the selected lighting preset on cabin materials and glass edges only. Treat any user-picked location as inapplicable—do not hallucinate outdoor environments where the upload shows only interior surfaces."
+      : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
   const emittingDisplayLockInstruction = buildEmittingDisplayLockInstruction(options.analysis);
-  return `${vehicleFingerprintInstruction} ${preserve} ${uploadAuthorityInstruction} ${backgroundSupportInstruction} ${SAME_CAR_PRIORITY} ${basePrompt} ${lighting} ${keepSameLightingInstruction} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${localCropLockInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${interiorColorInstruction}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${emittingDisplayLockInstruction}${interiorShotTypeLock}${fullVehicleSwapOverride}${riskInstruction}${strictIdentityInstruction}${correctionPriorities}${endReminder}`;
+  return `${vehicleFingerprintInstruction} ${preserve} ${uploadAuthorityInstruction} ${backgroundSupportInstruction} ${SAME_CAR_PRIORITY} ${basePrompt} ${lighting} ${keepSameLightingInstruction} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${localCropLockInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${interiorColorInstruction}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${emittingDisplayLockInstruction}${interiorShotTypeLock}${interiorLightingOnlyCue}${fullVehicleSwapOverride}${riskInstruction}${strictIdentityInstruction}${correctionPriorities}${endReminder}`;
 }

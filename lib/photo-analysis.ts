@@ -844,12 +844,21 @@ function inferFramingClassFromAnalysis(analysis: Pick<PhotoAnalysis, "photoType"
   return "unknown";
 }
 
-function isInteriorLikelyMacro(analysis: Pick<PhotoAnalysis, "photoType" | "shotType" | "cropState" | "cameraProfile" | "vehiclePose">): boolean {
+function isInteriorLikelyMacro(
+  analysis: Pick<PhotoAnalysis, "photoType" | "shotType" | "cropState" | "cameraProfile" | "vehiclePose" | "observedFacts">
+): boolean {
   if (analysis.photoType === "dashboard") return true;
   if (analysis.photoType !== "interior") return false;
   if (analysis.shotType === "dashboard_closeup") return true;
+  const vis = analysis.observedFacts?.vehicleAreaVisibility;
+  if (vis) {
+    const extMax = Math.max(vis.front, vis.rear, vis.driverSide, vis.passengerSide, vis.wheelFront, vis.wheelRear);
+    if ((vis.dashboard ?? 0) >= 0.38 && extMax <= 0.28) return true;
+  }
   const cue = `${analysis.cameraProfile ?? ""} ${analysis.vehiclePose ?? ""} ${analysis.shotType}`.toLowerCase();
-  if (/close|macro|detail|cluster|steering|stalk|shifter|screen|display|console|button|knob/i.test(cue)) return true;
+  if (/close|macro|detail|cluster|steering|stalk|shifter|screen|display|console|button|knob|cup|armrest|tunnel|storage|bin/i.test(cue)) {
+    return true;
+  }
   if (analysis.cropState !== "full_vehicle") return true;
   return false;
 }
@@ -1052,6 +1061,28 @@ export function deriveEditStrategy(analysis: PhotoAnalysis): EditStrategy {
 
   if (glass === "none" || glass === "sliver" || glass === "unknown") return "INTERIOR_CONSTRAINED_AMBIENT";
   return "INTERIOR_GLASS_ENV_SWAP";
+}
+
+/**
+ * Interior jobs where there is little or no real through-glass exterior to swap: enhance lighting/grade only;
+ * catalog locations must not be pasted into solid trim, seats, or console plastics.
+ */
+export function isInteriorLightingOnlyEnhance(analysis: PhotoAnalysis): boolean {
+  const strategy = deriveEditStrategy(analysis);
+  if (strategy === "INTERIOR_CONSTRAINED_AMBIENT") return true;
+  if (strategy !== "INTERIOR_GLASS_ENV_SWAP") return false;
+
+  const scene = analysis.sceneAndEditability;
+  const domain = scene?.sceneDomain ?? inferSceneDomainFromPhotoType(analysis.photoType);
+  const glass = scene?.glassExposure ?? inferGlassExposureHeuristic(analysis, domain);
+  if (glass !== "large") return true;
+
+  const vis = analysis.observedFacts?.vehicleAreaVisibility;
+  if (vis) {
+    const extMax = Math.max(vis.front, vis.rear, vis.driverSide, vis.passengerSide, vis.wheelFront, vis.wheelRear);
+    if ((vis.dashboard ?? 0) >= 0.38 && extMax <= 0.28) return true;
+  }
+  return false;
 }
 
 function applySceneCompositionDefaults(
