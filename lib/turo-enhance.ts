@@ -16,8 +16,8 @@ import {
   buildGenerationContract,
   buildPreserveSummary,
   deriveEditStrategy,
+  deriveEnhanceFrameKind,
   isInteriorLightingOnlyEnhance,
-  isInteriorOnlyMislabeledExterior,
   formatVehicleTrimDisplayLabel,
   getLockedTrimConfidence,
   getLockedTrimId,
@@ -25,9 +25,21 @@ import {
   getPreferredTeslaTrimId,
   getSafeCarLabel,
   type EditStrategy,
+  type EnhanceFrameKind,
   type PhotoAnalysis,
   type SceneAnchor,
 } from "@/lib/photo-analysis";
+
+const ENHANCE_FRAME_KIND_PROMPT: Record<EnhanceFrameKind, string> = {
+  exterior_listing:
+    "ENHANCE_KIND: exterior_listing — outdoor environment around the vehicle may be replaced per the chosen location; preserve the same vehicle, pose, and framing.",
+  interior_lighting_cleanup:
+    "ENHANCE_KIND: interior_lighting_cleanup — upload is cabin-only (no outdoor scene to composite). Apply lighting and cleanup only; ignore every catalog location preset; never output an exterior hero of the car.",
+  interior_through_glass:
+    "ENHANCE_KIND: interior_through_glass — outdoor scenery may change only where real side/windshield glass shows the world; cabin geometry and materials stay locked.",
+  trunk_opening:
+    "ENHANCE_KIND: trunk_opening — preserve the cargo opening and interior trim; adjust only the exterior beyond the opening as appropriate.",
+};
 import { deriveAuthorityParts, deriveShotContractId } from "@/lib/generation-routing";
 import { getDetailCloseupType } from "@/lib/vehicle-detail-closeup";
 import { type SessionReferenceContext } from "@/lib/session-360-references";
@@ -1664,10 +1676,7 @@ function buildTrunkSceneEditContractInstruction(options: {
  * should still receive a location.
  */
 function shouldUseNoLocationInteriorContract(analysis: PhotoAnalysis): boolean {
-  if (isInteriorOnlyMislabeledExterior(analysis)) return true;
-  if (analysis.photoType === "dashboard") return true;
-  if (resolveEditStrategyForPrompt(analysis) === "INTERIOR_GLASS_ENV_SWAP") return false;
-  return isInteriorLightingOnlyEnhance(analysis);
+  return deriveEnhanceFrameKind(analysis) === "interior_lighting_cleanup";
 }
 
 function buildInteriorLightingOnlySceneContract(options: {
@@ -1676,6 +1685,7 @@ function buildInteriorLightingOnlySceneContract(options: {
 }): string {
   const lighting = getLightingPresetDescriptor(options.lighting);
   return [
+    "CLASSIFICATION: interior_lighting_cleanup — analysis treats this upload as a cabin-only frame (no usable outdoor background).",
     "INTERIOR-ONLY EDIT: The frame is entirely inside the vehicle (console, seats, dash, bins, screens, trim). There is no meaningful outdoor background to replace.",
     "Ignore the user's selected background/location preset entirely for this image—whether it is a city, waterfront, bridge, neighborhood, or any other catalog entry. Those choices do not apply here; do not name them, imply them, or composite them.",
     "Do NOT synthesize an exterior listing view, a bridge, skyline, water, roads, parking lots, or new ground under the car. Do NOT reframe into an outside three-quarter or full-vehicle hero shot.",
@@ -1745,7 +1755,11 @@ export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
     hasBackgroundReference: options.hasBackgroundReference,
   });
   const displayLock = buildEmittingDisplayLockInstruction(options.analysis);
-  return displayLock ? `${contract}${displayLock}` : contract;
+  const enhanceKindPreamble = options.analysis
+    ? `${ENHANCE_FRAME_KIND_PROMPT[deriveEnhanceFrameKind(options.analysis)]}\n\n`
+    : "";
+  const body = displayLock ? `${contract}${displayLock}` : contract;
+  return `${enhanceKindPreamble}${body}`;
 }
 
 export function buildEnhancePrompt(options: {
@@ -1766,6 +1780,8 @@ export function buildEnhancePrompt(options: {
 }): string {
   const policy = getTeslaEditPolicy(options.analysis);
   const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
+  const enhanceFrameKind = options.analysis ? deriveEnhanceFrameKind(options.analysis) : null;
+  const enhanceKindPreamble = enhanceFrameKind ? `${ENHANCE_FRAME_KIND_PROMPT[enhanceFrameKind]} ` : "";
   const car = getSafeCarLabel(options.analysis);
   const preserveSummary = buildPreserveSummary(options.analysis);
   const vehicleFingerprintInstruction = buildVehicleFingerprintInstruction(options.analysis);
@@ -1898,5 +1914,5 @@ export function buildEnhancePrompt(options: {
       : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
   const emittingDisplayLockInstruction = buildEmittingDisplayLockInstruction(options.analysis);
-  return `${vehicleFingerprintInstruction} ${preserve} ${uploadAuthorityInstruction} ${backgroundSupportInstruction} ${SAME_CAR_PRIORITY} ${basePrompt} ${lighting} ${keepSameLightingInstruction} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${localCropLockInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${interiorColorInstruction}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${emittingDisplayLockInstruction}${interiorShotTypeLock}${interiorLightingOnlyCue}${fullVehicleSwapOverride}${riskInstruction}${strictIdentityInstruction}${correctionPriorities}${endReminder}`;
+  return `${enhanceKindPreamble}${vehicleFingerprintInstruction} ${preserve} ${uploadAuthorityInstruction} ${backgroundSupportInstruction} ${SAME_CAR_PRIORITY} ${basePrompt} ${lighting} ${keepSameLightingInstruction} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${localCropLockInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${interiorColorInstruction}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${emittingDisplayLockInstruction}${interiorShotTypeLock}${interiorLightingOnlyCue}${fullVehicleSwapOverride}${riskInstruction}${strictIdentityInstruction}${correctionPriorities}${endReminder}`;
 }

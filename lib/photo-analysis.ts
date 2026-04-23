@@ -198,6 +198,13 @@ export type EditStrategy =
   | "INTERIOR_CONSTRAINED_AMBIENT"
   | "TRUNK_OPENING";
 
+/** Product-facing enhance routing: what the upload is and how to treat location vs lighting. */
+export type EnhanceFrameKind =
+  | "exterior_listing"
+  | "interior_lighting_cleanup"
+  | "interior_through_glass"
+  | "trunk_opening";
+
 export type SceneFramingClass =
   | "cabin_wide"
   | "dashboard_detail"
@@ -306,6 +313,8 @@ export type PhotoAnalysis = {
   generationContract: GenerationContract | null;
   /** Derived from scene composition + photo type; drives prompts and QA. */
   editStrategy: EditStrategy;
+  /** Stable label for API/UI/prompts; recomputed when analysis is merged. */
+  enhanceFrameKind?: EnhanceFrameKind;
   editFragilityScore?: number;
   authorityParts?: string[];
 };
@@ -901,19 +910,33 @@ function customFeaturesSuggestInterior(analysis: PhotoAnalysis): boolean {
 export function isInteriorOnlyMislabeledExterior(analysis: PhotoAnalysis): boolean {
   if (analysis.photoType !== "exterior" && analysis.photoType !== "unknown") return false;
 
+  if (analysis.viewAngle === "interior") return true;
+
+  const sceneDomain =
+    analysis.sceneAndEditability?.sceneDomain ?? inferSceneDomainFromPhotoType(analysis.photoType);
+  if (sceneDomain === "interior_cabin" || sceneDomain === "interior_macro") return true;
+
   const vis = analysis.observedFacts?.vehicleAreaVisibility;
   if (vis) {
     const extMax = Math.max(vis.front, vis.rear, vis.driverSide, vis.passengerSide, vis.wheelFront, vis.wheelRear);
     const wheelMax = Math.max(vis.wheelFront, vis.wheelRear);
     const cabinSignal = Math.max(vis.dashboard ?? 0, vis.rearCabin ?? 0);
+    const cabinSum = (vis.dashboard ?? 0) + (vis.rearCabin ?? 0);
     if (wheelMax < 0.22 && extMax < 0.42 && cabinSignal >= 0.2) return true;
+    if (extMax < 0.14 && wheelMax < 0.16 && cabinSum >= 0.18) return true;
+    if (extMax < 0.18 && wheelMax < 0.22 && cabinSum >= 0.22) return true;
   }
 
-  const tight = analysis.cropState === "tight_crop" || analysis.cropState === "partial_cutoff";
+  const tight =
+    analysis.cropState === "tight_crop" ||
+    analysis.cropState === "partial_cutoff" ||
+    analysis.cropState === "occluded";
   const cue = `${analysis.cameraProfile ?? ""} ${analysis.vehiclePose ?? ""} ${analysis.shotType}`.toLowerCase();
   if (
-    tight &&
-    (/console|armrest|cup|tunnel|between.?seats|center stack|storage|bin|wireless charge|phone tray/i.test(cue) ||
+    (tight || analysis.cropState === "unknown") &&
+    (/console|armrest|cup|tunnel|between.?seats|center stack|storage|bin|wireless charge|phone tray|footwell|center console/i.test(
+      cue
+    ) ||
       observedFactsSuggestInteriorCabin(analysis) ||
       customFeaturesSuggestInterior(analysis))
   ) {
@@ -1097,29 +1120,29 @@ export function deriveEditStrategy(analysis: PhotoAnalysis): EditStrategy {
   return "INTERIOR_GLASS_ENV_SWAP";
 }
 
+export function deriveEnhanceFrameKind(analysis: PhotoAnalysis): EnhanceFrameKind {
+  if (isInteriorOnlyMislabeledExterior(analysis)) return "interior_lighting_cleanup";
+  const strategy = deriveEditStrategy(analysis);
+  switch (strategy) {
+    case "TRUNK_OPENING":
+      return "trunk_opening";
+    case "EXTERIOR_ENV_SWAP":
+      return "exterior_listing";
+    case "INTERIOR_GLASS_ENV_SWAP":
+      return "interior_through_glass";
+    case "INTERIOR_CONSTRAINED_AMBIENT":
+      return "interior_lighting_cleanup";
+    default:
+      return "exterior_listing";
+  }
+}
+
 /**
  * Interior jobs where there is little or no real through-glass exterior to swap: enhance lighting/grade only;
  * catalog/preset locations must not be pasted into solid trim, seats, or console plastics.
  */
 export function isInteriorLightingOnlyEnhance(analysis: PhotoAnalysis): boolean {
-  if (analysis.photoType === "dashboard") return true;
-  if (isInteriorOnlyMislabeledExterior(analysis)) return true;
-
-  const strategy = deriveEditStrategy(analysis);
-  if (strategy === "INTERIOR_CONSTRAINED_AMBIENT") return true;
-  if (strategy !== "INTERIOR_GLASS_ENV_SWAP") return false;
-
-  const scene = analysis.sceneAndEditability;
-  const domain = scene?.sceneDomain ?? inferSceneDomainFromPhotoType(analysis.photoType);
-  const glass = scene?.glassExposure ?? inferGlassExposureHeuristic(analysis, domain);
-  if (glass !== "large") return true;
-
-  const vis = analysis.observedFacts?.vehicleAreaVisibility;
-  if (vis) {
-    const extMax = Math.max(vis.front, vis.rear, vis.driverSide, vis.passengerSide, vis.wheelFront, vis.wheelRear);
-    if ((vis.dashboard ?? 0) >= 0.38 && extMax <= 0.28) return true;
-  }
-  return false;
+  return deriveEnhanceFrameKind(analysis) === "interior_lighting_cleanup";
 }
 
 function applySceneCompositionDefaults(
@@ -1858,6 +1881,7 @@ export function applyUserConfirmedIdentityToAnalysis(
 
   return {
     ...withScene,
+    enhanceFrameKind: deriveEnhanceFrameKind(withScene as PhotoAnalysis),
     generationContract: buildGenerationContract(withScene),
   };
 }
@@ -2866,6 +2890,7 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
 
   return {
     ...withScene,
+    enhanceFrameKind: deriveEnhanceFrameKind(withScene as PhotoAnalysis),
     generationContract:
       normalizeGenerationContract(
         record.generationContract ??
@@ -3020,6 +3045,7 @@ export function getCanonicalBatchAnalysis(analyses: Array<PhotoAnalysis | undefi
 
   return {
     ...withScene,
+    enhanceFrameKind: deriveEnhanceFrameKind(withScene as PhotoAnalysis),
     generationContract: buildGenerationContract(withScene),
   };
 }
@@ -3428,6 +3454,7 @@ export function mergePhotoWithCanonicalAnalysis(
 
   return {
     ...withScene,
+    enhanceFrameKind: deriveEnhanceFrameKind(withScene as PhotoAnalysis),
     generationContract: buildGenerationContract(withScene),
   };
 }
