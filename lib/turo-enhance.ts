@@ -112,7 +112,7 @@ export function resolvePromptLightingText(lightingId: string | null | undefined)
     case "dawn":
       return "soft, neutral morning lighting";
     case "sunset":
-      return "soft late-afternoon lighting with neutral white balance";
+      return "natural late-afternoon / golden-hour sunlight (directional warm sun, not flat overcast)";
     case "studio":
       return "clean neutral studio lighting";
     default:
@@ -224,11 +224,11 @@ export const LIGHTING: Record<string, string> = {
   keep_same:
     "Preserve the original lighting from the upload exactly. Only improve clarity, sharpness, and color consistency. Do not add new lighting direction, warmth, yellow cast, orange cast, or new shadows that were not in the original. Keep the original white balance faithful to the upload.",
   sunset:
-    "Soft late-afternoon light with NEUTRAL white balance. Keep whites white, silvers silver, pavement grey, and skies natural. Do NOT add yellow, orange, amber, gold, or warm filter over the image. Shadows stay soft and the overall image should look like a real unfiltered photo, not an editorial sunset grade.",
+    "Natural late-afternoon / golden-hour light. Low sun direction with soft long shadows; sun-facing foliage and building edges may read warm where the light actually hits; open sky shows peach, coral, and soft pink near the horizon fading upward. Avoid a flat overcast look and avoid a heavy global orange paste over the whole frame—warmth should come from believable directional sun and sky color, like a real camera at sunset.",
   daytime:
     "Bright neutral daylight. NEUTRAL white balance with no yellow or warm tint. Whites stay white, greys stay grey, skies stay natural blue or overcast grey. Clean natural contrast and realistic soft shadows. No amber or golden filter.",
   golden_hour:
-    "Very subtle late-day light with NEUTRAL white balance. Do not apply a yellow, orange, amber, or golden filter. The image should still look neutral and realistic, not editorialized.",
+    "Natural golden-hour / late-day directional sun. Warm highlights where light strikes surfaces; cooler shadows; sky shows a sunset gradient. Avoid flat overcast and avoid a single global orange filter.",
   blue_hour: "Cool neutral twilight, before sunrise or after sunset. No yellow or warm tint.",
   night: "Night lighting, neutral and realistic. No yellow or sodium-vapor filter over the image.",
   dawn: "Soft morning light with NEUTRAL white balance. No yellow, warm, or amber cast.",
@@ -1461,11 +1461,11 @@ function getLightingPresetDescriptor(lightingId: string | null | undefined): Lig
       };
     case "sunset":
       return {
-        mood: "a soft late-afternoon scene, just before sunset, mostly neutral with only a hint of warmth near the horizon",
+        mood: "a natural late-afternoon / golden-hour scene with real directional sunlight (not overcast)",
         environment:
-          "Pale peach and soft pink tones ONLY in the sky near the horizon, fading to a neutral light blue overhead. Buildings, pavement, palm trees, and the rest of the environment read close to their real colors — not orange, not amber, not gold. The scene should look like a natural photo taken a little before sunset, NOT an editorial golden-hour grade. No heavy orange wash, no amber glow, no golden filter on anything.",
+          "Low sun from a believable azimuth that matches the highlights and shadows already on the car. Sky: warm gradient low (peach, coral, soft pink) blending to cooler blue higher up. Sunlit palm canopies and tree crowns can read bright gold and amber where the sun strikes them; facades and pavement in direct sun pick up gentle warm highlights; shadowed ground and foliage stay cooler and more neutral so contrast feels photographic, not filtered. The scene must read as clear or partly cloudy golden hour—never as flat grey overcast daylight.",
         whiteBalance:
-          "Mostly neutral (~4800-5200K). Only the sky near the horizon carries a subtle warm tint. The car, pavement, buildings, vegetation, and everything else stay close to neutral white balance — whites stay white, silvers stay silver, grey pavement stays grey. No yellow cast, no orange cast, no amber cast, no gold cast anywhere outside a small warm gradient near the horizon.",
+          "Mixed natural white balance like a real sunset exposure (~3800–5200K depending on subject plane): sunlit surfaces may read warm; shadows and shaded pavement stay neutral to slightly cool. No single muddy yellow or orange wash across the entire image—avoid Instagram-style global grading—but local warm highlights from the low sun are correct and desirable.",
       };
     case "blue_hour":
       return {
@@ -1535,7 +1535,9 @@ function buildExteriorSceneEditContractInstruction(options: {
     ? ""
     : "Subject lock: the car is the ONLY element preserved from the uploaded photo. The pavement, ground, curbs, paint stripes, parking lines, walls, sidewalks, and every other non-vehicle element from the upload must be completely replaced by the new scene. Do not reuse, keep, or blend the original ground texture, cobblestone, bricks, concrete, parking markings, or curb under or around the car — those belong to the new location now.";
 
-  const lightingBlock = `Lighting: preserve the existing light direction, shadow placement, highlights, and paint reflections on the car exactly as they appear in the uploaded photo. The shadow under the vehicle and the car's existing highlights must remain identical to the original. Do not re-light the car, do not add rim light, do not add a golden-hour glow on the body, do not change where light hits the body. The surrounding environment should read as ${lighting.mood}: ${lighting.environment} Adjust only the ambient color of the sky, buildings, pavement, and scene elements to match that mood, so the environment feels coherent with the light already on the car.
+  const lightingBlock = `Lighting: lock how light falls on the vehicle—preserve the upload's light direction, shadow shape under the car, highlight placement on paint and glass, and reflection character. Do not re-light the subject, do not move highlights to new positions, and do not invent studio rim light. The **replaced environment** must be lit as the same moment in time: match the sun direction and warmth implied by the car's existing highlights and shadows. If the upload already reads as golden hour or sunset, the backdrop must also read as golden hour (directional warm sun, sunlit foliage, warm sky)—not as flat overcast daylight.
+
+The surrounding environment should read as ${lighting.mood}: ${lighting.environment} Adjust sky, vegetation, distant buildings, and ground so they obey the same sun logic as the car, not a different weather or time of day.
 
 White balance: ${lighting.whiteBalance}`;
 
@@ -1734,10 +1736,14 @@ export function buildEnhancePrompt(options: {
     options.locationLabelText ?? resolvePromptLocationLabelText(options.background);
   const locationSceneText =
     options.locationSceneText ?? resolvePromptLocationSceneText(options.background);
-  const style = STYLES[options.style ?? "turo"] ?? STYLES.turo;
   const requestedLighting = normalizeLightingPresetId(options.lighting);
   const lightingKey = requestedLighting ?? "keep_same";
   const lighting = LIGHTING[lightingKey] ?? LIGHTING.keep_same;
+  const styleBase = STYLES[options.style ?? "turo"] ?? STYLES.turo;
+  const style =
+    lightingKey === "sunset"
+      ? "Clean, realistic automotive photo. For sunset / late-day light, natural warm sun, sky gradient, and sunlit foliage are correct—keep them directional and photographic. Avoid only heavy global orange or yellow paste that kills neutral detail in shadows and paint."
+      : styleBase;
   const lightingText = options.lightingText ?? resolvePromptLightingText(options.lighting);
   const detailType = getDetailCloseupType(options.analysis);
   const fullVehicleBackgroundSwap =
