@@ -37,7 +37,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Image Pipeline
 
-The image enhance pipeline is fixed to `fal-ai/nano-banana-2/edit`.
+The image enhance pipeline is fixed to `openai/gpt-image-2/edit` (via fal.ai).
 
 - Required env var: `FAL_KEY`
 - Deprecated and should not be set: `FAL_ENHANCE_MODEL`

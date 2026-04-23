@@ -8,6 +8,7 @@ const proxy = createRouteHandler({
     "openrouter/router/vision",
     "openrouter/router/vision/**",
     "fal-ai/**",
+    "openai/**",
   ],
   allowUnauthorizedRequests: false,
   isAuthenticated: async () => true,

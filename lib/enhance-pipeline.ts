@@ -63,9 +63,9 @@ import {
 } from "@/lib/generation-routing";
 import { getFalMediaLifecycle, getFalRequestHeaders } from "@/lib/fal-lifecycle";
 
-export type EnhanceModelId = "fal-ai/nano-banana-2/edit";
+export type EnhanceModelId = "openai/gpt-image-2/edit";
 
-const DEFAULT_MODEL: EnhanceModelId = "fal-ai/nano-banana-2/edit";
+const DEFAULT_MODEL: EnhanceModelId = "openai/gpt-image-2/edit";
 
 function resolveEnhanceModel(): EnhanceModelId {
   return DEFAULT_MODEL;
@@ -77,7 +77,10 @@ function resolveHardEnhanceModel(): AdaptiveEnhanceModelId | null {
 
 export const MODEL = resolveEnhanceModel();
 export const HARD_MODEL = resolveHardEnhanceModel();
-export const PREVIEW_RESOLUTION = "4K";
+/** fal `openai/gpt-image-2/edit` input.image_size — infer dimensions from source. */
+export const ENHANCE_IMAGE_SIZE = "auto" as const;
+/** fal `openai/gpt-image-2/edit` input.quality */
+export const ENHANCE_QUALITY = "high" as const;
 export const RESULT_PENDING_STATUS = "RESULT_PENDING";
 export const GENERIC_GENERATION_ERROR =
   "We couldn't process this photo right now. Please try again.";
@@ -750,7 +753,7 @@ function shouldUseTeslaTrimReference(options: {
 }
 
 function buildEnhanceModelInput(
-  model: AdaptiveEnhanceModelId,
+  _model: AdaptiveEnhanceModelId,
   falImageUrl: string,
   prompt: string,
   referenceImageUrls: string[] = []
@@ -759,9 +762,8 @@ function buildEnhanceModelInput(
     image_urls: [falImageUrl, ...referenceImageUrls],
     prompt,
     num_images: 1,
-    resolution: PREVIEW_RESOLUTION,
-    aspect_ratio: "3:2" as const,
-    limit_generations: true,
+    image_size: ENHANCE_IMAGE_SIZE,
+    quality: ENHANCE_QUALITY,
   };
 }
 
@@ -1217,7 +1219,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         simpleEnhanceFlow: true,
       },
       inputQuality,
-      previewResolution: PREVIEW_RESOLUTION,
+      previewResolution: ENHANCE_IMAGE_SIZE,
     };
   }
   const routing = getGenerationRoutingDecision({
@@ -1440,7 +1442,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   ]
     .filter(Boolean)
     .join(" ");
-  const effectiveModel = "fal-ai/nano-banana-2/edit";
+  const effectiveModel = MODEL;
   const referenceImageUrls = selectReferenceImageUrlsForModel(effectiveModel, [
     ...authorityReferenceCandidates,
     ...effectiveLocationReferenceImageUrls,
@@ -1449,7 +1451,8 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     model: effectiveModel,
     promptLength: prompt.length,
     referenceImageCount: referenceImageUrls.length,
-    resolution: effectiveModel === "fal-ai/nano-banana-2/edit" ? PREVIEW_RESOLUTION : "source",
+    imageSize: ENHANCE_IMAGE_SIZE,
+    quality: ENHANCE_QUALITY,
     sessionReferenceCount: sessionIdentityReferenceUrls.length,
     originalSensitiveDetailCropCount: originalSensitiveIdentityDetailCropReferenceUrls.length,
     originalFrontIdentityCropCount: originalFrontIdentityCropReferenceUrls.length,
@@ -1494,7 +1497,8 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     providerStatus: getQueueStatus(job),
     promptLength: prompt.length,
     referenceImageCount: referenceImageUrls.length,
-    resolution: effectiveModel === "fal-ai/nano-banana-2/edit" ? PREVIEW_RESOLUTION : "source",
+    imageSize: ENHANCE_IMAGE_SIZE,
+    quality: ENHANCE_QUALITY,
     detailType: sensitiveIdentityDetailType,
     shotType: mergedAnalysis?.shotType ?? null,
     viewAngle: mergedAnalysis?.viewAngle ?? null,
@@ -1515,7 +1519,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       editFragilityScore: deriveEditFragilityScore(mergedAnalysis, { lowInputQuality }),
     },
     inputQuality,
-    previewResolution: effectiveModel === "fal-ai/nano-banana-2/edit" ? PREVIEW_RESOLUTION : "source",
+    previewResolution: ENHANCE_IMAGE_SIZE,
   };
 }
 
@@ -1961,7 +1965,7 @@ export async function generateAndRankEnhanceCandidates(params: {
 
   const candidates = await Promise.all(
     promptVariants.map(async (variant) => {
-      const effectiveModel = "fal-ai/nano-banana-2/edit";
+      const effectiveModel = MODEL;
       const authorityReferenceCandidates = [
         ...originalSensitiveIdentityDetailCropReferenceUrls,
         ...originalFrontIdentityCropReferenceUrls,
