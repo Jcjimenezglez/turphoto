@@ -100,6 +100,9 @@ function resolveEffectiveEnhanceBackground(
 ): string {
   const policy = getTeslaEditPolicy(analysis);
   if (!policy.allowBackgroundSwap) return KEEP_SAME_BACKGROUND_ID;
+  if (analysis && deriveEnhanceFrameKind(analysis) === "interior_lighting_cleanup") {
+    return KEEP_SAME_BACKGROUND_ID;
+  }
   return requestedBackground ?? "miami_beach";
 }
 
@@ -1180,6 +1183,9 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const lightingText = resolvePromptLightingText(editLighting);
   const isInteriorLightingCleanupFrame =
     mergedAnalysis != null && deriveEnhanceFrameKind(mergedAnalysis) === "interior_lighting_cleanup";
+  const effectiveLocationReferenceImageUrlsForSubmit = isInteriorLightingCleanupFrame
+    ? []
+    : locationReferenceImageUrls;
   if (useSimpleEnhanceFlow) {
     const falImageUrl = await resolveFalImageUrl(params.imageUrl);
     const prompt = buildSimpleEnhancePrompt({
@@ -1191,13 +1197,14 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       locationLabelText,
       locationSceneText,
       lightingText,
-      hasBackgroundReference: locationReferenceImageUrls.length > 0,
+      hasBackgroundReference:
+        !isInteriorLightingCleanupFrame && locationReferenceImageUrls.length > 0,
       sessionReferenceContext: getSessionReferenceContextFromSceneAnchor(params.sceneAnchor),
       retryMode: params.retryMode ?? false,
       retryInstructions: params.retryInstructions ?? [],
       lowInputQuality,
     });
-    const referenceImageUrls = locationReferenceImageUrls;
+    const referenceImageUrls = effectiveLocationReferenceImageUrlsForSubmit;
     logEnhanceSubmitEvent("submit_prepared_simple", {
       model: MODEL,
       promptLength: prompt.length,
@@ -1265,7 +1272,9 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     rawTrimLabel: mergedAnalysis?.rawIdentitySuggestions?.trimSuggestion,
   });
   const detailCloseupType = getDetailCloseupType(mergedAnalysis);
-  const suppressBroadHeroReferences = mergedAnalysis?.photoType === "exterior" && Boolean(detailCloseupType);
+  const suppressBroadHeroReferences =
+    (mergedAnalysis?.photoType === "exterior" && Boolean(detailCloseupType)) ||
+    isInteriorLightingCleanupFrame;
   const sideProfileModelY =
     isModelYJuniperLockedTrim(lockedTeslaTrimId) &&
     isExteriorSideProfileShot(mergedAnalysis) &&
@@ -1394,19 +1403,24 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
           preferredColorHint: paintReferenceHint,
         })
       : [];
-  const effectiveLocationReferenceImageUrls = forceModelYBaseRwdIdentityMode ? [] : locationReferenceImageUrls;
-  const authorityReferenceCandidates = [
-    ...originalSensitiveIdentityDetailCropReferenceUrls,
-    ...originalFrontIdentityCropReferenceUrls,
-    ...originalFrontFasciaTopologyCropReferenceUrls,
-    ...teslaSensitiveIdentityDetailCropReferenceUrls,
-    ...teslaFrontIdentityCropReferenceUrls,
-    ...teslaWhiteFrontIdentityCropReferenceUrls,
-    ...teslaWhiteFrontFasciaTopologyCropReferenceUrls,
-    ...teslaWhiteShapeReferenceUrls,
-    ...teslaTrimReferenceUrls,
-    ...sessionIdentityReferenceUrls,
-  ];
+  const effectiveLocationReferenceImageUrls =
+    isInteriorLightingCleanupFrame || forceModelYBaseRwdIdentityMode
+      ? []
+      : locationReferenceImageUrls;
+  const authorityReferenceCandidates = isInteriorLightingCleanupFrame
+    ? []
+    : [
+        ...originalSensitiveIdentityDetailCropReferenceUrls,
+        ...originalFrontIdentityCropReferenceUrls,
+        ...originalFrontFasciaTopologyCropReferenceUrls,
+        ...teslaSensitiveIdentityDetailCropReferenceUrls,
+        ...teslaFrontIdentityCropReferenceUrls,
+        ...teslaWhiteFrontIdentityCropReferenceUrls,
+        ...teslaWhiteFrontFasciaTopologyCropReferenceUrls,
+        ...teslaWhiteShapeReferenceUrls,
+        ...teslaTrimReferenceUrls,
+        ...sessionIdentityReferenceUrls,
+      ];
   const enrichedAnalysis = withPaintReferenceHex(mergedAnalysis, paintReferenceHex);
   const promptCore = buildEnhancePrompt({
     background: editBackground,
@@ -1838,7 +1852,11 @@ export async function generateAndRankEnhanceCandidates(params: {
     rawTrimLabel: enrichedAnalysis?.rawIdentitySuggestions?.trimSuggestion,
   });
   const detailCloseupType = getDetailCloseupType(enrichedAnalysis);
-  const suppressBroadHeroReferences = enrichedAnalysis?.photoType === "exterior" && Boolean(detailCloseupType);
+  const isInteriorLightingCleanupFrame =
+    enrichedAnalysis != null && deriveEnhanceFrameKind(enrichedAnalysis) === "interior_lighting_cleanup";
+  const suppressBroadHeroReferences =
+    (enrichedAnalysis?.photoType === "exterior" && Boolean(detailCloseupType)) ||
+    isInteriorLightingCleanupFrame;
   const sideProfileModelY =
     isModelYJuniperLockedTrim(lockedTeslaTrimId) &&
     isExteriorSideProfileShot(enrichedAnalysis) &&
@@ -1991,18 +2009,20 @@ export async function generateAndRankEnhanceCandidates(params: {
   const candidates = await Promise.all(
     promptVariants.map(async (variant) => {
       const effectiveModel = MODEL;
-      const authorityReferenceCandidates = [
-        ...originalSensitiveIdentityDetailCropReferenceUrls,
-        ...originalFrontIdentityCropReferenceUrls,
-        ...originalFrontFasciaTopologyCropReferenceUrls,
-        ...teslaWhiteFrontIdentityCropReferenceUrls,
-        ...teslaWhiteFrontFasciaTopologyCropReferenceUrls,
-        ...teslaWhiteShapeReferenceUrls,
-        ...teslaSensitiveIdentityDetailCropReferenceUrls,
-        ...teslaFrontIdentityCropReferenceUrls,
-        ...teslaTrimReferenceUrls,
-        ...sessionIdentityReferenceUrls,
-      ];
+      const authorityReferenceCandidates = isInteriorLightingCleanupFrame
+        ? []
+        : [
+            ...originalSensitiveIdentityDetailCropReferenceUrls,
+            ...originalFrontIdentityCropReferenceUrls,
+            ...originalFrontFasciaTopologyCropReferenceUrls,
+            ...teslaWhiteFrontIdentityCropReferenceUrls,
+            ...teslaWhiteFrontFasciaTopologyCropReferenceUrls,
+            ...teslaWhiteShapeReferenceUrls,
+            ...teslaSensitiveIdentityDetailCropReferenceUrls,
+            ...teslaFrontIdentityCropReferenceUrls,
+            ...teslaTrimReferenceUrls,
+            ...sessionIdentityReferenceUrls,
+          ];
       const referenceImageUrls = selectReferenceImageUrlsForModel(effectiveModel, authorityReferenceCandidates);
       const url = await runBlockingEnhanceCandidate({
         imageUrl: params.imageUrl,
