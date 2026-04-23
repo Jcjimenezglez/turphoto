@@ -371,7 +371,7 @@ export function deriveShotContractId(
 ): ShotContractId {
   const fragilityScore = options?.fragilityScore ?? deriveEditFragilityScore(analysis);
   if (!analysis) return fragilityScore >= 0.72 ? "fragile_vehicle" : "generic";
-  const strategy = analysis.editStrategy ?? deriveEditStrategy(analysis);
+  const strategy = deriveEditStrategy(analysis);
   return shotContractFromEditStrategy(analysis, strategy, fragilityScore);
 }
 
@@ -517,6 +517,7 @@ export function classifyRetryDrift(options: {
   error?: string | null;
 }): RetryDriftClass {
   const qa = options.qa;
+  const derivedEditStrategy = options.analysis ? deriveEditStrategy(options.analysis) : null;
   const errorText = [
     options.finalQaBlockReason ?? "",
     options.error ?? "",
@@ -556,8 +557,8 @@ export function classifyRetryDrift(options: {
   }
   if (
     hasHardBlock(qa, /interior_edit_became_exterior_hero|interior_scene_contract/i) ||
-    ((options.analysis?.editStrategy === "INTERIOR_GLASS_ENV_SWAP" ||
-      options.analysis?.editStrategy === "INTERIOR_CONSTRAINED_AMBIENT") &&
+    ((derivedEditStrategy === "INTERIOR_GLASS_ENV_SWAP" ||
+      derivedEditStrategy === "INTERIOR_CONSTRAINED_AMBIENT") &&
       hasArtifactFlag(qa, /hero_shot_regression|front_to_rear_swap|rear_to_front_swap|detail_shot_regression/i))
   ) {
     return "interior_scene_contract_drift";

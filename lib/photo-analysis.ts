@@ -899,6 +899,15 @@ function shouldReclassifyInteriorLedShot(analysis: PhotoAnalysis): boolean {
   const eligible = pt === "exterior" || pt === "unknown";
   if (!eligible) return false;
 
+  // Shot types that are always cabin/interior; vision sometimes tags these as exterior.
+  if (
+    analysis.shotType === "dashboard_mid_backseat" ||
+    analysis.shotType === "front_seats" ||
+    analysis.shotType === "back_seats_from_front_side"
+  ) {
+    return true;
+  }
+
   if (embeddedSyntheticExteriorOnScreen(analysis)) return true;
   if (observedFactsSuggestInteriorCabin(analysis)) return true;
   if (customFeaturesSuggestInterior(analysis)) return true;
@@ -925,6 +934,17 @@ function shouldReclassifyInteriorLedShot(analysis: PhotoAnalysis): boolean {
   if (tight && dash - ext >= 0.12) return true;
   if (dash - ext >= 0.18 && ext <= 0.5) return true;
   if (tight && wheelsLow && ext <= 0.42 && dash >= 0.12) return true;
+
+  // Forward-looking interior from mid/rear cabin: both cabin zones visible, little exterior sheet metal or wheels.
+  if (
+    rearCab >= 0.28 &&
+    dash >= 0.18 &&
+    ext <= 0.62 &&
+    vis.wheelFront < 0.38 &&
+    vis.wheelRear < 0.38
+  ) {
+    return true;
+  }
 
   return false;
 }
@@ -999,31 +1019,35 @@ function applyMislabeledExteriorInteriorCorrection(analysis: PhotoAnalysis): Pho
 
 /** Deterministic strategy for prompts, routing, and QA. */
 export function deriveEditStrategy(analysis: PhotoAnalysis): EditStrategy {
-  const scene = analysis.sceneAndEditability;
-  const domain: SceneDomain = scene?.sceneDomain ?? inferSceneDomainFromPhotoType(analysis.photoType);
-  const glass = scene?.glassExposure ?? inferGlassExposureHeuristic(analysis, domain);
+  const corrected = applyMislabeledExteriorInteriorCorrection(analysis);
+  const sceneBase = corrected.sceneAndEditability;
+  const scene = sceneBase ? applySceneCompositionDefaults(corrected, sceneBase) : null;
+  const a = { ...corrected, sceneAndEditability: scene } as PhotoAnalysis;
 
-  if (analysis.photoType === "trunk" || domain === "trunk") return "TRUNK_OPENING";
+  const domain: SceneDomain = scene?.sceneDomain ?? inferSceneDomainFromPhotoType(a.photoType);
+  const glass = scene?.glassExposure ?? inferGlassExposureHeuristic(a, domain);
+
+  if (a.photoType === "trunk" || domain === "trunk") return "TRUNK_OPENING";
 
   const visionSaysInterior = domain === "interior_cabin" || domain === "interior_macro";
-  if (analysis.photoType === "exterior" && !visionSaysInterior) {
+  if (a.photoType === "exterior" && !visionSaysInterior) {
     return "EXTERIOR_ENV_SWAP";
   }
 
   const isInteriorPhoto =
-    analysis.photoType === "interior" ||
-    analysis.photoType === "seats" ||
-    analysis.photoType === "dashboard";
+    a.photoType === "interior" ||
+    a.photoType === "seats" ||
+    a.photoType === "dashboard";
   const interiorClass = isInteriorPhoto || visionSaysInterior;
 
   if (!interiorClass) return "EXTERIOR_ENV_SWAP";
 
-  if (domain === "interior_macro" || analysis.photoType === "dashboard" || isInteriorLikelyMacro(analysis)) {
+  if (domain === "interior_macro" || a.photoType === "dashboard" || isInteriorLikelyMacro(a)) {
     return "INTERIOR_CONSTRAINED_AMBIENT";
   }
 
   if (domain === "ambiguous") {
-    return isInteriorLikelyMacro(analysis) ? "INTERIOR_CONSTRAINED_AMBIENT" : "INTERIOR_GLASS_ENV_SWAP";
+    return isInteriorLikelyMacro(a) ? "INTERIOR_CONSTRAINED_AMBIENT" : "INTERIOR_GLASS_ENV_SWAP";
   }
 
   if (glass === "none" || glass === "sliver" || glass === "unknown") return "INTERIOR_CONSTRAINED_AMBIENT";

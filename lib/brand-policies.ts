@@ -148,7 +148,7 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
     analysis.customFeatureConfidence >= 0.45 ||
     preservationRisk !== "low" ||
     fragileVehicleMode;
-  const editStrategy = analysis.editStrategy ?? deriveEditStrategy(analysis);
+  const editStrategy = deriveEditStrategy(analysis);
   const cockpitScreenCloseup = getDetailCloseupType(analysis) === "screen";
   /** Full location swaps through tiny glass / LCD-led crops cause seams, cuts, or fake scenery on displays. */
   const interiorMacroLocationSwapUnsafe =

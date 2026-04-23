@@ -1501,7 +1501,8 @@ function getLightingPresetDescriptor(lightingId: string | null | undefined): Lig
 
 function resolveEditStrategyForPrompt(analysis?: PhotoAnalysis | null): EditStrategy {
   if (!analysis) return "EXTERIOR_ENV_SWAP";
-  return analysis.editStrategy ?? deriveEditStrategy(analysis);
+  // Always recompute so prompts match mislabel correction + scene defaults (never trust a stale editStrategy on the object).
+  return deriveEditStrategy(analysis);
 }
 
 function buildExteriorSceneEditContractInstruction(options: {
@@ -1752,10 +1753,11 @@ export function buildEnhancePrompt(options: {
       : styleBase;
   const lightingText = options.lightingText ?? resolvePromptLightingText(options.lighting);
   const detailType = getDetailCloseupType(options.analysis);
+  const editStrategyForPrompt = resolveEditStrategyForPrompt(options.analysis);
   const fullVehicleBackgroundSwap =
     !keepSameBackground &&
     !detailType &&
-    resolveEditStrategyForPrompt(options.analysis) === "EXTERIOR_ENV_SWAP" &&
+    editStrategyForPrompt === "EXTERIOR_ENV_SWAP" &&
     options.analysis?.photoType === "exterior" &&
     options.analysis?.cropState === "full_vehicle";
   const backgroundSupportInstruction = buildBackgroundSupportInstruction(options.analysis);
@@ -1846,7 +1848,11 @@ export function buildEnhancePrompt(options: {
   const fullVehicleSwapOverride = fullVehicleBackgroundSwap
     ? " Preserve the car's general pose, size, and view angle, but do not treat the uploaded floor, pavement pattern, curb geometry, horizon line, or exact background composition as locked. Rebuild the ground and surroundings naturally for the requested background and lighting."
     : "";
+  const interiorShotTypeLock =
+    editStrategyForPrompt === "INTERIOR_GLASS_ENV_SWAP" || editStrategyForPrompt === "INTERIOR_CONSTRAINED_AMBIENT"
+      ? " Shot-type lock: this job is an interior/cabin edit—the output must remain an interior/cabin view of the same vehicle. Never produce a full-vehicle exterior hero, three-quarter exterior listing shot, or any composition that replaces the cabin with an outdoor car portrait."
+      : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
   const emittingDisplayLockInstruction = buildEmittingDisplayLockInstruction(options.analysis);
-  return `${vehicleFingerprintInstruction} ${preserve} ${uploadAuthorityInstruction} ${backgroundSupportInstruction} ${SAME_CAR_PRIORITY} ${basePrompt} ${lighting} ${keepSameLightingInstruction} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${localCropLockInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${interiorColorInstruction}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${emittingDisplayLockInstruction}${fullVehicleSwapOverride}${riskInstruction}${strictIdentityInstruction}${correctionPriorities}${endReminder}`;
+  return `${vehicleFingerprintInstruction} ${preserve} ${uploadAuthorityInstruction} ${backgroundSupportInstruction} ${SAME_CAR_PRIORITY} ${basePrompt} ${lighting} ${keepSameLightingInstruction} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${localCropLockInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${interiorColorInstruction}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${emittingDisplayLockInstruction}${interiorShotTypeLock}${fullVehicleSwapOverride}${riskInstruction}${strictIdentityInstruction}${correctionPriorities}${endReminder}`;
 }
