@@ -888,7 +888,7 @@ function observedFactsSuggestInteriorCabin(analysis: PhotoAnalysis): boolean {
   const obs = analysis.observedFacts;
   if (!obs) return false;
   const pack = `${JSON.stringify(obs.interior)} ${JSON.stringify(obs.exterior)}`.toLowerCase();
-  return /instrument|cluster|infotainment|touchscreen|stalk|gear selector|prndl|shifter|steering column|engine start|start\s*stop|cockpit|speedometer|hvac|climate vent|dash|parking camera|surround view|360|bird|top.?down/i.test(
+  return /instrument|cluster|infotainment|touchscreen|stalk|gear selector|prndl|shifter|steering column|engine start|start\s*stop|cockpit|speedometer|hvac|climate vent|dash|parking camera|surround view|360|bird|top.?down|cup.?holder|armrest|center console|console bin|storage bin|footwell|floor mat|carpet|seat cushion|seat back|upholstery|stitch(ing)?|headliner|door card|door panel|glove box|tray|phone tray/i.test(
     pack
   );
 }
@@ -896,10 +896,37 @@ function observedFactsSuggestInteriorCabin(analysis: PhotoAnalysis): boolean {
 function customFeaturesSuggestInterior(analysis: PhotoAnalysis): boolean {
   return analysis.customFeatures.some(
     (f) =>
-      f.confidence >= 0.38 &&
-      /stalk|shifter|cluster|screen|dashboard|cockpit|steering|start\s*stop|gear|infotainment|prndl|column|console|vent/i.test(
+      f.confidence >= 0.3 &&
+      /stalk|shifter|cluster|screen|dashboard|cockpit|steering|start\s*stop|gear|infotainment|prndl|column|console|vent|cup.?holder|armrest|seat|upholstery|stitch|headliner|door card|door panel|glove box|tray|bin|footwell|floor mat|carpet|map pocket|seat belt|sun\s*visor|grab handle/i.test(
         f.label.toLowerCase()
       )
+  );
+}
+
+/**
+ * Returns true when the photo has essentially no visible exterior vehicle body, wheels, or outdoor scene:
+ * a strong signal that the upload is an interior-only macro even if vision tagged it "exterior".
+ */
+function observedFactsShowNoExteriorPresence(analysis: PhotoAnalysis): boolean {
+  const vis = analysis.observedFacts?.vehicleAreaVisibility;
+  if (!vis) return false;
+  const extMax = Math.max(
+    vis.front ?? 0,
+    vis.rear ?? 0,
+    vis.driverSide ?? 0,
+    vis.passengerSide ?? 0,
+    vis.wheelFront ?? 0,
+    vis.wheelRear ?? 0
+  );
+  return extMax < 0.14;
+}
+
+function shotTypeImpliesCabin(analysis: PhotoAnalysis): boolean {
+  return (
+    analysis.shotType === "dashboard_mid_backseat" ||
+    analysis.shotType === "front_seats" ||
+    analysis.shotType === "back_seats_from_front_side" ||
+    analysis.shotType === "dashboard_closeup"
   );
 }
 
@@ -911,10 +938,18 @@ export function isInteriorOnlyMislabeledExterior(analysis: PhotoAnalysis): boole
   if (analysis.photoType !== "exterior" && analysis.photoType !== "unknown") return false;
 
   if (analysis.viewAngle === "interior") return true;
+  if (shotTypeImpliesCabin(analysis)) return true;
 
   const sceneDomain =
     analysis.sceneAndEditability?.sceneDomain ?? inferSceneDomainFromPhotoType(analysis.photoType);
   if (sceneDomain === "interior_cabin" || sceneDomain === "interior_macro") return true;
+
+  const noExteriorPresence = observedFactsShowNoExteriorPresence(analysis);
+  const interiorSignal =
+    observedFactsSuggestInteriorCabin(analysis) || customFeaturesSuggestInterior(analysis);
+
+  // If vision simply has no exterior body/wheels visible, the upload cannot be a listing-style exterior shot.
+  if (noExteriorPresence) return true;
 
   const vis = analysis.observedFacts?.vehicleAreaVisibility;
   if (vis) {
@@ -934,14 +969,16 @@ export function isInteriorOnlyMislabeledExterior(analysis: PhotoAnalysis): boole
   const cue = `${analysis.cameraProfile ?? ""} ${analysis.vehiclePose ?? ""} ${analysis.shotType}`.toLowerCase();
   if (
     (tight || analysis.cropState === "unknown") &&
-    (/console|armrest|cup|tunnel|between.?seats|center stack|storage|bin|wireless charge|phone tray|footwell|center console/i.test(
+    (/console|armrest|cup|tunnel|between.?seats|center stack|storage|bin|wireless charge|phone tray|footwell|center console|seat|upholstery|carpet|floor mat|headliner|door card|door panel|glove box|tray|map pocket|seat belt|sun\s*visor|grab handle/i.test(
       cue
     ) ||
-      observedFactsSuggestInteriorCabin(analysis) ||
-      customFeaturesSuggestInterior(analysis))
+      interiorSignal)
   ) {
     return true;
   }
+
+  // Last-resort fallback: no exterior visibility info AND strong interior cues → interior.
+  if (!vis && interiorSignal) return true;
 
   return false;
 }

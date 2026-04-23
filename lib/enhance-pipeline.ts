@@ -1210,9 +1210,15 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       promptLength: prompt.length,
       referenceImageCount: referenceImageUrls.length,
       background: editBackground,
+      requestedBackground: params.background ?? null,
       photoType: mergedAnalysis?.photoType ?? null,
+      viewAngle: mergedAnalysis?.viewAngle ?? null,
       shotType: mergedAnalysis?.shotType ?? null,
       cropState: mergedAnalysis?.cropState ?? null,
+      sceneDomain: mergedAnalysis?.sceneAndEditability?.sceneDomain ?? null,
+      glassExposure: mergedAnalysis?.sceneAndEditability?.glassExposure ?? null,
+      enhanceFrameKind: mergedAnalysis ? deriveEnhanceFrameKind(mergedAnalysis) : null,
+      isInteriorLightingCleanupFrame,
     });
     const job = await withTimeout(
       fal.queue.submit(MODEL, {
@@ -1508,6 +1514,12 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     viewAngle: mergedAnalysis?.viewAngle ?? null,
     cropState: mergedAnalysis?.cropState ?? null,
     photoType: mergedAnalysis?.photoType ?? null,
+    sceneDomain: mergedAnalysis?.sceneAndEditability?.sceneDomain ?? null,
+    glassExposure: mergedAnalysis?.sceneAndEditability?.glassExposure ?? null,
+    enhanceFrameKind: mergedAnalysis ? deriveEnhanceFrameKind(mergedAnalysis) : null,
+    isInteriorLightingCleanupFrame,
+    background: editBackground,
+    requestedBackground: params.background ?? null,
     heroReferencesSuppressed: suppressBroadHeroReferences,
     authorityReferenceCount: authorityReferenceCandidates.length,
     lowInputQuality,
