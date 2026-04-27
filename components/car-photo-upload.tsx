@@ -211,6 +211,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { ShareModal } from "@/components/share-modal";
 import {
+  getLocationCatalogEntry,
   getResolvedLocationDisplayLabel,
   isSelectableLocationId,
   type LocationSelectionMeta,
@@ -297,6 +298,36 @@ function getLastEditSelection(): LastEditSelection | null {
   } catch {
     return null;
   }
+}
+
+/** When there is no saved `shoturo-last-edit-selection` (typical first visit after signup). */
+const DEFAULT_CREATE_LOCATION_ID = "brickell";
+const DEFAULT_CREATE_LIGHTING_ID = "daytime";
+
+function createDefaultNewUserLocationSelectionMeta(): LocationSelectionMeta {
+  const entry = getLocationCatalogEntry(DEFAULT_CREATE_LOCATION_ID);
+  return {
+    countrySlug: entry?.countrySlug ?? "usa",
+    citySlug: entry?.citySlug ?? "miami",
+    groupSlug: entry?.groupSlug ?? null,
+    tagSlugs: entry?.tags ? [...entry.tags] : [],
+    query: null,
+    sort: null,
+    usedSearch: false,
+    usedFilters: false,
+    usedSort: false,
+    selectionSource: "manual",
+  };
+}
+
+function getInitialCreateEditSelection(): LastEditSelection {
+  return (
+    getLastEditSelection() ?? {
+      background: DEFAULT_CREATE_LOCATION_ID,
+      lighting: DEFAULT_CREATE_LIGHTING_ID,
+      locationSelectionMeta: createDefaultNewUserLocationSelectionMeta(),
+    }
+  );
 }
 
 function saveLastEditSelection(selection: LastEditSelection) {
@@ -1213,22 +1244,16 @@ export function CarPhotoUpload({
   const { user } = useUser();
   const addPhotos = useAddPhotos();
   const toolHeader = useToolHeader();
+  const initialEditSelection = useMemo(() => getInitialCreateEditSelection(), []);
   const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
   const [view, setView] = useState<CreateView>(createOnly ? "edition" : "home");
   const [detectingCar, setDetectingCar] = useState(false);
   const [carAnalysisProgressPercent, setCarAnalysisProgressPercent] = useState(0);
-  const [background, setBackground] = useState(() => {
-    const last = getLastEditSelection();
-    return last?.background ?? KEEP_BACKGROUND_ID;
-  });
-  const [locationSelectionMeta, setLocationSelectionMeta] = useState<LocationSelectionMeta>(() => {
-    const last = getLastEditSelection();
-    return last?.locationSelectionMeta ?? createDefaultLocationSelectionMeta("auto");
-  });
-  const [lighting, setLighting] = useState(() => {
-    const last = getLastEditSelection();
-    return last?.lighting ?? KEEP_LIGHTING_ID;
-  });
+  const [background, setBackground] = useState(initialEditSelection.background);
+  const [locationSelectionMeta, setLocationSelectionMeta] = useState<LocationSelectionMeta>(
+    initialEditSelection.locationSelectionMeta
+  );
+  const [lighting, setLighting] = useState(initialEditSelection.lighting);
   const [uploading, setUploading] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -1288,10 +1313,10 @@ export function CarPhotoUpload({
     setPhotos([]);
     setView("home");
     setDetectingCar(false);
-    const last = getLastEditSelection();
-    setBackground(last?.background ?? KEEP_BACKGROUND_ID);
-    setLocationSelectionMeta(last?.locationSelectionMeta ?? createDefaultLocationSelectionMeta("auto"));
-    setLighting(last?.lighting ?? KEEP_LIGHTING_ID);
+    const initial = getInitialCreateEditSelection();
+    setBackground(initial.background);
+    setLocationSelectionMeta(initial.locationSelectionMeta);
+    setLighting(initial.lighting);
     setUploading(false);
     setProcessing(false);
     setSaving(false);
