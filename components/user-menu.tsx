@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ReferralModal } from "@/components/referral-modal";
 import { cn } from "@/lib/utils";
+import { CONTACT_EMAIL } from "@/lib/site-url";
 
 export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
   const { user, isLoaded } = useUser();
@@ -92,6 +93,13 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setReferralOpen(true)}>
           Referrals
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={() => {
+            window.location.href = `mailto:${CONTACT_EMAIL}`;
+          }}
+        >
+          Contact
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem

@@ -5,6 +5,7 @@ import {
   getFooterToolLinks,
   getFooterUseCaseLinks,
 } from "@/lib/seo/marketing-pages";
+import { getContactMailto } from "@/lib/site-url";
 
 export function Footer() {
   const toolLinks = getFooterToolLinks();
@@ -120,6 +121,12 @@ export function Footer() {
             >
               Referral program
             </Link>
+            <a
+              href={getContactMailto()}
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Contact
+            </a>
           </nav>
           <nav className="flex flex-col gap-2" aria-label="Tools">
             <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
