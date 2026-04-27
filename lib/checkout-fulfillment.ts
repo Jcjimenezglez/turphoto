@@ -51,6 +51,9 @@ type CheckoutPurchaseClaimRow = {
   last_claim_attempt_email: string | null;
   claim_review_reason: string | null;
   claim_events: ClaimEvent[] | null;
+  referral_code: string | null;
+  referral_referrer_user_id: string | null;
+  referral_buyer_ip: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -254,9 +257,9 @@ function mapRowToPurchaseRecord(
     lastClaimAttemptEmail: row.last_claim_attempt_email,
     claimReviewReason: row.claim_review_reason,
     claimEvents: toClaimEvents(row.claim_events),
-    referralCode: overrides?.referralCode ?? null,
-    referralReferrerUserId: overrides?.referralReferrerUserId ?? null,
-    referralBuyerIp: overrides?.referralBuyerIp ?? null,
+    referralCode: overrides?.referralCode ?? row.referral_code ?? null,
+    referralReferrerUserId: overrides?.referralReferrerUserId ?? row.referral_referrer_user_id ?? null,
+    referralBuyerIp: overrides?.referralBuyerIp ?? row.referral_buyer_ip ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -468,6 +471,9 @@ export async function ensureCheckoutPurchaseRecord(session: Stripe.Checkout.Sess
         credits_granted: purchase.creditsGranted,
         payment_status: purchase.paymentStatus,
         fulfilled_at: existing.fulfilled_at ?? now,
+        referral_code: purchase.referralCode ?? existing.referral_code,
+        referral_referrer_user_id: purchase.referralReferrerUserId ?? existing.referral_referrer_user_id,
+        referral_buyer_ip: purchase.referralBuyerIp ?? existing.referral_buyer_ip,
         claim_events: nextEvents,
         updated_at: now,
       })
@@ -498,6 +504,9 @@ export async function ensureCheckoutPurchaseRecord(session: Stripe.Checkout.Sess
       payment_status: purchase.paymentStatus,
       claim_status: "unclaimed",
       fulfilled_at: now,
+      referral_code: purchase.referralCode,
+      referral_referrer_user_id: purchase.referralReferrerUserId,
+      referral_buyer_ip: purchase.referralBuyerIp,
       claim_events: [
         {
           at: now,
@@ -804,10 +813,28 @@ async function processReferralReward(record: CheckoutPurchaseRecord, buyer: {
   email: string | null;
 }) {
   if (record.purchaseType !== "plan") return;
-  if (!record.referralCode || !record.referralReferrerUserId) return;
-  if (record.referralReferrerUserId === buyer.userId) {
+  const supabase = createAdminClient();
+  let referrerUserId = record.referralReferrerUserId;
+
+  if (!referrerUserId) {
+    const { data: buyerReferral, error: buyerReferralError } = await supabase
+      .from("users")
+      .select("referred_by_user_id")
+      .eq("id", buyer.userId)
+      .maybeSingle();
+
+    if (buyerReferralError) {
+      console.error("[referrals] buyer referral fallback failed", buyerReferralError);
+      return;
+    }
+
+    referrerUserId = buyerReferral?.referred_by_user_id ?? null;
+  }
+
+  if (!referrerUserId) return;
+  if (referrerUserId === buyer.userId) {
     await insertReferralRewardRow({
-      referrerUserId: record.referralReferrerUserId,
+      referrerUserId,
       referredUserId: buyer.userId,
       fulfillmentSessionId: record.sessionId,
       creditsGranted: 0,
@@ -816,8 +843,6 @@ async function processReferralReward(record: CheckoutPurchaseRecord, buyer: {
     }).catch(() => false);
     return;
   }
-
-  const supabase = createAdminClient();
 
   const { count: fulfillmentCount, error: countError } = await supabase
     .from("checkout_fulfillments")
@@ -830,7 +855,7 @@ async function processReferralReward(record: CheckoutPurchaseRecord, buyer: {
 
   if ((fulfillmentCount ?? 0) > 1) {
     await insertReferralRewardRow({
-      referrerUserId: record.referralReferrerUserId,
+      referrerUserId,
       referredUserId: buyer.userId,
       fulfillmentSessionId: record.sessionId,
       creditsGranted: 0,
@@ -843,13 +868,13 @@ async function processReferralReward(record: CheckoutPurchaseRecord, buyer: {
   const { data: referrer, error: referrerError } = await supabase
     .from("users")
     .select("id, email, signup_ip, stripe_customer_id, referral_credits_earned")
-    .eq("id", record.referralReferrerUserId)
+    .eq("id", referrerUserId)
     .maybeSingle();
 
   if (referrerError || !referrer) {
     console.error("[referrals] referrer lookup failed", referrerError);
     await insertReferralRewardRow({
-      referrerUserId: record.referralReferrerUserId,
+      referrerUserId,
       referredUserId: buyer.userId,
       fulfillmentSessionId: record.sessionId,
       creditsGranted: 0,
