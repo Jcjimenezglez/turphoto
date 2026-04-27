@@ -10,6 +10,7 @@ import {
   parseStoredFirstTouch,
 } from "@/lib/attribution-parse";
 import { getMixpanel } from "@/lib/mixpanel-server";
+import { getClientIpFromRequest, getVercelCountryCode } from "@/lib/request-geo";
 
 const EVENT = "Shoturo User Authenticated";
 const INSERT_ID_SUFFIX = "shoturo-user-authenticated-v1";
@@ -41,6 +42,8 @@ export async function POST(request: Request) {
     parseStoredFirstTouch(raw) ?? firstTouchFromRequestHeaders(request);
   const channel = inferAcquisitionChannel(snapshot);
   const deviceCategory = inferDeviceCategory(snapshot.userAgent);
+  const geoCountryCode = getVercelCountryCode(request);
+  const clientIp = getClientIpFromRequest(request);
 
   let email: string | null = null;
   try {
@@ -55,11 +58,13 @@ export async function POST(request: Request) {
 
   const insertId = `${userId}-${INSERT_ID_SUFFIX}`;
 
-  const eventProps = {
+  const eventProps: Record<string, string | number | null | undefined> = {
     distinct_id: userId,
     $insert_id: insertId,
     acquisition_channel: channel,
     device_category: deviceCategory,
+    ...(geoCountryCode ? { geo_country_code: geoCountryCode } : {}),
+    ...(clientIp ? { $ip: clientIp } : {}),
     first_landing_path: snapshot.landingPath,
     first_landing_url: snapshot.landingUrl,
     first_referrer: snapshot.referrer,
@@ -79,7 +84,7 @@ export async function POST(request: Request) {
   };
 
   await new Promise<void>((resolve) => {
-    mixpanel.track(EVENT, { ...eventProps }, () => {
+    mixpanel.track(EVENT, eventProps, () => {
       resolve();
     });
   });
@@ -91,9 +96,13 @@ export async function POST(request: Request) {
     first_utm_source: snapshot.utmSource ?? "",
     first_utm_medium: snapshot.utmMedium ?? "",
     first_utm_campaign: snapshot.utmCampaign ?? "",
+    ...(geoCountryCode ? { first_seen_country_code: geoCountryCode } : {}),
   };
   if (email) {
     peopleProps.$email = email;
+  }
+  if (clientIp) {
+    peopleProps.$ip = clientIp;
   }
 
   await new Promise<void>((resolve) => {
