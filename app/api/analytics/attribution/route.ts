@@ -11,8 +11,8 @@ import {
 } from "@/lib/attribution-parse";
 import { getMixpanel } from "@/lib/mixpanel-server";
 
-const EVENT = "User Authenticated";
-const INSERT_ID_SUFFIX = "user-authenticated-v1";
+const EVENT = "Shoturo User Authenticated";
+const INSERT_ID_SUFFIX = "shoturo-user-authenticated-v1";
 
 export async function POST(request: Request) {
   const { userId } = await auth();
