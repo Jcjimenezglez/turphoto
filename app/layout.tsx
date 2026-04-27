@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Inter } from "next/font/google";
 import { MarketingAnalytics } from "@/components/marketing-analytics";
+import { AttributionFirstTouch } from "@/components/attribution-first-touch";
+import { AttributionMixpanelSync } from "@/components/attribution-mixpanel-sync";
 import { SkipLink } from "@/components/skip-link";
 import "./globals.css";
 
@@ -89,6 +91,8 @@ export default function RootLayout({
       <body className="antialiased" suppressHydrationWarning>
         <Suspense fallback={null}>
           <MarketingAnalytics />
+          <AttributionFirstTouch />
+          <AttributionMixpanelSync />
         </Suspense>
         <div id="portal-root" />
         <SkipLink />
