@@ -1,6 +1,6 @@
 import {
   getExteriorDetailShotType,
-  isInteriorLightingOnlyEnhance,
+  shouldUseEnhanceOnlyForFrame,
   type CustomFeatureSeverity,
   type PhotoAnalysis,
 } from "@/lib/photo-analysis";
@@ -150,7 +150,7 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
     fragileVehicleMode;
   const cockpitScreenCloseup = getDetailCloseupType(analysis) === "screen";
   /** No real through-glass exterior (or screen/detail close-up): location prompts are unsafe or meaningless. */
-  const interiorMacroLocationSwapUnsafe = cockpitScreenCloseup || isInteriorLightingOnlyEnhance(analysis);
+  const interiorMacroLocationSwapUnsafe = cockpitScreenCloseup || shouldUseEnhanceOnlyForFrame(analysis);
   const allowBackgroundSwap = !interiorMacroLocationSwapUnsafe;
   const mode: EditMode = allowBackgroundSwap ? "background_replace" : "cleanup_only";
 

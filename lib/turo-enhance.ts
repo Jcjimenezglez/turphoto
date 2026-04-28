@@ -1777,6 +1777,8 @@ export function buildInteriorLightingCleanupOnlyPrompt(options: InteriorLighting
     "Image cleanup: improve clarity, micro-contrast, and perceived sharpness; reduce mild noise; remove small dust, lint, or sensor spots if present without inventing new texture or panel gaps.";
   const framing =
     "Preserve the exact crop, perspective, scale, and aspect ratio from the upload. The result must stay the same interior/cabin framing—do not widen into a distant listing-style shot dominated by the full vehicle body.";
+  const noSceneGeneration =
+    "Scene generation lock: do not generate a new exterior environment, skyline, beach, city street, driveway, or hero listing composition. Never turn screen UI, parking-camera feeds, maps, or reflections into real through-glass scenery.";
   const car = getSafeCarLabel(analysis);
   const vehicleLine = car
     ? `Vehicle lock: keep the same ${car} and all visible interior trim, materials, and controls—no substitute vehicle or simplified stock interior.`
@@ -1788,6 +1790,8 @@ export function buildInteriorLightingCleanupOnlyPrompt(options: InteriorLighting
   const customizations = preserveSummary.length
     ? `Preserve these visible details exactly: ${preserveSummary.join(", ")}.`
     : "";
+  const cabinPartsLock =
+    "Cabin parts lock: keep all visible screens and bezel geometry, vents, climate controls, buttons, knobs, steering wheel controls, stalks, center-console surfaces, cupholders, armrest seams, shifter/selector area, seats, stitching, door cards, labels/tags, and key fobs exactly as uploaded. Do not remove, hide, or simplify any existing interior element.";
   const sessionInstruction = buildInteriorLightingCleanupSessionReferenceInstruction(
     options.sessionReferenceContext ?? null,
     analysis
@@ -1806,9 +1810,11 @@ export function buildInteriorLightingCleanupOnlyPrompt(options: InteriorLighting
     keepSameLighting,
     cleanup,
     framing,
+    noSceneGeneration,
     vehicleLine,
     interiorColor,
     customizations,
+    cabinPartsLock,
     weakSource,
     sessionInstruction,
     displayLock,

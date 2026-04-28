@@ -19,6 +19,7 @@ import {
   getLearningFeedbackSummary,
   mergePhotoWithCanonicalAnalysis,
   deriveEnhanceFrameKind,
+  shouldUseEnhanceOnlyForFrame,
   normalizePhotoAnalysis,
   normalizePhotoQa,
   normalizeSceneAnchor,
@@ -100,10 +101,64 @@ function resolveEffectiveEnhanceBackground(
 ): string {
   const policy = getTeslaEditPolicy(analysis);
   if (!policy.allowBackgroundSwap) return KEEP_SAME_BACKGROUND_ID;
-  if (analysis && deriveEnhanceFrameKind(analysis) === "interior_lighting_cleanup") {
+  if (analysis && shouldUseEnhanceOnlyForFrame(analysis)) {
     return KEEP_SAME_BACKGROUND_ID;
   }
   return requestedBackground ?? "miami_beach";
+}
+
+export type EnhanceSubmitGuards = {
+  effectiveBackground: string;
+  effectiveLighting: string;
+  isEnhanceOnlyFrame: boolean;
+  referenceImageUrls: string[];
+  customBackgroundReferenceCount: number;
+};
+
+/**
+ * Shared submit-time guardrails for interior/detail cleanup frames.
+ * Keeps pipeline behavior testable without calling provider APIs.
+ */
+export function deriveEnhanceSubmitGuards(options: {
+  analysis: PhotoAnalysis | null;
+  requestedBackground?: string;
+  requestedLighting?: string | null;
+  backgroundImageUrl?: string | null;
+}): EnhanceSubmitGuards {
+  const policy = getTeslaEditPolicy(options.analysis);
+  const effectiveBackground = resolveEffectiveEnhanceBackground(options.requestedBackground, options.analysis);
+  const catalogEntry = LOCATION_CATALOG_BY_ID.get(effectiveBackground);
+  const isEnhanceOnlyFrame = options.analysis ? shouldUseEnhanceOnlyForFrame(options.analysis) : false;
+  const effectiveLighting = normalizeLightingPresetId(
+    isEnhanceOnlyFrame
+      ? "keep_same"
+      : options.requestedLighting ?? (effectiveBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
+  );
+
+  const useSoftBackgroundReference = shouldUseSoftBackgroundReference({
+    softReferenceImage: catalogEntry?.softReferenceImage ?? undefined,
+    analysis: options.analysis,
+    fragileVehicleMode: policy.fragileVehicleMode,
+  });
+  const locationReferenceImageUrls =
+    useSoftBackgroundReference && catalogEntry?.softReferenceImage
+      ? [resolveReferenceImageUrl(catalogEntry.softReferenceImage)]
+      : [];
+  const customBackgroundReferenceImageUrls =
+    !isEnhanceOnlyFrame && options.backgroundImageUrl
+      ? [resolveReferenceImageUrl(options.backgroundImageUrl)]
+      : [];
+  const referenceImageUrls = isEnhanceOnlyFrame
+    ? []
+    : [...locationReferenceImageUrls, ...customBackgroundReferenceImageUrls];
+
+  return {
+    effectiveBackground,
+    effectiveLighting,
+    isEnhanceOnlyFrame,
+    referenceImageUrls,
+    customBackgroundReferenceCount: customBackgroundReferenceImageUrls.length,
+  };
 }
 
 export type SubmitEnhanceParams = {
@@ -1157,22 +1212,19 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     : mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
   const parsedSceneAnchor = useSimpleEnhanceFlow ? null : normalizeSceneAnchor(params.sceneAnchor);
   const policy = getTeslaEditPolicy(mergedAnalysis);
-  const editBackground = resolveEffectiveEnhanceBackground(params.background, mergedAnalysis);
-  const editLighting = normalizeLightingPresetId(
-    params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
-  );
+  const submitGuards = deriveEnhanceSubmitGuards({
+    analysis: mergedAnalysis,
+    requestedBackground: params.background,
+    requestedLighting: params.lighting,
+    backgroundImageUrl: params.backgroundImageUrl,
+  });
+  const editBackground = submitGuards.effectiveBackground;
+  const editLighting = submitGuards.effectiveLighting;
   const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
   const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
-  const useSoftBackgroundReference = shouldUseSoftBackgroundReference({
-    softReferenceImage: catalogEntry?.softReferenceImage,
-    analysis: mergedAnalysis,
-    fragileVehicleMode: policy.fragileVehicleMode,
-  });
-  const locationReferenceImageUrls =
-    useSoftBackgroundReference && catalogEntry?.softReferenceImage
-      ? [resolveReferenceImageUrl(catalogEntry.softReferenceImage)]
-      : [];
+  const effectiveLocationReferenceImageUrlsForSubmit = submitGuards.referenceImageUrls;
+  const customBackgroundReferenceCount = submitGuards.customBackgroundReferenceCount;
   const locationLabelText = resolvePromptLocationLabelText(editBackground, {
     backgroundLabel: catalogEntry?.label ?? null,
   });
@@ -1181,11 +1233,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     backgroundLabel: catalogEntry?.label ?? null,
   });
   const lightingText = resolvePromptLightingText(editLighting);
-  const isInteriorLightingCleanupFrame =
-    mergedAnalysis != null && deriveEnhanceFrameKind(mergedAnalysis) === "interior_lighting_cleanup";
-  const effectiveLocationReferenceImageUrlsForSubmit = isInteriorLightingCleanupFrame
-    ? []
-    : locationReferenceImageUrls;
+  const isInteriorLightingCleanupFrame = submitGuards.isEnhanceOnlyFrame;
   if (useSimpleEnhanceFlow) {
     const falImageUrl = await resolveFalImageUrl(params.imageUrl);
     const prompt = buildSimpleEnhancePrompt({
@@ -1198,7 +1246,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       locationSceneText,
       lightingText,
       hasBackgroundReference:
-        !isInteriorLightingCleanupFrame && locationReferenceImageUrls.length > 0,
+        !isInteriorLightingCleanupFrame && effectiveLocationReferenceImageUrlsForSubmit.length > 0,
       sessionReferenceContext: getSessionReferenceContextFromSceneAnchor(params.sceneAnchor),
       retryMode: params.retryMode ?? false,
       retryInstructions: params.retryInstructions ?? [],
@@ -1219,6 +1267,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       glassExposure: mergedAnalysis?.sceneAndEditability?.glassExposure ?? null,
       enhanceFrameKind: mergedAnalysis ? deriveEnhanceFrameKind(mergedAnalysis) : null,
       isInteriorLightingCleanupFrame,
+      customBackgroundReferenceCount,
     });
     const job = await withTimeout(
       fal.queue.submit(MODEL, {
@@ -1695,7 +1744,9 @@ export async function validateEnhancedPhoto(params: {
     ? normalizePhotoAnalysis(params.canonicalAnalysis)
     : null;
   const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
-  if (shouldUseSimpleEnhanceFlow()) {
+  const forceStrictQaForEnhanceOnly =
+    mergedAnalysis != null && shouldUseEnhanceOnlyForFrame(mergedAnalysis);
+  if (shouldUseSimpleEnhanceFlow() && !forceStrictQaForEnhanceOnly) {
     const effectiveBackground = resolveEffectiveEnhanceBackground(params.background, mergedAnalysis);
     return buildSimpleQaValidationResult({
       analysis: mergedAnalysis,

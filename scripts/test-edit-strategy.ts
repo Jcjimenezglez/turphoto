@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
-import { normalizePhotoAnalysis, type PhotoAnalysis } from "../lib/photo-analysis";
+import {
+  normalizePhotoAnalysis,
+  shouldUseEnhanceOnlyForFrame,
+  type PhotoAnalysis,
+} from "../lib/photo-analysis";
 
 function minimalAnalysis(partial: Partial<PhotoAnalysis> & Pick<PhotoAnalysis, "photoType">): PhotoAnalysis {
   return normalizePhotoAnalysis({
@@ -61,6 +65,8 @@ const cabin = minimalAnalysis({
   },
 });
 assert.equal(cabin.editStrategy, "INTERIOR_GLASS_ENV_SWAP");
+assert.equal(cabin.enhanceFrameKind, "interior_through_glass");
+assert.equal(shouldUseEnhanceOnlyForFrame(cabin), false);
 
 const trunk = minimalAnalysis({ photoType: "trunk", cropState: "full_vehicle" });
 assert.equal(trunk.editStrategy, "TRUNK_OPENING");
@@ -162,6 +168,8 @@ const embeddedSurroundUi = normalizePhotoAnalysis({
   },
 });
 assert.notEqual(embeddedSurroundUi.editStrategy, "EXTERIOR_ENV_SWAP");
+assert.equal(embeddedSurroundUi.enhanceFrameKind, "interior_lighting_cleanup");
+assert.equal(shouldUseEnhanceOnlyForFrame(embeddedSurroundUi), true);
 
 // Tight frame, almost no wheels, modest dash scores — still cabin macro, not hero exterior.
 const lowDashWheelsHidden = normalizePhotoAnalysis({
@@ -214,5 +222,83 @@ const betweenSeatCupHolder = normalizePhotoAnalysis({
 });
 assert.equal(betweenSeatCupHolder.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
 assert.equal(betweenSeatCupHolder.enhanceFrameKind, "interior_lighting_cleanup");
+assert.equal(shouldUseEnhanceOnlyForFrame(betweenSeatCupHolder), true);
+
+const interiorConsoleNoBackground = normalizePhotoAnalysis({
+  make: "Toyota",
+  model: "corolla",
+  photoType: "interior",
+  shotType: "unknown",
+  viewAngle: "interior",
+  cropState: "tight_crop",
+  observedFacts: {
+    vehicleAreaVisibility: {
+      front: 0.04,
+      rear: 0.02,
+      driverSide: 0.36,
+      passengerSide: 0.38,
+      dashboard: 0.14,
+      rearCabin: 0.1,
+      wheelFront: 0,
+      wheelRear: 0,
+    },
+    exterior: {},
+    wheelAndTire: {},
+    interior: {
+      cupHolders: { value: true, confidence: 0.81 },
+      centerConsole: { value: true, confidence: 0.79 },
+    },
+  },
+});
+assert.equal(interiorConsoleNoBackground.enhanceFrameKind, "interior_lighting_cleanup");
+assert.equal(shouldUseEnhanceOnlyForFrame(interiorConsoleNoBackground), true);
+
+const dashboardScreenMapVisible = normalizePhotoAnalysis({
+  make: "Toyota",
+  model: "corolla",
+  photoType: "dashboard",
+  shotType: "dashboard_closeup",
+  viewAngle: "interior",
+  cropState: "tight_crop",
+  observedFacts: {
+    vehicleAreaVisibility: {
+      front: 0.01,
+      rear: 0.01,
+      driverSide: 0.08,
+      passengerSide: 0.08,
+      dashboard: 0.76,
+      rearCabin: 0.04,
+      wheelFront: 0,
+      wheelRear: 0,
+    },
+    exterior: {},
+    wheelAndTire: {},
+    interior: {
+      infotainmentScreen: { value: true, confidence: 0.9 },
+      mapUiVisible: { value: true, confidence: 0.88 },
+    },
+  },
+  sceneAndEditability: {
+    photoType: "dashboard",
+    viewAngle: "interior",
+    shotType: "dashboard_closeup",
+    facingDirection: "unknown",
+    motionState: "unknown",
+    cropState: "tight_crop",
+    surfaceState: "unknown",
+    reflectionProfile: null,
+    issues: [],
+    riskFlags: [],
+    editabilityScore: 0.76,
+    sceneDomain: "interior_macro",
+    glassExposure: "none",
+    embeddedSyntheticExteriorInDisplay: true,
+    embeddedSyntheticExteriorConfidence: 0.9,
+    framingClass: "dashboard_detail",
+  },
+});
+assert.equal(dashboardScreenMapVisible.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
+assert.equal(dashboardScreenMapVisible.enhanceFrameKind, "interior_lighting_cleanup");
+assert.equal(shouldUseEnhanceOnlyForFrame(dashboardScreenMapVisible), true);
 
 console.log("editStrategy tests passed");

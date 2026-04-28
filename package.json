@@ -24,6 +24,7 @@
     "seo:audit": "tsx scripts/seo-audit.ts",
     "test:referrals": "tsx scripts/test-referrals.ts",
     "test:edit-strategy": "tsx scripts/test-edit-strategy.ts",
+    "test:enhance-pipeline": "NODE_OPTIONS=--conditions=react-server tsx scripts/test-enhance-pipeline-guards.ts",
     "deploy": "git push origin main",
     "stripe:setup": "node scripts/setup-stripe-and-vercel.mjs"
   },
