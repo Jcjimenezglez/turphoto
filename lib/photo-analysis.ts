@@ -1171,6 +1171,68 @@ export function deriveEditStrategy(analysis: PhotoAnalysis): EditStrategy {
  * Product guardrail for interior/detail frames where background/location presets are unsafe.
  * These frames should run cleanup-only enhancement, not scene generation.
  */
+function isInteriorWithoutUsableThroughGlassBackground(
+  analysis: PhotoAnalysis,
+  options?: {
+    sceneDomain?: SceneDomain;
+    glassExposure?: GlassExposureBand;
+  }
+): boolean {
+  const sceneDomain =
+    options?.sceneDomain ??
+    analysis.sceneAndEditability?.sceneDomain ??
+    inferSceneDomainFromPhotoType(analysis.photoType);
+  const glassExposure =
+    options?.glassExposure ??
+    analysis.sceneAndEditability?.glassExposure ??
+    inferGlassExposureHeuristic(analysis, sceneDomain);
+  const isInteriorPhoto =
+    analysis.photoType === "interior" ||
+    analysis.photoType === "seats" ||
+    analysis.photoType === "dashboard";
+  const interiorDomain = sceneDomain === "interior_cabin" || sceneDomain === "interior_macro";
+  if (!isInteriorPhoto && !interiorDomain) return false;
+  if (glassExposure === "none" || glassExposure === "sliver" || glassExposure === "unknown") return true;
+
+  const vis = analysis.observedFacts?.vehicleAreaVisibility;
+  const framingClass =
+    analysis.sceneAndEditability?.framingClass ?? inferFramingClassFromAnalysis(analysis);
+  const shotType = analysis.shotType;
+  const seatFocusedShot =
+    shotType === "front_seats" || shotType === "back_seats_from_front_side" || shotType === "dashboard_mid_backseat";
+  const cropTight =
+    analysis.cropState === "tight_crop" ||
+    analysis.cropState === "partial_cutoff" ||
+    analysis.cropState === "occluded";
+
+  if (!vis) {
+    if (seatFocusedShot && glassExposure !== "large") return true;
+    return cropTight && glassExposure !== "large";
+  }
+
+  const extMax = exteriorBodyVisibilityMax(vis);
+  const wheelMax = Math.max(vis.wheelFront, vis.wheelRear);
+  const dash = vis.dashboard ?? 0;
+  const rearCabin = vis.rearCabin ?? 0;
+  const cabinSum = dash + rearCabin;
+  const cabinDominant = cabinSum >= 0.42 || Math.max(dash, rearCabin) >= 0.32;
+  const weakExteriorVista = extMax < 0.26 && wheelMax < 0.2;
+  const canTrustThroughGlassSwap =
+    glassExposure === "large" &&
+    (extMax >= 0.2 || wheelMax >= 0.16 || framingClass === "cabin_wide" || shotType === "dashboard_mid_backseat");
+
+  if (canTrustThroughGlassSwap) return false;
+  if (seatFocusedShot && cabinDominant && weakExteriorVista) return true;
+  if (glassExposure === "moderate" && cropTight && cabinDominant) return true;
+  if (glassExposure === "moderate" && weakExteriorVista && cabinSum >= 0.3) return true;
+  if (framingClass !== "cabin_wide" && weakExteriorVista && cabinDominant) return true;
+  return false;
+}
+
+/**
+ * Product guardrail for interior/detail frames where background/location presets are unsafe.
+ * These frames should run cleanup-only enhancement, not scene generation.
+ */
 export function shouldUseEnhanceOnlyForFrame(analysis: PhotoAnalysis): boolean {
   if (analysis.enhanceFrameKind === "interior_lighting_cleanup") return true;
   if (analysis.photoType === "trunk") return false;
@@ -1187,6 +1249,9 @@ export function shouldUseEnhanceOnlyForFrame(analysis: PhotoAnalysis): boolean {
     analysis.photoType === "interior" ||
     analysis.photoType === "seats" ||
     analysis.photoType === "dashboard";
+  if (isInteriorWithoutUsableThroughGlassBackground(analysis, { sceneDomain, glassExposure })) {
+    return true;
+  }
 
   if (analysis.shotType === "dashboard_closeup") return true;
   if (analysis.photoType === "dashboard") return true;

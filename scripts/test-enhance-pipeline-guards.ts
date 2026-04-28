@@ -141,4 +141,109 @@ assert.equal(unclassifiedGuards.effectiveBackground, "none");
 assert.equal(unclassifiedGuards.effectiveLighting, "keep_same");
 assert.equal(unclassifiedGuards.referenceImageUrls.length, 0);
 
+const rearSeatNoBackground = normalizePhotoAnalysis({
+  make: "Nissan",
+  model: "altima",
+  photoType: "interior",
+  shotType: "back_seats_from_front_side",
+  viewAngle: "interior",
+  cropState: "full_vehicle",
+  observedFacts: {
+    vehicleAreaVisibility: {
+      front: 0.02,
+      rear: 0.01,
+      driverSide: 0.56,
+      passengerSide: 0.58,
+      dashboard: 0.06,
+      rearCabin: 0.36,
+      wheelFront: 0,
+      wheelRear: 0,
+    },
+    exterior: {},
+    wheelAndTire: {},
+    interior: {},
+  },
+  sceneAndEditability: {
+    photoType: "interior",
+    viewAngle: "interior",
+    shotType: "back_seats_from_front_side",
+    facingDirection: "unknown",
+    motionState: "unknown",
+    cropState: "full_vehicle",
+    surfaceState: "unknown",
+    reflectionProfile: null,
+    issues: [],
+    riskFlags: [],
+    editabilityScore: 0.72,
+    sceneDomain: "interior_cabin",
+    glassExposure: "moderate",
+    embeddedSyntheticExteriorInDisplay: false,
+    embeddedSyntheticExteriorConfidence: 0,
+    framingClass: "cabin_wide",
+  },
+});
+const rearSeatNoBackgroundGuards = deriveEnhanceSubmitGuards({
+  analysis: rearSeatNoBackground,
+  requestedBackground: "miami_beach",
+  requestedLighting: "sunset",
+});
+assert.equal(rearSeatNoBackgroundGuards.isEnhanceOnlyFrame, true);
+assert.equal(rearSeatNoBackgroundGuards.enhanceMode, "local_interior_cleanup");
+assert.equal(rearSeatNoBackgroundGuards.providerSubmit, false);
+assert.equal(rearSeatNoBackgroundGuards.effectiveBackground, "none");
+assert.equal(rearSeatNoBackgroundGuards.effectiveLighting, "keep_same");
+
+const interiorThroughGlass = normalizePhotoAnalysis({
+  make: "Tesla",
+  model: "model_y",
+  photoType: "interior",
+  shotType: "dashboard_mid_backseat",
+  viewAngle: "interior",
+  cropState: "full_vehicle",
+  observedFacts: {
+    vehicleAreaVisibility: {
+      front: 0.08,
+      rear: 0.03,
+      driverSide: 0.24,
+      passengerSide: 0.26,
+      dashboard: 0.22,
+      rearCabin: 0.24,
+      wheelFront: 0.02,
+      wheelRear: 0,
+    },
+    exterior: {},
+    wheelAndTire: {},
+    interior: {},
+  },
+  sceneAndEditability: {
+    photoType: "interior",
+    viewAngle: "interior",
+    shotType: "dashboard_mid_backseat",
+    facingDirection: "unknown",
+    motionState: "unknown",
+    cropState: "full_vehicle",
+    surfaceState: "unknown",
+    reflectionProfile: null,
+    issues: [],
+    riskFlags: [],
+    editabilityScore: 0.82,
+    sceneDomain: "interior_cabin",
+    glassExposure: "large",
+    embeddedSyntheticExteriorInDisplay: false,
+    embeddedSyntheticExteriorConfidence: 0,
+    framingClass: "cabin_wide",
+  },
+});
+const interiorThroughGlassGuards = deriveEnhanceSubmitGuards({
+  analysis: interiorThroughGlass,
+  requestedBackground: "miami_beach",
+  requestedLighting: "sunset",
+  backgroundImageUrl: "https://example.com/custom-bg.jpg",
+});
+assert.equal(interiorThroughGlassGuards.isEnhanceOnlyFrame, false);
+assert.equal(interiorThroughGlassGuards.enhanceMode, "generative_scene");
+assert.equal(interiorThroughGlassGuards.providerSubmit, true);
+assert.equal(interiorThroughGlassGuards.effectiveBackground, "miami_beach");
+assert.equal(interiorThroughGlassGuards.effectiveLighting, "sunset");
+
 console.log("enhance pipeline guard tests passed");

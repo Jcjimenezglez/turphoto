@@ -302,6 +302,96 @@ assert.equal(dashboardScreenMapVisible.editStrategy, "INTERIOR_CONSTRAINED_AMBIE
 assert.equal(dashboardScreenMapVisible.enhanceFrameKind, "interior_lighting_cleanup");
 assert.equal(shouldUseEnhanceOnlyForFrame(dashboardScreenMapVisible), true);
 
+const rearSeatInteriorNoBackground = normalizePhotoAnalysis({
+  make: "Nissan",
+  model: "altima",
+  photoType: "interior",
+  shotType: "back_seats_from_front_side",
+  viewAngle: "interior",
+  cropState: "full_vehicle",
+  observedFacts: {
+    vehicleAreaVisibility: {
+      front: 0.02,
+      rear: 0.01,
+      driverSide: 0.56,
+      passengerSide: 0.58,
+      dashboard: 0.06,
+      rearCabin: 0.36,
+      wheelFront: 0,
+      wheelRear: 0,
+    },
+    exterior: {},
+    wheelAndTire: {},
+    interior: {},
+  },
+  sceneAndEditability: {
+    photoType: "interior",
+    viewAngle: "interior",
+    shotType: "back_seats_from_front_side",
+    facingDirection: "unknown",
+    motionState: "unknown",
+    cropState: "full_vehicle",
+    surfaceState: "unknown",
+    reflectionProfile: null,
+    issues: [],
+    riskFlags: [],
+    editabilityScore: 0.71,
+    sceneDomain: "interior_cabin",
+    glassExposure: "moderate",
+    embeddedSyntheticExteriorInDisplay: false,
+    embeddedSyntheticExteriorConfidence: 0,
+    framingClass: "cabin_wide",
+  },
+});
+assert.equal(rearSeatInteriorNoBackground.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
+assert.equal(rearSeatInteriorNoBackground.enhanceFrameKind, "interior_lighting_cleanup");
+assert.equal(shouldUseEnhanceOnlyForFrame(rearSeatInteriorNoBackground), true);
+
+const interiorWithUsableWindowBackground = normalizePhotoAnalysis({
+  make: "Tesla",
+  model: "model_y",
+  photoType: "interior",
+  shotType: "dashboard_mid_backseat",
+  viewAngle: "interior",
+  cropState: "full_vehicle",
+  observedFacts: {
+    vehicleAreaVisibility: {
+      front: 0.08,
+      rear: 0.03,
+      driverSide: 0.26,
+      passengerSide: 0.28,
+      dashboard: 0.24,
+      rearCabin: 0.22,
+      wheelFront: 0.02,
+      wheelRear: 0,
+    },
+    exterior: {},
+    wheelAndTire: {},
+    interior: {},
+  },
+  sceneAndEditability: {
+    photoType: "interior",
+    viewAngle: "interior",
+    shotType: "dashboard_mid_backseat",
+    facingDirection: "unknown",
+    motionState: "unknown",
+    cropState: "full_vehicle",
+    surfaceState: "unknown",
+    reflectionProfile: null,
+    issues: [],
+    riskFlags: [],
+    editabilityScore: 0.79,
+    sceneDomain: "interior_cabin",
+    glassExposure: "large",
+    embeddedSyntheticExteriorInDisplay: false,
+    embeddedSyntheticExteriorConfidence: 0,
+    framingClass: "cabin_wide",
+  },
+});
+assert.equal(interiorWithUsableWindowBackground.editStrategy, "INTERIOR_GLASS_ENV_SWAP");
+assert.equal(interiorWithUsableWindowBackground.enhanceFrameKind, "interior_through_glass");
+assert.equal(shouldUseEnhanceOnlyForFrame(interiorWithUsableWindowBackground), false);
+
 const canonicalExteriorIdentity = normalizePhotoAnalysis({
   make: "Tesla",
   model: "model_y",
