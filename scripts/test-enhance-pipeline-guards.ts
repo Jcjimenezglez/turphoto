@@ -55,6 +55,8 @@ const interiorGuards = deriveEnhanceSubmitGuards({
 });
 
 assert.equal(interiorGuards.isEnhanceOnlyFrame, true);
+assert.equal(interiorGuards.enhanceMode, "local_interior_cleanup");
+assert.equal(interiorGuards.providerSubmit, false);
 assert.equal(interiorGuards.effectiveBackground, "none");
 assert.equal(interiorGuards.effectiveLighting, "keep_same");
 assert.equal(interiorGuards.referenceImageUrls.length, 0);
@@ -92,6 +94,8 @@ const exteriorGuards = deriveEnhanceSubmitGuards({
 });
 
 assert.equal(exteriorGuards.isEnhanceOnlyFrame, false);
+assert.equal(exteriorGuards.enhanceMode, "generative_scene");
+assert.equal(exteriorGuards.providerSubmit, true);
 assert.equal(exteriorGuards.effectiveBackground, "miami_beach");
 assert.equal(exteriorGuards.effectiveLighting, "sunset");
 assert.ok(exteriorGuards.referenceImageUrls.length >= 1);

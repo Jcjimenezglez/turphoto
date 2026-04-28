@@ -1,6 +1,7 @@
 import "server-only";
 
 import { fal } from "@fal-ai/client";
+import sharp from "sharp";
 import {
   buildEnhancePrompt,
   buildSimpleEnhancePrompt,
@@ -17,6 +18,7 @@ import {
   getPreferredTeslaTrimConfidence,
   getPreferredTeslaTrimId,
   getLearningFeedbackSummary,
+  mergeIdentityOnlyWithCanonicalAnalysis,
   mergePhotoWithCanonicalAnalysis,
   deriveEnhanceFrameKind,
   shouldUseEnhanceOnlyForFrame,
@@ -111,6 +113,8 @@ export type EnhanceSubmitGuards = {
   effectiveBackground: string;
   effectiveLighting: string;
   isEnhanceOnlyFrame: boolean;
+  enhanceMode: "generative_scene" | "local_interior_cleanup";
+  providerSubmit: boolean;
   referenceImageUrls: string[];
   customBackgroundReferenceCount: number;
 };
@@ -156,6 +160,8 @@ export function deriveEnhanceSubmitGuards(options: {
     effectiveBackground,
     effectiveLighting,
     isEnhanceOnlyFrame,
+    enhanceMode: isEnhanceOnlyFrame ? "local_interior_cleanup" : "generative_scene",
+    providerSubmit: !isEnhanceOnlyFrame,
     referenceImageUrls,
     customBackgroundReferenceCount: customBackgroundReferenceImageUrls.length,
   };
@@ -180,6 +186,53 @@ export type EnhanceStatusResult =
   | { requestId: string; status: typeof RESULT_PENDING_STATUS; url?: undefined; error?: undefined }
   | { requestId: string; status: "FAILED" | "CANCELLED"; url?: undefined; error: string }
   | { requestId: string; status: "COMPLETED"; url: string; error?: undefined };
+
+const LOCAL_INTERIOR_CLEANUP_REQUEST_PREFIX = "local_interior_cleanup:";
+
+function encodeLocalEnhanceRequestId(url: string) {
+  return `${LOCAL_INTERIOR_CLEANUP_REQUEST_PREFIX}${Buffer.from(url, "utf8").toString("base64url")}`;
+}
+
+function decodeLocalEnhanceRequestId(requestId: string) {
+  if (!requestId.startsWith(LOCAL_INTERIOR_CLEANUP_REQUEST_PREFIX)) return null;
+  const encoded = requestId.slice(LOCAL_INTERIOR_CLEANUP_REQUEST_PREFIX.length);
+  if (!encoded) return null;
+  try {
+    return Buffer.from(encoded, "base64url").toString("utf8");
+  } catch {
+    return null;
+  }
+}
+
+async function uploadLocalEnhancedImage(buffer: Buffer) {
+  const blob = new Blob([new Uint8Array(buffer)], { type: "image/jpeg" });
+  return fal.storage.upload(blob, {
+    lifecycle: getFalMediaLifecycle(),
+  });
+}
+
+async function runLocalInteriorCleanupEnhance(params: {
+  imageUrl: string;
+  lighting?: string | null;
+}) {
+  configureFalServer();
+  const res = await fetch(params.imageUrl, {
+    headers: { "User-Agent": "Shoturo/1.0" },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) throw new Error(`Could not fetch image: ${res.status}`);
+  const input = Buffer.from(await res.arrayBuffer());
+  const lighting = normalizeLightingPresetId(params.lighting);
+  const brightness = lighting === "daytime" ? 1.03 : 1;
+  const saturation = lighting === "daytime" ? 1.02 : 1;
+  const output = await sharp(input, { failOn: "none" })
+    .rotate()
+    .modulate({ brightness, saturation })
+    .sharpen({ sigma: 0.55, m1: 0.35, m2: 0.75 })
+    .jpeg({ quality: 92, mozjpeg: true })
+    .toBuffer();
+  return uploadLocalEnhancedImage(output);
+}
 
 export type QaValidationResult =
   | {
@@ -1207,9 +1260,10 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const useSimpleEnhanceFlow = shouldUseSimpleEnhanceFlow({
     retryMode: params.retryMode ?? false,
   });
-  const mergedAnalysis = useSimpleEnhanceFlow
-    ? parsedAnalysis
-    : mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
+  const mergedAnalysis = mergeIdentityOnlyWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
+  if (!mergedAnalysis) {
+    throw new Error("We are still identifying this photo. Please try again in a moment.");
+  }
   const parsedSceneAnchor = useSimpleEnhanceFlow ? null : normalizeSceneAnchor(params.sceneAnchor);
   const policy = getTeslaEditPolicy(mergedAnalysis);
   const submitGuards = deriveEnhanceSubmitGuards({
@@ -1234,6 +1288,66 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   });
   const lightingText = resolvePromptLightingText(editLighting);
   const isInteriorLightingCleanupFrame = submitGuards.isEnhanceOnlyFrame;
+  if (submitGuards.enhanceMode === "local_interior_cleanup") {
+    let enhancedUrl: string;
+    try {
+      enhancedUrl = await runLocalInteriorCleanupEnhance({
+        imageUrl: params.imageUrl,
+        lighting: editLighting,
+      });
+    } catch (error) {
+      console.warn("[enhance-submit]", {
+        event: "local_interior_cleanup_failed_using_original",
+        error: error instanceof Error ? error.message : String(error),
+      });
+      enhancedUrl = params.imageUrl;
+    }
+    const requestId = encodeLocalEnhanceRequestId(enhancedUrl);
+    logEnhanceSubmitEvent("submit_prepared_local_interior_cleanup", {
+      model: "local_enhance",
+      enhanceMode: submitGuards.enhanceMode,
+      providerSubmit: false,
+      referenceImageCount: 0,
+      background: editBackground,
+      requestedBackground: params.background ?? null,
+      lighting: editLighting,
+      requestedLighting: params.lighting ?? null,
+      photoType: mergedAnalysis?.photoType ?? null,
+      viewAngle: mergedAnalysis?.viewAngle ?? null,
+      shotType: mergedAnalysis?.shotType ?? null,
+      cropState: mergedAnalysis?.cropState ?? null,
+      sceneDomain: mergedAnalysis?.sceneAndEditability?.sceneDomain ?? null,
+      glassExposure: mergedAnalysis?.sceneAndEditability?.glassExposure ?? null,
+      enhanceFrameKind: mergedAnalysis ? deriveEnhanceFrameKind(mergedAnalysis) : null,
+    });
+    return {
+      requestId,
+      status: "COMPLETED",
+      url: enhancedUrl,
+      policy: {
+        ...policy,
+        adaptiveRouting: {
+          ...getGenerationRoutingDecision({
+            analysis: mergedAnalysis,
+            lowInputQuality,
+            retryMode: params.retryMode ?? false,
+            requireStrictQa: false,
+            allowBackgroundSwap: false,
+            baseModel: MODEL,
+            hardModel: HARD_MODEL,
+          }),
+          model: "local_enhance",
+          enhanceMode: submitGuards.enhanceMode,
+          providerSubmit: false,
+        },
+        authorityParts: deriveAuthorityParts(mergedAnalysis),
+        editFragilityScore: deriveEditFragilityScore(mergedAnalysis, { lowInputQuality }),
+        simpleEnhanceFlow: true,
+      },
+      inputQuality,
+      previewResolution: ENHANCE_IMAGE_SIZE,
+    };
+  }
   if (useSimpleEnhanceFlow) {
     const falImageUrl = await resolveFalImageUrl(params.imageUrl);
     const prompt = buildSimpleEnhancePrompt({
@@ -1632,6 +1746,18 @@ export async function getEnhanceJobStatus(params: {
   userId: string;
   model?: AdaptiveEnhanceModelId | null;
 }): Promise<EnhanceStatusResult> {
+  const localEnhancedUrl = decodeLocalEnhanceRequestId(params.requestId);
+  if (localEnhancedUrl) {
+    await chargeCompletedEnhance({
+      userId: params.userId,
+      requestId: params.requestId,
+    });
+    return {
+      requestId: params.requestId,
+      status: "COMPLETED",
+      url: localEnhancedUrl,
+    };
+  }
   configureFalServer();
   const model = params.model ?? MODEL;
   let status;
@@ -1747,10 +1873,10 @@ export async function validateEnhancedPhoto(params: {
   const parsedCanonicalAnalysis = params.canonicalAnalysis
     ? normalizePhotoAnalysis(params.canonicalAnalysis)
     : null;
-  const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
-  const forceStrictQaForEnhanceOnly =
+  const mergedAnalysis = mergeIdentityOnlyWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
+  const forceSimpleQaForEnhanceOnly =
     mergedAnalysis != null && shouldUseEnhanceOnlyForFrame(mergedAnalysis);
-  if (shouldUseSimpleEnhanceFlow() && !forceStrictQaForEnhanceOnly) {
+  if (shouldUseSimpleEnhanceFlow() || forceSimpleQaForEnhanceOnly) {
     const effectiveBackground = resolveEffectiveEnhanceBackground(params.background, mergedAnalysis);
     return buildSimpleQaValidationResult({
       analysis: mergedAnalysis,

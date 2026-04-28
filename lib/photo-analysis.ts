@@ -3551,6 +3551,93 @@ export function mergePhotoWithCanonicalAnalysis(
   };
 }
 
+export function mergeIdentityOnlyWithCanonicalAnalysis(
+  analysis: PhotoAnalysis | null | undefined,
+  canonical: PhotoAnalysis | null | undefined
+) {
+  if (!analysis && !canonical) return null;
+  if (!analysis) return null;
+  if (!canonical) return analysis;
+
+  const userConfirmedIdentity = analysis.resolvedIdentity?.resolutionMode === "user_confirmed";
+  const resolvedIdentity = userConfirmedIdentity
+    ? analysis.resolvedIdentity
+    : canonical.resolvedIdentity ?? analysis.resolvedIdentity;
+  const make = userConfirmedIdentity ? analysis.make ?? canonical.make : canonical.make ?? analysis.make;
+  const model = userConfirmedIdentity
+    ? analysis.model
+    : canonical.model !== "unknown"
+      ? canonical.model
+      : analysis.model;
+  const yearGuess =
+    resolvedIdentity?.exactYear ??
+    (userConfirmedIdentity ? analysis.yearGuess : null) ??
+    canonical.yearGuess ??
+    analysis.yearGuess;
+  const detectedColor = analysis.detectedColor ?? canonical.detectedColor ?? canonical.color ?? analysis.color;
+  const interiorColor = analysis.interiorColor ?? canonical.interiorColor ?? null;
+  const paintReferenceHex = analysis.paintReferenceHex ?? canonical.paintReferenceHex;
+  const { color, teslaPaint, riskFlags } = buildTeslaPaintState({
+    make,
+    model,
+    yearGuess,
+    detectedColor,
+    paintReferenceHex,
+    riskFlags: [...analysis.riskFlags, ...canonical.riskFlags],
+  });
+  const identityHypotheses = userConfirmedIdentity
+    ? analysis.identityHypotheses
+    : mergeIdentityHypotheses(analysis.identityHypotheses, canonical.identityHypotheses);
+  const rawIdentitySuggestions = userConfirmedIdentity
+    ? analysis.rawIdentitySuggestions
+    : mergeRawIdentitySuggestions(analysis.rawIdentitySuggestions, canonical.rawIdentitySuggestions);
+  const customFeatures = mergeFeatureLists(analysis.customFeatures, canonical.customFeatures);
+  const carLabel = buildCarLabel(make, model, yearGuess, color, resolvedIdentity);
+
+  const merged = {
+    ...analysis,
+    brandFamily: userConfirmedIdentity
+      ? analysis.brandFamily
+      : canonical.brandFamily !== "unknown"
+        ? canonical.brandFamily
+        : analysis.brandFamily,
+    make,
+    model,
+    modelLabel: getPreferredTeslaModelLabel({ model, resolvedIdentity }) ?? canonical.modelLabel ?? analysis.modelLabel,
+    rawIdentitySuggestions,
+    yearGuess,
+    detectedColor,
+    interiorColor,
+    color,
+    paintReferenceHex,
+    teslaPaint,
+    riskFlags,
+    customFeatures,
+    customFeatureConfidence: averageFeatureConfidence(customFeatures),
+    carLabel,
+    identityConfidence: Math.max(analysis.identityConfidence, Math.min(0.98, canonical.identityConfidence * 0.98)),
+    identityHypotheses,
+    resolvedIdentity,
+    generationContract: null,
+    editStrategy: analysis.editStrategy,
+  } as PhotoAnalysis;
+
+  const sceneFilled = merged.sceneAndEditability
+    ? applySceneCompositionDefaults(merged, merged.sceneAndEditability)
+    : null;
+  const withScene = {
+    ...merged,
+    sceneAndEditability: sceneFilled,
+    editStrategy: deriveEditStrategy({ ...merged, sceneAndEditability: sceneFilled } as PhotoAnalysis),
+  };
+
+  return {
+    ...withScene,
+    enhanceFrameKind: deriveEnhanceFrameKind(withScene as PhotoAnalysis),
+    generationContract: buildGenerationContract(withScene),
+  };
+}
+
 export function withPaintReferenceHex(
   analysis: PhotoAnalysis | null | undefined,
   paintReferenceHex: string | null | undefined

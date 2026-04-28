@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {
+  mergeIdentityOnlyWithCanonicalAnalysis,
   normalizePhotoAnalysis,
   shouldUseEnhanceOnlyForFrame,
   type PhotoAnalysis,
@@ -300,5 +301,38 @@ const dashboardScreenMapVisible = normalizePhotoAnalysis({
 assert.equal(dashboardScreenMapVisible.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
 assert.equal(dashboardScreenMapVisible.enhanceFrameKind, "interior_lighting_cleanup");
 assert.equal(shouldUseEnhanceOnlyForFrame(dashboardScreenMapVisible), true);
+
+const canonicalExteriorIdentity = normalizePhotoAnalysis({
+  make: "Tesla",
+  model: "model_y",
+  photoType: "exterior",
+  shotType: "front_3_4",
+  viewAngle: "front_three_quarter",
+  cropState: "full_vehicle",
+  observedFacts: {
+    vehicleAreaVisibility: {
+      front: 0.72,
+      rear: 0.2,
+      driverSide: 0.35,
+      passengerSide: 0.28,
+      dashboard: 0.08,
+      rearCabin: 0.05,
+      wheelFront: 0.4,
+      wheelRear: 0.22,
+    },
+    exterior: {},
+    wheelAndTire: {},
+    interior: {},
+  },
+});
+const identityMergedInterior = mergeIdentityOnlyWithCanonicalAnalysis(
+  dashboardScreenMapVisible,
+  canonicalExteriorIdentity
+);
+assert.equal(identityMergedInterior?.make, "Tesla");
+assert.equal(identityMergedInterior?.photoType, "dashboard");
+assert.equal(identityMergedInterior?.shotType, "dashboard_closeup");
+assert.equal(identityMergedInterior?.enhanceFrameKind, "interior_lighting_cleanup");
+assert.equal(shouldUseEnhanceOnlyForFrame(identityMergedInterior!), true);
 
 console.log("editStrategy tests passed");

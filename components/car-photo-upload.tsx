@@ -178,7 +178,7 @@ import {
   getSafeCarLabel,
   type InputQualityAssessment,
   getPrimaryPhotoAnalysis,
-  mergePhotoWithCanonicalAnalysis,
+  mergeIdentityOnlyWithCanonicalAnalysis,
   normalizePhotoAnalysis,
   normalizePhotoQa,
   normalizeSceneAnchor,
@@ -1644,7 +1644,7 @@ export function CarPhotoUpload({
   const resolvePhotoAnalysis = useCallback(
     (photo: UploadedPhoto) => {
       const manuallyResolved = applyUserConfirmedIdentityToAnalysis(photo.analysis, photo.manualIdentity);
-      const merged = mergePhotoWithCanonicalAnalysis(manuallyResolved, canonicalBatchAnalysis);
+      const merged = mergeIdentityOnlyWithCanonicalAnalysis(manuallyResolved, canonicalBatchAnalysis);
       return applyUserConfirmedIdentityToAnalysis(merged, photo.manualIdentity);
     },
     [canonicalBatchAnalysis]
@@ -2748,10 +2748,33 @@ export function CarPhotoUpload({
       const photoSetId = await ensureActivePhotoSetId(photosRef.current);
       if (!photoSetId || indices.length === 0) return;
 
+      const missingAnalysis = indices
+        .map((index) => photosRef.current[index])
+        .filter((photo): photo is UploadedPhoto => Boolean(photo && !photo.analysis));
+      if (missingAnalysis.length > 0) {
+        setDetectingCar(true);
+        try {
+          await Promise.all(
+            missingAnalysis.map((photo) =>
+              runPhotoAnalysisPipeline(photo.url, {
+                width: photo.width,
+                height: photo.height,
+                warnings: photo.warnings,
+              })
+            )
+          );
+        } finally {
+          setDetectingCar(false);
+        }
+      }
+
       const payload = indices
         .map((index) => {
           const photo = photosRef.current[index];
           if (!photo) return null;
+          if (!photo.analysis) {
+            throw new Error("We are still identifying this photo. Please try again in a moment.");
+          }
           const resolvedAnalysis = resolvePhotoAnalysis(photo);
           return {
             photoIndex: index,
@@ -2825,6 +2848,7 @@ export function CarPhotoUpload({
       resolveBackgroundForPhoto,
       resolveLightingForPhoto,
       resolvePhotoAnalysis,
+      runPhotoAnalysisPipeline,
       syncServerPhotoJobs,
     ]
   );
@@ -3374,7 +3398,7 @@ export function CarPhotoUpload({
     processingSessionRef.current += 1;
     setError(null);
     serverManagedQueueRef.current = true;
-    const toProcess = getPhotosToProcess(photosRef.current);
+    let toProcess = getPhotosToProcess(photosRef.current);
     if (!toProcess.length) {
       serverManagedQueueRef.current = photosRef.current.some(
         (photo) => photo.pending || photo.queued || photo.qaPending
@@ -3389,6 +3413,31 @@ export function CarPhotoUpload({
         setProcessingStartTime(null);
       }
       return;
+    }
+
+    const missingAnalysis = toProcess
+      .map((item) => item.photo)
+      .filter((photo) => !photo.analysis);
+    if (missingAnalysis.length > 0) {
+      setDetectingCar(true);
+      try {
+        await Promise.all(
+          missingAnalysis.map((photo) =>
+            runPhotoAnalysisPipeline(photo.url, {
+              width: photo.width,
+              height: photo.height,
+              warnings: photo.warnings,
+            })
+          )
+        );
+      } finally {
+        setDetectingCar(false);
+      }
+      toProcess = getPhotosToProcess(photosRef.current);
+      if (toProcess.some((item) => !item.photo.analysis)) {
+        setError("We are still identifying your photos. Please try again in a moment.");
+        return;
+      }
     }
 
     setProcessingIndices(toProcess.map((t) => t.index));
