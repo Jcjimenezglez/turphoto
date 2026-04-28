@@ -55,10 +55,10 @@ const interiorGuards = deriveEnhanceSubmitGuards({
 });
 
 assert.equal(interiorGuards.isEnhanceOnlyFrame, true);
-assert.equal(interiorGuards.enhanceMode, "local_interior_cleanup");
-assert.equal(interiorGuards.providerSubmit, false);
+assert.equal(interiorGuards.enhanceMode, "generative_scene");
+assert.equal(interiorGuards.providerSubmit, true);
 assert.equal(interiorGuards.effectiveBackground, "none");
-assert.equal(interiorGuards.effectiveLighting, "keep_same");
+assert.equal(interiorGuards.effectiveLighting, "sunset");
 assert.equal(interiorGuards.referenceImageUrls.length, 0);
 assert.equal(interiorGuards.customBackgroundReferenceCount, 0);
 
@@ -135,10 +135,10 @@ const unclassifiedGuards = deriveEnhanceSubmitGuards({
 });
 
 assert.equal(unclassifiedGuards.isEnhanceOnlyFrame, true);
-assert.equal(unclassifiedGuards.enhanceMode, "local_interior_cleanup");
-assert.equal(unclassifiedGuards.providerSubmit, false);
+assert.equal(unclassifiedGuards.enhanceMode, "generative_scene");
+assert.equal(unclassifiedGuards.providerSubmit, true);
 assert.equal(unclassifiedGuards.effectiveBackground, "none");
-assert.equal(unclassifiedGuards.effectiveLighting, "keep_same");
+assert.equal(unclassifiedGuards.effectiveLighting, "dawn");
 assert.equal(unclassifiedGuards.referenceImageUrls.length, 0);
 
 const rearSeatNoBackground = normalizePhotoAnalysis({
@@ -188,10 +188,10 @@ const rearSeatNoBackgroundGuards = deriveEnhanceSubmitGuards({
   requestedLighting: "sunset",
 });
 assert.equal(rearSeatNoBackgroundGuards.isEnhanceOnlyFrame, true);
-assert.equal(rearSeatNoBackgroundGuards.enhanceMode, "local_interior_cleanup");
-assert.equal(rearSeatNoBackgroundGuards.providerSubmit, false);
+assert.equal(rearSeatNoBackgroundGuards.enhanceMode, "generative_scene");
+assert.equal(rearSeatNoBackgroundGuards.providerSubmit, true);
 assert.equal(rearSeatNoBackgroundGuards.effectiveBackground, "none");
-assert.equal(rearSeatNoBackgroundGuards.effectiveLighting, "keep_same");
+assert.equal(rearSeatNoBackgroundGuards.effectiveLighting, "sunset");
 
 const interiorThroughGlass = normalizePhotoAnalysis({
   make: "Tesla",

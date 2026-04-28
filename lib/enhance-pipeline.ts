@@ -152,9 +152,10 @@ export function deriveEnhanceSubmitGuards(options: {
   const effectiveBackground = resolveEffectiveEnhanceBackground(options.requestedBackground, options.analysis);
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(effectiveBackground);
   const isEnhanceOnlyFrame = isUnsafeForSceneGeneration(options.analysis);
+  const requestedLighting = normalizeLightingPresetId(options.requestedLighting);
   const effectiveLighting = normalizeLightingPresetId(
     isEnhanceOnlyFrame
-      ? "keep_same"
+      ? requestedLighting ?? "keep_same"
       : options.requestedLighting ?? (effectiveBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
   );
 
@@ -179,8 +180,8 @@ export function deriveEnhanceSubmitGuards(options: {
     effectiveBackground,
     effectiveLighting,
     isEnhanceOnlyFrame,
-    enhanceMode: isEnhanceOnlyFrame ? "local_interior_cleanup" : "generative_scene",
-    providerSubmit: !isEnhanceOnlyFrame,
+    enhanceMode: "generative_scene",
+    providerSubmit: true,
     referenceImageUrls,
     customBackgroundReferenceCount: customBackgroundReferenceImageUrls.length,
   };
