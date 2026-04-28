@@ -96,6 +96,25 @@ const PROVIDER_RESULT_TIMEOUT_MS = 12_000;
 const KEEP_SAME_BACKGROUND_ID = "none";
 const SIMPLE_ENHANCE_FLOW_ENABLED = true;
 
+function isUnknownAnalysisValue(value: unknown) {
+  return !value || value === "unknown";
+}
+
+function isUnsafeForSceneGeneration(analysis: PhotoAnalysis | null) {
+  if (!analysis) return false;
+  if (shouldUseEnhanceOnlyForFrame(analysis)) return true;
+
+  const sceneDomain = analysis.sceneAndEditability?.sceneDomain;
+  const structuralUnknown =
+    isUnknownAnalysisValue(analysis.photoType) &&
+    isUnknownAnalysisValue(analysis.shotType) &&
+    isUnknownAnalysisValue(analysis.viewAngle);
+  const ambiguousScene =
+    !sceneDomain || sceneDomain === "ambiguous";
+
+  return structuralUnknown && ambiguousScene;
+}
+
 /** Catalog location swaps on interior macro/detail shots cause bad seams; honor policy and skip. */
 function resolveEffectiveEnhanceBackground(
   requestedBackground: string | undefined,
@@ -103,7 +122,7 @@ function resolveEffectiveEnhanceBackground(
 ): string {
   const policy = getTeslaEditPolicy(analysis);
   if (!policy.allowBackgroundSwap) return KEEP_SAME_BACKGROUND_ID;
-  if (analysis && shouldUseEnhanceOnlyForFrame(analysis)) {
+  if (isUnsafeForSceneGeneration(analysis)) {
     return KEEP_SAME_BACKGROUND_ID;
   }
   return requestedBackground ?? "miami_beach";
@@ -132,7 +151,7 @@ export function deriveEnhanceSubmitGuards(options: {
   const policy = getTeslaEditPolicy(options.analysis);
   const effectiveBackground = resolveEffectiveEnhanceBackground(options.requestedBackground, options.analysis);
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(effectiveBackground);
-  const isEnhanceOnlyFrame = options.analysis ? shouldUseEnhanceOnlyForFrame(options.analysis) : false;
+  const isEnhanceOnlyFrame = isUnsafeForSceneGeneration(options.analysis);
   const effectiveLighting = normalizeLightingPresetId(
     isEnhanceOnlyFrame
       ? "keep_same"

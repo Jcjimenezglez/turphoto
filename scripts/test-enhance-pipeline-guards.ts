@@ -101,4 +101,44 @@ assert.equal(exteriorGuards.effectiveLighting, "sunset");
 assert.ok(exteriorGuards.referenceImageUrls.length >= 1);
 assert.equal(exteriorGuards.customBackgroundReferenceCount, 1);
 
+const unclassifiedInteriorRisk = normalizePhotoAnalysis({
+  make: "Tesla",
+  model: "model_y",
+  photoType: "unknown",
+  shotType: "unknown",
+  viewAngle: "unknown",
+  cropState: "unknown",
+  sceneAndEditability: {
+    photoType: "unknown",
+    viewAngle: "unknown",
+    shotType: "unknown",
+    facingDirection: "unknown",
+    motionState: "unknown",
+    cropState: "unknown",
+    surfaceState: "unknown",
+    reflectionProfile: null,
+    issues: [],
+    riskFlags: [],
+    editabilityScore: 0.5,
+    sceneDomain: "ambiguous",
+    glassExposure: "sliver",
+    embeddedSyntheticExteriorInDisplay: false,
+    embeddedSyntheticExteriorConfidence: 0,
+    framingClass: "unknown",
+  },
+});
+
+const unclassifiedGuards = deriveEnhanceSubmitGuards({
+  analysis: unclassifiedInteriorRisk,
+  requestedBackground: "key_biscayne",
+  requestedLighting: "dawn",
+});
+
+assert.equal(unclassifiedGuards.isEnhanceOnlyFrame, true);
+assert.equal(unclassifiedGuards.enhanceMode, "local_interior_cleanup");
+assert.equal(unclassifiedGuards.providerSubmit, false);
+assert.equal(unclassifiedGuards.effectiveBackground, "none");
+assert.equal(unclassifiedGuards.effectiveLighting, "keep_same");
+assert.equal(unclassifiedGuards.referenceImageUrls.length, 0);
+
 console.log("enhance pipeline guard tests passed");
