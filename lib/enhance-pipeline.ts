@@ -1461,7 +1461,11 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const effectiveLocationReferenceImageUrls =
     isInteriorLightingCleanupFrame || forceModelYBaseRwdIdentityMode
       ? []
-      : locationReferenceImageUrls;
+      : effectiveLocationReferenceImageUrlsForSubmit;
+  const hasSoftBackgroundReference = Boolean(
+    catalogEntry?.softReferenceImage &&
+      effectiveLocationReferenceImageUrls.includes(resolveReferenceImageUrl(catalogEntry.softReferenceImage))
+  );
   const authorityReferenceCandidates = isInteriorLightingCleanupFrame
     ? []
     : [
@@ -1518,13 +1522,13 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
           originalCropCount: originalSensitiveIdentityDetailCropReferenceUrls.length,
           trimCropCount: teslaSensitiveIdentityDetailCropReferenceUrls.length,
         }),
-        useSoftBackgroundReference
+        hasSoftBackgroundReference
           ? buildSoftLocationReferenceInstruction(
               catalogEntry?.softReferenceStrength ?? "soft",
               getSoftReferenceEnvironmentProfile(catalogEntry)
             )
           : "",
-        useSoftBackgroundReference &&
+        hasSoftBackgroundReference &&
         mergedAnalysis?.photoType === "exterior" &&
         mergedAnalysis?.cropState === "full_vehicle"
           ? buildSoftRefFullExteriorEnvironmentLockInstruction()
