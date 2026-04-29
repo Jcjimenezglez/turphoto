@@ -26,13 +26,13 @@ import {
   type PhotoAnalysis,
   type SceneAnchor,
 } from "@/lib/photo-analysis";
-
-/** Single official contract prepended to simple-enhance and embedded in full enhance flows. */
-const OFFICIAL_UNIFIED_CONTRACT_KIND =
-  "ENHANCE_KIND: unified_listing_scene — one official contract for exterior, interior through-glass, cabin-only, and trunk-opening frames; silently classify into TYPE A/B/C/D and execute only matching rules.";
 import { deriveAuthorityParts, deriveShotContractId } from "@/lib/generation-routing";
 import { getDetailCloseupType } from "@/lib/vehicle-detail-closeup";
 import { type SessionReferenceContext } from "@/lib/session-360-references";
+
+/** Prepended to simple-enhance; body below is the user-approved TYPE A–D contract (dynamic location + lighting). */
+const OFFICIAL_UNIFIED_CONTRACT_KIND =
+  "ENHANCE_KIND: official_listing_turo — silently apply exactly one TYPE A/B/C/D block from the contract body; location and lighting come from user selections.";
 
 function hashString(value: string) {
   let hash = 0;
@@ -1514,8 +1514,8 @@ function resolveEditStrategyForPrompt(analysis?: PhotoAnalysis | null): EditStra
 }
 
 /**
- * Official unified listing scene contract (TYPE A/B/C/D). Location and lighting are injected from the job;
- * the model silently picks the branch that matches the upload.
+ * User-approved TYPE A–D Turo listing contract. Injects the chosen catalog label + scene brief + lighting preset.
+ * When `background` is `none`, TYPE A/B/D swap language is suppressed so the model keeps geography and only relights.
  */
 function buildOfficialUnifiedListingSceneBody(options: {
   background: string;
@@ -1532,61 +1532,61 @@ function buildOfficialUnifiedListingSceneBody(options: {
   const angleDesc = buildAngleDescriptor(options.analysis);
   const orientationDesc = buildCarOrientationDescriptor(options.analysis);
 
-  const locationBlock = keepSameBackground
-    ? "**Requested location / geography swap:** none — keep the upload's existing environment and geography. Only adjust exposure, color balance, and atmosphere to match the lighting preset; do not introduce a new named place unless the frame type explicitly allows a through-glass vista swap (TYPE B) and the upload clearly shows real exterior through glass."
-    : `**Requested location (when TYPE A, B, or D allows a swap):** ${options.locationLabelText}. Scene brief: ${options.locationSceneText}.`;
+  const locationWhenSwap = `Requested location (when swapping is allowed): ${options.locationLabelText}—${options.locationSceneText} No traffic, no pedestrians, no staged props. Listing-ready, believable scene.`;
+  const locationWhenKeep =
+    "Requested location: keep the upload's existing environment and geography. Apply exposure, color balance, and atmosphere per the lighting preset only—do not swap in a new catalog place.";
+  const locationBlock = keepSameBackground ? locationWhenKeep : locationWhenSwap;
 
   const referenceLine = hasBackgroundReference
-    ? "When a location reference image is supplied as **image 2**, use it as the primary visual reference for scenery, architecture, vegetation, and pavement character in any region where TYPE A, B, or D permits replacement—never paint reference imagery into emissive screen pixels, cluster graphics, or opaque interior panels."
+    ? "When a location reference image is supplied as image 2, use it as the primary visual reference for scenery, architecture, vegetation, and pavement where TYPE A, B, or D permits replacement—never paint reference imagery into emissive screen pixels, cluster graphics, or opaque interior panels."
     : "";
 
-  const lightingSection = `**Requested lighting / grade (all types—harmonize; do not fight believable physics in the upload):** Preset (${options.lightingText}) reads as ${lighting.mood}. ${lighting.environment} White balance: ${lighting.whiteBalance}`;
+  const lightingBlock = `Requested lighting mood (selected preset: ${options.lightingText}): ${lighting.mood} ${lighting.environment} White balance: ${lighting.whiteBalance}`;
 
   const orientationLine = orientationDesc
-    ? `**Vehicle orientation (when TYPE A applies):** Match the uploaded photo exactly: ${orientationDesc}. Do not yaw, pivot, or mirror the vehicle; keep the same visible front/side/rear proportion as the source.`
+    ? `Vehicle orientation (TYPE A): match the uploaded photo exactly: ${orientationDesc}. Do not yaw, pivot, or mirror the vehicle.`
     : "";
 
-  const typeA = keepSameBackground
-    ? `**TYPE A — EXTERIOR LISTING** (camera outside the cabin; vehicle body dominates with meaningful wheels and ground): If this matches: do **not** swap in a new catalog geography. Preserve the existing environment, pavement, horizon, and background composition. Only relight and regrade so the scene matches the lighting preset while keeping sun direction and contact shadows coherent with the upload.`
-    : `**TYPE A — EXTERIOR LISTING** (camera outside the cabin; vehicle body dominates with meaningful wheels and ground): If this matches: replace the **entire environment around the car** with ${options.locationLabelText}. Subject lock: the **vehicle** (body, exterior glass, wheels, trim) is the only large-scale geometry preserved. Replace all **non-vehicle** surroundings (pavement, dirt, curbs, stripes, walls, sidewalks, distant scenery). Do not reuse or blend original ground textures under or around the car. Match the original ${angleDesc} pixel-for-pixel — the car must occupy the same area of the frame, at the same size, at the same tilt; never shrink the car to show more scenery. Lighting: keep the same **moment of day** logic as the upload—match apparent sun height and direction so body light–dark structure and contact shadow on the **new** ground stay believable. No second sun. Reflections: update environmental reflection content on paint and exterior glass to match the new scene while preserving gloss and specular character.${hasBackgroundReference ? " Prefer image 2 for scenery character when provided." : ""}`;
+  const typeASwap = `TYPE A — EXTERIOR LISTING (full vehicle body + wheels + ground plane are major subjects). If the photo is clearly outside the cabin and the vehicle body is the dominant mass with meaningful wheels and ground visible: Replace the entire environment around the car with ${options.locationLabelText}. Subject lock: the vehicle (body, exterior glass, wheels, trim) is the only large-scale geometry preserved from the upload. Replace all non-vehicle surroundings (pavement, dirt, curbs, stripes, walls, sidewalks, distant scenery). Do not reuse, keep, or blend original ground textures under or around the car. Match the original ${angleDesc} pixel-for-pixel—the car must occupy the same area of the frame, at the same size, at the same tilt. Lighting: preserve the upload's moment of day logic—match apparent sun height/direction so body light–dark structure and contact shadow on the new ground remain believable. No second sun, no contradictory studio rim. Reflections: update environmental reflection content on glossy paint and exterior side/rear glass to match the new scene (sky, water, skyline, palms, bridge, new pavement), while preserving the upload's material response (gloss level, specular sharpness/softness). Composition: the car remains the dominant subject; never shrink the car to show more scenery, never push it to the frame edge, never crop tighter on the body.${hasBackgroundReference ? " Prefer image 2 for scenery character when provided." : ""}`;
 
-  const typeB = keepSameBackground
-    ? `**TYPE B — INTERIOR WITH REAL OUTSIDE-WORLD VISTA** (meaningful exterior visible through windshield, side glass, or a real opening): If this matches: keep existing through-glass vistas; only harmonize color, admitted light, and subtle glass reflections with the lighting preset—do **not** paste a full catalog vista into the cabin or onto opaque interior surfaces.`
-    : `**TYPE B — INTERIOR WITH REAL OUTSIDE-WORLD VISTA** (meaningful exterior visible through windshield, side glass, or a real opening; not infotainment maps or synthetic 360 UI unless clearly screen-only and UI-locked): If this matches: the **cabin is primary**—do **not** output a hero exterior listing shot of the whole vehicle. Replace **ONLY** outside-world pixels visible through **transparent glass** or a **real opening** with ${options.locationLabelText}, consistent with: ${options.locationSceneText}. Do **not** replace solid interior surfaces (seats, dash, console, door cards, headliner, steering wheel, physical bezels). Preserve interior geometry, materials, logos, stitching, and screen **hardware** layout. Lighting: anchor cabin shadows to the upload; tune light admitted through glass and reflections to match the preset without a contradictory sun inside the cabin. Cluster/infotainment: preserve on-screen UI; only subtle glare or bezel cleanup.${hasBackgroundReference ? " Use image 2 for exterior-vista character when provided." : ""}`;
+  const typeAKeep = `TYPE A — EXTERIOR LISTING. If the camera is outside the cabin and the vehicle body dominates with meaningful wheels and ground: keep the upload's existing environment, pavement, and horizon; only relight and regrade to match the lighting preset while keeping sun direction and contact shadows coherent with the source. Match the original ${angleDesc} pixel-for-pixel.`;
 
-  const typeC = `**TYPE C — INTERIOR WITHOUT A USABLE EXTERIOR VISTA** (seat/console macro; cabin dominates; at most a tiny blurred exterior sliver): If this matches: do **not** paste catalog scenery into trim, fabric, headliner, or console. **No** skyline, beach, street, or bridge "background replacement" inside the cabin mass. Task: **lighting refinement and photographic cleanup only**—exposure, micro-contrast, controlled highlights, mild denoise, dust spot removal—without changing cabin geometry, crop, or aspect ratio. Preserve embroidery, text, stitch patterns, leather grain, and controls. Tiny exterior slivers may only receive subtle color harmony, not a full environmental rebuild.`;
+  const typeBSwap = `TYPE B — INTERIOR WITH A REAL OUTSIDE-WORLD VISTA (windshield / side glass / open door shows meaningful exterior). If the camera is inside the cabin and a substantial, readable view of the real outside world appears through transparent glass or a real opening (not infotainment map UI, not a 360° camera synthetic top-down unless it is clearly only on a screen and must stay UI-locked): The cabin/interior is the primary subject. Do not generate a hero exterior listing shot of the whole vehicle. Replace ONLY the outside-world pixels visible through real glass or openings with ${options.locationLabelText}. Scene brief: ${options.locationSceneText}. Do not replace solid interior surfaces (seats, dash, console, door cards, headliner, steering wheel, physical bezels) with street scenery. Subject lock: preserve all interior geometry, materials, logos, stitching, controls, and screen hardware layout from the upload pixel-for-pixel. Do not invent new seats, wheels, or dashboard layouts. Lighting: keep cabin shadows/highlights anchored to the upload; adjust only light admitted through glass and coherent reflection/specular updates on interior gloss and windshield/side glass so they match the requested lighting mood without inventing a contradictory sun direction inside the cabin. Screens / cluster: preserve on-screen UI content as from the upload (maps/camera feeds); only subtle glare/exposure/bezel cleanup—never paint full scenic replacements inside active LCD areas.${hasBackgroundReference ? " Use image 2 for through-glass vista character when provided." : ""}`;
 
-  const typeD = keepSameBackground
-    ? `**TYPE D — TRUNK OR LIFTGATE OPENING** If the frame centers a trunk/tailgate/liftgate opening with exterior beyond: preserve cargo-area surfaces, hinges, inner trim, and opening geometry. Keep the scene beyond the opening; only relight/regrade to match the preset. Do not reframe into a full exterior hero shot of the whole vehicle.`
-    : `**TYPE D — TRUNK OR LIFTGATE OPENING** If the frame centers a trunk/tailgate/liftgate opening with exterior beyond: preserve cargo-area surfaces, hinges, inner trim, and opening geometry. Replace **only** the environment visible **beyond** the opening with ${options.locationLabelText} (${options.locationSceneText}).${hasBackgroundReference ? " Use image 2 when provided." : ""} Do not reframe into a full exterior hero shot of the whole vehicle. Lighting: inner cargo highlights stay coherent with the upload; exterior beyond reads with the same sun logic as the preset.`;
+  const typeBKeep = `TYPE B — INTERIOR WITH A REAL OUTSIDE-WORLD VISTA. If meaningful exterior is visible through real glass: keep through-glass vistas; only harmonize color, admitted light, and subtle glass reflections with the lighting preset—do not paste a full catalog vista into the cabin or onto opaque interior surfaces.`;
+
+  const typeC = `TYPE C — INTERIOR WITHOUT A USABLE EXTERIOR VISTA (seat/console macro; only a tiny blurred sliver outside; cabin dominates). If the upload is dominated by interior surfaces (seat upholstery, embroidery, console, door trim) and does not provide a usable, coherent exterior vista to swap: Do not paste ${options.locationLabelText} scenery into solid trim, seat fabric, headliner, or console plastics. No skyline, beach, street, or background replacement inside the cabin mass. Task: lighting refinement + photographic cleanup only: believable cabin light per the selected preset (warm grazing highlights where natural, neutral shadows), reduce harsh blown highlights, control glare, improve micro-contrast/clarity, mild denoise, remove small dust spots—without changing cabin geometry or crop. Locks: preserve embroidery/text (e.g. trim names), stitch patterns, leather grain, panel gaps, and all controls exactly as uploaded. Tiny exterior slivers: may only receive subtle color/exposure harmonization to feel consistent with the selected preset—not a full environmental rebuild.`;
+
+  const typeDSwap = `TYPE D — TRUNK OR LIFTGATE OPENING. If the frame centers a trunk/tailgate/liftgate opening with exterior beyond: preserve cargo-area surfaces, hinges, inner trim, and opening geometry. Replace only the environment visible beyond the opening with ${options.locationLabelText} (${options.locationSceneText}).${hasBackgroundReference ? " Use image 2 when provided." : ""} Do not reframe into a full exterior hero shot of the whole vehicle.`;
+  const typeDKeep = `TYPE D — TRUNK OR LIFTGATE OPENING. If the frame centers a trunk opening with exterior beyond: preserve cargo surfaces and opening geometry; keep the scene beyond; only relight/regrade to match the preset.`;
 
   const parts = [
-    "You are editing **one** uploaded vehicle photo for a listing. **First**, silently classify the upload into **exactly one** of TYPE A, B, C, or D below (do **not** output the type). **Then** execute **only** the instructions for that type. Never mix rules across types.",
+    "You are editing one uploaded vehicle photo for a Turo-style listing. First, silently classify the upload into exactly one of TYPE A, B, C, or D below (do not output the classification). Then execute only the instructions for that type. Never mix rules across types.",
     "",
-    "**Global locks (all types):** Use the upload as the **absolute reference** for camera position, focal length, crop, perspective, tilt, and **aspect ratio**. Do **not** reframe, zoom in or out, raise or lower the camera, rotate, mirror, or change the vehicle identity. Output **one** photorealistic image at the **same aspect ratio**. No text, no watermarks, no UI.",
+    "Global locks (all types): Use the upload as the absolute reference for camera position, focal length, crop, perspective, horizon/tilt, and aspect ratio. Do not reframe, zoom in/out, raise/lower the camera, rotate, mirror, or change the vehicle identity. Output one photorealistic image at the same aspect ratio. No text, no watermarks, no UI.",
     "",
     locationBlock,
     "",
-    lightingSection,
+    lightingBlock,
     "",
     referenceLine,
     "",
-    typeA,
+    keepSameBackground ? typeAKeep : typeASwap,
     "",
     orientationLine,
     "",
-    typeB,
+    keepSameBackground ? typeBKeep : typeBSwap,
     "",
     typeC,
     "",
-    typeD,
+    keepSameBackground ? typeDKeep : typeDSwap,
     "",
-    "**Final quality bar (all types):** Photorealistic, consistent sun logic where applicable, no added text/watermarks/UI.",
+    "Final quality bar (all types): Photorealistic, consistent sun logic, no added text/watermarks/UI, same aspect ratio as upload.",
     "",
     "Output: one photorealistic image, same aspect ratio as the upload. No text, no watermarks, no UI.",
   ].filter((p) => p !== "");
 
-  return parts.join("\n");
+  return parts.join("\n\n");
 }
 
 /** LCD/cluster pixels must not receive catalog scenery as fake reflections or replacements. */

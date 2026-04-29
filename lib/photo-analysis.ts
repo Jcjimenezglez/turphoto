@@ -1195,6 +1195,21 @@ function isInteriorWithoutUsableThroughGlassBackground(
     analysis.photoType === "dashboard";
   const interiorDomain = sceneDomain === "interior_cabin" || sceneDomain === "interior_macro";
   if (!isInteriorPhoto && !interiorDomain) return false;
+
+  // Between-seat / console tunnel: vision often scores seat bolsters as high driverSide+passengerSide
+  // with almost no real exterior sheet metal or wheels — never a through-glass vista swap.
+  const visEarly = analysis.observedFacts?.vehicleAreaVisibility;
+  if (visEarly) {
+    const extEarly = exteriorBodyVisibilityMax(visEarly);
+    const wheelEarly = Math.max(visEarly.wheelFront, visEarly.wheelRear);
+    const highSides =
+      (visEarly.driverSide ?? 0) >= 0.55 &&
+      (visEarly.passengerSide ?? 0) >= 0.55 &&
+      extEarly < 0.08 &&
+      wheelEarly < 0.06;
+    if (highSides) return true;
+  }
+
   if (glassExposure === "none" || glassExposure === "sliver" || glassExposure === "unknown") return true;
 
   const vis = analysis.observedFacts?.vehicleAreaVisibility;
@@ -1237,7 +1252,8 @@ function isInteriorWithoutUsableThroughGlassBackground(
  * These frames should run cleanup-only enhancement, not scene generation.
  */
 export function shouldUseEnhanceOnlyForFrame(analysis: PhotoAnalysis): boolean {
-  if (analysis.enhanceFrameKind === "interior_lighting_cleanup") return true;
+  // Do not read stale `enhanceFrameKind` here — it can leak from client/session state and incorrectly
+  // disable catalog backgrounds on true exteriors. Derive from observables only.
   if (analysis.photoType === "trunk") return false;
   if (isInteriorOnlyMislabeledExterior(analysis)) return true;
   if (embeddedSyntheticExteriorOnScreen(analysis)) return true;
@@ -1254,6 +1270,23 @@ export function shouldUseEnhanceOnlyForFrame(analysis: PhotoAnalysis): boolean {
     analysis.photoType === "dashboard";
   if (isInteriorWithoutUsableThroughGlassBackground(analysis, { sceneDomain, glassExposure })) {
     return true;
+  }
+
+  // Seat- or door-led cabin shots (often recovered from vision mislabel): almost no wheels / body sheet metal
+  // and a modest cabin-visibility sum — wide rear-cabin + glass vistas stay on INTERIOR_GLASS_ENV_SWAP.
+  if (
+    isInteriorPhoto &&
+    (analysis.shotType === "front_seats" ||
+      analysis.shotType === "back_seats_from_front_side" ||
+      analysis.shotType === "view_from_front_door" ||
+      analysis.shotType === "dashboard_mid_backseat") &&
+    analysis.observedFacts?.vehicleAreaVisibility
+  ) {
+    const v = analysis.observedFacts.vehicleAreaVisibility;
+    const wm = Math.max(v.wheelFront, v.wheelRear);
+    const ext = exteriorBodyVisibilityMax(v);
+    const cabinSum = (v.dashboard ?? 0) + (v.rearCabin ?? 0);
+    if (cabinSum < 0.36 && wm < 0.04 && ext <= 0.06) return true;
   }
 
   if (analysis.shotType === "dashboard_closeup") return true;

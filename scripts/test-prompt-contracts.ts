@@ -55,12 +55,12 @@ expect(
   exteriorPrompt,
   "exterior listing",
   [
-    "ENHANCE_KIND: unified_listing_scene",
+    "ENHANCE_KIND: official_listing_turo",
     "TYPE A — EXTERIOR LISTING",
-    "Miami Beach",
-    "replace the **entire environment around the car**",
+    "Requested location (when swapping is allowed): Miami Beach",
+    "Replace the entire environment around the car with Miami Beach",
   ],
-  ["ENHANCE_KIND: exterior_listing", "ENHANCE_KIND: interior_through_glass"]
+  ["ENHANCE_KIND: unified_listing_scene", "Requested location: keep the upload's existing environment"]
 );
 
 const interiorThroughGlass = normalizePhotoAnalysis({
@@ -119,12 +119,12 @@ expect(
   interiorOpeningPrompt,
   "interior through glass",
   [
-    "ENHANCE_KIND: unified_listing_scene",
-    "TYPE B — INTERIOR WITH REAL OUTSIDE-WORLD VISTA",
-    "Replace **ONLY** outside-world pixels",
+    "ENHANCE_KIND: official_listing_turo",
+    "TYPE B — INTERIOR WITH A REAL OUTSIDE-WORLD VISTA",
+    "Replace ONLY the outside-world pixels",
     "Miami Beach",
   ],
-  ["ENHANCE_KIND: exterior_listing", "ENHANCE_KIND: interior_through_glass"]
+  ["ENHANCE_KIND: unified_listing_scene"]
 );
 
 const interiorLightingOnly = normalizePhotoAnalysis({
@@ -183,12 +183,53 @@ expect(
   interiorLightingPrompt,
   "interior lighting cleanup",
   [
-    "ENHANCE_KIND: unified_listing_scene",
+    "ENHANCE_KIND: official_listing_turo",
     "TYPE C — INTERIOR WITHOUT A USABLE EXTERIOR VISTA",
-    "do **not** paste catalog scenery",
+    "Do not paste Miami Beach scenery",
     "natural late-afternoon / golden-hour",
   ],
-  ["ENHANCE_KIND: interior_lighting_cleanup", "ENHANCE_KIND: exterior_listing"]
+  ["ENHANCE_KIND: unified_listing_scene"]
+);
+
+// Regression: stale enhanceFrameKind must not force "keep same location" on a real exterior.
+const exteriorWithStaleKind = normalizePhotoAnalysis({
+  make: "Jeep",
+  model: "gladiator",
+  photoType: "exterior",
+  shotType: "front_3_4",
+  viewAngle: "front_three_quarter",
+  cropState: "full_vehicle",
+  observedFacts: {
+    vehicleAreaVisibility: {
+      front: 0.68,
+      rear: 0.18,
+      driverSide: 0.3,
+      passengerSide: 0.24,
+      dashboard: 0.04,
+      rearCabin: 0.03,
+      wheelFront: 0.4,
+      wheelRear: 0.2,
+    },
+    exterior: {},
+    wheelAndTire: {},
+    interior: {},
+  },
+});
+(exteriorWithStaleKind as { enhanceFrameKind?: string }).enhanceFrameKind = "interior_lighting_cleanup";
+
+const staleKindPrompt = buildSimpleEnhancePrompt({
+  background: "miami_beach",
+  lighting: "sunset",
+  analysis: exteriorWithStaleKind,
+  backgroundLabel: "Miami Beach",
+  backgroundPrompt: null,
+  hasBackgroundReference: false,
+  retryMode: false,
+});
+
+assert.ok(
+  staleKindPrompt.includes("Replace the entire environment around the car with Miami Beach"),
+  "stale enhanceFrameKind on exterior must not suppress TYPE A location swap"
 );
 
 console.log("prompt contract tests passed");
