@@ -57,8 +57,10 @@ expect(
   [
     "ENHANCE_KIND: official_listing_turo",
     "If the photo shows the vehicle exterior",
-    "Requested location (when swapping is allowed): Miami Beach",
+    "Requested location/background preset: Miami Beach",
+    "applying this selected location is mandatory",
     "replace the surrounding environment with Miami Beach",
+    "not a relight-only edit",
   ],
   ["ENHANCE_KIND: unified_listing_scene", "TYPE A", "Requested location: keep the upload's existing environment"]
 );
