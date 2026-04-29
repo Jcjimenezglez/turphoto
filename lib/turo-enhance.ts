@@ -248,7 +248,7 @@ export const STYLES: Record<string, string> = {
 
 type SimpleEnhancePromptOptions = {
   background: string;
-  lighting?: string;
+  lighting?: string | null;
   analysis?: PhotoAnalysis | null;
   backgroundLabel?: string | null;
   backgroundPrompt?: string | null;
