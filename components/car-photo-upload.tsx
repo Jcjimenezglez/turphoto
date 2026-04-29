@@ -1687,7 +1687,7 @@ export function CarPhotoUpload({
     return scene.locked;
   }, [buildResolvedSessionScene]);
   const resolveBackgroundForPhoto = useCallback(
-    () => backgroundRef.current,
+    (_photo: UploadedPhoto, _analysis?: PhotoAnalysis | null) => backgroundRef.current,
     []
   );
   const resolveLightingForPhoto = useCallback(
