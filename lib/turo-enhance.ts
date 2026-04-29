@@ -1804,7 +1804,9 @@ export function buildInteriorLightingCleanupOnlyPrompt(options: InteriorLighting
     options.retryInstructions?.length
       ? `Correction priorities: ${options.retryInstructions.map((item) => `${item}`).join(" ")}`
       : "";
+  const enhanceKindPreamble = `${ENHANCE_FRAME_KIND_PROMPT.interior_lighting_cleanup} Do not replace the location or generate an exterior listing shot. This is an interior cabin photo, not an exterior vehicle photo.`;
   const parts = [
+    enhanceKindPreamble,
     "Task: professional interior cabin retouch—lighting refinement and image cleanup only.",
     `Lighting preset (${lightingText}): ${lightingPreset}`,
     keepSameLighting,

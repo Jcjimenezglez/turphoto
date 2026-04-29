@@ -922,7 +922,8 @@ function shotTypeImpliesCabin(analysis: PhotoAnalysis): boolean {
     analysis.shotType === "dashboard_mid_backseat" ||
     analysis.shotType === "front_seats" ||
     analysis.shotType === "back_seats_from_front_side" ||
-    analysis.shotType === "dashboard_closeup"
+    analysis.shotType === "dashboard_closeup" ||
+    analysis.shotType === "view_from_front_door"
   );
 }
 
@@ -999,7 +1000,9 @@ function shouldReclassifyInteriorLedShot(analysis: PhotoAnalysis): boolean {
   if (
     analysis.shotType === "dashboard_mid_backseat" ||
     analysis.shotType === "front_seats" ||
-    analysis.shotType === "back_seats_from_front_side"
+    analysis.shotType === "back_seats_from_front_side" ||
+    analysis.shotType === "view_from_front_door" ||
+    analysis.shotType === "dashboard_closeup"
   ) {
     return true;
   }
@@ -3687,13 +3690,17 @@ export function mergeIdentityOnlyWithCanonicalAnalysis(
     editStrategy: analysis.editStrategy,
   } as PhotoAnalysis;
 
-  const sceneFilled = merged.sceneAndEditability
-    ? applySceneCompositionDefaults(merged, merged.sceneAndEditability)
+  // Composition (photoType, viewAngle, shotType, sceneAndEditability) must come ONLY from the per-photo analysis,
+  // never from canonical. We just normalize mislabel cases (e.g., interior macros tagged as exterior by vision)
+  // so logs, downstream branches, and the prompt stay consistent with the corrected per-photo composition.
+  const correctedMerged = applyMislabeledExteriorInteriorCorrection(merged);
+  const sceneFilled = correctedMerged.sceneAndEditability
+    ? applySceneCompositionDefaults(correctedMerged, correctedMerged.sceneAndEditability)
     : null;
   const withScene = {
-    ...merged,
+    ...correctedMerged,
     sceneAndEditability: sceneFilled,
-    editStrategy: deriveEditStrategy({ ...merged, sceneAndEditability: sceneFilled } as PhotoAnalysis),
+    editStrategy: deriveEditStrategy({ ...correctedMerged, sceneAndEditability: sceneFilled } as PhotoAnalysis),
   };
 
   return {

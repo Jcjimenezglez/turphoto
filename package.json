@@ -25,6 +25,7 @@
     "test:referrals": "tsx scripts/test-referrals.ts",
     "test:edit-strategy": "tsx scripts/test-edit-strategy.ts",
     "test:enhance-pipeline": "NODE_OPTIONS=--conditions=react-server tsx scripts/test-enhance-pipeline-guards.ts",
+    "test:prompt-contracts": "NODE_OPTIONS=--conditions=react-server tsx scripts/test-prompt-contracts.ts",
     "deploy": "git push origin main",
     "stripe:setup": "node scripts/setup-stripe-and-vercel.mjs"
   },

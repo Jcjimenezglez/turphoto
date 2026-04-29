@@ -425,4 +425,80 @@ assert.equal(identityMergedInterior?.shotType, "dashboard_closeup");
 assert.equal(identityMergedInterior?.enhanceFrameKind, "interior_lighting_cleanup");
 assert.equal(shouldUseEnhanceOnlyForFrame(identityMergedInterior!), true);
 
+// Mixed batch: per-photo interior_through_glass merged with canonical exterior must keep its own composition.
+const identityMergedInteriorGlass = mergeIdentityOnlyWithCanonicalAnalysis(
+  interiorWithUsableWindowBackground,
+  canonicalExteriorIdentity
+);
+assert.equal(identityMergedInteriorGlass?.make, "Tesla");
+assert.equal(identityMergedInteriorGlass?.photoType, "interior");
+assert.equal(identityMergedInteriorGlass?.viewAngle, "interior");
+assert.equal(identityMergedInteriorGlass?.shotType, "dashboard_mid_backseat");
+assert.equal(identityMergedInteriorGlass?.editStrategy, "INTERIOR_GLASS_ENV_SWAP");
+assert.equal(identityMergedInteriorGlass?.enhanceFrameKind, "interior_through_glass");
+
+// Mixed batch: per-photo exterior + canonical exterior keeps exterior. (sanity check)
+const identityMergedExterior = mergeIdentityOnlyWithCanonicalAnalysis(
+  realExterior,
+  canonicalExteriorIdentity
+);
+assert.equal(identityMergedExterior?.editStrategy, "EXTERIOR_ENV_SWAP");
+assert.equal(identityMergedExterior?.enhanceFrameKind, "exterior_listing");
+
+// Vision mislabel: photo of front seats but vision returned shotType=front_3_4 + photoType=exterior.
+// Heuristic should recover to interior_lighting_cleanup so the prompt is interior-focused.
+const frontSeatsMislabeledAsExterior = normalizePhotoAnalysis({
+  make: "Honda",
+  model: "civic",
+  photoType: "exterior",
+  shotType: "front_seats",
+  viewAngle: "front_three_quarter",
+  cropState: "full_vehicle",
+  observedFacts: {
+    vehicleAreaVisibility: {
+      front: 0.06,
+      rear: 0.0,
+      driverSide: 0.32,
+      passengerSide: 0.34,
+      dashboard: 0.18,
+      rearCabin: 0.04,
+      wheelFront: 0.0,
+      wheelRear: 0.0,
+    },
+    exterior: {},
+    wheelAndTire: {},
+    interior: {},
+  },
+});
+assert.equal(frontSeatsMislabeledAsExterior.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
+assert.equal(frontSeatsMislabeledAsExterior.enhanceFrameKind, "interior_lighting_cleanup");
+assert.equal(shouldUseEnhanceOnlyForFrame(frontSeatsMislabeledAsExterior), true);
+
+// Vision mislabel: shotType=view_from_front_door but vision says photoType=exterior. Recover to interior.
+const viewFromFrontDoorMislabeled = normalizePhotoAnalysis({
+  make: "Hyundai",
+  model: "elantra",
+  photoType: "exterior",
+  shotType: "view_from_front_door",
+  viewAngle: "front_three_quarter",
+  cropState: "full_vehicle",
+  observedFacts: {
+    vehicleAreaVisibility: {
+      front: 0.04,
+      rear: 0.02,
+      driverSide: 0.28,
+      passengerSide: 0.36,
+      dashboard: 0.22,
+      rearCabin: 0.18,
+      wheelFront: 0.0,
+      wheelRear: 0.0,
+    },
+    exterior: {},
+    wheelAndTire: {},
+    interior: {},
+  },
+});
+assert.notEqual(viewFromFrontDoorMislabeled.editStrategy, "EXTERIOR_ENV_SWAP");
+assert.notEqual(viewFromFrontDoorMislabeled.enhanceFrameKind, "exterior_listing");
+
 console.log("editStrategy tests passed");
