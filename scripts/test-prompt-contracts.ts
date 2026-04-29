@@ -55,15 +55,12 @@ expect(
   exteriorPrompt,
   "exterior listing",
   [
-    "ENHANCE_KIND: exterior_listing",
+    "ENHANCE_KIND: unified_listing_scene",
+    "TYPE A — EXTERIOR LISTING",
     "Miami Beach",
+    "replace the **entire environment around the car**",
   ],
-  [
-    "ENHANCE_KIND: interior_lighting_cleanup",
-    "ENHANCE_KIND: interior_through_glass",
-    "Do not replace the location",
-    "interior cabin retouch",
-  ]
+  ["ENHANCE_KIND: exterior_listing", "ENHANCE_KIND: interior_through_glass"]
 );
 
 const interiorThroughGlass = normalizePhotoAnalysis({
@@ -122,14 +119,12 @@ expect(
   interiorOpeningPrompt,
   "interior through glass",
   [
-    "ENHANCE_KIND: interior_through_glass",
-    "replace ONLY the real-world scenery",
+    "ENHANCE_KIND: unified_listing_scene",
+    "TYPE B — INTERIOR WITH REAL OUTSIDE-WORLD VISTA",
+    "Replace **ONLY** outside-world pixels",
+    "Miami Beach",
   ],
-  [
-    "ENHANCE_KIND: exterior_listing",
-    "replace the entire environment around the car",
-    "Subject lock: the car is the ONLY element preserved",
-  ]
+  ["ENHANCE_KIND: exterior_listing", "ENHANCE_KIND: interior_through_glass"]
 );
 
 const interiorLightingOnly = normalizePhotoAnalysis({
@@ -188,19 +183,12 @@ expect(
   interiorLightingPrompt,
   "interior lighting cleanup",
   [
-    "ENHANCE_KIND: interior_lighting_cleanup",
-    "Do not replace the location",
-    "interior cabin retouch",
-    "Natural late-day light",
-    "Scene generation lock",
+    "ENHANCE_KIND: unified_listing_scene",
+    "TYPE C — INTERIOR WITHOUT A USABLE EXTERIOR VISTA",
+    "do **not** paste catalog scenery",
+    "natural late-afternoon / golden-hour",
   ],
-  [
-    "ENHANCE_KIND: exterior_listing",
-    "ENHANCE_KIND: interior_through_glass",
-    "replace the entire environment around the car",
-    "replace ONLY the real-world scenery",
-    "Lighting lock: preserve the upload's white balance",
-  ]
+  ["ENHANCE_KIND: interior_lighting_cleanup", "ENHANCE_KIND: exterior_listing"]
 );
 
 console.log("prompt contract tests passed");
