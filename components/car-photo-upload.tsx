@@ -1250,6 +1250,7 @@ export function CarPhotoUpload({
   const [detectingCar, setDetectingCar] = useState(false);
   const [carAnalysisProgressPercent, setCarAnalysisProgressPercent] = useState(0);
   const [background, setBackground] = useState(initialEditSelection.background);
+  const backgroundRef = useRef(initialEditSelection.background);
   const [locationSelectionMeta, setLocationSelectionMeta] = useState<LocationSelectionMeta>(
     initialEditSelection.locationSelectionMeta
   );
@@ -1314,6 +1315,7 @@ export function CarPhotoUpload({
     setView("home");
     setDetectingCar(false);
     const initial = getInitialCreateEditSelection();
+    backgroundRef.current = initial.background;
     setBackground(initial.background);
     setLocationSelectionMeta(initial.locationSelectionMeta);
     setLighting(initial.lighting);
@@ -1473,9 +1475,10 @@ export function CarPhotoUpload({
         canonicalAnchorUrlsRef.current = new Set(
           hydratedPhotos.filter((p) => !p.uploading).map((p) => p.url)
         );
-        setBackground(
-          set.background_preset === "auto" ? KEEP_BACKGROUND_ID : (set.background_preset ?? KEEP_BACKGROUND_ID)
-        );
+        const restoredBackground =
+          set.background_preset === "auto" ? KEEP_BACKGROUND_ID : (set.background_preset ?? KEEP_BACKGROUND_ID);
+        backgroundRef.current = restoredBackground;
+        setBackground(restoredBackground);
         setLocationSelectionMeta({
           ...createDefaultLocationSelectionMeta(
             set.background_selection_source === "manual" || set.background_selection_source === "auto"
@@ -1684,8 +1687,8 @@ export function CarPhotoUpload({
     return scene.locked;
   }, [buildResolvedSessionScene]);
   const resolveBackgroundForPhoto = useCallback(
-    (_photo: UploadedPhoto, _analysis?: PhotoAnalysis | null) => background,
-    [background]
+    () => backgroundRef.current,
+    []
   );
   const resolveLightingForPhoto = useCallback(
     (_photo: UploadedPhoto, _analysis?: PhotoAnalysis | null) => lighting,
@@ -1693,6 +1696,7 @@ export function CarPhotoUpload({
   );
   const handleBackgroundSelect = useCallback((id: string, meta?: LocationSelectionMeta) => {
     const nextMeta = meta ?? createDefaultLocationSelectionMeta("manual");
+    backgroundRef.current = id;
     setBackground(id);
     setLocationSelectionMeta(nextMeta);
     saveLastEditSelection({
