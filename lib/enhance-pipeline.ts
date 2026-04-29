@@ -6,6 +6,7 @@ import {
   buildEnhancePrompt,
   buildSimpleEnhancePrompt,
   normalizeLightingPresetId,
+  pickBestLocation,
   resolvePromptLightingText,
   resolvePromptLocationLabelText,
   resolvePromptLocationSceneText,
@@ -94,6 +95,7 @@ const PROVIDER_SUBMIT_TIMEOUT_MS = 15_000;
 const PROVIDER_STATUS_TIMEOUT_MS = 8_000;
 const PROVIDER_RESULT_TIMEOUT_MS = 12_000;
 const KEEP_SAME_BACKGROUND_ID = "none";
+const AUTO_BACKGROUND_ID = "auto";
 const SIMPLE_ENHANCE_FLOW_ENABLED = true;
 
 function isUnknownAnalysisValue(value: unknown) {
@@ -125,7 +127,10 @@ function resolveEffectiveEnhanceBackground(
   if (isUnsafeForSceneGeneration(analysis)) {
     return KEEP_SAME_BACKGROUND_ID;
   }
-  return requestedBackground ?? "miami_beach";
+  if (!requestedBackground || requestedBackground === KEEP_SAME_BACKGROUND_ID || requestedBackground === AUTO_BACKGROUND_ID) {
+    return pickBestLocation(analysis);
+  }
+  return requestedBackground;
 }
 
 export type EnhanceSubmitGuards = {

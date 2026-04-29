@@ -101,6 +101,16 @@ assert.equal(exteriorGuards.effectiveLighting, "sunset");
 assert.ok(exteriorGuards.referenceImageUrls.length >= 1);
 assert.equal(exteriorGuards.customBackgroundReferenceCount, 1);
 
+const exteriorNoneGuards = deriveEnhanceSubmitGuards({
+  analysis: exteriorListing,
+  requestedBackground: "none",
+  requestedLighting: "sunset",
+});
+
+assert.equal(exteriorNoneGuards.isEnhanceOnlyFrame, false);
+assert.notEqual(exteriorNoneGuards.effectiveBackground, "none");
+assert.equal(exteriorNoneGuards.effectiveLighting, "sunset");
+
 const unclassifiedInteriorRisk = normalizePhotoAnalysis({
   make: "Tesla",
   model: "model_y",

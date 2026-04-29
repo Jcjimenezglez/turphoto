@@ -285,7 +285,7 @@ function getLastEditSelection(): LastEditSelection | null {
     if (!parsed || typeof parsed !== "object") return null;
     const { background, lighting, locationSelectionMeta } = parsed as Record<string, unknown>;
     if (typeof background !== "string" || typeof lighting !== "string") return null;
-    const validBg = background === KEEP_BACKGROUND_ID || isSelectableLocationId(background);
+    const validBg = isSelectableLocationId(background) && background !== KEEP_BACKGROUND_ID;
     const validLight =
       lighting === KEEP_LIGHTING_ID || TURO_LIGHTING_OPTIONS.some((o) => o.id === lighting);
     if (!validBg || !validLight) return null;
@@ -1476,7 +1476,9 @@ export function CarPhotoUpload({
           hydratedPhotos.filter((p) => !p.uploading).map((p) => p.url)
         );
         const restoredBackground =
-          set.background_preset === "auto" ? KEEP_BACKGROUND_ID : (set.background_preset ?? KEEP_BACKGROUND_ID);
+          set.background_preset && set.background_preset !== "auto" && set.background_preset !== KEEP_BACKGROUND_ID
+            ? set.background_preset
+            : DEFAULT_CREATE_LOCATION_ID;
         backgroundRef.current = restoredBackground;
         setBackground(restoredBackground);
         setLocationSelectionMeta({
