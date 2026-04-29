@@ -56,11 +56,11 @@ expect(
   "exterior listing",
   [
     "ENHANCE_KIND: official_listing_turo",
-    "TYPE A — EXTERIOR LISTING",
+    "If the photo shows the vehicle exterior",
     "Requested location (when swapping is allowed): Miami Beach",
-    "Replace the entire environment around the car with Miami Beach",
+    "replace the surrounding environment with Miami Beach",
   ],
-  ["ENHANCE_KIND: unified_listing_scene", "Requested location: keep the upload's existing environment"]
+  ["ENHANCE_KIND: unified_listing_scene", "TYPE A", "Requested location: keep the upload's existing environment"]
 );
 
 const interiorThroughGlass = normalizePhotoAnalysis({
@@ -120,11 +120,11 @@ expect(
   "interior through glass",
   [
     "ENHANCE_KIND: official_listing_turo",
-    "TYPE B — INTERIOR WITH A REAL OUTSIDE-WORLD VISTA",
-    "Replace ONLY the outside-world pixels",
+    "through a trunk/liftgate opening",
+    "replace only the outside-world pixels",
     "Miami Beach",
   ],
-  ["ENHANCE_KIND: unified_listing_scene"]
+  ["ENHANCE_KIND: unified_listing_scene", "TYPE B"]
 );
 
 const interiorLightingOnly = normalizePhotoAnalysis({
@@ -184,11 +184,11 @@ expect(
   "interior lighting cleanup",
   [
     "ENHANCE_KIND: official_listing_turo",
-    "TYPE C — INTERIOR WITHOUT A USABLE EXTERIOR VISTA",
-    "Do not paste Miami Beach scenery",
+    "mostly an interior detail",
+    "do not insert Miami Beach scenery",
     "natural late-afternoon / golden-hour",
   ],
-  ["ENHANCE_KIND: unified_listing_scene"]
+  ["ENHANCE_KIND: unified_listing_scene", "TYPE C"]
 );
 
 // Regression: stale enhanceFrameKind must not force "keep same location" on a real exterior.
@@ -228,7 +228,7 @@ const staleKindPrompt = buildSimpleEnhancePrompt({
 });
 
 assert.ok(
-  staleKindPrompt.includes("Replace the entire environment around the car with Miami Beach"),
+  staleKindPrompt.includes("replace the surrounding environment with Miami Beach"),
   "stale enhanceFrameKind on exterior must not suppress TYPE A location swap"
 );
 

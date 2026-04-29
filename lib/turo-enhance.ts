@@ -30,9 +30,9 @@ import { deriveAuthorityParts, deriveShotContractId } from "@/lib/generation-rou
 import { getDetailCloseupType } from "@/lib/vehicle-detail-closeup";
 import { type SessionReferenceContext } from "@/lib/session-360-references";
 
-/** Prepended to simple-enhance; body below is the user-approved TYPE A–D contract (dynamic location + lighting). */
+/** Prepended to simple-enhance; body below is the general Turo listing contract (dynamic location + lighting). */
 const OFFICIAL_UNIFIED_CONTRACT_KIND =
-  "ENHANCE_KIND: official_listing_turo — silently apply exactly one TYPE A/B/C/D block from the contract body; location and lighting come from user selections.";
+  "ENHANCE_KIND: official_listing_turo — apply the general listing edit contract; location and lighting come from user selections.";
 
 function hashString(value: string) {
   let hash = 0;
@@ -1514,8 +1514,8 @@ function resolveEditStrategyForPrompt(analysis?: PhotoAnalysis | null): EditStra
 }
 
 /**
- * User-approved TYPE A–D Turo listing contract. Injects the chosen catalog label + scene brief + lighting preset.
- * When `background` is `none`, TYPE A/B/D swap language is suppressed so the model keeps geography and only relights.
+ * User-approved general Turo listing contract. Injects the chosen catalog label + scene brief + lighting preset.
+ * When `background` is `none`, swap language is suppressed so the model keeps geography and only relights.
  */
 function buildOfficialUnifiedListingSceneBody(options: {
   background: string;
@@ -1538,32 +1538,29 @@ function buildOfficialUnifiedListingSceneBody(options: {
   const locationBlock = keepSameBackground ? locationWhenKeep : locationWhenSwap;
 
   const referenceLine = hasBackgroundReference
-    ? "When a location reference image is supplied as image 2, use it as the primary visual reference for scenery, architecture, vegetation, and pavement where TYPE A, B, or D permits replacement—never paint reference imagery into emissive screen pixels, cluster graphics, or opaque interior panels."
+    ? "When a location reference image is supplied as image 2, use it as the primary visual reference for scenery, architecture, vegetation, and pavement where a real exterior environment can be replaced—never paint reference imagery into emissive screen pixels, cluster graphics, or opaque interior panels."
     : "";
 
   const lightingBlock = `Requested lighting mood (selected preset: ${options.lightingText}): ${lighting.mood} ${lighting.environment} White balance: ${lighting.whiteBalance}`;
 
   const orientationLine = orientationDesc
-    ? `Vehicle orientation (TYPE A): match the uploaded photo exactly: ${orientationDesc}. Do not yaw, pivot, or mirror the vehicle.`
+    ? `Vehicle orientation: match the uploaded photo exactly: ${orientationDesc}. Do not yaw, pivot, or mirror the vehicle.`
     : "";
 
-  const typeASwap = `TYPE A — EXTERIOR LISTING (full vehicle body + wheels + ground plane are major subjects). If the photo is clearly outside the cabin and the vehicle body is the dominant mass with meaningful wheels and ground visible: Replace the entire environment around the car with ${options.locationLabelText}. Subject lock: the vehicle (body, exterior glass, wheels, trim) is the only large-scale geometry preserved from the upload. Replace all non-vehicle surroundings (pavement, dirt, curbs, stripes, walls, sidewalks, distant scenery). Do not reuse, keep, or blend original ground textures under or around the car. Match the original ${angleDesc} pixel-for-pixel—the car must occupy the same area of the frame, at the same size, at the same tilt. Lighting: preserve the upload's moment of day logic—match apparent sun height/direction so body light–dark structure and contact shadow on the new ground remain believable. No second sun, no contradictory studio rim. Reflections: update environmental reflection content on glossy paint and exterior side/rear glass to match the new scene (sky, water, skyline, palms, bridge, new pavement), while preserving the upload's material response (gloss level, specular sharpness/softness). Composition: the car remains the dominant subject; never shrink the car to show more scenery, never push it to the frame edge, never crop tighter on the body.${hasBackgroundReference ? " Prefer image 2 for scenery character when provided." : ""}`;
+  const exteriorSwap = `If the photo shows the vehicle exterior, replace the surrounding environment with ${options.locationLabelText}. Scene brief: ${options.locationSceneText}. Preserve the vehicle body, exterior glass, wheels, trim, proportions, pose, and crop. Replace original pavement, dirt, curbs, stripes, walls, sidewalks, distant scenery, traffic, pedestrians, and other non-vehicle surroundings. Do not reuse, keep, or blend original ground textures under or around the car. Match the original ${angleDesc} pixel-for-pixel—the car must occupy the same area of the frame, at the same size, at the same tilt. Update reflections on glossy paint and exterior glass to match the new scene while preserving the upload's material response (gloss level, specular sharpness/softness). The car remains the dominant subject; never shrink it to show more scenery, push it to the frame edge, or crop tighter on the body.${hasBackgroundReference ? " Prefer image 2 for scenery character when provided." : ""}`;
 
-  const typeAKeep = `TYPE A — EXTERIOR LISTING. If the camera is outside the cabin and the vehicle body dominates with meaningful wheels and ground: keep the upload's existing environment, pavement, and horizon; only relight and regrade to match the lighting preset while keeping sun direction and contact shadows coherent with the source. Match the original ${angleDesc} pixel-for-pixel.`;
+  const exteriorKeep = `If the photo shows the vehicle exterior, keep the upload's existing environment, pavement, and horizon; only relight and regrade to match the lighting preset while keeping sun direction and contact shadows coherent with the source. Match the original ${angleDesc} pixel-for-pixel.`;
 
-  const typeBSwap = `TYPE B — INTERIOR WITH A REAL OUTSIDE-WORLD VISTA (windshield / side glass / open door shows meaningful exterior). If the camera is inside the cabin and a substantial, readable view of the real outside world appears through transparent glass or a real opening (not infotainment map UI, not a 360° camera synthetic top-down unless it is clearly only on a screen and must stay UI-locked): The cabin/interior is the primary subject. Do not generate a hero exterior listing shot of the whole vehicle. Replace ONLY the outside-world pixels visible through real glass or openings with ${options.locationLabelText}. Scene brief: ${options.locationSceneText}. Do not replace solid interior surfaces (seats, dash, console, door cards, headliner, steering wheel, physical bezels) with street scenery. Subject lock: preserve all interior geometry, materials, logos, stitching, controls, and screen hardware layout from the upload pixel-for-pixel. Do not invent new seats, wheels, or dashboard layouts. Lighting: keep cabin shadows/highlights anchored to the upload; adjust only light admitted through glass and coherent reflection/specular updates on interior gloss and windshield/side glass so they match the requested lighting mood without inventing a contradictory sun direction inside the cabin. Screens / cluster: preserve on-screen UI content as from the upload (maps/camera feeds); only subtle glare/exposure/bezel cleanup—never paint full scenic replacements inside active LCD areas.${hasBackgroundReference ? " Use image 2 for through-glass vista character when provided." : ""}`;
+  const realOpeningSwap = `If the photo is taken inside the cabin, through a trunk/liftgate opening, or through another real vehicle opening with a readable outside-world view, replace only the outside-world pixels visible through real glass, mirrors, windows, doors, windshield, trunk/liftgate opening, or other real openings with ${options.locationLabelText}. Scene brief: ${options.locationSceneText}. Preserve all interior and cargo-area surfaces, seats, dashboard, console, steering wheel, door panels, headliner, hinges, trim, stitching, logos, controls, screen hardware, and opening geometry from the upload. Do not turn an interior or trunk photo into a full exterior hero shot. Do not replace solid surfaces with scenery. Screens and clusters are UI, not windows; preserve on-screen content and allow only subtle glare, exposure, or bezel cleanup.${hasBackgroundReference ? " Use image 2 for the through-glass or through-opening vista character when provided." : ""}`;
 
-  const typeBKeep = `TYPE B — INTERIOR WITH A REAL OUTSIDE-WORLD VISTA. If meaningful exterior is visible through real glass: keep through-glass vistas; only harmonize color, admitted light, and subtle glass reflections with the lighting preset—do not paste a full catalog vista into the cabin or onto opaque interior surfaces.`;
+  const realOpeningKeep = `If the photo is taken inside the cabin, through a trunk/liftgate opening, or through another real vehicle opening with a readable outside-world view, keep the existing outside vista; only harmonize color, admitted light, and subtle reflections with the lighting preset. Do not paste a catalog vista into the cabin, cargo area, screens, mirrors, or opaque surfaces.`;
 
-  const typeC = `TYPE C — INTERIOR WITHOUT A USABLE EXTERIOR VISTA (seat/console macro; only a tiny blurred sliver outside; cabin dominates). If the upload is dominated by interior surfaces (seat upholstery, embroidery, console, door trim) and does not provide a usable, coherent exterior vista to swap: Do not paste ${options.locationLabelText} scenery into solid trim, seat fabric, headliner, or console plastics. No skyline, beach, street, or background replacement inside the cabin mass. Task: lighting refinement + photographic cleanup only: believable cabin light per the selected preset (warm grazing highlights where natural, neutral shadows), reduce harsh blown highlights, control glare, improve micro-contrast/clarity, mild denoise, remove small dust spots—without changing cabin geometry or crop. Locks: preserve embroidery/text (e.g. trim names), stitch patterns, leather grain, panel gaps, and all controls exactly as uploaded. Tiny exterior slivers: may only receive subtle color/exposure harmonization to feel consistent with the selected preset—not a full environmental rebuild.`;
-
-  const typeDSwap = `TYPE D — TRUNK OR LIFTGATE OPENING. If the frame centers a trunk/tailgate/liftgate opening with exterior beyond: preserve cargo-area surfaces, hinges, inner trim, and opening geometry. Replace only the environment visible beyond the opening with ${options.locationLabelText} (${options.locationSceneText}).${hasBackgroundReference ? " Use image 2 when provided." : ""} Do not reframe into a full exterior hero shot of the whole vehicle.`;
-  const typeDKeep = `TYPE D — TRUNK OR LIFTGATE OPENING. If the frame centers a trunk opening with exterior beyond: preserve cargo surfaces and opening geometry; keep the scene beyond; only relight/regrade to match the preset.`;
+  const interiorDetailCleanup = `If the photo is mostly an interior detail, cargo detail, seat/console macro, dashboard close-up, or does not contain a usable exterior view, do not insert ${options.locationLabelText} scenery into the cabin or cargo mass. No skyline, beach, street, or background replacement inside solid trim, fabric, leather, headliner, console plastics, storage bins, or screens. Perform only lighting refinement and photographic cleanup according to the selected lighting preset: improve exposure, glare, clarity, contrast, denoise, and small dust spots while preserving materials, stitching, embroidery/text, controls, panel gaps, screen content, geometry, and crop. Tiny exterior slivers may receive only subtle color/exposure harmonization, not a full environmental rebuild.`;
 
   const parts = [
-    "You are editing one uploaded vehicle photo for a Turo-style listing. First, silently classify the upload into exactly one of TYPE A, B, C, or D below (do not output the classification). Then execute only the instructions for that type. Never mix rules across types.",
+    "You are editing one uploaded vehicle photo for a Turo-style listing.",
     "",
-    "Global locks (all types): Use the upload as the absolute reference for camera position, focal length, crop, perspective, horizon/tilt, and aspect ratio. Do not reframe, zoom in/out, raise/lower the camera, rotate, mirror, or change the vehicle identity. Output one photorealistic image at the same aspect ratio. No text, no watermarks, no UI.",
+    "Use the upload as the absolute reference for camera position, focal length, crop, perspective, horizon/tilt, aspect ratio, vehicle identity, and subject geometry. Do not reframe, zoom in/out, raise/lower the camera, rotate, mirror, change the vehicle, or invent a different interior/exterior layout.",
     "",
     locationBlock,
     "",
@@ -1571,17 +1568,17 @@ function buildOfficialUnifiedListingSceneBody(options: {
     "",
     referenceLine,
     "",
-    keepSameBackground ? typeAKeep : typeASwap,
+    keepSameBackground ? exteriorKeep : exteriorSwap,
     "",
     orientationLine,
     "",
-    keepSameBackground ? typeBKeep : typeBSwap,
+    keepSameBackground ? realOpeningKeep : realOpeningSwap,
     "",
-    typeC,
+    interiorDetailCleanup,
     "",
-    keepSameBackground ? typeDKeep : typeDSwap,
+    "Lighting must remain consistent with the original photo's believable light direction and shadows. Adapt highlights, shadows, reflections, glass glare, admitted cabin light, and color temperature to the selected lighting preset without creating a second sun, contradictory shadows, flat artificial lighting, or an exaggerated color wash.",
     "",
-    "Final quality bar (all types): Photorealistic, consistent sun logic, no added text/watermarks/UI, same aspect ratio as upload.",
+    "Final quality bar: Photorealistic, listing-ready, consistent sun logic, no added text/watermarks/UI, same aspect ratio as upload.",
     "",
     "Output: one photorealistic image, same aspect ratio as the upload. No text, no watermarks, no UI.",
   ].filter((p) => p !== "");
@@ -1663,7 +1660,7 @@ function buildSimpleEnhancePromptSuffix(options: SimpleEnhancePromptOptions): st
     ? `Vehicle lock: keep the same ${car} and all visible interior and exterior identity cues from the upload—no substitute vehicle.`
     : "Vehicle lock: keep the same vehicle identity from the upload—no substitute vehicle.";
   const cabinPartsLock =
-    "Cabin parts lock (when TYPE B/C applies): keep screens, bezels, vents, controls, stalks, console, seats, stitching, door cards, and labels exactly as uploaded unless TYPE A explicitly allows full exterior replacement.";
+    "Cabin parts lock: keep screens, bezels, vents, controls, stalks, console, seats, stitching, door cards, and labels exactly as uploaded unless the photo is an exterior listing where only non-vehicle surroundings are replaced.";
   const sessionInstruction = buildInteriorLightingCleanupSessionReferenceInstruction(
     options.sessionReferenceContext ?? null,
     analysis
