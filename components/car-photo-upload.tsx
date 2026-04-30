@@ -178,7 +178,7 @@ import {
   getSafeCarLabel,
   type InputQualityAssessment,
   getPrimaryPhotoAnalysis,
-  mergeIdentityOnlyWithCanonicalAnalysis,
+  mergePhotoWithCanonicalAnalysis,
   normalizePhotoAnalysis,
   normalizePhotoQa,
   normalizeSceneAnchor,
@@ -285,7 +285,7 @@ function getLastEditSelection(): LastEditSelection | null {
     if (!parsed || typeof parsed !== "object") return null;
     const { background, lighting, locationSelectionMeta } = parsed as Record<string, unknown>;
     if (typeof background !== "string" || typeof lighting !== "string") return null;
-    const validBg = isSelectableLocationId(background) && background !== KEEP_BACKGROUND_ID;
+    const validBg = background === KEEP_BACKGROUND_ID || isSelectableLocationId(background);
     const validLight =
       lighting === KEEP_LIGHTING_ID || TURO_LIGHTING_OPTIONS.some((o) => o.id === lighting);
     if (!validBg || !validLight) return null;
@@ -1250,7 +1250,6 @@ export function CarPhotoUpload({
   const [detectingCar, setDetectingCar] = useState(false);
   const [carAnalysisProgressPercent, setCarAnalysisProgressPercent] = useState(0);
   const [background, setBackground] = useState(initialEditSelection.background);
-  const backgroundRef = useRef(initialEditSelection.background);
   const [locationSelectionMeta, setLocationSelectionMeta] = useState<LocationSelectionMeta>(
     initialEditSelection.locationSelectionMeta
   );
@@ -1315,7 +1314,6 @@ export function CarPhotoUpload({
     setView("home");
     setDetectingCar(false);
     const initial = getInitialCreateEditSelection();
-    backgroundRef.current = initial.background;
     setBackground(initial.background);
     setLocationSelectionMeta(initial.locationSelectionMeta);
     setLighting(initial.lighting);
@@ -1475,12 +1473,9 @@ export function CarPhotoUpload({
         canonicalAnchorUrlsRef.current = new Set(
           hydratedPhotos.filter((p) => !p.uploading).map((p) => p.url)
         );
-        const restoredBackground =
-          set.background_preset && set.background_preset !== "auto" && set.background_preset !== KEEP_BACKGROUND_ID
-            ? set.background_preset
-            : DEFAULT_CREATE_LOCATION_ID;
-        backgroundRef.current = restoredBackground;
-        setBackground(restoredBackground);
+        setBackground(
+          set.background_preset === "auto" ? KEEP_BACKGROUND_ID : (set.background_preset ?? KEEP_BACKGROUND_ID)
+        );
         setLocationSelectionMeta({
           ...createDefaultLocationSelectionMeta(
             set.background_selection_source === "manual" || set.background_selection_source === "auto"
@@ -1649,7 +1644,7 @@ export function CarPhotoUpload({
   const resolvePhotoAnalysis = useCallback(
     (photo: UploadedPhoto) => {
       const manuallyResolved = applyUserConfirmedIdentityToAnalysis(photo.analysis, photo.manualIdentity);
-      const merged = mergeIdentityOnlyWithCanonicalAnalysis(manuallyResolved, canonicalBatchAnalysis);
+      const merged = mergePhotoWithCanonicalAnalysis(manuallyResolved, canonicalBatchAnalysis);
       return applyUserConfirmedIdentityToAnalysis(merged, photo.manualIdentity);
     },
     [canonicalBatchAnalysis]
@@ -1689,8 +1684,8 @@ export function CarPhotoUpload({
     return scene.locked;
   }, [buildResolvedSessionScene]);
   const resolveBackgroundForPhoto = useCallback(
-    (_photo: UploadedPhoto, _analysis?: PhotoAnalysis | null) => backgroundRef.current,
-    []
+    (_photo: UploadedPhoto, _analysis?: PhotoAnalysis | null) => background,
+    [background]
   );
   const resolveLightingForPhoto = useCallback(
     (_photo: UploadedPhoto, _analysis?: PhotoAnalysis | null) => lighting,
@@ -1698,7 +1693,6 @@ export function CarPhotoUpload({
   );
   const handleBackgroundSelect = useCallback((id: string, meta?: LocationSelectionMeta) => {
     const nextMeta = meta ?? createDefaultLocationSelectionMeta("manual");
-    backgroundRef.current = id;
     setBackground(id);
     setLocationSelectionMeta(nextMeta);
     saveLastEditSelection({
@@ -2627,9 +2621,6 @@ export function CarPhotoUpload({
           imageUrl: photo.url,
           background: resolvedBackground,
           lighting: resolvedLighting,
-          analysis: resolvedAnalysis,
-          canonicalAnalysis: canonicalBatchAnalysis,
-          sceneAnchor: buildSceneAnchorPayload(photo),
           inputMeta: {
             width: photo.width,
             height: photo.height,
@@ -2653,8 +2644,6 @@ export function CarPhotoUpload({
       return data;
     },
     [
-      buildSceneAnchorPayload,
-      canonicalBatchAnalysis,
       resolveBackgroundForPhoto,
       resolveLightingForPhoto,
       resolvePhotoAnalysis,
@@ -2754,33 +2743,10 @@ export function CarPhotoUpload({
       const photoSetId = await ensureActivePhotoSetId(photosRef.current);
       if (!photoSetId || indices.length === 0) return;
 
-      const missingAnalysis = indices
-        .map((index) => photosRef.current[index])
-        .filter((photo): photo is UploadedPhoto => Boolean(photo && !photo.analysis));
-      if (missingAnalysis.length > 0) {
-        setDetectingCar(true);
-        try {
-          await Promise.all(
-            missingAnalysis.map((photo) =>
-              runPhotoAnalysisPipeline(photo.url, {
-                width: photo.width,
-                height: photo.height,
-                warnings: photo.warnings,
-              })
-            )
-          );
-        } finally {
-          setDetectingCar(false);
-        }
-      }
-
       const payload = indices
         .map((index) => {
           const photo = photosRef.current[index];
           if (!photo) return null;
-          if (!photo.analysis) {
-            throw new Error("We are still identifying this photo. Please try again in a moment.");
-          }
           const resolvedAnalysis = resolvePhotoAnalysis(photo);
           return {
             photoIndex: index,
@@ -2788,9 +2754,6 @@ export function CarPhotoUpload({
             originalUrl: photo.url,
             background: resolveBackgroundForPhoto(photo, resolvedAnalysis),
             lighting: resolveLightingForPhoto(photo, resolvedAnalysis),
-            analysis: resolvedAnalysis,
-            canonicalAnalysis: canonicalBatchAnalysis,
-            sceneAnchor: buildSceneAnchorPayload(photo),
             inputMeta: {
               width: photo.width,
               height: photo.height,
@@ -2804,9 +2767,6 @@ export function CarPhotoUpload({
         originalUrl: string;
         background: string | null;
         lighting: string | null;
-        analysis: PhotoAnalysis | null;
-        canonicalAnalysis: PhotoAnalysis | null;
-        sceneAnchor: ReturnType<typeof buildSceneAnchorPayload>;
         inputMeta: { width?: number; height?: number; warnings?: string[] };
       }>;
 
@@ -2848,13 +2808,10 @@ export function CarPhotoUpload({
     },
     [
       ensureActivePhotoSetId,
-      buildSceneAnchorPayload,
       getEffectiveShotId,
-      canonicalBatchAnalysis,
       resolveBackgroundForPhoto,
       resolveLightingForPhoto,
       resolvePhotoAnalysis,
-      runPhotoAnalysisPipeline,
       syncServerPhotoJobs,
     ]
   );
@@ -3404,7 +3361,7 @@ export function CarPhotoUpload({
     processingSessionRef.current += 1;
     setError(null);
     serverManagedQueueRef.current = true;
-    let toProcess = getPhotosToProcess(photosRef.current);
+    const toProcess = getPhotosToProcess(photosRef.current);
     if (!toProcess.length) {
       serverManagedQueueRef.current = photosRef.current.some(
         (photo) => photo.pending || photo.queued || photo.qaPending
@@ -3419,31 +3376,6 @@ export function CarPhotoUpload({
         setProcessingStartTime(null);
       }
       return;
-    }
-
-    const missingAnalysis = toProcess
-      .map((item) => item.photo)
-      .filter((photo) => !photo.analysis);
-    if (missingAnalysis.length > 0) {
-      setDetectingCar(true);
-      try {
-        await Promise.all(
-          missingAnalysis.map((photo) =>
-            runPhotoAnalysisPipeline(photo.url, {
-              width: photo.width,
-              height: photo.height,
-              warnings: photo.warnings,
-            })
-          )
-        );
-      } finally {
-        setDetectingCar(false);
-      }
-      toProcess = getPhotosToProcess(photosRef.current);
-      if (toProcess.some((item) => !item.photo.analysis)) {
-        setError("We are still identifying your photos. Please try again in a moment.");
-        return;
-      }
     }
 
     setProcessingIndices(toProcess.map((t) => t.index));

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { KEEP_BACKGROUND_ID } from "@/lib/create-options";
 import type { LocationPickerOption } from "@/lib/create-options";
 import {
   getLocationCatalogEntry,
@@ -24,8 +25,24 @@ import {
 } from "@/components/ui/select";
 
 /** Sentinel values for the city Select (not real country:city keys). */
+const KEEP_SAME_CITY_KEY = "__keep_same_location__";
 const STUDIO_CITY_KEY = "__studio_location__";
 const STUDIO_LOCATION_ID = "studio";
+
+function buildKeepSameSelectionMeta(): LocationSelectionMeta {
+  return {
+    countrySlug: null,
+    citySlug: null,
+    groupSlug: null,
+    tagSlugs: [],
+    query: null,
+    sort: null,
+    usedSearch: false,
+    usedFilters: false,
+    usedSort: false,
+    selectionSource: "manual",
+  };
+}
 
 function buildStudioSelectionMeta(): LocationSelectionMeta {
   const entry = getLocationCatalogEntry(STUDIO_LOCATION_ID);
@@ -345,7 +362,7 @@ export function StepBackground({
   const locationOptions = useMemo(
     () =>
       options
-        .filter((option) => option.id !== "none")
+        .filter((option) => option.id !== KEEP_BACKGROUND_ID)
         .filter((option) => option.id !== "studio")
         .sort(sortLocations),
     [options]
@@ -370,11 +387,13 @@ export function StepBackground({
   }, [locationOptions]);
 
   const selectedCityKey =
-    selected === STUDIO_LOCATION_ID
+    selected === KEEP_BACKGROUND_ID
+      ? KEEP_SAME_CITY_KEY
+      : selected === STUDIO_LOCATION_ID
         ? STUDIO_CITY_KEY
         : selectedCustom != null
           ? `${selectedCustom.countrySlug}:${selectedCustom.citySlug}`
-          : selectedOption?.countrySlug && selectedOption.citySlug && selectedOption.id !== "none"
+          : selectedOption?.countrySlug && selectedOption.citySlug && selectedOption.id !== KEEP_BACKGROUND_ID
             ? `${selectedOption.countrySlug}:${selectedOption.citySlug}`
             : "";
 
@@ -403,6 +422,11 @@ export function StepBackground({
 
   const handleCitySelect = (value: string | null) => {
     if (value == null) return;
+    if (value === KEEP_SAME_CITY_KEY) {
+      onSelect(KEEP_BACKGROUND_ID, buildKeepSameSelectionMeta());
+      setActiveCityKey(KEEP_SAME_CITY_KEY);
+      return;
+    }
     if (value === STUDIO_CITY_KEY) {
       onSelect(STUDIO_LOCATION_ID, buildStudioSelectionMeta());
       setActiveCityKey(STUDIO_CITY_KEY);
@@ -412,7 +436,7 @@ export function StepBackground({
   };
 
   const activeCity =
-    effectiveCityKey === STUDIO_CITY_KEY
+    effectiveCityKey === KEEP_SAME_CITY_KEY || effectiveCityKey === STUDIO_CITY_KEY
       ? null
       : cities.find((city) => getCityKey(city) === effectiveCityKey) ?? null;
 
@@ -463,12 +487,14 @@ export function StepBackground({
 
         {cities.length > 0 ? (
           <Select
-            value={effectiveCityKey || fallbackCityKey}
+            value={effectiveCityKey || KEEP_SAME_CITY_KEY}
             onValueChange={handleCitySelect}
           >
             <SelectTrigger className="h-11 w-full rounded-[14px] bg-background px-4 text-left">
               <SelectValue>
-                {effectiveCityKey === STUDIO_CITY_KEY || selected === STUDIO_LOCATION_ID
+                {effectiveCityKey === KEEP_SAME_CITY_KEY || selected === KEEP_BACKGROUND_ID
+                  ? "Keep same location"
+                  : effectiveCityKey === STUDIO_CITY_KEY || selected === STUDIO_LOCATION_ID
                     ? "Studio"
                     : activeCity
                       ? getCityDisplayLabel(activeCity)
@@ -478,6 +504,7 @@ export function StepBackground({
             <SelectContent className="max-h-80">
               <SelectGroup>
                 <SelectLabel>Quick picks</SelectLabel>
+                <SelectItem value={KEEP_SAME_CITY_KEY}>Keep same location</SelectItem>
                 <SelectItem value={STUDIO_CITY_KEY}>Studio</SelectItem>
               </SelectGroup>
               {groupedCityResults.length > 0 ? <SelectSeparator /> : null}

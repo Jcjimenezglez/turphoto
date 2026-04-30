@@ -922,8 +922,7 @@ function shotTypeImpliesCabin(analysis: PhotoAnalysis): boolean {
     analysis.shotType === "dashboard_mid_backseat" ||
     analysis.shotType === "front_seats" ||
     analysis.shotType === "back_seats_from_front_side" ||
-    analysis.shotType === "dashboard_closeup" ||
-    analysis.shotType === "view_from_front_door"
+    analysis.shotType === "dashboard_closeup"
   );
 }
 
@@ -1000,9 +999,7 @@ function shouldReclassifyInteriorLedShot(analysis: PhotoAnalysis): boolean {
   if (
     analysis.shotType === "dashboard_mid_backseat" ||
     analysis.shotType === "front_seats" ||
-    analysis.shotType === "back_seats_from_front_side" ||
-    analysis.shotType === "view_from_front_door" ||
-    analysis.shotType === "dashboard_closeup"
+    analysis.shotType === "back_seats_from_front_side"
   ) {
     return true;
   }
@@ -1144,7 +1141,7 @@ export function deriveEditStrategy(analysis: PhotoAnalysis): EditStrategy {
 
   if (!interiorClass) return "EXTERIOR_ENV_SWAP";
 
-  if (shouldUseEnhanceOnlyForFrame(a)) {
+  if (domain === "interior_macro" || a.photoType === "dashboard" || isInteriorLikelyMacro(a)) {
     return "INTERIOR_CONSTRAINED_AMBIENT";
   }
 
@@ -1170,151 +1167,8 @@ export function deriveEditStrategy(analysis: PhotoAnalysis): EditStrategy {
   return "INTERIOR_GLASS_ENV_SWAP";
 }
 
-/**
- * Product guardrail for interior/detail frames where background/location presets are unsafe.
- * These frames should run cleanup-only enhancement, not scene generation.
- */
-function isInteriorWithoutUsableThroughGlassBackground(
-  analysis: PhotoAnalysis,
-  options?: {
-    sceneDomain?: SceneDomain;
-    glassExposure?: GlassExposureBand;
-  }
-): boolean {
-  const sceneDomain =
-    options?.sceneDomain ??
-    analysis.sceneAndEditability?.sceneDomain ??
-    inferSceneDomainFromPhotoType(analysis.photoType);
-  const glassExposure =
-    options?.glassExposure ??
-    analysis.sceneAndEditability?.glassExposure ??
-    inferGlassExposureHeuristic(analysis, sceneDomain);
-  const isInteriorPhoto =
-    analysis.photoType === "interior" ||
-    analysis.photoType === "seats" ||
-    analysis.photoType === "dashboard";
-  const interiorDomain = sceneDomain === "interior_cabin" || sceneDomain === "interior_macro";
-  if (!isInteriorPhoto && !interiorDomain) return false;
-
-  // Between-seat / console tunnel: vision often scores seat bolsters as high driverSide+passengerSide
-  // with almost no real exterior sheet metal or wheels — never a through-glass vista swap.
-  const visEarly = analysis.observedFacts?.vehicleAreaVisibility;
-  if (visEarly) {
-    const extEarly = exteriorBodyVisibilityMax(visEarly);
-    const wheelEarly = Math.max(visEarly.wheelFront, visEarly.wheelRear);
-    const highSides =
-      (visEarly.driverSide ?? 0) >= 0.55 &&
-      (visEarly.passengerSide ?? 0) >= 0.55 &&
-      extEarly < 0.08 &&
-      wheelEarly < 0.06;
-    if (highSides) return true;
-  }
-
-  if (glassExposure === "none" || glassExposure === "sliver" || glassExposure === "unknown") return true;
-
-  const vis = analysis.observedFacts?.vehicleAreaVisibility;
-  const framingClass =
-    analysis.sceneAndEditability?.framingClass ?? inferFramingClassFromAnalysis(analysis);
-  const shotType = analysis.shotType;
-  const seatFocusedShot =
-    shotType === "front_seats" || shotType === "back_seats_from_front_side" || shotType === "dashboard_mid_backseat";
-  const cropTight =
-    analysis.cropState === "tight_crop" ||
-    analysis.cropState === "partial_cutoff" ||
-    analysis.cropState === "occluded";
-
-  if (!vis) {
-    if (seatFocusedShot && glassExposure !== "large") return true;
-    return cropTight && glassExposure !== "large";
-  }
-
-  const extMax = exteriorBodyVisibilityMax(vis);
-  const wheelMax = Math.max(vis.wheelFront, vis.wheelRear);
-  const dash = vis.dashboard ?? 0;
-  const rearCabin = vis.rearCabin ?? 0;
-  const cabinSum = dash + rearCabin;
-  const cabinDominant = cabinSum >= 0.42 || Math.max(dash, rearCabin) >= 0.32;
-  const weakExteriorVista = extMax < 0.26 && wheelMax < 0.2;
-  const canTrustThroughGlassSwap =
-    glassExposure === "large" &&
-    (extMax >= 0.2 || wheelMax >= 0.16 || framingClass === "cabin_wide" || shotType === "dashboard_mid_backseat");
-
-  if (canTrustThroughGlassSwap) return false;
-  if (seatFocusedShot && cabinDominant && weakExteriorVista) return true;
-  if (glassExposure === "moderate" && cropTight && cabinDominant) return true;
-  if (glassExposure === "moderate" && weakExteriorVista && cabinSum >= 0.3) return true;
-  if (framingClass !== "cabin_wide" && weakExteriorVista && cabinDominant) return true;
-  return false;
-}
-
-/**
- * Product guardrail for interior/detail frames where background/location presets are unsafe.
- * These frames should run cleanup-only enhancement, not scene generation.
- */
-export function shouldUseEnhanceOnlyForFrame(analysis: PhotoAnalysis): boolean {
-  // Do not read stale `enhanceFrameKind` here — it can leak from client/session state and incorrectly
-  // disable catalog backgrounds on true exteriors. Derive from observables only.
-  if (analysis.photoType === "trunk") return false;
-  if (isInteriorOnlyMislabeledExterior(analysis)) return true;
-  if (embeddedSyntheticExteriorOnScreen(analysis)) return true;
-
-  const sceneDomain =
-    analysis.sceneAndEditability?.sceneDomain ?? inferSceneDomainFromPhotoType(analysis.photoType);
-  const glassExposure =
-    analysis.sceneAndEditability?.glassExposure ?? inferGlassExposureHeuristic(analysis, sceneDomain);
-  const framingClass =
-    analysis.sceneAndEditability?.framingClass ?? inferFramingClassFromAnalysis(analysis);
-  const isInteriorPhoto =
-    analysis.photoType === "interior" ||
-    analysis.photoType === "seats" ||
-    analysis.photoType === "dashboard";
-  if (isInteriorWithoutUsableThroughGlassBackground(analysis, { sceneDomain, glassExposure })) {
-    return true;
-  }
-
-  // Seat- or door-led cabin shots (often recovered from vision mislabel): almost no wheels / body sheet metal
-  // and a modest cabin-visibility sum — wide rear-cabin + glass vistas stay on INTERIOR_GLASS_ENV_SWAP.
-  if (
-    isInteriorPhoto &&
-    (analysis.shotType === "front_seats" ||
-      analysis.shotType === "back_seats_from_front_side" ||
-      analysis.shotType === "view_from_front_door" ||
-      analysis.shotType === "dashboard_mid_backseat") &&
-    analysis.observedFacts?.vehicleAreaVisibility
-  ) {
-    const v = analysis.observedFacts.vehicleAreaVisibility;
-    const wm = Math.max(v.wheelFront, v.wheelRear);
-    const ext = exteriorBodyVisibilityMax(v);
-    const cabinSum = (v.dashboard ?? 0) + (v.rearCabin ?? 0);
-    if (cabinSum < 0.36 && wm < 0.04 && ext <= 0.06) return true;
-  }
-
-  if (analysis.shotType === "dashboard_closeup") return true;
-  if (analysis.photoType === "dashboard") return true;
-  if (sceneDomain === "interior_macro") return true;
-  if (framingClass === "dashboard_detail" || framingClass === "control_macro") return true;
-  if (isInteriorLikelyMacro(analysis)) return true;
-  if (isInteriorPhoto && (glassExposure === "none" || glassExposure === "sliver" || glassExposure === "unknown")) {
-    return true;
-  }
-
-  const vis = analysis.observedFacts?.vehicleAreaVisibility;
-  if (!vis) return false;
-  const extMax = exteriorBodyVisibilityMax(vis);
-  const wheelMax = Math.max(vis.wheelFront, vis.wheelRear);
-  const cabinSum = (vis.dashboard ?? 0) + (vis.rearCabin ?? 0);
-  const tight =
-    analysis.cropState === "tight_crop" ||
-    analysis.cropState === "partial_cutoff" ||
-    analysis.cropState === "occluded";
-
-  if (glassExposure !== "large" && extMax < 0.18 && wheelMax < 0.22 && cabinSum >= 0.18) return true;
-  if (tight && extMax < 0.3 && wheelMax < 0.26 && cabinSum >= 0.16) return true;
-  return false;
-}
-
 export function deriveEnhanceFrameKind(analysis: PhotoAnalysis): EnhanceFrameKind {
-  if (shouldUseEnhanceOnlyForFrame(analysis)) return "interior_lighting_cleanup";
+  if (isInteriorOnlyMislabeledExterior(analysis)) return "interior_lighting_cleanup";
   const strategy = deriveEditStrategy(analysis);
   switch (strategy) {
     case "TRUNK_OPENING":
@@ -1335,7 +1189,7 @@ export function deriveEnhanceFrameKind(analysis: PhotoAnalysis): EnhanceFrameKin
  * catalog/preset locations must not be pasted into solid trim, seats, or console plastics.
  */
 export function isInteriorLightingOnlyEnhance(analysis: PhotoAnalysis): boolean {
-  return shouldUseEnhanceOnlyForFrame(analysis);
+  return deriveEnhanceFrameKind(analysis) === "interior_lighting_cleanup";
 }
 
 function applySceneCompositionDefaults(
@@ -3635,97 +3489,6 @@ export function mergePhotoWithCanonicalAnalysis(
     editStrategy: analysis.editStrategy,
   } as PhotoAnalysis;
 
-  const correctedMerged = applyMislabeledExteriorInteriorCorrection(merged);
-  const sceneFilled = correctedMerged.sceneAndEditability
-    ? applySceneCompositionDefaults(correctedMerged, correctedMerged.sceneAndEditability)
-    : null;
-  const withScene = {
-    ...correctedMerged,
-    sceneAndEditability: sceneFilled,
-    editStrategy: deriveEditStrategy({ ...correctedMerged, sceneAndEditability: sceneFilled } as PhotoAnalysis),
-  };
-
-  return {
-    ...withScene,
-    enhanceFrameKind: deriveEnhanceFrameKind(withScene as PhotoAnalysis),
-    generationContract: buildGenerationContract(withScene),
-  };
-}
-
-export function mergeIdentityOnlyWithCanonicalAnalysis(
-  analysis: PhotoAnalysis | null | undefined,
-  canonical: PhotoAnalysis | null | undefined
-) {
-  if (!analysis && !canonical) return null;
-  if (!analysis) return null;
-  if (!canonical) return analysis;
-
-  const userConfirmedIdentity = analysis.resolvedIdentity?.resolutionMode === "user_confirmed";
-  const resolvedIdentity = userConfirmedIdentity
-    ? analysis.resolvedIdentity
-    : canonical.resolvedIdentity ?? analysis.resolvedIdentity;
-  const make = userConfirmedIdentity ? analysis.make ?? canonical.make : canonical.make ?? analysis.make;
-  const model = userConfirmedIdentity
-    ? analysis.model
-    : canonical.model !== "unknown"
-      ? canonical.model
-      : analysis.model;
-  const yearGuess =
-    resolvedIdentity?.exactYear ??
-    (userConfirmedIdentity ? analysis.yearGuess : null) ??
-    canonical.yearGuess ??
-    analysis.yearGuess;
-  const detectedColor = analysis.detectedColor ?? canonical.detectedColor ?? canonical.color ?? analysis.color;
-  const interiorColor = analysis.interiorColor ?? canonical.interiorColor ?? null;
-  const paintReferenceHex = analysis.paintReferenceHex ?? canonical.paintReferenceHex;
-  const { color, teslaPaint, riskFlags } = buildTeslaPaintState({
-    make,
-    model,
-    yearGuess,
-    detectedColor,
-    paintReferenceHex,
-    riskFlags: [...analysis.riskFlags, ...canonical.riskFlags],
-  });
-  const identityHypotheses = userConfirmedIdentity
-    ? analysis.identityHypotheses
-    : mergeIdentityHypotheses(analysis.identityHypotheses, canonical.identityHypotheses);
-  const rawIdentitySuggestions = userConfirmedIdentity
-    ? analysis.rawIdentitySuggestions
-    : mergeRawIdentitySuggestions(analysis.rawIdentitySuggestions, canonical.rawIdentitySuggestions);
-  const customFeatures = mergeFeatureLists(analysis.customFeatures, canonical.customFeatures);
-  const carLabel = buildCarLabel(make, model, yearGuess, color, resolvedIdentity);
-
-  const merged = {
-    ...analysis,
-    brandFamily: userConfirmedIdentity
-      ? analysis.brandFamily
-      : canonical.brandFamily !== "unknown"
-        ? canonical.brandFamily
-        : analysis.brandFamily,
-    make,
-    model,
-    modelLabel: getPreferredTeslaModelLabel({ model, resolvedIdentity }) ?? canonical.modelLabel ?? analysis.modelLabel,
-    rawIdentitySuggestions,
-    yearGuess,
-    detectedColor,
-    interiorColor,
-    color,
-    paintReferenceHex,
-    teslaPaint,
-    riskFlags,
-    customFeatures,
-    customFeatureConfidence: averageFeatureConfidence(customFeatures),
-    carLabel,
-    identityConfidence: Math.max(analysis.identityConfidence, Math.min(0.98, canonical.identityConfidence * 0.98)),
-    identityHypotheses,
-    resolvedIdentity,
-    generationContract: null,
-    editStrategy: analysis.editStrategy,
-  } as PhotoAnalysis;
-
-  // Composition (photoType, viewAngle, shotType, sceneAndEditability) must come ONLY from the per-photo analysis,
-  // never from canonical. We just normalize mislabel cases (e.g., interior macros tagged as exterior by vision)
-  // so logs, downstream branches, and the prompt stay consistent with the corrected per-photo composition.
   const correctedMerged = applyMislabeledExteriorInteriorCorrection(merged);
   const sceneFilled = correctedMerged.sceneAndEditability
     ? applySceneCompositionDefaults(correctedMerged, correctedMerged.sceneAndEditability)

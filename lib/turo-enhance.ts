@@ -16,6 +16,7 @@ import {
   buildGenerationContract,
   buildPreserveSummary,
   deriveEditStrategy,
+  deriveEnhanceFrameKind,
   formatVehicleTrimDisplayLabel,
   getLockedTrimConfidence,
   getLockedTrimId,
@@ -23,16 +24,24 @@ import {
   getPreferredTeslaTrimId,
   getSafeCarLabel,
   type EditStrategy,
+  type EnhanceFrameKind,
   type PhotoAnalysis,
   type SceneAnchor,
 } from "@/lib/photo-analysis";
+
+const ENHANCE_FRAME_KIND_PROMPT: Record<EnhanceFrameKind, string> = {
+  exterior_listing:
+    "ENHANCE_KIND: exterior_listing — outdoor environment around the vehicle may be replaced per the chosen location; preserve the same vehicle, pose, and framing.",
+  interior_lighting_cleanup:
+    "ENHANCE_KIND: interior_lighting_cleanup — cabin frame; lighting refinement and image cleanup only.",
+  interior_through_glass:
+    "ENHANCE_KIND: interior_through_glass — outdoor scenery may change only where real side/windshield glass shows the world; cabin geometry and materials stay locked.",
+  trunk_opening:
+    "ENHANCE_KIND: trunk_opening — preserve the cargo opening and interior trim; adjust only the exterior beyond the opening as appropriate.",
+};
 import { deriveAuthorityParts, deriveShotContractId } from "@/lib/generation-routing";
 import { getDetailCloseupType } from "@/lib/vehicle-detail-closeup";
 import { type SessionReferenceContext } from "@/lib/session-360-references";
-
-/** Prepended to simple-enhance; body below is the general Turo listing contract (dynamic location + lighting). */
-const OFFICIAL_UNIFIED_CONTRACT_KIND =
-  "ENHANCE_KIND: official_listing_turo — apply the general listing edit contract; location and lighting come from user selections.";
 
 function hashString(value: string) {
   let hash = 0;
@@ -248,7 +257,7 @@ export const STYLES: Record<string, string> = {
 
 type SimpleEnhancePromptOptions = {
   background: string;
-  lighting?: string | null;
+  lighting?: string;
   analysis?: PhotoAnalysis | null;
   backgroundLabel?: string | null;
   backgroundPrompt?: string | null;
@@ -1513,11 +1522,7 @@ function resolveEditStrategyForPrompt(analysis?: PhotoAnalysis | null): EditStra
   return deriveEditStrategy(analysis);
 }
 
-/**
- * User-approved general Turo listing contract. Injects the chosen catalog label + scene brief + lighting preset.
- * When `background` is `none`, swap language is suppressed so the model keeps geography and only relights.
- */
-function buildOfficialUnifiedListingSceneBody(options: {
+function buildExteriorSceneEditContractInstruction(options: {
   background: string;
   lighting?: string | null;
   analysis?: PhotoAnalysis | null;
@@ -1525,65 +1530,147 @@ function buildOfficialUnifiedListingSceneBody(options: {
   locationSceneText: string;
   lightingText: string;
   hasBackgroundReference?: boolean;
-}): string {
+}) {
+  const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
+  const hasBackgroundReference = options.hasBackgroundReference === true && !keepSameBackground;
+  const angleDesc = buildAngleDescriptor(options.analysis);
+  const orientationDesc = buildCarOrientationDescriptor(options.analysis);
+  const lighting = getLightingPresetDescriptor(options.lighting);
+
+  const taskLine = keepSameBackground
+    ? "keep the original location from the uploaded photo and only adjust the environment's ambient color response"
+    : hasBackgroundReference
+      ? `replace the entire environment around the car with ${options.locationLabelText} (use image 2 as the location reference for the new environment)`
+      : `replace the entire environment around the car with ${options.locationLabelText}`;
+
+  const framingLine = `Using the uploaded car photo as the absolute reference for camera angle and composition, ${taskLine}. Do not reframe, do not zoom out, do not raise or lower the camera, do not rotate or mirror the car. Match the original ${angleDesc} pixel-for-pixel — the car must occupy the same area of the frame, at the same size, at the same tilt. The vehicle body must stay the dominant subject; never crop it tighter, never push it to the edge of frame, and never shrink the car to show more of the new environment.`;
+
+  const orientationLine = orientationDesc
+    ? `Car orientation lock — match the uploaded photo exactly: ${orientationDesc}. Do not rotate the car, do not yaw it toward or away from the camera, do not pivot it onto a different axis, do not change how much of the front, side, or rear is visible. If the upload shows the car at a three-quarter rotation, keep the exact same three-quarter rotation — not a harder-angled three-quarter, not a softer almost-side view.`
+    : "";
+
+  const subjectLine = keepSameBackground
+    ? ""
+    : "Subject lock: the car is the ONLY element preserved from the uploaded photo. The pavement, ground, curbs, paint stripes, parking lines, walls, sidewalks, and every other non-vehicle element from the upload must be completely replaced by the new scene. Do not reuse, keep, or blend the original ground texture, cobblestone, bricks, concrete, parking markings, or curb under or around the car — those belong to the new location now.";
+
+  const lightingBlock = keepSameBackground
+    ? `Lighting: preserve the upload's light direction, shadow under the vehicle, and overall exposure as the baseline. Gently adjust ambient response so the scene reads as ${lighting.mood}: ${lighting.environment} Do not invent a contradictory sun or studio rim light.
+
+White balance: ${lighting.whiteBalance}`
+    : `Lighting: keep the **same moment of day** as the upload—match apparent sun height and direction so the body's main light–dark structure and the contact shadow under the car stay believable on the **new** ground. Do not invent studio rim light or a second conflicting sun.
+
+Reflections: glossy paint, glass, and bright trim mirror the **new** surroundings. Because the environment is fully replaced, **update environmental reflections** on hood, roof, doors, bumpers, windshield, and side glass so they show the requested location (sky gradient, water, skyline, palms, bridge, new pavement)—not trees, fences, stripes, or buildings from the original photo. Preserve the upload's **material response** (how sharp or soft speculars are, gloss level), but **reflection content must match the new scene**.
+
+The replaced environment should read as ${lighting.mood}: ${lighting.environment} Sky, vegetation, distant buildings, and ground must obey the same sun logic as the light on the car. If the upload reads as golden hour, the backdrop must too—not flat overcast daylight.
+
+White balance: ${lighting.whiteBalance}`;
+
+  const parts: string[] = [framingLine];
+  if (orientationLine) parts.push("", orientationLine);
+  if (subjectLine) parts.push("", subjectLine);
+  parts.push("", lightingBlock);
+
+  if (!keepSameBackground) {
+    parts.push("", `Background: ${options.locationSceneText}`);
+  }
+
+  parts.push("", "Output: one photorealistic image, same aspect ratio as the upload. No text, no watermarks, no UI.");
+
+  return parts.join("\n");
+}
+
+function buildInteriorGlassSceneEditContractInstruction(options: {
+  background: string;
+  lighting?: string | null;
+  analysis?: PhotoAnalysis | null;
+  locationLabelText: string;
+  locationSceneText: string;
+  lightingText: string;
+  hasBackgroundReference?: boolean;
+}) {
+  const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
+  const hasBackgroundReference = options.hasBackgroundReference === true && !keepSameBackground;
+  const angleDesc = buildAngleDescriptor(options.analysis);
+  const lighting = getLightingPresetDescriptor(options.lighting);
+  const taskLine = keepSameBackground
+    ? "keep the original exterior glimpses through the windows and only adjust ambient color response outside the cabin"
+    : hasBackgroundReference
+      ? `replace ONLY the real-world scenery visible through the vehicle's transparent side, rear, and windshield glass with ${options.locationLabelText} (use image 2 as the location reference when provided)`
+      : `replace ONLY the real-world scenery visible through the vehicle's transparent side, rear, and windshield glass with ${options.locationLabelText}`;
+
+  const framingLine = `Using the uploaded interior photo as the absolute reference for camera position, cabin layout, and composition, ${taskLine}. Match the original ${angleDesc} pixel-for-pixel — preserve the same interior framing, the same seat-to-dashboard relationship, the same pillar and headliner visibility, and the same glass shapes and positions. The car interior must remain the primary mass in the frame; any street, lot, or sky visible through glass stays secondary. Do not reframe, do not zoom out, do not generate an exterior hero shot of the car, and do not rotate or mirror the cabin.`;
+
+  const subjectLock =
+    keepSameBackground
+      ? ""
+      : `Subject lock: preserve the ENTIRE vehicle interior from the upload as non-negotiable geometry and materials: seats, belts, door panels, dashboard, console, steering wheel, stalks, screens (as physical displays), pillars, headliner, and all trim. The ONLY pixels that may change to the new location are those showing the outside world through real window glass (and sunroof glass when present). Do NOT treat infotainment map or 360-camera imagery as "windows to replace" unless it is clearly a reflection on physical glass; keep on-screen UI readable and consistent with the upload unless the user explicitly asked otherwise. Do not float isolated controls in empty space — the cabin must remain fully intact. Do not shrink how much cabin versus glass appears in the frame compared to the upload.`;
+
+  const lightingBlock = `Lighting: keep cabin materials and their highlights anchored to the upload. Adjust only secondary ambient fill and the light admitted through glass so it feels coherent with ${lighting.mood}: ${lighting.environment} Do not invent a new sun direction inside the cabin that contradicts the original shadows on seats and dashboard. White balance: ${lighting.whiteBalance}`;
+
+  const parts = [framingLine, subjectLock, "", lightingBlock].filter((p) => p !== "");
+  if (!keepSameBackground) parts.push("", `Background (through-glass only): ${options.locationSceneText}`);
+  parts.push("", "Output: one photorealistic image, same aspect ratio as the upload. No text, no watermarks, no UI.");
+  return parts.join("\n");
+}
+
+function buildInteriorMacroSceneEditContractInstruction(options: {
+  background: string;
+  lighting?: string | null;
+  analysis?: PhotoAnalysis | null;
+  locationLabelText: string;
+  locationSceneText: string;
+  lightingText: string;
+  hasBackgroundReference?: boolean;
+}) {
+  const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
+  const lighting = getLightingPresetDescriptor(options.lighting);
+  const glass = options.analysis?.sceneAndEditability?.glassExposure ?? "unknown";
+  const taskLine = keepSameBackground
+    ? "keep the same tight interior composition and only make subtle ambient color cleanup"
+    : `apply a restrained sense of ${options.locationLabelText} as soft, secondary ambient context — visible mostly as gentle color in any small real-glass patches, faint reflections on glossy interior surfaces, and simplified blurred exterior bokeh. Do NOT replace the image with a wide exterior establishing shot.`;
+
+  const framingLine = `This is an interior close-up / dashboard-led photo (detected glass exposure: ${glass}). ${taskLine} Lock the original crop, camera distance, stalk and button placement, and dashboard geometry pixel-for-pixel. Physical controls and trim stay primary; any scenery through the windshield or on screens stays secondary. Do not widen the field of view, do not reveal more cabin than the upload, do not crop tighter on the dash or stalk to show more sky or pavement, and do not generate a full-vehicle exterior listing shot.`;
+
+  const lightingBlock = `Lighting: preserve the upload's cabin lighting character. You may only gently bias ambient mood toward ${lighting.mood}: ${lighting.environment} White balance: ${lighting.whiteBalance}`;
+
+  const parts = [framingLine, "", lightingBlock];
+  if (!keepSameBackground) parts.push("", `Location flavor (subtle, non-dominant): ${options.locationSceneText}`);
+  parts.push("", "Output: one photorealistic image, same aspect ratio as the upload. No text, no watermarks, no UI.");
+  return parts.join("\n");
+}
+
+function buildTrunkSceneEditContractInstruction(options: {
+  background: string;
+  lighting?: string | null;
+  analysis?: PhotoAnalysis | null;
+  locationLabelText: string;
+  locationSceneText: string;
+  lightingText: string;
+  hasBackgroundReference?: boolean;
+}) {
   const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
   const hasBackgroundReference = options.hasBackgroundReference === true && !keepSameBackground;
   const lighting = getLightingPresetDescriptor(options.lighting);
-  const angleDesc = buildAngleDescriptor(options.analysis);
-  const orientationDesc = buildCarOrientationDescriptor(options.analysis);
+  const taskLine = keepSameBackground
+    ? "keep the original scene beyond the trunk opening and only adjust ambient color response"
+    : hasBackgroundReference
+      ? `replace the environment visible beyond the trunk or liftgate opening with ${options.locationLabelText} (use image 2 as the location reference when provided)`
+      : `replace the environment visible beyond the trunk or liftgate opening with ${options.locationLabelText}`;
 
-  const locationWhenSwap = `Requested location/background preset: ${options.locationLabelText}—${options.locationSceneText} When a real exterior environment is visible, applying this selected location is mandatory. Remove the original uploaded surroundings instead of reusing them as the final background. Do not keep source-only scenery such as the original beach, ocean, rocks, dirt lot, walls, trees, skyline, pavement, or horizon if they do not belong to the selected preset. No traffic, no pedestrians, no staged props. Listing-ready, believable scene.`;
-  const locationWhenKeep =
-    "Requested location: keep the upload's existing environment and geography. Apply exposure, color balance, and atmosphere per the lighting preset only—do not swap in a new catalog place.";
-  const locationBlock = keepSameBackground ? locationWhenKeep : locationWhenSwap;
+  const framingLine = `Using the uploaded trunk photo as the absolute reference for camera angle and composition, ${taskLine}. Preserve the trunk opening geometry, cargo floor, inner trim, and liftgate exactly as uploaded. Do not reframe into an exterior hero shot of the whole car.`;
 
-  const referenceLine = hasBackgroundReference
-    ? "When a location reference image is supplied as image 2, use it as the primary visual reference for scenery, architecture, vegetation, and pavement where a real exterior environment can be replaced—never paint reference imagery into emissive screen pixels, cluster graphics, or opaque interior panels."
-    : "";
+  const subjectLine = keepSameBackground
+    ? ""
+    : "Subject lock: preserve all trunk/cargo-area surfaces, hinges, trim, and inner lighting from the upload. Replace only the world visible outside the opening.";
 
-  const lightingBlock = `Requested lighting mood (selected preset: ${options.lightingText}): ${lighting.mood} ${lighting.environment} White balance: ${lighting.whiteBalance}`;
+  const lightingBlock = `Lighting: keep highlights on inner trim and cargo surfaces consistent with the upload. The exterior scene beyond the opening should read as ${lighting.mood}: ${lighting.environment} White balance: ${lighting.whiteBalance}`;
 
-  const orientationLine = orientationDesc
-    ? `Vehicle orientation: match the uploaded photo exactly: ${orientationDesc}. Do not yaw, pivot, or mirror the vehicle.`
-    : "";
-
-  const exteriorSwap = `If the photo shows the vehicle exterior, replace the surrounding environment with ${options.locationLabelText}. This is a background replacement, not a relight-only edit. Scene brief: ${options.locationSceneText}. Preserve the vehicle body, exterior glass, wheels, trim, proportions, pose, and crop. Replace all non-vehicle surroundings, including original pavement, dirt, curbs, stripes, walls, sidewalks, beach, ocean, rocks, vegetation, skyline, horizon scenery, traffic, pedestrians, and other background elements. Do not reuse, keep, or blend original ground textures under or around the car. Match the original ${angleDesc} pixel-for-pixel—the car must occupy the same area of the frame, at the same size, at the same tilt. Update reflections on glossy paint and exterior glass to match the new scene while preserving the upload's material response (gloss level, specular sharpness/softness). The car remains the dominant subject; never shrink it to show more scenery, push it to the frame edge, or crop tighter on the body.${hasBackgroundReference ? " Prefer image 2 for scenery character when provided." : ""}`;
-
-  const exteriorKeep = `If the photo shows the vehicle exterior, keep the upload's existing environment, pavement, and horizon; only relight and regrade to match the lighting preset while keeping sun direction and contact shadows coherent with the source. Match the original ${angleDesc} pixel-for-pixel.`;
-
-  const realOpeningSwap = `If the photo is taken inside the cabin, through a trunk/liftgate opening, or through another real vehicle opening with a readable outside-world view, replace only the outside-world pixels visible through real glass, mirrors, windows, doors, windshield, trunk/liftgate opening, or other real openings with ${options.locationLabelText}. Scene brief: ${options.locationSceneText}. Preserve all interior and cargo-area surfaces, seats, dashboard, console, steering wheel, door panels, headliner, hinges, trim, stitching, logos, controls, screen hardware, and opening geometry from the upload. Do not turn an interior or trunk photo into a full exterior hero shot. Do not replace solid surfaces with scenery. Screens and clusters are UI, not windows; preserve on-screen content and allow only subtle glare, exposure, or bezel cleanup.${hasBackgroundReference ? " Use image 2 for the through-glass or through-opening vista character when provided." : ""}`;
-
-  const realOpeningKeep = `If the photo is taken inside the cabin, through a trunk/liftgate opening, or through another real vehicle opening with a readable outside-world view, keep the existing outside vista; only harmonize color, admitted light, and subtle reflections with the lighting preset. Do not paste a catalog vista into the cabin, cargo area, screens, mirrors, or opaque surfaces.`;
-
-  const interiorDetailCleanup = `If the photo is mostly an interior detail, cargo detail, seat/console macro, dashboard close-up, or does not contain a usable exterior view, do not insert ${options.locationLabelText} scenery into the cabin or cargo mass. No skyline, beach, street, or background replacement inside solid trim, fabric, leather, headliner, console plastics, storage bins, or screens. Perform only lighting refinement and photographic cleanup according to the selected lighting preset: improve exposure, glare, clarity, contrast, denoise, and small dust spots while preserving materials, stitching, embroidery/text, controls, panel gaps, screen content, geometry, and crop. Tiny exterior slivers may receive only subtle color/exposure harmonization, not a full environmental rebuild.`;
-
-  const parts = [
-    "You are editing one uploaded vehicle photo for a Turo-style listing.",
-    "",
-    "Use the upload as the absolute reference for camera position, focal length, crop, perspective, horizon/tilt, aspect ratio, vehicle identity, and subject geometry. Do not reframe, zoom in/out, raise/lower the camera, rotate, mirror, change the vehicle, or invent a different interior/exterior layout.",
-    "",
-    locationBlock,
-    "",
-    lightingBlock,
-    "",
-    referenceLine,
-    "",
-    keepSameBackground ? exteriorKeep : exteriorSwap,
-    "",
-    orientationLine,
-    "",
-    keepSameBackground ? realOpeningKeep : realOpeningSwap,
-    "",
-    interiorDetailCleanup,
-    "",
-    "Lighting must remain consistent with the original photo's believable light direction and shadows. Adapt highlights, shadows, reflections, glass glare, admitted cabin light, and color temperature to the selected lighting preset without creating a second sun, contradictory shadows, flat artificial lighting, or an exaggerated color wash.",
-    "",
-    "Final quality bar: Photorealistic, listing-ready, consistent sun logic, no added text/watermarks/UI, same aspect ratio as upload.",
-    "",
-    "Output: one photorealistic image, same aspect ratio as the upload. No text, no watermarks, no UI.",
-  ].filter((p) => p !== "");
-
-  return parts.join("\n\n");
+  const parts: string[] = [framingLine];
+  if (subjectLine) parts.push("", subjectLine);
+  parts.push("", lightingBlock);
+  if (!keepSameBackground) parts.push("", `Background: ${options.locationSceneText}`);
+  parts.push("", "Output: one photorealistic image, same aspect ratio as the upload. No text, no watermarks, no UI.");
+  return parts.join("\n");
 }
 
 /** LCD/cluster pixels must not receive catalog scenery as fake reflections or replacements. */
@@ -1603,7 +1690,40 @@ function buildSceneEditContractInstruction(options: {
   lightingText: string;
   hasBackgroundReference?: boolean;
 }) {
-  return buildOfficialUnifiedListingSceneBody(options);
+  const strategy = resolveEditStrategyForPrompt(options.analysis);
+  switch (strategy) {
+    case "INTERIOR_GLASS_ENV_SWAP":
+      return buildInteriorGlassSceneEditContractInstruction(options);
+    case "INTERIOR_CONSTRAINED_AMBIENT":
+      return buildInteriorMacroSceneEditContractInstruction(options);
+    case "TRUNK_OPENING":
+      return buildTrunkSceneEditContractInstruction(options);
+    case "EXTERIOR_ENV_SWAP":
+    default:
+      return buildExteriorSceneEditContractInstruction(options);
+  }
+}
+
+function getCabinLightingPresetNarrative(lightingId: string | null | undefined): string {
+  const key = normalizeLightingPresetId(lightingId);
+  switch (key) {
+    case "keep_same":
+      return LIGHTING.keep_same;
+    case "daytime":
+      return "Bright, even cabin illumination with neutral daylight white balance. Lift shadows gently on upholstery and plastics; keep highlights controlled. No yellow or amber wash.";
+    case "dawn":
+      return `${LIGHTING.dawn} Keep seat surfaces, dash, and grey/black trim neutral—warmth only where light naturally strikes glossy areas.`;
+    case "sunset":
+      return "Natural late-day light: allow believable warm highlights on glossy cabin surfaces and edges; keep shadowed plastics and fabric neutral. Avoid a flat orange filter—warmth should read as directional admitted light, not a global color grade.";
+    case "studio":
+      return "Soft, even wrap light with neutral white balance; smooth speculars on leather, vinyl, and glass; avoid harsh hotspots.";
+    case "blue_hour":
+      return `${LIGHTING.blue_hour} Apply as cool ambient fill in the cabin; any warmth stays local to small practical lights already visible.`;
+    case "night":
+      return `${LIGHTING.night} Keep cabin read realistic under low light; control noise; avoid a yellow haze over the entire frame.`;
+    default:
+      return `Apply ${key.replaceAll("_", " ")} lighting to cabin materials with photographic white balance and believable highlights.`;
+  }
 }
 
 function buildCabinEmittingDisplayLockInstruction(analysis: PhotoAnalysis): string {
@@ -1644,10 +1764,23 @@ export type InteriorLightingCleanupPromptOptions = {
 /**
  * Standalone prompt for `interior_lighting_cleanup` only: lighting + image cleanup, no catalog or environmental swap language.
  */
-function buildSimpleEnhancePromptSuffix(options: SimpleEnhancePromptOptions): string {
-  const analysis = options.analysis;
-  if (!analysis) return "";
-
+export function buildInteriorLightingCleanupOnlyPrompt(options: InteriorLightingCleanupPromptOptions): string {
+  const { analysis } = options;
+  const lightingText = options.lightingText ?? resolvePromptLightingText(options.lighting);
+  const lightingKey = normalizeLightingPresetId(options.lighting);
+  const keepSameLighting =
+    lightingKey === "keep_same"
+      ? "Lighting lock: preserve the upload's white balance, warmth versus coolness, shadow direction on cabin surfaces, and highlight character. Do not grade warmer, cooler, more golden, or more sunset-like than the source unless correcting a clear exposure fault."
+      : "";
+  const lightingPreset = getCabinLightingPresetNarrative(options.lighting);
+  const cleanup =
+    "Image cleanup: improve clarity, micro-contrast, and perceived sharpness; reduce mild noise; remove small dust, lint, or sensor spots if present without inventing new texture or panel gaps.";
+  const framing =
+    "Preserve the exact crop, perspective, scale, and aspect ratio from the upload. The result must stay the same interior/cabin framing—do not widen into a distant listing-style shot dominated by the full vehicle body.";
+  const car = getSafeCarLabel(analysis);
+  const vehicleLine = car
+    ? `Vehicle lock: keep the same ${car} and all visible interior trim, materials, and controls—no substitute vehicle or simplified stock interior.`
+    : "Vehicle lock: keep the same vehicle identity and interior trim as the upload—no substitute vehicle or simplified stock interior.";
   const interiorColor = analysis.interiorColor
     ? `Keep the interior palette exactly as uploaded: ${analysis.interiorColor}.`
     : "";
@@ -1655,70 +1788,48 @@ function buildSimpleEnhancePromptSuffix(options: SimpleEnhancePromptOptions): st
   const customizations = preserveSummary.length
     ? `Preserve these visible details exactly: ${preserveSummary.join(", ")}.`
     : "";
-  const car = getSafeCarLabel(analysis);
-  const vehicleLine = car
-    ? `Vehicle lock: keep the same ${car} and all visible interior and exterior identity cues from the upload—no substitute vehicle.`
-    : "Vehicle lock: keep the same vehicle identity from the upload—no substitute vehicle.";
-  const cabinPartsLock =
-    "Cabin parts lock: keep screens, bezels, vents, controls, stalks, console, seats, stitching, door cards, and labels exactly as uploaded unless the photo is an exterior listing where only non-vehicle surroundings are replaced.";
   const sessionInstruction = buildInteriorLightingCleanupSessionReferenceInstruction(
     options.sessionReferenceContext ?? null,
     analysis
   );
-  const cabinEmittingLock = buildCabinEmittingDisplayLockInstruction(analysis);
+  const displayLock = buildCabinEmittingDisplayLockInstruction(analysis);
   const weakSource = options.lowInputQuality
-    ? "Source quality note: prefer conservative exposure and noise handling—do not reframe or invent new geometry to compensate."
+    ? "Source quality note: prefer conservative exposure and noise handling—do not reframe or invent new cabin geometry to compensate."
     : "";
   const correctionPriorities =
     options.retryInstructions?.length
       ? `Correction priorities: ${options.retryInstructions.map((item) => `${item}`).join(" ")}`
       : "";
-
-  return [
+  const parts = [
+    "Task: professional interior cabin retouch—lighting refinement and image cleanup only.",
+    `Lighting preset (${lightingText}): ${lightingPreset}`,
+    keepSameLighting,
+    cleanup,
+    framing,
+    vehicleLine,
     interiorColor,
     customizations,
-    vehicleLine,
-    cabinPartsLock,
-    sessionInstruction,
-    cabinEmittingLock,
     weakSource,
+    sessionInstruction,
+    displayLock,
     correctionPriorities,
-  ]
-    .filter(Boolean)
-    .join(" ");
-}
-
-export function buildInteriorLightingCleanupOnlyPrompt(options: InteriorLightingCleanupPromptOptions): string {
-  const lightingText = options.lightingText ?? resolvePromptLightingText(options.lighting);
-  const locationLabelText = resolvePromptLocationLabelText(KEEP_SAME_BACKGROUND_ID, {});
-  const locationSceneText = resolvePromptLocationSceneText(KEEP_SAME_BACKGROUND_ID, {});
-  const contract = buildOfficialUnifiedListingSceneBody({
-    background: KEEP_SAME_BACKGROUND_ID,
-    lighting: options.lighting,
-    analysis: options.analysis,
-    locationLabelText,
-    locationSceneText,
-    lightingText,
-    hasBackgroundReference: false,
-  });
-  const selectionLine = `User selections: Location "${locationLabelText}". Lighting preset: ${lightingText}.`;
-  const preamble = `${OFFICIAL_UNIFIED_CONTRACT_KIND}\n\n${selectionLine}\n\n`;
-  const suffix = buildSimpleEnhancePromptSuffix({
-    background: KEEP_SAME_BACKGROUND_ID,
-    lighting: options.lighting,
-    analysis: options.analysis,
-    lightingText,
-    sessionReferenceContext: options.sessionReferenceContext ?? null,
-    retryMode: options.retryMode,
-    retryInstructions: options.retryInstructions,
-    lowInputQuality: options.lowInputQuality,
-  });
-  const merged = suffix ? `${preamble}${contract}\n\n${suffix}` : `${preamble}${contract}`;
-  const lcdLock = buildEmittingDisplayLockInstruction(options.analysis);
-  return lcdLock ? `${merged}\n\n${lcdLock}` : merged;
+    "Output: one photorealistic image at the same aspect ratio. No added text or watermarks.",
+  ].filter(Boolean);
+  return parts.join(" ");
 }
 
 export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
+  if (options.analysis && deriveEnhanceFrameKind(options.analysis) === "interior_lighting_cleanup") {
+    return buildInteriorLightingCleanupOnlyPrompt({
+      analysis: options.analysis,
+      lighting: options.lighting,
+      lightingText: options.lightingText ?? resolvePromptLightingText(options.lighting),
+      sessionReferenceContext: options.sessionReferenceContext ?? null,
+      retryMode: options.retryMode,
+      retryInstructions: options.retryInstructions,
+      lowInputQuality: options.lowInputQuality,
+    });
+  }
   const locationLabelText =
     options.locationLabelText ??
     resolvePromptLocationLabelText(options.background, { backgroundLabel: options.backgroundLabel });
@@ -1730,7 +1841,7 @@ export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
     });
   const lightingText = options.lightingText ?? resolvePromptLightingText(options.lighting);
 
-  const contract = buildOfficialUnifiedListingSceneBody({
+  const contract = buildSceneEditContractInstruction({
     background: options.background,
     lighting: options.lighting,
     analysis: options.analysis,
@@ -1739,12 +1850,12 @@ export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
     lightingText,
     hasBackgroundReference: options.hasBackgroundReference,
   });
-  const selectionLine = `User selections: Location "${locationLabelText}". Lighting preset: ${lightingText}.`;
-  const preamble = `${OFFICIAL_UNIFIED_CONTRACT_KIND}\n\n${selectionLine}\n\n`;
-  const suffix = buildSimpleEnhancePromptSuffix(options);
-  const merged = suffix ? `${preamble}${contract}\n\n${suffix}` : `${preamble}${contract}`;
   const displayLock = buildEmittingDisplayLockInstruction(options.analysis);
-  return displayLock ? `${merged}\n\n${displayLock}` : merged;
+  const enhanceKindPreamble = options.analysis
+    ? `${ENHANCE_FRAME_KIND_PROMPT[deriveEnhanceFrameKind(options.analysis)]}\n\n`
+    : "";
+  const body = displayLock ? `${contract}${displayLock}` : contract;
+  return `${enhanceKindPreamble}${body}`;
 }
 
 export function buildEnhancePrompt(options: {
@@ -1763,9 +1874,21 @@ export function buildEnhancePrompt(options: {
   /** When true, strengthen trim refs and framing locks (weak upload lighting / resolution). */
   lowInputQuality?: boolean;
 }): string {
+  if (options.analysis && deriveEnhanceFrameKind(options.analysis) === "interior_lighting_cleanup") {
+    return buildInteriorLightingCleanupOnlyPrompt({
+      analysis: options.analysis,
+      lighting: options.lighting,
+      lightingText: options.lightingText ?? resolvePromptLightingText(options.lighting),
+      retryMode: options.retryMode,
+      retryInstructions: options.retryInstructions,
+      lowInputQuality: options.lowInputQuality,
+      sessionReferenceContext: options.sessionReferenceContext ?? null,
+    });
+  }
   const policy = getTeslaEditPolicy(options.analysis);
   const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
-  const enhanceKindPreamble = `${OFFICIAL_UNIFIED_CONTRACT_KIND} `;
+  const enhanceFrameKind = options.analysis ? deriveEnhanceFrameKind(options.analysis) : null;
+  const enhanceKindPreamble = enhanceFrameKind ? `${ENHANCE_FRAME_KIND_PROMPT[enhanceFrameKind]} ` : "";
   const car = getSafeCarLabel(options.analysis);
   const preserveSummary = buildPreserveSummary(options.analysis);
   const vehicleFingerprintInstruction = buildVehicleFingerprintInstruction(options.analysis);
