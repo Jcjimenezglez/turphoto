@@ -2621,6 +2621,9 @@ export function CarPhotoUpload({
           imageUrl: photo.url,
           background: resolvedBackground,
           lighting: resolvedLighting,
+          analysis: resolvedAnalysis,
+          canonicalAnalysis: canonicalBatchAnalysis,
+          sceneAnchor: buildSceneAnchorPayload(photo),
           inputMeta: {
             width: photo.width,
             height: photo.height,
@@ -2647,6 +2650,8 @@ export function CarPhotoUpload({
       resolveBackgroundForPhoto,
       resolveLightingForPhoto,
       resolvePhotoAnalysis,
+      canonicalBatchAnalysis,
+      buildSceneAnchorPayload,
     ]
   );
 
