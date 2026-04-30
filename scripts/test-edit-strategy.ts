@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { normalizePhotoAnalysis, type PhotoAnalysis } from "../lib/photo-analysis";
+import { buildSimpleEnhancePrompt } from "../lib/turo-enhance";
 
 function minimalAnalysis(partial: Partial<PhotoAnalysis> & Pick<PhotoAnalysis, "photoType">): PhotoAnalysis {
   return normalizePhotoAnalysis({
@@ -214,5 +215,19 @@ const betweenSeatCupHolder = normalizePhotoAnalysis({
 });
 assert.equal(betweenSeatCupHolder.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
 assert.equal(betweenSeatCupHolder.enhanceFrameKind, "interior_lighting_cleanup");
+
+const interiorLocationPrompt = buildSimpleEnhancePrompt({
+  background: "brickell",
+  lighting: "daytime",
+  analysis: betweenSeatCupHolder,
+  locationLabelText: "Brickell, Miami, Florida",
+  locationSceneText:
+    "Brickell, Miami, Florida. Modern glass high-rises, clean streets, palm trees, blue sky with soft clouds.",
+});
+assert.match(interiorLocationPrompt, /interior\/detail vehicle photo/i);
+assert.match(interiorLocationPrompt, /only where it can naturally exist/i);
+assert.match(interiorLocationPrompt, /Do NOT place the interior outdoors/i);
+assert.match(interiorLocationPrompt, /Brickell, Miami, Florida/i);
+assert.doesNotMatch(interiorLocationPrompt, /lighting refinement and image cleanup only/i);
 
 console.log("editStrategy tests passed");

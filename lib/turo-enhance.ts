@@ -33,7 +33,7 @@ const ENHANCE_FRAME_KIND_PROMPT: Record<EnhanceFrameKind, string> = {
   exterior_listing:
     "ENHANCE_KIND: exterior_listing — outdoor environment around the vehicle may be replaced per the chosen location; preserve the same vehicle, pose, and framing.",
   interior_lighting_cleanup:
-    "ENHANCE_KIND: interior_lighting_cleanup — cabin frame; lighting refinement and image cleanup only.",
+    "ENHANCE_KIND: interior_lighting_cleanup — cabin/detail frame; preserve the interior as the subject. If a location is requested, use it only as subtle daylight ambience, real through-glass context, and believable reflections.",
   interior_through_glass:
     "ENHANCE_KIND: interior_through_glass — outdoor scenery may change only where real side/windshield glass shows the world; cabin geometry and materials stay locked.",
   trunk_opening:
@@ -1598,14 +1598,18 @@ function buildInteriorGlassSceneEditContractInstruction(options: {
       ? `replace ONLY the real-world scenery visible through the vehicle's transparent side, rear, and windshield glass with ${options.locationLabelText} (use image 2 as the location reference when provided)`
       : `replace ONLY the real-world scenery visible through the vehicle's transparent side, rear, and windshield glass with ${options.locationLabelText}`;
 
-  const framingLine = `Using the uploaded interior photo as the absolute reference for camera position, cabin layout, and composition, ${taskLine}. Match the original ${angleDesc} pixel-for-pixel — preserve the same interior framing, the same seat-to-dashboard relationship, the same pillar and headliner visibility, and the same glass shapes and positions. The car interior must remain the primary mass in the frame; any street, lot, or sky visible through glass stays secondary. Do not reframe, do not zoom out, do not generate an exterior hero shot of the car, and do not rotate or mirror the cabin.`;
+  const framingLine = `Using the uploaded interior/detail vehicle photo as the absolute reference for camera angle, lens perspective, crop, framing, subject scale, cabin layout, and composition, ${taskLine}. Match the original ${angleDesc} pixel-for-pixel — preserve the same interior framing, the same seat-to-dashboard relationship, the same pillar and headliner visibility, and the same glass shapes and positions. The photographed cabin/detail must remain the main subject in the same position and scale; any street, lot, skyline, palms, or sky visible through glass stays secondary. Do not reframe, do not zoom, do not rotate or mirror the cabin, and do not turn the image into an exterior car photo.`;
 
   const subjectLock =
     keepSameBackground
       ? ""
-      : `Subject lock: preserve the ENTIRE vehicle interior from the upload as non-negotiable geometry and materials: seats, belts, door panels, dashboard, console, steering wheel, stalks, screens (as physical displays), pillars, headliner, and all trim. The ONLY pixels that may change to the new location are those showing the outside world through real window glass (and sunroof glass when present). Do NOT treat infotainment map or 360-camera imagery as "windows to replace" unless it is clearly a reflection on physical glass; keep on-screen UI readable and consistent with the upload unless the user explicitly asked otherwise. Do not float isolated controls in empty space — the cabin must remain fully intact. Do not shrink how much cabin versus glass appears in the frame compared to the upload.`;
+      : `Subject lock: preserve the photographed vehicle interior/detail as the main subject. Keep all visible seats, stitching, leather texture, upholstery, dashboard, steering wheel, console, door panels, trim, screens, badges, logos, text, shadows, geometry, colors, and materials unchanged. Do not redesign, remove, distort, or invent interior parts. The requested location may appear only where it naturally would: through windows, windshield, sunroof, mirrors, reflective glass, glossy trim, chrome, screens only when they are physically reflective, and ambient daylight entering the cabin. Do NOT treat infotainment map or 360-camera imagery as "windows to replace"; keep on-screen UI readable and consistent with the upload unless the user explicitly asked otherwise. Do not float isolated controls in empty space — the cabin must remain fully intact. Do not shrink how much cabin versus glass appears in the frame compared to the upload.`;
 
-  const lightingBlock = `Lighting: keep cabin materials and their highlights anchored to the upload. Adjust only secondary ambient fill and the light admitted through glass so it feels coherent with ${lighting.mood}: ${lighting.environment} Do not invent a new sun direction inside the cabin that contradicts the original shadows on seats and dashboard. White balance: ${lighting.whiteBalance}`;
+  const lightingBlock = `Lighting: keep cabin materials, leather grain, stitching detail, shadows, exposure, and highlights anchored to the upload. Adjust only secondary ambient fill and the light admitted through glass so it feels coherent with ${lighting.mood}: ${lighting.environment} Do not invent studio lighting, cinematic grading, artificial rim light, or a new sun direction inside the cabin that contradicts the original shadows on seats and dashboard.
+
+Reflections: update only real environmental reflections on glass, mirrors, glossy trim, chrome, piano black surfaces, and physically reflective screens so they suggest ${options.locationLabelText}: blue sky, soft clouds, modern glass towers, palms, clean streets, and bright Miami daylight when appropriate. Remove reflections from the original location where they conflict, but preserve the original gloss level and specular softness.
+
+White balance: ${lighting.whiteBalance}`;
 
   const parts = [framingLine, subjectLock, "", lightingBlock].filter((p) => p !== "");
   if (!keepSameBackground) parts.push("", `Background (through-glass only): ${options.locationSceneText}`);
@@ -1627,11 +1631,15 @@ function buildInteriorMacroSceneEditContractInstruction(options: {
   const glass = options.analysis?.sceneAndEditability?.glassExposure ?? "unknown";
   const taskLine = keepSameBackground
     ? "keep the same tight interior composition and only make subtle ambient color cleanup"
-    : `apply a restrained sense of ${options.locationLabelText} as soft, secondary ambient context — visible mostly as gentle color in any small real-glass patches, faint reflections on glossy interior surfaces, and simplified blurred exterior bokeh. Do NOT replace the image with a wide exterior establishing shot.`;
+    : `apply a restrained sense of ${options.locationLabelText} only where it can naturally exist in this tight interior/detail frame: small real-glass patches, windshield/window bokeh already visible, mirrors, reflective glass, glossy trim, chrome, physically reflective screens, and soft daylight entering the cabin. If little or no outside view is visible, keep the original interior composition and add only subtle location-inspired daylight ambience and reflections. Do NOT place the interior outdoors, paste scenery onto seats or plastics, or replace the image with a wide exterior establishing shot.`;
 
-  const framingLine = `This is an interior close-up / dashboard-led photo (detected glass exposure: ${glass}). ${taskLine} Lock the original crop, camera distance, stalk and button placement, and dashboard geometry pixel-for-pixel. Physical controls and trim stay primary; any scenery through the windshield or on screens stays secondary. Do not widen the field of view, do not reveal more cabin than the upload, do not crop tighter on the dash or stalk to show more sky or pavement, and do not generate a full-vehicle exterior listing shot.`;
+  const framingLine = `This is an interior/detail vehicle photo (detected glass exposure: ${glass}). ${taskLine} Use the uploaded image as the absolute reference for camera angle, lens perspective, crop, framing, subject scale, and composition. Lock the original crop, camera distance, seat/stitching placement, stalk and button placement, dashboard geometry, badge placement, trim shape, material breakup, colors, shadows, and upholstery texture pixel-for-pixel. Physical controls, leather, fabric, stitching, badges, and trim stay primary; any scenery through glass or reflected on glossy surfaces stays secondary. Do not widen the field of view, do not reveal more cabin than the upload, do not crop tighter to show more sky or pavement, do not redesign the interior, and do not generate a full-vehicle exterior listing shot.`;
 
-  const lightingBlock = `Lighting: preserve the upload's cabin lighting character. You may only gently bias ambient mood toward ${lighting.mood}: ${lighting.environment} White balance: ${lighting.whiteBalance}`;
+  const lightingBlock = `Lighting: preserve the upload's cabin lighting character, material response, leather grain, stitching detail, and natural shadows. You may only gently bias ambient mood toward ${lighting.mood}: ${lighting.environment} Do not add studio rim lighting, cinematic HDR, artificial glare, or a second conflicting sun.
+
+Reflections: when reflective cabin surfaces are visible, update only their environmental reflection content to match ${options.locationLabelText} in a subtle, believable way: blue sky, soft clouds, modern glass towers, palms, clean streets, and bright Miami daylight when appropriate. Preserve the original gloss level and specular softness. Do not paint scenery into active screen UI or solid upholstery.
+
+White balance: ${lighting.whiteBalance}`;
 
   const parts = [framingLine, "", lightingBlock];
   if (!keepSameBackground) parts.push("", `Location flavor (subtle, non-dominant): ${options.locationSceneText}`);
@@ -1818,8 +1826,20 @@ export function buildInteriorLightingCleanupOnlyPrompt(options: InteriorLighting
   return parts.join(" ");
 }
 
+function shouldUseInteriorCleanupOnlyPrompt(options: {
+  analysis?: PhotoAnalysis | null;
+  background?: string | null;
+}) {
+  if (!options.analysis || deriveEnhanceFrameKind(options.analysis) !== "interior_lighting_cleanup") {
+    return false;
+  }
+  const requestedLocation = Boolean(options.background && options.background !== KEEP_SAME_BACKGROUND_ID);
+  if (!requestedLocation) return true;
+  return getDetailCloseupType(options.analysis) === "screen";
+}
+
 export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
-  if (options.analysis && deriveEnhanceFrameKind(options.analysis) === "interior_lighting_cleanup") {
+  if (options.analysis && shouldUseInteriorCleanupOnlyPrompt(options)) {
     return buildInteriorLightingCleanupOnlyPrompt({
       analysis: options.analysis,
       lighting: options.lighting,
@@ -1874,7 +1894,7 @@ export function buildEnhancePrompt(options: {
   /** When true, strengthen trim refs and framing locks (weak upload lighting / resolution). */
   lowInputQuality?: boolean;
 }): string {
-  if (options.analysis && deriveEnhanceFrameKind(options.analysis) === "interior_lighting_cleanup") {
+  if (options.analysis && shouldUseInteriorCleanupOnlyPrompt(options)) {
     return buildInteriorLightingCleanupOnlyPrompt({
       analysis: options.analysis,
       lighting: options.lighting,
@@ -1913,6 +1933,10 @@ export function buildEnhancePrompt(options: {
   const lightingText = options.lightingText ?? resolvePromptLightingText(options.lighting);
   const detailType = getDetailCloseupType(options.analysis);
   const editStrategyForPrompt = resolveEditStrategyForPrompt(options.analysis);
+  const interiorAmbientLocationCue =
+    enhanceFrameKind === "interior_lighting_cleanup" &&
+    !keepSameBackground &&
+    detailType !== "screen";
   const fullVehicleBackgroundSwap =
     !keepSameBackground &&
     !detailType &&
@@ -1921,7 +1945,7 @@ export function buildEnhancePrompt(options: {
     options.analysis?.cropState === "full_vehicle";
   const backgroundSupportInstruction = buildBackgroundSupportInstruction(options.analysis);
   const sceneEditContractInstruction =
-    keepSameBackground || policy.allowBackgroundSwap
+    keepSameBackground || policy.allowBackgroundSwap || interiorAmbientLocationCue
       ? buildSceneEditContractInstruction({
           background: options.background,
           lighting: options.lighting,
@@ -1945,6 +1969,8 @@ export function buildEnhancePrompt(options: {
     : "";
   const policyInstruction = keepSameBackground
     ? [sceneEditContractInstruction, interiorCleanupPolicy].filter(Boolean).join("\n\n")
+    : interiorAmbientLocationCue
+    ? sceneEditContractInstruction
     : !policy.allowBackgroundSwap
     ? interiorCleanupPolicy
     : scopedBackgroundSwapInstruction
