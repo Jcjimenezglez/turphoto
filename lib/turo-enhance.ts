@@ -1579,6 +1579,46 @@ White balance: ${lighting.whiteBalance}`;
   return parts.join("\n");
 }
 
+function buildAdaptiveSceneEditContractInstruction(options: {
+  background: string;
+  lighting?: string | null;
+  locationLabelText: string;
+  locationSceneText: string;
+}) {
+  const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
+  const lighting = getLightingPresetDescriptor(options.lighting);
+  const locationTask = keepSameBackground
+    ? "keep the original location and only make subtle lighting/color cleanup"
+    : `apply ${options.locationLabelText} as the requested environment`;
+
+  const parts = [
+    `Edit the uploaded automotive photo into one photorealistic listing-ready image. Use the upload as the absolute reference for camera angle, lens perspective, crop, framing, subject scale, subject placement, and composition. First determine whether the uploaded image is an exterior vehicle photo or an interior/detail vehicle photo, then ${locationTask}.`,
+    "",
+    "Primary preservation rule: the uploaded vehicle or photographed vehicle interior/detail is the highest-priority subject. Preserve every visible vehicle/interior pixel that belongs to the car: body panels, glass, wheels, seats, stitching, leather grain, upholstery, dashboard, steering wheel, console, door panels, trim, screens, badges, logos, text, shadows, geometry, colors, and materials. Never remove, crop away, cover, redesign, distort, or invent vehicle/interior parts to make more room for the background. If the requested location conflicts with preserving the car/interior, weaken or simplify the location and keep the uploaded subject intact.",
+    "",
+    "If the upload is an exterior vehicle photo: preserve only the vehicle and its exact position, size, angle, tilt, and crop. Replace the non-vehicle environment only. Do not reframe, zoom, rotate, mirror, move the camera, shrink the car, crop it tighter, or push it to an edge to show more scenery.",
+    "",
+    "If the upload is an interior or detail vehicle photo: preserve the photographed cabin/detail as the main subject. Do not turn it into an exterior car photo. Do not place the interior outdoors. Apply the requested location only where it naturally belongs: through real windows, windshield, sunroof, mirrors, reflective glass, glossy trim, chrome, physically reflective screens, and soft ambient daylight entering the cabin. If little or no exterior view is visible, keep the interior composition and add only subtle location-inspired light and reflections.",
+    "",
+    `Lighting: keep the upload's apparent moment of day, exposure, shadow logic, and material response as the baseline. The requested scene should read as ${lighting.mood}: ${lighting.environment} Do not invent studio lighting, cinematic HDR, artificial rim light, or a second conflicting sun.`,
+    "",
+    `Reflections: update only real environmental reflection content on glossy paint, glass, chrome, mirrors, piano black trim, and physically reflective screens so it matches ${options.locationLabelText}. Preserve the original gloss level and specular softness. Do not paint scenery onto solid upholstery, leather, fabric, plastic panels, badges, or active screen UI.`,
+    "",
+    `White balance: ${lighting.whiteBalance}`,
+  ];
+
+  if (!keepSameBackground) {
+    parts.push("", `Background/location context: ${options.locationSceneText}`);
+  }
+
+  parts.push(
+    "",
+    "Output: one photorealistic image, same aspect ratio as the upload. No text, no watermarks, no UI, no added people, no fake logos, no extra main vehicles, no warped interiors, no changed badges, no changed upholstery, no distorted seats."
+  );
+
+  return parts.join("\n");
+}
+
 function buildInteriorGlassSceneEditContractInstruction(options: {
   background: string;
   lighting?: string | null;
@@ -1698,6 +1738,10 @@ function buildSceneEditContractInstruction(options: {
   lightingText: string;
   hasBackgroundReference?: boolean;
 }) {
+  if (!options.analysis) {
+    return buildAdaptiveSceneEditContractInstruction(options);
+  }
+
   const strategy = resolveEditStrategyForPrompt(options.analysis);
   switch (strategy) {
     case "INTERIOR_GLASS_ENV_SWAP":
