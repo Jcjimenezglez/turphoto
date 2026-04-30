@@ -2759,6 +2759,9 @@ export function CarPhotoUpload({
             originalUrl: photo.url,
             background: resolveBackgroundForPhoto(photo, resolvedAnalysis),
             lighting: resolveLightingForPhoto(photo, resolvedAnalysis),
+            analysis: resolvedAnalysis,
+            canonicalAnalysis: canonicalBatchAnalysis,
+            sceneAnchor: buildSceneAnchorPayload(photo),
             inputMeta: {
               width: photo.width,
               height: photo.height,
@@ -2772,6 +2775,9 @@ export function CarPhotoUpload({
         originalUrl: string;
         background: string | null;
         lighting: string | null;
+        analysis: PhotoAnalysis | null;
+        canonicalAnalysis: PhotoAnalysis | null;
+        sceneAnchor: ReturnType<typeof buildSceneAnchorPayload>;
         inputMeta: { width?: number; height?: number; warnings?: string[] };
       }>;
 
@@ -2817,6 +2823,8 @@ export function CarPhotoUpload({
       resolveBackgroundForPhoto,
       resolveLightingForPhoto,
       resolvePhotoAnalysis,
+      canonicalBatchAnalysis,
+      buildSceneAnchorPayload,
       syncServerPhotoJobs,
     ]
   );

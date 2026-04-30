@@ -227,6 +227,8 @@ const interiorLocationPrompt = buildSimpleEnhancePrompt({
 assert.match(interiorLocationPrompt, /interior\/detail vehicle photo/i);
 assert.match(interiorLocationPrompt, /only where it can naturally exist/i);
 assert.match(interiorLocationPrompt, /Do NOT place the interior outdoors/i);
+assert.match(interiorLocationPrompt, /do not force a background/i);
+assert.match(interiorLocationPrompt, /do not change the crop to expose scenery/i);
 assert.match(interiorLocationPrompt, /Brickell, Miami, Florida/i);
 assert.doesNotMatch(interiorLocationPrompt, /lighting refinement and image cleanup only/i);
 
@@ -240,8 +242,10 @@ const noAnalysisLocationPrompt = buildSimpleEnhancePrompt({
 });
 assert.match(noAnalysisLocationPrompt, /First determine whether the uploaded image is an exterior vehicle photo or an interior\/detail vehicle photo/i);
 assert.match(noAnalysisLocationPrompt, /Primary preservation rule/i);
-assert.match(noAnalysisLocationPrompt, /Never remove, crop away, cover, redesign, distort, or invent vehicle\/interior parts/i);
+assert.match(noAnalysisLocationPrompt, /Never remove, crop away, cover, redesign, distort, replace, blur, mask, stretch, or invent vehicle\/interior parts/i);
 assert.match(noAnalysisLocationPrompt, /Do not place the interior outdoors/i);
+assert.match(noAnalysisLocationPrompt, /If little or no exterior view is visible, do not force a visible background/i);
+assert.match(noAnalysisLocationPrompt, /Do not widen, crop, zoom, pan, shift seats/i);
 assert.match(noAnalysisLocationPrompt, /Bill Baggs Cape Florida State Park/i);
 assert.doesNotMatch(noAnalysisLocationPrompt, /the car is the ONLY element preserved/i);
 
