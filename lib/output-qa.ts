@@ -1658,7 +1658,8 @@ export function deriveOutputQualityAssessment(options: {
     qa.sameModelScore * 0.15;
   const backgroundRequestMet =
     requestedBackground === "none" ? true : allowBackgroundSwap && qa.backgroundMatchScore >= 0.82;
-  const minLightingMatch = requestedLighting === "sunset" ? 0.9 : 0.82;
+  const warmLateDayLighting = requestedLighting === "sunset" || requestedLighting === "golden_hour";
+  const minLightingMatch = warmLateDayLighting ? 0.9 : 0.82;
   const lightingRequestMet = /^(same|keep_same)$/i.test(requestedLighting)
     ? true
     : qa.lightingMatchScore >= minLightingMatch;
@@ -1691,14 +1692,14 @@ export function deriveOutputQualityAssessment(options: {
     reasons.push("This result does not stay close enough to the established scene from the same batch.");
   }
   if (
-    requestedLighting === "sunset" &&
+    warmLateDayLighting &&
     qa.artifactFlags.some((flag) =>
       /warmer_than_anchor|cooler_than_anchor|lighting_temperature_drift|color_temperature_drift|yellow_cast_too_strong|amber_cast|warm_white_balance_drift|neutral_surface_warmed|white_paint_warmed/i.test(
         flag
       )
     )
   ) {
-    reasons.push("This result drifted away from the expected warm Sunset lighting.");
+    reasons.push("This result drifted away from the expected warm late-day lighting.");
   }
   if (
     qa.artifactFlags.some((flag) =>

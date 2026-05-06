@@ -60,9 +60,6 @@ function buildLocationSeed(analysis?: Partial<PhotoAnalysis> | null) {
 
 export function normalizeLightingPresetId(lightingId: string | null | undefined) {
   if (!lightingId) return "keep_same";
-  if (lightingId === "golden_hour" || lightingId === "blue_hour" || lightingId === "night") {
-    return "sunset";
-  }
   return lightingId;
 }
 
@@ -114,6 +111,12 @@ export function resolvePromptLightingText(lightingId: string | null | undefined)
       return "soft, neutral morning lighting";
     case "sunset":
       return "natural late-afternoon / golden-hour sunlight (directional warm sun, not flat overcast)";
+    case "golden_hour":
+      return "golden-hour directional sun with warm highlights, cooler shadows, and a believable sky gradient";
+    case "blue_hour":
+      return "cool blue-hour twilight with no warm global cast";
+    case "night":
+      return "realistic night lighting with localized lamp warmth only—no global yellow haze";
     case "studio":
       return "clean neutral studio lighting";
     default:
@@ -1432,6 +1435,14 @@ function getLightingPresetDescriptor(lightingId: string | null | undefined): Lig
         whiteBalance:
           "Mixed natural white balance like a real sunset exposure (~3800–5200K depending on subject plane): sunlit surfaces may read warm; shadows and shaded pavement stay neutral to slightly cool. No single muddy yellow or orange wash across the entire image—avoid Instagram-style global grading—but local warm highlights from the low sun are correct and desirable.",
       };
+    case "golden_hour":
+      return {
+        mood: "a natural golden-hour / late-day scene with directional sun (clear or partly cloudy, not flat overcast)",
+        environment:
+          "Low warm sun from a believable azimuth; sky shows a sunset-style gradient with warm tones low and cooler tones higher. Sunlit surfaces pick up believable gold highlights; shadows and shaded pavement stay cooler and cleaner so the image reads photographic, not filtered.",
+        whiteBalance:
+          "Mixed natural balance (~3800–5200K): warm where the sun strikes; shaded areas stay neutral to slightly cool. No single orange paste over the entire frame.",
+      };
     case "blue_hour":
       return {
         mood: "a cool twilight scene",
@@ -1464,6 +1475,40 @@ function getLightingPresetDescriptor(lightingId: string | null | undefined): Lig
   }
 }
 
+/** Wording for light entering the cabin through glass—must not contradict night / blue hour / studio presets. */
+function getInteriorThroughGlassAmbientWording(lightingId: string | null | undefined): string {
+  const id = normalizeLightingPresetId(lightingId);
+  if (id === "keep_same") return "ambient light and color temperature consistent with the upload";
+  if (id === "night")
+    return "sparse night-time exterior read and localized lamp or signage glow only where physically plausible";
+  if (id === "blue_hour") return "cool twilight ambient entering where physically plausible";
+  if (id === "studio") return "soft controlled wrap light entering where physically plausible";
+  if (id === "sunset" || id === "golden_hour")
+    return "late-day / golden-hour directional sun and sky cues entering where physically plausible";
+  if (id === "dawn") return "soft early-morning ambient entering where physically plausible";
+  return "neutral clear-sky daytime ambient entering where physically plausible";
+}
+
+/** Concrete reflection / through-glass environmental cues aligned with the lighting preset (not generic Miami midday). */
+function getInteriorReflectionEnvironmentalCues(lightingId: string | null | undefined): string {
+  const id = normalizeLightingPresetId(lightingId);
+  if (id === "keep_same")
+    return "the sky and ambient color family implied by the upload, adjusted only to match the requested location where visible—do not invent a new time of day";
+  if (id === "daytime")
+    return "blue or soft-cloud sky, neutral daylight on distant façades and streets, and clean ambient fill";
+  if (id === "dawn")
+    return "pale morning sky with a soft peach-to-blue gradient and calm early-day ambient on distant buildings";
+  if (id === "sunset" || id === "golden_hour")
+    return "warm low sun, sunset or golden-hour sky gradient, and believable late-day light on distant skylines and foliage";
+  if (id === "blue_hour")
+    return "deep blue twilight sky, cool ambient city fill, and a faint warm horizon glow only where natural";
+  if (id === "night")
+    return "dark sky, point lights, building illumination, and street lighting with localized warm pools—no daylight or sun";
+  if (id === "studio")
+    return "soft neutral studio gradients and controlled highlights visible through glass when appropriate";
+  return "environmental cues that match the selected lighting preset";
+}
+
 function resolveEditStrategyForPrompt(analysis?: PhotoAnalysis | null): EditStrategy {
   if (!analysis) return "EXTERIOR_ENV_SWAP";
   // Always recompute so prompts match mislabel correction + scene defaults (never trust a stale editStrategy on the object).
@@ -1477,7 +1522,17 @@ function buildAdaptiveSceneEditContractInstruction(options: {
   locationSceneText: string;
 }) {
   const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
-  const lighting = getLightingPresetDescriptor(options.lighting);
+  const lightingKey = normalizeLightingPresetId(options.lighting);
+  const lighting = getLightingPresetDescriptor(lightingKey);
+  const cabinAmbient = getInteriorThroughGlassAmbientWording(lightingKey);
+  const interiorAmbientTail =
+    lightingKey === "keep_same"
+      ? "consistent with the upload"
+      : "aligned with the selected lighting preset";
+  const lightingLine =
+    lightingKey === "keep_same"
+      ? `Lighting: preserve the upload's apparent moment of day, exposure, shadow logic on the vehicle, and material response. The visible environment should stay faithful to ${lighting.mood}: ${lighting.environment} Do not invent studio lighting, cinematic HDR, artificial rim light, or a second conflicting sun.`
+      : `Lighting: the user's selected lighting preset takes priority over the upload's original time-of-day for the replaced environment and overall ambient read. Target: ${lighting.mood}; ${lighting.environment} Preserve vehicle identity, panel geometry, and materials; adjust fill and contrast only as much as needed for a single coherent light story—avoid a second sun or contradictory duplicate sources. Do not invent studio lighting, cinematic HDR, or artificial rim light unless the preset is studio.`;
   const locationTask = keepSameBackground
     ? "keep the original location and only make subtle lighting/color cleanup"
     : `apply ${options.locationLabelText} as the requested environment`;
@@ -1489,9 +1544,9 @@ function buildAdaptiveSceneEditContractInstruction(options: {
     "",
     "If the upload is an exterior vehicle photo: preserve only the vehicle and its exact position, size, angle, tilt, and crop. Replace the non-vehicle environment only. Do not reframe, zoom, rotate, mirror, move the camera, shrink the car, crop it tighter, or push it to an edge to show more scenery.",
     "",
-    "If the upload is an interior or detail vehicle photo: preserve the photographed cabin/detail as the main subject. Do not turn it into an exterior car photo. Do not place the interior outdoors. Do not widen, crop, zoom, pan, shift seats, remove pillars, remove doors, remove console areas, erase upholstery, or reveal extra windows just to show the requested location. Apply the requested location only where it naturally belongs in the existing frame: through already-visible real windows, windshield, sunroof, mirrors, reflective glass, glossy trim, chrome, physically reflective screens, and soft ambient daylight entering the cabin. If little or no exterior view is visible, do not force a visible background; keep the interior composition intact and use the requested location only as subtle daylight ambience, color temperature, and faint physically plausible reflections.",
+    `If the upload is an interior or detail vehicle photo: preserve the photographed cabin/detail as the main subject. Do not turn it into an exterior car photo. Do not place the interior outdoors. Do not widen, crop, zoom, pan, shift seats, remove pillars, remove doors, remove console areas, erase upholstery, or reveal extra windows just to show the requested location. Apply the requested location only where it naturally belongs in the existing frame: through already-visible real windows, windshield, sunroof, mirrors, reflective glass, glossy trim, chrome, physically reflective screens, and ${cabinAmbient} entering the cabin. If little or no exterior view is visible, do not force a visible background; keep the interior composition intact and use the requested location only as subtle ambient cues, color temperature, and faint physically plausible reflections ${interiorAmbientTail}.`,
     "",
-    `Lighting: keep the upload's apparent moment of day, exposure, shadow logic, and material response as the baseline. The requested scene should read as ${lighting.mood}: ${lighting.environment} Do not invent studio lighting, cinematic HDR, artificial rim light, or a second conflicting sun.`,
+    lightingLine,
     "",
     `Reflections: update only real environmental reflection content on glossy paint, glass, chrome, mirrors, piano black trim, and physically reflective screens so it matches ${options.locationLabelText}. Preserve the original gloss level and specular softness. Do not paint scenery onto solid upholstery, leather, fabric, plastic panels, badges, or active screen UI.`,
     "",
@@ -1531,14 +1586,16 @@ function buildInteriorGlassSceneEditContractInstruction(options: {
 
   const framingLine = `Using the uploaded interior/detail vehicle photo as the absolute reference for camera angle, lens perspective, crop, framing, subject scale, cabin layout, and composition, ${taskLine}. Match the original ${angleDesc} pixel-for-pixel — preserve the same interior framing, the same seat-to-dashboard relationship, the same pillar and headliner visibility, and the same glass shapes and positions. The photographed cabin/detail must remain the main subject in the same position and scale; any street, lot, skyline, palms, or sky visible through glass stays secondary. Do not reframe, do not zoom, do not rotate or mirror the cabin, and do not turn the image into an exterior car photo.`;
 
+  const cabinAmbient = getInteriorThroughGlassAmbientWording(options.lighting);
+  const reflectionCues = getInteriorReflectionEnvironmentalCues(options.lighting);
   const subjectLock =
     keepSameBackground
       ? ""
-      : `Subject lock: preserve the photographed vehicle interior/detail as the main subject. Keep all visible seats, stitching, leather texture, upholstery, dashboard, steering wheel, console, door panels, trim, screens, badges, logos, text, shadows, geometry, colors, and materials unchanged. Do not redesign, remove, distort, replace, blur, mask, stretch, or invent interior parts. The requested location is lower priority than the cabin and may appear only where it naturally would in the existing frame: through windows, windshield, sunroof, mirrors, reflective glass, glossy trim, chrome, screens only when they are physically reflective, and ambient daylight entering the cabin. Do NOT treat infotainment map or 360-camera imagery as "windows to replace"; keep on-screen UI readable and consistent with the upload unless the user explicitly asked otherwise. Do not float isolated controls in empty space — the cabin must remain fully intact. Do not shrink how much cabin versus glass appears in the frame compared to the upload, do not crop away seats or console areas, and do not reveal new exterior openings just to show more background. If the current crop has limited outside visibility, simplify the location to light/reflection cues instead of changing the interior composition.`;
+      : `Subject lock: preserve the photographed vehicle interior/detail as the main subject. Keep all visible seats, stitching, leather texture, upholstery, dashboard, steering wheel, console, door panels, trim, screens, badges, logos, text, shadows, geometry, colors, and materials unchanged. Do not redesign, remove, distort, replace, blur, mask, stretch, or invent interior parts. The requested location is lower priority than the cabin and may appear only where it naturally would in the existing frame: through windows, windshield, sunroof, mirrors, reflective glass, glossy trim, chrome, screens only when they are physically reflective, and ${cabinAmbient} entering the cabin. Do NOT treat infotainment map or 360-camera imagery as "windows to replace"; keep on-screen UI readable and consistent with the upload unless the user explicitly asked otherwise. Do not float isolated controls in empty space — the cabin must remain fully intact. Do not shrink how much cabin versus glass appears in the frame compared to the upload, do not crop away seats or console areas, and do not reveal new exterior openings just to show more background. If the current crop has limited outside visibility, simplify the location to light/reflection cues instead of changing the interior composition.`;
 
   const lightingBlock = `Lighting: keep cabin materials, leather grain, stitching detail, shadows, exposure, and highlights anchored to the upload. Adjust only secondary ambient fill and the light admitted through glass so it feels coherent with ${lighting.mood}: ${lighting.environment} Do not invent studio lighting, cinematic grading, artificial rim light, or a new sun direction inside the cabin that contradicts the original shadows on seats and dashboard.
 
-Reflections: update only real environmental reflections on glass, mirrors, glossy trim, chrome, piano black surfaces, and physically reflective screens so they suggest ${options.locationLabelText}: blue sky, soft clouds, modern glass towers, palms, clean streets, and bright Miami daylight when appropriate. Remove reflections from the original location where they conflict, but preserve the original gloss level and specular softness.
+Reflections: update only real environmental reflections on glass, mirrors, glossy trim, chrome, piano black surfaces, and physically reflective screens so they suggest ${options.locationLabelText} together with ${reflectionCues}. Remove reflections from the original location where they conflict, but preserve the original gloss level and specular softness.
 
 White balance: ${lighting.whiteBalance}`;
 
@@ -1560,15 +1617,17 @@ function buildInteriorMacroSceneEditContractInstruction(options: {
   const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
   const lighting = getLightingPresetDescriptor(options.lighting);
   const glass = options.analysis?.sceneAndEditability?.glassExposure ?? "unknown";
+  const cabinAmbient = getInteriorThroughGlassAmbientWording(options.lighting);
+  const reflectionCues = getInteriorReflectionEnvironmentalCues(options.lighting);
   const taskLine = keepSameBackground
     ? "keep the same tight interior composition and only make subtle ambient color cleanup"
-    : `apply a restrained sense of ${options.locationLabelText} only where it can naturally exist in this tight interior/detail frame: small real-glass patches, windshield/window bokeh already visible, mirrors, reflective glass, glossy trim, chrome, physically reflective screens, and soft daylight entering the cabin. The requested location is optional and subordinate to the photographed interior. If little or no outside view is visible, do not force a background, do not invent a window, and do not change the crop to expose scenery; keep the original interior composition and add only subtle location-inspired daylight ambience and reflections. Do NOT place the interior outdoors, paste scenery onto seats or plastics, or replace the image with a wide exterior establishing shot.`;
+    : `apply a restrained sense of ${options.locationLabelText} only where it can naturally exist in this tight interior/detail frame: small real-glass patches, windshield/window bokeh already visible, mirrors, reflective glass, glossy trim, chrome, physically reflective screens, and ${cabinAmbient} entering the cabin. The requested location is optional and subordinate to the photographed interior. If little or no outside view is visible, do not force a background, do not invent a window, and do not change the crop to expose scenery; keep the original interior composition and add only subtle location-inspired ambient cues and reflections. Do NOT place the interior outdoors, paste scenery onto seats or plastics, or replace the image with a wide exterior establishing shot.`;
 
   const framingLine = `This is an interior/detail vehicle photo (detected glass exposure: ${glass}). ${taskLine} Use the uploaded image as the absolute reference for camera angle, lens perspective, crop, framing, subject scale, and composition. Lock the original crop, camera distance, seat/stitching placement, stalk and button placement, dashboard geometry, badge placement, trim shape, material breakup, colors, shadows, and upholstery texture pixel-for-pixel. Physical controls, leather, fabric, stitching, badges, and trim stay primary; any scenery through glass or reflected on glossy surfaces stays secondary. Do not widen the field of view, do not reveal more cabin than the upload, do not crop tighter to show more sky or pavement, do not remove or reshape seats/console/door pillars to make room for location cues, do not redesign the interior, and do not generate a full-vehicle exterior listing shot.`;
 
   const lightingBlock = `Lighting: preserve the upload's cabin lighting character, material response, leather grain, stitching detail, and natural shadows. You may only gently bias ambient mood toward ${lighting.mood}: ${lighting.environment} Do not add studio rim lighting, cinematic HDR, artificial glare, or a second conflicting sun.
 
-Reflections: when reflective cabin surfaces are visible, update only their environmental reflection content to match ${options.locationLabelText} in a subtle, believable way: blue sky, soft clouds, modern glass towers, palms, clean streets, and bright Miami daylight when appropriate. Preserve the original gloss level and specular softness. Do not paint scenery into active screen UI or solid upholstery.
+Reflections: when reflective cabin surfaces are visible, update only their environmental reflection content to match ${options.locationLabelText} in a subtle, believable way together with ${reflectionCues}. Preserve the original gloss level and specular softness. Do not paint scenery into active screen UI or solid upholstery.
 
 White balance: ${lighting.whiteBalance}`;
 
@@ -1658,6 +1717,8 @@ function getCabinLightingPresetNarrative(lightingId: string | null | undefined):
       return `${LIGHTING.dawn} Keep seat surfaces, dash, and grey/black trim neutral—warmth only where light naturally strikes glossy areas.`;
     case "sunset":
       return "Natural late-day light: allow believable warm highlights on glossy cabin surfaces and edges; keep shadowed plastics and fabric neutral. Avoid a flat orange filter—warmth should read as directional admitted light, not a global color grade.";
+    case "golden_hour":
+      return "Golden-hour admitted light: warm directional highlights on glossy cabin surfaces; cooler, cleaner shadows. Avoid a single global orange grade—warmth should read as believable low sun through glass, not a filter over the whole cabin.";
     case "studio":
       return "Soft, even wrap light with neutral white balance; smooth speculars on leather, vinyl, and glass; avoid harsh hotspots.";
     case "blue_hour":
