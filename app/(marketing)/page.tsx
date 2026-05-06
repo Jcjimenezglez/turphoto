@@ -91,11 +91,13 @@ export default function LandingPage() {
       <section id="testimonials" className="relative w-full py-16 md:py-24 lg:py-28">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
-            <div className="inline-flex items-center gap-1 mb-4">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <Star key={i} className="h-5 w-5 fill-amber-400 text-amber-400" aria-hidden />
-              ))}
-              <span className="ml-2 text-sm font-medium text-muted-foreground">
+            <div className="mb-4 inline-flex flex-col items-center gap-2 sm:flex-row sm:gap-1">
+              <div className="flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <Star key={i} className="h-5 w-5 fill-amber-400 text-amber-400" aria-hidden />
+                ))}
+              </div>
+              <span className="text-sm font-medium text-muted-foreground sm:ml-2">
                 {TESTIMONIAL_RATING} - Trusted by Turo hosts and car sellers
               </span>
             </div>
