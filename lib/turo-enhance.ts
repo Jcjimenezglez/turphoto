@@ -24,21 +24,9 @@ import {
   getPreferredTeslaTrimId,
   getSafeCarLabel,
   type EditStrategy,
-  type EnhanceFrameKind,
   type PhotoAnalysis,
   type SceneAnchor,
 } from "@/lib/photo-analysis";
-
-const ENHANCE_FRAME_KIND_PROMPT: Record<EnhanceFrameKind, string> = {
-  exterior_listing:
-    "ENHANCE_KIND: exterior_listing — outdoor environment around the vehicle may be replaced per the chosen location; preserve the same vehicle, pose, and framing.",
-  interior_lighting_cleanup:
-    "ENHANCE_KIND: interior_lighting_cleanup — cabin/detail frame; preserve the interior as the subject. If a location is requested, use it only as subtle daylight ambience, real through-glass context, and believable reflections.",
-  interior_through_glass:
-    "ENHANCE_KIND: interior_through_glass — outdoor scenery may change only where real side/windshield glass shows the world; cabin geometry and materials stay locked.",
-  trunk_opening:
-    "ENHANCE_KIND: trunk_opening — preserve the cargo opening and interior trim; adjust only the exterior beyond the opening as appropriate.",
-};
 import { deriveAuthorityParts, deriveShotContractId } from "@/lib/generation-routing";
 import { getDetailCloseupType } from "@/lib/vehicle-detail-closeup";
 import { type SessionReferenceContext } from "@/lib/session-360-references";
@@ -1403,46 +1391,6 @@ function buildAngleDescriptor(analysis?: PhotoAnalysis | null): string {
   return `${heightLabel} exterior angle`;
 }
 
-function buildCarOrientationDescriptor(analysis?: PhotoAnalysis | null): string {
-  if (!analysis) return "";
-
-  const photoType = analysis.photoType;
-  if (photoType === "interior" || photoType === "dashboard" || photoType === "seats" || photoType === "trunk") {
-    return "";
-  }
-
-  const facing = getEffectiveFacingDirection(analysis);
-  const viewAngle = analysis.viewAngle;
-
-  const bodyOrientation = (() => {
-    switch (viewAngle) {
-      case "front":
-        return "body facing the camera head-on";
-      case "rear":
-        return "body facing away from the camera";
-      case "side":
-        return "body fully parallel to the frame (pure side profile)";
-      case "front_three_quarter":
-        return "body rotated at a three-quarter angle showing the front corner";
-      case "rear_three_quarter":
-        return "body rotated at a three-quarter angle showing the rear corner";
-      default:
-        return null;
-    }
-  })();
-
-  const facingPart = (() => {
-    if (facing === "left") return "front of the car pointing toward the LEFT side of the frame";
-    if (facing === "right") return "front of the car pointing toward the RIGHT side of the frame";
-    if (facing === "straight") return "front of the car pointing straight toward the viewer";
-    return null;
-  })();
-
-  const parts = [bodyOrientation, facingPart].filter((value): value is string => Boolean(value));
-  if (!parts.length) return "";
-  return parts.join(", ");
-}
-
 type LightingPresetDescriptor = {
   mood: string;
   environment: string;
@@ -1520,63 +1468,6 @@ function resolveEditStrategyForPrompt(analysis?: PhotoAnalysis | null): EditStra
   if (!analysis) return "EXTERIOR_ENV_SWAP";
   // Always recompute so prompts match mislabel correction + scene defaults (never trust a stale editStrategy on the object).
   return deriveEditStrategy(analysis);
-}
-
-function buildExteriorSceneEditContractInstruction(options: {
-  background: string;
-  lighting?: string | null;
-  analysis?: PhotoAnalysis | null;
-  locationLabelText: string;
-  locationSceneText: string;
-  lightingText: string;
-  hasBackgroundReference?: boolean;
-}) {
-  const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
-  const hasBackgroundReference = options.hasBackgroundReference === true && !keepSameBackground;
-  const angleDesc = buildAngleDescriptor(options.analysis);
-  const orientationDesc = buildCarOrientationDescriptor(options.analysis);
-  const lighting = getLightingPresetDescriptor(options.lighting);
-
-  const taskLine = keepSameBackground
-    ? "keep the original location from the uploaded photo and only adjust the environment's ambient color response"
-    : hasBackgroundReference
-      ? `replace the entire environment around the car with ${options.locationLabelText} (use image 2 as the location reference for the new environment)`
-      : `replace the entire environment around the car with ${options.locationLabelText}`;
-
-  const framingLine = `Using the uploaded car photo as the absolute reference for camera angle and composition, ${taskLine}. Do not reframe, do not zoom out, do not raise or lower the camera, do not rotate or mirror the car. Match the original ${angleDesc} pixel-for-pixel — the car must occupy the same area of the frame, at the same size, at the same tilt. The vehicle body must stay the dominant subject; never crop it tighter, never push it to the edge of frame, and never shrink the car to show more of the new environment.`;
-
-  const orientationLine = orientationDesc
-    ? `Car orientation lock — match the uploaded photo exactly: ${orientationDesc}. Do not rotate the car, do not yaw it toward or away from the camera, do not pivot it onto a different axis, do not change how much of the front, side, or rear is visible. If the upload shows the car at a three-quarter rotation, keep the exact same three-quarter rotation — not a harder-angled three-quarter, not a softer almost-side view.`
-    : "";
-
-  const subjectLine = keepSameBackground
-    ? ""
-    : "Subject lock: the car is the ONLY element preserved from the uploaded photo. The pavement, ground, curbs, paint stripes, parking lines, walls, sidewalks, and every other non-vehicle element from the upload must be completely replaced by the new scene. Do not reuse, keep, or blend the original ground texture, cobblestone, bricks, concrete, parking markings, or curb under or around the car — those belong to the new location now.";
-
-  const lightingBlock = keepSameBackground
-    ? `Lighting: preserve the upload's light direction, shadow under the vehicle, and overall exposure as the baseline. Gently adjust ambient response so the scene reads as ${lighting.mood}: ${lighting.environment} Do not invent a contradictory sun or studio rim light.
-
-White balance: ${lighting.whiteBalance}`
-    : `Lighting: keep the **same moment of day** as the upload—match apparent sun height and direction so the body's main light–dark structure and the contact shadow under the car stay believable on the **new** ground. Do not invent studio rim light or a second conflicting sun.
-
-Reflections: glossy paint, glass, and bright trim mirror the **new** surroundings. Because the environment is fully replaced, **update environmental reflections** on hood, roof, doors, bumpers, windshield, and side glass so they show the requested location (sky gradient, water, skyline, palms, bridge, new pavement)—not trees, fences, stripes, or buildings from the original photo. Preserve the upload's **material response** (how sharp or soft speculars are, gloss level), but **reflection content must match the new scene**.
-
-The replaced environment should read as ${lighting.mood}: ${lighting.environment} Sky, vegetation, distant buildings, and ground must obey the same sun logic as the light on the car. If the upload reads as golden hour, the backdrop must too—not flat overcast daylight.
-
-White balance: ${lighting.whiteBalance}`;
-
-  const parts: string[] = [framingLine];
-  if (orientationLine) parts.push("", orientationLine);
-  if (subjectLine) parts.push("", subjectLine);
-  parts.push("", lightingBlock);
-
-  if (!keepSameBackground) {
-    parts.push("", `Background: ${options.locationSceneText}`);
-  }
-
-  parts.push("", "Output: one photorealistic image, same aspect ratio as the upload. No text, no watermarks, no UI.");
-
-  return parts.join("\n");
 }
 
 function buildAdaptiveSceneEditContractInstruction(options: {
@@ -1752,7 +1643,7 @@ function buildSceneEditContractInstruction(options: {
       return buildTrunkSceneEditContractInstruction(options);
     case "EXTERIOR_ENV_SWAP":
     default:
-      return buildExteriorSceneEditContractInstruction(options);
+      return buildAdaptiveSceneEditContractInstruction(options);
   }
 }
 
@@ -1915,11 +1806,8 @@ export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
     hasBackgroundReference: options.hasBackgroundReference,
   });
   const displayLock = buildEmittingDisplayLockInstruction(options.analysis);
-  const enhanceKindPreamble = options.analysis
-    ? `${ENHANCE_FRAME_KIND_PROMPT[deriveEnhanceFrameKind(options.analysis)]}\n\n`
-    : "";
   const body = displayLock ? `${contract}${displayLock}` : contract;
-  return `${enhanceKindPreamble}${body}`;
+  return body;
 }
 
 export function buildEnhancePrompt(options: {
@@ -1952,7 +1840,6 @@ export function buildEnhancePrompt(options: {
   const policy = getTeslaEditPolicy(options.analysis);
   const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
   const enhanceFrameKind = options.analysis ? deriveEnhanceFrameKind(options.analysis) : null;
-  const enhanceKindPreamble = enhanceFrameKind ? `${ENHANCE_FRAME_KIND_PROMPT[enhanceFrameKind]} ` : "";
   const car = getSafeCarLabel(options.analysis);
   const preserveSummary = buildPreserveSummary(options.analysis);
   const vehicleFingerprintInstruction = buildVehicleFingerprintInstruction(options.analysis);
@@ -2087,5 +1974,5 @@ export function buildEnhancePrompt(options: {
       : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
   const emittingDisplayLockInstruction = buildEmittingDisplayLockInstruction(options.analysis);
-  return `${enhanceKindPreamble}${vehicleFingerprintInstruction} ${preserve} ${uploadAuthorityInstruction} ${backgroundSupportInstruction} ${SAME_CAR_PRIORITY} ${basePrompt} ${lighting} ${keepSameLightingInstruction} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${localCropLockInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${interiorColorInstruction}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${emittingDisplayLockInstruction}${interiorShotTypeLock}${fullVehicleSwapOverride}${riskInstruction}${strictIdentityInstruction}${correctionPriorities}${endReminder}`;
+  return `${vehicleFingerprintInstruction} ${preserve} ${uploadAuthorityInstruction} ${backgroundSupportInstruction} ${SAME_CAR_PRIORITY} ${basePrompt} ${lighting} ${keepSameLightingInstruction} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${localCropLockInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${interiorColorInstruction}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${emittingDisplayLockInstruction}${interiorShotTypeLock}${fullVehicleSwapOverride}${riskInstruction}${strictIdentityInstruction}${correctionPriorities}${endReminder}`;
 }
