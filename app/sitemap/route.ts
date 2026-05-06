@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 import { getCompareSitePaths } from "@/lib/seo/compare-pages";
 import { getBlogSitePaths } from "@/lib/seo/blog-pages";
 import { getLocationSeoSitePaths } from "@/lib/seo/location-pages";
-import { getAllMarketingSeoPaths } from "@/lib/seo/marketing-pages";
+import { MARKETING_SEO_LAST_UPDATED, getAllMarketingSeoPaths } from "@/lib/seo/marketing-pages";
 import { getPricingGuideSitePaths } from "@/lib/seo/pricing-pages";
+import { normalizeSeoDate } from "@/lib/seo/freshness";
+import { buildSitemapPathToLastmod } from "@/lib/seo/sitemap-lastmod";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
@@ -90,8 +92,8 @@ export async function GET() {
     };
   });
 
-  /** W3C Datetime — Google accepts full ISO 8601 for lastmod. */
-  const lastmod = new Date().toISOString();
+  const pathToLastmod = buildSitemapPathToLastmod();
+  const fallbackLastmod = normalizeSeoDate(MARKETING_SEO_LAST_UPDATED);
 
   const allPages = dedupeByPath([
     ...STATIC_PAGES,
@@ -108,7 +110,7 @@ ${allPages
   .map(
     (p) => `  <url>
     <loc>${escapeXml(`${BASE_URL}/${p.path}`)}</loc>
-    <lastmod>${lastmod}</lastmod>
+    <lastmod>${escapeXml(pathToLastmod.get(p.path) ?? fallbackLastmod)}</lastmod>
     <changefreq>${p.changefreq}</changefreq>
     <priority>${p.priority}</priority>
   </url>`

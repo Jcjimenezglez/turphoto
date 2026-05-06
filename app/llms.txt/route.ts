@@ -27,6 +27,9 @@ export async function GET() {
 - [Canada locations](${base}/canada): Country hub for Canada car-photo location pages.
 - [Lighting guides](${base}/lighting/day): Public lighting pages mapped to the current in-tool lighting options.
 - [Blog](${base}/blog): Editorial guides for comparisons, pricing, and vehicle-listing workflows.
+- [Turo listing photo checklist](${base}/blog/turo-listing-photo-checklist-for-hosts): Host checklist for hero shots, angles, and gallery trust.
+- [Turo photos: click-through and bookings](${base}/blog/turo-listing-photos-click-through-and-bookings): Why clearer thumbnails support listing opens.
+- [Turo photo mistakes that cost clicks](${base}/blog/turo-listing-photo-mistakes-that-cost-clicks): Common presentation pitfalls and faster fixes.
 - [llms.txt](${base}/llms.txt): This machine-readable summary of the public marketing surface.
 - [Privacy policy](${base}/privacy)
 - [Terms of service](${base}/terms)

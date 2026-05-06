@@ -203,7 +203,7 @@ export type LocationSeoLightingPage = {
   lastUpdated?: string;
 };
 
-export const LOCATION_SEO_LAST_UPDATED = "2026-04-20";
+export const LOCATION_SEO_LAST_UPDATED = "2026-05-06";
 
 const COUNTRY_REFERENCE_LINKS: Record<string, SeoLink[]> = {
   usa: [

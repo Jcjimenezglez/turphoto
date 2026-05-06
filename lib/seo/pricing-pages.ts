@@ -1,15 +1,17 @@
 import type { MarketingSeoPage } from "@/lib/seo/marketing-pages";
+import { getSiteUrl } from "@/lib/site-url";
 
-export const PRICING_GUIDES_LAST_UPDATED = "2026-04-20";
+export const PRICING_GUIDES_LAST_UPDATED = "2026-05-06";
 
 function pricingSchema(title: string, path: string) {
+  const base = getSiteUrl();
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: `Shoturo ${title}`,
     applicationCategory: "PhotoEditingApplication",
     operatingSystem: "Web",
-    url: `https://shoturo.com${path}`,
+    url: `${base}${path}`,
   };
 }
 

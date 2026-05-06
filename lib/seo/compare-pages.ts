@@ -3,7 +3,7 @@
  * Claims stay high-level and category-based; verify pricing/features before major marketing pushes.
  */
 
-export const COMPARE_PAGES_LAST_UPDATED = "2026-04-20";
+export const COMPARE_PAGES_LAST_UPDATED = "2026-05-06";
 
 export type CompareRowId =
   | "primaryFocus"

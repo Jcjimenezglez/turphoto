@@ -1,13 +1,15 @@
 import type { MarketingSeoPage } from "@/lib/seo/marketing-pages";
+import { getSiteUrl } from "@/lib/site-url";
 
-export const BLOG_PAGES_LAST_UPDATED = "2026-04-20";
+export const BLOG_PAGES_LAST_UPDATED = "2026-05-06";
 
 function articleSchema(title: string, path: string) {
+  const base = getSiteUrl();
   return {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: title,
-    url: `https://shoturo.com${path}`,
+    url: `${base}${path}`,
     author: {
       "@type": "Organization",
       name: "Shoturo",
@@ -221,6 +223,21 @@ const BLOG_PAGES: MarketingSeoPage[] = [
         description: "See why Shoturo fits Turo listing workflows well.",
       },
       {
+        href: "/blog/turo-listing-photo-checklist-for-hosts",
+        label: "Turo listing photo checklist",
+        description: "Plan hero shots and gallery coverage before you edit.",
+      },
+      {
+        href: "/blog/turo-listing-photos-click-through-and-bookings",
+        label: "Click-through and bookings",
+        description: "Why thumbnail clarity matters in Turo search.",
+      },
+      {
+        href: "/blog/turo-listing-photo-mistakes-that-cost-clicks",
+        label: "Photo mistakes that cost clicks",
+        description: "Avoid common presentation pitfalls that weaken opens.",
+      },
+      {
         href: "/platforms/facebook-marketplace",
         label: "Facebook Marketplace",
         description: "See the platform-specific Marketplace use case.",
@@ -315,6 +332,247 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     structuredData: [
       articleSchema("Car photo editor pricing: private seller vs dealership tools", "/blog/car-photo-editor-pricing-private-seller-vs-dealership"),
     ],
+  },
+  {
+    slug: "turo-listing-photo-checklist-for-hosts",
+    path: "/blog/turo-listing-photo-checklist-for-hosts",
+    kicker: "Turo hosts",
+    title: "Turo listing photo checklist for hosts (hero shots, angles, and trust)",
+    description:
+      "A practical checklist for Turo hosts who want listing photos that look professional, stay within common marketplace expectations, and read clearly as thumbnails.",
+    metaTitle: "Turo Listing Photo Checklist for Hosts | Shoturo",
+    metaDescription:
+      "Use this Turo listing photo checklist to plan hero shots, supporting angles, and lighting so your vehicle looks trustworthy in search results.",
+    overviewTitle: "Checklists beat vague advice when you are short on time",
+    overviewBody: [
+      "Turo rewards listings that look intentional. That usually means a clear hero image, a coherent gallery, and photos that still look like the same real vehicle across angles.",
+      "This checklist is organized the way hosts actually work: pick the hero first, capture the minimum viable gallery, then clean up backgrounds and lighting so the set feels consistent.",
+      "When you improve thumbnail clarity and gallery consistency, you can improve click-through on your listing, which helps more qualified guests see your pricing, availability, and trip history.",
+    ],
+    highlightItems: [
+      "Start with the hero angle renters see in search",
+      "Capture the exterior set you would want as a buyer",
+      "Add interior shots that answer common questions early",
+      "Finish with background and lighting cleanup for a cohesive gallery",
+    ],
+    examplesKicker: "Examples",
+    examplesTitle: "What a stronger Turo gallery tends to include",
+    examples: [
+      {
+        title: "Hero clarity",
+        description: "A cleaner scene and stronger light help the first image read at small sizes.",
+        beforeImage: "/locations/rickenbacker-original.webp",
+        afterImage: "/locations/rickenbacker-improved.webp",
+        alt: "Turo hero photo before and after cleanup",
+      },
+      {
+        title: "Consistent exterior set",
+        description: "Keep the same vehicle presentation while upgrading weak scenes across multiple angles.",
+        beforeImage: "/locations/miami-beach-original.webp",
+        afterImage: "/locations/miami-beach-improved.webp",
+        alt: "Turo exterior gallery before and after",
+      },
+    ],
+    internalLinksTitle: "Related guides",
+    internalLinks: [
+      { href: "/platforms/turo", label: "AI photo editor for Turo", description: "Shoturo's platform-specific landing page for hosts." },
+      {
+        href: "/blog/turo-listing-photos-click-through-and-bookings",
+        label: "Click-through and bookings",
+        description: "Why presentation can matter before a guest reads your description.",
+      },
+      {
+        href: "/blog/turo-listing-photo-mistakes-that-cost-clicks",
+        label: "Photo mistakes that cost clicks",
+        description: "Common issues that weaken search appeal.",
+      },
+      { href: "/use-cases/vehicle-listing-photos", label: "Vehicle listing photos", description: "Broader workflow for listings beyond Turo." },
+    ],
+    faqItems: [
+      {
+        question: "How many photos should a Turo listing include?",
+        answer:
+          "Follow Turo's current photo guidance for required shots, then add angles that reduce common guest questions. The goal is completeness without a noisy, inconsistent gallery.",
+      },
+      {
+        question: "Should I edit photos before uploading to Turo?",
+        answer:
+          "Often yes, as long as the vehicle still looks like the same car. Many hosts improve backgrounds and lighting so thumbnails read clearly while keeping the real vehicle believable.",
+      },
+      {
+        question: "What is the fastest way to refresh a Turo gallery?",
+        answer:
+          "Start from your best real photos, then improve scene and lighting consistency across the set. That is usually faster than rescheduling a shoot when the car has not changed.",
+      },
+    ],
+    structuredData: [
+      articleSchema("Turo listing photo checklist for hosts (hero shots, angles, and trust)", "/blog/turo-listing-photo-checklist-for-hosts"),
+    ],
+    lastUpdated: "2026-05-06",
+  },
+  {
+    slug: "turo-listing-photos-click-through-and-bookings",
+    path: "/blog/turo-listing-photos-click-through-and-bookings",
+    kicker: "Turo hosts",
+    title: "Turo listing photos: click-through, trust, and why bookings follow clarity",
+    description:
+      "How clearer thumbnails and more consistent galleries can improve listing opens, and why that matters for trip requests when your vehicle and pricing are already competitive.",
+    metaTitle: "Turo Listing Photos: Click-Through and Bookings | Shoturo",
+    metaDescription:
+      "Learn how stronger Turo listing photos can improve click-through and help guests evaluate your vehicle faster before they book.",
+    overviewTitle: "Bookings start when someone opens your listing",
+    overviewBody: [
+      "Most guests decide whether to open a listing from the thumbnail and the first image. If those photos look uneven, dark, or cluttered, the listing can lose clicks even when the car and price are strong.",
+      "Click-through is not a guarantee of bookings, but it is a prerequisite. You need enough qualified opens for your description, reviews, and calendar to do their job.",
+      "Shoturo is built for hosts who already have usable photos and want faster refreshes: improve backgrounds and lighting while keeping the same real vehicle believable across the gallery.",
+    ],
+    highlightItems: [
+      "Thumbnails should read clearly at small sizes",
+      "Gallery consistency signals professionalism",
+      "Trust comes from believable real-vehicle presentation",
+      "Faster edits can mean faster refreshes after repairs or seasonal changes",
+    ],
+    examplesKicker: "Visual clarity",
+    examplesTitle: "What guests scan first",
+    examples: [
+      {
+        title: "Search results legibility",
+        description: "A cleaner hero image can change whether someone opens your listing at all.",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
+        alt: "Listing thumbnail clarity before and after",
+      },
+      {
+        title: "Gallery coherence",
+        description: "Consistent light and scene language makes a multi-angle set feel intentional.",
+        beforeImage: "/locations/design-district-original.webp",
+        afterImage: "/locations/design-district-improved.webp",
+        alt: "Coherent Turo gallery example",
+      },
+    ],
+    internalLinksTitle: "Related guides",
+    internalLinks: [
+      { href: "/platforms/turo", label: "AI photo editor for Turo", description: "The main Shoturo entry point for Turo hosts." },
+      {
+        href: "/blog/turo-listing-photo-checklist-for-hosts",
+        label: "Turo listing photo checklist",
+        description: "Step-by-step capture guidance before you edit.",
+      },
+      {
+        href: "/blog/turo-listing-photo-mistakes-that-cost-clicks",
+        label: "Photo mistakes that cost clicks",
+        description: "Avoid common presentation pitfalls.",
+      },
+      { href: "/testimonials", label: "Host testimonials", description: "See how other hosts describe faster listing refreshes." },
+    ],
+    faqItems: [
+      {
+        question: "Do better Turo photos increase bookings?",
+        answer:
+          "Better photos can increase listing opens. Bookings still depend on price, availability, reviews, and vehicle fit, but you usually need enough qualified clicks for those factors to matter.",
+      },
+      {
+        question: "What should I optimize first: hero or gallery?",
+        answer:
+          "Start with the hero image because it drives the first click. Then tighten the rest of the gallery so the story stays coherent when guests swipe through angles.",
+      },
+      {
+        question: "Can I refresh photos without a reshoot?",
+        answer:
+          "Often yes. If the vehicle is unchanged, improving background and lighting across existing angles is usually faster than scheduling new photography.",
+      },
+    ],
+    structuredData: [
+      articleSchema(
+        "Turo listing photos: click-through, trust, and why bookings follow clarity",
+        "/blog/turo-listing-photos-click-through-and-bookings"
+      ),
+    ],
+    lastUpdated: "2026-05-06",
+  },
+  {
+    slug: "turo-listing-photo-mistakes-that-cost-clicks",
+    path: "/blog/turo-listing-photo-mistakes-that-cost-clicks",
+    kicker: "Turo hosts",
+    title: "Turo listing photo mistakes that cost clicks (and how to fix them fast)",
+    description:
+      "Common Turo listing photo mistakes that weaken thumbnails and galleries, plus a faster editing path when you want cleaner backgrounds and lighting without a reshoot.",
+    metaTitle: "Turo Listing Photo Mistakes That Cost Clicks | Shoturo",
+    metaDescription:
+      "Avoid the most common Turo listing photo mistakes that hurt click-through, and learn a faster workflow to clean up backgrounds and lighting.",
+    overviewTitle: "Small mistakes show up at thumbnail size",
+    overviewBody: [
+      "Guests skim search results quickly. Dark interiors, busy driveways, and inconsistent lighting between angles can make a listing feel less intentional even when the car is great.",
+      "The fastest fixes usually are not about changing the vehicle. They are about improving the scene and light so the same real car reads clearly and consistently.",
+      "Shoturo is designed for that workflow: upload real photos, improve background and lighting, and export a gallery that feels more listing-ready.",
+    ],
+    highlightItems: [
+      "Avoid muddy hero images that disappear at small sizes",
+      "Reduce clutter that competes with the vehicle",
+      "Keep angles visually consistent",
+      "Do not over-smooth paint and reflections",
+    ],
+    examplesKicker: "Before and after",
+    examplesTitle: "What a click-friendly cleanup looks like",
+    examples: [
+      {
+        title: "Busy driveway hero",
+        description: "Replace a distracting scene so the vehicle reads first.",
+        beforeImage: "/locations/miami-beach-original.webp",
+        afterImage: "/locations/miami-beach-improved.webp",
+        alt: "Busy driveway Turo photo cleanup",
+      },
+      {
+        title: "Uneven lighting across angles",
+        description: "Bring light and scene language closer together across a set.",
+        beforeImage: "/locations/old-cutler-original.webp",
+        afterImage: "/locations/old-cutler-improved.webp",
+        alt: "Uneven lighting fix example",
+      },
+    ],
+    internalLinksTitle: "Related guides",
+    internalLinks: [
+      { href: "/platforms/turo", label: "AI photo editor for Turo", description: "Shoturo's Turo-focused landing page." },
+      {
+        href: "/blog/turo-listing-photo-checklist-for-hosts",
+        label: "Turo listing photo checklist",
+        description: "Capture guidance before you edit.",
+      },
+      {
+        href: "/blog/turo-listing-photos-click-through-and-bookings",
+        label: "Click-through and bookings",
+        description: "How opens connect to trip requests.",
+      },
+      {
+        href: "/blog/how-to-remove-backgrounds-from-car-photos-for-turo-and-marketplace",
+        label: "Remove backgrounds for Turo",
+        description: "Workflow guide for background cleanup plus lighting.",
+      },
+    ],
+    faqItems: [
+      {
+        question: "What is the most common Turo photo mistake?",
+        answer:
+          "A weak hero image. If the first photo is dark, cluttered, or hard to read at thumbnail size, guests may never open the listing to see the rest of your details.",
+      },
+      {
+        question: "Should every angle look like a different season?",
+        answer:
+          "Usually no. Inconsistent lighting and mismatched scenes can make a gallery feel accidental. Aim for coherent light and backgrounds across exterior shots when possible.",
+      },
+      {
+        question: "How do I fix mistakes without reshooting?",
+        answer:
+          "Start from your existing uploads and improve backgrounds and lighting while keeping the same vehicle presentation believable across the gallery.",
+      },
+    ],
+    structuredData: [
+      articleSchema(
+        "Turo listing photo mistakes that cost clicks (and how to fix them fast)",
+        "/blog/turo-listing-photo-mistakes-that-cost-clicks"
+      ),
+    ],
+    lastUpdated: "2026-05-06",
   },
 ];
 

@@ -1,3 +1,4 @@
+import { getSiteUrl } from "@/lib/site-url";
 import { TURO_REQUIRED_SHOTS } from "@/lib/turo-shots";
 import {
   MAX_UPLOAD_FILE_BYTES,
@@ -66,7 +67,7 @@ export type MarketingSeoPage = {
   lastUpdated?: string;
 };
 
-export const MARKETING_SEO_LAST_UPDATED = "2026-04-20";
+export const MARKETING_SEO_LAST_UPDATED = "2026-05-06";
 
 const DEFAULT_STEPS: MarketingStep[] = [
   {
@@ -100,13 +101,14 @@ const DEFAULT_STEPS: MarketingStep[] = [
 ];
 
 function breadcrumbSchema(title: string, path: string) {
+  const base = getSiteUrl();
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: `Shoturo ${title}`,
     applicationCategory: "PhotoEditingApplication",
     operatingSystem: "Web",
-    url: `https://shoturo.com${path}`,
+    url: `${base}${path}`,
   };
 }
 
@@ -703,6 +705,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
     overviewTitle: "Turo stays a core Shoturo use case",
     overviewBody: [
       "Turo is still one of Shoturo's clearest and strongest use cases. Hosts need listing photos that look professional, feel trustworthy, and stand out against the typical driveway or parking-lot shot.",
+      "Search results reward clarity: a stronger hero thumbnail and consistent gallery lighting can improve click-through on your listing, which often correlates with more trip requests when the vehicle and pricing already match demand.",
       "Shoturo is positioned as an AI photo editor for car photos, and Turo is one of the clearest places where that value shows up.",
       "That means Turo hosts still get a purpose-built story for car listings while the rest of the site stays useful for marketplaces, classifieds, and dealership-style inventory too.",
     ],
@@ -710,7 +713,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
       "Keeps Turo as a strong use case inside the car-photo product",
       "Focused on cleaner car listings and better presentation",
       "Useful for hosts who want to avoid repeated photo shoots",
-      "Preserves existing testimonial and trust equity",
+      "Thumbnail and gallery consistency for stronger click appeal",
     ],
     examplesTitle: "How Turo hosts use Shoturo",
     examples: [
@@ -729,6 +732,11 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
     ],
     internalLinks: [
       { href: "/use-cases/sell-car-online", label: "Sell a car online", description: "Extend the same visual logic beyond Turo into resale listings." },
+      { href: "/use-cases/vehicle-listing-photos", label: "Vehicle listing photos", description: "See the broader listing workflow Shoturo supports for hosts and sellers." },
+      { href: "/blog/turo-listing-photo-checklist-for-hosts", label: "Turo listing photo checklist", description: "Host-oriented checklist for hero shots, angles, and trust signals." },
+      { href: "/blog/turo-listing-photos-click-through-and-bookings", label: "Click-through and bookings", description: "How cleaner thumbnails and galleries can support listing performance." },
+      { href: "/blog/turo-listing-photo-mistakes-that-cost-clicks", label: "Photo mistakes that cost clicks", description: "Common presentation issues that weaken Turo search appeal." },
+      { href: "/testimonials", label: "Host testimonials", description: "See how other Turo hosts describe faster listing photo refreshes." },
       { href: "/tools/background-changer", label: "Background Changer", description: "One of the core workflows behind cleaner car listings." },
       { href: "/tools/photo-enhancer", label: "Photo Enhancer", description: "Improve light and presentation for real vehicle uploads." },
     ],
@@ -742,6 +750,21 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
         question: "Why keep a Turo page if the brand is broadening?",
         answer:
           "Because it protects the strongest existing proof while keeping Shoturo useful for the wider world of car listings too.",
+      },
+      {
+        question: "What does Shoturo do for Turo listing photos?",
+        answer:
+          "You upload real vehicle photos, then Shoturo helps you replace weak backgrounds and improve lighting so the car still looks believable while the overall listing feels more premium and consistent across angles.",
+      },
+      {
+        question: "Can better Turo photos improve click-through?",
+        answer:
+          "Presentation affects whether someone opens your listing. Clearer hero images and more consistent gallery lighting can improve click-through, which supports more trip requests when your price, calendar, and vehicle details already match renter expectations.",
+      },
+      {
+        question: "Does Shoturo replace a professional photographer?",
+        answer:
+          "Not always. It is best when you already have usable photos and need faster refreshes, cleaner scenes, and stronger light without scheduling another shoot.",
       },
     ],
     structuredData: [breadcrumbSchema("Turo listing photos", "/platforms/turo")],
@@ -899,6 +922,11 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
     ],
     internalLinks: [
       { href: "/platforms/turo", label: "Turo", description: "Keep Shoturo's strongest host-specific page live and relevant." },
+      {
+        href: "/blog/turo-listing-photos-click-through-and-bookings",
+        label: "Turo photos and click-through",
+        description: "See how presentation can support listing performance for hosts and sellers.",
+      },
       { href: "/tools/photo-enhancer", label: "Photo Enhancer", description: "Improve lighting for stronger vehicle presentation." },
       { href: "/tools/background-changer", label: "Background Changer", description: "Replace distracting lots and driveways with cleaner scenes." },
     ],
@@ -930,6 +958,7 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
     overviewBody: [
       "The best AI car photo editor for vehicle listings is not the one with the broadest creative features. It is the one that helps you turn a real vehicle photo into a cleaner, more trustworthy listing image with less work.",
       "Shoturo is built for that exact outcome: improve the background, improve the lighting, and preserve the real car so the photo feels publish-ready instead of synthetic or over-designed.",
+      "When your hero thumbnail reads clearly at small sizes, more qualified buyers and renters are likely to open the listing, which is the first step toward inquiries, messages, and bookings.",
       "That makes this page relevant for private sellers, Turo hosts, marketplaces, and dealerships that need stronger vehicle listings without rebuilding their photo workflow from scratch.",
     ],
     highlightItems: [
@@ -970,6 +999,22 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
         label: "AI background removal tool for car selling photos",
         description: "See the exact workflow for cleaning up weak car-photo scenes.",
       },
+      { href: "/platforms/turo", label: "Turo hosts", description: "See the platform-specific workflow for peer-to-peer vehicle sharing." },
+      {
+        href: "/blog/turo-listing-photo-checklist-for-hosts",
+        label: "Turo listing photo checklist",
+        description: "Practical checklist for hero shots, angles, and gallery consistency.",
+      },
+      {
+        href: "/blog/turo-listing-photos-click-through-and-bookings",
+        label: "Click-through and bookings",
+        description: "How cleaner thumbnails support listing performance.",
+      },
+      {
+        href: "/blog/turo-listing-photo-mistakes-that-cost-clicks",
+        label: "Photo mistakes that cost clicks",
+        description: "Common issues that weaken search appeal before anyone reads your description.",
+      },
       {
         href: "/pricing/private-sellers-vs-dealerships",
         label: "AI car photo editor pricing for private sellers and dealerships",
@@ -1001,6 +1046,11 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
         question: "Does this help with Turo too?",
         answer:
           "Yes. Turo is one of Shoturo's strongest use cases because hosts need cleaner hero shots and more trustworthy listing galleries from real vehicle photos.",
+      },
+      {
+        question: "Do better vehicle listing photos improve click-through?",
+        answer:
+          "Often yes. Buyers and renters scan thumbnails first. A clearer hero image and a more consistent gallery can increase listing opens, which helps your price, availability, and description get seen by more qualified people.",
       },
     ],
     structuredData: [

@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { getSiteUrl } from "@/lib/site-url";
 import { getBlogPages } from "@/lib/seo/blog-pages";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
 import {
@@ -33,6 +34,9 @@ type AuditRecord = {
   duplicateOf: string[];
   clicks90d?: number;
   impressions90d?: number;
+  /** Higher = more urgent to fix (GSC volume × gaps ÷ quality score). */
+  priorityScore: number;
+  suggestedActions: string[];
 };
 
 type AuditDoc = {
@@ -245,7 +249,21 @@ function collectDocs(): AuditDoc[] {
   return docs;
 }
 
-function parseGscCsv(raw: string) {
+function gscUrlToPathname(rawUrl: string, siteUrl: string): string {
+  const trimmed = rawUrl.trim().replace(/^"+|"+$/g, "");
+  try {
+    const u = new URL(trimmed);
+    return u.pathname || "/";
+  } catch {
+    if (trimmed.startsWith(siteUrl)) {
+      const rest = trimmed.slice(siteUrl.length);
+      return rest.startsWith("/") ? rest : `/${rest}`;
+    }
+    return trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+  }
+}
+
+function parseGscCsv(raw: string, siteUrl: string) {
   const [header, ...rows] = raw.trim().split(/\r?\n/);
   if (!header) return new Map<string, { clicks90d?: number; impressions90d?: number }>();
   const columns = header.split(",").map((column) => column.trim().toLowerCase());
@@ -258,23 +276,41 @@ function parseGscCsv(raw: string) {
     const cells = row.split(",");
     const url = cells[urlIndex]?.trim();
     if (!url) continue;
-    map.set(
-      url,
-      {
-        clicks90d: clicksIndex >= 0 ? Number(cells[clicksIndex] ?? 0) : undefined,
-        impressions90d: impressionsIndex >= 0 ? Number(cells[impressionsIndex] ?? 0) : undefined,
-      }
-    );
+    const metrics = {
+      clicks90d: clicksIndex >= 0 ? Number(cells[clicksIndex] ?? 0) : undefined,
+      impressions90d: impressionsIndex >= 0 ? Number(cells[impressionsIndex] ?? 0) : undefined,
+    };
+    map.set(url, metrics);
+    const pathname = gscUrlToPathname(url, siteUrl);
+    map.set(pathname, metrics);
+    map.set(`${siteUrl}${pathname}`, metrics);
   }
 
   return map;
 }
 
+function buildSuggestedActions(missingFields: string[], duplicateOf: string[]): string[] {
+  const actions: string[] = [];
+  for (const field of missingFields) {
+    if (field === "lastUpdated") actions.push("Set or bump lastUpdated in the lib/seo source for this URL so sitemap lastmod reflects edits.");
+    if (field === "faq") actions.push("Add 2+ FAQ items aligned to GSC queries (question-style H2s + 40–60 word answers).");
+    if (field === "structuredData") actions.push("Add page-level JSON-LD (FAQ, Article, or SoftwareApplication) via the page template or page.structuredData.");
+    if (field === "internalLinks") actions.push("Add internal links to pillar pages (see lib/seo/keyword-map.ts).");
+    if (field === "uniqueImage") actions.push("Add at least one example image not reused across sibling pages in the same category.");
+    if (field === "textDifferentiation") actions.push("Rewrite overview/FAQ to reduce overlap with sibling URLs; add entity-specific examples.");
+  }
+  if (duplicateOf.length) {
+    actions.push(`Differentiate content vs near-duplicates: ${duplicateOf.join(", ")}`);
+  }
+  return actions;
+}
+
 async function buildAudit() {
+  const siteUrl = getSiteUrl();
   const docs = collectDocs();
   const gscData =
     GSC_CSV_PATH
-      ? parseGscCsv(await fs.readFile(path.resolve(process.cwd(), GSC_CSV_PATH), "utf8"))
+      ? parseGscCsv(await fs.readFile(path.resolve(process.cwd(), GSC_CSV_PATH), "utf8"), siteUrl)
       : new Map<string, { clicks90d?: number; impressions90d?: number }>();
 
   const docsByCategory = new Map<string, AuditDoc[]>();
@@ -343,7 +379,18 @@ async function buildAudit() {
       ...(uniqueShareRatio >= 0.28 ? [] : ["textDifferentiation"]),
     ];
 
-    const gsc = gscData.get(`https://shoturo.com${doc.url}`) ?? gscData.get(doc.url);
+    const gsc =
+      gscData.get(`${siteUrl}${doc.url}`) ??
+      gscData.get(doc.url) ??
+      gscData.get(`https://shoturo.com${doc.url}`);
+
+    const impressions = gsc?.impressions90d ?? 0;
+    const clicks = gsc?.clicks90d ?? 0;
+    const gapWeight = Math.max(missingFields.length, 1);
+    const priorityScore = Number(
+      ((impressions * gapWeight) / Math.max(score, 0.5) + clicks * 20).toFixed(2)
+    );
+    const suggestedActions = buildSuggestedActions(missingFields, duplicateOf);
 
     results.push({
       url: doc.url,
@@ -360,6 +407,8 @@ async function buildAudit() {
       duplicateOf,
       clicks90d: gsc?.clicks90d,
       impressions90d: gsc?.impressions90d,
+      priorityScore,
+      suggestedActions,
     });
   }
 
@@ -407,9 +456,34 @@ async function buildAudit() {
 
   await fs.writeFile(path.join(TMP_DIR, "seo-audit.csv"), csv);
 
+  const priorityCsv = [
+    ["priorityScore", "url", "category", "score", "impressions90d", "clicks90d", "missingFields", "suggestedActions"].join(
+      ","
+    ),
+    ...[...results]
+      .sort(
+        (a, b) =>
+          b.priorityScore - a.priorityScore || (b.impressions90d ?? 0) - (a.impressions90d ?? 0)
+      )
+      .map((row) =>
+        [
+          row.priorityScore,
+          row.url,
+          row.category,
+          row.score,
+          row.impressions90d ?? "",
+          row.clicks90d ?? "",
+          JSON.stringify(row.missingFields),
+          JSON.stringify(row.suggestedActions),
+        ].join(",")
+      ),
+  ].join("\n");
+  await fs.writeFile(path.join(TMP_DIR, "seo-audit-priority.csv"), priorityCsv);
+
   console.log(`Audited ${results.length} SEO URLs`);
   console.log(`Lowest score: ${results[0]?.score ?? "n/a"}`);
   console.log(`Highest score: ${results.at(-1)?.score ?? "n/a"}`);
+  console.log(`Wrote ${path.join(TMP_DIR, "seo-audit-priority.csv")} (sort by opportunity)`);
 }
 
 buildAudit().catch((error) => {
