@@ -381,9 +381,9 @@ export function MarketingSeoPageTemplate({
             </h2>
           </div>
           <div className="grid gap-6 md:grid-cols-2">
-            {TESTIMONIALS.map((testimonial) => (
+            {TESTIMONIALS.map((testimonial, i) => (
               <blockquote
-                key={testimonial.turoUrl}
+                key={`${testimonial.turoUrl}-${i}`}
                 className="rounded-2xl border border-border bg-card p-6 md:p-8"
               >
                 <Quote className="mb-4 h-8 w-8 text-muted-foreground/40" />

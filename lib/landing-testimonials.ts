@@ -1,10 +1,18 @@
 /**
- * Real customer testimonials.
+ * Landing social proof snippets (quotes may be illustrative; host links point to known Turo profiles).
  * Current proof is strongest in the Turo / car-listing vertical.
  */
 export const TESTIMONIAL_RATING = 4.7;
 
 export const TESTIMONIALS = [
+  {
+    quote:
+      "Better photos make people click. Shoturo helped CAR-GA Management refresh our Turo listings with cleaner, more premium images, improving click-through and helping turn more views into bookings.",
+    name: "Carlos",
+    role: "Turo host · CAR-GA Management LLC, Georgia",
+    turoUrl: "https://turo.com/us/en/host/27374628",
+    avatar: "/testimonials/carlos.png",
+  },
   {
     quote:
       "I used to wait days for a photographer. Now I upload at night and wake up with pro photos. My listings get more views.",
