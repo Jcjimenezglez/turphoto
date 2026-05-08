@@ -92,7 +92,7 @@ export default function LandingPage() {
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="text-center mb-8 lg:mb-10">
             <h1 className="text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              Create Turo photos that get more bookings.
+              Grow your Turo business with better listing photos.
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground md:text-lg">
               Upload your car photos. Get pro listing images in 10 minutes for $29.99.
