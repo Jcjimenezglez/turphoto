@@ -75,6 +75,7 @@ export default async function PlatformPage({ params }: Props) {
       stepItems={page.stepItems ?? getDefaultMarketingSteps()}
       socialProofTitle="What car sellers say"
       lastUpdated={page.lastUpdated ?? MARKETING_SEO_LAST_UPDATED}
+      currentPath={page.path}
     />
   );
 }

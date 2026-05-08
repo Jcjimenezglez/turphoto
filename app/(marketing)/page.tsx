@@ -7,12 +7,15 @@ import { LandingCta } from "@/components/landing-cta";
 import { LandingFaqs } from "@/components/landing-faqs";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { MarketingPricingPreview } from "@/components/marketing-pricing-preview";
+import { JsonLd } from "@/components/json-ld";
+import { LANDING_FAQ_ITEMS } from "@/lib/faq-data";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 import { LANDING_CORE_STEPS } from "@/lib/seo/landing-content";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
 import { getToolPages } from "@/lib/seo/marketing-pages";
 
 const HERO_VIDEO_SRC: string | null = null;
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
 export const metadata: Metadata = {
   title: "Shoturo - AI Photo Editor for Car Photos",
@@ -25,6 +28,49 @@ export const metadata: Metadata = {
 
 export default function LandingPage() {
   const toolPages = getToolPages();
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: LANDING_FAQ_ITEMS.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+  const appJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Shoturo",
+    applicationCategory: "PhotoEditingApplication",
+    operatingSystem: "Web",
+    url: SITE_URL,
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: TESTIMONIAL_RATING,
+      reviewCount: TESTIMONIALS.length,
+    },
+    offers: {
+      "@type": "Offer",
+      price: "24.99",
+      priceCurrency: "USD",
+      url: `${SITE_URL}/pricing`,
+    },
+  };
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: SITE_URL,
+      },
+    ],
+  };
   const featuredComparePages = getAllComparePages().filter((page) =>
     [
       "shoturo-vs-spyne",
@@ -36,6 +82,9 @@ export default function LandingPage() {
 
   return (
     <div className="landing-grid relative min-h-screen overflow-hidden bg-background">
+      <JsonLd data={faqJsonLd} />
+      <JsonLd data={appJsonLd} />
+      <JsonLd data={breadcrumbJsonLd} />
       <div className="hero-orb hidden md:block left-[-8rem] top-24 h-72 w-72 bg-cyan-200" />
       <div className="hero-orb hidden md:block right-[-6rem] top-32 h-80 w-80 bg-amber-200" />
 

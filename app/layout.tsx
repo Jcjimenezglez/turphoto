@@ -5,6 +5,7 @@ import { MarketingAnalytics } from "@/components/marketing-analytics";
 import { AttributionFirstTouch } from "@/components/attribution-first-touch";
 import { AttributionMixpanelSync } from "@/components/attribution-mixpanel-sync";
 import { SkipLink } from "@/components/skip-link";
+import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 import "./globals.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
@@ -18,6 +19,11 @@ const SCHEMA_ORG = {
       name: "Shoturo",
       url: SITE_URL,
       logo: `${SITE_URL}/icon.png`,
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: TESTIMONIAL_RATING,
+        reviewCount: TESTIMONIALS.length,
+      },
       description:
         "AI photo editor for car photos. Upload a real car photo, improve the background and lighting, and create a cleaner image for listings, Turo, and selling online.",
     },

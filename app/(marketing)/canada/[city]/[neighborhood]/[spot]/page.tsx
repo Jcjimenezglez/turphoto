@@ -71,6 +71,7 @@ export default async function CanadaSpotPage({ params }: Props) {
       faqItems={spot.faqItems}
       structuredData={spot.structuredData}
       lastUpdated={spot.lastUpdated ?? LOCATION_SEO_LAST_UPDATED}
+      currentPath={spot.href}
     />
   );
 }

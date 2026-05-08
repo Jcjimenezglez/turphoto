@@ -2,25 +2,8 @@ import { ChevronDown } from "lucide-react";
 import { PRICING_FAQ_ITEMS } from "@/lib/faq-data";
 
 export function PricingFaqs() {
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: PRICING_FAQ_ITEMS.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: item.answer,
-      },
-    })),
-  };
-
   return (
     <section id="faqs" className="w-full py-16 md:py-20">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-      />
       <div className="container mx-auto max-w-2xl px-4 md:px-8">
         <div className="mx-auto max-w-2xl text-center mb-12">
           <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">FAQs</p>

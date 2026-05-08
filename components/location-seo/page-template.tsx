@@ -10,8 +10,10 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
+import { JsonLd } from "@/components/json-ld";
 import { LandingCta } from "@/components/landing-cta";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import { RelatedLinksBlock } from "@/components/marketing-seo/related-links-block";
 import { TESTIMONIALS, TESTIMONIAL_RATING } from "@/lib/landing-testimonials";
 import {
   addDateModifiedToStructuredData,
@@ -47,17 +49,9 @@ export type LocationSeoPageTemplateProps = {
   faqItems: SeoFaqItem[];
   structuredData?: Record<string, unknown>[];
   lastUpdated?: string;
+  currentPath?: string;
   children?: ReactNode;
 };
-
-function JsonLd({ data }: { data: Record<string, unknown> }) {
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
-    />
-  );
-}
 
 function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
   return (
@@ -275,6 +269,7 @@ export function LocationSeoPageTemplate({
   faqItems,
   structuredData = [],
   lastUpdated,
+  currentPath,
   children,
 }: LocationSeoPageTemplateProps) {
   const siteUrl = getSiteUrl();
@@ -484,6 +479,7 @@ export function LocationSeoPageTemplate({
         </div>
       </section>
 
+      <RelatedLinksBlock currentPath={currentPath} />
       {children}
       <FaqSection items={faqItems} lastUpdated={lastUpdated} />
       <LandingCta />

@@ -75,6 +75,7 @@ export default async function PricingGuidePage({ params }: Props) {
       stepItems={page.stepItems ?? getDefaultMarketingSteps()}
       socialProofTitle="What car sellers say"
       lastUpdated={page.lastUpdated ?? PRICING_GUIDES_LAST_UPDATED}
+      currentPath={page.path}
     />
   );
 }

@@ -6,6 +6,7 @@ import { Quote, Star } from "lucide-react";
 import { TestimonialsFaqs } from "@/components/testimonials-faqs";
 import { LandingCta } from "@/components/landing-cta";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import { JsonLd } from "@/components/json-ld";
 
 export const metadata: Metadata = {
   title: "Shoturo Reviews for Car Photos",
@@ -14,8 +15,34 @@ export const metadata: Metadata = {
 };
 
 export default function TestimonialsPage() {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
+  const reviewsJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${siteUrl}/#organization`,
+    name: "Shoturo",
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: TESTIMONIAL_RATING,
+      reviewCount: TESTIMONIALS.length,
+    },
+    review: TESTIMONIALS.map((testimonial) => ({
+      "@type": "Review",
+      author: {
+        "@type": "Person",
+        name: testimonial.name,
+      },
+      reviewBody: testimonial.quote,
+      reviewRating: {
+        "@type": "Rating",
+        ratingValue: 5,
+      },
+    })),
+  };
+
   return (
     <div className="min-h-screen bg-background">
+      <JsonLd data={reviewsJsonLd} />
       <section className="relative w-full pt-24 pb-16 md:pt-28 md:pb-20 lg:pt-32 lg:pb-24">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">

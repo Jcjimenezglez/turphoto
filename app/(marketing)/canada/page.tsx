@@ -55,6 +55,7 @@ export default function CanadaCountryPage() {
       faqItems={PAGE.faqItems}
       structuredData={PAGE.structuredData}
       lastUpdated={PAGE.lastUpdated ?? LOCATION_SEO_LAST_UPDATED}
+      currentPath={PAGE.href}
     />
   );
 }

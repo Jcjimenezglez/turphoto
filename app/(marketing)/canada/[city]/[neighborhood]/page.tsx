@@ -69,6 +69,7 @@ export default async function CanadaNeighborhoodPage({ params }: Props) {
       faqItems={neighborhood.faqItems}
       structuredData={neighborhood.structuredData}
       lastUpdated={neighborhood.lastUpdated ?? LOCATION_SEO_LAST_UPDATED}
+      currentPath={neighborhood.href}
     />
   );
 }

@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { JsonLd } from "@/components/json-ld";
+import { RelatedLinksBlock } from "@/components/marketing-seo/related-links-block";
 import type { ComparePageDef } from "@/lib/seo/compare-pages";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
@@ -8,15 +10,6 @@ import { FaqAccordionSection } from "@/components/faq-accordion-section";
 import { buttonVariants } from "@/lib/button-variants";
 import { formatSeoDate, normalizeSeoDate } from "@/lib/seo/freshness";
 import { cn } from "@/lib/utils";
-
-function JsonLd({ data }: { data: Record<string, unknown> }) {
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
-    />
-  );
-}
 
 function Breadcrumbs({ competitorName }: { competitorName: string }) {
   return (
@@ -259,6 +252,7 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
             <CompareMesh currentSlug={page.slug} />
           </div>
         </section>
+        <RelatedLinksBlock currentPath={`/compare/${page.slug}`} />
       </div>
     </>
   );

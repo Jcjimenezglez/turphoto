@@ -71,6 +71,7 @@ export default async function LightingPage({ params }: Props) {
       faqItems={lighting.faqItems}
       structuredData={lighting.structuredData}
       lastUpdated={lighting.lastUpdated ?? LOCATION_SEO_LAST_UPDATED}
+      currentPath={lighting.href}
     />
   );
 }

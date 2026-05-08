@@ -1,4 +1,5 @@
 import { getSiteUrl } from "@/lib/site-url";
+import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 import { TURO_REQUIRED_SHOTS } from "@/lib/turo-shots";
 import {
   MAX_UPLOAD_FILE_BYTES,
@@ -100,7 +101,7 @@ const DEFAULT_STEPS: MarketingStep[] = [
   },
 ];
 
-function breadcrumbSchema(title: string, path: string) {
+function softwareApplicationSchema(title: string, path: string) {
   const base = getSiteUrl();
   return {
     "@context": "https://schema.org",
@@ -109,8 +110,42 @@ function breadcrumbSchema(title: string, path: string) {
     applicationCategory: "PhotoEditingApplication",
     operatingSystem: "Web",
     url: `${base}${path}`,
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: TESTIMONIAL_RATING,
+      reviewCount: TESTIMONIALS.length,
+    },
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price: "24.99",
+      url: `${base}/pricing`,
+    },
   };
 }
+
+function howToSchema(path: string, steps: MarketingStep[]) {
+  const base = getSiteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: "How to improve car listing photos with Shoturo",
+    description:
+      "Upload a real car photo, improve background and lighting, then export a cleaner listing image.",
+    totalTime: "PT10M",
+    url: `${base}${path}`,
+    step: steps.map((item, index) => ({
+      "@type": "HowToStep",
+      position: index + 1,
+      name: item.title,
+      text: item.description,
+      image: `${base}${item.image}`,
+    })),
+  };
+}
+
+// Backward-compatible alias for existing page definitions.
+const breadcrumbSchema = softwareApplicationSchema;
 
 const TOOL_PAGES: MarketingSeoPage[] = [
   {
@@ -199,7 +234,10 @@ const TOOL_PAGES: MarketingSeoPage[] = [
           "Cars remain one of Shoturo's strongest use cases, especially when you want to replace a distracting driveway or parking-lot background with something more polished.",
       },
     ],
-    structuredData: [breadcrumbSchema("AI Background Remover", "/tools/background-remover")],
+    structuredData: [
+      softwareApplicationSchema("AI Background Remover", "/tools/background-remover"),
+      howToSchema("/tools/background-remover", DEFAULT_STEPS),
+    ],
   },
   {
     slug: "background-changer",
@@ -287,7 +325,10 @@ const TOOL_PAGES: MarketingSeoPage[] = [
           "Cars are the main focus for Shoturo right now, especially for Turo, resale, and dealership-style listings.",
       },
     ],
-    structuredData: [breadcrumbSchema("AI Background Changer", "/tools/background-changer")],
+    structuredData: [
+      softwareApplicationSchema("AI Background Changer", "/tools/background-changer"),
+      howToSchema("/tools/background-changer", DEFAULT_STEPS),
+    ],
   },
   {
     slug: "photo-enhancer",
@@ -375,7 +416,10 @@ const TOOL_PAGES: MarketingSeoPage[] = [
           "Vehicle photos remain a strong fit, especially when the goal is a cleaner listing image for Turo, resale, or dealership inventory.",
       },
     ],
-    structuredData: [breadcrumbSchema("AI Photo Enhancer", "/tools/photo-enhancer")],
+    structuredData: [
+      softwareApplicationSchema("AI Photo Enhancer", "/tools/photo-enhancer"),
+      howToSchema("/tools/photo-enhancer", DEFAULT_STEPS),
+    ],
   },
   {
     slug: "car-photo-background-removal",
@@ -465,7 +509,8 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       },
     ],
     structuredData: [
-      breadcrumbSchema("AI background removal tool for car selling photos", "/tools/car-photo-background-removal"),
+      softwareApplicationSchema("AI background removal tool for car selling photos", "/tools/car-photo-background-removal"),
+      howToSchema("/tools/car-photo-background-removal", DEFAULT_STEPS),
     ],
   },
 ];

@@ -76,6 +76,7 @@ export default async function UsaCityPage({ params }: Props) {
       faqItems={city.faqItems}
       structuredData={city.structuredData}
       lastUpdated={city.lastUpdated ?? LOCATION_SEO_LAST_UPDATED}
+      currentPath={city.href}
     />
   );
 }

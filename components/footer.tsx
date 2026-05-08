@@ -5,6 +5,7 @@ import {
   getFooterToolLinks,
   getFooterUseCaseLinks,
 } from "@/lib/seo/marketing-pages";
+import { EmailCaptureBanner } from "@/components/email-capture-banner";
 import { getContactMailto } from "@/lib/site-url";
 
 export function Footer() {
@@ -29,6 +30,7 @@ export function Footer() {
   return (
     <footer className="w-full border-t border-border/70 bg-background">
       <div className="container mx-auto max-w-6xl px-4 py-12 md:px-8 md:py-20 lg:max-w-7xl lg:py-24">
+        <EmailCaptureBanner />
         <div className="grid gap-12 text-left md:grid-cols-[minmax(0,1.2fr)_repeat(5,minmax(0,1fr))]">
           <div className="flex flex-col gap-4">
             <Link href="/" className="flex items-center text-foreground">

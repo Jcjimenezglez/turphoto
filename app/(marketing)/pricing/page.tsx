@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Shield } from "lucide-react";
+import { JsonLd } from "@/components/json-ld";
 import { PricingAudienceGuides } from "@/components/pricing-audience-guides";
 import { PricingCards } from "@/components/pricing-cards";
 import { PricingFaqs } from "@/components/pricing-faqs";
+import { CREDIT_TOP_UP_PLANS } from "@/lib/credit-packs";
+import { PRICING_FAQ_ITEMS } from "@/lib/faq-data";
+import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 
 export const metadata: Metadata = {
   title: "Car Photo Editing Pricing for Private Sellers and Dealerships | Shoturo",
@@ -12,8 +16,56 @@ export const metadata: Metadata = {
 };
 
 export default function PricingPage() {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
+  const sortedPrices = CREDIT_TOP_UP_PLANS.map((plan) => plan.price).sort((a, b) => a - b);
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: "Shoturo credit packs",
+    description:
+      "One-time credit packs for Shoturo's AI car photo editor. No subscription required.",
+    brand: {
+      "@type": "Brand",
+      name: "Shoturo",
+    },
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: TESTIMONIAL_RATING,
+      reviewCount: TESTIMONIALS.length,
+    },
+    offers: {
+      "@type": "AggregateOffer",
+      offerCount: CREDIT_TOP_UP_PLANS.length,
+      lowPrice: String(sortedPrices[0] ?? 24.99),
+      highPrice: String(sortedPrices.at(-1) ?? 124.99),
+      priceCurrency: "USD",
+      offers: CREDIT_TOP_UP_PLANS.map((plan) => ({
+        "@type": "Offer",
+        name: `${plan.credits} photo credits`,
+        price: String(plan.price),
+        priceCurrency: "USD",
+        url: `${siteUrl}/pricing`,
+      })),
+    },
+    url: `${siteUrl}/pricing`,
+  };
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: PRICING_FAQ_ITEMS.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8 md:py-20 lg:max-w-7xl lg:py-24">
+      <JsonLd data={productJsonLd} />
+      <JsonLd data={faqJsonLd} />
       <div className="mx-auto max-w-3xl text-center">
         <h1 className="text-3xl font-bold tracking-tight leading-snug md:text-5xl lg:text-6xl">
           Pricing for private sellers, Turo hosts, and dealership-style car photos.

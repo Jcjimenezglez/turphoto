@@ -22,6 +22,7 @@ export async function GET() {
 - [Tools](${base}/tools): Tool pages for car-photo background removal, background changing, and enhancement.
 - [Platforms](${base}/platforms): Platform-specific guides for Turo and selling cars on major marketplaces.
 - [Use cases](${base}/use-cases): Use-case pages for selling cars online, marketplaces, and car-photo workflows.
+- [Cars by make/model](${base}/cars): Vehicle-specific listing photo guides for popular models.
 - [Pricing guide](${base}/pricing/private-sellers-vs-dealerships): Audience-specific pricing guidance for private sellers, Turo hosts, and dealerships.
 - [USA locations](${base}/usa): Country hub for USA car-photo location pages.
 - [Canada locations](${base}/canada): Country hub for Canada car-photo location pages.
@@ -34,6 +35,7 @@ export async function GET() {
 - [Privacy policy](${base}/privacy)
 - [Terms of service](${base}/terms)
 - [Referral program](${base}/referral-program): How customer referrals work, eligibility, rewards, and the lifetime cap.
+- [Free Turo listing checklist](${base}/lead-magnets/turo-listing-photo-checklist.pdf): Lead-magnet checklist for listing photo quality.
 
 ## Services
 

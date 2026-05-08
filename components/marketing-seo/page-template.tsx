@@ -10,8 +10,10 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
+import { JsonLd } from "@/components/json-ld";
 import { LandingCta } from "@/components/landing-cta";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import { RelatedLinksBlock } from "@/components/marketing-seo/related-links-block";
 import { TESTIMONIALS, TESTIMONIAL_RATING } from "@/lib/landing-testimonials";
 import {
   addDateModifiedToStructuredData,
@@ -57,17 +59,9 @@ type Props = {
   socialProofLabel?: string;
   socialProofTitle?: string;
   lastUpdated?: string;
+  currentPath?: string;
   children?: ReactNode;
 };
-
-function JsonLd({ data }: { data: Record<string, unknown> }) {
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
-    />
-  );
-}
 
 function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
   return (
@@ -305,6 +299,7 @@ export function MarketingSeoPageTemplate({
   socialProofLabel = "Trusted by Turo hosts and car sellers",
   socialProofTitle = "What car sellers say",
   lastUpdated,
+  currentPath,
   children,
 }: Props) {
   const siteUrl = getSiteUrl();
@@ -521,6 +516,7 @@ export function MarketingSeoPageTemplate({
         </div>
       </section>
 
+      <RelatedLinksBlock currentPath={currentPath} />
       {children}
       <FaqSection items={faqItems} lastUpdated={lastUpdated} />
       <LandingCta />

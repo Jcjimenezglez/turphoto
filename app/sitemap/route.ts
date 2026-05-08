@@ -6,6 +6,7 @@ import { MARKETING_SEO_LAST_UPDATED, getAllMarketingSeoPaths } from "@/lib/seo/m
 import { getPricingGuideSitePaths } from "@/lib/seo/pricing-pages";
 import { normalizeSeoDate } from "@/lib/seo/freshness";
 import { buildSitemapPathToLastmod } from "@/lib/seo/sitemap-lastmod";
+import { getVehicleSitePaths } from "@/lib/seo/vehicle-pages";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
@@ -92,6 +93,13 @@ export async function GET() {
     };
   });
 
+  const vehiclePaths = getVehicleSitePaths();
+  const vehiclePages = vehiclePaths.map((path) => ({
+    path: path.replace(/^\//, ""),
+    priority: path === "/cars" ? "0.75" : "0.67",
+    changefreq: "weekly" as const,
+  }));
+
   const pathToLastmod = buildSitemapPathToLastmod();
   const fallbackLastmod = normalizeSeoDate(MARKETING_SEO_LAST_UPDATED);
 
@@ -101,11 +109,12 @@ export async function GET() {
     ...marketingPages,
     ...editorialPages,
     ...locationPages,
+    ...vehiclePages,
   ]).sort((a, b) =>
     (a.path || "a").localeCompare(b.path || "a")
   );
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${allPages
   .map(
     (p) => `  <url>
@@ -113,6 +122,9 @@ ${allPages
     <lastmod>${escapeXml(pathToLastmod.get(p.path) ?? fallbackLastmod)}</lastmod>
     <changefreq>${p.changefreq}</changefreq>
     <priority>${p.priority}</priority>
+    <image:image>
+      <image:loc>${escapeXml(`${BASE_URL}/locations/miami-beach-improved.webp`)}</image:loc>
+    </image:image>
   </url>`
   )
   .join("\n")}
