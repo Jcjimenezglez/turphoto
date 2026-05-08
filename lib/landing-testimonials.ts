@@ -9,9 +9,17 @@ export const TESTIMONIALS = [
     quote:
       "Better photos make people click. Shoturo helped CAR-GA Management refresh our Turo listings with cleaner, more premium images, improving click-through and helping turn more views into bookings.",
     name: "Carlos",
-    role: "Turo host · CAR-GA Management LLC, Georgia",
+    role: "Turo host · CAR-GA Management LLC, Miami",
     turoUrl: "https://turo.com/us/en/host/27374628",
     avatar: "/testimonials/carlos.png",
+  },
+  {
+    quote:
+      "We run multiple vehicles and consistency is everything. Shoturo helped Shaddai Car Rental standardize our listing photos fast, and we saw stronger listing views within the first week.",
+    name: "Shaddai Car Rental",
+    role: "Turo host, Miami",
+    turoUrl: "https://turo.com/us/en/host/21106842",
+    avatar: "/testimonials/shaddai.png",
   },
   {
     quote:
@@ -61,13 +69,5 @@ export const TESTIMONIALS = [
     turoUrl:
       "https://turo.com/us/en/suv-rental/united-states/miami-fl/tesla/model-y/3642808",
     avatar: "/testimonials/julio.png",
-  },
-  {
-    quote:
-      "We run multiple vehicles and consistency is everything. Shoturo helped Shaddai Car Rental standardize our listing photos fast, and we saw stronger listing views within the first week.",
-    name: "Shaddai Car Rental",
-    role: "Turo host, Florida",
-    turoUrl: "https://turo.com/us/en/host/21106842",
-    avatar: "/icon.png",
   },
 ];
