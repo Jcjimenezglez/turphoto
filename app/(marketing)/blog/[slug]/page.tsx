@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { EmailCaptureBanner } from "@/components/email-capture-banner";
 import { MarketingSeoPageTemplate } from "@/components/marketing-seo/page-template";
 import { getDefaultMarketingSteps } from "@/lib/seo/marketing-pages";
 import {
@@ -77,10 +76,6 @@ export default async function BlogDetailPage({ params }: Props) {
       socialProofTitle="What car sellers say"
       lastUpdated={page.lastUpdated ?? BLOG_PAGES_LAST_UPDATED}
       currentPath={page.path}
-    >
-      <div className="container mx-auto max-w-5xl px-4 md:px-8">
-        <EmailCaptureBanner />
-      </div>
-    </MarketingSeoPageTemplate>
+    />
   );
 }
