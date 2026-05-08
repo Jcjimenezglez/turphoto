@@ -62,4 +62,12 @@ export const TESTIMONIALS = [
       "https://turo.com/us/en/suv-rental/united-states/miami-fl/tesla/model-y/3642808",
     avatar: "/testimonials/julio.png",
   },
+  {
+    quote:
+      "We run multiple vehicles and consistency is everything. Shoturo helped Shaddai Car Rental standardize our listing photos fast, and we saw stronger listing views within the first week.",
+    name: "Shaddai Car Rental",
+    role: "Turo host, Florida",
+    turoUrl: "https://turo.com/us/en/host/21106842",
+    avatar: "/icon.png",
+  },
 ];
