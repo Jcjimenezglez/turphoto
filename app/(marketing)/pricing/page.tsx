@@ -9,14 +9,31 @@ import { CREDIT_TOP_UP_PLANS } from "@/lib/credit-packs";
 import { PRICING_FAQ_ITEMS } from "@/lib/faq-data";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
+
 export const metadata: Metadata = {
-  title: "Car Photo Editing Pricing for Private Sellers and Dealerships | Shoturo",
+  title: "Shoturo Pricing for Turo and Car Listing Photos",
   description:
-    "Buy credits for Shoturo's AI car photo editor. Improve car listing photos with better background and lighting for private sellers, Turo hosts, and dealerships without a subscription.",
+    "Buy credits for Shoturo's AI car photo editor. Improve Turo and car listing photos with better background and lighting without a subscription.",
+  alternates: {
+    canonical: `${SITE_URL}/pricing`,
+  },
+  openGraph: {
+    title: "Shoturo Pricing for Turo and Car Listing Photos",
+    description:
+      "Buy credits for Shoturo's AI car photo editor. Improve Turo and car listing photos with better background and lighting without a subscription.",
+    url: `${SITE_URL}/pricing`,
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Shoturo Pricing for Turo and Car Listing Photos",
+    description:
+      "Buy credits for Shoturo's AI car photo editor. Improve Turo and car listing photos with better background and lighting without a subscription.",
+  },
 };
 
 export default function PricingPage() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
   const sortedPrices = CREDIT_TOP_UP_PLANS.map((plan) => plan.price).sort((a, b) => a - b);
   const productJsonLd = {
     "@context": "https://schema.org",
@@ -44,10 +61,10 @@ export default function PricingPage() {
         name: `${plan.credits} photo credits`,
         price: String(plan.price),
         priceCurrency: "USD",
-        url: `${siteUrl}/pricing`,
+        url: `${SITE_URL}/pricing`,
       })),
     },
-    url: `${siteUrl}/pricing`,
+    url: `${SITE_URL}/pricing`,
   };
   const faqJsonLd = {
     "@context": "https://schema.org",

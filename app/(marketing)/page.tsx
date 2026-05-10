@@ -18,9 +18,9 @@ const HERO_VIDEO_SRC: string | null = null;
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
 export const metadata: Metadata = {
-  title: "Shoturo - AI Photo Editor for Car Photos",
+  title: "Shoturo - Better Turo Listing Photos",
   description:
-    "Upload a real car photo and turn it into a cleaner listing image with better background and lighting using Shoturo.",
+    "Upload real car photos and turn them into cleaner listing images for Turo hosts, private sellers, and vehicle listings.",
   other: {
     "msvalidate.01": "445B496F558FCA640C925E1798F9C504",
   },
@@ -95,7 +95,7 @@ export default function LandingPage() {
               Grow your Turo business with better listing photos.
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground md:text-lg">
-              Upload your car photos. Get pro listing images in 10 minutes for $29.99.
+              Upload your car photos. Get cleaner, listing-ready images in 10 minutes from $24.99.
             </p>
             <div className="mt-8 flex flex-col items-center gap-3">
               <MarketingCtaLink
@@ -107,6 +107,12 @@ export default function LandingPage() {
                 AI photo editor for car photos. For Turo hosts, private sellers, and
                 dealerships.
               </p>
+              <Link
+                href="/blog/turo-listing-photo-checklist-for-hosts"
+                className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              >
+                Get the Turo photo checklist
+              </Link>
             </div>
           </div>
           <div className="max-w-4xl mx-auto">

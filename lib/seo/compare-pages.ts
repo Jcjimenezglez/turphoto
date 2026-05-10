@@ -553,6 +553,7 @@ function buildPage(raw: RawComparePage): ComparePageDef {
     "Shoturo assumes you already have real photos of a specific vehicle. The product centers on background replacement and lighting enhancement while keeping the car itself consistent across shots, which is what buyers and renters use to judge condition and trust the listing.",
     KIND_BODY_SECOND[kind],
   ];
+  const isAutomotiveAlternative = kind === "automotiveListing";
 
   return {
     slug,
@@ -563,8 +564,12 @@ function buildPage(raw: RawComparePage): ComparePageDef {
     bodyParagraphs,
     tableRows,
     faqs: buildFaqs(competitorName, kind),
-    metaTitle: `Shoturo vs ${competitorName} for car listing photos (2026) | Shoturo`,
-    metaDescription: `Compare Shoturo and ${competitorName} for vehicle listing photos. See which option is built for car backgrounds, batch edits, and Turo-ready stills.`,
+    metaTitle: isAutomotiveAlternative
+      ? `Shoturo vs ${competitorName}: Car Photo Alternative (2026) | Shoturo`
+      : `Shoturo vs ${competitorName} for car listing photos (2026) | Shoturo`,
+    metaDescription: isAutomotiveAlternative
+      ? `Looking for a ${competitorName} alternative for Turo or car listing photos? Compare Shoturo for real uploads, background edits, lighting, and listing-ready stills.`
+      : `Compare Shoturo and ${competitorName} for vehicle listing photos. See which option is built for car backgrounds, batch edits, and Turo-ready stills.`,
     lastUpdated: COMPARE_PAGES_LAST_UPDATED,
     lastVerifiedAt: raw.lastVerifiedAt ?? COMPARE_PAGES_LAST_UPDATED,
     heroImage: COMPARE_HERO_IMAGES[compareIndex % COMPARE_HERO_IMAGES.length],

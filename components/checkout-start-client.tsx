@@ -4,6 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
+type AnalyticsWindow = Window & {
+  gtag?: (...args: unknown[]) => void;
+};
+
 export function CheckoutStartClient({
   priceId,
   customCredits,
@@ -21,6 +25,17 @@ export function CheckoutStartClient({
 
     const startCheckout = async () => {
       try {
+        const analyticsWindow = window as AnalyticsWindow;
+        analyticsWindow.gtag?.("event", "begin_checkout", {
+          currency: "USD",
+          items: [
+            {
+              item_name: priceId ? "Shoturo photo credit package" : "Shoturo custom photo credits",
+              item_category: "photo_credits",
+              quantity: 1,
+            },
+          ],
+        });
         const res = await fetch("/api/stripe/create-checkout-session", {
           method: "POST",
           headers: { "Content-Type": "application/json" },

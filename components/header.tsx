@@ -37,6 +37,9 @@ export function Header() {
           className="scrollbar-hide hidden min-w-0 items-center justify-center gap-3 overflow-x-auto md:flex md:gap-5 lg:gap-8"
           aria-label="Main navigation"
         >
+          <Link href="/platforms/turo" className={navLinkClass}>
+            For Turo Hosts
+          </Link>
           <Link href="/pricing" className={navLinkClass}>
             Pricing
           </Link>
@@ -82,6 +85,9 @@ export function Header() {
           className="border-t border-border/60 bg-background px-4 py-4 shadow-lg md:hidden"
         >
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+            <Link href="/platforms/turo" className={mobileNavLinkClass} onClick={() => setIsMenuOpen(false)}>
+              For Turo Hosts
+            </Link>
             <Link href="/pricing" className={mobileNavLinkClass} onClick={() => setIsMenuOpen(false)}>
               Pricing
             </Link>

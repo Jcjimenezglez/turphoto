@@ -4,6 +4,10 @@ import { FormEvent, useState } from "react";
 
 type Status = "idle" | "loading" | "success" | "error";
 
+type AnalyticsWindow = Window & {
+  gtag?: (...args: unknown[]) => void;
+};
+
 export function EmailCaptureBanner() {
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
@@ -28,6 +32,11 @@ export function EmailCaptureBanner() {
       if (!response.ok || !payload.ok) {
         throw new Error(payload.message ?? "Could not subscribe right now.");
       }
+      const analyticsWindow = window as AnalyticsWindow;
+      analyticsWindow.gtag?.("event", "generate_lead", {
+        event_category: "lead_magnet",
+        event_label: "turo_listing_photo_checklist",
+      });
       setStatus("success");
       setMessage("Done. We sent your checklist link by email.");
       event.currentTarget.reset();
@@ -40,10 +49,10 @@ export function EmailCaptureBanner() {
   return (
     <section className="rounded-xl border border-border bg-card p-5">
       <h3 className="text-base font-semibold text-foreground">
-        Free lead magnet: Turo Listing Photo Checklist
+        Free Turo listing photo checklist
       </h3>
       <p className="mt-2 text-sm text-muted-foreground">
-        Get the checklist in your inbox and use it before uploading your next listing.
+        Get the checklist in your inbox and use it before you refresh your next Turo gallery.
       </p>
       <form onSubmit={onSubmit} className="mt-4 flex flex-col gap-3 sm:flex-row">
         <input

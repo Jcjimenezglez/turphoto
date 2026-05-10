@@ -76,7 +76,7 @@ const DEFAULT_STEPS: MarketingStep[] = [
     description: "Upload a real car photo from your phone or camera.",
     image: "/what-you-get/upload.webp",
     imageMobile: "/what-you-get/upload-mobile.webp",
-    alt: "Upload a product or listing photo to Shoturo",
+    alt: "Upload a real car listing photo to Shoturo",
   },
   {
     title: "Change background",
@@ -90,7 +90,7 @@ const DEFAULT_STEPS: MarketingStep[] = [
     description: "Adjust lighting so the car looks brighter, cleaner, and more professional.",
     image: "/what-you-get/pick-lighting.webp",
     imageMobile: "/what-you-get/pick-lighting-mobile.webp",
-    alt: "Adjust lighting for a product or listing photo",
+    alt: "Adjust lighting for a car listing photo",
   },
   {
     title: "Download",
@@ -740,25 +740,25 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
   {
     slug: "turo",
     path: "/platforms/turo",
-    kicker: "Platform guide",
-    title: "AI photo editor for Turo hosts",
+    kicker: "For Turo hosts",
+    title: "Turo listing photo editor for hosts",
     description:
-      "Use Shoturo to create cleaner Turo listing photos with better backgrounds and lighting while keeping the car itself consistent.",
-    metaTitle: "AI Photo Editor for Turo | Shoturo",
+      "Use Shoturo to refresh Turo listing photos with cleaner backgrounds, better lighting, and a believable real-car look across your gallery.",
+    metaTitle: "Turo Listing Photo Editor for Hosts | Shoturo",
     metaDescription:
-      "Improve Turo listing photos with AI background replacement and lighting enhancement. Create cleaner vehicle images with Shoturo.",
-    overviewTitle: "Turo stays a core Shoturo use case",
+      "Improve Turo listing photos with AI background replacement and lighting enhancement. Refresh real vehicle photos with Shoturo.",
+    overviewTitle: "Better Turo listing photos start with the image guests see first",
     overviewBody: [
-      "Turo is still one of Shoturo's clearest and strongest use cases. Hosts need listing photos that look professional, feel trustworthy, and stand out against the typical driveway or parking-lot shot.",
-      "Search results reward clarity: a stronger hero thumbnail and consistent gallery lighting can improve click-through on your listing, which often correlates with more trip requests when the vehicle and pricing already match demand.",
-      "Shoturo is positioned as an AI photo editor for car photos, and Turo is one of the clearest places where that value shows up.",
-      "That means Turo hosts still get a purpose-built story for car listings while the rest of the site stays useful for marketplaces, classifieds, and dealership-style inventory too.",
+      "Turo hosts do not always need a new photoshoot. Often the car is already fine, but the driveway, parking lot, harsh light, or inconsistent gallery makes the listing feel less trustworthy than it should.",
+      "Shoturo is built for that refresh job: upload real vehicle photos, clean up or replace weak backgrounds, improve lighting, and keep the car believable so the listing still represents the actual vehicle.",
+      "This page is for listing photos that help guests decide whether to open and trust your listing. It is different from trip or damage photos, where the priority is documenting condition rather than creating a stronger hero image.",
+      "Use Shoturo when you want faster, cleaner Turo listing images without scheduling a photographer every time you update a car, repair damage, or test a stronger hero angle.",
     ],
     highlightItems: [
-      "Keeps Turo as a strong use case inside the car-photo product",
-      "Focused on cleaner car listings and better presentation",
-      "Useful for hosts who want to avoid repeated photo shoots",
-      "Thumbnail and gallery consistency for stronger click appeal",
+      "Built for real Turo listing photos, not stock imagery",
+      "Refresh old driveway or parking-lot shots without another shoot",
+      "Improve background and lighting while preserving the actual car",
+      "Use cleaner hero images and gallery consistency to support listing trust",
     ],
     examplesTitle: "How Turo hosts use Shoturo",
     examples: [
@@ -770,31 +770,31 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
       },
       {
         title: "More polished hero angles",
-        description: "Use a faster editing workflow when you need your listing images to stand out without scheduling another shoot.",
+        description: "Test a cleaner first image when your current Turo thumbnail looks busy, dark, or too casual.",
         beforeImage: "/locations/rickenbacker-original.webp",
         afterImage: "/locations/rickenbacker-improved.webp",
       },
     ],
     internalLinks: [
-      { href: "/use-cases/sell-car-online", label: "Sell a car online", description: "Extend the same visual logic beyond Turo into resale listings." },
-      { href: "/use-cases/vehicle-listing-photos", label: "Vehicle listing photos", description: "See the broader listing workflow Shoturo supports for hosts and sellers." },
+      { href: "/", label: "Shoturo home", description: "Start from the main Shoturo landing page for car listing photo refreshes." },
       { href: "/blog/turo-listing-photo-checklist-for-hosts", label: "Turo listing photo checklist", description: "Host-oriented checklist for hero shots, angles, and trust signals." },
       { href: "/blog/turo-listing-photos-click-through-and-bookings", label: "Click-through and bookings", description: "How cleaner thumbnails and galleries can support listing performance." },
       { href: "/blog/turo-listing-photo-mistakes-that-cost-clicks", label: "Photo mistakes that cost clicks", description: "Common presentation issues that weaken Turo search appeal." },
-      { href: "/testimonials", label: "Host testimonials", description: "See how other Turo hosts describe faster listing photo refreshes." },
       { href: "/tools/background-changer", label: "Background Changer", description: "One of the core workflows behind cleaner car listings." },
       { href: "/tools/photo-enhancer", label: "Photo Enhancer", description: "Improve light and presentation for real vehicle uploads." },
+      { href: "/pricing", label: "Pricing", description: "Choose the photo package that fits your next Turo gallery refresh." },
+      { href: "/testimonials", label: "Host testimonials", description: "See how other Turo hosts describe faster listing photo refreshes." },
     ],
     faqItems: [
       {
-        question: "Is Shoturo still built for Turo hosts?",
+        question: "Can Shoturo help refresh old Turo listing photos?",
         answer:
-          "Turo remains one of the strongest use cases, and Shoturo is still built to help hosts create cleaner car listings.",
+          "Yes. Shoturo is strongest when you already have usable car photos but want a cleaner background, better lighting, or a more consistent gallery without scheduling another shoot.",
       },
       {
-        question: "Why keep a Turo page if the brand is broadening?",
+        question: "Is Shoturo for listing photos or trip damage photos?",
         answer:
-          "Because it protects the strongest existing proof while keeping Shoturo useful for the wider world of car listings too.",
+          "Shoturo is for listing photos: the images guests see before they decide to open or book your car. Trip and damage photos are documentation photos, so they should stay factual and follow Turo's current help guidance.",
       },
       {
         question: "What does Shoturo do for Turo listing photos?",
@@ -810,6 +810,11 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
         question: "Does Shoturo replace a professional photographer?",
         answer:
           "Not always. It is best when you already have usable photos and need faster refreshes, cleaner scenes, and stronger light without scheduling another shoot.",
+      },
+      {
+        question: "What photos should I upload first?",
+        answer:
+          "Start with the hero angle and the main exterior angles guests scan first. If those images are clear enough, Shoturo can help improve presentation before you move through the rest of the gallery.",
       },
     ],
     structuredData: [breadcrumbSchema("Turo listing photos", "/platforms/turo")],

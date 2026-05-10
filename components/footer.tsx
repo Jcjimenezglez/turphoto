@@ -12,8 +12,10 @@ export function Footer() {
   const platformLinks = getFooterPlatformLinks();
   const useCaseLinks = getFooterUseCaseLinks();
   const locationAndGuideLinks = [
-    { href: "/usa", label: "USA locations" },
-    { href: "/canada", label: "Canada locations" },
+    { href: "/platforms/turo", label: "For Turo hosts" },
+    { href: "/blog/turo-listing-photo-checklist-for-hosts", label: "Turo photo checklist" },
+    { href: "/blog/turo-listing-photo-mistakes-that-cost-clicks", label: "Turo photo mistakes" },
+    { href: "/blog/turo-listing-photos-click-through-and-bookings", label: "Turo photo CTR guide" },
     { href: "/blog", label: "Blog" },
     { href: "/pricing/private-sellers-vs-dealerships", label: "Pricing guide" },
     { href: "/use-cases/vehicle-listing-photos", label: "Vehicle listing photos" },
@@ -41,8 +43,9 @@ export function Footer() {
               />
             </Link>
             <p className="max-w-xs text-sm text-muted-foreground">
-              AI photo editor for car photos. Upload a real car photo, improve the
-              background and lighting, and create a cleaner listing image in minutes.
+              AI photo editor for Turo and car listing photos. Upload a real car photo,
+              improve the background and lighting, and create a cleaner listing image
+              in minutes.
             </p>
           </div>
           <nav className="flex flex-col gap-2" aria-label="Footer navigation">
@@ -50,10 +53,10 @@ export function Footer() {
               Core
             </p>
             <Link
-              href="/product"
+              href="/platforms/turo"
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              Product
+              For Turo hosts
             </Link>
             <Link
               href="/pricing"
@@ -62,10 +65,10 @@ export function Footer() {
               Pricing
             </Link>
             <Link
-              href="/compare"
+              href="/product"
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              Compare
+              Product
             </Link>
             <Link
               href="/tools"
@@ -74,10 +77,10 @@ export function Footer() {
               Tools
             </Link>
             <Link
-              href="/platforms"
+              href="/compare"
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              Platforms
+              Compare
             </Link>
             <Link
               href="/use-cases"

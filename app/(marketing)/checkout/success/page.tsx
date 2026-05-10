@@ -133,6 +133,16 @@ export default async function CheckoutSuccessPage({ searchParams }: Props) {
       if(typeof conversion.value==='number') eventData.value=conversion.value;
       if(conversion.currency) eventData.currency=conversion.currency;
       gtag('event','conversion',eventData);
+      gtag('event','purchase',{
+        transaction_id:conversion.transactionId,
+        value:conversion.value || 0,
+        currency:conversion.currency || 'USD',
+        items:[{
+          item_name:'Shoturo photo credits',
+          item_category:'photo_credits',
+          quantity:1
+        }]
+      });
       return;
     }
     attempts+=1;

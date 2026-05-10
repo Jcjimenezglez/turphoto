@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { EmailCaptureBanner } from "@/components/email-capture-banner";
 import { MarketingSeoPageTemplate } from "@/components/marketing-seo/page-template";
 import { getDefaultMarketingSteps } from "@/lib/seo/marketing-pages";
 import {
@@ -47,6 +48,7 @@ export default async function BlogDetailPage({ params }: Props) {
   const { slug } = await params;
   const page = getBlogPageBySlug(slug);
   if (!page) notFound();
+  const showTuroChecklistCapture = slug === "turo-listing-photo-checklist-for-hosts";
 
   return (
     <MarketingSeoPageTemplate
@@ -76,6 +78,14 @@ export default async function BlogDetailPage({ params }: Props) {
       socialProofTitle="What car sellers say"
       lastUpdated={page.lastUpdated ?? BLOG_PAGES_LAST_UPDATED}
       currentPath={page.path}
-    />
+    >
+      {showTuroChecklistCapture ? (
+        <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+          <div className="container mx-auto max-w-2xl px-4 md:px-8">
+            <EmailCaptureBanner />
+          </div>
+        </section>
+      ) : null}
+    </MarketingSeoPageTemplate>
   );
 }

@@ -114,7 +114,7 @@ export async function GET() {
     (a.path || "a").localeCompare(b.path || "a")
   );
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${allPages
   .map(
     (p) => `  <url>
@@ -122,9 +122,6 @@ ${allPages
     <lastmod>${escapeXml(pathToLastmod.get(p.path) ?? fallbackLastmod)}</lastmod>
     <changefreq>${p.changefreq}</changefreq>
     <priority>${p.priority}</priority>
-    <image:image>
-      <image:loc>${escapeXml(`${BASE_URL}/locations/miami-beach-improved.webp`)}</image:loc>
-    </image:image>
   </url>`
   )
   .join("\n")}

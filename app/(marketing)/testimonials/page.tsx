@@ -8,18 +8,35 @@ import { LandingCta } from "@/components/landing-cta";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { JsonLd } from "@/components/json-ld";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
+
 export const metadata: Metadata = {
-  title: "Shoturo Reviews for Car Photos",
+  title: "Shoturo Reviews from Turo Hosts and Car Sellers",
   description:
     "Read reviews from Turo hosts and car sellers using Shoturo to create cleaner, more professional listing photos.",
+  alternates: {
+    canonical: `${SITE_URL}/testimonials`,
+  },
+  openGraph: {
+    title: "Shoturo Reviews from Turo Hosts and Car Sellers",
+    description:
+      "Read reviews from Turo hosts and car sellers using Shoturo to create cleaner, more professional listing photos.",
+    url: `${SITE_URL}/testimonials`,
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Shoturo Reviews from Turo Hosts and Car Sellers",
+    description:
+      "Read reviews from Turo hosts and car sellers using Shoturo to create cleaner, more professional listing photos.",
+  },
 };
 
 export default function TestimonialsPage() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
   const reviewsJsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "@id": `${siteUrl}/#organization`,
+    "@id": `${SITE_URL}/#organization`,
     name: "Shoturo",
     aggregateRating: {
       "@type": "AggregateRating",
