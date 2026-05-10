@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MarketingSeoPageTemplate } from "@/components/marketing-seo/page-template";
+import { TuroPlatformDeepDive } from "@/components/marketing-seo/turo-platform-deep-dive";
 import {
   MARKETING_SEO_LAST_UPDATED,
   getDefaultMarketingSteps,
@@ -48,6 +49,8 @@ export default async function PlatformPage({ params }: Props) {
   const page = getPlatformPageBySlug(slug);
   if (!page) notFound();
 
+  const isTuroPage = page.slug === "turo";
+
   return (
     <MarketingSeoPageTemplate
       kicker={page.kicker}
@@ -76,6 +79,8 @@ export default async function PlatformPage({ params }: Props) {
       socialProofTitle="What car sellers say"
       lastUpdated={page.lastUpdated ?? MARKETING_SEO_LAST_UPDATED}
       currentPath={page.path}
-    />
+    >
+      {isTuroPage ? <TuroPlatformDeepDive /> : null}
+    </MarketingSeoPageTemplate>
   );
 }
