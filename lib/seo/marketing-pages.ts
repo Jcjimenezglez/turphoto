@@ -336,21 +336,22 @@ const TOOL_PAGES: MarketingSeoPage[] = [
     kicker: "AI photo editing tool",
     title: "AI Photo Enhancer for car photos",
     description:
-      "Improve lighting and overall presentation so your car listing photos feel cleaner, brighter, and more trustworthy without a manual editing workflow.",
-    metaTitle: "AI Photo Enhancer | Shoturo",
+      "Improve lighting and overall presentation with a photo auto enhancer built for car listing photos that need to look cleaner before publishing.",
+    metaTitle: "Photo Auto Enhancer for Car Photos | Shoturo",
     metaDescription:
-      "Enhance car listing photos with better lighting and cleaner presentation. Use Shoturo to upgrade images before you publish.",
+      "Use Shoturo as a photo auto enhancer for car listing photos. Improve lighting, presentation, and trust before publishing on Turo or marketplaces.",
     overviewTitle: "Why lighting fixes matter as much as background changes",
     overviewBody: [
       "Many listing images do not fail because the car is bad. They fail because the lighting makes the image feel dull, uneven, or low quality. A photo enhancer helps you recover those images without throwing them away.",
       "Shoturo focuses on practical listing improvements: cleaner light, better subject presentation, and a finished image that feels more ready for publishing. It works especially well when you already have a usable photo but want it to look more professional before you post it.",
+      "If you are searching for a photo auto enhancer, Shoturo is the automotive version of that workflow: it improves a real uploaded car photo instead of generating a new vehicle or adding heavy creative effects.",
       "For sellers, hosts, and dealerships, that means less reshooting and faster movement from phone photo to a publishable listing asset.",
     ],
     highlightItems: [
       "Lighting enhancement built into the same editing flow",
+      "Photo auto enhancer workflow tuned for car listing photos",
       "Best suited to practical selling and listing use cases",
       "Useful when the original car photo is usable but underwhelming",
-      "Can be paired with background cleanup for stronger results",
     ],
     examplesKicker: "Examples",
     examplesTitle: "How enhancement improves listing quality",
@@ -411,6 +412,11 @@ const TOOL_PAGES: MarketingSeoPage[] = [
           "If the scene already works, you can keep the same background and still improve the lighting and presentation.",
       },
       {
+        question: "Is Shoturo a photo auto enhancer for cars?",
+        answer:
+          "Yes, for car listing photos. Shoturo can automatically improve the presentation of a real vehicle photo, especially lighting and overall cleanliness, while keeping the car itself believable.",
+      },
+      {
         question: "Does the photo enhancer work for cars too?",
         answer:
           "Vehicle photos remain a strong fit, especially when the goal is a cleaner listing image for Turo, resale, or dealership inventory.",
@@ -427,21 +433,22 @@ const TOOL_PAGES: MarketingSeoPage[] = [
     kicker: "AI photo editing tool",
     title: "AI background removal tool for car selling photos",
     description:
-      "Use Shoturo to remove distracting backgrounds from car selling photos, replace the scene, and improve lighting so the listing looks cleaner and easier to trust.",
-    metaTitle: "AI Background Removal Tool for Car Selling Photos | Shoturo",
+      "Use Shoturo as an auto background remover for car photos: remove distracting scenes, replace the background, and improve lighting for cleaner listings.",
+    metaTitle: "Auto Background Remover for Car Photos | Shoturo",
     metaDescription:
-      "Remove backgrounds from car selling photos with AI. Create cleaner listing images for private sellers, Turo hosts, and dealerships with Shoturo.",
-    overviewTitle: "Why car selling photos need more than a generic background remover",
+      "Remove or replace car photo backgrounds online with Shoturo. Built for Turo hosts, private sellers, and vehicle listings.",
+    overviewTitle: "Why car photos need more than a generic auto background remover",
     overviewBody: [
       "Car selling photos often start with a usable vehicle shot and a weak environment. A cluttered driveway, uneven wall, parking lot, or harsh light can drag down the whole listing even when the car itself looks good.",
       "Shoturo is built for this exact job: start with a real car photo, remove or replace the background, improve the lighting, and export something that feels listing-ready instead of half-edited.",
+      "Searches like auto background remover, car background remove, and background eraser online auto often point to the same need: a fast way to clean up a vehicle photo without opening a complex editor.",
       "That makes this page especially relevant for private sellers, Turo hosts, and dealership-style teams that need better presentation without building a full manual retouching workflow.",
     ],
     highlightItems: [
       "Built for car selling photos, not generic cutout work",
+      "Works as an online auto background remover for real vehicle uploads",
       "Background cleanup and lighting enhancement in one flow",
       "Useful for private sellers, Turo hosts, and dealerships",
-      "Strong fit when you want cleaner listing images from real photos",
     ],
     examplesKicker: "Selling-photo examples",
     examplesTitle: "Where car-photo background removal helps most",
@@ -493,6 +500,16 @@ const TOOL_PAGES: MarketingSeoPage[] = [
           "Yes. This page is specifically about removing or replacing weak backgrounds in car selling photos, then improving the lighting so the final image looks ready for a listing.",
       },
       {
+        question: "Can I use Shoturo as an auto background remover?",
+        answer:
+          "Yes, if by auto background remover you mean automatically cleaning up the background of a car photo. Shoturo is tuned for vehicle listing photos rather than generic product cutouts.",
+      },
+      {
+        question: "Can I remove a car background online?",
+        answer:
+          "Yes. Upload a real car photo, choose a cleaner scene or background direction, and export a listing-ready image without using a manual background eraser.",
+      },
+      {
         question: "Is Shoturo better than a generic background remover for vehicle listings?",
         answer:
           "It is a better fit when the goal is a cleaner vehicle listing image rather than a generic cutout. Shoturo keeps the real car in frame and combines background cleanup with lighting improvement in the same workflow.",
@@ -501,11 +518,6 @@ const TOOL_PAGES: MarketingSeoPage[] = [
         question: "Who is this page for?",
         answer:
           "It is most useful for private sellers, Turo hosts, marketplaces, and dealership-style teams that want cleaner car listing photos without a full reshoot or manual editing stack.",
-      },
-      {
-        question: "Can I keep the same car and just improve the surroundings?",
-        answer:
-          "Yes. Shoturo is built around starting from a real uploaded car photo, then changing the environment and lighting while keeping the vehicle believable and consistent.",
       },
     ],
     structuredData: [
