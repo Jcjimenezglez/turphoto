@@ -49,6 +49,21 @@ Vercel auto-deploys on push to `main`. Do not run `vercel --prod` after pushing 
 
 The file `proxy.ts` at the repo root acts as Next.js middleware (Clerk auth + referral cookie capture). Matched routes: `/`, `/admin`, `/billing`, `/checkout`, `/home`, `/history`, `/sign-in`, `/sign-up`, `/api`, `/trpc`.
 
+### Environment variables in Cloud Agent
+
+Secrets configured in the Cursor Cloud UI are injected as process environment variables on VM startup. Next.js picks them up automatically — no `.env.local` file is needed. If you need to override a value locally for debugging, create `.env.local` (it is gitignored by Next.js defaults).
+
+The Stripe price ID env vars (`NEXT_PUBLIC_STRIPE_*_PRICE_ID`, `STRIPE_*_PRICE_ID`) are not stored as secrets. Without them, pricing/checkout pages will show undefined prices. These can be set up with `npm run stripe:setup` if `STRIPE_SECRET_KEY` is available.
+
 ### patch-package
 
 The `postinstall` script runs `patch-package`. There is one patch: `patches/@base-ui+react+1.2.0.patch`. This runs automatically with `npm install`.
+
+### Hello world verification
+
+To verify the full authenticated flow works:
+1. Start dev server: `npm run dev`
+2. Open `http://localhost:3000/` — marketing pages should render
+3. Navigate to `/sign-in` — Clerk sign-in form should appear (requires Clerk keys)
+4. After sign-in, `/home` loads the photo upload dashboard (requires Supabase)
+5. Photo upload + AI enhancement requires `FAL_KEY`
