@@ -4,7 +4,7 @@
  *
  * Env (Vercel / .env.local):
  *   TWILIO_ACCOUNT_SID
- *   TWILIO_AUTH_TOKEN
+ *   TWILIO_AUTH_TOKEN  OR  TWILIO_API_KEY_SID + TWILIO_API_KEY_SECRET (API key is preferred in prod)
  *   TWILIO_MESSAGING_SERVICE_SID  (recommended) OR TWILIO_FROM_NUMBER (E.164, e.g. +15551234567)
  *
  * Usage:

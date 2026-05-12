@@ -7,7 +7,19 @@ function requireEnv(name: string): string {
 }
 
 export function createTwilioClient() {
-  return twilio(requireEnv("TWILIO_ACCOUNT_SID"), requireEnv("TWILIO_AUTH_TOKEN"));
+  const accountSid = requireEnv("TWILIO_ACCOUNT_SID");
+  const apiKeySid = process.env.TWILIO_API_KEY_SID;
+  const apiKeySecret = process.env.TWILIO_API_KEY_SECRET;
+  if (apiKeySid && apiKeySecret) {
+    return twilio(apiKeySid, apiKeySecret, { accountSid });
+  }
+  const authToken = process.env.TWILIO_AUTH_TOKEN;
+  if (authToken) {
+    return twilio(accountSid, authToken);
+  }
+  throw new Error(
+    "Set TWILIO_AUTH_TOKEN, or TWILIO_API_KEY_SID + TWILIO_API_KEY_SECRET (with TWILIO_ACCOUNT_SID)",
+  );
 }
 
 export type SendSmsInput = {
