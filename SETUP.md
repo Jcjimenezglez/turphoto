@@ -41,6 +41,17 @@ cp .env.example .env.local
   - **Local dev**: Add endpoint `https://your-ngrok-or-tunnel-url.ngrok.io/api/webhooks/stripe` (or use Stripe CLI: `stripe listen --forward-to localhost:3000/api/webhooks/stripe`)
   - **Production**: Add endpoint `https://your-domain.vercel.app/api/webhooks/stripe` → Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` → Copy **Signing secret**
 
+### Twilio (SMS, optional)
+Used by `lib/twilio-sms.ts` and `npm run sms:send` for transactional or bulk SMS.
+
+- Console: https://console.twilio.com — copy **Account SID** and **Auth Token** (or create a **Standard API key** under Account → API keys & tokens for production).
+- Set in `.env.local` and in Vercel:
+  - `TWILIO_ACCOUNT_SID` — required
+  - **Either** `TWILIO_AUTH_TOKEN` (simplest for local scripts) **or** both `TWILIO_API_KEY` and `TWILIO_API_SECRET` (recommended for deployed apps; keep `TWILIO_ACCOUNT_SID` as the third credential Twilio expects).
+  - **Sender:** `TWILIO_MESSAGING_SERVICE_SID` (Messaging Service, recommended) **or** `TWILIO_FROM_NUMBER` in E.164 (e.g. `+15551234567`).
+
+Never commit tokens or secrets to the repository. If an Auth Token was shared in chat, email, or a ticket, rotate it in the Twilio Console immediately.
+
 ### Image generation
 - Required server-side key: `FAL_KEY`
 - The enhance pipeline is fixed to `openai/gpt-image-2/edit` (fal.ai)

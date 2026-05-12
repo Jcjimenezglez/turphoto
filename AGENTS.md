@@ -39,7 +39,7 @@ The marketing/landing pages render without any API keys. The authenticated tool 
 - **Stripe** — `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, plus price ID env vars
 - **fal.ai** — `FAL_KEY` (image analysis and enhancement)
 
-Optional: `RESEND_API_KEY`, `MIXPANEL_TOKEN` (gracefully degrade when absent).
+Optional: `RESEND_API_KEY`, `MIXPANEL_TOKEN` (gracefully degrade when absent). SMS scripts use Twilio when `TWILIO_ACCOUNT_SID` and related vars are set; see `SETUP.md`.
 
 ### Deployment
 
