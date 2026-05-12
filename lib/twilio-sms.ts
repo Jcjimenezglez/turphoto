@@ -6,8 +6,22 @@ function requireEnv(name: string): string {
   return v;
 }
 
+/**
+ * Twilio REST client. Prefer API key auth in production:
+ * `TWILIO_API_KEY` + `TWILIO_API_SECRET` + `TWILIO_ACCOUNT_SID`.
+ * Otherwise uses `TWILIO_ACCOUNT_SID` + `TWILIO_AUTH_TOKEN` (rotate if leaked).
+ */
 export function createTwilioClient() {
-  return twilio(requireEnv("TWILIO_ACCOUNT_SID"), requireEnv("TWILIO_AUTH_TOKEN"));
+  const accountSid = requireEnv("TWILIO_ACCOUNT_SID");
+  const apiKey = process.env.TWILIO_API_KEY;
+  const apiSecret = process.env.TWILIO_API_SECRET;
+  if (apiKey || apiSecret) {
+    if (!apiKey || !apiSecret) {
+      throw new Error("Set both TWILIO_API_KEY and TWILIO_API_SECRET (or omit both to use TWILIO_AUTH_TOKEN)");
+    }
+    return twilio(apiKey, apiSecret, { accountSid });
+  }
+  return twilio(accountSid, requireEnv("TWILIO_AUTH_TOKEN"));
 }
 
 export type SendSmsInput = {
