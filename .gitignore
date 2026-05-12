@@ -61,3 +61,6 @@ next-env.d.ts
 
 # local source location assets
 /Locations/*.png
+
+# local SMS recipient lists (may contain PII)
+/data/sms-contacts.json

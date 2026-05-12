@@ -1,0 +1,7 @@
+{
+  "body": "Hola: mensaje de prueba desde Shoturo. Responde STOP para darte de baja si aplica en tu región.",
+  "recipients": [
+    "+15551234567",
+    { "phone": "+15559876543", "body": "Mensaje personalizado solo para este número." }
+  ]
+}
