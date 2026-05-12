@@ -1,0 +1,101 @@
+id,business,phone_primary,phone_alt,email,website,status,notes
+1,Amped Auto / Turo Miami Rentals,(786) 981-1177,,booking@ampedautorentals.com,ampedautorentals.com,verified,
+2,BluStreet Miami,(305) 702-7553,,contactmiami@blustreetauto.com,blustreetmiami.com,verified,
+3,Rizz Rentals,(786) 451-3658,,info@rizzrentals.com,rizzrentals.com,verified,
+4,Forza Exotic Rentals,(305) 331-8181,,info@forzaexoticrentals.com,forzaexoticrentals.com,partial,Email no visible en sitio
+5,Miami Exotic Autos,(954) 608-1921,(407) 374-3343,VIP@MiamiExoticAutos.com,miamiexoticautos.com,verified,
+6,Royal Rent A Car,(305) 871-3000,TF (800) 314-8616,reservations@royalrentacar.com,royalrentacar.com,verified,
+7,Miami One Rent A Car,(305) 542-4255,,contact@miamionerentacar.com,miamionerentacar.com,partial,Email no visible en sitio
+8,Car Rental Airport LLC,(305) 526-1717,,contact@carsrentalairport.com,carsrentalairport.com,partial,Email Cloudflare-obfuscated
+9,Embassy Rent-A-Car,1-888-402-2240,(760) 895-6326,support@embassyrentacar.com,embassyrentacar.com,verified,Tambien info@embassyrentacar.com
+10,Supreme Rent A Car,(305) 975-1641,TF 1-855-642-7368,info@supremerentacar.com,supremerentacar.com,partial,Email no visible
+11,Amani Miami,(305) 990-8111,,info@amanimiami.com,amanimiami.com,verified,
+12,Miami Lusso,(305) 330-5630,,rent@miamilusso.com,miamilusso.com,verified,
+13,Exotic Car Rentals Miami,(305) 712-7263,,info@exoticcarrentalsmiami.com,exoticcarrentalsmiami.com,partial,Email no visible
+14,Rent & Paradise,(305) 906-0971,,info@rentandparadise.com,rentandparadise.com,verified,Email descubierto en verificacion
+15,Lux Rentals Miami,1-855-589-6426 (LUX-MIAMI),,LUXRENTALSMIAMILLC@gmail.com,luxrentalsmiami.com,corrected,Sitio NO muestra el 305 que tenias antes
+16,Danny Exxotics,(305) 439-0136,WhatsApp (305) 439-0136,,dannyexxotics.com,corrected,Phone anterior incorrecto; sin email publico
+17,Prestige Luxury Rentals,(305) 513-9711,TF 1-888-513-9711,,prestigeluxuryrentals.com,verified,Sin email
+18,mph club,(305) 330-6322,TF 888-674-4044,info@mphclub.com,mphclub.com,partial,Email Cloudflare-obfuscated
+19,Signature Exotic Car Rental,(786) 745-7229,TF 1-855-713-0733,,signatureexoticcars.com,verified,Sin email
+20,iRent Car Rental,(305) 608-8691,,info@irentcarrental.com,irentcarrental.com,partial,Email Cloudflare-obfuscated
+21,Flo Car Rental,(786) 944-3488,,Info@flocarrental.com,flocarrental.com,verified,Tambien jrivera@flocarrental.com
+22,Rental Cars in USA Miami Airport,(305) 529-3997,,support@carrental-miamiairport.com,carrental-miamiairport.com,inactive,Dominio estacionado en GoDaddy
+23,Miami Exotic Rentals LLC,(305) 939-3940,,miamiexoticcarrentalllc@gmail.com,miamiexoticrentalsllc.com,verified,
+24,Miami VIP Exotics,(786) 448-4309,,miamibeachexoticrentalcars@gmail.com,miamiexoticsvip.com,verified,
+25,Premier Auto Miami,(305) 680-1266,(786) 886-3460,,premierautomiami.com,verified,Sin email
+26,Mars Rental,,,,instagram.com/mars_rental,partial,Solo Instagram
+27,Unique Exotics Miami,(561) 381-1342,,contact@uniquexoticsmiami.com,uniquexoticsmiami.com,verified,
+28,OZ-Miami Luxury,1 (800) 674-2875,,Ozmiamiluxury@gmail.com,oz-miamiluxury.com,verified,
+29,MIA Auto Rental,(786) 973-5856,(786) 201-9949,MIAAUTORENTALLLC@gmail.com,305rentacar.com,verified,
+30,Miami Rent A Car,(305) 871-9789,,,miamirentacar.com,verified,Sin email
+31,Priceless Car Rental Miami,(786) 767-0027,,,pricelesscarrental.com,verified,Sin email
+32,MEX Rent-A-Car Aventura,(305) 494-2547,,reservaciones@mexrentacar.com,mexrentacar.com,verified,Tambien customer.care@mexrentacar.com
+33,SunTime Exotic Car Rental,(305) 563-4763,,,suntimeexoticcarrental.com,verified,Sin email
+34,Colusa Rent A Car,(954) 998-7441,TF 1-800-267-7093,support@colrac.com,colrac.com,partial,Email no en homepage
+35,United Rent a Car Miami,(786) 710-4028,,customercare@united-rent-a-car.com,united-rent-a-car.com,verified,
+36,Clubs Car Rental,(305) 632-2782,TF 1-800-437-5707,,clubsrentalcar.com,verified,Sin email
+37,SafeRide Rent a Car,(786) 817-7016,(786) 206-5300,,saferiderent.com,verified,Sin email
+38,HDC Rent A Car,(786) 716-1443,TF 1-800-841-0405,info@hdcrentacar.com,hdcrentacar.com,verified,
+39,OC Car Rental,(786) 791-7444,,,,partial,Sin web; fisica 3992 NW 27th St Miami
+40,GO Rent A Car,(305) 962-6801,,,gorentacar.us,verified,Sin email
+41,Zezgo Miami,1-800-647-1058,(954) 754-8588,,zezgo.com,verified,Sin email
+42,Nico Rent A Car,(786) 799-7995,,,nicorentacarmiami.com,verified,Sin email
+43,Right Cars Miami,(786) 946-1485,,,right-cars.com,verified,Sin email
+44,Routes Car Rental Miami,(305) 470-7556,TF 1-866-436-9044,,routes.ca,verified,Sin email
+45,Easirent Miami,(786) 358-6875,,us.reservations@easirent.com,us.easirent.com,verified,
+46,NextCar Miami,(305) 470-7556,,flhelp@nextcar.com,nextcarrental.com,partial,Email no visible
+47,Boutique Cars Miami,(786) 731-6283,,info@BoutiqueCarsMiami.com,boutiquecarsmiami.com,verified,
+48,Ventura Rent A Car,(786) 999-6532,TF 877-599-0797,,venturarentacar.com,verified,Sin email
+49,Monarc VIP,(786) 949-7058,,,monarc.vip,verified,WhatsApp; sin email
+50,Miami Life Cars,(786) 804-1961,,info@mlcrentcars.com,miamilifecars.com,verified,Tambien mlcrentcars.com
+51,MVP Miami,(786) 877-4317,,,mvpmiami.com,partial,Phone via directorio
+52,Miami Exotic Car Rental,(305) 440-1111,,,miamiexoticcarrental.com,verified,Sin email
+53,G.M. Luxe Car Rental,(786) 977-9807,,,gmluxe.net,partial,Phone via directorio
+54,Rushing Rentals,(850) 218-5463,,info@rushingrentals.co,rushingrentals.co,verified,
+55,NexGen Luxe,(305) 394-8122,,info@nexgenluxe.com,nexgenluxe.com,partial,Email obfuscated
+56,Elite Exotics Miami,(786) 479-0141,,,eliteexoticsmiami.com,verified,Sin email
+57,Private Label Exotics,(706) 473-1157,,,privatelabelexotics.com,verified,Phone descubierto en verificacion; HQ Georgia
+58,Mariotti Exotics,,,,mariottiexotics.com,partial,Solo formulario web
+59,Sunset Exotics Miami,(305) 417-8224,,sunsetexoticsmiami@gmail.com,sunsetexoticsmiami.com,corrected,Phone descubierto; email corregido a gmail
+60,LUXX Miami,(305) 605-5899,,,luxxmiami.com,partial,Phone via directorio
+61,Pugachev Company,(786) 859-7876,WhatsApp (786) 659-5011,,pugachev.miami,verified,WhatsApp descubierto; sin email
+62,Lou La Vie,(305) 974-1914,,kristin.royal@loulavie.com,loulavie.com,partial,Datos no visibles en sitio
+63,Auto Boutique Rental,(305) 531-7990,TF (866) 99-EXOTIC,,autoboutiquerental.com,verified,Sin email
+64,South Beach Exotic Rentals,(305) 890-2051,,,southbeachexoticrentals.com,verified,Sin email
+65,Miami Exotic Cars,(305) 496-3954,,info@miamiexoticcars.com,miamiexoticcars.com,verified,
+66,Ecstasy Exotics,(786) 710-1832,,,ecstasyexotics.com,partial,Sitio caido al fetch
+67,AGEMBRAND,(305) 900-7907,,Support@AGEMBRAND.COM,agembrand.com,verified,
+68,DRMLXRY Miami,(786) 999-8288,Detroit (313) 447-1684,,drmlxry.com,partial,Email no visible
+69,I95 Exotics,(305) 397-8888,(877) 440-1444 / (786) 371-4754,info@i95exotics.com,i95exotics.com,corrected,Phones descubiertos; dominio plural correcto
+70,Falcon Car Rental,,,,falconcarrental.com,partial,Solo formulario web
+71,Imperium Luxury Miami,(305) 850-6661,(305) 399-6675,,imperiumluxurymiami.com,verified,Sin email
+72,Archie's Rentals MIA,(786) 252-3752,,Eddy@archiesrentalsmia.com,archiesrentalsmia.com,verified,Email descubierto en verificacion
+73,JC Car Rental,(786) 567-0943,,,rentjccarmiami.com,partial,Phone via directorio
+74,WS Auto Rental,(786) 636-6917,,info@wsautorental.com,wsautorental.com,partial,Email Cloudflare-obfuscated
+75,Rental Miami Cars,(786) 604-4425,,,rentalmiamicars.com,partial,Email Cloudflare-obfuscated
+76,Family Auto Rental,(305) 330-7245,,,familyautorental.com,verified,Sin email
+77,Rovou Luxury & Exotic Rentals,(305) 972-9600,,Jason@rovou.com,rovou.com,verified,
+78,Alpha Exotics Rental,(786) 367-1538,,alphaproexotics@gmail.com,alphaexoticsrental.com,verified,
+79,VIP Miami Auto,(754) 715-4752,,vipmiamiauto@gmail.com,vipmiamiauto.com,verified,
+80,Drive Autohouse,(305) 397-8838,,info@driveautohouse.com,driveautohouse.com,partial,Email no en /contact
+81,Miami Auto Concierge,(305) 637-7565,,,miamiautoconcierge.com,verified,Sin email
+82,Miami SR,WhatsApp (786) 769-9966,,,miami-sr.com,verified,WhatsApp descubierto en verificacion
+83,Soflo Motors,,,,soflomotors.co,partial,Solo formulario web
+84,SoFlo Exotic Rentals & Sales,(305) 399-1300,,,soflo-exotic.com,inactive,Sitio: Site Not Configured
+85,Next Level Exotics,(305) 763-8912,,,nextlevelexoticrentals.com,partial,Sitio timeout
+86,Ricci Exotics,,,,ricciexotics.com,partial,404 al fetch
+87,Corsa Exotic Rentals,,,,corsaexoticrentals.com,partial,Solo formulario web
+88,Liv Exotic Rentals,(305) 905-8099,,contact@livexoticrentals.com,livexoticrentals.com,partial,Datos via cache
+89,Lux Rent Car Miami,(786) 673-0701,,,luxrentcar.com,verified,Sin email
+90,305 Car Rental,(786) 521-6818,,,305carrental.com,partial,Phone via directorio
+91,305 Convertibles,(305) 926-0517,WhatsApp (305) 788-8834,,305convertibles.com,verified,WhatsApp descubierto
+92,Sixt MIA,1-888-749-8227 (US brand),,reservations-usa@sixt.com,sixt.com,partial,Linea local MIA no visible
+93,ACE Rent A Car (MIA),(877) 822-3872,(866) 551-8267,,acerentacar.com,partial,Phones via directorio
+94,Brickell Exotic Rental,(786) 405-7313,,,brickellexoticrental.com,verified,Sin email
+95,Ocean Exotic Cars,(786) 761-9749,,,oceanexoticcars.com,verified,Sin email
+96,Excel Rent-A-Car Inc,(305) 871-8735,,,,inactive,Sin sitio activo; via CMac/MapQuest
+97,Apex Exotics,(954) 719-1582,,apexexoticsllp@gmail.com,apexexotics561.com,partial,Datos via directorio
+98,Flex Exotics Rental,(954) 328-7679,,flexexoticrentals@gmail.com,flexexoticrental.com,corrected,mailto del sitio apunta a info@flexexoticrental.com (inconsistencia)
+99,Lux Garage Miami,(786) 815-0670,,,luxgaragemiami.com,verified,Phone descubierto; call/text 24/7
+100,NXL Certified Exotic Rentals,,,,nxlcertifiedexoticrentals.com,partial,Solo formulario web
