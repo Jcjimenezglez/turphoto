@@ -97,13 +97,13 @@ export default function LandingPage() {
             <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground md:text-lg">
               Upload your car photos. Get cleaner, listing-ready images in 10 minutes from $24.99.
             </p>
-            <div className="mt-8 flex flex-col items-center gap-3">
+            <div className="mt-8 flex w-full flex-col items-center gap-3 px-2 sm:px-4">
               <MarketingCtaLink
-                className="w-full min-w-[220px] max-w-sm"
+                className="w-full min-w-[260px] max-w-md sm:max-w-lg"
                 emphasis="hero"
                 ariaLabel="Upgrade my Turo photos — view pricing and photo packages"
               />
-              <p className="w-full min-w-[220px] max-w-sm text-center text-[12px] font-normal text-muted-foreground">
+              <p className="w-full min-w-[260px] max-w-md text-center text-[12px] font-normal text-muted-foreground sm:max-w-lg">
                 Built for Turo hosts, people selling a car online, and marketplace listings.
               </p>
               <Link
