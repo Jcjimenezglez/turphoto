@@ -11,7 +11,7 @@ export function LandingCta() {
           Create cleaner car photos in minutes.
         </h2>
         <div className="mt-10 flex justify-center">
-          <MarketingCtaLink className="min-h-[52px] px-10" />
+          <MarketingCtaLink emphasis="hero" />
         </div>
       </div>
     </section>

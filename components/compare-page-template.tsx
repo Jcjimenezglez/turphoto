@@ -148,7 +148,7 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
             </div>
 
             <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-              <MarketingCtaLink size="lg" showArrow className="gap-2" />
+              <MarketingCtaLink emphasis="hero" />
               <Link
                 href="#comparison-table"
                 className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"

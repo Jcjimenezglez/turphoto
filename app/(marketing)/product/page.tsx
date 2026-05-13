@@ -69,7 +69,7 @@ export default function ProductPage() {
               A fast workflow for cleaner car listing images
             </h2>
             <div className="mt-6">
-              <MarketingCtaLink size="lg" />
+              <MarketingCtaLink emphasis="hero" />
             </div>
           </div>
           <div className="grid gap-8 grid-cols-1">
@@ -111,7 +111,7 @@ export default function ProductPage() {
               Start with the workflow that matches the car-photo job
             </h2>
             <div className="mt-6">
-              <MarketingCtaLink size="lg" />
+              <MarketingCtaLink emphasis="hero" />
             </div>
           </div>
           <div className="grid gap-6 md:grid-cols-3">

@@ -99,10 +99,8 @@ export default function LandingPage() {
             </p>
             <div className="mt-8 flex flex-col items-center gap-3">
               <MarketingCtaLink
-                className="min-h-[52px] inline-flex w-[220px] items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20"
-                size="lg"
-                showArrow
-                label="Upgrade my Turo photos"
+                className="w-[220px]"
+                emphasis="hero"
                 ariaLabel="Upgrade my Turo photos — view pricing and photo packages"
               />
               <p className="w-[220px] text-center text-[12px] font-normal text-muted-foreground">

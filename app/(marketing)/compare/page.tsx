@@ -50,7 +50,7 @@ export default function CompareHubPage() {
             These guides show how that differs from broader AI tools.
           </p>
           <div className="mt-8">
-            <MarketingCtaLink size="lg" />
+            <MarketingCtaLink emphasis="hero" />
           </div>
 
           <h2 className="mt-16 text-lg font-semibold text-foreground md:text-xl">

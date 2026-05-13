@@ -82,7 +82,7 @@ export default function TestimonialsPage() {
               professional.
             </p>
             <div className="mt-6">
-              <MarketingCtaLink size="lg" />
+              <MarketingCtaLink emphasis="hero" />
             </div>
           </div>
           <div className="grid gap-6 md:grid-cols-2">

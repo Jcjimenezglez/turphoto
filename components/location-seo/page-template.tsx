@@ -313,11 +313,7 @@ export function LocationSeoPageTemplate({
                 </p>
               ) : null}
               <div className="mt-8 flex justify-center">
-                <MarketingCtaLink
-                  className="inline-flex min-h-[52px] items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20"
-                  size="lg"
-                  showArrow
-                />
+                <MarketingCtaLink emphasis="hero" />
               </div>
             </div>
           </div>

@@ -343,11 +343,7 @@ export function MarketingSeoPageTemplate({
                 </p>
               ) : null}
               <div className="mt-8 flex flex-col items-center gap-3">
-                <MarketingCtaLink
-                  className="inline-flex min-h-[52px] items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20"
-                  size="lg"
-                  showArrow
-                />
+                <MarketingCtaLink emphasis="hero" />
                 <Link
                   href="#examples"
                   className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
