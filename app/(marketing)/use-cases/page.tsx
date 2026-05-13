@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BriefcaseBusiness } from "lucide-react";
+import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { getUseCasePages } from "@/lib/seo/marketing-pages";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
@@ -30,6 +31,9 @@ export default function UseCasesPage() {
           Start with Turo listing photos, then use the same workflow when you sell a car
           online or post on marketplaces—without a slower editing stack.
         </p>
+        <div className="mt-8 flex justify-center">
+          <MarketingCtaLink emphasis="hero" />
+        </div>
       </div>
       <ul className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {pages.map((page) => (

@@ -99,11 +99,11 @@ export default function LandingPage() {
             </p>
             <div className="mt-8 flex flex-col items-center gap-3">
               <MarketingCtaLink
-                className="w-[220px]"
+                className="w-full min-w-[220px] max-w-sm"
                 emphasis="hero"
                 ariaLabel="Upgrade my Turo photos — view pricing and photo packages"
               />
-              <p className="w-[220px] text-center text-[12px] font-normal text-muted-foreground">
+              <p className="w-full min-w-[220px] max-w-sm text-center text-[12px] font-normal text-muted-foreground">
                 Built for Turo hosts, people selling a car online, and marketplace listings.
               </p>
               <Link

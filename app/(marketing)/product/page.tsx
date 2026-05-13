@@ -56,6 +56,9 @@ export default function ProductPage() {
               improve the background, improve the lighting, and give you a cleaner
               image that is ready for Turo, resale, or a vehicle listing page.
             </p>
+            <div className="mt-8 flex justify-center">
+              <MarketingCtaLink emphasis="hero" />
+            </div>
           </div>
           <DeferredHomeGallery />
         </div>

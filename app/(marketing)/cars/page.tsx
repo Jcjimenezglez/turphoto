@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { getVehicleHubGroups } from "@/lib/seo/vehicle-pages";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
@@ -25,6 +26,9 @@ export default function VehicleHubPage() {
         <p className="mt-4 text-muted-foreground md:text-lg">
           Pick your vehicle and get a practical Shoturo workflow for cleaner listing photos.
         </p>
+        <div className="mt-8 flex justify-center">
+          <MarketingCtaLink emphasis="hero" />
+        </div>
       </div>
 
       <div className="mt-12 grid gap-6 md:grid-cols-2">

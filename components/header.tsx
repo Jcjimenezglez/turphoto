@@ -63,7 +63,11 @@ export function Header() {
           >
             Login
           </Link>
-          <MarketingCtaLink size="sm" className="px-4" />
+          <MarketingCtaLink
+            size="sm"
+            emphasis="header"
+            ariaLabel="Upgrade my Turo photos — view pricing and photo packages"
+          />
         </div>
         <div className="flex items-center justify-end md:hidden">
           <button
@@ -109,7 +113,9 @@ export function Header() {
             <div className="pt-2">
               <MarketingCtaLink
                 size="sm"
-                className="inline-flex w-full justify-center px-4"
+                emphasis="header"
+                className="w-full justify-center"
+                ariaLabel="Upgrade my Turo photos — view pricing and photo packages"
                 onClick={() => setIsMenuOpen(false)}
               />
             </div>

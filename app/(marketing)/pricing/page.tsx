@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Shield } from "lucide-react";
 import { JsonLd } from "@/components/json-ld";
+import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { PricingAudienceGuides } from "@/components/pricing-audience-guides";
 import { PricingCards } from "@/components/pricing-cards";
 import { PricingFaqs } from "@/components/pricing-faqs";
@@ -92,7 +93,10 @@ export default function PricingPage() {
           Turo first, then private-sale sites and marketplaces—without locking yourself
           into a subscription-first workflow.
         </p>
-        <div className="mt-8 inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-muted/50 px-5 py-3 text-sm md:text-base">
+        <div className="mt-8 flex justify-center">
+          <MarketingCtaLink emphasis="hero" />
+        </div>
+        <div className="mt-6 inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-muted/50 px-5 py-3 text-sm md:text-base">
           <Shield className="h-4 w-4 text-emerald-500 shrink-0" />
           <span>No subscription. No recurring charges.</span>
         </div>
