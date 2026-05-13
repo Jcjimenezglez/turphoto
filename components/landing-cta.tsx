@@ -1,4 +1,5 @@
-import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import { MarketingCtaLink, MARKETING_PRIMARY_CTA_SHELL } from "@/components/marketing-cta-link";
+import { cn } from "@/lib/utils";
 
 export function LandingCta() {
   return (
@@ -10,7 +11,7 @@ export function LandingCta() {
         <h2 className="mt-4 text-2xl font-bold text-foreground md:text-4xl">
           Create cleaner car photos in minutes.
         </h2>
-        <div className="mt-10 flex justify-center">
+        <div className={cn("mt-10", MARKETING_PRIMARY_CTA_SHELL)}>
           <MarketingCtaLink emphasis="hero" />
         </div>
       </div>

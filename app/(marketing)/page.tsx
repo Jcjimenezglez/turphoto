@@ -5,7 +5,7 @@ import { Quote, Star } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { LandingCta } from "@/components/landing-cta";
 import { LandingFaqs } from "@/components/landing-faqs";
-import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import { MarketingCtaLink, MARKETING_PRIMARY_CTA_SHELL } from "@/components/marketing-cta-link";
 import { MarketingPricingPreview } from "@/components/marketing-pricing-preview";
 import { JsonLd } from "@/components/json-ld";
 import { LANDING_FAQ_ITEMS } from "@/lib/faq-data";
@@ -13,9 +13,14 @@ import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 import { LANDING_CORE_STEPS } from "@/lib/seo/landing-content";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
 import { getToolPages } from "@/lib/seo/marketing-pages";
+import { cn } from "@/lib/utils";
 
 const HERO_VIDEO_SRC: string | null = null;
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
+
+/** Matches Start Creating (`LandingCta`): same max width + horizontal padding as that block. */
+const MARKETING_HERO_CTA_STACK =
+  "mx-auto flex w-full max-w-3xl flex-col items-center gap-3 px-4 md:px-8";
 
 export const metadata: Metadata = {
   title: "Shoturo - Better Turo Listing Photos",
@@ -97,13 +102,14 @@ export default function LandingPage() {
             <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground md:text-lg">
               Upload your car photos. Get cleaner, listing-ready images in 10 minutes from $24.99.
             </p>
-            <div className="mt-8 flex w-full flex-col items-center gap-3 px-2 sm:px-4">
-              <MarketingCtaLink
-                className="w-full min-w-[260px] max-w-md sm:max-w-lg"
-                emphasis="hero"
-                ariaLabel="Upgrade my Turo photos — view pricing and photo packages"
-              />
-              <p className="w-full min-w-[260px] max-w-md text-center text-[12px] font-normal text-muted-foreground sm:max-w-lg">
+            <div className={cn("mt-8", MARKETING_HERO_CTA_STACK)}>
+              <div className={MARKETING_PRIMARY_CTA_SHELL}>
+                <MarketingCtaLink
+                  emphasis="hero"
+                  ariaLabel="Upgrade my Turo photos — view pricing and photo packages"
+                />
+              </div>
+              <p className="mx-auto max-w-md text-center text-[12px] font-normal text-muted-foreground md:max-w-lg">
                 Built for Turo hosts, people selling a car online, and marketplace listings.
               </p>
               <Link
