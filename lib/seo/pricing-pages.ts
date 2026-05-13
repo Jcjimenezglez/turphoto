@@ -20,47 +20,47 @@ const PRICING_GUIDE_PAGES: MarketingSeoPage[] = [
     slug: "private-sellers-vs-dealerships",
     path: "/pricing/private-sellers-vs-dealerships",
     kicker: "Pricing guide",
-    title: "AI car photo editor pricing for private sellers and dealerships",
+    title: "How Shoturo pricing fits Turo hosts, online car sales, and marketplaces",
     description:
-      "See how Shoturo pricing fits private sellers, Turo hosts, and dealerships that need cleaner car listing photos from real uploaded images.",
-    metaTitle: "AI Car Photo Editor Pricing for Private Sellers and Dealerships | Shoturo",
+      "Match Shoturo photo credits to Turo listing refreshes, selling a car online, and marketplace listings—without a subscription-first contract.",
+    metaTitle: "Shoturo Pricing by Workflow: Turo, Online Sales, Marketplaces | Shoturo",
     metaDescription:
-      "Compare Shoturo pricing for private sellers, Turo hosts, and dealerships. Match AI car photo editing credits to your listing volume.",
+      "Compare Shoturo credit packs for Turo hosts, one-car online sales, and marketplace listings. Pick volume without locking into subscription-heavy automotive software first.",
     overviewTitle: "Choose pricing based on your listing volume, not a forced subscription",
     overviewBody: [
-      "Private sellers, Turo hosts, and dealerships do not all buy car-photo editing the same way. Some need one strong listing gallery for a single car. Others need repeated batches across many angles and vehicles.",
-      "Shoturo is designed around flexible photo credits, which makes it easier to start with the amount of work you actually have instead of committing to a dealer-style software stack before you know you need it.",
-      "This guide is about matching credit packages to the workflow: one-off private sale, repeated Turo refreshes, or broader dealership-style inventory work.",
+      "Turo hosts, people selling a car online, and marketplace sellers rarely need the same number of edits in the same week. Some need one strong gallery for a single car. Others refresh hero shots often or post across several channels.",
+      "Shoturo is built around flexible photo credits so you can start with the work you actually have. Teams with higher volume can still scale up with larger packs—this page URL is legacy, but the guidance below matches how the product is positioned today.",
+      "Use this guide to match credit packages to your workflow: Turo gallery refreshes, a full private-sale listing set, or faster cleanup for marketplace-first selling.",
     ],
     highlightItems: [
-      "Private sellers usually need one full gallery plus a few retries",
-      "Turo hosts often need room for hero-image testing and seasonal refreshes",
-      "Dealerships and inventory teams benefit from repeated-batch flexibility",
+      "Turo hosts usually want room for hero testing and seasonal gallery refreshes",
+      "One-car online sales usually need a full gallery plus a few retries",
+      "Marketplace listings often prioritize first-image trust across a small batch",
       "Shoturo stays pay-as-you-go instead of forcing a recurring contract first",
     ],
     examplesKicker: "Pricing fit",
-    examplesTitle: "How different listing teams use Shoturo credits",
+    examplesTitle: "How different listing workflows use Shoturo credits",
     examples: [
       {
-        title: "Private seller",
-        description: "Best when you want enough credits for a complete listing set and a cleaner hero image before you publish.",
-        beforeImage: "/locations/miami-beach-original.webp",
-        afterImage: "/locations/miami-beach-improved.webp",
-        alt: "Private seller car listing before and after",
-      },
-      {
         title: "Turo host",
-        description: "Useful for hosts who test multiple looks, refresh hero angles, and keep the same real vehicle presentation across a listing.",
+        description: "Useful when you test multiple looks, refresh hero angles, and keep the same real vehicle presentation across a listing.",
         beforeImage: "/locations/rickenbacker-original.webp",
         afterImage: "/locations/rickenbacker-improved.webp",
         alt: "Turo host car listing before and after",
       },
       {
-        title: "Dealership inventory",
-        description: "Helpful when your team wants to improve repeated inventory photos with better background and lighting without a slower manual workflow.",
+        title: "Sell a car online",
+        description: "Best when you want enough credits for a complete listing set and a cleaner hero image before you publish.",
+        beforeImage: "/locations/miami-beach-original.webp",
+        afterImage: "/locations/miami-beach-improved.webp",
+        alt: "Online car sale listing before and after",
+      },
+      {
+        title: "Marketplace listings",
+        description: "Helpful when you need faster cleanup for resale channels where the first image drives trust.",
         beforeImage: "/demo/before.webp",
         afterImage: "/demo/after.webp",
-        alt: "Dealership inventory photo before and after Shoturo",
+        alt: "Marketplace car listing before and after Shoturo",
       },
     ],
     internalLinksTitle: "Related pricing and compare pages",
@@ -73,19 +73,19 @@ const PRICING_GUIDE_PAGES: MarketingSeoPage[] = [
       {
         href: "/compare/shoturo-vs-spyne",
         label: "Shoturo vs Spyne",
-        description: "Compare Shoturo against a dealer-style automotive imaging platform.",
+        description: "Compare Shoturo with inventory-scale automotive imaging platforms.",
       },
       {
-        href: "/use-cases/vehicle-listing-photos",
-        label: "Best AI car photo editor for vehicle listings",
-        description: "See where Shoturo fits in the broader vehicle-listing workflow.",
+        href: "/use-cases/marketplace-listings",
+        label: "Marketplace listing photos",
+        description: "See the cross-platform workflow for cleaner car listings.",
       },
     ],
     faqItems: [
       {
-        question: "Is Shoturo pricing better for private sellers or dealerships?",
+        question: "How should I choose a package across Turo, online sales, and marketplaces?",
         answer:
-          "It can work for both, but the fit is different. Private sellers usually need a smaller package for one listing gallery, while dealerships and inventory teams often need more credits to support repeated batches and multiple vehicles.",
+          "Start with how many real photos you need to publish and how many retries you expect. One-car online sales often fit a smaller pack, Turo hosts often want a mid-size pack for hero testing, and heavier marketplace batches may need more credits up front.",
       },
       {
         question: "How should Turo hosts think about Shoturo pricing?",
@@ -93,19 +93,19 @@ const PRICING_GUIDE_PAGES: MarketingSeoPage[] = [
           "Turo hosts often need room to test hero shots, alternate backgrounds, and refreshed galleries. A mid-size package is usually the best starting point when you expect multiple edits from the same listing photos.",
       },
       {
-        question: "Does Shoturo require a dealership subscription?",
+        question: "Does Shoturo require a long-term subscription?",
         answer:
-          "No. Shoturo uses credit packages instead of forcing a recurring dealer-style contract. That makes it easier for smaller teams to start with the work they actually have.",
+          "No. Shoturo uses credit packages instead of forcing a recurring contract. Buy credits when you need them and use them across your car-photo workflow.",
       },
       {
-        question: "Can I use one package across private-sale and dealership workflows?",
+        question: "Can I use one package across different listing workflows?",
         answer:
-          "Yes. Credits live on your account, so you can use them across different listing workflows as long as you are editing car photos inside Shoturo.",
+          "Yes. Credits live on your account, so you can use them across Turo refreshes, private-sale listings, and marketplace posts as long as you are editing car photos inside Shoturo.",
       },
     ],
     structuredData: [
       pricingSchema(
-        "AI car photo editor pricing for private sellers and dealerships",
+        "Pricing by workflow: Turo, online sales, and marketplaces",
         "/pricing/private-sellers-vs-dealerships"
       ),
     ],

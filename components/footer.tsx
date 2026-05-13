@@ -17,8 +17,7 @@ export function Footer() {
     { href: "/blog/turo-listing-photo-mistakes-that-cost-clicks", label: "Turo photo mistakes" },
     { href: "/blog/turo-listing-photos-click-through-and-bookings", label: "Turo photo CTR guide" },
     { href: "/blog", label: "Blog" },
-    { href: "/pricing/private-sellers-vs-dealerships", label: "Pricing guide" },
-    { href: "/use-cases/vehicle-listing-photos", label: "Vehicle listing photos" },
+    { href: "/use-cases", label: "Use cases overview" },
   ];
   const compareGuideLinks = [
     { href: "/compare/shoturo-vs-spyne", label: "vs Spyne" },

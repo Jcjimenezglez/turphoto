@@ -88,7 +88,7 @@ function buildVehiclePage(seed: VehicleSeed): VehicleSeoPage {
     overviewTitle: `How to make ${modelDisplay} photos stand out`,
     overviewBody: [
       `${modelDisplay} listings usually win on first-image trust. Cleaner backgrounds and balanced lighting make the listing look more credible before the buyer reads details.`,
-      "Shoturo keeps the real vehicle photo and improves scene and light in one workflow. That helps private sellers, Turo hosts, and dealership inventory teams publish faster.",
+      "Shoturo keeps the real vehicle photo and improves scene and light in one workflow. That helps Turo hosts, people selling a car online, and marketplace sellers publish faster.",
       "Use this page as a practical playbook: keep the vehicle believable, improve the frame, and export a listing-ready image.",
     ],
     highlightItems: [
@@ -147,7 +147,7 @@ function buildVehiclePage(seed: VehicleSeed): VehicleSeoPage {
       {
         question: `Is this page only for Turo hosts?`,
         answer:
-          "No. The same workflow helps private-sale listings, marketplace posts, and dealership inventory photos.",
+          "No. The same workflow helps private-sale listings, marketplace posts, and multi-angle online car listings.",
       },
     ],
     structuredData: [

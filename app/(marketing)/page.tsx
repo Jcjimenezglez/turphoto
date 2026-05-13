@@ -20,7 +20,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 export const metadata: Metadata = {
   title: "Shoturo - Better Turo Listing Photos",
   description:
-    "Upload real car photos and turn them into cleaner listing images for Turo hosts, private sellers, and vehicle listings.",
+    "Upload real car photos and turn them into cleaner listing images for Turo hosts, people selling a car online, and marketplace listings.",
   other: {
     "msvalidate.01": "445B496F558FCA640C925E1798F9C504",
   },
@@ -102,10 +102,11 @@ export default function LandingPage() {
                 className="min-h-[52px] inline-flex w-[220px] items-center justify-center gap-2 px-10 text-base shadow-lg shadow-primary/20"
                 size="lg"
                 showArrow
+                label="Upgrade my Turo photos"
+                ariaLabel="Upgrade my Turo photos — view pricing and photo packages"
               />
               <p className="w-[220px] text-center text-[12px] font-normal text-muted-foreground">
-                AI photo editor for car photos. For Turo hosts, private sellers, and
-                dealerships.
+                Built for Turo hosts, people selling a car online, and marketplace listings.
               </p>
               <Link
                 href="/blog/turo-listing-photo-checklist-for-hosts"
@@ -293,33 +294,10 @@ export default function LandingPage() {
               Use cases
             </p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              Built for the ways people sell cars today
+              Turo-first listing photos—then online and marketplace sales
             </h2>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
-            <article className="rounded-xl border border-border bg-card p-6">
-              <div className="aspect-[4/3] overflow-hidden rounded-lg border border-border bg-muted/20">
-                <Image
-                  src="/locations/miami-beach-improved.webp"
-                  alt="Car photo improved for selling a car online"
-                  width={1200}
-                  height={900}
-                  className="h-full w-full object-cover"
-                  sizes="(min-width: 768px) 33vw, 100vw"
-                />
-              </div>
-              <h3 className="mt-5 text-lg font-semibold text-foreground">Sell a car online</h3>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                Turn ordinary driveway or parking-lot photos into cleaner car listing
-                images for resale sites and classified listings.
-              </p>
-              <Link
-                href="/use-cases/sell-car-online"
-                className="mt-6 inline-flex text-sm font-medium text-foreground underline underline-offset-4"
-              >
-                Explore use case
-              </Link>
-            </article>
             <article className="rounded-xl border border-border bg-card p-6">
               <div className="aspect-[4/3] overflow-hidden rounded-lg border border-border bg-muted/20">
                 <Image
@@ -338,6 +316,29 @@ export default function LandingPage() {
               </p>
               <Link
                 href="/platforms/turo"
+                className="mt-6 inline-flex text-sm font-medium text-foreground underline underline-offset-4"
+              >
+                Explore use case
+              </Link>
+            </article>
+            <article className="rounded-xl border border-border bg-card p-6">
+              <div className="aspect-[4/3] overflow-hidden rounded-lg border border-border bg-muted/20">
+                <Image
+                  src="/locations/miami-beach-improved.webp"
+                  alt="Car photo improved for selling a car online"
+                  width={1200}
+                  height={900}
+                  className="h-full w-full object-cover"
+                  sizes="(min-width: 768px) 33vw, 100vw"
+                />
+              </div>
+              <h3 className="mt-5 text-lg font-semibold text-foreground">Sell a car online</h3>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                Turn ordinary driveway or parking-lot photos into cleaner car listing
+                images for resale sites and classified listings.
+              </p>
+              <Link
+                href="/use-cases/sell-car-online"
                 className="mt-6 inline-flex text-sm font-medium text-foreground underline underline-offset-4"
               >
                 Explore use case
@@ -433,8 +434,8 @@ export default function LandingPage() {
           </div>
           <MarketingPricingPreview />
           <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">
-            Better car photos can make listings feel more trustworthy, whether you sell
-            on Turo, Facebook Marketplace, eBay, or your own inventory page.
+            Better car photos can make listings feel more trustworthy when you list on Turo,
+            sell a car online, or post on marketplaces like Facebook Marketplace and eBay.
           </p>
         </div>
       </section>
@@ -449,8 +450,8 @@ export default function LandingPage() {
               Compare Shoturo with the automotive tools buyers research most
             </h2>
             <p className="mt-4 text-muted-foreground">
-              See how Shoturo differs from dealer-style and automotive listing tools when
-              the goal is cleaner real-photo editing for vehicle listings.
+              See how Shoturo differs from other automotive listing tools when your goal is
+              cleaner real-photo editing for Turo, online car sales, and marketplace listings.
             </p>
           </div>
           <div className="grid gap-4 md:grid-cols-2">

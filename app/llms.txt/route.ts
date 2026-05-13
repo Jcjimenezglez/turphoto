@@ -21,9 +21,9 @@ export async function GET() {
 - [Compare](${base}/compare): Side-by-side guides for **car photo editing** against general AI image tools.
 - [Tools](${base}/tools): Tool pages for car-photo background removal, background changing, and enhancement.
 - [Platforms](${base}/platforms): Platform-specific guides for Turo and selling cars on major marketplaces.
-- [Use cases](${base}/use-cases): Use-case pages for selling cars online, marketplaces, and car-photo workflows.
+- [Use cases](${base}/use-cases): Turo hosts first, then selling a car online and marketplace listings.
 - [Cars by make/model](${base}/cars): Vehicle-specific listing photo guides for popular models.
-- [Pricing guide](${base}/pricing/private-sellers-vs-dealerships): Audience-specific pricing guidance for private sellers, Turo hosts, and dealerships.
+- [Pricing guide](${base}/pricing/private-sellers-vs-dealerships): Legacy URL—credit-pack guidance for different listing volumes; primary audience story is Turo hosts, online car sales, and marketplaces on [${base}/pricing](${base}/pricing).
 - [USA locations](${base}/usa): Country hub for USA car-photo location pages.
 - [Canada locations](${base}/canada): Country hub for Canada car-photo location pages.
 - [Lighting guides](${base}/lighting/day): Public lighting pages mapped to the current in-tool lighting options.
@@ -40,7 +40,7 @@ export async function GET() {
 ## Services
 
 - AI background replacement and lighting enhancement optimized for **car photos and car listings**.
-- Strongest validated use case today: **car listings, Turo hosts, resale marketplaces, and dealership-style inventory**.
+- Strongest validated use case today: **Turo hosts, selling a car online, and marketplace listings** (same real-photo workflow across all three).
 - Public location SEO coverage is organized as **country -> city -> location -> spot** pages across USA and Canada, plus reusable lighting pages.
 - Public SEO pages now expose visible **last updated** signals and matching \`dateModified\` structured data.
 - City pages can include cached, verifiable **weather and geo facts** (Open-Meteo-based) to ground local guidance.

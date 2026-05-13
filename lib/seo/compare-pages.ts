@@ -89,7 +89,7 @@ const ROW_LABELS: Record<CompareRowId, string> = {
 
 const SHOTURO_COLUMN: Record<CompareRowId, string> = {
   primaryFocus: "Car photos - AI backgrounds & lighting",
-  vehicleListings: "Yes - Turo, marketplaces, dealerships, and car listings",
+  vehicleListings: "Yes—Turo hosts, selling a car online, and marketplace listings",
   preserveVehicle: "Yes - designed to keep the same uploaded subject",
   carBackgrounds: "Curated scenes and lighting for cleaner listing presentation",
   batchWorkflow: "Yes—multiple photos per session",
@@ -530,7 +530,7 @@ function buildFaqs(name: string, kind: CompetitorKind): CompareFaqItem[] {
     {
       question: "Is Shoturo only for Turo?",
       answer:
-        "No. Hosts use it heavily for Turo, but it is also useful for private sales, marketplaces, and dealership-style inventory photos whenever you need listing-ready stills.",
+        "No. Hosts use it heavily for Turo, but it is also useful for private-sale listings and marketplace photos whenever you need listing-ready stills.",
     },
   ];
 }
@@ -547,7 +547,7 @@ function buildPage(raw: RawComparePage): ComparePageDef {
         ? `${competitorName} excels at fast cutouts and simple backgrounds across broad categories. Shoturo is narrower: listing-first automotive stills with backgrounds and lighting tuned for vehicles, meant for multi-photo Turo and resale galleries rather than a single cutout.`
         : `Shoturo is built for automotive listing photos—your real car in frame, believable backgrounds and lighting, and a batch-friendly workflow. ${competitorName} is stronger for ${KIND_TLDR[kind]}, not for an end-to-end vehicle listing toolkit.`;
 
-  const intro = `${competitorName} is a popular choice in the AI image ecosystem. If you are comparing options for car listing photography—Turo, Facebook Marketplace, dealer inventory, or classifieds—this page explains how that experience differs from Shoturo's focused workflow.`;
+  const intro = `${competitorName} is a popular choice in the AI image ecosystem. If you are comparing options for car listing photography—Turo, online car sales, Facebook Marketplace, eBay, or classifieds—this page explains how that experience differs from Shoturo's focused workflow.`;
 
   const bodyParagraphs = [
     "Shoturo assumes you already have real photos of a specific vehicle. The product centers on background replacement and lighting enhancement while keeping the car itself consistent across shots, which is what buyers and renters use to judge condition and trust the listing.",

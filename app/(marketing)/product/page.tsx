@@ -179,11 +179,11 @@ export default function ProductPage() {
               Compare
             </p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              See how Shoturo fits against dealer-style automotive tools
+              See how Shoturo compares to other automotive listing tools
             </h2>
             <p className="mt-4 text-muted-foreground md:text-lg">
               These are the tools buyers and sellers research most when comparing AI car
-              photo workflows for listings.
+              photo workflows for Turo, online sales, and marketplaces.
             </p>
           </div>
           <div className="grid gap-6 md:grid-cols-3">

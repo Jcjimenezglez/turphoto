@@ -12,9 +12,9 @@ import {
 } from "@/lib/seo/location-pages";
 import { getPublicNeighborhoodPages, getPublicSpotPages } from "@/lib/locations/public-pages";
 import {
+  getAllUseCasePages,
   getPlatformPages,
   getToolPages,
-  getUseCasePages,
   type MarketingSeoPage,
 } from "@/lib/seo/marketing-pages";
 import { getPricingGuidePages } from "@/lib/seo/pricing-pages";
@@ -99,7 +99,7 @@ function collectDocs(): AuditDoc[] {
 
   for (const page of getToolPages()) docs.push(collectMarketingDoc("tool", page));
   for (const page of getPlatformPages()) docs.push(collectMarketingDoc("platform", page));
-  for (const page of getUseCasePages()) docs.push(collectMarketingDoc("use-case", page));
+  for (const page of getAllUseCasePages()) docs.push(collectMarketingDoc("use-case", page));
   for (const page of getBlogPages()) docs.push(collectMarketingDoc("blog", page));
   for (const page of getPricingGuidePages()) docs.push(collectMarketingDoc("pricing-guide", page));
 

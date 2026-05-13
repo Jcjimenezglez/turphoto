@@ -10,9 +10,9 @@ import {
   LOCATION_SEO_LAST_UPDATED,
 } from "@/lib/seo/location-pages";
 import {
+  getAllUseCasePages,
   getToolPages,
   getPlatformPages,
-  getUseCasePages,
   MARKETING_SEO_LAST_UPDATED,
 } from "@/lib/seo/marketing-pages";
 import { getPricingGuidePages, PRICING_GUIDES_LAST_UPDATED } from "@/lib/seo/pricing-pages";
@@ -38,7 +38,7 @@ export function buildSitemapPathToLastmod(): Map<string, string> {
 
   map.set("", marketingDefault);
 
-  for (const page of [...getToolPages(), ...getPlatformPages(), ...getUseCasePages()]) {
+  for (const page of [...getToolPages(), ...getPlatformPages(), ...getAllUseCasePages()]) {
     map.set(pathKey(page.path), iso(page.lastUpdated ?? MARKETING_SEO_LAST_UPDATED));
   }
 

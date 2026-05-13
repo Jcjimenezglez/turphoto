@@ -8,7 +8,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 export const metadata: Metadata = {
   title: "Car Photo Use Cases | Shoturo",
   description:
-    "Explore Shoturo use cases for Turo hosts, marketplaces, dealerships, and selling cars online.",
+    "Explore Shoturo for Turo hosts first, then selling a car online and marketplace listings—cleaner real-car photos without a slower editing workflow.",
   alternates: {
     canonical: `${BASE_URL}/use-cases`,
   },
@@ -27,8 +27,8 @@ export default function UseCasesPage() {
           Use Shoturo where cleaner car photos drive better results
         </h1>
         <p className="mt-4 text-muted-foreground md:text-lg">
-          Improve Turo photos, marketplace listings, dealership inventory, or
-          private-sale car photos without a slower editing workflow.
+          Start with Turo listing photos, then use the same workflow when you sell a car
+          online or post on marketplaces—without a slower editing stack.
         </p>
       </div>
       <ul className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-3">

@@ -12,7 +12,7 @@ export const LANDING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "What kind of photos is Shoturo best for?",
     answer:
-      "Shoturo is best for car photos where the goal is a cleaner, more professional listing image. It works especially well for Turo hosts, private sellers, resale marketplaces, and dealership-style inventory.",
+      "Shoturo is best for car photos where the goal is a cleaner, more professional listing image. It works especially well for Turo hosts, people selling a car online, and marketplace listings.",
   },
   {
     question: "Is Shoturo a background remover?",
@@ -37,7 +37,7 @@ export const LANDING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Can I use Shoturo for cars?",
     answer:
-      "Yes. Cars are Shoturo's main focus right now, especially for Turo, resale, and dealership-style listing photos.",
+      "Yes. Cars are Shoturo's main focus right now, especially for Turo hosts, online car sales, and marketplace listings.",
   },
   {
     question: "How long does each photo take?",
@@ -52,7 +52,7 @@ export const LANDING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Can I try different backgrounds for the same photo?",
     answer:
-      "Yes. Each retry with a new background or lighting uses one photo. You can experiment until the image fits the listing or storefront better.",
+      "Yes. Each retry with a new background or lighting uses one photo. You can experiment until the image fits the listing better.",
   },
   {
     question: "Why does Shoturo focus on listing photos?",
@@ -156,9 +156,9 @@ export const PRICING_FAQ_ITEMS: FaqItem[] = [
       "The smallest package is usually enough for a single listing or a small batch of experiments. If you expect retries, alternate looks, or multiple items, the next tier is safer.",
   },
   {
-    question: "Which package is best for private sellers?",
+    question: "Which package is best for selling one car online?",
     answer:
-      "Private sellers usually need enough credits for a full listing set plus a few retries. If you are editing 5-20 photos for one car, choose a package that covers the full gallery so your hero angle, detail shots, and alternates stay consistent.",
+      "You usually need enough credits for a full listing set plus a few retries. If you are editing 5-20 photos for one car, choose a package that covers the full gallery so your hero angle, detail shots, and alternates stay consistent.",
   },
   {
     question: "Which package is best for Turo hosts?",
@@ -166,9 +166,9 @@ export const PRICING_FAQ_ITEMS: FaqItem[] = [
       "Turo hosts often refresh hero photos, seasonal looks, and multiple vehicle angles. A mid-size package is usually the safest starting point because it gives you room to test different backgrounds and lighting for the same listing.",
   },
   {
-    question: "Which package is best for dealerships or inventory teams?",
+    question: "Which package is best for high-volume or multi-vehicle batches?",
     answer:
-      "Dealerships and inventory teams usually need more credits because they work across repeated batches, multiple angles, and several vehicles at once. Shoturo is strongest for teams that want a flexible pay-as-you-go workflow instead of committing to a dealer-style platform contract first.",
+      "If you edit many angles or several vehicles in a row, you usually need more credits because each finished edit uses one photo. Shoturo stays pay-as-you-go so you can scale up with larger credit packs without locking into a long-term platform contract.",
   },
   {
     question: "Can I use credits across different kinds of listings?",
@@ -186,9 +186,9 @@ export const PRICING_FAQ_ITEMS: FaqItem[] = [
       "Because you start from a photo you already have. That removes a lot of the cost and delay that comes with arranging another shoot just to improve the presentation.",
   },
   {
-    question: "How does Shoturo pricing compare with dealership photo tools?",
+    question: "How does Shoturo pricing compare with other automotive photo tools?",
     answer:
-      "Shoturo uses simple credit packages instead of pushing a recurring dealer-style subscription. That makes it easier for private sellers, Turo hosts, and smaller inventory teams that want listing-ready car photos without buying into a full workflow stack first.",
+      "Shoturo uses simple credit packages instead of pushing a recurring subscription. That makes it easier for Turo hosts, one-car sellers, and marketplace listings when you want listing-ready car photos without buying into a full workflow stack first.",
   },
   {
     question: "Can I use my credits across multiple items or listings?",

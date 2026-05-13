@@ -1,15 +1,7 @@
 import Link from "next/link";
-import { Building2, CarFront, Store } from "lucide-react";
+import { CarFront, LayoutGrid, Store } from "lucide-react";
 
 const AUDIENCE_GUIDES = [
-  {
-    title: "Private sellers",
-    description:
-      "Best when you need enough credits for a full listing gallery, a few retries, and a cleaner hero image before you publish.",
-    href: "/pricing/private-sellers-vs-dealerships",
-    linkLabel: "See pricing guidance",
-    icon: Store,
-  },
   {
     title: "Turo hosts",
     description:
@@ -19,12 +11,20 @@ const AUDIENCE_GUIDES = [
     icon: CarFront,
   },
   {
-    title: "Dealerships and inventory teams",
+    title: "Sell a car online",
     description:
-      "Useful when you want a flexible pay-as-you-go editing workflow for repeated batches instead of committing to dealer-style software first.",
-    href: "/compare/shoturo-vs-spyne",
-    linkLabel: "Compare with Spyne",
-    icon: Building2,
+      "Best when you need enough credits for a full listing gallery, a few retries, and a cleaner hero image before you publish to classifieds or resale sites.",
+    href: "/use-cases/sell-car-online",
+    linkLabel: "See online selling workflow",
+    icon: Store,
+  },
+  {
+    title: "Marketplace listings",
+    description:
+      "Useful when you want faster cleanup for Facebook Marketplace, eBay, and other channels where the first image drives trust.",
+    href: "/use-cases/marketplace-listings",
+    linkLabel: "See marketplace workflow",
+    icon: LayoutGrid,
   },
 ];
 
@@ -40,8 +40,9 @@ export function PricingAudienceGuides() {
             Choose credits based on the listing workflow you run
           </h2>
           <p className="mt-4 text-muted-foreground md:text-lg">
-            Shoturo pricing is designed for real car-photo editing needs, whether you are
-            selling one car, refreshing a Turo gallery, or handling repeat inventory.
+            Shoturo pricing is built around Turo hosts first, then one-car online sales and
+            marketplace listings. Teams with higher volume can still scale up with larger
+            credit packs—without a long-term platform contract.
           </p>
         </div>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
