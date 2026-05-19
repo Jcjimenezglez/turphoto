@@ -101,10 +101,10 @@ export default function LandingPage() {
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="text-center mb-8 lg:mb-10">
             <h1 className="text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              Better car listing photos from your real uploads.
+              Car listing photos that sell at first sight.
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground md:text-lg">
-              Upload your car photos. Get cleaner, listing-ready images in 10 minutes from $24.99.
+              Upload real car photos. Get cleaner, listing-ready images in about 10 minutes—from $24.99.
             </p>
             <div className={cn("mt-8", MARKETING_HERO_CTA_STACK)}>
               <div className={MARKETING_PRIMARY_CTA_SHELL}>
