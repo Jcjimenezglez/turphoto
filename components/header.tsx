@@ -4,7 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
-import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import {
+  MarketingCtaLink,
+  MARKETING_PRIMARY_CTA_ARIA_LABEL,
+} from "@/components/marketing-cta-link";
 
 const navLinkClass =
   "shrink-0 text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-[12px] px-2 py-1 whitespace-nowrap";
@@ -37,8 +40,8 @@ export function Header() {
           className="scrollbar-hide hidden min-w-0 items-center justify-center gap-3 overflow-x-auto md:flex md:gap-5 lg:gap-8"
           aria-label="Main navigation"
         >
-          <Link href="/platforms/turo" className={navLinkClass}>
-            For Turo Hosts
+          <Link href="/use-cases" className={navLinkClass}>
+            Car listings
           </Link>
           <Link href="/pricing" className={navLinkClass}>
             Pricing
@@ -66,7 +69,7 @@ export function Header() {
           <MarketingCtaLink
             size="sm"
             emphasis="header"
-            ariaLabel="Upgrade my Turo photos — view pricing and photo packages"
+            ariaLabel={MARKETING_PRIMARY_CTA_ARIA_LABEL}
           />
         </div>
         <div className="flex items-center justify-end md:hidden">
@@ -89,8 +92,8 @@ export function Header() {
           className="border-t border-border/60 bg-background px-4 py-4 shadow-lg md:hidden"
         >
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-            <Link href="/platforms/turo" className={mobileNavLinkClass} onClick={() => setIsMenuOpen(false)}>
-              For Turo Hosts
+            <Link href="/use-cases" className={mobileNavLinkClass} onClick={() => setIsMenuOpen(false)}>
+              Car listings
             </Link>
             <Link href="/pricing" className={mobileNavLinkClass} onClick={() => setIsMenuOpen(false)}>
               Pricing
@@ -115,7 +118,7 @@ export function Header() {
                 size="sm"
                 emphasis="header"
                 className="w-full justify-center"
-                ariaLabel="Upgrade my Turo photos — view pricing and photo packages"
+                ariaLabel={MARKETING_PRIMARY_CTA_ARIA_LABEL}
                 onClick={() => setIsMenuOpen(false)}
               />
             </div>

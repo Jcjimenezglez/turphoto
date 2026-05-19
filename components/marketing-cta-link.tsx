@@ -14,6 +14,12 @@ const HERO_EMPHASIS_CLASSNAME =
 const HEADER_NAV_CTA_CLASSNAME =
   "h-10 min-h-10 gap-1.5 px-4 py-2 text-sm shadow-none";
 
+/** Default primary CTA copy — car listings broadly, not Turo-only. */
+export const MARKETING_PRIMARY_CTA_LABEL = "Improve my car photos";
+
+export const MARKETING_PRIMARY_CTA_ARIA_LABEL =
+  "Improve my car listing photos — view pricing and photo packages";
+
 type MarketingCtaLinkProps = {
   className?: string;
   href?: string;
@@ -29,7 +35,7 @@ type MarketingCtaLinkProps = {
 export function MarketingCtaLink({
   className,
   href = "/pricing",
-  label = "Upgrade my Turo photos",
+  label = MARKETING_PRIMARY_CTA_LABEL,
   ariaLabel,
   emphasis = "default",
   size = "lg",

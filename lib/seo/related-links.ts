@@ -17,7 +17,25 @@ const CLUSTER_RULES: Array<{ key: string; match: (path: string) => boolean }> = 
   {
     key: "marketplace",
     match: (path) =>
-      path.includes("marketplace") || path.includes("/platforms/ebay") || path.includes("/sell-car-online"),
+      path.includes("marketplace") ||
+      path.includes("/platforms/ebay") ||
+      path.includes("/platforms/facebook-marketplace") ||
+      path.includes("/sell-car-online"),
+  },
+  {
+    key: "classifieds",
+    match: (path) =>
+      path.includes("/platforms/cargurus") ||
+      path.includes("/platforms/autotrader") ||
+      path.includes("/platforms/craigslist"),
+  },
+  {
+    key: "dealer",
+    match: (path) => path.includes("dealer-inventory") || path.includes("dealership"),
+  },
+  {
+    key: "sell-portal",
+    match: (path) => path.includes("carmax") || path.includes("carvana"),
   },
   {
     key: "compare",

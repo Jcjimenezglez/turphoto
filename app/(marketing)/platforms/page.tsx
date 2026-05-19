@@ -28,7 +28,7 @@ export default function PlatformsPage() {
           Car-photo guides by platform
         </h1>
         <p className="mt-4 text-muted-foreground md:text-lg">
-          See how Shoturo fits Turo, resale marketplaces, and other car-selling
+          See how Shoturo fits classifieds, marketplaces, Turo, and other car-selling
           workflows.
         </p>
         <div className="mt-8 flex justify-center">

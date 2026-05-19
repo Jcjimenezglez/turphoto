@@ -5,7 +5,11 @@ import { Quote, Star } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { LandingCta } from "@/components/landing-cta";
 import { LandingFaqs } from "@/components/landing-faqs";
-import { MarketingCtaLink, MARKETING_PRIMARY_CTA_SHELL } from "@/components/marketing-cta-link";
+import {
+  MarketingCtaLink,
+  MARKETING_PRIMARY_CTA_ARIA_LABEL,
+  MARKETING_PRIMARY_CTA_SHELL,
+} from "@/components/marketing-cta-link";
 import { MarketingPricingPreview } from "@/components/marketing-pricing-preview";
 import { JsonLd } from "@/components/json-ld";
 import { LANDING_FAQ_ITEMS } from "@/lib/faq-data";
@@ -23,9 +27,9 @@ const MARKETING_HERO_CTA_STACK =
   "mx-auto flex w-full max-w-3xl flex-col items-center gap-3 px-4 md:px-8";
 
 export const metadata: Metadata = {
-  title: "Shoturo - Better Turo Listing Photos",
+  title: "Shoturo — AI Car Photo Editor for Listings",
   description:
-    "Upload real car photos and turn them into cleaner listing images for Turo hosts, people selling a car online, and marketplace listings.",
+    "Upload real car photos and turn them into cleaner listing images for Turo, classifieds, marketplaces, dealer inventory, and private sales.",
   other: {
     "msvalidate.01": "445B496F558FCA640C925E1798F9C504",
   },
@@ -97,26 +101,23 @@ export default function LandingPage() {
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="text-center mb-8 lg:mb-10">
             <h1 className="text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              Grow your Turo business with better listing photos.
+              Better car listing photos from your real uploads.
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground md:text-lg">
               Upload your car photos. Get cleaner, listing-ready images in 10 minutes from $24.99.
             </p>
             <div className={cn("mt-8", MARKETING_HERO_CTA_STACK)}>
               <div className={MARKETING_PRIMARY_CTA_SHELL}>
-                <MarketingCtaLink
-                  emphasis="hero"
-                  ariaLabel="Upgrade my Turo photos — view pricing and photo packages"
-                />
+                <MarketingCtaLink emphasis="hero" ariaLabel={MARKETING_PRIMARY_CTA_ARIA_LABEL} />
               </div>
               <p className="mx-auto max-w-md text-center text-[12px] font-normal text-muted-foreground md:max-w-lg">
-                Built for Turo hosts, people selling a car online, and marketplace listings.
+                For Turo, classifieds, marketplaces, dealer inventory, and private sales.
               </p>
               <Link
-                href="/blog/turo-listing-photo-checklist-for-hosts"
+                href="/use-cases"
                 className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
               >
-                Get the Turo photo checklist
+                See listing photo use cases
               </Link>
             </div>
           </div>
@@ -158,15 +159,15 @@ export default function LandingPage() {
                 ))}
               </div>
               <span className="text-sm font-medium text-muted-foreground sm:ml-2">
-                {TESTIMONIAL_RATING} - Trusted by Turo hosts and car sellers
+                {TESTIMONIAL_RATING} — Trusted by car sellers and Turo hosts
               </span>
             </div>
             <h2 className="text-2xl font-bold text-foreground md:text-4xl">
               What sellers say
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
-              Real proof from the people who use Shoturo most: Turo hosts and car
-              sellers who want cleaner listing photos without another photo shoot.
+              Real proof from car sellers and hosts who want cleaner listing photos
+              without another photo shoot.
             </p>
           </div>
           <div className="grid gap-6 md:grid-cols-2">

@@ -15,24 +15,24 @@ import {
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
 export const metadata: Metadata = {
-  title: "How Shoturo Works for Turo and Car Listing Photos",
+  title: "How Shoturo Works for Car Listing Photos",
   description:
-    "See how Shoturo improves real car photos with better background and lighting for cleaner Turo and vehicle listing photos.",
+    "See how Shoturo improves real car photos with better background and lighting for cleaner vehicle listings on any platform.",
   alternates: {
     canonical: `${SITE_URL}/product`,
   },
   openGraph: {
-    title: "How Shoturo Works for Turo and Car Listing Photos",
+    title: "How Shoturo Works for Car Listing Photos",
     description:
-      "See how Shoturo improves real car photos with better background and lighting for cleaner Turo and vehicle listing photos.",
+      "See how Shoturo improves real car photos with better background and lighting for cleaner vehicle listings on any platform.",
     url: `${SITE_URL}/product`,
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "How Shoturo Works for Turo and Car Listing Photos",
+    title: "How Shoturo Works for Car Listing Photos",
     description:
-      "See how Shoturo improves real car photos with better background and lighting for cleaner Turo and vehicle listing photos.",
+      "See how Shoturo improves real car photos with better background and lighting for cleaner vehicle listings on any platform.",
   },
 };
 
@@ -49,12 +49,12 @@ export default function ProductPage() {
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
             <h1 className="text-3xl font-bold text-foreground md:text-4xl">
-              See what Shoturo can do for your Turo and car listing photos
+              See what Shoturo can do for your car listing photos
             </h1>
             <p className="mt-4 text-muted-foreground md:text-lg">
               Shoturo is built for a simple job: take a real uploaded car photo,
               improve the background, improve the lighting, and give you a cleaner
-              image that is ready for Turo, resale, or a vehicle listing page.
+              image that is ready for classifieds, marketplaces, Turo, or any vehicle listing.
             </p>
             <div className="mt-8 flex justify-center">
               <MarketingCtaLink emphasis="hero" />
