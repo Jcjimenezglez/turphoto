@@ -117,7 +117,7 @@ function softwareApplicationSchema(title: string, path: string) {
     offers: {
       "@type": "Offer",
       priceCurrency: "USD",
-      price: "24.99",
+      price: "29.99",
       url: `${base}/pricing`,
     },
   };

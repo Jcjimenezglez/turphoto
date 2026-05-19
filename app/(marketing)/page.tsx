@@ -63,7 +63,7 @@ export default function LandingPage() {
     },
     offers: {
       "@type": "Offer",
-      price: "24.99",
+      price: "29.99",
       priceCurrency: "USD",
       url: `${SITE_URL}/pricing`,
     },
@@ -103,8 +103,9 @@ export default function LandingPage() {
             <h1 className="text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
               Car listing photos that sell at first sight.
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground md:text-lg">
-              Upload real car photos. Get cleaner, listing-ready images in about 10 minutes—from $24.99.
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
+              Shoturo is the AI photo solution for car listings. Speed up your workflow and create
+              listing-ready images that stay true to your real vehicle—from $29.99.
             </p>
             <div className={cn("mt-8", MARKETING_HERO_CTA_STACK)}>
               <div className={MARKETING_PRIMARY_CTA_SHELL}>
