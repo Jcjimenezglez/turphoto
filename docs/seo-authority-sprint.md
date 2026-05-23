@@ -21,7 +21,7 @@ Submit or refresh profiles where Shoturo fits “AI tool” / “photo” catego
 
 ## Guest posts
 
-- One strong post on a DR 40+ blog beats ten spammy links. Pitch topics aligned to [`lib/seo/keyword-map.ts`](../lib/seo/keyword-map.ts): Turo listing photos, car listing CTR, AI car photo editor.
+- One strong post on a DR 40+ blog beats ten spammy links. Pitch topics aligned to [`lib/seo/keyword-map.ts`](../lib/seo/keyword-map.ts): Turo listing photos, car listing CTR, ai photo editor for car listings.
 
 ## Social distribution (from every shipped article)
 
@@ -38,4 +38,4 @@ Each new or updated [`lib/seo/blog-pages.ts`](../lib/seo/blog-pages.ts) post:
 ## Do not
 
 - Buy bulk links or use irrelevant directories.
-- Use exact-match anchor spam; vary anchors naturally (“Turo listing photos”, “Shoturo”, “AI car photo editor”).
+- Use exact-match anchor spam; vary anchors naturally (“Turo listing photos”, “Shoturo”, “ai photo editor for car listings”).

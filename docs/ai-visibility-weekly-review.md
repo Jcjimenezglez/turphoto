@@ -2,6 +2,8 @@
 
 Run this review once per week after new pages, compare guides, blog posts, or off-site assets go live.
 
+Primary keywords and target URLs come from [`lib/seo/keyword-map.ts`](../lib/seo/keyword-map.ts) (`PAGE_PRIMARY_KEYWORDS`). OpenLens prompts below match that registry—not the deprecated low-volume terms `car photo editor` / `ai car photo editor`.
+
 ## Cadence
 
 - Monday: check indexed URLs and surfaced pages
@@ -10,10 +12,15 @@ Run this review once per week after new pages, compare guides, blog posts, or of
 
 ## Priority URLs to track
 
+- `https://shoturo.com/`
+- `https://shoturo.com/product`
 - `https://shoturo.com/pricing`
 - `https://shoturo.com/pricing/private-sellers-vs-dealerships`
 - `https://shoturo.com/use-cases/vehicle-listing-photos`
 - `https://shoturo.com/tools/car-photo-background-removal`
+- `https://shoturo.com/tools/background-remover`
+- `https://shoturo.com/platforms/turo`
+- `https://shoturo.com/compare/shoturo-vs-photoroom`
 - `https://shoturo.com/compare/shoturo-vs-spyne`
 - `https://shoturo.com/compare/shoturo-vs-car-studio-ai`
 - `https://shoturo.com/compare/shoturo-vs-autofox`
@@ -24,13 +31,37 @@ Run this review once per week after new pages, compare guides, blog posts, or of
 - `https://shoturo.com/blog/how-to-remove-backgrounds-from-car-photos-for-turo-and-marketplace`
 - `https://shoturo.com/blog/car-photo-editor-pricing-private-seller-vs-dealership`
 
-## Prompts to test
+## Prompts to test (aligned with SEO primaries)
+
+Use natural phrasing—exact match is not required. Record which Shoturo URL (if any) each model cites.
+
+| Prompt | Primary keyword | Expected URL |
+|--------|-----------------|--------------|
+| `best ai photo editor for car listings` | best ai photo editor for car listings | `/blog/best-ai-car-photo-editor-for-vehicle-listings-2026` |
+| `ai photo editor for car listings` | ai photo editor | `/` |
+| `remove background from car photo for selling online` | remove background | `/tools/car-photo-background-removal` |
+| `background remover for car photos` | background remover | `/tools/background-remover` |
+| `PhotoRoom alternative for car listings` | PhotoRoom alternative | `/compare/shoturo-vs-photoroom` |
+| `ai photo editor pricing for private sellers and dealerships` | ai photo editor pricing | `/blog/car-photo-editor-pricing-private-seller-vs-dealership` |
+| `shoturo vs spyne` | Shoturo vs Spyne | `/compare/shoturo-vs-spyne` |
+| `best tool for Turo listing photos` | Turo listing photos | `/platforms/turo` |
+| `how to improve vehicle listing photos` | vehicle listing photos | `/use-cases/vehicle-listing-photos` |
+
+### Secondary prompts (long-tail / competitive)
+
+Run monthly or when a P0 URL gains traction:
+
+- `virtual photo studio for car listings` → `/tools/virtual-car-photo-studio`
+- `photo enhancer for car listing images` → `/tools/photo-enhancer`
+- `Shoturo vs Autofox` → `/compare/shoturo-vs-autofox`
+- `remove background from car photo for Turo and Facebook Marketplace` → `/blog/how-to-remove-backgrounds-from-car-photos-for-turo-and-marketplace`
+
+### Legacy OpenLens baseline (do not optimize as primaries)
+
+Still useful to spot-check whether models cite competitors on old phrasing. If Shoturo appears only here, refresh on-site copy—not the primary keyword map.
 
 - `best ai car photo editor for vehicle listings`
-- `ai background removal tool for car selling photos`
 - `ai car photo editor pricing for private sellers and dealerships`
-- `shoturo vs spyne`
-- `best tool for turo listing photos`
 
 ## What to record
 
@@ -38,12 +69,13 @@ Run this review once per week after new pages, compare guides, blog posts, or of
 - Which Shoturo URL surfaced?
 - Which competitor URLs surfaced?
 - Which third-party domains were cited?
-- Which phrasing was used to describe Shoturo?
+- Which phrasing was used to describe Shoturo? (Prefer: “AI photo editor for car listings / car photos”, not “AI car photo editor”.)
 
 ## Decision rules
 
 - If compare pages surface but pricing pages do not, add more pricing FAQs and internal links.
 - If pricing pages surface but compare pages do not, expand competitor-specific compares and supporting blog posts.
-- If only third-party sources surface, publish more off-site assets using the same product framing.
+- If `/` surfaces for head terms but tools/platforms do not, strengthen internal links from homepage clusters in [`lib/seo/related-links.ts`](../lib/seo/related-links.ts).
+- If only third-party sources surface, publish more off-site assets using the same product framing (see [`ai-visibility-offsite-assets.md`](./ai-visibility-offsite-assets.md)).
 - If YouTube appears often, prioritize more demos and compare videos next week.
 - If Reddit or review sites appear often, prioritize more educational posts and consistent review blurbs.
