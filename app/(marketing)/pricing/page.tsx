@@ -12,24 +12,24 @@ import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
 export const metadata: Metadata = {
-  title: "Shoturo Pricing for Turo Hosts and Car Listing Photos",
+  title: "Shoturo Pricing for Car Listing Photos",
   description:
-    "Buy credits for Shoturo's AI car photo editor. Improve Turo listing photos, online car sales, and marketplace listings with better background and lighting—no subscription.",
+    "Buy credits for Shoturo's ai photo editor for car listings. Improve Turo listing photos, online car sales, and marketplace listings—no subscription.",
   alternates: {
     canonical: `${SITE_URL}/pricing`,
   },
   openGraph: {
-    title: "Shoturo Pricing for Turo Hosts and Car Listing Photos",
+    title: "Shoturo Pricing for Car Listing Photos",
     description:
-      "Buy credits for Shoturo's AI car photo editor. Improve Turo listing photos, online car sales, and marketplace listings with better background and lighting—no subscription.",
+      "Buy credits for Shoturo's ai photo editor for car listings. Improve Turo listing photos, online car sales, and marketplace listings—no subscription.",
     url: `${SITE_URL}/pricing`,
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Shoturo Pricing for Turo Hosts and Car Listing Photos",
+    title: "Shoturo Pricing for Car Listing Photos",
     description:
-      "Buy credits for Shoturo's AI car photo editor. Improve Turo listing photos, online car sales, and marketplace listings with better background and lighting—no subscription.",
+      "Buy credits for Shoturo's ai photo editor for car listings. Improve Turo listing photos, online car sales, and marketplace listings—no subscription.",
   },
 };
 
@@ -40,7 +40,7 @@ export default function PricingPage() {
     "@type": "Product",
     name: "Shoturo credit packs",
     description:
-      "One-time credit packs for Shoturo's AI car photo editor. No subscription required.",
+      "One-time credit packs for Shoturo's ai photo editor for car listings. No subscription required.",
     brand: {
       "@type": "Brand",
       name: "Shoturo",

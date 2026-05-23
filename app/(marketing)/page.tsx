@@ -27,9 +27,9 @@ const MARKETING_HERO_CTA_STACK =
   "mx-auto flex w-full max-w-3xl flex-col items-center gap-3 px-4 md:px-8";
 
 export const metadata: Metadata = {
-  title: "Shoturo — AI Car Photo Editor for Listings",
+  title: "AI Photo Editor for Car Listings | Shoturo",
   description:
-    "Upload real car photos and turn them into cleaner listing images for Turo, classifieds, marketplaces, dealer inventory, and private sales.",
+    "AI photo editor for car listings. Upload real car photos and turn them into cleaner listing images for Turo, classifieds, marketplaces, dealer inventory, and private sales.",
   other: {
     "msvalidate.01": "445B496F558FCA640C925E1798F9C504",
   },
@@ -104,7 +104,7 @@ export default function LandingPage() {
               Car listing photos that sell at first sight.
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-              Shoturo is the AI photo solution for car listings. Speed up your workflow and create
+              Shoturo is an AI photo editor built for car listings. Speed up your workflow and create
               listing-ready images that stay true to your real vehicle—from $29.99.
             </p>
             <div className={cn("mt-8", MARKETING_HERO_CTA_STACK)}>

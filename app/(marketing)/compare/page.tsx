@@ -7,16 +7,16 @@ import { MarketingCtaLink } from "@/components/marketing-cta-link";
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
 export const metadata: Metadata = {
-  title: "Compare Shoturo vs AI photo tools | Shoturo",
+  title: "Compare Shoturo vs Listing Photo Tools | Shoturo",
   description:
-    "Side-by-side guides: Shoturo vs ChatGPT, Midjourney, Canva, and more for car-photo editing workflows.",
+    "Compare Shoturo with PhotoRoom, Canva, Spyne, and other tools for vehicle listing photos, Turo, and marketplace workflows.",
   alternates: {
     canonical: `${BASE_URL}/compare`,
   },
   openGraph: {
-    title: "Compare Shoturo vs AI photo tools | Shoturo",
+    title: "Compare Shoturo vs Listing Photo Tools | Shoturo",
     description:
-      "See how Shoturo stacks up for car-photo editing workflows against popular AI generators and editors.",
+      "Compare Shoturo with PhotoRoom, Canva, Spyne, and other tools for vehicle listing photos and Turo workflows.",
     url: `${BASE_URL}/compare`,
     type: "website",
   },

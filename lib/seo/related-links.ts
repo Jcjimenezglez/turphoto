@@ -1,4 +1,8 @@
-import { SEO_KEYWORD_MAP, type KeywordIntent } from "@/lib/seo/keyword-map";
+import {
+  PAGE_PRIMARY_KEYWORDS,
+  SEO_KEYWORD_MAP,
+  type KeywordIntent,
+} from "@/lib/seo/keyword-map";
 
 export type RelatedLink = {
   href: string;
@@ -7,6 +11,10 @@ export type RelatedLink = {
 };
 
 const CLUSTER_RULES: Array<{ key: string; match: (path: string) => boolean }> = [
+  {
+    key: "homepage",
+    match: (path) => path === "/" || path === "",
+  },
   {
     key: "turo",
     match: (path) =>
@@ -58,6 +66,12 @@ function getClusterKey(path: string) {
   return CLUSTER_RULES.find((rule) => rule.match(path))?.key ?? "general";
 }
 
+function labelForPath(path: string, fallbackKeyword: string): string {
+  const primary = PAGE_PRIMARY_KEYWORDS[path];
+  if (!primary) return fallbackKeyword;
+  return primary.charAt(0).toUpperCase() + primary.slice(1);
+}
+
 export function getRelatedLinksForPath(currentPath: string, count = 4): RelatedLink[] {
   const normalizedPath = currentPath.startsWith("/") ? currentPath : `/${currentPath}`;
   const currentIntent = inferIntent(normalizedPath);
@@ -67,13 +81,15 @@ export function getRelatedLinksForPath(currentPath: string, count = 4): RelatedL
     const target = entry.targetPath;
     let score = 0;
 
+    if (entry.isPrimary) score += 4;
     if (entry.intent === currentIntent) score += 3;
     if (getClusterKey(target) === currentCluster) score += 2;
     if (target.includes(normalizedPath.split("/")[1] ?? "")) score += 1;
+    if (normalizedPath === "/" && entry.priority === "p0") score += 1;
 
     return {
       href: target,
-      label: entry.keyword,
+      label: labelForPath(target, entry.keyword),
       score,
     };
   })
@@ -88,7 +104,7 @@ export function getRelatedLinksForPath(currentPath: string, count = 4): RelatedL
     links.push({
       href: item.href,
       label: item.label,
-      description: "Related search intent based on Shoturo SEO keyword map.",
+      description: "Related page in the same listing-photo cluster.",
     });
     if (links.length >= count) break;
   }

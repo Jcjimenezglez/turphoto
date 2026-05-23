@@ -3,7 +3,9 @@
  * Claims stay high-level and category-based; verify pricing/features before major marketing pushes.
  */
 
-export const COMPARE_PAGES_LAST_UPDATED = "2026-05-06";
+import { getPrimaryKeywordForPath } from "@/lib/seo/keyword-map";
+
+export const COMPARE_PAGES_LAST_UPDATED = "2026-05-23";
 
 export type CompareRowId =
   | "primaryFocus"
@@ -62,6 +64,7 @@ export type ComparePageDef = {
   faqs: CompareFaqItem[];
   metaTitle: string;
   metaDescription: string;
+  primaryKeyword: string;
   lastUpdated: string;
   lastVerifiedAt: string;
   heroImage: string;
@@ -547,13 +550,35 @@ function buildPage(raw: RawComparePage): ComparePageDef {
         ? `${competitorName} excels at fast cutouts and simple backgrounds across broad categories. Shoturo is narrower: listing-first automotive stills with backgrounds and lighting tuned for vehicles, meant for multi-photo Turo and resale galleries rather than a single cutout.`
         : `Shoturo is built for automotive listing photos—your real car in frame, believable backgrounds and lighting, and a batch-friendly workflow. ${competitorName} is stronger for ${KIND_TLDR[kind]}, not for an end-to-end vehicle listing toolkit.`;
 
-  const intro = `${competitorName} is a popular choice in the AI image ecosystem. If you are comparing options for car listing photography—Turo, online car sales, Facebook Marketplace, eBay, or classifieds—this page explains how that experience differs from Shoturo's focused workflow.`;
+  const intro =
+    slug === "shoturo-vs-photoroom"
+      ? `${competitorName} is a popular ai photo editor for product and listing cutouts. If you need a PhotoRoom alternative built for car listings—Turo, online car sales, Facebook Marketplace, eBay, or classifieds—this page explains how Shoturo's workflow differs.`
+      : `${competitorName} is a popular choice in the AI image ecosystem. If you are comparing options for vehicle listing photos—Turo, online car sales, Facebook Marketplace, eBay, or classifieds—this page explains how that experience differs from Shoturo's focused workflow.`;
 
   const bodyParagraphs = [
     "Shoturo assumes you already have real photos of a specific vehicle. The product centers on background replacement and lighting enhancement while keeping the car itself consistent across shots, which is what buyers and renters use to judge condition and trust the listing.",
     KIND_BODY_SECOND[kind],
   ];
   const isAutomotiveAlternative = kind === "automotiveListing";
+  const comparePath = `/compare/${slug}`;
+  const primaryKeyword =
+    getPrimaryKeywordForPath(comparePath) ?? `Shoturo vs ${competitorName}`;
+
+  const metaTitle =
+    slug === "shoturo-vs-photoroom"
+      ? "PhotoRoom Alternative for Car Listings | Shoturo"
+      : primaryKeyword.startsWith("Shoturo vs")
+        ? `${primaryKeyword} (2026) | Shoturo`
+        : isAutomotiveAlternative
+          ? `Shoturo vs ${competitorName}: Car Listing Alternative (2026) | Shoturo`
+          : `Shoturo vs ${competitorName} for Car Listings (2026) | Shoturo`;
+
+  const metaDescription =
+    slug === "shoturo-vs-photoroom"
+      ? "PhotoRoom alternative for car listings. Compare Shoturo for real uploads, background edits, lighting, and listing-ready stills on Turo and marketplaces."
+      : isAutomotiveAlternative
+        ? `Looking for a ${competitorName} alternative for Turo or vehicle listing photos? Compare Shoturo for real uploads, background edits, lighting, and listing-ready stills.`
+        : `Compare Shoturo and ${competitorName} for vehicle listing photos. See which option is built for car backgrounds, batch edits, and Turo-ready stills.`;
 
   return {
     slug,
@@ -564,12 +589,9 @@ function buildPage(raw: RawComparePage): ComparePageDef {
     bodyParagraphs,
     tableRows,
     faqs: buildFaqs(competitorName, kind),
-    metaTitle: isAutomotiveAlternative
-      ? `Shoturo vs ${competitorName}: Car Photo Alternative (2026) | Shoturo`
-      : `Shoturo vs ${competitorName} for car listing photos (2026) | Shoturo`,
-    metaDescription: isAutomotiveAlternative
-      ? `Looking for a ${competitorName} alternative for Turo or car listing photos? Compare Shoturo for real uploads, background edits, lighting, and listing-ready stills.`
-      : `Compare Shoturo and ${competitorName} for vehicle listing photos. See which option is built for car backgrounds, batch edits, and Turo-ready stills.`,
+    metaTitle,
+    metaDescription,
+    primaryKeyword,
     lastUpdated: COMPARE_PAGES_LAST_UPDATED,
     lastVerifiedAt: raw.lastVerifiedAt ?? COMPARE_PAGES_LAST_UPDATED,
     heroImage: COMPARE_HERO_IMAGES[compareIndex % COMPARE_HERO_IMAGES.length],

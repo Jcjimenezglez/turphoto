@@ -7,9 +7,9 @@ import { getPlatformPages } from "@/lib/seo/marketing-pages";
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
 export const metadata: Metadata = {
-  title: "Car Photo Platform Guides | Shoturo",
+  title: "Car Listing Platform Photo Guides | Shoturo",
   description:
-    "Explore Shoturo guides for Turo, Facebook Marketplace, eBay, Amazon, and other car-photo selling workflows.",
+    "Platform guides for car listing photos: Turo, Facebook Marketplace, eBay, CarGurus, Autotrader, Craigslist, and more.",
   alternates: {
     canonical: `${BASE_URL}/platforms`,
   },

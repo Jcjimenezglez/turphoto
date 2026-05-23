@@ -25,7 +25,7 @@ const SCHEMA_ORG = {
         reviewCount: TESTIMONIALS.length,
       },
       description:
-        "AI photo editor for car photos. Upload a real car photo, improve the background and lighting, and create a cleaner image for listings, Turo, and selling online.",
+        "AI photo editor for car listings. Upload a real car photo, improve the background and lighting, and create a cleaner image for Turo, marketplaces, and selling online.",
     },
     {
       "@type": "WebSite",
@@ -47,13 +47,13 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Shoturo - AI Photo Editor for Car Photos",
+  title: "AI Photo Editor for Car Listings | Shoturo",
   description:
-    "Upload a real car photo and turn it into a cleaner listing image with better background and lighting using Shoturo.",
+    "AI photo editor for car listings. Upload a real car photo and turn it into a cleaner listing image with better background and lighting using Shoturo.",
   openGraph: {
-    title: "Shoturo - AI Photo Editor for Car Photos",
+    title: "AI Photo Editor for Car Listings | Shoturo",
     description:
-      "Upload a real car photo and turn it into a cleaner listing image with better background and lighting using Shoturo.",
+      "AI photo editor for car listings. Upload a real car photo and turn it into a cleaner listing image with better background and lighting using Shoturo.",
     url: SITE_URL,
     siteName: "Shoturo",
     type: "website",
@@ -68,9 +68,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Shoturo - AI Photo Editor for Car Photos",
+    title: "AI Photo Editor for Car Listings | Shoturo",
     description:
-      "Upload a real car photo and turn it into a cleaner listing image with better background and lighting using Shoturo.",
+      "AI photo editor for car listings. Upload a real car photo and turn it into a cleaner listing image with better background and lighting using Shoturo.",
     images: ["/og-image.png"],
   },
   icons: {

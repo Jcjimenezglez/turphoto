@@ -7,9 +7,9 @@ import { getToolPages } from "@/lib/seo/marketing-pages";
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
 export const metadata: Metadata = {
-  title: "AI Car Photo Editing Tools | Shoturo",
+  title: "Car Listing Photo Tools | Shoturo",
   description:
-    "Explore Shoturo's AI tools for car-photo background removal, background changes, and listing enhancement.",
+    "Car listing photo tools: background remover, background changer, photo enhancer, and remove-background workflows for Turo and marketplaces.",
   alternates: {
     canonical: `${BASE_URL}/tools`,
   },

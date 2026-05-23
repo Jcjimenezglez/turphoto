@@ -1,12 +1,12 @@
 /**
- * Target keyword → primary URL map for Shoturo SEO (editorial + programmatic).
- * Car/listing-qualified variants derived from Photoroom-style Planner exports (May 2026).
- * Use for internal linking, GSC refresh prioritization, and new content briefs.
+ * Target keyword → URL map for Shoturo SEO.
+ * One high-volume PRIMARY keyword per marketing URL; automotive differentiation lives on-page.
+ * Use for internal linking, GSC refresh prioritization, and content briefs.
  */
 
 export type KeywordIntent = "solution" | "problem" | "comparison" | "local";
 
-/** P0 = ship now; P1 = high-value expansion; P2 = long-tail / ambiguous / support copy */
+/** P0 = ship now; P1 = high-value expansion; P2 = long-tail / deprecated / support copy */
 export type KeywordPriority = "p0" | "p1" | "p2";
 
 export type KeywordCluster =
@@ -26,22 +26,65 @@ export type KeywordCluster =
   | "brand";
 
 export type KeywordTarget = {
-  /** Primary query or tight variant */
   keyword: string;
   intent: KeywordIntent;
   /** Path starting with / */
   targetPath: string;
   priority: KeywordPriority;
   cluster?: KeywordCluster;
+  /** Exactly one P0 PRIMARY per targetPath in SEO_KEYWORD_MAP */
+  isPrimary?: boolean;
   notes?: string;
 };
+
+/** Canonical primary keyword per marketing URL (source of truth). */
+export const PAGE_PRIMARY_KEYWORDS: Record<string, string> = {
+  "/": "ai photo editor",
+  "/product": "vehicle listing photo workflow",
+  "/use-cases/vehicle-listing-photos": "vehicle listing photos",
+  "/use-cases/sell-car-online": "sell car online photos",
+  "/use-cases/marketplace-listings": "marketplace listing photos",
+  "/use-cases/dealer-inventory-photos": "dealer inventory photos",
+  "/use-cases/ecommerce-product-photos": "e-commerce listing photos",
+  "/use-cases/carmax-sell-car-photos": "photos before selling to CarMax",
+  "/use-cases/carvana-sell-car-photos": "photos before selling to Carvana",
+  "/tools/background-remover": "background remover",
+  "/tools/car-photo-background-removal": "remove background",
+  "/tools/background-changer": "background changer",
+  "/tools/photo-enhancer": "photo enhancer",
+  "/tools/virtual-car-photo-studio": "virtual photo studio",
+  "/platforms/turo": "Turo listing photos",
+  "/platforms/facebook-marketplace": "Facebook Marketplace car photos",
+  "/platforms/ebay": "eBay car listing pictures",
+  "/platforms/cargurus": "CarGurus listing photos",
+  "/platforms/autotrader": "Autotrader listing photos",
+  "/platforms/craigslist-cars": "Craigslist car photos",
+  "/platforms/shopify": "Shopify product photos",
+  "/platforms/amazon": "Amazon listing photos",
+  "/compare/shoturo-vs-photoroom": "PhotoRoom alternative",
+  "/compare/shoturo-vs-spyne": "Shoturo vs Spyne",
+  "/compare/shoturo-vs-carbg": "Shoturo vs CarBG",
+  "/compare/shoturo-vs-canva": "Shoturo vs Canva",
+  "/compare/shoturo-vs-autofox": "Shoturo vs Autofox",
+  "/compare/shoturo-vs-motorcut": "Shoturo vs MotorCut",
+  "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026": "best ai photo editor for car listings",
+  "/blog/turo-listing-photo-checklist-for-hosts": "Turo listing photo checklist",
+  "/blog/turo-listing-photos-click-through-and-bookings": "improve Turo listing photos",
+  "/blog/turo-listing-photo-mistakes-that-cost-clicks": "Turo host photo mistakes",
+  "/blog/how-to-remove-backgrounds-from-car-photos-for-turo-and-marketplace":
+    "remove background from car photo",
+  "/blog/car-photo-editor-pricing-private-seller-vs-dealership": "ai photo editor pricing",
+  "/blog/shoturo-vs-spyne-private-seller-vs-dealership": "Shoturo vs Spyne for dealerships",
+};
+
+const DEPRECATED_PRIMARY_PATTERNS = [/ai car photo editor/i, /car photo editor/i];
 
 function entry(
   keyword: string,
   targetPath: string,
   intent: KeywordIntent,
   priority: KeywordPriority,
-  options?: { cluster?: KeywordCluster; notes?: string }
+  options?: { cluster?: KeywordCluster; notes?: string; isPrimary?: boolean }
 ): KeywordTarget {
   return {
     keyword,
@@ -49,127 +92,192 @@ function entry(
     intent,
     priority,
     cluster: options?.cluster,
+    isPrimary: options?.isPrimary,
     notes: options?.notes,
   };
 }
 
 export const SEO_KEYWORD_MAP: KeywordTarget[] = [
-  // —— P0: Core listing + AI car editor (Photoroom head terms → car-qualified) ——
-  entry("AI car photo editor", "/use-cases/vehicle-listing-photos", "solution", "p0", {
+  // —— P0 PRIMARY: homepage + core pillars ——
+  entry("ai photo editor", "/", "solution", "p0", {
     cluster: "listing-core",
-    notes: "Car-qualified variant of high-volume 'ai photo editor'.",
+    isPrimary: true,
+    notes: "PRIMARY: homepage head term; qualify with car listings on-page.",
   }),
-  entry("best AI car photo editor for listings", "/use-cases/vehicle-listing-photos", "solution", "p0", {
+  entry("vehicle listing photo workflow", "/product", "solution", "p0", {
     cluster: "listing-core",
-  }),
-  entry("car listing photo editor", "/use-cases/vehicle-listing-photos", "solution", "p0", {
-    cluster: "listing-core",
-  }),
-  entry("AI car listing photos", "/use-cases/vehicle-listing-photos", "solution", "p0", {
-    cluster: "listing-core",
+    isPrimary: true,
   }),
   entry("vehicle listing photos", "/use-cases/vehicle-listing-photos", "solution", "p0", {
     cluster: "listing-core",
+    isPrimary: true,
   }),
+  entry("sell car online photos", "/use-cases/sell-car-online", "solution", "p0", {
+    cluster: "role-private-seller",
+    isPrimary: true,
+  }),
+  entry("marketplace listing photos", "/use-cases/marketplace-listings", "solution", "p0", {
+    cluster: "platform-marketplace",
+    isPrimary: true,
+  }),
+  entry("dealer inventory photos", "/use-cases/dealer-inventory-photos", "solution", "p1", {
+    cluster: "role-dealer",
+    isPrimary: true,
+  }),
+  entry("e-commerce listing photos", "/use-cases/ecommerce-product-photos", "solution", "p2", {
+    cluster: "listing-core",
+    isPrimary: true,
+    notes: "Secondary use case; car photos remain primary product identity.",
+  }),
+  entry("photos before selling to CarMax", "/use-cases/carmax-sell-car-photos", "solution", "p1", {
+    cluster: "sell-portal-photos",
+    isPrimary: true,
+    notes: "Do not target transactional CarMax sell keywords.",
+  }),
+  entry("photos before selling to Carvana", "/use-cases/carvana-sell-car-photos", "solution", "p1", {
+    cluster: "sell-portal-photos",
+    isPrimary: true,
+  }),
+
+  // —— P0 PRIMARY: tools ——
+  entry("background remover", "/tools/background-remover", "solution", "p0", {
+    cluster: "tool-background",
+    isPrimary: true,
+  }),
+  entry("remove background", "/tools/car-photo-background-removal", "solution", "p0", {
+    cluster: "tool-background",
+    isPrimary: true,
+  }),
+  entry("background changer", "/tools/background-changer", "solution", "p0", {
+    cluster: "tool-background",
+    isPrimary: true,
+  }),
+  entry("photo enhancer", "/tools/photo-enhancer", "solution", "p0", {
+    cluster: "tool-enhance",
+    isPrimary: true,
+  }),
+  entry("virtual photo studio", "/tools/virtual-car-photo-studio", "solution", "p1", {
+    cluster: "tool-studio",
+    isPrimary: true,
+  }),
+
+  // —— P0 PRIMARY: platforms ——
+  entry("Turo listing photos", "/platforms/turo", "solution", "p0", {
+    cluster: "platform-turo",
+    isPrimary: true,
+  }),
+  entry("Facebook Marketplace car photos", "/platforms/facebook-marketplace", "solution", "p0", {
+    cluster: "platform-marketplace",
+    isPrimary: true,
+  }),
+  entry("eBay car listing pictures", "/platforms/ebay", "solution", "p0", {
+    cluster: "platform-marketplace",
+    isPrimary: true,
+  }),
+  entry("CarGurus listing photos", "/platforms/cargurus", "solution", "p1", {
+    cluster: "platform-classifieds",
+    isPrimary: true,
+  }),
+  entry("Autotrader listing photos", "/platforms/autotrader", "solution", "p1", {
+    cluster: "platform-classifieds",
+    isPrimary: true,
+  }),
+  entry("Craigslist car photos", "/platforms/craigslist-cars", "solution", "p1", {
+    cluster: "platform-classifieds",
+    isPrimary: true,
+  }),
+  entry("Shopify product photos", "/platforms/shopify", "solution", "p1", {
+    cluster: "platform-marketplace",
+    isPrimary: true,
+    notes: "Vehicle inventory angle on-page.",
+  }),
+  entry("Amazon listing photos", "/platforms/amazon", "solution", "p1", {
+    cluster: "platform-marketplace",
+    isPrimary: true,
+    notes: "Auto listing angle on-page.",
+  }),
+
+  // —— P0 PRIMARY: comparisons ——
+  entry("PhotoRoom alternative", "/compare/shoturo-vs-photoroom", "comparison", "p0", {
+    cluster: "comparison",
+    isPrimary: true,
+  }),
+  entry("Shoturo vs Spyne", "/compare/shoturo-vs-spyne", "comparison", "p0", {
+    cluster: "comparison",
+    isPrimary: true,
+  }),
+  entry("Shoturo vs CarBG", "/compare/shoturo-vs-carbg", "comparison", "p0", {
+    cluster: "comparison",
+    isPrimary: true,
+  }),
+  entry("Shoturo vs Canva", "/compare/shoturo-vs-canva", "comparison", "p0", {
+    cluster: "comparison",
+    isPrimary: true,
+  }),
+  entry("Shoturo vs Autofox", "/compare/shoturo-vs-autofox", "comparison", "p1", {
+    cluster: "comparison",
+    isPrimary: true,
+  }),
+  entry("Shoturo vs MotorCut", "/compare/shoturo-vs-motorcut", "comparison", "p1", {
+    cluster: "comparison",
+    isPrimary: true,
+  }),
+
+  // —— P0 PRIMARY: blog ——
+  entry("best ai photo editor for car listings", "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026", "solution", "p0", {
+    cluster: "listing-core",
+    isPrimary: true,
+  }),
+  entry("Turo listing photo checklist", "/blog/turo-listing-photo-checklist-for-hosts", "problem", "p0", {
+    cluster: "platform-turo",
+    isPrimary: true,
+  }),
+  entry("improve Turo listing photos", "/blog/turo-listing-photos-click-through-and-bookings", "problem", "p0", {
+    cluster: "platform-turo",
+    isPrimary: true,
+  }),
+  entry("Turo host photo mistakes", "/blog/turo-listing-photo-mistakes-that-cost-clicks", "problem", "p0", {
+    cluster: "platform-turo",
+    isPrimary: true,
+  }),
+  entry("remove background from car photo", "/blog/how-to-remove-backgrounds-from-car-photos-for-turo-and-marketplace", "problem", "p0", {
+    cluster: "platform-turo",
+    isPrimary: true,
+  }),
+  entry("ai photo editor pricing", "/blog/car-photo-editor-pricing-private-seller-vs-dealership", "solution", "p0", {
+    cluster: "platform-turo",
+    isPrimary: true,
+  }),
+  entry("Shoturo vs Spyne for dealerships", "/blog/shoturo-vs-spyne-private-seller-vs-dealership", "comparison", "p1", {
+    cluster: "comparison",
+    isPrimary: true,
+  }),
+
+  // —— P0/P1 secondary variants (same URL, not primary) ——
   entry("AI photo editor for car listings", "/use-cases/vehicle-listing-photos", "solution", "p0", {
     cluster: "listing-core",
   }),
-  entry("vehicle listing photo workflow", "/product", "solution", "p0", { cluster: "listing-core" }),
-  entry("best AI car photo editor 2026", "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026", "solution", "p0", {
-    cluster: "listing-core",
-  }),
-
-  // —— P0: Tools (background / enhance) ——
-  entry("AI background remover car photos", "/tools/background-remover", "solution", "p0", {
-    cluster: "tool-background",
+  entry("AI photo editor for Turo", "/platforms/turo", "solution", "p0", { cluster: "platform-turo" }),
+  entry("professional car photos to sell online", "/use-cases/sell-car-online", "solution", "p0", {
+    cluster: "role-private-seller",
   }),
   entry("remove background from car photo", "/tools/car-photo-background-removal", "solution", "p0", {
     cluster: "tool-background",
   }),
-  entry("car photo background removal", "/tools/car-photo-background-removal", "solution", "p0", {
-    cluster: "tool-background",
-  }),
-  entry("car background remove", "/tools/car-photo-background-removal", "solution", "p0", {
-    cluster: "tool-background",
-    notes: "Keyword Planner wording; use natural phrasing on-page.",
-  }),
-  entry("AI background changer car listing", "/tools/background-changer", "solution", "p0", {
-    cluster: "tool-background",
-  }),
   entry("change background car photo", "/tools/background-changer", "solution", "p0", {
-    cluster: "tool-background",
-    notes: "Photoroom cluster: 'photo editor to change background' → car listing.",
-  }),
-  entry("car photo background changer", "/tools/background-changer", "solution", "p0", {
-    cluster: "tool-background",
-  }),
-  entry("replace car photo background", "/tools/background-changer", "solution", "p0", {
     cluster: "tool-background",
   }),
   entry("enhance car listing photos", "/tools/photo-enhancer", "solution", "p0", {
     cluster: "tool-enhance",
   }),
-  entry("car listing photo touch up", "/tools/photo-enhancer", "solution", "p0", {
-    cluster: "tool-enhance",
-    notes: "Photoroom cluster: photo touch up → listing cars.",
-  }),
-  entry("car photo enhancer", "/tools/photo-enhancer", "solution", "p0", { cluster: "tool-enhance" }),
-
-  // —— P0: Turo ——
-  entry("AI photo editor for Turo", "/platforms/turo", "solution", "p0", { cluster: "platform-turo" }),
-  entry("Turo listing photos", "/platforms/turo", "solution", "p0", { cluster: "platform-turo" }),
-  entry("Turo photo editor", "/platforms/turo", "solution", "p0", { cluster: "platform-turo" }),
-  entry("improve Turo listing photos", "/blog/turo-listing-photos-click-through-and-bookings", "problem", "p0", {
-    cluster: "platform-turo",
-  }),
-  entry("Turo listing photo checklist", "/blog/turo-listing-photo-checklist-for-hosts", "problem", "p0", {
-    cluster: "platform-turo",
-  }),
-  entry("Turo host photo mistakes", "/blog/turo-listing-photo-mistakes-that-cost-clicks", "problem", "p0", {
-    cluster: "platform-turo",
-  }),
-  entry("remove background car photo Turo", "/blog/how-to-remove-backgrounds-from-car-photos-for-turo-and-marketplace", "problem", "p0", {
-    cluster: "platform-turo",
-  }),
-  entry("Turo host pricing photo credits", "/blog/car-photo-editor-pricing-private-seller-vs-dealership", "solution", "p0", {
-    cluster: "platform-turo",
-  }),
-  entry("Turo testimonials car photo tool", "/testimonials", "solution", "p0", { cluster: "platform-turo" }),
-
-  // —— P0: Sell online + marketplaces ——
-  entry("sell car online photos", "/use-cases/sell-car-online", "solution", "p0", { cluster: "role-private-seller" }),
-  entry("professional car photos to sell online", "/use-cases/sell-car-online", "solution", "p0", {
-    cluster: "role-private-seller",
-  }),
-  entry("marketplace listing photos cars", "/use-cases/marketplace-listings", "solution", "p0", {
-    cluster: "platform-marketplace",
-  }),
-  entry("Facebook Marketplace car photos", "/platforms/facebook-marketplace", "solution", "p0", {
-    cluster: "platform-marketplace",
-  }),
-  entry("eBay car listing pictures", "/platforms/ebay", "solution", "p0", { cluster: "platform-marketplace" }),
-
-  // —— P0: Comparisons (Photoroom brand + automotive alts) ——
-  entry("Shoturo vs PhotoRoom car listing", "/compare/shoturo-vs-photoroom", "comparison", "p0", {
-    cluster: "comparison",
-  }),
   entry("PhotoRoom alternative for car photos", "/compare/shoturo-vs-photoroom", "comparison", "p0", {
     cluster: "comparison",
   }),
-  entry("PhotoRoom for car listings", "/compare/shoturo-vs-photoroom", "comparison", "p0", { cluster: "comparison" }),
-  entry("best PhotoRoom alternative car listing", "/compare/shoturo-vs-photoroom", "comparison", "p0", {
-    cluster: "comparison",
-  }),
-  entry("Shoturo vs Spyne", "/compare/shoturo-vs-spyne", "comparison", "p0", { cluster: "comparison" }),
-  entry("Shoturo vs CarBG", "/compare/shoturo-vs-carbg", "comparison", "p0", { cluster: "comparison" }),
   entry("Shoturo vs Canva car photos", "/compare/shoturo-vs-canva", "comparison", "p0", { cluster: "comparison" }),
+  entry("Turo testimonials car photo tool", "/testimonials", "solution", "p0", { cluster: "platform-turo" }),
 
-  // —— P1: Classifieds / auto marketplaces (gap vs Photoroom product pages) ——
-  entry("CarGurus listing photos", "/platforms/cargurus", "solution", "p1", { cluster: "platform-classifieds" }),
+  // —— P1: expansion ——
   entry("improve CarGurus car photos", "/platforms/cargurus", "solution", "p1", { cluster: "platform-classifieds" }),
-  entry("Autotrader listing photos", "/platforms/autotrader", "solution", "p1", { cluster: "platform-classifieds" }),
-  entry("Autotrader car photo editor", "/platforms/autotrader", "solution", "p1", { cluster: "platform-classifieds" }),
-  entry("Craigslist car photos", "/platforms/craigslist-cars", "solution", "p1", { cluster: "platform-classifieds" }),
   entry("Craigslist car listing pictures", "/platforms/craigslist-cars", "solution", "p1", {
     cluster: "platform-classifieds",
   }),
@@ -177,112 +285,62 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "platform-classifieds",
     notes: "No dedicated page yet; route to vehicle-listing-photos until /platforms/cars-com exists.",
   }),
-
-  // —— P1: Dealer / inventory (product photography cluster → vehicles) ——
   entry("AI photo editor car dealership inventory", "/use-cases/dealer-inventory-photos", "solution", "p1", {
     cluster: "role-dealer",
   }),
-  entry("dealer inventory photos", "/use-cases/dealer-inventory-photos", "solution", "p1", { cluster: "role-dealer" }),
-  entry("dealership photo editor", "/use-cases/dealer-inventory-photos", "solution", "p1", { cluster: "role-dealer" }),
   entry("vehicle inventory photography", "/use-cases/dealer-inventory-photos", "solution", "p1", {
     cluster: "role-dealer",
-    notes: "Photoroom 'product photography' → dealer inventory stills.",
   }),
-  entry("AI car photo editor pricing", "/pricing/private-sellers-vs-dealerships", "solution", "p1", {
-    cluster: "role-dealer",
-  }),
-
-  // —— P1: Sell-to-portal photo angle (CarMax/Carvana CSV had no photo terms; long-tail intent) ——
-  entry("photos before selling to CarMax", "/use-cases/carmax-sell-car-photos", "solution", "p1", {
-    cluster: "sell-portal-photos",
-    notes: "Do not target 'carmax sell my car' (transactional, not photo intent).",
-  }),
-  entry("CarMax sell my car photos", "/use-cases/carmax-sell-car-photos", "solution", "p1", {
-    cluster: "sell-portal-photos",
-    notes: "Photo modifier only; avoid competing on core CarMax sell keywords.",
-  }),
-  entry("photos before selling to Carvana", "/use-cases/carvana-sell-car-photos", "solution", "p1", {
-    cluster: "sell-portal-photos",
-  }),
-  entry("Carvana sell my car photos", "/use-cases/carvana-sell-car-photos", "solution", "p1", {
-    cluster: "sell-portal-photos",
-  }),
-
-  // —— P1: Virtual studio (Photoroom 'photo studio' → cars) ——
-  entry("virtual car photo studio", "/tools/virtual-car-photo-studio", "solution", "p1", { cluster: "tool-studio" }),
-  entry("car listing photo studio", "/tools/virtual-car-photo-studio", "solution", "p1", { cluster: "tool-studio" }),
-  entry("car photo studio online", "/tools/virtual-car-photo-studio", "solution", "p1", { cluster: "tool-studio" }),
-
-  // —— P1: Tool long-tail + white background ——
   entry("white background car photo", "/tools/car-photo-background-removal", "solution", "p1", {
-    cluster: "tool-background",
-  }),
-  entry("car photo white background listing", "/tools/car-photo-background-removal", "solution", "p1", {
-    cluster: "tool-background",
-  }),
-  entry("online car background remover", "/tools/car-photo-background-removal", "solution", "p1", {
     cluster: "tool-background",
   }),
   entry("car listing background editor", "/tools/background-changer", "solution", "p1", { cluster: "tool-background" }),
   entry("AI car photo editing", "/use-cases/vehicle-listing-photos", "solution", "p1", {
     cluster: "listing-core",
-    notes: "PhotoAI-style 'ai photo editing' → real-photo listing workflow, not generation.",
   }),
   entry("edit car photos with AI", "/use-cases/vehicle-listing-photos", "solution", "p1", { cluster: "listing-core" }),
-
-  // —— P1: Amazon / Shopify (vehicle-qualified only) ——
   entry("Amazon auto listing photos", "/platforms/amazon", "solution", "p1", { cluster: "platform-marketplace" }),
-  entry("Shopify vehicle inventory photos", "/platforms/shopify", "solution", "p1", { cluster: "platform-marketplace" }),
+  entry("Shopify vehicle inventory photos", "/platforms/shopify", "solution", "p1", {
+    cluster: "platform-marketplace",
+  }),
 
-  // —— P2: Ambiguous Planner terms (FAQ / secondary copy only) ——
+  // —— P2: deprecated / ambiguous / reject ——
+  entry("AI car photo editor", "/use-cases/vehicle-listing-photos", "solution", "p2", {
+    cluster: "listing-core",
+    notes: "DEPRECATED primary: low Planner volume; use vehicle listing photos or homepage ai photo editor.",
+  }),
+  entry("car photo editor", "/use-cases/vehicle-listing-photos", "solution", "p2", {
+    cluster: "listing-core",
+    notes: "DEPRECATED primary: 10-100 searches; FAQ secondary only.",
+  }),
+  entry("car listing photo editor", "/use-cases/vehicle-listing-photos", "solution", "p2", {
+    cluster: "listing-core",
+    notes: "DEPRECATED primary: long-tail support copy only.",
+  }),
+  entry("best AI car photo editor 2026", "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026", "solution", "p2", {
+    cluster: "listing-core",
+    notes: "DEPRECATED: slug retained; visible title uses best ai photo editor for car listings.",
+  }),
   entry("auto background remover", "/tools/car-photo-background-removal", "solution", "p2", {
     cluster: "tool-background",
-    notes: "Ambiguous: automatic vs automotive; always pair with 'car' on-page.",
-  }),
-  entry("automatic bg remover", "/tools/car-photo-background-removal", "solution", "p2", {
-    cluster: "tool-background",
-    notes: "Generic variant; mention only where car-photo intent is clear.",
-  }),
-  entry("background eraser online auto", "/tools/car-photo-background-removal", "solution", "p2", {
-    cluster: "tool-background",
-    notes: "Awkward Planner variant; use natural FAQ phrasing.",
+    notes: "Ambiguous: automatic vs automotive.",
   }),
   entry("photo auto enhancer", "/tools/photo-enhancer", "solution", "p2", {
     cluster: "tool-enhance",
-    notes: "Ambiguous with automatic photo enhancer; require car-photo qualifier in title/H1.",
   }),
   entry("auto photo editor", "/use-cases/vehicle-listing-photos", "solution", "p2", {
     cluster: "listing-core",
-    notes: "Planner often means automatic, not automotive; use 'car' or 'vehicle listing' nearby.",
   }),
-  entry("automatic photo editor", "/tools/photo-enhancer", "solution", "p2", {
-    cluster: "tool-enhance",
-    notes: "Only when copy clarifies automatic enhancement of car listing photos.",
-  }),
-
-  // —— P2: Problem / local / misc ——
   entry("improve car thumbnail click through listing", "/blog/turo-listing-photos-click-through-and-bookings", "problem", "p2", {
     cluster: "problem",
   }),
-  entry("car photo lighting for listings", "/lighting/sunset", "problem", "p2", {
-    cluster: "local",
-    notes: "Lighting guides: /lighting/sunrise, /lighting/day, /lighting/sunset.",
-  }),
-  entry("Miami car listing photos", "/usa/miami", "local", "p2", {
-    cluster: "local",
-    notes: "Example city hub; swap city slug from public catalog.",
-  }),
+  entry("car photo lighting for listings", "/lighting/sunset", "problem", "p2", { cluster: "local" }),
+  entry("Miami car listing photos", "/usa/miami", "local", "p2", { cluster: "local" }),
   entry("Shoturo FAQ car photos", "/faq", "problem", "p2", { cluster: "brand" }),
-  entry("photoroom app car listing", "/compare/shoturo-vs-photoroom", "comparison", "p2", {
-    cluster: "comparison",
-    notes: "Brand navigational query; comparison page captures alternative intent.",
-  }),
-  entry("photoroom background car", "/compare/shoturo-vs-photoroom", "comparison", "p2", { cluster: "comparison" }),
-
-  // —— P2: Do not build dedicated pages (documented rejects) ——
+  entry("photoroom app car listing", "/compare/shoturo-vs-photoroom", "comparison", "p2", { cluster: "comparison" }),
   entry("carmax sell my car", "/use-cases/carmax-sell-car-photos", "solution", "p2", {
     cluster: "sell-portal-photos",
-    notes: "REJECT primary targeting: transactional CarMax intent. Page must lead with photos, not sell flow.",
+    notes: "REJECT primary targeting: transactional CarMax intent.",
   }),
   entry("carvana sell my car", "/use-cases/carvana-sell-car-photos", "solution", "p2", {
     cluster: "sell-portal-photos",
@@ -290,15 +348,32 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   }),
   entry("ai photo generator car", "/use-cases/vehicle-listing-photos", "solution", "p2", {
     cluster: "listing-core",
-    notes: "REJECT generation positioning; route to real-photo editing. Consider blog: editing vs generation.",
+    notes: "REJECT generation positioning.",
   }),
   entry("ai image generator", "/use-cases/vehicle-listing-photos", "solution", "p2", {
     cluster: "listing-core",
-    notes: "REJECT: PhotoAI cluster; not Shoturo product shape.",
+    notes: "REJECT: not Shoturo product shape.",
   }),
 ];
 
 const PRIORITY_ORDER: Record<KeywordPriority, number> = { p0: 0, p1: 1, p2: 2 };
+
+function normalizePath(path: string) {
+  return path.startsWith("/") ? path : `/${path}`;
+}
+
+/** Primary keyword for a path, from PAGE_PRIMARY_KEYWORDS. */
+export function getPrimaryKeywordForPath(path: string): string | undefined {
+  return PAGE_PRIMARY_KEYWORDS[normalizePath(path)];
+}
+
+/** Non-primary keywords mapped to a path, sorted by priority. */
+export function getSecondaryKeywordsForPath(path: string): KeywordTarget[] {
+  const normalized = normalizePath(path);
+  return SEO_KEYWORD_MAP.filter((item) => item.targetPath === normalized && !item.isPrimary).sort(
+    (a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority]
+  );
+}
 
 /** Group keywords by intent for reporting. */
 export function getKeywordMapByIntent(): Record<KeywordIntent, KeywordTarget[]> {
@@ -323,12 +398,14 @@ export function getKeywordMapByPriority(): Record<KeywordPriority, KeywordTarget
   return out;
 }
 
-/** Keywords mapped to a path, sorted by priority. */
+/** Keywords mapped to a path, sorted by priority (primary first). */
 export function getKeywordsForPath(path: string): KeywordTarget[] {
-  const normalized = path.startsWith("/") ? path : `/${path}`;
-  return SEO_KEYWORD_MAP.filter((item) => item.targetPath === normalized).sort(
-    (a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority]
-  );
+  const normalized = normalizePath(path);
+  return SEO_KEYWORD_MAP.filter((item) => item.targetPath === normalized).sort((a, b) => {
+    if (a.isPrimary && !b.isPrimary) return -1;
+    if (!a.isPrimary && b.isPrimary) return 1;
+    return PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority];
+  });
 }
 
 /** Unique target paths that have at least one P0 keyword. */
@@ -339,4 +416,9 @@ export function getP0TargetPaths(): string[] {
 /** Entries flagged in notes as poor primary targets (for content QA). */
 export function getRejectedPrimaryKeywords(): KeywordTarget[] {
   return SEO_KEYWORD_MAP.filter((item) => item.notes?.includes("REJECT"));
+}
+
+/** Whether a keyword string matches deprecated low-volume primary patterns. */
+export function isDeprecatedPrimaryKeyword(keyword: string): boolean {
+  return DEPRECATED_PRIMARY_PATTERNS.some((pattern) => pattern.test(keyword));
 }

@@ -41,6 +41,31 @@ Use this once per quarter and when starting a 90-day sprint. Goal: capture a rep
 ## Repo-specific references
 
 - Sitemap: [`app/sitemap/route.ts`](../app/sitemap/route.ts) — `lastmod` uses per-page dates where available (see [`lib/seo/sitemap-lastmod.ts`](../lib/seo/sitemap-lastmod.ts)).
-- Keyword map: [`lib/seo/keyword-map.ts`](../lib/seo/keyword-map.ts).
+- Keyword map: [`lib/seo/keyword-map.ts`](../lib/seo/keyword-map.ts) — `PAGE_PRIMARY_KEYWORDS` is the source of truth (one primary per URL).
+- Validate registry: `npm run seo:validate-keywords` (must pass before deploy).
 - Content refresh loop: [`docs/seo-gsc-refresh-loop.md`](./seo-gsc-refresh-loop.md).
 - Authority sprint: [`docs/seo-authority-sprint.md`](./seo-authority-sprint.md).
+
+## Primary keyword matrix (P0)
+
+| URL | Primary keyword |
+|-----|-----------------|
+| `/` | ai photo editor |
+| `/product` | vehicle listing photo workflow |
+| `/use-cases/vehicle-listing-photos` | vehicle listing photos |
+| `/tools/background-remover` | background remover |
+| `/tools/car-photo-background-removal` | remove background |
+| `/tools/background-changer` | background changer |
+| `/tools/photo-enhancer` | photo enhancer |
+| `/platforms/turo` | Turo listing photos |
+| `/compare/shoturo-vs-photoroom` | PhotoRoom alternative |
+
+Do **not** use `car photo editor` or `ai car photo editor` as primaries (low Planner volume). Automotive differentiation belongs in title qualifiers, H2s, and FAQs.
+
+## Manual SERP gap review (~15 min per P0 URL)
+
+1. Search the primary keyword in Google (US, incognito if possible).
+2. Note top 5 results: page format, H1, main H2 sections, word count band.
+3. Compare to our page: missing sub-intents (pricing, mobile, batch, before/after, platform names)?
+4. Queue small controlled edits (title/meta/H2/FAQ/internal links)—preserve human hero copy where it converts.
+5. Re-check GSC for that URL + query after 4–6 weeks.

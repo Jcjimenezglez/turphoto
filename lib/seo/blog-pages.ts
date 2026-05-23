@@ -1,7 +1,8 @@
 import type { MarketingSeoPage } from "@/lib/seo/marketing-pages";
+import { PAGE_PRIMARY_KEYWORDS } from "@/lib/seo/keyword-map";
 import { getSiteUrl } from "@/lib/site-url";
 
-export const BLOG_PAGES_LAST_UPDATED = "2026-05-06";
+export const BLOG_PAGES_LAST_UPDATED = "2026-05-23";
 
 function articleSchema(title: string, path: string) {
   const base = getSiteUrl();
@@ -26,16 +27,16 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     slug: "best-ai-car-photo-editor-for-vehicle-listings-2026",
     path: "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026",
     kicker: "Editorial guide",
-    title: "Best AI car photo editor for vehicle listings in 2026",
+    title: "Best AI photo editor for car listings in 2026",
     description:
-      "What makes an AI car photo editor useful for vehicle listings, and why real-photo editing matters more than generic image generation when trust is the goal.",
-    metaTitle: "Best AI Car Photo Editor for Vehicle Listings in 2026 | Shoturo",
+      "What makes an ai photo editor useful for car listings, and why real-photo editing matters more than generic image generation when trust is the goal.",
+    metaTitle: "Best AI Photo Editor for Car Listings (2026) | Shoturo",
     metaDescription:
-      "See what matters most in an AI car photo editor for vehicle listings, from background replacement and lighting to private seller and dealership workflows.",
+      "Best ai photo editor for car listings in 2026—from background replacement and lighting to private seller, Turo, and dealership workflows.",
     overviewTitle: "The best tool is the one that improves listing trust fastest",
     overviewBody: [
       "Vehicle listings win or lose on trust. Buyers and renters usually judge the first image before they read the price, mileage, or description, which means the photo editor matters only if it helps the listing feel cleaner and more credible.",
-      "That is why the best AI car photo editor for vehicle listings is usually not the broadest creative tool. It is the one that starts from a real vehicle photo, improves the background, improves the lighting, and still keeps the actual car believable.",
+      "That is why the best ai photo editor for car listings is usually not the broadest creative tool. It is the one that starts from a real vehicle photo, improves the background, improves the lighting, and still keeps the actual car believable.",
       "Shoturo is built around that specific outcome for private sellers, Turo hosts, marketplaces, and dealership-style inventory teams.",
     ],
     highlightItems: [
@@ -66,8 +67,8 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     internalLinks: [
       {
         href: "/use-cases/vehicle-listing-photos",
-        label: "Best AI car photo editor for vehicle listings",
-        description: "See Shoturo's direct landing page for this exact workflow.",
+        label: "Vehicle listing photos",
+        description: "See Shoturo's direct landing page for this workflow.",
       },
       {
         href: "/compare/shoturo-vs-autofox",
@@ -82,7 +83,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     ],
     faqItems: [
       {
-        question: "What makes an AI car photo editor good for vehicle listings?",
+        question: "What makes an ai photo editor good for car listings?",
         answer:
           "It should improve real vehicle photos for trust: cleaner scene, cleaner lighting, and a believable result that still looks like the car being sold or rented.",
       },
@@ -93,7 +94,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
       },
     ],
     structuredData: [
-      articleSchema("Best AI car photo editor for vehicle listings in 2026", "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026"),
+      articleSchema("Best AI photo editor for car listings in 2026", "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026"),
     ],
   },
   {
@@ -263,12 +264,12 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     slug: "car-photo-editor-pricing-private-seller-vs-dealership",
     path: "/blog/car-photo-editor-pricing-private-seller-vs-dealership",
     kicker: "Pricing guide",
-    title: "Car photo editor pricing: private seller vs dealership tools",
+    title: "AI photo editor pricing: private seller vs dealership tools",
     description:
-      "How to think about car photo editor pricing when your needs range from one private-sale listing to repeated dealership inventory batches.",
-    metaTitle: "Car Photo Editor Pricing: Private Seller vs Dealership Tools | Shoturo",
+      "How to think about ai photo editor pricing when your needs range from one private-sale listing to repeated dealership inventory batches.",
+    metaTitle: "AI Photo Editor Pricing: Private Seller vs Dealership | Shoturo",
     metaDescription:
-      "See how car photo editor pricing changes between private sellers, Turo hosts, and dealership-style inventory teams.",
+      "AI photo editor pricing for private sellers, Turo hosts, and dealership-style inventory teams—how to match credits to listing volume.",
     overviewTitle: "The right pricing model depends on how often you edit listing photos",
     overviewBody: [
       "Private sellers, Turo hosts, and dealerships do not buy image editing the same way. The real question is not just total price. It is whether the pricing model fits the volume and flexibility the workflow needs.",
@@ -576,12 +577,25 @@ const BLOG_PAGES: MarketingSeoPage[] = [
   },
 ];
 
+function enrichBlogPage(page: MarketingSeoPage): MarketingSeoPage {
+  const primaryKeyword = page.primaryKeyword ?? PAGE_PRIMARY_KEYWORDS[page.path];
+  if (!primaryKeyword) {
+    throw new Error(`Missing primary keyword for blog page ${page.path}`);
+  }
+  return {
+    ...page,
+    primaryKeyword,
+    lastUpdated: page.lastUpdated ?? BLOG_PAGES_LAST_UPDATED,
+  };
+}
+
 function bySlug(slug: string) {
-  return BLOG_PAGES.find((page) => page.slug === slug) ?? null;
+  const page = BLOG_PAGES.find((entry) => entry.slug === slug) ?? null;
+  return page ? enrichBlogPage(page) : null;
 }
 
 export function getBlogPages() {
-  return BLOG_PAGES;
+  return BLOG_PAGES.map(enrichBlogPage);
 }
 
 export function getBlogPageBySlug(slug: string) {
