@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LocationSeoPageTemplate } from "@/components/location-seo/page-template";
+import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import {
   LOCATION_SEO_LAST_UPDATED,
   getLocationSeoCityPage,
@@ -8,7 +9,6 @@ import {
   getLocationSeoCountryPage,
 } from "@/lib/seo/location-pages";
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 const COUNTRY_PAGE = getLocationSeoCountryPage("usa");
 
 type Props = {
@@ -24,26 +24,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const city = getLocationSeoCityPage("usa", citySlug);
   if (!city) return {};
 
-  const canonical = `${BASE_URL}${city.href}`;
-
-  return {
+  return buildPageMetadata({
     title: city.metaTitle,
     description: city.metaDescription,
-    alternates: {
-      canonical,
-    },
-    openGraph: {
-      title: city.metaTitle,
-      description: city.heroDescription,
-      url: canonical,
-      type: "website",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${city.name} Car Photo Locations in the USA | Shoturo`,
-      description: city.heroDescription,
-    },
-  };
+    path: city.href,
+    ogImage: city.ogImage,
+    indexable: city.indexable,
+  });
 }
 
 export default async function UsaCityPage({ params }: Props) {

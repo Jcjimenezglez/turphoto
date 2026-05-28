@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { getSiteUrl } from "@/lib/site-url";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo/page-metadata";
 import { getBlogPages } from "@/lib/seo/blog-pages";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
 import {
@@ -30,6 +31,7 @@ type AuditRecord = {
   hasFaq: boolean;
   hasStructuredData: boolean;
   hasInternalLinks: boolean;
+  hasOgImage: boolean;
   missingFields: string[];
   duplicateOf: string[];
   clicks90d?: number;
@@ -44,6 +46,7 @@ type AuditDoc = {
   category: string;
   text: string;
   images: string[];
+  ogImage?: string;
   hasLastUpdated: boolean;
   faqCount: number;
   structuredDataCount: number;
@@ -87,6 +90,7 @@ function collectMarketingDoc(category: string, page: MarketingSeoPage): AuditDoc
     category,
     text,
     images,
+    ogImage: page.ogImage,
     hasLastUpdated: Boolean(page.lastUpdated),
     faqCount: page.faqItems.length,
     structuredDataCount: page.structuredData?.length ?? 0,
@@ -119,6 +123,7 @@ function collectDocs(): AuditDoc[] {
         ...page.verifyBeforeBuying,
       ].join(" "),
       images: [page.heroImage],
+      ogImage: page.heroImage,
       hasLastUpdated: Boolean(page.lastUpdated),
       faqCount: page.faqs.length,
       structuredDataCount: 1,
@@ -140,6 +145,7 @@ function collectDocs(): AuditDoc[] {
         ...(page.facts ?? []).flatMap((fact) => [fact.label, fact.value, fact.detail ?? ""]),
       ].join(" "),
       images: page.examples.flatMap((example) => [example.afterImage]).filter((value): value is string => Boolean(value)),
+      ogImage: page.ogImage,
       hasLastUpdated: Boolean(page.lastUpdated),
       faqCount: page.faqItems.length,
       structuredDataCount: page.structuredData.length,
@@ -188,6 +194,7 @@ function collectDocs(): AuditDoc[] {
       images: resolved.examples
         .flatMap((example) => [example.beforeImage, example.afterImage])
         .filter((value): value is string => Boolean(value)),
+      ogImage: resolved.ogImage,
       hasLastUpdated: Boolean(resolved.lastUpdated),
       faqCount: resolved.faqItems.length,
       structuredDataCount: resolved.structuredData.length,
@@ -218,6 +225,7 @@ function collectDocs(): AuditDoc[] {
       images: resolved.examples
         .flatMap((example) => [example.beforeImage, example.afterImage])
         .filter((value): value is string => Boolean(value)),
+      ogImage: resolved.ogImage,
       hasLastUpdated: Boolean(resolved.lastUpdated),
       faqCount: resolved.faqItems.length,
       structuredDataCount: resolved.structuredData.length,
@@ -239,6 +247,7 @@ function collectDocs(): AuditDoc[] {
         ...(page.facts ?? []).flatMap((fact) => [fact.label, fact.value, fact.detail ?? ""]),
       ].join(" "),
       images: page.examples.flatMap((example) => [example.afterImage]).filter((value): value is string => Boolean(value)),
+      ogImage: page.examples[0]?.afterImage,
       hasLastUpdated: Boolean(page.lastUpdated),
       faqCount: page.faqItems.length,
       structuredDataCount: page.structuredData.length,
@@ -298,6 +307,7 @@ function buildSuggestedActions(missingFields: string[], duplicateOf: string[]): 
     if (field === "internalLinks") actions.push("Add internal links to pillar pages (see lib/seo/keyword-map.ts).");
     if (field === "uniqueImage") actions.push("Add at least one example image not reused across sibling pages in the same category.");
     if (field === "textDifferentiation") actions.push("Rewrite overview/FAQ to reduce overlap with sibling URLs; add entity-specific examples.");
+    if (field === "ogImage") actions.push("Set a page-specific ogImage (or ensure examples[0].afterImage is unique) via lib/seo/page-metadata helpers.");
   }
   if (duplicateOf.length) {
     actions.push(`Differentiate content vs near-duplicates: ${duplicateOf.join(", ")}`);
@@ -370,6 +380,7 @@ async function buildAudit() {
       (doc.structuredDataCount > 0 ? 10 : 0) +
       (doc.internalLinkCount > 0 ? 10 : 0);
 
+    const hasOgImage = Boolean(doc.ogImage && doc.ogImage !== DEFAULT_OG_IMAGE);
     const missingFields = [
       ...(doc.hasLastUpdated ? [] : ["lastUpdated"]),
       ...(doc.faqCount >= 2 ? [] : ["faq"]),
@@ -377,6 +388,7 @@ async function buildAudit() {
       ...(doc.internalLinkCount > 0 ? [] : ["internalLinks"]),
       ...(uniqueImages.length > 0 ? [] : ["uniqueImage"]),
       ...(uniqueShareRatio >= 0.28 ? [] : ["textDifferentiation"]),
+      ...(hasOgImage ? [] : ["ogImage"]),
     ];
 
     const gsc =
@@ -403,6 +415,7 @@ async function buildAudit() {
       hasFaq: doc.faqCount >= 2,
       hasStructuredData: doc.structuredDataCount > 0,
       hasInternalLinks: doc.internalLinkCount > 0,
+      hasOgImage,
       missingFields,
       duplicateOf,
       clicks90d: gsc?.clicks90d,
@@ -429,6 +442,7 @@ async function buildAudit() {
       "hasFaq",
       "hasStructuredData",
       "hasInternalLinks",
+      "hasOgImage",
       "clicks90d",
       "impressions90d",
       "missingFields",
@@ -446,6 +460,7 @@ async function buildAudit() {
         row.hasFaq,
         row.hasStructuredData,
         row.hasInternalLinks,
+        row.hasOgImage,
         row.clicks90d ?? "",
         row.impressions90d ?? "",
         JSON.stringify(row.missingFields),

@@ -25,7 +25,11 @@ Use this once per quarter and when starting a 90-day sprint. Goal: capture a rep
 
 1. **Robots**: Open `/robots.txt` — confirm app routes (`/home`, `/api/`, etc.) stay disallowed; sitemap line points to production origin.
 2. **Canonicals**: Spot-check `/tools/background-changer`, `/blog/...`, `/compare/...` — `alternates.canonical` should match `NEXT_PUBLIC_SITE_URL` in non-prod.
-3. **Local audit**: `npm run seo:audit` (optional GSC CSV as first argument). Review `tmp/seo-audit-priority.csv`.
+3. **Well-known**: Confirm `/.well-known/security.txt` returns contact metadata; `llms.txt` links to it.
+4. **Indexation**: Use `indexable: false` in lib/seo page data only for thin/experimental URLs identified by audit.
+5. **Local audit**: `npm run seo:audit` (optional GSC CSV as first argument). Review `tmp/seo-audit-priority.csv`.
+6. **AEO audit**: `npm run seo:aeo-audit` → review `tmp/aeo-audit.csv`.
+7. **Lighthouse**: GitHub Action `.github/workflows/lighthouse-marketing.yml` runs on PR/push to `main`.
 
 ## Baseline numbers to record (spreadsheet)
 

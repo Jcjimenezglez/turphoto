@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MarketingSeoPageTemplate } from "@/components/marketing-seo/page-template";
+import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import {
   MARKETING_SEO_LAST_UPDATED,
   getDefaultMarketingSteps,
   getToolPageBySlug,
   getToolSlugs,
 } from "@/lib/seo/marketing-pages";
-
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -23,24 +22,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = getToolPageBySlug(slug);
   if (!page) return {};
 
-  return {
+  return buildPageMetadata({
     title: page.metaTitle,
     description: page.metaDescription,
-    alternates: {
-      canonical: `${BASE_URL}${page.path}`,
-    },
-    openGraph: {
-      title: page.metaTitle,
-      description: page.metaDescription,
-      url: `${BASE_URL}${page.path}`,
-      type: "website",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: page.metaTitle,
-      description: page.metaDescription,
-    },
-  };
+    path: page.path,
+    ogImage: page.ogImage,
+    indexable: page.indexable,
+  });
 }
 
 export default async function ToolPage({ params }: Props) {

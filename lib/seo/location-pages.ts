@@ -1,6 +1,5 @@
 import {
   getFeaturedLocationsForCity,
-  getLocationCatalogEntryBySlug,
   type LocationCatalogEntry,
   type LocationCity,
 } from "@/lib/location-catalog";
@@ -23,6 +22,7 @@ import {
   getPublicSpotPage,
   getPublicSpotPages,
 } from "@/lib/locations/public-pages";
+import { deriveOgImage } from "@/lib/seo/page-metadata";
 import { getSiteUrl } from "@/lib/site-url";
 
 export type SeoFaqItem = {
@@ -77,6 +77,8 @@ export type LocationSeoCountryPage = {
   structuredData: Record<string, unknown>[];
   citySlugs: string[];
   lastUpdated?: string;
+  ogImage?: string;
+  indexable?: boolean;
 };
 
 export type LocationSeoCityPage = {
@@ -109,6 +111,8 @@ export type LocationSeoCityPage = {
   neighborhoodCount: number;
   spotCount: number;
   lastUpdated?: string;
+  ogImage?: string;
+  indexable?: boolean;
 };
 
 export type LocationSeoNeighborhoodPage = {
@@ -141,6 +145,8 @@ export type LocationSeoNeighborhoodPage = {
   structuredData: Record<string, unknown>[];
   spotCount: number;
   lastUpdated?: string;
+  ogImage?: string;
+  indexable?: boolean;
 };
 
 export type LocationSeoSpotPage = {
@@ -174,6 +180,8 @@ export type LocationSeoSpotPage = {
   faqItems: SeoFaqItem[];
   structuredData: Record<string, unknown>[];
   lastUpdated?: string;
+  ogImage?: string;
+  indexable?: boolean;
 };
 
 export type LocationSeoLightingPage = {
@@ -390,6 +398,69 @@ function buildLocationEditorialContext(entry: LocationCatalogEntry, cityFacts: C
   }
 
   return `${entry.label} works as a broader location hub inside ${entry.cityName}, giving listings a clearer sense of place without forcing one exact landmark composition. It is useful when the city page feels too generic but the final image still needs room to adapt around the real uploaded vehicle. ${weatherSentence}`;
+}
+
+function buildCityOverviewBody(
+  city: LocationCity,
+  cityFacts: CityFacts | null,
+  neighborhoodCount: number,
+  spotCount: number,
+  featuredExamples: SeoExample[]
+) {
+  const bestWindow = describeBestPhotoWindow(cityFacts);
+  const featuredNames = featuredExamples.slice(0, 3).map((example) => example.title);
+  const featuredSentence = featuredNames.length
+    ? `Start with mapped references like ${featuredNames.join(", ")} when you want a backdrop that reads as ${city.name} without locking the listing into one exact landmark.`
+    : `Use the city hub first, then branch into neighborhood and spot pages when you need a tighter sense of place.`;
+
+  const populationSentence =
+    cityFacts?.population != null
+      ? `${city.name} serves a metro-scale audience of roughly ${cityFacts.population.toLocaleString("en-US")} people, so hosts and sellers often need backgrounds that feel local rather than generic stock scenes.`
+      : `${city.name} listings benefit from backgrounds that feel tied to the market, not generic replacement scenes pulled from unrelated cities.`;
+
+  const weatherSentence = bestWindow
+    ? `Open-Meteo data currently favors ${bestWindow} for outdoor car photos in ${city.name}, when you want cleaner natural light with lower rain risk.`
+    : `Weather and glare still matter in ${city.name}; this hub stays useful even when you keep the original scene and only need light cleanup.`;
+
+  return [
+    `${city.name}, ${city.stateName} is modeled as a city hub with ${neighborhoodCount} location clusters and ${spotCount} spot-level entries in the live roadmap.`,
+    populationSentence,
+    featuredSentence,
+    weatherSentence,
+  ];
+}
+
+function buildCountryOverviewBody(
+  countrySlug: string,
+  cityCount: number,
+  neighborhoodCount: number,
+  spotCount: number,
+  summary: string
+) {
+  if (countrySlug === "canada") {
+    return [
+      summary,
+      `Canada coverage spans ${cityCount} city hubs across provinces, with ${neighborhoodCount} neighborhood-style locations and ${spotCount} iconic spots mapped for listing-ready car photo backgrounds.`,
+      "Canadian listings often need winter-aware guidance: this hub prioritizes believable vehicle identity over recreating one exact street corner, while still giving hosts a clearer sense of place than a generic AI backdrop.",
+      "Use the Canada hub when you want country-level discovery, then drill into Toronto, Vancouver, Montreal, and other enabled city pages for tighter local context.",
+    ];
+  }
+
+  return [
+    summary,
+    `${getCountryLabel(countrySlug)} currently includes ${cityCount} city hubs, ${neighborhoodCount} location hubs, and ${spotCount} deeper spots in the public roadmap.`,
+    "The goal is to support a country > city > location > spot structure without hard-coding the site around only one market.",
+  ];
+}
+
+function attachLocationPageSeo<T extends { examples: SeoExample[]; ogImage?: string; indexable?: boolean }>(
+  page: T
+): T {
+  return {
+    ...page,
+    ogImage: page.ogImage ?? deriveOgImage(page.examples.map((example) => example.afterImage)),
+    indexable: page.indexable ?? true,
+  };
 }
 
 function getCountryIntro(countrySlug: string, cityCount: number, neighborhoodCount: number, spotCount: number) {
@@ -722,11 +793,7 @@ export function getLocationSeoCountryPages(): LocationSeoCountryPage[] {
       summary,
       heroDescription: `Explore Shoturo's ${country.name} coverage across city hubs and location clusters for cleaner, more intentional car listing photos.`,
       overviewTitle: `A shared ${country.name} location system for car photo backgrounds`,
-      overviewBody: [
-        summary,
-        `${country.name} currently includes ${cityPages.length} city hubs, ${neighborhoodCount} location hubs, and ${spotCount} deeper spots in the public roadmap.`,
-        "The goal is to support a country > city > location > spot structure without hard-coding the site around only one market.",
-      ],
+      overviewBody: buildCountryOverviewBody(country.slug, cityPages.length, neighborhoodCount, spotCount, summary),
       highlightItems: [
         `${cityPages.length} city hubs currently enabled in the roadmap`,
         `${neighborhoodCount} location hubs across the active catalog`,
@@ -748,7 +815,7 @@ export function getLocationSeoCountryPages(): LocationSeoCountryPage[] {
     };
 
     page.structuredData = getCountryStructuredData(page);
-    return page;
+    return attachLocationPageSeo(page);
   });
 }
 
@@ -779,11 +846,7 @@ export function getLocationSeoCityPages(countrySlug: string): LocationSeoCityPag
       summary: `${city.name} now lives inside the shared ${city.countryName} location system, so future location pages can expand without rebuilding the whole site around one city.`,
       heroDescription: `Start with ${city.name}'s city hub, then branch into more specific locations as the new shared geo system rolls out.`,
       overviewTitle: `Use ${city.name} as the hub before drilling into specific locations`,
-      overviewBody: [
-        `${city.name} is modeled as a city hub first, with deeper location and spot coverage attached beneath it over time.`,
-        `The live roadmap currently exposes ${neighborhoodCount} location hubs and ${spotCount} spot-level entries for ${city.name}.`,
-        "That gives Shoturo a cleaner migration path from city pages today to deeper location pages later without rebuilding the full route map every time.",
-      ],
+      overviewBody: buildCityOverviewBody(city, cityFacts, neighborhoodCount, spotCount, featuredExamples),
       highlightItems: [
         `${neighborhoodCount} mapped locations in the current roadmap`,
         `${spotCount} deeper spots ready for later page migration`,
@@ -806,7 +869,7 @@ export function getLocationSeoCityPages(countrySlug: string): LocationSeoCityPag
     };
 
     page.structuredData = getCityStructuredData(page, cityFacts);
-    return page;
+    return attachLocationPageSeo(page);
   });
 }
 
@@ -874,7 +937,7 @@ export function getLocationSeoNeighborhoodPage(
   };
 
   page.structuredData = getNeighborhoodStructuredData(page);
-  return page;
+  return attachLocationPageSeo(page);
 }
 
 export function getLocationSeoSpotPage(
@@ -937,7 +1000,7 @@ export function getLocationSeoSpotPage(
   };
 
   page.structuredData = getSpotStructuredData(page);
-  return page;
+  return attachLocationPageSeo(page);
 }
 
 export function getLocationSeoLightingPages(countrySlug: string) {
@@ -1002,26 +1065,8 @@ export function getLocationSeoLightingPage(countrySlug: string, slug: string) {
   return getLocationSeoLightingPages(countrySlug).find((page) => page.slug === slug) ?? null;
 }
 
-export function getLocationLegacyRedirect(countrySlug: string, citySlug: string, legacySlug: string) {
-  const legacyEntry = getLocationCatalogEntryBySlug(citySlug, legacySlug, countrySlug);
-  if (!legacyEntry) return null;
-  if (legacyEntry.kind === "spot" && legacyEntry.neighborhoodSlug) {
-    return getLocationSpotHref({
-      countrySlug,
-      citySlug,
-      neighborhoodSlug: legacyEntry.neighborhoodSlug,
-      slug: legacyEntry.slug,
-    });
-  }
-  if (legacyEntry.kind === "neighborhood") {
-    return getLocationNeighborhoodHref({
-      countrySlug,
-      citySlug,
-      slug: legacyEntry.slug,
-    });
-  }
-  return null;
-}
+
+export { getLocationLegacyRedirect } from "@/lib/seo/legacy-redirects";
 
 export function getLocationSeoSitePaths() {
   return [

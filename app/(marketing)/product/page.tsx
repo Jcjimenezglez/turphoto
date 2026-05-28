@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { ProductFaqs } from "@/components/product-faqs";
 import { LandingCta } from "@/components/landing-cta";
 import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
@@ -12,29 +13,13 @@ import {
   getUseCasePages,
 } from "@/lib/seo/marketing-pages";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
-
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Vehicle Listing Photo Workflow | Shoturo",
   description:
     "Vehicle listing photo workflow: upload a real car photo, improve background and lighting, and export cleaner images for Turo, marketplaces, and classifieds.",
-  alternates: {
-    canonical: `${SITE_URL}/product`,
-  },
-  openGraph: {
-    title: "Vehicle Listing Photo Workflow | Shoturo",
-    description:
-      "Vehicle listing photo workflow: upload a real car photo, improve background and lighting, and export cleaner images for Turo, marketplaces, and classifieds.",
-    url: `${SITE_URL}/product`,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Vehicle Listing Photo Workflow | Shoturo",
-    description:
-      "Vehicle listing photo workflow: upload a real car photo, improve background and lighting, and export cleaner images for Turo, marketplaces, and classifieds.",
-  },
-};
+  path: "/product",
+  ogImage: "/demo/after.webp",
+});
 
 export default function ProductPage() {
   const toolPages = getToolPages();

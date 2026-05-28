@@ -1,4 +1,5 @@
 import type { MarketingSeoPage } from "@/lib/seo/marketing-pages";
+import { deriveOgImage } from "@/lib/seo/page-metadata";
 import { PAGE_PRIMARY_KEYWORDS } from "@/lib/seo/keyword-map";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -586,6 +587,10 @@ function enrichBlogPage(page: MarketingSeoPage): MarketingSeoPage {
     ...page,
     primaryKeyword,
     lastUpdated: page.lastUpdated ?? BLOG_PAGES_LAST_UPDATED,
+    ogImage:
+      page.ogImage ??
+      deriveOgImage(page.examples.map((example) => example.afterImage ?? example.beforeImage)),
+    indexable: page.indexable ?? true,
   };
 }
 

@@ -9,7 +9,7 @@ import {
   Star,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { BeforeAfterSlider } from "@/components/before-after-slider";
+import { DeferredBeforeAfterSlider } from "@/components/deferred-before-after-slider";
 import { JsonLd } from "@/components/json-ld";
 import { LandingCta } from "@/components/landing-cta";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
@@ -90,7 +90,7 @@ function ExampleCard({ example }: { example: SeoExample }) {
       </div>
       {example.beforeImage && example.afterImage ? (
         <div className="aspect-[4/3] overflow-hidden">
-          <BeforeAfterSlider
+          <DeferredBeforeAfterSlider
             beforeSrc={example.beforeImage}
             afterSrc={example.afterImage}
             beforeLabel="Original"

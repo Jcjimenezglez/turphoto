@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Quote, Star } from "lucide-react";
-import { BeforeAfterSlider } from "@/components/before-after-slider";
+import { LandingHeroMedia } from "@/components/landing-hero-media";
+import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { LandingCta } from "@/components/landing-cta";
 import { LandingFaqs } from "@/components/landing-faqs";
 import {
@@ -27,9 +28,13 @@ const MARKETING_HERO_CTA_STACK =
   "mx-auto flex w-full max-w-3xl flex-col items-center gap-3 px-4 md:px-8";
 
 export const metadata: Metadata = {
-  title: "AI Photo Editor for Car Listings | Shoturo",
-  description:
-    "AI photo editor for car listings. Upload real car photos and turn them into cleaner listing images for Turo, classifieds, marketplaces, dealer inventory, and private sales.",
+  ...buildPageMetadata({
+    title: "AI Photo Editor for Car Listings | Shoturo",
+    description:
+      "AI photo editor for car listings. Upload real car photos and turn them into cleaner listing images for Turo, classifieds, marketplaces, dealer inventory, and private sales.",
+    path: "/",
+    ogImage: "/og-image.png",
+  }),
   other: {
     "msvalidate.01": "445B496F558FCA640C925E1798F9C504",
   },
@@ -124,27 +129,7 @@ export default function LandingPage() {
           </div>
           <div className="max-w-4xl mx-auto">
             <div className="aspect-[4/3] overflow-hidden rounded-xl border border-border shadow-2xl lg:rounded-2xl bg-muted/30">
-              {HERO_VIDEO_SRC ? (
-                <video
-                  src={HERO_VIDEO_SRC}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  className="h-full w-full object-cover"
-                  aria-label="Shoturo demo"
-                />
-              ) : (
-                <BeforeAfterSlider
-                  beforeSrc="/demo/before.webp"
-                  afterSrc="/demo/after.webp"
-                  beforeLabel="Before"
-                  afterLabel="After"
-                  imageLoading="eager"
-                  priority
-                  sizes="(min-width: 1024px) 896px, 100vw"
-                />
-              )}
+              <LandingHeroMedia videoSrc={HERO_VIDEO_SRC} />
             </div>
           </div>
         </div>

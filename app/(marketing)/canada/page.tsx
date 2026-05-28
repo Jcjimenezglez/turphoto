@@ -1,32 +1,26 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LocationSeoPageTemplate } from "@/components/location-seo/page-template";
+import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import {
   LOCATION_SEO_LAST_UPDATED,
   getLocationSeoCountryPage,
 } from "@/lib/seo/location-pages";
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 const PAGE = getLocationSeoCountryPage("canada");
 
-export const metadata: Metadata = {
-  title: PAGE?.metaTitle ?? "Canada Car Photo Locations | Shoturo",
-  description: PAGE?.metaDescription ?? "Browse Shoturo's Canada city hubs and location coverage.",
-  alternates: {
-    canonical: `${BASE_URL}${PAGE?.href ?? "/canada"}`,
-  },
-  openGraph: {
-    title: PAGE?.metaTitle ?? "Canada Car Photo Locations | Shoturo",
-    description: PAGE?.heroDescription ?? "Explore Shoturo's Canada city hubs and location coverage.",
-    url: `${BASE_URL}${PAGE?.href ?? "/canada"}`,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: PAGE?.metaTitle ?? "Canada Car Photo Locations | Shoturo",
-    description: PAGE?.heroDescription ?? "Explore Shoturo's Canada city hubs and location coverage.",
-  },
-};
+export const metadata: Metadata = PAGE
+  ? buildPageMetadata({
+      title: PAGE.metaTitle,
+      description: PAGE.metaDescription,
+      path: PAGE.href,
+      ogImage: PAGE.ogImage,
+      indexable: PAGE.indexable,
+    })
+  : {
+      title: "Canada Car Photo Locations | Shoturo",
+      description: "Browse Shoturo's Canada city hubs and location coverage.",
+    };
 
 export default function CanadaCountryPage() {
   if (!PAGE) notFound();

@@ -1,42 +1,35 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LocationSeoPageTemplate } from "@/components/location-seo/page-template";
+import { getPublicSpotStaticParams } from "@/lib/locations/public-pages";
+import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import {
   LOCATION_SEO_LAST_UPDATED,
   getLocationSeoSpotPage,
 } from "@/lib/seo/location-pages";
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 export const revalidate = 3600;
-export const dynamicParams = true;
 
 type Props = {
   params: Promise<{ city: string; neighborhood: string; spot: string }>;
 };
+
+export async function generateStaticParams() {
+  return getPublicSpotStaticParams("canada");
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { city: citySlug, neighborhood: neighborhoodSlug, spot: spotSlug } = await params;
   const spot = getLocationSeoSpotPage("canada", citySlug, neighborhoodSlug, spotSlug);
   if (!spot) return {};
 
-  const canonical = `${BASE_URL}${spot.href}`;
-
-  return {
+  return buildPageMetadata({
     title: spot.metaTitle,
     description: spot.metaDescription,
-    alternates: { canonical },
-    openGraph: {
-      title: spot.metaTitle,
-      description: spot.heroDescription,
-      url: canonical,
-      type: "website",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: spot.metaTitle,
-      description: spot.heroDescription,
-    },
-  };
+    path: spot.href,
+    ogImage: spot.ogImage,
+    indexable: spot.indexable,
+  });
 }
 
 export default async function CanadaSpotPage({ params }: Props) {

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { SEO_REDIRECTS } from "@/lib/seo/redirects";
 
 const nextConfig: NextConfig = {
   images: {
@@ -15,31 +16,11 @@ const nextConfig: NextConfig = {
     ],
   },
   async redirects() {
-    return [
-      { source: "/dashboard", destination: "/home", permanent: true },
-      { source: "/create", destination: "/home", permanent: true },
-      { source: "/settings", destination: "/home", permanent: true },
-      // Replaced compare targets while preserving hub equity
-      {
-        source: "/compare/shoturo-vs-aragon",
-        destination: "/compare",
-        permanent: true,
-      },
-      {
-        source: "/compare/shoturo-vs-civitai",
-        destination: "/compare",
-        permanent: true,
-      },
-      {
-        source: "/compare/shoturo-vs-tensor-art",
-        destination: "/compare",
-        permanent: true,
-      },
-      { source: "/usa/turo-photo-checklist", destination: "/platforms/turo", permanent: true },
-      { source: "/usa/turo-photo-locations", destination: "/use-cases/sell-car-online", permanent: true },
-      { source: "/usa/turo-photo-lighting", destination: "/lighting/day", permanent: true },
-      { source: "/usa/lighting/:lighting", destination: "/lighting/:lighting", permanent: true },
-    ];
+    return SEO_REDIRECTS.map(({ source, destination, permanent }) => ({
+      source,
+      destination,
+      permanent,
+    }));
   },
   async rewrites() {
     return [

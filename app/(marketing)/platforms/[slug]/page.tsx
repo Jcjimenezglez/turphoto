@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MarketingSeoPageTemplate } from "@/components/marketing-seo/page-template";
+import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { TuroPlatformDeepDive } from "@/components/marketing-seo/turo-platform-deep-dive";
 import {
   MARKETING_SEO_LAST_UPDATED,
@@ -8,8 +9,6 @@ import {
   getPlatformPageBySlug,
   getPlatformSlugs,
 } from "@/lib/seo/marketing-pages";
-
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -24,24 +23,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = getPlatformPageBySlug(slug);
   if (!page) return {};
 
-  return {
+  return buildPageMetadata({
     title: page.metaTitle,
     description: page.metaDescription,
-    alternates: {
-      canonical: `${BASE_URL}${page.path}`,
-    },
-    openGraph: {
-      title: page.metaTitle,
-      description: page.metaDescription,
-      url: `${BASE_URL}${page.path}`,
-      type: "website",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: page.metaTitle,
-      description: page.metaDescription,
-    },
-  };
+    path: page.path,
+    ogImage: page.ogImage,
+    indexable: page.indexable,
+  });
 }
 
 export default async function PlatformPage({ params }: Props) {

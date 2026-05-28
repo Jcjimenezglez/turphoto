@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Shield } from "lucide-react";
+import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { JsonLd } from "@/components/json-ld";
 import { PricingAudienceGuides } from "@/components/pricing-audience-guides";
 import { PricingCards } from "@/components/pricing-cards";
@@ -11,27 +12,13 @@ import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Shoturo Pricing for Car Listing Photos",
   description:
     "Buy credits for Shoturo's ai photo editor for car listings. Improve Turo listing photos, online car sales, and marketplace listings—no subscription.",
-  alternates: {
-    canonical: `${SITE_URL}/pricing`,
-  },
-  openGraph: {
-    title: "Shoturo Pricing for Car Listing Photos",
-    description:
-      "Buy credits for Shoturo's ai photo editor for car listings. Improve Turo listing photos, online car sales, and marketplace listings—no subscription.",
-    url: `${SITE_URL}/pricing`,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Shoturo Pricing for Car Listing Photos",
-    description:
-      "Buy credits for Shoturo's ai photo editor for car listings. Improve Turo listing photos, online car sales, and marketplace listings—no subscription.",
-  },
-};
+  path: "/pricing",
+  ogImage: "/og-image.png",
+});
 
 export default function PricingPage() {
   const sortedPrices = CREDIT_TOP_UP_PLANS.map((plan) => plan.price).sort((a, b) => a - b);

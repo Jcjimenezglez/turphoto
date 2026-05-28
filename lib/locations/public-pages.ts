@@ -168,3 +168,18 @@ export function getPublicLocationBuildSummary() {
     totalPageCount: countries.length + cities.length + neighborhoods.length + spots.length,
   };
 }
+
+export function getPublicNeighborhoodStaticParams(countrySlug?: string) {
+  return getPublicNeighborhoodPages(countrySlug).map((entry) => ({
+    city: entry.citySlug,
+    neighborhood: entry.slug,
+  }));
+}
+
+export function getPublicSpotStaticParams(countrySlug?: string) {
+  return getPublicSpotPages(countrySlug).map((entry) => ({
+    city: entry.citySlug,
+    neighborhood: entry.neighborhoodSlug!,
+    spot: entry.slug,
+  }));
+}

@@ -1,3 +1,4 @@
+import { deriveOgImage } from "@/lib/seo/page-metadata";
 import { PAGE_PRIMARY_KEYWORDS } from "@/lib/seo/keyword-map";
 import { getSiteUrl } from "@/lib/site-url";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
@@ -68,6 +69,8 @@ export type MarketingSeoPage = {
   structuredData?: Record<string, unknown>[];
   stepItems?: MarketingStep[];
   lastUpdated?: string;
+  ogImage?: string;
+  indexable?: boolean;
 };
 
 export const MARKETING_SEO_LAST_UPDATED = "2026-05-23";
@@ -1843,6 +1846,10 @@ function enrichMarketingPage(page: MarketingSeoPage): MarketingSeoPage {
     facts: page.facts ?? FACTS_BY_SLUG[page.slug] ?? [],
     resourceLinks: page.resourceLinks ?? PLATFORM_RESOURCE_LINKS[page.slug] ?? [],
     stepItems: page.stepItems ?? buildSpecificSteps(page),
+    ogImage:
+      page.ogImage ??
+      deriveOgImage(page.examples.map((example) => example.afterImage ?? example.beforeImage)),
+    indexable: page.indexable ?? true,
   };
 }
 

@@ -32,6 +32,7 @@ export async function GET() {
 - [Turo photos: click-through and bookings](${base}/blog/turo-listing-photos-click-through-and-bookings): Why clearer thumbnails support listing opens.
 - [Turo photo mistakes that cost clicks](${base}/blog/turo-listing-photo-mistakes-that-cost-clicks): Common presentation pitfalls and faster fixes.
 - [llms.txt](${base}/llms.txt): This machine-readable summary of the public marketing surface.
+- [security.txt](${base}/.well-known/security.txt): Security contact and vulnerability reporting metadata.
 - [Privacy policy](${base}/privacy)
 - [Terms of service](${base}/terms)
 - [Referral program](${base}/referral-program): How customer referrals work, eligibility, rewards, and the lifetime cap.

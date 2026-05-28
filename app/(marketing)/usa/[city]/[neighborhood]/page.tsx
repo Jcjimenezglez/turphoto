@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { LocationSeoPageTemplate } from "@/components/location-seo/page-template";
+import { getPublicNeighborhoodStaticParams } from "@/lib/locations/public-pages";
+import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import {
   LOCATION_SEO_LAST_UPDATED,
   getLocationLegacyRedirect,
@@ -9,33 +11,26 @@ import {
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 export const revalidate = 3600;
-export const dynamicParams = true;
 
 type Props = {
   params: Promise<{ city: string; neighborhood: string }>;
 };
 
+export async function generateStaticParams() {
+  return getPublicNeighborhoodStaticParams("usa");
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { city: citySlug, neighborhood: neighborhoodSlug } = await params;
   const neighborhood = getLocationSeoNeighborhoodPage("usa", citySlug, neighborhoodSlug);
   if (neighborhood) {
-    const canonical = `${BASE_URL}${neighborhood.href}`;
-    return {
+    return buildPageMetadata({
       title: neighborhood.metaTitle,
       description: neighborhood.metaDescription,
-      alternates: { canonical },
-      openGraph: {
-        title: neighborhood.metaTitle,
-        description: neighborhood.heroDescription,
-        url: canonical,
-        type: "website",
-      },
-      twitter: {
-        card: "summary_large_image",
-        title: neighborhood.metaTitle,
-        description: neighborhood.heroDescription,
-      },
-    };
+      path: neighborhood.href,
+      ogImage: neighborhood.ogImage,
+      indexable: neighborhood.indexable,
+    });
   }
 
   const redirectHref = getLocationLegacyRedirect("usa", citySlug, neighborhoodSlug);
