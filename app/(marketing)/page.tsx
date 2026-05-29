@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Quote, Star } from "lucide-react";
-import { LandingHeroMedia } from "@/components/landing-hero-media";
+import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { LandingCta } from "@/components/landing-cta";
 import { LandingFaqs } from "@/components/landing-faqs";
@@ -129,7 +129,27 @@ export default function LandingPage() {
           </div>
           <div className="max-w-4xl mx-auto">
             <div className="aspect-[4/3] overflow-hidden rounded-xl border border-border shadow-2xl lg:rounded-2xl bg-muted/30">
-              <LandingHeroMedia videoSrc={HERO_VIDEO_SRC} />
+              {HERO_VIDEO_SRC ? (
+                <video
+                  src={HERO_VIDEO_SRC}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="h-full w-full object-cover"
+                  aria-label="Shoturo demo"
+                />
+              ) : (
+                <BeforeAfterSlider
+                  beforeSrc="/demo/before.webp"
+                  afterSrc="/demo/after.webp"
+                  beforeLabel="Before"
+                  afterLabel="After"
+                  imageLoading="eager"
+                  priority
+                  sizes="(min-width: 1024px) 896px, 100vw"
+                />
+              )}
             </div>
           </div>
         </div>
