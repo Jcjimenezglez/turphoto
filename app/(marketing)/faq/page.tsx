@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
+import { STATIC_PAGE_HERO } from "@/lib/seo/problem-hero-copy";
 import { FAQ_PAGE_ITEMS } from "@/lib/faq-data";
 import { buttonVariants } from "@/lib/button-variants";
 import { cn } from "@/lib/utils";
@@ -50,13 +51,12 @@ export default function FaqPage() {
       />
       <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8 md:py-20 lg:max-w-7xl lg:py-24">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">FAQs</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">{STATIC_PAGE_HERO.faq.kicker}</p>
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-            Frequently asked questions
+            {STATIC_PAGE_HERO.faq.title}
           </h1>
           <p className="mt-4 text-muted-foreground md:text-lg">
-            Everything about Shoturo in one place: product, packages, car-photo
-            workflows, and the strongest validated use cases today.
+            {STATIC_PAGE_HERO.faq.description}
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link href="/pricing" className={cn(buttonVariants({ size: "lg" }))}>

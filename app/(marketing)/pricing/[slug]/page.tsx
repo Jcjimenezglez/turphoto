@@ -73,7 +73,10 @@ export default async function PricingGuidePage({ params }: Props) {
       faqItems={page.faqItems}
       structuredData={page.structuredData}
       stepItems={page.stepItems ?? getDefaultMarketingSteps()}
-      socialProofTitle="What car sellers say"
+      stepsTitle={page.stepsTitle}
+      stepsDescription={page.stepsDescription}
+      socialProofTitle={page.socialProofTitle}
+      socialProofLabel={page.socialProofLabel}
       lastUpdated={page.lastUpdated ?? PRICING_GUIDES_LAST_UPDATED}
       currentPath={page.path}
     />

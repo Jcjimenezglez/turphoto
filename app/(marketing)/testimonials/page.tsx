@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { STATIC_PAGE_HERO } from "@/lib/seo/problem-hero-copy";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 import { Quote, Star } from "lucide-react";
 import { TestimonialsFaqs } from "@/components/testimonials-faqs";
@@ -74,12 +75,10 @@ export default function TestimonialsPage() {
               </span>
             </div>
             <h1 className="text-3xl font-bold text-foreground md:text-4xl">
-              What car sellers say
+              {STATIC_PAGE_HERO.testimonials.title}
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
-              Most of these quotes are from Turo hosts and car sellers who used
-              Shoturo to make their listing photos look cleaner, brighter, and more
-              professional.
+              {STATIC_PAGE_HERO.testimonials.description}
             </p>
             <div className="mt-6">
               <MarketingCtaLink emphasis="hero" />

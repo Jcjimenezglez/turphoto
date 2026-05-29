@@ -61,7 +61,10 @@ export default async function ToolPage({ params }: Props) {
       faqItems={page.faqItems}
       structuredData={page.structuredData}
       stepItems={page.stepItems ?? getDefaultMarketingSteps()}
-      socialProofTitle="What car sellers say"
+      stepsTitle={page.stepsTitle}
+      stepsDescription={page.stepsDescription}
+      socialProofTitle={page.socialProofTitle}
+      socialProofLabel={page.socialProofLabel}
       lastUpdated={page.lastUpdated ?? MARKETING_SEO_LAST_UPDATED}
       currentPath={page.path}
     />

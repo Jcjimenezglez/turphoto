@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import { HUB_HERO_COPY } from "@/lib/seo/problem-hero-copy";
 import { getVehicleHubGroups } from "@/lib/seo/vehicle-pages";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
@@ -21,10 +22,10 @@ export default function VehicleHubPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8 md:py-20">
       <div className="mx-auto max-w-3xl text-center">
         <h1 className="text-3xl font-bold tracking-tight md:text-5xl">
-          Car listing photo guides by make and model
+          {HUB_HERO_COPY.cars.title}
         </h1>
         <p className="mt-4 text-muted-foreground md:text-lg">
-          Pick your vehicle and get a practical Shoturo workflow for cleaner listing photos.
+          {HUB_HERO_COPY.cars.description}
         </p>
         <div className="mt-8 flex justify-center">
           <MarketingCtaLink emphasis="hero" />

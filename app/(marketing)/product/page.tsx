@@ -6,6 +6,7 @@ import { ProductFaqs } from "@/components/product-faqs";
 import { LandingCta } from "@/components/landing-cta";
 import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import { STATIC_PAGE_HERO } from "@/lib/seo/problem-hero-copy";
 import { LANDING_CORE_STEPS } from "@/lib/seo/landing-content";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
 import {
@@ -34,12 +35,10 @@ export default function ProductPage() {
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
             <h1 className="text-3xl font-bold text-foreground md:text-4xl">
-              Vehicle listing photo workflow in four steps
+              {STATIC_PAGE_HERO.product.title}
             </h1>
             <p className="mt-4 text-muted-foreground md:text-lg">
-              Shoturo is built for a simple job: take a real uploaded car photo,
-              improve the background, improve the lighting, and export a cleaner
-              listing image for Turo, marketplaces, classifieds, or dealer inventory.
+              {STATIC_PAGE_HERO.product.description}
             </p>
             <div className="mt-8 flex justify-center">
               <MarketingCtaLink emphasis="hero" />
@@ -52,9 +51,9 @@ export default function ProductPage() {
       <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">What you get</p>
+            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">{STATIC_PAGE_HERO.productSteps.kicker}</p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              A fast workflow for cleaner car listing images
+              {STATIC_PAGE_HERO.productSteps.title}
             </h2>
             <div className="mt-6">
               <MarketingCtaLink emphasis="hero" />

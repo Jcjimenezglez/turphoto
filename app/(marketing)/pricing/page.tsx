@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/json-ld";
 import { PricingAudienceGuides } from "@/components/pricing-audience-guides";
 import { PricingCards } from "@/components/pricing-cards";
 import { PricingFaqs } from "@/components/pricing-faqs";
+import { STATIC_PAGE_HERO } from "@/lib/seo/problem-hero-copy";
 import { CREDIT_TOP_UP_PLANS } from "@/lib/credit-packs";
 import { PRICING_FAQ_ITEMS } from "@/lib/faq-data";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
@@ -72,12 +73,10 @@ export default function PricingPage() {
       <JsonLd data={faqJsonLd} />
       <div className="mx-auto max-w-3xl text-center">
         <h1 className="text-3xl font-bold tracking-tight leading-snug md:text-5xl lg:text-6xl">
-          Pricing for Turo hosts, selling a car online, and marketplace listings.
+          {STATIC_PAGE_HERO.pricing.title}
         </h1>
         <p className="mt-4 text-muted-foreground md:text-lg lg:text-xl">
-          Buy credits when you need them. Use Shoturo to upgrade car listing photos for
-          Turo first, then private-sale sites and marketplaces—without locking yourself
-          into a subscription-first workflow.
+          {STATIC_PAGE_HERO.pricing.description}
         </p>
         <div className="mt-8 inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-muted/50 px-5 py-3 text-sm md:text-base">
           <Shield className="h-4 w-4 text-emerald-500 shrink-0" />

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Swords } from "lucide-react";
+import { getCompareHubHero } from "@/lib/seo/problem-hero-copy";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 
@@ -24,6 +25,7 @@ export const metadata: Metadata = {
 
 export default function CompareHubPage() {
   const pages = getAllComparePages();
+  const hero = getCompareHubHero();
 
   return (
     <div className="min-h-screen bg-background">
@@ -42,12 +44,10 @@ export default function CompareHubPage() {
           </nav>
 
           <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-            Compare Shoturo against other AI tools
+            {hero.title}
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-            Shoturo is built for <strong className="text-foreground">real car photos</strong>:
-            cleaner backgrounds, better lighting, and publish-ready listing images.
-            These guides show how that differs from broader AI tools.
+            {hero.description}
           </p>
           <div className="mt-8">
             <MarketingCtaLink emphasis="hero" />

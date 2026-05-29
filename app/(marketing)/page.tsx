@@ -15,6 +15,7 @@ import { MarketingPricingPreview } from "@/components/marketing-pricing-preview"
 import { JsonLd } from "@/components/json-ld";
 import { LANDING_FAQ_ITEMS } from "@/lib/faq-data";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
+import { HOME_HERO, HOME_SECTIONS } from "@/lib/seo/problem-hero-copy";
 import { LANDING_CORE_STEPS } from "@/lib/seo/landing-content";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
 import { getToolPages } from "@/lib/seo/marketing-pages";
@@ -106,11 +107,10 @@ export default function LandingPage() {
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="text-center mb-8 lg:mb-10">
             <h1 className="text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              Car listing photos that sell at first sight.
+              {HOME_HERO.title}
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-              Shoturo is an AI photo editor built for car listings. Speed up your workflow and create
-              listing-ready images that stay true to your real vehicle—from $29.99.
+              {HOME_HERO.description}
             </p>
             <div className={cn("mt-8", MARKETING_HERO_CTA_STACK)}>
               <div className={MARKETING_PRIMARY_CTA_SHELL}>
@@ -169,11 +169,10 @@ export default function LandingPage() {
               </span>
             </div>
             <h2 className="text-2xl font-bold text-foreground md:text-4xl">
-              What sellers say
+              {HOME_SECTIONS.testimonials.title}
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
-              Real proof from car sellers and hosts who want cleaner listing photos
-              without another photo shoot.
+              {HOME_SECTIONS.testimonials.description}
             </p>
           </div>
           <div className="grid gap-6 md:grid-cols-2">
@@ -215,12 +214,10 @@ export default function LandingPage() {
       <section className="w-full border-y border-border bg-muted/30 py-12 md:py-16">
         <div className="container mx-auto max-w-3xl px-4 md:px-8 text-center">
           <h2 className="text-2xl font-bold text-foreground md:text-3xl">
-            Create cleaner car photos that help listings sell.
+            {HOME_SECTIONS.painBand.title}
           </h2>
           <p className="mt-4 text-muted-foreground leading-relaxed">
-            The bottleneck is usually not taking the photo. It is making the photo look
-            clean, bright, and ready to publish. Shoturo helps you fix the part that
-            hurts car listings fastest: presentation.
+            {HOME_SECTIONS.painBand.description}
           </p>
         </div>
       </section>
@@ -229,10 +226,10 @@ export default function LandingPage() {
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
             <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-              How it works
+              {HOME_SECTIONS.howItWorks.kicker}
             </p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              Fast background and lighting edits for real car photos.
+              {HOME_SECTIONS.howItWorks.title}
             </h2>
           </div>
           <div className="grid grid-cols-1 gap-8">
@@ -270,10 +267,10 @@ export default function LandingPage() {
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
             <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-              Tools
+              {HOME_SECTIONS.tools.kicker}
             </p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              Start with the car-photo jobs that matter most
+              {HOME_SECTIONS.tools.title}
             </h2>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
@@ -284,7 +281,7 @@ export default function LandingPage() {
                 </p>
                 <h3 className="mt-3 text-lg font-semibold text-foreground">{page.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  {page.metaDescription}
+                  {page.description}
                 </p>
                 <Link
                   href={page.path}
@@ -302,10 +299,10 @@ export default function LandingPage() {
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
             <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-              Use cases
+              {HOME_SECTIONS.useCases.kicker}
             </p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              Turo-first listing photos—then online and marketplace sales
+              {HOME_SECTIONS.useCases.title}
             </h2>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
@@ -386,10 +383,10 @@ export default function LandingPage() {
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
             <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-              Platforms
+              {HOME_SECTIONS.platforms.kicker}
             </p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              Better car photos for the places people actually shop
+              {HOME_SECTIONS.platforms.title}
             </h2>
           </div>
           <div className="grid gap-4 md:grid-cols-2">

@@ -1,4 +1,5 @@
 import type { MarketingSeoPage } from "@/lib/seo/marketing-pages";
+import { applyProblemHeroToVehiclePage } from "@/lib/seo/problem-hero-copy";
 
 type VehicleSeed = {
   make: string;
@@ -165,7 +166,9 @@ function buildVehiclePage(seed: VehicleSeed): VehicleSeoPage {
   };
 }
 
-export const VEHICLE_SEO_PAGES: VehicleSeoPage[] = VEHICLE_SEEDS.map(buildVehiclePage);
+export const VEHICLE_SEO_PAGES: VehicleSeoPage[] = VEHICLE_SEEDS.map((seed) =>
+  applyProblemHeroToVehiclePage(buildVehiclePage(seed))
+);
 
 export function getVehicleSeoPages() {
   return VEHICLE_SEO_PAGES;

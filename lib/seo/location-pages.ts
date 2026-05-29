@@ -23,6 +23,7 @@ import {
   getPublicSpotPages,
 } from "@/lib/locations/public-pages";
 import { deriveOgImage } from "@/lib/seo/page-metadata";
+import { applyLocationProblemHero } from "@/lib/seo/problem-hero-copy";
 import { getSiteUrl } from "@/lib/site-url";
 
 export type SeoFaqItem = {
@@ -815,7 +816,7 @@ export function getLocationSeoCountryPages(): LocationSeoCountryPage[] {
     };
 
     page.structuredData = getCountryStructuredData(page);
-    return attachLocationPageSeo(page);
+    return attachLocationPageSeo(applyLocationProblemHero(page, "country"));
   });
 }
 
@@ -869,7 +870,7 @@ export function getLocationSeoCityPages(countrySlug: string): LocationSeoCityPag
     };
 
     page.structuredData = getCityStructuredData(page, cityFacts);
-    return attachLocationPageSeo(page);
+    return attachLocationPageSeo(applyLocationProblemHero(page, "city"));
   });
 }
 
@@ -937,7 +938,7 @@ export function getLocationSeoNeighborhoodPage(
   };
 
   page.structuredData = getNeighborhoodStructuredData(page);
-  return attachLocationPageSeo(page);
+  return attachLocationPageSeo(applyLocationProblemHero(page, "neighborhood"));
 }
 
 export function getLocationSeoSpotPage(
@@ -1000,7 +1001,7 @@ export function getLocationSeoSpotPage(
   };
 
   page.structuredData = getSpotStructuredData(page);
-  return attachLocationPageSeo(page);
+  return attachLocationPageSeo(applyLocationProblemHero(page, "spot"));
 }
 
 export function getLocationSeoLightingPages(countrySlug: string) {
@@ -1057,7 +1058,7 @@ export function getLocationSeoLightingPages(countrySlug: string) {
     page.internalLinks = getLightingInternalLinks(countrySlug, page.slug);
     page.faqItems = getLightingFaqs(page);
     page.structuredData = getLightingStructuredData(page);
-    return page;
+    return attachLocationPageSeo(applyLocationProblemHero(page, "lighting", label));
   });
 }
 

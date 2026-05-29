@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FileText } from "lucide-react";
 import { buttonVariants } from "@/lib/button-variants";
+import { HUB_HERO_COPY } from "@/lib/seo/problem-hero-copy";
 import { getBlogPages } from "@/lib/seo/blog-pages";
 import { cn } from "@/lib/utils";
 
@@ -23,14 +24,13 @@ export default function BlogPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8 md:py-20">
       <div className="mx-auto max-w-3xl text-center">
         <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-          Blog
+          {HUB_HERO_COPY.blog.kicker}
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-          Guides for better car photos
+          {HUB_HERO_COPY.blog.title}
         </h1>
         <p className="mt-4 text-muted-foreground md:text-lg">
-          Practical guides for AI car-photo editing, pricing, comparisons, and the
-          workflows that matter most for listings.
+          {HUB_HERO_COPY.blog.description}
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link href="/tools/background-remover" className={cn(buttonVariants({ size: "lg" }))}>
@@ -57,7 +57,7 @@ export default function BlogPage() {
                 </p>
                 <h2 className="mt-3 text-xl font-semibold text-foreground">{post.title}</h2>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  {post.metaDescription}
+                  {post.description}
                 </p>
                 <Link
                   href={post.path}

@@ -1,4 +1,5 @@
 import type { MarketingSeoPage } from "@/lib/seo/marketing-pages";
+import { applyProblemHeroToMarketingPage } from "@/lib/seo/problem-hero-copy";
 import { getSiteUrl } from "@/lib/site-url";
 
 export const PRICING_GUIDES_LAST_UPDATED = "2026-05-06";
@@ -113,11 +114,12 @@ const PRICING_GUIDE_PAGES: MarketingSeoPage[] = [
 ];
 
 function bySlug(slug: string) {
-  return PRICING_GUIDE_PAGES.find((page) => page.slug === slug) ?? null;
+  const page = PRICING_GUIDE_PAGES.find((entry) => entry.slug === slug) ?? null;
+  return page ? applyProblemHeroToMarketingPage(page) : null;
 }
 
 export function getPricingGuidePages() {
-  return PRICING_GUIDE_PAGES;
+  return PRICING_GUIDE_PAGES.map(applyProblemHeroToMarketingPage);
 }
 
 export function getPricingGuidePageBySlug(slug: string) {

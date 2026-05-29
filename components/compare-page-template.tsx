@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/json-ld";
 import { RelatedLinksBlock } from "@/components/marketing-seo/related-links-block";
 import type { ComparePageDef } from "@/lib/seo/compare-pages";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
+import { getComparePageHero } from "@/lib/seo/problem-hero-copy";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { FaqAccordionSection } from "@/components/faq-accordion-section";
 import { buttonVariants } from "@/lib/button-variants";
@@ -60,6 +61,7 @@ function CompareMesh({ currentSlug }: { currentSlug: string }) {
 }
 
 export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
+  const hero = getComparePageHero(page.competitorName);
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -111,13 +113,13 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
             <Breadcrumbs competitorName={page.competitorName} />
 
             <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-              vs {page.competitorName}
+              {hero.kicker}
             </p>
             <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              Shoturo vs {page.competitorName}: which is better? (2026)
+              {hero.title}
             </h1>
             <p className="mt-6 text-base leading-relaxed text-muted-foreground md:text-lg">
-              {page.intro}
+              {hero.introLead} {page.intro}
             </p>
             <p className="mt-4 text-sm text-muted-foreground">
               Last updated <time dateTime={normalizeSeoDate(page.lastUpdated)}>{formatSeoDate(page.lastUpdated)}</time>.

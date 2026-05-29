@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Wrench } from "lucide-react";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import { HUB_HERO_COPY } from "@/lib/seo/problem-hero-copy";
 import { getToolPages } from "@/lib/seo/marketing-pages";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
@@ -22,14 +23,13 @@ export default function ToolsPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8 md:py-20">
       <div className="mx-auto max-w-3xl text-center">
         <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-          Tools
+          {HUB_HERO_COPY.tools.kicker}
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-          AI tools for cleaner car photos
+          {HUB_HERO_COPY.tools.title}
         </h1>
         <p className="mt-4 text-muted-foreground md:text-lg">
-          Remove the background, change the scene, or improve the lighting before
-          you publish.
+          {HUB_HERO_COPY.tools.description}
         </p>
         <div className="mt-8 flex justify-center">
           <MarketingCtaLink emphasis="hero" />
@@ -49,7 +49,7 @@ export default function ToolsPage() {
                 <div>
                   <h2 className="font-semibold text-foreground">{page.title}</h2>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {page.metaDescription}
+                    {page.description}
                   </p>
                 </div>
               </div>

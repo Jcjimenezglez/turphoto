@@ -1,4 +1,5 @@
 import type { MarketingSeoPage } from "@/lib/seo/marketing-pages";
+import { applyProblemHeroToMarketingPage } from "@/lib/seo/problem-hero-copy";
 import { deriveOgImage } from "@/lib/seo/page-metadata";
 import { PAGE_PRIMARY_KEYWORDS } from "@/lib/seo/keyword-map";
 import { getSiteUrl } from "@/lib/site-url";
@@ -583,7 +584,7 @@ function enrichBlogPage(page: MarketingSeoPage): MarketingSeoPage {
   if (!primaryKeyword) {
     throw new Error(`Missing primary keyword for blog page ${page.path}`);
   }
-  return {
+  return applyProblemHeroToMarketingPage({
     ...page,
     primaryKeyword,
     lastUpdated: page.lastUpdated ?? BLOG_PAGES_LAST_UPDATED,
@@ -591,7 +592,7 @@ function enrichBlogPage(page: MarketingSeoPage): MarketingSeoPage {
       page.ogImage ??
       deriveOgImage(page.examples.map((example) => example.afterImage ?? example.beforeImage)),
     indexable: page.indexable ?? true,
-  };
+  });
 }
 
 function bySlug(slug: string) {

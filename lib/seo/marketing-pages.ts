@@ -1,3 +1,4 @@
+import { applyProblemHeroToMarketingPage } from "@/lib/seo/problem-hero-copy";
 import { deriveOgImage } from "@/lib/seo/page-metadata";
 import { PAGE_PRIMARY_KEYWORDS } from "@/lib/seo/keyword-map";
 import { getSiteUrl } from "@/lib/site-url";
@@ -58,6 +59,10 @@ export type MarketingSeoPage = {
   highlightItems: string[];
   examplesKicker?: string;
   examplesTitle: string;
+  stepsTitle?: string;
+  stepsDescription?: string;
+  socialProofTitle?: string;
+  socialProofLabel?: string;
   examples: SeoExample[];
   internalLinksTitle?: string;
   internalLinks: SeoLink[];
@@ -1838,7 +1843,7 @@ function enrichMarketingPage(page: MarketingSeoPage): MarketingSeoPage {
   if (!primaryKeyword) {
     throw new Error(`Missing primary keyword for marketing page ${page.path}`);
   }
-  return {
+  return applyProblemHeroToMarketingPage({
     ...page,
     primaryKeyword,
     lastUpdated: page.lastUpdated ?? MARKETING_SEO_LAST_UPDATED,
@@ -1850,7 +1855,7 @@ function enrichMarketingPage(page: MarketingSeoPage): MarketingSeoPage {
       page.ogImage ??
       deriveOgImage(page.examples.map((example) => example.afterImage ?? example.beforeImage)),
     indexable: page.indexable ?? true,
-  };
+  });
 }
 
 function bySlug<T extends MarketingSeoPage>(pages: T[], slug: string) {
