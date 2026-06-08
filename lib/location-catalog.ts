@@ -1,3 +1,4 @@
+import { getLocationPreviewManifestEntry } from "./location-preview-manifest";
 import { MIAMI_DADE_CITIES } from "./miami-dade-locations";
 import {
   CURATED_CITY_PRIORITY_SLUGS_BY_COUNTRY,
@@ -534,7 +535,7 @@ function buildCuratedNorthAmericaLocationSeeds(): LocationSeed[] {
         kind: "neighborhood",
         neighborhoodSlug: neighborhood.slug,
         neighborhoodName: neighborhood.name,
-        seoEnabled: cityData.countrySlug === "usa",
+        seoEnabled: true,
       });
 
       for (let spotIndex = 0; spotIndex < neighborhood.spots.length; spotIndex += 1) {
@@ -582,7 +583,7 @@ function buildCuratedNorthAmericaLocationSeeds(): LocationSeed[] {
           spotSlug: spot.slug,
           spotName: spot.name,
           iconic: spotIndex === 0,
-          seoEnabled: cityData.countrySlug === "usa",
+          seoEnabled: true,
         });
       }
     }
@@ -799,6 +800,7 @@ export const LOCATION_CATALOG: readonly LocationCatalogEntry[] = [
 ].map((entry) => ({
   ...entry,
   slug: entry.slug ?? buildLocationSlug(entry.id),
+  ...getLocationPreviewManifestEntry(entry.id),
   ...LOCATION_HIERARCHY_OVERRIDES[entry.id],
 }));
 
@@ -808,6 +810,10 @@ export const LOCATION_CATALOG_BY_ID = new Map(LOCATION_CATALOG.map((entry) => [e
  * Picker thumbnail only when the catalog entry has an explicit `previewImage` (e.g. LOCATION_HIERARCHY_OVERRIDES),
  * or inherits one from a parent neighborhood. No generic stock fallbacks.
  */
+export function hasNativeLocationPreview(entryId: string): boolean {
+  return Boolean(LOCATION_HIERARCHY_OVERRIDES[entryId]?.previewImage);
+}
+
 export function getLocationPickerPreviewImage(entry: LocationCatalogEntry): string | undefined {
   if (entry.previewImage) return entry.previewImage;
   if (entry.parentId) {

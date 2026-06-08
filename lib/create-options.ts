@@ -27,8 +27,27 @@ import {
   LOCATION_FILTER_LABELS,
   type LocationCatalogStatus,
 } from "./location-catalog";
+import { getPublicNeighborhoodPages, getPublicSpotPages } from "./locations/public-pages";
 import { MIAMI_DADE_CITY_SLUGS } from "./miami-dade-locations";
 import { LIGHTING } from "./turo-enhance";
+
+/** Phase 1 expansion: Miami-Dade + Search Console traffic cities. */
+export const TURO_PHASE1_TRAFFIC_CITY_SLUGS = [
+  "montreal",
+  "ottawa",
+  "edmonton",
+  "indianapolis",
+] as const;
+
+export const TURO_PHASE1_CITY_SLUGS = new Set<string>([
+  ...MIAMI_DADE_CITY_SLUGS,
+  ...TURO_PHASE1_TRAFFIC_CITY_SLUGS,
+]);
+
+const TURO_MARKETING_ENTRY_IDS = new Set([
+  ...getPublicNeighborhoodPages().map((entry) => entry.id),
+  ...getPublicSpotPages().map((entry) => entry.id),
+]);
 
 export type BackgroundOption = {
   id: string;
@@ -100,8 +119,8 @@ function getLocationIcon(entry: (typeof LOCATION_CATALOG)[number]): LucideIcon {
 
 const KEEP_BACKGROUND_ID = "none";
 
-/** Location picker shows photo thumbnails only here; other municipalities stay icon-only until we add assets. */
-const TURO_PICKER_PREVIEW_CITY_SLUGS = new Set(["miami"]);
+/** Cities whose picker options may show photo thumbnails when a previewImage exists. */
+const TURO_PICKER_PREVIEW_CITY_SLUGS = TURO_PHASE1_CITY_SLUGS;
 
 const TURO_STRICT_CURATION_CITY_SLUGS = new Set(["miami", "miami-beach", "coral-gables"]);
 
@@ -136,12 +155,15 @@ function shouldIncludeTuroPickerLocation(entry: (typeof LOCATION_CATALOG)[number
   if (LOCATION_PROMPTS[entry.id] == null || entry.id === "studio") return false;
   if (entry.id === KEEP_BACKGROUND_ID) return true;
 
-  if (entry.countrySlug !== "usa" || !entry.citySlug || !MIAMI_DADE_CITY_SLUGS.has(entry.citySlug)) {
-    return false;
-  }
-  if (!TURO_STRICT_CURATION_CITY_SLUGS.has(entry.citySlug)) return true;
+  if (!entry.citySlug || !TURO_PHASE1_CITY_SLUGS.has(entry.citySlug)) return false;
+  if (entry.kind !== "neighborhood" && entry.kind !== "spot") return false;
+  if (!TURO_MARKETING_ENTRY_IDS.has(entry.id)) return false;
 
-  return TURO_CURATED_SOUTH_FLORIDA_ENTRY_IDS.has(entry.id);
+  if (MIAMI_DADE_CITY_SLUGS.has(entry.citySlug) && TURO_STRICT_CURATION_CITY_SLUGS.has(entry.citySlug)) {
+    return TURO_CURATED_SOUTH_FLORIDA_ENTRY_IDS.has(entry.id);
+  }
+
+  return true;
 }
 
 export const TURO_BACKGROUND_OPTIONS: LocationPickerOption[] = [
