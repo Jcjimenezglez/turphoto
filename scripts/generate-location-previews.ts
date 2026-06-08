@@ -1,9 +1,10 @@
 /**
  * Generate location picker preview images with fal openai/gpt-image-2 (text-to-image).
- * Targets manifest entries with source "placeholder" (neighborhood-level; spots inherit).
+ * Targets picker entries (TURO_BACKGROUND_OPTIONS) that lack their own generated preview.
  *
  * Usage:
  *   npx tsx scripts/generate-location-previews.ts
+ *   npx tsx scripts/generate-location-previews.ts --spots-only
  *   npx tsx scripts/generate-location-previews.ts --limit 3
  *   npx tsx scripts/generate-location-previews.ts --id montreal_old_montreal
  *   npx tsx scripts/generate-location-previews.ts --dry-run
@@ -14,9 +15,10 @@ import { resolve, join } from "node:path";
 import dotenv from "dotenv";
 import { fal } from "@fal-ai/client";
 import sharp from "sharp";
+import { TURO_BACKGROUND_OPTIONS } from "../lib/create-options";
 import {
-  LOCATION_CATALOG,
   LOCATION_CATALOG_BY_ID,
+  hasNativeLocationPreview,
   type LocationCatalogEntry,
 } from "../lib/location-catalog";
 import {
@@ -41,6 +43,7 @@ type CliOptions = {
   limit: number | null;
   ids: Set<string> | null;
   skipExisting: boolean;
+  spotsOnly: boolean;
 };
 
 function parseArgs(): CliOptions {
@@ -48,12 +51,14 @@ function parseArgs(): CliOptions {
   let dryRun = false;
   let limit: number | null = null;
   let skipExisting = true;
+  let spotsOnly = false;
   const ids = new Set<string>();
 
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i];
     if (arg === "--dry-run") dryRun = true;
     else if (arg === "--force") skipExisting = false;
+    else if (arg === "--spots-only") spotsOnly = true;
     else if (arg === "--limit") {
       limit = Number.parseInt(args[++i] ?? "", 10);
       if (!Number.isFinite(limit) || limit < 1) throw new Error("Invalid --limit value");
@@ -69,7 +74,14 @@ function parseArgs(): CliOptions {
     limit,
     ids: ids.size > 0 ? ids : null,
     skipExisting,
+    spotsOnly,
   };
+}
+
+function getPickerEntryIds() {
+  return TURO_BACKGROUND_OPTIONS.map((option) => option.id).filter(
+    (id) => id !== "none" && id !== "studio"
+  );
 }
 
 function buildPreviewPrompt(entry: LocationCatalogEntry) {
@@ -172,21 +184,35 @@ function writeManifest(manifest: Record<string, LocationPreviewEntry>) {
   writeFileSync(MANIFEST_PATH, serializeManifest(manifest), "utf8");
 }
 
+function shouldGenerateTarget(id: string, options: CliOptions) {
+  if (options.ids && !options.ids.has(id)) return false;
+
+  const catalogEntry = LOCATION_CATALOG_BY_ID.get(id);
+  if (!catalogEntry) {
+    console.warn(`Skipping ${id}: missing catalog entry`);
+    return false;
+  }
+
+  if (options.spotsOnly && catalogEntry.kind !== "spot") return false;
+  if (hasNativeLocationPreview(id)) return false;
+
+  const manifestEntry = LOCATION_PREVIEW_MANIFEST[id];
+  const outputPath = previewFilePath(id);
+  if (
+    options.skipExisting &&
+    manifestEntry?.source === "generated" &&
+    existsSync(outputPath)
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
 function getTargets(options: CliOptions) {
-  const entries = Object.entries(LOCATION_PREVIEW_MANIFEST).filter(([, value]) => value.source === "placeholder");
-
-  const filtered = entries.filter(([id]) => {
-    if (options.ids && !options.ids.has(id)) return false;
-    const catalogEntry = LOCATION_CATALOG_BY_ID.get(id);
-    if (!catalogEntry) {
-      console.warn(`Skipping ${id}: missing catalog entry`);
-      return false;
-    }
-    return true;
-  });
-
-  const limited = options.limit ? filtered.slice(0, options.limit) : filtered;
-  return limited.map(([id]) => id);
+  const pickerIds = options.ids ? [...options.ids] : getPickerEntryIds();
+  const filtered = pickerIds.filter((id) => shouldGenerateTarget(id, options));
+  return options.limit ? filtered.slice(0, options.limit) : filtered;
 }
 
 async function generatePreview(entryId: string) {
@@ -227,13 +253,14 @@ async function main() {
   const targets = getTargets(options);
 
   if (targets.length === 0) {
-    console.log("No placeholder previews to generate.");
+    console.log("No picker previews to generate.");
     return;
   }
 
   mkdirSync(PREVIEWS_DIR, { recursive: true });
 
   console.log(`Model: ${PREVIEW_MODEL}`);
+  console.log(`Mode: ${options.spotsOnly ? "spots-only" : "all missing picker entries"}`);
   console.log(`Targets: ${targets.length}`);
   if (options.dryRun) {
     for (const id of targets) {
