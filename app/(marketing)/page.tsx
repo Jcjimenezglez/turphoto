@@ -117,13 +117,13 @@ export default function LandingPage() {
                 <MarketingCtaLink emphasis="hero" ariaLabel={MARKETING_PRIMARY_CTA_ARIA_LABEL} />
               </div>
               <p className="mx-auto max-w-md text-center text-[12px] font-normal text-muted-foreground md:max-w-lg">
-                For Turo, classifieds, marketplaces, dealer inventory, and private sales.
+                For Turo hosts who already know the platform—and want more from their listing photos.
               </p>
               <Link
-                href="/use-cases"
+                href="/platforms/turo"
                 className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
               >
-                See listing photo use cases
+                See Turo listing photo tips
               </Link>
             </div>
           </div>
@@ -272,6 +272,9 @@ export default function LandingPage() {
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
               {HOME_SECTIONS.tools.title}
             </h2>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
+              {HOME_SECTIONS.tools.description}
+            </p>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             {toolPages.map((page) => (
@@ -304,6 +307,9 @@ export default function LandingPage() {
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
               {HOME_SECTIONS.useCases.title}
             </h2>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
+              {HOME_SECTIONS.useCases.description}
+            </p>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             <article className="rounded-xl border border-border bg-card p-6">
@@ -388,6 +394,9 @@ export default function LandingPage() {
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
               {HOME_SECTIONS.platforms.title}
             </h2>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
+              {HOME_SECTIONS.platforms.description}
+            </p>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             <Link href="/platforms/turo" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/30">
@@ -430,14 +439,13 @@ export default function LandingPage() {
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
             <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-              Pricing
+              {HOME_SECTIONS.pricing.kicker}
             </p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              Simple pricing. No subscription pressure.
+              {HOME_SECTIONS.pricing.title}
             </h2>
             <p className="mt-4 text-muted-foreground">
-              Buy credits when you need them and use them across your car-photo editing
-              workflow.
+              {HOME_SECTIONS.pricing.description}
             </p>
           </div>
           <MarketingPricingPreview />
@@ -452,14 +460,13 @@ export default function LandingPage() {
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
             <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-              Compare
+              {HOME_SECTIONS.compare.kicker}
             </p>
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              Compare Shoturo with the automotive tools buyers research most
+              {HOME_SECTIONS.compare.title}
             </h2>
             <p className="mt-4 text-muted-foreground">
-              See how Shoturo differs from other automotive listing tools when your goal is
-              cleaner real-photo editing for Turo, online car sales, and marketplace listings.
+              {HOME_SECTIONS.compare.description}
             </p>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
