@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Shield } from "lucide-react";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { JsonLd } from "@/components/json-ld";
 import { PricingAudienceGuides } from "@/components/pricing-audience-guides";
@@ -78,34 +77,6 @@ export default function PricingPage() {
         <p className="mt-4 text-muted-foreground md:text-lg lg:text-xl">
           {STATIC_PAGE_HERO.pricing.description}
         </p>
-        <div className="mt-8 inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-muted/50 px-5 py-3 text-sm md:text-base">
-          <Shield className="h-4 w-4 text-emerald-500 shrink-0" />
-          <span>No subscription. No recurring charges.</span>
-        </div>
-      </div>
-
-      <div className="mx-auto mt-10 grid max-w-5xl gap-4 md:grid-cols-3">
-        <div className="rounded-2xl border border-border bg-card p-5">
-          <h2 className="font-semibold text-foreground">Turo hosts</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Best when you refresh hero photos, test seasonal looks, or want room to retry
-            backgrounds across a multi-photo gallery.
-          </p>
-        </div>
-        <div className="rounded-2xl border border-border bg-card p-5">
-          <h2 className="font-semibold text-foreground">Sell a car online</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Best when you need a full gallery for one vehicle—hero angle, details, and a
-            few alternates—before you publish to classifieds or resale sites.
-          </p>
-        </div>
-        <div className="rounded-2xl border border-border bg-card p-5">
-          <h2 className="font-semibold text-foreground">Marketplace listings</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Best when buyers judge you from the first image on Facebook Marketplace, eBay,
-            or similar. Larger credit packs also work if you run higher-volume batches.
-          </p>
-        </div>
       </div>
 
       <div className="mx-auto mt-14 w-full">
