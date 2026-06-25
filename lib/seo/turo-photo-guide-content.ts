@@ -91,6 +91,14 @@ export const TURO_LISTING_PHOTO_ANGLE_STEPS: MarketingStep[] = [
 
 export const TURO_PILLAR_BLOG_PATH = "/blog/turo-listing-photos-complete-guide-2026";
 
+/** Prominent link when a page defers the full angle guide to the pillar post */
+export const TURO_PILLAR_GUIDE_LINK: SeoLink = {
+  href: TURO_PILLAR_BLOG_PATH,
+  label: "Complete Turo listing photos guide (2026)",
+  description:
+    "All 12 official angles, the 20% crop rule, gallery order, lighting tips, and when to refresh photos—kept in one place so this page can focus on the Shoturo workflow.",
+};
+
 export const TURO_OFFICIAL_RESOURCE_LINKS: SeoLink[] = [
   {
     href: "https://help.turo.com/listing-photos-guide-rJBHuRQSh",

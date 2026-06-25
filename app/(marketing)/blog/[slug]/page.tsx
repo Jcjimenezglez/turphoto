@@ -70,6 +70,7 @@ export default async function BlogDetailPage({ params }: Props) {
       socialProofLabel={page.socialProofLabel}
       lastUpdated={page.lastUpdated ?? BLOG_PAGES_LAST_UPDATED}
       currentPath={page.path}
+      layoutVariant="article-first"
     >
       {showTuroChecklistCapture ? (
         <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">

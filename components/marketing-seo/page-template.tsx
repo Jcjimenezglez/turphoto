@@ -34,6 +34,8 @@ type BreadcrumbItem = {
   href?: string;
 };
 
+type LayoutVariant = "marketing" | "article-first";
+
 type Props = {
   kicker: string;
   title: string;
@@ -60,6 +62,8 @@ type Props = {
   socialProofTitle?: string;
   lastUpdated?: string;
   currentPath?: string;
+  layoutVariant?: LayoutVariant;
+  guideLink?: SeoLink;
   children?: ReactNode;
 };
 
@@ -274,6 +278,401 @@ function LinkGrid({
   );
 }
 
+function HeroSection({
+  kicker,
+  title,
+  description,
+  breadcrumbItems,
+  lastUpdated,
+  layoutVariant,
+}: {
+  kicker: string;
+  title: string;
+  description: string;
+  breadcrumbItems: BreadcrumbItem[];
+  lastUpdated?: string;
+  layoutVariant: LayoutVariant;
+}) {
+  const isArticle = layoutVariant === "article-first";
+
+  return (
+    <section
+      className={
+        isArticle
+          ? "relative w-full border-b border-border pb-10 pt-24 md:pb-12 md:pt-28"
+          : "relative w-full pb-16 pt-24 md:pb-20 md:pt-28 lg:pb-24 lg:pt-32"
+      }
+    >
+      <div className={`container mx-auto px-4 md:px-8 ${isArticle ? "max-w-3xl" : "max-w-6xl"}`}>
+        <Breadcrumbs items={breadcrumbItems} />
+        <div className={isArticle ? "text-left" : "mx-auto max-w-4xl text-center"}>
+          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+            {kicker}
+          </p>
+          <h1
+            className={
+              isArticle
+                ? "mt-3 text-balance text-3xl font-bold tracking-tight text-foreground md:text-4xl"
+                : "mt-4 text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl"
+            }
+          >
+            {title}
+          </h1>
+          <p
+            className={
+              isArticle
+                ? "mt-4 text-base leading-relaxed text-muted-foreground md:text-lg"
+                : "mx-auto mt-6 max-w-3xl text-base leading-relaxed text-muted-foreground md:text-lg"
+            }
+          >
+            {description}
+          </p>
+          {lastUpdated ? (
+            <p className="mt-4 text-sm text-muted-foreground">
+              Last updated{" "}
+              <time dateTime={normalizeSeoDate(lastUpdated)}>{formatSeoDate(lastUpdated)}</time>
+            </p>
+          ) : null}
+          {isArticle ? (
+            <p className="mt-6">
+              <Link
+                href="#overview"
+                className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Jump to the guide
+              </Link>
+            </p>
+          ) : (
+            <div className="mt-8 flex flex-col items-center gap-3">
+              <MarketingCtaLink emphasis="hero" />
+              <Link
+                href="#examples"
+                className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              >
+                See examples
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ProofSection({
+  socialProofLabel,
+  socialProofTitle,
+}: {
+  socialProofLabel: string;
+  socialProofTitle: string;
+}) {
+  return (
+    <section id="proof" className="relative w-full py-16 md:py-24 lg:py-28">
+      <div className="container mx-auto max-w-6xl px-4 md:px-8">
+        <div className="mx-auto mb-12 max-w-2xl text-center">
+          <div className="mb-4 inline-flex flex-col items-center gap-2 sm:flex-row sm:gap-1">
+            <div className="flex items-center gap-1">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <Star key={i} className="h-5 w-5 fill-amber-400 text-amber-400" aria-hidden />
+              ))}
+            </div>
+            <span className="text-sm font-medium text-muted-foreground sm:ml-2">
+              {TESTIMONIAL_RATING} - {socialProofLabel}
+            </span>
+          </div>
+          <h2 className="text-2xl font-bold text-foreground md:text-4xl">{socialProofTitle}</h2>
+        </div>
+        <div className="grid gap-6 md:grid-cols-2">
+          {TESTIMONIALS.map((testimonial, i) => (
+            <blockquote
+              key={`${testimonial.turoUrl}-${i}`}
+              className="rounded-2xl border border-border bg-card p-6 md:p-8"
+            >
+              <Quote className="mb-4 h-8 w-8 text-muted-foreground/40" />
+              <p className="leading-relaxed text-foreground">&ldquo;{testimonial.quote}&rdquo;</p>
+              <footer className="mt-4 flex items-center gap-3 text-sm text-muted-foreground">
+                <Image
+                  src={testimonial.avatar}
+                  alt=""
+                  width={44}
+                  height={44}
+                  className="h-11 w-11 rounded-full object-cover"
+                />
+                <div>
+                  <a
+                    href={testimonial.turoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-foreground hover:underline"
+                  >
+                    {testimonial.name}
+                  </a>
+                  <div>{testimonial.role}</div>
+                </div>
+              </footer>
+            </blockquote>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function OverviewSection({
+  overviewTitle,
+  overviewBody,
+  highlightItems,
+  layoutVariant,
+}: {
+  overviewTitle: string;
+  overviewBody: string[];
+  highlightItems: string[];
+  layoutVariant: LayoutVariant;
+}) {
+  const isArticle = layoutVariant === "article-first";
+
+  return (
+    <section
+      id="overview"
+      className={`w-full py-16 md:py-20 ${isArticle ? "" : "border-y border-border bg-muted/30"}`}
+    >
+      <div className={`container mx-auto px-4 md:px-8 ${isArticle ? "max-w-3xl" : "max-w-5xl"}`}>
+        <div className={isArticle ? "text-left" : "mx-auto max-w-3xl text-center"}>
+          {isArticle ? null : (
+            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+              Overview
+            </p>
+          )}
+          <h2
+            className={
+              isArticle
+                ? "text-2xl font-bold text-foreground md:text-3xl"
+                : "mt-3 text-2xl font-bold text-foreground md:text-4xl"
+            }
+          >
+            {overviewTitle}
+          </h2>
+        </div>
+        <div
+          className={
+            isArticle
+              ? "mt-6 space-y-4 text-base leading-relaxed text-muted-foreground"
+              : "mt-10 rounded-2xl border border-border bg-card p-6 md:p-8"
+          }
+        >
+          <div
+            className={
+              isArticle
+                ? "space-y-4"
+                : "space-y-4 text-sm leading-relaxed text-muted-foreground md:text-base"
+            }
+          >
+            {overviewBody.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+          {highlightItems.length ? (
+            <ul className={`grid gap-3 md:grid-cols-2 ${isArticle ? "mt-8" : "mt-6"}`}>
+              {highlightItems.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm text-foreground"
+                >
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ExamplesSection({
+  examplesKicker,
+  examplesTitle,
+  examples,
+}: {
+  examplesKicker: string;
+  examplesTitle: string;
+  examples: SeoExample[];
+}) {
+  if (!examples.length) return null;
+
+  return (
+    <section id="examples" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+      <div className="container mx-auto max-w-6xl px-4 md:px-8">
+        <div className="mx-auto mb-12 max-w-2xl text-center">
+          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+            {examplesKicker}
+          </p>
+          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">{examplesTitle}</h2>
+        </div>
+        <div className="grid gap-8">
+          {examples.map((example) => (
+            <ExampleCard key={`${example.title}-${example.href ?? "inline"}`} example={example} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function StepsSection({
+  stepItems,
+  stepsTitle,
+  stepsDescription,
+  layoutVariant,
+}: {
+  stepItems: MarketingStep[];
+  stepsTitle: string;
+  stepsDescription: string;
+  layoutVariant: LayoutVariant;
+}) {
+  if (!stepItems.length) return null;
+
+  const isArticle = layoutVariant === "article-first";
+
+  return (
+    <section
+      id="how-it-works"
+      className="w-full border-y border-border bg-muted/30 py-16 md:py-20"
+    >
+      <div className={`container mx-auto px-4 md:px-8 ${isArticle ? "max-w-3xl" : "max-w-5xl"}`}>
+        <div className={isArticle ? "text-left" : "mx-auto max-w-3xl text-center"}>
+          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+            {isArticle ? "Photo guide" : "How it works"}
+          </p>
+          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">{stepsTitle}</h2>
+          <p
+            className={
+              isArticle
+                ? "mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground"
+                : "mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base"
+            }
+          >
+            {stepsDescription}
+          </p>
+        </div>
+        <div className="mt-10 grid gap-8">
+          {stepItems.map((step) => (
+            <article
+              key={step.title}
+              className="overflow-hidden rounded-xl border border-border bg-card"
+            >
+              <div className="border-b border-border p-6 pb-4">
+                <h3 className="font-semibold text-foreground">{step.title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{step.description}</p>
+              </div>
+              <Image
+                src={step.imageMobile}
+                alt={step.alt}
+                width={800}
+                height={600}
+                className="block h-auto w-full object-cover md:hidden"
+              />
+              <Image
+                src={step.image}
+                alt={step.alt}
+                width={800}
+                height={600}
+                className="hidden h-auto w-full object-cover md:block"
+              />
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function LinksSection({
+  internalLinksTitle,
+  internalLinks,
+  resourceLinksTitle,
+  resourceLinks,
+}: {
+  internalLinksTitle: string;
+  internalLinks: SeoLink[];
+  resourceLinksTitle: string;
+  resourceLinks: SeoLink[];
+}) {
+  if (!internalLinks.length && !resourceLinks.length) return null;
+
+  return (
+    <section className="w-full py-16 md:py-20">
+      <div className="container mx-auto max-w-5xl space-y-10 px-4 md:px-8">
+        <LinkGrid title={internalLinksTitle} links={internalLinks} />
+        <LinkGrid title={resourceLinksTitle} links={resourceLinks} />
+      </div>
+    </section>
+  );
+}
+
+function GuideLinkSection({ link }: { link: SeoLink }) {
+  return (
+    <section id="photo-guide" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+      <div className="container mx-auto max-w-3xl px-4 md:px-8">
+        <div className="text-center">
+          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+            Capture first
+          </p>
+          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-3xl">
+            Need the full Turo photo angle guide?
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
+            This page covers when and how to refresh real listing photos with Shoturo. For
+            the official 12-angle walk-around, crop rules, and gallery checklist, use the
+            complete host guide.
+          </p>
+        </div>
+        <Link
+          href={link.href}
+          className="mt-8 block rounded-2xl border border-border bg-card p-6 transition-transform hover:-translate-y-0.5 md:p-8"
+        >
+          <div className="flex items-start gap-4">
+            <div className="mt-0.5 rounded-full bg-primary/10 p-2 text-primary">
+              <BookOpen className="h-5 w-5" />
+            </div>
+            <div className="text-left">
+              <p className="text-lg font-semibold text-foreground">{link.label}</p>
+              {link.description ? (
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  {link.description}
+                </p>
+              ) : null}
+              <p className="mt-4 text-sm font-medium text-primary">Read the full guide →</p>
+            </div>
+          </div>
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function ArticleCtaSection() {
+  return (
+    <section className="w-full border-y border-border bg-muted/30 py-12 md:py-16">
+      <div className="container mx-auto max-w-3xl px-4 text-center md:px-8">
+        <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+          After you shoot
+        </p>
+        <h2 className="mt-3 text-xl font-bold text-foreground md:text-2xl">
+          Clean up listing photos without a reshoot
+        </h2>
+        <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
+          Shoturo is built by a Turo host for background cleanup, lighting, and crop-safe exports.
+        </p>
+        <div className="mt-6">
+          <MarketingCtaLink emphasis="hero" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function MarketingSeoPageTemplate({
   kicker,
   title,
@@ -300,6 +699,8 @@ export function MarketingSeoPageTemplate({
   socialProofTitle = "Sellers who fixed the photo first",
   lastUpdated,
   currentPath,
+  layoutVariant = "marketing",
+  guideLink,
   children,
 }: Props) {
   const siteUrl = getSiteUrl();
@@ -315,6 +716,60 @@ export function MarketingSeoPageTemplate({
     })),
   };
   const datedStructuredData = addDateModifiedToStructuredData(structuredData, lastUpdated);
+  const isArticle = layoutVariant === "article-first";
+
+  const hero = (
+    <HeroSection
+      kicker={kicker}
+      title={title}
+      description={description}
+      breadcrumbItems={breadcrumbItems}
+      lastUpdated={lastUpdated}
+      layoutVariant={layoutVariant}
+    />
+  );
+  const proof = (
+    <ProofSection socialProofLabel={socialProofLabel} socialProofTitle={socialProofTitle} />
+  );
+  const overview = (
+    <OverviewSection
+      overviewTitle={overviewTitle}
+      overviewBody={overviewBody}
+      highlightItems={highlightItems}
+      layoutVariant={layoutVariant}
+    />
+  );
+  const factsSection = <FactsGrid title={factsTitle} facts={facts} />;
+  const examplesSection = (
+    <ExamplesSection
+      examplesKicker={examplesKicker}
+      examplesTitle={examplesTitle}
+      examples={examples}
+    />
+  );
+  const stepsSection = (
+    <StepsSection
+      stepItems={stepItems}
+      stepsTitle={stepsTitle}
+      stepsDescription={stepsDescription}
+      layoutVariant={layoutVariant}
+    />
+  );
+  const guideLinkSection = guideLink ? <GuideLinkSection link={guideLink} /> : null;
+  const stepsOrGuide =
+    stepItems.length > 0 ? stepsSection : guideLink ? guideLinkSection : null;
+  const links = (
+    <LinksSection
+      internalLinksTitle={internalLinksTitle}
+      internalLinks={internalLinks}
+      resourceLinksTitle={resourceLinksTitle}
+      resourceLinks={resourceLinks}
+    />
+  );
+  const articleCta = <ArticleCtaSection />;
+  const relatedLinks = <RelatedLinksBlock currentPath={currentPath} />;
+  const faq = <FaqSection items={faqItems} lastUpdated={lastUpdated} />;
+  const landingCta = <LandingCta />;
 
   return (
     <div className="min-h-screen bg-background">
@@ -323,199 +778,36 @@ export function MarketingSeoPageTemplate({
         <JsonLd key={index} data={item} />
       ))}
 
-      <section className="relative w-full pb-16 pt-24 md:pb-20 md:pt-28 lg:pb-24 lg:pt-32">
-        <div className="container mx-auto max-w-6xl px-4 md:px-8">
-          <div className="mx-auto max-w-4xl">
-            <Breadcrumbs items={breadcrumbItems} />
-            <div className="text-center">
-              <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-                {kicker}
-              </p>
-              <h1 className="mt-4 text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-                {title}
-              </h1>
-              <p className="mx-auto mt-6 max-w-3xl text-base leading-relaxed text-muted-foreground md:text-lg">
-                {description}
-              </p>
-              {lastUpdated ? (
-                <p className="mt-4 text-sm text-muted-foreground">
-                  Last updated <time dateTime={normalizeSeoDate(lastUpdated)}>{formatSeoDate(lastUpdated)}</time>
-                </p>
-              ) : null}
-              <div className="mt-8 flex flex-col items-center gap-3">
-                <MarketingCtaLink emphasis="hero" />
-                <Link
-                  href="#examples"
-                  className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                >
-                  See examples
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="proof" className="relative w-full py-16 md:py-24 lg:py-28">
-        <div className="container mx-auto max-w-6xl px-4 md:px-8">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
-            <div className="mb-4 inline-flex flex-col items-center gap-2 sm:flex-row sm:gap-1">
-              <div className="flex items-center gap-1">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <Star key={i} className="h-5 w-5 fill-amber-400 text-amber-400" aria-hidden />
-                ))}
-              </div>
-              <span className="text-sm font-medium text-muted-foreground sm:ml-2">
-                {TESTIMONIAL_RATING} - {socialProofLabel}
-              </span>
-            </div>
-            <h2 className="text-2xl font-bold text-foreground md:text-4xl">
-              {socialProofTitle}
-            </h2>
-          </div>
-          <div className="grid gap-6 md:grid-cols-2">
-            {TESTIMONIALS.map((testimonial, i) => (
-              <blockquote
-                key={`${testimonial.turoUrl}-${i}`}
-                className="rounded-2xl border border-border bg-card p-6 md:p-8"
-              >
-                <Quote className="mb-4 h-8 w-8 text-muted-foreground/40" />
-                <p className="leading-relaxed text-foreground">
-                  &ldquo;{testimonial.quote}&rdquo;
-                </p>
-                <footer className="mt-4 flex items-center gap-3 text-sm text-muted-foreground">
-                  <Image
-                    src={testimonial.avatar}
-                    alt=""
-                    width={44}
-                    height={44}
-                    className="h-11 w-11 rounded-full object-cover"
-                  />
-                  <div>
-                    <a
-                      href={testimonial.turoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-semibold text-foreground hover:underline"
-                    >
-                      {testimonial.name}
-                    </a>
-                    <div>{testimonial.role}</div>
-                  </div>
-                </footer>
-              </blockquote>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <FactsGrid title={factsTitle} facts={facts} />
-
-      <section id="overview" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
-        <div className="container mx-auto max-w-5xl px-4 md:px-8">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-              Overview
-            </p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              {overviewTitle}
-            </h2>
-          </div>
-          <div className="mt-10 rounded-2xl border border-border bg-card p-6 md:p-8">
-            <div className="space-y-4 text-sm leading-relaxed text-muted-foreground md:text-base">
-              {overviewBody.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-            {highlightItems.length ? (
-              <ul className="mt-6 grid gap-3 md:grid-cols-2">
-                {highlightItems.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm text-foreground"
-                  >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-        </div>
-      </section>
-
-      <section id="examples" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
-        <div className="container mx-auto max-w-6xl px-4 md:px-8">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-              {examplesKicker}
-            </p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              {examplesTitle}
-            </h2>
-          </div>
-          <div className="grid gap-8">
-            {examples.map((example) => (
-              <ExampleCard key={`${example.title}-${example.href ?? "inline"}`} example={example} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="how-it-works" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
-        <div className="container mx-auto max-w-5xl px-4 md:px-8">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-              How it works
-            </p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              {stepsTitle}
-            </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
-              {stepsDescription}
-            </p>
-          </div>
-          <div className="mt-10 grid gap-8">
-            {stepItems.map((step) => (
-              <article
-                key={step.title}
-                className="overflow-hidden rounded-xl border border-border bg-card"
-              >
-                <div className="border-b border-border p-6 pb-4">
-                  <h3 className="font-semibold text-foreground">{step.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{step.description}</p>
-                </div>
-                <Image
-                  src={step.imageMobile}
-                  alt={step.alt}
-                  width={800}
-                  height={600}
-                  className="block h-auto w-full object-cover md:hidden"
-                />
-                <Image
-                  src={step.image}
-                  alt={step.alt}
-                  width={800}
-                  height={600}
-                  className="hidden h-auto w-full object-cover md:block"
-                />
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="w-full py-16 md:py-20">
-        <div className="container mx-auto max-w-5xl space-y-10 px-4 md:px-8">
-          <LinkGrid title={internalLinksTitle} links={internalLinks} />
-          <LinkGrid title={resourceLinksTitle} links={resourceLinks} />
-        </div>
-      </section>
-
-      <RelatedLinksBlock currentPath={currentPath} />
-      {children}
-      <FaqSection items={faqItems} lastUpdated={lastUpdated} />
-      <LandingCta />
+      {isArticle ? (
+        <>
+          {hero}
+          {overview}
+          {stepsOrGuide}
+          {factsSection}
+          {examplesSection}
+          {links}
+          {relatedLinks}
+          {children}
+          {faq}
+          {articleCta}
+          {proof}
+          {landingCta}
+        </>
+      ) : (
+        <>
+          {hero}
+          {proof}
+          {factsSection}
+          {overview}
+          {examplesSection}
+          {stepsOrGuide}
+          {links}
+          {relatedLinks}
+          {children}
+          {faq}
+          {landingCta}
+        </>
+      )}
     </div>
   );
 }

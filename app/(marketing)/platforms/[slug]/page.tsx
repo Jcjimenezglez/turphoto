@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { MarketingSeoPageTemplate } from "@/components/marketing-seo/page-template";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { TuroPlatformDeepDive } from "@/components/marketing-seo/turo-platform-deep-dive";
+import { TURO_PILLAR_GUIDE_LINK } from "@/lib/seo/turo-photo-guide-content";
 import {
   MARKETING_SEO_LAST_UPDATED,
   getDefaultMarketingSteps,
@@ -66,6 +67,7 @@ export default async function PlatformPage({ params }: Props) {
       stepItems={page.stepItems ?? getDefaultMarketingSteps()}
       stepsTitle={page.stepsTitle}
       stepsDescription={page.stepsDescription}
+      guideLink={isTuroPage ? TURO_PILLAR_GUIDE_LINK : undefined}
       socialProofTitle={page.socialProofTitle}
       socialProofLabel={page.socialProofLabel}
       lastUpdated={page.lastUpdated ?? MARKETING_SEO_LAST_UPDATED}

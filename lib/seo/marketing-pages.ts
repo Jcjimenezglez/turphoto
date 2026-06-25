@@ -1033,6 +1033,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
         alt: "Turo gallery photo before and after consistency improvement",
       },
     ],
+    stepItems: [],
     resourceLinksTitle: "Official Turo photo resources",
     resourceLinks: [
       {

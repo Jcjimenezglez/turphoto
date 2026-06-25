@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TURO_PILLAR_BLOG_PATH } from "@/lib/seo/turo-photo-guide-content";
 
 const comparisonRows = [
   {
@@ -75,7 +76,14 @@ export function TuroPlatformDeepDive() {
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
             The goal is not to make a fake-looking car. The goal is to start with real
             photos, improve weak presentation, and still respect Turo&apos;s current
-            listing-photo rules.
+            listing-photo rules. For capture angles and crop rules, start with the{" "}
+            <Link
+              href={TURO_PILLAR_BLOG_PATH}
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              complete Turo listing photos guide
+            </Link>
+            .
           </p>
         </div>
 
