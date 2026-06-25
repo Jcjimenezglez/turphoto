@@ -28,7 +28,11 @@ export async function GET() {
 - [Canada locations](${base}/canada): Country hub for Canada car-photo location pages.
 - [Lighting guides](${base}/lighting/day): Public lighting pages mapped to the current in-tool lighting options.
 - [Blog](${base}/blog): Editorial guides for comparisons, pricing, and vehicle-listing workflows.
+- [Complete Turo listing photos guide](${base}/blog/turo-listing-photos-complete-guide-2026): Full host guide with official angles, crop rules, and gallery workflow.
 - [Turo listing photo checklist](${base}/blog/turo-listing-photo-checklist-for-hosts): Host checklist for hero shots, angles, and gallery trust.
+- [Turo photo size and crop safe zone](${base}/blog/turo-listing-photo-size-and-crop-safe-zone): Turo upload crop buffer and hero framing test.
+- [Turo photos for more bookings](${base}/blog/turo-photos-more-bookings-less-editing): Capture-first workflow before editing listing photos.
+- [Autofox alternative for Turo hosts](${base}/blog/autofox-alternative-for-turo-hosts): Single-vehicle host workflow vs dealer merchandising stacks.
 - [Turo photos: click-through and bookings](${base}/blog/turo-listing-photos-click-through-and-bookings): Why clearer thumbnails support listing opens.
 - [Turo photo mistakes that cost clicks](${base}/blog/turo-listing-photo-mistakes-that-cost-clicks): Common presentation pitfalls and faster fixes.
 - [llms.txt](${base}/llms.txt): This machine-readable summary of the public marketing surface.

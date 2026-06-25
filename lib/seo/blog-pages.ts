@@ -3,8 +3,15 @@ import { applyProblemHeroToMarketingPage } from "@/lib/seo/problem-hero-copy";
 import { deriveOgImage } from "@/lib/seo/page-metadata";
 import { PAGE_PRIMARY_KEYWORDS } from "@/lib/seo/keyword-map";
 import { getSiteUrl } from "@/lib/site-url";
+import {
+  getTuroClusterInternalLinks,
+  TURO_LISTING_PHOTO_ANGLE_STEPS,
+  TURO_OFFICIAL_FACTS,
+  TURO_OFFICIAL_RESOURCE_LINKS,
+  TURO_PILLAR_BLOG_PATH,
+} from "@/lib/seo/turo-photo-guide-content";
 
-export const BLOG_PAGES_LAST_UPDATED = "2026-05-23";
+export const BLOG_PAGES_LAST_UPDATED = "2026-06-25";
 
 function articleSchema(title: string, path: string) {
   const base = getSiteUrl();
@@ -187,7 +194,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     overviewBody: [
       "Turo and Marketplace photos often have the same problem: the car is usable, but the scene makes the listing feel casual, cluttered, or uneven.",
       "The best workflow is not just cutting out the vehicle. It is removing or replacing the weak background, then improving the light so the finished photo feels coherent and listing-ready.",
-      "That approach helps the image feel cleaner without making the vehicle itself look fake or over-processed.",
+      "Turo's listing photos guide restricts stock photography and AI-generated or AI-altered images. Only upload edits that still accurately show your actual vehicle.",
     ],
     highlightItems: [
       "Start from a real uploaded photo",
@@ -213,39 +220,10 @@ const BLOG_PAGES: MarketingSeoPage[] = [
         alt: "Turo ready background cleanup before and after",
       },
     ],
+    resourceLinksTitle: "Official Turo sources",
+    resourceLinks: TURO_OFFICIAL_RESOURCE_LINKS,
     internalLinksTitle: "Related pages",
-    internalLinks: [
-      {
-        href: "/tools/car-photo-background-removal",
-        label: "AI background removal tool for car selling photos",
-        description: "Use Shoturo's direct landing page for this workflow.",
-      },
-      {
-        href: "/platforms/turo",
-        label: "Turo hosts",
-        description: "See why Shoturo fits Turo listing workflows well.",
-      },
-      {
-        href: "/blog/turo-listing-photo-checklist-for-hosts",
-        label: "Turo listing photo checklist",
-        description: "Plan hero shots and gallery coverage before you edit.",
-      },
-      {
-        href: "/blog/turo-listing-photos-click-through-and-bookings",
-        label: "Click-through and bookings",
-        description: "Why thumbnail clarity matters in Turo search.",
-      },
-      {
-        href: "/blog/turo-listing-photo-mistakes-that-cost-clicks",
-        label: "Photo mistakes that cost clicks",
-        description: "Avoid common presentation pitfalls that weaken opens.",
-      },
-      {
-        href: "/platforms/facebook-marketplace",
-        label: "Facebook Marketplace",
-        description: "See the platform-specific Marketplace use case.",
-      },
-    ],
+    internalLinks: getTuroClusterInternalLinks({ includePillarFirst: true }),
     faqItems: [
       {
         question: "Should I only remove the background from a car photo?",
@@ -257,10 +235,16 @@ const BLOG_PAGES: MarketingSeoPage[] = [
         answer:
           "Yes. Both use cases benefit from a cleaner first image that keeps the real vehicle believable while improving the presentation around it.",
       },
+      {
+        question: "Does Turo allow AI-edited listing photos?",
+        answer:
+          "Turo's public listing-photo guide restricts AI-generated and AI-altered images among other prohibited types. Review Turo's current rules before uploading edited photos.",
+      },
     ],
     structuredData: [
       articleSchema("How to remove backgrounds from car photos for Turo and Marketplace listings", "/blog/how-to-remove-backgrounds-from-car-photos-for-turo-and-marketplace"),
     ],
+    lastUpdated: "2026-06-25",
   },
   {
     slug: "car-photo-editor-pricing-private-seller-vs-dealership",
@@ -340,242 +324,490 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     slug: "turo-listing-photo-checklist-for-hosts",
     path: "/blog/turo-listing-photo-checklist-for-hosts",
     kicker: "Turo hosts",
-    title: "Turo listing photo checklist for hosts (hero shots, angles, and trust)",
+    title: "12-point Turo listing photo checklist for hosts",
     description:
-      "A practical checklist for Turo hosts who want listing photos that look professional, stay within common marketplace expectations, and read clearly as thumbnails.",
-    metaTitle: "Turo Listing Photo Checklist for Hosts | Shoturo",
+      "A practical Turo listing photo checklist based on Turo's official guide: hero shot, 10+ angles, crop buffer, interior coverage, and gallery order before you upload.",
+    metaTitle: "12-Point Turo Photo Checklist for Hosts (Free PDF) | Shoturo",
     metaDescription:
-      "Use this Turo listing photo checklist to plan hero shots, supporting angles, and lighting so your vehicle looks trustworthy in search results.",
-    overviewTitle: "Checklists beat vague advice when you are short on time",
+      "Free Turo listing photo checklist: 12 official angles, hero-shot crop buffer, interior order, and lighting tips from Turo's Help Center—plus a downloadable PDF.",
+    overviewTitle: "Follow Turo's official angles before you worry about editing",
     overviewBody: [
-      "Turo rewards listings that look intentional. That usually means a clear hero image, a coherent gallery, and photos that still look like the same real vehicle across angles.",
-      "This checklist is organized the way hosts actually work: pick the hero first, capture the minimum viable gallery, then clean up backgrounds and lighting so the set feels consistent.",
-      "When you improve thumbnail clarity and gallery consistency, you can improve click-through on your listing, which helps more qualified guests see your pricing, availability, and trip history.",
+      "Turo's listing photos guide asks hosts to walk around the vehicle and capture at least 10 photos covering interior and exterior angles, with clear well-lit shots and no stock photography.",
+      "This checklist mirrors that official order so you can shoot once, pick a hero image with enough crop buffer, and upload a gallery guests can scan quickly on mobile.",
+      "Listing photos are different from trip documentation photos. This checklist is for the images guests see in search—not for pre-trip condition evidence.",
     ],
     highlightItems: [
-      "Start with the hero angle renters see in search",
-      "Capture the exterior set you would want as a buyer",
-      "Add interior shots that answer common questions early",
-      "Finish with background and lighting cleanup for a cohesive gallery",
+      "Shoot the hero first—it drives your search thumbnail",
+      "Step back five paces: Turo crops ~20% on upload",
+      "Cover all 12 suggested angles when possible",
+      "Use morning or evening light when you can",
     ],
-    examplesKicker: "Examples",
-    examplesTitle: "What a stronger Turo gallery tends to include",
+    examplesKicker: "Before and after",
+    examplesTitle: "Presentation cleanup on real photos",
     examples: [
       {
-        title: "Hero clarity",
-        description: "A cleaner scene and stronger light help the first image read at small sizes.",
-        beforeImage: "/locations/rickenbacker-original.webp",
-        afterImage: "/locations/rickenbacker-improved.webp",
-        alt: "Turo hero photo before and after cleanup",
+        title: "Hero readability",
+        description: "Same real car—a cleaner scene and stronger light help the thumbnail read at phone size.",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
+        alt: "Turo hero photo before and after presentation cleanup",
       },
       {
-        title: "Consistent exterior set",
-        description: "Keep the same vehicle presentation while upgrading weak scenes across multiple angles.",
-        beforeImage: "/locations/miami-beach-original.webp",
-        afterImage: "/locations/miami-beach-improved.webp",
-        alt: "Turo exterior gallery before and after",
+        title: "Exterior angle reference",
+        description: "Front three-quarter angle from Turo's suggested shot list.",
+        beforeImage: "/photo-guide/front_3_4.png",
+        afterImage: "/gallery/ju_front_3_4-e43a1093-01cb-4a52-91a9-8829d055da07.png",
+        alt: "Turo front three-quarter angle example",
       },
     ],
+    stepsTitle: "Official Turo listing photo angles",
+    stepsDescription: "Walk around the vehicle in this order. Images match Turo's public photo guide.",
+    stepItems: TURO_LISTING_PHOTO_ANGLE_STEPS,
+    resourceLinksTitle: "Official Turo sources",
+    resourceLinks: TURO_OFFICIAL_RESOURCE_LINKS,
+    factsTitle: "Quick rules from Turo's guides",
+    facts: TURO_OFFICIAL_FACTS,
     internalLinksTitle: "Related guides",
-    internalLinks: [
-      { href: "/platforms/turo", label: "AI photo editor for Turo", description: "Shoturo's platform-specific landing page for hosts." },
-      {
-        href: "/blog/turo-listing-photos-click-through-and-bookings",
-        label: "Click-through and bookings",
-        description: "Why presentation can matter before a guest reads your description.",
-      },
-      {
-        href: "/blog/turo-listing-photo-mistakes-that-cost-clicks",
-        label: "Photo mistakes that cost clicks",
-        description: "Common issues that weaken search appeal.",
-      },
-      { href: "/use-cases/vehicle-listing-photos", label: "Vehicle listing photos", description: "Broader workflow for listings beyond Turo." },
-    ],
+    internalLinks: getTuroClusterInternalLinks({ includePillarFirst: true }),
     faqItems: [
       {
         question: "How many photos should a Turo listing include?",
         answer:
-          "Follow Turo's current photo guidance for required shots, then add angles that reduce common guest questions. The goal is completeness without a noisy, inconsistent gallery.",
+          "Turo requires at least one listing photo but recommends at least 10 covering interior and exterior angles. You can add up to 20 photos per listing.",
+      },
+      {
+        question: "What is the Turo photo size or crop rule?",
+        answer:
+          "Turo crops roughly 20% off uploaded listing images. Take five steps back so bumpers, wheels, and roof edges stay visible in search thumbnails.",
       },
       {
         question: "Should I edit photos before uploading to Turo?",
         answer:
-          "Often yes, as long as the vehicle still looks like the same car. Many hosts improve backgrounds and lighting so thumbnails read clearly while keeping the real vehicle believable.",
+          "Many hosts improve backgrounds and lighting on real photos, but Turo's guide prohibits stock photography and AI-generated or AI-altered listing images. Review Turo's current rules and only upload photos that accurately show your vehicle.",
       },
       {
         question: "What is the fastest way to refresh a Turo gallery?",
         answer:
-          "Start from your best real photos, then improve scene and lighting consistency across the set. That is usually faster than rescheduling a shoot when the car has not changed.",
+          "Start from your best real photos, confirm the hero has crop buffer, then improve scene and lighting consistency across angles instead of reshooting when the car has not changed.",
       },
     ],
     structuredData: [
-      articleSchema("Turo listing photo checklist for hosts (hero shots, angles, and trust)", "/blog/turo-listing-photo-checklist-for-hosts"),
+      articleSchema("12-point Turo listing photo checklist for hosts", "/blog/turo-listing-photo-checklist-for-hosts"),
     ],
-    lastUpdated: "2026-05-06",
+    lastUpdated: "2026-06-25",
   },
   {
     slug: "turo-listing-photos-click-through-and-bookings",
     path: "/blog/turo-listing-photos-click-through-and-bookings",
     kicker: "Turo hosts",
-    title: "Turo listing photos: click-through, trust, and why bookings follow clarity",
+    title: "Turo listing photos: click-through, search ranking, and bookings",
     description:
-      "How clearer thumbnails and more consistent galleries can improve listing opens, and why that matters for trip requests when your vehicle and pricing are already competitive.",
+      "How Turo search thumbnails, photo quantity, and gallery consistency affect listing opens—and why bookings still depend on price, reviews, and availability.",
     metaTitle: "Turo Listing Photos: Click-Through and Bookings | Shoturo",
     metaDescription:
-      "Learn how stronger Turo listing photos can improve click-through and help guests evaluate your vehicle faster before they book.",
-    overviewTitle: "Bookings start when someone opens your listing",
+      "Turo hosts: why hero thumbnails and 10+ good photos can support search visibility and listing opens—and what still drives bookings after the click.",
+    overviewTitle: "Turo's algorithm starts with whether guests open your listing",
     overviewBody: [
-      "Most guests decide whether to open a listing from the thumbnail and the first image. If those photos look uneven, dark, or cluttered, the listing can lose clicks even when the car and price are strong.",
-      "Click-through is not a guarantee of bookings, but it is a prerequisite. You need enough qualified opens for your description, reviews, and calendar to do their job.",
-      "Shoturo is built for hosts who already have usable photos and want faster refreshes: improve backgrounds and lighting while keeping the same real vehicle believable across the gallery.",
+      "Turo's public blog on search ranking lists better and more photos as one lever hosts control: blurry, low-resolution, or bad-light photos can hurt both search appeal and guest confidence.",
+      "Most guests decide whether to open a listing from the thumbnail and first image. If the hero is dark, cluttered, or cropped tight, you can lose clicks even when price and reviews are strong.",
+      "Click-through is not a guarantee of bookings, but you need qualified opens for your calendar, delivery options, and trip history to matter.",
     ],
     highlightItems: [
-      "Thumbnails should read clearly at small sizes",
-      "Gallery consistency signals professionalism",
-      "Trust comes from believable real-vehicle presentation",
-      "Faster edits can mean faster refreshes after repairs or seasonal changes",
+      "Hero thumbnail readability at phone size",
+      "10+ photos covering interior and exterior",
+      "Consistent light across the gallery",
+      "Real vehicle presentation—not stock or synthetic renders",
     ],
     examplesKicker: "Visual clarity",
-    examplesTitle: "What guests scan first",
+    examplesTitle: "What guests scan first in Turo search",
     examples: [
       {
         title: "Search results legibility",
         description: "A cleaner hero image can change whether someone opens your listing at all.",
         beforeImage: "/demo/before.webp",
         afterImage: "/demo/after.webp",
-        alt: "Listing thumbnail clarity before and after",
+        alt: "Turo listing thumbnail clarity before and after",
       },
       {
         title: "Gallery coherence",
         description: "Consistent light and scene language makes a multi-angle set feel intentional.",
-        beforeImage: "/locations/design-district-original.webp",
-        afterImage: "/locations/design-district-improved.webp",
-        alt: "Coherent Turo gallery example",
+        beforeImage: "/gallery/ju_front_3_4-043b4b5d-2d95-4939-8502-22255d12f7e8.png",
+        afterImage: "/gallery/ju_front_3_4-e43a1093-01cb-4a52-91a9-8829d055da07.png",
+        alt: "Coherent Turo exterior gallery example",
       },
     ],
+    resourceLinksTitle: "Official Turo sources",
+    resourceLinks: TURO_OFFICIAL_RESOURCE_LINKS,
     internalLinksTitle: "Related guides",
-    internalLinks: [
-      { href: "/platforms/turo", label: "AI photo editor for Turo", description: "The main Shoturo entry point for Turo hosts." },
-      {
-        href: "/blog/turo-listing-photo-checklist-for-hosts",
-        label: "Turo listing photo checklist",
-        description: "Step-by-step capture guidance before you edit.",
-      },
-      {
-        href: "/blog/turo-listing-photo-mistakes-that-cost-clicks",
-        label: "Photo mistakes that cost clicks",
-        description: "Avoid common presentation pitfalls.",
-      },
-      { href: "/testimonials", label: "Host testimonials", description: "See how other hosts describe faster listing refreshes." },
-    ],
+    internalLinks: getTuroClusterInternalLinks({ includePillarFirst: true }),
     faqItems: [
       {
         question: "Do better Turo photos increase bookings?",
         answer:
-          "Better photos can increase listing opens. Bookings still depend on price, availability, reviews, and vehicle fit, but you usually need enough qualified clicks for those factors to matter.",
+          "Better photos can increase listing opens and support search ranking signals Turo discusses publicly. Bookings still depend on price, availability, reviews, delivery, and vehicle fit.",
       },
       {
         question: "What should I optimize first: hero or gallery?",
         answer:
-          "Start with the hero image because it drives the first click. Then tighten the rest of the gallery so the story stays coherent when guests swipe through angles.",
+          "Start with the hero because it drives the first click. Turo crops uploads by about 20%, so confirm the full car is visible at thumbnail size before polishing secondary angles.",
       },
       {
         question: "Can I refresh photos without a reshoot?",
         answer:
-          "Often yes. If the vehicle is unchanged, improving background and lighting across existing angles is usually faster than scheduling new photography.",
+          "Often yes when the vehicle is unchanged. Improve background and lighting on real photos while keeping the same car believable across angles.",
       },
     ],
     structuredData: [
       articleSchema(
-        "Turo listing photos: click-through, trust, and why bookings follow clarity",
+        "Turo listing photos: click-through, search ranking, and bookings",
         "/blog/turo-listing-photos-click-through-and-bookings"
       ),
     ],
-    lastUpdated: "2026-05-06",
+    lastUpdated: "2026-06-25",
   },
   {
     slug: "turo-listing-photo-mistakes-that-cost-clicks",
     path: "/blog/turo-listing-photo-mistakes-that-cost-clicks",
     kicker: "Turo hosts",
-    title: "Turo listing photo mistakes that cost clicks (and how to fix them fast)",
+    title: "Turo listing photo mistakes that cost clicks (from Turo's own rules)",
     description:
-      "Common Turo listing photo mistakes that weaken thumbnails and galleries, plus a faster editing path when you want cleaner backgrounds and lighting without a reshoot.",
+      "Common Turo listing photo mistakes hosts fix first: tight crop, blur, inconsistent galleries, stock images, and ignoring Turo's official angle list.",
     metaTitle: "Turo Listing Photo Mistakes That Cost Clicks | Shoturo",
     metaDescription:
-      "Avoid the most common Turo listing photo mistakes that hurt click-through, and learn a faster workflow to clean up backgrounds and lighting.",
-    overviewTitle: "Small mistakes show up at thumbnail size",
+      "Turo photo mistakes that hurt clicks: cropped heroes, bad light, blurry interiors, mismatched galleries, and prohibited stock or AI-altered images.",
+    overviewTitle: "These mistakes show up at thumbnail size before anyone reads your price",
     overviewBody: [
-      "Guests skim search results quickly. Dark interiors, busy driveways, and inconsistent lighting between angles can make a listing feel less intentional even when the car is great.",
-      "The fastest fixes usually are not about changing the vehicle. They are about improving the scene and light so the same real car reads clearly and consistently.",
-      "Shoturo is designed for that workflow: upload real photos, improve background and lighting, and export a gallery that feels more listing-ready.",
+      "Turo's listing photos guide is explicit about prohibited images: stock photography, AI-generated and AI-altered photos, text overlays, and misleading content can get a listing restricted.",
+      "Guests also skip listings with blurry photos, extreme zoom, or bad lighting—issues Turo's search-ranking article calls out directly.",
+      "Most fixes are capture and order problems: step back for crop buffer, shoot 10+ angles, match lighting across the set, then improve presentation on the real photos you already have.",
     ],
     highlightItems: [
-      "Avoid muddy hero images that disappear at small sizes",
-      "Reduce clutter that competes with the vehicle",
-      "Keep angles visually consistent",
-      "Do not over-smooth paint and reflections",
+      "Hero cropped because you stood too close",
+      "Midday harsh shadows on wheels and body lines",
+      "One pro angle mixed with old phone shots",
+      "Using stock or synthetic images instead of your car",
     ],
     examplesKicker: "Before and after",
-    examplesTitle: "What a click-friendly cleanup looks like",
+    examplesTitle: "Fixes hosts make without changing the vehicle",
     examples: [
       {
         title: "Busy driveway hero",
-        description: "Replace a distracting scene so the vehicle reads first.",
-        beforeImage: "/locations/miami-beach-original.webp",
-        afterImage: "/locations/miami-beach-improved.webp",
-        alt: "Busy driveway Turo photo cleanup",
+        description: "Replace a distracting scene so the vehicle reads first in search.",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
+        alt: "Busy driveway Turo hero cleanup",
       },
       {
-        title: "Uneven lighting across angles",
-        description: "Bring light and scene language closer together across a set.",
-        beforeImage: "/locations/old-cutler-original.webp",
-        afterImage: "/locations/old-cutler-improved.webp",
-        alt: "Uneven lighting fix example",
+        title: "Angle reference",
+        description: "Driver-side profile from Turo's suggested exterior set.",
+        beforeImage: "/photo-guide/driverside.png",
+        afterImage: "/gallery/ju_front_3_4-5bb17b02-35a6-46fe-9169-16ae92622c9a.webp",
+        alt: "Turo driver side angle example",
       },
     ],
+    resourceLinksTitle: "Official Turo sources",
+    resourceLinks: TURO_OFFICIAL_RESOURCE_LINKS,
     internalLinksTitle: "Related guides",
-    internalLinks: [
-      { href: "/platforms/turo", label: "AI photo editor for Turo", description: "Shoturo's Turo-focused landing page." },
-      {
-        href: "/blog/turo-listing-photo-checklist-for-hosts",
-        label: "Turo listing photo checklist",
-        description: "Capture guidance before you edit.",
-      },
-      {
-        href: "/blog/turo-listing-photos-click-through-and-bookings",
-        label: "Click-through and bookings",
-        description: "How opens connect to trip requests.",
-      },
-      {
-        href: "/blog/how-to-remove-backgrounds-from-car-photos-for-turo-and-marketplace",
-        label: "Remove backgrounds for Turo",
-        description: "Workflow guide for background cleanup plus lighting.",
-      },
-    ],
+    internalLinks: getTuroClusterInternalLinks({ includePillarFirst: true }),
     faqItems: [
       {
         question: "What is the most common Turo photo mistake?",
         answer:
-          "A weak hero image. If the first photo is dark, cluttered, or hard to read at thumbnail size, guests may never open the listing to see the rest of your details.",
+          "A weak hero image: dark, cluttered, blurry, or cropped so tight that guests cannot read the car at thumbnail size. Fix the hero and crop buffer before editing secondary angles.",
       },
       {
         question: "Should every angle look like a different season?",
         answer:
-          "Usually no. Inconsistent lighting and mismatched scenes can make a gallery feel accidental. Aim for coherent light and backgrounds across exterior shots when possible.",
+          "Usually no. Inconsistent lighting and mismatched scenes make a gallery feel accidental. Aim for coherent light across exterior shots when possible.",
       },
       {
-        question: "How do I fix mistakes without reshooting?",
+        question: "Can I use AI to fix Turo listing photos?",
         answer:
-          "Start from your existing uploads and improve backgrounds and lighting while keeping the same vehicle presentation believable across the gallery.",
+          "Turo's public guide restricts AI-generated and AI-altered listing images. Review Turo's current rules before uploading edited photos and ensure they accurately show your actual vehicle.",
       },
     ],
     structuredData: [
       articleSchema(
-        "Turo listing photo mistakes that cost clicks (and how to fix them fast)",
+        "Turo listing photo mistakes that cost clicks (from Turo's own rules)",
         "/blog/turo-listing-photo-mistakes-that-cost-clicks"
       ),
     ],
-    lastUpdated: "2026-05-06",
+    lastUpdated: "2026-06-25",
+  },
+  {
+    slug: "turo-listing-photos-complete-guide-2026",
+    path: TURO_PILLAR_BLOG_PATH,
+    kicker: "Turo hosts",
+    title: "Complete Turo listing photos guide for hosts (2026)",
+    description:
+      "The full Turo photo guide: official angles, crop-safe hero shots, 10+ gallery coverage, lighting tips, pro photography vs DIY, and when to refresh real listing photos.",
+    metaTitle: "Complete Turo Listing Photos Guide for Hosts (2026) | Shoturo",
+    metaDescription:
+      "Turo photo guide for hosts: official 12 angles, 20% crop rule, 10+ photos, lighting tips, search ranking notes, and a policy-aware refresh workflow on real uploads.",
+    overviewTitle: "Start with Turo's official capture rules, then improve presentation on real photos",
+    overviewBody: [
+      "This guide follows Turo's public listing photos Help Center article: walk around your vehicle, capture at least 10 clear interior and exterior photos, step back because uploads are cropped by about 20%, and avoid stock or AI-generated images.",
+      "Turo's photography page adds framing basics: keep the car inside the safe zone, line up body lines parallel to the frame, and shoot at normal angles instead of extreme perspectives.",
+      "After capture, many hosts refresh weak driveways, flat light, or inconsistent galleries on the same real vehicle—only if Turo's current rules allow the edited output you upload.",
+    ],
+    highlightItems: [
+      "12 official angles with reference images",
+      "Hero crop buffer before anything else",
+      "Listing photos vs trip documentation",
+      "Pro photography program vs DIY refresh",
+    ],
+    examplesKicker: "Real photo presentation",
+    examplesTitle: "What hosts improve after capture",
+    examples: [
+      {
+        title: "Driveway hero cleanup",
+        description: "Same vehicle—cleaner scene and light for the search thumbnail.",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
+        alt: "Turo hero before and after presentation cleanup",
+      },
+      {
+        title: "Exterior set consistency",
+        description: "Front three-quarter and rear angles from a coherent gallery refresh.",
+        beforeImage: "/gallery/ju_front_3_4-043b4b5d-2d95-4939-8502-22255d12f7e8.png",
+        afterImage: "/gallery/ju_rear_3_4-d13c8527-0ec7-45b3-8e8e-f441b03fc99c.png",
+        alt: "Turo exterior gallery angle examples",
+      },
+    ],
+    stepsTitle: "Turo's suggested listing photo angles",
+    stepsDescription: "Official order from Turo's listing photos guide. Shoot with crop buffer on every exterior frame.",
+    stepItems: TURO_LISTING_PHOTO_ANGLE_STEPS,
+    resourceLinksTitle: "Official Turo sources",
+    resourceLinks: TURO_OFFICIAL_RESOURCE_LINKS,
+    factsTitle: "Rules hosts cite most often",
+    facts: TURO_OFFICIAL_FACTS,
+    internalLinksTitle: "Cluster guides",
+    internalLinks: getTuroClusterInternalLinks(),
+    faqItems: [
+      {
+        question: "How many photos does Turo recommend?",
+        answer:
+          "At least 10 covering interior and exterior angles. Turo's search-ranking blog notes you can add up to 20 listing photos and that more good photos can help visibility.",
+      },
+      {
+        question: "What is the Turo photo crop rule?",
+        answer:
+          "Turo crops roughly 20% off uploaded listing images. Take five steps back so the full car—including bumpers and wheels—stays visible in search.",
+      },
+      {
+        question: "Does Turo offer free professional photography?",
+        answer:
+          "Turo offers a professional photography program in many markets. Listings with verified pro photos can receive more trip requests on average according to Turo's public blog.",
+      },
+      {
+        question: "Are AI-edited photos allowed on Turo listings?",
+        answer:
+          "Turo's listing photos guide says listings may be restricted for AI-generated and AI-altered images. Review Turo's current rules before uploading any edited photo.",
+      },
+      {
+        question: "What is the difference between listing photos and trip photos?",
+        answer:
+          "Listing photos sell the vehicle in search. Trip photos document condition for protection-plan claims—they follow different Help Center guidance.",
+      },
+    ],
+    structuredData: [
+      articleSchema("Complete Turo listing photos guide for hosts (2026)", TURO_PILLAR_BLOG_PATH),
+    ],
+    lastUpdated: "2026-06-25",
+  },
+  {
+    slug: "turo-listing-photo-size-and-crop-safe-zone",
+    path: "/blog/turo-listing-photo-size-and-crop-safe-zone",
+    kicker: "Turo hosts",
+    title: "Turo listing photo size and crop safe zone explained",
+    description:
+      "Why Turo crops listing photos on upload, how much buffer to leave around your car, and a quick thumbnail test for your hero image.",
+    metaTitle: "Turo Photo Size and Crop Safe Zone | Shoturo",
+    metaDescription:
+      "Turo photo size guide: 20% upload crop, five-steps-back rule, safe-zone framing from Turo's photography tips, and a phone thumbnail test for hosts.",
+    overviewTitle: "Turo photo size is really a crop problem—not pixel dimensions",
+    overviewBody: [
+      "Hosts searching for Turo photo size usually mean one thing: why does my car look cut off in search? Turo's Help Center says uploaded listing images are cropped by about 20% and recommends taking five steps back before every shot.",
+      "Turo's photography page shows a safe zone inside the frame—everything near the edges can disappear after upload. That is why bumpers, wheels, and roof lines get clipped when you stand too close.",
+      "Fix the hero first. Secondary angles matter, but guests decide whether to open your listing from the cropped thumbnail.",
+    ],
+    highlightItems: [
+      "~20% crop on upload (Turo Help Center)",
+      "Five steps back before each exterior shot",
+      "Safe zone framing from Turo photography tips",
+      "Phone thumbnail test before publishing",
+    ],
+    examplesKicker: "Framing reference",
+    examplesTitle: "Hero vs tight crop",
+    examples: [
+      {
+        title: "Crop buffer on hero",
+        description: "Extra space around the car survives Turo's upload crop better than a tight frame.",
+        beforeImage: "/photo-guide/front.png",
+        afterImage: "/gallery/ju_front-e807f23d-7b05-49ab-ac22-c8fcc2ff941d.png",
+        alt: "Turo hero framing with crop buffer",
+      },
+      {
+        title: "Presentation after capture",
+        description: "Once framing is correct, improve light and scene on the real photo.",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
+        alt: "Turo hero after presentation cleanup",
+      },
+    ],
+    resourceLinksTitle: "Official Turo sources",
+    resourceLinks: TURO_OFFICIAL_RESOURCE_LINKS,
+    internalLinksTitle: "Related guides",
+    internalLinks: getTuroClusterInternalLinks({ includePillarFirst: true }),
+    faqItems: [
+      {
+        question: "What size should Turo listing photos be?",
+        answer:
+          "Turo's public guides focus on framing and clarity rather than exact pixel dimensions. The critical rule is leaving crop buffer—about 20% of the frame can be removed on upload.",
+      },
+      {
+        question: "How do I test my hero before uploading?",
+        answer:
+          "Open your listing thumbnail on your phone at the size guests see in search. If bumpers, wheels, or roof edges feel tight, reshoot with more distance before editing.",
+      },
+    ],
+    structuredData: [
+      articleSchema(
+        "Turo listing photo size and crop safe zone explained",
+        "/blog/turo-listing-photo-size-and-crop-safe-zone"
+      ),
+    ],
+    lastUpdated: "2026-06-25",
+  },
+  {
+    slug: "turo-photos-more-bookings-less-editing",
+    path: "/blog/turo-photos-more-bookings-less-editing",
+    kicker: "Turo hosts",
+    title: "Turo photos for more bookings: capture first, edit second",
+    description:
+      "What Turo says about photos, search ranking, and bookings—and a practical order of operations for hosts who wonder if editing alone is enough.",
+    metaTitle: "Best Turo Photos for More Bookings (Capture Guide) | Shoturo",
+    metaDescription:
+      "Best photos for Turo bookings: hero clarity, 10+ angles, Turo pro photography option, search ranking notes, and when presentation cleanup on real photos helps.",
+    overviewTitle: "More bookings start with opens—and opens start with the hero",
+    overviewBody: [
+      "Hosts comparing advice on the best photos for Turo bookings usually need capture discipline first: Turo recommends at least 10 clear photos, warns against blurry or bad-light images, and notes that photo quantity can influence search ranking.",
+      "Turo's blog also mentions free professional photography in many markets—worth checking before buying tools or scheduling reshoots.",
+      "When the car is accurate but the driveway, weather, or gallery consistency holds you back, presentation cleanup on real photos can be faster than a full reshoot—subject to Turo's rules on edited listing images.",
+    ],
+    highlightItems: [
+      "Fix hero thumbnail readability first",
+      "Shoot 10+ angles before buying software",
+      "Check Turo pro photography availability",
+      "Match light across the gallery set",
+    ],
+    examplesKicker: "Gallery workflow",
+    examplesTitle: "Capture order hosts follow",
+    examples: [
+      {
+        title: "Hero drives the open",
+        description: "Improve the first image guests see in Turo search results.",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
+        alt: "Turo hero for listing opens",
+      },
+      {
+        title: "Interior trust signal",
+        description: "Dashboard angle from Turo's official shot list.",
+        beforeImage: "/photo-guide/dashboardcloseup.png",
+        afterImage: "/photo-guide/frontseats.png",
+        alt: "Turo interior photo angles",
+      },
+    ],
+    resourceLinksTitle: "Official Turo sources",
+    resourceLinks: TURO_OFFICIAL_RESOURCE_LINKS,
+    internalLinksTitle: "Related guides",
+    internalLinks: getTuroClusterInternalLinks({ includePillarFirst: true }),
+    faqItems: [
+      {
+        question: "Do photos alone guarantee more Turo bookings?",
+        answer:
+          "No. Photos influence opens and can support search ranking, but bookings still depend on price, location, availability, reviews, and vehicle fit.",
+      },
+      {
+        question: "Should I edit before fixing capture?",
+        answer:
+          "Usually no. Confirm crop buffer, angle coverage, and basic light before spending time on background or lighting edits.",
+      },
+    ],
+    structuredData: [
+      articleSchema(
+        "Turo photos for more bookings: capture first, edit second",
+        "/blog/turo-photos-more-bookings-less-editing"
+      ),
+    ],
+    lastUpdated: "2026-06-25",
+  },
+  {
+    slug: "autofox-alternative-for-turo-hosts",
+    path: "/blog/autofox-alternative-for-turo-hosts",
+    kicker: "Turo hosts",
+    title: "Autofox alternative for Turo hosts with one or two cars",
+    description:
+      "When an Autofox alternative makes sense for Turo hosts: real-photo editing, pay-as-you-go credits, and dealer stacks built for inventory volume.",
+    metaTitle: "Autofox Alternative for Turo Hosts | Shoturo",
+    metaDescription:
+      "Autofox alternative for Turo listing photos: compare dealer-oriented Autofox workflows vs pay-as-you-go real-photo editing for single-vehicle hosts.",
+    overviewTitle: "Dealer merchandising tools and Turo host workflows are not the same job",
+    overviewBody: [
+      "Autofox is often discussed in dealer and automotive merchandising contexts—batch inventory, studio pipelines, and recurring listing output at scale.",
+      "Most Turo hosts need the opposite shape: refresh one or a few real vehicles, keep the same car believable across angles, and pay only when updating a gallery.",
+      "If you searched for an Autofox alternative after comparing dealer pricing, start with whether you need a platform contract or flexible credits for listing photos you already captured.",
+    ],
+    highlightItems: [
+      "Single-vehicle vs inventory-scale pricing",
+      "Real upload as ground truth",
+      "Turo policy on edited listing photos",
+      "Side-by-side compare table",
+    ],
+    examplesKicker: "Listing refresh",
+    examplesTitle: "Host-scale editing example",
+    examples: [
+      {
+        title: "One-car gallery refresh",
+        description: "Presentation cleanup on a real Turo upload—not a synthetic render.",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
+        alt: "Turo host single vehicle photo refresh",
+      },
+      {
+        title: "Exterior angle set",
+        description: "Keep consistency across the angles guests swipe through.",
+        beforeImage: "/gallery/ju_front_3_4-043b4b5d-2d95-4939-8502-22255d12f7e8.png",
+        afterImage: "/gallery/ju_rear_3_4-4180b3ad-2064-455d-a973-132d4db03716.png",
+        alt: "Turo exterior angle consistency",
+      },
+    ],
+    internalLinksTitle: "Compare and related guides",
+    internalLinks: [
+      {
+        href: "/compare/shoturo-vs-autofox",
+        label: "Shoturo vs Autofox compare page",
+        description: "Full feature table and FAQ for automotive listing workflows.",
+      },
+      ...getTuroClusterInternalLinks({ includePillarFirst: true }),
+    ],
+    faqItems: [
+      {
+        question: "Is Shoturo an Autofox alternative for Turo?",
+        answer:
+          "Shoturo fits Turo hosts who want pay-as-you-go credits on real uploads rather than a dealer merchandising stack. Compare workflows on the Shoturo vs Autofox page before choosing.",
+      },
+      {
+        question: "Is Autofox worth it for one Turo listing?",
+        answer:
+          "It depends on Autofox's current packaging and whether you need dealer-scale automation. Many solo hosts compare pay-as-you-go listing editors when refreshing one gallery.",
+      },
+    ],
+    structuredData: [
+      articleSchema("Autofox alternative for Turo hosts with one or two cars", "/blog/autofox-alternative-for-turo-hosts"),
+    ],
+    lastUpdated: "2026-06-25",
   },
 ];
 

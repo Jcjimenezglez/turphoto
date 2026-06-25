@@ -12,24 +12,24 @@ import { JsonLd } from "@/components/json-ld";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
 export const metadata: Metadata = {
-  title: "Shoturo Reviews from Turo Hosts and Car Sellers",
+  title: "Turo Host Reviews | Shoturo Listing Photo Tool",
   description:
-    "Read reviews from Turo hosts and car sellers using Shoturo to create cleaner, more professional listing photos.",
+    "Reviews from Turo hosts who refreshed listing photos with Shoturo—cleaner hero shots, consistent galleries, and faster updates without scheduling a photographer.",
   alternates: {
     canonical: `${SITE_URL}/testimonials`,
   },
   openGraph: {
-    title: "Shoturo Reviews from Turo Hosts and Car Sellers",
+    title: "Turo Host Reviews | Shoturo Listing Photo Tool",
     description:
-      "Read reviews from Turo hosts and car sellers using Shoturo to create cleaner, more professional listing photos.",
+      "Reviews from Turo hosts who refreshed listing photos with Shoturo—cleaner hero shots, consistent galleries, and faster updates without scheduling a photographer.",
     url: `${SITE_URL}/testimonials`,
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Shoturo Reviews from Turo Hosts and Car Sellers",
+    title: "Turo Host Reviews | Shoturo Listing Photo Tool",
     description:
-      "Read reviews from Turo hosts and car sellers using Shoturo to create cleaner, more professional listing photos.",
+      "Reviews from Turo hosts who refreshed listing photos with Shoturo—cleaner hero shots, consistent galleries, and faster updates without scheduling a photographer.",
   },
 };
 
@@ -80,8 +80,14 @@ export default function TestimonialsPage() {
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
               {STATIC_PAGE_HERO.testimonials.description}
             </p>
-            <div className="mt-6">
+            <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
               <MarketingCtaLink emphasis="hero" />
+              <Link
+                href="/platforms/turo"
+                className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              >
+                Turo listing photo guide
+              </Link>
             </div>
           </div>
           <div className="grid gap-6 md:grid-cols-2">

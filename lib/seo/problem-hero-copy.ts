@@ -195,11 +195,11 @@ const TOOL_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
 const PLATFORM_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
   turo: {
     kicker: "Turo hosts",
-    title: "Are my Turo photos costing me bookings?",
+    title: "Turo listing photos guide for hosts",
     description:
-      "Clean up cluttered driveways, fix flat lighting, upgrade your hero shot, and make your listing look cared-for—all on your real car photos, in minutes.",
-    overviewTitle: "Why Turo bookings start with the first image",
-    examplesTitle: "Host photos that might be costing bookings",
+      "Official-style Turo photo guide: 10+ angles, crop-safe hero shots, gallery order, and when to refresh real listing photos with cleaner backgrounds and light.",
+    overviewTitle: "The Turo photo guide hosts actually need before editing anything",
+    examplesTitle: "Where a Turo listing refresh helps most",
   },
   "facebook-marketplace": {
     kicker: "Marketplace sellers",
@@ -348,25 +348,53 @@ const BLOG_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     overviewTitle: "Pay for the workflow size you actually have",
   },
   "turo-listing-photo-checklist-for-hosts": {
-    kicker: "Editorial guide",
-    title: "Are my Turo photos costing me bookings?",
+    kicker: "Turo hosts",
+    title: "12-point Turo listing photo checklist for hosts",
     description:
-      "Check backgrounds, lighting, hero shots, angles, and search thumbnails—before you refresh the listing photos that might be costing bookings.",
-    overviewTitle: "The checklist hosts use before refreshing their listing",
+      "A practical Turo listing photo checklist based on Turo's official guide: hero shot, 10+ angles, crop buffer, interior coverage, and gallery order before you upload.",
+    overviewTitle: "Follow Turo's official angles before you worry about editing",
   },
   "turo-listing-photos-click-through-and-bookings": {
-    kicker: "Editorial guide",
-    title: "Are my Turo photos costing me click-through—and bookings?",
+    kicker: "Turo hosts",
+    title: "Turo listing photos: click-through, search ranking, and bookings",
     description:
-      "Fix flat lighting, cluttered backgrounds, weak hero shots, and search-thumbnail presentation—so views turn into clicks and bookings.",
-    overviewTitle: "Why CTR is really a presentation problem",
+      "How Turo search thumbnails, photo quantity, and gallery consistency affect listing opens—and why bookings still depend on price, reviews, and availability.",
+    overviewTitle: "Turo's algorithm starts with whether guests open your listing",
   },
   "turo-listing-photo-mistakes-that-cost-clicks": {
-    kicker: "Editorial guide",
-    title: "Are these photo mistakes costing me Turo bookings?",
+    kicker: "Turo hosts",
+    title: "Turo listing photo mistakes that cost clicks (from Turo's own rules)",
     description:
-      "Spot cluttered backgrounds, flat lighting, rushed hero shots, and low-effort presentation—then fix each one without buying a new camera.",
-    overviewTitle: "Mistakes hosts feel in search—even when the car is great",
+      "Common Turo listing photo mistakes hosts fix first: tight crop, blur, inconsistent galleries, stock images, and ignoring Turo's official angle list.",
+    overviewTitle: "These mistakes show up at thumbnail size before anyone reads your price",
+  },
+  "turo-listing-photos-complete-guide-2026": {
+    kicker: "Turo hosts",
+    title: "Complete Turo listing photos guide for hosts (2026)",
+    description:
+      "The full Turo photo guide: official angles, crop-safe hero shots, 10+ gallery coverage, lighting tips, pro photography vs DIY, and when to refresh real listing photos.",
+    overviewTitle: "Start with Turo's official capture rules, then improve presentation on real photos",
+  },
+  "turo-listing-photo-size-and-crop-safe-zone": {
+    kicker: "Turo hosts",
+    title: "Turo listing photo size and crop safe zone explained",
+    description:
+      "Why Turo crops listing photos on upload, how much buffer to leave around your car, and a quick thumbnail test for your hero image.",
+    overviewTitle: "Turo photo size is really a crop problem—not pixel dimensions",
+  },
+  "turo-photos-more-bookings-less-editing": {
+    kicker: "Turo hosts",
+    title: "Turo photos for more bookings: capture first, edit second",
+    description:
+      "What Turo says about photos, search ranking, and bookings—and a practical order of operations for hosts who wonder if editing alone is enough.",
+    overviewTitle: "More bookings start with opens—and opens start with the hero",
+  },
+  "autofox-alternative-for-turo-hosts": {
+    kicker: "Turo hosts",
+    title: "Autofox alternative for Turo hosts with one or two cars",
+    description:
+      "When an Autofox alternative makes sense for Turo hosts: real-photo editing, pay-as-you-go credits, and dealer stacks built for inventory volume.",
+    overviewTitle: "Dealer merchandising tools and Turo host workflows are not the same job",
   },
 };
 
@@ -424,8 +452,8 @@ export function applyProblemHeroToMarketingPage(page: MarketingSeoPage): Marketi
     overviewTitle: problem.overviewTitle ?? page.overviewTitle,
     examplesTitle: problem.examplesTitle ?? page.examplesTitle,
     examplesKicker: problem.examplesKicker ?? page.examplesKicker ?? sectionDefaults.examplesKicker,
-    stepsTitle: problem.stepsTitle ?? sectionDefaults.stepsTitle,
-    stepsDescription: problem.stepsDescription ?? sectionDefaults.stepsDescription,
+    stepsTitle: page.stepsTitle ?? problem.stepsTitle ?? sectionDefaults.stepsTitle,
+    stepsDescription: page.stepsDescription ?? problem.stepsDescription ?? sectionDefaults.stepsDescription,
     socialProofTitle: problem.socialProofTitle ?? sectionDefaults.socialProofTitle,
     socialProofLabel: problem.socialProofLabel ?? sectionDefaults.socialProofLabel,
   };

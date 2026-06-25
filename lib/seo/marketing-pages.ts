@@ -78,7 +78,7 @@ export type MarketingSeoPage = {
   indexable?: boolean;
 };
 
-export const MARKETING_SEO_LAST_UPDATED = "2026-05-23";
+export const MARKETING_SEO_LAST_UPDATED = "2026-06-25";
 
 const DEFAULT_STEPS: MarketingStep[] = [
   {
@@ -989,15 +989,15 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
     slug: "turo",
     path: "/platforms/turo",
     kicker: "For Turo hosts",
-    title: "Turo listing photos for hosts",
+    title: "Turo listing photos guide for hosts",
     description:
-      "Improve Turo listing photos with cleaner presentation, stronger lighting, and a more consistent gallery from real vehicle uploads.",
-    metaTitle: "Turo Listing Photos for Hosts | Shoturo",
+      "Official-style Turo photo guide for hosts: 10+ angles, crop-safe hero shots, gallery order, and when to refresh real listing photos with cleaner backgrounds and light.",
+    metaTitle: "Turo Listing Photos Guide for Hosts (2026) | Shoturo",
     metaDescription:
-      "Turo listing photos with a policy-aware workflow for hero images, gallery consistency, lighting, and background cleanup.",
-    overviewTitle: "Better Turo listing photos start with trust, not just a nicer background",
+      "Turo photo guide for hosts: 10+ listing angles, 20% crop buffer, hero-shot tips, and a policy-aware workflow to refresh real photos—background, light, and gallery consistency.",
+    overviewTitle: "The Turo photo guide hosts actually need before editing anything",
     overviewBody: [
-      "Turo's own listing-photo guide says hosts should take clear, well-lit photos, step back because uploaded images are cropped by about 20%, and walk around the vehicle to capture at least 10 exterior and interior photos.",
+      "A Turo photo guide starts with capture, not filters: Turo's Help Center says to walk around your vehicle, take at least 10 clear photos covering interior and exterior angles, and step back because uploaded listing images are cropped by about 20%.",
       "That changes the job for Shoturo. The strongest use case is not inventing a better-looking car or hiding important condition details. It is refreshing usable real photos so the hero image and gallery feel cleaner, brighter, and more consistent.",
       "This page is for listing photos that help guests decide whether to open and trust your listing. It is different from trip, condition, or damage photos, where the priority is factual documentation.",
       "Use Shoturo when your actual car photos are good enough to represent the vehicle but the driveway, parking lot, harsh light, or inconsistent gallery makes the listing feel less professional than it should.",
@@ -1033,16 +1033,70 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
         alt: "Turo gallery photo before and after consistency improvement",
       },
     ],
+    resourceLinksTitle: "Official Turo photo resources",
+    resourceLinks: [
+      {
+        href: "https://help.turo.com/listing-photos-guide-rJBHuRQSh",
+        label: "Turo listing photos guide",
+        description: "Required angles, crop behavior, and prohibited image types.",
+        external: true,
+      },
+      {
+        href: "https://turo.com/us/en/photography",
+        label: "Turo photography tips",
+        description: "Safe zone framing and parallel-line shooting basics.",
+        external: true,
+      },
+      {
+        href: "https://turo.com/blog/insights/6-ways-to-boost-your-turo-search-ranking/",
+        label: "Turo blog: photos and search ranking",
+        description: "Why more good photos can help visibility in search.",
+        external: true,
+      },
+    ],
+    factsTitle: "Turo listing photo rules (from Turo's public guides)",
+    facts: [
+      {
+        label: "Gallery size",
+        value: "10+ photos recommended",
+        detail: "Cover exterior and interior angles; you can add up to 20 listing photos.",
+      },
+      {
+        label: "Crop buffer",
+        value: "~20% cropped on upload",
+        detail: "Take five steps back so wheels and bumpers stay in frame.",
+      },
+      {
+        label: "Lighting",
+        value: "Morning or evening",
+        detail: "Turo recommends softer light for clearer, trustworthy photos.",
+      },
+      {
+        label: "Not allowed",
+        value: "Stock & AI-generated images",
+        detail: "Listing photos must accurately show your actual vehicle.",
+      },
+    ],
     internalLinks: [
-      { href: "/", label: "Shoturo home", description: "Start from the main Shoturo landing page for car listing photo refreshes." },
+      {
+        href: "/blog/turo-listing-photos-complete-guide-2026",
+        label: "Complete Turo listing photos guide",
+        description: "Full host guide with all official angles and gallery workflow.",
+      },
       { href: "/blog/turo-listing-photo-checklist-for-hosts", label: "Turo listing photo checklist", description: "Host-oriented checklist for hero shots, angles, and trust signals." },
       { href: "/blog/turo-listing-photos-click-through-and-bookings", label: "Click-through and bookings", description: "How cleaner thumbnails and galleries can support listing performance." },
       { href: "/blog/turo-listing-photo-mistakes-that-cost-clicks", label: "Photo mistakes that cost clicks", description: "Common presentation issues that weaken Turo search appeal." },
+      {
+        href: "/blog/turo-listing-photo-size-and-crop-safe-zone",
+        label: "Photo size and crop safe zone",
+        description: "How to keep your hero readable after Turo's upload crop.",
+      },
       { href: "/tools/background-changer", label: "Background Changer", description: "One of the core workflows behind cleaner car listings." },
       { href: "/tools/photo-enhancer", label: "Photo Enhancer", description: "Improve light and presentation for real vehicle uploads." },
       { href: "/pricing", label: "Pricing", description: "Choose the photo package that fits your next Turo gallery refresh." },
       { href: "/testimonials", label: "Host testimonials", description: "See how other Turo hosts describe faster listing photo refreshes." },
     ],
+    lastUpdated: "2026-06-25",
     faqItems: [
       {
         question: "Can Shoturo help refresh old Turo listing photos?",

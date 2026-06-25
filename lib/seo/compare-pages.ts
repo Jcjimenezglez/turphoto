@@ -5,7 +5,7 @@
 
 import { getPrimaryKeywordForPath } from "@/lib/seo/keyword-map";
 
-export const COMPARE_PAGES_LAST_UPDATED = "2026-05-23";
+export const COMPARE_PAGES_LAST_UPDATED = "2026-06-25";
 
 export type CompareRowId =
   | "primaryFocus"
@@ -553,7 +553,9 @@ function buildPage(raw: RawComparePage): ComparePageDef {
   const intro =
     slug === "shoturo-vs-photoroom"
       ? `${competitorName} is a popular ai photo editor for product and listing cutouts. If you need a PhotoRoom alternative built for car listings—Turo, online car sales, Facebook Marketplace, eBay, or classifieds—this page explains how Shoturo's workflow differs.`
-      : `${competitorName} is a popular choice in the AI image ecosystem. If you are comparing options for vehicle listing photos—Turo, online car sales, Facebook Marketplace, eBay, or classifieds—this page explains how that experience differs from Shoturo's focused workflow.`;
+      : slug === "shoturo-vs-autofox"
+        ? `${competitorName} is often marketed to dealers and automotive merchandising teams. If you are a Turo host comparing an Autofox alternative for one or two real vehicles—not a full inventory stack—this page explains when pay-as-you-go real-photo editing fits better than dealer-oriented tooling.`
+        : `${competitorName} is a popular choice in the AI image ecosystem. If you are comparing options for vehicle listing photos—Turo, online car sales, Facebook Marketplace, eBay, or classifieds—this page explains how that experience differs from Shoturo's focused workflow.`;
 
   const bodyParagraphs = [
     "Shoturo assumes you already have real photos of a specific vehicle. The product centers on background replacement and lighting enhancement while keeping the car itself consistent across shots, which is what buyers and renters use to judge condition and trust the listing.",
@@ -576,9 +578,23 @@ function buildPage(raw: RawComparePage): ComparePageDef {
   const metaDescription =
     slug === "shoturo-vs-photoroom"
       ? "PhotoRoom alternative for car listings. Compare Shoturo for real uploads, background edits, lighting, and listing-ready stills on Turo and marketplaces."
-      : isAutomotiveAlternative
-        ? `Looking for a ${competitorName} alternative for Turo or vehicle listing photos? Compare Shoturo for real uploads, background edits, lighting, and listing-ready stills.`
-        : `Compare Shoturo and ${competitorName} for vehicle listing photos. See which option is built for car backgrounds, batch edits, and Turo-ready stills.`;
+      : slug === "shoturo-vs-autofox"
+        ? "Autofox alternative for Turo hosts and single-vehicle listings. Compare Shoturo vs Autofox for real uploads, pay-as-you-go credits, and listing-ready stills."
+        : isAutomotiveAlternative
+          ? `Looking for a ${competitorName} alternative for Turo or vehicle listing photos? Compare Shoturo for real uploads, background edits, lighting, and listing-ready stills.`
+          : `Compare Shoturo and ${competitorName} for vehicle listing photos. See which option is built for car backgrounds, batch edits, and Turo-ready stills.`;
+
+  const faqs =
+    slug === "shoturo-vs-autofox"
+      ? [
+          ...buildFaqs(competitorName, kind),
+          {
+            question: "Is Autofox worth it for one Turo listing?",
+            answer:
+              "Autofox is often discussed in dealer and inventory contexts. If you host one or a few vehicles on Turo, compare whether you need a merchandising platform or flexible credits to refresh real photos you already took. Shoturo fits pay-as-you-go listing galleries; verify Autofox's current packaging for your volume.",
+          },
+        ]
+      : buildFaqs(competitorName, kind);
 
   return {
     slug,
@@ -588,7 +604,7 @@ function buildPage(raw: RawComparePage): ComparePageDef {
     tldr,
     bodyParagraphs,
     tableRows,
-    faqs: buildFaqs(competitorName, kind),
+    faqs,
     metaTitle,
     metaDescription,
     primaryKeyword,

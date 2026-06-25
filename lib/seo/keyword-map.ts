@@ -75,6 +75,10 @@ export const PAGE_PRIMARY_KEYWORDS: Record<string, string> = {
     "remove background from car photo",
   "/blog/car-photo-editor-pricing-private-seller-vs-dealership": "ai photo editor pricing",
   "/blog/shoturo-vs-spyne-private-seller-vs-dealership": "Shoturo vs Spyne for dealerships",
+  "/blog/turo-listing-photos-complete-guide-2026": "turo photo guide",
+  "/blog/turo-listing-photo-size-and-crop-safe-zone": "turo photo size",
+  "/blog/turo-photos-more-bookings-less-editing": "best photos for turo bookings",
+  "/blog/autofox-alternative-for-turo-hosts": "autofox alternative for turo",
 };
 
 const DEPRECATED_PRIMARY_PATTERNS = [/ai car photo editor/i, /car photo editor/i];
@@ -252,6 +256,22 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "comparison",
     isPrimary: true,
   }),
+  entry("turo photo guide", "/blog/turo-listing-photos-complete-guide-2026", "problem", "p0", {
+    cluster: "platform-turo",
+    isPrimary: true,
+  }),
+  entry("turo photo size", "/blog/turo-listing-photo-size-and-crop-safe-zone", "problem", "p0", {
+    cluster: "platform-turo",
+    isPrimary: true,
+  }),
+  entry("best photos for turo bookings", "/blog/turo-photos-more-bookings-less-editing", "problem", "p0", {
+    cluster: "platform-turo",
+    isPrimary: true,
+  }),
+  entry("autofox alternative for turo", "/blog/autofox-alternative-for-turo-hosts", "comparison", "p0", {
+    cluster: "platform-turo",
+    isPrimary: true,
+  }),
 
   // —— P0/P1 secondary variants (same URL, not primary) ——
   entry("AI photo editor for car listings", "/use-cases/vehicle-listing-photos", "solution", "p0", {
@@ -275,6 +295,12 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   }),
   entry("Shoturo vs Canva car photos", "/compare/shoturo-vs-canva", "comparison", "p0", { cluster: "comparison" }),
   entry("Turo testimonials car photo tool", "/testimonials", "solution", "p0", { cluster: "platform-turo" }),
+  entry("Autofox alternative", "/compare/shoturo-vs-autofox", "comparison", "p0", {
+    cluster: "comparison",
+  }),
+  entry("turo listing photos guide", "/blog/turo-listing-photos-complete-guide-2026", "problem", "p0", {
+    cluster: "platform-turo",
+  }),
 
   // —— P1: expansion ——
   entry("improve CarGurus car photos", "/platforms/cargurus", "solution", "p1", { cluster: "platform-classifieds" }),
