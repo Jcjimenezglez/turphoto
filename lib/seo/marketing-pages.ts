@@ -290,8 +290,8 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       {
         title: "Automotive listings",
         description: "Cars are a strong fit when the original lot or driveway hurts the perceived quality of the listing.",
-        beforeImage: "/locations/rickenbacker-original.webp",
-        afterImage: "/locations/rickenbacker-improved.webp",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
         alt: "Car listing photo with changed background in Shoturo",
       },
     ],
@@ -473,8 +473,8 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       {
         title: "Turo-ready upgrade",
         description: "Replace a distracting original scene and improve lighting so the same real car feels more polished in search results.",
-        beforeImage: "/locations/rickenbacker-original.webp",
-        afterImage: "/locations/rickenbacker-improved.webp",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
         alt: "Turo car photo before and after background removal",
       },
       {
@@ -1021,8 +1021,8 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
       {
         title: "Hero image with breathing room",
         description: "Improve a candidate first image while keeping enough space around the car for Turo's crop and gallery display.",
-        beforeImage: "/locations/rickenbacker-original.webp",
-        afterImage: "/locations/rickenbacker-improved.webp",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
         alt: "Turo hero image before and after with cleaner background and lighting",
       },
       {
@@ -1288,8 +1288,8 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
       {
         title: "Consistent hero angles",
         description: "Use the same workflow across multiple vehicle photos when you want a more coherent listing presentation.",
-        beforeImage: "/locations/rickenbacker-original.webp",
-        afterImage: "/locations/rickenbacker-improved.webp",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
       },
     ],
     internalLinks: [
@@ -1352,8 +1352,8 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
       {
         title: "Turo hero angle",
         description: "Create a stronger first image for a vehicle listing without changing the actual car buyers or renters will see.",
-        beforeImage: "/locations/rickenbacker-original.webp",
-        afterImage: "/locations/rickenbacker-improved.webp",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
         alt: "Turo hero angle before and after Shoturo",
       },
       {

@@ -111,8 +111,8 @@ function buildVehiclePage(seed: VehicleSeed): VehicleSeoPage {
       {
         title: "Lighting upgrade",
         description: "Improve color and contrast so the vehicle reads clearly in thumbnails.",
-        beforeImage: "/locations/rickenbacker-original.webp",
-        afterImage: "/locations/rickenbacker-improved.webp",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
         alt: `${modelDisplay} listing photo with improved lighting`,
       },
     ],

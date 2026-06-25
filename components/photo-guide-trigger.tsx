@@ -113,13 +113,13 @@ const GUIDE_IMAGE_SRC_BY_SLOT_ID: Record<string, string> = {
   rear_3_4: "/photo-guide/rear_3_4.png",
   front: "/photo-guide/front.png",
   driverside: "/photo-guide/driverside.png",
-  rear: "/photo-guide/passengerside.png",
-  passengerside: "/photo-guide/rear.png",
+  rear: "/photo-guide/rear.png",
+  passengerside: "/photo-guide/passengerside.png",
   fromfrontdoor: "/photo-guide/fromfrontdoor.png",
   frontseats: "/photo-guide/frontseats.png",
-  dashboardbackseat: "/photo-guide/backseats.png",
-  dashboardcloseup: "/photo-guide/dashboardbackseat.png",
-  backseats: "/photo-guide/dashboardcloseup.png",
+  dashboardbackseat: "/photo-guide/dashboardbackseat.png",
+  dashboardcloseup: "/photo-guide/dashboardcloseup.png",
+  backseats: "/photo-guide/backseats.png",
   trunk: "/photo-guide/trunk.png",
 };
 

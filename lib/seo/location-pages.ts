@@ -1,9 +1,10 @@
 import {
   getFeaturedLocationsForCity,
+  getLocationPickerPreviewImage,
   type LocationCatalogEntry,
   type LocationCity,
 } from "@/lib/location-catalog";
-import { TURO_LIGHTING_OPTIONS } from "@/lib/create-options";
+import { getLocationPickerExamplesForCity, TURO_LIGHTING_OPTIONS } from "@/lib/create-options";
 import {
   describeBestPhotoWindow,
   getCityFacts,
@@ -473,7 +474,6 @@ function getCountryExamples(countrySlug: string): SeoExample[] {
   return getPublicCityPages(countrySlug)
     .slice(0, 6)
     .map((city) => {
-      const featured = getFeaturedLocationsForCity(city.slug, countrySlug)[0];
       const neighborhoodCount = getPublicNeighborhoodPages(countrySlug, city.slug).length;
       const spotCount = getPublicSpotPages(countrySlug, city.slug).length;
 
@@ -481,7 +481,11 @@ function getCountryExamples(countrySlug: string): SeoExample[] {
         title: city.name,
         description: `${neighborhoodCount} locations and ${spotCount} spots currently mapped for ${city.name}.`,
         href: getLocationCityHref(city),
-        afterImage: featured?.previewImage ?? featured?.softReferenceImage,
+        afterImage:
+          getLocationPickerExamplesForCity(city.slug, countrySlug, 1)[0]?.afterImage ??
+          getFeaturedLocationsForCity(city.slug, countrySlug)
+            .map((entry) => getLocationPickerPreviewImage(entry))
+            .find(Boolean),
         alt: `${city.name} car photo locations`,
       };
     });
@@ -538,13 +542,26 @@ function getLightingStructuredData(page: LocationSeoLightingPage) {
   ];
 }
 
-function buildLocationExample(entry: LocationCatalogEntry): SeoExample {
+function buildLocationExample(entry: LocationCatalogEntry): SeoExample | null {
+  const previewImage = getLocationPickerPreviewImage(entry);
+  if (!previewImage) return null;
+
   return {
     title: entry.label,
     description: entry.description,
-    afterImage: entry.previewImage ?? entry.softReferenceImage,
+    afterImage: previewImage,
     alt: `${entry.label} car photo location`,
   };
+}
+
+function getCityPreviewExamples(citySlug: string, countrySlug: string, limit = 6): SeoExample[] {
+  const pickerExamples = getLocationPickerExamplesForCity(citySlug, countrySlug, limit);
+  if (pickerExamples.length > 0) return pickerExamples;
+
+  return getFeaturedLocationsForCity(citySlug, countrySlug)
+    .map(buildLocationExample)
+    .filter((example): example is SeoExample => example != null)
+    .slice(0, limit);
 }
 
 function getSiblingCityLinks(countrySlug: string, currentCitySlug: string): SeoLink[] {
@@ -702,20 +719,8 @@ function getSpotFaqs(entry: LocationCatalogEntry, cityFacts: CityFacts | null): 
 
 function getLightingExamples(countrySlug: string): SeoExample[] {
   return getPublicCityPages(countrySlug)
-    .flatMap((city) => getFeaturedLocationsForCity(city.slug, countrySlug).slice(0, 2))
-    .slice(0, 6)
-    .map((entry) => ({
-      title: entry.label,
-      description: `${entry.label} in ${entry.cityName} can pair well with this lighting mode for listing-ready results.`,
-      href:
-        entry.kind === "spot" && entry.neighborhoodSlug
-          ? getLocationSpotHref(entry)
-          : entry.kind === "neighborhood"
-            ? getLocationNeighborhoodHref(entry)
-            : undefined,
-      afterImage: entry.previewImage ?? entry.softReferenceImage,
-      alt: `${entry.label} lighting example`,
-    }));
+    .flatMap((city) => getCityPreviewExamples(city.slug, countrySlug, 2))
+    .slice(0, 6);
 }
 
 function getLightingInternalLinks(countrySlug: string, currentSlug: string): SeoLink[] {
@@ -829,9 +834,7 @@ export function getLocationSeoCityPages(countrySlug: string): LocationSeoCityPag
     const neighborhoodCount = getPublicNeighborhoodPages(countrySlug, city.slug).length;
     const spotCount = getPublicSpotPages(countrySlug, city.slug).length;
     const cityFacts = getCityFacts(countrySlug, city.slug);
-    const featuredExamples = getFeaturedLocationsForCity(city.slug, countrySlug)
-      .slice(0, 6)
-      .map(buildLocationExample);
+    const featuredExamples = getCityPreviewExamples(city.slug, countrySlug, 6);
 
     const page: LocationSeoCityPage = {
       slug: city.slug,
@@ -889,13 +892,13 @@ export function getLocationSeoNeighborhoodPage(
   const spotPages = getPublicSpotPages(countrySlug, citySlug, neighborhoodSlug);
   const cityFacts = getCityFacts(countrySlug, citySlug);
   const editorialContext = buildLocationEditorialContext(entry, cityFacts);
-  const examples = spotPages.slice(0, 4).map((spot) => ({
-    title: spot.label,
-    description: spot.description,
-    href: getLocationSpotHref(spot),
-    afterImage: spot.previewImage ?? spot.softReferenceImage,
-    alt: `${spot.label} car photo location`,
-  }));
+  const examples: SeoExample[] = spotPages
+    .slice(0, 4)
+    .flatMap((spot) => {
+      const example = buildLocationExample(spot);
+      if (!example) return [];
+      return [{ ...example, href: getLocationSpotHref(spot) }];
+    });
 
   const page: LocationSeoNeighborhoodPage = {
     slug: entry.slug,
@@ -981,14 +984,18 @@ export function getLocationSeoSpotPage(
     ],
     examplesTitle: `See how ${entry.label} can shape the final listing image`,
     examplesKicker: "Spot proof",
-    examples: [
-      {
-        title: entry.label,
-        description: entry.description,
-        afterImage: entry.previewImage ?? entry.softReferenceImage,
-        alt: `${entry.label} car photo location`,
-      },
-    ],
+    examples: (() => {
+      const previewImage = getLocationPickerPreviewImage(entry);
+      if (!previewImage) return [];
+      return [
+        {
+          title: entry.label,
+          description: entry.description,
+          afterImage: previewImage,
+          alt: `${entry.label} car photo location`,
+        },
+      ];
+    })(),
     internalLinksTitle: `More ${entry.cityName} pages related to ${entry.label}`,
     internalLinks: getSpotInternalLinks(entry),
     resourceLinksTitle: "References",

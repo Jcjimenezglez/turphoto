@@ -204,6 +204,28 @@ export const TURO_BACKGROUND_OPTIONS: LocationPickerOption[] = [
   })),
 ];
 
+/** Location SEO examples aligned with Pick location thumbnails (previewImage only). */
+export function getLocationPickerExamplesForCity(
+  citySlug: string,
+  countrySlug = "usa",
+  limit = 6
+) {
+  return TURO_BACKGROUND_OPTIONS.filter(
+    (option) =>
+      option.citySlug === citySlug &&
+      option.countrySlug === countrySlug &&
+      option.previewImage &&
+      option.id !== KEEP_BACKGROUND_ID
+  )
+    .slice(0, limit)
+    .map((option) => ({
+      title: option.label,
+      description: option.desc ?? option.label,
+      afterImage: option.previewImage!,
+      alt: `${option.label} car photo location`,
+    }));
+}
+
 // Lighting - must exist in LIGHTING
 // Turo recommends: keep same, sunrise, sunset, day (no cloudy, no indoor)
 export const LIGHTING_OPTIONS: LightingOption[] = [

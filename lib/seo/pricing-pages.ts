@@ -45,8 +45,8 @@ const PRICING_GUIDE_PAGES: MarketingSeoPage[] = [
       {
         title: "Turo host",
         description: "Useful when you test multiple looks, refresh hero angles, and keep the same real vehicle presentation across a listing.",
-        beforeImage: "/locations/rickenbacker-original.webp",
-        afterImage: "/locations/rickenbacker-improved.webp",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
         alt: "Turo host car listing before and after",
       },
       {

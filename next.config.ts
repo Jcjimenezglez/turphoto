@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
       { pathname: "/locations/**" },
       { pathname: "/testimonials/**" },
       { pathname: "/what-you-get/**" },
+      { pathname: "/photo-guide/**" },
     ],
   },
   async redirects() {
