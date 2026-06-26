@@ -33,9 +33,6 @@ export function Header() {
           className="scrollbar-hide hidden min-w-0 items-center justify-center gap-3 overflow-x-auto md:flex md:gap-5 lg:gap-8"
           aria-label="Main navigation"
         >
-          <Link href="/use-cases" className={navLinkClass}>
-            Car listings
-          </Link>
           <Link href="/pricing" className={navLinkClass}>
             Pricing
           </Link>

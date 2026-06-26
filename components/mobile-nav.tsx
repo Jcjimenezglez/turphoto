@@ -33,9 +33,6 @@ export function MobileNav() {
           className="absolute left-0 right-0 top-16 border-t border-border/60 bg-background px-4 py-4 shadow-lg"
         >
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-            <Link href="/use-cases" className={mobileNavLinkClass} onClick={() => setIsMenuOpen(false)}>
-              Car listings
-            </Link>
             <Link href="/pricing" className={mobileNavLinkClass} onClick={() => setIsMenuOpen(false)}>
               Pricing
             </Link>
