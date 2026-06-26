@@ -127,7 +127,7 @@ export function BeforeAfterSlider({
           fill
           sizes={sizes}
           unoptimized={unoptimized}
-          className="object-cover"
+          className="object-cover object-center"
           loading={priority ? undefined : imageLoading}
           preload={priority}
           fetchPriority={priority ? "high" : "auto"}
@@ -146,7 +146,7 @@ export function BeforeAfterSlider({
           fill
           sizes={sizes}
           unoptimized={unoptimized}
-          className="object-cover"
+          className="object-cover object-center"
           loading={imageLoading}
           fetchPriority={priority ? "high" : "auto"}
           quality={82}

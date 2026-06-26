@@ -107,7 +107,7 @@ function ExampleCard({ example }: { example: SeoExample }) {
         </div>
       </div>
       {example.beforeImage && example.afterImage ? (
-        <div className="aspect-[4/3] overflow-hidden">
+        <div className="aspect-[3/2] overflow-hidden">
           <DeferredBeforeAfterSlider
             beforeSrc={example.beforeImage}
             afterSrc={example.afterImage}
@@ -117,7 +117,7 @@ function ExampleCard({ example }: { example: SeoExample }) {
           />
         </div>
       ) : example.afterImage ? (
-        <div className="relative aspect-[4/3] overflow-hidden">
+        <div className="relative aspect-[3/2] overflow-hidden">
           <Image
             src={example.afterImage}
             alt={example.alt ?? example.title}
