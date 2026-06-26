@@ -1,0 +1,638 @@
+import type { ArticleSection } from "@/lib/seo/article-sections";
+
+const TURO_HOST_WORKFLOW: ArticleSection[] = [
+  {
+    type: "stats",
+    title: "What Turo publishes about listing photos",
+    description: "Public Help Center and blog guidance hosts cite most often when refreshing a gallery.",
+    items: [
+      {
+        label: "Minimum gallery",
+        value: "10+ photos",
+        detail: "Interior and exterior angles covering the walk-around Turo describes.",
+      },
+      {
+        label: "Upload crop",
+        value: "~20%",
+        detail: "Turo crops listing uploads—step back so bumpers and wheels stay visible.",
+      },
+      {
+        label: "Max gallery",
+        value: "Up to 20",
+        detail: "Turo's search-ranking article notes more good photos can help visibility.",
+      },
+      {
+        label: "Prohibited",
+        value: "Stock & AI-altered",
+        detail: "Turo restricts stock photography and AI-generated or AI-altered listing images.",
+      },
+    ],
+  },
+];
+
+const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
+  "best-ai-car-photo-editor-for-vehicle-listings-2026": [
+    {
+      type: "prose",
+      id: "why-trust-matters",
+      title: "Why buyers judge the photo before the price",
+      paragraphs: [
+        "On Turo, Facebook Marketplace, Autotrader, and dealer sites, the first image acts as a filter. Guests scroll in a grid where every listing has similar metadata—price, mileage, star rating. The photo is often the only signal that feels different in the first half-second.",
+        "That is why generic creative AI tools underperform for listings. Prompt-only generation can produce a pretty image that does not match the actual vehicle, which creates chargebacks, bad reviews, and platform restrictions. Real-photo editing keeps the car as ground truth while improving scene and light.",
+        "The best ai photo editor for car listings in 2026 is the one that makes a real upload look cared-for: cleaner background, balanced light, consistent gallery language, and a hero that reads at phone size.",
+      ],
+    },
+    {
+      type: "comparison",
+      title: "Listing photo editors: what to prioritize",
+      description: "Use this when comparing Shoturo, PhotoRoom, Canva, Spyne, Autofox, or in-app phone editors.",
+      goodTitle: "Prioritize",
+      badTitle: "Deprioritize",
+      good: [
+        "Starts from your real upload—not a text prompt of a generic car",
+        "Improves background and lighting together so the result feels cohesive",
+        "Works on a full gallery set with consistent scene language",
+        "Pay-as-you-go or credits that match one listing or a small fleet",
+        "Output you can still defend as your actual vehicle on Turo or Marketplace",
+      ],
+      bad: [
+        "Synthetic vehicle generation that does not match your VIN or trim",
+        "Dealer-only contracts when you have one car to list",
+        "Background cutouts with flat, mismatched lighting on the body",
+        "Heavy filters that change paint color or hide wear",
+        "Tools built for social posts, not cropped search thumbnails",
+      ],
+    },
+    {
+      type: "steps",
+      title: "Workflow: one listing from phone photo to publish-ready",
+      description: "A practical order that works for private sellers, Turo hosts, and small inventory teams.",
+      items: [
+        {
+          title: "Capture with crop buffer",
+          body: "Shoot landscape, step back, and keep the full car inside the frame. On Turo, uploads lose about 20% at the edges—tight heroes get clipped in search.",
+        },
+        {
+          title: "Pick the hero first",
+          body: "Choose the angle guests will see in results. Fix that image before polishing secondary angles so your thumbnail upgrade is not delayed.",
+        },
+        {
+          title: "Clean scene and light on real photos",
+          body: "Remove driveway clutter, even out flat midday light, and align background style across exterior shots so the gallery feels intentional.",
+        },
+        {
+          title: "Review at thumbnail size",
+          body: "Open the listing preview on your phone at the size guests see in search. If the car reads clearly, publish; if not, adjust framing or presentation before buying more credits elsewhere.",
+        },
+      ],
+    },
+    {
+      type: "stats",
+      title: "Signals that separate premium listings from rushed ones",
+      items: [
+        {
+          label: "Hero readability",
+          value: "Phone-first",
+          detail: "Guests decide to open a listing from a small cropped thumbnail.",
+        },
+        {
+          label: "Gallery depth",
+          value: "10–20 photos",
+          detail: "Enough angles to answer condition questions before messaging.",
+        },
+        {
+          label: "Light consistency",
+          value: "One session",
+          detail: "Mixed seasons and lighting make a set feel accidental.",
+        },
+        {
+          label: "Trust rule",
+          value: "Same car",
+          detail: "Presentation edits must still show the vehicle guests will drive or buy.",
+        },
+      ],
+    },
+    {
+      type: "callout",
+      variant: "tip",
+      title: "Start with one hero, not twelve perfect angles",
+      body: "Hosts and sellers who see the fastest lift usually fix the search thumbnail first, then batch-improve the rest of the gallery on the same real photos.",
+    },
+  ],
+
+  "shoturo-vs-spyne-private-seller-vs-dealership": [
+    {
+      type: "prose",
+      title: "Platform breadth vs. listing presentation",
+      paragraphs: [
+        "Spyne is often evaluated as part of a dealer imaging stack—studio pipelines, inventory integrations, and recurring merchandising output. That shape makes sense when a rooftop lists dozens of vehicles per week and needs operational tooling around the photos.",
+        "Shoturo stays narrower: improve real uploaded car photos with cleaner backgrounds and lighting, without asking a private seller or Turo host to adopt a dealership platform first. The compare decision is workflow fit, not a single feature checkbox.",
+        "If your job today is one Turo gallery, one Marketplace listing, or a small batch of resale photos, pay-as-you-go listing edits often beat subscribing to software built for inventory scale you do not have yet.",
+      ],
+    },
+    {
+      type: "comparison",
+      title: "When Shoturo vs Spyne tends to fit",
+      goodTitle: "Shoturo fits when…",
+      badTitle: "Spyne may fit better when…",
+      good: [
+        "You have one or a few vehicles and want listing-ready images quickly",
+        "You already took real photos and need presentation cleanup",
+        "You want credits without a long platform contract",
+        "Turo or Marketplace trust requires the same believable car in every angle",
+      ],
+      bad: [
+        "You need a full dealer imaging operation with inventory integrations",
+        "You run studio capture at volume and want end-to-end merchandising software",
+        "Your team needs broader automotive retail tooling beyond photo presentation",
+      ],
+    },
+    {
+      type: "checklist",
+      title: "Questions to ask before you buy either tool",
+      items: [
+        "Do I need to improve photos I already have, or build a new capture studio?",
+        "How many vehicles will I edit this month—and next month?",
+        "Does my marketplace (Turo, eBay, etc.) restrict AI-altered or stock listing images?",
+        "Will I retry backgrounds and lighting until the hero reads on my phone?",
+        "Am I paying for dealer features I will never turn on?",
+      ],
+    },
+    {
+      type: "pullquote",
+      quote:
+        "The right compare is not which brand has more features—it is which pricing shape matches the listing job you have this week.",
+      attribution: "Shoturo editorial guide",
+    },
+  ],
+
+  "how-to-remove-backgrounds-from-car-photos-for-turo-and-marketplace": [
+    {
+      type: "prose",
+      title: "Background removal is step one—not the whole job",
+      paragraphs: [
+        "Removing a driveway, busy street, or dealership lot only helps if the car still looks naturally lit afterward. A sharp cutout on a flat background often reads as cheaper than the original cluttered photo because the body lighting no longer matches the scene.",
+        "For Turo and Marketplace listings, aim for scene replacement plus light balance: the vehicle should look like it was photographed in the new environment, not pasted on top of it.",
+        "Turo's listing photos guide prohibits stock photography and AI-generated or AI-altered images among other types. Use background cleanup on photos that still accurately show your actual vehicle.",
+      ],
+    },
+    {
+      type: "steps",
+      title: "Background cleanup workflow for hosts and sellers",
+      items: [
+        {
+          title: "Start from your best real capture",
+          body: "Pick the sharpest exterior with the full car visible. Do not background-edit a blurry or tightly cropped hero—fix framing first.",
+        },
+        {
+          title: "Choose a scene that matches your market",
+          body: "Urban hosts often pick clean street or waterfront backgrounds; suburban sellers may prefer neutral pavement or open sky. Avoid scenes that feel more premium than the car's price band.",
+        },
+        {
+          title: "Match light across the gallery",
+          body: "Apply the same scene and lighting language to front quarter, side, and rear angles so swiping feels like one session.",
+        },
+        {
+          title: "Check Turo or Marketplace rules before upload",
+          body: "Confirm edited output still represents your real vehicle and complies with current platform photo policies.",
+        },
+      ],
+    },
+    {
+      type: "comparison",
+      title: "Background choices that help vs hurt trust",
+      good: [
+        "Open pavement or quiet street with the car as the clear subject",
+        "Consistent scene across all exterior angles",
+        "Soft morning or evening light on body panels",
+        "License plate covered only—no text overlays or black censorship bars",
+      ],
+      bad: [
+        "Racing posters, dealer watermarks, or other platform logos",
+        "Fantasy scenes that do not match your city or trip use case",
+        "Different background style on every swipe",
+        "Stock or render imagery instead of your actual car",
+      ],
+    },
+    ...TURO_HOST_WORKFLOW.slice(0, 1),
+  ],
+
+  "car-photo-editor-pricing-private-seller-vs-dealership": [
+    {
+      type: "prose",
+      title: "Match the plan to listing volume—not ambition",
+      paragraphs: [
+        "Private sellers often need one gallery and a handful of hero retries. Turo hosts may refresh seasonally or after a vehicle detail. Dealership-style teams need repeatable batch throughput and predictable per-unit cost.",
+        "Subscription stacks make sense when photo editing is daily operations. Credits make sense when editing is episodic—one listing launch, one Turo refresh, one resale push.",
+        "Compare ai photo editor pricing by dividing total cost by the number of listing-ready images you actually publish, not by feature count on a comparison table.",
+      ],
+    },
+    {
+      type: "stats",
+      title: "Typical workflow sizes",
+      items: [
+        {
+          label: "Private seller",
+          value: "1 vehicle",
+          detail: "Hero + 8–15 angles; a small credit pack often covers the full gallery.",
+        },
+        {
+          label: "Turo host",
+          value: "1–3 cars",
+          detail: "Initial gallery plus occasional refreshes; pay-as-you-go avoids idle subscriptions.",
+        },
+        {
+          label: "Small fleet",
+          value: "5–20 / month",
+          detail: "Batch credits or team plans depending on retry rate and angle count.",
+        },
+        {
+          label: "Dealer stack",
+          value: "Daily inventory",
+          detail: "Platform contracts and studio pipelines—different pricing shape entirely.",
+        },
+      ],
+    },
+    {
+      type: "checklist",
+      title: "Pricing checklist before checkout",
+      items: [
+        "Count photos you will actually publish—not every experiment or failed retry",
+        "Include hero retries; hosts often test two or three backgrounds on the thumbnail",
+        "Ask whether unused credits expire before your next listing",
+        "Compare per-photo cost against a pro photoshoot or your hourly time reshooting",
+        "Confirm the tool fits Turo or Marketplace rules if you host or sell there",
+      ],
+    },
+    {
+      type: "callout",
+      variant: "note",
+      title: "One strong gallery beats twelve months of the wrong subscription",
+      body: "If you list one car this quarter, optimize for total cost of a complete trustworthy gallery—not for enterprise features you will not use until you scale.",
+    },
+  ],
+
+  "turo-listing-photo-checklist-for-hosts": [
+    {
+      type: "steps",
+      title: "Pre-shoot checklist (5 minutes)",
+      description: "Do this before you open the camera app.",
+      items: [
+        {
+          title: "Clean inside and out",
+          body: "Turo's guides assume a presentable vehicle. Trash, dash dust, and muddy wheels show up at thumbnail size.",
+        },
+        {
+          title: "Pick soft light",
+          body: "Morning or evening beats harsh midday shadows under the body and blown windshield highlights.",
+        },
+        {
+          title: "Scout a clean background",
+          body: "Open pavement, quiet street, or uncluttered scenery—guests should see your car first.",
+        },
+        {
+          title: "Charge your phone and wipe the lens",
+          body: "Blurry heroes are one of the fastest ways to lose listing opens.",
+        },
+      ],
+    },
+    {
+      type: "checklist",
+      title: "Capture checklist (official angle order)",
+      description: "Mirror Turo's listing photos guide—check off each frame before you edit anything.",
+      items: [
+        "Front hero with crop buffer on all sides",
+        "Front quarter and rear quarter exterior angles",
+        "Passenger and driver side profiles",
+        "Driver-door entry and dashboard close-up",
+        "Front seats, rear seats, and trunk open",
+        "Dashboard view from back seats for cabin layout",
+        "Separate photos for Extras you list (racks, child seats, camp gear)",
+      ],
+    },
+    {
+      type: "comparison",
+      title: "Upload-ready vs needs a reshoot",
+      good: [
+        "Full car visible with empty space around bumpers and wheels",
+        "Sharp focus and even exposure on exterior panels",
+        "Same lighting style across the exterior set",
+        "Real photos of your listing vehicle—not stock or dealer art",
+      ],
+      bad: [
+        "Hero cropped tight because you stood too close",
+        "Dark garage shots mixed with bright outdoor angles",
+        "Blurry interior or heavy windshield glare on the dash",
+        "Watermarked dealer photos or AI-generated vehicle imagery",
+      ],
+    },
+    {
+      type: "callout",
+      variant: "warning",
+      title: "Listing photos ≠ trip documentation",
+      body: "This checklist is for guest-facing gallery images in search. Pre-trip condition photos for claims are a separate workflow—do not mix the two sets.",
+    },
+  ],
+
+  "turo-listing-photos-click-through-and-bookings": [
+    {
+      type: "prose",
+      title: "Opens first, bookings second",
+      paragraphs: [
+        "Turo's public search-ranking content lists photo quality and quantity as levers hosts control. Better photos can support visibility and guest confidence—but they do not replace price, location, reviews, delivery options, or calendar availability.",
+        "Think of photos as the top of a funnel: thumbnail clarity earns the listing open, gallery depth earns the message or booking request, and trip details close the deal.",
+        "Optimizing photos alone while ignoring a stale calendar or uncompetitive daily rate rarely moves bookings. Optimizing photos while those fundamentals are solid often removes a silent filter guests apply before they read your description.",
+      ],
+    },
+    {
+      type: "stats",
+      title: "Photo levers vs booking levers",
+      items: [
+        {
+          label: "Thumbnail",
+          value: "Listing open",
+          detail: "Hero readability at phone size—Turo crops ~20% on upload.",
+        },
+        {
+          label: "Gallery depth",
+          value: "Trust",
+          detail: "10+ angles answer condition questions before messages.",
+        },
+        {
+          label: "Consistency",
+          value: "Premium feel",
+          detail: "Matched light and scene language across swipes.",
+        },
+        {
+          label: "After the click",
+          value: "Price & reviews",
+          detail: "Photos rarely overcome a far-off market rate or weak rating profile.",
+        },
+      ],
+    },
+    {
+      type: "steps",
+      title: "Optimize in this order",
+      items: [
+        {
+          title: "Fix the hero for search crop",
+          body: "Confirm bumpers, wheels, and roofline survive Turo's upload crop at thumbnail size.",
+        },
+        {
+          title: "Reach 10+ clear angles",
+          body: "Cover interior and exterior so guests do not bounce back to results for missing information.",
+        },
+        {
+          title: "Align light across the set",
+          body: "One accidental dark angle can undermine an otherwise strong gallery.",
+        },
+        {
+          title: "Refresh presentation on real photos",
+          body: "When capture is solid, improve scene and light on the same vehicle—if Turo's current rules allow the edited output.",
+        },
+      ],
+    },
+    ...TURO_HOST_WORKFLOW.slice(0, 1),
+  ],
+
+  "turo-listing-photo-mistakes-that-cost-clicks": [
+    {
+      type: "comparison",
+      title: "Mistakes Turo's own guides call out",
+      description: "From Turo Help Center, photography tips, and search-ranking articles.",
+      goodTitle: "Fix these first",
+      badTitle: "Common mistakes",
+      good: [
+        "Step back five paces before every exterior shot",
+        "Shoot 10+ interior and exterior angles in one session when possible",
+        "Use soft morning or evening light instead of harsh midday sun",
+        "Show the actual listing vehicle in every frame",
+      ],
+      bad: [
+        "Tight hero crop that clips bumpers or wheels in search",
+        "Blurry, dark, or low-resolution gallery images",
+        "Stock photos, dealer renders, or AI-generated vehicle imagery",
+        "Text overlays, ads, or other platform logos in listing photos",
+      ],
+    },
+    {
+      type: "checklist",
+      title: "Thumbnail test before you publish",
+      items: [
+        "Open Turo search on your phone and find a listing with a similar car class",
+        "Compare your hero at the same on-screen size—can you read make, color, and condition?",
+        "Check whether wheels and bumpers feel clipped at the edges",
+        "Swipe the gallery: does any angle look like a different day or different car?",
+        "Confirm no prohibited content from Turo's listing photos guide appears in any frame",
+      ],
+    },
+    {
+      type: "prose",
+      title: "Why guests bounce before messaging",
+      paragraphs: [
+        "Guests use photos to answer risk questions fast: Is this the car I think it is? Does it look maintained? Will the interior match what I need for my trip? A weak hero makes them skip before those questions get answered.",
+        "Inconsistent galleries signal neglect—a bright hero paired with dark, blurry interiors suggests the host rushed the listing. Turo's guides emphasize clear, well-lit photos throughout the set, not only on the first frame.",
+        "Many mistakes are fixable on real photos you already have: crop-safe reframing is not always possible without reshoot, but background cleanup, light balance, and gallery ordering often are.",
+      ],
+    },
+    {
+      type: "callout",
+      variant: "warning",
+      title: "Prohibited photos can restrict your listing",
+      body: "Turo may restrict listings that use stock imagery, AI-generated or AI-altered photos, inappropriate content, competing platform markings, or towing imagery. Review the current Help Center list before uploading edits.",
+    },
+  ],
+
+  "turo-listing-photos-complete-guide-2026": [
+    {
+      type: "prose",
+      id: "how-to-use",
+      title: "How to use this guide",
+      paragraphs: [
+        "This page mirrors Turo's public listing photos Help Center article, photography tips page, and photographers program overview—then adds reference frames, checklists, and presentation notes for hosts who edit real uploads.",
+        "Work top to bottom: upload workflow, best practices, six capture tips, prohibited photo types, then all twelve official angles with shooting notes. Use the examples and FAQ at the end for Shoturo-specific presentation cleanup.",
+        "Always confirm the latest rules on help.turo.com before publishing. Turo updates crop behavior, prohibited types, and photography program availability by market.",
+      ],
+    },
+    {
+      type: "steps",
+      title: "Host workflow at a glance",
+      items: [
+        {
+          title: "Capture with Turo's angle list",
+          body: "Shoot at least 10 clear photos covering interior and exterior. Step back for crop buffer on every exterior frame.",
+        },
+        {
+          title: "Upload hero first",
+          body: "Order matters in the app. Put your strongest search thumbnail first and preview the crop on your phone.",
+        },
+        {
+          title: "Fix presentation on real photos",
+          body: "When capture is solid, improve background and light on the same vehicle—only if Turo allows the edited output you upload.",
+        },
+        {
+          title: "Refresh seasonally or after major changes",
+          body: "New wrap, wheel swap, or damage repair means new photos—not re-editing last year's gallery.",
+        },
+      ],
+    },
+  ],
+
+  "turo-listing-photo-size-and-crop-safe-zone": [
+    {
+      type: "prose",
+      title: "Why hosts search for Turo photo size",
+      paragraphs: [
+        "Turo does not publish a single pixel dimension hosts must hit. The practical Turo photo size question is almost always about crop: uploaded listing images lose roughly 20% at the edges, which clips bumpers, wheels, and roof lines when you stand too close.",
+        "Turo's photography page illustrates a safe zone inside the frame—keep the full car there with breathing room on every side. That matters more than exporting at 4K vs 1080p if the composition is tight.",
+        "Fix the hero first. Secondary angles matter for trust, but guests decide whether to open your listing from the cropped thumbnail.",
+      ],
+    },
+    {
+      type: "stats",
+      title: "Crop math hosts should remember",
+      items: [
+        {
+          label: "Upload crop",
+          value: "~20%",
+          detail: "Turo Help Center guidance on listing photo uploads.",
+        },
+        {
+          label: "Distance rule",
+          value: "5 steps back",
+          detail: "Turo's recommended fix for clipped heroes.",
+        },
+        {
+          label: "Orientation",
+          value: "Landscape",
+          detail: "Horizontal photos fit Turo gallery layouts better.",
+        },
+        {
+          label: "Test surface",
+          value: "Your phone",
+          detail: "Preview at the size guests see in search—not only on your camera roll.",
+        },
+      ],
+    },
+    {
+      type: "checklist",
+      title: "Safe-zone checklist for every exterior shot",
+      items: [
+        "Full car visible with empty space around all four sides",
+        "Bumpers and wheels inside the safe zone—not touching the frame edge",
+        "Roofline and mirrors not cropped by upload processing",
+        "Landscape orientation without vertical letterboxing",
+        "Same distance used for hero, quarters, and side profiles",
+      ],
+    },
+    {
+      type: "callout",
+      variant: "tip",
+      title: "Editing cannot uncrop a tight hero",
+      body: "Presentation tools can improve background and light on a real photo—they cannot recover bumpers you never captured. Reshoot with distance before spending credits on edits.",
+    },
+  ],
+
+  "turo-photos-more-bookings-less-editing": [
+    {
+      type: "prose",
+      title: "Capture beats software when the gallery is weak",
+      paragraphs: [
+        "Hosts searching for the best photos for Turo bookings often land on editing tools first. In practice, a blurry hero, tight crop, or five-angle gallery cannot be fully rescued in post—guests bounce before edits matter.",
+        "Turo recommends at least 10 clear interior and exterior photos. Search-ranking content ties photo quality and quantity to visibility. Bookings still depend on rate, reviews, and availability after you earn the open.",
+        "Use this order: hero crop test → angle coverage → light consistency → presentation cleanup on real uploads.",
+      ],
+    },
+    {
+      type: "steps",
+      title: "Capture-first order of operations",
+      items: [
+        {
+          title: "Hero readable at thumbnail size",
+          body: "If the car does not read in search, fix framing or reshoot before any editing subscription.",
+        },
+        {
+          title: "10+ official angles",
+          body: "Follow Turo's walk-around list so guests do not leave for missing interior or rear shots.",
+        },
+        {
+          title: "One coherent light story",
+          body: "Shoot exteriors in one session when possible—mixed lighting reads as neglect.",
+        },
+        {
+          title: "Then edit presentation",
+          body: "Background and light improvements on the same real car can polish a solid capture set.",
+        },
+      ],
+    },
+    {
+      type: "comparison",
+      title: "When to reshoot vs when to edit",
+      goodTitle: "Edit real photos when…",
+      badTitle: "Reshoot when…",
+      good: [
+        "Framing and crop buffer are already correct",
+        "Focus and resolution are sharp on the hero",
+        "You need cleaner background or balanced light on the same car",
+        "The vehicle itself has not changed since capture",
+      ],
+      bad: [
+        "Bumpers or wheels are clipped in the original file",
+        "The gallery is blurry, dark, or missing key angles",
+        "You only have stock or dealer photos of a different car",
+        "Damage, new wheels, or wrap changed since the last gallery",
+      ],
+    },
+    ...TURO_HOST_WORKFLOW.slice(0, 1),
+  ],
+
+  "autofox-alternative-for-turo-hosts": [
+    {
+      type: "prose",
+      title: "Dealer merchandising vs one-car host workflow",
+      paragraphs: [
+        "Autofox is commonly compared in dealer and automotive retail contexts—inventory merchandising, studio output, and recurring listing pipelines at scale. Turo hosts with one or two vehicles rarely need that operational shape.",
+        "An Autofox alternative search usually means: pay only when refreshing a gallery, edit real uploads instead of synthetic renders, and avoid minimums built for rooftops listing dozens of units weekly.",
+        "Shoturo fits that host-scale job. Compare feature tables on the Shoturo vs Autofox page, then validate Turo's current photo rules before uploading edited output.",
+      ],
+    },
+    {
+      type: "comparison",
+      title: "Shoturo vs Autofox for Turo hosts",
+      goodTitle: "Shoturo",
+      badTitle: "Autofox-style stacks",
+      good: [
+        "Pay-as-you-go credits for one listing refresh",
+        "Real upload as source—same car across angles",
+        "Background and light cleanup without a dealer contract",
+        "Built for Turo, Marketplace, and resale listing trust",
+      ],
+      bad: [
+        "Inventory-scale merchandising you may not use",
+        "Pricing shaped for dealer volume, not one host car",
+        "Platform breadth when you only need presentation fixes",
+      ],
+    },
+    {
+      type: "checklist",
+      title: "Before you switch tools",
+      items: [
+        "Count how many vehicles you edit per month—not per year",
+        "Confirm Turo allows the edited output you plan to upload",
+        "Fix hero crop and angle coverage before comparing software",
+        "Read the Shoturo vs Autofox compare page for workflow differences",
+        "Trial presentation cleanup on your existing hero before committing",
+      ],
+    },
+    {
+      type: "callout",
+      variant: "note",
+      title: "Also compare MotorCut and Spyne if you shop broadly",
+      body: "Hosts often evaluate multiple automotive editors. Use compare pages to match pricing shape and workflow—not just brand recognition.",
+    },
+  ],
+};
+
+export function getBlogArticleSections(slug: string): ArticleSection[] {
+  return BLOG_ARTICLE_SECTIONS[slug] ?? [];
+}

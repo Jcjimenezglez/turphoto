@@ -60,8 +60,8 @@ const BLOG_PAGES: MarketingSeoPage[] = [
       {
         title: "Cleaner hero image",
         description: "A better first image can change whether the listing feels premium or rushed.",
-        beforeImage: "/locations/miami-beach-original.webp",
-        afterImage: "/locations/miami-beach-improved.webp",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
         alt: "Cleaner hero image for a vehicle listing",
       },
       {
@@ -134,8 +134,8 @@ const BLOG_PAGES: MarketingSeoPage[] = [
       {
         title: "One-car private listing",
         description: "A seller who wants a cleaner hero image and full gallery without extra software complexity.",
-        beforeImage: "/locations/miami-beach-original.webp",
-        afterImage: "/locations/miami-beach-improved.webp",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
         alt: "Private seller workflow example",
       },
       {
@@ -281,8 +281,8 @@ const BLOG_PAGES: MarketingSeoPage[] = [
       {
         title: "Private-sale listing",
         description: "A lighter package works when the goal is one vehicle with a full gallery and a few hero-image retries.",
-        beforeImage: "/locations/miami-beach-original.webp",
-        afterImage: "/locations/miami-beach-improved.webp",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
         alt: "Private sale listing pricing fit",
       },
       {

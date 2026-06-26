@@ -14,7 +14,9 @@ import { JsonLd } from "@/components/json-ld";
 import { LandingCta } from "@/components/landing-cta";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { RelatedLinksBlock } from "@/components/marketing-seo/related-links-block";
+import { ArticleBodySections } from "@/components/marketing-seo/article-body-sections";
 import { TESTIMONIALS, TESTIMONIAL_RATING } from "@/lib/landing-testimonials";
+import type { ArticleSection } from "@/lib/seo/article-sections";
 import {
   addDateModifiedToStructuredData,
   formatSeoDate,
@@ -66,6 +68,8 @@ type Props = {
   guideLink?: SeoLink;
   /** Rich article blocks inserted after overview (article-first layout only) */
   articleInsert?: ReactNode;
+  /** Structured article sections (prose, stats, checklists) for blog posts */
+  articleSections?: ArticleSection[];
   children?: ReactNode;
 };
 
@@ -711,6 +715,7 @@ export function MarketingSeoPageTemplate({
   layoutVariant = "marketing",
   guideLink,
   articleInsert,
+  articleSections = [],
   children,
 }: Props) {
   const siteUrl = getSiteUrl();
@@ -765,6 +770,9 @@ export function MarketingSeoPageTemplate({
       layoutVariant={layoutVariant}
     />
   );
+  const articleBody = articleSections.length ? (
+    <ArticleBodySections sections={articleSections} />
+  ) : null;
   const guideLinkSection = guideLink ? <GuideLinkSection link={guideLink} /> : null;
   const stepsOrGuide =
     stepItems.length > 0 ? stepsSection : guideLink ? guideLinkSection : null;
@@ -792,6 +800,7 @@ export function MarketingSeoPageTemplate({
         <>
           {hero}
           {overview}
+          {articleBody}
           {articleInsert}
           {stepsOrGuide}
           {factsSection}

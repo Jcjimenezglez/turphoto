@@ -1,8 +1,73 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect, useRef, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
+
+type Dimensions = { width: number; height: number };
+
+function useImageDimensions(src: string): Dimensions | null {
+  const [dims, setDims] = useState<Dimensions | null>(null);
+
+  useEffect(() => {
+    setDims(null);
+    const img = new window.Image();
+    img.onload = () => {
+      if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+        setDims({ width: img.naturalWidth, height: img.naturalHeight });
+      }
+    };
+    img.src = src;
+  }, [src]);
+
+  return dims;
+}
+
+function useContainerSize(ref: React.RefObject<HTMLDivElement | null>): Dimensions | null {
+  const [size, setSize] = useState<Dimensions | null>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const update = () => {
+      const { width, height } = el.getBoundingClientRect();
+      if (width > 0 && height > 0) setSize({ width, height });
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+
+  return size;
+}
+
+function computeUnifiedImageStyle(
+  image: Dimensions,
+  before: Dimensions,
+  after: Dimensions,
+  container: Dimensions
+): CSSProperties {
+  const scale = Math.max(
+    container.width / before.width,
+    container.height / before.height,
+    container.width / after.width,
+    container.height / after.height
+  );
+  const width = image.width * scale;
+  const height = image.height * scale;
+
+  return {
+    position: "absolute",
+    width,
+    height,
+    left: (container.width - width) / 2,
+    top: (container.height - height) / 2,
+    maxWidth: "none",
+  };
+}
 
 export type BeforeAfterSliderProps = {
   beforeSrc: string;
@@ -37,6 +102,17 @@ export function BeforeAfterSlider({
   const latestXRef = useRef<number | null>(null);
   const pendingXRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
+  const beforeDims = useImageDimensions(beforeSrc);
+  const afterDims = useImageDimensions(afterSrc);
+  const containerSize = useContainerSize(containerRef);
+  const useUnifiedScale =
+    beforeDims !== null && afterDims !== null && containerSize !== null;
+  const beforeImageStyle = useUnifiedScale
+    ? computeUnifiedImageStyle(beforeDims, beforeDims, afterDims, containerSize)
+    : undefined;
+  const afterImageStyle = useUnifiedScale
+    ? computeUnifiedImageStyle(afterDims, beforeDims, afterDims, containerSize)
+    : undefined;
 
   const applyVisualPosition = useCallback((x: number) => {
     if (beforeClipRef.current) beforeClipRef.current.style.clipPath = `inset(0 ${100 - x}% 0 0)`;
@@ -118,40 +194,73 @@ export function BeforeAfterSlider({
     >
       <div
         ref={afterClipRef}
-        className="absolute inset-0 will-change-[clip-path]"
+        className="absolute inset-0 overflow-hidden will-change-[clip-path]"
         style={{ clipPath: `inset(0 0 0 ${position}%)` }}
       >
-        <Image
-          src={afterSrc}
-          alt={afterLabel}
-          fill
-          sizes={sizes}
-          unoptimized={unoptimized}
-          className="object-cover object-center"
-          loading={priority ? undefined : imageLoading}
-          preload={priority}
-          fetchPriority={priority ? "high" : "auto"}
-          quality={82}
-          draggable={false}
-        />
+        {afterImageStyle && afterDims ? (
+          <Image
+            src={afterSrc}
+            alt={afterLabel}
+            width={afterDims.width}
+            height={afterDims.height}
+            sizes={sizes}
+            unoptimized={unoptimized}
+            style={afterImageStyle}
+            loading={priority ? undefined : imageLoading}
+            preload={priority}
+            fetchPriority={priority ? "high" : "auto"}
+            quality={82}
+            draggable={false}
+          />
+        ) : (
+          <Image
+            src={afterSrc}
+            alt={afterLabel}
+            fill
+            sizes={sizes}
+            unoptimized={unoptimized}
+            className="object-cover object-center"
+            loading={priority ? undefined : imageLoading}
+            preload={priority}
+            fetchPriority={priority ? "high" : "auto"}
+            quality={82}
+            draggable={false}
+          />
+        )}
       </div>
       <div
         ref={beforeClipRef}
-        className="absolute inset-0 will-change-[clip-path]"
+        className="absolute inset-0 overflow-hidden will-change-[clip-path]"
         style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
       >
-        <Image
-          src={beforeSrc}
-          alt={beforeLabel}
-          fill
-          sizes={sizes}
-          unoptimized={unoptimized}
-          className="object-cover object-center"
-          loading={imageLoading}
-          fetchPriority={priority ? "high" : "auto"}
-          quality={82}
-          draggable={false}
-        />
+        {beforeImageStyle && beforeDims ? (
+          <Image
+            src={beforeSrc}
+            alt={beforeLabel}
+            width={beforeDims.width}
+            height={beforeDims.height}
+            sizes={sizes}
+            unoptimized={unoptimized}
+            style={beforeImageStyle}
+            loading={imageLoading}
+            fetchPriority={priority ? "high" : "auto"}
+            quality={82}
+            draggable={false}
+          />
+        ) : (
+          <Image
+            src={beforeSrc}
+            alt={beforeLabel}
+            fill
+            sizes={sizes}
+            unoptimized={unoptimized}
+            className="object-cover object-center"
+            loading={imageLoading}
+            fetchPriority={priority ? "high" : "auto"}
+            quality={82}
+            draggable={false}
+          />
+        )}
       </div>
       <div
         ref={handleRef}

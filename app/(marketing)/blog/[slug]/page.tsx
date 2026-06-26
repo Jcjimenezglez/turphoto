@@ -4,6 +4,7 @@ import { EmailCaptureBanner } from "@/components/email-capture-banner";
 import { MarketingSeoPageTemplate } from "@/components/marketing-seo/page-template";
 import { TuroPhotoGuideSections } from "@/components/marketing-seo/turo-photo-guide-sections";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
+import { getBlogArticleSections } from "@/lib/seo/blog-article-sections";
 import { getDefaultMarketingSteps } from "@/lib/seo/marketing-pages";
 import {
   BLOG_PAGES_LAST_UPDATED,
@@ -73,6 +74,7 @@ export default async function BlogDetailPage({ params }: Props) {
       lastUpdated={page.lastUpdated ?? BLOG_PAGES_LAST_UPDATED}
       currentPath={page.path}
       layoutVariant="article-first"
+      articleSections={getBlogArticleSections(slug)}
       articleInsert={showTuroPillarSections ? <TuroPhotoGuideSections /> : undefined}
     >
       {showTuroChecklistCapture ? (
