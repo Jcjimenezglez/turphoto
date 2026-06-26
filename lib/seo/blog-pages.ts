@@ -556,8 +556,8 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     overviewTitle: "What is the Turo photo guide—and where does Shoturo fit?",
     overviewBody: [
       "The Turo photo guide is Turo's public listing-photos Help Center article: walk around your vehicle, capture at least 10 clear interior and exterior photos, step back because uploads are cropped by about 20%, and avoid stock or AI-generated images.",
-      "Turo's photography page adds framing basics: keep the car inside the safe zone, line up body lines parallel to the frame, and shoot at normal angles instead of extreme perspectives.",
-      "After capture, many hosts refresh weak driveways, flat light, or inconsistent galleries on the same real vehicle—only if Turo's current rules allow the edited output you upload.",
+      "Turo's photography page adds six practical tips—background, framing, angle, light, interior coverage, and no stock photos—while their photographers program offers a pro shoot option in many US markets.",
+      "Below we mirror that structure with upload steps, best practices, capture tips, prohibited photo types, and all 12 official angles with reference frames. After capture, many hosts refresh weak driveways, flat light, or inconsistent galleries on the same real vehicle—only if Turo's current rules allow the edited output you upload.",
     ],
     highlightItems: [
       "12 official angles with reference images",

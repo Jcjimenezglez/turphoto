@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EmailCaptureBanner } from "@/components/email-capture-banner";
 import { MarketingSeoPageTemplate } from "@/components/marketing-seo/page-template";
+import { TuroPhotoGuideSections } from "@/components/marketing-seo/turo-photo-guide-sections";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { getDefaultMarketingSteps } from "@/lib/seo/marketing-pages";
 import {
@@ -38,6 +39,7 @@ export default async function BlogDetailPage({ params }: Props) {
   const page = getBlogPageBySlug(slug);
   if (!page) notFound();
   const showTuroChecklistCapture = slug === "turo-listing-photo-checklist-for-hosts";
+  const showTuroPillarSections = slug === "turo-listing-photos-complete-guide-2026";
 
   return (
     <MarketingSeoPageTemplate
@@ -71,6 +73,7 @@ export default async function BlogDetailPage({ params }: Props) {
       lastUpdated={page.lastUpdated ?? BLOG_PAGES_LAST_UPDATED}
       currentPath={page.path}
       layoutVariant="article-first"
+      articleInsert={showTuroPillarSections ? <TuroPhotoGuideSections /> : undefined}
     >
       {showTuroChecklistCapture ? (
         <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">

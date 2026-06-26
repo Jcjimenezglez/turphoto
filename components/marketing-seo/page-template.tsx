@@ -64,6 +64,8 @@ type Props = {
   currentPath?: string;
   layoutVariant?: LayoutVariant;
   guideLink?: SeoLink;
+  /** Rich article blocks inserted after overview (article-first layout only) */
+  articleInsert?: ReactNode;
   children?: ReactNode;
 };
 
@@ -565,6 +567,13 @@ function StepsSection({
               <div className="border-b border-border p-6 pb-4">
                 <h3 className="font-semibold text-foreground">{step.title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{step.description}</p>
+                {step.bullets?.length ? (
+                  <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                    {step.bullets.map((bullet) => (
+                      <li key={bullet}>{bullet}</li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
               <Image
                 src={step.imageMobile}
@@ -701,6 +710,7 @@ export function MarketingSeoPageTemplate({
   currentPath,
   layoutVariant = "marketing",
   guideLink,
+  articleInsert,
   children,
 }: Props) {
   const siteUrl = getSiteUrl();
@@ -782,6 +792,7 @@ export function MarketingSeoPageTemplate({
         <>
           {hero}
           {overview}
+          {articleInsert}
           {stepsOrGuide}
           {factsSection}
           {examplesSection}

@@ -1,0 +1,223 @@
+import Image from "next/image";
+import Link from "next/link";
+import {
+  TURO_CAPTURE_TIPS,
+  TURO_LISTING_PHOTO_UPLOAD_STEPS,
+  TURO_PHOTO_BEST_PRACTICES,
+  TURO_PROHIBITED_LISTING_PHOTOS,
+} from "@/lib/seo/turo-photo-guide-content";
+
+function CropSafeZoneDiagram() {
+  return (
+    <div
+      className="mx-auto mt-6 max-w-md rounded-xl border border-border bg-muted/30 p-6"
+      aria-label="Diagram: Turo may crop about 20% from uploaded listing photo edges"
+    >
+      <div className="relative aspect-[4/3] rounded-lg border-2 border-dashed border-primary/40 bg-background p-4">
+        <div className="absolute inset-2 rounded border border-primary/20 bg-primary/5" />
+        <div className="relative flex h-full items-center justify-center">
+          <div className="rounded-lg bg-muted px-6 py-3 text-center text-xs font-medium text-foreground">
+            Keep the full car here
+          </div>
+        </div>
+        <span className="absolute -top-2 left-3 bg-background px-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+          Safe zone
+        </span>
+        <span className="absolute -bottom-2 right-3 bg-background px-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+          ~20% may be cropped on upload
+        </span>
+      </div>
+      <p className="mt-4 text-center text-xs text-muted-foreground">
+        Based on Turo&apos;s public listing photos guide: step back so bumpers, wheels, and roofline
+        stay visible after upload.
+      </p>
+    </div>
+  );
+}
+
+function SectionShell({
+  id,
+  title,
+  description,
+  children,
+}: {
+  id: string;
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section id={id} className="w-full border-b border-border py-14 md:py-16">
+      <div className="container mx-auto max-w-3xl px-4 md:px-8">
+        <h2 className="text-2xl font-bold text-foreground md:text-3xl">{title}</h2>
+        {description ? (
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground">{description}</p>
+        ) : null}
+        <div className="mt-8">{children}</div>
+      </div>
+    </section>
+  );
+}
+
+export function TuroPhotoGuideSections() {
+  return (
+    <>
+      <SectionShell
+        id="upload-photos"
+        title="Adding or changing listing photos on Turo"
+        description="From Turo's Help Center workflow—do this before you worry about editing."
+      >
+        <ol className="space-y-4">
+          {TURO_LISTING_PHOTO_UPLOAD_STEPS.map((step, index) => (
+            <li key={step} className="flex gap-4 text-sm leading-relaxed text-muted-foreground">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                {index + 1}
+              </span>
+              <span className="pt-0.5">{step}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-6 text-sm text-muted-foreground">
+          Your listing needs at least one photo. If you only have one image and want to replace it,
+          upload a second photo first, then delete the original—Turo&apos;s guide notes you cannot
+          swap a single-photo listing in one step.
+        </p>
+      </SectionShell>
+
+      <SectionShell
+        id="best-practices"
+        title="Listing photo best practices (from Turo's guide)"
+        description="These three rules appear in Turo's official listing photos article and on their photography tips page."
+      >
+        <div className="space-y-10">
+          {TURO_PHOTO_BEST_PRACTICES.map((block) => (
+            <article key={block.title} className="rounded-2xl border border-border bg-card p-6 md:p-8">
+              <h3 className="text-lg font-semibold text-foreground">{block.title}</h3>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{block.body}</p>
+              {block.tip ? (
+                <p className="mt-4 rounded-lg bg-muted/50 px-4 py-3 text-sm text-foreground">
+                  <span className="font-medium">Tip: </span>
+                  {block.tip}
+                </p>
+              ) : null}
+              {block.showCropDiagram ? <CropSafeZoneDiagram /> : null}
+            </article>
+          ))}
+        </div>
+      </SectionShell>
+
+      <SectionShell
+        id="six-tips"
+        title="Six capture tips that match Turo's photography page"
+        description="Turo's marketing photography page groups advice into six practical tips. Below is the same intent, with reference frames from Turo's official angle list (shown on our car, not Turo stock art)."
+      >
+        <div className="grid gap-8">
+          {TURO_CAPTURE_TIPS.map((tip, index) => (
+            <article
+              key={tip.title}
+              className="overflow-hidden rounded-2xl border border-border bg-card"
+            >
+              <div className="border-b border-border p-6">
+                <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Tip {index + 1}
+                </p>
+                <h3 className="mt-2 text-lg font-semibold text-foreground">{tip.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{tip.body}</p>
+                {tip.avoid ? (
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    <span className="font-medium text-foreground">Avoid: </span>
+                    {tip.avoid}
+                  </p>
+                ) : null}
+              </div>
+              {tip.image ? (
+                <div className="relative aspect-[16/10] bg-muted/20">
+                  <Image
+                    src={tip.image}
+                    alt={tip.imageAlt ?? tip.title}
+                    fill
+                    className="object-cover"
+                    sizes="(min-width: 768px) 720px, 100vw"
+                  />
+                </div>
+              ) : tip.beforeImage && tip.afterImage ? (
+                <div className="grid gap-px bg-border md:grid-cols-2">
+                  <div className="relative aspect-[4/3] bg-muted/20">
+                    <Image
+                      src={tip.beforeImage}
+                      alt={`${tip.title} — before`}
+                      fill
+                      className="object-cover"
+                      sizes="(min-width: 768px) 360px, 100vw"
+                    />
+                    <span className="absolute left-3 top-3 rounded bg-background/90 px-2 py-1 text-xs font-medium">
+                      Weak presentation
+                    </span>
+                  </div>
+                  <div className="relative aspect-[4/3] bg-muted/20">
+                    <Image
+                      src={tip.afterImage}
+                      alt={`${tip.title} — after`}
+                      fill
+                      className="object-cover"
+                      sizes="(min-width: 768px) 360px, 100vw"
+                    />
+                    <span className="absolute left-3 top-3 rounded bg-background/90 px-2 py-1 text-xs font-medium">
+                      Clearer listing read
+                    </span>
+                  </div>
+                </div>
+              ) : null}
+            </article>
+          ))}
+        </div>
+      </SectionShell>
+
+      <SectionShell
+        id="prohibited"
+        title="Prohibited listing photos on Turo"
+        description="Turo may restrict listings that include the following in listing photos. This list comes from Turo's public Help Center article—confirm current rules before uploading."
+      >
+        <ul className="space-y-3">
+          {TURO_PROHIBITED_LISTING_PHOTOS.map((item) => (
+            <li
+              key={item}
+              className="flex gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3 text-sm leading-relaxed text-foreground"
+            >
+              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden />
+              {item}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6 text-sm text-muted-foreground">
+          Turo permits covering license plate information in listing photos. Shoturo is for
+          presentation cleanup on photos that still accurately show your actual vehicle—not for
+          stock imagery, synthetic cars, or misleading edits.
+        </p>
+      </SectionShell>
+
+      <SectionShell
+        id="pro-photography"
+        title="Turo professional photography program"
+        description="Turo's photographers page describes a pro shoot option in many markets—worth checking before you buy tools or schedule a DIY reshoot."
+      >
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Turo&apos;s public blog notes that listings with verified professional photos can receive
+          more trip requests on average in some markets. If your car is unchanged but your gallery
+          is weak, compare a pro shoot, a DIY capture using the angles below, or a presentation
+          refresh on photos you already have.
+        </p>
+        <p className="mt-4">
+          <Link
+            href="https://turo.com/us/en/car-rental/united-states/photographers"
+            target="_blank"
+            rel="noreferrer"
+            className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Turo photographers program (official)
+          </Link>
+        </p>
+      </SectionShell>
+    </>
+  );
+}

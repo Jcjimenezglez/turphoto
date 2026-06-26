@@ -42,6 +42,8 @@ export type MarketingStep = {
   image: string;
   imageMobile: string;
   alt: string;
+  /** Optional bullet tips shown under the description on guide pages */
+  bullets?: string[];
 };
 
 export type MarketingSeoPage = {
