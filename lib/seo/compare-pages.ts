@@ -5,7 +5,7 @@
 
 import { getPrimaryKeywordForPath } from "@/lib/seo/keyword-map";
 
-export const COMPARE_PAGES_LAST_UPDATED = "2026-06-25";
+export const COMPARE_PAGES_LAST_UPDATED = "2026-06-26";
 
 export type CompareRowId =
   | "primaryFocus"
@@ -62,6 +62,7 @@ export type ComparePageDef = {
   bodyParagraphs: string[];
   tableRows: CompareTableRow[];
   faqs: CompareFaqItem[];
+  heroTitle?: string;
   metaTitle: string;
   metaDescription: string;
   primaryKeyword: string;
@@ -554,8 +555,10 @@ function buildPage(raw: RawComparePage): ComparePageDef {
     slug === "shoturo-vs-photoroom"
       ? `${competitorName} is a popular ai photo editor for product and listing cutouts. If you need a PhotoRoom alternative built for car listings—Turo, online car sales, Facebook Marketplace, eBay, or classifieds—this page explains how Shoturo's workflow differs.`
       : slug === "shoturo-vs-autofox"
-        ? `${competitorName} is often marketed to dealers and automotive merchandising teams. If you are a Turo host comparing an Autofox alternative for one or two real vehicles—not a full inventory stack—this page explains when pay-as-you-go real-photo editing fits better than dealer-oriented tooling.`
-        : `${competitorName} is a popular choice in the AI image ecosystem. If you are comparing options for vehicle listing photos—Turo, online car sales, Facebook Marketplace, eBay, or classifieds—this page explains how that experience differs from Shoturo's focused workflow.`;
+        ? `If you searched for an Autofox alternative, you are usually comparing dealer merchandising stacks against pay-as-you-go listing edits on real photos. This page explains when Shoturo fits Turo hosts with one or two vehicles—not full inventory automation.`
+        : slug === "shoturo-vs-motorcut"
+          ? `If you searched for a MotorCut alternative, you want automotive background cleanup without a heavy manual workflow. This page compares MotorCut-style listing imagery with Shoturo's real-upload editor for Turo hosts and private sellers.`
+          : `${competitorName} is a popular choice in the AI image ecosystem. If you are comparing options for vehicle listing photos—Turo, online car sales, Facebook Marketplace, eBay, or classifieds—this page explains how that experience differs from Shoturo's focused workflow.`;
 
   const bodyParagraphs = [
     "Shoturo assumes you already have real photos of a specific vehicle. The product centers on background replacement and lighting enhancement while keeping the car itself consistent across shots, which is what buyers and renters use to judge condition and trust the listing.",
@@ -569,18 +572,31 @@ function buildPage(raw: RawComparePage): ComparePageDef {
   const metaTitle =
     slug === "shoturo-vs-photoroom"
       ? "PhotoRoom Alternative for Car Listings | Shoturo"
-      : primaryKeyword.startsWith("Shoturo vs")
-        ? `${primaryKeyword} (2026) | Shoturo`
-        : isAutomotiveAlternative
-          ? `Shoturo vs ${competitorName}: Car Listing Alternative (2026) | Shoturo`
-          : `Shoturo vs ${competitorName} for Car Listings (2026) | Shoturo`;
+      : slug === "shoturo-vs-autofox"
+        ? "Autofox Alternative for Turo Hosts (2026) | Shoturo"
+        : slug === "shoturo-vs-motorcut"
+          ? "MotorCut Alternative for Car Listing Photos (2026) | Shoturo"
+          : primaryKeyword.startsWith("Shoturo vs")
+            ? `${primaryKeyword} (2026) | Shoturo`
+            : isAutomotiveAlternative
+              ? `Shoturo vs ${competitorName}: Car Listing Alternative (2026) | Shoturo`
+              : `Shoturo vs ${competitorName} for Car Listings (2026) | Shoturo`;
+
+  const heroTitle =
+    slug === "shoturo-vs-autofox"
+      ? "Autofox alternative for Turo hosts and single-car listings"
+      : slug === "shoturo-vs-motorcut"
+        ? "MotorCut alternative for car listing photos"
+        : undefined;
 
   const metaDescription =
     slug === "shoturo-vs-photoroom"
       ? "PhotoRoom alternative for car listings. Compare Shoturo for real uploads, background edits, lighting, and listing-ready stills on Turo and marketplaces."
       : slug === "shoturo-vs-autofox"
         ? "Autofox alternative for Turo hosts and single-vehicle listings. Compare Shoturo vs Autofox for real uploads, pay-as-you-go credits, and listing-ready stills."
-        : isAutomotiveAlternative
+        : slug === "shoturo-vs-motorcut"
+          ? "MotorCut alternative for Turo and vehicle listing photos. Compare real-upload background cleanup, lighting, and pay-as-you-go credits vs automotive listing tools."
+          : isAutomotiveAlternative
           ? `Looking for a ${competitorName} alternative for Turo or vehicle listing photos? Compare Shoturo for real uploads, background edits, lighting, and listing-ready stills.`
           : `Compare Shoturo and ${competitorName} for vehicle listing photos. See which option is built for car backgrounds, batch edits, and Turo-ready stills.`;
 
@@ -589,12 +605,31 @@ function buildPage(raw: RawComparePage): ComparePageDef {
       ? [
           ...buildFaqs(competitorName, kind),
           {
+            question: "What is the best Autofox alternative?",
+            answer:
+              "For Turo hosts with one or a few vehicles, compare whether you need dealer-scale Autofox merchandising or pay-as-you-go credits to refresh real photos you already captured. Shoturo focuses on listing presentation on real uploads; verify Autofox's current packaging for your volume.",
+          },
+          {
             question: "Is Autofox worth it for one Turo listing?",
             answer:
               "Autofox is often discussed in dealer and inventory contexts. If you host one or a few vehicles on Turo, compare whether you need a merchandising platform or flexible credits to refresh real photos you already took. Shoturo fits pay-as-you-go listing galleries; verify Autofox's current packaging for your volume.",
           },
         ]
-      : buildFaqs(competitorName, kind);
+      : slug === "shoturo-vs-motorcut"
+        ? [
+            ...buildFaqs(competitorName, kind),
+            {
+              question: "What is the best alternative to MotorCut?",
+              answer:
+                "If you need automotive background cleanup on real listing photos—not synthetic renders—compare MotorCut's current workflow with Shoturo's pay-as-you-go editor for Turo hosts and private sellers.",
+            },
+            {
+              question: "Is MotorCut a good fit for Turo hosts?",
+              answer:
+                "MotorCut targets automotive listing imagery. Turo hosts often compare it when refreshing one gallery on real photos; check whether you need subscription-style packages or flexible per-photo credits.",
+            },
+          ]
+        : buildFaqs(competitorName, kind);
 
   return {
     slug,
@@ -608,6 +643,7 @@ function buildPage(raw: RawComparePage): ComparePageDef {
     metaTitle,
     metaDescription,
     primaryKeyword,
+    heroTitle,
     lastUpdated: COMPARE_PAGES_LAST_UPDATED,
     lastVerifiedAt: raw.lastVerifiedAt ?? COMPARE_PAGES_LAST_UPDATED,
     heroImage: COMPARE_HERO_IMAGES[compareIndex % COMPARE_HERO_IMAGES.length],

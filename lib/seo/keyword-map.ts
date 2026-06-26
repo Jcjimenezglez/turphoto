@@ -65,8 +65,8 @@ export const PAGE_PRIMARY_KEYWORDS: Record<string, string> = {
   "/compare/shoturo-vs-spyne": "Shoturo vs Spyne",
   "/compare/shoturo-vs-carbg": "Shoturo vs CarBG",
   "/compare/shoturo-vs-canva": "Shoturo vs Canva",
-  "/compare/shoturo-vs-autofox": "Shoturo vs Autofox",
-  "/compare/shoturo-vs-motorcut": "Shoturo vs MotorCut",
+  "/compare/shoturo-vs-autofox": "Autofox alternative",
+  "/compare/shoturo-vs-motorcut": "MotorCut alternative",
   "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026": "best ai photo editor for car listings",
   "/blog/turo-listing-photo-checklist-for-hosts": "Turo listing photo checklist",
   "/blog/turo-listing-photos-click-through-and-bookings": "improve Turo listing photos",
@@ -220,11 +220,9 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   }),
   entry("Shoturo vs Autofox", "/compare/shoturo-vs-autofox", "comparison", "p1", {
     cluster: "comparison",
-    isPrimary: true,
   }),
   entry("Shoturo vs MotorCut", "/compare/shoturo-vs-motorcut", "comparison", "p1", {
     cluster: "comparison",
-    isPrimary: true,
   }),
 
   // —— P0 PRIMARY: blog ——
@@ -297,6 +295,11 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   entry("Turo testimonials car photo tool", "/testimonials", "solution", "p0", { cluster: "platform-turo" }),
   entry("Autofox alternative", "/compare/shoturo-vs-autofox", "comparison", "p0", {
     cluster: "comparison",
+    isPrimary: true,
+  }),
+  entry("MotorCut alternative", "/compare/shoturo-vs-motorcut", "comparison", "p0", {
+    cluster: "comparison",
+    isPrimary: true,
   }),
   entry("turo listing photos guide", "/blog/turo-listing-photos-complete-guide-2026", "problem", "p0", {
     cluster: "platform-turo",

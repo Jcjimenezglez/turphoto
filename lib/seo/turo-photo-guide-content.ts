@@ -144,14 +144,17 @@ export const TURO_OFFICIAL_FACTS: SeoFact[] = [
 ];
 
 /** Internal links shared across the Turo blog cluster */
-export function getTuroClusterInternalLinks(options?: { includePillarFirst?: boolean }) {
+export function getTuroClusterInternalLinks(options?: {
+  includePillarFirst?: boolean;
+  includeCompareAlternatives?: boolean;
+}) {
   const pillar = {
     href: TURO_PILLAR_BLOG_PATH,
-    label: "Complete Turo listing photos guide",
+    label: "Turo photo guide",
     description: "Official angles, crop rules, gallery order, and refresh workflow.",
   };
   const links = [
-    { href: "/platforms/turo", label: "Turo listing photos", description: "Shoturo's platform page for Turo hosts." },
+    { href: "/platforms/turo", label: "Turo listing photos", description: "When to refresh real listing photos with Shoturo." },
     {
       href: "/blog/turo-listing-photo-checklist-for-hosts",
       label: "Turo listing photo checklist",
@@ -173,13 +176,18 @@ export function getTuroClusterInternalLinks(options?: { includePillarFirst?: boo
       description: "When to improve scene and light on real photos.",
     },
     {
+      href: "/tools/car-photo-background-removal",
+      label: "Car background remover",
+      description: "Remove or replace weak backgrounds on real vehicle uploads.",
+    },
+    {
       href: "/blog/turo-listing-photo-size-and-crop-safe-zone",
-      label: "Photo size and crop safe zone",
+      label: "Turo photo size",
       description: "Turo's 20% upload crop and hero framing test.",
     },
     {
       href: "/blog/turo-photos-more-bookings-less-editing",
-      label: "Photos for more bookings",
+      label: "Best photos for Turo bookings",
       description: "Capture-first workflow before editing.",
     },
     {
@@ -193,5 +201,20 @@ export function getTuroClusterInternalLinks(options?: { includePillarFirst?: boo
       description: "Downloadable 12-point host checklist.",
     },
   ];
-  return options?.includePillarFirst ? [pillar, ...links] : links;
+  const compareAlternatives = options?.includeCompareAlternatives
+    ? [
+        {
+          href: "/compare/shoturo-vs-autofox",
+          label: "Autofox alternative",
+          description: "Compare pay-as-you-go listing edits vs dealer merchandising stacks.",
+        },
+        {
+          href: "/compare/shoturo-vs-motorcut",
+          label: "MotorCut alternative",
+          description: "Compare automotive cleanup tools for Turo and resale listings.",
+        },
+      ]
+    : [];
+  const base = options?.includePillarFirst ? [pillar, ...links] : links;
+  return [...base, ...compareAlternatives];
 }

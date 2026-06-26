@@ -116,7 +116,7 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
               {hero.kicker}
             </p>
             <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              {hero.title}
+              {page.heroTitle ?? hero.title}
             </h1>
             <p className="mt-6 text-base leading-relaxed text-muted-foreground md:text-lg">
               {hero.introLead} {page.intro}

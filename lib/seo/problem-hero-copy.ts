@@ -195,10 +195,10 @@ const TOOL_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
 const PLATFORM_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
   turo: {
     kicker: "Turo hosts",
-    title: "Turo listing photos guide for hosts",
+    title: "Turo listing photos for hosts",
     description:
-      "Official-style Turo photo guide: 10+ angles, crop-safe hero shots, gallery order, and when to refresh real listing photos with cleaner backgrounds and light.",
-    overviewTitle: "The Turo photo guide hosts actually need before editing anything",
+      "Refresh real Turo listing photos with cleaner backgrounds and light—when to reshoot, when to edit, and how to keep galleries policy-compliant. Full capture angles live in the complete photo guide.",
+    overviewTitle: "When to refresh Turo listing photos on real uploads",
     examplesTitle: "Where a Turo listing refresh helps most",
   },
   "facebook-marketplace": {

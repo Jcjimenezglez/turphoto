@@ -11,7 +11,7 @@ import {
   TURO_PILLAR_BLOG_PATH,
 } from "@/lib/seo/turo-photo-guide-content";
 
-export const BLOG_PAGES_LAST_UPDATED = "2026-06-25";
+export const BLOG_PAGES_LAST_UPDATED = "2026-06-26";
 
 function articleSchema(title: string, path: string) {
   const base = getSiteUrl();
@@ -223,7 +223,14 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     resourceLinksTitle: "Official Turo sources",
     resourceLinks: TURO_OFFICIAL_RESOURCE_LINKS,
     internalLinksTitle: "Related pages",
-    internalLinks: getTuroClusterInternalLinks({ includePillarFirst: true }),
+    internalLinks: [
+      {
+        href: "/tools/car-photo-background-removal",
+        label: "Car background remover",
+        description: "Remove or replace weak backgrounds on real vehicle listing photos.",
+      },
+      ...getTuroClusterInternalLinks({ includePillarFirst: true }),
+    ],
     faqItems: [
       {
         question: "Should I only remove the background from a car photo?",
@@ -324,12 +331,12 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     slug: "turo-listing-photo-checklist-for-hosts",
     path: "/blog/turo-listing-photo-checklist-for-hosts",
     kicker: "Turo hosts",
-    title: "12-point Turo listing photo checklist for hosts",
+    title: "Turo listing photo checklist for hosts",
     description:
       "A practical Turo listing photo checklist based on Turo's official guide: hero shot, 10+ angles, crop buffer, interior coverage, and gallery order before you upload.",
-    metaTitle: "12-Point Turo Photo Checklist for Hosts (Free PDF) | Shoturo",
+    metaTitle: "Turo Listing Photo Checklist for Hosts (Free PDF) | Shoturo",
     metaDescription:
-      "Free Turo listing photo checklist: 12 official angles, hero-shot crop buffer, interior order, and lighting tips from Turo's Help Center—plus a downloadable PDF.",
+      "Free Turo listing photo checklist: 12 official angles, hero crop buffer, interior order, and lighting tips—plus a downloadable PDF for hosts.",
     overviewTitle: "Follow Turo's official angles before you worry about editing",
     overviewBody: [
       "Turo's listing photos guide asks hosts to walk around the vehicle and capture at least 10 photos covering interior and exterior angles, with clear well-lit shots and no stock photography.",
@@ -370,6 +377,11 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     internalLinks: getTuroClusterInternalLinks({ includePillarFirst: true }),
     faqItems: [
       {
+        question: "Where is the Turo listing photo checklist?",
+        answer:
+          "This page is the full checklist. You can also download the free PDF from the banner below or follow the complete Turo photo guide for every official angle with reference images.",
+      },
+      {
         question: "How many photos should a Turo listing include?",
         answer:
           "Turo requires at least one listing photo but recommends at least 10 covering interior and exterior angles. You can add up to 20 photos per listing.",
@@ -393,7 +405,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     structuredData: [
       articleSchema("12-point Turo listing photo checklist for hosts", "/blog/turo-listing-photo-checklist-for-hosts"),
     ],
-    lastUpdated: "2026-06-25",
+    lastUpdated: "2026-06-26",
   },
   {
     slug: "turo-listing-photos-click-through-and-bookings",
@@ -535,15 +547,15 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     slug: "turo-listing-photos-complete-guide-2026",
     path: TURO_PILLAR_BLOG_PATH,
     kicker: "Turo hosts",
-    title: "Complete Turo listing photos guide for hosts (2026)",
+    title: "Turo photo guide for hosts (2026)",
     description:
       "The full Turo photo guide: official angles, crop-safe hero shots, 10+ gallery coverage, lighting tips, pro photography vs DIY, and when to refresh real listing photos.",
-    metaTitle: "Complete Turo Listing Photos Guide for Hosts (2026) | Shoturo",
+    metaTitle: "Turo Photo Guide for Hosts: 12 Angles + Crop (2026) | Shoturo",
     metaDescription:
-      "Turo photo guide for hosts: official 12 angles, 20% crop rule, 10+ photos, lighting tips, search ranking notes, and a policy-aware refresh workflow on real uploads.",
-    overviewTitle: "Start with Turo's official capture rules, then improve presentation on real photos",
+      "Turo photo guide for hosts: official 12 angles, 20% crop rule, 10+ photos, lighting tips, and when to refresh real listing photos on uploads you already have.",
+    overviewTitle: "What is the Turo photo guide—and where does Shoturo fit?",
     overviewBody: [
-      "This guide follows Turo's public listing photos Help Center article: walk around your vehicle, capture at least 10 clear interior and exterior photos, step back because uploads are cropped by about 20%, and avoid stock or AI-generated images.",
+      "The Turo photo guide is Turo's public listing-photos Help Center article: walk around your vehicle, capture at least 10 clear interior and exterior photos, step back because uploads are cropped by about 20%, and avoid stock or AI-generated images.",
       "Turo's photography page adds framing basics: keep the car inside the safe zone, line up body lines parallel to the frame, and shoot at normal angles instead of extreme perspectives.",
       "After capture, many hosts refresh weak driveways, flat light, or inconsistent galleries on the same real vehicle—only if Turo's current rules allow the edited output you upload.",
     ],
@@ -584,8 +596,13 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     factsTitle: "Rules hosts cite most often",
     facts: TURO_OFFICIAL_FACTS,
     internalLinksTitle: "Cluster guides",
-    internalLinks: getTuroClusterInternalLinks(),
+    internalLinks: getTuroClusterInternalLinks({ includeCompareAlternatives: true }),
     faqItems: [
+      {
+        question: "What is the official Turo listing photos guide?",
+        answer:
+          "Turo publishes a listing photos guide on help.turo.com with required angles, crop behavior, and prohibited image types. This page summarizes that workflow for hosts with reference images; always confirm the latest rules on Turo's Help Center before uploading.",
+      },
       {
         question: "How many photos does Turo recommend?",
         answer:
@@ -615,7 +632,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     structuredData: [
       articleSchema("Complete Turo listing photos guide for hosts (2026)", TURO_PILLAR_BLOG_PATH),
     ],
-    lastUpdated: "2026-06-25",
+    lastUpdated: "2026-06-26",
   },
   {
     slug: "turo-listing-photo-size-and-crop-safe-zone",
@@ -624,7 +641,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     title: "Turo listing photo size and crop safe zone explained",
     description:
       "Why Turo crops listing photos on upload, how much buffer to leave around your car, and a quick thumbnail test for your hero image.",
-    metaTitle: "Turo Photo Size and Crop Safe Zone | Shoturo",
+    metaTitle: "Turo Photo Size & Crop Safe Zone (20% Rule) | Shoturo",
     metaDescription:
       "Turo photo size guide: 20% upload crop, five-steps-back rule, safe-zone framing from Turo's photography tips, and a phone thumbnail test for hosts.",
     overviewTitle: "Turo photo size is really a crop problem—not pixel dimensions",
@@ -678,23 +695,23 @@ const BLOG_PAGES: MarketingSeoPage[] = [
         "/blog/turo-listing-photo-size-and-crop-safe-zone"
       ),
     ],
-    lastUpdated: "2026-06-25",
+    lastUpdated: "2026-06-26",
   },
   {
     slug: "turo-photos-more-bookings-less-editing",
     path: "/blog/turo-photos-more-bookings-less-editing",
     kicker: "Turo hosts",
-    title: "Turo photos for more bookings: capture first, edit second",
+    title: "Best photos for Turo bookings: capture first, edit second",
     description:
       "What Turo says about photos, search ranking, and bookings—and a practical order of operations for hosts who wonder if editing alone is enough.",
-    metaTitle: "Best Turo Photos for More Bookings (Capture Guide) | Shoturo",
+    metaTitle: "Best Photos for Turo Bookings: Host Capture Guide | Shoturo",
     metaDescription:
-      "Best photos for Turo bookings: hero clarity, 10+ angles, Turo pro photography option, search ranking notes, and when presentation cleanup on real photos helps.",
-    overviewTitle: "More bookings start with opens—and opens start with the hero",
+      "Best photos for Turo bookings: fix the hero thumbnail first, shoot 10+ angles, then improve presentation on real photos when capture is already solid.",
+    overviewTitle: "Best photos for Turo bookings: hero, gallery, then trust",
     overviewBody: [
-      "Hosts comparing advice on the best photos for Turo bookings usually need capture discipline first: Turo recommends at least 10 clear photos, warns against blurry or bad-light images, and notes that photo quantity can influence search ranking.",
-      "Turo's blog also mentions free professional photography in many markets—worth checking before buying tools or scheduling reshoots.",
-      "When the car is accurate but the driveway, weather, or gallery consistency holds you back, presentation cleanup on real photos can be faster than a full reshoot—subject to Turo's rules on edited listing images.",
+      "The best photos for Turo bookings start with the hero: guests decide whether to open your listing from the cropped search thumbnail, so readability at phone size comes first.",
+      "Second, the gallery must prove the real car—Turo recommends at least 10 clear interior and exterior angles with consistent light so the set feels intentional, not rushed.",
+      "Third, trust: blurry, dark, or mismatched photos can hurt confidence even when price and reviews are strong. Presentation cleanup on real uploads can help only after capture and framing are solid—and only if Turo's current rules allow the edited output.",
     ],
     highlightItems: [
       "Fix hero thumbnail readability first",
@@ -747,7 +764,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
         "/blog/turo-photos-more-bookings-less-editing"
       ),
     ],
-    lastUpdated: "2026-06-25",
+    lastUpdated: "2026-06-26",
   },
   {
     slug: "autofox-alternative-for-turo-hosts",
