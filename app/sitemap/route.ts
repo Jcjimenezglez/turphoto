@@ -22,7 +22,7 @@ const STATIC_PAGES: { path: string; priority: string; changefreq: string }[] = [
   { path: "use-cases", priority: "0.85", changefreq: "weekly" },
   { path: "privacy", priority: "0.3", changefreq: "monthly" },
   { path: "terms", priority: "0.3", changefreq: "monthly" },
-  { path: "referral-program", priority: "0.45", changefreq: "monthly" },
+  { path: "affiliates", priority: "0.45", changefreq: "monthly" },
   { path: "sign-in", priority: "0.5", changefreq: "monthly" },
   { path: "sign-up", priority: "0.5", changefreq: "monthly" },
 ];

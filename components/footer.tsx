@@ -118,10 +118,10 @@ export function Footer() {
               Terms
             </Link>
             <Link
-              href="/referral-program"
+              href="/affiliates"
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              Referral program
+              Affiliates
             </Link>
             <a
               href={getContactMailto()}

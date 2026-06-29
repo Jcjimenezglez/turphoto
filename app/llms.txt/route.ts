@@ -39,7 +39,7 @@ export async function GET() {
 - [security.txt](${base}/.well-known/security.txt): Security contact and vulnerability reporting metadata.
 - [Privacy policy](${base}/privacy)
 - [Terms of service](${base}/terms)
-- [Referral program](${base}/referral-program): How customer referrals work, eligibility, rewards, and the lifetime cap.
+- [Affiliate program](${base}/affiliates): How the affiliate program works, eligibility, 20% commission, and payouts.
 - [Free Turo listing checklist](${base}/lead-magnets/turo-listing-photo-checklist.pdf): Lead-magnet checklist for listing photo quality.
 
 ## Services

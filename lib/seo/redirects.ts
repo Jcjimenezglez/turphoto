@@ -31,4 +31,5 @@ export const SEO_REDIRECTS: SeoRedirect[] = [
   { source: "/usa/turo-photo-locations", destination: "/use-cases/sell-car-online", permanent: true },
   { source: "/usa/turo-photo-lighting", destination: "/lighting/day", permanent: true },
   { source: "/usa/lighting/:lighting", destination: "/lighting/:lighting", permanent: true },
+  { source: "/referral-program", destination: "/affiliates", permanent: true },
 ];

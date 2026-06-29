@@ -26,7 +26,7 @@ export async function sendReferralProgramIntroEmail(params: {
   }
 
   const site = getSiteUrl();
-  const referralUrl = `${site}/referral-program`;
+  const referralUrl = `${site}/affiliates`;
   const pricingUrl = `${site}/pricing`;
   const greeting = params.firstName ? `Hi ${params.firstName},` : "Hi,";
 
