@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FileText } from "lucide-react";
 import { buttonVariants } from "@/lib/button-variants";
-import { HUB_HERO_COPY } from "@/lib/seo/problem-hero-copy";
 import { getBlogPages } from "@/lib/seo/blog-pages";
+import { formatSeoDate, normalizeSeoDate } from "@/lib/seo/freshness";
+import { HUB_HERO_COPY } from "@/lib/seo/problem-hero-copy";
 import { cn } from "@/lib/utils";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
@@ -18,7 +19,11 @@ export const metadata: Metadata = {
 };
 
 export default function BlogPage() {
-  const posts = getBlogPages();
+  const posts = [...getBlogPages()].sort(
+    (a, b) =>
+      new Date(normalizeSeoDate(b.lastUpdated ?? "")).getTime() -
+      new Date(normalizeSeoDate(a.lastUpdated ?? "")).getTime()
+  );
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8 md:py-20">
@@ -52,9 +57,24 @@ export default function BlogPage() {
                 <FileText className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                  {post.kicker}
-                </p>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                    {post.kicker}
+                  </p>
+                  {post.lastUpdated ? (
+                    <>
+                      <span className="text-muted-foreground/50" aria-hidden>
+                        ·
+                      </span>
+                      <time
+                        dateTime={normalizeSeoDate(post.lastUpdated)}
+                        className="text-xs text-muted-foreground"
+                      >
+                        Published {formatSeoDate(post.lastUpdated)}
+                      </time>
+                    </>
+                  ) : null}
+                </div>
                 <h2 className="mt-3 text-xl font-semibold text-foreground">{post.title}</h2>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                   {post.description}
