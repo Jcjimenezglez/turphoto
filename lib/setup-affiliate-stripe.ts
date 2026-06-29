@@ -1,5 +1,6 @@
 import "server-only";
 
+import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 
 const REQUIRED_EVENTS = [
@@ -70,7 +71,7 @@ export async function runAffiliateStripeSetup(): Promise<AffiliateStripeSetupRes
     if (!endpoint) {
       const created = await stripe.webhookEndpoints.create({
         url: "https://shoturo.com/api/webhooks/stripe",
-        enabled_events: [...REQUIRED_EVENTS],
+        enabled_events: [...REQUIRED_EVENTS] as Stripe.WebhookEndpointCreateParams["enabled_events"],
         description: "Shoturo production (affiliate-enabled)",
       });
       webhook = {
@@ -96,7 +97,7 @@ export async function runAffiliateStripeSetup(): Promise<AffiliateStripeSetupRes
         };
       } else {
         const updated = await stripe.webhookEndpoints.update(endpoint.id, {
-          enabled_events: merged,
+          enabled_events: merged as Stripe.WebhookEndpointUpdateParams["enabled_events"],
         });
         webhook = {
           action: "updated",
