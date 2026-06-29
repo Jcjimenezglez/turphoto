@@ -58,7 +58,7 @@ export const HOME_SECTIONS = {
     kicker: "Tools",
     title: "Background remover and photo tools for car listings",
     description:
-      "Remove cluttered backgrounds, fix flat lighting, swap weak scenes, and polish listing photos—affordable pay-as-you-go credits for private sellers and hosts.",
+      "Remove cluttered backgrounds, fix flat lighting, swap weak scenes, and polish listing photos—affordable pay-as-you-go credits for Turo hosts, private sellers, and smaller lots.",
   },
   useCases: {
     kicker: "Use cases",

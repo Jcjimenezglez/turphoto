@@ -68,7 +68,7 @@ const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
         {
           label: "Shoturo",
           value: "Pay-as-you-go",
-          detail: "Real uploads; Turo, private seller, marketplace; ~$1/edit on starter pack.",
+          detail: "Real uploads for Turo hosts, private sellers, dealerships; ~$1/edit on starter pack.",
         },
         {
           label: "Spyne",

@@ -106,9 +106,9 @@ export default function PricingPage() {
             Shoturo vs PhotoRoom vs Spyne for car listing photos
           </h2>
           <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground md:text-base">
-            Approximate framing for private sellers and small inventory teams. Verify current
-            competitor plans on their sites before you buy—this table is for workflow fit, not
-            live price quotes.
+            Approximate framing for Turo hosts, private sellers, and smaller inventory teams.
+            Verify current competitor plans on their sites before you buy—this table is for workflow
+            fit, not live price quotes.
           </p>
           <div className="mt-6 overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
@@ -124,7 +124,10 @@ export default function PricingPage() {
                 <tr className="border-b border-border">
                   <td className="py-3 pr-4 font-medium text-foreground">Shoturo</td>
                   <td className="py-3 pr-4">One-time credit packs (pay-as-you-go)</td>
-                  <td className="py-3 pr-4">About $10 (25-pack at $24.99 ≈ $1.00 per finished edit)</td>
+                  <td className="py-3 pr-4">
+                    About $10 for 10 edits (25-pack at $24.99). Turo hosts, private sellers, and
+                    small lots—no monthly fee.
+                  </td>
                   <td className="py-3">No</td>
                 </tr>
                 <tr className="border-b border-border">
@@ -143,7 +146,8 @@ export default function PricingPage() {
             </table>
           </div>
           <p className="mt-4 text-xs text-muted-foreground">
-            See{" "}
+            Turo hosts often use a 25- or 50-credit pack for a full listing gallery refresh; private
+            sellers and smaller dealerships use the same pay-as-you-go model. See{" "}
             <Link href="/compare/shoturo-vs-photoroom" className="underline hover:text-foreground">
               Shoturo vs PhotoRoom
             </Link>{" "}

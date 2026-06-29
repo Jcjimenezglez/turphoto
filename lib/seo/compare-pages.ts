@@ -565,11 +565,11 @@ function buildPage(raw: RawComparePage): ComparePageDef {
     KIND_BODY_SECOND[kind],
     ...(slug === "shoturo-vs-photoroom"
       ? [
-          "Pricing snapshot (verify live plans): Shoturo sells one-time credit packs—25 edits for $24.99 (about $1.00 per finished photo), so 10 listing photos are roughly $10 with no monthly fee. PhotoRoom is often subscription or mobile-credit based for general product cutouts; monthly cost depends on plan and export limits.",
+          "Pricing snapshot (verify live plans): Shoturo sells one-time credit packs—25 edits for $24.99 (about $1.00 per finished photo), so 10 listing photos are roughly $10 with no monthly fee. That fits Turo hosts, private sellers, and smaller lots alike. PhotoRoom is often subscription or mobile-credit based for general product cutouts; monthly cost depends on plan and export limits.",
         ]
       : slug === "shoturo-vs-spyne"
         ? [
-            "Pricing snapshot (verify live plans): Shoturo has no monthly subscription—50 credits for $44.99 (about $0.90 per edit) suits batch inventory refreshes without a standing contract. Spyne often quotes custom dealer plans oriented around inventory scale and merchandising automation.",
+            "Pricing snapshot (verify live plans): Shoturo has no monthly subscription—50 credits for $44.99 (about $0.90 per edit) suits Turo gallery refreshes, private-sale listings, and batch inventory edits without a standing contract. Spyne often quotes custom dealer plans oriented around inventory scale and merchandising automation.",
           ]
         : []),
   ];
@@ -616,12 +616,12 @@ function buildPage(raw: RawComparePage): ComparePageDef {
           {
             question: "Is Shoturo more affordable than PhotoRoom for a private seller listing one car?",
             answer:
-              "For a one-car private seller who only needs a handful of listing edits, Shoturo's pay-as-you-go packs (25 credits for $24.99 ≈ $1 per finished edit) often cost less than keeping a PhotoRoom subscription active. PhotoRoom can fit better if you already use it for many product categories. Shoturo: about $10 for 10 listing edits; PhotoRoom: often monthly on paid plans—verify current pricing on PhotoRoom's site.",
+              "For Turo hosts, private sellers, or anyone with one listing who only needs a handful of edits, Shoturo's pay-as-you-go packs (25 credits for $24.99 ≈ $1 per finished edit) often cost less than keeping a PhotoRoom subscription active. PhotoRoom can fit better if you already use it for many product categories. Shoturo: about $10 for 10 listing edits; PhotoRoom: often monthly on paid plans—verify current pricing on PhotoRoom's site.",
           },
           {
             question: "PhotoRoom vs Shoturo pricing for 10 car listing photos",
             answer:
-              "Shoturo charges per finished edit via one-time credit packs—roughly $10 for 10 photos on the 25-pack ($24.99). PhotoRoom is often subscription or credit-based for general product photos; monthly cost depends on plan and export limits. Use this page's comparison table for workflow fit, then confirm live competitor pricing before buying.",
+              "Shoturo charges per finished edit via one-time credit packs—roughly $10 for 10 photos on the 25-pack ($24.99), whether you are refreshing a Turo gallery or a private-sale listing. PhotoRoom is often subscription or credit-based for general product photos; monthly cost depends on plan and export limits. Use this page's comparison table for workflow fit, then confirm live competitor pricing before buying.",
           },
         ]
       : slug === "shoturo-vs-spyne"
@@ -630,12 +630,12 @@ function buildPage(raw: RawComparePage): ComparePageDef {
             {
               question: "What should a small used car dealership expect to pay monthly for AI photo editing?",
               answer:
-                "Shoturo has no monthly subscription—you buy credits when needed (50-pack $44.99 ≈ $0.90/edit). A 50-unit lot with two angles might budget roughly $90–$100 in credits per refresh wave. Spyne often quotes custom dealer plans built for inventory scale—compare whether you need platform automation or flexible per-photo credits.",
+                "Shoturo has no monthly subscription for Turo hosts, private sellers, or dealerships—you buy credits when needed (50-pack $44.99 ≈ $0.90/edit). A Turo host refreshing a gallery might use a smaller pack; a 50-unit lot with two angles might budget roughly $90–$100 per refresh wave. Spyne often quotes custom dealer plans built for inventory scale—compare whether you need platform automation or flexible per-photo credits.",
             },
             {
               question: "Is Shoturo cheaper than Spyne for low-volume inventory?",
               answer:
-                "Often yes at low volume: Shoturo's pay-as-you-go packs avoid a standing monthly contract. Spyne makes more sense when dealer merchandising automation and bundled workflow are the main buying reasons. Verify Spyne's current packaging for your lot size.",
+                "Often yes at low volume for Turo hosts, private sellers, and smaller lots: Shoturo's pay-as-you-go packs avoid a standing monthly contract. Spyne makes more sense when dealer merchandising automation and bundled workflow are the main buying reasons. Verify Spyne's current packaging for your listing volume.",
             },
           ]
         : slug === "shoturo-vs-autofox"
