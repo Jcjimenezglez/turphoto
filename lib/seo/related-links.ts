@@ -42,6 +42,15 @@ const CLUSTER_RULES: Array<{ key: string; match: (path: string) => boolean }> = 
     match: (path) => path.includes("dealer-inventory") || path.includes("dealership"),
   },
   {
+    key: "affordability",
+    match: (path) =>
+      path.includes("/tools/background-remover") ||
+      path.includes("/tools/car-photo-background-removal") ||
+      path.includes("/use-cases/sell-car-online") ||
+      path.includes("/pricing") ||
+      path.includes("shoturo-vs-photoroom"),
+  },
+  {
     key: "sell-portal",
     match: (path) => path.includes("carmax") || path.includes("carvana"),
   },
@@ -54,6 +63,54 @@ const CLUSTER_RULES: Array<{ key: string; match: (path: string) => boolean }> = 
     match: (path) => path.startsWith("/lighting/"),
   },
 ];
+
+/** Curated related links when automatic scoring is not enough. */
+const CLUSTER_LINK_OVERRIDES: Record<string, RelatedLink[]> = {
+  affordability: [
+    {
+      href: "/tools/background-remover",
+      label: "Affordable background remover",
+      description: "Pay-as-you-go credits for private sellers and hosts.",
+    },
+    {
+      href: "/use-cases/sell-car-online",
+      label: "Sell a car online",
+      description: "One listing gallery without a subscription.",
+    },
+    {
+      href: "/pricing",
+      label: "Photo credit packages",
+      description: "Current packs ($24.99–$124.99), no monthly fee.",
+    },
+    {
+      href: "/compare/shoturo-vs-photoroom",
+      label: "Shoturo vs PhotoRoom",
+      description: "Credits vs subscription for car listing cutouts.",
+    },
+  ],
+  dealer: [
+    {
+      href: "/use-cases/dealer-inventory-photos",
+      label: "Best AI editor for dealership listings",
+      description: "Real uploads, batch-friendly pay-as-you-go credits.",
+    },
+    {
+      href: "/compare/shoturo-vs-spyne",
+      label: "Shoturo vs Spyne",
+      description: "Flexible listing edits vs dealer merchandising stack.",
+    },
+    {
+      href: "/pricing/private-sellers-vs-dealerships",
+      label: "Pricing by workflow",
+      description: "Match credits to inventory volume.",
+    },
+    {
+      href: "/compare/shoturo-vs-car-studio-ai",
+      label: "Shoturo vs Car Studio AI",
+      description: "Listing-ready stills vs studio automation.",
+    },
+  ],
+};
 
 function inferIntent(path: string): KeywordIntent {
   if (path.startsWith("/compare/")) return "comparison";
@@ -74,8 +131,13 @@ function labelForPath(path: string, fallbackKeyword: string): string {
 
 export function getRelatedLinksForPath(currentPath: string, count = 4): RelatedLink[] {
   const normalizedPath = currentPath.startsWith("/") ? currentPath : `/${currentPath}`;
-  const currentIntent = inferIntent(normalizedPath);
   const currentCluster = getClusterKey(normalizedPath);
+  const override = CLUSTER_LINK_OVERRIDES[currentCluster];
+  if (override) {
+    return override.filter((link) => link.href !== normalizedPath).slice(0, count);
+  }
+
+  const currentIntent = inferIntent(normalizedPath);
 
   const withScore = SEO_KEYWORD_MAP.map((entry) => {
     const target = entry.targetPath;

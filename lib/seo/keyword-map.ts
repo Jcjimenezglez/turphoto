@@ -19,6 +19,7 @@ export type KeywordCluster =
   | "platform-classifieds"
   | "role-dealer"
   | "role-private-seller"
+  | "affordability"
   | "sell-portal-photos"
   | "comparison"
   | "problem"
@@ -40,16 +41,16 @@ export type KeywordTarget = {
 /** Canonical primary keyword per marketing URL (source of truth). */
 export const PAGE_PRIMARY_KEYWORDS: Record<string, string> = {
   "/": "ai photo editor",
-  "/product": "vehicle listing photo workflow",
+  "/product": "step by step ai photo editor car listing",
   "/use-cases/vehicle-listing-photos": "vehicle listing photos",
   "/use-cases/sell-car-online": "sell car online photos",
   "/use-cases/marketplace-listings": "marketplace listing photos",
-  "/use-cases/dealer-inventory-photos": "dealer inventory photos",
+  "/use-cases/dealer-inventory-photos": "best ai photo editor for dealership listings",
   "/use-cases/ecommerce-product-photos": "e-commerce listing photos",
   "/use-cases/carmax-sell-car-photos": "photos before selling to CarMax",
   "/use-cases/carvana-sell-car-photos": "photos before selling to Carvana",
-  "/tools/background-remover": "background remover",
-  "/tools/car-photo-background-removal": "remove background",
+  "/tools/background-remover": "affordable background remover for car photos",
+  "/tools/car-photo-background-removal": "cheapest way to remove car photo background",
   "/tools/background-changer": "background changer",
   "/tools/photo-enhancer": "photo enhancer",
   "/tools/virtual-car-photo-studio": "virtual photo studio",
@@ -73,7 +74,7 @@ export const PAGE_PRIMARY_KEYWORDS: Record<string, string> = {
   "/blog/turo-listing-photo-mistakes-that-cost-clicks": "Turo host photo mistakes",
   "/blog/how-to-remove-backgrounds-from-car-photos-for-turo-and-marketplace":
     "remove background from car photo",
-  "/blog/car-photo-editor-pricing-private-seller-vs-dealership": "ai photo editor pricing",
+  "/blog/car-photo-editor-pricing-private-seller-vs-dealership": "ai photo editor pricing private sellers dealerships",
   "/blog/shoturo-vs-spyne-private-seller-vs-dealership": "Shoturo vs Spyne for dealerships",
   "/blog/turo-listing-photos-complete-guide-2026": "turo photo guide",
   "/blog/turo-listing-photo-size-and-crop-safe-zone": "turo photo size",
@@ -110,7 +111,12 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   }),
   entry("vehicle listing photo workflow", "/product", "solution", "p0", {
     cluster: "listing-core",
+    notes: "Secondary label for /product; primary is step-by-step car listing workflow.",
+  }),
+  entry("step by step ai photo editor car listing", "/product", "solution", "p0", {
+    cluster: "listing-core",
     isPrimary: true,
+    notes: "PRIMARY: how to improve listing photos without a photographer.",
   }),
   entry("vehicle listing photos", "/use-cases/vehicle-listing-photos", "solution", "p0", {
     cluster: "listing-core",
@@ -125,6 +131,10 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     isPrimary: true,
   }),
   entry("dealer inventory photos", "/use-cases/dealer-inventory-photos", "solution", "p1", {
+    cluster: "role-dealer",
+    notes: "Secondary; primary targets best ai photo editor for dealership listings.",
+  }),
+  entry("best ai photo editor for dealership listings", "/use-cases/dealer-inventory-photos", "solution", "p0", {
     cluster: "role-dealer",
     isPrimary: true,
   }),
@@ -146,10 +156,18 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   // —— P0 PRIMARY: tools ——
   entry("background remover", "/tools/background-remover", "solution", "p0", {
     cluster: "tool-background",
+    notes: "Secondary; primary targets affordable background remover for car photos.",
+  }),
+  entry("affordable background remover for car photos", "/tools/background-remover", "solution", "p0", {
+    cluster: "affordability",
     isPrimary: true,
   }),
   entry("remove background", "/tools/car-photo-background-removal", "solution", "p0", {
     cluster: "tool-background",
+    notes: "Secondary; primary targets cheapest way to remove car photo background.",
+  }),
+  entry("cheapest way to remove car photo background", "/tools/car-photo-background-removal", "solution", "p0", {
+    cluster: "affordability",
     isPrimary: true,
   }),
   entry("background changer", "/tools/background-changer", "solution", "p0", {
@@ -247,8 +265,16 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     isPrimary: true,
   }),
   entry("ai photo editor pricing", "/blog/car-photo-editor-pricing-private-seller-vs-dealership", "solution", "p0", {
-    cluster: "platform-turo",
+    cluster: "affordability",
+    notes: "Secondary shorthand for pricing blog.",
+  }),
+  entry("ai photo editor pricing private sellers dealerships", "/blog/car-photo-editor-pricing-private-seller-vs-dealership", "solution", "p0", {
+    cluster: "affordability",
     isPrimary: true,
+  }),
+  entry("ai photo editor pricing private sellers dealerships", "/pricing/private-sellers-vs-dealerships", "solution", "p0", {
+    cluster: "affordability",
+    notes: "Pricing guide URL for workflow-based credit planning.",
   }),
   entry("Shoturo vs Spyne for dealerships", "/blog/shoturo-vs-spyne-private-seller-vs-dealership", "comparison", "p1", {
     cluster: "comparison",
@@ -301,8 +327,17 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "comparison",
     isPrimary: true,
   }),
-  entry("turo listing photos guide", "/blog/turo-listing-photos-complete-guide-2026", "problem", "p0", {
-    cluster: "platform-turo",
+  entry("most affordable AI photo editing tools for private sellers", "/use-cases/sell-car-online", "solution", "p0", {
+    cluster: "affordability",
+  }),
+  entry("affordable AI photo editor private seller", "/tools/background-remover", "solution", "p0", {
+    cluster: "affordability",
+  }),
+  entry("top AI tools for car listing photos background and lighting", "/tools/car-photo-background-removal", "solution", "p0", {
+    cluster: "tool-background",
+  }),
+  entry("best AI photo editor for car dealership listings", "/use-cases/dealer-inventory-photos", "solution", "p0", {
+    cluster: "role-dealer",
   }),
 
   // —— P1: expansion ——

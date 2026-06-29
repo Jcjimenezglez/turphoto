@@ -15,9 +15,9 @@ import {
 } from "@/lib/seo/marketing-pages";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Turo Listing Photo Workflow for Hosts | Shoturo",
+  title: "Step-by-Step AI Photo Editor for Car Listings | Shoturo",
   description:
-    "Turo hosts: upload real listing photos, fix cluttered driveways and flat lighting, upgrade your hero shot, and export a cleaner gallery—without a dealer photo stack.",
+    "Step-by-step AI photo editor for car listings: upload a real photo, improve background and lighting, and export a listing-ready image—no photographer required.",
   path: "/product",
   ogImage: "/demo/after.webp",
 });

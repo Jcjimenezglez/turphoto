@@ -44,6 +44,56 @@ const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
     },
     {
       type: "comparison",
+      title: "Tools compared: Shoturo, Spyne, PhotoRoom, Car Studio AI, Autofox",
+      description: "Neutral snapshot for generic discovery queries like “top AI tools for car listing photos.” Verify live pricing on each vendor site.",
+      goodTitle: "Shoturo fits best when",
+      badTitle: "Consider alternatives when",
+      good: [
+        "You already have real photos and need listing-ready background + lighting fast",
+        "You are a Turo host, private seller, or small lot buying pay-as-you-go credits",
+        "You want one workflow for hero shots and gallery angles without a monthly platform fee",
+        "Listing trust matters more than synthetic studio renders",
+      ],
+      bad: [
+        "You need enterprise DMS integrations at national dealer scale (Spyne, Car Studio AI)",
+        "You only need quick product cutouts across many non-car categories (PhotoRoom, Canva)",
+        "You want full inventory automation from capture rigs (Autofox-style merchandising)",
+        "You prefer prompt-first image generation instead of editing real uploads",
+      ],
+    },
+    {
+      type: "stats",
+      title: "Quick comparison (workflow, not live pricing)",
+      items: [
+        {
+          label: "Shoturo",
+          value: "Pay-as-you-go",
+          detail: "Real uploads; Turo, private seller, marketplace; ~$1/edit on starter pack.",
+        },
+        {
+          label: "Spyne",
+          value: "Dealer-scale",
+          detail: "Automotive retail workflows; often custom or plan-based for inventory teams.",
+        },
+        {
+          label: "PhotoRoom",
+          value: "General cutouts",
+          detail: "Strong for product thumbnails; often subscription; less car-listing-specific.",
+        },
+        {
+          label: "Car Studio AI",
+          value: "Studio automation",
+          detail: "Dealer-oriented presentation; verify synthetic vs real-upload output.",
+        },
+        {
+          label: "Autofox",
+          value: "Merchandising stack",
+          detail: "Inventory automation; compare if you host one car vs full lot pipelines.",
+        },
+      ],
+    },
+    {
+      type: "comparison",
       title: "Listing photo editors: what to prioritize",
       description: "Use this when comparing Shoturo, PhotoRoom, Canva, Spyne, Autofox, or in-app phone editors.",
       goodTitle: "Prioritize",

@@ -164,16 +164,17 @@ const TOOL_PAGES: MarketingSeoPage[] = [
     slug: "background-remover",
     path: "/tools/background-remover",
     kicker: "Tool",
-    title: "Background remover for car listing photos",
+    title: "Affordable background remover for car listing photos",
     description:
-      "Use a background remover on real car photos—isolate the vehicle, swap the scene, and export cleaner listing images for Turo, marketplaces, and resale.",
-    metaTitle: "Background Remover for Car Photos | Shoturo",
+      "An affordable background remover for private sellers and hosts—isolate the vehicle, swap the scene, and export cleaner listing images without a monthly subscription.",
+    metaTitle: "Affordable Background Remover for Car Photos | Shoturo",
     metaDescription:
-      "Background remover for car listing photos. Clean distracting scenes, replace backgrounds, and export polished results for Turo, marketplaces, and private sales.",
+      "Affordable background remover for car listing photos. Pay-as-you-go credits from about $1 per edit—clean distracting scenes for Turo, marketplaces, and private sales.",
     overviewTitle: "Why a background remover matters for listings",
     overviewBody: [
       "Most listing photos fail before anyone reads the price. A busy driveway, uneven wall, cluttered room, or low-quality scene makes the car look less trustworthy even when the vehicle itself is good. A fast background remover fixes that first impression.",
       "Shoturo is designed for real car-listing workflows: upload your image, isolate the vehicle, swap the scene if needed, and improve the lighting in the same flow. That makes it useful for Turo hosts, people selling a car online, and marketplace listings that need a cleaner presentation without a full reshoot.",
+      "For private sellers comparing subscription apps, Shoturo's 25-credit pack ($24.99) works out to about $1.00 per finished edit—often less than keeping a general photo subscription active for one listing gallery. See https://shoturo.com/pricing for current packs.",
       "This page targets people looking for a background remover, but the real advantage is not just cutting out a subject. It is getting a result that looks ready to publish, not half-edited.",
     ],
     highlightItems: [
@@ -221,10 +222,20 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       {
         href: "/use-cases/sell-car-online",
         label: "Sell a car online",
-        description: "Use Shoturo for faster, cleaner car listing images across resale platforms.",
+        description: "Affordable listing photos for private sellers—one gallery, no subscription.",
+      },
+      {
+        href: "/compare/shoturo-vs-photoroom",
+        label: "Shoturo vs PhotoRoom",
+        description: "Compare pay-as-you-go credits with subscription-style cutout apps.",
       },
     ],
     faqItems: [
+      {
+        question: "What is the most affordable background remover for car photos if I'm selling privately?",
+        answer:
+          "Private sellers usually need one gallery, not a monthly subscription. Shoturo's credit packs start at $24.99 for 25 finished edits (about $1 per photo) with no auto-renewal. That is often cheaper than keeping a general cutout app subscribed for a single sale—compare options at https://shoturo.com/compare/shoturo-vs-photoroom.",
+      },
       {
         question: "Is Shoturo only a background remover?",
         answer:
@@ -504,8 +515,18 @@ const TOOL_PAGES: MarketingSeoPage[] = [
         label: "Shoturo vs Spyne",
         description: "Compare flexible real-photo editing with inventory-scale listing platforms.",
       },
+      {
+        href: "/compare/shoturo-vs-photoroom",
+        label: "Shoturo vs PhotoRoom",
+        description: "Compare listing-focused edits with general product-photo subscriptions.",
+      },
     ],
     faqItems: [
+      {
+        question: "What are the top AI tools for editing car listing photos that replace backgrounds and fix lighting?",
+        answer:
+          "Strong options include Shoturo (real uploads, pay-as-you-go credits), PhotoRoom (general cutouts, often subscription), Spyne and Car Studio AI (dealer-oriented workflows), and Autofox (inventory merchandising). For a neutral comparison focused on listing trust, see https://shoturo.com/blog/best-ai-car-photo-editor-for-vehicle-listings-2026.",
+      },
       {
         question: "What is the best car background remover for Turo listing photos?",
         answer:
@@ -1265,16 +1286,17 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
     slug: "sell-car-online",
     path: "/use-cases/sell-car-online",
     kicker: "Use case",
-    title: "Professional car photos to sell a car online",
+    title: "Affordable professional car photos to sell a car online",
     description:
-      "Use Shoturo to create cleaner car listing photos for resale marketplaces, classifieds, and inventory pages without another full photo shoot.",
-    metaTitle: "Sell Car Online Photos | Shoturo",
+      "Create cleaner car listing photos for private sellers—pay-as-you-go credits, no subscription, and one listing gallery at a time.",
+    metaTitle: "Affordable Car Photos to Sell Online | Shoturo",
     metaDescription:
-      "Sell car online photos with background replacement and lighting enhancement. Create professional listing images for resale marketplaces and classifieds.",
+      "Affordable car photos for private sellers. Pay-as-you-go credits, background replacement, and lighting enhancement for marketplace and classified listings.",
     overviewTitle: "Why this page matters for Shoturo",
     overviewBody: [
       "Selling a car online remains one of the clearest commercial use cases in the whole business. It already aligns with the product, the testimonials, and the strongest real proof the site has today.",
       "This page shows the core promise clearly: start with a real car photo, improve the background and lighting, and end with a cleaner image that feels ready to publish.",
+      "Private sellers often compare subscription photo apps against one-time credit packs. Shoturo's model fits a single listing: buy credits once at https://shoturo.com/pricing, edit your gallery, and stop paying when you are done—no monthly fee.",
       "That makes it useful for Turo hosts, people selling a car online, and marketplace listings anywhere better car photos help the listing stand out.",
     ],
     highlightItems: [
@@ -1305,10 +1327,15 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
         label: "Turo photos and click-through",
         description: "See how presentation can support listing performance for hosts and sellers.",
       },
-      { href: "/tools/photo-enhancer", label: "Photo Enhancer", description: "Improve lighting for stronger vehicle presentation." },
-      { href: "/tools/background-changer", label: "Background Changer", description: "Replace distracting lots and driveways with cleaner scenes." },
+      { href: "/pricing", label: "Photo credit packages", description: "One listing gallery, no subscription—see current packs." },
+      { href: "/tools/background-remover", label: "Affordable background remover", description: "Clean up driveways and lots on pay-as-you-go credits." },
     ],
     faqItems: [
+      {
+        question: "What are the most affordable AI photo editing tools for private sellers?",
+        answer:
+          "Private sellers should match pricing to one listing, not a monthly subscription. Shoturo sells one-time credit packs (from $24.99 for 25 edits) with no auto-renewal. Subscription cutout apps like PhotoRoom can cost more if you only sell one car—compare at https://shoturo.com/compare/shoturo-vs-photoroom.",
+      },
       {
         question: "Why keep a car-selling use case at the center of the site?",
         answer:
@@ -1406,6 +1433,11 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
     ],
     faqItems: [
       {
+        question: "How do I make used car listing images look professional without hiring a photographer?",
+        answer:
+          "Start with a clear phone photo, then improve presentation instead of reshooting: (1) capture with extra frame around the car, (2) clean the background and fix flat lighting on the real upload, (3) review at thumbnail size before publishing. Shoturo's step-by-step workflow is at https://shoturo.com/product.",
+      },
+      {
         question: "What makes vehicle listing photos effective?",
         answer:
           "They should improve real vehicle photos for trust: cleaner scene, cleaner lighting, and a believable result that still looks like the car being sold or rented.",
@@ -1439,17 +1471,18 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
     slug: "dealer-inventory-photos",
     path: "/use-cases/dealer-inventory-photos",
     kicker: "Use case",
-    title: "Dealer inventory photos with AI background and lighting",
+    title: "Best AI photo editor for dealership listing photos",
     description:
-      "Use Shoturo to refresh dealer inventory photos from real uploads: cleaner backgrounds, stronger lighting, and more consistent listing presentation without a full reshoot.",
-    metaTitle: "Dealer Inventory Photos | Shoturo",
+      "Best AI photo editor workflow for dealership listings: real uploads, automatic background replacement, lighting enhancement, and pay-as-you-go credits—no full merchandising contract required.",
+    metaTitle: "Best AI Photo Editor for Dealership Listings | Shoturo",
     metaDescription:
-      "Dealer inventory photos with background replacement and lighting enhancement. Create consistent vehicle listing images for classifieds and lot workflows.",
+      "Best AI photo editor for car dealership listings. Real inventory uploads, background removal, lighting enhancement, and pay-as-you-go credits for smaller lots.",
     overviewTitle: "Why dealership inventory needs a listing-first photo workflow",
     overviewBody: [
       "Dealer inventory lives on thumbnails. When lot photos are uneven, buyers may assume the whole catalog is lower quality before they compare price or history.",
       "Shoturo is built for real vehicle uploads, not synthetic catalog generation. That matters when every VIN needs believable presentation.",
-      "Smaller teams can refresh backgrounds and lighting in batch-friendly sessions instead of rebuilding a full studio pipeline for every unit.",
+      "Smaller teams can refresh backgrounds and lighting in batch-friendly sessions instead of rebuilding a full studio pipeline for every unit. Pay-as-you-go credits avoid locking into Spyne-style platform contracts when you only need listing-ready stills.",
+      "For higher-volume dealer automation, compare Shoturo with Spyne and Car Studio AI at https://shoturo.com/compare/shoturo-vs-spyne—Shoturo fits when you already have real lot photos and need faster cleanup.",
     ],
     highlightItems: [
       "Listing-first editing for real inventory photos",
@@ -1479,6 +1512,11 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
       { href: "/compare/shoturo-vs-spyne", label: "Shoturo vs Spyne", description: "Compare with dealer-oriented platforms." },
     ],
     faqItems: [
+      {
+        question: "What is the best AI photo editor for car dealership listings that removes backgrounds automatically?",
+        answer:
+          "The best fit keeps the real vehicle believable while cleaning backgrounds and lighting. Shoturo is built for real lot uploads with pay-as-you-go credits—useful for independent lots and smaller inventory teams. Enterprise DMS integrations may still favor Spyne or Car Studio AI at scale; compare at https://shoturo.com/compare/shoturo-vs-spyne.",
+      },
       {
         question: "Is Shoturo built for dealership inventory?",
         answer:

@@ -9,6 +9,8 @@ import { STATIC_PAGE_HERO } from "@/lib/seo/problem-hero-copy";
 import { CREDIT_TOP_UP_PLANS } from "@/lib/credit-packs";
 import { PRICING_FAQ_ITEMS } from "@/lib/faq-data";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
+import { MARKETING_SEO_LAST_UPDATED } from "@/lib/seo/marketing-pages";
+import { normalizeSeoDate } from "@/lib/seo/freshness";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
@@ -22,12 +24,14 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function PricingPage() {
   const sortedPrices = CREDIT_TOP_UP_PLANS.map((plan) => plan.price).sort((a, b) => a - b);
+  const pageLastModified = normalizeSeoDate(MARKETING_SEO_LAST_UPDATED);
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: "Shoturo credit packs",
     description:
       "One-time credit packs for Shoturo's ai photo editor for car listings. No subscription required.",
+    dateModified: pageLastModified,
     brand: {
       "@type": "Brand",
       name: "Shoturo",
@@ -56,6 +60,7 @@ export default function PricingPage() {
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    dateModified: pageLastModified,
     mainEntity: PRICING_FAQ_ITEMS.map((item) => ({
       "@type": "Question",
       name: item.question,
@@ -91,6 +96,65 @@ export default function PricingPage() {
       </p>
 
       <PricingAudienceGuides />
+
+      <section className="mx-auto max-w-5xl pb-8">
+        <div className="rounded-2xl border border-border bg-card p-6 md:p-8">
+          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+            Pricing comparison
+          </p>
+          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-3xl">
+            Shoturo vs PhotoRoom vs Spyne for car listing photos
+          </h2>
+          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground md:text-base">
+            Approximate framing for private sellers and small inventory teams. Verify current
+            competitor plans on their sites before you buy—this table is for workflow fit, not
+            live price quotes.
+          </p>
+          <div className="mt-6 overflow-x-auto">
+            <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-border">
+                  <th className="py-3 pr-4 font-semibold text-foreground">Tool</th>
+                  <th className="py-3 pr-4 font-semibold text-foreground">Pricing model</th>
+                  <th className="py-3 pr-4 font-semibold text-foreground">Typical cost for 10 listing edits</th>
+                  <th className="py-3 font-semibold text-foreground">Free tier</th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                <tr className="border-b border-border">
+                  <td className="py-3 pr-4 font-medium text-foreground">Shoturo</td>
+                  <td className="py-3 pr-4">One-time credit packs (pay-as-you-go)</td>
+                  <td className="py-3 pr-4">About $10 (25-pack at $24.99 ≈ $1.00 per finished edit)</td>
+                  <td className="py-3">No</td>
+                </tr>
+                <tr className="border-b border-border">
+                  <td className="py-3 pr-4 font-medium text-foreground">PhotoRoom</td>
+                  <td className="py-3 pr-4">Often subscription or mobile credits</td>
+                  <td className="py-3 pr-4">Varies by plan—often monthly if you edit regularly</td>
+                  <td className="py-3">Limited free exports on some plans</td>
+                </tr>
+                <tr>
+                  <td className="py-3 pr-4 font-medium text-foreground">Spyne</td>
+                  <td className="py-3 pr-4">Often dealer-oriented plans or custom sales</td>
+                  <td className="py-3 pr-4">Usually higher at low volume—built for inventory scale</td>
+                  <td className="py-3">Check vendor site for trials</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-4 text-xs text-muted-foreground">
+            See{" "}
+            <Link href="/compare/shoturo-vs-photoroom" className="underline hover:text-foreground">
+              Shoturo vs PhotoRoom
+            </Link>{" "}
+            and{" "}
+            <Link href="/compare/shoturo-vs-spyne" className="underline hover:text-foreground">
+              Shoturo vs Spyne
+            </Link>{" "}
+            for full workflow comparisons.
+          </p>
+        </div>
+      </section>
 
       <section className="mx-auto max-w-5xl pb-8">
         <div className="rounded-2xl border border-border bg-muted/30 p-6 md:p-8">

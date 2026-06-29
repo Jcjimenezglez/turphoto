@@ -19,6 +19,9 @@ import { HOME_HERO, HOME_SECTIONS } from "@/lib/seo/problem-hero-copy";
 import { LANDING_CORE_STEPS } from "@/lib/seo/landing-content";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
 import { getToolPages } from "@/lib/seo/marketing-pages";
+import { CREDIT_TOP_UP_PLANS } from "@/lib/credit-packs";
+import { MARKETING_SEO_LAST_UPDATED } from "@/lib/seo/marketing-pages";
+import { normalizeSeoDate } from "@/lib/seo/freshness";
 import { cn } from "@/lib/utils";
 
 const HERO_VIDEO_SRC: string | null = null;
@@ -43,9 +46,12 @@ export const metadata: Metadata = {
 
 export default function LandingPage() {
   const toolPages = getToolPages();
+  const sortedPrices = CREDIT_TOP_UP_PLANS.map((plan) => plan.price).sort((a, b) => a - b);
+  const pageLastModified = normalizeSeoDate(MARKETING_SEO_LAST_UPDATED);
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    dateModified: pageLastModified,
     mainEntity: LANDING_FAQ_ITEMS.map((item) => ({
       "@type": "Question",
       name: item.question,
@@ -62,14 +68,17 @@ export default function LandingPage() {
     applicationCategory: "PhotoEditingApplication",
     operatingSystem: "Web",
     url: SITE_URL,
+    dateModified: pageLastModified,
     aggregateRating: {
       "@type": "AggregateRating",
       ratingValue: TESTIMONIAL_RATING,
       reviewCount: TESTIMONIALS.length,
     },
     offers: {
-      "@type": "Offer",
-      price: "29.99",
+      "@type": "AggregateOffer",
+      offerCount: CREDIT_TOP_UP_PLANS.length,
+      lowPrice: String(sortedPrices[0] ?? 24.99),
+      highPrice: String(sortedPrices.at(-1) ?? 124.99),
       priceCurrency: "USD",
       url: `${SITE_URL}/pricing`,
     },
@@ -111,6 +120,9 @@ export default function LandingPage() {
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
               {HOME_HERO.description}
+            </p>
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
+              {HOME_HERO.subtitle}
             </p>
             <div className={cn("mt-8", MARKETING_HERO_CTA_STACK)}>
               <div className={MARKETING_PRIMARY_CTA_SHELL}>

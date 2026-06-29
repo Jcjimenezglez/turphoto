@@ -35,6 +35,8 @@ export const HOME_HERO = {
   title: "Are my Turo photos costing me bookings?",
   description:
     "Clean up cluttered driveways, fix flat lighting, upgrade your hero shot, and make your listing look cared-for—all on your real car photos, in minutes.",
+  subtitle:
+    "AI photo editor for car listings—Turo hosts, private sellers, dealerships, and marketplaces.",
 };
 
 export const HOME_SECTIONS = {
@@ -54,33 +56,33 @@ export const HOME_SECTIONS = {
   },
   tools: {
     kicker: "Tools",
-    title: "Which part of my Turo photos is costing me bookings?",
+    title: "Background remover and photo tools for car listings",
     description:
-      "Remove cluttered backgrounds, fix flat lighting, swap weak scenes, and polish your hero shot—pick the fix guests notice first in search.",
+      "Remove cluttered backgrounds, fix flat lighting, swap weak scenes, and polish listing photos—affordable pay-as-you-go credits for private sellers and hosts.",
   },
   useCases: {
     kicker: "Use cases",
-    title: "Are my listing photos costing me bookings—on Turo or elsewhere?",
+    title: "AI photo editor for Turo, private sales, and dealerships",
     description:
-      "Clean up cluttered backgrounds, fix flat lighting, upgrade hero shots, and make every listing look cared-for—on Turo, marketplaces, or private sales.",
+      "Vehicle listing photos for Turo hosts, private sellers selling online, dealership inventory, and marketplace listings.",
   },
   platforms: {
     kicker: "Platforms",
-    title: "Are my Turo photos costing me bookings in search?",
+    title: "Turo listing photos and marketplace car photo guides",
     description:
-      "Clean up cluttered driveways, fix flat lighting, upgrade your hero shot, and stand out in search before guests read your rate or reviews.",
+      "Platform-specific guides for Turo, Facebook Marketplace, eBay, and classifieds—cleaner backgrounds and lighting before you publish.",
   },
   pricing: {
     kicker: "Pricing",
-    title: "Are weak photos costing me more than fixing them?",
+    title: "Affordable car listing photo credits—no subscription",
     description:
-      "Buy credits, refresh your listing photos, fix backgrounds and lighting, and stop losing the click—no subscription required.",
+      "Buy credits once ($24.99–$124.99), refresh listing photos, and pay only per finished edit—no monthly fee.",
   },
   compare: {
     kicker: "Compare",
-    title: "Am I still losing bookings while I compare photo tools?",
+    title: "Shoturo vs PhotoRoom, Spyne, and car listing photo tools",
     description:
-      "Clean up backgrounds, fix flat lighting, upgrade hero shots, and get trust on a real photo—without learning another creative AI tool.",
+      "Side-by-side guides for car listing photos—pay-as-you-go credits vs subscriptions and dealer merchandising stacks.",
   },
 };
 

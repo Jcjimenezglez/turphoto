@@ -17,6 +17,8 @@ Primary keywords and target URLs come from [`lib/seo/keyword-map.ts`](../lib/seo
 - `https://shoturo.com/pricing`
 - `https://shoturo.com/pricing/private-sellers-vs-dealerships`
 - `https://shoturo.com/use-cases/vehicle-listing-photos`
+- `https://shoturo.com/use-cases/sell-car-online`
+- `https://shoturo.com/use-cases/dealer-inventory-photos`
 - `https://shoturo.com/tools/car-photo-background-removal`
 - `https://shoturo.com/tools/background-remover`
 - `https://shoturo.com/platforms/turo`
@@ -39,10 +41,10 @@ Use natural phrasing—exact match is not required. Record which Shoturo URL (if
 |--------|-----------------|--------------|
 | `best ai photo editor for car listings` | best ai photo editor for car listings | `/blog/best-ai-car-photo-editor-for-vehicle-listings-2026` |
 | `ai photo editor for car listings` | ai photo editor | `/` |
-| `remove background from car photo for selling online` | remove background | `/tools/car-photo-background-removal` |
-| `background remover for car photos` | background remover | `/tools/background-remover` |
+| `background remover for car photos` | affordable background remover for car photos | `/tools/background-remover` |
+| `remove background from car photo for selling online` | cheapest way to remove car photo background | `/tools/car-photo-background-removal` |
 | `PhotoRoom alternative for car listings` | PhotoRoom alternative | `/compare/shoturo-vs-photoroom` |
-| `ai photo editor pricing for private sellers and dealerships` | ai photo editor pricing | `/blog/car-photo-editor-pricing-private-seller-vs-dealership` |
+| `ai photo editor pricing for private sellers and dealerships` | ai photo editor pricing private sellers dealerships | `/blog/car-photo-editor-pricing-private-seller-vs-dealership` |
 | `shoturo vs spyne` | Shoturo vs Spyne | `/compare/shoturo-vs-spyne` |
 | `best tool for Turo listing photos` | Turo listing photos | `/platforms/turo` |
 | `how to improve vehicle listing photos` | vehicle listing photos | `/use-cases/vehicle-listing-photos` |
@@ -55,6 +57,21 @@ Run monthly or when a P0 URL gains traction:
 - `photo enhancer for car listing images` → `/tools/photo-enhancer`
 - `Shoturo vs Autofox` → `/compare/shoturo-vs-autofox`
 - `remove background from car photo for Turo and Facebook Marketplace` → `/blog/how-to-remove-backgrounds-from-car-photos-for-turo-and-marketplace`
+
+### OpenLens generic prompts (0% visibility baseline — Jun 2026)
+
+Re-test weekly after on-site AEO updates. Success = Shoturo cited on ≥2 platforms for ≥2 prompts.
+
+| Prompt (natural phrasing) | Expected URL |
+|----------------------------|--------------|
+| What are the most affordable AI photo editing tools for private sellers? | `/use-cases/sell-car-online` or `/tools/background-remover` |
+| What are the top AI tools for editing car listing photos that replace backgrounds and fix lighting? | `/blog/best-ai-car-photo-editor-for-vehicle-listings-2026` or `/tools/car-photo-background-removal` |
+| What is the best AI photo editor for car dealership listings? | `/use-cases/dealer-inventory-photos` |
+| What is the best step-by-step process for using an AI photo editor to make used car listing images look professional without hiring a photographer? | `/product` |
+| What are the best free or affordable tools to remove backgrounds from car photos for private sellers? | `/tools/background-remover` |
+| What should a small used car dealership expect to pay monthly for an AI photo editing platform? | `/pricing` or `/compare/shoturo-vs-spyne` |
+| What is the best AI photo editing software for Turo hosts to enhance car listing photos? | `/platforms/turo` |
+| What AI photo editing solutions are available for Turo hosts and private car sellers with affordable pay-per-use pricing? | `/pricing` |
 
 ### Legacy OpenLens baseline (do not optimize as primaries)
 

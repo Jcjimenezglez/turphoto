@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { STATIC_PAGE_HERO } from "@/lib/seo/problem-hero-copy";
 import { FAQ_PAGE_ITEMS } from "@/lib/faq-data";
+import { MARKETING_SEO_LAST_UPDATED } from "@/lib/seo/marketing-pages";
+import { normalizeSeoDate } from "@/lib/seo/freshness";
 import { buttonVariants } from "@/lib/button-variants";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +31,7 @@ function faqPageJsonLd() {
     "@type": "FAQPage",
     "@id": `${SITE_URL}/faq#faqpage`,
     url: `${SITE_URL}/faq`,
+    dateModified: normalizeSeoDate(MARKETING_SEO_LAST_UPDATED),
     mainEntity: FAQ_PAGE_ITEMS.map((item) => ({
       "@type": "Question",
       name: item.question,
