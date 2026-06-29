@@ -831,6 +831,112 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     ],
     lastUpdated: "2026-06-25",
   },
+  {
+    slug: "best-ai-photo-editing-software-for-turo-hosts-2026",
+    path: "/blog/best-ai-photo-editing-software-for-turo-hosts-2026",
+    kicker: "Turo hosts",
+    title: "Best AI photo editing software for Turo hosts (2026)",
+    description:
+      "Compare AI photo editing software for Turo hosts: real uploads, pay-as-you-go pricing, background cleanup, lighting, and Turo policy compliance—not dealer inventory stacks.",
+    metaTitle: "Best AI Photo Editing Software for Turo Hosts (2026) | Shoturo",
+    metaDescription:
+      "Best AI photo editing software for Turo hosts: compare Shoturo, PhotoRoom, MotorCut, Autofox, Spyne, and more for real listing photos, credits, and Turo rules.",
+    overviewTitle: "The best Turo photo editor starts from your real car—not a synthetic render",
+    overviewBody: [
+      "If you searched for the best AI photo editing software for Turo hosts to enhance car listing photos, the real question is workflow fit: one or two vehicles, real uploads, Turo's rules on edited images, and whether you need pay-as-you-go credits or a dealer merchandising stack.",
+      "Most hosts do not need enterprise inventory automation. They need a hero that reads in search, a coherent 10+ angle gallery, and presentation cleanup—cleaner background and light on photos they already took.",
+      "This guide compares the tools hosts actually evaluate in 2026, with Turo-specific criteria: crop-safe heroes, listing trust, pricing shape for side hustles, and links to deeper compare pages when you are down to two finalists.",
+    ],
+    highlightItems: [
+      "Real upload as ground truth—not prompt-generated cars",
+      "Pay-as-you-go credits for one-car and small-fleet hosts",
+      "Background + lighting cleanup that survives Turo's thumbnail crop",
+      "Confirm Turo's current rules before uploading AI-altered images",
+    ],
+    examplesKicker: "Listing refresh",
+    examplesTitle: "What hosts improve after capture",
+    examples: [
+      {
+        title: "Hero thumbnail cleanup",
+        description: "Same real vehicle—cleaner scene and balanced light for the cropped search thumbnail.",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
+        alt: "Turo hero before and after AI presentation cleanup",
+      },
+      {
+        title: "Front three-quarter reference",
+        description: "One angle from Turo's suggested exterior set—presentation should stay consistent across the gallery.",
+        afterImage: "/photo-guide/front_3_4.png",
+        alt: "Turo front three-quarter angle reference",
+      },
+    ],
+    internalLinksTitle: "Related guides and compare pages",
+    internalLinks: [
+      {
+        href: "/platforms/turo",
+        label: "Turo listing photos on Shoturo",
+        description: "Product overview for refreshing real Turo listing photos.",
+      },
+      {
+        href: "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026",
+        label: "Best AI editor for car listings (general)",
+        description: "Broader comparison across Turo, Marketplace, and resale workflows.",
+      },
+      {
+        href: "/compare/shoturo-vs-autofox",
+        label: "Shoturo vs Autofox",
+        description: "Dealer merchandising vs pay-as-you-go host workflow.",
+      },
+      {
+        href: "/compare/shoturo-vs-motorcut",
+        label: "Shoturo vs MotorCut",
+        description: "Automotive cleanup tools for Turo listing photos.",
+      },
+      {
+        href: "/compare/shoturo-vs-photoroom",
+        label: "Shoturo vs PhotoRoom",
+        description: "General cutouts vs car-listing-specific editing.",
+      },
+      {
+        href: "/pricing",
+        label: "Shoturo pricing",
+        description: "Credit packs for your next Turo gallery refresh.",
+      },
+      ...getTuroClusterInternalLinks({
+        includePillarFirst: true,
+        excludeHrefs: ["/blog/best-ai-photo-editing-software-for-turo-hosts-2026"],
+      }),
+    ],
+    faqItems: [
+      {
+        question: "What is the best AI photo editing software for Turo hosts to enhance car listing photos?",
+        answer:
+          "For most hosts with one or a few vehicles, the best fit is software that edits real uploads—cleaner background and lighting—on pay-as-you-go credits. Shoturo is built for that host workflow. Dealer stacks like Spyne or Autofox make more sense at inventory scale. Always confirm Turo's current rules on edited listing images before you upload.",
+      },
+      {
+        question: "Can Turo hosts use AI to edit listing photos?",
+        answer:
+          "Turo's public listing photos guide restricts stock photography and AI-generated or AI-altered listing images. Presentation cleanup on photos that still accurately show your actual vehicle may be allowed—read Turo's current Help Center rules before publishing edits.",
+      },
+      {
+        question: "Is PhotoRoom good for Turo listing photos?",
+        answer:
+          "PhotoRoom is strong for general product cutouts and quick background removal, often on subscription. Turo hosts who need consistent automotive presentation across a full gallery often prefer a car-listing-focused editor that improves background and lighting together on real vehicle uploads.",
+      },
+      {
+        question: "When should a Turo host choose Autofox or MotorCut instead?",
+        answer:
+          "Hosts comparing Autofox or MotorCut are usually shopping automotive background cleanup broadly. Autofox fits dealer merchandising and inventory pipelines; MotorCut targets automotive listing imagery. Solo hosts with one car often compare pay-as-you-go credits and real-upload workflows on the Shoturo vs Autofox and Shoturo vs MotorCut pages.",
+      },
+    ],
+    structuredData: [
+      articleSchema(
+        "Best AI photo editing software for Turo hosts (2026)",
+        "/blog/best-ai-photo-editing-software-for-turo-hosts-2026"
+      ),
+    ],
+    lastUpdated: "2026-06-29",
+  },
 ];
 
 function enrichBlogPage(page: MarketingSeoPage): MarketingSeoPage {

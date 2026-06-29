@@ -80,6 +80,7 @@ export const PAGE_PRIMARY_KEYWORDS: Record<string, string> = {
   "/blog/turo-listing-photo-size-and-crop-safe-zone": "turo photo size",
   "/blog/turo-photos-more-bookings-less-editing": "best photos for turo bookings",
   "/blog/autofox-alternative-for-turo-hosts": "autofox alternative for turo",
+  "/blog/best-ai-photo-editing-software-for-turo-hosts-2026": "best AI photo editing software for Turo hosts",
 };
 
 const DEPRECATED_PRIMARY_PATTERNS = [/ai car photo editor/i, /car photo editor/i];
@@ -295,6 +296,11 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   entry("autofox alternative for turo", "/blog/autofox-alternative-for-turo-hosts", "comparison", "p0", {
     cluster: "platform-turo",
     isPrimary: true,
+  }),
+  entry("best AI photo editing software for Turo hosts", "/blog/best-ai-photo-editing-software-for-turo-hosts-2026", "solution", "p0", {
+    cluster: "platform-turo",
+    isPrimary: true,
+    notes: "PRIMARY: OpenLens prompt; Turo-specific AI editor roundup.",
   }),
 
   // —— P0/P1 secondary variants (same URL, not primary) ——

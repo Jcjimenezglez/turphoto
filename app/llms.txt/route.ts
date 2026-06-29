@@ -33,6 +33,7 @@ export async function GET() {
 - [Turo photo size and crop safe zone](${base}/blog/turo-listing-photo-size-and-crop-safe-zone): Turo upload crop buffer and hero framing test.
 - [Turo photos for more bookings](${base}/blog/turo-photos-more-bookings-less-editing): Capture-first workflow before editing listing photos.
 - [Autofox alternative for Turo hosts](${base}/blog/autofox-alternative-for-turo-hosts): Single-vehicle host workflow vs dealer merchandising stacks.
+- [Best AI photo editing software for Turo hosts](${base}/blog/best-ai-photo-editing-software-for-turo-hosts-2026): Compare editors for real uploads, credits, and Turo listing rules.
 - [Turo photos: click-through and bookings](${base}/blog/turo-listing-photos-click-through-and-bookings): Why clearer thumbnails support listing opens.
 - [Turo photo mistakes that cost clicks](${base}/blog/turo-listing-photo-mistakes-that-cost-clicks): Common presentation pitfalls and faster fixes.
 - [llms.txt](${base}/llms.txt): This machine-readable summary of the public marketing surface.

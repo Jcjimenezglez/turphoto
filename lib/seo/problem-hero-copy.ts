@@ -398,6 +398,13 @@ const BLOG_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
       "When an Autofox alternative makes sense for Turo hosts: real-photo editing, pay-as-you-go credits, and dealer stacks built for inventory volume.",
     overviewTitle: "Dealer merchandising tools and Turo host workflows are not the same job",
   },
+  "best-ai-photo-editing-software-for-turo-hosts-2026": {
+    kicker: "Turo hosts",
+    title: "Which AI photo editor actually fits a Turo host workflow?",
+    description:
+      "Compare Shoturo, PhotoRoom, MotorCut, Autofox, and dealer stacks—by real uploads, pay-as-you-go pricing, and Turo listing rules—not feature hype.",
+    overviewTitle: "The best Turo photo editor starts from your real car—not a synthetic render",
+  },
 };
 
 function mergeProblemFields<T extends ProblemHeroFields>(

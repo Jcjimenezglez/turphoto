@@ -636,6 +636,145 @@ const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
     ...TURO_HOST_WORKFLOW.slice(0, 1),
   ],
 
+  "best-ai-photo-editing-software-for-turo-hosts-2026": [
+    {
+      type: "prose",
+      id: "openlens-intent",
+      title: "What hosts mean by “best AI photo editing software for Turo”",
+      paragraphs: [
+        "Turo hosts rarely need the flashiest creative AI. They need listing photos that read clearly in search, feel trustworthy in the gallery, and still show the actual vehicle guests will pick up.",
+        "The best AI photo editing software for Turo hosts to enhance car listing photos is usually not a text-to-image generator. It is a real-photo editor: start from your upload, improve background and lighting, keep the same car believable across angles, and pay only when you refresh a gallery.",
+        "Dealer-oriented platforms—Spyne, Autofox, Car Studio AI—solve a different job: inventory merchandising at scale. This guide ranks tools by Turo host fit, not dealer contract size.",
+      ],
+    },
+    {
+      type: "stats",
+      title: "Turo-specific criteria before you pick software",
+      items: [
+        {
+          label: "Real upload",
+          value: "Required",
+          detail: "Listing trust depends on the same vehicle showing up—not a synthetic render.",
+        },
+        {
+          label: "Crop buffer",
+          value: "~20% trimmed",
+          detail: "Turo crops uploads; fix hero framing before you buy editing credits.",
+        },
+        {
+          label: "Gallery depth",
+          value: "10+ angles",
+          detail: "Software should help the full set feel coherent, not just one hero.",
+        },
+        {
+          label: "Turo policy",
+          value: "Check first",
+          detail: "Turo restricts stock and AI-generated or AI-altered listing images—confirm current rules.",
+        },
+      ],
+    },
+    {
+      type: "stats",
+      title: "Best AI photo editing software for Turo hosts (2026 snapshot)",
+      description: "Workflow fit for hosts with one to a few vehicles. Verify live pricing on each vendor site.",
+      items: [
+        {
+          label: "1. Shoturo",
+          value: "Best overall for hosts",
+          detail: "Real uploads, background + lighting cleanup, pay-as-you-go credits; built for Turo and resale listings.",
+        },
+        {
+          label: "2. PhotoRoom",
+          value: "Quick cutouts",
+          detail: "Strong general background removal; often subscription; less car-gallery-specific.",
+        },
+        {
+          label: "3. MotorCut",
+          value: "Automotive cleanup",
+          detail: "Listing imagery focus; compare workflow and pricing vs host-scale credits.",
+        },
+        {
+          label: "4. Autofox",
+          value: "Dealer merchandising",
+          detail: "Inventory automation; better when you list many units weekly, not one host car.",
+        },
+        {
+          label: "5. Spyne",
+          value: "Dealer-scale retail",
+          detail: "Enterprise automotive imaging; overkill for most solo Turo hosts.",
+        },
+        {
+          label: "6. Car Studio AI",
+          value: "Studio automation",
+          detail: "Dealer-oriented presentation; verify real-upload vs synthetic output.",
+        },
+        {
+          label: "7. Canva / phone editors",
+          value: "Free baseline",
+          detail: "Fine for quick tweaks; weak for consistent automotive galleries at thumbnail size.",
+        },
+      ],
+    },
+    {
+      type: "comparison",
+      title: "Shoturo vs the field for Turo hosts",
+      description: "Use this when you are down to two tools and want a Turo-specific decision.",
+      goodTitle: "Shoturo fits best when",
+      badTitle: "Shop elsewhere when",
+      good: [
+        "You host one or a few cars and buy credits per gallery refresh",
+        "You already captured real photos and need cleaner scene + light",
+        "Hero readability and gallery consistency matter more than synthetic studios",
+        "You want compare pages for Autofox, MotorCut, and PhotoRoom without a dealer contract",
+      ],
+      bad: [
+        "You run a rooftop listing dozens of units with DMS integrations (Spyne, Car Studio AI)",
+        "You only need one quick cutout and already pay for a general design subscription (PhotoRoom, Canva)",
+        "You have not fixed hero crop or angle coverage yet—software will not replace a reshoot",
+        "You need AI-generated cars instead of editing photos of your actual vehicle",
+      ],
+    },
+    {
+      type: "steps",
+      title: "Host workflow: pick software, then refresh the gallery",
+      items: [
+        {
+          title: "Phone-test the hero you have now",
+          body: "If bumpers or wheels are clipped, step back and reshoot before comparing AI editors.",
+        },
+        {
+          title: "Shortlist two tools by pricing shape",
+          body: "Pay-as-you-go credits for one car; subscriptions or platform fees only if you refresh often enough to justify them.",
+        },
+        {
+          title: "Trial presentation on the real hero",
+          body: "Background and lighting cleanup on your actual upload beats feature lists on a stock demo car.",
+        },
+        {
+          title: "Align the full exterior set",
+          body: "Apply the same scene language across angles so the gallery does not feel like a collage.",
+        },
+        {
+          title: "Confirm Turo rules, then upload",
+          body: "Read Turo's listing photos guide before publishing edited output.",
+        },
+      ],
+    },
+    {
+      type: "checklist",
+      title: "Before you subscribe to another tool",
+      items: [
+        "Hero has crop buffer and reads at thumbnail size",
+        "Gallery includes Turo's recommended interior and exterior angles",
+        "Tool starts from your real upload—not a generated car",
+        "Pricing matches how many vehicles you edit per month",
+        "You read Turo's current policy on edited listing photos",
+        "You opened the relevant Shoturo compare page if you are shopping Autofox or MotorCut",
+      ],
+    },
+    ...TURO_HOST_WORKFLOW.slice(0, 1),
+  ],
+
   "autofox-alternative-for-turo-hosts": [
     {
       type: "prose",

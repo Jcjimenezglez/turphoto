@@ -330,6 +330,7 @@ export const TURO_OFFICIAL_FACTS: SeoFact[] = [
 export function getTuroClusterInternalLinks(options?: {
   includePillarFirst?: boolean;
   includeCompareAlternatives?: boolean;
+  excludeHrefs?: string[];
 }) {
   const pillar = {
     href: TURO_PILLAR_BLOG_PATH,
@@ -338,6 +339,11 @@ export function getTuroClusterInternalLinks(options?: {
   };
   const links = [
     { href: "/platforms/turo", label: "Turo listing photos", description: "When to refresh real listing photos with Shoturo." },
+    {
+      href: "/blog/best-ai-photo-editing-software-for-turo-hosts-2026",
+      label: "Best AI photo editors for Turo hosts",
+      description: "Compare Shoturo, PhotoRoom, MotorCut, Autofox, and more for real listing photos.",
+    },
     {
       href: "/blog/turo-listing-photo-checklist-for-hosts",
       label: "Turo listing photo checklist",
@@ -399,5 +405,7 @@ export function getTuroClusterInternalLinks(options?: {
       ]
     : [];
   const base = options?.includePillarFirst ? [pillar, ...links] : links;
-  return [...base, ...compareAlternatives];
+  const combined = [...base, ...compareAlternatives];
+  const exclude = new Set(options?.excludeHrefs ?? []);
+  return exclude.size > 0 ? combined.filter((link) => !exclude.has(link.href)) : combined;
 }

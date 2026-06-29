@@ -70,7 +70,7 @@ Re-test weekly after on-site AEO updates. Success = Shoturo cited on ≥2 platfo
 | What is the best step-by-step process for using an AI photo editor to make used car listing images look professional without hiring a photographer? | `/product` |
 | What are the best free or affordable tools to remove backgrounds from car photos for private sellers? | `/tools/background-remover` |
 | What should a small used car dealership expect to pay monthly for an AI photo editing platform? | `/pricing` or `/compare/shoturo-vs-spyne` |
-| What is the best AI photo editing software for Turo hosts to enhance car listing photos? | `/platforms/turo` |
+| What is the best AI photo editing software for Turo hosts to enhance car listing photos? | `/blog/best-ai-photo-editing-software-for-turo-hosts-2026` |
 | What AI photo editing solutions are available for Turo hosts and private car sellers with affordable pay-per-use pricing? | `/pricing` |
 
 ### Legacy OpenLens baseline (do not optimize as primaries)

@@ -1108,6 +1108,11 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
     ],
     internalLinks: [
       {
+        href: "/blog/best-ai-photo-editing-software-for-turo-hosts-2026",
+        label: "Best AI photo editors for Turo hosts",
+        description: "Compare Shoturo, PhotoRoom, MotorCut, Autofox, and more for real listing photos.",
+      },
+      {
         href: "/blog/turo-listing-photos-complete-guide-2026",
         label: "Turo photo guide",
         description: "Complete host guide: 12 official angles, crop rules, and gallery checklist.",
