@@ -35,14 +35,14 @@ export async function sendReferralProgramIntroEmail(params: {
     from,
     to: [params.to],
     replyTo: CONTACT_EMAIL,
-    subject: "Earn free photo credits with Shoturo referrals",
-    tags: [{ name: "category", value: "referral_program_intro" }],
+    subject: "Earn 20% cash with the Shoturo affiliate program",
+    tags: [{ name: "category", value: "affiliate_program_intro" }],
     text: [
       greeting,
       "",
-      "Thanks for joining Shoturo. If you end up loving the tool, you can earn free car photo credits by referring other dealers and sellers.",
+      "Thanks for joining Shoturo. If you love the tool, you can earn cash by referring other hosts and sellers.",
       "",
-      `How it works: buy any subscription plan to unlock your personal referral link. When someone signs up through your link and buys a plan, you earn the same number of credits they purchased — up to a lifetime maximum of 500 referral credits.`,
+      `How it works: buy any plan to unlock your personal affiliate link. When someone signs up through your link and buys their first plan, you earn 20% of their purchase — paid to your bank via Stripe Connect after a 30-day hold.`,
       "",
       `Read the full details: ${referralUrl}`,
       `See plans: ${pricingUrl}`,
@@ -51,9 +51,9 @@ export async function sendReferralProgramIntroEmail(params: {
     ].join("\n"),
     html: `
 <p>${greeting}</p>
-<p>Thanks for joining Shoturo. If you end up loving the tool, you can earn free car photo credits by referring other dealers and sellers.</p>
-<p><strong>How it works:</strong> buy any subscription plan to unlock your personal referral link. When someone signs up through your link and buys a plan, you earn the same number of credits they purchased — up to a lifetime maximum of 500 referral credits.</p>
-<p><a href="${referralUrl}">Referral program details</a> · <a href="${pricingUrl}">View plans</a></p>
+<p>Thanks for joining Shoturo. If you love the tool, you can earn cash by referring other hosts and sellers.</p>
+<p><strong>How it works:</strong> buy any plan to unlock your personal affiliate link. When someone signs up through your link and buys their first plan, you earn <strong>20%</strong> of their purchase — paid to your bank via Stripe Connect after a 30-day hold.</p>
+<p><a href="${referralUrl}">Affiliate program details</a> · <a href="${pricingUrl}">View plans</a></p>
 <p>Questions? Reply to this email or write <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>
 `.trim(),
   });

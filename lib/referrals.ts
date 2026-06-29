@@ -5,7 +5,6 @@ import {
   REFERRAL_CODE_LENGTH,
   REFERRAL_COOKIE_MAX_AGE_SECONDS,
   REFERRAL_COOKIE_NAME,
-  REFERRAL_CREDITS_CAP,
   buildReferralLink,
   normalizeReferralCode,
   randomReferralCode,
@@ -15,15 +14,9 @@ export {
   REFERRAL_CODE_LENGTH,
   REFERRAL_COOKIE_MAX_AGE_SECONDS,
   REFERRAL_COOKIE_NAME,
-  REFERRAL_CREDITS_CAP,
   buildReferralLink,
   normalizeReferralCode,
 };
-
-export type ReferralEligibilityReason =
-  | "eligible"
-  | "no_plan_purchase"
-  | "user_not_found";
 
 async function hasQualifyingPlanPurchase(userId: string): Promise<boolean> {
   const supabase = createAdminClient();
@@ -34,16 +27,19 @@ async function hasQualifyingPlanPurchase(userId: string): Promise<boolean> {
     .eq("purchase_type", "plan");
 
   if (error) {
-    console.error("[referrals] plan purchase lookup failed", error);
+    console.error("[affiliates] plan purchase lookup failed", error);
     return false;
   }
 
   return (count ?? 0) > 0;
 }
 
-export async function isUserReferralEligible(userId: string): Promise<boolean> {
+export async function isUserAffiliateEligible(userId: string): Promise<boolean> {
   return hasQualifyingPlanPurchase(userId);
 }
+
+/** @deprecated Use isUserAffiliateEligible */
+export const isUserReferralEligible = isUserAffiliateEligible;
 
 export async function findUserByReferralCode(rawCode: string | null | undefined) {
   const code = normalizeReferralCode(rawCode);
@@ -52,12 +48,14 @@ export async function findUserByReferralCode(rawCode: string | null | undefined)
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("users")
-    .select("id, clerk_user_id, email, referral_code, referral_credits_earned, signup_ip, stripe_customer_id")
+    .select(
+      "id, clerk_user_id, email, referral_code, signup_ip, stripe_customer_id, stripe_connect_account_id, connect_onboarding_complete"
+    )
     .eq("referral_code", code)
     .maybeSingle();
 
   if (error) {
-    console.error("[referrals] findUserByReferralCode failed", error);
+    console.error("[affiliates] findUserByReferralCode failed", error);
     return null;
   }
 
@@ -76,7 +74,7 @@ export async function getOrCreateReferralCodeForUser(userId: string): Promise<st
     .maybeSingle();
 
   if (existingError) {
-    console.error("[referrals] read existing referral_code failed", existingError);
+    console.error("[affiliates] read existing referral_code failed", existingError);
     return null;
   }
 
@@ -95,7 +93,7 @@ export async function getOrCreateReferralCodeForUser(userId: string): Promise<st
     if (!error && data?.referral_code) return data.referral_code as string;
 
     if (error && !`${error.message}`.toLowerCase().includes("duplicate")) {
-      console.error("[referrals] assign referral_code failed", error);
+      console.error("[affiliates] assign referral_code failed", error);
       return null;
     }
 
@@ -110,40 +108,81 @@ export async function getOrCreateReferralCodeForUser(userId: string): Promise<st
   return null;
 }
 
-export type ReferralStats = {
+export type AffiliateStats = {
   invited: number;
   converted: number;
-  creditsEarned: number;
-  creditsRemainingCap: number;
+  earningsTotalCents: number;
+  earningsPendingCents: number;
+  earningsPaidCents: number;
+  earningsPayableCents: number;
 };
 
-export async function getReferralStatsForUser(userId: string): Promise<ReferralStats> {
+/** @deprecated Use AffiliateStats */
+export type ReferralStats = AffiliateStats;
+
+const EARNING_STATUSES = ["pending", "approved", "paid"] as const;
+
+export async function getAffiliateStatsForUser(userId: string): Promise<AffiliateStats> {
   const supabase = createAdminClient();
 
-  const [{ count: invitedCount }, { count: convertedCount }, { data: userRow }] = await Promise.all([
+  const [{ count: invitedCount }, { data: commissions }] = await Promise.all([
     supabase
       .from("users")
       .select("id", { count: "exact", head: true })
       .eq("referred_by_user_id", userId),
     supabase
-      .from("referral_rewards")
-      .select("id", { count: "exact", head: true })
-      .eq("referrer_user_id", userId)
-      .eq("status", "granted"),
-    supabase
-      .from("users")
-      .select("referral_credits_earned")
-      .eq("id", userId)
-      .maybeSingle(),
+      .from("affiliate_commissions")
+      .select("commission_amount_cents, status")
+      .eq("affiliate_user_id", userId)
+      .in("status", [...EARNING_STATUSES]),
   ]);
 
-  const creditsEarned = Number(userRow?.referral_credits_earned ?? 0);
-  const creditsRemainingCap = Math.max(REFERRAL_CREDITS_CAP - creditsEarned, 0);
+  let earningsTotalCents = 0;
+  let earningsPendingCents = 0;
+  let earningsPaidCents = 0;
+  let converted = 0;
+
+  for (const row of commissions ?? []) {
+    const cents = row.commission_amount_cents ?? 0;
+    earningsTotalCents += cents;
+    if (row.status === "paid") {
+      earningsPaidCents += cents;
+      converted += 1;
+    } else {
+      earningsPendingCents += cents;
+    }
+  }
 
   return {
     invited: invitedCount ?? 0,
-    converted: convertedCount ?? 0,
-    creditsEarned,
-    creditsRemainingCap,
+    converted,
+    earningsTotalCents,
+    earningsPendingCents,
+    earningsPaidCents,
+    earningsPayableCents: earningsPendingCents,
+  };
+}
+
+/** @deprecated Use getAffiliateStatsForUser */
+export const getReferralStatsForUser = getAffiliateStatsForUser;
+
+export async function getAffiliateConnectStatus(userId: string) {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("users")
+    .select("stripe_connect_account_id, connect_onboarding_complete")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (error || !data) {
+    return {
+      hasConnectAccount: false,
+      onboardingComplete: false,
+    };
+  }
+
+  return {
+    hasConnectAccount: Boolean(data.stripe_connect_account_id),
+    onboardingComplete: Boolean(data.connect_onboarding_complete),
   };
 }

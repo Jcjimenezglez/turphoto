@@ -39,7 +39,11 @@ cp .env.example .env.local
 - Copy the printed **Price ID** values into the matching `STRIPE_*` and `NEXT_PUBLIC_STRIPE_*` variables
 - Developers → Webhooks:
   - **Local dev**: Add endpoint `https://your-ngrok-or-tunnel-url.ngrok.io/api/webhooks/stripe` (or use Stripe CLI: `stripe listen --forward-to localhost:3000/api/webhooks/stripe`)
-  - **Production**: Add endpoint `https://your-domain.vercel.app/api/webhooks/stripe` → Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` → Copy **Signing secret**
+  - **Production**: Add endpoint `https://your-domain.vercel.app/api/webhooks/stripe` → Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `account.updated`, `charge.refunded` → Copy **Signing secret**
+- **Stripe Connect** (affiliate payouts):
+  - Dashboard → Connect → Get started (Express accounts)
+  - Affiliates onboard via **Set up payouts** in the app (Stripe-hosted onboarding)
+  - Set `CRON_SECRET` in Vercel (random string) for daily affiliate payout cron at `/api/cron/affiliate-payouts`
 
 ### Image generation
 - Required server-side key: `FAL_KEY`

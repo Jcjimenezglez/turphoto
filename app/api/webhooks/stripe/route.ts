@@ -4,6 +4,8 @@ import Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { reconcileCheckoutPurchase, recordCheckoutPurchaseFromWebhook } from "@/lib/checkout-fulfillment";
+import { voidAffiliateCommissionForCharge } from "@/lib/affiliate-commissions";
+import { syncConnectAccountStatus } from "@/lib/stripe-connect";
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
 
@@ -112,6 +114,22 @@ export async function POST(req: Request) {
               .delete()
               .eq("user_id", user.id);
           }
+        }
+        break;
+      }
+
+      case "account.updated": {
+        const account = event.data.object as Stripe.Account;
+        if (account.id) {
+          await syncConnectAccountStatus(account.id);
+        }
+        break;
+      }
+
+      case "charge.refunded": {
+        const charge = event.data.object as Stripe.Charge;
+        if (charge.id) {
+          await voidAffiliateCommissionForCharge(charge.id);
         }
         break;
       }

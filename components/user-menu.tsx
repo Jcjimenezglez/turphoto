@@ -92,7 +92,7 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
           Pricing
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setReferralOpen(true)}>
-          Referrals
+          Affiliate
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={() => {

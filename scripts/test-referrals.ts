@@ -1,10 +1,16 @@
 #!/usr/bin/env tsx
-// Minimal assertion-based tests for pure referral helpers.
+// Minimal assertion-based tests for referral/affiliate helpers.
 // Run: npm run test:referrals
 
 import {
+  AFFILIATE_COMMISSION_RATE,
+  AFFILIATE_HOLD_DAYS,
+  AFFILIATE_MIN_PAYOUT_CENTS,
+  computeCommissionCents,
+  formatAffiliateCents,
+} from "../lib/affiliates-shared";
+import {
   REFERRAL_CODE_LENGTH,
-  REFERRAL_CREDITS_CAP,
   buildReferralLink,
   normalizeReferralCode,
   randomReferralCode,
@@ -67,9 +73,18 @@ assert(
     "https://shoturo.com/?ref=ABC12345"
 );
 
-console.log("constants");
-assert("REFERRAL_CODE_LENGTH is 8", REFERRAL_CODE_LENGTH === 8);
-assert("REFERRAL_CREDITS_CAP is 500", REFERRAL_CREDITS_CAP === 500);
+console.log("affiliate constants");
+assert("AFFILIATE_COMMISSION_RATE is 0.2", AFFILIATE_COMMISSION_RATE === 0.2);
+assert("AFFILIATE_HOLD_DAYS is 30", AFFILIATE_HOLD_DAYS === 30);
+assert("AFFILIATE_MIN_PAYOUT_CENTS is 2500", AFFILIATE_MIN_PAYOUT_CENTS === 2500);
+assert(
+  "computeCommissionCents on $29.99",
+  computeCommissionCents(2999) === 599
+);
+assert(
+  "formatAffiliateCents",
+  formatAffiliateCents(2500) === "$25.00"
+);
 
 console.log(`\n${passed} passed, ${failed} failed.`);
 process.exit(failed === 0 ? 0 : 1);
