@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ReferralModal } from "@/components/referral-modal";
+import { useAffiliateModal } from "@/contexts/affiliate-modal-context";
 import { cn } from "@/lib/utils";
 import { CONTACT_EMAIL } from "@/lib/site-url";
 
@@ -18,8 +18,8 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
   const { user, isLoaded } = useUser();
   const { openUserProfile, signOut } = useClerk();
   const router = useRouter();
+  const affiliateModal = useAffiliateModal();
   const [credits, setCredits] = useState<number | null>(null);
-  const [referralOpen, setReferralOpen] = useState(false);
 
   useEffect(() => {
     if (!isLoaded || !user) return;
@@ -91,7 +91,7 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
         <DropdownMenuItem onClick={() => router.push("/pricing")}>
           Pricing
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setReferralOpen(true)}>
+        <DropdownMenuItem onClick={() => affiliateModal?.openAffiliateModal()}>
           Affiliate
         </DropdownMenuItem>
         <DropdownMenuItem
@@ -109,7 +109,6 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
           Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
-      <ReferralModal open={referralOpen} onOpenChange={setReferralOpen} />
     </DropdownMenu>
   );
 }

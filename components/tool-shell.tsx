@@ -5,10 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { UserMenu } from "@/components/user-menu";
 import { CreditsBadge } from "@/components/credits-badge";
-import { X, ArrowLeft, Pencil, Plus, History, Home } from "lucide-react";
+import { X, ArrowLeft, Pencil, Plus, History, Home, BadgeDollarSign } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToolHeader, type ToolHeaderState } from "@/contexts/tool-header-context";
 import { useAddPhotos } from "@/contexts/add-photos-context";
+import { useAffiliateModal } from "@/contexts/affiliate-modal-context";
 import { BottomNav } from "@/components/bottom-nav";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +17,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const toolHeader = useToolHeader();
   const addPhotos = useAddPhotos();
+  const affiliateModal = useAffiliateModal();
   const headerState = toolHeader?.headerState ?? { type: "default" as const };
 
   const showTopBar =
@@ -77,6 +79,31 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
               <History className="h-5 w-5 shrink-0" strokeWidth={pathname?.startsWith("/history") ? 2.5 : 2} />
               <span className={cn("text-[10px] truncate w-full text-center", pathname?.startsWith("/history") ? "font-semibold" : "font-medium")}>History</span>
             </Link>
+            <button
+              type="button"
+              onClick={() => affiliateModal?.openAffiliateModal()}
+              className={cn(
+                "flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-xl transition-colors min-w-0 w-full",
+                affiliateModal?.affiliateModalOpen
+                  ? "text-foreground bg-muted"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              )}
+              aria-label="Affiliates"
+              title="Affiliates — earn 20% per referral"
+            >
+              <BadgeDollarSign
+                className="h-5 w-5 shrink-0"
+                strokeWidth={affiliateModal?.affiliateModalOpen ? 2.5 : 2}
+              />
+              <span
+                className={cn(
+                  "text-[10px] truncate w-full text-center",
+                  affiliateModal?.affiliateModalOpen ? "font-semibold" : "font-medium"
+                )}
+              >
+                Affiliates
+              </span>
+            </button>
           </nav>
           <div className="mt-auto pt-4 border-t border-border w-full flex justify-center">
             <UserMenu avatarClassName="h-9 w-9" />

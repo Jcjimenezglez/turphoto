@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { AffiliateEarningsCalculator } from "@/components/affiliate-earnings-calculator";
 import { AffiliateJoinCta } from "@/components/affiliate-join-cta";
 import { FaqAccordionSection } from "@/components/faq-accordion-section";
@@ -12,8 +11,6 @@ import {
   AFFILIATE_STATS,
   AFFILIATE_STEPS,
 } from "@/lib/affiliate-program-content";
-import { buttonVariants } from "@/lib/button-variants";
-import { cn } from "@/lib/utils";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
@@ -86,14 +83,8 @@ export default function AffiliatesPage() {
               Get {AFFILIATE_COMMISSION_PERCENT}% cash when someone you refer buys their first Shoturo
               plan — the AI photo editor Turo hosts and car sellers use for cleaner listing galleries.
             </p>
-            <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+            <div className="mt-10 flex justify-center">
               <AffiliateJoinCta />
-              <Link
-                href="/pricing"
-                className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
-              >
-                View plans
-              </Link>
             </div>
           </div>
         </div>
