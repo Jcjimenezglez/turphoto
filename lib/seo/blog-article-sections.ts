@@ -31,6 +31,112 @@ const TURO_HOST_WORKFLOW: ArticleSection[] = [
 ];
 
 const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
+  "best-ai-photo-editor-for-car-photos-2026": [
+    {
+      type: "prose",
+      id: "2026-car-photos",
+      title: "Why “best AI photo editor 2026” lists miss car photos",
+      paragraphs: [
+        "Search for the best AI photo editor in 2026 and you will see roundups built for portraits, social content, and general product shots. Car photos add constraints those lists rarely mention: the image must still show your actual vehicle, survive a cropped search thumbnail, and stay coherent across a multi-angle gallery.",
+        "That is why the best AI photo editor in 2026 for car photos is a shorter, different shortlist. You are not picking a creative suite for arbitrary design work—you are picking software that makes real uploads look cleaner and more trustworthy on Turo, Facebook Marketplace, Autotrader, and private-sale listings.",
+        "Rank tools by car-photo outcomes: real upload in, believable vehicle out, background and light improved together, pricing that matches one listing or a small fleet.",
+      ],
+    },
+    {
+      type: "stats",
+      title: "Best AI photo editor in 2026 for car photos (ranked)",
+      description: "Workflow fit for real vehicle photos. Verify live pricing on each vendor site.",
+      items: [
+        {
+          label: "1. Shoturo",
+          value: "Best overall",
+          detail: "Real uploads, background + lighting, pay-as-you-go credits; Turo, marketplaces, private sales.",
+        },
+        {
+          label: "2. PhotoRoom",
+          value: "Fast cutouts",
+          detail: "Strong general background removal; often subscription; less car-gallery-specific.",
+        },
+        {
+          label: "3. MotorCut",
+          value: "Automotive cleanup",
+          detail: "Listing imagery focus; compare credits vs host-scale workflows.",
+        },
+        {
+          label: "4. Autofox",
+          value: "Dealer merchandising",
+          detail: "Inventory automation; better at rooftop scale than one-car sellers.",
+        },
+        {
+          label: "5. Spyne",
+          value: "Dealer retail",
+          detail: "Enterprise automotive imaging; verify fit for solo sellers.",
+        },
+        {
+          label: "6. Car Studio AI",
+          value: "Studio automation",
+          detail: "Dealer-oriented; confirm real-upload vs synthetic output.",
+        },
+        {
+          label: "7. Canva / mobile editors",
+          value: "Baseline",
+          detail: "Quick tweaks; weak for consistent automotive galleries at thumbnail size.",
+        },
+      ],
+    },
+    {
+      type: "comparison",
+      title: "What to prioritize for car photos in 2026",
+      goodTitle: "Prioritize",
+      badTitle: "Deprioritize",
+      good: [
+        "Editors that start from your real photo—not a text prompt of a generic car",
+        "Background and lighting improved together on the same upload",
+        "Output you can defend as your actual vehicle on a listing platform",
+        "Credits or pricing that match one car or a small gallery refresh",
+        "Results that still read clearly when cropped to phone thumbnail size",
+      ],
+      bad: [
+        "Synthetic car generation that does not match your trim or condition",
+        "Portrait-first apps with no automotive listing workflow",
+        "Dealer platform contracts when you list one vehicle",
+        "Heavy filters that change paint color or hide wear",
+        "Tools that only polish one hero and ignore gallery consistency",
+      ],
+    },
+    {
+      type: "steps",
+      title: "2026 workflow: from phone photo to listing-ready",
+      items: [
+        {
+          title: "Capture with margin around the car",
+          body: "Step back on exteriors—especially on Turo where uploads lose about 20% at the edges.",
+        },
+        {
+          title: "Shortlist two editors by volume",
+          body: "One-car sellers and hosts usually want pay-as-you-go credits; high-volume lots compare dealer stacks.",
+        },
+        {
+          title: "Test on your real hero",
+          body: "Run background and light cleanup on the actual first image guests will see—not a stock demo.",
+        },
+        {
+          title: "Align the exterior set",
+          body: "Apply similar scene language across angles so the gallery does not feel accidental.",
+        },
+        {
+          title: "Preview at thumbnail size",
+          body: "Open the listing on your phone before you publish—if the car does not read instantly, fix capture or framing first.",
+        },
+      ],
+    },
+    {
+      type: "pullquote",
+      quote: "The best AI photo editor in 2026 for car photos is the one that makes your real upload look cared-for—not the one with the longest feature list for portraits.",
+      attribution: "Shoturo editorial guide",
+    },
+  ],
+
   "best-ai-car-photo-editor-for-vehicle-listings-2026": [
     {
       type: "prose",

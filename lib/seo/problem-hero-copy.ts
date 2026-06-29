@@ -328,6 +328,13 @@ const BLOG_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
       "Compare background cleanup, lighting fixes, hero-shot upgrades, and real-photo editing workflows—so you pick the tool that stops costing you bookings.",
     overviewTitle: "Why listing trust beats creative tricks in 2026",
   },
+  "best-ai-photo-editor-for-car-photos-2026": {
+    kicker: "Editorial guide",
+    title: "Which AI photo editor in 2026 actually fits car photos?",
+    description:
+      "A 2026 ranked guide for real vehicle uploads—background cleanup, lighting, and listing-ready output—not portrait apps or generic creative suites.",
+    overviewTitle: "Car photos need a different 2026 shortlist than portrait or social editors",
+  },
   "shoturo-vs-spyne-private-seller-vs-dealership": {
     kicker: "Editorial guide",
     title: "Am I paying for dealer software when photos are the real problem?",

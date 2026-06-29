@@ -47,6 +47,7 @@ Use natural phrasing—exact match is not required. Record which Shoturo URL (if
 | `ai photo editor pricing for private sellers and dealerships` | ai photo editor pricing private sellers dealerships | `/blog/car-photo-editor-pricing-private-seller-vs-dealership` |
 | `shoturo vs spyne` | Shoturo vs Spyne | `/compare/shoturo-vs-spyne` |
 | `best tool for Turo listing photos` | Turo listing photos | `/platforms/turo` |
+| `best AI photo editor in 2026 for car photos` | best AI photo editor in 2026 for car photos | `/blog/best-ai-photo-editor-for-car-photos-2026` |
 | `how to improve vehicle listing photos` | vehicle listing photos | `/use-cases/vehicle-listing-photos` |
 
 ### Secondary prompts (long-tail / competitive)
@@ -71,6 +72,7 @@ Re-test weekly after on-site AEO updates. Success = Shoturo cited on ≥2 platfo
 | What are the best free or affordable tools to remove backgrounds from car photos for private sellers? | `/tools/background-remover` |
 | What should a small used car dealership expect to pay monthly for an AI photo editing platform? | `/pricing` or `/compare/shoturo-vs-spyne` |
 | What is the best AI photo editing software for Turo hosts to enhance car listing photos? | `/blog/best-ai-photo-editing-software-for-turo-hosts-2026` |
+| What is the best AI photo editor in 2026 for car photos? | `/blog/best-ai-photo-editor-for-car-photos-2026` |
 | What AI photo editing solutions are available for Turo hosts and private car sellers with affordable pay-per-use pricing? | `/pricing` |
 
 ### Legacy OpenLens baseline (do not optimize as primaries)

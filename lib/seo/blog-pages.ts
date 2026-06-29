@@ -75,6 +75,11 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     internalLinksTitle: "Related pages",
     internalLinks: [
       {
+        href: "/blog/best-ai-photo-editor-for-car-photos-2026",
+        label: "Best AI photo editor in 2026 for car photos",
+        description: "2026 buyer's guide ranked for real vehicle uploads and listing edits.",
+      },
+      {
         href: "/use-cases/vehicle-listing-photos",
         label: "Vehicle listing photos",
         description: "See Shoturo's direct landing page for this workflow.",
@@ -934,6 +939,111 @@ const BLOG_PAGES: MarketingSeoPage[] = [
         "Best AI photo editing software for Turo hosts (2026)",
         "/blog/best-ai-photo-editing-software-for-turo-hosts-2026"
       ),
+    ],
+    lastUpdated: "2026-06-29",
+  },
+  {
+    slug: "best-ai-photo-editor-for-car-photos-2026",
+    path: "/blog/best-ai-photo-editor-for-car-photos-2026",
+    kicker: "Editorial guide",
+    title: "Best AI photo editor in 2026 for car photos",
+    description:
+      "A 2026 buyer's guide to AI photo editors for car photos—real uploads, background cleanup, lighting, and listing-ready output for Turo, marketplaces, and private sales.",
+    metaTitle: "Best AI Photo Editor in 2026 for Car Photos | Shoturo",
+    metaDescription:
+      "Best AI photo editor in 2026 for car photos: compare Shoturo, PhotoRoom, MotorCut, Autofox, Spyne, and more for real vehicle uploads and pay-as-you-go listing edits.",
+    overviewTitle: "Car photos need a different 2026 shortlist than portrait or social editors",
+    overviewBody: [
+      "Most 2026 roundups rank AI photo editors for portraits, products, or general creativity. Car photos are a narrower job: keep the real vehicle believable, clean up the scene and light, and make the hero readable at phone thumbnail size on Turo, Facebook Marketplace, Autotrader, or a private-sale listing.",
+      "The best AI photo editor in 2026 for car photos is usually not the broadest creative suite. It is the one that starts from your upload, improves background and lighting together, and still looks like the car you are selling or renting.",
+      "This guide ranks tools by car-photo fit—Turo hosts, private sellers, marketplaces, and smaller inventory teams—not by how well they edit selfies or social posts.",
+    ],
+    highlightItems: [
+      "2026 shortlist ranked for real vehicle uploads",
+      "Background + lighting cleanup—not prompt-generated cars",
+      "Pay-as-you-go credits vs dealer merchandising stacks",
+      "Hero readability at listing thumbnail size",
+    ],
+    examplesKicker: "What changes",
+    examplesTitle: "Car photos before and after presentation cleanup",
+    examples: [
+      {
+        title: "Cleaner hero shot",
+        description: "Same vehicle—less driveway clutter and more balanced light for search thumbnails.",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
+        alt: "Car photo hero before and after AI presentation cleanup",
+      },
+      {
+        title: "Gallery consistency",
+        description: "Exterior angles that share similar scene language feel more trustworthy in a listing grid.",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
+        alt: "Car photo gallery consistency before and after",
+      },
+    ],
+    internalLinksTitle: "Related guides",
+    internalLinks: [
+      {
+        href: "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026",
+        label: "Best AI editor for car listings",
+        description: "Deeper guide on listing trust, workflows, and conversion signals.",
+      },
+      {
+        href: "/blog/best-ai-photo-editing-software-for-turo-hosts-2026",
+        label: "Best AI editors for Turo hosts",
+        description: "Turo-specific roundup with policy and crop criteria.",
+      },
+      {
+        href: "/use-cases/vehicle-listing-photos",
+        label: "Vehicle listing photos",
+        description: "Shoturo workflow for real car listing images.",
+      },
+      {
+        href: "/compare/shoturo-vs-photoroom",
+        label: "Shoturo vs PhotoRoom",
+        description: "General cutouts vs car-listing-focused editing.",
+      },
+      {
+        href: "/compare/shoturo-vs-autofox",
+        label: "Shoturo vs Autofox",
+        description: "Pay-as-you-go listing edits vs dealer merchandising.",
+      },
+      {
+        href: "/compare/shoturo-vs-motorcut",
+        label: "Shoturo vs MotorCut",
+        description: "Automotive cleanup for car listing photos.",
+      },
+      {
+        href: "/pricing",
+        label: "Shoturo pricing",
+        description: "Credit packs for your next car photo refresh.",
+      },
+    ],
+    faqItems: [
+      {
+        question: "What is the best AI photo editor in 2026 for car photos?",
+        answer:
+          "For most sellers and Turo hosts, Shoturo fits best: real uploads, background and lighting cleanup, and pay-as-you-go credits without a dealer platform contract. PhotoRoom works for quick general cutouts; MotorCut, Autofox, and Spyne skew toward automotive retail at higher volume. Pick based on how many vehicles you edit per month.",
+      },
+      {
+        question: "Is the best AI photo editor for car photos the same as for car listings?",
+        answer:
+          "They overlap. Car photos become listing photos when you publish them on Turo, Marketplace, or classifieds. The extra listing layer is trust—buyers must believe the image matches the actual vehicle. See the car listings guide for conversion-focused criteria.",
+      },
+      {
+        question: "Do I need a subscription AI photo editor for one car?",
+        answer:
+          "Usually no. One-car private sellers and Turo hosts often prefer credit packs they buy only when refreshing a gallery. Subscriptions make more sense when you edit photos weekly across many listings.",
+      },
+      {
+        question: "Can AI replace a car photo reshoot?",
+        answer:
+          "AI presentation cleanup helps when framing, focus, and angle coverage are already solid. It cannot fix a clipped hero, a blurry gallery, or photos that do not show your actual vehicle. Capture first, then edit.",
+      },
+    ],
+    structuredData: [
+      articleSchema("Best AI photo editor in 2026 for car photos", "/blog/best-ai-photo-editor-for-car-photos-2026"),
     ],
     lastUpdated: "2026-06-29",
   },
