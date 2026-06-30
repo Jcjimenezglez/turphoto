@@ -46,7 +46,7 @@ async function verifyConnect() {
   const probe = await stripe.accounts.create({
     type: "express",
     country: "US",
-    capabilities: { transfers: { requested: true } },
+    capabilities: { card_payments: { requested: true }, transfers: { requested: true } },
     metadata: { shoturo_probe: "affiliate_connect_setup" },
   });
 

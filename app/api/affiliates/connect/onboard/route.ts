@@ -27,6 +27,10 @@ function formatConnectOnboardError(err: unknown): string {
     return "Stripe Connect setup is incomplete on the Shoturo platform. Finish Connect registration in the Stripe Dashboard.";
   }
 
+  if (message?.includes("approval for accounts to have requested the `transfers` capability")) {
+    return "Stripe must approve payout-only Connect accounts for Shoturo. Contact Stripe Support, or retry after we enable the workaround.";
+  }
+
   return message ?? "Failed to start Connect onboarding";
 }
 

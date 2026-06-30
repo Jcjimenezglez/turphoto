@@ -44,10 +44,13 @@ export async function getOrCreateConnectAccount(params: {
     }
   }
 
+  // Stripe requires platform approval for transfers-only Express accounts.
+  // Request card_payments too so affiliates can onboard; Shoturo only uses transfers for payouts.
   const account = await stripe.accounts.create({
     type: "express",
     country: DEFAULT_CONNECT_COUNTRY,
     capabilities: {
+      card_payments: { requested: true },
       transfers: { requested: true },
     },
     metadata: {

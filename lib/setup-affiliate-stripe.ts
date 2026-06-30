@@ -50,7 +50,7 @@ export async function runAffiliateStripeSetup(): Promise<AffiliateStripeSetupRes
     const probe = await stripe.accounts.create({
       type: "express",
       country: "US",
-      capabilities: { transfers: { requested: true } },
+      capabilities: { card_payments: { requested: true }, transfers: { requested: true } },
       metadata: { shoturo_probe: "affiliate_connect_setup" },
     });
     await stripe.accounts.del(probe.id);

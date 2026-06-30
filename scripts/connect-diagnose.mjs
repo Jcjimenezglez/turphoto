@@ -31,7 +31,7 @@ async function main() {
     const probe = await stripe.accounts.create({
       type: "express",
       country: "US",
-      capabilities: { transfers: { requested: true } },
+      capabilities: { card_payments: { requested: true }, transfers: { requested: true } },
       metadata: { shoturo_probe: "connect_diagnose" },
     });
     probeId = probe.id;
