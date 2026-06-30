@@ -209,7 +209,7 @@ export const TURO_PRESERVE =
   "TASK: Replace ONLY the background. The car in the photo must stay IDENTICAL. Do NOT replace, change, or swap the vehicle. Keep the exact same car—same make, model, body, color. Do not generate a Lucid, Mercedes, or any other brand. Only change the background and environment behind the car.";
 
 export const SAME_CAR_PRIORITY =
-  "PRIMARY RULE: SAME CAR ABOVE ALL ELSE. The uploaded vehicle is the anchor of the image and is non-negotiable. Do not redesign, restyle, idealize, clean up into a stock version, or reinterpret any part of the vehicle. Do not polish the paint, flatten gloss, reduce environmental reflections, remove glare patterns that belong to the real finish, or make the vehicle look cleaner or newer than the upload. If any requested background, lighting, or style change would alter the vehicle even slightly, reduce the edit strength and preserve the car instead. It is better to keep more of the original photo than to change the car. Never trade vehicle accuracy for a prettier scene. The body color and front-end details must match the upload exactly (e.g. bright lime green must not become dull pear green).";
+  "PRIMARY RULE: SAME CAR ABOVE ALL ELSE. The uploaded vehicle is the anchor of the image and is non-negotiable. Do not redesign, restyle, idealize, clean up into a stock version, or reinterpret any part of the vehicle. Do not polish the paint, flatten gloss, or make the vehicle look cleaner or newer than the upload. When the background or lighting preset changes, update environmental reflections, specular highlights, and shadow direction on the vehicle so they match the new scene — that is required, not a violation of this rule. If any requested background or lighting change would alter vehicle geometry, badges, or paint color, reduce the edit strength and preserve the car instead. It is better to keep more of the original photo than to change the car's identity. Never trade vehicle accuracy for a prettier scene. The body color and front-end details must match the upload exactly (e.g. bright lime green must not become dull pear green).";
 
 // Pro: soft lighting, flat horizon, sharp, no grain
 export const TURO_BASE_PROMPT =
@@ -696,7 +696,7 @@ function buildRiskInstruction(analysis: PhotoAnalysis | null | undefined, requir
 
   if (analysis?.reflectionProfile && /strong|busy|glare|ceiling|overhead|strip|light bar|skylight/i.test(analysis.reflectionProfile)) {
     instruction +=
-      " The upload contains strong reflected light patterns on the vehicle. Read them as lighting/reflection cues only. Never turn them into paint, decals, trunk graphics, text, or permanent markings on the body, and do not clean them away, de-glare them globally, or flatten the original finish.";
+      " The upload contains strong reflected light patterns on the vehicle. Read them as environmental reflections from the original scene — when the background changes, replace that reflection content with the new environment instead of copying studio strips, ceiling lights, or buildings from the source. Never turn bright patterns into paint, decals, trunk graphics, text, or permanent markings on the body, and do not flatten the original material finish.";
   }
 
   if (hasExactShadeRisk) {
@@ -1515,6 +1515,42 @@ function resolveEditStrategyForPrompt(analysis?: PhotoAnalysis | null): EditStra
   return deriveEditStrategy(analysis);
 }
 
+/** Strong relight mandate when swapping exterior background — original lighting/reflections must not carry over. */
+function buildExteriorRelightInstruction(options: {
+  background: string;
+  lighting?: string | null;
+  locationLabelText: string;
+  lightingText?: string | null;
+}) {
+  const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
+  if (keepSameBackground) return "";
+
+  const lightingKey = normalizeLightingPresetId(options.lighting);
+  const lighting = getLightingPresetDescriptor(lightingKey);
+  const lightingText = options.lightingText ?? resolvePromptLightingText(options.lighting);
+  const keepSameLighting = lightingKey === "keep_same";
+
+  const relightHeadline = keepSameLighting
+    ? "Exterior relight mandate (critical): replace the uploaded environment's lighting artifacts on the vehicle while keeping a similar time-of-day read to the source."
+    : "Exterior relight mandate (critical): the uploaded photo's original lighting direction, shadow placement, specular hotspots, and environmental reflections do NOT carry over. Relight the entire vehicle as if it were photographed in the new scene.";
+
+  const lightingTarget = keepSameLighting
+    ? `Keep the upload's general exposure and moment-of-day character, but all reflections and shadows must read as belonging to ${options.locationLabelText}.`
+    : `Target lighting: ${lightingText} — ${lighting.mood}; ${lighting.environment}`;
+
+  return [
+    relightHeadline,
+    "",
+    `Replace ALL reflection content on glossy paint, glass, chrome, and mirrors so it shows ${options.locationLabelText} and the new scene — sky, water, skyline, pavement, vegetation, and ambient color from the requested environment. Remove every reflection of the original location: studio softboxes, ceiling strips, showroom walls, parking-lot buildings, suburban houses, trees, or pavement patterns from the source photo must NOT remain on the car body or glass.`,
+    "",
+    lightingTarget,
+    "",
+    "Shadows and highlights: recalculate ground contact shadows and panel shading to match the new primary light direction. Highlights on the hood, roofline, doors, and fenders must follow the new scene's sun or ambient rig — not the upload's original studio lights or outdoor sun angle.",
+    "",
+    "Preserve from the upload: exact vehicle geometry, paint color, trim, wheels, badges, panel gaps, and material finish type (gloss vs matte). Change all lighting-dependent appearance: reflections, specular hotspots, shadow placement, and ambient fill on vehicle surfaces.",
+  ].join("\n");
+}
+
 function buildAdaptiveSceneEditContractInstruction(options: {
   background: string;
   lighting?: string | null;
@@ -1532,15 +1568,23 @@ function buildAdaptiveSceneEditContractInstruction(options: {
   const lightingLine =
     lightingKey === "keep_same"
       ? `Lighting: preserve the upload's apparent moment of day, exposure, shadow logic on the vehicle, and material response. The visible environment should stay faithful to ${lighting.mood}: ${lighting.environment} Do not invent studio lighting, cinematic HDR, artificial rim light, or a second conflicting sun.`
-      : `Lighting: the user's selected lighting preset takes priority over the upload's original time-of-day for the replaced environment and overall ambient read. Target: ${lighting.mood}; ${lighting.environment} Preserve vehicle identity, panel geometry, and materials; adjust fill and contrast only as much as needed for a single coherent light story—avoid a second sun or contradictory duplicate sources. Do not invent studio lighting, cinematic HDR, or artificial rim light unless the preset is studio.`;
+      : `Lighting: the user's selected lighting preset takes priority over the upload's original time-of-day. Relight the vehicle and ground to match the new scene — do not copy the upload's sun direction, studio rig, or shadow placement. Target: ${lighting.mood}; ${lighting.environment} Preserve vehicle identity, panel geometry, and materials; update all lighting-dependent shading, highlights, and contact shadows for one coherent light story. Do not invent studio lighting, cinematic HDR, or artificial rim light unless the preset is studio.`;
   const locationTask = keepSameBackground
     ? "keep the original location and only make subtle lighting/color cleanup"
     : `apply ${options.locationLabelText} as the requested environment`;
 
+  const exteriorPreservationRule = keepSameBackground
+    ? "Preserve every visible vehicle/interior pixel that belongs to the car: body panels, glass, wheels, seats, stitching, leather grain, upholstery, dashboard, steering wheel, console, door panels, trim, screens, badges, logos, text, shadows, geometry, colors, and materials."
+    : "Preserve every visible vehicle pixel that defines identity: body panels, glass, wheels, trim, badges, logos, text, geometry, paint color, and material finish type. Do NOT preserve lighting-dependent artifacts from the upload — original environmental reflections, specular hotspots, studio strip lights, ceiling glare, shadow direction, and ground shading must be recalculated for the new scene.";
+
+  const reflectionLine = keepSameBackground
+    ? `Reflections: update only real environmental reflection content on glossy paint, glass, chrome, mirrors, piano black trim, and physically reflective screens so it matches ${options.locationLabelText}. Preserve the original gloss level and specular softness. Do not paint scenery onto solid upholstery, leather, fabric, plastic panels, badges, or active screen UI.`
+    : `Reflections (mandatory update): strip all reflections from the original environment on glossy paint, glass, chrome, and mirrors. Replace them with reflections of ${options.locationLabelText} and the new sky, ground, and surroundings. Studio softboxes, showroom ceilings, parking-lot buildings, suburban houses, and trees from the source photo must not remain visible on the vehicle. Preserve gloss level and material sharpness — only the reflection content changes.`;
+
   const parts = [
     `Edit the uploaded automotive photo into one photorealistic listing-ready image. Use the upload as the absolute reference for camera angle, lens perspective, crop, framing, subject scale, subject placement, and composition. First determine whether the uploaded image is an exterior vehicle photo or an interior/detail vehicle photo, then ${locationTask}.`,
     "",
-    "Primary preservation rule: the uploaded vehicle or photographed vehicle interior/detail is the highest-priority subject. Preserve every visible vehicle/interior pixel that belongs to the car: body panels, glass, wheels, seats, stitching, leather grain, upholstery, dashboard, steering wheel, console, door panels, trim, screens, badges, logos, text, shadows, geometry, colors, and materials. Never remove, crop away, cover, redesign, distort, replace, blur, mask, stretch, or invent vehicle/interior parts to make more room for the background. The requested location is always subordinate to the uploaded subject. If the requested location conflicts with preserving the car/interior, weaken, simplify, or omit the location cues and keep the uploaded subject intact.",
+    `Primary preservation rule: the uploaded vehicle or photographed vehicle interior/detail is the highest-priority subject. ${exteriorPreservationRule} Never remove, crop away, cover, redesign, distort, replace, blur, mask, stretch, or invent vehicle/interior parts to make more room for the background. The requested location is always subordinate to the uploaded subject. If the requested location conflicts with preserving the car/interior, weaken, simplify, or omit the location cues and keep the uploaded subject intact.`,
     "",
     "If the upload is an exterior vehicle photo: preserve only the vehicle and its exact position, size, angle, tilt, and crop. Replace the non-vehicle environment only. Do not reframe, zoom, rotate, mirror, move the camera, shrink the car, crop it tighter, or push it to an edge to show more scenery.",
     "",
@@ -1548,12 +1592,20 @@ function buildAdaptiveSceneEditContractInstruction(options: {
     "",
     lightingLine,
     "",
-    `Reflections: update only real environmental reflection content on glossy paint, glass, chrome, mirrors, piano black trim, and physically reflective screens so it matches ${options.locationLabelText}. Preserve the original gloss level and specular softness. Do not paint scenery onto solid upholstery, leather, fabric, plastic panels, badges, or active screen UI.`,
+    reflectionLine,
     "",
     `White balance: ${lighting.whiteBalance}`,
   ];
 
   if (!keepSameBackground) {
+    const relightBlock = buildExteriorRelightInstruction({
+      background: options.background,
+      lighting: options.lighting,
+      locationLabelText: options.locationLabelText,
+    });
+    if (relightBlock) {
+      parts.push("", relightBlock);
+    }
     parts.push("", `Background/location context: ${options.locationSceneText}`);
   }
 

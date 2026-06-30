@@ -249,4 +249,20 @@ assert.match(noAnalysisLocationPrompt, /Do not widen, crop, zoom, pan, shift sea
 assert.match(noAnalysisLocationPrompt, /Bill Baggs Cape Florida State Park/i);
 assert.doesNotMatch(noAnalysisLocationPrompt, /the car is the ONLY element preserved/i);
 
+const exteriorRelightPrompt = buildSimpleEnhancePrompt({
+  background: "brickell",
+  lighting: "daytime",
+  analysis: exterior,
+  locationLabelText: "Brickell, Miami, Florida",
+  locationSceneText:
+    "Brickell, Miami, Florida. Modern glass high-rises, clean streets, palm trees, blue sky with soft clouds.",
+  lightingText: "neutral daytime lighting with realistic white balance",
+});
+assert.match(exteriorRelightPrompt, /Exterior relight mandate/i);
+assert.match(exteriorRelightPrompt, /Replace ALL reflection content/i);
+assert.match(exteriorRelightPrompt, /studio softboxes/i);
+assert.match(exteriorRelightPrompt, /must NOT remain on the car body/i);
+assert.match(exteriorRelightPrompt, /recalculate ground contact shadows/i);
+assert.match(exteriorRelightPrompt, /Do NOT preserve lighting-dependent artifacts/i);
+
 console.log("editStrategy tests passed");
