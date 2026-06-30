@@ -6,11 +6,18 @@ import { getSiteUrl } from "@/lib/site-url";
 
 const DEFAULT_CONNECT_COUNTRY = "US";
 
+function isMissingConnectAccountError(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const code = "code" in err && typeof err.code === "string" ? err.code : null;
+  return code === "resource_missing" || code === "account_invalid";
+}
+
 export async function getOrCreateConnectAccount(params: {
   userId: string;
   email: string | null;
 }): Promise<string> {
   const supabase = createAdminClient();
+  const stripe = getStripe();
   const { data: user, error } = await supabase
     .from("users")
     .select("stripe_connect_account_id")
@@ -22,19 +29,30 @@ export async function getOrCreateConnectAccount(params: {
   }
 
   if (user?.stripe_connect_account_id) {
-    return user.stripe_connect_account_id;
+    try {
+      await stripe.accounts.retrieve(user.stripe_connect_account_id);
+      return user.stripe_connect_account_id;
+    } catch (err) {
+      if (!isMissingConnectAccountError(err)) throw err;
+      await supabase
+        .from("users")
+        .update({
+          stripe_connect_account_id: null,
+          connect_onboarding_complete: false,
+        })
+        .eq("id", params.userId);
+    }
   }
 
-  const stripe = getStripe();
   const account = await stripe.accounts.create({
     type: "express",
     country: DEFAULT_CONNECT_COUNTRY,
-    email: params.email ?? undefined,
     capabilities: {
       transfers: { requested: true },
     },
     metadata: {
       shoturo_user_id: params.userId,
+      ...(params.email ? { shoturo_email: params.email } : {}),
     },
   });
 
