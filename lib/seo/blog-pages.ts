@@ -11,7 +11,7 @@ import {
   TURO_PILLAR_BLOG_PATH,
 } from "@/lib/seo/turo-photo-guide-content";
 
-export const BLOG_PAGES_LAST_UPDATED = "2026-06-26";
+export const BLOG_PAGES_LAST_UPDATED = "2026-07-02";
 
 function articleSchema(title: string, path: string) {
   const base = getSiteUrl();
@@ -1046,6 +1046,116 @@ const BLOG_PAGES: MarketingSeoPage[] = [
       articleSchema("Best AI photo editor in 2026 for car photos", "/blog/best-ai-photo-editor-for-car-photos-2026"),
     ],
     lastUpdated: "2026-06-29",
+  },
+  {
+    slug: "turo-damage-claim-90-plan-lessons",
+    path: "/blog/turo-damage-claim-90-plan-lessons",
+    kicker: "Turo hosts",
+    title: "I almost quit Turo after my first damage claim — 90% plan math",
+    description:
+      "A real host breakdown: guest damage, $500 recovered, ~$1,000 out of pocket, and why the 90% earnings plan is a risk bet—not just higher per-trip pay.",
+    metaTitle: "Turo Damage Claim & 90% Plan Lessons (Host Math) | Shoturo",
+    metaDescription:
+      "First Turo damage claim on the 90% plan: repair ~$1,500, guest recovery $500, host out-of-pocket ~$1,000. Compare 70/80/90% damage responsibility and break-even months.",
+    ogImage: "/blog/turo-damage-claim-90-plan-lessons/turo-earnings-plans-2026.png",
+    overviewTitle: "Higher trip share and actually profitable are not the same thing",
+    overviewBody: [
+      "Three months into hosting, my first real damage claim landed: about $1,500 in repairs, $500 recovered from the guest’s standard protection, and roughly $1,000 out of pocket on the 90% earnings plan ($2,750 damage responsibility).",
+      "I chose 90% for higher per-trip payout. That is a valid tradeoff—but only if you run the months-to-break-even math and keep cash reserves when something breaks.",
+      "This guide shares the numbers, what Turo’s 2026 plan structure means, and what I would tell a new host before picking a plan.",
+    ],
+    highlightItems: [
+      "90% plan = $2,750 damage responsibility (US, trips booked Jan 7, 2026+)",
+      "70% plan = $250 damage responsibility",
+      "One incident can erase months of extra plan income on economy cars",
+      "Guest protection tier caps what Turo collects from the guest",
+    ],
+    examplesKicker: "Listing photos in a slow month",
+    examplesTitle: "When demand is soft, hero presentation still matters",
+    examples: [
+      {
+        title: "Flat light by the water",
+        description: "Black paint absorbs detail—easy to scroll past in search.",
+        beforeImage: "/blog/turo-damage-claim-90-plan-lessons/listing-hero-flat-light.png",
+        alt: "Turo listing hero photo in flat overcast light",
+      },
+      {
+        title: "Golden hour on Ocean Drive",
+        description: "Same car—better light and a background guests recognize.",
+        beforeImage: "/blog/turo-damage-claim-90-plan-lessons/listing-hero-flat-light.png",
+        afterImage: "/blog/turo-damage-claim-90-plan-lessons/listing-hero-golden-hour-ocean-drive.png",
+        alt: "Improved Turo listing hero at golden hour Miami Beach",
+      },
+    ],
+    resourceLinksTitle: "Official Turo sources",
+    resourceLinks: [
+      {
+        href: "https://help.turo.com/en_us/earnings-plans-in-detail-us-hosts-ByMOIVxEc",
+        label: "Earnings plans in detail (US hosts)",
+        description: "70%, 80%, and 90% host share with damage responsibility thresholds.",
+        external: true,
+      },
+      {
+        href: "https://turo.com/us/en/car-rental/united-states/how-turo-works/vehicle-protection",
+        label: "Vehicle protection / earnings plans",
+        description: "More peace of mind, Balanced, and More earnings plan overview.",
+        external: true,
+      },
+      {
+        href: "https://turo.com/us/en/car-rental/united-states/insurance",
+        label: "Insurance & protection at Turo",
+        description: "How host plans and guest protection interact on trips.",
+        external: true,
+      },
+      ...TURO_OFFICIAL_RESOURCE_LINKS.filter((link) => link.href.includes("listing-photos")),
+    ],
+    internalLinksTitle: "Related host guides",
+    internalLinks: [
+      {
+        href: "/blog/turo-listing-photo-size-and-crop-safe-zone",
+        label: "Turo photo size & crop safe zone",
+        description: "Hero framing when you refresh listing photos in a slow month.",
+      },
+      {
+        href: "/blog/turo-photos-more-bookings-less-editing",
+        label: "Best photos for Turo bookings",
+        description: "Capture-first workflow before presentation cleanup.",
+      },
+      {
+        href: "/platforms/turo",
+        label: "Turo listing photos on Shoturo",
+        description: "Background and lighting on real uploads when capture is solid.",
+      },
+      ...getTuroClusterInternalLinks({ includePillarFirst: true }).filter(
+        (link) =>
+          link.href !== "/blog/turo-listing-photo-size-and-crop-safe-zone" &&
+          link.href !== "/blog/turo-photos-more-bookings-less-editing"
+      ),
+    ],
+    faqItems: [
+      {
+        question: "What is the damage responsibility on Turo’s 90% plan?",
+        answer:
+          "For US trips booked on or after January 7, 2026, Turo’s More earnings (90%) plan lists a $2,750 damage responsibility per incident—your out-of-pocket exposure before reimbursement rules apply. Verify current terms in the Help Center for your market.",
+      },
+      {
+        question: "Why was only $500 recovered from the guest?",
+        answer:
+          "Guest protection level on the trip caps what Turo can collect from the guest side. Standard protection on a trip can limit recovery even when repair costs are higher—separate from which host earnings plan you chose.",
+      },
+      {
+        question: "Should new hosts pick the 90% plan?",
+        answer:
+          "Only if you have reserves to absorb a deductible-sized hit and your monthly gross makes the plan spread worth it. Many economy-car hosts break even on plan choice over roughly 15–16 months only if they avoid deductible-worthy incidents.",
+      },
+    ],
+    structuredData: [
+      articleSchema(
+        "I almost quit Turo after my first damage claim — 90% plan math",
+        "/blog/turo-damage-claim-90-plan-lessons"
+      ),
+    ],
+    lastUpdated: "2026-07-02",
   },
 ];
 

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import {
   AlertTriangle,
   BarChart3,
@@ -213,6 +214,29 @@ function PullquoteBlock({ section }: { section: Extract<ArticleSection, { type: 
   );
 }
 
+function FigureBlock({ section }: { section: Extract<ArticleSection, { type: "figure" }> }) {
+  return (
+    <SectionShell>
+      <figure className="overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="relative aspect-[16/10] w-full bg-muted/30">
+          <Image
+            src={section.src}
+            alt={section.alt}
+            fill
+            className="object-contain p-2 md:p-4"
+            sizes="(max-width: 768px) 100vw, 768px"
+          />
+        </div>
+        {section.caption ? (
+          <figcaption className="border-t border-border px-4 py-3 text-sm leading-relaxed text-muted-foreground md:px-6">
+            {section.caption}
+          </figcaption>
+        ) : null}
+      </figure>
+    </SectionShell>
+  );
+}
+
 function ArticleSectionBlock({ section }: { section: ArticleSection }) {
   switch (section.type) {
     case "prose":
@@ -229,6 +253,8 @@ function ArticleSectionBlock({ section }: { section: ArticleSection }) {
       return <StepsBlock section={section} />;
     case "pullquote":
       return <PullquoteBlock section={section} />;
+    case "figure":
+      return <FigureBlock section={section} />;
     default:
       return null;
   }

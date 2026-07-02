@@ -44,4 +44,10 @@ export type ArticleSection =
       type: "pullquote";
       quote: string;
       attribution?: string;
+    }
+  | {
+      type: "figure";
+      src: string;
+      alt: string;
+      caption?: string;
     };

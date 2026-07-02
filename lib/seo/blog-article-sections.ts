@@ -926,6 +926,161 @@ const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
       body: "Hosts often evaluate multiple automotive editors. Use compare pages to match pricing shape and workflow—not just brand recognition.",
     },
   ],
+
+  "turo-damage-claim-90-plan-lessons": [
+    {
+      type: "prose",
+      id: "what-happened",
+      title: "What happened on my first real claim",
+      paragraphs: [
+        "About three months into hosting, a guest damaged the car during a trip. I filed a claim, documented pickup and dropoff, and went through Turo’s resolution flow. The repair estimate came in around $1,500.",
+        "I’m on the 90% earnings plan—Turo’s More earnings option for US trips booked on or after January 7, 2026—so my damage responsibility is $2,750 per incident. The guest had standard protection on the trip. Turo’s resolution screen showed $500 paid from the guest side and noted I could not pursue the guest for additional costs beyond that process.",
+        "After the numbers settled, I was roughly $1,000 out of pocket. I chose 90% for higher per-trip payout. That tradeoff is real—but it feels different when you are staring at a repair quote instead of a spreadsheet.",
+      ],
+    },
+    {
+      type: "figure",
+      src: "/blog/turo-damage-claim-90-plan-lessons/turo-damage-invoice-paid-500.png",
+      alt: "Turo damage resolution screen showing a paid amount of five hundred dollars",
+      caption:
+        "Guest-side recovery on this trip capped at $500 under standard protection. Host plan economics are separate from what Turo can collect from the guest.",
+    },
+    {
+      type: "stats",
+      title: "Claim snapshot (approximate)",
+      description: "Round numbers from one incident—verify your own trip details in the app.",
+      items: [
+        { label: "Repair estimate", value: "~$1,500", detail: "Body shop quote for trip damage." },
+        { label: "Guest recovery", value: "$500", detail: "Amount shown on Turo resolution screen." },
+        { label: "Host out-of-pocket", value: "~$1,000", detail: "After guest recovery; excludes downtime and lost trips." },
+        { label: "Plan responsibility", value: "$2,750", detail: "90% / More earnings plan ceiling (US, 2026 structure)." },
+      ],
+    },
+    {
+      type: "prose",
+      title: "Three US host earnings plans in 2026",
+      paragraphs: [
+        "Turo simplified US host plans in early 2026. The tradeoff is consistent: higher trip share, higher damage responsibility. Turo publishes these thresholds in the Help Center—always confirm live terms for your market and booking date.",
+        "More peace of mind (70% host share) carries a $250 damage responsibility. Balanced (80%) carries $1,500. More earnings (90%) carries $2,750. Liability insurance limits and guest protection are separate layers—this article focuses on physical damage economics.",
+      ],
+    },
+    {
+      type: "figure",
+      src: "/blog/turo-damage-claim-90-plan-lessons/turo-earnings-plans-2026.png",
+      alt: "Chart comparing Turo host earnings plans with seventy, eighty, and ninety percent share and damage responsibility",
+      caption:
+        "Illustrative summary of Turo’s published US plan tradeoffs (2026). Cross-check against Turo’s Help Center before you switch plans.",
+    },
+    {
+      type: "pullquote",
+      quote:
+        "On an economy car, you may need roughly 15–16 months without a deductible-worthy incident before the 90% plan beats the 70% plan on plan economics alone.",
+      attribution: "Paraphrased from a r/turo host comment",
+    },
+    {
+      type: "prose",
+      title: "The 16-month rule (economy cars)",
+      paragraphs: [
+        "After I shared this on Reddit, another host walked through the math more clearly than I had. Example: a car grossing about $800/month before the plan. On 90%, Turo’s take might be about $80/month; on 70%, about $240/month—a spread near $160/month in Turo’s favor on the lower plan.",
+        "The damage responsibility gap between 90% and 70% is $2,500 ($2,750 minus $250). Divide spread into gap: about 15–16 months with no deductible-worthy incident before 90% wins on plan choice alone.",
+        "On a higher-earning car—say ~$2,000/month gross—the monthly spread might be ~$400. Break-even drops to roughly seven months without a major incident. At that earnings level, 90% can make sense if you actually keep cash reserves.",
+      ],
+    },
+    {
+      type: "figure",
+      src: "/blog/turo-damage-claim-90-plan-lessons/turo-90-plan-breakeven-16-months.png",
+      alt: "Infographic explaining when the ninety percent Turo plan breaks even versus seventy percent for economy hosts",
+      caption: "Plan choice is a bet on incident frequency and monthly gross—not just “I want more per trip.”",
+    },
+    {
+      type: "comparison",
+      title: "When 90% makes sense vs when it does not",
+      goodTitle: "90% can fit when…",
+      badTitle: "Reconsider 90% when…",
+      good: [
+        "Monthly gross per car is high enough that the plan spread is large",
+        "You have cash reserves to absorb a $1,000–$2,750 hit without panic",
+        "You go many months between deductible-worthy incidents",
+        "You track true profit—not only trip payout",
+      ],
+      bad: [
+        "You are on your first car and still learning operations",
+        "One $1,000 out-of-pocket claim would wipe your quarter",
+        "Economy gross means the monthly plan spread is small",
+        "You chose 90% only because it sounded like “more money”",
+      ],
+    },
+    {
+      type: "prose",
+      title: "Guest protection is not your host plan",
+      paragraphs: [
+        "Hosts often conflate guest protection on a trip with host earnings plan economics. They are different levers. Guest protection caps what Turo can recover from the guest for certain costs. Your earnings plan sets your damage responsibility framework with Turo.",
+        "That is why you can see a $1,500 repair, a $500 guest payment, and still owe roughly $1,000 as the host. It is not necessarily a claims-process error—it is the product structure showing up in one incident.",
+      ],
+    },
+    {
+      type: "callout",
+      variant: "warning",
+      title: "Trip payout is not the same as profit",
+      body: "When I stacked depreciation, cleaning, time, a soft month, and this claim, I was not sure the car was net profitable at three months. Break-even on a good month, losing on a bad one. That is the part that made me want to quit—not filing the claim itself.",
+    },
+    {
+      type: "steps",
+      title: "What I would tell a new host now",
+      items: [
+        {
+          title: "Run plan math before you list",
+          body: "Use trailing monthly gross and count months to break even between 70% and 90%—not your best weekend.",
+        },
+        {
+          title: "Keep reserves, not optimism",
+          body: "If one incident would wreck your month, the highest share plan is probably the wrong flex.",
+        },
+        {
+          title: "Document every trip like you will dispute it",
+          body: "Pickup and dropoff photos, interior, mileage, fuel, smells, existing wear. Claims are easier to file than to win economically.",
+        },
+        {
+          title: "Use slow months on listing basics",
+          body: "When demand dips, I worked on hero photos—light, recognizable backgrounds, wider framing—because clicks matter more when fewer guests search.",
+        },
+      ],
+    },
+    {
+      type: "figure",
+      src: "/blog/turo-damage-claim-90-plan-lessons/listing-hero-flat-light.png",
+      alt: "Black Tesla listing photo in flat overcast light by the water",
+      caption:
+        "Flat light on dark paint is hard to read in search—a separate problem from insurance, but part of the same slow-month “fix what you ignored when busy” list.",
+    },
+    {
+      type: "figure",
+      src: "/blog/turo-damage-claim-90-plan-lessons/listing-hero-golden-hour-ocean-drive.png",
+      alt: "Same black Tesla at golden hour on Ocean Drive Miami Beach",
+      caption:
+        "Better light plus a recognizable spot—guests picture the trip before they read the description.",
+    },
+    {
+      type: "checklist",
+      title: "Before you switch earnings plans",
+      items: [
+        "Export three months of trip revenue per vehicle (not one good week)",
+        "Calculate monthly spread between 70% and 90% on that gross",
+        "Divide the $2,500 responsibility gap by the spread → months to break even",
+        "Ask whether you have had (or expect) a deductible event per year",
+        "Confirm current plan names and thresholds in Turo’s Help Center for your state",
+      ],
+    },
+    {
+      type: "prose",
+      id: "not-quitting",
+      title: "Am I quitting?",
+      paragraphs: [
+        "Not yet. I am pausing before a second car until I rerun the numbers on 70% vs 90% with real trailing data. If you are in the same spot, you are not necessarily bad at Turo—you might be learning risk math expensively, like I did.",
+        "If this helped, compare it with Turo’s official earnings plan pages linked below and talk to hosts in your market. Florida summer demand, airport delivery, and vehicle class all change the spreadsheet.",
+      ],
+    },
+  ],
 };
 
 export function getBlogArticleSections(slug: string): ArticleSection[] {

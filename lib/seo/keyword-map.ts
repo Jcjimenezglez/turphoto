@@ -82,6 +82,7 @@ export const PAGE_PRIMARY_KEYWORDS: Record<string, string> = {
   "/blog/autofox-alternative-for-turo-hosts": "autofox alternative for turo",
   "/blog/best-ai-photo-editing-software-for-turo-hosts-2026": "best AI photo editing software for Turo hosts",
   "/blog/best-ai-photo-editor-for-car-photos-2026": "best AI photo editor in 2026 for car photos",
+  "/blog/turo-damage-claim-90-plan-lessons": "Turo damage claim 90 percent plan",
 };
 
 const DEPRECATED_PRIMARY_PATTERNS = [/ai car photo editor/i, /car photo editor/i];
@@ -302,6 +303,11 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "platform-turo",
     isPrimary: true,
     notes: "PRIMARY: OpenLens prompt; Turo-specific AI editor roundup.",
+  }),
+  entry("Turo 90 percent plan damage claim", "/blog/turo-damage-claim-90-plan-lessons", "problem", "p1", {
+    cluster: "platform-turo",
+    isPrimary: true,
+    notes: "Host experience: damage responsibility, guest recovery caps, plan math.",
   }),
   entry("best AI photo editor in 2026 for car photos", "/blog/best-ai-photo-editor-for-car-photos-2026", "solution", "p0", {
     cluster: "listing-core",
