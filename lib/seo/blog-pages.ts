@@ -10,6 +10,7 @@ import {
   TURO_OFFICIAL_RESOURCE_LINKS,
   TURO_PILLAR_BLOG_PATH,
 } from "@/lib/seo/turo-photo-guide-content";
+import { resolveBlogExamples } from "@/lib/seo/blog-visuals";
 
 export const BLOG_PAGES_LAST_UPDATED = "2026-07-02";
 
@@ -1164,13 +1165,15 @@ function enrichBlogPage(page: MarketingSeoPage): MarketingSeoPage {
   if (!primaryKeyword) {
     throw new Error(`Missing primary keyword for blog page ${page.path}`);
   }
+  const examples = resolveBlogExamples(page.slug, page.examples);
   return applyProblemHeroToMarketingPage({
     ...page,
+    examples,
     primaryKeyword,
     lastUpdated: page.lastUpdated ?? BLOG_PAGES_LAST_UPDATED,
     ogImage:
       page.ogImage ??
-      deriveOgImage(page.examples.map((example) => example.afterImage ?? example.beforeImage)),
+      deriveOgImage(examples.map((example) => example.afterImage ?? example.beforeImage)),
     indexable: page.indexable ?? true,
   });
 }

@@ -742,6 +742,10 @@ export function MarketingSeoPageTemplate({
   };
   const datedStructuredData = addDateModifiedToStructuredData(structuredData, lastUpdated);
   const isArticle = layoutVariant === "article-first";
+  const hasArticleBody = articleSections.length > 0;
+  const showExamplesFooter = !isArticle || !hasArticleBody;
+  const showMarketingSteps = stepItems.length > 0;
+  const showArticleFooterCtas = isArticle;
 
   const hero = (
     <HeroSection
@@ -785,7 +789,7 @@ export function MarketingSeoPageTemplate({
   ) : null;
   const guideLinkSection = guideLink ? <GuideLinkSection link={guideLink} /> : null;
   const stepsOrGuide =
-    stepItems.length > 0 ? stepsSection : guideLink ? guideLinkSection : null;
+    showMarketingSteps ? stepsSection : guideLink ? guideLinkSection : null;
   const links = (
     <LinksSection
       internalLinksTitle={internalLinksTitle}
@@ -814,14 +818,14 @@ export function MarketingSeoPageTemplate({
           {articleInsert}
           {stepsOrGuide}
           {factsSection}
-          {examplesSection}
+          {showExamplesFooter ? examplesSection : null}
           {links}
           {relatedLinks}
           {children}
           {faq}
           {articleCta}
-          {proof}
-          {landingCta}
+          {showArticleFooterCtas ? null : proof}
+          {showArticleFooterCtas ? null : landingCta}
         </>
       ) : (
         <>

@@ -5,7 +5,6 @@ import { MarketingSeoPageTemplate } from "@/components/marketing-seo/page-templa
 import { TuroPhotoGuideSections } from "@/components/marketing-seo/turo-photo-guide-sections";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { getBlogArticleSections } from "@/lib/seo/blog-article-sections";
-import { getDefaultMarketingSteps } from "@/lib/seo/marketing-pages";
 import {
   BLOG_PAGES_LAST_UPDATED,
   getBlogPageBySlug,
@@ -66,7 +65,7 @@ export default async function BlogDetailPage({ params }: Props) {
       facts={page.facts}
       faqItems={page.faqItems}
       structuredData={page.structuredData}
-      stepItems={page.stepItems ?? getDefaultMarketingSteps()}
+      stepItems={page.stepItems ?? []}
       stepsTitle={page.stepsTitle}
       stepsDescription={page.stepsDescription}
       socialProofTitle={page.socialProofTitle}
