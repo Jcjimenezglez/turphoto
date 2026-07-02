@@ -633,6 +633,18 @@ const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
         },
       ],
     },
+    ...TURO_HOST_WORKFLOW,
+    {
+      type: "checklist",
+      title: "Before you publish: final pass",
+      items: [
+        "Hero reads clearly at phone thumbnail size after Turo's upload crop",
+        "10+ angles covering every exterior and interior frame Turo lists",
+        "No stock, dealer watermarks, or prohibited overlays in any frame",
+        "Extras you sell (racks, seats, gear) photographed separately",
+        "Gallery order puts your strongest exterior first",
+      ],
+    },
   ],
 
   "turo-listing-photo-size-and-crop-safe-zone": [
@@ -967,7 +979,7 @@ const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
     },
     {
       type: "figure",
-      src: "/blog/turo-damage-claim-90-plan-lessons/turo-earnings-plans-2026.png",
+      src: "/blog/shared/turo-earnings-plans-2026.png",
       alt: "Chart comparing Turo host earnings plans with seventy, eighty, and ninety percent share and damage responsibility",
       caption:
         "Illustrative summary of Turo’s published US plan tradeoffs (2026). Cross-check against Turo’s Help Center before you switch plans.",
@@ -989,7 +1001,7 @@ const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
     },
     {
       type: "figure",
-      src: "/blog/turo-damage-claim-90-plan-lessons/turo-90-plan-breakeven-16-months.png",
+      src: "/blog/shared/turo-90-plan-breakeven.png",
       alt: "Infographic explaining when the ninety percent Turo plan breaks even versus seventy percent for economy hosts",
       caption: "Plan choice is a bet on incident frequency and monthly gross—not just “I want more per trip.”",
     },
@@ -1049,14 +1061,14 @@ const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
     },
     {
       type: "figure",
-      src: "/blog/turo-damage-claim-90-plan-lessons/listing-hero-flat-light.png",
+      src: "/blog/shared/turo-hero-flat-light.png",
       alt: "Black Tesla listing photo in flat overcast light by the water",
       caption:
         "Flat light on dark paint is hard to read in search—a separate problem from insurance, but part of the same slow-month “fix what you ignored when busy” list.",
     },
     {
       type: "figure",
-      src: "/blog/turo-damage-claim-90-plan-lessons/listing-hero-golden-hour-ocean-drive.png",
+      src: "/blog/shared/turo-hero-golden-hour.png",
       alt: "Same black Tesla at golden hour on Ocean Drive Miami Beach",
       caption:
         "Better light plus a recognizable spot—guests picture the trip before they read the description.",

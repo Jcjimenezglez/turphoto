@@ -8,10 +8,18 @@ export const BLOG_DEMO_BEFORE = "/demo/before.webp";
 export const BLOG_DEMO_AFTER = "/demo/after.webp";
 
 /** Tesla listing refresh (flat light → golden hour). */
-export const BLOG_TURO_HERO_BEFORE =
-  "/blog/turo-damage-claim-90-plan-lessons/listing-hero-flat-light.png";
-export const BLOG_TURO_HERO_AFTER =
-  "/blog/turo-damage-claim-90-plan-lessons/listing-hero-golden-hour-ocean-drive.png";
+export const BLOG_TURO_HERO_BEFORE = "/blog/shared/turo-hero-flat-light.png";
+export const BLOG_TURO_HERO_AFTER = "/blog/shared/turo-hero-golden-hour.png";
+
+const BLOG_SHARED = {
+  cropDiagram: "/blog/shared/turo-crop-safe-zone-diagram.png",
+  thumbnailMistakes: "/blog/shared/turo-thumbnail-mistakes-diagram.png",
+  essentialAngles: "/blog/shared/turo-essential-angles-diagram.png",
+  sellerVsDealer: "/blog/shared/private-seller-vs-dealer-workflow.png",
+  earningsPlans: "/blog/shared/turo-earnings-plans-2026.png",
+  planBreakeven: "/blog/shared/turo-90-plan-breakeven.png",
+  invoicePaid: "/blog/turo-damage-claim-90-plan-lessons/turo-damage-invoice-paid-500.png",
+} as const;
 
 const GALLERY_AFTER = {
   miamiSkyline: "/gallery/ju_front_3_4-e43a1093-01cb-4a52-91a9-8829d055da07.png",
@@ -227,15 +235,73 @@ export const BLOG_EXAMPLES_BY_SLUG: Record<string, SeoExample[]> = {
       "Car listing thumbnail readability example"
     ),
   ],
+  "turo-damage-claim-90-plan-lessons": [
+    sliderExample(
+      "Flat hero in search",
+      "Presentation still matters when you are fixing plan economics.",
+      BLOG_TURO_HERO_BEFORE,
+      "Flat Turo listing hero photo"
+    ),
+    sliderExample(
+      "Golden hour hero",
+      "Better light and a recognizable spot improve first impression.",
+      BLOG_TURO_HERO_AFTER,
+      "Improved Turo listing hero photo"
+    ),
+  ],
 };
 
 /** Extra in-article figures keyed by slug (merged into article body). */
 export const BLOG_ARTICLE_FIGURES: Record<string, ArticleSection[]> = {
   "best-ai-car-photo-editor-for-vehicle-listings-2026": [
     figure(
+      BLOG_DEMO_BEFORE,
+      "Original listing photo before presentation cleanup",
+      "Listing trust starts with a real vehicle photo—not a synthetic render."
+    ),
+    figure(
       GALLERY_AFTER.miamiSkyline,
-      "Listing-ready vehicle photo with cleaner background and light",
-      "Buyers judge trust from the hero first—presentation cleanup should keep the real car obvious."
+      "Same vehicle with cleaner background and light",
+      "The hero should read clearly at phone thumbnail size before guests open the listing."
+    ),
+    figure(
+      GALLERY_AFTER.brickell,
+      "Gallery-style consistency across listing angles",
+      "Apply similar scene language so the set feels like one intentional shoot."
+    ),
+  ],
+  "best-ai-photo-editor-for-car-photos-2026": [
+    figure(
+      BLOG_SHARED.thumbnailMistakes,
+      "Diagram of readable vs unreadable car listing thumbnails",
+      "Car-photo editors matter only if the result still reads when cropped small in search."
+    ),
+    figure(
+      BLOG_DEMO_BEFORE,
+      "Phone capture before AI listing cleanup",
+      "Start from your actual vehicle—do not prompt-generate a stand-in car."
+    ),
+    figure(
+      GALLERY_AFTER.nightCity,
+      "Listing-ready result after background and lighting cleanup",
+      "Compare editors on this outcome, not on generic portrait or product demos."
+    ),
+  ],
+  "shoturo-vs-spyne-private-seller-vs-dealership": [
+    figure(
+      BLOG_SHARED.sellerVsDealer,
+      "Workflow comparison: one-car seller vs dealer inventory",
+      "Spyne-shaped stacks fit rooftops; Shoturo-shaped edits fit one gallery you already photographed."
+    ),
+    figure(
+      GALLERY_AFTER.oceanDrive,
+      "Private seller or Turo host listing presentation",
+      "Flexible real-photo cleanup without adopting dealer merchandising software."
+    ),
+    figure(
+      GALLERY_AFTER.studioLot,
+      "Small inventory batch presentation",
+      "A few vehicles per month still benefit from credits—not necessarily a platform contract."
     ),
   ],
   "how-to-remove-backgrounds-from-car-photos-for-turo-and-marketplace": [
@@ -249,8 +315,18 @@ export const BLOG_ARTICLE_FIGURES: Record<string, ArticleSection[]> = {
       "Same car photo after background and lighting cleanup",
       "Background and light work together so the listing feels intentional at thumbnail size."
     ),
+    figure(
+      GALLERY_AFTER.wideHero,
+      "Marketplace-style wide hero after scene cleanup",
+      "Neutral scenes often outperform busy driveways in resale grids."
+    ),
   ],
   "car-photo-editor-pricing-private-seller-vs-dealership": [
+    figure(
+      BLOG_SHARED.sellerVsDealer,
+      "Private seller vs dealership pricing workflow",
+      "Match pack size to how many vehicles you actually edit per month."
+    ),
     figure(
       GALLERY_AFTER.palmRow,
       "Single private-sale listing photo refresh",
@@ -262,19 +338,51 @@ export const BLOG_ARTICLE_FIGURES: Record<string, ArticleSection[]> = {
       "Higher volume justifies larger packs when you refresh several listings in one batch."
     ),
   ],
-  "turo-listing-photo-size-and-crop-safe-zone": [
+  "turo-listing-photo-checklist-for-hosts": [
     figure(
-      "/blog/shared/turo-crop-safe-zone-diagram.png",
-      "Diagram of Turo upload crop and interior safe zone",
-      "Turo crops roughly 20% from the edges—keep the car inside the safe zone, not flush against the frame."
+      BLOG_SHARED.essentialAngles,
+      "Four Turo angles guests check first",
+      "Cover front ¾, sides, rear, and at least one interior close-up before you worry about editing."
+    ),
+    figure(
+      "/photo-guide/front_3_4.png",
+      "Official Turo front three-quarter exterior angle",
+      "Turo's guide starts with exteriors—this angle anchors the gallery."
+    ),
+    figure(
+      "/photo-guide/dashboardcloseup.png",
+      "Turo dashboard close-up interior angle",
+      "Interior proof reduces guest anxiety before they book."
+    ),
+    figure(
+      "/photo-guide/rear_3_4.png",
+      "Rear three-quarter exterior for damage visibility",
+      "Guests scan rear quarters for bumper and panel condition."
+    ),
+  ],
+  "turo-listing-photos-click-through-and-bookings": [
+    figure(
+      BLOG_SHARED.thumbnailMistakes,
+      "Search thumbnail readability comparison",
+      "Opens and bookings start with whether guests can read your hero in the grid."
     ),
     figure(
       BLOG_TURO_HERO_BEFORE,
-      "Turo hero photo with tight framing",
-      "Tight heroes often lose bumpers in search after upload processing."
+      "Hero photo that is hard to read at thumbnail size",
+      "Low contrast heroes lose the open before price or reviews matter."
+    ),
+    figure(
+      BLOG_TURO_HERO_AFTER,
+      "Same vehicle with stronger thumbnail presentation",
+      "Recognizable light and background help guests picture the trip."
     ),
   ],
   "turo-listing-photo-mistakes-that-cost-clicks": [
+    figure(
+      BLOG_SHARED.thumbnailMistakes,
+      "Common Turo thumbnail mistakes at phone size",
+      "Guests scroll past blobs—clarity beats creativity in search."
+    ),
     figure(
       BLOG_TURO_HERO_BEFORE,
       "Flat listing photo that is hard to read in search",
@@ -286,23 +394,43 @@ export const BLOG_ARTICLE_FIGURES: Record<string, ArticleSection[]> = {
       "Guests picture the trip faster when the hero reads clearly on a phone."
     ),
   ],
-  "turo-listing-photos-click-through-and-bookings": [
+  "turo-listing-photos-complete-guide-2026": [
     figure(
-      BLOG_TURO_HERO_AFTER,
-      "Recognizable Miami hero photo for a Turo listing",
-      "Search thumbnails reward contrast and a scene guests can place mentally."
+      BLOG_SHARED.essentialAngles,
+      "Essential Turo listing photo angles overview",
+      "Turo asks for at least 10 photos—start with the angles guests actually swipe through."
     ),
-  ],
-  "turo-listing-photo-checklist-for-hosts": [
     figure(
       "/photo-guide/front_3_4.png",
-      "Official Turo front three-quarter exterior angle",
-      "Turo's guide starts with exteriors—this angle anchors the gallery."
+      "Front three-quarter exterior reference",
+      "Lead the gallery with the angle that becomes your search thumbnail."
     ),
     figure(
-      "/photo-guide/dashboardcloseup.png",
-      "Turo dashboard close-up interior angle",
-      "Interior proof reduces guest anxiety before they book."
+      "/photo-guide/driverside.png",
+      "Driver side profile reference",
+      "Show straight body lines and wheel condition."
+    ),
+    figure(
+      "/photo-guide/frontseats.png",
+      "Front seats interior reference",
+      "Prove upholstery condition—guests worry about surprises."
+    ),
+  ],
+  "turo-listing-photo-size-and-crop-safe-zone": [
+    figure(
+      BLOG_SHARED.cropDiagram,
+      "Diagram of Turo upload crop and interior safe zone",
+      "Turo crops roughly 20% from the edges—keep the car inside the safe zone, not flush against the frame."
+    ),
+    figure(
+      "/photo-guide/front.png",
+      "Tight hero framing before crop buffer",
+      "Bumpers near the frame edge are the first details Turo search can clip."
+    ),
+    figure(
+      BLOG_TURO_HERO_AFTER,
+      "Wider framing with recognizable background",
+      "Step back, then improve presentation on the real capture."
     ),
   ],
   "turo-photos-more-bookings-less-editing": [
@@ -316,6 +444,11 @@ export const BLOG_ARTICLE_FIGURES: Record<string, ArticleSection[]> = {
       "Listing photo after better light and scene choice",
       "Presentation polish comes after framing, coverage, and crop buffer are correct."
     ),
+    figure(
+      "/photo-guide/trunk.png",
+      "Trunk angle guests expect in a complete gallery",
+      "Missing angles make an otherwise good hero feel incomplete."
+    ),
   ],
   "autofox-alternative-for-turo-hosts": [
     figure(
@@ -323,12 +456,32 @@ export const BLOG_ARTICLE_FIGURES: Record<string, ArticleSection[]> = {
       "Turo host listing photo with premium presentation",
       "Single-vehicle hosts need flexible real-photo edits—not inventory merchandising automation."
     ),
+    figure(
+      GALLERY_AFTER.cybertruck,
+      "Hero retry with different scene language",
+      "Test presentation on one car before committing to a dealer-style platform."
+    ),
+    figure(
+      BLOG_DEMO_BEFORE,
+      "Real upload before Autofox-style merchandising alternatives",
+      "Compare tools on your actual listing photo—not a synthetic studio render."
+    ),
   ],
   "best-ai-photo-editing-software-for-turo-hosts-2026": [
     figure(
+      GALLERY_AFTER.miamiSkyline,
+      "Turo hero after AI background and lighting cleanup",
+      "Run every editor trial on your real hero at thumbnail size."
+    ),
+    figure(
       GALLERY_AFTER.brickell,
-      "Turo listing photo after AI presentation cleanup",
-      "Compare tools on your real hero at phone thumbnail size—not a stock demo."
+      "Consistent gallery presentation for Turo hosts",
+      "The best Turo editor keeps the same believable car across angles."
+    ),
+    figure(
+      "/photo-guide/passengerside.png",
+      "Passenger side angle for gallery completeness",
+      "Software comparisons should include multi-angle workflow—not only the hero."
     ),
   ],
 };
@@ -340,7 +493,18 @@ export function resolveBlogExamples(slug: string, fallback: SeoExample[]): SeoEx
 export function mergeBlogArticleFigures(slug: string, sections: ArticleSection[]): ArticleSection[] {
   const extras = BLOG_ARTICLE_FIGURES[slug];
   if (!extras?.length) return sections;
-  if (sections.length < 2) return [...sections, ...extras];
-  const insertAt = Math.min(2, sections.length);
-  return [...sections.slice(0, insertAt), ...extras, ...sections.slice(insertAt)];
+  if (sections.length <= 2) return [...sections, ...extras];
+
+  const midpoint = Math.max(2, Math.floor(sections.length / 2));
+  const split = Math.ceil(extras.length / 2);
+  const headFigures = extras.slice(0, split);
+  const tailFigures = extras.slice(split);
+
+  return [
+    ...sections.slice(0, 1),
+    ...headFigures,
+    ...sections.slice(1, midpoint),
+    ...tailFigures,
+    ...sections.slice(midpoint),
+  ];
 }

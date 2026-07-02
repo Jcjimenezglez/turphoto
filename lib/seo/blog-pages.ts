@@ -1058,7 +1058,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     metaTitle: "Turo Damage Claim & 90% Plan Lessons (Host Math) | Shoturo",
     metaDescription:
       "First Turo damage claim on the 90% plan: repair ~$1,500, guest recovery $500, host out-of-pocket ~$1,000. Compare 70/80/90% damage responsibility and break-even months.",
-    ogImage: "/blog/turo-damage-claim-90-plan-lessons/turo-earnings-plans-2026.png",
+    ogImage: "/blog/shared/turo-earnings-plans-2026.png",
     overviewTitle: "Higher trip share and actually profitable are not the same thing",
     overviewBody: [
       "Three months into hosting, my first real damage claim landed: about $1,500 in repairs, $500 recovered from the guest’s standard protection, and roughly $1,000 out of pocket on the 90% earnings plan ($2,750 damage responsibility).",
