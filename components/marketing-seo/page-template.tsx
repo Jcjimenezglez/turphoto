@@ -120,6 +120,16 @@ function ExampleCard({ example }: { example: SeoExample }) {
             sizes="(min-width: 1024px) 720px, 100vw"
           />
         </div>
+      ) : example.beforeImage ? (
+        <div className="relative aspect-[3/2] overflow-hidden">
+          <Image
+            src={example.beforeImage}
+            alt={example.alt ?? example.title}
+            fill
+            className="object-cover"
+            sizes="(min-width: 1024px) 720px, 100vw"
+          />
+        </div>
       ) : example.afterImage ? (
         <div className="relative aspect-[3/2] overflow-hidden">
           <Image
