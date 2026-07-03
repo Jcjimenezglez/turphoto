@@ -8,6 +8,7 @@ import { getStripe } from "@/lib/stripe";
 type Props = {
   searchParams: Promise<{
     session_id?: string;
+    affiliate?: string;
   }>;
 };
 
@@ -90,6 +91,7 @@ async function getGoogleAdsConversionPayload(
 export default async function CheckoutSuccessPage({ searchParams }: Props) {
   const params = await searchParams;
   const sessionId = params.session_id?.trim() ?? "";
+  const affiliateOpen = params.affiliate === "open";
   const { userId } = await auth();
 
   if (sessionId && userId) {
@@ -154,7 +156,7 @@ export default async function CheckoutSuccessPage({ searchParams }: Props) {
           }}
         />
       ) : null}
-      <CheckoutSuccessClient sessionId={sessionId} />
+      <CheckoutSuccessClient sessionId={sessionId} affiliateOpen={affiliateOpen} />
     </>
   );
 }

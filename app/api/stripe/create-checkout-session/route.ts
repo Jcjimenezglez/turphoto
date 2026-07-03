@@ -163,7 +163,7 @@ export async function POST(req: Request) {
   try {
     const stripe = getStripe();
     const { userId } = await auth();
-    const { priceId, customCredits } = await req.json();
+    const { priceId, customCredits, affiliateIntent } = await req.json();
     if (!priceId && customCredits === undefined) {
       return NextResponse.json({ error: "Missing priceId" }, { status: 400 });
     }
@@ -172,6 +172,7 @@ export async function POST(req: Request) {
     const requestedCredits = Number.parseInt(String(customCredits ?? ""), 10);
     const hasCustomCredits = Number.isFinite(requestedCredits);
     const siteUrl = getSiteUrl();
+    const affiliateSuccessQuery = affiliateIntent === true ? "&affiliate=open" : "";
 
     if (normalizedPriceId && isPlanPriceId(normalizedPriceId)) {
       if (!userId) {
@@ -207,7 +208,7 @@ export async function POST(req: Request) {
         customer: checkoutUser.stripeCustomerId,
         line_items: [{ price: normalizedPriceId, quantity: 1 }],
         allow_promotion_codes: true,
-        success_url: `${siteUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+        success_url: `${siteUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}${affiliateSuccessQuery}`,
         cancel_url: `${siteUrl}/pricing?canceled=true`,
         client_reference_id: userId,
         metadata: {

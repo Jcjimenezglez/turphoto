@@ -21,5 +21,5 @@ export default async function AffiliateConnectReturnPage() {
     await syncConnectAccountStatus(user.stripe_connect_account_id);
   }
 
-  redirect("/home?affiliate_connect=success");
+  redirect("/home?affiliate=open");
 }

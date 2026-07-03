@@ -6,6 +6,7 @@ type Props = {
   searchParams: Promise<{
     price_id?: string;
     custom_credits?: string;
+    affiliate?: string;
   }>;
 };
 
@@ -14,6 +15,7 @@ export default async function CheckoutStartPage({ searchParams }: Props) {
   const priceId = params.price_id?.trim() ?? "";
   const customCreditsValue = Number.parseInt(params.custom_credits ?? "", 10);
   const customCredits = Number.isFinite(customCreditsValue) ? customCreditsValue : undefined;
+  const affiliateIntent = params.affiliate === "1";
   const { userId } = await auth();
 
   if (!priceId && typeof customCredits !== "number") {
@@ -27,5 +29,11 @@ export default async function CheckoutStartPage({ searchParams }: Props) {
     redirect(redirectTarget);
   }
 
-  return <CheckoutStartClient priceId={priceId} customCredits={customCredits} />;
+  return (
+    <CheckoutStartClient
+      priceId={priceId}
+      customCredits={customCredits}
+      affiliateIntent={affiliateIntent}
+    />
+  );
 }

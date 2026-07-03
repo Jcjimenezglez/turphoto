@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { JsonLd } from "@/components/json-ld";
+import { PricingAffiliateBanner } from "@/components/pricing-affiliate-banner";
 import { PricingAudienceGuides } from "@/components/pricing-audience-guides";
 import { PricingCards } from "@/components/pricing-cards";
 import { PricingFaqs } from "@/components/pricing-faqs";
@@ -82,13 +84,24 @@ export default function PricingPage() {
         <p className="mt-4 text-muted-foreground md:text-lg lg:text-xl">
           {STATIC_PAGE_HERO.pricing.description}
         </p>
+        <Suspense fallback={null}>
+          <PricingAffiliateBanner />
+        </Suspense>
       </div>
 
       <div className="mx-auto mt-14 w-full">
         <p className="text-center text-sm font-semibold uppercase tracking-widest text-muted-foreground mb-6">
           Packages
         </p>
-        <PricingCards />
+        <Suspense
+          fallback={
+            <div className="py-12 text-center">
+              <p className="text-muted-foreground">Loading packages...</p>
+            </div>
+          }
+        >
+          <PricingCards />
+        </Suspense>
       </div>
       <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">
         Better car photos help listings feel more trustworthy on Turo, private-sale sites,

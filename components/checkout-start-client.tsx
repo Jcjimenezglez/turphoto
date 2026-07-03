@@ -11,9 +11,11 @@ type AnalyticsWindow = Window & {
 export function CheckoutStartClient({
   priceId,
   customCredits,
+  affiliateIntent = false,
 }: {
   priceId: string;
   customCredits?: number;
+  affiliateIntent?: boolean;
 }) {
   const router = useRouter();
   const startedRef = useRef(false);
@@ -42,6 +44,7 @@ export function CheckoutStartClient({
           body: JSON.stringify({
             ...(priceId ? { priceId } : {}),
             ...(typeof customCredits === "number" ? { customCredits } : {}),
+            ...(affiliateIntent ? { affiliateIntent: true } : {}),
           }),
         });
         const data = (await res.json()) as { url?: string; error?: string };
@@ -59,7 +62,7 @@ export function CheckoutStartClient({
     };
 
     void startCheckout();
-  }, [customCredits, priceId]);
+  }, [affiliateIntent, customCredits, priceId]);
 
   return (
     <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-16">

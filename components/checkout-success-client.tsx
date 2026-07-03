@@ -4,7 +4,13 @@ import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { buttonVariants } from "@/lib/button-variants";
 
-export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
+export function CheckoutSuccessClient({
+  sessionId,
+  affiliateOpen = false,
+}: {
+  sessionId: string;
+  affiliateOpen?: boolean;
+}) {
   return (
     <main className="min-h-[calc(100vh-4rem)] px-4 py-16 md:px-8 md:py-24">
       <div className="mx-auto max-w-2xl rounded-2xl border border-border bg-card p-8 text-center shadow-sm md:p-12">
@@ -16,12 +22,31 @@ export function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
           Congratulations
         </h1>
         <p className="mt-4 text-base text-muted-foreground md:text-lg">
-          Your payment was successful and your account is ready. Tap below to start editing your photos.
+          {affiliateOpen
+            ? "Your payment was successful. Your affiliate link is ready — grab it and start sharing."
+            : "Your payment was successful and your account is ready. Tap below to start editing your photos."}
         </p>
-        <div className="mt-8">
-          <Link href="/home" className={`${buttonVariants({ size: "lg" })} min-h-[52px] px-8`}>
-            Start Shoturo
-          </Link>
+        <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+          {affiliateOpen ? (
+            <Link
+              href="/home?affiliate=open"
+              className={`${buttonVariants({ size: "lg" })} min-h-[52px] px-8`}
+            >
+              Get your affiliate link
+            </Link>
+          ) : (
+            <Link href="/home" className={`${buttonVariants({ size: "lg" })} min-h-[52px] px-8`}>
+              Start Shoturo
+            </Link>
+          )}
+          {!affiliateOpen ? null : (
+            <Link
+              href="/home"
+              className={`${buttonVariants({ size: "lg", variant: "outline" })} min-h-[52px] px-8`}
+            >
+              Start editing photos
+            </Link>
+          )}
         </div>
       </div>
     </main>

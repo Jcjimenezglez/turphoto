@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AffiliateEarningsCalculator } from "@/components/affiliate-earnings-calculator";
 import { AffiliateJoinCta } from "@/components/affiliate-join-cta";
+import { AffiliatesPageProviders } from "@/components/affiliates-page-providers";
 import { FaqAccordionSection } from "@/components/faq-accordion-section";
 import { JsonLd } from "@/components/json-ld";
 import { LandingCta } from "@/components/landing-cta";
@@ -66,6 +67,7 @@ function affiliateFaqJsonLd() {
 
 export default function AffiliatesPage() {
   return (
+    <AffiliatesPageProviders>
     <div className="min-h-screen bg-background">
       <JsonLd data={affiliatePageJsonLd()} />
       <JsonLd data={affiliateFaqJsonLd()} />
@@ -184,7 +186,7 @@ export default function AffiliatesPage() {
       <section className="w-full border-t border-border bg-muted/30 py-16 md:py-20">
         <div className="container mx-auto max-w-3xl px-4 text-center md:px-8">
           <h2 className="text-2xl font-bold text-foreground md:text-4xl">
-            Start earning when Connect goes live
+            Start earning today
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
             Buy a plan, share your link, and earn {AFFILIATE_COMMISSION_PERCENT}% on every referred
@@ -194,14 +196,13 @@ export default function AffiliatesPage() {
             <AffiliateJoinCta />
           </div>
           <p className="mt-4 text-xs text-muted-foreground">
-            Already a customer? You&apos;ll find your link under{" "}
-            <strong className="font-medium text-foreground">Affiliate</strong> in your account menu
-            once payouts are enabled.
+            Already a customer? Click above to open your affiliate link and stats.
           </p>
         </div>
       </section>
 
       <LandingCta />
     </div>
+    </AffiliatesPageProviders>
   );
 }

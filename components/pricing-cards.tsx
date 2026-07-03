@@ -43,7 +43,12 @@ export function PricingCards() {
     if (!priceId?.trim()) return;
     setLoading(priceId);
     try {
-      router.push(`/checkout/start?price_id=${encodeURIComponent(priceId)}`);
+      const params = new URLSearchParams({ price_id: priceId });
+      const affiliateFlow =
+        typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).get("affiliate") === "1";
+      if (affiliateFlow) params.set("affiliate", "1");
+      router.push(`/checkout/start?${params.toString()}`);
     } catch {
       setLoading(null);
     }
