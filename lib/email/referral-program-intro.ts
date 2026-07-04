@@ -35,14 +35,16 @@ export async function sendReferralProgramIntroEmail(params: {
     from,
     to: [params.to],
     replyTo: CONTACT_EMAIL,
-    subject: "Earn 20% cash with the Shoturo affiliate program",
+    subject: "Your Shoturo referral link",
     tags: [{ name: "category", value: "affiliate_program_intro" }],
     text: [
       greeting,
       "",
-      "Thanks for joining Shoturo. If you love the tool, you can earn cash by referring other hosts and sellers.",
+      "Thanks for joining Shoturo.",
       "",
-      `How it works: buy any plan to unlock your personal affiliate link. When someone signs up through your link and buys their first plan, you earn 20% of their purchase — paid to your bank via Stripe Connect after a 30-day hold.`,
+      "If you know other hosts or car sellers, you can refer them and earn 20% when they buy their first plan. Your link unlocks after you purchase any plan.",
+      "",
+      `Details: ${referralUrl}`,
       "",
       `Read the full details: ${referralUrl}`,
       `See plans: ${pricingUrl}`,
@@ -51,9 +53,9 @@ export async function sendReferralProgramIntroEmail(params: {
     ].join("\n"),
     html: `
 <p>${greeting}</p>
-<p>Thanks for joining Shoturo. If you love the tool, you can earn cash by referring other hosts and sellers.</p>
-<p><strong>How it works:</strong> buy any plan to unlock your personal affiliate link. When someone signs up through your link and buys their first plan, you earn <strong>20%</strong> of their purchase — paid to your bank via Stripe Connect after a 30-day hold.</p>
-<p><a href="${referralUrl}">Affiliate program details</a> · <a href="${pricingUrl}">View plans</a></p>
+<p>Thanks for joining Shoturo.</p>
+<p>If you know other hosts or car sellers, you can refer them and earn <strong>20%</strong> when they buy their first plan. Your link unlocks after you purchase any plan.</p>
+<p><a href="${referralUrl}">Affiliate program</a> · <a href="${pricingUrl}">View plans</a></p>
 <p>Questions? Reply to this email or write <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>
 `.trim(),
   });
