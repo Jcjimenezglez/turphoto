@@ -110,16 +110,25 @@ export async function createAffiliateTransfer(params: {
   destinationAccountId: string;
   chargeId: string | null;
   transferGroup: string;
+  /**
+   * Deterministic key (e.g. derived from the commission row id). If the transfer succeeds but
+   * marking the commission as paid fails, the next retry replays the SAME Stripe transfer
+   * instead of creating a duplicate payout.
+   */
+  idempotencyKey: string;
 }): Promise<string> {
   const stripe = getStripe();
 
-  const transfer = await stripe.transfers.create({
-    amount: params.amountCents,
-    currency: "usd",
-    destination: params.destinationAccountId,
-    transfer_group: params.transferGroup,
-    ...(params.chargeId ? { source_transaction: params.chargeId } : {}),
-  });
+  const transfer = await stripe.transfers.create(
+    {
+      amount: params.amountCents,
+      currency: "usd",
+      destination: params.destinationAccountId,
+      transfer_group: params.transferGroup,
+      ...(params.chargeId ? { source_transaction: params.chargeId } : {}),
+    },
+    { idempotencyKey: params.idempotencyKey }
+  );
 
   return transfer.id;
 }

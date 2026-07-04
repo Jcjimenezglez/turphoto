@@ -6,6 +6,7 @@ import { createAffiliateTransfer } from "@/lib/stripe-connect";
 
 type PayoutResult = {
   approved: number;
+  requeuedFailed: number;
   transfersAttempted: number;
   transfersSucceeded: number;
   transfersFailed: number;
@@ -16,10 +17,27 @@ export async function processAffiliatePayouts(): Promise<PayoutResult> {
   const now = new Date().toISOString();
   const result: PayoutResult = {
     approved: 0,
+    requeuedFailed: 0,
     transfersAttempted: 0,
     transfersSucceeded: 0,
     transfersFailed: 0,
   };
+
+  // Re-queue previously failed transfers so they are retried instead of stranded.
+  // Safe because each commission's Stripe transfer uses a deterministic idempotency
+  // key: if the transfer actually went through last time, Stripe replays the same
+  // transfer instead of creating a duplicate.
+  const { data: requeued, error: requeueError } = await supabase
+    .from("affiliate_commissions")
+    .update({ status: "approved" })
+    .eq("status", "transfer_failed")
+    .select("id");
+
+  if (requeueError) {
+    console.error("[affiliate-payouts] requeue transfer_failed failed", requeueError);
+  } else {
+    result.requeuedFailed = requeued?.length ?? 0;
+  }
 
   const { data: matured, error: approveError } = await supabase
     .from("affiliate_commissions")
@@ -79,48 +97,61 @@ export async function processAffiliatePayouts(): Promise<PayoutResult> {
       continue;
     }
 
-    result.transfersAttempted += 1;
-    const commissionIds = commissions.map((c) => c.id);
-    const transferGroup = `affiliate_${affiliateUserId}_${Date.now()}`;
-    const sourceChargeId = commissions.find((c) => c.stripe_charge_id)?.stripe_charge_id ?? null;
+    // One transfer per commission with a deterministic idempotency key. If the
+    // transfer succeeds but the DB update below fails, the row stays "approved"
+    // and the next run replays the exact same Stripe transfer (no double payout).
+    for (const commission of commissions) {
+      if (commission.commission_amount_cents <= 0) continue;
+      result.transfersAttempted += 1;
 
-    try {
-      const transferId = await createAffiliateTransfer({
-        amountCents: totalCents,
-        destinationAccountId: affiliate.stripe_connect_account_id,
-        chargeId: sourceChargeId,
-        transferGroup,
-      });
-
-      const paidAt = new Date().toISOString();
-      const { error: markPaidError } = await supabase
-        .from("affiliate_commissions")
-        .update({
-          status: "paid",
-          stripe_transfer_id: transferId,
-          paid_at: paidAt,
-        })
-        .in("id", commissionIds);
-
-      if (markPaidError) {
-        console.error("[affiliate-payouts] mark paid failed", markPaidError);
-        result.transfersFailed += 1;
-      } else {
-        result.transfersSucceeded += 1;
-        console.info("[affiliate-payouts] transfer_completed", {
-          affiliateUserId,
-          transferId,
-          totalCents,
-          commissionCount: commissionIds.length,
+      try {
+        const transferId = await createAffiliateTransfer({
+          amountCents: commission.commission_amount_cents,
+          destinationAccountId: affiliate.stripe_connect_account_id,
+          chargeId: commission.stripe_charge_id,
+          transferGroup: `affiliate_commission_${commission.id}`,
+          idempotencyKey: `affiliate_commission_transfer_${commission.id}`,
         });
+
+        const { error: markPaidError } = await supabase
+          .from("affiliate_commissions")
+          .update({
+            status: "paid",
+            stripe_transfer_id: transferId,
+            paid_at: new Date().toISOString(),
+          })
+          .eq("id", commission.id);
+
+        if (markPaidError) {
+          // Transfer went through; leave the row "approved" so the next run
+          // replays it idempotently and marks it paid then.
+          console.error("[affiliate-payouts] mark paid failed (will replay idempotently)", {
+            commissionId: commission.id,
+            transferId,
+            error: markPaidError,
+          });
+          result.transfersFailed += 1;
+        } else {
+          result.transfersSucceeded += 1;
+          console.info("[affiliate-payouts] transfer_completed", {
+            affiliateUserId,
+            commissionId: commission.id,
+            transferId,
+            amountCents: commission.commission_amount_cents,
+          });
+        }
+      } catch (error) {
+        result.transfersFailed += 1;
+        console.error("[affiliate-payouts] transfer failed", {
+          affiliateUserId,
+          commissionId: commission.id,
+          error,
+        });
+        await supabase
+          .from("affiliate_commissions")
+          .update({ status: "transfer_failed" })
+          .eq("id", commission.id);
       }
-    } catch (error) {
-      result.transfersFailed += 1;
-      console.error("[affiliate-payouts] transfer failed", { affiliateUserId, error });
-      await supabase
-        .from("affiliate_commissions")
-        .update({ status: "transfer_failed" })
-        .in("id", commissionIds);
     }
   }
 
