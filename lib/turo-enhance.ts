@@ -238,6 +238,15 @@ export const LIGHTING: Record<string, string> = {
   dawn: "Soft morning light with NEUTRAL white balance. No yellow, warm, or amber cast.",
 };
 
+/**
+ * Swap-aware variant of LIGHTING.keep_same. When the background is replaced, the strict
+ * "preserve original lighting exactly / no new shadows" wording must NOT be used: it directly
+ * contradicts the exterior relight mandate and makes the model carry studio/soft upload lighting
+ * into a sunny outdoor scene, producing a pasted-composite look.
+ */
+const LIGHTING_KEEP_SAME_ON_BACKGROUND_SWAP =
+  "Keep a similar overall time-of-day, exposure level, and white-balance character as the upload, but the vehicle must be relit to physically belong to the new scene: derive the light direction, shadow behavior, and reflection content from the new environment, not from the upload. Do not carry over the upload's studio softness, original shadow direction, or original environmental reflections.";
+
 export const STYLES: Record<string, string> = {
   turo:
     "Clean, neutral, realistic automotive photo. NEUTRAL white balance. No yellow, amber, orange, gold, or warm color cast. Looks like a real unfiltered photo, not an editorial grade.",
@@ -1541,6 +1550,11 @@ function buildExteriorRelightInstruction(options: {
   return [
     relightHeadline,
     "",
+    "Scene integration (the car must look photographed IN the scene, not pasted onto it):",
+    "1. Read the primary light source from the generated background itself — the sun position implied by building shadows, tree/palm shadows, sky brightness, and cloud cover. Light the vehicle from that same azimuth and elevation. The bright side of the car must face the sun; the shadow side must fall away from it.",
+    "2. Ground contact shadow: the car must cast a shadow onto the new ground with the SAME direction, length, hardness, and darkness as the other shadows visible in the scene (trees, poles, curbs, buildings). Under direct sun that means a crisp, dark, directional shadow plus tight ambient-occlusion darkening where tires meet pavement. A soft studio-style oval shadow under a sunny outdoor scene is wrong and reads as a fake composite.",
+    "3. Exposure and contrast harmonization: match the vehicle's overall brightness, black point, contrast, and ambient color to the scene. In bright daylight the car picks up strong sun highlights on sun-facing panels, blue sky tint on the roof/hood/glass, and warm ground bounce on the lower body and rocker panels. The car must not look softer, flatter, dimmer, or lower-contrast than its surroundings.",
+    "",
     `Replace ALL reflection content on glossy paint, glass, chrome, and mirrors so it shows ${options.locationLabelText} and the new scene — sky, water, skyline, pavement, vegetation, and ambient color from the requested environment. Remove every reflection of the original location: studio softboxes, ceiling strips, showroom walls, parking-lot buildings, suburban houses, trees, or pavement patterns from the source photo must NOT remain on the car body or glass.`,
     "",
     lightingTarget,
@@ -1548,6 +1562,8 @@ function buildExteriorRelightInstruction(options: {
     "Shadows and highlights: recalculate ground contact shadows and panel shading to match the new primary light direction. Highlights on the hood, roofline, doors, and fenders must follow the new scene's sun or ambient rig — not the upload's original studio lights or outdoor sun angle.",
     "",
     "Preserve from the upload: exact vehicle geometry, paint color, trim, wheels, badges, panel gaps, and material finish type (gloss vs matte). Change all lighting-dependent appearance: reflections, specular hotspots, shadow placement, and ambient fill on vehicle surfaces.",
+    "",
+    "Final self-check: if the finished image would still read as a cutout of the original photo placed over a new backdrop — mismatched shadow direction, missing hard sun shadow, studio-soft reflections, or a car that is flatter/dimmer than the scene — the relight is incomplete. The vehicle, its shadow, and the environment must share one coherent light story.",
   ].join("\n");
 }
 
@@ -1567,7 +1583,9 @@ function buildAdaptiveSceneEditContractInstruction(options: {
       : "aligned with the selected lighting preset";
   const lightingLine =
     lightingKey === "keep_same"
-      ? `Lighting: preserve the upload's apparent moment of day, exposure, shadow logic on the vehicle, and material response. The visible environment should stay faithful to ${lighting.mood}: ${lighting.environment} Do not invent studio lighting, cinematic HDR, artificial rim light, or a second conflicting sun.`
+      ? keepSameBackground
+        ? `Lighting: preserve the upload's apparent moment of day, exposure, shadow logic on the vehicle, and material response. The visible environment should stay faithful to ${lighting.mood}: ${lighting.environment} Do not invent studio lighting, cinematic HDR, artificial rim light, or a second conflicting sun.`
+        : `Lighting: keep a similar time-of-day, exposure level, and material response as the upload, but relight the vehicle so it physically belongs to the new environment — derive light direction, panel shading, contact shadows, and reflections from the new scene, never from the upload's original studio rig or old surroundings. Do not invent studio lighting, cinematic HDR, artificial rim light, or a second conflicting sun.`
       : `Lighting: the user's selected lighting preset takes priority over the upload's original time-of-day. Relight the vehicle and ground to match the new scene — do not copy the upload's sun direction, studio rig, or shadow placement. Target: ${lighting.mood}; ${lighting.environment} Preserve vehicle identity, panel geometry, and materials; update all lighting-dependent shading, highlights, and contact shadows for one coherent light story. Do not invent studio lighting, cinematic HDR, or artificial rim light unless the preset is studio.`;
   const locationTask = keepSameBackground
     ? "keep the original location and only make subtle lighting/color cleanup"
@@ -1958,7 +1976,7 @@ export function buildEnhancePrompt(options: {
   const vehicleFingerprintInstruction = buildVehicleFingerprintInstruction(options.analysis);
   const uploadAuthorityInstruction = buildUploadAuthorityInstruction(options.analysis);
   const preserve = car
-    ? `TASK: ${keepSameBackground || !policy.allowBackgroundSwap ? "LIGHT CLEANUP" : "BACKGROUND REPLACEMENT"} ONLY. The car in this photo is a ${car}. Keep this EXACT vehicle—do NOT replace it with a Lucid, Mercedes, BMW, or any other car.`
+    ? `TASK: ${keepSameBackground || !policy.allowBackgroundSwap ? "LIGHT CLEANUP" : "BACKGROUND REPLACEMENT + FULL RELIGHT"} ONLY. The car in this photo is a ${car}. Keep this EXACT vehicle—do NOT replace it with a Lucid, Mercedes, BMW, or any other car.${keepSameBackground || !policy.allowBackgroundSwap ? "" : " The vehicle must be relit to match the new environment — same sun direction, matching ground shadow, and reflections of the new scene — so it looks genuinely photographed there, never composited."}`
     : keepSameBackground
       ? "TASK: LIGHT CLEANUP ONLY. Keep the uploaded vehicle, the same location identity, and the same base lighting. Improve the photo quality and remove distractions without reinterpreting the scene."
       : TURO_PRESERVE;
@@ -1968,7 +1986,10 @@ export function buildEnhancePrompt(options: {
     options.locationSceneText ?? resolvePromptLocationSceneText(options.background);
   const requestedLighting = normalizeLightingPresetId(options.lighting);
   const lightingKey = requestedLighting ?? "keep_same";
-  const lighting = LIGHTING[lightingKey] ?? LIGHTING.keep_same;
+  const lighting =
+    lightingKey === "keep_same" && !keepSameBackground
+      ? LIGHTING_KEEP_SAME_ON_BACKGROUND_SWAP
+      : LIGHTING[lightingKey] ?? LIGHTING.keep_same;
   const styleBase = STYLES[options.style ?? "turo"] ?? STYLES.turo;
   const style =
     lightingKey === "sunset"
@@ -2006,7 +2027,9 @@ export function buildEnhancePrompt(options: {
   });
   const keepSameLightingInstruction =
     lightingKey === "keep_same"
-      ? " Lighting lock: preserve the uploaded photo's original white balance, warmth-versus-coolness, shadow direction, and highlight character. Do not grade the image warmer, more golden, more sunset-like, or more yellow than the upload, even if other session shots were warmer."
+      ? keepSameBackground
+        ? " Lighting lock: preserve the uploaded photo's original white balance, warmth-versus-coolness, shadow direction, and highlight character. Do not grade the image warmer, more golden, more sunset-like, or more yellow than the upload, even if other session shots were warmer."
+        : " Lighting continuity: keep a similar white balance and warmth-versus-coolness character as the upload, but shadow direction, highlights, and reflections on the vehicle must be rebuilt to match the new scene's light. Do not grade the image warmer, more golden, or more yellow than the requested environment justifies."
       : "";
   const interiorCleanupPolicy = !policy.allowBackgroundSwap
     ? "Keep everything visible inside the vehicle. Only improve lighting, white balance, contrast, sharpness, and subtle cleanup. Ignore every catalog or preset location the user may have chosen—none of them apply when there is no outdoor scene to swap. Do not invent skylines, roads, water, or full exterior car views; do not paste any location scenery onto interior plastics, fabric, armrests, storage bins, or seats."
