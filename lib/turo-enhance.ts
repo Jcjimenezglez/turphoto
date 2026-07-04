@@ -1414,9 +1414,9 @@ function getLightingPresetDescriptor(lightingId: string | null | undefined): Lig
   switch (normalized) {
     case "keep_same":
       return {
-        mood: "the exact ambient mood already visible in the uploaded photo",
+        mood: "the same general time-of-day and exposure character as the uploaded photo",
         environment:
-          "Keep the environment's ambient color, brightness, and mood consistent with the light already on the car. If the upload reads overcast, the scene stays overcast; if the upload reads sunny, the scene stays sunny with matching sun direction.",
+          "Keep the overall time-of-day, brightness, and mood consistent with the upload: if the upload reads overcast, the scene stays overcast; if it reads sunny, the scene stays sunny. Within the new scene, all lighting must be internally coherent — one sun position shared by the environment and the vehicle, with the vehicle's shadows and highlights derived from the scene, not copied from the upload.",
         whiteBalance:
           "Neutral white balance throughout. No yellow, orange, or warm color cast on the car, pavement, or buildings unless that cast is already present in the uploaded photo.",
       };
@@ -1424,7 +1424,7 @@ function getLightingPresetDescriptor(lightingId: string | null | undefined): Lig
       return {
         mood: "a neutral, bright midday scene",
         environment:
-          "Blue sky with soft clouds, clean daylight on buildings and ground. Soft natural contrast, no harsh dramatic shadows beyond what is already on the car.",
+          "Blue sky with soft clouds, clean daylight on buildings and ground. Natural photographic contrast with one clear sun position: the vehicle, trees, and structures all cast shadows in the same direction with the same softness. Under direct sun the car shows real sun highlights and a defined ground shadow; under a cloudier sky everything, including the car, reads softer together.",
         whiteBalance:
           "Neutral daylight (~5500K). No yellow, orange, amber, or warm color cast anywhere in the image — not on the car, not on the pavement, not on the buildings.",
       };
@@ -1440,7 +1440,7 @@ function getLightingPresetDescriptor(lightingId: string | null | undefined): Lig
       return {
         mood: "a natural late-afternoon / golden-hour scene with real directional sunlight (not overcast)",
         environment:
-          "Low sun from a believable azimuth that matches the highlights and shadows already on the car. Sky: warm gradient low (peach, coral, soft pink) blending to cooler blue higher up. Sunlit palm canopies and tree crowns can read bright gold and amber where the sun strikes them; facades and pavement in direct sun pick up gentle warm highlights; shadowed ground and foliage stay cooler and more neutral so contrast feels photographic, not filtered. The scene must read as clear or partly cloudy golden hour—never as flat grey overcast daylight.",
+          "Low sun from one believable azimuth that lights the entire image — environment AND vehicle — as a single light source: the car's warm highlights, long shadow, and reflections must come from that same low sun, not from the upload's original lighting. Sky: warm gradient low (peach, coral, soft pink) blending to cooler blue higher up. Sunlit palm canopies and tree crowns can read bright gold and amber where the sun strikes them; facades and pavement in direct sun pick up gentle warm highlights; shadowed ground and foliage stay cooler and more neutral so contrast feels photographic, not filtered. The scene must read as clear or partly cloudy golden hour—never as flat grey overcast daylight.",
         whiteBalance:
           "Mixed natural white balance like a real sunset exposure (~3800–5200K depending on subject plane): sunlit surfaces may read warm; shadows and shaded pavement stay neutral to slightly cool. No single muddy yellow or orange wash across the entire image—avoid Instagram-style global grading—but local warm highlights from the low sun are correct and desirable.",
       };
