@@ -5,7 +5,7 @@
 
 import { getPrimaryKeywordForPath } from "@/lib/seo/keyword-map";
 
-export const COMPARE_PAGES_LAST_UPDATED = "2026-06-26";
+export const COMPARE_PAGES_LAST_UPDATED = "2026-07-04";
 
 export type CompareRowId =
   | "primaryFocus"
@@ -571,7 +571,17 @@ function buildPage(raw: RawComparePage): ComparePageDef {
         ? [
             "Pricing snapshot (verify live plans): Shoturo has no monthly subscription—50 credits for $44.99 (about $0.90 per edit) suits Turo gallery refreshes, private-sale listings, and batch inventory edits without a standing contract. Spyne often quotes custom dealer plans oriented around inventory scale and merchandising automation.",
           ]
-        : []),
+        : slug === "shoturo-vs-autofox"
+          ? [
+              "Pricing snapshot (verify live plans): Shoturo sells one-time credit packs—25 edits for $24.99 (about $1.00 per finished photo)—so refreshing a full Turo gallery costs roughly $10 with no monthly commitment. Autofox is typically positioned around dealer merchandising, where pricing tends to assume inventory volume rather than one or two vehicles.",
+              "If you are shortlisting Autofox alternatives, the practical filter is volume: dealer platforms (Autofox, Spyne, Car Studio AI) make sense when you process whole inventories on a contract; pay-as-you-go editors like Shoturo make sense when you have real photos of one or a few cars and want listing-ready output today. General cutout apps (PhotoRoom, remove.bg-style tools) are a third lane—fast for simple cutouts, weaker on automotive scene realism and lighting.",
+            ]
+          : slug === "shoturo-vs-motorcut"
+            ? [
+                "Pricing snapshot (verify live plans): Shoturo's one-time packs (25 edits for $24.99, about $1.00 per finished photo) mean a 10-photo listing gallery runs roughly $10 with nothing recurring. MotorCut-style tools often lean on subscription or package pricing aimed at people editing car photos regularly—compare against how often you actually refresh listings.",
+                "When people search for an alternative to MotorCut, the usual reasons are pricing model, output realism, or workflow fit. The main lanes to compare: automotive listing tools (MotorCut, CarBG, Spyne), pay-as-you-go real-photo editors (Shoturo), and generic cutout apps (PhotoRoom). If your goal is a believable multi-angle Turo or resale gallery from photos you already took, prioritize tools that preserve the real vehicle and relight it into the new scene rather than pasting a cutout over a template.",
+              ]
+            : []),
   ];
   const isAutomotiveAlternative = kind === "automotiveListing";
   const comparePath = `/compare/${slug}`;
@@ -651,6 +661,11 @@ function buildPage(raw: RawComparePage): ComparePageDef {
             answer:
               "Autofox is often discussed in dealer and inventory contexts. If you host one or a few vehicles on Turo, compare whether you need a merchandising platform or flexible credits to refresh real photos you already took. Shoturo fits pay-as-you-go listing galleries; verify Autofox's current packaging for your volume.",
           },
+          {
+            question: "How much does an Autofox alternative cost for a 10-photo listing gallery?",
+            answer:
+              "With Shoturo's 25-credit pack ($24.99, about $1.00 per finished edit), a 10-photo Turo or resale gallery costs roughly $10 one-time, with no subscription. Dealer merchandising platforms usually price around inventory volume or contracts, so compare against how many vehicles you actually list. Verify Autofox's current pricing on their site before deciding.",
+          },
         ]
       : slug === "shoturo-vs-motorcut"
         ? [
@@ -664,6 +679,11 @@ function buildPage(raw: RawComparePage): ComparePageDef {
               question: "Is MotorCut a good fit for Turo hosts?",
               answer:
                 "MotorCut targets automotive listing imagery. Turo hosts often compare it when refreshing one gallery on real photos; check whether you need subscription-style packages or flexible per-photo credits.",
+            },
+            {
+              question: "What should I compare when looking at alternatives to MotorCut?",
+              answer:
+                "Three things decide it in practice: pricing model (subscription or packages vs pay-as-you-go credits), output realism (does the car look relit into the new scene or pasted onto a template), and batch workflow (can you keep one real vehicle consistent across a multi-angle gallery). Shoturo is built around real uploads with credits from about $1.00 per finished edit; verify MotorCut's current offer for your volume.",
             },
           ]
         : buildFaqs(competitorName, kind);
