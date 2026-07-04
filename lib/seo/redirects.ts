@@ -27,6 +27,11 @@ export const SEO_REDIRECTS: SeoRedirect[] = [
     destination: "/compare",
     permanent: true,
   },
+  {
+    source: "/compare/shoturo-vs-flux",
+    destination: "/compare",
+    permanent: true,
+  },
   { source: "/usa/turo-photo-checklist", destination: "/platforms/turo", permanent: true },
   { source: "/usa/turo-photo-locations", destination: "/use-cases/sell-car-online", permanent: true },
   { source: "/usa/turo-photo-lighting", destination: "/lighting/day", permanent: true },

@@ -15,6 +15,9 @@ Disallow: /dashboard
 Disallow: /create
 Disallow: /settings
 
+# Next.js build assets (old deploy chunks 404 after redeploy; not indexable)
+Disallow: /_next/
+
 # Programmatic & transactional
 Disallow: /api/
 Disallow: /auth/
