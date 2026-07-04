@@ -23,6 +23,7 @@ import {
   getPublicSpotPage,
   getPublicSpotPages,
 } from "@/lib/locations/public-pages";
+import { isDeepLocationPathIndexable } from "@/lib/seo/location-index-policy";
 import { deriveOgImage } from "@/lib/seo/page-metadata";
 import { applyLocationProblemHero } from "@/lib/seo/problem-hero-copy";
 import { getSiteUrl } from "@/lib/site-url";
@@ -938,6 +939,7 @@ export function getLocationSeoNeighborhoodPage(
     structuredData: [],
     spotCount: spotPages.length,
     lastUpdated: cityFacts?.lastUpdated ?? LOCATION_SEO_LAST_UPDATED,
+    indexable: isDeepLocationPathIndexable(getLocationNeighborhoodHref(entry)),
   };
 
   page.structuredData = getNeighborhoodStructuredData(page);
@@ -1005,6 +1007,7 @@ export function getLocationSeoSpotPage(
     faqItems: getSpotFaqs(entry, cityFacts),
     structuredData: [],
     lastUpdated: cityFacts?.lastUpdated ?? LOCATION_SEO_LAST_UPDATED,
+    indexable: isDeepLocationPathIndexable(getLocationSpotHref(entry)),
   };
 
   page.structuredData = getSpotStructuredData(page);
@@ -1080,8 +1083,14 @@ export function getLocationSeoSitePaths() {
   return [
     ...getLocationSeoCountryPages().map((page) => page.href),
     ...getPublicCityPages().map((page) => page.href),
-    ...getPublicNeighborhoodPages().map((page) => page.href),
-    ...getPublicSpotPages().map((page) => page.href),
+    // Deep pages (neighborhood + spot) only enter the sitemap when the
+    // performance allowlist marks them indexable. See location-index-policy.ts.
+    ...getPublicNeighborhoodPages()
+      .map((page) => page.href)
+      .filter((href) => isDeepLocationPathIndexable(href)),
+    ...getPublicSpotPages()
+      .map((page) => page.href)
+      .filter((href) => isDeepLocationPathIndexable(href)),
     ...getLocationSeoLightingPages("usa").map((page) => page.href),
   ];
 }
