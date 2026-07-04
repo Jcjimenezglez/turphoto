@@ -11,6 +11,7 @@ import { useToolHeader, type ToolHeaderState } from "@/contexts/tool-header-cont
 import { useAddPhotos } from "@/contexts/add-photos-context";
 import { useAffiliateModal } from "@/contexts/affiliate-modal-context";
 import { BottomNav } from "@/components/bottom-nav";
+import { AffiliateProgramBanner } from "@/components/affiliate-program-banner";
 import { cn } from "@/lib/utils";
 
 export function ToolShell({ children }: { children: React.ReactNode }) {
@@ -25,8 +26,12 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
     headerState.type === "loading" ||
     headerState.type === "results";
 
+  const showAffiliateBanner = pathname === "/home" && !showTopBar;
+
   return (
-    <div className="flex h-dvh sm:h-screen flex-col md:flex-row bg-background">
+    <div className="flex h-dvh sm:h-screen flex-col bg-background">
+      {showAffiliateBanner ? <AffiliateProgramBanner /> : null}
+      <div className="relative flex flex-1 min-h-0 flex-col md:flex-row">
       {/* Mobile: top header */}
       <header className="flex md:hidden h-14 min-h-14 shrink-0 items-center justify-between px-4 w-full bg-background border-b border-border pt-[env(safe-area-inset-top)]">
         {showTopBar ? (
@@ -149,6 +154,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
         </main>
 
         <BottomNav />
+      </div>
       </div>
     </div>
   );
