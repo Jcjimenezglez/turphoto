@@ -1,5 +1,4 @@
 import type { ArticleSection } from "@/lib/seo/article-sections";
-import { MODULAR_BLOG_SECTIONS } from "@/lib/seo/blog-articles";
 import { mergeBlogArticleFigures } from "@/lib/seo/blog-visuals";
 
 const TURO_HOST_WORKFLOW: ArticleSection[] = [
@@ -1169,6 +1168,6 @@ const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
 };
 
 export function getBlogArticleSections(slug: string): ArticleSection[] {
-  const sections = BLOG_ARTICLE_SECTIONS[slug] ?? MODULAR_BLOG_SECTIONS[slug] ?? [];
+  const sections = BLOG_ARTICLE_SECTIONS[slug] ?? [];
   return mergeBlogArticleFigures(slug, sections);
 }
