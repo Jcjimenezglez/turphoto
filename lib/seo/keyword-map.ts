@@ -299,6 +299,10 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "platform-turo",
     isPrimary: true,
   }),
+  entry("alternatives to autofox", "/blog/autofox-alternative-for-turo-hosts", "comparison", "p0", {
+    cluster: "comparison",
+    notes: "GSC plural variant; FAQs on autofox-alternative blog post.",
+  }),
   entry("best AI photo editing software for Turo hosts", "/blog/best-ai-photo-editing-software-for-turo-hosts-2026", "solution", "p0", {
     cluster: "platform-turo",
     isPrimary: true,

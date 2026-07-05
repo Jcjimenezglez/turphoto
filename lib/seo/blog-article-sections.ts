@@ -1,4 +1,5 @@
 import type { ArticleSection } from "@/lib/seo/article-sections";
+import { MODULAR_BLOG_SECTIONS } from "@/lib/seo/blog-articles";
 import { mergeBlogArticleFigures } from "@/lib/seo/blog-visuals";
 
 const TURO_HOST_WORKFLOW: ArticleSection[] = [
@@ -897,46 +898,117 @@ const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
   "autofox-alternative-for-turo-hosts": [
     {
       type: "prose",
-      title: "Dealer merchandising vs one-car host workflow",
+      id: "best-autofox-alternative",
+      title: "What are the best alternatives to Autofox for car listings?",
       paragraphs: [
-        "Autofox is commonly compared in dealer and automotive retail contexts—inventory merchandising, studio output, and recurring listing pipelines at scale. Turo hosts with one or two vehicles rarely need that operational shape.",
-        "An Autofox alternative search usually means: pay only when refreshing a gallery, edit real uploads instead of synthetic renders, and avoid minimums built for rooftops listing dozens of units weekly.",
-        "Shoturo fits that host-scale job. Compare feature tables on the Shoturo vs Autofox page, then validate Turo's current photo rules before uploading edited output.",
+        "Hosts and private sellers searching for alternatives to Autofox are usually not asking for another logo—they are asking whether a dealer merchandising stack fits a one-car or small-fleet workflow. Autofox is discussed most often in automotive retail: inventory pipelines, studio output, and recurring listing volume at rooftop scale.",
+        "The best Autofox alternative depends on how many vehicles you edit per month. One Turo listing refresh needs pay-as-you-go credits on real uploads. A dealer lot needs batch automation and contracts. Mixing those jobs is how hosts overpay for software they barely use.",
+        "Start with your actual hero photo. If crop buffer and angle coverage are already solid, compare presentation editors on that file. If the hero is clipped or blurry, fix capture first—no Autofox alternative rescues a gallery that was weak at the source.",
+      ],
+    },
+    {
+      type: "stats",
+      title: "Autofox alternatives ranked for Turo hosts (2026)",
+      description: "Workflow fit for real vehicle photos on one or two listings. Verify live pricing on each vendor site.",
+      items: [
+        {
+          label: "1. Shoturo",
+          value: "Best for Turo hosts",
+          detail: "Real uploads, background + lighting, pay-as-you-go credits—no dealer contract for a single gallery refresh.",
+        },
+        {
+          label: "2. MotorCut",
+          value: "Automotive cleanup",
+          detail: "Listing imagery focus; compare credit packs vs how often you refresh one or two cars.",
+        },
+        {
+          label: "3. PhotoRoom",
+          value: "Fast cutouts",
+          detail: "Strong general background removal; less car-gallery-specific than listing-first editors.",
+        },
+        {
+          label: "4. Autofox",
+          value: "Dealer merchandising",
+          detail: "Inventory automation at scale—verify fit before using for a solo Turo host workflow.",
+        },
+        {
+          label: "5. Spyne / Car Studio AI",
+          value: "Dealer retail",
+          detail: "Enterprise automotive imaging; confirm real-upload workflow vs synthetic output.",
+        },
       ],
     },
     {
       type: "comparison",
-      title: "Shoturo vs Autofox for Turo hosts",
-      goodTitle: "Shoturo",
-      badTitle: "Autofox-style stacks",
+      title: "Shoturo vs Autofox: which workflow matches your volume?",
+      description: "Neither tool is universally better—the job shape matters more than the brand.",
+      goodTitle: "Choose Shoturo (or similar) when…",
+      badTitle: "Choose Autofox (or dealer stacks) when…",
       good: [
-        "Pay-as-you-go credits for one listing refresh",
-        "Real upload as source—same car across angles",
-        "Background and light cleanup without a dealer contract",
-        "Built for Turo, Marketplace, and resale listing trust",
+        "You host one or a few vehicles on Turo or Marketplace",
+        "You want pay-as-you-go credits—not a monthly merchandising contract",
+        "You edit real photos you already captured on your phone",
+        "You need background and light cleanup that survives Turo's thumbnail crop",
+        "You refresh galleries seasonally, not dozens of units per week",
       ],
       bad: [
-        "Inventory-scale merchandising you may not use",
-        "Pricing shaped for dealer volume, not one host car",
-        "Platform breadth when you only need presentation fixes",
+        "You process full dealer inventory on a recurring pipeline",
+        "You need DMS integrations and rooftop-scale batch automation",
+        "Your team already runs a studio merchandising operation",
+        "Contract pricing assumes high monthly vehicle throughput",
+        "You are standardizing hundreds of listings—not one hero retry",
+      ],
+    },
+    {
+      type: "steps",
+      title: "How to evaluate Autofox alternatives without wasting money",
+      items: [
+        {
+          title: "Count vehicles per month",
+          body: "One Turo car and a dealer lot do not belong on the same pricing spreadsheet. Write down how many galleries you actually refresh in 30 days.",
+        },
+        {
+          title: "Run the thumbnail test first",
+          body: "Open Turo search on your phone. If your hero is clipped or dark, fix distance and light in the field before buying any editor subscription.",
+        },
+        {
+          title: "Trial on your real hero file",
+          body: "Export the exact image you use in search. Compare Autofox alternatives on that upload—not a stock car demo on a vendor homepage.",
+        },
+        {
+          title: "Check Turo's photo rules",
+          body: "Turo restricts stock and AI-altered imagery that misrepresents the vehicle. Confirm help.turo.com before you publish edited output.",
+        },
+        {
+          title: "Read the compare page, then decide",
+          body: "Use the Shoturo vs Autofox table for pricing shape and workflow—then pick the tool that matches volume, not hype.",
+        },
       ],
     },
     {
       type: "checklist",
-      title: "Before you switch tools",
+      title: "Does Autofox fit you—or should you switch?",
       items: [
-        "Count how many vehicles you edit per month—not per year",
-        "Confirm Turo allows the edited output you plan to upload",
-        "Fix hero crop and angle coverage before comparing software",
-        "Read the Shoturo vs Autofox compare page for workflow differences",
-        "Trial presentation cleanup on your existing hero before committing",
+        "You edit fewer than five vehicle galleries per month",
+        "You need flexible credits instead of a standing platform fee",
+        "Your photos are real uploads of the listing vehicle",
+        "You care most about hero thumbnail clarity in Turo search",
+        "You want to compare MotorCut and PhotoRoom in the same shortlist",
+        "You read the Shoturo vs Autofox compare page before checkout",
       ],
+    },
+    ...TURO_HOST_WORKFLOW.slice(0, 1),
+    {
+      type: "callout",
+      variant: "tip",
+      title: "Capture beats software when the gallery is weak",
+      body: "Alternatives to Autofox cannot uncrop a tight hero or invent missing interior angles. Follow Turo's official angle list first—then improve presentation on the photos that already pass the thumbnail test.",
     },
     {
       type: "callout",
       variant: "note",
-      title: "Also compare MotorCut and Spyne if you shop broadly",
-      body: "Hosts often evaluate multiple automotive editors. Use compare pages to match pricing shape and workflow—not just brand recognition.",
+      title: "Shopping beyond Autofox?",
+      body: "Hosts often shortlist MotorCut, PhotoRoom, Spyne, and Car Studio AI in the same research session. Use compare pages to match pricing shape and workflow—not just which brand appeared in a dealer ad.",
     },
   ],
 
@@ -1097,6 +1169,6 @@ const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
 };
 
 export function getBlogArticleSections(slug: string): ArticleSection[] {
-  const sections = BLOG_ARTICLE_SECTIONS[slug] ?? [];
+  const sections = BLOG_ARTICLE_SECTIONS[slug] ?? MODULAR_BLOG_SECTIONS[slug] ?? [];
   return mergeBlogArticleFigures(slug, sections);
 }

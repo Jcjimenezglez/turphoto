@@ -10,6 +10,7 @@ import {
   TURO_OFFICIAL_RESOURCE_LINKS,
   TURO_PILLAR_BLOG_PATH,
 } from "@/lib/seo/turo-photo-guide-content";
+import { MODULAR_BLOG_PAGES } from "@/lib/seo/blog-articles";
 import { resolveBlogExamples } from "@/lib/seo/blog-visuals";
 
 export const BLOG_PAGES_LAST_UPDATED = "2026-07-02";
@@ -776,37 +777,44 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     slug: "autofox-alternative-for-turo-hosts",
     path: "/blog/autofox-alternative-for-turo-hosts",
     kicker: "Turo hosts",
-    title: "Autofox alternative for Turo hosts with one or two cars",
+    title: "What is the best Autofox alternative for Turo hosts?",
     description:
-      "When an Autofox alternative makes sense for Turo hosts: real-photo editing, pay-as-you-go credits, and dealer stacks built for inventory volume.",
-    metaTitle: "Autofox Alternative for Turo Hosts | Shoturo",
+      "The best Autofox alternative for most Turo hosts is not another dealer merchandising stack—it is pay-as-you-go editing on real photos you already captured. Here is how to compare Autofox, Shoturo, MotorCut, and PhotoRoom for one-car workflows.",
+    metaTitle: "Best Autofox Alternative for Turo Hosts (2026) | Shoturo",
     metaDescription:
-      "Autofox alternative for Turo listing photos: compare dealer-oriented Autofox workflows vs pay-as-you-go real-photo editing for single-vehicle hosts.",
-    overviewTitle: "Dealer merchandising tools and Turo host workflows are not the same job",
+      "Best Autofox alternative for Turo listing photos—and alternatives to Autofox for hosts with one or two cars. Compare pay-as-you-go real-photo editing vs dealer merchandising stacks.",
+    overviewTitle: "What is the best Autofox alternative for Turo hosts?",
     overviewBody: [
-      "Autofox is often discussed in dealer and automotive merchandising contexts—batch inventory, studio pipelines, and recurring listing output at scale.",
-      "Most Turo hosts need the opposite shape: refresh one or a few real vehicles, keep the same car believable across angles, and pay only when updating a gallery.",
-      "If you searched for an Autofox alternative after comparing dealer pricing, start with whether you need a platform contract or flexible credits for listing photos you already captured.",
+      "If you searched for an Autofox alternative or alternatives to Autofox, you are usually comparing dealer inventory merchandising against tools built for one listing refresh at a time. Autofox is commonly positioned for automotive retail pipelines—batch uploads, studio output, and recurring inventory volume.",
+      "Most Turo hosts need the opposite: improve background and light on real photos of one or two vehicles, keep the same car believable across angles, and pay only when updating a gallery—not on a rooftop contract.",
+      "The best Autofox alternative for that job is usually a listing-focused editor with pay-as-you-go credits (Shoturo fits here). Dealer stacks including Autofox still make sense when you process whole inventories weekly—compare workflows below before you commit.",
     ],
     highlightItems: [
-      "Single-vehicle vs inventory-scale pricing",
-      "Real upload as ground truth",
-      "Turo policy on edited listing photos",
-      "Side-by-side compare table",
+      "Ranked alternatives for one-car vs dealer volume",
+      "Real upload as ground truth—not synthetic renders",
+      "Capture and crop rules before you buy software",
+      "Full Shoturo vs Autofox compare table",
     ],
-    examplesKicker: "Listing refresh",
-    examplesTitle: "Host-scale editing example",
+    examplesKicker: "Real photo presentation",
+    examplesTitle: "What hosts improve after comparing Autofox alternatives",
     examples: [
       {
+        title: "Flat driveway hero → cleaner scene",
+        description: "Same real vehicle—presentation cleanup on the photo you already use in Turo search.",
+        beforeImage: "/blog/shared/turo-hero-flat-light.png",
+        afterImage: "/blog/shared/turo-hero-golden-hour.png",
+        alt: "Autofox alternative example: Turo hero before and after presentation cleanup",
+      },
+      {
         title: "One-car gallery refresh",
-        description: "Presentation cleanup on a real Turo upload—not a synthetic render.",
+        description: "Host-scale editing without a dealer merchandising contract.",
         beforeImage: "/demo/before.webp",
         afterImage: "/demo/after.webp",
-        alt: "Turo host single vehicle photo refresh",
+        alt: "Turo host single vehicle listing photo refresh",
       },
       {
         title: "Front three-quarter reference",
-        description: "One angle from the exterior set guests swipe through.",
+        description: "Turo's walk-around set—edit presentation only after capture and crop buffer are solid.",
         afterImage: "/photo-guide/front_3_4.png",
         alt: "Turo front three-quarter angle reference",
       },
@@ -816,26 +824,57 @@ const BLOG_PAGES: MarketingSeoPage[] = [
       {
         href: "/compare/shoturo-vs-autofox",
         label: "Shoturo vs Autofox compare page",
-        description: "Full feature table and FAQ for automotive listing workflows.",
+        description: "Full feature table, pricing snapshot, and FAQ for automotive listing workflows.",
       },
-      ...getTuroClusterInternalLinks({ includePillarFirst: true }),
+      {
+        href: "/compare/shoturo-vs-motorcut",
+        label: "Shoturo vs MotorCut",
+        description: "Another automotive editor hosts shortlist alongside Autofox.",
+      },
+      {
+        href: "/blog/best-ai-photo-editing-software-for-turo-hosts-2026",
+        label: "Best AI photo editing software for Turo hosts",
+        description: "Broader 2026 roundup when you are comparing more than two tools.",
+      },
+      ...getTuroClusterInternalLinks({
+        includePillarFirst: true,
+        excludeHrefs: ["/blog/best-ai-photo-editing-software-for-turo-hosts-2026"],
+      }),
     ],
     faqItems: [
       {
-        question: "Is Shoturo an Autofox alternative for Turo?",
+        question: "What are the best alternatives to Autofox for car listings?",
         answer:
-          "Shoturo fits Turo hosts who want pay-as-you-go credits on real uploads rather than a dealer merchandising stack. Compare workflows on the Shoturo vs Autofox page before choosing.",
+          "For Turo hosts with one or a few vehicles, compare pay-as-you-go editors that start from real uploads (Shoturo, MotorCut) against dealer merchandising stacks (Autofox, Spyne, Car Studio AI). General cutout apps like PhotoRoom work for fast backgrounds but are weaker on automotive lighting consistency. Match the tool to your monthly vehicle count—not brand recognition alone.",
+      },
+      {
+        question: "What is the best Autofox alternative for Turo hosts?",
+        answer:
+          "Shoturo is built for Turo hosts who want flexible credits on real listing photos rather than a dealer inventory contract. Autofox remains a fit when you need rooftop-scale merchandising automation. Read the Shoturo vs Autofox compare page and trial presentation cleanup on your existing hero before switching.",
       },
       {
         question: "Is Autofox worth it for one Turo listing?",
         answer:
-          "It depends on Autofox's current packaging and whether you need dealer-scale automation. Many solo hosts compare pay-as-you-go listing editors when refreshing one gallery.",
+          "Autofox is often packaged for dealer inventory volume. If you host one or two cars on Turo, compare whether you need a merchandising platform or roughly $10 in one-time credits to refresh a 10-photo gallery on photos you already took. Verify Autofox's current pricing on their site for your volume.",
+      },
+      {
+        question: "How much does an Autofox alternative cost for a Turo gallery?",
+        answer:
+          "Shoturo's 25-credit pack ($24.99, about $1.00 per finished edit) covers a typical 10-photo Turo gallery for roughly $10 one-time with no subscription. Dealer platforms usually price around inventory contracts—compare against how many vehicles you actually list per month.",
+      },
+      {
+        question: "Can I use AI-edited photos on Turo after switching from Autofox?",
+        answer:
+          "Turo restricts stock photography and AI-generated or AI-altered listing images in ways that change the vehicle. Presentation cleanup on your real upload is a different job than synthetic car generation. Confirm Turo's current listing photos rules on help.turo.com before you publish edited output.",
       },
     ],
     structuredData: [
-      articleSchema("Autofox alternative for Turo hosts with one or two cars", "/blog/autofox-alternative-for-turo-hosts"),
+      articleSchema(
+        "What is the best Autofox alternative for Turo hosts?",
+        "/blog/autofox-alternative-for-turo-hosts"
+      ),
     ],
-    lastUpdated: "2026-06-25",
+    lastUpdated: "2026-07-05",
   },
   {
     slug: "best-ai-photo-editing-software-for-turo-hosts-2026",
@@ -1178,13 +1217,15 @@ function enrichBlogPage(page: MarketingSeoPage): MarketingSeoPage {
   });
 }
 
+const ALL_BLOG_PAGES = [...BLOG_PAGES, ...MODULAR_BLOG_PAGES];
+
 function bySlug(slug: string) {
-  const page = BLOG_PAGES.find((entry) => entry.slug === slug) ?? null;
+  const page = ALL_BLOG_PAGES.find((entry) => entry.slug === slug) ?? null;
   return page ? enrichBlogPage(page) : null;
 }
 
 export function getBlogPages() {
-  return BLOG_PAGES.map(enrichBlogPage);
+  return ALL_BLOG_PAGES.map(enrichBlogPage);
 }
 
 export function getBlogPageBySlug(slug: string) {
@@ -1192,9 +1233,9 @@ export function getBlogPageBySlug(slug: string) {
 }
 
 export function getBlogSlugs() {
-  return BLOG_PAGES.map((page) => page.slug);
+  return ALL_BLOG_PAGES.map((page) => page.slug);
 }
 
 export function getBlogSitePaths() {
-  return BLOG_PAGES.map((page) => page.path);
+  return ALL_BLOG_PAGES.map((page) => page.path);
 }

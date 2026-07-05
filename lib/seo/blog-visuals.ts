@@ -194,15 +194,22 @@ export const BLOG_EXAMPLES_BY_SLUG: Record<string, SeoExample[]> = {
     ),
   ],
   "autofox-alternative-for-turo-hosts": [
+    {
+      title: "Flat light → golden hour hero",
+      description: "Compare Autofox alternatives on your real Turo search thumbnail—not a stock demo car.",
+      beforeImage: BLOG_TURO_HERO_BEFORE,
+      afterImage: BLOG_TURO_HERO_AFTER,
+      alt: "Autofox alternative: Turo hero before and after presentation cleanup",
+    },
     sliderExample(
-      "One-car Turo host",
+      "One-car gallery refresh",
       "Pay-as-you-go edits on real uploads—no dealer merchandising contract.",
       GALLERY_AFTER.oceanDrive,
       "Turo host single-car photo workflow"
     ),
     sliderExample(
-      "Hero retry",
-      "Test a cleaner background without reshooting the whole set.",
+      "Hero retry, different scene",
+      "Test a cleaner background before committing to a dealer-style platform.",
       GALLERY_AFTER.cybertruck,
       "Turo host hero photo retry"
     ),
@@ -452,19 +459,29 @@ export const BLOG_ARTICLE_FIGURES: Record<string, ArticleSection[]> = {
   ],
   "autofox-alternative-for-turo-hosts": [
     figure(
+      BLOG_SHARED.sellerVsDealer,
+      "Private seller and Turo host workflow vs dealer inventory merchandising",
+      "Autofox alternatives matter most when you are on the left side of this diagram—not running a rooftop pipeline."
+    ),
+    figure(
+      BLOG_TURO_HERO_BEFORE,
+      "Turo hero before presentation cleanup",
+      "Trial every Autofox alternative on this real upload at phone thumbnail size."
+    ),
+    figure(
+      BLOG_TURO_HERO_AFTER,
+      "Turo hero after background and lighting cleanup",
+      "Same vehicle—cleaner scene guests can read in search without a reshoot."
+    ),
+    figure(
       GALLERY_AFTER.oceanDrive,
-      "Turo host listing photo with premium presentation",
-      "Single-vehicle hosts need flexible real-photo edits—not inventory merchandising automation."
+      "Listing photo with premium presentation on a real capture",
+      "Host-scale editing: one car, flexible credits, no merchandising contract."
     ),
     figure(
-      GALLERY_AFTER.cybertruck,
-      "Hero retry with different scene language",
-      "Test presentation on one car before committing to a dealer-style platform."
-    ),
-    figure(
-      BLOG_DEMO_BEFORE,
-      "Real upload before Autofox-style merchandising alternatives",
-      "Compare tools on your actual listing photo—not a synthetic studio render."
+      "/photo-guide/front_3_4.png",
+      "Front three-quarter angle from Turo's official walk-around list",
+      "Fix capture and crop buffer before you pay for any dealer or host editor."
     ),
   ],
   "best-ai-photo-editing-software-for-turo-hosts-2026": [
