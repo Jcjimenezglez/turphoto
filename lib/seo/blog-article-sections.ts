@@ -612,6 +612,16 @@ const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
       ],
     },
     {
+      type: "prose",
+      id: "picture-guide-intent",
+      title: "Turo photo guide vs picture guide vs photography tips",
+      paragraphs: [
+        "Hosts search three phrases that mean the same job: Turo photo guide (official Help Center workflow), Turo picture guide (how many shots and which angles), and Turo photography (DIY capture tips vs Turo's pro photography program).",
+        "The picture guide part is angle coverage and crop buffer—guests swipe through your gallery to verify the real car. The photography part is light, background, and distance so those angles read clearly at phone thumbnail size.",
+        "Shoturo fits after capture: when framing is solid but driveways, flat light, or inconsistent scenes weaken trust, presentation cleanup on real uploads can help—only if Turo's current rules allow the edited output.",
+      ],
+    },
+    {
       type: "steps",
       title: "Host workflow at a glance",
       items: [
@@ -654,7 +664,7 @@ const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
       paragraphs: [
         "Turo does not publish a single pixel dimension hosts must hit. The practical Turo photo size question is almost always about crop: uploaded listing images lose roughly 20% at the edges, which clips bumpers, wheels, and roof lines when you stand too close.",
         "Turo's photography page illustrates a safe zone inside the frame—keep the full car there with breathing room on every side. That matters more than exporting at 4K vs 1080p if the composition is tight.",
-        "Fix the hero first. Secondary angles matter for trust, but guests decide whether to open your listing from the cropped thumbnail.",
+        "Use the crop safe zone diagram below as a framing reference before every exterior shot. Fix the hero first—secondary angles matter for trust, but guests decide whether to open your listing from the cropped thumbnail.",
       ],
     },
     {
@@ -1008,6 +1018,227 @@ const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
       variant: "note",
       title: "Shopping beyond Autofox?",
       body: "Hosts often shortlist MotorCut, PhotoRoom, Spyne, and Car Studio AI in the same research session. Use compare pages to match pricing shape and workflow—not just which brand appeared in a dealer ad.",
+    },
+  ],
+
+  "alternative-to-motorcut-for-car-listings": [
+    {
+      type: "prose",
+      id: "best-motorcut-alternative",
+      title: "What are the best alternatives to MotorCut for car listings?",
+      paragraphs: [
+        "Sellers searching for alternatives to MotorCut are usually not asking for another logo—they are asking whether an automotive subscription fits a one-car or small-fleet workflow. MotorCut is discussed for listing imagery: background cleanup and presentation on vehicle photos.",
+        "The best MotorCut alternative depends on how many vehicles you edit per month. One Turo or Marketplace listing refresh needs pay-as-you-go credits on real uploads. A dealer lot needs batch automation and recurring packages. Mixing those jobs is how sellers overpay for software they barely use.",
+        "Start with your actual hero photo. If crop buffer and angle coverage are already solid, compare presentation editors on that file. If the hero is clipped or blurry, fix capture first—no MotorCut alternative rescues a gallery that was weak at the source.",
+      ],
+    },
+    {
+      type: "stats",
+      title: "MotorCut alternatives ranked for sellers (2026)",
+      description: "Workflow fit for real vehicle photos on one or two listings. Verify live pricing on each vendor site.",
+      items: [
+        {
+          label: "1. Shoturo",
+          value: "Best for one-car galleries",
+          detail: "Real uploads, background + lighting, pay-as-you-go credits—no standing automotive subscription for a single refresh.",
+        },
+        {
+          label: "2. CarBG",
+          value: "Car backgrounds",
+          detail: "Automotive background replacement focus; compare batch workflow and lighting consistency.",
+        },
+        {
+          label: "3. PhotoRoom",
+          value: "Fast cutouts",
+          detail: "Strong general background removal; less car-gallery-specific than listing-first editors.",
+        },
+        {
+          label: "4. MotorCut",
+          value: "Automotive listing imagery",
+          detail: "Verify fit for your monthly edit volume before committing to packages.",
+        },
+        {
+          label: "5. Spyne / Car Studio AI",
+          value: "Dealer retail",
+          detail: "Enterprise automotive imaging; confirm real-upload workflow vs synthetic output.",
+        },
+      ],
+    },
+    {
+      type: "comparison",
+      title: "Shoturo vs MotorCut: which workflow matches your volume?",
+      description: "Neither tool is universally better—the job shape matters more than the brand.",
+      goodTitle: "Choose Shoturo (or similar) when…",
+      badTitle: "Choose MotorCut (or similar) when…",
+      good: [
+        "You sell one car or host one or two vehicles on Turo",
+        "You want pay-as-you-go credits—not a recurring automotive package",
+        "You edit real photos you already captured on your phone",
+        "You need background and light cleanup that survives platform thumbnail crops",
+        "You refresh galleries seasonally, not dozens of units per week",
+      ],
+      bad: [
+        "You process many vehicle listings on a recurring monthly schedule",
+        "You already pay for an automotive imaging package you use weekly",
+        "Your team standardizes listing output across a rooftop pipeline",
+        "Package pricing assumes high monthly edit throughput",
+        "You are optimizing for volume automation—not one hero retry",
+      ],
+    },
+    {
+      type: "steps",
+      title: "How to evaluate MotorCut alternatives without wasting money",
+      items: [
+        {
+          title: "Count vehicles per month",
+          body: "One Turo car and a dealer lot do not belong on the same pricing spreadsheet. Write down how many galleries you actually refresh in 30 days.",
+        },
+        {
+          title: "Run the thumbnail test first",
+          body: "Open search on your phone. If your hero is clipped or dark, fix distance and light in the field before buying any editor subscription.",
+        },
+        {
+          title: "Trial on your real hero file",
+          body: "Export the exact image you use in search. Compare MotorCut alternatives on that upload—not a stock car demo on a vendor homepage.",
+        },
+        {
+          title: "Check listing platform photo rules",
+          body: "Turo and marketplaces restrict stock and misleading AI imagery. Confirm current rules before you publish edited output.",
+        },
+        {
+          title: "Read the compare page, then decide",
+          body: "Use the Shoturo vs MotorCut table for pricing shape and workflow—then pick the tool that matches volume, not hype.",
+        },
+      ],
+    },
+    {
+      type: "checklist",
+      title: "Does MotorCut fit you—or should you switch?",
+      items: [
+        "You edit fewer than five vehicle galleries per month",
+        "You need flexible credits instead of a standing platform fee",
+        "Your photos are real uploads of the listing vehicle",
+        "You care most about hero thumbnail clarity in search",
+        "You want to compare CarBG and PhotoRoom in the same shortlist",
+        "You read the Shoturo vs MotorCut compare page before checkout",
+      ],
+    },
+    ...TURO_HOST_WORKFLOW.slice(0, 1),
+    {
+      type: "callout",
+      variant: "tip",
+      title: "Capture beats software when the gallery is weak",
+      body: "Alternatives to MotorCut cannot uncrop a tight hero or invent missing interior angles. Fix framing and angle coverage first—then improve presentation on photos that already pass the thumbnail test.",
+    },
+  ],
+
+  "spyne-and-car-studio-alternatives-for-sellers": [
+    {
+      type: "prose",
+      id: "best-spyne-alternatives",
+      title: "What are the best Spyne and Car Studio AI alternatives?",
+      paragraphs: [
+        "Private sellers and Turo hosts searching for Spyne alternatives or alternatives to Car Studio AI are usually comparing dealer merchandising platforms against pay-as-you-go listing edits. Spyne and Car Studio AI are positioned for automotive retail: inventory scale, studio output, and recurring rooftop workflows.",
+        "The best alternative depends on volume. One listing refresh needs real-upload editing with flexible credits. A dealer lot needs DMS integrations and batch automation. Signing a dealer contract for one car is the most common mismatch we see.",
+        "Start with your hero at phone thumbnail size. If the car reads clearly and angles are complete, compare presentation editors on that file. If not, fix capture before evaluating enterprise imaging platforms.",
+      ],
+    },
+    {
+      type: "stats",
+      title: "Spyne and Car Studio AI alternatives ranked (2026)",
+      description: "Seller vs dealer workflow fit. Verify live pricing on each vendor site.",
+      items: [
+        {
+          label: "1. Shoturo",
+          value: "Best for sellers & hosts",
+          detail: "Real uploads, pay-as-you-go credits—refresh one gallery without a dealer imaging contract.",
+        },
+        {
+          label: "2. MotorCut",
+          value: "Automotive cleanup",
+          detail: "Listing imagery focus; compare packages vs how often you edit.",
+        },
+        {
+          label: "3. CarBG",
+          value: "Car backgrounds",
+          detail: "Background replacement for vehicle photos; check multi-angle consistency.",
+        },
+        {
+          label: "4. Spyne",
+          value: "Dealer merchandising",
+          detail: "Inventory automation at scale—verify fit for solo sellers.",
+        },
+        {
+          label: "5. Car Studio AI",
+          value: "Dealer studio output",
+          detail: "Studio-style automotive imagery; confirm real-upload vs synthetic workflow.",
+        },
+      ],
+    },
+    {
+      type: "comparison",
+      title: "Shoturo vs Spyne: seller workflow vs dealer platform",
+      description: "Dealer stacks and seller tools solve different jobs—match volume before you compare features.",
+      goodTitle: "Choose Shoturo (or similar) when…",
+      badTitle: "Choose Spyne or Car Studio AI when…",
+      good: [
+        "You sell one car or host one or two vehicles on Turo",
+        "You want pay-as-you-go credits—not a custom dealer contract",
+        "You already have real lot or driveway photos to improve",
+        "You need believable multi-angle galleries from phone captures",
+        "You refresh listings occasionally—not a full inventory weekly",
+      ],
+      bad: [
+        "You process full dealer inventory on a recurring pipeline",
+        "You need DMS integrations and rooftop merchandising automation",
+        "Your team standardizes studio output across hundreds of units",
+        "Contract pricing assumes high monthly vehicle throughput",
+        "You are buying platform workflow—not one gallery polish",
+      ],
+    },
+    {
+      type: "steps",
+      title: "How to pick between dealer platforms and seller tools",
+      items: [
+        {
+          title: "Count listings per month",
+          body: "One private sale and a 50-unit lot need different software economics. Write down how many galleries you refresh in 30 days.",
+        },
+        {
+          title: "Decide if you need automation or credits",
+          body: "Dealer platforms bundle workflow. Seller tools charge per finished edit. Pick the pricing shape that matches your actual volume.",
+        },
+        {
+          title: "Trial on your real hero",
+          body: "Run Spyne alternatives on the photo you use in search—not a synthetic studio render on a vendor homepage.",
+        },
+        {
+          title: "Compare Car Studio AI separately",
+          body: "Spyne and Car Studio AI overlap in dealer positioning but differ in output style—check both compare pages if you are rooftop-scale.",
+        },
+        {
+          title: "Read compare pages before signing",
+          body: "Shoturo vs Spyne and Shoturo vs Car Studio AI tables cover pricing snapshots and workflow fit for your volume.",
+        },
+      ],
+    },
+    {
+      type: "checklist",
+      title: "Do you need Spyne—or a seller alternative?",
+      items: [
+        "You edit fewer than five vehicle galleries per month",
+        "You want credits instead of a custom dealer quote",
+        "Your photos are real uploads of the vehicle you are selling",
+        "You care about Marketplace or Turo thumbnail readability",
+        "You compared MotorCut and CarBG in the same research session",
+        "You opened Shoturo vs Spyne before requesting enterprise pricing",
+      ],
+    },
+    {
+      type: "callout",
+      variant: "note",
+      title: "Dealer ads are not seller advice",
+      body: "Spyne and Car Studio AI marketing targets rooftops. If you are a private seller or Turo host, prioritize tools that price per gallery refresh—not per inventory contract.",
     },
   ],
 

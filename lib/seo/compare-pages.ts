@@ -5,7 +5,7 @@
 
 import { getPrimaryKeywordForPath } from "@/lib/seo/keyword-map";
 
-export const COMPARE_PAGES_LAST_UPDATED = "2026-07-04";
+export const COMPARE_PAGES_LAST_UPDATED = "2026-07-05";
 
 export type CompareRowId =
   | "primaryFocus"
@@ -558,7 +558,9 @@ function buildPage(raw: RawComparePage): ComparePageDef {
         ? `If you searched for an Autofox alternative, you are usually comparing dealer merchandising stacks against pay-as-you-go listing edits on real photos. This page explains when Shoturo fits Turo hosts with one or two vehicles—not full inventory automation.`
         : slug === "shoturo-vs-motorcut"
           ? `If you searched for a MotorCut alternative, you want automotive background cleanup without a heavy manual workflow. This page compares MotorCut-style listing imagery with Shoturo's real-upload editor for Turo hosts and private sellers.`
-          : `${competitorName} is a popular choice in the AI image ecosystem. If you are comparing options for vehicle listing photos—Turo, online car sales, Facebook Marketplace, eBay, or classifieds—this page explains how that experience differs from Shoturo's focused workflow.`;
+          : slug === "shoturo-vs-carbg"
+            ? `If you searched for CarBG or a CarBG alternative, you want automotive background replacement that still looks like your actual vehicle in search. This page compares CarBG-style car background tools with Shoturo's real-upload editor for Turo hosts, private sellers, and small lots.`
+            : `${competitorName} is a popular choice in the AI image ecosystem. If you are comparing options for vehicle listing photos—Turo, online car sales, Facebook Marketplace, eBay, or classifieds—this page explains how that experience differs from Shoturo's focused workflow.`;
 
   const bodyParagraphs = [
     "Shoturo assumes you already have real photos of a specific vehicle. The product centers on background replacement and lighting enhancement while keeping the car itself consistent across shots, which is what buyers and renters use to judge condition and trust the listing.",
@@ -581,7 +583,12 @@ function buildPage(raw: RawComparePage): ComparePageDef {
                 "Pricing snapshot (verify live plans): Shoturo's one-time packs (25 edits for $24.99, about $1.00 per finished photo) mean a 10-photo listing gallery runs roughly $10 with nothing recurring. MotorCut-style tools often lean on subscription or package pricing aimed at people editing car photos regularly—compare against how often you actually refresh listings.",
                 "When people search for an alternative to MotorCut, the usual reasons are pricing model, output realism, or workflow fit. The main lanes to compare: automotive listing tools (MotorCut, CarBG, Spyne), pay-as-you-go real-photo editors (Shoturo), and generic cutout apps (PhotoRoom). If your goal is a believable multi-angle Turo or resale gallery from photos you already took, prioritize tools that preserve the real vehicle and relight it into the new scene rather than pasting a cutout over a template.",
               ]
-            : []),
+            : slug === "shoturo-vs-carbg"
+              ? [
+                  "Pricing snapshot (verify live plans): Shoturo sells one-time credit packs—25 edits for $24.99 (about $1.00 per finished photo)—so a 10-photo Turo or resale gallery costs roughly $10 with no monthly fee. CarBG and similar automotive background tools may use per-image credits or package pricing; verify live plans against how many vehicles you refresh per month.",
+                  "CarBG centers on car background replacement. Shoturo adds curated automotive scenes, lighting consistency, and batch-friendly multi-angle workflows. If you only need one hero background swap, either lane can work. If you need a full listing gallery from real photos, compare whether the car looks relit into the scene across every angle—not pasted onto a flat template.",
+                ]
+              : []),
   ];
   const isAutomotiveAlternative = kind === "automotiveListing";
   const comparePath = `/compare/${slug}`;
@@ -595,7 +602,9 @@ function buildPage(raw: RawComparePage): ComparePageDef {
         ? "Autofox Alternative for Turo Hosts (2026) | Shoturo"
         : slug === "shoturo-vs-motorcut"
           ? "MotorCut Alternative for Car Listing Photos (2026) | Shoturo"
-          : primaryKeyword.startsWith("Shoturo vs")
+          : slug === "shoturo-vs-carbg"
+            ? "CarBG Alternative for Car Listing Photos (2026) | Shoturo"
+            : primaryKeyword.startsWith("Shoturo vs")
             ? `${primaryKeyword} (2026) | Shoturo`
             : isAutomotiveAlternative
               ? `Shoturo vs ${competitorName}: Car Listing Alternative (2026) | Shoturo`
@@ -606,7 +615,9 @@ function buildPage(raw: RawComparePage): ComparePageDef {
       ? "Autofox alternative for Turo hosts and single-car listings"
       : slug === "shoturo-vs-motorcut"
         ? "MotorCut alternative for car listing photos"
-        : undefined;
+        : slug === "shoturo-vs-carbg"
+          ? "CarBG alternative for car listing photos"
+          : undefined;
 
   const metaDescription =
     slug === "shoturo-vs-photoroom"
@@ -615,7 +626,9 @@ function buildPage(raw: RawComparePage): ComparePageDef {
         ? "Autofox alternative for Turo hosts and single-vehicle listings. Compare Shoturo vs Autofox for real uploads, pay-as-you-go credits, and listing-ready stills."
         : slug === "shoturo-vs-motorcut"
           ? "MotorCut alternative for Turo and vehicle listing photos. Compare real-upload background cleanup, lighting, and pay-as-you-go credits vs automotive listing tools."
-          : isAutomotiveAlternative
+          : slug === "shoturo-vs-carbg"
+            ? "CarBG alternative for Turo and vehicle listing photos. Compare Shoturo vs CarBG for real-upload background replacement, lighting, batch galleries, and pay-as-you-go credits."
+            : isAutomotiveAlternative
           ? `Looking for a ${competitorName} alternative for Turo or vehicle listing photos? Compare Shoturo for real uploads, background edits, lighting, and listing-ready stills.`
           : `Compare Shoturo and ${competitorName} for vehicle listing photos. See which option is built for car backgrounds, batch edits, and Turo-ready stills.`;
 
@@ -686,7 +699,31 @@ function buildPage(raw: RawComparePage): ComparePageDef {
                 "Three things decide it in practice: pricing model (subscription or packages vs pay-as-you-go credits), output realism (does the car look relit into the new scene or pasted onto a template), and batch workflow (can you keep one real vehicle consistent across a multi-angle gallery). Shoturo is built around real uploads with credits from about $1.00 per finished edit; verify MotorCut's current offer for your volume.",
             },
           ]
-        : buildFaqs(competitorName, kind);
+        : slug === "shoturo-vs-carbg"
+          ? [
+              ...buildFaqs(competitorName, kind),
+              {
+                question: "What is the best CarBG alternative?",
+                answer:
+                  "For Turo hosts and private sellers refreshing real listing photos, compare whether CarBG's background workflow fits your volume or whether pay-as-you-go credits with lighting and batch galleries (Shoturo) match how often you edit. Verify CarBG's current packaging on their site.",
+              },
+              {
+                question: "Is CarBG good for Turo listing photos?",
+                answer:
+                  "CarBG targets car background replacement, which Turo hosts need when driveways or lots look messy. Compare output realism on your real hero at phone thumbnail size—and whether you need one background swap or a consistent multi-angle gallery.",
+              },
+              {
+                question: "Shoturo vs CarBG pricing for 10 listing photos",
+                answer:
+                  "Shoturo's 25-credit pack ($24.99, about $1.00 per finished edit) covers a typical 10-photo gallery for roughly $10 one-time with no subscription. CarBG pricing depends on their current credit or package model—confirm live rates before buying.",
+              },
+              {
+                question: "What should I compare when shortlisting CarBG alternatives?",
+                answer:
+                  "Pricing shape (per-image credits vs subscription), whether the real vehicle stays believable after background replacement, lighting consistency across angles, and batch workflow for full Turo or resale galleries—not only a single hero cutout.",
+              },
+            ]
+          : buildFaqs(competitorName, kind);
 
   return {
     slug,

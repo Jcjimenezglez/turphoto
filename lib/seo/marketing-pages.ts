@@ -367,25 +367,25 @@ const TOOL_PAGES: MarketingSeoPage[] = [
     slug: "photo-enhancer",
     path: "/tools/photo-enhancer",
     kicker: "Tool",
-    title: "AI car image enhancer for listing photos",
+    title: "Car image enhancer for listing photos",
     description:
-      "Use an AI car image enhancer on real listing photos—improve lighting, clarity, and presentation before you publish on Turo, marketplaces, or classifieds.",
+      "AI car image enhancer for real listing photos—improve lighting, clarity, and presentation before you publish on Turo, marketplaces, or classifieds.",
     metaTitle: "AI Car Image Enhancer for Listing Photos | Shoturo",
     metaDescription:
-      "AI car image enhancer for listing photos. Improve lighting, clarity, and trust on real vehicle uploads before publishing on Turo, Facebook Marketplace, eBay, and resale sites.",
-    overviewTitle: "Why lighting fixes matter as much as background changes",
+      "Car image enhancer and photo enhancer for car listings. Improve lighting, clarity, and trust on real vehicle uploads for Turo, Facebook Marketplace, eBay, and resale sites.",
+    overviewTitle: "Why a car image enhancer beats a generic photo enhancer",
     overviewBody: [
-      "Many listing images do not fail because the car is bad. They fail because the lighting makes the image feel dull, uneven, or low quality. A car image enhancer helps you recover those images without throwing them away.",
-      "Unlike generic photo enhancers that sharpen or upscale everything the same way, a car-specific enhancer has to respect paint, glass, and reflections: brightening a hood without blowing out highlights, and cleaning up light without making the vehicle look repainted or synthetic.",
-      "Shoturo focuses on practical listing improvements: cleaner light, better subject presentation, and a finished image that feels more ready for publishing. It works especially well when you already have a usable photo but want it to look more professional before you post it.",
-      "For Turo hosts, online sellers, and marketplace listings, that means less reshooting and faster movement from phone photo to a publishable listing asset.",
+      "Many listing images do not fail because the car is bad—they fail because flat light, dull contrast, or uneven exposure make the photo feel low quality at thumbnail size. A car image enhancer recovers those shots without a reshoot.",
+      "Generic photo enhancers sharpen or brighten everything uniformly. A car-specific enhancer respects paint, glass, and reflections: brightening a hood without blowing highlights, and cleaning up light without making the vehicle look repainted or synthetic.",
+      "Shoturo is a photo enhancer for car listings built into the same workflow as background cleanup—upload your real vehicle, improve light and presentation, and export something guests and buyers trust on Turo, Marketplace, and classifieds.",
+      "For Turo hosts, private sellers, and anyone selling a car online, that means faster movement from phone photo to publishable listing asset—especially when capture and framing are already solid.",
       "The workflow improves a real uploaded car photo instead of generating a new vehicle or adding heavy creative effects.",
     ],
     highlightItems: [
-      "Lighting enhancement built into the same editing flow",
-      "Photo enhancer workflow tuned for car listing photos",
-      "Best suited to practical selling and listing use cases",
-      "Useful when the original car photo is usable but underwhelming",
+      "Car image enhancer tuned for vehicle listing photos",
+      "Photo enhancer workflow with background and lighting in one flow",
+      "Best suited to Turo hosts, private sellers, and marketplaces",
+      "Useful when capture is solid but light feels flat or dull",
     ],
     examplesKicker: "Examples",
     examplesTitle: "How enhancement improves listing quality",
@@ -436,14 +436,19 @@ const TOOL_PAGES: MarketingSeoPage[] = [
           "The best car image enhancer keeps the real vehicle believable while improving light, clarity, and presentation. Generic enhancers upscale or sharpen everything uniformly; Shoturo is tuned for vehicle listings—paint, glass, and reflections stay realistic while the photo becomes brighter and easier to trust on Turo, marketplaces, and resale sites.",
       },
       {
+        question: "Is there a photo enhancer for car listings that works on real uploads?",
+        answer:
+          "Yes. Shoturo enhances real vehicle photos you already captured—improving lighting and presentation without generating a synthetic car. That fits Turo hosts, private sellers, and marketplace listings where trust depends on the actual vehicle.",
+      },
+      {
+        question: "How do I enhance car listing photos without a reshoot?",
+        answer:
+          "When framing and focus are already acceptable, upload the photo, improve lighting and clarity, and optionally clean up the background in the same flow. If the hero is clipped, blurry, or missing angles, fix capture first—enhancement cannot replace a weak gallery.",
+      },
+      {
         question: "What does Shoturo enhance in a photo?",
         answer:
           "Shoturo is focused on practical improvements for car listing photos, especially lighting and overall presentation, often alongside background cleanup or replacement.",
-      },
-      {
-        question: "Is Shoturo meant for heavily stylized editing?",
-        answer:
-          "No. The product is best positioned for car photos where the goal is a cleaner, more professional result rather than a complex creative composition.",
       },
       {
         question: "Can I use the enhancer without changing the background?",
@@ -455,16 +460,12 @@ const TOOL_PAGES: MarketingSeoPage[] = [
         answer:
           "Yes. Shoturo improves the presentation of real vehicle photos—especially lighting and overall cleanliness—while keeping the car itself believable for Turo, resale, and marketplace listings.",
       },
-      {
-        question: "Does the photo enhancer work for cars too?",
-        answer:
-          "Vehicle photos remain a strong fit, especially when the goal is a cleaner listing image for Turo, resale sites, or marketplace posts.",
-      },
     ],
     structuredData: [
       softwareApplicationSchema("Photo Enhancer", "/tools/photo-enhancer"),
       howToSchema("/tools/photo-enhancer", DEFAULT_STEPS),
     ],
+    lastUpdated: "2026-07-05",
   },
   {
     slug: "car-photo-background-removal",

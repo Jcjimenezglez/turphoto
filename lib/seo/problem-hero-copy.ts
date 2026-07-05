@@ -170,10 +170,10 @@ const TOOL_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
   },
   "photo-enhancer": {
     kicker: "Photo enhancer",
-    title: "Is flat lighting costing me Turo bookings?",
+    title: "Car image enhancer for listing photos",
     description:
-      "Brighten dull photos, even out flat lighting, restore paint and detail, and make your car readable in the Turo search thumbnail.",
-    overviewTitle: "Why lighting might be costing you bookings",
+      "AI car image enhancer for real listing photos—brighten flat light, improve clarity, and make your vehicle readable in Turo search and marketplace thumbnails.",
+    overviewTitle: "Why a car image enhancer beats a generic photo enhancer",
     examplesTitle: "Photos that look rushed until the light is fixed",
   },
   "car-photo-background-removal": {
@@ -379,16 +379,16 @@ const BLOG_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
   },
   "turo-listing-photos-complete-guide-2026": {
     kicker: "Turo hosts",
-    title: "Complete Turo listing photos guide for hosts (2026)",
+    title: "Turo photo guide for hosts (2026)",
     description:
-      "The full Turo photo guide: official angles, crop-safe hero shots, 10+ gallery coverage, lighting tips, pro photography vs DIY, and when to refresh real listing photos.",
-    overviewTitle: "Start with Turo's official capture rules, then improve presentation on real photos",
+      "The full Turo photo guide: official 12 angles, crop-safe hero shots, 10+ gallery coverage, photography tips, pro program vs DIY, and when to refresh real listing photos.",
+    overviewTitle: "Start with Turo's official capture rules—picture guide, angles, and photography tips",
   },
   "turo-listing-photo-size-and-crop-safe-zone": {
     kicker: "Turo hosts",
     title: "Turo listing photo size and crop safe zone explained",
     description:
-      "Why Turo crops listing photos on upload, how much buffer to leave around your car, and a quick thumbnail test for your hero image.",
+      "Turo photo size is a crop problem: ~20% upload crop, safe-zone diagram, five-steps-back rule, and a phone thumbnail test for your hero.",
     overviewTitle: "Turo photo size is really a crop problem—not pixel dimensions",
   },
   "turo-photos-more-bookings-less-editing": {
@@ -404,6 +404,20 @@ const BLOG_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     description:
       "The best Autofox alternative for most Turo hosts is pay-as-you-go editing on real photos—not another dealer merchandising stack. Compare Shoturo, MotorCut, and PhotoRoom for one-car workflows.",
     overviewTitle: "What is the best Autofox alternative for Turo hosts?",
+  },
+  "alternative-to-motorcut-for-car-listings": {
+    kicker: "Car sellers",
+    title: "What is the best alternative to MotorCut for car listings?",
+    description:
+      "The best MotorCut alternative for most private sellers and Turo hosts is pay-as-you-go editing on real photos—not another subscription you barely use.",
+    overviewTitle: "What is the best alternative to MotorCut for car listings?",
+  },
+  "spyne-and-car-studio-alternatives-for-sellers": {
+    kicker: "Car sellers",
+    title: "What are the best Spyne and Car Studio AI alternatives?",
+    description:
+      "Alternatives to Car Studio AI and Spyne for private sellers and Turo hosts when dealer merchandising stacks are more than you need.",
+    overviewTitle: "What are the best alternatives to Car Studio AI and Spyne?",
   },
   "best-ai-photo-editing-software-for-turo-hosts-2026": {
     kicker: "Turo hosts",

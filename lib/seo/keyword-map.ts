@@ -80,6 +80,8 @@ export const PAGE_PRIMARY_KEYWORDS: Record<string, string> = {
   "/blog/turo-listing-photo-size-and-crop-safe-zone": "turo photo size",
   "/blog/turo-photos-more-bookings-less-editing": "best photos for turo bookings",
   "/blog/autofox-alternative-for-turo-hosts": "autofox alternative for turo",
+  "/blog/alternative-to-motorcut-for-car-listings": "alternative to motorcut",
+  "/blog/spyne-and-car-studio-alternatives-for-sellers": "alternatives to car studio ai",
   "/blog/best-ai-photo-editing-software-for-turo-hosts-2026": "best AI photo editing software for Turo hosts",
   "/blog/best-ai-photo-editor-for-car-photos-2026": "best AI photo editor in 2026 for car photos",
   "/blog/turo-damage-claim-90-plan-lessons": "Turo damage claim 90 percent plan",
@@ -235,6 +237,14 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "comparison",
     isPrimary: true,
   }),
+  entry("carbg", "/compare/shoturo-vs-carbg", "comparison", "p0", {
+    cluster: "comparison",
+    notes: "GSC brand query; FAQs on compare page.",
+  }),
+  entry("carbg alternative", "/compare/shoturo-vs-carbg", "comparison", "p0", {
+    cluster: "comparison",
+    notes: "FAQ variant on shoturo-vs-carbg compare page.",
+  }),
   entry("Shoturo vs Canva", "/compare/shoturo-vs-canva", "comparison", "p0", {
     cluster: "comparison",
     isPrimary: true,
@@ -287,9 +297,33 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "platform-turo",
     isPrimary: true,
   }),
+  entry("turo picture guide", "/blog/turo-listing-photos-complete-guide-2026", "problem", "p0", {
+    cluster: "platform-turo",
+    notes: "FAQ variant on Turo pillar; no separate URL.",
+  }),
+  entry("turo photos", "/blog/turo-listing-photos-complete-guide-2026", "problem", "p0", {
+    cluster: "platform-turo",
+    notes: "FAQ variant on Turo pillar.",
+  }),
+  entry("turo photography", "/blog/turo-listing-photos-complete-guide-2026", "problem", "p0", {
+    cluster: "platform-turo",
+    notes: "FAQ variant on Turo pillar; includes pro photography program.",
+  }),
   entry("turo photo size", "/blog/turo-listing-photo-size-and-crop-safe-zone", "problem", "p0", {
     cluster: "platform-turo",
     isPrimary: true,
+  }),
+  entry("turo image dimensions", "/blog/turo-listing-photo-size-and-crop-safe-zone", "problem", "p0", {
+    cluster: "platform-turo",
+    notes: "FAQ variant on crop safe zone post.",
+  }),
+  entry("turo listing photo crop", "/blog/turo-listing-photo-size-and-crop-safe-zone", "problem", "p0", {
+    cluster: "platform-turo",
+    notes: "FAQ variant on crop safe zone post.",
+  }),
+  entry("turo crop safe zone", "/blog/turo-listing-photo-size-and-crop-safe-zone", "problem", "p0", {
+    cluster: "platform-turo",
+    notes: "FAQ variant on crop safe zone post.",
   }),
   entry("best photos for turo bookings", "/blog/turo-photos-more-bookings-less-editing", "problem", "p0", {
     cluster: "platform-turo",
@@ -302,6 +336,34 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   entry("alternatives to autofox", "/blog/autofox-alternative-for-turo-hosts", "comparison", "p0", {
     cluster: "comparison",
     notes: "GSC plural variant; FAQs on autofox-alternative blog post.",
+  }),
+  entry("alternative to motorcut", "/blog/alternative-to-motorcut-for-car-listings", "comparison", "p0", {
+    cluster: "comparison",
+    isPrimary: true,
+  }),
+  entry("alternatives to motorcut", "/blog/alternative-to-motorcut-for-car-listings", "comparison", "p0", {
+    cluster: "comparison",
+    notes: "FAQ plural variant on motorcut alternative blog post.",
+  }),
+  entry("motorcut alternative for private sellers", "/blog/alternative-to-motorcut-for-car-listings", "comparison", "p0", {
+    cluster: "comparison",
+    notes: "FAQ variant on motorcut alternative blog post.",
+  }),
+  entry("alternatives to car studio ai", "/blog/spyne-and-car-studio-alternatives-for-sellers", "comparison", "p0", {
+    cluster: "comparison",
+    isPrimary: true,
+  }),
+  entry("best alternative to spyne ai automotive photography", "/blog/spyne-and-car-studio-alternatives-for-sellers", "comparison", "p0", {
+    cluster: "comparison",
+    notes: "FAQ variant on Spyne/Car Studio alternatives blog post.",
+  }),
+  entry("best spyne alternatives automotive product photography", "/blog/spyne-and-car-studio-alternatives-for-sellers", "comparison", "p0", {
+    cluster: "comparison",
+    notes: "FAQ variant on Spyne/Car Studio alternatives blog post.",
+  }),
+  entry("Shoturo vs Car Studio AI", "/blog/spyne-and-car-studio-alternatives-for-sellers", "comparison", "p0", {
+    cluster: "comparison",
+    notes: "Links to /compare/shoturo-vs-car-studio-ai from blog post.",
   }),
   entry("best AI photo editing software for Turo hosts", "/blog/best-ai-photo-editing-software-for-turo-hosts-2026", "solution", "p0", {
     cluster: "platform-turo",
@@ -335,6 +397,10 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   }),
   entry("enhance car listing photos", "/tools/photo-enhancer", "solution", "p0", {
     cluster: "tool-enhance",
+  }),
+  entry("photo enhancer for car listings", "/tools/photo-enhancer", "solution", "p0", {
+    cluster: "tool-enhance",
+    notes: "FAQ variant on photo-enhancer tool page.",
   }),
   entry("PhotoRoom alternative for car photos", "/compare/shoturo-vs-photoroom", "comparison", "p0", {
     cluster: "comparison",

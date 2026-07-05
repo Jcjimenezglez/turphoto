@@ -167,6 +167,12 @@ export const BLOG_EXAMPLES_BY_SLUG: Record<string, SeoExample[]> = {
   ],
   "turo-listing-photo-size-and-crop-safe-zone": [
     {
+      title: "Crop safe zone diagram",
+      description: "Keep the full car inside the interior safe zone—not flush against the frame edge.",
+      afterImage: "/blog/shared/turo-crop-safe-zone-diagram.png",
+      alt: "Turo upload crop safe zone diagram",
+    },
+    {
       title: "Tight frame risk",
       description: "Bumpers and wheels sit too close to the edge before Turo's upload crop.",
       afterImage: "/photo-guide/front.png",
@@ -213,6 +219,47 @@ export const BLOG_EXAMPLES_BY_SLUG: Record<string, SeoExample[]> = {
       GALLERY_AFTER.cybertruck,
       "Turo host hero photo retry"
     ),
+  ],
+  "alternative-to-motorcut-for-car-listings": [
+    {
+      title: "Flat light → cleaner hero",
+      description: "Compare MotorCut alternatives on your real listing thumbnail—not a stock demo car.",
+      beforeImage: BLOG_TURO_HERO_BEFORE,
+      afterImage: BLOG_TURO_HERO_AFTER,
+      alt: "MotorCut alternative: listing hero before and after presentation cleanup",
+    },
+    sliderExample(
+      "One-car gallery refresh",
+      "Pay-as-you-go edits on real uploads—no standing automotive subscription.",
+      GALLERY_AFTER.oceanDrive,
+      "Single vehicle listing photo workflow"
+    ),
+    sliderExample(
+      "Front three-quarter angle",
+      "Keep the same vehicle believable across the full walk-around set.",
+      GALLERY_AFTER.palmRow,
+      "Multi-angle listing gallery consistency"
+    ),
+  ],
+  "spyne-and-car-studio-alternatives-for-sellers": [
+    sliderExample(
+      "Private seller hero cleanup",
+      "Dealer platforms are built for rooftops—seller tools price per gallery refresh.",
+      GALLERY_AFTER.miamiSkyline,
+      "Private seller listing photo after cleanup"
+    ),
+    sliderExample(
+      "Lot photo → listing scene",
+      "Same real vehicle—cleaner background without a Spyne contract.",
+      GALLERY_AFTER.brickell,
+      "Car listing presentation after background cleanup"
+    ),
+    {
+      title: "Seller vs dealer workflow",
+      description: "Match software to how many vehicles you edit per month—not which brand dealers advertise.",
+      afterImage: BLOG_SHARED.sellerVsDealer,
+      alt: "Private seller workflow vs dealer inventory merchandising",
+    },
   ],
   "best-ai-photo-editing-software-for-turo-hosts-2026": [
     sliderExample(
@@ -482,6 +529,50 @@ export const BLOG_ARTICLE_FIGURES: Record<string, ArticleSection[]> = {
       "/photo-guide/front_3_4.png",
       "Front three-quarter angle from Turo's official walk-around list",
       "Fix capture and crop buffer before you pay for any dealer or host editor."
+    ),
+  ],
+  "alternative-to-motorcut-for-car-listings": [
+    figure(
+      BLOG_TURO_HERO_BEFORE,
+      "Listing hero before presentation cleanup",
+      "Trial every MotorCut alternative on this real upload at phone thumbnail size."
+    ),
+    figure(
+      BLOG_TURO_HERO_AFTER,
+      "Listing hero after background and lighting cleanup",
+      "Same vehicle—cleaner scene buyers can read in search without a reshoot."
+    ),
+    figure(
+      GALLERY_AFTER.oceanDrive,
+      "Listing photo with premium presentation on a real capture",
+      "Seller-scale editing: one car, flexible credits, no automotive package."
+    ),
+    figure(
+      "/photo-guide/front_3_4.png",
+      "Front three-quarter angle for gallery completeness",
+      "Fix capture and crop buffer before you pay for any listing editor."
+    ),
+  ],
+  "spyne-and-car-studio-alternatives-for-sellers": [
+    figure(
+      BLOG_SHARED.sellerVsDealer,
+      "Private seller workflow vs dealer inventory merchandising",
+      "Spyne and Car Studio AI alternatives matter most when you are on the left—not running a rooftop pipeline."
+    ),
+    figure(
+      GALLERY_AFTER.miamiSkyline,
+      "Private seller hero after background and lighting cleanup",
+      "Trial Spyne alternatives on your real hero at thumbnail size."
+    ),
+    figure(
+      GALLERY_AFTER.brickell,
+      "Consistent gallery presentation for one-car sellers",
+      "Dealer platforms optimize for volume—you may only need one coherent gallery."
+    ),
+    figure(
+      "/photo-guide/front_3_4.png",
+      "Front three-quarter angle for listing trust",
+      "Enterprise imaging is overkill if angle coverage and crop buffer are still weak."
     ),
   ],
   "best-ai-photo-editing-software-for-turo-hosts-2026": [
