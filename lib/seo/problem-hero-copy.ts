@@ -162,11 +162,11 @@ const TOOL_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
   },
   "background-changer": {
     kicker: "Background changer",
-    title: "Is my weak scene costing me Turo bookings?",
+    title: "Car background replacement for listing photos",
     description:
-      "Swap weak driveways, casual parking lots, messy street scenes, and dull backdrops for cleaner settings that make your listing look cared-for.",
-    overviewTitle: "When the original scene might be costing you bookings",
-    examplesTitle: "Same car, weaker scene—guests feel the difference",
+      "Car background replacement and changer for Turo and marketplace listings—swap weak driveways and lots, relight the vehicle, and export gallery-ready photos without a reshoot.",
+    overviewTitle: "Car background replacement when the capture is good but the scene is not",
+    examplesTitle: "Same car, cleaner scene—what car background replacement fixes",
   },
   "photo-enhancer": {
     kicker: "Photo enhancer",
@@ -197,11 +197,11 @@ const TOOL_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
 const PLATFORM_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
   turo: {
     kicker: "Turo hosts",
-    title: "Turo listing photos for hosts",
+    title: "AI photo editor for Turo listing photos",
     description:
-      "Refresh real Turo listing photos with cleaner backgrounds and light—when to reshoot, when to edit, and how to keep galleries policy-compliant. Full capture angles live in the complete photo guide.",
-    overviewTitle: "When to refresh Turo listing photos on real uploads",
-    examplesTitle: "Where a Turo listing refresh helps most",
+      "Refresh real Turo listing photos with cleaner backgrounds and light—pay-as-you-go credits, no dealer contract. When to edit vs reshoot; full angle guide linked below.",
+    overviewTitle: "Turo listing photos: when to refresh real uploads vs reshoot",
+    examplesTitle: "Where Turo hosts improve listing photos first",
   },
   "facebook-marketplace": {
     kicker: "Marketplace sellers",
@@ -360,7 +360,7 @@ const BLOG_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     kicker: "Turo hosts",
     title: "12-point Turo listing photo checklist for hosts",
     description:
-      "A practical Turo listing photo checklist based on Turo's official guide: hero shot, 10+ angles, crop buffer, interior coverage, and gallery order before you upload.",
+      "Shoot 12 official Turo angles with crop buffer on the hero—free checklist with reference images and PDF before you spend time editing.",
     overviewTitle: "Follow Turo's official angles before you worry about editing",
   },
   "turo-listing-photos-click-through-and-bookings": {
@@ -393,10 +393,10 @@ const BLOG_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
   },
   "turo-photos-more-bookings-less-editing": {
     kicker: "Turo hosts",
-    title: "Turo photos for more bookings: capture first, edit second",
+    title: "Best photos for Turo bookings: capture first, edit second",
     description:
-      "What Turo says about photos, search ranking, and bookings—and a practical order of operations for hosts who wonder if editing alone is enough.",
-    overviewTitle: "More bookings start with opens—and opens start with the hero",
+      "Best photos for Turo bookings start with a readable hero and 10+ angles—then presentation cleanup on real uploads when capture is already solid.",
+    overviewTitle: "Best photos for Turo bookings: hero, gallery, then trust",
   },
   "autofox-alternative-for-turo-hosts": {
     kicker: "Turo hosts",
@@ -425,6 +425,41 @@ const BLOG_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     description:
       "Compare Shoturo, PhotoRoom, MotorCut, Autofox, and dealer stacks—by real uploads, pay-as-you-go pricing, and Turo listing rules—not feature hype.",
     overviewTitle: "The best Turo photo editor starts from your real car—not a synthetic render",
+  },
+  "car-background-removal-for-listings": {
+    kicker: "How-to guide",
+    title: "Car background removal for listings: when cutouts are not enough",
+    description:
+      "Car background removal for Turo and Marketplace listings—automotive cutouts, scene replacement, relighting, and when to use a car background remover vs reshoot.",
+    overviewTitle: "Car background removal starts from a real listing photo—not a blank canvas",
+  },
+  "edit-car-photos-for-facebook-marketplace": {
+    kicker: "Marketplace sellers",
+    title: "How to edit car photos for Facebook Marketplace",
+    description:
+      "Hero-first edit order for Facebook Marketplace car photos: background cleanup, lighting fixes, and gallery angles local buyers check before they message you.",
+    overviewTitle: "Facebook Marketplace car photos live or die on the first image",
+  },
+  "remove-background-from-car-photo-guide": {
+    kicker: "How-to guide",
+    title: "How to remove background from a car photo for listings",
+    description:
+      "Remove background from car photo step-by-step: cheapest one-gallery path, relighting for believable results, and Turo policy checks before upload.",
+    overviewTitle: "Remove background from a car photo—then make it look like one shot",
+  },
+  "photoroom-alternative-for-car-listings": {
+    kicker: "Car sellers",
+    title: "What is the best PhotoRoom alternative for car listings?",
+    description:
+      "PhotoRoom alternative for car listings: pay-as-you-go automotive editing on real uploads vs subscription cutouts for Turo and Marketplace galleries.",
+    overviewTitle: "The best PhotoRoom alternative depends on how many cars you edit per month",
+  },
+  "car-photo-background-changer-guide": {
+    kicker: "How-to guide",
+    title: "Car photo background changer for listing photos",
+    description:
+      "Car photo background changer workflow: replace weak driveways and lots, relight the vehicle, and keep multi-angle galleries consistent on Turo and marketplaces.",
+    overviewTitle: "A car photo background changer replaces the scene—not just the pixels behind the car",
   },
 };
 

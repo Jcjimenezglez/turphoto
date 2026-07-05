@@ -73,7 +73,7 @@ export const PAGE_PRIMARY_KEYWORDS: Record<string, string> = {
   "/blog/turo-listing-photos-click-through-and-bookings": "improve Turo listing photos",
   "/blog/turo-listing-photo-mistakes-that-cost-clicks": "Turo host photo mistakes",
   "/blog/how-to-remove-backgrounds-from-car-photos-for-turo-and-marketplace":
-    "remove background from car photo",
+    "remove background from car photo for turo and marketplace",
   "/blog/car-photo-editor-pricing-private-seller-vs-dealership": "ai photo editor pricing private sellers dealerships",
   "/blog/shoturo-vs-spyne-private-seller-vs-dealership": "Shoturo vs Spyne for dealerships",
   "/blog/turo-listing-photos-complete-guide-2026": "turo photo guide",
@@ -84,6 +84,11 @@ export const PAGE_PRIMARY_KEYWORDS: Record<string, string> = {
   "/blog/spyne-and-car-studio-alternatives-for-sellers": "alternatives to car studio ai",
   "/blog/best-ai-photo-editing-software-for-turo-hosts-2026": "best AI photo editing software for Turo hosts",
   "/blog/best-ai-photo-editor-for-car-photos-2026": "best AI photo editor in 2026 for car photos",
+  "/blog/car-background-removal-for-listings": "car background removal",
+  "/blog/edit-car-photos-for-facebook-marketplace": "how to edit car photos for facebook marketplace",
+  "/blog/remove-background-from-car-photo-guide": "remove background from car photo",
+  "/blog/photoroom-alternative-for-car-listings": "photoroom alternative for car listings",
+  "/blog/car-photo-background-changer-guide": "car photo background changer",
   "/blog/turo-damage-claim-90-plan-lessons": "Turo damage claim 90 percent plan",
 };
 
@@ -273,7 +278,19 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "platform-turo",
     isPrimary: true,
   }),
-  entry("remove background from car photo", "/blog/how-to-remove-backgrounds-from-car-photos-for-turo-and-marketplace", "problem", "p0", {
+  entry("remove background from car photo", "/blog/remove-background-from-car-photo-guide", "problem", "p0", {
+    cluster: "tool-background",
+    isPrimary: true,
+  }),
+  entry("cheapest way to remove car photo background", "/blog/remove-background-from-car-photo-guide", "problem", "p0", {
+    cluster: "affordability",
+    notes: "FAQ variant on remove-background guide; tool page also targets cheapest way.",
+  }),
+  entry("remove background from car photo for turo", "/blog/remove-background-from-car-photo-guide", "problem", "p0", {
+    cluster: "platform-turo",
+    notes: "FAQ variant on remove-background guide.",
+  }),
+  entry("remove background from car photo for turo and marketplace", "/blog/how-to-remove-backgrounds-from-car-photos-for-turo-and-marketplace", "problem", "p0", {
     cluster: "platform-turo",
     isPrimary: true,
   }),
@@ -328,6 +345,90 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   entry("best photos for turo bookings", "/blog/turo-photos-more-bookings-less-editing", "problem", "p0", {
     cluster: "platform-turo",
     isPrimary: true,
+  }),
+  entry("mood house media best photos for turo bookings", "/blog/turo-photos-more-bookings-less-editing", "problem", "p0", {
+    cluster: "platform-turo",
+    notes: "GSC long-tail variant; FAQ on bookings blog post.",
+  }),
+  entry("moodhousemedia best photos for turo bookings", "/blog/turo-photos-more-bookings-less-editing", "problem", "p0", {
+    cluster: "platform-turo",
+    notes: "GSC long-tail variant; FAQ on bookings blog post.",
+  }),
+  entry("turo photos more bookings", "/blog/turo-photos-more-bookings-less-editing", "problem", "p0", {
+    cluster: "platform-turo",
+    notes: "Slug-aligned variant on bookings blog post.",
+  }),
+  entry("car background removal", "/blog/car-background-removal-for-listings", "problem", "p0", {
+    cluster: "tool-background",
+    isPrimary: true,
+  }),
+  entry("car image background remover", "/blog/car-background-removal-for-listings", "problem", "p0", {
+    cluster: "tool-background",
+    notes: "FAQ variant on car background removal blog post.",
+  }),
+  entry("car background remover", "/blog/car-background-removal-for-listings", "problem", "p0", {
+    cluster: "tool-background",
+    notes: "FAQ variant on car background removal blog post.",
+  }),
+  entry("automotive background removal", "/blog/car-background-removal-for-listings", "problem", "p0", {
+    cluster: "tool-background",
+    notes: "FAQ variant on car background removal blog post.",
+  }),
+  entry("how to edit car photos for facebook marketplace", "/blog/edit-car-photos-for-facebook-marketplace", "problem", "p0", {
+    cluster: "platform-marketplace",
+    isPrimary: true,
+  }),
+  entry("how to edit photos on facebook marketplace", "/blog/edit-car-photos-for-facebook-marketplace", "problem", "p0", {
+    cluster: "platform-marketplace",
+    notes: "FAQ variant on Marketplace editing blog post.",
+  }),
+  entry("photoroom alternative for car listings", "/blog/photoroom-alternative-for-car-listings", "comparison", "p0", {
+    cluster: "comparison",
+    isPrimary: true,
+  }),
+  entry("PhotoRoom alternative for car photos", "/compare/shoturo-vs-photoroom", "comparison", "p0", {
+    cluster: "comparison",
+    notes: "Compare page primary; blog post supports car-listings variant.",
+  }),
+  entry("car photo background changer", "/blog/car-photo-background-changer-guide", "problem", "p0", {
+    cluster: "tool-background",
+    isPrimary: true,
+  }),
+  entry("car photo background changer for listings", "/blog/car-photo-background-changer-guide", "problem", "p0", {
+    cluster: "tool-background",
+    notes: "FAQ variant on background changer guide.",
+  }),
+  entry("car background replacement", "/tools/background-changer", "solution", "p0", {
+    cluster: "tool-background",
+    isPrimary: true,
+  }),
+  entry("car background replacement tool", "/tools/background-changer", "solution", "p0", {
+    cluster: "tool-background",
+    notes: "FAQ variant on background-changer tool page.",
+  }),
+  entry("change background car photo", "/tools/background-changer", "solution", "p0", {
+    cluster: "tool-background",
+    notes: "FAQ variant on background-changer tool page.",
+  }),
+  entry("turo host photo checklist", "/blog/turo-listing-photo-checklist-for-hosts", "problem", "p0", {
+    cluster: "platform-turo",
+    notes: "FAQ variant on checklist blog post.",
+  }),
+  entry("shoturo turo listing photo checklist", "/blog/turo-listing-photo-checklist-for-hosts", "problem", "p0", {
+    cluster: "platform-turo",
+    notes: "Brand variant on checklist blog post.",
+  }),
+  entry("best AI photo editor for Turo hosts", "/blog/best-ai-photo-editing-software-for-turo-hosts-2026", "solution", "p0", {
+    cluster: "platform-turo",
+    notes: "FAQ variant on Turo AI editor roundup.",
+  }),
+  entry("best tool for Turo listing photos", "/platforms/turo", "solution", "p0", {
+    cluster: "platform-turo",
+    notes: "FAQ variant on /platforms/turo.",
+  }),
+  entry("turo listing photos guide", "/blog/turo-listing-photos-complete-guide-2026", "problem", "p0", {
+    cluster: "platform-turo",
+    notes: "FAQ variant routes to pillar guide.",
   }),
   entry("autofox alternative for turo", "/blog/autofox-alternative-for-turo-hosts", "comparison", "p0", {
     cluster: "platform-turo",
@@ -391,9 +492,7 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   }),
   entry("remove background from car photo", "/tools/car-photo-background-removal", "solution", "p0", {
     cluster: "tool-background",
-  }),
-  entry("change background car photo", "/tools/background-changer", "solution", "p0", {
-    cluster: "tool-background",
+    notes: "Tool page secondary; blog guide is primary for remove background from car photo.",
   }),
   entry("enhance car listing photos", "/tools/photo-enhancer", "solution", "p0", {
     cluster: "tool-enhance",
@@ -401,9 +500,6 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   entry("photo enhancer for car listings", "/tools/photo-enhancer", "solution", "p0", {
     cluster: "tool-enhance",
     notes: "FAQ variant on photo-enhancer tool page.",
-  }),
-  entry("PhotoRoom alternative for car photos", "/compare/shoturo-vs-photoroom", "comparison", "p0", {
-    cluster: "comparison",
   }),
   entry("Shoturo vs Canva car photos", "/compare/shoturo-vs-canva", "comparison", "p0", { cluster: "comparison" }),
   entry("Turo testimonials car photo tool", "/testimonials", "solution", "p0", { cluster: "platform-turo" }),

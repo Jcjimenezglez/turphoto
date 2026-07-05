@@ -489,6 +489,32 @@ const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
       title: "Listing photos ≠ trip documentation",
       body: "This checklist is for guest-facing gallery images in search. Pre-trip condition photos for claims are a separate workflow—do not mix the two sets.",
     },
+    {
+      type: "stats",
+      title: "12 angles at a glance",
+      items: [
+        {
+          label: "Exterior",
+          value: "7+ shots",
+          detail: "Hero, quarters, profiles, trunk open—mirror Turo's walk-around order.",
+        },
+        {
+          label: "Interior",
+          value: "4+ shots",
+          detail: "Dashboard, seats, rear cabin, entry angle guests expect.",
+        },
+        {
+          label: "Crop buffer",
+          value: "~20% margin",
+          detail: "Turo trims edges on upload—step back five paces on exteriors.",
+        },
+        {
+          label: "Extras",
+          value: "Separate frames",
+          detail: "Racks, child seats, camp gear—one clear photo each if listed.",
+        },
+      ],
+    },
   ],
 
   "turo-listing-photos-click-through-and-bookings": [
@@ -762,6 +788,12 @@ const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
         "Damage, new wheels, or wrap changed since the last gallery",
       ],
     },
+    {
+      type: "callout",
+      variant: "tip",
+      title: "Third-party Turo photo guides agree on the basics",
+      body: "Whether you found this via Mood House Media, Moodhousemedia, or Turo's own Help Center—the order is the same: readable hero, 10+ angles, consistent light, real vehicle. Editing is step four, not step one.",
+    },
     ...TURO_HOST_WORKFLOW.slice(0, 1),
   ],
 
@@ -902,6 +934,371 @@ const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
       ],
     },
     ...TURO_HOST_WORKFLOW.slice(0, 1),
+  ],
+
+  "car-background-removal-for-listings": [
+    {
+      type: "prose",
+      id: "car-background-removal-intent",
+      title: "What sellers mean by car background removal",
+      paragraphs: [
+        "Car background removal for listings is not the same as deleting pixels behind a product on white. Vehicle photos fail when paint and glass still reflect the old driveway after a cutout—guests and buyers notice floating cars instantly.",
+        "Automotive background removal isolates the real vehicle, replaces or cleans the scene, and relights the car so shadows and highlights match the new environment. That is the workflow Turo hosts and Marketplace sellers need when capture is solid but the setting is not.",
+        "Generic car image background remover apps can be fast for one hero. Listing galleries need the same believable car across ten or more angles—consistency matters as much as cutout accuracy.",
+      ],
+    },
+    {
+      type: "stats",
+      title: "Remove vs replace vs reshoot",
+      items: [
+        {
+          label: "Remove only",
+          value: "Catalog looks",
+          detail: "White or neutral backgrounds—common on classifieds, less common on Turo.",
+        },
+        {
+          label: "Replace scene",
+          value: "Most listings",
+          detail: "Swap driveways and lots for cleaner outdoor or studio-style environments.",
+        },
+        {
+          label: "Relight vehicle",
+          value: "Required",
+          detail: "Without relighting, even a perfect mask looks composite at thumbnail size.",
+        },
+        {
+          label: "Reshoot",
+          value: "When capture fails",
+          detail: "Clipped heroes, blur, or missing angles—software cannot invent them.",
+        },
+      ],
+    },
+    {
+      type: "steps",
+      title: "Car background removal workflow for one gallery",
+      items: [
+        {
+          title: "Phone-test the hero you have",
+          body: "If bumpers or wheels are clipped, step back and reshoot before any car background remover subscription.",
+        },
+        {
+          title: "Upload the real listing file",
+          body: "Use the exact photo you will publish—not a cropped social export with compression artifacts.",
+        },
+        {
+          title: "Remove or replace the weak scene",
+          body: "Pick a background that fits your market: uncluttered pavement, quiet street, or neutral studio tone.",
+        },
+        {
+          title: "Relight and export",
+          body: "Confirm paint reflections and wheel shadows match the new scene before you batch the exterior set.",
+        },
+        {
+          title: "Align angles and upload",
+          body: "Apply the same scene language across the gallery so swipes feel intentional.",
+        },
+      ],
+    },
+    {
+      type: "comparison",
+      title: "Car background remover vs generic cutout app",
+      goodTitle: "Automotive listing tools fit when…",
+      badTitle: "Generic removers fit when…",
+      good: [
+        "You edit real vehicle photos for Turo or Marketplace galleries",
+        "You need background and relighting in one flow",
+        "Gallery consistency across angles matters",
+        "You refresh one to five vehicles per month on credits",
+      ],
+      bad: [
+        "You need one quick white-background packshot",
+        "You already pay for a general design subscription used daily",
+        "The subject is not a car with reflective paint and glass",
+        "You have not captured enough angles yet—reshoot first",
+      ],
+    },
+    {
+      type: "checklist",
+      title: "Before you publish after car background removal",
+      items: [
+        "Hero reads clearly at phone thumbnail size",
+        "Same vehicle believable across exterior angles",
+        "No stock or synthetic car imagery mixed in",
+        "Turo or Marketplace policy checked if applicable",
+        "Condition notes still honest after presentation cleanup",
+      ],
+    },
+  ],
+
+  "edit-car-photos-for-facebook-marketplace": [
+    {
+      type: "prose",
+      id: "marketplace-edit-intent",
+      title: "How to edit car photos for Facebook Marketplace without overdoing it",
+      paragraphs: [
+        "Marketplace buyers scroll fast. How to edit car photos for Facebook Marketplace is really three jobs: make the hero readable, prove the car is real with enough angles, and fix the scene and light without filters that hide flaws.",
+        "You do not need a desktop editor. Most sellers upload from their phone, run background and light cleanup in the browser, and post the same day they shoot.",
+        "Edit order matters: hero first, then exterior walk-around, then interior proof shots. Editing ten random angles before you pick a hero wastes credits.",
+      ],
+    },
+    {
+      type: "steps",
+      title: "Marketplace car photo edit order",
+      items: [
+        {
+          title: "Pick the hero angle",
+          body: "Front three-quarter or straight front—whichever shows paint and trim clearest in your light.",
+        },
+        {
+          title: "Clean background on the hero",
+          body: "Remove driveway clutter, bins, and signage so the car dominates the feed thumbnail.",
+        },
+        {
+          title: "Fix flat or harsh light",
+          body: "Balance exposure on dark paint and windshields—buyers judge condition from the first swipe.",
+        },
+        {
+          title: "Cover buyer-proof angles",
+          body: "Both sides, rear, dashboard, odometer, tires, and any damage you disclose in text.",
+        },
+        {
+          title: "Upload hero first in Marketplace",
+          body: "Facebook uses the first image as the listing thumbnail in local results.",
+        },
+      ],
+    },
+    {
+      type: "comparison",
+      title: "Edit vs reshoot for Marketplace cars",
+      goodTitle: "Edit real photos when…",
+      badTitle: "Reshoot when…",
+      good: [
+        "Focus and framing are sharp on the hero",
+        "The car is clean and matches what you will show buyers",
+        "Background or light is the weak link—not angle coverage",
+        "You need to list this weekend",
+      ],
+      bad: [
+        "Photos are blurry or shot in a dark garage",
+        "You only have three angles and buyers ask for more",
+        "Damage or new parts changed since the last gallery",
+        "You used dealer stock photos of a different car",
+      ],
+    },
+    {
+      type: "checklist",
+      title: "Marketplace upload checklist after editing",
+      items: [
+        "Hero shows full car with breathing room in frame",
+        "Odometer and VIN plate readable if you include them",
+        "Flaws visible in photos match description honesty",
+        "Price and location set after photos look trustworthy",
+        "No watermarks from old dealer or auction listings",
+      ],
+    },
+  ],
+
+  "remove-background-from-car-photo-guide": [
+    {
+      type: "prose",
+      id: "remove-bg-intent",
+      title: "Remove background from car photo—the listing seller workflow",
+      paragraphs: [
+        "When you search remove background from car photo, you usually have one file that is almost good enough: sharp focus, full car in frame, but a scene that screams casual seller instead of cared-for listing.",
+        "The cheapest way to remove background from a car photo for one gallery is often pay-as-you-go credits—not a monthly cutout subscription you cancel after one sale. Run the hero first; if the workflow fits, batch the exterior set.",
+        "Turo hosts should confirm policy before upload. Marketplace sellers should keep flaw disclosure honest. Background removal improves presentation—it does not replace accurate condition notes.",
+      ],
+    },
+    {
+      type: "steps",
+      title: "Step-by-step: remove background from a car photo",
+      items: [
+        {
+          title: "Export the original capture",
+          body: "Use the highest-quality file from your camera roll—not a Messenger-compressed version.",
+        },
+        {
+          title: "Isolate the vehicle",
+          body: "Mask wheels, mirrors, and roof rails carefully—buyers notice sloppy edges on dark paint.",
+        },
+        {
+          title: "Choose the replacement scene",
+          body: "Cleaner pavement, quiet street, or neutral studio—match what local buyers expect.",
+        },
+        {
+          title: "Relight the car",
+          body: "Adjust shadows and exposure so the vehicle belongs in the new background.",
+        },
+        {
+          title: "Phone-test at thumbnail size",
+          body: "Zoom out to feed size before you pay for nine more angles.",
+        },
+      ],
+    },
+    {
+      type: "stats",
+      title: "Cost snapshot for one 10-photo gallery",
+      items: [
+        {
+          label: "Shoturo credits",
+          value: "~$10 one-time",
+          detail: "25-credit pack covers about ten finished listing edits.",
+        },
+        {
+          label: "Cutout subscription",
+          value: "Often $10–20/mo",
+          detail: "Only worth it if you edit photos weekly—not one car per season.",
+        },
+        {
+          label: "Pro reshoot",
+          value: "$150–400+",
+          detail: "Worth it when capture is weak; overkill when only the scene fails.",
+        },
+        {
+          label: "Your time",
+          value: "30–60 min",
+          detail: "Batch exports after the hero test passes thumbnail review.",
+        },
+      ],
+    },
+    {
+      type: "callout",
+      variant: "warning",
+      title: "Floating car = lost trust",
+      body: "If paint still reflects the old driveway after you remove background from a car photo, buyers assume the listing is sloppy. Relight before you publish—not after messages stop coming.",
+    },
+  ],
+
+  "photoroom-alternative-for-car-listings": [
+    {
+      type: "prose",
+      id: "photoroom-alt-intent",
+      title: "PhotoRoom alternative for car listings: subscription vs credits",
+      paragraphs: [
+        "PhotoRoom built its reputation on fast product cutouts—often bundled in a monthly subscription. Car listings add constraints: reflective paint, multi-angle galleries, and buyers who compare your photos to the car they will inspect in person.",
+        "A PhotoRoom alternative for car listings should start from real uploads, improve background and light together, and price for one gallery refresh—not unlimited SKUs you do not have.",
+        "PhotoRoom still wins when you already subscribe for general e-commerce and only need occasional car cutouts. This page is for sellers who want automotive listing workflow without auto-renewal.",
+      ],
+    },
+    {
+      type: "stats",
+      title: "PhotoRoom alternatives ranked for car photos (2026)",
+      description: "Workflow fit for one to a few listing galleries. Verify live pricing on each vendor site.",
+      items: [
+        {
+          label: "1. Shoturo",
+          value: "Best for car listings",
+          detail: "Real uploads, background + relighting, pay-as-you-go credits for Turo and Marketplace galleries.",
+        },
+        {
+          label: "2. PhotoRoom",
+          value: "Fast general cutouts",
+          detail: "Strong when you already subscribe; less car-gallery-specific relighting.",
+        },
+        {
+          label: "3. MotorCut",
+          value: "Automotive imagery",
+          detail: "Listing focus; compare package shape vs one-car credit refresh.",
+        },
+        {
+          label: "4. Canva",
+          value: "Manual baseline",
+          detail: "Fine for quick tweaks; weak for consistent automotive galleries at scale.",
+        },
+      ],
+    },
+    {
+      type: "comparison",
+      title: "Shoturo vs PhotoRoom for car listing photos",
+      goodTitle: "Choose Shoturo when…",
+      badTitle: "Keep PhotoRoom when…",
+      good: [
+        "You sell one car or host one to two Turo vehicles per season",
+        "You want pay-as-you-go credits without auto-renewal",
+        "Gallery consistency and automotive relighting matter",
+        "You edit real phone photos—not a daily product catalog",
+      ],
+      bad: [
+        "You already use PhotoRoom daily for non-automotive products",
+        "You only need one white-background cutout and own the subscription",
+        "You have not captured enough listing angles yet",
+        "You need dealer inventory automation instead of one gallery",
+      ],
+    },
+    {
+      type: "checklist",
+      title: "Before you switch from PhotoRoom",
+      items: [
+        "Calculate edits per month—not hypothetical unlimited use",
+        "Trial both tools on your real hero at thumbnail size",
+        "Confirm Turo or Marketplace rules if applicable",
+        "Read the Shoturo vs PhotoRoom compare page for the full table",
+        "Keep flaw disclosure honest after any background cleanup",
+      ],
+    },
+  ],
+
+  "car-photo-background-changer-guide": [
+    {
+      type: "prose",
+      id: "bg-changer-intent",
+      title: "Car photo background changer: replace the scene, not just the mask",
+      paragraphs: [
+        "A car photo background changer swaps the entire environment—driveway, lot, garage—for something listing-ready while keeping your real vehicle. Removal-only tools leave you with a cutout; changers give you a finished scene.",
+        "Car background replacement fails when lighting on the car still matches the old location. Good changers relight paint, glass, and wheel wells so the composite reads as one photograph at Marketplace feed size.",
+        "Use the background changer tool when isolation alone is not enough: you want a cleaner premium scene, not a floating car on white.",
+      ],
+    },
+    {
+      type: "steps",
+      title: "Background replacement workflow for listing photos",
+      items: [
+        {
+          title: "Confirm capture quality",
+          body: "Background changing cannot fix blur or tight crop—reshoot first if the hero fails the phone test.",
+        },
+        {
+          title: "Pick one scene style for the gallery",
+          body: "Quiet street, open pavement, or neutral studio—stick with it across exterior angles.",
+        },
+        {
+          title: "Run the hero through the changer",
+          body: "Approve shadow direction and exposure before batching the rest of the set.",
+        },
+        {
+          title: "Match interior shots separately",
+          body: "Interiors usually need light balance—not full scene replacement.",
+        },
+        {
+          title: "Export and upload in gallery order",
+          body: "Hero first on Turo and Marketplace so thumbnails match your best presentation.",
+        },
+      ],
+    },
+    {
+      type: "comparison",
+      title: "Background changer vs background remover for cars",
+      goodTitle: "Use a background changer when…",
+      badTitle: "Use removal-only when…",
+      good: [
+        "The driveway or lot hurts trust but the car capture is sharp",
+        "You want a premium scene without scheduling a studio shoot",
+        "You need matching environments across a multi-angle gallery",
+        "Relighting is included in the same workflow",
+      ],
+      bad: [
+        "You only need a transparent PNG for a design template",
+        "White catalog background is the final destination",
+        "The original outdoor scene is already clean enough",
+        "Capture quality is the bottleneck—not the environment",
+      ],
+    },
+    {
+      type: "callout",
+      variant: "tip",
+      title: "Test one hero before batching ten angles",
+      body: "Car photo background changer credits add up. Pass the thumbnail test on the hero before you apply the same scene to the full exterior walk-around.",
+    },
   ],
 
   "autofox-alternative-for-turo-hosts": [

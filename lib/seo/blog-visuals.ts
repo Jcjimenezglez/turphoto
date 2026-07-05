@@ -289,6 +289,105 @@ export const BLOG_EXAMPLES_BY_SLUG: Record<string, SeoExample[]> = {
       "Car listing thumbnail readability example"
     ),
   ],
+  "car-background-removal-for-listings": [
+    {
+      title: "Driveway → cleaner listing scene",
+      description: "Automotive background removal on a real capture—not a synthetic render.",
+      beforeImage: BLOG_TURO_HERO_BEFORE,
+      afterImage: BLOG_TURO_HERO_AFTER,
+      alt: "Car background removal for listings before and after",
+    },
+    sliderExample(
+      "Lot photo cleanup",
+      "Car image background remover workflow on a real vehicle upload.",
+      GALLERY_AFTER.oceanDrive,
+      "Automotive background removal listing example"
+    ),
+    sliderExample(
+      "Gallery consistency",
+      "Apply the same scene language after the hero passes thumbnail test.",
+      GALLERY_AFTER.palmRow,
+      "Multi-angle car background removal consistency"
+    ),
+  ],
+  "edit-car-photos-for-facebook-marketplace": [
+    sliderExample(
+      "Marketplace hero cleanup",
+      "Edit the first image buyers see in the local feed scroll.",
+      GALLERY_AFTER.miamiSkyline,
+      "Facebook Marketplace car photo edit example"
+    ),
+    {
+      title: "Flat light recovery",
+      description: "Balance exposure so paint reads on phone screens.",
+      beforeImage: "/demo/before.webp",
+      afterImage: "/demo/after.webp",
+      alt: "Marketplace car photo lighting edit",
+    },
+    {
+      title: "Driver side angle",
+      description: "Cover both profiles—buyers compare listings side by side.",
+      afterImage: "/photo-guide/driverside.png",
+      alt: "Driver side angle for Marketplace car listing",
+    },
+  ],
+  "remove-background-from-car-photo-guide": [
+    {
+      title: "Remove background from car photo",
+      description: "Same vehicle—isolate and replace the weak scene with matched lighting.",
+      beforeImage: "/demo/before.webp",
+      afterImage: "/demo/after.webp",
+      alt: "Remove background from car photo before and after",
+    },
+    sliderExample(
+      "Turo hero after removal",
+      "Phone-test at thumbnail size before batching the gallery.",
+      BLOG_TURO_HERO_AFTER,
+      "Turo hero after background removal"
+    ),
+    sliderExample(
+      "Cheapest one-gallery path",
+      "Pay-as-you-go credits vs subscription cutout apps for one sale.",
+      GALLERY_AFTER.cybertruck,
+      "Single gallery background removal workflow"
+    ),
+  ],
+  "photoroom-alternative-for-car-listings": [
+    {
+      title: "PhotoRoom alternative on real hero",
+      description: "Trial car listing editors on your actual thumbnail—not stock demos.",
+      beforeImage: BLOG_TURO_HERO_BEFORE,
+      afterImage: BLOG_TURO_HERO_AFTER,
+      alt: "PhotoRoom alternative car listing before and after",
+    },
+    sliderExample(
+      "One-car credit refresh",
+      "Pay-as-you-go beats subscription when you edit one gallery per season.",
+      GALLERY_AFTER.oceanDrive,
+      "PhotoRoom alternative pay-as-you-go workflow"
+    ),
+  ],
+  "car-photo-background-changer-guide": [
+    sliderExample(
+      "Scene replacement",
+      "Car photo background changer swaps the environment—not just the mask.",
+      GALLERY_AFTER.studioLot,
+      "Car background replacement listing example"
+    ),
+    {
+      title: "Before and after scene swap",
+      description: "Relight the vehicle so it belongs in the new background.",
+      beforeImage: "/demo/before.webp",
+      afterImage: "/demo/after.webp",
+      alt: "Car photo background changer before and after",
+    },
+    {
+      title: "Background selection",
+      description: "Pick scenes that fit local buyer expectations.",
+      afterImage: "/what-you-get/pick-location.webp",
+      alt: "Shoturo background selection for car listings",
+    },
+  ],
   "turo-damage-claim-90-plan-lessons": [
     sliderExample(
       "Flat hero in search",
@@ -590,6 +689,91 @@ export const BLOG_ARTICLE_FIGURES: Record<string, ArticleSection[]> = {
       "/photo-guide/passengerside.png",
       "Passenger side angle for gallery completeness",
       "Software comparisons should include multi-angle workflow—not only the hero."
+    ),
+  ],
+  "car-background-removal-for-listings": [
+    figure(
+      BLOG_TURO_HERO_BEFORE,
+      "Listing photo before automotive background removal",
+      "Car background removal starts from a real capture—not a blank canvas."
+    ),
+    figure(
+      BLOG_TURO_HERO_AFTER,
+      "Same vehicle after car background removal and relighting",
+      "Relight paint and glass so the car belongs in the new scene."
+    ),
+    figure(
+      GALLERY_AFTER.oceanDrive,
+      "Premium presentation on a real listing photo",
+      "Car image background remover workflow for one gallery refresh."
+    ),
+  ],
+  "edit-car-photos-for-facebook-marketplace": [
+    figure(
+      GALLERY_AFTER.miamiSkyline,
+      "Marketplace hero after background and light cleanup",
+      "Edit the first image buyers see in the local feed."
+    ),
+    figure(
+      "/photo-guide/driverside.png",
+      "Driver side angle for Marketplace listings",
+      "Cover both profiles before buyers message you."
+    ),
+    figure(
+      "/photo-guide/dashboardcloseup.png",
+      "Dashboard proof shot for Marketplace trust",
+      "Interior angles reduce back-and-forth before a test drive."
+    ),
+  ],
+  "remove-background-from-car-photo-guide": [
+    figure(
+      BLOG_TURO_HERO_BEFORE,
+      "Car photo before background removal",
+      "Remove background from car photo only after crop buffer is correct."
+    ),
+    figure(
+      BLOG_TURO_HERO_AFTER,
+      "Same car after background removal and relighting",
+      "Cheapest path: test the hero before batching ten angles."
+    ),
+    figure(
+      GALLERY_AFTER.cybertruck,
+      "Single-gallery background removal workflow",
+      "Pay-as-you-go credits vs subscription for one listing refresh."
+    ),
+  ],
+  "photoroom-alternative-for-car-listings": [
+    figure(
+      BLOG_SHARED.sellerVsDealer,
+      "One-car seller vs subscription product catalog workflow",
+      "PhotoRoom alternatives matter most when you edit one gallery—not daily SKUs."
+    ),
+    figure(
+      BLOG_TURO_HERO_BEFORE,
+      "Car listing hero before PhotoRoom alternative trial",
+      "Compare editors on your real upload at thumbnail size."
+    ),
+    figure(
+      BLOG_TURO_HERO_AFTER,
+      "Same hero after listing-focused background cleanup",
+      "Automotive relighting—not just cutout speed."
+    ),
+  ],
+  "car-photo-background-changer-guide": [
+    figure(
+      GALLERY_AFTER.studioLot,
+      "Car background replacement on a real listing photo",
+      "Background changer swaps the scene and relights the vehicle."
+    ),
+    figure(
+      "/what-you-get/pick-location.webp",
+      "Background scene selection for car listings",
+      "Pick one scene style and match it across exterior angles."
+    ),
+    figure(
+      BLOG_TURO_HERO_AFTER,
+      "Hero after car photo background change",
+      "Phone-test at feed size before batching the gallery."
     ),
   ],
 };
