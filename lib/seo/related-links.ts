@@ -44,7 +44,6 @@ const CLUSTER_RULES: Array<{ key: string; match: (path: string) => boolean }> = 
   {
     key: "affordability",
     match: (path) =>
-      path.includes("/tools/background-remover") ||
       path.includes("/tools/car-photo-background-removal") ||
       path.includes("/use-cases/sell-car-online") ||
       path.includes("/pricing") ||
@@ -68,7 +67,7 @@ const CLUSTER_RULES: Array<{ key: string; match: (path: string) => boolean }> = 
 const CLUSTER_LINK_OVERRIDES: Record<string, RelatedLink[]> = {
   affordability: [
     {
-      href: "/tools/background-remover",
+      href: "/tools/car-photo-background-removal",
       label: "Affordable background remover",
       description: "Pay-as-you-go credits for private sellers and hosts.",
     },
@@ -86,6 +85,38 @@ const CLUSTER_LINK_OVERRIDES: Record<string, RelatedLink[]> = {
       href: "/compare/shoturo-vs-photoroom",
       label: "Shoturo vs PhotoRoom",
       description: "Credits vs subscription for car listing cutouts.",
+    },
+  ],
+  compare: [
+    {
+      href: "/platforms/turo",
+      label: "Turo listing photos",
+      description: "When to refresh real listing photos with Shoturo.",
+    },
+    {
+      href: "/pricing",
+      label: "Credit packs",
+      description: "Pay-as-you-go pricing for listing gallery refreshes.",
+    },
+    {
+      href: "/tools/car-photo-background-removal",
+      label: "Background removal for listings",
+      description: "Remove or replace weak scenes on real vehicle photos.",
+    },
+    {
+      href: "/blog/autofox-alternative-for-turo-hosts",
+      label: "Autofox alternative guide",
+      description: "Long-form guide for hosts comparing dealer stacks.",
+    },
+    {
+      href: "/compare/shoturo-vs-autofox",
+      label: "Shoturo vs Autofox",
+      description: "Pay-as-you-go listing edits vs dealer merchandising.",
+    },
+    {
+      href: "/compare/shoturo-vs-motorcut",
+      label: "Shoturo vs MotorCut",
+      description: "Automotive cleanup tools for Turo and resale listings.",
     },
   ],
   dealer: [

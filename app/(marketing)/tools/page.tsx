@@ -3,21 +3,30 @@ import Link from "next/link";
 import { Wrench } from "lucide-react";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { HUB_HERO_COPY } from "@/lib/seo/problem-hero-copy";
+import { getAllComparePages } from "@/lib/seo/compare-pages";
 import { getToolPages } from "@/lib/seo/marketing-pages";
+import { buildPageMetadata } from "@/lib/seo/page-metadata";
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
-
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Car Listing Photo Tools | Shoturo",
   description:
-    "Car listing photo tools: background remover, background changer, photo enhancer, and remove-background workflows for Turo and marketplaces.",
-  alternates: {
-    canonical: `${BASE_URL}/tools`,
-  },
-};
+    "Car listing photo tools for Turo hosts: background removal, background changer, photo enhancer, and virtual studio workflows on pay-as-you-go credits.",
+  path: "/tools",
+  ogImage: "/og-image.png",
+});
+
+const FEATURED_COMPARE_SLUGS = [
+  "shoturo-vs-autofox",
+  "shoturo-vs-motorcut",
+  "shoturo-vs-photoroom",
+  "shoturo-vs-spyne",
+];
 
 export default function ToolsPage() {
   const pages = getToolPages();
+  const comparePages = getAllComparePages().filter((page) =>
+    FEATURED_COMPARE_SLUGS.includes(page.slug),
+  );
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8 md:py-20">
@@ -57,6 +66,29 @@ export default function ToolsPage() {
           </li>
         ))}
       </ul>
+
+      <section className="mt-16 border-t border-border pt-12">
+        <h2 className="text-2xl font-bold text-foreground md:text-3xl">Compare alternatives</h2>
+        <p className="mt-3 max-w-2xl text-sm text-muted-foreground md:text-base">
+          Shopping Autofox, MotorCut, PhotoRoom, or Spyne? Start with side-by-side guides tuned for
+          Turo hosts and private sellers.
+        </p>
+        <ul className="mt-8 grid gap-4 md:grid-cols-2">
+          {comparePages.map((page) => (
+            <li key={page.slug}>
+              <Link
+                href={`/compare/${page.slug}`}
+                className="block rounded-xl border border-border bg-card p-5 hover:bg-muted/30"
+              >
+                <h3 className="font-semibold text-foreground">Shoturo vs {page.competitorName}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  {page.metaDescription}
+                </p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

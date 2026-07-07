@@ -1,57 +1,37 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
+import { JsonLd } from "@/components/json-ld";
 import { STATIC_PAGE_HERO } from "@/lib/seo/problem-hero-copy";
 import { FAQ_PAGE_ITEMS } from "@/lib/faq-data";
 import { MARKETING_SEO_LAST_UPDATED } from "@/lib/seo/marketing-pages";
 import { normalizeSeoDate } from "@/lib/seo/freshness";
+import { buildPageMetadata } from "@/lib/seo/page-metadata";
+import { buildFaqPageSchema } from "@/lib/seo/schema";
+import { getSiteUrl } from "@/lib/site-url";
 import { buttonVariants } from "@/lib/button-variants";
 import { cn } from "@/lib/utils";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
-
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "FAQs — Shoturo",
   description:
     "Answers about Shoturo: AI photo editing for car photos, packages, backgrounds, exports, and the strongest use cases today.",
-  alternates: {
-    canonical: "/faq",
-  },
-  openGraph: {
-    title: "FAQs — Shoturo",
-    description:
-      "Answers about AI photo editing for car photos: how it works, pricing, and the workflows Shoturo fits best.",
-    url: `${SITE_URL}/faq`,
-  },
-};
-
-function faqPageJsonLd() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "@id": `${SITE_URL}/faq#faqpage`,
-    url: `${SITE_URL}/faq`,
-    dateModified: normalizeSeoDate(MARKETING_SEO_LAST_UPDATED),
-    mainEntity: FAQ_PAGE_ITEMS.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: item.answer,
-      },
-    })),
-  };
-}
+  path: "/faq",
+  ogImage: "/og-image.png",
+});
 
 export default function FaqPage() {
-  const structuredData = faqPageJsonLd();
+  const siteUrl = getSiteUrl();
+  const pageLastModified = normalizeSeoDate(MARKETING_SEO_LAST_UPDATED);
+  const structuredData = buildFaqPageSchema(FAQ_PAGE_ITEMS, {
+    id: `${siteUrl}/faq#faqpage`,
+    url: `${siteUrl}/faq`,
+    dateModified: pageLastModified,
+  });
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
+      <JsonLd data={structuredData} />
       <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8 md:py-20 lg:max-w-7xl lg:py-24">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">{STATIC_PAGE_HERO.faq.kicker}</p>
@@ -61,35 +41,31 @@ export default function FaqPage() {
           <p className="mt-4 text-muted-foreground md:text-lg">
             {STATIC_PAGE_HERO.faq.description}
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/pricing" className={cn(buttonVariants({ size: "lg" }))}>
-              View packages
-            </Link>
-            <Link href="/product" className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
-              How it works
-            </Link>
-            <Link href="/compare" className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
-              Compare tools
-            </Link>
-          </div>
         </div>
 
-        <section id="faqs" aria-label="FAQ answers" className="mx-auto mt-14 max-w-2xl">
-          <div className="space-y-2">
-            {FAQ_PAGE_ITEMS.map((item) => (
-              <details
-                key={item.question}
-                className="group rounded-xl border border-border bg-card px-6 py-4"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
-                  {item.question}
-                  <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
-                </summary>
-                <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{item.answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
+        <div className="mx-auto mt-12 max-w-2xl space-y-2">
+          {FAQ_PAGE_ITEMS.map((item) => (
+            <details
+              key={item.question}
+              className="group rounded-xl border border-border bg-card px-6 py-4"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-foreground">
+                {item.question}
+                <ChevronDown
+                  className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+                  aria-hidden
+                />
+              </summary>
+              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{item.answer}</p>
+            </details>
+          ))}
+        </div>
+
+        <div className="mx-auto mt-12 max-w-2xl text-center">
+          <Link href="/" className={cn(buttonVariants({ variant: "outline" }))}>
+            Back to home
+          </Link>
+        </div>
       </div>
     </>
   );

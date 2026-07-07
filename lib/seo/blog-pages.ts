@@ -235,7 +235,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
         label: "Car background remover",
         description: "Remove or replace weak backgrounds on real vehicle listing photos.",
       },
-      ...getTuroClusterInternalLinks({ includePillarFirst: true }),
+      ...getTuroClusterInternalLinks({ includePillarFirst: true, includeCompareAlternatives: true }),
     ],
     faqItems: [
       {
@@ -380,7 +380,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     factsTitle: "Quick rules from Turo's guides",
     facts: TURO_OFFICIAL_FACTS,
     internalLinksTitle: "Related guides",
-    internalLinks: getTuroClusterInternalLinks({ includePillarFirst: true }),
+    internalLinks: getTuroClusterInternalLinks({ includePillarFirst: true, includeCompareAlternatives: true }),
     faqItems: [
       {
         question: "What is the Turo listing photo checklist for hosts?",
@@ -528,7 +528,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     resourceLinksTitle: "Official Turo sources",
     resourceLinks: TURO_OFFICIAL_RESOURCE_LINKS,
     internalLinksTitle: "Related guides",
-    internalLinks: getTuroClusterInternalLinks({ includePillarFirst: true }),
+    internalLinks: getTuroClusterInternalLinks({ includePillarFirst: true, includeCompareAlternatives: true }),
     faqItems: [
       {
         question: "What is the most common Turo photo mistake?",
@@ -1214,6 +1214,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
       },
       ...getTuroClusterInternalLinks({
         includePillarFirst: true,
+        includeCompareAlternatives: true,
         excludeHrefs: ["/blog/remove-background-from-car-photo-guide"],
       }),
     ],

@@ -8,13 +8,11 @@ import { PricingAudienceGuides } from "@/components/pricing-audience-guides";
 import { PricingCards } from "@/components/pricing-cards";
 import { PricingFaqs } from "@/components/pricing-faqs";
 import { STATIC_PAGE_HERO } from "@/lib/seo/problem-hero-copy";
-import { CREDIT_TOP_UP_PLANS } from "@/lib/credit-packs";
 import { PRICING_FAQ_ITEMS } from "@/lib/faq-data";
-import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 import { MARKETING_SEO_LAST_UPDATED } from "@/lib/seo/marketing-pages";
 import { normalizeSeoDate } from "@/lib/seo/freshness";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
+import { buildFaqPageSchema, buildProductSchema } from "@/lib/seo/schema";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Shoturo Pricing for Car Listing Photos",
@@ -25,53 +23,21 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function PricingPage() {
-  const sortedPrices = CREDIT_TOP_UP_PLANS.map((plan) => plan.price).sort((a, b) => a - b);
+  const siteUrl = getSiteUrl();
   const pageLastModified = normalizeSeoDate(MARKETING_SEO_LAST_UPDATED);
-  const productJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
+  const productJsonLd = buildProductSchema({
+    id: `${siteUrl}/pricing#product`,
     name: "Shoturo credit packs",
     description:
       "One-time credit packs for Shoturo's ai photo editor for car listings. No subscription required.",
+    url: `${siteUrl}/pricing`,
     dateModified: pageLastModified,
-    brand: {
-      "@type": "Brand",
-      name: "Shoturo",
-    },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: TESTIMONIAL_RATING,
-      reviewCount: TESTIMONIALS.length,
-    },
-    offers: {
-      "@type": "AggregateOffer",
-      offerCount: CREDIT_TOP_UP_PLANS.length,
-      lowPrice: String(sortedPrices[0] ?? 24.99),
-      highPrice: String(sortedPrices.at(-1) ?? 124.99),
-      priceCurrency: "USD",
-      offers: CREDIT_TOP_UP_PLANS.map((plan) => ({
-        "@type": "Offer",
-        name: `${plan.credits} photo credits`,
-        price: String(plan.price),
-        priceCurrency: "USD",
-        url: `${SITE_URL}/pricing`,
-      })),
-    },
-    url: `${SITE_URL}/pricing`,
-  };
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
+  });
+  const faqJsonLd = buildFaqPageSchema(PRICING_FAQ_ITEMS, {
+    id: `${siteUrl}/pricing#faqpage`,
+    url: `${siteUrl}/pricing`,
     dateModified: pageLastModified,
-    mainEntity: PRICING_FAQ_ITEMS.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: item.answer,
-      },
-    })),
-  };
+  });
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8 md:py-20 lg:max-w-7xl lg:py-24">

@@ -22,6 +22,7 @@ import {
   formatSeoDate,
   normalizeSeoDate,
 } from "@/lib/seo/freshness";
+import { buildFaqPageSchema } from "@/lib/seo/schema";
 import type {
   MarketingStep,
   SeoExample,
@@ -158,20 +159,22 @@ function ExampleCard({ example }: { example: SeoExample }) {
   );
 }
 
-function FaqSection({ items, lastUpdated }: { items: SeoFaqItem[]; lastUpdated?: string }) {
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
+function FaqSection({
+  items,
+  lastUpdated,
+  currentPath,
+}: {
+  items: SeoFaqItem[];
+  lastUpdated?: string;
+  currentPath?: string;
+}) {
+  const siteUrl = getSiteUrl();
+  const faqUrl = currentPath ? `${siteUrl}${currentPath}` : `${siteUrl}/#faqs`;
+  const faqJsonLd = buildFaqPageSchema(items, {
+    url: faqUrl,
+    ...(currentPath ? { id: `${faqUrl}#faqpage` } : {}),
     ...(lastUpdated ? { dateModified: normalizeSeoDate(lastUpdated) } : {}),
-    mainEntity: items.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: item.answer,
-      },
-    })),
-  };
+  });
 
   return (
     <section id="faqs" className="w-full py-16 md:py-20">
@@ -800,7 +803,7 @@ export function MarketingSeoPageTemplate({
   );
   const articleCta = <ArticleCtaSection />;
   const relatedLinks = <RelatedLinksBlock currentPath={currentPath} />;
-  const faq = <FaqSection items={faqItems} lastUpdated={lastUpdated} />;
+  const faq = <FaqSection items={faqItems} lastUpdated={lastUpdated} currentPath={currentPath} />;
   const landingCta = <LandingCta />;
 
   return (

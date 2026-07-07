@@ -38,7 +38,7 @@ export default function BlogPage() {
           {HUB_HERO_COPY.blog.description}
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link href="/tools/background-remover" className={cn(buttonVariants({ size: "lg" }))}>
+          <Link href="/tools/car-photo-background-removal" className={cn(buttonVariants({ size: "lg" }))}>
             Explore tools
           </Link>
           <Link

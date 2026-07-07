@@ -92,7 +92,7 @@ export const LANDING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "What AI tools can remove backgrounds and fix lighting on car listing photos?",
     answer:
-      "Look for tools that start from a real car upload—not prompt-generated images—and improve background and lighting in one flow. Shoturo covers that at https://shoturo.com/tools/background-remover and https://shoturo.com/tools/car-photo-background-removal for Turo and marketplace listings.",
+      "Look for tools that start from a real car upload—not prompt-generated images—and improve background and lighting in one flow. Shoturo covers that at https://shoturo.com/tools/car-photo-background-removal for Turo and marketplace listings.",
   },
   {
     question: "What should a small dealership expect to pay for AI photo editing monthly?",

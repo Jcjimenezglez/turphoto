@@ -49,11 +49,10 @@ export const PAGE_PRIMARY_KEYWORDS: Record<string, string> = {
   "/use-cases/ecommerce-product-photos": "e-commerce listing photos",
   "/use-cases/carmax-sell-car-photos": "photos before selling to CarMax",
   "/use-cases/carvana-sell-car-photos": "photos before selling to Carvana",
-  "/tools/background-remover": "affordable background remover for car photos",
-  "/tools/car-photo-background-removal": "cheapest way to remove car photo background",
-  "/tools/background-changer": "car background replacement",
-  "/tools/photo-enhancer": "car image enhancer",
-  "/tools/virtual-car-photo-studio": "virtual photo studio",
+  "/tools/car-photo-background-removal": "remove background from Turo car photos",
+  "/tools/background-changer": "change car photo background for listings",
+  "/tools/photo-enhancer": "enhance Turo listing photos",
+  "/tools/virtual-car-photo-studio": "virtual studio for Turo host photos",
   "/platforms/turo": "Turo listing photos",
   "/platforms/facebook-marketplace": "Facebook Marketplace car photos",
   "/platforms/ebay": "eBay car listing pictures",
@@ -164,33 +163,41 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   }),
 
   // —— P0 PRIMARY: tools ——
-  entry("background remover", "/tools/background-remover", "solution", "p0", {
+  entry("background remover for Turo listing photos", "/tools/car-photo-background-removal", "solution", "p0", {
     cluster: "tool-background",
-    notes: "Secondary; primary targets affordable background remover for car photos.",
+    isPrimary: true,
   }),
-  entry("affordable background remover for car photos", "/tools/background-remover", "solution", "p0", {
-    cluster: "affordability",
+  entry("remove background from Turo car photos", "/tools/car-photo-background-removal", "solution", "p0", {
+    cluster: "tool-background",
     isPrimary: true,
   }),
   entry("remove background", "/tools/car-photo-background-removal", "solution", "p0", {
     cluster: "tool-background",
-    notes: "Secondary; primary targets cheapest way to remove car photo background.",
+    notes: "Secondary long-tail; primary targets Turo listing background removal.",
   }),
-  entry("cheapest way to remove car photo background", "/tools/car-photo-background-removal", "solution", "p0", {
-    cluster: "affordability",
+  entry("change car photo background for listings", "/tools/background-changer", "solution", "p0", {
+    cluster: "tool-background",
     isPrimary: true,
   }),
   entry("background changer", "/tools/background-changer", "solution", "p0", {
     cluster: "tool-background",
+    notes: "Secondary; primary targets change car photo background for listings.",
+  }),
+  entry("enhance Turo listing photos", "/tools/photo-enhancer", "solution", "p0", {
+    cluster: "tool-enhance",
     isPrimary: true,
   }),
   entry("photo enhancer", "/tools/photo-enhancer", "solution", "p0", {
     cluster: "tool-enhance",
+    notes: "Secondary; primary targets enhance Turo listing photos.",
+  }),
+  entry("virtual studio for Turo host photos", "/tools/virtual-car-photo-studio", "solution", "p1", {
+    cluster: "tool-studio",
     isPrimary: true,
   }),
   entry("virtual photo studio", "/tools/virtual-car-photo-studio", "solution", "p1", {
     cluster: "tool-studio",
-    isPrimary: true,
+    notes: "Secondary; primary targets virtual studio for Turo host photos.",
   }),
 
   // —— P0 PRIMARY: platforms ——
@@ -514,7 +521,7 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   entry("most affordable AI photo editing tools for private sellers", "/use-cases/sell-car-online", "solution", "p0", {
     cluster: "affordability",
   }),
-  entry("affordable AI photo editor private seller", "/tools/background-remover", "solution", "p0", {
+  entry("affordable AI photo editor private seller", "/tools/car-photo-background-removal", "solution", "p0", {
     cluster: "affordability",
   }),
   entry("top AI tools for car listing photos background and lighting", "/tools/car-photo-background-removal", "solution", "p0", {

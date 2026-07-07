@@ -206,6 +206,77 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
               </div>
             ) : null}
 
+            {page.pricingComparison ? (
+              <div className="mt-12">
+                <h2 className="text-xl font-bold text-foreground md:text-2xl">Pricing comparison</h2>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Side-by-side framing for Turo hosts and private sellers refreshing one gallery.
+                  Verify live competitor plans on their sites.
+                </p>
+                <div className="mt-6 overflow-x-auto rounded-xl border border-border">
+                  <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-border bg-muted/40">
+                        <th scope="col" className="p-4 font-semibold text-foreground">
+                          Item
+                        </th>
+                        <th scope="col" className="p-4 font-semibold text-foreground">
+                          Shoturo
+                        </th>
+                        <th scope="col" className="p-4 font-semibold text-foreground">
+                          {page.competitorName}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {page.pricingComparison.rows.map((row) => (
+                        <tr key={row.label} className="border-b border-border last:border-0">
+                          <th scope="row" className="p-4 font-medium text-foreground align-top">
+                            {row.label}
+                          </th>
+                          <td className="p-4 text-muted-foreground align-top">{row.shoturo}</td>
+                          <td className="p-4 text-muted-foreground align-top">{row.competitor}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {page.pricingComparison.footnote ? (
+                  <p className="mt-4 text-xs text-muted-foreground">{page.pricingComparison.footnote}</p>
+                ) : null}
+              </div>
+            ) : null}
+
+            {page.sideBySideExamples?.length ? (
+              <div className="mt-12">
+                <h2 className="text-xl font-bold text-foreground md:text-2xl">Shoturo listing examples</h2>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Real-upload outputs from Shoturo&apos;s workflow—not competitor screenshots.
+                </p>
+                <div className="mt-6 grid gap-6 md:grid-cols-2">
+                  {page.sideBySideExamples.map((example) => (
+                    <figure
+                      key={example.title}
+                      className="overflow-hidden rounded-xl border border-border bg-card"
+                    >
+                      <div className="relative aspect-[16/10]">
+                        <Image
+                          src={example.shoturoImage}
+                          alt={example.alt}
+                          fill
+                          className="object-cover"
+                          sizes="(min-width: 768px) 440px, 100vw"
+                        />
+                      </div>
+                      <figcaption className="border-t border-border p-4 text-sm text-muted-foreground">
+                        {example.title}
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
             <div id="comparison-table" className="mt-12">
               <h2 className="text-xl font-bold text-foreground md:text-2xl">Feature comparison</h2>
               <p className="mt-2 text-sm text-muted-foreground">

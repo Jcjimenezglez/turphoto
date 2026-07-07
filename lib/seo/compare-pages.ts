@@ -5,7 +5,7 @@
 
 import { getPrimaryKeywordForPath } from "@/lib/seo/keyword-map";
 
-export const COMPARE_PAGES_LAST_UPDATED = "2026-07-05";
+export const COMPARE_PAGES_LAST_UPDATED = "2026-07-07";
 
 export type CompareRowId =
   | "primaryFocus"
@@ -53,6 +53,23 @@ export type CompareLink = {
   href: string;
 };
 
+export type ComparePricingRow = {
+  label: string;
+  shoturo: string;
+  competitor: string;
+};
+
+export type CompareSideBySideExample = {
+  title: string;
+  shoturoImage: string;
+  alt: string;
+};
+
+export type ComparePricingComparison = {
+  rows: ComparePricingRow[];
+  footnote?: string;
+};
+
 export type ComparePageDef = {
   slug: string;
   competitorName: string;
@@ -74,6 +91,8 @@ export type ComparePageDef = {
   competitorBestFor: string;
   verifyBeforeBuying: string[];
   sourceLinks: CompareLink[];
+  pricingComparison?: ComparePricingComparison;
+  sideBySideExamples?: CompareSideBySideExample[];
 };
 
 const ROW_LABELS: Record<CompareRowId, string> = {
@@ -323,6 +342,8 @@ type RawComparePage = {
   shoturoOverrides?: Partial<Record<CompareRowId, string>>;
   lastVerifiedAt?: string;
   sourceLinks?: CompareLink[];
+  pricingComparison?: ComparePricingComparison;
+  sideBySideExamples?: CompareSideBySideExample[];
 };
 
 const KIND_TLDR: Record<CompetitorKind, string> = {
@@ -698,6 +719,11 @@ function buildPage(raw: RawComparePage): ComparePageDef {
               answer:
                 "Three things decide it in practice: pricing model (subscription or packages vs pay-as-you-go credits), output realism (does the car look relit into the new scene or pasted onto a template), and batch workflow (can you keep one real vehicle consistent across a multi-angle gallery). Shoturo is built around real uploads with credits from about $1.00 per finished edit; verify MotorCut's current offer for your volume.",
             },
+            {
+              question: "How much does a MotorCut alternative cost for 10 Turo listing photos?",
+              answer:
+                "With Shoturo's 25-credit pack ($24.99, about $1.00 per finished edit), a 10-photo Turo gallery costs roughly $10 one-time with no subscription. MotorCut pricing depends on their current package or subscription model—compare against how often you refresh listings. Verify live MotorCut rates before buying.",
+            },
           ]
         : slug === "shoturo-vs-carbg"
           ? [
@@ -746,6 +772,8 @@ function buildPage(raw: RawComparePage): ComparePageDef {
     competitorBestFor: decisionAngles.competitorBestFor,
     verifyBeforeBuying: decisionAngles.verifyBeforeBuying,
     sourceLinks: raw.sourceLinks ?? [],
+    pricingComparison: raw.pricingComparison,
+    sideBySideExamples: raw.sideBySideExamples,
   };
 }
 
@@ -822,6 +850,48 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
     slug: "shoturo-vs-autofox",
     competitorName: "Autofox",
     kind: "automotiveListing",
+    sourceLinks: [
+      { label: "Autofox website", href: "https://www.autofox.ai" },
+      { label: "Shoturo pricing", href: "https://shoturo.com/pricing" },
+    ],
+    pricingComparison: {
+      rows: [
+        {
+          label: "Pricing model",
+          shoturo: "One-time credit packs (pay-as-you-go)",
+          competitor: "Often dealer-focused plans or custom sales—verify on vendor site",
+        },
+        {
+          label: "25 listing edits",
+          shoturo: "$24.99 (about $1.00 per finished photo)",
+          competitor: "Typically quoted for inventory volume, not one Turo gallery",
+        },
+        {
+          label: "10-photo Turo gallery",
+          shoturo: "About $10 one-time (10 credits from a 25-pack)",
+          competitor: "Verify current Autofox packaging for low-volume hosts",
+        },
+        {
+          label: "Monthly subscription",
+          shoturo: "None required",
+          competitor: "May assume recurring dealer merchandising contracts",
+        },
+      ],
+      footnote:
+        "Shoturo prices are current credit packs on shoturo.com/pricing. Autofox pricing changes—confirm live rates before buying.",
+    },
+    sideBySideExamples: [
+      {
+        title: "Driveway hero → listing-ready scene",
+        shoturoImage: "/demo/after.webp",
+        alt: "Turo listing photo after Shoturo background and lighting cleanup",
+      },
+      {
+        title: "Real upload preserved across angles",
+        shoturoImage: "/what-you-get/improved.webp",
+        alt: "Improved car listing photo with consistent presentation",
+      },
+    ],
     competitorOverrides: {
       primaryFocus: "Automotive listing visuals and dealer-oriented merchandising workflows",
       pricingModel: "Often dealer-focused pricing or custom plans",
@@ -834,6 +904,48 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
     slug: "shoturo-vs-motorcut",
     competitorName: "MotorCut",
     kind: "automotiveListing",
+    sourceLinks: [
+      { label: "MotorCut website", href: "https://www.motorcut.com" },
+      { label: "Shoturo pricing", href: "https://shoturo.com/pricing" },
+    ],
+    pricingComparison: {
+      rows: [
+        {
+          label: "Pricing model",
+          shoturo: "One-time credit packs (pay-as-you-go)",
+          competitor: "Often package or subscription pricing—verify on vendor site",
+        },
+        {
+          label: "25 listing edits",
+          shoturo: "$24.99 (about $1.00 per finished photo)",
+          competitor: "Depends on current MotorCut plan or credit bundle",
+        },
+        {
+          label: "10-photo Turo gallery",
+          shoturo: "About $10 one-time (10 credits from a 25-pack)",
+          competitor: "Compare MotorCut's per-image or monthly cost for your refresh frequency",
+        },
+        {
+          label: "Best for",
+          shoturo: "Turo hosts and private sellers with real uploads",
+          competitor: "Automotive listing imagery workflows—confirm batch fit",
+        },
+      ],
+      footnote:
+        "Shoturo prices are current credit packs on shoturo.com/pricing. MotorCut pricing changes—confirm live rates before buying.",
+    },
+    sideBySideExamples: [
+      {
+        title: "Parking-lot capture → cleaner listing scene",
+        shoturoImage: "/locations/miami-beach-improved.webp",
+        alt: "Car listing photo after Shoturo scene replacement and relighting",
+      },
+      {
+        title: "Before and after on a real Turo upload",
+        shoturoImage: "/demo/after.webp",
+        alt: "Before and after car background cleanup for listings",
+      },
+    ],
     competitorOverrides: {
       primaryFocus: "Automotive photo cleanup and listing imagery",
       easeOfUse: "More guided than raw generators—confirm current workflow depth",

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
+import { JsonLd } from "@/components/json-ld";
 import { ProductFaqs } from "@/components/product-faqs";
 import { LandingCta } from "@/components/landing-cta";
 import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
@@ -12,7 +13,17 @@ import { getAllComparePages } from "@/lib/seo/compare-pages";
 import {
   getToolPages,
   getUseCasePages,
+  MARKETING_SEO_LAST_UPDATED,
 } from "@/lib/seo/marketing-pages";
+import { PRODUCT_FAQ_ITEMS } from "@/lib/faq-data";
+import { normalizeSeoDate } from "@/lib/seo/freshness";
+import {
+  buildFaqPageSchema,
+  buildHowToSchema,
+  buildProductSchema,
+  buildSoftwareApplicationSchema,
+} from "@/lib/seo/schema";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Step-by-Step AI Photo Editor for Car Listings | Shoturo",
@@ -23,14 +34,46 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function ProductPage() {
+  const siteUrl = getSiteUrl();
+  const pageLastModified = normalizeSeoDate(MARKETING_SEO_LAST_UPDATED);
   const toolPages = getToolPages();
   const useCasePages = getUseCasePages();
   const featuredComparePages = getAllComparePages().filter((page) =>
-    ["shoturo-vs-spyne", "shoturo-vs-autofox", "shoturo-vs-car-studio-ai"].includes(page.slug)
+    ["shoturo-vs-spyne", "shoturo-vs-autofox", "shoturo-vs-motorcut", "shoturo-vs-car-studio-ai"].includes(page.slug)
   );
+
+  const softwareJsonLd = buildSoftwareApplicationSchema({
+    name: "Shoturo",
+    path: "/product",
+    description:
+      "Step-by-step AI photo editor for car listings: upload a real photo, improve background and lighting, and export a listing-ready image.",
+    dateModified: pageLastModified,
+  });
+  const productJsonLd = buildProductSchema({
+    id: `${siteUrl}/product#product`,
+    name: "Shoturo AI photo editor for car listings",
+    description:
+      "Pay-as-you-go AI photo editor for Turo hosts, private sellers, and marketplace listings.",
+    url: `${siteUrl}/product`,
+    dateModified: pageLastModified,
+  });
+  const faqJsonLd = buildFaqPageSchema(PRODUCT_FAQ_ITEMS, {
+    id: `${siteUrl}/product#faqpage`,
+    url: `${siteUrl}/product`,
+    dateModified: pageLastModified,
+  });
+  const howToJsonLd = buildHowToSchema("/product", LANDING_CORE_STEPS, {
+    name: "How to edit car listing photos with Shoturo",
+    description:
+      "Upload a real car photo, change the background, improve lighting, and download a listing-ready image.",
+  });
 
   return (
     <div className="min-h-screen bg-background">
+      <JsonLd data={softwareJsonLd} />
+      <JsonLd data={productJsonLd} />
+      <JsonLd data={faqJsonLd} />
+      <JsonLd data={howToJsonLd} />
       <section className="w-full pt-24 pb-16 md:pt-28 md:pb-20">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12">
