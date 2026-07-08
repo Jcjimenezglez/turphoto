@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import { Inter } from "next/font/google";
 import { MarketingAnalytics } from "@/components/marketing-analytics";
 import { AttributionFirstTouch } from "@/components/attribution-first-touch";
@@ -103,6 +104,7 @@ export default function RootLayout({
         <div id="portal-root" />
         <SkipLink />
         {children}
+        <Analytics />
       </body>
     </html>
   );
