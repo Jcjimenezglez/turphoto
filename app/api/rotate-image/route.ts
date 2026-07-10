@@ -36,7 +36,7 @@ export async function POST(req: Request) {
 
     configureFalServer();
     const source = await fetchImageBuffer(imageUrl);
-    const rotated = await rotateImageBufferToJpeg(source, degrees, 92);
+    const rotated = await rotateImageBufferToJpeg(source, degrees, 100);
     const publicUrl = await fal.storage.upload(
       new File([new Uint8Array(rotated)], "photo-rotated.jpg", { type: "image/jpeg" }),
       { lifecycle: getFalMediaLifecycle() }

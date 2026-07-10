@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { fal } from "@fal-ai/client";
+import sharp from "sharp";
 import { getFalMediaLifecycle } from "@/lib/fal-lifecycle";
 import { configureFalServer } from "@/lib/fal-server";
-import { normalizeImageBufferToUprightJpeg } from "@/lib/image-orientation";
 import { requireToolApiAccess } from "@/lib/tool-access";
 import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
 import {
@@ -17,16 +17,46 @@ function sanitizeUploadName(value: string) {
   return value.replace(/[^a-zA-Z0-9._-]+/g, "-");
 }
 
+function getSafeContentType(file: File) {
+  if (file.type?.startsWith("image/")) {
+    return file.type === "image/jpg" ? "image/jpeg" : file.type;
+  }
+
+  const ext = (file.name?.split(".").pop() || "").toLowerCase();
+  if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
+  if (ext === "png") return "image/png";
+  if (ext === "webp") return "image/webp";
+  if (ext === "avif") return "image/avif";
+  if (ext === "heic") return "image/heic";
+  if (ext === "heif") return "image/heif";
+  return "application/octet-stream";
+}
+
 async function normalizeUploadFile(file: File) {
   const rawName = file.name?.trim() || "photo";
   const safeName = sanitizeUploadName(rawName) || "photo";
+  const safeType = getSafeContentType(file);
   const bytes = await file.arrayBuffer();
-  // Bake EXIF orientation into pixels for every format so analysis + enhance
-  // always see the same upright buffer (phones often store rotation in EXIF only).
-  const jpegBytes = await normalizeImageBufferToUprightJpeg(Buffer.from(bytes), 92);
-  const jpegName = safeName.replace(/\.(avif|heic|heif|png|webp|jpe?g)$/i, ".jpg");
-  return new File([new Uint8Array(jpegBytes)], jpegName.endsWith(".jpg") ? jpegName : `${jpegName}.jpg`, {
-    type: "image/jpeg",
+
+  // Never re-encode JPEG/PNG/WebP — pass bytes through unchanged.
+  // Only convert formats that cannot be used as-is (HEIC/AVIF/HEIF).
+  if (safeType === "image/avif" || safeType === "image/heic" || safeType === "image/heif") {
+    const jpegBytes = await sharp(Buffer.from(bytes))
+      .rotate()
+      .jpeg({ quality: 100, mozjpeg: true })
+      .toBuffer();
+    return new File(
+      [new Uint8Array(jpegBytes)],
+      safeName.replace(/\.(avif|heic|heif)$/i, ".jpg"),
+      {
+        type: "image/jpeg",
+        lastModified: file.lastModified,
+      }
+    );
+  }
+
+  return new File([bytes], safeName, {
+    type: safeType,
     lastModified: file.lastModified,
   });
 }

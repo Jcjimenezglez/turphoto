@@ -28,7 +28,6 @@ import {
   type PhotoQa,
 } from "@/lib/photo-analysis";
 import { getDetailCloseupType } from "@/lib/vehicle-detail-closeup";
-import { normalizeImageBufferToUprightJpeg } from "@/lib/image-orientation";
 import {
   buildRetryInstructions,
   deriveOutputQualityAssessment,
@@ -308,16 +307,17 @@ export async function chargeCompletedEnhance(params: {
 
 async function resolveFalImageUrl(imageUrl: string): Promise<string> {
   configureFalServer();
+  // Pass fal.media URLs through unchanged — never re-encode generation inputs.
+  if (/^https?:\/\//i.test(imageUrl) && /(?:^|\.)fal\.media$/i.test(new URL(imageUrl).hostname)) {
+    return imageUrl;
+  }
   const res = await fetch(imageUrl, {
     headers: { "User-Agent": "Shoturo/1.0" },
     signal: AbortSignal.timeout(15000),
   });
   if (!res.ok) throw new Error(`Could not fetch image: ${res.status}`);
-  const buffer = Buffer.from(await res.arrayBuffer());
-  // Always bake EXIF orientation so fal edit models see upright pixels
-  // (analysis already uses sharp.rotate(); generation must match).
-  const jpeg = await normalizeImageBufferToUprightJpeg(buffer, 92);
-  return fal.storage.upload(new File([new Uint8Array(jpeg)], "photo.jpg", { type: "image/jpeg" }), {
+  const blob = await res.blob();
+  return fal.storage.upload(blob, {
     lifecycle: getFalMediaLifecycle(),
   });
 }

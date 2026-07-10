@@ -64,19 +64,23 @@ export function correctionDegreesForContentOrientation(
   }
 }
 
-/** Bake EXIF orientation into pixels and encode as JPEG. */
+/**
+ * Bake EXIF orientation into pixels and encode as JPEG.
+ * Only use when a format conversion is required — prefer passing original bytes through.
+ * Default quality 100 to avoid generation-input degradation when re-encode is unavoidable.
+ */
 export async function normalizeImageBufferToUprightJpeg(
   buffer: Buffer,
-  quality = 92
+  quality = 100
 ): Promise<Buffer> {
   return sharp(buffer).rotate().jpeg({ quality, mozjpeg: true }).toBuffer();
 }
 
-/** Rotate pixel content by clockwise degrees, then encode as JPEG. */
+/** Rotate pixel content by clockwise degrees, then encode as JPEG (quality 100 by default). */
 export async function rotateImageBufferToJpeg(
   buffer: Buffer,
   clockwiseDegrees: number,
-  quality = 92
+  quality = 100
 ): Promise<Buffer> {
   const degrees = ((clockwiseDegrees % 360) + 360) % 360;
   return sharp(buffer)
@@ -88,7 +92,7 @@ export async function rotateImageBufferToJpeg(
 export async function correctSidewaysImageBuffer(
   buffer: Buffer,
   orientation: ContentOrientation,
-  quality = 92
+  quality = 100
 ): Promise<Buffer | null> {
   const degrees = correctionDegreesForContentOrientation(orientation);
   if (degrees == null) return null;
