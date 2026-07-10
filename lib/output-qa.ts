@@ -689,12 +689,14 @@ export function buildRetryInstructions(options: {
 
   if (
     qa?.artifactFlags.some((flag) =>
-      /interior_angle_drift|driver_view_became_centered|passenger_view_became_centered|recentered_dashboard|camera_position_changed/i.test(
+      /interior_angle_drift|driver_view_became_centered|passenger_view_became_centered|recentered_dashboard|camera_position_changed|cabin_perspective_warped|steering_wheel_angle_changed/i.test(
         flag
       )
     )
   ) {
-    instructions.push("Keep the same interior camera position and angle as the upload. Do not recenter an oblique driver/passenger view into a centered cabin shot.");
+    instructions.push(
+      "Keep the same interior camera position and angle as the upload. Do not recenter an oblique driver/passenger view into a centered cabin shot. Preserve dutch tilt, wide-angle distortion, dash-to-steering geometry, and steering-wheel obstruction exactly—do not level the horizon or straighten the cockpit."
+    );
   }
 
   if (qa?.artifactFlags.some((flag) => /hood_opened|hood_closed|frunk_opened|frunk_closed|trunk_opened|trunk_closed|liftgate_opened|liftgate_closed|door_state_changed/i.test(flag))) {
@@ -1199,6 +1201,24 @@ function enforceVehicleFirstQa(qa: PhotoQa, analysis?: PhotoAnalysis | null) {
       reason: mergeReasons(
         qa.reason,
         "Vehicle-first QA override: interior edit drifted into an exterior hero shot or widened composition. Preserve the cabin and only change through-glass scenery per editStrategy."
+      ),
+    };
+  }
+
+  const interiorCabinAngleDrift =
+    interiorEditStrategy &&
+    hasArtifactFlag(
+      qa,
+      /interior_angle_drift|driver_view_became_centered|passenger_view_became_centered|recentered_dashboard|cabin_perspective_warped|steering_wheel_angle_changed/i
+    );
+  if (interiorCabinAngleDrift) {
+    return {
+      ...qa,
+      decision: "retry" as const,
+      hardBlockReasons: Array.from(new Set([...qa.hardBlockReasons, "interior_cabin_angle_drift"])).slice(0, 8),
+      reason: mergeReasons(
+        qa.reason,
+        "Vehicle-first QA override: interior camera angle or asymmetric cabin viewpoint drifted. Keep the same dash, steering wheel, and cabin perspective as the upload."
       ),
     };
   }

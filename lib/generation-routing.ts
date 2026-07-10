@@ -1,4 +1,4 @@
-import { deriveEditStrategy, type EditStrategy, type PhotoAnalysis, type PhotoQa } from "@/lib/photo-analysis";
+import { deriveEditStrategy, isInteriorCompositionFragile, type EditStrategy, type PhotoAnalysis, type PhotoQa } from "@/lib/photo-analysis";
 import { getDetailCloseupType } from "@/lib/vehicle-detail-closeup";
 
 export type AdaptiveEnhanceModelId = "openai/gpt-image-2/edit";
@@ -229,6 +229,7 @@ export function deriveEditFragilityScore(
   if (analysis.cropState === "occluded") score += 0.28;
 
   if (analysis.photoType === "interior" || analysis.photoType === "dashboard") score += 0.12;
+  if (isInteriorCompositionFragile(analysis)) score += 0.14;
   if (analysis.photoType === "trunk") score += 0.1;
   if (analysis.motionState !== "parked" && analysis.motionState !== "unknown") score += 0.08;
   if (analysis.surfaceState === "wet" || analysis.surfaceState === "rain_spots") score += 0.06;
@@ -552,7 +553,7 @@ export function classifyRetryDrift(options: {
   if (hasArtifactFlag(qa, /lighting|warmer_than_anchor|cooler_than_anchor|color_temperature_drift|yellow_cast|amber_cast|warm_white_balance_drift|neutral_surface_warmed|white_paint_warmed/i)) {
     return "lighting_mismatch";
   }
-  if (hasArtifactFlag(qa, /interior_layout_drift|rear_screen_missing|rear_vents_invented|driver_view_became_centered|recentered_dashboard|detail_screen_crop_drift/i)) {
+  if (hasArtifactFlag(qa, /interior_layout_drift|interior_angle_drift|rear_screen_missing|rear_vents_invented|driver_view_became_centered|passenger_view_became_centered|recentered_dashboard|cabin_perspective_warped|steering_wheel_angle_changed|detail_screen_crop_drift/i)) {
     return "interior_layout_drift";
   }
   if (

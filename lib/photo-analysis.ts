@@ -919,6 +919,66 @@ function isInteriorLikelyMacro(
   return false;
 }
 
+/**
+ * Wide-angle / dutch-tilt / off-center driver cabin shots where through-glass location
+ * swap tends to warp dash, steering wheel, and cabin perspective. Prefer lighting cleanup.
+ */
+export function isInteriorCompositionFragile(
+  analysis: Pick<
+    PhotoAnalysis,
+    | "photoType"
+    | "shotType"
+    | "cropState"
+    | "cameraProfile"
+    | "vehiclePose"
+    | "observedFacts"
+    | "sceneAndEditability"
+    | "riskFlags"
+  >
+): boolean {
+  const domain = analysis.sceneAndEditability?.sceneDomain;
+  const interior =
+    analysis.photoType === "interior" ||
+    analysis.photoType === "seats" ||
+    analysis.photoType === "dashboard" ||
+    domain === "interior_cabin" ||
+    domain === "interior_macro";
+  if (!interior) return false;
+
+  if (analysis.riskFlags.some((flag) => /interior_composition_fragile/i.test(flag))) {
+    return true;
+  }
+
+  const cue = `${analysis.cameraProfile ?? ""} ${analysis.vehiclePose ?? ""} ${analysis.shotType}`.toLowerCase();
+  const lensOrAngleFragile =
+    /wide|ultra.?wide|fisheye|dutch|tilt|oblique|off[- ]?center|asymmetric|distort|barrel|keystone|steering[- ]?wheel obstruction|driver[- ]?bias|passenger[- ]?bias|driver[- ]?side|passenger[- ]?side|door open|open door|low angle|close.*wide|slightly wide/i.test(
+      cue
+    );
+
+  const shotFragile =
+    analysis.shotType === "view_from_front_door" ||
+    analysis.shotType === "dashboard_closeup" ||
+    analysis.sceneAndEditability?.framingClass === "control_macro";
+
+  const cropFragile =
+    analysis.cropState === "tight_crop" ||
+    analysis.cropState === "partial_cutoff" ||
+    analysis.cropState === "occluded";
+
+  const vis = analysis.observedFacts?.vehicleAreaVisibility;
+  const sideAsymmetry =
+    Boolean(vis) &&
+    Math.abs((vis!.driverSide ?? 0) - (vis!.passengerSide ?? 0)) >= 0.22 &&
+    Math.min(vis!.driverSide ?? 0, vis!.passengerSide ?? 0) >= 0.12;
+
+  // Open-door driver cockpit with visible windshield: classic warped glass-swap failure mode.
+  const openDoorDriverCockpit =
+    analysis.shotType === "view_from_front_door" ||
+    (/door|open|driver/i.test(cue) && (vis?.dashboard ?? 0) >= 0.35);
+
+  return lensOrAngleFragile || shotFragile || cropFragile || sideAsymmetry || openDoorDriverCockpit;
+}
+
 const RECLASSIFIED_INTERIOR_FROM_EXTERIOR_ISSUE = "reclassified_interior_from_exterior_vision";
 
 /**
@@ -1192,8 +1252,15 @@ export function deriveEditStrategy(analysis: PhotoAnalysis): EditStrategy {
     return "INTERIOR_CONSTRAINED_AMBIENT";
   }
 
+  // Wide / dutch / off-center cabin: glass env swap warps dash and steering — cleanup only.
+  if (isInteriorCompositionFragile(a)) {
+    return "INTERIOR_CONSTRAINED_AMBIENT";
+  }
+
   if (domain === "ambiguous") {
-    return isInteriorLikelyMacro(a) ? "INTERIOR_CONSTRAINED_AMBIENT" : "INTERIOR_GLASS_ENV_SWAP";
+    return isInteriorLikelyMacro(a) || isInteriorCompositionFragile(a)
+      ? "INTERIOR_CONSTRAINED_AMBIENT"
+      : "INTERIOR_GLASS_ENV_SWAP";
   }
 
   const vis = a.observedFacts?.vehicleAreaVisibility;
@@ -1259,6 +1326,10 @@ function applySceneCompositionDefaults(
   if (isSidewaysContentOrientation(contentOrientation)) {
     riskFlags.push("sideways_content");
     issues.push("Photo appears rotated sideways or upside-down");
+  }
+  if (isInteriorCompositionFragile({ ...analysis, sceneAndEditability: scene })) {
+    riskFlags.push("interior_composition_fragile");
+    issues.push("Interior framing is oblique or wide-angle — lighting cleanup only");
   }
   return {
     ...scene,

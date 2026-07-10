@@ -23,6 +23,7 @@ import {
   getPreferredTeslaTrimConfidence,
   getPreferredTeslaTrimId,
   getSafeCarLabel,
+  isInteriorCompositionFragile,
   type EditStrategy,
   type PhotoAnalysis,
   type SceneAnchor,
@@ -1106,7 +1107,10 @@ function buildCompositionLockInstruction(analysis?: PhotoAnalysis | null) {
   }
 
   if (analysis.photoType === "interior" || analysis.photoType === "seats") {
-    return " Composition lock: preserve the exact cabin viewpoint from the upload, including whether it is symmetric, driver-biased, passenger-biased, low, high, close, or oblique. Do not normalize it into a nicer centered interior.";
+    const fragileExtra = isInteriorCompositionFragile(analysis)
+      ? " Preserve any dutch tilt, wide-angle barrel distortion, open-door asymmetry, and steering-wheel foreground occlusion exactly. Do not level the horizon, straighten perspective, or normalize into a symmetric centered cabin catalog shot."
+      : "";
+    return ` Composition lock: preserve the exact cabin viewpoint from the upload, including whether it is symmetric, driver-biased, passenger-biased, low, high, close, or oblique. Do not normalize it into a nicer centered interior.${fragileExtra}`;
   }
 
   if (analysis.photoType === "trunk") {
@@ -1654,7 +1658,11 @@ function buildInteriorGlassSceneEditContractInstruction(options: {
       ? `replace ONLY the real-world scenery visible through the vehicle's transparent side, rear, and windshield glass with ${options.locationLabelText} (use image 2 as the location reference when provided)`
       : `replace ONLY the real-world scenery visible through the vehicle's transparent side, rear, and windshield glass with ${options.locationLabelText}`;
 
-  const framingLine = `Using the uploaded interior/detail vehicle photo as the absolute reference for camera angle, lens perspective, crop, framing, subject scale, cabin layout, and composition, ${taskLine}. Match the original ${angleDesc} pixel-for-pixel — preserve the same interior framing, the same seat-to-dashboard relationship, the same pillar and headliner visibility, and the same glass shapes and positions. The photographed cabin/detail must remain the main subject in the same position and scale; any street, lot, skyline, palms, or sky visible through glass stays secondary. Do not reframe, do not zoom, do not rotate or mirror the cabin, and do not turn the image into an exterior car photo.`;
+  const framingLine = `Using the uploaded interior/detail vehicle photo as the absolute reference for camera angle, lens perspective, crop, framing, subject scale, cabin layout, and composition, ${taskLine}. Match the original ${angleDesc} pixel-for-pixel — preserve the same interior framing, the same seat-to-dashboard relationship, the same pillar and headliner visibility, and the same glass shapes and positions. The photographed cabin/detail must remain the main subject in the same position and scale; any street, lot, skyline, palms, or sky visible through glass stays secondary. Do not reframe, do not zoom, do not rotate or mirror the cabin, and do not turn the image into an exterior car photo.${
+    options.analysis && isInteriorCompositionFragile(options.analysis)
+      ? " Preserve dutch tilt, wide-angle distortion, off-center driver/passenger bias, and steering-wheel obstruction exactly—do not level the horizon or recenter the dash."
+      : ""
+  }`;
 
   const cabinAmbient = getInteriorThroughGlassAmbientWording(options.lighting);
   const reflectionCues = getInteriorReflectionEnvironmentalCues(options.lighting);
@@ -1693,7 +1701,11 @@ function buildInteriorMacroSceneEditContractInstruction(options: {
     ? "keep the same tight interior composition and only make subtle ambient color cleanup"
     : `apply a restrained sense of ${options.locationLabelText} only where it can naturally exist in this tight interior/detail frame: small real-glass patches, windshield/window bokeh already visible, mirrors, reflective glass, glossy trim, chrome, physically reflective screens, and ${cabinAmbient} entering the cabin. The requested location is optional and subordinate to the photographed interior. If little or no outside view is visible, do not force a background, do not invent a window, and do not change the crop to expose scenery; keep the original interior composition and add only subtle location-inspired ambient cues and reflections. Do NOT place the interior outdoors, paste scenery onto seats or plastics, or replace the image with a wide exterior establishing shot.`;
 
-  const framingLine = `This is an interior/detail vehicle photo (detected glass exposure: ${glass}). ${taskLine} Use the uploaded image as the absolute reference for camera angle, lens perspective, crop, framing, subject scale, and composition. Lock the original crop, camera distance, seat/stitching placement, stalk and button placement, dashboard geometry, badge placement, trim shape, material breakup, colors, shadows, and upholstery texture pixel-for-pixel. Physical controls, leather, fabric, stitching, badges, and trim stay primary; any scenery through glass or reflected on glossy surfaces stays secondary. Do not widen the field of view, do not reveal more cabin than the upload, do not crop tighter to show more sky or pavement, do not remove or reshape seats/console/door pillars to make room for location cues, do not redesign the interior, and do not generate a full-vehicle exterior listing shot.`;
+  const framingLine = `This is an interior/detail vehicle photo (detected glass exposure: ${glass}). ${taskLine} Use the uploaded image as the absolute reference for camera angle, lens perspective, crop, framing, subject scale, and composition. Lock the original crop, camera distance, seat/stitching placement, stalk and button placement, dashboard geometry, badge placement, trim shape, material breakup, colors, shadows, and upholstery texture pixel-for-pixel. Physical controls, leather, fabric, stitching, badges, and trim stay primary; any scenery through glass or reflected on glossy surfaces stays secondary. Do not widen the field of view, do not reveal more cabin than the upload, do not crop tighter to show more sky or pavement, do not remove or reshape seats/console/door pillars to make room for location cues, do not redesign the interior, and do not generate a full-vehicle exterior listing shot.${
+    options.analysis && isInteriorCompositionFragile(options.analysis)
+      ? " Keep the exact dash-to-steering geometry and any wide-angle or oblique cabin perspective—do not straighten or recenter the cockpit."
+      : ""
+  }`;
 
   const lightingBlock = `Lighting: preserve the upload's cabin lighting character, material response, leather grain, stitching detail, and natural shadows. You may only gently bias ambient mood toward ${lighting.mood}: ${lighting.environment} Do not add studio rim lighting, cinematic HDR, artificial glare, or a second conflicting sun.
 
@@ -1850,7 +1862,10 @@ export function buildInteriorLightingCleanupOnlyPrompt(options: InteriorLighting
   const cleanup =
     "Image cleanup: improve clarity, micro-contrast, and perceived sharpness; reduce mild noise; remove small dust, lint, or sensor spots if present without inventing new texture or panel gaps.";
   const framing =
-    "Preserve the exact crop, perspective, scale, and aspect ratio from the upload. The result must stay the same interior/cabin framing—do not widen into a distant listing-style shot dominated by the full vehicle body.";
+    "Preserve the exact crop, perspective, scale, and aspect ratio from the upload. The result must stay the same interior/cabin framing—do not widen into a distant listing-style shot dominated by the full vehicle body." +
+    (isInteriorCompositionFragile(analysis)
+      ? " Keep dutch tilt, wide-angle distortion, open-door asymmetry, and steering-wheel/dash angles exactly as uploaded—do not level or recenter the cabin."
+      : "");
   const car = getSafeCarLabel(analysis);
   const vehicleLine = car
     ? `Vehicle lock: keep the same ${car} and all visible interior trim, materials, and controls—no substitute vehicle or simplified stock interior.`
@@ -1899,6 +1914,8 @@ function shouldUseInteriorCleanupOnlyPrompt(options: {
   if (!options.analysis || deriveEnhanceFrameKind(options.analysis) !== "interior_lighting_cleanup") {
     return false;
   }
+  // Fragile oblique/wide cabin shots must never get location paste through glass.
+  if (isInteriorCompositionFragile(options.analysis)) return true;
   const requestedLocation = Boolean(options.background && options.background !== KEEP_SAME_BACKGROUND_ID);
   if (!requestedLocation) return true;
   return getDetailCloseupType(options.analysis) === "screen";

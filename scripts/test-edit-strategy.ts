@@ -10,6 +10,8 @@ function minimalAnalysis(partial: Partial<PhotoAnalysis> & Pick<PhotoAnalysis, "
     shotType: partial.shotType ?? "unknown",
     viewAngle: partial.viewAngle ?? "unknown",
     cropState: partial.cropState ?? "unknown",
+    cameraProfile: partial.cameraProfile ?? null,
+    vehiclePose: partial.vehiclePose ?? null,
     observedFacts: partial.observedFacts ?? {
       vehicleAreaVisibility: {
         front: 0.55,
@@ -65,6 +67,46 @@ assert.equal(cabin.editStrategy, "INTERIOR_GLASS_ENV_SWAP");
 
 const trunk = minimalAnalysis({ photoType: "trunk", cropState: "full_vehicle" });
 assert.equal(trunk.editStrategy, "TRUNK_OPENING");
+
+// Wide / dutch / off-center driver cockpit must not get through-glass location swap.
+const obliqueDriverWide = minimalAnalysis({
+  photoType: "interior",
+  shotType: "view_from_front_door",
+  cropState: "full_vehicle",
+  viewAngle: "interior",
+  cameraProfile: "eye-level, wide lens, slight dutch tilt",
+  vehiclePose: "driver-biased interior, off-center, steering-wheel obstruction, open driver door",
+  observedFacts: {
+    vehicleAreaVisibility: {
+      front: 0.05,
+      rear: 0.02,
+      driverSide: 0.55,
+      passengerSide: 0.2,
+      dashboard: 0.72,
+      rearCabin: 0.15,
+      wheelFront: 0,
+      wheelRear: 0,
+    },
+    exterior: {},
+    wheelAndTire: {},
+    interior: {},
+  },
+});
+assert.equal(obliqueDriverWide.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
+assert.equal(obliqueDriverWide.enhanceFrameKind, "interior_lighting_cleanup");
+assert.ok(obliqueDriverWide.riskFlags.includes("interior_composition_fragile"));
+
+const fragileInteriorCleanupPrompt = buildSimpleEnhancePrompt({
+  background: "brickell",
+  lighting: "daytime",
+  analysis: obliqueDriverWide,
+  locationLabelText: "Brickell, Miami, Florida",
+  locationSceneText:
+    "Brickell, Miami, Florida. Modern glass high-rises, clean streets, palm trees, blue sky with soft clouds.",
+});
+assert.match(fragileInteriorCleanupPrompt, /lighting refinement and image cleanup only/i);
+assert.match(fragileInteriorCleanupPrompt, /do not level or recenter the cabin/i);
+assert.doesNotMatch(fragileInteriorCleanupPrompt, /replace ONLY the real-world scenery visible through/i);
 
 // Vision mis-tags interior cockpit macro as exterior; observables should recover interior strategy.
 const mislabeledCockpit = normalizePhotoAnalysis({
