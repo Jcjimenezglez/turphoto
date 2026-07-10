@@ -68,13 +68,13 @@ assert.equal(cabin.editStrategy, "INTERIOR_GLASS_ENV_SWAP");
 const trunk = minimalAnalysis({ photoType: "trunk", cropState: "full_vehicle" });
 assert.equal(trunk.editStrategy, "TRUNK_OPENING");
 
-// Wide / dutch / off-center driver cockpit must not get through-glass location swap.
-const obliqueDriverWide = minimalAnalysis({
+// Mild dutch tilt + windshield vista: allow glass swap, but lock horizon roll to the cabin.
+const obliqueDriverTilted = minimalAnalysis({
   photoType: "interior",
   shotType: "view_from_front_door",
   cropState: "full_vehicle",
   viewAngle: "interior",
-  cameraProfile: "eye-level, wide lens, slight dutch tilt",
+  cameraProfile: "eye-level, medium distance, slight tilt, normal lens",
   vehiclePose: "driver-biased interior, off-center, steering-wheel obstruction, open driver door",
   observedFacts: {
     vehicleAreaVisibility: {
@@ -92,20 +92,60 @@ const obliqueDriverWide = minimalAnalysis({
     interior: {},
   },
 });
-assert.equal(obliqueDriverWide.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
-assert.equal(obliqueDriverWide.enhanceFrameKind, "interior_lighting_cleanup");
-assert.ok(obliqueDriverWide.riskFlags.includes("interior_composition_fragile"));
+assert.equal(obliqueDriverTilted.editStrategy, "INTERIOR_GLASS_ENV_SWAP");
+assert.equal(obliqueDriverTilted.enhanceFrameKind, "interior_through_glass");
+assert.ok(!obliqueDriverTilted.riskFlags.includes("interior_composition_fragile"));
+
+const tiltedGlassSwapPrompt = buildSimpleEnhancePrompt({
+  background: "brickell",
+  lighting: "daytime",
+  analysis: obliqueDriverTilted,
+  locationLabelText: "Brickell, Miami, Florida",
+  locationSceneText:
+    "Brickell, Miami, Florida. Modern glass high-rises, clean streets, palm trees, blue sky with soft clouds.",
+});
+assert.match(tiltedGlassSwapPrompt, /replace ONLY the real-world scenery visible through/i);
+assert.match(tiltedGlassSwapPrompt, /Horizon \/ camera-roll lock/i);
+assert.match(tiltedGlassSwapPrompt, /slight camera roll \/ tilted horizon/i);
+assert.doesNotMatch(tiltedGlassSwapPrompt, /lighting refinement and image cleanup only/i);
+
+// Fisheye / macro interiors still force lighting cleanup (unsafe for glass swap).
+const fisheyeMacroInterior = minimalAnalysis({
+  photoType: "interior",
+  shotType: "dashboard_closeup",
+  cropState: "tight_crop",
+  viewAngle: "interior",
+  cameraProfile: "eye-level, close-up, level horizon, fisheye",
+  vehiclePose: "dashboard cluster macro",
+  observedFacts: {
+    vehicleAreaVisibility: {
+      front: 0,
+      rear: 0,
+      driverSide: 0.1,
+      passengerSide: 0.1,
+      dashboard: 0.9,
+      rearCabin: 0.05,
+      wheelFront: 0,
+      wheelRear: 0,
+    },
+    exterior: {},
+    wheelAndTire: {},
+    interior: {},
+  },
+});
+assert.equal(fisheyeMacroInterior.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
+assert.equal(fisheyeMacroInterior.enhanceFrameKind, "interior_lighting_cleanup");
+assert.ok(fisheyeMacroInterior.riskFlags.includes("interior_composition_fragile"));
 
 const fragileInteriorCleanupPrompt = buildSimpleEnhancePrompt({
   background: "brickell",
   lighting: "daytime",
-  analysis: obliqueDriverWide,
+  analysis: fisheyeMacroInterior,
   locationLabelText: "Brickell, Miami, Florida",
   locationSceneText:
     "Brickell, Miami, Florida. Modern glass high-rises, clean streets, palm trees, blue sky with soft clouds.",
 });
 assert.match(fragileInteriorCleanupPrompt, /lighting refinement and image cleanup only/i);
-assert.match(fragileInteriorCleanupPrompt, /do not level or recenter the cabin/i);
 assert.doesNotMatch(fragileInteriorCleanupPrompt, /replace ONLY the real-world scenery visible through/i);
 
 // Vision mis-tags interior cockpit macro as exterior; observables should recover interior strategy.

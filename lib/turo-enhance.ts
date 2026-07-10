@@ -17,6 +17,7 @@ import {
   buildPreserveSummary,
   deriveEditStrategy,
   deriveEnhanceFrameKind,
+  describeInteriorCameraRoll,
   formatVehicleTrimDisplayLabel,
   getLockedTrimConfidence,
   getLockedTrimId,
@@ -1639,6 +1640,14 @@ function buildAdaptiveSceneEditContractInstruction(options: {
   return parts.join("\n");
 }
 
+function buildInteriorThroughGlassHorizonLockInstruction(analysis?: PhotoAnalysis | null): string {
+  const rollCue = describeInteriorCameraRoll(analysis);
+  const rollHint = rollCue
+    ? ` Vision notes ${rollCue} on this upload — honor that exact roll.`
+    : " Even when tilt is subtle, match the upload's roll; do not 'correct' it to level.";
+  return ` Horizon / camera-roll lock (critical): Treat the top edge of the dashboard, the A-pillars, and any visible outside horizon in the upload as one shared tilted reference line. When replacing scenery through the windshield or side glass, the new horizon, street lines, curb lines, building bases, waterline, and tree line MUST follow that SAME tilt as the cabin — not a level horizontal line in the image frame.${rollHint} Do NOT keep a tilted dash/steering wheel while generating a flat level horizon through the glass; that mismatch makes the car look pasted in. Copy the upload's camera roll into the through-glass background.`;
+}
+
 function buildInteriorGlassSceneEditContractInstruction(options: {
   background: string;
   lighting?: string | null;
@@ -1658,11 +1667,11 @@ function buildInteriorGlassSceneEditContractInstruction(options: {
       ? `replace ONLY the real-world scenery visible through the vehicle's transparent side, rear, and windshield glass with ${options.locationLabelText} (use image 2 as the location reference when provided)`
       : `replace ONLY the real-world scenery visible through the vehicle's transparent side, rear, and windshield glass with ${options.locationLabelText}`;
 
-  const framingLine = `Using the uploaded interior/detail vehicle photo as the absolute reference for camera angle, lens perspective, crop, framing, subject scale, cabin layout, and composition, ${taskLine}. Match the original ${angleDesc} pixel-for-pixel — preserve the same interior framing, the same seat-to-dashboard relationship, the same pillar and headliner visibility, and the same glass shapes and positions. The photographed cabin/detail must remain the main subject in the same position and scale; any street, lot, skyline, palms, or sky visible through glass stays secondary. Do not reframe, do not zoom, do not rotate or mirror the cabin, and do not turn the image into an exterior car photo.${
-    options.analysis && isInteriorCompositionFragile(options.analysis)
-      ? " Preserve dutch tilt, wide-angle distortion, off-center driver/passenger bias, and steering-wheel obstruction exactly—do not level the horizon or recenter the dash."
-      : ""
-  }`;
+  const framingLine = `Using the uploaded interior/detail vehicle photo as the absolute reference for camera angle, lens perspective, crop, framing, subject scale, cabin layout, and composition, ${taskLine}. Match the original ${angleDesc} pixel-for-pixel — preserve the same interior framing, the same seat-to-dashboard relationship, the same pillar and headliner visibility, and the same glass shapes and positions. The photographed cabin/detail must remain the main subject in the same position and scale; any street, lot, skyline, palms, or sky visible through glass stays secondary. Do not reframe, do not zoom, do not rotate or mirror the cabin, and do not turn the image into an exterior car photo.`;
+
+  const horizonLock = keepSameBackground
+    ? ""
+    : buildInteriorThroughGlassHorizonLockInstruction(options.analysis);
 
   const cabinAmbient = getInteriorThroughGlassAmbientWording(options.lighting);
   const reflectionCues = getInteriorReflectionEnvironmentalCues(options.lighting);
@@ -1677,8 +1686,13 @@ Reflections: update only real environmental reflections on glass, mirrors, gloss
 
 White balance: ${lighting.whiteBalance}`;
 
-  const parts = [framingLine, subjectLock, "", lightingBlock].filter((p) => p !== "");
-  if (!keepSameBackground) parts.push("", `Background (through-glass only): ${options.locationSceneText}`);
+  const parts = [framingLine, horizonLock, subjectLock, "", lightingBlock].filter((p) => p !== "");
+  if (!keepSameBackground) {
+    parts.push(
+      "",
+      `Background (through-glass only): ${options.locationSceneText} Keep this scenery's horizon and vanishing lines rolled to match the cabin tilt from the upload — never flatten to a level horizon while the dash stays tilted.`
+    );
+  }
   parts.push("", "Output: one photorealistic image, same aspect ratio as the upload. No text, no watermarks, no UI.");
   return parts.join("\n");
 }
@@ -1914,7 +1928,7 @@ function shouldUseInteriorCleanupOnlyPrompt(options: {
   if (!options.analysis || deriveEnhanceFrameKind(options.analysis) !== "interior_lighting_cleanup") {
     return false;
   }
-  // Fragile oblique/wide cabin shots must never get location paste through glass.
+  // Fragile fisheye/macro/tight cabin shots must never get location paste through glass.
   if (isInteriorCompositionFragile(options.analysis)) return true;
   const requestedLocation = Boolean(options.background && options.background !== KEEP_SAME_BACKGROUND_ID);
   if (!requestedLocation) return true;

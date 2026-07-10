@@ -901,27 +901,65 @@ function inferFramingClassFromAnalysis(analysis: Pick<PhotoAnalysis, "photoType"
 }
 
 function isInteriorLikelyMacro(
-  analysis: Pick<PhotoAnalysis, "photoType" | "shotType" | "cropState" | "cameraProfile" | "vehiclePose" | "observedFacts">
+  analysis: Pick<
+    PhotoAnalysis,
+    "photoType" | "shotType" | "cropState" | "cameraProfile" | "vehiclePose" | "observedFacts" | "sceneAndEditability"
+  >
 ): boolean {
   if (analysis.photoType === "dashboard") return true;
   if (analysis.photoType !== "interior") return false;
   if (analysis.shotType === "dashboard_closeup") return true;
+
+  // Cabin overviews with a through-glass vista are not macros — they need glass env swap.
+  if (
+    analysis.shotType === "view_from_front_door" ||
+    analysis.shotType === "front_seats" ||
+    analysis.shotType === "back_seats_from_front_side" ||
+    analysis.shotType === "dashboard_mid_backseat"
+  ) {
+    return false;
+  }
+  const framing = analysis.sceneAndEditability?.framingClass;
+  if (framing === "cabin_wide") return false;
+
   const vis = analysis.observedFacts?.vehicleAreaVisibility;
   if (vis) {
     const extMax = exteriorBodyVisibilityMax(vis);
-    if ((vis.dashboard ?? 0) >= 0.38 && extMax <= 0.28) return true;
+    // High dash + little body is only "macro" when the crop is tight or rear cabin is nearly absent.
+    if (
+      (vis.dashboard ?? 0) >= 0.38 &&
+      extMax <= 0.28 &&
+      (analysis.cropState === "tight_crop" ||
+        analysis.cropState === "partial_cutoff" ||
+        analysis.cropState === "occluded" ||
+        (vis.rearCabin ?? 0) < 0.12)
+    ) {
+      return true;
+    }
   }
   const cue = `${analysis.cameraProfile ?? ""} ${analysis.vehiclePose ?? ""} ${analysis.shotType}`.toLowerCase();
-  if (/close|macro|detail|cluster|steering|stalk|shifter|screen|display|console|button|knob|cup|armrest|tunnel|storage|bin/i.test(cue)) {
+  // Avoid bare "steering" / "screen" — those appear in almost every driver cockpit overview.
+  if (
+    /close-?up|macro|detail|cluster close|stalk|shifter|screen close|display close|console bin|button|knob|cup.?holder|armrest|tunnel|storage bin|footwell/i.test(
+      cue
+    )
+  ) {
     return true;
   }
-  if (analysis.cropState !== "full_vehicle") return true;
+  if (
+    analysis.cropState === "tight_crop" ||
+    analysis.cropState === "partial_cutoff" ||
+    analysis.cropState === "occluded"
+  ) {
+    return true;
+  }
   return false;
 }
 
 /**
- * Wide-angle / dutch-tilt / off-center driver cabin shots where through-glass location
- * swap tends to warp dash, steering wheel, and cabin perspective. Prefer lighting cleanup.
+ * Extreme interior framing where through-glass location swap is unsafe
+ * (fisheye/macro/tight crop). Mild dutch tilt alone is NOT fragile — those
+ * shots need glass swap with a matching horizon roll lock instead.
  */
 export function isInteriorCompositionFragile(
   analysis: Pick<
@@ -950,13 +988,10 @@ export function isInteriorCompositionFragile(
   }
 
   const cue = `${analysis.cameraProfile ?? ""} ${analysis.vehiclePose ?? ""} ${analysis.shotType}`.toLowerCase();
-  const lensOrAngleFragile =
-    /wide|ultra.?wide|fisheye|dutch|tilt|oblique|off[- ]?center|asymmetric|distort|barrel|keystone|steering[- ]?wheel obstruction|driver[- ]?bias|passenger[- ]?bias|driver[- ]?side|passenger[- ]?side|door open|open door|low angle|close.*wide|slightly wide/i.test(
-      cue
-    );
+  const extremeLensOrMacro =
+    /fisheye|ultra.?wide|barrel|keystone|macro|cluster close|screen close|control macro/i.test(cue);
 
   const shotFragile =
-    analysis.shotType === "view_from_front_door" ||
     analysis.shotType === "dashboard_closeup" ||
     analysis.sceneAndEditability?.framingClass === "control_macro";
 
@@ -965,18 +1000,24 @@ export function isInteriorCompositionFragile(
     analysis.cropState === "partial_cutoff" ||
     analysis.cropState === "occluded";
 
-  const vis = analysis.observedFacts?.vehicleAreaVisibility;
-  const sideAsymmetry =
-    Boolean(vis) &&
-    Math.abs((vis!.driverSide ?? 0) - (vis!.passengerSide ?? 0)) >= 0.22 &&
-    Math.min(vis!.driverSide ?? 0, vis!.passengerSide ?? 0) >= 0.12;
+  return extremeLensOrMacro || shotFragile || cropFragile;
+}
 
-  // Open-door driver cockpit with visible windshield: classic warped glass-swap failure mode.
-  const openDoorDriverCockpit =
-    analysis.shotType === "view_from_front_door" ||
-    (/door|open|driver/i.test(cue) && (vis?.dashboard ?? 0) >= 0.35);
-
-  return lensOrAngleFragile || shotFragile || cropFragile || sideAsymmetry || openDoorDriverCockpit;
+/** Free-text cue that the cabin/camera is rolled relative to the image frame. */
+export function describeInteriorCameraRoll(analysis?: PhotoAnalysis | null): string | null {
+  if (!analysis) return null;
+  const cue = `${analysis.cameraProfile ?? ""} ${analysis.vehiclePose ?? ""}`.toLowerCase();
+  if (!cue.trim()) return null;
+  if (/dutch|strong tilt|heavy tilt|severe tilt|rolled/i.test(cue)) {
+    return "strong camera roll / dutch tilt";
+  }
+  if (/slight tilt|slightly tilted|mild tilt|horizon tilt|tilted horizon|not level|uneven horizon/i.test(cue)) {
+    return "slight camera roll / tilted horizon";
+  }
+  if (/tilt/i.test(cue)) {
+    return "camera roll / tilted horizon";
+  }
+  return null;
 }
 
 const RECLASSIFIED_INTERIOR_FROM_EXTERIOR_ISSUE = "reclassified_interior_from_exterior_vision";
@@ -1252,7 +1293,8 @@ export function deriveEditStrategy(analysis: PhotoAnalysis): EditStrategy {
     return "INTERIOR_CONSTRAINED_AMBIENT";
   }
 
-  // Wide / dutch / off-center cabin: glass env swap warps dash and steering — cleanup only.
+  // Fisheye / macro / tight crop: glass env swap is unsafe — cleanup only.
+  // Mild dutch tilt alone still uses glass swap with a horizon-roll lock in the prompt.
   if (isInteriorCompositionFragile(a)) {
     return "INTERIOR_CONSTRAINED_AMBIENT";
   }
@@ -1329,7 +1371,7 @@ function applySceneCompositionDefaults(
   }
   if (isInteriorCompositionFragile({ ...analysis, sceneAndEditability: scene })) {
     riskFlags.push("interior_composition_fragile");
-    issues.push("Interior framing is oblique or wide-angle — lighting cleanup only");
+    issues.push("Interior framing is fisheye, macro, or tightly cropped — lighting cleanup only");
   }
   return {
     ...scene,
