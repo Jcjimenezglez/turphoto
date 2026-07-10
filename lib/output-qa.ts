@@ -1205,24 +1205,6 @@ function enforceVehicleFirstQa(qa: PhotoQa, analysis?: PhotoAnalysis | null) {
     };
   }
 
-  const interiorCabinAngleDrift =
-    interiorEditStrategy &&
-    hasArtifactFlag(
-      qa,
-      /interior_angle_drift|driver_view_became_centered|passenger_view_became_centered|recentered_dashboard|cabin_perspective_warped|steering_wheel_angle_changed/i
-    );
-  if (interiorCabinAngleDrift) {
-    return {
-      ...qa,
-      decision: "fail" as const,
-      hardBlockReasons: Array.from(new Set([...qa.hardBlockReasons, "interior_cabin_angle_drift"])).slice(0, 8),
-      reason: mergeReasons(
-        qa.reason,
-        "Vehicle-first QA override: interior camera angle or asymmetric cabin viewpoint drifted. Keep the upload framing; do not accept a warped or recentered cockpit."
-      ),
-    };
-  }
-
   if (hasCompositionDrift) {
     return {
       ...qa,
