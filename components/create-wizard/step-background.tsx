@@ -151,6 +151,7 @@ const CITY_SEARCH_ALIASES: Record<string, string[]> = {
   "usa:new-york": ["NY"],
   "usa:orlando": ["FL"],
   "canada:ottawa": ["ON"],
+  "usa:phoenix": ["AZ"],
   "usa:san-diego": ["CA"],
   "usa:san-francisco": ["CA"],
   "usa:seattle": ["WA"],

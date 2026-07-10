@@ -37,6 +37,7 @@ export const TURO_PHASE1_TRAFFIC_CITY_SLUGS = [
   "ottawa",
   "edmonton",
   "indianapolis",
+  "phoenix",
 ] as const;
 
 export const TURO_PHASE1_CITY_SLUGS = new Set<string>([
