@@ -1214,11 +1214,11 @@ function enforceVehicleFirstQa(qa: PhotoQa, analysis?: PhotoAnalysis | null) {
   if (interiorCabinAngleDrift) {
     return {
       ...qa,
-      decision: "retry" as const,
+      decision: "fail" as const,
       hardBlockReasons: Array.from(new Set([...qa.hardBlockReasons, "interior_cabin_angle_drift"])).slice(0, 8),
       reason: mergeReasons(
         qa.reason,
-        "Vehicle-first QA override: interior camera angle or asymmetric cabin viewpoint drifted. Keep the same dash, steering wheel, and cabin perspective as the upload."
+        "Vehicle-first QA override: interior camera angle or asymmetric cabin viewpoint drifted. Keep the upload framing; do not accept a warped or recentered cockpit."
       ),
     };
   }
