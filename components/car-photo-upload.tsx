@@ -3893,7 +3893,7 @@ export function CarPhotoUpload({
                     </button>
                   )}
                 </div>
-                <div className="pt-4 flex justify-center">
+                <div className="mt-4 w-full border-y border-border flex justify-center">
                   {photos.length === 1 ? (
                     <div
                       className="relative w-fit max-w-full overflow-hidden cursor-pointer"
