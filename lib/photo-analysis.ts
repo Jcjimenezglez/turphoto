@@ -3907,10 +3907,6 @@ export function deriveInputQualityAssessment(
       technicalScore -= width < 3000 || height < 2000 ? 18 : 10;
       reasons.push("Below Turo minimum export resolution.");
     }
-    if (height > width) {
-      technicalScore -= 10;
-      reasons.push("Portrait framing is not accepted by Turo.");
-    }
   }
 
   if (warnings.includes("Small")) {

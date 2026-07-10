@@ -97,6 +97,20 @@ function shouldForceTeslaConfirmation(
 ) {
   if (analysis.brandFamily === "tesla") return false;
   if (hasStrongVisibleBrandSignal(analysis)) return false;
+
+  // Trunk / cargo shots rarely show a Tesla front signature — never override a
+  // non-Tesla read (e.g. Chevy Tahoe trunk) just because cue scoring is noisy.
+  const photoType = analysis.photoType;
+  const sceneDomain = analysis.sceneAndEditability?.sceneDomain;
+  if (photoType === "trunk" || sceneDomain === "trunk") return false;
+
+  const frontVisibility = analysis.observedFacts?.vehicleAreaVisibility?.front ?? 0;
+  if (frontVisibility < 0.35) return false;
+
+  const suggestedMake = analysis.rawIdentitySuggestions?.makeSuggestion?.trim().toLowerCase() ?? "";
+  const makeConfidence = analysis.rawIdentitySuggestions?.makeConfidence ?? 0;
+  if (suggestedMake && suggestedMake !== "tesla" && makeConfidence >= 0.5) return false;
+
   const top = scored.candidates[0] ?? null;
   const second = scored.candidates[1] ?? null;
   if (!top) return false;

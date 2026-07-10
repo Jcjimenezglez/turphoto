@@ -162,6 +162,7 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
+  RotateCw,
 } from "lucide-react";
 import {
   applyUserConfirmedIdentityToAnalysis,
@@ -768,8 +769,8 @@ function validateImage(
 ): { warnings: string[]; isPortrait: boolean } {
   const w: string[] = [];
   const isPortrait = height > width;
-  if (isPortrait) w.push("Use horizontal");
-  else if (width < 5000 || height < 3000) w.push(`${width}×${height}`);
+  // Portrait uploads are allowed — generation still outputs listing-friendly framing.
+  if (!isPortrait && (width < 5000 || height < 3000)) w.push(`${width}×${height}`);
   if (width < 3000 || height < 2000) w.push("Small");
   return { warnings: w, isPortrait };
 }
@@ -1868,6 +1869,46 @@ export function CarPhotoUpload({
     };
   }, []);
 
+  const preferStableIdentityAcrossPasses = useCallback(
+    (quick: PhotoAnalysis | null, full: PhotoAnalysis): PhotoAnalysis => {
+      if (!quick) return full;
+      const quickMake = quick.make?.trim().toLowerCase() ?? "";
+      const fullMake = full.make?.trim().toLowerCase() ?? "";
+      const quickIsNonTesla =
+        Boolean(quickMake) && quickMake !== "unknown" && quickMake !== "tesla" && quick.brandFamily !== "tesla";
+      const fullIsTesla = full.brandFamily === "tesla" || fullMake === "tesla";
+      const forcedCrossBrand = full.riskFlags.some((flag) =>
+        /possible_tesla_cross_brand_conflict/i.test(flag)
+      );
+      const trunkShot =
+        full.photoType === "trunk" ||
+        full.sceneAndEditability?.sceneDomain === "trunk" ||
+        quick.photoType === "trunk";
+
+      if (quickIsNonTesla && fullIsTesla && (forcedCrossBrand || trunkShot)) {
+        return normalizePhotoAnalysis({
+          ...full,
+          make: quick.make,
+          model: quick.model !== "unknown" ? quick.model : full.model,
+          modelLabel: quick.modelLabel ?? full.modelLabel,
+          brandFamily: quick.brandFamily,
+          carLabel: quick.carLabel ?? full.carLabel,
+          yearGuess: quick.yearGuess ?? full.yearGuess,
+          resolvedIdentity: quick.resolvedIdentity,
+          rawIdentitySuggestions: quick.rawIdentitySuggestions ?? full.rawIdentitySuggestions,
+          identityHypotheses: quick.identityHypotheses?.length
+            ? quick.identityHypotheses
+            : full.identityHypotheses,
+          riskFlags: Array.from(
+            new Set([...(full.riskFlags ?? []), "identity_kept_from_quick_pass"])
+          ),
+        });
+      }
+      return full;
+    },
+    []
+  );
+
   const runPhotoAnalysisPipeline = useCallback(
     async (photoUrl: string, fallbackMeta?: { width?: number; height?: number; warnings?: string[] }) => {
       let latestAnalysis: PhotoAnalysis | null = null;
@@ -1888,9 +1929,10 @@ export function CarPhotoUpload({
       try {
         const fullResult = await requestPhotoAnalysis(workingUrl, "full");
         if (fullResult?.analysis) {
+          const stableFull = preferStableIdentityAcrossPasses(latestAnalysis, fullResult.analysis);
           const mergedFullAnalysis = {
-            ...fullResult.analysis,
-            interiorColor: fullResult.analysis.interiorColor ?? latestAnalysis?.interiorColor ?? null,
+            ...stableFull,
+            interiorColor: stableFull.interiorColor ?? latestAnalysis?.interiorColor ?? null,
           } satisfies PhotoAnalysis;
           latestAnalysis = mergedFullAnalysis;
           applyDetectedAnalysisToPhoto(workingUrl, mergedFullAnalysis, fallbackMeta, {
@@ -1903,7 +1945,7 @@ export function CarPhotoUpload({
 
       return latestAnalysis;
     },
-    [applyDetectedAnalysisToPhoto, requestPhotoAnalysis]
+    [applyDetectedAnalysisToPhoto, preferStableIdentityAcrossPasses, requestPhotoAnalysis]
   );
 
   const saveManualIdentity = useCallback(() => {
@@ -2163,6 +2205,130 @@ export function CarPhotoUpload({
     [replacePhotos]
   );
 
+  const rotatePhoto = useCallback(
+    async (index: number, degrees: 90 | 180 | 270 = 90) => {
+      const photo = photosRef.current[index];
+      if (!photo?.url || photo.uploading || uploading) return;
+      if (photo.url.startsWith("blob:")) {
+        setError("Wait for the upload to finish, then rotate.");
+        return;
+      }
+
+      setError(null);
+      setUploading(true);
+      updatePhotoAt(index, (p) => ({ ...p, uploading: true, error: undefined }));
+
+      try {
+        const res = await fetch("/api/rotate-image", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ imageUrl: photo.url, degrees }),
+        });
+        if (!res.ok) {
+          const data = (await res.json().catch(() => ({}))) as { error?: string };
+          throw new Error(data.error || "Could not rotate photo");
+        }
+        const { publicUrl } = (await res.json()) as { publicUrl?: string };
+        if (!publicUrl) throw new Error("Could not rotate photo");
+
+        const swapped = updatePhotoAt(index, (p) => ({
+          ...p,
+          url: publicUrl,
+          enhanced: undefined,
+          qa: undefined,
+          outputQuality: undefined,
+          betterThanInput: undefined,
+          falRequestId: undefined,
+          falStatus: undefined,
+          error: undefined,
+          uploading: false,
+          warnings: Array.from(
+            new Set([...(p.warnings ?? []).filter((w) => !/rotated|Looks rotated/i.test(w)), "Rotated"])
+          ),
+          width: p.height && p.width ? p.height : p.width,
+          height: p.height && p.width ? p.width : p.height,
+        }));
+
+        // Keep canonical anchors pointing at the rotated URL.
+        if (canonicalAnchorUrlsRef.current.has(photo.url)) {
+          canonicalAnchorUrlsRef.current.delete(photo.url);
+          canonicalAnchorUrlsRef.current.add(publicUrl);
+        }
+
+        setDetectingCar(true);
+        try {
+          const rotatedPhoto = swapped[index];
+          await runPhotoAnalysisPipeline(publicUrl, {
+            width: rotatedPhoto?.width,
+            height: rotatedPhoto?.height,
+            warnings: rotatedPhoto?.warnings,
+          });
+        } finally {
+          setDetectingCar(false);
+        }
+      } catch (e) {
+        updatePhotoAt(index, (p) => ({ ...p, uploading: false }));
+        setError(getUserFacingGenerationError(e, "Rotate failed"));
+      } finally {
+        setUploading(false);
+      }
+    },
+    [runPhotoAnalysisPipeline, updatePhotoAt, uploading]
+  );
+
+  const renderPhotoOverlayActions = useCallback(
+    (index: number, options?: { clearSelectionOnRemove?: boolean }) => (
+      <>
+        <button
+          type="button"
+          data-photo-action
+          onClick={(e) => {
+            e.stopPropagation();
+            replaceIndexRef.current = index;
+            fileInputRef.current?.click();
+          }}
+          disabled={uploading || photosRef.current[index]?.uploading}
+          className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-3 py-2 text-sm font-medium text-foreground hover:bg-white shadow-lg"
+        >
+          <ImagePlus className="h-4 w-4" />
+          Change
+        </button>
+        <button
+          type="button"
+          data-photo-action
+          onClick={(e) => {
+            e.stopPropagation();
+            void rotatePhoto(index, 90);
+          }}
+          disabled={uploading || photosRef.current[index]?.uploading}
+          className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-3 py-2 text-sm font-medium text-foreground hover:bg-white shadow-lg"
+          title="Rotate 90° clockwise"
+        >
+          <RotateCw className="h-4 w-4" />
+          Rotate
+        </button>
+        <button
+          type="button"
+          data-photo-action
+          onClick={(e) => {
+            e.stopPropagation();
+            removePhoto(index);
+            if (options?.clearSelectionOnRemove) {
+              setSelectedPhotoIndex(null);
+              setCompareIndex(null);
+            }
+          }}
+          disabled={uploading}
+          className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-3 py-2 text-sm font-medium text-destructive hover:bg-white shadow-lg"
+        >
+          <Trash2 className="h-4 w-4" />
+          Remove
+        </button>
+      </>
+    ),
+    [removePhoto, rotatePhoto, uploading]
+  );
+
   const handleReplaceAtIndex = useCallback(
     async (files: FileList | null, index: number) => {
       if (!files?.length || uploading) return;
@@ -2221,8 +2387,7 @@ export function CarPhotoUpload({
             });
             if (width && height) {
               const v = validateImage(width, height);
-              if (v.isPortrait) warnings = ["Use horizontal"];
-              else warnings = v.warnings;
+              warnings = v.warnings;
             }
           } catch { /* ignore */ }
           updatePhotoAt(index, (p) => ({ ...p, width, height, warnings }));
@@ -3035,11 +3200,7 @@ export function CarPhotoUpload({
                   });
                   if (width && height) {
                     const v = validateImage(width, height);
-                    if (v.isPortrait) {
-                      warnings = ["Use horizontal"];
-                    } else {
-                      warnings = v.warnings;
-                    }
+                    warnings = v.warnings;
                   }
                 } catch {
                   /* ignore */
@@ -3047,15 +3208,9 @@ export function CarPhotoUpload({
                 return { ...photo, width, height, warnings };
               })
             );
-            const toAddFiltered = withDimensions.filter((p) => !p.warnings?.includes("Use horizontal"));
-            const skippedPortrait = withDimensions.length - toAddFiltered.length;
-            if (skippedPortrait > 0) {
-              setError(`${skippedPortrait} vertical skipped. Use horizontal.`);
-            }
+            const toAddFiltered = withDimensions;
             setPhotos((prev) =>
-              prev
-                .filter((p) => !withDimensions.some((w) => w.url === p.url && w.warnings?.includes("Use horizontal")))
-                .map((photo) => {
+              prev.map((photo) => {
                   const u = withDimensions.find((w) => w.url === photo.url);
                   return u ? { ...photo, width: u.width, height: u.height, warnings: u.warnings } : photo;
                 })
@@ -3720,29 +3875,10 @@ export function CarPhotoUpload({
                         />
                         {selectedPhotoIndex === 0 && (
                           <div
-                            className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40"
+                            className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 bg-black/40 p-3"
                             onClick={() => setSelectedPhotoIndex(null)}
                           >
-                            <button
-                              type="button"
-                              data-photo-action
-                              onClick={(e) => { e.stopPropagation(); replaceIndexRef.current = 0; fileInputRef.current?.click(); }}
-                              disabled={uploading || photos[0]?.uploading}
-                              className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-foreground hover:bg-white shadow-lg"
-                            >
-                              <ImagePlus className="h-4 w-4" />
-                              Change
-                            </button>
-                            <button
-                              type="button"
-                              data-photo-action
-                              onClick={(e) => { e.stopPropagation(); removePhoto(0); }}
-                              disabled={uploading}
-                              className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-destructive hover:bg-white shadow-lg"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                              Remove
-                            </button>
+{renderPhotoOverlayActions(0)}
                           </div>
                         )}
                         {photos[0]!.uploading && (
@@ -3801,29 +3937,10 @@ export function CarPhotoUpload({
                             )}
                             {selectedPhotoIndex === i && (
                               <div
-                                className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40"
+                                className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 bg-black/40 p-3"
                                 onClick={() => setSelectedPhotoIndex(null)}
                               >
-                                <button
-                                  type="button"
-                                  data-photo-action
-                                  onClick={(e) => { e.stopPropagation(); replaceIndexRef.current = i; fileInputRef.current?.click(); }}
-                                  disabled={uploading || photo.uploading}
-                                  className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-foreground hover:bg-white shadow-lg"
-                                >
-                                  <ImagePlus className="h-4 w-4" />
-                                  Change
-                                </button>
-                                <button
-                                  type="button"
-                                  data-photo-action
-                                  onClick={(e) => { e.stopPropagation(); removePhoto(i); setSelectedPhotoIndex(null); setCompareIndex(null); }}
-                                  disabled={uploading}
-                                  className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-destructive hover:bg-white shadow-lg"
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                  Remove
-                                </button>
+     {renderPhotoOverlayActions(i, { clearSelectionOnRemove: true })}
                               </div>
                             )}
                             {photo.uploading && (
@@ -3943,29 +4060,10 @@ export function CarPhotoUpload({
                 />
                 {selectedPhotoIndex === 0 && (
                   <div
-                    className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40"
+                    className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 bg-black/40 p-3"
                     onClick={() => setSelectedPhotoIndex(null)}
                   >
-                    <button
-                      type="button"
-                      data-photo-action
-                      onClick={(e) => { e.stopPropagation(); replaceIndexRef.current = 0; fileInputRef.current?.click(); }}
-                      disabled={uploading || photos[0]?.uploading}
-                      className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-foreground hover:bg-white shadow-lg"
-                    >
-                      <ImagePlus className="h-4 w-4" />
-                      Change
-                    </button>
-                    <button
-                      type="button"
-                      data-photo-action
-                      onClick={(e) => { e.stopPropagation(); removePhoto(0); }}
-                      disabled={uploading}
-                      className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-destructive hover:bg-white shadow-lg"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                      Remove
-                    </button>
+{renderPhotoOverlayActions(0)}
                   </div>
                 )}
                 {photos[0]!.uploading && (
@@ -4051,29 +4149,10 @@ export function CarPhotoUpload({
                       )}
                       {selectedPhotoIndex === i && (
                         <div
-                          className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40"
+                          className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 bg-black/40 p-3"
                           onClick={() => setSelectedPhotoIndex(null)}
                         >
-                          <button
-                            type="button"
-                            data-photo-action
-                            onClick={(e) => { e.stopPropagation(); replaceIndexRef.current = i; fileInputRef.current?.click(); }}
-                            disabled={uploading || photo.uploading}
-                            className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-foreground hover:bg-white shadow-lg"
-                          >
-                            <ImagePlus className="h-4 w-4" />
-                            Change
-                          </button>
-                          <button
-                            type="button"
-                            data-photo-action
-                            onClick={(e) => { e.stopPropagation(); removePhoto(i); setSelectedPhotoIndex(null); setCompareIndex(null); }}
-                            disabled={uploading}
-                            className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-destructive hover:bg-white shadow-lg"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                            Remove
-                          </button>
+                        className="hidden md:flex absolute right-2 top-1/2 -tr{renderPhotoOverlayActions(i, { clearSelectionOnRemove: true })}
                         </div>
                       )}
                       {photos.some((p) => p.uploading) && (
@@ -4151,29 +4230,10 @@ export function CarPhotoUpload({
                     />
                     {selectedPhotoIndex === 0 && (
                       <div
-                        className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40"
+                        className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 bg-black/40 p-3"
                         onClick={() => setSelectedPhotoIndex(null)}
                       >
-                        <button
-                          type="button"
-                          data-photo-action
-                          onClick={(e) => { e.stopPropagation(); replaceIndexRef.current = 0; fileInputRef.current?.click(); }}
-                          disabled={uploading || photos[0]?.uploading}
-                          className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-foreground hover:bg-white shadow-lg"
-                        >
-                          <ImagePlus className="h-4 w-4" />
-                          Change
-                        </button>
-                        <button
-                          type="button"
-                          data-photo-action
-                          onClick={(e) => { e.stopPropagation(); removePhoto(0); }}
-                          disabled={uploading}
-                          className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-destructive hover:bg-white shadow-lg"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                          Remove
-                        </button>
+{renderPhotoOverlayActions(0)}
                       </div>
                     )}
                     {photos[0]!.uploading && (
@@ -4223,29 +4283,10 @@ export function CarPhotoUpload({
                       )}
                       {selectedPhotoIndex === carouselIndex && (
                         <div
-                          className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40"
+                          className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 bg-black/40 p-3"
                           onClick={() => setSelectedPhotoIndex(null)}
                         >
-                          <button
-                            type="button"
-                            data-photo-action
-                            onClick={(e) => { e.stopPropagation(); replaceIndexRef.current = carouselIndex; fileInputRef.current?.click(); }}
-                            disabled={uploading || photos[carouselIndex]?.uploading}
-                            className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-foreground hover:bg-white shadow-lg"
-                          >
-                            <ImagePlus className="h-4 w-4" />
-                            Change
-                          </button>
-                          <button
-                            type="button"
-                            data-photo-action
-                            onClick={(e) => { e.stopPropagation(); removePhoto(carouselIndex); setSelectedPhotoIndex(null); setCompareIndex(null); }}
-                            disabled={uploading}
-                            className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-4 py-2 text-sm font-medium text-destructive hover:bg-white shadow-lg"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                            Remove
-                          </button>
+                    {renderPhotoOverlayActions(carouselIndex, { clearSelectionOnRemove: true })}
                         </div>
                       )}
                       {photos.some((p) => p.uploading) && (
