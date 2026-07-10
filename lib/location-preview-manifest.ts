@@ -349,6 +349,30 @@ export const LOCATION_PREVIEW_MANIFEST: Record<string, LocationPreviewEntry> = {
     previewImage: "/locations/previews/ottawa_rideau_canal_rideau_locks_view.webp",
     source: "generated",
   },
+  "phoenix_arcadia": {
+    previewImage: "/locations/previews/phoenix_arcadia.webp",
+    source: "generated",
+  },
+  "phoenix_arcadia_camelback_corridor": {
+    previewImage: "/locations/previews/phoenix_arcadia_camelback_corridor.webp",
+    source: "generated",
+  },
+  "phoenix_arcadia_papago_buttes_view": {
+    previewImage: "/locations/previews/phoenix_arcadia_papago_buttes_view.webp",
+    source: "generated",
+  },
+  "phoenix_downtown_phoenix": {
+    previewImage: "/locations/previews/phoenix_downtown_phoenix.webp",
+    source: "generated",
+  },
+  "phoenix_downtown_phoenix_margaret_t_hance_park": {
+    previewImage: "/locations/previews/phoenix_downtown_phoenix_margaret_t_hance_park.webp",
+    source: "generated",
+  },
+  "phoenix_downtown_phoenix_roosevelt_row": {
+    previewImage: "/locations/previews/phoenix_downtown_phoenix_roosevelt_row.webp",
+    source: "generated",
+  },
   "south_miami_downtown_south_miami": {
     previewImage: "/locations/previews/south_miami_downtown_south_miami.webp",
     source: "generated",
