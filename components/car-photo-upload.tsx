@@ -1256,6 +1256,9 @@ export function CarPhotoUpload({
   );
   const [lighting, setLighting] = useState(initialEditSelection.lighting);
   const [uploading, setUploading] = useState(false);
+  const [rotatingIndexes, setRotatingIndexes] = useState<Set<number>>(() => new Set());
+  const rotatingIndexesRef = useRef<Set<number>>(new Set());
+  const rotateQueueRef = useRef<Map<number, number>>(new Map());
   const [processing, setProcessing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -1319,6 +1322,9 @@ export function CarPhotoUpload({
     setLocationSelectionMeta(initial.locationSelectionMeta);
     setLighting(initial.lighting);
     setUploading(false);
+    setRotatingIndexes(new Set());
+    rotatingIndexesRef.current.clear();
+    rotateQueueRef.current.clear();
     setProcessing(false);
     setSaving(false);
     setDownloading(false);
@@ -2208,76 +2214,107 @@ export function CarPhotoUpload({
   const rotatePhoto = useCallback(
     async (index: number, degrees: 90 | 180 | 270 = 90) => {
       const photo = photosRef.current[index];
-      if (!photo?.url || photo.uploading || uploading) return;
+      if (!photo?.url || photo.uploading) return;
       if (photo.url.startsWith("blob:")) {
         setError("Wait for the upload to finish, then rotate.");
         return;
       }
 
+      // Queue extra clicks instead of blocking behind a fake upload overlay.
+      if (rotatingIndexesRef.current.has(index)) {
+        const queued = rotateQueueRef.current.get(index) ?? 0;
+        rotateQueueRef.current.set(index, (queued + degrees) % 360);
+        return;
+      }
+
       setError(null);
-      setUploading(true);
-      updatePhotoAt(index, (p) => ({ ...p, uploading: true, error: undefined }));
+      rotatingIndexesRef.current.add(index);
+      setRotatingIndexes(new Set(rotatingIndexesRef.current));
+
+      let currentUrl = photo.url;
+      let width = photo.width;
+      let height = photo.height;
+      let remaining = degrees;
 
       try {
-        const res = await fetch("/api/rotate-image", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ imageUrl: photo.url, degrees }),
-        });
-        if (!res.ok) {
-          const data = (await res.json().catch(() => ({}))) as { error?: string };
-          throw new Error(data.error || "Could not rotate photo");
-        }
-        const { publicUrl } = (await res.json()) as { publicUrl?: string };
-        if (!publicUrl) throw new Error("Could not rotate photo");
+        while (remaining !== 0) {
+          const normalized = ((remaining % 360) + 360) % 360;
+          if (normalized === 0) break;
+          const applyDegrees: 90 | 180 | 270 =
+            normalized >= 270 ? 270 : normalized >= 180 ? 180 : 90;
 
-        const swapped = updatePhotoAt(index, (p) => ({
-          ...p,
-          url: publicUrl,
-          enhanced: undefined,
-          qa: undefined,
-          outputQuality: undefined,
-          betterThanInput: undefined,
-          falRequestId: undefined,
-          falStatus: undefined,
-          error: undefined,
-          uploading: false,
-          warnings: Array.from(
-            new Set([...(p.warnings ?? []).filter((w) => !/rotated|Looks rotated/i.test(w)), "Rotated"])
-          ),
-          width: p.height && p.width ? p.height : p.width,
-          height: p.height && p.width ? p.width : p.height,
-        }));
-
-        // Keep canonical anchors pointing at the rotated URL.
-        if (canonicalAnchorUrlsRef.current.has(photo.url)) {
-          canonicalAnchorUrlsRef.current.delete(photo.url);
-          canonicalAnchorUrlsRef.current.add(publicUrl);
-        }
-
-        setDetectingCar(true);
-        try {
-          const rotatedPhoto = swapped[index];
-          await runPhotoAnalysisPipeline(publicUrl, {
-            width: rotatedPhoto?.width,
-            height: rotatedPhoto?.height,
-            warnings: rotatedPhoto?.warnings,
+          const res = await fetch("/api/rotate-image", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ imageUrl: currentUrl, degrees: applyDegrees }),
           });
-        } finally {
-          setDetectingCar(false);
+          if (!res.ok) {
+            const data = (await res.json().catch(() => ({}))) as { error?: string };
+            throw new Error(data.error || "Could not rotate photo");
+          }
+          const { publicUrl } = (await res.json()) as { publicUrl?: string };
+          if (!publicUrl) throw new Error("Could not rotate photo");
+
+          const nextWidth =
+            height && width ? (applyDegrees === 180 ? width : height) : width;
+          const nextHeight =
+            height && width ? (applyDegrees === 180 ? height : width) : height;
+
+          if (canonicalAnchorUrlsRef.current.has(currentUrl)) {
+            canonicalAnchorUrlsRef.current.delete(currentUrl);
+            canonicalAnchorUrlsRef.current.add(publicUrl);
+          }
+
+          currentUrl = publicUrl;
+          width = nextWidth;
+          height = nextHeight;
+
+          updatePhotoAt(index, (p) => ({
+            ...p,
+            url: publicUrl,
+            enhanced: undefined,
+            qa: undefined,
+            outputQuality: undefined,
+            betterThanInput: undefined,
+            falRequestId: undefined,
+            falStatus: undefined,
+            error: undefined,
+            warnings: Array.from(
+              new Set([
+                ...(p.warnings ?? []).filter((w) => !/rotated|Looks rotated/i.test(w)),
+                "Rotated",
+              ])
+            ),
+            width: nextWidth,
+            height: nextHeight,
+          }));
+
+          remaining =
+            (normalized - applyDegrees + (rotateQueueRef.current.get(index) ?? 0)) % 360;
+          rotateQueueRef.current.delete(index);
         }
+
+        // Background only — never block the next rotate on identifying.
+        void runPhotoAnalysisPipeline(currentUrl, {
+          width,
+          height,
+          warnings: ["Rotated"],
+        }).catch(() => undefined);
       } catch (e) {
-        updatePhotoAt(index, (p) => ({ ...p, uploading: false }));
+        rotateQueueRef.current.delete(index);
         setError(getUserFacingGenerationError(e, "Rotate failed"));
       } finally {
-        setUploading(false);
+        rotatingIndexesRef.current.delete(index);
+        setRotatingIndexes(new Set(rotatingIndexesRef.current));
       }
     },
-    [runPhotoAnalysisPipeline, updatePhotoAt, uploading]
+    [runPhotoAnalysisPipeline, updatePhotoAt]
   );
 
   const renderPhotoOverlayActions = useCallback(
-    (index: number, options?: { clearSelectionOnRemove?: boolean }) => (
+    (index: number, options?: { clearSelectionOnRemove?: boolean }) => {
+      const isRotating = rotatingIndexes.has(index);
+      return (
       <>
         <button
           type="button"
@@ -2287,7 +2324,7 @@ export function CarPhotoUpload({
             replaceIndexRef.current = index;
             fileInputRef.current?.click();
           }}
-          disabled={uploading || photosRef.current[index]?.uploading}
+          disabled={uploading || photosRef.current[index]?.uploading || isRotating}
           className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-3 py-2 text-sm font-medium text-foreground hover:bg-white shadow-lg"
         >
           <ImagePlus className="h-4 w-4" />
@@ -2301,11 +2338,11 @@ export function CarPhotoUpload({
             void rotatePhoto(index, 90);
           }}
           disabled={uploading || photosRef.current[index]?.uploading}
-          className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-3 py-2 text-sm font-medium text-foreground hover:bg-white shadow-lg"
+          className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-3 py-2 text-sm font-medium text-foreground hover:bg-white shadow-lg disabled:opacity-60"
           title="Rotate 90° clockwise"
         >
-          <RotateCw className="h-4 w-4" />
-          Rotate
+          {isRotating ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCw className="h-4 w-4" />}
+          {isRotating ? "Rotating…" : "Rotate"}
         </button>
         <button
           type="button"
@@ -2318,15 +2355,16 @@ export function CarPhotoUpload({
               setCompareIndex(null);
             }
           }}
-          disabled={uploading}
+          disabled={uploading || isRotating}
           className="flex items-center gap-1.5 rounded-[12px] border-0 bg-white/90 px-3 py-2 text-sm font-medium text-destructive hover:bg-white shadow-lg"
         >
           <Trash2 className="h-4 w-4" />
           Remove
         </button>
       </>
-    ),
-    [removePhoto, rotatePhoto, uploading]
+      );
+    },
+    [removePhoto, rotatePhoto, rotatingIndexes, uploading]
   );
 
   const handleReplaceAtIndex = useCallback(
