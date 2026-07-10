@@ -1798,23 +1798,53 @@ export function CarPhotoUpload({
     (
       photoUrl: string,
       analysis: PhotoAnalysis,
-      fallbackMeta?: { width?: number; height?: number; warnings?: string[] }
+      fallbackMeta?: { width?: number; height?: number; warnings?: string[] },
+      options?: { correctedImageUrl?: string | null }
     ) => {
+      const nextUrl = options?.correctedImageUrl?.trim() || photoUrl;
+      const orientationWarning = analysis.riskFlags.some((flag) =>
+        /content_orientation_auto_corrected/i.test(flag)
+      )
+        ? "Rotated upright"
+        : analysis.riskFlags.some((flag) => /sideways_content|content_orientation_unresolved/i.test(flag))
+          ? "Looks rotated — re-upload upright"
+          : null;
       setPhotos((prev) =>
         prev.map((photo) =>
           photo.url === photoUrl
             ? {
                 ...photo,
+                url: nextUrl,
                 analysis,
+                warnings: orientationWarning
+                  ? Array.from(
+                      new Set([
+                        ...(photo.warnings?.length ? photo.warnings : fallbackMeta?.warnings ?? []),
+                        orientationWarning,
+                      ])
+                    )
+                  : photo.warnings?.length
+                    ? photo.warnings
+                    : fallbackMeta?.warnings,
                 inputQuality: deriveInputQualityAssessment(analysis, {
                   width: photo.width ?? fallbackMeta?.width,
                   height: photo.height ?? fallbackMeta?.height,
-                  warnings: photo.warnings?.length ? photo.warnings : fallbackMeta?.warnings,
+                  warnings: orientationWarning
+                    ? Array.from(
+                        new Set([
+                          ...(photo.warnings?.length ? photo.warnings : fallbackMeta?.warnings ?? []),
+                          orientationWarning,
+                        ])
+                      )
+                    : photo.warnings?.length
+                      ? photo.warnings
+                      : fallbackMeta?.warnings,
                 }),
               }
             : photo
         )
       );
+      return nextUrl;
     },
     []
   );
@@ -1826,33 +1856,46 @@ export function CarPhotoUpload({
       body: JSON.stringify({ imageUrls: [photoUrl], analysisMode }),
     });
     if (!detRes.ok) return null;
-    const { analyses } = (await detRes.json()) as { analyses?: PhotoAnalysis[] };
-    return analyses?.[0] ?? null;
+    const { analyses, correctedImageUrls } = (await detRes.json()) as {
+      analyses?: PhotoAnalysis[];
+      correctedImageUrls?: Array<string | null>;
+    };
+    const analysis = analyses?.[0] ?? null;
+    if (!analysis) return null;
+    return {
+      analysis,
+      correctedImageUrl: correctedImageUrls?.[0] ?? null,
+    };
   }, []);
 
   const runPhotoAnalysisPipeline = useCallback(
     async (photoUrl: string, fallbackMeta?: { width?: number; height?: number; warnings?: string[] }) => {
       let latestAnalysis: PhotoAnalysis | null = null;
+      let workingUrl = photoUrl;
 
       try {
-        const quickAnalysis = await requestPhotoAnalysis(photoUrl, "quick");
-        if (quickAnalysis) {
-          latestAnalysis = quickAnalysis;
-          applyDetectedAnalysisToPhoto(photoUrl, quickAnalysis, fallbackMeta);
+        const quickResult = await requestPhotoAnalysis(workingUrl, "quick");
+        if (quickResult?.analysis) {
+          latestAnalysis = quickResult.analysis;
+          workingUrl = applyDetectedAnalysisToPhoto(workingUrl, quickResult.analysis, fallbackMeta, {
+            correctedImageUrl: quickResult.correctedImageUrl,
+          });
         }
       } catch {
         /* ignore */
       }
 
       try {
-        const fullAnalysis = await requestPhotoAnalysis(photoUrl, "full");
-        if (fullAnalysis) {
+        const fullResult = await requestPhotoAnalysis(workingUrl, "full");
+        if (fullResult?.analysis) {
           const mergedFullAnalysis = {
-            ...fullAnalysis,
-            interiorColor: fullAnalysis.interiorColor ?? latestAnalysis?.interiorColor ?? null,
+            ...fullResult.analysis,
+            interiorColor: fullResult.analysis.interiorColor ?? latestAnalysis?.interiorColor ?? null,
           } satisfies PhotoAnalysis;
           latestAnalysis = mergedFullAnalysis;
-          applyDetectedAnalysisToPhoto(photoUrl, mergedFullAnalysis, fallbackMeta);
+          applyDetectedAnalysisToPhoto(workingUrl, mergedFullAnalysis, fallbackMeta, {
+            correctedImageUrl: fullResult.correctedImageUrl,
+          });
         }
       } catch {
         /* ignore */

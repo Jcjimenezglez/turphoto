@@ -191,6 +191,14 @@ export type SceneDomain = "exterior" | "interior_cabin" | "interior_macro" | "tr
 /** How much real window glass exposes the outside world (not screen UI). */
 export type GlassExposureBand = "none" | "sliver" | "moderate" | "large" | "unknown";
 
+/** Pixel-content uprightness relative to gravity/horizon (not vehicle facingDirection). */
+export type ContentOrientation =
+  | "upright"
+  | "rotated_90_cw"
+  | "rotated_90_ccw"
+  | "rotated_180"
+  | "unknown";
+
 /** Canonical edit mode: prompts, routing, and QA read this only (plus scene fields). */
 export type EditStrategy =
   | "EXTERIOR_ENV_SWAP"
@@ -231,6 +239,8 @@ export type SceneAndEditability = {
   embeddedSyntheticExteriorInDisplay: boolean;
   embeddedSyntheticExteriorConfidence: number;
   framingClass: SceneFramingClass;
+  /** Whether the photo pixels themselves are sideways/upside-down vs a natural upright view. */
+  contentOrientation: ContentOrientation;
 };
 
 export type ExpertFeature = {
@@ -787,6 +797,43 @@ function normalizeGlassExposure(value: unknown): GlassExposureBand | null {
   }
 }
 
+function normalizeContentOrientation(value: unknown): ContentOrientation {
+  const v = normalizeText(value)?.toLowerCase().replace(/[\s-]+/g, "_") ?? "";
+  switch (v) {
+    case "upright":
+    case "correct":
+    case "level":
+    case "normal":
+      return "upright";
+    case "rotated_90_cw":
+    case "rotated_90_clockwise":
+    case "90_cw":
+      return "rotated_90_cw";
+    case "rotated_90_ccw":
+    case "rotated_90_counterclockwise":
+    case "rotated_90_anticlockwise":
+    case "90_ccw":
+      return "rotated_90_ccw";
+    case "rotated_180":
+    case "upside_down":
+    case "inverted":
+      return "rotated_180";
+    default:
+      if (/90.*ccw|ccw.*90|counter.?clockwise|anticlockwise/.test(v)) return "rotated_90_ccw";
+      if (/90.*cw|cw.*90|clockwise/.test(v)) return "rotated_90_cw";
+      if (/180|upside.?down|inverted/.test(v)) return "rotated_180";
+      return "unknown";
+  }
+}
+
+export function isSidewaysContentOrientation(orientation: ContentOrientation | null | undefined): boolean {
+  return (
+    orientation === "rotated_90_cw" ||
+    orientation === "rotated_90_ccw" ||
+    orientation === "rotated_180"
+  );
+}
+
 function normalizeSceneFramingClass(value: unknown): SceneFramingClass | null {
   const v = normalizeText(value)?.toLowerCase().replace(/[\s-]+/g, "_");
   switch (v) {
@@ -1207,14 +1254,22 @@ function applySceneCompositionDefaults(
   if (analysis.photoType === "exterior" && (domain === "interior_cabin" || domain === "interior_macro")) {
     issues.push("photoType_sceneDomain_mismatch_review");
   }
+  const contentOrientation = scene.contentOrientation ?? "unknown";
+  const riskFlags = [...scene.riskFlags];
+  if (isSidewaysContentOrientation(contentOrientation)) {
+    riskFlags.push("sideways_content");
+    issues.push("Photo appears rotated sideways or upside-down");
+  }
   return {
     ...scene,
     sceneDomain: domain,
     glassExposure: glass,
     framingClass: framing,
+    contentOrientation,
     embeddedSyntheticExteriorInDisplay: embedded,
     embeddedSyntheticExteriorConfidence: Math.min(1, Math.max(0, embeddedConf)),
     issues: Array.from(new Set(issues)).slice(0, 8),
+    riskFlags: Array.from(new Set(riskFlags)).slice(0, 12),
   };
 }
 
@@ -1248,6 +1303,9 @@ function normalizeSceneAndEditability(value: unknown): SceneAndEditability | nul
     embeddedSyntheticExteriorInDisplay: embedded === true,
     embeddedSyntheticExteriorConfidence: embedded === true ? Math.max(embeddedConf, 0.45) : embeddedConf,
     framingClass: normalizeSceneFramingClass(record.framingClass) ?? "unknown",
+    contentOrientation: normalizeContentOrientation(
+      record.contentOrientation ?? record.content_orientation
+    ),
   };
 }
 
@@ -1623,6 +1681,7 @@ function resolveStructuralAnalysisFields(baseAnalysis: PhotoAnalysis) {
       embeddedSyntheticExteriorInDisplay: false,
       embeddedSyntheticExteriorConfidence: 0,
       framingClass: inferFramingClassFromAnalysis(baseAnalysis),
+      contentOrientation: "unknown",
     }),
     viewAngle: resolvedViewAngle,
     shotType: resolvedShotType,
@@ -2911,6 +2970,7 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
           shotType,
           cropState: normalizeCropState(record.cropState),
         }),
+        contentOrientation: normalizeContentOrientation(record.contentOrientation),
       } satisfies SceneAndEditability),
     generationContract: null,
     editFragilityScore:
@@ -2931,6 +2991,12 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
     : null;
   const withScene = {
     ...mergedStructural,
+    riskFlags: Array.from(
+      new Set([...(mergedStructural.riskFlags ?? []), ...((sceneFilled?.riskFlags as string[] | undefined) ?? [])])
+    ).slice(0, 16),
+    issues: Array.from(
+      new Set([...(mergedStructural.issues ?? []), ...((sceneFilled?.issues as string[] | undefined) ?? [])])
+    ).slice(0, 12),
     sceneAndEditability: sceneFilled,
     editStrategy: deriveEditStrategy({ ...mergedStructural, sceneAndEditability: sceneFilled } as PhotoAnalysis),
   };
@@ -3475,6 +3541,7 @@ export function mergePhotoWithCanonicalAnalysis(
           shotType: mergedShotType,
           cropState: mergedCropState,
         }),
+        contentOrientation: "unknown" as ContentOrientation,
       }),
       photoType: mergedPhotoType,
       viewAngle: preserveAnalysisStructure
@@ -3484,6 +3551,9 @@ export function mergePhotoWithCanonicalAnalysis(
           : canonical.viewAngle,
       shotType: mergedShotType,
       cropState: mergedCropState,
+      contentOrientation: (analysis.sceneAndEditability?.contentOrientation ??
+        canonical.sceneAndEditability?.contentOrientation ??
+        "unknown") as ContentOrientation,
     },
     generationContract: null,
     editStrategy: analysis.editStrategy,
@@ -3845,6 +3915,14 @@ export function deriveInputQualityAssessment(
 
   if (warnings.includes("Small")) {
     technicalScore -= 8;
+  }
+
+  if (matchesAny(combinedFlags, /sideways_content|content_orientation_unresolved/i)) {
+    framingScore -= 18;
+    editabilityScore -= 12;
+    reasons.push("Photo looks rotated sideways or upside-down — rotate it upright for better results.");
+  } else if (matchesAny(combinedFlags, /content_orientation_auto_corrected/i)) {
+    reasons.push("We auto-rotated this photo to upright.");
   }
 
   if (analysis.photoType === "exterior" && analysis.viewAngle !== "unknown") {

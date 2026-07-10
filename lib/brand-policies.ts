@@ -1,6 +1,7 @@
 import {
   getExteriorDetailShotType,
   isInteriorLightingOnlyEnhance,
+  isSidewaysContentOrientation,
   type CustomFeatureSeverity,
   type PhotoAnalysis,
 } from "@/lib/photo-analysis";
@@ -151,7 +152,10 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
   const cockpitScreenCloseup = getDetailCloseupType(analysis) === "screen";
   /** No real through-glass exterior (or screen/detail close-up): location prompts are unsafe or meaningless. */
   const interiorMacroLocationSwapUnsafe = cockpitScreenCloseup || isInteriorLightingOnlyEnhance(analysis);
-  const allowBackgroundSwap = !interiorMacroLocationSwapUnsafe;
+  const sidewaysUnresolved =
+    isSidewaysContentOrientation(analysis.sceneAndEditability?.contentOrientation) ||
+    analysis.riskFlags.some((flag) => /sideways_content|content_orientation_unresolved/i.test(flag));
+  const allowBackgroundSwap = !interiorMacroLocationSwapUnsafe && !sidewaysUnresolved;
   const mode: EditMode = allowBackgroundSwap ? "background_replace" : "cleanup_only";
 
   return {
@@ -163,7 +167,9 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
     preservationRisk,
     preservationRiskScore,
     preserveChecklist: checklist,
-    reason: interiorMacroLocationSwapUnsafe
+    reason: sidewaysUnresolved
+      ? "Photo content appears rotated sideways or upside-down: disable background swap until orientation is corrected"
+      : interiorMacroLocationSwapUnsafe
       ? cockpitScreenCloseup
         ? "Cockpit screen/detail close-up: disable catalog location swap; preserve LCD/cluster pixels and enhance only"
         : "Interior with little or no outdoor background visible: disable catalog location swap; lighting and cleanup only"

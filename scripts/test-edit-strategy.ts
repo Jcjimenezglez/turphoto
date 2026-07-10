@@ -160,6 +160,7 @@ const embeddedSurroundUi = normalizePhotoAnalysis({
     embeddedSyntheticExteriorInDisplay: true,
     embeddedSyntheticExteriorConfidence: 0.82,
     framingClass: "unknown",
+    contentOrientation: "unknown",
   },
 });
 assert.notEqual(embeddedSurroundUi.editStrategy, "EXTERIOR_ENV_SWAP");
