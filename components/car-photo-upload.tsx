@@ -2234,7 +2234,7 @@ export function CarPhotoUpload({
       let currentUrl = photo.url;
       let width = photo.width;
       let height = photo.height;
-      let remaining = degrees;
+      let remaining: number = degrees;
 
       try {
         while (remaining !== 0) {
