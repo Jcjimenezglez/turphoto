@@ -95,27 +95,27 @@ const CLUSTER_LINK_OVERRIDES: Record<string, RelatedLink[]> = {
     },
     {
       href: "/pricing",
-      label: "Credit packs",
+      label: "Pricing",
       description: "Pay-as-you-go pricing for listing gallery refreshes.",
     },
     {
       href: "/tools/car-photo-background-removal",
-      label: "Background removal for listings",
+      label: "Car background remover",
       description: "Remove or replace weak scenes on real vehicle photos.",
     },
     {
       href: "/blog/autofox-alternative-for-turo-hosts",
-      label: "Autofox alternative guide",
+      label: "Alternatives to Autofox",
       description: "Long-form guide for hosts comparing dealer stacks.",
     },
     {
       href: "/compare/shoturo-vs-autofox",
-      label: "Shoturo vs Autofox",
+      label: "Autofox alternative",
       description: "Pay-as-you-go listing edits vs dealer merchandising.",
     },
     {
       href: "/compare/shoturo-vs-motorcut",
-      label: "Shoturo vs MotorCut",
+      label: "MotorCut alternative",
       description: "Automotive cleanup tools for Turo and resale listings.",
     },
   ],

@@ -1,0 +1,28 @@
+tier,cluster,query,impressions,position,canonical_url,current_title,suggested_title,notes,status
+1,autofox,autofox alternative,174,16.5,/compare/shoturo-vs-autofox,Autofox Alternative for Turo Hosts (2026) | Shoturo,Autofox Alternative for Car Listings (2026) | Shoturo,Compare owns singular alternative phrase; page ~343 imp,applied
+1,autofox,alternatives to autofox,21,21.4,/blog/autofox-alternative-for-turo-hosts,Best Autofox Alternative for Turo Hosts (2026) | Shoturo,Alternatives to Autofox for Turo Hosts (2026) | Shoturo,Blog owns plural; link to compare with Autofox alternative,applied
+1,motorcut,alternative to motorcut,151,27.0,/blog/alternative-to-motorcut-for-car-listings,Best Alternative to MotorCut for Car Listings (2026) | Shoturo,Alternative to MotorCut for Car Listings (2026) | Shoturo,Blog owns exact phrase alternative to motorcut,applied
+1,motorcut,motorcut alternative,16,5.7,/compare/shoturo-vs-motorcut,MotorCut Alternative for Car Listing Photos (2026) | Shoturo,MotorCut Alternative — Car Listing Photos | Shoturo,Compare owns singular; already near top 5; page ~206 imp,applied
+1,motorcut,alternatives to motorcut,18,6.3,/blog/alternative-to-motorcut-for-car-listings,(same blog as alternative to motorcut),Keep URL; add H2 Alternatives to MotorCut in body (Phase 2),Same blog URL as alternative to motorcut,applied
+1,carbg,carbg,77,10.9,/compare/shoturo-vs-carbg,CarBG Alternative for Car Listing Photos (2026) | Shoturo,CarBG Alternative — Car Background Tool | Shoturo,Brand query → compare page,applied
+1,turo,(page aggregate) turo listing photos,2609,8.0,/platforms/turo,Turo Listing Photos: Best AI Editor for Hosts (2026) | Shoturo,Turo Listing Photos: Edit Background & Light | Shoturo,CTR ~0.5% — benefit-led title; reinforce ~$1/edit in meta,applied
+1,turo,turo photo guide,34,10.4,/blog/turo-listing-photos-complete-guide-2026,Turo Photo Guide for Hosts: 12 Angles + Crop (2026) | Shoturo,Turo Photo Guide for Hosts — 12 Angles (2026) | Shoturo,Pillar guide; consolidate picture guide links here,applied
+1,turo,turo photo size,16,12.6,/blog/turo-listing-photo-size-and-crop-safe-zone,Turo Photo Size & Crop Safe Zone (20% Rule) | Shoturo,Turo Photo Size & Crop Safe Zone Guide | Shoturo,Crop/size intent,applied
+1,turo,turo photos,6,19.3,/platforms/turo,(same as /platforms/turo),Keep URL; reinforce H1/meta Turo listing photos,Same platform URL,applied
+1,turo,turo picture guide,13,10.5,/blog/turo-listing-photos-complete-guide-2026,(same pillar guide),Consolidate internal links to pillar,Same pillar as turo photo guide,applied
+1,spyne,what are the best spyne alternatives for automotive product photography?,10,1.1,/blog/spyne-and-car-studio-alternatives-for-sellers,Spyne & Car Studio AI Alternatives for Sellers (2026) | Shoturo,Best Spyne Alternatives for Car Sellers (2026) | Shoturo,Already pos ~1; sharpen title for CTR,applied
+1,spyne,best spyne alternatives automotive product photography,4,3.0,/compare/shoturo-vs-spyne,Shoturo vs Spyne (2026) | Shoturo,Spyne Alternative for Car Listing Photos | Shoturo,Compare owns Spyne alternative,applied
+2,tools,car image enhancer,151,47.6,/tools/photo-enhancer,Enhance Turo Listing Photos | Shoturo,Car Image Enhancer for Listings — AI Tool | Shoturo,Align title to GSC query not Turo-only framing,applied
+2,tools,car image background remover,133,54.6,/tools/car-photo-background-removal,Remove Background from Turo Car Photos | Shoturo,Car Image Background Remover for Listings | Shoturo,Tool owns remover intent,applied
+2,tools,car background removal,133,66.6,/blog/car-background-removal-for-listings,Car Background Removal for Listings (2026 Guide) | Shoturo,Car Background Removal for Listings (2026) | Shoturo,Blog owns removal guide phrasing,applied
+2,tools,car background remover,37,46.8,/tools/car-photo-background-removal,(same tool as car image background remover),Same URL; tool title prioritizes remover,Same tool URL,applied
+2,tools,car background replacement,28,66.8,/tools/background-changer,Change Car Photo Background for Listings | Shoturo,Car Background Replacement for Listings | Shoturo,Replacement → background-changer,applied
+2,tools,car photo background changer,7,50.7,/tools/background-changer,(same tool),H1: Car photo background changer for listings,Same tool URL; H1 alignment,applied
+2,tools,car image upscaler,10,78.5,,,—,Do not create dedicated page yet; mention in enhancer FAQ/blog,no_page
+3,turo-edu,turo listing photo checklist for hosts,524,8.4,/blog/turo-listing-photo-checklist-for-hosts,(keep current),Title OK; CTA to /platforms/turo,impressions from Pages.csv approx,keep
+3,turo-edu,turo photo mistakes,—,—,/blog/turo-listing-photo-mistakes-that-cost-clicks,(keep current),OK,keep
+3,turo-edu,mood house media best photos for turo bookings,21,10.9,/blog/turo-photos-more-bookings-less-editing,(keep current),Third-party branded query,keep
+noise,ignore,haiti mural ne 2nd ave miami,204,3.7,/usa/miami/little-haiti/murals-ne-2nd-ave,—,—,Location noise; not ICP,ignore
+noise,ignore,places to take car pics near me,1,4,—,—,—,Local photographer intent,ignore
+noise,ignore,car photography spots near me,1,8,—,—,—,Local photographer intent,ignore
+watch,redirect,/tools/background-remover (legacy URL),554,33.8,/tools/car-photo-background-removal,—,—,GSC still shows old URL; confirm 301 + request index on destination,watch

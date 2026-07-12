@@ -82,7 +82,7 @@ export type MarketingSeoPage = {
   indexable?: boolean;
 };
 
-export const MARKETING_SEO_LAST_UPDATED = "2026-06-25";
+export const MARKETING_SEO_LAST_UPDATED = "2026-07-11";
 
 const DEFAULT_STEPS: MarketingStep[] = [
   {
@@ -135,13 +135,13 @@ const TOOL_PAGES: MarketingSeoPage[] = [
     slug: "background-changer",
     path: "/tools/background-changer",
     kicker: "Tool",
-    title: "Change car photo background for Turo listings",
+    title: "Car photo background changer for listings",
     description:
-      "Change car photo backgrounds for Turo and marketplace listings—swap weak driveways and lots for cleaner scenes with matched lighting on your real vehicle photo.",
-    metaTitle: "Change Car Photo Background for Listings | Shoturo",
+      "Car background replacement for Turo and marketplace listings—swap weak driveways and lots for cleaner scenes with matched lighting on your real vehicle photo.",
+    metaTitle: "Car Background Replacement for Listings | Shoturo",
     metaDescription:
-      "Change car photo background for Turo listing photos and resale galleries. Replace distracting scenes, relight the vehicle, and export gallery-ready images—pay-as-you-go credits.",
-    overviewTitle: "Car background replacement when the Turo hero is good but the scene is not",
+      "Car background replacement for listing photos and resale galleries. Replace distracting scenes, relight the vehicle, and export gallery-ready images—pay-as-you-go credits.",
+    overviewTitle: "Car background replacement when the hero is good but the scene is not",
     overviewBody: [
       "For Turo hosts, car background replacement is the fastest fix when your capture is sharp but the driveway, parking lot, or street behind the vehicle hurts trust. Guests decide from the hero thumbnail—weak scenes read as rushed even when the car is fine.",
       "A car background changer goes beyond cutout: it swaps the environment and relights paint, glass, and wheels so the finished photo looks like one shot—not a floating composite.",
@@ -182,7 +182,7 @@ const TOOL_PAGES: MarketingSeoPage[] = [
     internalLinks: [
       {
         href: "/tools/car-photo-background-removal",
-        label: "Turo background removal",
+        label: "Car background remover",
         description: "Start with isolation when you need remove-and-replace in one flow.",
       },
       {
@@ -204,6 +204,11 @@ const TOOL_PAGES: MarketingSeoPage[] = [
         href: "/compare/shoturo-vs-motorcut",
         label: "MotorCut alternative",
         description: "Compare automotive cleanup tools for Turo and resale listings.",
+      },
+      {
+        href: "/pricing",
+        label: "Pricing",
+        description: "Credit packs for your next listing gallery refresh.",
       },
       {
         href: "/use-cases/sell-car-online",
@@ -247,19 +252,19 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       softwareApplicationSchema("Background Changer", "/tools/background-changer"),
       howToSchema("/tools/background-changer", DEFAULT_STEPS),
     ],
-    lastUpdated: "2026-07-05",
+    lastUpdated: "2026-07-11",
   },
   {
     slug: "photo-enhancer",
     path: "/tools/photo-enhancer",
     kicker: "Tool",
-    title: "Enhance Turo listing photos",
+    title: "Car image enhancer for listing photos",
     description:
-      "Enhance Turo listing photos on real uploads—improve lighting, clarity, and presentation before you publish your gallery.",
-    metaTitle: "Enhance Turo Listing Photos | Shoturo",
+      "Car image enhancer for real listing uploads—improve lighting, clarity, and presentation before you publish your gallery on Turo or marketplaces.",
+    metaTitle: "Car Image Enhancer for Listings — AI Tool | Shoturo",
     metaDescription:
-      "Enhance Turo listing photos with AI tuned for real vehicle uploads. Improve lighting and presentation on pay-as-you-go credits—no subscription for one gallery refresh.",
-    overviewTitle: "Why Turo hosts need a car-specific enhancer—not a generic filter",
+      "Car image enhancer for listing photos on real vehicle uploads. Improve lighting and presentation on pay-as-you-go credits—no subscription for one gallery refresh.",
+    overviewTitle: "Why sellers need a car image enhancer—not a generic filter",
     overviewBody: [
       "Turo listing photos often fail at thumbnail size because flat light, dull contrast, or uneven exposure make a good car look low quality. A listing-focused enhancer recovers those shots without a reshoot.",
       "Generic photo enhancers sharpen or brighten everything uniformly. A car-specific enhancer respects paint, glass, and reflections: brightening a hood without blowing highlights, and cleaning up light without making the vehicle look repainted or synthetic.",
@@ -301,7 +306,7 @@ const TOOL_PAGES: MarketingSeoPage[] = [
     internalLinks: [
       {
         href: "/tools/car-photo-background-removal",
-        label: "Turo background removal",
+        label: "Car background remover",
         description: "Combine lighting upgrades with cleaner backgrounds.",
       },
       {
@@ -320,6 +325,11 @@ const TOOL_PAGES: MarketingSeoPage[] = [
         description: "Compare automotive cleanup tools for Turo hosts.",
       },
       {
+        href: "/pricing",
+        label: "Pricing",
+        description: "Credit packs for your next listing gallery refresh.",
+      },
+      {
         href: "/use-cases/sell-car-online",
         label: "Sell a car online",
         description: "Enhance private-sale galleries without a monthly subscription.",
@@ -330,6 +340,11 @@ const TOOL_PAGES: MarketingSeoPage[] = [
         question: "How do I enhance Turo listing photos without a reshoot?",
         answer:
           "The best car image enhancer keeps the real vehicle believable while improving light, clarity, and presentation. Generic enhancers upscale or sharpen everything uniformly; Shoturo is tuned for vehicle listings—paint, glass, and reflections stay realistic while the photo becomes brighter and easier to trust on Turo, marketplaces, and resale sites.",
+      },
+      {
+        question: "Is Shoturo a car image upscaler?",
+        answer:
+          "Shoturo focuses on listing presentation—lighting, clarity, and background cleanup on real uploads—not a dedicated upscaler for extreme resolution boosts. If your photo is already sharp enough for thumbnails, enhance light and scene first; reshoot if the image is soft or cropped too tight.",
       },
       {
         question: "Is there a photo enhancer for car listings that works on real uploads?",
@@ -361,19 +376,19 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       softwareApplicationSchema("Photo Enhancer", "/tools/photo-enhancer"),
       howToSchema("/tools/photo-enhancer", DEFAULT_STEPS),
     ],
-    lastUpdated: "2026-07-05",
+    lastUpdated: "2026-07-11",
   },
   {
     slug: "car-photo-background-removal",
     path: "/tools/car-photo-background-removal",
     kicker: "Tool",
-    title: "Remove background from Turo car photos",
+    title: "Car image background remover for listings",
     description:
-      "Remove background clutter from Turo car photos—isolate the vehicle, replace the scene, and export cleaner listing images for hosts and private sellers.",
-    metaTitle: "Remove Background from Turo Car Photos | Shoturo",
+      "Car image background remover for listing photos—isolate the vehicle, replace the scene, and export cleaner images for Turo hosts and private sellers.",
+    metaTitle: "Car Image Background Remover for Listings | Shoturo",
     metaDescription:
-      "Remove background from Turo car photos on real uploads. Background replacement and lighting in one flow—pay-as-you-go credits for listing gallery refreshes.",
-    overviewTitle: "Background remover for Turo listing photos—not generic cutouts",
+      "Car image background remover for listing photos on real uploads. Background replacement and lighting in one flow—pay-as-you-go credits for gallery refreshes.",
+    overviewTitle: "Car background remover for listing photos—not generic cutouts",
     overviewBody: [
       "A background remover for Turo listing photos should keep the real vehicle believable—not produce a floating cutout. Hosts often start with a usable vehicle shot and a weak driveway, lot, or wall that drags down search clicks.",
       "Shoturo is built for this exact job: start with a real car photo, remove or replace the background, improve the lighting, and export something that feels listing-ready instead of half-edited.",
@@ -943,13 +958,13 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
     slug: "turo",
     path: "/platforms/turo",
     kicker: "For Turo hosts",
-    title: "Turo listing photos: AI editor for hosts",
+    title: "Turo listing photos: editor for hosts",
     description:
-      "Best tool for Turo listing photos on real uploads—cleaner backgrounds, stronger light, and gallery consistency. Pay-as-you-go credits built for single-vehicle host galleries.",
-    metaTitle: "Turo Listing Photos: Best AI Editor for Hosts (2026) | Shoturo",
+      "Turo listing photos on real uploads—cleaner backgrounds, stronger light, and gallery consistency. Pay-as-you-go credits (~$1/edit) built for single-vehicle host galleries.",
+    metaTitle: "Turo Listing Photos: Edit Background & Light | Shoturo",
     metaDescription:
-      "Turo listing photos for hosts: refresh real photos with cleaner background and light—about $1/edit, no dealer contract. AI photo editor built for Turo galleries; full angle guide linked.",
-    overviewTitle: "Best tool for Turo listing photos when capture is already solid",
+      "Turo listing photos for hosts: edit background and light on real uploads—about $1/edit, no subscription. AI photo editor built for Turo galleries; full angle guide linked.",
+    overviewTitle: "Edit Turo listing photos when capture is already solid",
     overviewBody: [
       "Turo listing photos drive search thumbnails and booking trust. If you searched for the best tool for Turo listing photos or an AI photo editor for Turo, you usually already have usable photos of your actual vehicle—but the driveway, parking lot, harsh light, or inconsistent gallery makes the listing feel less professional than it should.",
       "Shoturo is built for that host job: pay-as-you-go credits on real uploads, background and lighting cleanup, and gallery consistency without a dealer merchandising contract. Roughly $10 in credits covers a typical 10-photo Turo gallery refresh.",
@@ -1053,7 +1068,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
       { href: "/tools/photo-enhancer", label: "Photo Enhancer", description: "Improve light and presentation for real vehicle uploads." },
       { href: "/pricing", label: "Pricing", description: "Credit packs for your next Turo gallery refresh." },
     ],
-    lastUpdated: "2026-07-05",
+    lastUpdated: "2026-07-11",
     faqItems: [
       {
         question: "What is the best tool for Turo listing photos?",

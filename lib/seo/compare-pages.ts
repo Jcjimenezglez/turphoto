@@ -5,7 +5,7 @@
 
 import { getPrimaryKeywordForPath } from "@/lib/seo/keyword-map";
 
-export const COMPARE_PAGES_LAST_UPDATED = "2026-07-07";
+export const COMPARE_PAGES_LAST_UPDATED = "2026-07-11";
 
 export type CompareRowId =
   | "primaryFocus"
@@ -620,38 +620,44 @@ function buildPage(raw: RawComparePage): ComparePageDef {
     slug === "shoturo-vs-photoroom"
       ? "PhotoRoom Alternative for Car Listings | Shoturo"
       : slug === "shoturo-vs-autofox"
-        ? "Autofox Alternative for Turo Hosts (2026) | Shoturo"
+        ? "Autofox Alternative for Car Listings (2026) | Shoturo"
         : slug === "shoturo-vs-motorcut"
-          ? "MotorCut Alternative for Car Listing Photos (2026) | Shoturo"
+          ? "MotorCut Alternative — Car Listing Photos | Shoturo"
           : slug === "shoturo-vs-carbg"
-            ? "CarBG Alternative for Car Listing Photos (2026) | Shoturo"
-            : primaryKeyword.startsWith("Shoturo vs")
-            ? `${primaryKeyword} (2026) | Shoturo`
-            : isAutomotiveAlternative
-              ? `Shoturo vs ${competitorName}: Car Listing Alternative (2026) | Shoturo`
-              : `Shoturo vs ${competitorName} for Car Listings (2026) | Shoturo`;
+            ? "CarBG Alternative — Car Background Tool | Shoturo"
+            : slug === "shoturo-vs-spyne"
+              ? "Spyne Alternative for Car Listing Photos | Shoturo"
+              : primaryKeyword.startsWith("Shoturo vs")
+                ? `${primaryKeyword} (2026) | Shoturo`
+                : isAutomotiveAlternative
+                  ? `Shoturo vs ${competitorName}: Car Listing Alternative (2026) | Shoturo`
+                  : `Shoturo vs ${competitorName} for Car Listings (2026) | Shoturo`;
 
   const heroTitle =
     slug === "shoturo-vs-autofox"
-      ? "Autofox alternative for Turo hosts and single-car listings"
+      ? "Autofox alternative for car listings"
       : slug === "shoturo-vs-motorcut"
         ? "MotorCut alternative for car listing photos"
         : slug === "shoturo-vs-carbg"
           ? "CarBG alternative for car listing photos"
-          : undefined;
+          : slug === "shoturo-vs-spyne"
+            ? "Spyne alternative for car listing photos"
+            : undefined;
 
   const metaDescription =
     slug === "shoturo-vs-photoroom"
       ? "PhotoRoom alternative for car listings. Compare Shoturo for real uploads, background edits, lighting, and listing-ready stills on Turo and marketplaces."
       : slug === "shoturo-vs-autofox"
-        ? "Autofox alternative for Turo hosts and single-vehicle listings. Compare Shoturo vs Autofox for real uploads, pay-as-you-go credits, and listing-ready stills."
+        ? "Autofox alternative for car listings and Turo hosts. Compare Shoturo vs Autofox for real uploads, pay-as-you-go credits (~$1/edit), and listing-ready stills."
         : slug === "shoturo-vs-motorcut"
-          ? "MotorCut alternative for Turo and vehicle listing photos. Compare real-upload background cleanup, lighting, and pay-as-you-go credits vs automotive listing tools."
+          ? "MotorCut alternative for car listing photos. Compare real-upload background cleanup, lighting, and pay-as-you-go credits vs automotive listing tools."
           : slug === "shoturo-vs-carbg"
-            ? "CarBG alternative for Turo and vehicle listing photos. Compare Shoturo vs CarBG for real-upload background replacement, lighting, batch galleries, and pay-as-you-go credits."
-            : isAutomotiveAlternative
-          ? `Looking for a ${competitorName} alternative for Turo or vehicle listing photos? Compare Shoturo for real uploads, background edits, lighting, and listing-ready stills.`
-          : `Compare Shoturo and ${competitorName} for vehicle listing photos. See which option is built for car backgrounds, batch edits, and Turo-ready stills.`;
+            ? "CarBG alternative for car background replacement on listing photos. Compare Shoturo vs CarBG for real uploads, lighting, batch galleries, and pay-as-you-go credits."
+            : slug === "shoturo-vs-spyne"
+              ? "Spyne alternative for car listing photos. Compare Shoturo for real uploads and pay-as-you-go credits vs dealer merchandising stacks."
+              : isAutomotiveAlternative
+                ? `Looking for a ${competitorName} alternative for Turo or vehicle listing photos? Compare Shoturo for real uploads, background edits, lighting, and listing-ready stills.`
+                : `Compare Shoturo and ${competitorName} for vehicle listing photos. See which option is built for car backgrounds, batch edits, and Turo-ready stills.`;
 
   const faqs =
     slug === "shoturo-vs-photoroom"
@@ -852,6 +858,7 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
     kind: "automotiveListing",
     sourceLinks: [
       { label: "Autofox website", href: "https://www.autofox.ai" },
+      { label: "Car background remover", href: "https://shoturo.com/tools/car-photo-background-removal" },
       { label: "Shoturo pricing", href: "https://shoturo.com/pricing" },
     ],
     pricingComparison: {
@@ -906,6 +913,7 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
     kind: "automotiveListing",
     sourceLinks: [
       { label: "MotorCut website", href: "https://www.motorcut.com" },
+      { label: "Car background remover", href: "https://shoturo.com/tools/car-photo-background-removal" },
       { label: "Shoturo pricing", href: "https://shoturo.com/pricing" },
     ],
     pricingComparison: {

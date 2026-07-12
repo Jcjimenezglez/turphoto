@@ -12,7 +12,7 @@ import {
 } from "@/lib/seo/turo-photo-guide-content";
 import { resolveBlogExamples } from "@/lib/seo/blog-visuals";
 
-export const BLOG_PAGES_LAST_UPDATED = "2026-07-05";
+export const BLOG_PAGES_LAST_UPDATED = "2026-07-11";
 
 function articleSchema(title: string, path: string) {
   const base = getSiteUrl();
@@ -342,7 +342,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
       "Free Turo listing photo checklist: 12 official angles, hero crop buffer, interior order, and upload-ready rules from Turo's public photo guide—before you spend time editing.",
     metaTitle: "Turo Listing Photo Checklist for Hosts (12 Angles) | Shoturo",
     metaDescription:
-      "Turo listing photo checklist: shoot 12 official angles, leave crop buffer on the hero, cover interior and exterior—free host checklist with reference images and PDF download.",
+      "Free Turo listing photo checklist: 12 official angles, crop buffer, and upload-ready rules—then refresh backgrounds and light on real photos for about $1/edit.",
     overviewTitle: "Follow Turo's official angles before you worry about editing",
     overviewBody: [
       "Turo's listing photos guide asks hosts to walk around the vehicle and capture at least 10 photos covering interior and exterior angles, with clear well-lit shots and no stock photography.",
@@ -416,7 +416,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     structuredData: [
       articleSchema("12-point Turo listing photo checklist for hosts", "/blog/turo-listing-photo-checklist-for-hosts"),
     ],
-    lastUpdated: "2026-07-05",
+    lastUpdated: "2026-07-11",
   },
   {
     slug: "turo-listing-photos-click-through-and-bookings",
@@ -561,9 +561,9 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     title: "Turo photo guide for hosts (2026)",
     description:
       "The full Turo photo guide: official 12 angles, crop-safe hero shots, 10+ gallery coverage, lighting and photography tips, pro shoots vs DIY, and when to refresh real listing photos.",
-    metaTitle: "Turo Photo Guide for Hosts: 12 Angles + Crop (2026) | Shoturo",
+    metaTitle: "Turo Photo Guide for Hosts — 12 Angles (2026) | Shoturo",
     metaDescription:
-      "Turo photo guide for hosts: official 12 angles, 20% crop rule, 10+ photos, photography tips, pro program vs DIY, and when to refresh real listing photos on uploads you already have.",
+      "Turo photo guide for hosts: official 12 angles, 20% crop rule, 10+ photos, photography tips, pro program vs DIY, and when to refresh real listing photos.",
     overviewTitle: "What is the Turo photo guide—and where does Shoturo fit?",
     overviewBody: [
       "The Turo photo guide is Turo's public listing-photos Help Center article: walk around your vehicle, capture at least 10 clear interior and exterior photos, step back because uploads are cropped by about 20%, and avoid stock or AI-generated images.",
@@ -654,7 +654,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     structuredData: [
       articleSchema("Complete Turo listing photos guide for hosts (2026)", TURO_PILLAR_BLOG_PATH),
     ],
-    lastUpdated: "2026-07-05",
+    lastUpdated: "2026-07-11",
   },
   {
     slug: "turo-listing-photo-size-and-crop-safe-zone",
@@ -663,9 +663,9 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     title: "Turo listing photo size and crop safe zone explained",
     description:
       "Turo photo size is really a crop problem: ~20% upload crop, safe-zone framing, five-steps-back rule, and a phone thumbnail test so your hero survives search.",
-    metaTitle: "Turo Photo Size & Crop Safe Zone (20% Rule) | Shoturo",
+    metaTitle: "Turo Photo Size & Crop Safe Zone Guide | Shoturo",
     metaDescription:
-      "Turo photo size guide: 20% upload crop, five-steps-back rule, crop safe zone diagram, image dimension tips, and a phone thumbnail test for hosts.",
+      "Turo photo size guide: 20% upload crop, five-steps-back rule, crop safe zone, and a phone thumbnail test for hosts.",
     overviewTitle: "Turo photo size is really a crop problem—not pixel dimensions",
     overviewBody: [
       "Hosts searching for Turo photo size usually mean one thing: why does my car look cut off in search? Turo's Help Center says uploaded listing images are cropped by about 20% and recommends taking five steps back before every shot.",
@@ -738,7 +738,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
         "/blog/turo-listing-photo-size-and-crop-safe-zone"
       ),
     ],
-    lastUpdated: "2026-07-05",
+    lastUpdated: "2026-07-11",
   },
   {
     slug: "turo-photos-more-bookings-less-editing",
@@ -828,13 +828,13 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     slug: "autofox-alternative-for-turo-hosts",
     path: "/blog/autofox-alternative-for-turo-hosts",
     kicker: "Turo hosts",
-    title: "What is the best Autofox alternative for Turo hosts?",
+    title: "Alternatives to Autofox for Turo hosts",
     description:
-      "The best Autofox alternative for most Turo hosts is not another dealer merchandising stack—it is pay-as-you-go editing on real photos you already captured. Here is how to compare Autofox, Shoturo, MotorCut, and PhotoRoom for one-car workflows.",
-    metaTitle: "Best Autofox Alternative for Turo Hosts (2026) | Shoturo",
+      "Alternatives to Autofox for most Turo hosts are not another dealer merchandising stack—they are pay-as-you-go editors on real photos you already captured. Compare Autofox, Shoturo, MotorCut, and PhotoRoom for one-car workflows.",
+    metaTitle: "Alternatives to Autofox for Turo Hosts (2026) | Shoturo",
     metaDescription:
-      "Best Autofox alternative for Turo listing photos—and alternatives to Autofox for hosts with one or two cars. Compare pay-as-you-go real-photo editing vs dealer merchandising stacks.",
-    overviewTitle: "What is the best Autofox alternative for Turo hosts?",
+      "Alternatives to Autofox for Turo listing photos and hosts with one or two cars. Compare pay-as-you-go real-photo editing vs dealer merchandising stacks.",
+    overviewTitle: "Alternatives to Autofox for one-car Turo hosts",
     overviewBody: [
       "If you searched for an Autofox alternative or alternatives to Autofox, you are usually comparing dealer inventory merchandising against tools built for one listing refresh at a time. Autofox is commonly positioned for automotive retail pipelines—batch uploads, studio output, and recurring inventory volume.",
       "Most Turo hosts need the opposite: improve background and light on real photos of one or two vehicles, keep the same car believable across angles, and pay only when updating a gallery—not on a rooftop contract.",
@@ -874,13 +874,18 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     internalLinks: [
       {
         href: "/compare/shoturo-vs-autofox",
-        label: "Shoturo vs Autofox compare page",
+        label: "Autofox alternative",
         description: "Full feature table, pricing snapshot, and FAQ for automotive listing workflows.",
       },
       {
         href: "/compare/shoturo-vs-motorcut",
-        label: "Shoturo vs MotorCut",
+        label: "MotorCut alternative",
         description: "Another automotive editor hosts shortlist alongside Autofox.",
+      },
+      {
+        href: "/tools/car-photo-background-removal",
+        label: "Car background remover",
+        description: "Clean up real vehicle photos before you publish.",
       },
       {
         href: "/blog/best-ai-photo-editing-software-for-turo-hosts-2026",
@@ -901,7 +906,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
       {
         question: "What is the best Autofox alternative for Turo hosts?",
         answer:
-          "Shoturo is built for Turo hosts who want flexible credits on real listing photos rather than a dealer inventory contract. Autofox remains a fit when you need rooftop-scale merchandising automation. Read the Shoturo vs Autofox compare page and trial presentation cleanup on your existing hero before switching.",
+          "Shoturo is built for Turo hosts who want flexible credits on real listing photos rather than a dealer inventory contract. Autofox remains a fit when you need rooftop-scale merchandising automation. Read the Autofox alternative compare page and trial presentation cleanup on your existing hero before switching.",
       },
       {
         question: "Is Autofox worth it for one Turo listing?",
@@ -921,23 +926,23 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     ],
     structuredData: [
       articleSchema(
-        "What is the best Autofox alternative for Turo hosts?",
+        "Alternatives to Autofox for Turo hosts",
         "/blog/autofox-alternative-for-turo-hosts"
       ),
     ],
-    lastUpdated: "2026-07-05",
+    lastUpdated: "2026-07-11",
   },
   {
     slug: "alternative-to-motorcut-for-car-listings",
     path: "/blog/alternative-to-motorcut-for-car-listings",
     kicker: "Car sellers",
-    title: "What is the best alternative to MotorCut for car listings?",
+    title: "Alternative to MotorCut for car listings",
     description:
       "The best MotorCut alternative for most private sellers and Turo hosts is pay-as-you-go editing on real photos—not another subscription you barely use. Compare MotorCut, Shoturo, CarBG, and PhotoRoom for one-car workflows.",
-    metaTitle: "Best Alternative to MotorCut for Car Listings (2026) | Shoturo",
+    metaTitle: "Alternative to MotorCut for Car Listings (2026) | Shoturo",
     metaDescription:
       "Alternative to MotorCut for car listing photos—and alternatives to MotorCut for Turo hosts and private sellers. Compare pay-as-you-go real-photo editing vs automotive listing tools.",
-    overviewTitle: "What is the best alternative to MotorCut for car listings?",
+    overviewTitle: "Alternatives to MotorCut for one-car listings",
     overviewBody: [
       "If you searched for an alternative to MotorCut or alternatives to MotorCut, you want automotive background cleanup without overbuying software for one gallery refresh. MotorCut is commonly discussed for listing imagery—background replacement and cleanup on vehicle photos.",
       "Private sellers, Turo hosts, and small lots usually need the opposite of rooftop inventory automation: improve background and light on real photos of one or two vehicles, keep the same car believable across angles, and pay only when updating a listing.",
@@ -977,13 +982,18 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     internalLinks: [
       {
         href: "/compare/shoturo-vs-motorcut",
-        label: "Shoturo vs MotorCut compare page",
+        label: "MotorCut alternative",
         description: "Full feature table, pricing snapshot, and FAQ for automotive listing workflows.",
       },
       {
         href: "/compare/shoturo-vs-carbg",
-        label: "Shoturo vs CarBG",
+        label: "CarBG alternative",
         description: "Another automotive background tool sellers shortlist alongside MotorCut.",
+      },
+      {
+        href: "/tools/car-photo-background-removal",
+        label: "Car background remover",
+        description: "Clean up real vehicle photos before you publish.",
       },
       {
         href: "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026",
@@ -1004,7 +1014,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
       {
         question: "What is the best MotorCut alternative for private sellers?",
         answer:
-          "Shoturo is built for sellers who want flexible credits on real listing photos rather than a recurring automotive package. MotorCut remains a fit when you refresh many vehicles monthly. Read the Shoturo vs MotorCut compare page and trial presentation cleanup on your existing hero before switching.",
+          "Shoturo is built for sellers who want flexible credits on real listing photos rather than a recurring automotive package. MotorCut remains a fit when you refresh many vehicles monthly. Read the MotorCut alternative compare page and trial presentation cleanup on your existing hero before switching.",
       },
       {
         question: "Is MotorCut worth it for one Turo listing?",
@@ -1029,23 +1039,23 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     ],
     structuredData: [
       articleSchema(
-        "What is the best alternative to MotorCut for car listings?",
+        "Alternative to MotorCut for car listings",
         "/blog/alternative-to-motorcut-for-car-listings"
       ),
     ],
-    lastUpdated: "2026-07-05",
+    lastUpdated: "2026-07-11",
   },
   {
     slug: "spyne-and-car-studio-alternatives-for-sellers",
     path: "/blog/spyne-and-car-studio-alternatives-for-sellers",
     kicker: "Car sellers",
-    title: "What are the best Spyne and Car Studio AI alternatives for sellers?",
+    title: "Best Spyne alternatives for car sellers",
     description:
-      "Alternatives to Car Studio AI and Spyne for private sellers and Turo hosts: pay-as-you-go editing on real photos when dealer merchandising stacks are more than you need.",
-    metaTitle: "Spyne & Car Studio AI Alternatives for Sellers (2026) | Shoturo",
+      "Best Spyne alternatives and Car Studio AI alternatives for private sellers and Turo hosts: pay-as-you-go editing on real photos when dealer merchandising stacks are more than you need.",
+    metaTitle: "Best Spyne Alternatives for Car Sellers (2026) | Shoturo",
     metaDescription:
-      "Alternatives to Car Studio AI and Spyne for private sellers and Turo hosts. Compare pay-as-you-go real-photo editing vs dealer automotive imaging platforms.",
-    overviewTitle: "What are the best alternatives to Car Studio AI and Spyne?",
+      "Best Spyne alternatives for car sellers and Turo hosts. Compare pay-as-you-go real-photo editing vs dealer automotive imaging platforms like Spyne and Car Studio AI.",
+    overviewTitle: "Best Spyne alternatives for private sellers and hosts",
     overviewBody: [
       "If you searched for alternatives to Car Studio AI, Spyne alternatives, or the best alternative to Spyne for automotive photography, you are usually comparing dealer merchandising platforms against tools built for one listing refresh at a time.",
       "Spyne and Car Studio AI are commonly positioned for automotive retail: inventory pipelines, studio-style output, DMS integrations, and recurring listing volume at rooftop scale.",
@@ -1085,7 +1095,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     internalLinks: [
       {
         href: "/compare/shoturo-vs-spyne",
-        label: "Shoturo vs Spyne compare page",
+        label: "Spyne alternative",
         description: "Full feature table, pricing snapshot, and FAQ for dealer vs seller workflows.",
       },
       {
@@ -1095,7 +1105,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
       },
       {
         href: "/blog/autofox-alternative-for-turo-hosts",
-        label: "Autofox alternative for Turo hosts",
+        label: "Alternatives to Autofox for Turo hosts",
         description: "Related dealer-stack comparison for host-scale workflows.",
       },
       {
@@ -1138,11 +1148,11 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     ],
     structuredData: [
       articleSchema(
-        "What are the best Spyne and Car Studio AI alternatives for sellers?",
+        "Best Spyne alternatives for car sellers",
         "/blog/spyne-and-car-studio-alternatives-for-sellers"
       ),
     ],
-    lastUpdated: "2026-07-05",
+    lastUpdated: "2026-07-11",
   },
   {
     slug: "car-background-removal-for-listings",
@@ -1151,9 +1161,9 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     title: "Car background removal for listings: workflow and tools",
     description:
       "Car background removal for Turo, Marketplace, and classified listings—when to remove vs replace the scene, how automotive cutouts differ from generic tools, and a step-by-step workflow on real photos.",
-    metaTitle: "Car Background Removal for Listings (2026 Guide) | Shoturo",
+    metaTitle: "Car Background Removal for Listings (2026) | Shoturo",
     metaDescription:
-      "Car background removal for listing photos: car image background remover workflow, automotive background removal tips, and when to use a car background remover vs reshoot.",
+      "Car background removal for listing photos: car image background remover workflow, automotive tips, and when to use a car background remover vs reshoot.",
     overviewTitle: "Car background removal starts from a real listing photo—not a blank canvas",
     overviewBody: [
       "If you searched for car background removal, car image background remover, or automotive background removal, you usually have a usable vehicle photo and a weak driveway, lot, or wall dragging down trust. The job is not a floating cutout—it is a listing-ready image that still shows the actual car.",
@@ -1194,13 +1204,18 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     internalLinks: [
       {
         href: "/tools/car-photo-background-removal",
-        label: "Car photo background removal tool",
+        label: "Car background remover",
         description: "Remove or replace weak backgrounds on real vehicle listing photos.",
       },
       {
         href: "/tools/background-changer",
-        label: "Car background changer",
+        label: "Car background replacement",
         description: "When you need full scene replacement—not just isolation.",
+      },
+      {
+        href: "/pricing",
+        label: "Pricing",
+        description: "Credit packs for your next listing gallery refresh.",
       },
       {
         href: "/blog/remove-background-from-car-photo-guide",
@@ -1256,7 +1271,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
         "/blog/car-background-removal-for-listings"
       ),
     ],
-    lastUpdated: "2026-07-05",
+    lastUpdated: "2026-07-11",
   },
   {
     slug: "edit-car-photos-for-facebook-marketplace",

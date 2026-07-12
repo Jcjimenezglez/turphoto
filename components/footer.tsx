@@ -12,7 +12,7 @@ export function Footer() {
   const platformLinks = getFooterPlatformLinks();
   const useCaseLinks = getFooterUseCaseLinks();
   const locationAndGuideLinks = [
-    { href: "/platforms/turo", label: "For Turo hosts" },
+    { href: "/platforms/turo", label: "Turo listing photos" },
     { href: "/blog/turo-listing-photo-checklist-for-hosts", label: "Turo photo checklist" },
     { href: "/blog/turo-listing-photo-mistakes-that-cost-clicks", label: "Turo photo mistakes" },
     { href: "/blog/turo-listing-photos-click-through-and-bookings", label: "Turo photo CTR guide" },
@@ -20,11 +20,11 @@ export function Footer() {
     { href: "/use-cases", label: "Use cases overview" },
   ];
   const compareGuideLinks = [
-    { href: "/compare/shoturo-vs-spyne", label: "vs Spyne" },
+    { href: "/compare/shoturo-vs-spyne", label: "Spyne alternative" },
     { href: "/compare/shoturo-vs-car-studio-ai", label: "vs Car Studio AI" },
-    { href: "/compare/shoturo-vs-autofox", label: "vs Autofox" },
-    { href: "/compare/shoturo-vs-motorcut", label: "vs MotorCut" },
-    { href: "/compare/shoturo-vs-carbg", label: "vs CarBG" },
+    { href: "/compare/shoturo-vs-autofox", label: "Autofox alternative" },
+    { href: "/compare/shoturo-vs-motorcut", label: "MotorCut alternative" },
+    { href: "/compare/shoturo-vs-carbg", label: "CarBG alternative" },
   ];
 
   return (
@@ -55,7 +55,7 @@ export function Footer() {
               href="/platforms/turo"
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              For Turo hosts
+              Turo listing photos
             </Link>
             <Link
               href="/pricing"

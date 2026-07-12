@@ -484,7 +484,9 @@ export default function LandingPage() {
           <div className="grid gap-4 md:grid-cols-2">
             {featuredComparePages.map((page) => (
               <Link key={page.slug} href={`/compare/${page.slug}`} className="rounded-xl border border-border bg-card p-5 hover:bg-muted/30">
-                <h3 className="font-semibold text-foreground">Shoturo vs {page.competitorName}</h3>
+                <h3 className="font-semibold text-foreground">
+                  {page.heroTitle ?? `Shoturo vs ${page.competitorName}`}
+                </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                   {page.tldr}
                 </p>
