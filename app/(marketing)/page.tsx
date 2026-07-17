@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   ...buildPageMetadata({
     title: "AI Photo Editor for Car Listings | Shoturo",
     description:
-      "AI photo editor for car listings. Upload real car photos and turn them into cleaner listing images for Turo, classifieds, marketplaces, dealer inventory, and private sales.",
+      "AI photo editor for car listings. Upload real car photos and turn them into cleaner listing images for Turo, classifieds, marketplaces, dealer inventory, and private sales—from $29.99.",
     path: "/",
     ogImage: "/og-image.png",
   }),

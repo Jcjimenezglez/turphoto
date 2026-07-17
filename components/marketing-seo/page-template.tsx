@@ -12,7 +12,10 @@ import type { ReactNode } from "react";
 import { DeferredBeforeAfterSlider } from "@/components/deferred-before-after-slider";
 import { JsonLd } from "@/components/json-ld";
 import { LandingCta } from "@/components/landing-cta";
-import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import {
+  MarketingCtaLink,
+  MARKETING_PRIMARY_CTA_SHELL,
+} from "@/components/marketing-cta-link";
 import { RelatedLinksBlock } from "@/components/marketing-seo/related-links-block";
 import { ArticleBodySections } from "@/components/marketing-seo/article-body-sections";
 import { TESTIMONIALS, TESTIMONIAL_RATING } from "@/lib/landing-testimonials";
@@ -362,7 +365,7 @@ function HeroSection({
               </Link>
             </p>
           ) : (
-            <div className="mt-8 flex flex-col items-center gap-3">
+            <div className={`mt-8 ${MARKETING_PRIMARY_CTA_SHELL} flex-col gap-3`}>
               <MarketingCtaLink emphasis="hero" />
               <Link
                 href="#examples"
@@ -833,10 +836,10 @@ export function MarketingSeoPageTemplate({
       ) : (
         <>
           {hero}
+          {examplesSection}
           {proof}
           {factsSection}
           {overview}
-          {examplesSection}
           {stepsOrGuide}
           {links}
           {relatedLinks}

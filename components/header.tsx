@@ -4,10 +4,8 @@ import {
   MarketingCtaLink,
   MARKETING_PRIMARY_CTA_ARIA_LABEL,
 } from "@/components/marketing-cta-link";
+import { MarketingDesktopNav } from "@/components/marketing-desktop-nav";
 import { MobileNav } from "@/components/mobile-nav";
-
-const navLinkClass =
-  "shrink-0 text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-[12px] px-2 py-1 whitespace-nowrap";
 
 export function Header() {
   return (
@@ -29,26 +27,7 @@ export function Header() {
             />
           </Link>
         </div>
-        <nav
-          className="scrollbar-hide hidden min-w-0 items-center justify-center gap-3 overflow-x-auto md:flex md:gap-5 lg:gap-8"
-          aria-label="Main navigation"
-        >
-          <Link href="/pricing" className={navLinkClass}>
-            Pricing
-          </Link>
-          <Link href="/compare" className={navLinkClass}>
-            Compare
-          </Link>
-          <Link href="/use-cases" className={navLinkClass}>
-            Use Cases
-          </Link>
-          <Link href="/testimonials" className={navLinkClass}>
-            Testimonials
-          </Link>
-          <Link href="/product" className={navLinkClass}>
-            Product
-          </Link>
-        </nav>
+        <MarketingDesktopNav />
         <div className="hidden min-w-0 shrink-0 items-center justify-end gap-2 md:flex">
           <Link
             href="/sign-in"
