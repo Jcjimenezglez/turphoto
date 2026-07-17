@@ -11,6 +11,7 @@ import { FaqAccordionSection } from "@/components/faq-accordion-section";
 import { buttonVariants } from "@/lib/button-variants";
 import { formatSeoDate, normalizeSeoDate } from "@/lib/seo/freshness";
 import { cn } from "@/lib/utils";
+import { MARKETING_SHELL_WIDE } from "@/lib/marketing-section";
 
 function Breadcrumbs({ competitorName }: { competitorName: string }) {
   return (
@@ -98,7 +99,7 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
       <JsonLd data={articleJsonLd} />
       <div className="min-h-screen bg-background">
         <section className="w-full pt-24 pb-12 md:pt-28 md:pb-16">
-          <div className="container mx-auto max-w-4xl px-4 md:px-8">
+          <div className={MARKETING_SHELL_WIDE}>
             <Link
               href="/compare"
               className={cn(
@@ -321,7 +322,7 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
         <FaqAccordionSection items={page.faqs} />
 
         <section className="w-full py-14 md:py-20">
-          <div className="container mx-auto max-w-4xl px-4 md:px-8">
+          <div className={MARKETING_SHELL_WIDE}>
             <CompareMesh currentSlug={page.slug} />
           </div>
         </section>

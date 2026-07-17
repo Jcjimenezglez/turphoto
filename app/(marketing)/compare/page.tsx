@@ -5,6 +5,7 @@ import { getCompareHubHero } from "@/lib/seo/problem-hero-copy";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { MarketingInteriorHero } from "@/components/marketing-interior-hero";
+import { MARKETING_SHELL } from "@/lib/marketing-section";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
@@ -31,7 +32,7 @@ export default function CompareHubPage() {
   return (
     <div className="min-h-screen bg-background">
       <section className="w-full pt-24 pb-16 md:pt-28 md:pb-20">
-        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+        <div className={MARKETING_SHELL}>
           <MarketingInteriorHero
             variant="inline"
             title={hero.title}

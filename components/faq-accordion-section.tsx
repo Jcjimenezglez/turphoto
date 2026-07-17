@@ -1,4 +1,5 @@
 import { ChevronDown } from "lucide-react";
+import { MARKETING_SHELL_NARROW } from "@/lib/marketing-section";
 
 export type FaqAccordionItem = {
   question: string;
@@ -17,7 +18,7 @@ type Props = {
 export function FaqAccordionSection({ items, id = "faqs" }: Props) {
   return (
     <section id={id} className="w-full py-16 md:py-20">
-      <div className="container mx-auto max-w-2xl px-4 md:px-8">
+      <div className={MARKETING_SHELL_NARROW}>
         <div className="mx-auto mb-12 max-w-2xl text-center">
           <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">FAQs</p>
           <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">Common questions</h2>

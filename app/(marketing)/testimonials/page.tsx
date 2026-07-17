@@ -9,6 +9,7 @@ import { LandingCta } from "@/components/landing-cta";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { MarketingInteriorHero } from "@/components/marketing-interior-hero";
 import { JsonLd } from "@/components/json-ld";
+import { MARKETING_SHELL } from "@/lib/marketing-section";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
@@ -63,7 +64,7 @@ export default function TestimonialsPage() {
     <div className="min-h-screen bg-background">
       <JsonLd data={reviewsJsonLd} />
       <section className="relative w-full pt-24 pb-12 md:pt-28 md:pb-16">
-        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+        <div className={MARKETING_SHELL}>
           <MarketingInteriorHero
             variant="inline"
             className="mb-10 border-b-0 pb-0 md:mb-12 md:pb-0"

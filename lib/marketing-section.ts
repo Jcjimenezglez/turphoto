@@ -1,8 +1,18 @@
 /**
- * Shared marketing section styles — Geist + editorial, not centered AI SaaS blocks.
+ * Shared marketing layout — one horizontal inset for header, home, and interiors.
+ * Padding matches the pre-redesign content gutters (generous side air).
  */
+export const MARKETING_SHELL_PAD = "px-6 md:px-10 lg:px-12";
+
 export const MARKETING_SHELL =
-  "mx-auto w-full max-w-6xl px-4 md:px-8 lg:max-w-7xl";
+  `mx-auto w-full max-w-6xl ${MARKETING_SHELL_PAD} lg:max-w-7xl`;
+
+/** Narrow reading column that keeps the same side padding as the shell. */
+export const MARKETING_SHELL_NARROW =
+  `mx-auto w-full max-w-3xl ${MARKETING_SHELL_PAD}`;
+
+export const MARKETING_SHELL_WIDE =
+  `mx-auto w-full max-w-5xl ${MARKETING_SHELL_PAD} lg:max-w-6xl`;
 
 export const MARKETING_SECTION = {
   kicker:
@@ -15,6 +25,6 @@ export const MARKETING_SECTION = {
   tile: "rounded-lg border border-border bg-background p-5 transition-colors hover:border-foreground/20",
   tileMuted: "rounded-lg border border-border bg-card p-5",
   iconWrap: "rounded-md bg-muted p-2 text-muted-foreground",
-  band: "w-full border-y border-border/60 py-14 md:py-16",
-  bandMuted: "w-full border-y border-border/60 bg-muted/40 py-14 md:py-16",
+  band: "w-full border-y border-border/60 py-16 md:py-24",
+  bandMuted: "w-full border-y border-border/60 bg-muted/40 py-16 md:py-24",
 } as const;

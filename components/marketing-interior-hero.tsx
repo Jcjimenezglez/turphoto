@@ -33,7 +33,7 @@ export function MarketingInteriorHero({
   const body = (
     <>
       {breadcrumbs}
-      <div className="text-left">
+      <div className={MARKETING_INTERIOR_HERO.content}>
         {kicker ? <p className={MARKETING_INTERIOR_HERO.kicker}>{kicker}</p> : null}
         <h1 className={cn(MARKETING_INTERIOR_HERO.title, !kicker && "mt-0")}>{title}</h1>
         <p className={MARKETING_INTERIOR_HERO.description}>{description}</p>
@@ -44,7 +44,9 @@ export function MarketingInteriorHero({
   );
 
   if (variant === "inline") {
-    return <header className={cn("max-w-3xl border-b border-border/60 pb-10 md:pb-12", className)}>{body}</header>;
+    return (
+      <header className={cn("border-b border-border/60 pb-10 md:pb-12", className)}>{body}</header>
+    );
   }
 
   return (

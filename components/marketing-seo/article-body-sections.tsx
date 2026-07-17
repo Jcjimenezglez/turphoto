@@ -9,6 +9,7 @@ import {
   XCircle,
 } from "lucide-react";
 import type { ArticleSection } from "@/lib/seo/article-sections";
+import { MARKETING_SHELL, MARKETING_SHELL_NARROW } from "@/lib/marketing-section";
 
 function SectionShell({
   id,
@@ -23,7 +24,7 @@ function SectionShell({
 }) {
   return (
     <section id={id} className="w-full border-b border-border py-14 md:py-16">
-      <div className="container mx-auto max-w-3xl px-4 md:px-8">
+      <div className={MARKETING_SHELL_NARROW}>
         {title ? (
           <h2 className="text-2xl font-bold text-foreground md:text-3xl">{title}</h2>
         ) : null}

@@ -1,9 +1,14 @@
+import { MARKETING_SHELL_PAD } from "@/lib/marketing-section";
+
 /**
  * Shared interior-page hero styles — editorial, minimal, not centered “AI SaaS” blocks.
+ * Uses the same horizontal padding as MARKETING_SHELL so heroes align with header/content.
  */
 export const MARKETING_INTERIOR_HERO = {
-  section: "relative w-full border-b border-border/60 pb-12 pt-24 md:pb-14 md:pt-28",
-  container: "container mx-auto max-w-3xl px-4 md:px-8",
+  section: "relative w-full border-b border-border/60 pb-14 pt-24 md:pb-16 md:pt-28",
+  container: `mx-auto w-full max-w-6xl ${MARKETING_SHELL_PAD} lg:max-w-7xl`,
+  /** Reading width inside the shared shell */
+  content: "max-w-3xl text-left",
   kicker:
     "text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground",
   title:

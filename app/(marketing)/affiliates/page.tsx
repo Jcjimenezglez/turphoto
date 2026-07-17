@@ -5,6 +5,7 @@ import { AffiliatesPageProviders } from "@/components/affiliates-page-providers"
 import { FaqAccordionSection } from "@/components/faq-accordion-section";
 import { JsonLd } from "@/components/json-ld";
 import { LandingCta } from "@/components/landing-cta";
+import { MARKETING_SHELL, MARKETING_SHELL_NARROW } from "@/lib/marketing-section";
 import {
   AFFILIATE_AUDIENCE_CARDS,
   AFFILIATE_COMMISSION_PERCENT,
@@ -73,7 +74,7 @@ export default function AffiliatesPage() {
       <JsonLd data={affiliateFaqJsonLd()} />
 
       <section className="w-full pt-24 pb-14 md:pt-28 md:pb-16">
-        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+        <div className={MARKETING_SHELL}>
           <div className="max-w-3xl border-b border-border/60 pb-10 md:pb-12">
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Earn cash commissions
@@ -93,7 +94,7 @@ export default function AffiliatesPage() {
       </section>
 
       <section className="w-full border-y border-border/60 bg-muted/40 py-14 md:py-16">
-        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+        <div className={MARKETING_SHELL}>
           <div className="mx-auto mb-10 max-w-2xl text-center">
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Your potential earnings
@@ -111,7 +112,7 @@ export default function AffiliatesPage() {
       </section>
 
       <section className="w-full py-16 md:py-20">
-        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+        <div className={MARKETING_SHELL}>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {AFFILIATE_STATS.map((stat) => (
               <div
@@ -127,7 +128,7 @@ export default function AffiliatesPage() {
       </section>
 
       <section className="w-full border-y border-border/60 bg-muted/40 py-14 md:py-16">
-        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+        <div className={MARKETING_SHELL}>
           <div className="mx-auto mb-12 max-w-2xl text-center">
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Who it&apos;s for
@@ -153,7 +154,7 @@ export default function AffiliatesPage() {
       </section>
 
       <section className="w-full py-16 md:py-20">
-        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+        <div className={MARKETING_SHELL}>
           <div className="mx-auto mb-12 max-w-2xl text-center">
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Simple process
@@ -184,7 +185,7 @@ export default function AffiliatesPage() {
       <FaqAccordionSection items={AFFILIATE_FAQ_ITEMS} id="affiliate-faqs" />
 
       <section className="w-full border-t border-border bg-muted/30 py-16 md:py-20">
-        <div className="container mx-auto max-w-3xl px-4 text-center md:px-8">
+        <div className={`${MARKETING_SHELL_NARROW} text-center`}>
           <h2 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
             Start earning today
           </h2>

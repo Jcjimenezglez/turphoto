@@ -1,3 +1,5 @@
+import { MARKETING_SHELL_NARROW } from "@/lib/marketing-section";
+
 export const metadata = {
   title: "Privacy Policy",
   description: "Shoturo privacy policy. How we collect, use, and protect your information.",
@@ -6,7 +8,7 @@ export const metadata = {
 export default function PrivacyPage() {
   return (
     <div className="min-h-screen bg-background">
-      <article className="container mx-auto max-w-3xl px-4 py-16 md:px-8 md:py-24">
+      <article className={`${MARKETING_SHELL_NARROW} py-16 md:py-24`}>
         <h1 className="text-3xl font-bold text-foreground md:text-4xl">Privacy Policy</h1>
         <p className="mt-2 text-sm text-muted-foreground">Last updated: {new Date().toLocaleDateString("en-US")}</p>
 

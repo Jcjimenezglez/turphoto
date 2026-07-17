@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MARKETING_SHELL } from "@/lib/marketing-section";
 import Link from "next/link";
 import { BriefcaseBusiness } from "lucide-react";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
@@ -21,7 +22,7 @@ export default function UseCasesPage() {
   const pages = getUseCasePages();
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-24 pb-12 md:px-8 md:pt-28 md:pb-20">
+    <div className={`${MARKETING_SHELL} pt-24 pb-12 md:pt-28 md:pb-20`}>
       <MarketingInteriorHero
         variant="inline"
         kicker={HUB_HERO_COPY.useCases.kicker}

@@ -183,7 +183,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="testimonials" className="relative w-full py-14 md:py-16">
+      <section id="testimonials" className="relative w-full py-16 md:py-24">
         <div className={MARKETING_SHELL}>
           <div className={MARKETING_SECTION.header}>
             <div className="mb-3 flex items-center gap-2">
@@ -243,7 +243,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="product" className="w-full py-14 md:py-16">
+      <section id="product" className="w-full py-16 md:py-24">
         <div className={MARKETING_SHELL}>
           <div className={MARKETING_SECTION.header}>
             <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.howItWorks.kicker}</p>
@@ -302,7 +302,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="use-cases" className="w-full py-14 md:py-16">
+      <section id="use-cases" className="w-full py-16 md:py-24">
         <div className={MARKETING_SHELL}>
           <div className={MARKETING_SECTION.header}>
             <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.useCases.kicker}</p>
@@ -409,7 +409,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="pricing" className="w-full py-14 md:py-16">
+      <section id="pricing" className="w-full py-16 md:py-24">
         <div className={MARKETING_SHELL}>
           <div className={MARKETING_SECTION.header}>
             <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.pricing.kicker}</p>

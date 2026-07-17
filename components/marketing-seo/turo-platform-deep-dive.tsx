@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { TURO_PILLAR_BLOG_PATH } from "@/lib/seo/turo-photo-guide-content";
+import { MARKETING_SHELL } from "@/lib/marketing-section";
 
 const comparisonRows = [
   {
@@ -65,7 +66,7 @@ const funnelSteps = [
 export function TuroPlatformDeepDive() {
   return (
     <section className="w-full border-y border-border bg-background py-16 md:py-20">
-      <div className="container mx-auto max-w-6xl space-y-12 px-4 md:px-8">
+      <div className={`${MARKETING_SHELL} space-y-12`}>
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             Turo photo playbook

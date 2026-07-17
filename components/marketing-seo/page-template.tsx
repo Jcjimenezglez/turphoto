@@ -34,6 +34,7 @@ import type {
   SeoLink,
 } from "@/lib/seo/marketing-pages";
 import { getSiteUrl } from "@/lib/site-url";
+import { MARKETING_SHELL, MARKETING_SHELL_NARROW, MARKETING_SHELL_WIDE } from "@/lib/marketing-section";
 
 type BreadcrumbItem = {
   label: string;
@@ -182,7 +183,7 @@ function FaqSection({
   return (
     <section id="faqs" className="w-full py-16 md:py-20">
       <JsonLd data={faqJsonLd} />
-      <div className="container mx-auto max-w-2xl px-4 md:px-8">
+      <div className={MARKETING_SHELL_NARROW}>
         <div className="mb-12 text-left">
           <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             FAQs
@@ -216,7 +217,7 @@ function FactsGrid({ title, facts }: { title: string; facts: SeoFact[] }) {
 
   return (
     <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
-      <div className="container mx-auto max-w-5xl px-4 md:px-8">
+      <div className={MARKETING_SHELL_WIDE}>
         <div className="mb-10 max-w-2xl text-left">
           <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             Data points
@@ -364,7 +365,7 @@ function ProofSection({
 }) {
   return (
     <section id="proof" className="relative w-full py-16 md:py-24 lg:py-28">
-      <div className="container mx-auto max-w-6xl px-4 md:px-8">
+      <div className={MARKETING_SHELL}>
         <div className="mb-10 max-w-2xl text-left md:mb-12">
           <div className="mb-4 inline-flex flex-col items-center gap-2 sm:flex-row sm:gap-1">
             <div className="flex items-center gap-1">
@@ -432,7 +433,7 @@ function OverviewSection({
       id="overview"
       className={`w-full py-16 md:py-20 ${isArticle ? "" : "border-y border-border bg-muted/30"}`}
     >
-      <div className={`container mx-auto px-4 md:px-8 ${isArticle ? "max-w-3xl" : "max-w-5xl"}`}>
+      <div className={isArticle ? MARKETING_SHELL_NARROW : MARKETING_SHELL_WIDE}>
         <div className={isArticle ? "text-left" : "mx-auto max-w-3xl text-left"}>
           {isArticle ? null : (
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
@@ -499,7 +500,7 @@ function ExamplesSection({
 
   return (
     <section id="examples" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
-      <div className="container mx-auto max-w-6xl px-4 md:px-8">
+      <div className={MARKETING_SHELL}>
         <div className="mb-10 max-w-2xl text-left md:mb-12">
           <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             {examplesKicker}
@@ -536,7 +537,7 @@ function StepsSection({
       id="how-it-works"
       className="w-full border-y border-border bg-muted/30 py-16 md:py-20"
     >
-      <div className={`container mx-auto px-4 md:px-8 ${isArticle ? "max-w-3xl" : "max-w-5xl"}`}>
+      <div className={isArticle ? MARKETING_SHELL_NARROW : MARKETING_SHELL_WIDE}>
         <div className={isArticle ? "text-left" : "mx-auto max-w-3xl text-left"}>
           <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             {isArticle ? "Photo guide" : "How it works"}
@@ -606,7 +607,7 @@ function LinksSection({
 
   return (
     <section className="w-full py-16 md:py-20">
-      <div className="container mx-auto max-w-5xl space-y-10 px-4 md:px-8">
+      <div className={`${MARKETING_SHELL_WIDE} space-y-10`}>
         <LinkGrid title={internalLinksTitle} links={internalLinks} />
         <LinkGrid title={resourceLinksTitle} links={resourceLinks} />
       </div>
@@ -617,7 +618,7 @@ function LinksSection({
 function GuideLinkSection({ link }: { link: SeoLink }) {
   return (
     <section id="photo-guide" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
-      <div className="container mx-auto max-w-3xl px-4 md:px-8">
+      <div className={MARKETING_SHELL_NARROW}>
         <div className="text-left">
           <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             Capture first
@@ -658,7 +659,7 @@ function GuideLinkSection({ link }: { link: SeoLink }) {
 function ArticleCtaSection() {
   return (
     <section className="w-full border-y border-border bg-muted/30 py-12 md:py-16">
-      <div className="container mx-auto max-w-3xl px-4 text-left md:px-8">
+      <div className={`${MARKETING_SHELL_NARROW} text-left`}>
         <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
           After you shoot
         </p>

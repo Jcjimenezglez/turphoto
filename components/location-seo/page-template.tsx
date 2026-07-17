@@ -24,6 +24,7 @@ import {
 import { LANDING_CORE_STEPS, LANDING_PAIN_COPY } from "@/lib/seo/landing-content";
 import type { SeoExample, SeoFact, SeoFaqItem, SeoLink } from "@/lib/seo/location-pages";
 import { getSiteUrl } from "@/lib/site-url";
+import { MARKETING_SHELL, MARKETING_SHELL_NARROW, MARKETING_SHELL_WIDE } from "@/lib/marketing-section";
 
 type BreadcrumbItem = {
   label: string;
@@ -144,7 +145,7 @@ function FaqSection({ items, lastUpdated }: { items: SeoFaqItem[]; lastUpdated?:
   return (
     <section id="faqs" className="w-full py-16 md:py-20">
       <JsonLd data={faqJsonLd} />
-      <div className="container mx-auto max-w-2xl px-4 md:px-8">
+      <div className={MARKETING_SHELL_NARROW}>
         <div className="mb-12 text-center">
           <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">FAQs</p>
           <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
@@ -174,7 +175,7 @@ function FactsGrid({ title, facts }: { title: string; facts: SeoFact[] }) {
 
   return (
     <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
-      <div className="container mx-auto max-w-5xl px-4 md:px-8">
+      <div className={MARKETING_SHELL_WIDE}>
         <div className="mb-10 max-w-2xl text-left">
           <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             Local data
@@ -313,7 +314,7 @@ export function LocationSeoPageTemplate({
       <FactsGrid title={factsTitle} facts={facts} />
 
       <section className="relative w-full py-16 md:py-24 lg:py-28">
-        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+        <div className={MARKETING_SHELL}>
           <div className="mb-10 max-w-2xl text-left md:mb-12">
             <div className="mb-4 inline-flex flex-col items-center gap-2 sm:flex-row sm:gap-1">
               <div className="flex items-center gap-1">
@@ -359,7 +360,7 @@ export function LocationSeoPageTemplate({
       </section>
 
       <section className="w-full border-y border-border bg-muted/30 py-12 md:py-16">
-        <div className="container mx-auto max-w-3xl px-4 text-center md:px-8">
+        <div className={`${MARKETING_SHELL_NARROW} text-center`}>
           <h2 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
             {LANDING_PAIN_COPY.title}
           </h2>
@@ -368,7 +369,7 @@ export function LocationSeoPageTemplate({
       </section>
 
       <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
-        <div className="container mx-auto max-w-5xl px-4 md:px-8">
+        <div className={MARKETING_SHELL_WIDE}>
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Why this page matters
@@ -401,7 +402,7 @@ export function LocationSeoPageTemplate({
       </section>
 
       <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
-        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+        <div className={MARKETING_SHELL}>
           <div className="mb-10 max-w-2xl text-left md:mb-12">
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               {examplesKicker}
@@ -419,7 +420,7 @@ export function LocationSeoPageTemplate({
       </section>
 
       <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
-        <div className="container mx-auto max-w-5xl px-4 md:px-8">
+        <div className={MARKETING_SHELL_WIDE}>
           <div className="mb-10 max-w-2xl text-left md:mb-12">
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               What you get
@@ -459,7 +460,7 @@ export function LocationSeoPageTemplate({
       </section>
 
       <section className="w-full py-16 md:py-20">
-        <div className="container mx-auto max-w-5xl space-y-10 px-4 md:px-8">
+        <div className={`${MARKETING_SHELL_WIDE} space-y-10`}>
           <LinkGrid title={internalLinksTitle} links={internalLinks} />
           <LinkGrid title={resourceLinksTitle} links={resourceLinks} />
         </div>

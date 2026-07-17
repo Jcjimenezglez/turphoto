@@ -25,6 +25,7 @@ import {
   buildSoftwareApplicationSchema,
 } from "@/lib/seo/schema";
 import { getSiteUrl } from "@/lib/site-url";
+import { MARKETING_SHELL, MARKETING_SHELL_WIDE } from "@/lib/marketing-section";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Step-by-Step AI Photo Editor for Car Listings | Shoturo",
@@ -76,7 +77,7 @@ export default function ProductPage() {
       <JsonLd data={faqJsonLd} />
       <JsonLd data={howToJsonLd} />
       <section className="w-full pt-24 pb-12 md:pt-28 md:pb-16">
-        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+        <div className={MARKETING_SHELL}>
           <MarketingInteriorHero
             variant="inline"
             className="mb-10 border-b-0 pb-0 md:mb-12 md:pb-0"
@@ -89,7 +90,7 @@ export default function ProductPage() {
       </section>
 
       <section className="w-full border-y border-border/60 bg-muted/40 py-14 md:py-16">
-        <div className="container mx-auto max-w-5xl px-4 md:px-8">
+        <div className={MARKETING_SHELL_WIDE}>
           <div className="mb-10 max-w-2xl text-left md:mb-12">
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">{STATIC_PAGE_HERO.productSteps.kicker}</p>
             <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
@@ -131,7 +132,7 @@ export default function ProductPage() {
       </section>
 
       <section className="w-full border-y border-border/60 bg-muted/40 py-14 md:py-16">
-        <div className="container mx-auto max-w-5xl px-4 md:px-8">
+        <div className={MARKETING_SHELL_WIDE}>
           <div className="mb-10 max-w-2xl text-left md:mb-12">
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Tools</p>
             <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
@@ -161,7 +162,7 @@ export default function ProductPage() {
       </section>
 
       <section className="w-full border-y border-border/60 bg-muted/40 py-14 md:py-16">
-        <div className="container mx-auto max-w-5xl px-4 md:px-8">
+        <div className={MARKETING_SHELL_WIDE}>
           <div className="mb-10 max-w-2xl text-left md:mb-12">
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Use cases
@@ -200,7 +201,7 @@ export default function ProductPage() {
       </section>
 
       <section className="w-full border-y border-border/60 bg-muted/40 py-14 md:py-16">
-        <div className="container mx-auto max-w-5xl px-4 md:px-8">
+        <div className={MARKETING_SHELL_WIDE}>
           <div className="mb-10 max-w-2xl text-left md:mb-12">
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Compare

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MARKETING_SHELL } from "@/lib/marketing-section";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { JsonLd } from "@/components/json-ld";
@@ -33,7 +34,7 @@ export default function FaqPage() {
   return (
     <>
       <JsonLd data={structuredData} />
-      <div className="mx-auto w-full max-w-6xl px-4 pt-24 pb-12 md:px-8 md:pt-28 md:pb-20 lg:max-w-7xl">
+      <div className={`${MARKETING_SHELL} pt-24 pb-12 md:pt-28 md:pb-20`}>
         <MarketingInteriorHero
           variant="inline"
           kicker={STATIC_PAGE_HERO.faq.kicker}

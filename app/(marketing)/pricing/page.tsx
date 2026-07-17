@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MARKETING_SHELL } from "@/lib/marketing-section";
 import { Suspense } from "react";
 import Link from "next/link";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
@@ -41,7 +42,7 @@ export default function PricingPage() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-24 pb-12 md:px-8 md:pt-28 md:pb-20 lg:max-w-7xl">
+    <div className={`${MARKETING_SHELL} pt-24 pb-12 md:pt-28 md:pb-20`}>
       <JsonLd data={productJsonLd} />
       <JsonLd data={faqJsonLd} />
       <MarketingInteriorHero

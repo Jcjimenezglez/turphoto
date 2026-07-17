@@ -5,6 +5,7 @@ import { MarketingSeoPageTemplate } from "@/components/marketing-seo/page-templa
 import { TuroPhotoGuideSections } from "@/components/marketing-seo/turo-photo-guide-sections";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { getBlogArticleSections } from "@/lib/seo/blog-article-sections";
+import { MARKETING_SHELL_NARROW } from "@/lib/marketing-section";
 import {
   BLOG_PAGES_LAST_UPDATED,
   getBlogPageBySlug,
@@ -78,7 +79,7 @@ export default async function BlogDetailPage({ params }: Props) {
     >
       {showTuroChecklistCapture ? (
         <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
-          <div className="container mx-auto max-w-2xl px-4 md:px-8">
+          <div className={MARKETING_SHELL_NARROW}>
             <EmailCaptureBanner />
           </div>
         </section>

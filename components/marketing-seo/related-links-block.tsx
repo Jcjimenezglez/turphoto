@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getRelatedLinksForPath } from "@/lib/seo/related-links";
+import { MARKETING_SHELL, MARKETING_SHELL_WIDE } from "@/lib/marketing-section";
 
 type RelatedLinksBlockProps = {
   currentPath?: string;
@@ -17,7 +18,7 @@ export function RelatedLinksBlock({
 
   return (
     <section className="w-full py-8 md:py-12">
-      <div className="container mx-auto max-w-5xl px-4 md:px-8">
+      <div className={MARKETING_SHELL_WIDE}>
         <h2 className="text-xl font-bold text-foreground md:text-2xl">{title}</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {links.map((link) => (

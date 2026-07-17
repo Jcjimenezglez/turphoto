@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { MARKETING_SHELL_NARROW } from "@/lib/marketing-section";
 import {
   TURO_CAPTURE_TIPS,
   TURO_LISTING_PHOTO_UPLOAD_STEPS,
@@ -48,7 +49,7 @@ function SectionShell({
 }) {
   return (
     <section id={id} className="w-full border-b border-border py-14 md:py-16">
-      <div className="container mx-auto max-w-3xl px-4 md:px-8">
+      <div className={MARKETING_SHELL_NARROW}>
         <h2 className="text-2xl font-bold text-foreground md:text-3xl">{title}</h2>
         {description ? (
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">{description}</p>
