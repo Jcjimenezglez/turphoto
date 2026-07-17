@@ -18,7 +18,7 @@ import { getSiteUrl } from "@/lib/site-url";
 export const metadata: Metadata = buildPageMetadata({
   title: "Shoturo Pricing for Car Listing Photos",
   description:
-    "Buy credits for Shoturo's ai photo editor for car listings. Improve Turo listing photos, online car sales, and marketplace listings—no subscription.",
+    "Buy a Shoturo plan for the AI photo editor for car listings. Improve Turo listing photos, online car sales, and marketplace listings—plans from $29.99.",
   path: "/pricing",
   ogImage: "/og-image.png",
 });
@@ -28,9 +28,9 @@ export default function PricingPage() {
   const pageLastModified = normalizeSeoDate(MARKETING_SEO_LAST_UPDATED);
   const productJsonLd = buildProductSchema({
     id: `${siteUrl}/pricing#product`,
-    name: "Shoturo credit packs",
+    name: "Shoturo photo plans",
     description:
-      "One-time credit packs for Shoturo's ai photo editor for car listings. No subscription required.",
+      "Paid Shoturo plans with photo credits for the AI photo editor for car listings. Plans start at $29.99.",
     url: `${siteUrl}/pricing`,
     dateModified: pageLastModified,
   });
@@ -103,10 +103,9 @@ export default function PricingPage() {
               <tbody className="text-muted-foreground">
                 <tr className="border-b border-border">
                   <td className="py-3 pr-4 font-medium text-foreground">Shoturo</td>
-                  <td className="py-3 pr-4">One-time credit packs (pay-as-you-go)</td>
+                  <td className="py-3 pr-4">Paid plans with photo credits</td>
                   <td className="py-3 pr-4">
-                    About $10 for 10 edits (25-pack at $24.99). Turo hosts, private sellers, and
-                    small lots—no monthly fee.
+                    Plans from $29.99 with included credits for finished listing edits.
                   </td>
                   <td className="py-3">No</td>
                 </tr>
@@ -126,8 +125,8 @@ export default function PricingPage() {
             </table>
           </div>
           <p className="mt-4 text-xs text-muted-foreground">
-            Turo hosts often use a 25- or 50-credit pack for a full listing gallery refresh; private
-            sellers and smaller dealerships use the same pay-as-you-go model. See{" "}
+            Turo hosts and private sellers typically start with the Casual host plan; larger fleets
+            pick Semi-pro or Fleet. See{" "}
             <Link href="/compare/shoturo-vs-photoroom" className="underline hover:text-foreground">
               Shoturo vs PhotoRoom
             </Link>{" "}

@@ -916,7 +916,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
       {
         question: "How much does an Autofox alternative cost for a Turo gallery?",
         answer:
-          "Shoturo's 25-credit pack ($24.99, about $1.00 per finished edit) covers a typical 10-photo Turo gallery for roughly $10 one-time with no subscription. Dealer platforms usually price around inventory contracts—compare against how many vehicles you actually list per month.",
+          "Shoturo's 25-credit pack ($24.99, about $1.00 per finished edit) covers a typical 10-photo Turo gallery for roughly $10 one-time. Dealer platforms usually price around inventory contracts—compare against how many vehicles you actually list per month.",
       },
       {
         question: "Can I use AI-edited photos on Turo after switching from Autofox?",
@@ -1024,7 +1024,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
       {
         question: "How much does a MotorCut alternative cost for a 10-photo gallery?",
         answer:
-          "Shoturo's 25-credit pack ($24.99, about $1.00 per finished edit) covers a typical 10-photo listing for roughly $10 one-time with no subscription. Automotive packages usually price around how often you edit—compare against your actual monthly vehicle count.",
+          "Shoturo's 25-credit pack ($24.99, about $1.00 per finished edit) covers a typical 10-photo listing for roughly $10 one-time. Automotive packages usually price around how often you edit—compare against your actual monthly vehicle count.",
       },
       {
         question: "MotorCut vs Shoturo: which keeps the real car believable?",
@@ -1262,7 +1262,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
       {
         question: "How much does car background removal cost for a 10-photo gallery?",
         answer:
-          "Shoturo's 25-credit pack ($24.99, about $1.00 per finished edit) covers a typical 10-photo listing for roughly $10 one-time with no subscription. Compare that to reshooting or keeping a general cutout app subscribed for one gallery.",
+          "Shoturo's 25-credit pack ($24.99, about $1.00 per finished edit) covers a typical 10-photo listing for roughly $10 one-time. Compare that to reshooting or keeping a general cutout app subscribed for one gallery.",
       },
     ],
     structuredData: [

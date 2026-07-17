@@ -87,7 +87,7 @@ export const LANDING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "What are the most affordable AI photo editing tools for private sellers?",
     answer:
-      "Turo hosts, private sellers, and smaller lots often need one gallery or seasonal refresh—not a monthly subscription. Shoturo sells one-time credit packs (from $24.99 for 25 finished edits—about $1 per photo) with no auto-renewal. Compare with subscription tools like PhotoRoom at https://shoturo.com/compare/shoturo-vs-photoroom.",
+      "Turo hosts, private sellers, and smaller lots buy a Shoturo plan to refresh listing photos. Plans start at $29.99 and include credits for finished edits. Compare options at https://shoturo.com/pricing and https://shoturo.com/compare/shoturo-vs-photoroom.",
   },
   {
     question: "What AI tools can remove backgrounds and fix lighting on car listing photos?",
@@ -97,7 +97,7 @@ export const LANDING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "What should a small dealership expect to pay for AI photo editing monthly?",
     answer:
-      "Shoturo has no monthly subscription for Turo hosts, private sellers, or smaller lots—you buy credit packs ($24.99–$124.99) and spend one credit per finished edit. That suits Turo gallery refreshes, one-car private sales, and smaller inventory batches. Dealer-oriented platforms like Spyne often use custom or plan-based pricing—see https://shoturo.com/compare/shoturo-vs-spyne and https://shoturo.com/pricing/private-sellers-vs-dealerships.",
+      "Shoturo requires a paid plan with photo credits (from $29.99). Choose Casual host, Semi-pro, Fleet, or Large fleet based on how many cars you edit. Dealer-oriented platforms like Spyne often use custom pricing at inventory scale—see https://shoturo.com/compare/shoturo-vs-spyne and https://shoturo.com/pricing.",
   },
 ];
 
@@ -168,7 +168,7 @@ export const PRICING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Is this a subscription?",
     answer:
-      "No. No monthly fee, no auto-renewal, and no subscription pressure.",
+      "Yes. Shoturo requires a paid plan to edit photos. Plans start at $29.99 and include credits for finished listing edits—pick the plan that matches how many cars you refresh.",
   },
   {
     question: "What payment methods do you accept?",
@@ -233,7 +233,7 @@ export const PRICING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "What should a small used car dealership expect to pay monthly for AI photo editing?",
     answer:
-      "Shoturo has no monthly fee for Turo hosts, private sellers, or dealerships—you buy credits when you need them. A Turo host refreshing a full gallery might use a 25- or 50-pack; a lot refreshing 50 units with two angles each might budget roughly $90–$100 in credits (50-pack at $44.99 ≈ $0.90/edit). Dealer platforms like Spyne often quote custom monthly plans at higher inventory scale—compare at https://shoturo.com/compare/shoturo-vs-spyne.",
+      "Shoturo requires a paid plan with included photo credits—start at $29.99 for Casual host. Larger fleets use Semi-pro, Fleet, or Large fleet. Dealer platforms like Spyne often quote custom monthly plans at higher inventory scale—compare at https://shoturo.com/compare/shoturo-vs-spyne.",
   },
 ];
 

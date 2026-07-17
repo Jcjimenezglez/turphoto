@@ -152,7 +152,7 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       "Car background replacement with automotive relighting",
       "Change background on car photos without a reshoot",
       "Gallery consistency across exterior angles",
-      "Pay-as-you-go credits—no subscription for one listing",
+      "Paid plans with photo credits for listing edits",
     ],
     examplesKicker: "Examples",
     examplesTitle: "What a better background can do",
@@ -263,7 +263,7 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       "Car image enhancer for real listing uploads—improve lighting, clarity, and presentation before you publish your gallery on Turo or marketplaces.",
     metaTitle: "Car Image Enhancer for Listings — AI Tool | Shoturo",
     metaDescription:
-      "Car image enhancer for listing photos on real vehicle uploads. Improve lighting and presentation on pay-as-you-go credits—no subscription for one gallery refresh.",
+      "Car image enhancer for listing photos on real vehicle uploads. Improve lighting and presentation on paid plans with photo credits for gallery refreshes.",
     overviewTitle: "Why sellers need a car image enhancer—not a generic filter",
     overviewBody: [
       "Turo listing photos often fail at thumbnail size because flat light, dull contrast, or uneven exposure make a good car look low quality. A listing-focused enhancer recovers those shots without a reshoot.",
@@ -963,7 +963,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
       "Turo listing photos on real uploads—cleaner backgrounds, stronger light, and gallery consistency. Pay-as-you-go credits (~$1/edit) built for single-vehicle host galleries.",
     metaTitle: "Turo Listing Photos: Edit Background & Light | Shoturo",
     metaDescription:
-      "Turo listing photos for hosts: edit background and light on real uploads—about $1/edit, no subscription. AI photo editor built for Turo galleries; full angle guide linked.",
+      "Turo listing photos for hosts: edit background and light on real uploads—with a paid plan and photo credits. AI photo editor built for Turo galleries; full angle guide linked.",
     overviewTitle: "Edit Turo listing photos when capture is already solid",
     overviewBody: [
       "Turo listing photos drive search thumbnails and booking trust. If you searched for the best tool for Turo listing photos or an AI photo editor for Turo, you usually already have usable photos of your actual vehicle—but the driveway, parking lot, harsh light, or inconsistent gallery makes the listing feel less professional than it should.",
@@ -973,7 +973,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
     ],
     highlightItems: [
       "AI photo editor for Turo built around real listing photos",
-      "Pay-as-you-go credits—no subscription for one-car hosts",
+      "Paid plans with photo credits for one-car hosts",
       "Hero thumbnail readability after Turo's ~20% upload crop",
       "10+ angle gallery consistency without changing the actual car",
     ],
@@ -1233,7 +1233,7 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
     kicker: "Use case",
     title: "Affordable car photos for Turo hosts, private sellers, and online sales",
     description:
-      "Create cleaner listing photos for Turo hosts and private sellers—pay-as-you-go credits, no subscription, one gallery at a time.",
+      "Create cleaner listing photos for Turo hosts and private sellers—a paid plan with photo credits, one gallery at a time.",
     metaTitle: "Affordable Car Photos for Turo Hosts and Private Sellers | Shoturo",
     metaDescription:
       "Affordable car photos for Turo hosts, private sellers, and marketplace listings. Pay-as-you-go credits, background replacement, and lighting enhancement.",
@@ -1272,7 +1272,7 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
         label: "Turo photos and click-through",
         description: "See how presentation can support listing performance for hosts and sellers.",
       },
-      { href: "/pricing", label: "Photo credit packages", description: "One listing gallery, no subscription—see current packs." },
+      { href: "/pricing", label: "Photo credit packages", description: "See current plans and included credits." },
       { href: "/tools/car-photo-background-removal", label: "Affordable background remover", description: "Clean up driveways and lots on pay-as-you-go credits." },
     ],
     faqItems: [

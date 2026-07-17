@@ -23,7 +23,7 @@ import { getToolPages } from "@/lib/seo/marketing-pages";
 import { CREDIT_TOP_UP_PLANS } from "@/lib/credit-packs";
 import { MARKETING_SEO_LAST_UPDATED } from "@/lib/seo/marketing-pages";
 import { normalizeSeoDate } from "@/lib/seo/freshness";
-import { MARKETING_SECTION } from "@/lib/marketing-section";
+import { MARKETING_SECTION, MARKETING_SHELL } from "@/lib/marketing-section";
 
 /** Set to a `/public` mp4/webm path when a short product walkthrough is ready. */
 const HERO_VIDEO_SRC: string | null = null;
@@ -108,9 +108,8 @@ export default function LandingPage() {
       <JsonLd data={appJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
 
-      {/* Photo-first hero: brand + one H1 + one line + CTA, then edge-to-edge product visual */}
       <section className="relative w-full pt-16 md:pt-20">
-        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+        <div className={MARKETING_SHELL}>
           <div className="hero-fade-in max-w-2xl pb-10 pt-8 md:pb-12 md:pt-12">
             <p className="text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
               shoturo
@@ -123,13 +122,13 @@ export default function LandingPage() {
             </p>
             <div className="mt-8 flex flex-col items-start gap-3">
               <MarketingCtaLink emphasis="hero" ariaLabel={MARKETING_PRIMARY_CTA_ARIA_LABEL} />
-              <p className="text-[13px] text-muted-foreground">From $29.99 · No subscription</p>
+              <p className="text-[13px] text-muted-foreground">Plans from $29.99</p>
             </div>
           </div>
-        </div>
-        <div className="w-full border-y border-border bg-muted/30">
-          <div className="mx-auto max-w-[1400px]">
-            <div className="aspect-[4/3] w-full overflow-hidden sm:aspect-[16/10] lg:aspect-[21/9] lg:max-h-[min(72vh,720px)]">
+
+          {/* Same shell width as header/content; aspect matches demo assets (~5:3) to avoid stretch/pixelation */}
+          <div className="overflow-hidden border border-border bg-muted/20">
+            <div className="aspect-[5/3] w-full sm:aspect-[16/10]">
               {HERO_VIDEO_SRC ? (
                 <video
                   src={HERO_VIDEO_SRC}
@@ -148,7 +147,8 @@ export default function LandingPage() {
                   afterLabel="After"
                   imageLoading="eager"
                   priority
-                  sizes="100vw"
+                  sizes="(min-width: 1280px) 1280px, 100vw"
+                  quality={90}
                 />
               )}
             </div>
@@ -157,7 +157,7 @@ export default function LandingPage() {
       </section>
 
       <section id="examples" className={MARKETING_SECTION.band}>
-        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+        <div className={MARKETING_SHELL}>
           <div className={MARKETING_SECTION.header}>
             <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.examples.kicker}</p>
             <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.examples.title}</h2>
@@ -184,7 +184,7 @@ export default function LandingPage() {
       </section>
 
       <section id="testimonials" className="relative w-full py-14 md:py-16">
-        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+        <div className={MARKETING_SHELL}>
           <div className={MARKETING_SECTION.header}>
             <div className="mb-3 flex items-center gap-2">
               <div className="flex items-center gap-0.5">
@@ -233,7 +233,7 @@ export default function LandingPage() {
       </section>
 
       <section className={MARKETING_SECTION.bandMuted}>
-        <div className="container mx-auto max-w-3xl px-4 md:px-8">
+        <div className={MARKETING_SHELL}>
           <h2 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
             {HOME_SECTIONS.painBand.title}
           </h2>
@@ -244,7 +244,7 @@ export default function LandingPage() {
       </section>
 
       <section id="product" className="w-full py-14 md:py-16">
-        <div className="container mx-auto max-w-5xl px-4 md:px-8">
+        <div className={MARKETING_SHELL}>
           <div className={MARKETING_SECTION.header}>
             <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.howItWorks.kicker}</p>
             <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.howItWorks.title}</h2>
@@ -281,7 +281,7 @@ export default function LandingPage() {
       </section>
 
       <section id="tools" className={MARKETING_SECTION.bandMuted}>
-        <div className="container mx-auto max-w-5xl px-4 md:px-8">
+        <div className={MARKETING_SHELL}>
           <div className={MARKETING_SECTION.header}>
             <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.tools.kicker}</p>
             <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.tools.title}</h2>
@@ -303,7 +303,7 @@ export default function LandingPage() {
       </section>
 
       <section id="use-cases" className="w-full py-14 md:py-16">
-        <div className="container mx-auto max-w-5xl px-4 md:px-8">
+        <div className={MARKETING_SHELL}>
           <div className={MARKETING_SECTION.header}>
             <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.useCases.kicker}</p>
             <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.useCases.title}</h2>
@@ -361,7 +361,7 @@ export default function LandingPage() {
       </section>
 
       <section id="platforms" className={MARKETING_SECTION.bandMuted}>
-        <div className="container mx-auto max-w-5xl px-4 md:px-8">
+        <div className={MARKETING_SHELL}>
           <div className={MARKETING_SECTION.header}>
             <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.platforms.kicker}</p>
             <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.platforms.title}</h2>
@@ -410,7 +410,7 @@ export default function LandingPage() {
       </section>
 
       <section id="pricing" className="w-full py-14 md:py-16">
-        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+        <div className={MARKETING_SHELL}>
           <div className={MARKETING_SECTION.header}>
             <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.pricing.kicker}</p>
             <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.pricing.title}</h2>
@@ -425,7 +425,7 @@ export default function LandingPage() {
       </section>
 
       <section id="compare" className={MARKETING_SECTION.bandMuted}>
-        <div className="container mx-auto max-w-5xl px-4 md:px-8">
+        <div className={MARKETING_SHELL}>
           <div className={MARKETING_SECTION.header}>
             <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.compare.kicker}</p>
             <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.compare.title}</h2>

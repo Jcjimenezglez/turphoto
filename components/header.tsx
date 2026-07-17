@@ -6,11 +6,12 @@ import {
 } from "@/components/marketing-cta-link";
 import { MarketingDesktopNav } from "@/components/marketing-desktop-nav";
 import { MobileNav } from "@/components/mobile-nav";
+import { MARKETING_SHELL } from "@/lib/marketing-section";
 
 export function Header() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 w-full border-b border-border/60 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70">
-      <div className="relative mx-auto grid h-16 w-full max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-3 px-4 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-4 md:px-8 lg:max-w-7xl">
+      <div className={`relative grid h-16 w-full grid-cols-[auto_1fr_auto] items-center gap-3 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-4 ${MARKETING_SHELL}`}>
         <div className="flex min-w-0 items-center">
           <Link
             href="/"

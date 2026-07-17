@@ -83,7 +83,7 @@ export const HOME_SECTIONS = {
     kicker: "Pricing",
     title: "Pay only when a weak listing photo is costing you clicks.",
     description:
-      "No subscription trap. Buy credits when you need to fix Turo photos, a private sale, or marketplace listings—from $29.99.",
+      "Choose a plan that matches how many cars you edit—from $29.99. Every plan includes photo credits for listing-ready edits.",
   },
   compare: {
     kicker: "Compare",
@@ -143,7 +143,7 @@ export const STATIC_PAGE_HERO = {
   pricing: {
     title: "Pay only when a weak listing photo is costing you clicks.",
     description:
-      "No subscription trap. Buy credits when you need to fix Turo photos, a private sale, or marketplace listings—before buyers scroll to the next car.",
+      "Choose a plan that matches how many cars you edit. Every plan includes photo credits for listing-ready Turo, private-sale, and marketplace photos.",
   },
   faq: {
     kicker: "FAQs",

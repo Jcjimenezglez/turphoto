@@ -23,7 +23,7 @@ const PRICING_GUIDE_PAGES: MarketingSeoPage[] = [
     kicker: "Pricing guide",
     title: "How Shoturo pricing fits Turo hosts, online car sales, and marketplaces",
     description:
-      "Match Shoturo photo credits to Turo listing refreshes, selling a car online, and marketplace listings—without a subscription-first contract.",
+      "Match Shoturo photo credits to Turo listing refreshes, selling a car online, and marketplace listings—with plans sized to your listing volume.",
     metaTitle: "Shoturo Pricing by Workflow: Turo, Online Sales, Marketplaces | Shoturo",
     metaDescription:
       "Compare Shoturo credit packs for Turo hosts, one-car online sales, and marketplace listings. Pick volume without locking into subscription-heavy automotive software first.",

@@ -1,6 +1,9 @@
 /**
  * Shared marketing section styles — Geist + editorial, not centered AI SaaS blocks.
  */
+export const MARKETING_SHELL =
+  "mx-auto w-full max-w-6xl px-4 md:px-8 lg:max-w-7xl";
+
 export const MARKETING_SECTION = {
   kicker:
     "text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground",

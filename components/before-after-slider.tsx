@@ -79,6 +79,7 @@ export type BeforeAfterSliderProps = {
   priority?: boolean;
   sizes?: string;
   unoptimized?: boolean;
+  quality?: number;
 };
 
 export function BeforeAfterSlider({
@@ -91,6 +92,7 @@ export function BeforeAfterSlider({
   priority = false,
   sizes = "100vw",
   unoptimized = false,
+  quality = 82,
 }: BeforeAfterSliderProps) {
   const [position, setPosition] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -209,7 +211,7 @@ export function BeforeAfterSlider({
             loading={priority ? undefined : imageLoading}
             preload={priority}
             fetchPriority={priority ? "high" : "auto"}
-            quality={82}
+            quality={quality}
             draggable={false}
           />
         ) : (
@@ -223,7 +225,7 @@ export function BeforeAfterSlider({
             loading={priority ? undefined : imageLoading}
             preload={priority}
             fetchPriority={priority ? "high" : "auto"}
-            quality={82}
+            quality={quality}
             draggable={false}
           />
         )}
@@ -244,7 +246,7 @@ export function BeforeAfterSlider({
             style={beforeImageStyle}
             loading={imageLoading}
             fetchPriority={priority ? "high" : "auto"}
-            quality={82}
+            quality={quality}
             draggable={false}
           />
         ) : (
@@ -257,7 +259,7 @@ export function BeforeAfterSlider({
             className="object-cover object-center"
             loading={imageLoading}
             fetchPriority={priority ? "high" : "auto"}
-            quality={82}
+            quality={quality}
             draggable={false}
           />
         )}

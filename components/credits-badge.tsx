@@ -77,9 +77,9 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
               />
             </CardContent>
           </Card>
-          <div className="flex items-center gap-2 mt-4 pt-4 border-t border-border">
-            <Shield className="h-4 w-4 text-emerald-500 shrink-0" />
-            <span className="text-sm text-muted-foreground">No subscription</span>
+          <div className="mt-4 flex items-center gap-2 border-t border-border pt-4">
+            <Shield className="h-4 w-4 shrink-0 text-emerald-500" />
+            <span className="text-sm text-muted-foreground">Credits apply to finished edits</span>
           </div>
         </DialogContent>
       </Dialog>

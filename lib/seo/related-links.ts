@@ -74,12 +74,12 @@ const CLUSTER_LINK_OVERRIDES: Record<string, RelatedLink[]> = {
     {
       href: "/use-cases/sell-car-online",
       label: "Sell a car online",
-      description: "One listing gallery without a subscription.",
+      description: "See current Shoturo plans.",
     },
     {
       href: "/pricing",
       label: "Photo credit packages",
-      description: "Current packs ($24.99–$124.99), no monthly fee.",
+      description: "Current plans from $29.99 with photo credits.",
     },
     {
       href: "/compare/shoturo-vs-photoroom",

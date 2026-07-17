@@ -6,6 +6,7 @@ import {
   getFooterUseCaseLinks,
 } from "@/lib/seo/marketing-pages";
 import { getContactMailto } from "@/lib/site-url";
+import { MARKETING_SHELL } from "@/lib/marketing-section";
 
 export function Footer() {
   const toolLinks = getFooterToolLinks();
@@ -28,7 +29,7 @@ export function Footer() {
 
   return (
     <footer className="w-full border-t border-border/70 bg-background">
-      <div className="container mx-auto max-w-6xl px-4 py-12 md:px-8 md:py-20 lg:max-w-7xl lg:py-24">
+      <div className={`${MARKETING_SHELL} py-12 md:py-20 lg:py-24`}>
         <div className="grid gap-12 text-left md:grid-cols-[minmax(0,1.2fr)_repeat(4,minmax(0,1fr))]">
           <div className="flex flex-col gap-4">
             <Link href="/" className="flex items-center text-foreground">
