@@ -10,7 +10,7 @@ export function LandingCta() {
           Start creating
         </p>
         <h2 className="mt-4 text-2xl font-bold text-foreground md:text-4xl">
-          Find out if your Turo photos are costing you bookings
+          Stop losing clicks on photos that look rushed
         </h2>
         <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
           {HOME_HERO.description}

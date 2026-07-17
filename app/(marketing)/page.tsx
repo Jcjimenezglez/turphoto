@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Quote, Star } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
+import { DeferredBeforeAfterSlider } from "@/components/deferred-before-after-slider";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { LandingCta } from "@/components/landing-cta";
 import { LandingFaqs } from "@/components/landing-faqs";
@@ -17,6 +18,7 @@ import { LANDING_FAQ_ITEMS } from "@/lib/faq-data";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 import { HOME_HERO, HOME_SECTIONS } from "@/lib/seo/problem-hero-copy";
 import { LANDING_CORE_STEPS } from "@/lib/seo/landing-content";
+import { LANDING_EXAMPLES } from "@/lib/seo/landing-examples";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
 import { getToolPages } from "@/lib/seo/marketing-pages";
 import { CREDIT_TOP_UP_PLANS } from "@/lib/credit-packs";
@@ -24,6 +26,7 @@ import { MARKETING_SEO_LAST_UPDATED } from "@/lib/seo/marketing-pages";
 import { normalizeSeoDate } from "@/lib/seo/freshness";
 import { cn } from "@/lib/utils";
 
+/** Set to a `/public` mp4/webm path when a short product walkthrough is ready. */
 const HERO_VIDEO_SRC: string | null = null;
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
@@ -129,13 +132,13 @@ export default function LandingPage() {
                 <MarketingCtaLink emphasis="hero" ariaLabel={MARKETING_PRIMARY_CTA_ARIA_LABEL} />
               </div>
               <p className="mx-auto max-w-md text-center text-[12px] font-normal text-muted-foreground md:max-w-lg">
-                For Turo hosts who already know the platform—and want more from their listing photos.
+                For Turo hosts, private sellers, and anyone listing a car online.
               </p>
               <Link
-                href="/platforms/turo"
+                href="#examples"
                 className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
               >
-                See Turo listing photo tips
+                See more before &amp; after examples
               </Link>
             </div>
           </div>
@@ -163,6 +166,39 @@ export default function LandingPage() {
                 />
               )}
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="examples" className="relative w-full border-y border-border py-16 md:py-24">
+        <div className="container mx-auto max-w-6xl px-4 md:px-8">
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+              {HOME_SECTIONS.examples.kicker}
+            </p>
+            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+              {HOME_SECTIONS.examples.title}
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
+              {HOME_SECTIONS.examples.description}
+            </p>
+          </div>
+          <div className="grid gap-8 md:grid-cols-3">
+            {LANDING_EXAMPLES.map((example) => (
+              <article key={example.id} className="flex flex-col gap-3">
+                <p className="text-sm font-semibold text-foreground">{example.label}</p>
+                <div className="aspect-[4/3] overflow-hidden rounded-xl border border-border bg-muted/30">
+                  <DeferredBeforeAfterSlider
+                    beforeSrc={example.beforeSrc}
+                    afterSrc={example.afterSrc}
+                    beforeLabel="Before"
+                    afterLabel="After"
+                    sizes="(min-width: 768px) 33vw, 100vw"
+                  />
+                </div>
+                <p className="text-sm leading-relaxed text-muted-foreground">{example.caption}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
