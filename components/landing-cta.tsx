@@ -9,7 +9,7 @@ export function LandingCta() {
       <div className={MARKETING_SHELL}>
         <div className="max-w-2xl">
           <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-            Start creating
+            Get listing-ready photos
           </p>
           <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
             Stop losing clicks on photos that look rushed
@@ -20,6 +20,7 @@ export function LandingCta() {
           <div className={cn("mt-8", MARKETING_PRIMARY_CTA_SHELL, "justify-start")}>
             <MarketingCtaLink emphasis="hero" />
           </div>
+          <p className="mt-3 text-[13px] text-muted-foreground">Plans from $29.99</p>
         </div>
       </div>
     </section>

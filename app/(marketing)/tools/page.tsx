@@ -12,7 +12,7 @@ import { buildPageMetadata } from "@/lib/seo/page-metadata";
 export const metadata: Metadata = buildPageMetadata({
   title: "Car Listing Photo Tools | Shoturo",
   description:
-    "Car listing photo tools for Turo hosts: background removal, background changer, photo enhancer, and virtual studio workflows on pay-as-you-go credits.",
+    "Car listing photo tools for Turo hosts and sellers: background remover, background changer, photo enhancer, and virtual studio on real uploads. Plans from $29.99.",
   path: "/tools",
   ogImage: "/og-image.png",
 });

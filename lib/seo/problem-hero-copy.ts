@@ -25,37 +25,37 @@ export const MARKETING_SECTION_DEFAULTS: Required<
 > = {
   stepsTitle: "Stop publishing photos that look rushed",
   stepsDescription:
-    "You already have the photo. The hard part is making it look clean, bright, and trustworthy before someone scrolls past.",
+    "You already have the photo. The hard part is making it look clean, bright, and trustworthy before someone scrolls past—so the listing earns the open.",
   socialProofTitle: "Sellers who fixed the photo first",
   socialProofLabel: "Trusted by Turo hosts and car sellers",
   examplesKicker: "The difference buyers notice",
 };
 
-/** Pre–Jun 22 commercial home framing restored (blogs/SEO pages kept). Entry price matches live Casual host plan. */
+/** PhotoRoom-guided commercial home framing. Entry price matches live Casual host plan. */
 export const HOME_HERO = {
   title: "Buyers decide on your photo before they read the listing.",
   description:
-    "Most car photos fail on presentation—a messy background, flat lighting, or a rushed first image. Shoturo fixes that on your real upload in minutes, from $29.99.",
+    "Most car photos fail on presentation—a messy background, flat lighting, or a rushed first image. Shoturo fixes that on your real upload, with plans from $29.99.",
   subtitle:
-    "AI photo editor for car listings—Turo hosts, private sellers, dealerships, and marketplaces.",
+    "AI photo editor for car listings—built for Turo hosts, private sellers, and marketplaces.",
 };
 
 export const HOME_SECTIONS = {
   testimonials: {
     title: "They had the car. The photo was holding them back.",
     description:
-      "Turo hosts and sellers who were losing clicks on listings that looked casual, dark, or cluttered—until they fixed the first image.",
+      "Hosts and sellers who were losing clicks on listings that looked casual, dark, or cluttered—until they fixed the first image buyers see.",
   },
   painBand: {
     title: "The photo is usually fine. The presentation is not.",
     description:
-      "You do not need another shoot. You need the listing to stop looking like it was snapped in a hurry. That is the gap buyers feel instantly.",
+      "You usually already have a usable shot. What costs the click is the scene and the light—driveway clutter, a flat lot, or a hero that looks rushed next to every other car in the feed. You do not need another shoot to fix that.",
   },
   examples: {
     kicker: "Examples",
     title: "Real uploads. Listing-ready results.",
     description:
-      "Same car, cleaner presentation—background and lighting fixed so the first image earns the click.",
+      "Same car, cleaner presentation. Background and lighting fixed on the real upload so the first image earns the open—not a reshoot.",
   },
   howItWorks: {
     kicker: "How it works",
@@ -65,31 +65,31 @@ export const HOME_SECTIONS = {
     kicker: "Tools",
     title: "Start with the listing problems that cost clicks fastest",
     description:
-      "Distracting backgrounds, flat lighting, and rushed hero shots make good cars look forgettable. Pick the fix that matches what is hurting your listing.",
+      "Distracting backgrounds and flat light make good cars look forgettable in search. Start with the fix that matches what is hurting your listing photo—background, lighting, or a full gallery refresh.",
   },
   useCases: {
     kicker: "Use cases",
     title: "Same photo problem, different places you publish",
     description:
-      "Whether you host on Turo, sell one car online, or post across marketplaces, buyers bounce when the first image does not feel trustworthy.",
+      "Whether you host on Turo, sell one car online, or post across marketplaces, buyers bounce when the first image does not feel trustworthy. Cleaner listing photos help the same vehicle earn more opens wherever it appears.",
   },
   platforms: {
     kicker: "Platforms",
     title: "Every marketplace punishes a weak first image",
     description:
-      "Turo search, Marketplace feeds, and classified grids all punish the same thing: a listing that looks casual before anyone reads the details.",
+      "Turo search, Marketplace feeds, and classified grids all punish the same thing: a listing that looks casual before anyone reads the details. Fix the hero once, then publish where you sell.",
   },
   pricing: {
     kicker: "Pricing",
-    title: "Pay only when a weak listing photo is costing you clicks.",
+    title: "Plans that match how many cars you edit",
     description:
-      "Choose a plan that matches how many cars you edit—from $29.99. Every plan includes photo credits for listing-ready edits.",
+      "Choose a plan that matches your gallery volume—from $29.99. Every plan includes photo credits for listing-ready edits on real uploads.",
   },
   compare: {
     kicker: "Compare",
     title: "Still picking a tool while your listing photos look rushed?",
     description:
-      "Most AI tools optimize for creativity. Car listings need trust on a real photo—cleaner background, better light, same vehicle.",
+      "Most AI tools optimize for creative cutouts. Car listings need trust on a real photo—cleaner background, better light, same vehicle—so guests and buyers open the listing.",
   },
 };
 
@@ -98,24 +98,24 @@ export const HUB_HERO_COPY = {
     kicker: "Tools",
     title: "Your listing photo has a problem. These tools fix it.",
     description:
-      "Distracting backgrounds, flat lighting, and rushed hero shots make good cars look forgettable. Pick the fix that matches what is hurting your listing.",
+      "Distracting backgrounds and flat light make good cars look forgettable in search. Pick the car listing fix that matches what is hurting the first image—then export and publish.",
   },
   platforms: {
     kicker: "Platforms",
     title: "Each platform shows your photo to buyers who judge in seconds",
     description:
-      "Turo search, Marketplace feeds, and classified grids all punish the same thing: a listing that looks casual before anyone reads the details.",
+      "Turo search, Marketplace feeds, and classified grids all punish the same thing: a listing that looks casual before anyone reads the details. Start with the platform you publish on most.",
   },
   useCases: {
     kicker: "Use cases",
     title: "Different listing goals, the same photo problem",
     description:
-      "Whether you host on Turo, sell one car online, or post across marketplaces, buyers bounce when the first image does not feel trustworthy.",
+      "Whether you host on Turo, sell one car online, or post across marketplaces, buyers bounce when the first image does not feel trustworthy. Same fix, different places you publish.",
   },
   compare: {
     title: "Still picking a tool while your listing photos look rushed?",
     description:
-      "Most AI tools optimize for creativity. Car listings need trust on a real photo—cleaner background, better light, same vehicle. See how Shoturo compares.",
+      "Most AI tools optimize for creative cutouts. Car listings need trust on a real photo—cleaner background, better light, same vehicle. See how Shoturo compares.",
   },
   blog: {
     kicker: "Blog",
@@ -134,16 +134,16 @@ export const STATIC_PAGE_HERO = {
   product: {
     title: "You have the photo. The listing still looks rushed.",
     description:
-      "Shoturo fixes the part buyers judge first: messy backgrounds, flat lighting, and a hero image that does not feel trustworthy—without reshooting the car.",
+      "Shoturo is an AI photo editor for car listings that fixes what buyers judge first: messy backgrounds, flat lighting, and a hero image that does not feel trustworthy—on your real upload, without reshooting the car. Plans from $29.99.",
   },
   productSteps: {
     kicker: "What you get",
     title: "Four steps to stop losing clicks on presentation",
   },
   pricing: {
-    title: "Pay only when a weak listing photo is costing you clicks.",
+    title: "Plans that match how many cars you edit",
     description:
-      "Choose a plan that matches how many cars you edit. Every plan includes photo credits for listing-ready Turo, private-sale, and marketplace photos.",
+      "Choose a plan that matches your gallery volume—from $29.99. Every plan includes photo credits for listing-ready Turo, private-sale, and marketplace photos.",
   },
   faq: {
     kicker: "FAQs",
@@ -161,42 +161,42 @@ export const STATIC_PAGE_HERO = {
 const TOOL_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
   "background-remover": {
     kicker: "Background remover",
-    title: "Is my cluttered background costing me Turo bookings?",
+    title: "Remove car photo backgrounds that cost listing clicks",
     description:
-      "Remove cluttered driveways, busy streets, parking-lot noise, and background distractions—so guests see your car first, not the scene behind it.",
-    overviewTitle: "Why the background might be costing you bookings",
+      "Go from a driveway or lot photo to a listing-ready car image—so guests see your vehicle first, not the clutter behind it.",
+    overviewTitle: "Why a weak background costs opens before anyone reads the listing",
     examplesTitle: "Listings where the background hurts the click",
   },
   "background-changer": {
     kicker: "Background changer",
-    title: "Car background replacement for listing photos",
+    title: "Change car photo backgrounds for listing-ready galleries",
     description:
-      "Car background replacement and changer for Turo and marketplace listings—swap weak driveways and lots, relight the vehicle, and export gallery-ready photos without a reshoot.",
+      "Swap weak driveways and lots for cleaner scenes, relight the vehicle, and export gallery-ready photos without a reshoot.",
     overviewTitle: "Car background replacement when the capture is good but the scene is not",
     examplesTitle: "Same car, cleaner scene—what car background replacement fixes",
   },
   "photo-enhancer": {
     kicker: "Photo enhancer",
-    title: "Car image enhancer for listing photos",
+    title: "Enhance car listing photos that look flat in search",
     description:
-      "AI car image enhancer for real listing photos—brighten flat light, improve clarity, and make your vehicle readable in Turo search and marketplace thumbnails.",
-    overviewTitle: "Why a car image enhancer beats a generic photo enhancer",
+      "Brighten flat light, improve clarity, and make your vehicle readable in Turo search and marketplace thumbnails—on the real photo you already have.",
+    overviewTitle: "Why a car image enhancer beats a generic photo filter",
     examplesTitle: "Photos that look rushed until the light is fixed",
   },
   "car-photo-background-removal": {
     kicker: "Background removal",
-    title: "Is my hero shot's background costing me bookings?",
+    title: "Remove car photo backgrounds that cost listing clicks",
     description:
-      "Isolate your car from cluttered backgrounds, clean up the hero shot, remove visual noise, and make the first image sell the vehicle—not the scene.",
-    overviewTitle: "Why background removal is the fastest booking fix",
+      "Go from a driveway or lot photo to a listing-ready car image—isolate the vehicle, clean the hero, and keep the focus on the car.",
+    overviewTitle: "Why background removal is the fastest listing-photo fix",
     examplesTitle: "Hero shots that lose when the scene is noisy",
   },
   "virtual-car-photo-studio": {
     kicker: "Virtual studio",
-    title: "Are inconsistent photos costing me Turo bookings?",
+    title: "Make every car photo look like one consistent listing",
     description:
-      "Unify backgrounds, fix lighting, polish hero shots, and give every photo a consistent listing-ready look—without reshooting the fleet.",
-    overviewTitle: "Why inconsistent photos might be costing you bookings",
+      "Unify backgrounds, fix lighting, and give every angle a consistent listing-ready look—without reshooting the fleet.",
+    overviewTitle: "Why inconsistent gallery photos cost trust",
     examplesTitle: "From driveway snapshot to listing-ready presentation",
   },
 };
@@ -206,7 +206,7 @@ const PLATFORM_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     kicker: "Turo hosts",
     title: "AI photo editor for Turo listing photos",
     description:
-      "Refresh real Turo listing photos with cleaner backgrounds and light—pay-as-you-go credits, no dealer contract. When to edit vs reshoot; full angle guide linked below.",
+      "Refresh real Turo listing photos with cleaner backgrounds and light—paid plans with photo credits, no dealer contract. When to edit vs reshoot; full angle guide linked below.",
     overviewTitle: "Turo listing photos: when to refresh real uploads vs reshoot",
     examplesTitle: "Where Turo hosts improve listing photos first",
   },

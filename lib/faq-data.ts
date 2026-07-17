@@ -82,7 +82,7 @@ export const LANDING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "What is the best AI photo editor for car listings?",
     answer:
-      "The best fit depends on workflow: real uploaded photos, background and lighting together, and listing-ready output. Shoturo is built for Turo hosts, private sellers, marketplaces, and smaller inventory teams who want pay-as-you-go credits instead of a subscription. For a neutral roundup of top tools, see https://shoturo.com/blog/best-ai-car-photo-editor-for-vehicle-listings-2026.",
+      "The best fit depends on workflow: real uploaded photos, background and lighting together, and listing-ready output. Shoturo is built for Turo hosts, private sellers, marketplaces, and smaller inventory teams on paid plans with photo credits—from $29.99. For a neutral roundup of top tools, see https://shoturo.com/blog/best-ai-car-photo-editor-for-vehicle-listings-2026.",
   },
   {
     question: "What are the most affordable AI photo editing tools for private sellers?",
@@ -193,7 +193,7 @@ export const PRICING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Which package is best for high-volume or multi-vehicle batches?",
     answer:
-      "If you edit many angles or several vehicles in a row, you usually need more credits because each finished edit uses one photo. Shoturo stays pay-as-you-go so you can scale up with larger credit packs without locking into a long-term platform contract.",
+      "If you edit many angles or several vehicles in a row, you usually need more credits because each finished edit uses one photo. Choose a larger plan (Fleet or Large fleet) so you can scale gallery refreshes without a dealer platform contract.",
   },
   {
     question: "Can I use credits across different kinds of listings?",
@@ -213,7 +213,7 @@ export const PRICING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "How does Shoturo pricing compare with other automotive photo tools?",
     answer:
-      "Shoturo uses simple credit packages instead of pushing a recurring subscription. That makes it easier for Turo hosts, one-car sellers, and marketplace listings when you want listing-ready car photos without buying into a full workflow stack first.",
+      "Shoturo uses paid plans with included photo credits—from $29.99—instead of a dealer merchandising contract. That makes it easier for Turo hosts, one-car sellers, and marketplace listings when you want listing-ready car photos without buying into a full inventory stack first.",
   },
   {
     question: "Can I use my credits across multiple items or listings?",
@@ -228,7 +228,7 @@ export const PRICING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Is Shoturo more affordable than PhotoRoom for one car listing?",
     answer:
-      "For Turo hosts, private sellers, or anyone with one listing who only needs a handful of edits, Shoturo's pay-as-you-go packs often cost less than keeping a PhotoRoom subscription active. PhotoRoom can fit better if you already pay for general product-photo editing across many categories. See https://shoturo.com/compare/shoturo-vs-photoroom for a side-by-side breakdown.",
+      "For Turo hosts, private sellers, or anyone with one listing who only needs a handful of edits, Shoturo plans with included credits often cost less than keeping a general PhotoRoom subscription active year-round. PhotoRoom can fit better if you already pay for product-photo editing across many categories. See https://shoturo.com/compare/shoturo-vs-photoroom for a side-by-side breakdown.",
   },
   {
     question: "What should a small used car dealership expect to pay monthly for AI photo editing?",

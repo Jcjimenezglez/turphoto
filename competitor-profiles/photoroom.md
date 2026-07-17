@@ -104,7 +104,14 @@ Export: `Keyword Stats 2026-07-17` · 1,247 keywords.
 
 ---
 
+## Copy swipe (structure, not literal)
+
+See [`photoroom-copy-swipe.md`](./photoroom-copy-swipe.md) for PhotoRoom → Shoturo paragraph drafts grounded in VoC + car-qualified keywords + live pricing. Use that file when rewriting home/tool bodies so copy is not invented.
+
+---
+
 ## Raw Data Sources
 
 - Live site: photoroom.com homepage + Product mega-menu + `/tools/background-remover` (2026-07-17)  
 - Google Ads Keyword Planner export: `raw/photoroom/2026-07-17/keyword-planner-stats.csv`
+- Copy swipe: `competitor-profiles/photoroom-copy-swipe.md`
