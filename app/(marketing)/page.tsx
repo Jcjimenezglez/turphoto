@@ -124,9 +124,6 @@ export default function LandingPage() {
             <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
               {HOME_HERO.description}
             </p>
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
-              {HOME_HERO.subtitle}
-            </p>
             <div className={cn("mt-8", MARKETING_HERO_CTA_STACK)}>
               <div className={MARKETING_PRIMARY_CTA_SHELL}>
                 <MarketingCtaLink emphasis="hero" ariaLabel={MARKETING_PRIMARY_CTA_ARIA_LABEL} />
@@ -134,12 +131,6 @@ export default function LandingPage() {
               <p className="mx-auto max-w-md text-center text-[12px] font-normal text-muted-foreground md:max-w-lg">
                 For Turo hosts, private sellers, and anyone listing a car online.
               </p>
-              <Link
-                href="#examples"
-                className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-              >
-                See more before &amp; after examples
-              </Link>
             </div>
           </div>
           <div className="max-w-4xl mx-auto">
