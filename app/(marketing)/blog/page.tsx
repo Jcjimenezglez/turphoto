@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FileText } from "lucide-react";
+import { MarketingInteriorHero } from "@/components/marketing-interior-hero";
 import { buttonVariants } from "@/lib/button-variants";
 import { getBlogPages } from "@/lib/seo/blog-pages";
 import { formatSeoDate, normalizeSeoDate } from "@/lib/seo/freshness";
@@ -26,29 +27,26 @@ export default function BlogPage() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8 md:py-20">
-      <div className="mx-auto max-w-3xl text-center">
-        <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-          {HUB_HERO_COPY.blog.kicker}
-        </p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-          {HUB_HERO_COPY.blog.title}
-        </h1>
-        <p className="mt-4 text-muted-foreground md:text-lg">
-          {HUB_HERO_COPY.blog.description}
-        </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link href="/tools/car-photo-background-removal" className={cn(buttonVariants({ size: "lg" }))}>
-            Explore tools
-          </Link>
-          <Link
-            href="/use-cases/marketplace-listings"
-            className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
-          >
-            Explore use cases
-          </Link>
-        </div>
-      </div>
+    <div className="mx-auto w-full max-w-6xl px-4 pt-24 pb-12 md:px-8 md:pt-28 md:pb-20">
+      <MarketingInteriorHero
+        variant="inline"
+        kicker={HUB_HERO_COPY.blog.kicker}
+        title={HUB_HERO_COPY.blog.title}
+        description={HUB_HERO_COPY.blog.description}
+        actions={
+          <>
+            <Link href="/tools/car-photo-background-removal" className={cn(buttonVariants({ size: "lg" }))}>
+              Explore tools
+            </Link>
+            <Link
+              href="/use-cases/marketplace-listings"
+              className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+            >
+              Explore use cases
+            </Link>
+          </>
+        }
+      />
       <div className="mt-14 grid gap-4 md:grid-cols-2">
         {posts.map((post) => (
           <article key={post.slug} className="rounded-2xl border border-border bg-card p-6">

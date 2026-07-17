@@ -72,21 +72,21 @@ export default function AffiliatesPage() {
       <JsonLd data={affiliatePageJsonLd()} />
       <JsonLd data={affiliateFaqJsonLd()} />
 
-      <section className="w-full pt-24 pb-16 md:pt-28 md:pb-20 lg:pt-32 lg:pb-24">
+      <section className="w-full pt-24 pb-14 md:pt-28 md:pb-16">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+          <div className="max-w-3xl border-b border-border/60 pb-10 md:pb-12">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Earn cash commissions
             </p>
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-foreground md:text-5xl lg:text-6xl">
+            <h1 className="mt-3 text-balance text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
               Shoturo affiliate program
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg lg:text-xl">
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-[17px]">
               Get {AFFILIATE_COMMISSION_PERCENT}% cash when someone you refer buys their first Shoturo
               plan — the AI photo editor Turo hosts and car sellers use for cleaner listing galleries.
             </p>
-            <div className="mt-10 flex justify-center">
-              <AffiliateJoinCta />
+            <div className="mt-8">
+              <AffiliateJoinCta className="items-start [&_p]:text-left" />
             </div>
           </div>
         </div>

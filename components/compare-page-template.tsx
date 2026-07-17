@@ -112,13 +112,13 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
 
             <Breadcrumbs competitorName={page.competitorName} />
 
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+            <p className="text-sm font-medium uppercase tracking-[0.14em] text-muted-foreground">
               {hero.kicker}
             </p>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+            <h1 className="mt-3 text-balance text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
               {page.heroTitle ?? hero.title}
             </h1>
-            <p className="mt-6 text-base leading-relaxed text-muted-foreground md:text-lg">
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-[17px]">
               {hero.introLead} {page.intro}
             </p>
             <p className="mt-4 text-sm text-muted-foreground">

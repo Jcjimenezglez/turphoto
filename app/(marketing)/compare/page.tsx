@@ -4,6 +4,7 @@ import { Swords } from "lucide-react";
 import { getCompareHubHero } from "@/lib/seo/problem-hero-copy";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import { MarketingInteriorHero } from "@/components/marketing-interior-hero";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
@@ -31,29 +32,27 @@ export default function CompareHubPage() {
     <div className="min-h-screen bg-background">
       <section className="w-full pt-24 pb-16 md:pt-28 md:pb-20">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
-          <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
-            <ol className="flex flex-wrap items-center gap-2">
-              <li>
-                <Link href="/" className="hover:text-foreground hover:underline">
-                  Home
-                </Link>
-              </li>
-              <span>/</span>
-              <li className="text-foreground">Compare</li>
-            </ol>
-          </nav>
+          <MarketingInteriorHero
+            variant="inline"
+            title={hero.title}
+            description={hero.description}
+            breadcrumbs={
+              <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
+                <ol className="flex flex-wrap items-center gap-2">
+                  <li>
+                    <Link href="/" className="hover:text-foreground hover:underline">
+                      Home
+                    </Link>
+                  </li>
+                  <span>/</span>
+                  <li className="text-foreground">Compare</li>
+                </ol>
+              </nav>
+            }
+            actions={<MarketingCtaLink emphasis="hero" />}
+          />
 
-          <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-            {hero.title}
-          </h1>
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-            {hero.description}
-          </p>
-          <div className="mt-8">
-            <MarketingCtaLink emphasis="hero" />
-          </div>
-
-          <h2 className="mt-16 text-lg font-semibold text-foreground md:text-xl">
+          <h2 className="mt-14 text-lg font-semibold text-foreground md:text-xl">
             Shoturo vs…
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -68,7 +67,7 @@ export default function CompareHubPage() {
                   href={`/compare/${p.slug}`}
                   className="flex items-center gap-2 rounded-lg border border-transparent px-2 py-2 text-sm text-muted-foreground transition-colors hover:border-border hover:bg-muted/40 hover:text-foreground"
                 >
-                  <Swords className="h-4 w-4 shrink-0 text-primary" aria-hidden />
+                  <Swords className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
                   <span>vs {p.competitorName}</span>
                 </Link>
               </li>

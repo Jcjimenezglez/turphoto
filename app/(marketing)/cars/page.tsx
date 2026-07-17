@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import { MarketingInteriorHero } from "@/components/marketing-interior-hero";
 import { HUB_HERO_COPY } from "@/lib/seo/problem-hero-copy";
 import { getVehicleHubGroups } from "@/lib/seo/vehicle-pages";
 
@@ -19,18 +20,13 @@ export default function VehicleHubPage() {
   const groups = getVehicleHubGroups();
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8 md:py-20">
-      <div className="mx-auto max-w-3xl text-center">
-        <h1 className="text-3xl font-bold tracking-tight md:text-5xl">
-          {HUB_HERO_COPY.cars.title}
-        </h1>
-        <p className="mt-4 text-muted-foreground md:text-lg">
-          {HUB_HERO_COPY.cars.description}
-        </p>
-        <div className="mt-8 flex justify-center">
-          <MarketingCtaLink emphasis="hero" />
-        </div>
-      </div>
+    <div className="mx-auto w-full max-w-6xl px-4 pt-24 pb-12 md:px-8 md:pt-28 md:pb-20">
+      <MarketingInteriorHero
+        variant="inline"
+        title={HUB_HERO_COPY.cars.title}
+        description={HUB_HERO_COPY.cars.description}
+        actions={<MarketingCtaLink emphasis="hero" />}
+      />
 
       <div className="mt-12 grid gap-6 md:grid-cols-2">
         {groups.map((group) => (

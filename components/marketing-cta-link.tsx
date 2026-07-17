@@ -6,9 +6,12 @@ import { cn } from "@/lib/utils";
 /** Centers a primary `MarketingCtaLink` at intrinsic (content) width — shared by home hero and Start Creating. */
 export const MARKETING_PRIMARY_CTA_SHELL = "flex justify-center";
 
-/** Visual treatment for primary marketing CTAs (matches home hero). Skipped for `size="sm"` / `size="icon"` unless paired with `emphasis="header"` for the nav CTA. */
+/**
+ * Interior/page heroes — compact, no glow shadow, intrinsic width.
+ * Homepage can still use `emphasis="hero"` with the same treatment for consistency.
+ */
 const HERO_EMPHASIS_CLASSNAME =
-  "min-h-[52px] justify-center gap-2.5 text-balance px-6 text-base shadow-lg shadow-primary/20 sm:px-10 lg:px-12";
+  "h-11 min-h-11 w-auto gap-2 px-5 text-[15px] font-medium shadow-none sm:px-6";
 
 /** Extra vertical room for the nav primary CTA (`size="sm"` only). No hero shadow — keeps the header bar balanced. */
 const HEADER_NAV_CTA_CLASSNAME =

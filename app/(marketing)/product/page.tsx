@@ -7,6 +7,7 @@ import { ProductFaqs } from "@/components/product-faqs";
 import { LandingCta } from "@/components/landing-cta";
 import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import { MarketingInteriorHero } from "@/components/marketing-interior-hero";
 import { STATIC_PAGE_HERO } from "@/lib/seo/problem-hero-copy";
 import { LANDING_CORE_STEPS } from "@/lib/seo/landing-content";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
@@ -74,19 +75,15 @@ export default function ProductPage() {
       <JsonLd data={productJsonLd} />
       <JsonLd data={faqJsonLd} />
       <JsonLd data={howToJsonLd} />
-      <section className="w-full pt-24 pb-16 md:pt-28 md:pb-20">
+      <section className="w-full pt-24 pb-12 md:pt-28 md:pb-16">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
-          <div className="mx-auto max-w-2xl text-center mb-12">
-            <h1 className="text-3xl font-bold text-foreground md:text-4xl">
-              {STATIC_PAGE_HERO.product.title}
-            </h1>
-            <p className="mt-4 text-muted-foreground md:text-lg">
-              {STATIC_PAGE_HERO.product.description}
-            </p>
-            <div className="mt-8 flex justify-center">
-              <MarketingCtaLink emphasis="hero" />
-            </div>
-          </div>
+          <MarketingInteriorHero
+            variant="inline"
+            className="mb-10 border-b-0 pb-0 md:mb-12 md:pb-0"
+            title={STATIC_PAGE_HERO.product.title}
+            description={STATIC_PAGE_HERO.product.description}
+            actions={<MarketingCtaLink emphasis="hero" />}
+          />
           <DeferredHomeGallery />
         </div>
       </section>
@@ -98,7 +95,7 @@ export default function ProductPage() {
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
               {STATIC_PAGE_HERO.productSteps.title}
             </h2>
-            <div className="mt-6">
+            <div className="mt-6 flex justify-center">
               <MarketingCtaLink emphasis="hero" />
             </div>
           </div>
@@ -140,7 +137,7 @@ export default function ProductPage() {
             <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
               Start with the workflow that matches the car-photo job
             </h2>
-            <div className="mt-6">
+            <div className="mt-6 flex justify-center">
               <MarketingCtaLink emphasis="hero" />
             </div>
           </div>

@@ -14,8 +14,8 @@ import { JsonLd } from "@/components/json-ld";
 import { LandingCta } from "@/components/landing-cta";
 import {
   MarketingCtaLink,
-  MARKETING_PRIMARY_CTA_SHELL,
 } from "@/components/marketing-cta-link";
+import { MarketingInteriorHero } from "@/components/marketing-interior-hero";
 import { RelatedLinksBlock } from "@/components/marketing-seo/related-links-block";
 import { ArticleBodySections } from "@/components/marketing-seo/article-body-sections";
 import { TESTIMONIALS, TESTIMONIAL_RATING } from "@/lib/landing-testimonials";
@@ -318,66 +318,40 @@ function HeroSection({
   const isArticle = layoutVariant === "article-first";
 
   return (
-    <section
-      className={
-        isArticle
-          ? "relative w-full border-b border-border pb-10 pt-24 md:pb-12 md:pt-28"
-          : "relative w-full pb-16 pt-24 md:pb-20 md:pt-28 lg:pb-24 lg:pt-32"
+    <MarketingInteriorHero
+      kicker={kicker}
+      title={title}
+      description={description}
+      breadcrumbs={<Breadcrumbs items={breadcrumbItems} />}
+      meta={
+        lastUpdated ? (
+          <p className="mt-3 text-sm text-muted-foreground">
+            Last updated{" "}
+            <time dateTime={normalizeSeoDate(lastUpdated)}>{formatSeoDate(lastUpdated)}</time>
+          </p>
+        ) : null
       }
-    >
-      <div className={`container mx-auto px-4 md:px-8 ${isArticle ? "max-w-3xl" : "max-w-6xl"}`}>
-        <Breadcrumbs items={breadcrumbItems} />
-        <div className={isArticle ? "text-left" : "mx-auto max-w-4xl text-center"}>
-          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-            {kicker}
-          </p>
-          <h1
-            className={
-              isArticle
-                ? "mt-3 text-balance text-3xl font-bold tracking-tight text-foreground md:text-4xl"
-                : "mt-4 text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl"
-            }
+      actions={
+        isArticle ? (
+          <Link
+            href="#overview"
+            className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
           >
-            {title}
-          </h1>
-          <p
-            className={
-              isArticle
-                ? "mt-4 text-base leading-relaxed text-muted-foreground md:text-lg"
-                : "mx-auto mt-6 max-w-3xl text-base leading-relaxed text-muted-foreground md:text-lg"
-            }
-          >
-            {description}
-          </p>
-          {lastUpdated ? (
-            <p className="mt-4 text-sm text-muted-foreground">
-              Last updated{" "}
-              <time dateTime={normalizeSeoDate(lastUpdated)}>{formatSeoDate(lastUpdated)}</time>
-            </p>
-          ) : null}
-          {isArticle ? (
-            <p className="mt-6">
-              <Link
-                href="#overview"
-                className="text-sm font-medium text-primary underline-offset-4 hover:underline"
-              >
-                Jump to the guide
-              </Link>
-            </p>
-          ) : (
-            <div className={`mt-8 ${MARKETING_PRIMARY_CTA_SHELL} flex-col gap-3`}>
-              <MarketingCtaLink emphasis="hero" />
-              <Link
-                href="#examples"
-                className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-              >
-                See examples
-              </Link>
-            </div>
-          )}
-        </div>
-      </div>
-    </section>
+            Jump to the guide
+          </Link>
+        ) : (
+          <>
+            <MarketingCtaLink emphasis="hero" />
+            <Link
+              href="#examples"
+              className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              See examples
+            </Link>
+          </>
+        )
+      }
+    />
   );
 }
 
@@ -694,7 +668,7 @@ function ArticleCtaSection() {
         <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
           Shoturo is built by a Turo host for background cleanup, lighting, and crop-safe exports.
         </p>
-        <div className="mt-6">
+        <div className="mt-6 flex justify-center">
           <MarketingCtaLink emphasis="hero" />
         </div>
       </div>

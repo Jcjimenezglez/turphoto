@@ -13,6 +13,7 @@ import { DeferredBeforeAfterSlider } from "@/components/deferred-before-after-sl
 import { JsonLd } from "@/components/json-ld";
 import { LandingCta } from "@/components/landing-cta";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import { MarketingInteriorHero } from "@/components/marketing-interior-hero";
 import { RelatedLinksBlock } from "@/components/marketing-seo/related-links-block";
 import { TESTIMONIALS, TESTIMONIAL_RATING } from "@/lib/landing-testimonials";
 import {
@@ -293,32 +294,21 @@ export function LocationSeoPageTemplate({
         <JsonLd key={index} data={item} />
       ))}
 
-      <section className="relative w-full pb-16 pt-24 md:pb-20 md:pt-28 lg:pb-24 lg:pt-32">
-        <div className="container mx-auto max-w-6xl px-4 md:px-8">
-          <div className="mx-auto max-w-4xl">
-            <Breadcrumbs items={breadcrumbItems} />
-            <div className="text-center">
-              <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-                {kicker}
-              </p>
-              <h1 className="mt-4 text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-                {title}
-              </h1>
-              <p className="mx-auto mt-6 max-w-3xl text-base leading-relaxed text-muted-foreground md:text-lg">
-                {description}
-              </p>
-              {lastUpdated ? (
-                <p className="mt-4 text-sm text-muted-foreground">
-                  Last updated <time dateTime={normalizeSeoDate(lastUpdated)}>{formatSeoDate(lastUpdated)}</time>
-                </p>
-              ) : null}
-              <div className="mt-8 flex justify-center">
-                <MarketingCtaLink emphasis="hero" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <MarketingInteriorHero
+        kicker={kicker}
+        title={title}
+        description={description}
+        breadcrumbs={<Breadcrumbs items={breadcrumbItems} />}
+        meta={
+          lastUpdated ? (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Last updated{" "}
+              <time dateTime={normalizeSeoDate(lastUpdated)}>{formatSeoDate(lastUpdated)}</time>
+            </p>
+          ) : null
+        }
+        actions={<MarketingCtaLink emphasis="hero" />}
+      />
 
       <FactsGrid title={factsTitle} facts={facts} />
 

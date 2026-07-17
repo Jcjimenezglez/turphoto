@@ -8,6 +8,7 @@ import { PricingAudienceGuides } from "@/components/pricing-audience-guides";
 import { PricingCards } from "@/components/pricing-cards";
 import { PricingFaqs } from "@/components/pricing-faqs";
 import { STATIC_PAGE_HERO } from "@/lib/seo/problem-hero-copy";
+import { MarketingInteriorHero } from "@/components/marketing-interior-hero";
 import { PRICING_FAQ_ITEMS } from "@/lib/faq-data";
 import { MARKETING_SEO_LAST_UPDATED } from "@/lib/seo/marketing-pages";
 import { normalizeSeoDate } from "@/lib/seo/freshness";
@@ -40,20 +41,20 @@ export default function PricingPage() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8 md:py-20 lg:max-w-7xl lg:py-24">
+    <div className="mx-auto w-full max-w-6xl px-4 pt-24 pb-12 md:px-8 md:pt-28 md:pb-20 lg:max-w-7xl">
       <JsonLd data={productJsonLd} />
       <JsonLd data={faqJsonLd} />
-      <div className="mx-auto max-w-3xl text-center">
-        <h1 className="text-3xl font-bold tracking-tight leading-snug md:text-5xl lg:text-6xl">
-          {STATIC_PAGE_HERO.pricing.title}
-        </h1>
-        <p className="mt-4 text-muted-foreground md:text-lg lg:text-xl">
-          {STATIC_PAGE_HERO.pricing.description}
-        </p>
-        <Suspense fallback={null}>
-          <PricingAffiliateBanner />
-        </Suspense>
-      </div>
+      <MarketingInteriorHero
+        variant="inline"
+        className="mx-auto"
+        title={STATIC_PAGE_HERO.pricing.title}
+        description={STATIC_PAGE_HERO.pricing.description}
+        meta={
+          <Suspense fallback={null}>
+            <PricingAffiliateBanner />
+          </Suspense>
+        }
+      />
 
       <div className="mx-auto mt-14 w-full">
         <p className="text-center text-sm font-semibold uppercase tracking-widest text-muted-foreground mb-6">

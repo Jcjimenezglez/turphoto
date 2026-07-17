@@ -9,6 +9,7 @@ import { normalizeSeoDate } from "@/lib/seo/freshness";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { buildFaqPageSchema } from "@/lib/seo/schema";
 import { getSiteUrl } from "@/lib/site-url";
+import { MarketingInteriorHero } from "@/components/marketing-interior-hero";
 import { buttonVariants } from "@/lib/button-variants";
 import { cn } from "@/lib/utils";
 
@@ -32,18 +33,15 @@ export default function FaqPage() {
   return (
     <>
       <JsonLd data={structuredData} />
-      <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8 md:py-20 lg:max-w-7xl lg:py-24">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">{STATIC_PAGE_HERO.faq.kicker}</p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-            {STATIC_PAGE_HERO.faq.title}
-          </h1>
-          <p className="mt-4 text-muted-foreground md:text-lg">
-            {STATIC_PAGE_HERO.faq.description}
-          </p>
-        </div>
+      <div className="mx-auto w-full max-w-6xl px-4 pt-24 pb-12 md:px-8 md:pt-28 md:pb-20 lg:max-w-7xl">
+        <MarketingInteriorHero
+          variant="inline"
+          kicker={STATIC_PAGE_HERO.faq.kicker}
+          title={STATIC_PAGE_HERO.faq.title}
+          description={STATIC_PAGE_HERO.faq.description}
+        />
 
-        <div className="mx-auto mt-12 max-w-2xl space-y-2">
+        <div className="mt-12 max-w-2xl space-y-2">
           {FAQ_PAGE_ITEMS.map((item) => (
             <details
               key={item.question}
