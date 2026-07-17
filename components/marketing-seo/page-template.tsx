@@ -325,7 +325,7 @@ function HeroSection({
       description={description}
       breadcrumbs={<Breadcrumbs items={breadcrumbItems} />}
       meta={
-        lastUpdated ? (
+        isArticle && lastUpdated ? (
           <p className="mt-3 text-sm text-muted-foreground">
             Last updated{" "}
             <time dateTime={normalizeSeoDate(lastUpdated)}>{formatSeoDate(lastUpdated)}</time>
