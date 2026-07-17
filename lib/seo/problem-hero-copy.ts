@@ -31,13 +31,15 @@ export const MARKETING_SECTION_DEFAULTS: Required<
   examplesKicker: "The difference buyers notice",
 };
 
-/** PhotoRoom-guided commercial home framing. Entry price matches live Casual host plan. */
+/** PhotoRoom-guided commercial home framing. Hero stays sparse: outcome H1 + one line. */
 export const HOME_HERO = {
   title: "Buyers decide on your photo before they read the listing.",
+  /** Category line under the H1 — keep to one sentence. */
+  subtitle:
+    "AI photo editor for car listings—fix background and lighting on your real upload.",
+  /** Denser value line for lower-page CTAs / sections — not shown in the hero. */
   description:
     "Most car photos fail on presentation—a messy background, flat lighting, or a rushed first image. Shoturo fixes that on your real upload, with plans from $29.99.",
-  subtitle:
-    "AI photo editor for car listings—built for Turo hosts, private sellers, and marketplaces.",
 };
 
 export const HOME_SECTIONS = {

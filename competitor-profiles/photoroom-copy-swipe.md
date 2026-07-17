@@ -16,8 +16,8 @@
 | PR pattern | Shoturo source | Draft EN |
 |---|---|---|
 | Short outcome H1 (“Sell at first sight”) | Buyer judges photo first; VoC “Better photos make people click” (Carlos) | Buyers decide on your photo before they read the listing. |
-| Category one-liner | Keyword P0: AI photo editor for car listings | AI photo editor for car listings—built for Turo hosts, private sellers, and marketplaces. |
-| Value under category (not feature soup) | Product: real upload + plans from $29.99; pain = messy bg / flat light | Most car photos fail on presentation—a messy background, flat lighting, or a rushed first image. Shoturo fixes that on your real upload, with plans from $29.99. |
+| Category one-liner only in hero | Keyword P0: AI photo editor for car listings | AI photo editor for car listings—fix background and lighting on your real upload. |
+| Value paragraph under hero = too dense (skip in hero) | Product: real upload + plans from $29.99 | Keep denser line for bottom CTA only; price under primary CTA as “Plans from $29.99”. |
 
 ---
 

@@ -117,9 +117,6 @@ export default function LandingPage() {
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-[17px]">
               {HOME_HERO.subtitle}
             </p>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
-              {HOME_HERO.description}
-            </p>
             <div className="mt-8 flex flex-col items-start gap-3">
               <MarketingCtaLink emphasis="hero" ariaLabel={MARKETING_PRIMARY_CTA_ARIA_LABEL} />
               <p className="text-[13px] text-muted-foreground">Plans from $29.99</p>
