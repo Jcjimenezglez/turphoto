@@ -36,7 +36,15 @@ function captureReferralCookie(request: NextRequest): NextResponse | null {
   return response;
 }
 
-const clerk = clerkMiddleware();
+const clerk = clerkMiddleware(async (auth, request) => {
+  // Signed-in users landing on the marketing homepage go straight to the tool.
+  if (request.nextUrl.pathname === "/") {
+    const { userId } = await auth();
+    if (userId) {
+      return NextResponse.redirect(new URL("/home", request.url));
+    }
+  }
+});
 
 export default function middleware(request: NextRequest, event: NextFetchEvent) {
   const referralResponse = captureReferralCookie(request);
