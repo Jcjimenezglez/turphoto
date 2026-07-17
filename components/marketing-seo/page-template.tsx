@@ -100,10 +100,10 @@ function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
 
 function ExampleCard({ example }: { example: SeoExample }) {
   const content = (
-    <article className="overflow-hidden rounded-2xl border border-border bg-card">
+    <article className="overflow-hidden rounded-lg border border-border bg-card">
       <div className="border-b border-border p-6">
         <div className="flex items-start gap-3">
-          <div className="mt-0.5 rounded-full bg-primary/10 p-2 text-primary">
+          <div className="mt-0.5 rounded-md bg-muted p-2 text-muted-foreground">
             <Images className="h-4 w-4" />
           </div>
           <div>
@@ -145,7 +145,7 @@ function ExampleCard({ example }: { example: SeoExample }) {
           />
         </div>
       ) : (
-        <div className="flex min-h-52 items-center justify-center bg-muted/40 p-8 text-center text-sm text-muted-foreground">
+        <div className="flex min-h-52 items-center justify-center bg-muted/40 p-8 text-left text-sm text-muted-foreground">
           Use this page as a playbook for creating cleaner, more professional car
           listing photos.
         </div>
@@ -183,11 +183,11 @@ function FaqSection({
     <section id="faqs" className="w-full py-16 md:py-20">
       <JsonLd data={faqJsonLd} />
       <div className="container mx-auto max-w-2xl px-4 md:px-8">
-        <div className="mb-12 text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+        <div className="mb-12 text-left">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             FAQs
           </p>
-          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
             Common questions
           </h2>
         </div>
@@ -217,15 +217,15 @@ function FactsGrid({ title, facts }: { title: string; facts: SeoFact[] }) {
   return (
     <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
       <div className="container mx-auto max-w-5xl px-4 md:px-8">
-        <div className="mx-auto mb-10 max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+        <div className="mb-10 max-w-2xl text-left">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             Data points
           </p>
-          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">{title}</h2>
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">{title}</h2>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {facts.map((fact) => (
-            <article key={`${fact.label}-${fact.value}`} className="rounded-2xl border border-border bg-card p-5">
+            <article key={`${fact.label}-${fact.value}`} className="rounded-lg border border-border bg-card p-5">
               <p className="text-sm font-medium text-muted-foreground">{fact.label}</p>
               <p className="mt-2 text-lg font-semibold text-foreground">{fact.value}</p>
               {fact.detail ? (
@@ -256,7 +256,7 @@ function LinkGrid({
           const body = (
             <div className="rounded-xl border border-border bg-card p-5">
               <div className="flex items-start gap-3">
-                <div className="mt-0.5 rounded-full bg-primary/10 p-2 text-primary">
+                <div className="mt-0.5 rounded-md bg-muted p-2 text-muted-foreground">
                   {link.external ? (
                     <ExternalLink className="h-4 w-4" />
                   ) : (
@@ -365,7 +365,7 @@ function ProofSection({
   return (
     <section id="proof" className="relative w-full py-16 md:py-24 lg:py-28">
       <div className="container mx-auto max-w-6xl px-4 md:px-8">
-        <div className="mx-auto mb-12 max-w-2xl text-center">
+        <div className="mb-10 max-w-2xl text-left md:mb-12">
           <div className="mb-4 inline-flex flex-col items-center gap-2 sm:flex-row sm:gap-1">
             <div className="flex items-center gap-1">
               {[1, 2, 3, 4, 5].map((i) => (
@@ -376,13 +376,13 @@ function ProofSection({
               {TESTIMONIAL_RATING} - {socialProofLabel}
             </span>
           </div>
-          <h2 className="text-2xl font-bold text-foreground md:text-4xl">{socialProofTitle}</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">{socialProofTitle}</h2>
         </div>
         <div className="grid gap-6 md:grid-cols-2">
           {TESTIMONIALS.map((testimonial, i) => (
             <blockquote
               key={`${testimonial.turoUrl}-${i}`}
-              className="rounded-2xl border border-border bg-card p-6 md:p-8"
+              className="rounded-lg border border-border bg-card p-6 md:p-8"
             >
               <Quote className="mb-4 h-8 w-8 text-muted-foreground/40" />
               <p className="leading-relaxed text-foreground">&ldquo;{testimonial.quote}&rdquo;</p>
@@ -433,17 +433,17 @@ function OverviewSection({
       className={`w-full py-16 md:py-20 ${isArticle ? "" : "border-y border-border bg-muted/30"}`}
     >
       <div className={`container mx-auto px-4 md:px-8 ${isArticle ? "max-w-3xl" : "max-w-5xl"}`}>
-        <div className={isArticle ? "text-left" : "mx-auto max-w-3xl text-center"}>
+        <div className={isArticle ? "text-left" : "mx-auto max-w-3xl text-left"}>
           {isArticle ? null : (
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Overview
             </p>
           )}
           <h2
             className={
               isArticle
-                ? "text-2xl font-bold text-foreground md:text-3xl"
-                : "mt-3 text-2xl font-bold text-foreground md:text-4xl"
+                ? "text-2xl font-semibold tracking-tight text-foreground md:text-3xl"
+                : "mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl"
             }
           >
             {overviewTitle}
@@ -453,7 +453,7 @@ function OverviewSection({
           className={
             isArticle
               ? "mt-6 space-y-4 text-base leading-relaxed text-muted-foreground"
-              : "mt-10 rounded-2xl border border-border bg-card p-6 md:p-8"
+              : "mt-10 rounded-lg border border-border bg-card p-6 md:p-8"
           }
         >
           <div
@@ -474,7 +474,7 @@ function OverviewSection({
                   key={item}
                   className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm text-foreground"
                 >
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -500,11 +500,11 @@ function ExamplesSection({
   return (
     <section id="examples" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
       <div className="container mx-auto max-w-6xl px-4 md:px-8">
-        <div className="mx-auto mb-12 max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+        <div className="mb-10 max-w-2xl text-left md:mb-12">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             {examplesKicker}
           </p>
-          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">{examplesTitle}</h2>
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">{examplesTitle}</h2>
         </div>
         <div className="grid gap-8">
           {examples.map((example) => (
@@ -537,11 +537,11 @@ function StepsSection({
       className="w-full border-y border-border bg-muted/30 py-16 md:py-20"
     >
       <div className={`container mx-auto px-4 md:px-8 ${isArticle ? "max-w-3xl" : "max-w-5xl"}`}>
-        <div className={isArticle ? "text-left" : "mx-auto max-w-3xl text-center"}>
-          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+        <div className={isArticle ? "text-left" : "mx-auto max-w-3xl text-left"}>
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             {isArticle ? "Photo guide" : "How it works"}
           </p>
-          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">{stepsTitle}</h2>
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">{stepsTitle}</h2>
           <p
             className={
               isArticle
@@ -618,11 +618,11 @@ function GuideLinkSection({ link }: { link: SeoLink }) {
   return (
     <section id="photo-guide" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
       <div className="container mx-auto max-w-3xl px-4 md:px-8">
-        <div className="text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+        <div className="text-left">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             Capture first
           </p>
-          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-3xl">
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
             Need the full Turo photo angle guide?
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
@@ -633,10 +633,10 @@ function GuideLinkSection({ link }: { link: SeoLink }) {
         </div>
         <Link
           href={link.href}
-          className="mt-8 block rounded-2xl border border-border bg-card p-6 transition-transform hover:-translate-y-0.5 md:p-8"
+          className="mt-8 block rounded-lg border border-border bg-card p-6 transition-transform hover:-translate-y-0.5 md:p-8"
         >
           <div className="flex items-start gap-4">
-            <div className="mt-0.5 rounded-full bg-primary/10 p-2 text-primary">
+            <div className="mt-0.5 rounded-md bg-muted p-2 text-muted-foreground">
               <BookOpen className="h-5 w-5" />
             </div>
             <div className="text-left">
@@ -646,7 +646,7 @@ function GuideLinkSection({ link }: { link: SeoLink }) {
                   {link.description}
                 </p>
               ) : null}
-              <p className="mt-4 text-sm font-medium text-primary">Read the full guide →</p>
+              <p className="mt-4 text-sm font-medium text-foreground">Read the full guide →</p>
             </div>
           </div>
         </Link>
@@ -658,17 +658,17 @@ function GuideLinkSection({ link }: { link: SeoLink }) {
 function ArticleCtaSection() {
   return (
     <section className="w-full border-y border-border bg-muted/30 py-12 md:py-16">
-      <div className="container mx-auto max-w-3xl px-4 text-center md:px-8">
-        <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+      <div className="container mx-auto max-w-3xl px-4 text-left md:px-8">
+        <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
           After you shoot
         </p>
-        <h2 className="mt-3 text-xl font-bold text-foreground md:text-2xl">
+        <h2 className="mt-3 text-xl font-semibold tracking-tight text-foreground md:text-2xl">
           Clean up listing photos without a reshoot
         </h2>
-        <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
           Shoturo is built by a Turo host for background cleanup, lighting, and crop-safe exports.
         </p>
-        <div className="mt-6 flex justify-center">
+        <div className="mt-6 flex justify-start">
           <MarketingCtaLink emphasis="hero" />
         </div>
       </div>

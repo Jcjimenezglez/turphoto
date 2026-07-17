@@ -84,7 +84,7 @@ export function Footer() {
             </div>
           </div>
           <nav className="flex flex-col gap-2" aria-label="Tools">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Tools
             </p>
             {toolLinks.map((link) => (
@@ -105,7 +105,7 @@ export function Footer() {
             </Link>
           </nav>
           <nav className="flex flex-col gap-2" aria-label="Platforms">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Platforms
             </p>
             {platformLinks.map((link) => (
@@ -120,7 +120,7 @@ export function Footer() {
             ))}
           </nav>
           <nav className="flex flex-col gap-2" aria-label="Use case pages">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Use Cases
             </p>
             {useCaseLinks.map((link) => (
@@ -135,7 +135,7 @@ export function Footer() {
             ))}
           </nav>
           <nav className="flex flex-col gap-2" aria-label="Resources">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Resources
             </p>
             {resourceLinks.map((link) => (

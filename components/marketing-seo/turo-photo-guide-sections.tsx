@@ -70,7 +70,7 @@ export function TuroPhotoGuideSections() {
         <ol className="space-y-4">
           {TURO_LISTING_PHOTO_UPLOAD_STEPS.map((step, index) => (
             <li key={step} className="flex gap-4 text-sm leading-relaxed text-muted-foreground">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-muted text-sm font-semibold text-foreground">
                 {index + 1}
               </span>
               <span className="pt-0.5">{step}</span>
@@ -118,7 +118,7 @@ export function TuroPhotoGuideSections() {
               className="overflow-hidden rounded-2xl border border-border bg-card"
             >
               <div className="border-b border-border p-6">
-                <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                   Tip {index + 1}
                 </p>
                 <h3 className="mt-2 text-lg font-semibold text-foreground">{tip.title}</h3>

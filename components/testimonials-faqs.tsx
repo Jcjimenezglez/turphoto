@@ -5,9 +5,9 @@ export function TestimonialsFaqs() {
   return (
     <section id="faqs" className="w-full py-16 md:py-20">
       <div className="container mx-auto max-w-2xl px-4 md:px-8">
-        <div className="mx-auto max-w-2xl text-center mb-12">
-          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">FAQs</p>
-          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+        <div className="mb-10 max-w-2xl text-left md:mb-12">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">FAQs</p>
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
             Frequently asked questions
           </h2>
         </div>

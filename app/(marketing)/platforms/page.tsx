@@ -34,7 +34,7 @@ export default function PlatformsPage() {
           <li key={page.slug}>
             <Link
               href={page.path}
-              className="block rounded-xl border border-border bg-card p-5 transition-colors hover:border-foreground/20"
+              className="block rounded-lg border border-border bg-card p-5 transition-colors hover:border-foreground/20"
             >
               <div className="flex items-start gap-3">
                 <div className="rounded-md bg-muted p-2 text-muted-foreground">

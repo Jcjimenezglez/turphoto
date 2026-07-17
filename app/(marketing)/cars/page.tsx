@@ -30,7 +30,7 @@ export default function VehicleHubPage() {
 
       <div className="mt-12 grid gap-6 md:grid-cols-2">
         {groups.map((group) => (
-          <section key={group.makeSlug} className="rounded-xl border border-border bg-card p-6">
+          <section key={group.makeSlug} className="rounded-lg border border-border bg-card p-6">
             <h2 className="text-xl font-semibold text-foreground">{group.makeName}</h2>
             <ul className="mt-4 grid gap-2">
               {group.modelSlugs.map((modelSlug) => (

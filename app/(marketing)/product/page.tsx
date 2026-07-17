@@ -88,20 +88,20 @@ export default function ProductPage() {
         </div>
       </section>
 
-      <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+      <section className="w-full border-y border-border/60 bg-muted/40 py-14 md:py-16">
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
-          <div className="mx-auto max-w-2xl text-center mb-12">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">{STATIC_PAGE_HERO.productSteps.kicker}</p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+          <div className="mb-10 max-w-2xl text-left md:mb-12">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">{STATIC_PAGE_HERO.productSteps.kicker}</p>
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
               {STATIC_PAGE_HERO.productSteps.title}
             </h2>
-            <div className="mt-6 flex justify-center">
+            <div className="mt-6 flex justify-start">
               <MarketingCtaLink emphasis="hero" />
             </div>
           </div>
           <div className="grid gap-8 grid-cols-1">
             {LANDING_CORE_STEPS.map((item) => (
-              <article key={item.title} className="rounded-xl border border-border bg-card overflow-hidden">
+              <article key={item.title} className="rounded-lg border border-border bg-card overflow-hidden">
                 <div className="p-6 pb-4 border-b border-border">
                   <h3 className="font-semibold text-foreground">{item.title}</h3>
                   <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>
@@ -130,20 +130,20 @@ export default function ProductPage() {
         </div>
       </section>
 
-      <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+      <section className="w-full border-y border-border/60 bg-muted/40 py-14 md:py-16">
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
-          <div className="mx-auto max-w-2xl text-center mb-12">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Tools</p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+          <div className="mb-10 max-w-2xl text-left md:mb-12">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Tools</p>
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
               Start with the workflow that matches the car-photo job
             </h2>
-            <div className="mt-6 flex justify-center">
+            <div className="mt-6 flex justify-start">
               <MarketingCtaLink emphasis="hero" />
             </div>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             {toolPages.map((page) => (
-              <article key={page.slug} className="rounded-xl border border-border bg-card p-6">
+              <article key={page.slug} className="rounded-lg border border-border bg-card p-6">
                 <h3 className="font-semibold text-foreground">{page.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                   {page.metaDescription}
@@ -160,19 +160,19 @@ export default function ProductPage() {
         </div>
       </section>
 
-      <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+      <section className="w-full border-y border-border/60 bg-muted/40 py-14 md:py-16">
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
-          <div className="mx-auto max-w-2xl text-center mb-12">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+          <div className="mb-10 max-w-2xl text-left md:mb-12">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Use cases
             </p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
               Built for the moments where better car photos change outcomes
             </h2>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             {useCasePages.map((page) => (
-              <article key={page.slug} className="rounded-xl border border-border bg-card overflow-hidden">
+              <article key={page.slug} className="rounded-lg border border-border bg-card overflow-hidden">
                 <Image
                   src={page.examples[0]?.afterImage ?? "/what-you-get/improved.webp"}
                   alt={page.examples[0]?.alt ?? page.title}
@@ -199,13 +199,13 @@ export default function ProductPage() {
         </div>
       </section>
 
-      <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+      <section className="w-full border-y border-border/60 bg-muted/40 py-14 md:py-16">
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
-          <div className="mx-auto max-w-2xl text-center mb-12">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+          <div className="mb-10 max-w-2xl text-left md:mb-12">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Compare
             </p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
               See how Shoturo compares to other automotive listing tools
             </h2>
             <p className="mt-4 text-muted-foreground md:text-lg">
@@ -215,7 +215,7 @@ export default function ProductPage() {
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             {featuredComparePages.map((page) => (
-              <article key={page.slug} className="rounded-xl border border-border bg-card p-6">
+              <article key={page.slug} className="rounded-lg border border-border bg-card p-6">
                 <h3 className="font-semibold text-foreground">Shoturo vs {page.competitorName}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                   {page.metaDescription}

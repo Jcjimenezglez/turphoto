@@ -77,10 +77,10 @@ function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
 
 function ExampleCard({ example }: { example: SeoExample }) {
   const content = (
-    <article className="overflow-hidden rounded-2xl border border-border bg-card">
+    <article className="overflow-hidden rounded-lg border border-border bg-card">
       <div className="border-b border-border p-6">
         <div className="flex items-start gap-3">
-          <div className="mt-0.5 rounded-full bg-primary/10 p-2 text-primary">
+          <div className="mt-0.5 rounded-md bg-muted p-2 text-muted-foreground">
             <Images className="h-4 w-4" />
           </div>
           <div>
@@ -146,8 +146,8 @@ function FaqSection({ items, lastUpdated }: { items: SeoFaqItem[]; lastUpdated?:
       <JsonLd data={faqJsonLd} />
       <div className="container mx-auto max-w-2xl px-4 md:px-8">
         <div className="mb-12 text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">FAQs</p>
-          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">FAQs</p>
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
             Frequently asked questions
           </h2>
         </div>
@@ -175,15 +175,15 @@ function FactsGrid({ title, facts }: { title: string; facts: SeoFact[] }) {
   return (
     <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
       <div className="container mx-auto max-w-5xl px-4 md:px-8">
-        <div className="mx-auto mb-10 max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+        <div className="mb-10 max-w-2xl text-left">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             Local data
           </p>
-          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">{title}</h2>
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">{title}</h2>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {facts.map((fact) => (
-            <article key={`${fact.label}-${fact.value}`} className="rounded-2xl border border-border bg-card p-5">
+            <article key={`${fact.label}-${fact.value}`} className="rounded-lg border border-border bg-card p-5">
               <p className="text-sm font-medium text-muted-foreground">{fact.label}</p>
               <p className="mt-2 text-lg font-semibold text-foreground">{fact.value}</p>
               {fact.detail ? (
@@ -214,7 +214,7 @@ function LinkGrid({
           const body = (
             <div className="rounded-xl border border-border bg-card p-5">
               <div className="flex items-start gap-3">
-                <div className="mt-0.5 rounded-full bg-primary/10 p-2 text-primary">
+                <div className="mt-0.5 rounded-md bg-muted p-2 text-muted-foreground">
                   {link.external ? <ExternalLink className="h-4 w-4" /> : <BookOpen className="h-4 w-4" />}
                 </div>
                 <div>
@@ -314,7 +314,7 @@ export function LocationSeoPageTemplate({
 
       <section className="relative w-full py-16 md:py-24 lg:py-28">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
+          <div className="mb-10 max-w-2xl text-left md:mb-12">
             <div className="mb-4 inline-flex flex-col items-center gap-2 sm:flex-row sm:gap-1">
               <div className="flex items-center gap-1">
                 {[1, 2, 3, 4, 5].map((i) => (
@@ -325,7 +325,7 @@ export function LocationSeoPageTemplate({
                 {TESTIMONIAL_RATING} — Trusted by Turo hosts and car owners
               </span>
             </div>
-            <h2 className="text-2xl font-bold text-foreground md:text-4xl">
+            <h2 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
               Proof that Shoturo works in the real world
             </h2>
           </div>
@@ -333,7 +333,7 @@ export function LocationSeoPageTemplate({
             {TESTIMONIALS.map((testimonial, i) => (
               <blockquote
                 key={`${testimonial.turoUrl}-${i}`}
-                className="rounded-2xl border border-border bg-card p-6 md:p-8"
+                className="rounded-lg border border-border bg-card p-6 md:p-8"
               >
                 <Quote className="mb-4 h-8 w-8 text-muted-foreground/40" />
                 <p className="leading-relaxed text-foreground">&ldquo;{testimonial.quote}&rdquo;</p>
@@ -360,7 +360,7 @@ export function LocationSeoPageTemplate({
 
       <section className="w-full border-y border-border bg-muted/30 py-12 md:py-16">
         <div className="container mx-auto max-w-3xl px-4 text-center md:px-8">
-          <h2 className="text-2xl font-bold text-foreground md:text-3xl">
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
             {LANDING_PAIN_COPY.title}
           </h2>
           <p className="mt-4 leading-relaxed text-muted-foreground">{LANDING_PAIN_COPY.body}</p>
@@ -370,14 +370,14 @@ export function LocationSeoPageTemplate({
       <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Why this page matters
             </p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
               {overviewTitle}
             </h2>
           </div>
-          <div className="mt-10 rounded-2xl border border-border bg-card p-6 md:p-8">
+          <div className="mt-10 rounded-lg border border-border bg-card p-6 md:p-8">
             <div className="space-y-4 text-sm leading-relaxed text-muted-foreground md:text-base">
               {overviewBody.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
@@ -390,7 +390,7 @@ export function LocationSeoPageTemplate({
                     key={item}
                     className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm text-foreground"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -402,11 +402,11 @@ export function LocationSeoPageTemplate({
 
       <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+          <div className="mb-10 max-w-2xl text-left md:mb-12">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               {examplesKicker}
             </p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
               {examplesTitle}
             </h2>
           </div>
@@ -420,11 +420,11 @@ export function LocationSeoPageTemplate({
 
       <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+          <div className="mb-10 max-w-2xl text-left md:mb-12">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               What you get
             </p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
               No equipment. No experience. No reshoots.
             </h2>
           </div>

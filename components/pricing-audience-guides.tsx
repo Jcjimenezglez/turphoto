@@ -33,10 +33,10 @@ export function PricingAudienceGuides() {
     <section className="w-full py-16 md:py-20">
       <div className="mx-auto max-w-5xl">
         <div className="mx-auto max-w-3xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             Who pricing fits best
           </p>
-          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
             Choose credits based on the listing workflow you run
           </h2>
           <p className="mt-4 text-muted-foreground md:text-lg">
@@ -51,7 +51,7 @@ export function PricingAudienceGuides() {
             return (
               <article key={guide.title} className="rounded-2xl border border-border bg-card p-6">
                 <div className="flex items-start gap-3">
-                  <div className="rounded-full bg-primary/10 p-2 text-primary">
+                  <div className="rounded-md bg-muted p-2 text-muted-foreground">
                     <Icon className="h-4 w-4" />
                   </div>
                   <div>

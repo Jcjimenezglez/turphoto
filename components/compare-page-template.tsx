@@ -129,11 +129,11 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
 
             <div className="mt-8 rounded-xl border border-border bg-muted/30 p-6 md:p-8">
               <p className="text-sm font-semibold text-foreground">
-                <span className="text-primary">TL;DR:</span> {page.tldr}
+                <span className="text-foreground">TL;DR:</span> {page.tldr}
               </p>
             </div>
 
-            <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card">
+            <div className="mt-8 overflow-hidden rounded-lg border border-border bg-card">
               <div className="relative aspect-[16/9]">
                 <Image
                   src={page.heroImage}

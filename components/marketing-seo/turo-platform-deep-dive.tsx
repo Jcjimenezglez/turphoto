@@ -67,7 +67,7 @@ export function TuroPlatformDeepDive() {
     <section className="w-full border-y border-border bg-background py-16 md:py-20">
       <div className="container mx-auto max-w-6xl space-y-12 px-4 md:px-8">
         <div className="mx-auto max-w-3xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             Turo photo playbook
           </p>
           <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">

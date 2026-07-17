@@ -69,13 +69,13 @@ export function PricingCards() {
       {plans.map((plan) => (
         <div key={plan.key} className="relative">
           {plan.featured && (
-            <span className="absolute -top-3 left-1/2 -translate-x-1/2 z-10 text-xs font-medium text-primary bg-background px-3 py-1 rounded-full border border-primary ring-1 ring-primary/20">
+            <span className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 rounded-full border border-foreground bg-background px-3 py-1 text-xs font-medium text-foreground">
               Most popular
             </span>
           )}
           <Card
             className={cn(
-              plan.featured ? "border-primary ring-2 ring-primary/20" : "",
+              plan.featured ? "border-foreground ring-1 ring-foreground/15" : "",
               "flex h-full px-4"
             )}
           >

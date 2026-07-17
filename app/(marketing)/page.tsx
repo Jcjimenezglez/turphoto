@@ -10,7 +10,6 @@ import { LandingFaqs } from "@/components/landing-faqs";
 import {
   MarketingCtaLink,
   MARKETING_PRIMARY_CTA_ARIA_LABEL,
-  MARKETING_PRIMARY_CTA_SHELL,
 } from "@/components/marketing-cta-link";
 import { MarketingPricingPreview } from "@/components/marketing-pricing-preview";
 import { JsonLd } from "@/components/json-ld";
@@ -24,15 +23,11 @@ import { getToolPages } from "@/lib/seo/marketing-pages";
 import { CREDIT_TOP_UP_PLANS } from "@/lib/credit-packs";
 import { MARKETING_SEO_LAST_UPDATED } from "@/lib/seo/marketing-pages";
 import { normalizeSeoDate } from "@/lib/seo/freshness";
-import { cn } from "@/lib/utils";
+import { MARKETING_SECTION } from "@/lib/marketing-section";
 
 /** Set to a `/public` mp4/webm path when a short product walkthrough is ready. */
 const HERO_VIDEO_SRC: string | null = null;
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
-
-/** Matches Start Creating (`LandingCta`): same max width + horizontal padding as that block. */
-const MARKETING_HERO_CTA_STACK =
-  "mx-auto flex w-full max-w-3xl flex-col items-center gap-3 px-4 md:px-8";
 
 export const metadata: Metadata = {
   ...buildPageMetadata({
@@ -108,33 +103,33 @@ export default function LandingPage() {
   );
 
   return (
-    <div className="landing-grid relative min-h-screen overflow-hidden bg-background">
+    <div className="relative min-h-screen overflow-hidden bg-background">
       <JsonLd data={faqJsonLd} />
       <JsonLd data={appJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      <div className="hero-orb hidden md:block left-[-8rem] top-24 h-72 w-72 bg-cyan-200" />
-      <div className="hero-orb hidden md:block right-[-6rem] top-32 h-80 w-80 bg-amber-200" />
 
-      <section className="relative w-full pt-14 pb-16 md:pt-20 md:pb-20 lg:pt-24 lg:pb-24">
+      {/* Photo-first hero: brand + one H1 + one line + CTA, then edge-to-edge product visual */}
+      <section className="relative w-full pt-16 md:pt-20">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
-          <div className="text-center mb-8 lg:mb-10">
-            <h1 className="text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+          <div className="hero-fade-in max-w-2xl pb-10 pt-8 md:pb-12 md:pt-12">
+            <p className="text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
+              shoturo
+            </p>
+            <h1 className="mt-6 text-balance text-3xl font-semibold leading-[1.15] tracking-tight text-foreground md:text-5xl">
               {HOME_HERO.title}
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-              {HOME_HERO.description}
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-[17px]">
+              {HOME_HERO.subtitle}
             </p>
-            <div className={cn("mt-8", MARKETING_HERO_CTA_STACK)}>
-              <div className={MARKETING_PRIMARY_CTA_SHELL}>
-                <MarketingCtaLink emphasis="hero" ariaLabel={MARKETING_PRIMARY_CTA_ARIA_LABEL} />
-              </div>
-              <p className="mx-auto max-w-md text-center text-[12px] font-normal text-muted-foreground md:max-w-lg">
-                For Turo hosts, private sellers, and anyone listing a car online.
-              </p>
+            <div className="mt-8 flex flex-col items-start gap-3">
+              <MarketingCtaLink emphasis="hero" ariaLabel={MARKETING_PRIMARY_CTA_ARIA_LABEL} />
+              <p className="text-[13px] text-muted-foreground">From $29.99 · No subscription</p>
             </div>
           </div>
-          <div className="max-w-4xl mx-auto">
-            <div className="aspect-[4/3] overflow-hidden rounded-xl border border-border shadow-2xl lg:rounded-2xl bg-muted/30">
+        </div>
+        <div className="w-full border-y border-border bg-muted/30">
+          <div className="mx-auto max-w-[1400px]">
+            <div className="aspect-[4/3] w-full overflow-hidden sm:aspect-[16/10] lg:aspect-[21/9] lg:max-h-[min(72vh,720px)]">
               {HERO_VIDEO_SRC ? (
                 <video
                   src={HERO_VIDEO_SRC}
@@ -153,7 +148,7 @@ export default function LandingPage() {
                   afterLabel="After"
                   imageLoading="eager"
                   priority
-                  sizes="(min-width: 1024px) 896px, 100vw"
+                  sizes="100vw"
                 />
               )}
             </div>
@@ -161,24 +156,18 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="examples" className="relative w-full border-y border-border py-16 md:py-24">
+      <section id="examples" className={MARKETING_SECTION.band}>
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-              {HOME_SECTIONS.examples.kicker}
-            </p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              {HOME_SECTIONS.examples.title}
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
-              {HOME_SECTIONS.examples.description}
-            </p>
+          <div className={MARKETING_SECTION.header}>
+            <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.examples.kicker}</p>
+            <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.examples.title}</h2>
+            <p className={MARKETING_SECTION.description}>{HOME_SECTIONS.examples.description}</p>
           </div>
-          <div className="grid gap-8 md:grid-cols-3">
+          <div className="grid gap-10 md:grid-cols-3">
             {LANDING_EXAMPLES.map((example) => (
               <article key={example.id} className="flex flex-col gap-3">
-                <p className="text-sm font-semibold text-foreground">{example.label}</p>
-                <div className="aspect-[4/3] overflow-hidden rounded-xl border border-border bg-muted/30">
+                <p className="text-sm font-medium text-foreground">{example.label}</p>
+                <div className="aspect-[4/3] overflow-hidden border border-border bg-muted/30">
                   <DeferredBeforeAfterSlider
                     beforeSrc={example.beforeSrc}
                     afterSrc={example.afterSrc}
@@ -194,34 +183,27 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="testimonials" className="relative w-full py-16 md:py-24 lg:py-28">
+      <section id="testimonials" className="relative w-full py-14 md:py-16">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
-          <div className="mx-auto max-w-2xl text-center mb-12">
-            <div className="mb-4 inline-flex flex-col items-center gap-2 sm:flex-row sm:gap-1">
-              <div className="flex items-center gap-1">
+          <div className={MARKETING_SECTION.header}>
+            <div className="mb-3 flex items-center gap-2">
+              <div className="flex items-center gap-0.5">
                 {[1, 2, 3, 4, 5].map((i) => (
-                  <Star key={i} className="h-5 w-5 fill-amber-400 text-amber-400" aria-hidden />
+                  <Star key={i} className="h-4 w-4 fill-foreground text-foreground" aria-hidden />
                 ))}
               </div>
-              <span className="text-sm font-medium text-muted-foreground sm:ml-2">
+              <span className="text-sm text-muted-foreground">
                 {TESTIMONIAL_RATING} — Trusted by car sellers and Turo hosts
               </span>
             </div>
-            <h2 className="text-2xl font-bold text-foreground md:text-4xl">
-              {HOME_SECTIONS.testimonials.title}
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
-              {HOME_SECTIONS.testimonials.description}
-            </p>
+            <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.testimonials.title}</h2>
+            <p className={MARKETING_SECTION.description}>{HOME_SECTIONS.testimonials.description}</p>
           </div>
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             {TESTIMONIALS.map((t, i) => (
-              <blockquote
-                key={i}
-                className="rounded-2xl border border-border bg-card p-6 md:p-8"
-              >
-                <Quote className="h-8 w-8 text-muted-foreground/40 mb-4" />
-                <p className="italic text-foreground leading-relaxed">&ldquo;{t.quote}&rdquo;</p>
+              <blockquote key={i} className={MARKETING_SECTION.tileMuted}>
+                <Quote className="mb-4 h-6 w-6 text-muted-foreground/50" />
+                <p className="leading-relaxed text-foreground">&ldquo;{t.quote}&rdquo;</p>
                 <footer className="mt-4 flex items-center gap-3">
                   <Image
                     src={t.avatar}
@@ -236,12 +218,12 @@ export default function LandingPage() {
                         href={t.turoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-semibold text-foreground hover:underline"
+                        className="font-medium text-foreground hover:underline"
                       >
                         {t.name}
                       </Link>
                     </cite>
-                    <span className="text-muted-foreground"> - {t.role}</span>
+                    <span className="text-muted-foreground"> — {t.role}</span>
                   </div>
                 </footer>
               </blockquote>
@@ -250,30 +232,26 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="w-full border-y border-border bg-muted/30 py-12 md:py-16">
-        <div className="container mx-auto max-w-3xl px-4 md:px-8 text-center">
-          <h2 className="text-2xl font-bold text-foreground md:text-3xl">
+      <section className={MARKETING_SECTION.bandMuted}>
+        <div className="container mx-auto max-w-3xl px-4 md:px-8">
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
             {HOME_SECTIONS.painBand.title}
           </h2>
-          <p className="mt-4 text-muted-foreground leading-relaxed">
+          <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">
             {HOME_SECTIONS.painBand.description}
           </p>
         </div>
       </section>
 
-      <section id="product" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+      <section id="product" className="w-full py-14 md:py-16">
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
-          <div className="mx-auto max-w-2xl text-center mb-12">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-              {HOME_SECTIONS.howItWorks.kicker}
-            </p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              {HOME_SECTIONS.howItWorks.title}
-            </h2>
+          <div className={MARKETING_SECTION.header}>
+            <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.howItWorks.kicker}</p>
+            <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.howItWorks.title}</h2>
           </div>
           <div className="grid grid-cols-1 gap-8">
             {LANDING_CORE_STEPS.map((item) => (
-              <article key={item.title} className="overflow-hidden rounded-xl border border-border bg-card">
+              <article key={item.title} className="overflow-hidden border border-border">
                 <div className="border-b border-border p-6 pb-4">
                   <h3 className="font-semibold text-foreground">{item.title}</h3>
                   <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>
@@ -302,34 +280,79 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="tools" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+      <section id="tools" className={MARKETING_SECTION.bandMuted}>
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
-          <div className="mx-auto max-w-2xl text-center mb-12">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-              {HOME_SECTIONS.tools.kicker}
-            </p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              {HOME_SECTIONS.tools.title}
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
-              {HOME_SECTIONS.tools.description}
-            </p>
+          <div className={MARKETING_SECTION.header}>
+            <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.tools.kicker}</p>
+            <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.tools.title}</h2>
+            <p className={MARKETING_SECTION.description}>{HOME_SECTIONS.tools.description}</p>
           </div>
-          <div className="grid gap-6 md:grid-cols-3">
+          <ul className="grid gap-3 md:grid-cols-3">
             {toolPages.map((page) => (
-              <article key={page.slug} className="rounded-xl border border-border bg-card p-6">
-                <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                  Tool
-                </p>
-                <h3 className="mt-3 text-lg font-semibold text-foreground">{page.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  {page.description}
-                </p>
+              <li key={page.slug}>
+                <Link href={page.path} className={`block h-full ${MARKETING_SECTION.tile}`}>
+                  <h3 className="font-semibold text-foreground">{page.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {page.description}
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="use-cases" className="w-full py-14 md:py-16">
+        <div className="container mx-auto max-w-5xl px-4 md:px-8">
+          <div className={MARKETING_SECTION.header}>
+            <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.useCases.kicker}</p>
+            <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.useCases.title}</h2>
+            <p className={MARKETING_SECTION.description}>{HOME_SECTIONS.useCases.description}</p>
+          </div>
+          <div className="grid gap-8 md:grid-cols-3">
+            {(
+              [
+                {
+                  href: "/platforms/turo",
+                  src: "/locations/rickenbacker-improved.webp",
+                  alt: "Car photo improved for a Turo listing",
+                  title: "Turo hosts",
+                  body: "Create cleaner hero angles for Turo without reshooting the car every time you want a better listing.",
+                },
+                {
+                  href: "/use-cases/sell-car-online",
+                  src: "/locations/miami-beach-improved.webp",
+                  alt: "Car photo improved for selling a car online",
+                  title: "Sell a car online",
+                  body: "Turn ordinary driveway or parking-lot photos into cleaner car listing images for resale sites and classified listings.",
+                },
+                {
+                  href: "/platforms/facebook-marketplace",
+                  src: "/locations/design-district-improved.webp",
+                  alt: "Car photo improved for Facebook Marketplace",
+                  title: "Marketplace listings",
+                  body: "Clean up car photos for Facebook Marketplace, eBay, and other places where buyers judge the listing from the first image.",
+                },
+              ] as const
+            ).map((item) => (
+              <article key={item.href}>
+                <div className="aspect-[4/3] overflow-hidden border border-border bg-muted/20">
+                  <Image
+                    src={item.src}
+                    alt={item.alt}
+                    width={1200}
+                    height={900}
+                    className="h-full w-full object-cover"
+                    sizes="(min-width: 768px) 33vw, 100vw"
+                  />
+                </div>
+                <h3 className="mt-4 text-lg font-semibold text-foreground">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
                 <Link
-                  href={page.path}
-                  className="mt-6 inline-flex text-sm font-medium text-foreground underline underline-offset-4"
+                  href={item.href}
+                  className="mt-4 inline-flex text-sm font-medium text-foreground underline underline-offset-4"
                 >
-                  Explore page
+                  Explore use case
                 </Link>
               </article>
             ))}
@@ -337,136 +360,48 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="use-cases" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+      <section id="platforms" className={MARKETING_SECTION.bandMuted}>
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
-          <div className="mx-auto max-w-2xl text-center mb-12">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-              {HOME_SECTIONS.useCases.kicker}
-            </p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              {HOME_SECTIONS.useCases.title}
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
-              {HOME_SECTIONS.useCases.description}
-            </p>
+          <div className={MARKETING_SECTION.header}>
+            <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.platforms.kicker}</p>
+            <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.platforms.title}</h2>
+            <p className={MARKETING_SECTION.description}>{HOME_SECTIONS.platforms.description}</p>
           </div>
-          <div className="grid gap-6 md:grid-cols-3">
-            <article className="rounded-xl border border-border bg-card p-6">
-              <div className="aspect-[4/3] overflow-hidden rounded-lg border border-border bg-muted/20">
-                <Image
-                  src="/locations/rickenbacker-improved.webp"
-                  alt="Car photo improved for a Turo listing"
-                  width={1200}
-                  height={900}
-                  className="h-full w-full object-cover"
-                  sizes="(min-width: 768px) 33vw, 100vw"
-                />
-              </div>
-              <h3 className="mt-5 text-lg font-semibold text-foreground">Turo hosts</h3>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                Create cleaner hero angles for Turo without reshooting the car every time
-                you want a better listing.
-              </p>
-              <Link
-                href="/platforms/turo"
-                className="mt-6 inline-flex text-sm font-medium text-foreground underline underline-offset-4"
-              >
-                Explore use case
+          <div className="grid gap-2 sm:grid-cols-2">
+            {(
+              [
+                {
+                  href: "/platforms/turo",
+                  title: "Turo",
+                  body: "Cleaner hero shots and listing photos for hosts.",
+                },
+                {
+                  href: "/platforms/facebook-marketplace",
+                  title: "Facebook Marketplace",
+                  body: "Faster upgrades for local car listings and resale photos.",
+                },
+                {
+                  href: "/platforms/ebay",
+                  title: "eBay",
+                  body: "Cleaner resale photos without a slower editing workflow.",
+                },
+                {
+                  href: "/use-cases/sell-car-online",
+                  title: "Private sale",
+                  body: "Better-looking car photos for classified listings and one-off sales.",
+                },
+              ] as const
+            ).map((item) => (
+              <Link key={item.href} href={item.href} className={MARKETING_SECTION.tile}>
+                <h3 className="font-semibold text-foreground">{item.title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{item.body}</p>
               </Link>
-            </article>
-            <article className="rounded-xl border border-border bg-card p-6">
-              <div className="aspect-[4/3] overflow-hidden rounded-lg border border-border bg-muted/20">
-                <Image
-                  src="/locations/miami-beach-improved.webp"
-                  alt="Car photo improved for selling a car online"
-                  width={1200}
-                  height={900}
-                  className="h-full w-full object-cover"
-                  sizes="(min-width: 768px) 33vw, 100vw"
-                />
-              </div>
-              <h3 className="mt-5 text-lg font-semibold text-foreground">Sell a car online</h3>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                Turn ordinary driveway or parking-lot photos into cleaner car listing
-                images for resale sites and classified listings.
-              </p>
-              <Link
-                href="/use-cases/sell-car-online"
-                className="mt-6 inline-flex text-sm font-medium text-foreground underline underline-offset-4"
-              >
-                Explore use case
-              </Link>
-            </article>
-            <article className="rounded-xl border border-border bg-card p-6">
-              <div className="aspect-[4/3] overflow-hidden rounded-lg border border-border bg-muted/20">
-                <Image
-                  src="/locations/design-district-improved.webp"
-                  alt="Car photo improved for Facebook Marketplace"
-                  width={1200}
-                  height={900}
-                  className="h-full w-full object-cover"
-                  sizes="(min-width: 768px) 33vw, 100vw"
-                />
-              </div>
-              <h3 className="mt-5 text-lg font-semibold text-foreground">Marketplace listings</h3>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                Clean up car photos for Facebook Marketplace, eBay, and other places
-                where buyers judge the listing from the first image.
-              </p>
-              <Link
-                href="/platforms/facebook-marketplace"
-                className="mt-6 inline-flex text-sm font-medium text-foreground underline underline-offset-4"
-              >
-                Explore use case
-              </Link>
-            </article>
+            ))}
           </div>
-        </div>
-      </section>
-
-      <section id="platforms" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
-        <div className="container mx-auto max-w-5xl px-4 md:px-8">
-          <div className="mx-auto max-w-2xl text-center mb-12">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-              {HOME_SECTIONS.platforms.kicker}
-            </p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              {HOME_SECTIONS.platforms.title}
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
-              {HOME_SECTIONS.platforms.description}
-            </p>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            <Link href="/platforms/turo" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/30">
-              <h3 className="font-semibold text-foreground">Turo</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Cleaner hero shots and listing photos for hosts.
-              </p>
-            </Link>
-            <Link href="/platforms/facebook-marketplace" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/30">
-              <h3 className="font-semibold text-foreground">Facebook Marketplace</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Faster upgrades for local car listings and resale photos.
-              </p>
-            </Link>
-            <Link href="/platforms/ebay" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/30">
-              <h3 className="font-semibold text-foreground">eBay</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Cleaner resale photos without a slower editing workflow.
-              </p>
-            </Link>
-            <Link href="/use-cases/sell-car-online" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/30">
-              <h3 className="font-semibold text-foreground">Private sale</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Better-looking car photos for classified listings and one-off sales.
-              </p>
-            </Link>
-          </div>
-          <p className="mt-8 text-center text-sm text-muted-foreground">
-            Shoturo is built around one simple job: make real car photos look more
-            professional before you publish them.
-            <Link href="/product" className="ml-1 text-foreground underline underline-offset-4">
+          <p className="mt-8 text-sm text-muted-foreground">
+            Shoturo is built around one simple job: make real car photos look more professional
+            before you publish them.{" "}
+            <Link href="/product" className="text-foreground underline underline-offset-4">
               See how it works
             </Link>
             .
@@ -474,54 +409,43 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="pricing" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+      <section id="pricing" className="w-full py-14 md:py-16">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
-          <div className="mx-auto max-w-2xl text-center mb-12">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-              {HOME_SECTIONS.pricing.kicker}
-            </p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              {HOME_SECTIONS.pricing.title}
-            </h2>
-            <p className="mt-4 text-muted-foreground">
-              {HOME_SECTIONS.pricing.description}
-            </p>
+          <div className={MARKETING_SECTION.header}>
+            <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.pricing.kicker}</p>
+            <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.pricing.title}</h2>
+            <p className={MARKETING_SECTION.description}>{HOME_SECTIONS.pricing.description}</p>
           </div>
           <MarketingPricingPreview />
-          <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">
-            Better car photos can make listings feel more trustworthy when you list on Turo,
-            sell a car online, or post on marketplaces like Facebook Marketplace and eBay.
+          <p className="mt-8 max-w-2xl text-sm text-muted-foreground">
+            Better car photos can make listings feel more trustworthy when you list on Turo, sell a
+            car online, or post on marketplaces like Facebook Marketplace and eBay.
           </p>
         </div>
       </section>
 
-      <section id="compare" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+      <section id="compare" className={MARKETING_SECTION.bandMuted}>
         <div className="container mx-auto max-w-5xl px-4 md:px-8">
-          <div className="mx-auto max-w-2xl text-center mb-12">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-              {HOME_SECTIONS.compare.kicker}
-            </p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
-              {HOME_SECTIONS.compare.title}
-            </h2>
-            <p className="mt-4 text-muted-foreground">
-              {HOME_SECTIONS.compare.description}
-            </p>
+          <div className={MARKETING_SECTION.header}>
+            <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.compare.kicker}</p>
+            <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.compare.title}</h2>
+            <p className={MARKETING_SECTION.description}>{HOME_SECTIONS.compare.description}</p>
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-2 md:grid-cols-2">
             {featuredComparePages.map((page) => (
-              <Link key={page.slug} href={`/compare/${page.slug}`} className="rounded-xl border border-border bg-card p-5 hover:bg-muted/30">
+              <Link key={page.slug} href={`/compare/${page.slug}`} className={MARKETING_SECTION.tile}>
                 <h3 className="font-semibold text-foreground">
                   {page.heroTitle ?? `Shoturo vs ${page.competitorName}`}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {page.tldr}
-                </p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{page.tldr}</p>
               </Link>
             ))}
           </div>
-          <div className="mt-6 text-center">
-            <Link href="/compare" className="text-sm font-medium text-foreground underline underline-offset-4">
+          <div className="mt-6">
+            <Link
+              href="/compare"
+              className="text-sm font-medium text-foreground underline underline-offset-4"
+            >
               Explore all compare pages
             </Link>
           </div>

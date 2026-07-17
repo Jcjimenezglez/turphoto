@@ -57,7 +57,7 @@ export default function PricingPage() {
       />
 
       <div className="mx-auto mt-14 w-full">
-        <p className="text-center text-sm font-semibold uppercase tracking-widest text-muted-foreground mb-6">
+        <p className="text-center text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground mb-6">
           Packages
         </p>
         <Suspense
@@ -79,7 +79,7 @@ export default function PricingPage() {
 
       <section className="mx-auto max-w-5xl pb-8">
         <div className="rounded-2xl border border-border bg-card p-6 md:p-8">
-          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             Pricing comparison
           </p>
           <h2 className="mt-3 text-2xl font-bold text-foreground md:text-3xl">
@@ -142,7 +142,7 @@ export default function PricingPage() {
 
       <section className="mx-auto max-w-5xl pb-8">
         <div className="rounded-2xl border border-border bg-muted/30 p-6 md:p-8">
-          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             Compare and plan
           </p>
           <h2 className="mt-3 text-2xl font-bold text-foreground md:text-3xl">
@@ -154,19 +154,19 @@ export default function PricingPage() {
             Turo refreshes, one-car online sales, or marketplace batches.
           </p>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
-            <Link href="/platforms/turo" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/40">
+            <Link href="/platforms/turo" className="rounded-lg border border-border bg-card p-5 hover:bg-muted/40">
               <h3 className="font-semibold text-foreground">Turo workflow</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 See how credits fit hero refreshes, gallery consistency, and host-oriented listing photos.
               </p>
             </Link>
-            <Link href="/use-cases/sell-car-online" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/40">
+            <Link href="/use-cases/sell-car-online" className="rounded-lg border border-border bg-card p-5 hover:bg-muted/40">
               <h3 className="font-semibold text-foreground">Sell a car online</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 Plan a one-car gallery with enough room for retries before you publish.
               </p>
             </Link>
-            <Link href="/use-cases/marketplace-listings" className="rounded-xl border border-border bg-card p-5 hover:bg-muted/40">
+            <Link href="/use-cases/marketplace-listings" className="rounded-lg border border-border bg-card p-5 hover:bg-muted/40">
               <h3 className="font-semibold text-foreground">Marketplace listings</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 Upgrade first-image trust for local and resale marketplaces without a heavier editing stack.

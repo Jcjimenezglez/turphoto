@@ -92,13 +92,13 @@ export default function AffiliatesPage() {
         </div>
       </section>
 
-      <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+      <section className="w-full border-y border-border/60 bg-muted/40 py-14 md:py-16">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="mx-auto mb-10 max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Your potential earnings
             </p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
               See what referrals could pay
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
@@ -126,13 +126,13 @@ export default function AffiliatesPage() {
         </div>
       </section>
 
-      <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+      <section className="w-full border-y border-border/60 bg-muted/40 py-14 md:py-16">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="mx-auto mb-12 max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Who it&apos;s for
             </p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
               Who is the Shoturo affiliate program for?
             </h2>
           </div>
@@ -155,10 +155,10 @@ export default function AffiliatesPage() {
       <section className="w-full py-16 md:py-20">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
           <div className="mx-auto mb-12 max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Simple process
             </p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
               How the affiliate program works
             </h2>
           </div>
@@ -185,7 +185,7 @@ export default function AffiliatesPage() {
 
       <section className="w-full border-t border-border bg-muted/30 py-16 md:py-20">
         <div className="container mx-auto max-w-3xl px-4 text-center md:px-8">
-          <h2 className="text-2xl font-bold text-foreground md:text-4xl">
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
             Start earning today
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-muted-foreground">

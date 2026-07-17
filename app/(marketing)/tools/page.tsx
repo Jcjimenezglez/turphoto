@@ -43,7 +43,7 @@ export default function ToolsPage() {
           <li key={page.slug}>
             <Link
               href={page.path}
-              className="block rounded-xl border border-border bg-card p-5 transition-colors hover:border-foreground/20"
+              className="block rounded-lg border border-border bg-card p-5 transition-colors hover:border-foreground/20"
             >
               <div className="flex items-start gap-3">
                 <div className="rounded-md bg-muted p-2 text-muted-foreground">
@@ -74,7 +74,7 @@ export default function ToolsPage() {
             <li key={page.slug}>
               <Link
                 href={`/compare/${page.slug}`}
-                className="block rounded-xl border border-border bg-card p-5 transition-colors hover:border-foreground/20"
+                className="block rounded-lg border border-border bg-card p-5 transition-colors hover:border-foreground/20"
               >
                 <h3 className="font-semibold text-foreground">Shoturo vs {page.competitorName}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">

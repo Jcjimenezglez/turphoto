@@ -54,8 +54,8 @@ function CalloutBlock({ section }: { section: Extract<ArticleSection, { type: "c
   const styles = {
     tip: {
       icon: Lightbulb,
-      border: "border-primary/30 bg-primary/5",
-      iconBg: "bg-primary/10 text-primary",
+      border: "border-border bg-muted/40",
+      iconBg: "bg-muted text-muted-foreground",
     },
     note: {
       icon: ListChecks,
@@ -95,11 +95,11 @@ function StatsBlock({ section }: { section: Extract<ArticleSection, { type: "sta
             className="rounded-2xl border border-border bg-card p-5 md:p-6"
           >
             <div className="flex items-start gap-3">
-              <div className="mt-0.5 rounded-full bg-primary/10 p-2 text-primary">
+              <div className="mt-0.5 rounded-md bg-muted p-2 text-muted-foreground">
                 <BarChart3 className="h-4 w-4" aria-hidden />
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                   {item.label}
                 </p>
                 <p className="mt-2 text-2xl font-bold text-foreground">{item.value}</p>
@@ -124,7 +124,7 @@ function ChecklistBlock({ section }: { section: Extract<ArticleSection, { type: 
             key={item}
             className="flex gap-4 rounded-xl border border-border bg-card px-4 py-3 text-sm leading-relaxed text-foreground"
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-semibold text-foreground">
               {index + 1}
             </span>
             <span className="pt-0.5">{item}</span>
