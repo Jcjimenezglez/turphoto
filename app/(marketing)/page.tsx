@@ -111,10 +111,7 @@ export default function LandingPage() {
       <section className="relative w-full pt-16 md:pt-20">
         <div className={MARKETING_SHELL}>
           <div className="hero-fade-in max-w-2xl pb-10 pt-8 md:pb-12 md:pt-12">
-            <p className="text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
-              shoturo
-            </p>
-            <h1 className="mt-6 text-balance text-3xl font-semibold leading-[1.15] tracking-tight text-foreground md:text-5xl">
+            <h1 className="text-balance text-3xl font-semibold leading-[1.15] tracking-tight text-foreground md:text-5xl">
               {HOME_HERO.title}
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-[17px]">
