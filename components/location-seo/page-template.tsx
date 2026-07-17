@@ -145,18 +145,18 @@ function FaqSection({ items, lastUpdated }: { items: SeoFaqItem[]; lastUpdated?:
   return (
     <section id="faqs" className="w-full py-16 md:py-20">
       <JsonLd data={faqJsonLd} />
-      <div className={MARKETING_SHELL_NARROW}>
-        <div className="mb-12 text-center">
+      <div className={MARKETING_SHELL}>
+        <div className="mx-auto mb-10 max-w-2xl text-center md:mb-12">
           <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">FAQs</p>
           <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
             Frequently asked questions
           </h2>
         </div>
-        <div className="space-y-2">
+        <div className="mx-auto max-w-2xl space-y-2">
           {items.map((item) => (
             <details
               key={item.question}
-              className="group rounded-xl border border-border bg-card px-6 py-4"
+              className="group rounded-lg border border-border bg-card px-5 py-4 text-left"
             >
               <summary className="cursor-pointer list-none font-medium text-foreground">
                 {item.question}

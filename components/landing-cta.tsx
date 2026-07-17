@@ -1,11 +1,11 @@
 import { MarketingCtaLink, MARKETING_PRIMARY_CTA_SHELL } from "@/components/marketing-cta-link";
 import { HOME_HERO } from "@/lib/seo/problem-hero-copy";
-import { MARKETING_SHELL } from "@/lib/marketing-section";
+import { MARKETING_SECTION, MARKETING_SHELL } from "@/lib/marketing-section";
 import { cn } from "@/lib/utils";
 
 export function LandingCta() {
   return (
-    <section id="resources" className="w-full border-t border-border/60 py-16 md:py-20">
+    <section id="resources" className={MARKETING_SECTION.bandPlain}>
       <div className={MARKETING_SHELL}>
         <div className="max-w-2xl">
           <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">

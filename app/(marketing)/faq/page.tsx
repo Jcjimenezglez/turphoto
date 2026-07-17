@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { MARKETING_SHELL } from "@/lib/marketing-section";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { JsonLd } from "@/components/json-ld";
@@ -10,7 +9,7 @@ import { normalizeSeoDate } from "@/lib/seo/freshness";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { buildFaqPageSchema } from "@/lib/seo/schema";
 import { getSiteUrl } from "@/lib/site-url";
-import { MarketingInteriorHero } from "@/components/marketing-interior-hero";
+import { MARKETING_SECTION, MARKETING_SHELL } from "@/lib/marketing-section";
 import { buttonVariants } from "@/lib/button-variants";
 import { cn } from "@/lib/utils";
 
@@ -34,19 +33,22 @@ export default function FaqPage() {
   return (
     <>
       <JsonLd data={structuredData} />
-      <div className={`${MARKETING_SHELL} pt-24 pb-12 md:pt-28 md:pb-20`}>
-        <MarketingInteriorHero
-          variant="inline"
-          kicker={STATIC_PAGE_HERO.faq.kicker}
-          title={STATIC_PAGE_HERO.faq.title}
-          description={STATIC_PAGE_HERO.faq.description}
-        />
+      <div className={`${MARKETING_SHELL} pt-24 pb-16 md:pt-28 md:pb-20`}>
+        <header className={MARKETING_SECTION.headerCenter}>
+          <p className={MARKETING_SECTION.kicker}>{STATIC_PAGE_HERO.faq.kicker}</p>
+          <h1 className="mt-3 text-balance text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
+            {STATIC_PAGE_HERO.faq.title}
+          </h1>
+          <p className={cn(MARKETING_SECTION.description, "mx-auto")}>
+            {STATIC_PAGE_HERO.faq.description}
+          </p>
+        </header>
 
-        <div className="mt-12 max-w-2xl space-y-2">
+        <div className="mx-auto max-w-2xl space-y-2">
           {FAQ_PAGE_ITEMS.map((item) => (
             <details
               key={item.question}
-              className="group rounded-xl border border-border bg-card px-6 py-4"
+              className="group rounded-lg border border-border bg-card px-5 py-4 text-left"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-foreground">
                 {item.question}

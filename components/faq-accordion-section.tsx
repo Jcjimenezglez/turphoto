@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { MARKETING_SHELL_NARROW } from "@/lib/marketing-section";
+import { MARKETING_SECTION, MARKETING_SHELL } from "@/lib/marketing-section";
 
 export type FaqAccordionItem = {
   question: string;
@@ -13,21 +13,21 @@ type Props = {
 };
 
 /**
- * Same FAQ UI as landing/product pages: bordered `<details>` accordions.
+ * Same FAQ UI as landing/product pages: centered header + bordered accordions.
  */
 export function FaqAccordionSection({ items, id = "faqs" }: Props) {
   return (
-    <section id={id} className="w-full py-16 md:py-20">
-      <div className={MARKETING_SHELL_NARROW}>
-        <div className="mx-auto mb-12 max-w-2xl text-center">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">FAQs</p>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">Common questions</h2>
+    <section id={id} className={MARKETING_SECTION.bandPlain}>
+      <div className={MARKETING_SHELL}>
+        <div className={MARKETING_SECTION.headerCenter}>
+          <p className={MARKETING_SECTION.kicker}>FAQs</p>
+          <h2 className={MARKETING_SECTION.title}>Common questions</h2>
         </div>
-        <div className="space-y-2">
+        <div className="mx-auto max-w-2xl space-y-2">
           {items.map((item) => (
             <details
               key={item.question}
-              className="group rounded-xl border border-border bg-card px-6 py-4"
+              className="group rounded-lg border border-border bg-card px-5 py-4 text-left"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
                 {item.question}
