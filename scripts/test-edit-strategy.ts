@@ -105,9 +105,11 @@ const tiltedGlassSwapPrompt = buildSimpleEnhancePrompt({
     "Brickell, Miami, Florida. Modern glass high-rises, clean streets, palm trees, blue sky with soft clouds.",
 });
 assert.match(tiltedGlassSwapPrompt, /replace ONLY the real-world scenery visible through/i);
+assert.match(tiltedGlassSwapPrompt, /THROUGH-GLASS BACKGROUND ONLY/i);
 assert.match(tiltedGlassSwapPrompt, /Horizon \/ camera-roll lock/i);
 assert.match(tiltedGlassSwapPrompt, /slight camera roll \/ tilted horizon/i);
-assert.doesNotMatch(tiltedGlassSwapPrompt, /lighting refinement and image cleanup only/i);
+assert.doesNotMatch(tiltedGlassSwapPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
+assert.doesNotMatch(tiltedGlassSwapPrompt, /do not place the interior outdoors/i);
 
 // Fisheye / macro interiors still force lighting cleanup (unsafe for glass swap).
 const fisheyeMacroInterior = minimalAnalysis({
@@ -145,7 +147,7 @@ const fragileInteriorCleanupPrompt = buildSimpleEnhancePrompt({
   locationSceneText:
     "Brickell, Miami, Florida. Modern glass high-rises, clean streets, palm trees, blue sky with soft clouds.",
 });
-assert.match(fragileInteriorCleanupPrompt, /lighting refinement and image cleanup only/i);
+assert.match(fragileInteriorCleanupPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
 assert.doesNotMatch(fragileInteriorCleanupPrompt, /replace ONLY the real-world scenery visible through/i);
 
 // Vision mis-tags interior cockpit macro as exterior; observables should recover interior strategy.
@@ -307,13 +309,12 @@ const interiorLocationPrompt = buildSimpleEnhancePrompt({
   locationSceneText:
     "Brickell, Miami, Florida. Modern glass high-rises, clean streets, palm trees, blue sky with soft clouds.",
 });
-assert.match(interiorLocationPrompt, /interior\/detail vehicle photo/i);
-assert.match(interiorLocationPrompt, /only where it can naturally exist/i);
+assert.match(interiorLocationPrompt, /INTERIOR CLEANUP \+ OPTIONAL AMBIENT ONLY/i);
+assert.match(interiorLocationPrompt, /subtle ambient color \/ faint reflections/i);
 assert.match(interiorLocationPrompt, /Do NOT place the interior outdoors/i);
-assert.match(interiorLocationPrompt, /do not force a background/i);
-assert.match(interiorLocationPrompt, /do not change the crop to expose scenery/i);
+assert.match(interiorLocationPrompt, /never paste a new background or invent windows/i);
 assert.match(interiorLocationPrompt, /Brickell, Miami, Florida/i);
-assert.doesNotMatch(interiorLocationPrompt, /lighting refinement and image cleanup only/i);
+assert.doesNotMatch(interiorLocationPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
 
 const noAnalysisLocationPrompt = buildSimpleEnhancePrompt({
   background: "bill_baggs",
@@ -323,14 +324,13 @@ const noAnalysisLocationPrompt = buildSimpleEnhancePrompt({
   locationSceneText:
     "Bill Baggs Cape Florida State Park in Key Biscayne, Miami, Florida. Lighthouse, palms, beach, coastal road.",
 });
-assert.match(noAnalysisLocationPrompt, /First determine whether the uploaded image is an exterior vehicle photo or an interior\/detail vehicle photo/i);
-assert.match(noAnalysisLocationPrompt, /Primary preservation rule/i);
-assert.match(noAnalysisLocationPrompt, /Never remove, crop away, cover, redesign, distort, replace, blur, mask, stretch, or invent vehicle\/interior parts/i);
-assert.match(noAnalysisLocationPrompt, /Do not place the interior outdoors/i);
-assert.match(noAnalysisLocationPrompt, /If little or no exterior view is visible, do not force a visible background/i);
-assert.match(noAnalysisLocationPrompt, /Do not widen, crop, zoom, pan, shift seats/i);
+assert.match(noAnalysisLocationPrompt, /BACKGROUND REPLACEMENT \+ RELIGHT ONLY/i);
+assert.match(noAnalysisLocationPrompt, /REALISM LOCKS/i);
 assert.match(noAnalysisLocationPrompt, /Bill Baggs Cape Florida State Park/i);
-assert.doesNotMatch(noAnalysisLocationPrompt, /the car is the ONLY element preserved/i);
+assert.match(noAnalysisLocationPrompt, /real unfiltered phone listing photo/i);
+assert.doesNotMatch(noAnalysisLocationPrompt, /do not place the interior outdoors/i);
+assert.doesNotMatch(noAnalysisLocationPrompt, /First determine whether the uploaded image is an exterior/i);
+assert.ok(noAnalysisLocationPrompt.split(/\s+/).length < 400);
 
 const exteriorRelightPrompt = buildSimpleEnhancePrompt({
   background: "brickell",
@@ -341,11 +341,24 @@ const exteriorRelightPrompt = buildSimpleEnhancePrompt({
     "Brickell, Miami, Florida. Modern glass high-rises, clean streets, palm trees, blue sky with soft clouds.",
   lightingText: "neutral daytime lighting with realistic white balance",
 });
-assert.match(exteriorRelightPrompt, /Exterior relight mandate/i);
-assert.match(exteriorRelightPrompt, /Replace ALL reflection content/i);
-assert.match(exteriorRelightPrompt, /studio softboxes/i);
-assert.match(exteriorRelightPrompt, /must NOT remain on the car body/i);
-assert.match(exteriorRelightPrompt, /recalculate ground contact shadows/i);
-assert.match(exteriorRelightPrompt, /Do NOT preserve lighting-dependent artifacts/i);
+assert.match(exteriorRelightPrompt, /BACKGROUND REPLACEMENT \+ RELIGHT ONLY/i);
+assert.match(exteriorRelightPrompt, /REALISM LOCKS/i);
+assert.match(exteriorRelightPrompt, /matching ground shadow/i);
+assert.match(exteriorRelightPrompt, /reflections of the new surroundings/i);
+assert.match(exteriorRelightPrompt, /phone-photo gloss/i);
+assert.match(exteriorRelightPrompt, /Do not invent headlights-on/i);
+assert.doesNotMatch(exteriorRelightPrompt, /do not place the interior outdoors/i);
+assert.doesNotMatch(exteriorRelightPrompt, /Exterior relight mandate/i);
+assert.ok(exteriorRelightPrompt.split(/\s+/).length < 400);
+
+const blueHourExteriorPrompt = buildSimpleEnhancePrompt({
+  background: "brickell",
+  lighting: "blue_hour",
+  analysis: exterior,
+  locationLabelText: "Marina blue hour",
+  locationSceneText: "Upscale marina at soft blue hour, boats and water reflections, cool twilight sky.",
+});
+assert.match(blueHourExteriorPrompt, /dim with the ambient light/i);
+assert.match(blueHourExteriorPrompt, /REALISM LOCKS/i);
 
 console.log("editStrategy tests passed");
