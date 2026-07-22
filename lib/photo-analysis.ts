@@ -1433,24 +1433,23 @@ export function deriveEnhanceFrameKind(analysis: PhotoAnalysis): EnhanceFrameKin
 }
 
 /**
- * Interior cabin jobs: keep the uploaded cabin locked (like exterior keeps the car).
- * Catalog location swaps — including through-glass — are disabled; only lighting/cleanup apply.
- * (Option A: through-glass env swap regenerates cabins on gpt-image-2, so we do not attempt it.)
+ * Interior jobs with little/no usable through-glass vista: lighting + cleanup only.
+ * Through-glass cabin overviews (`INTERIOR_GLASS_ENV_SWAP`) are NOT lighting-only —
+ * catalog location may apply strictly through real window glass while the cabin stays locked.
  */
 export function isInteriorLightingOnlyEnhance(analysis: PhotoAnalysis): boolean {
   const strategy = deriveEditStrategy(analysis);
-  if (strategy === "INTERIOR_GLASS_ENV_SWAP" || strategy === "INTERIOR_CONSTRAINED_AMBIENT") {
-    return true;
-  }
+  if (strategy === "INTERIOR_GLASS_ENV_SWAP") return false;
+  if (strategy === "INTERIOR_CONSTRAINED_AMBIENT") return true;
   const frame = deriveEnhanceFrameKind(analysis);
-  if (frame === "interior_lighting_cleanup" || frame === "interior_through_glass") {
-    return true;
-  }
-  return (
-    analysis.photoType === "interior" ||
-    analysis.photoType === "seats" ||
-    analysis.photoType === "dashboard"
-  );
+  if (frame === "interior_through_glass") return false;
+  if (frame === "interior_lighting_cleanup") return true;
+  return false;
+}
+
+/** True when enhance may swap catalog location only through real window glass. */
+export function isInteriorThroughGlassEnhance(analysis: PhotoAnalysis): boolean {
+  return deriveEditStrategy(analysis) === "INTERIOR_GLASS_ENV_SWAP";
 }
 
 function applySceneCompositionDefaults(

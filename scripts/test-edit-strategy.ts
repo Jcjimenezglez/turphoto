@@ -95,11 +95,10 @@ const backSeatsPrompt = buildSimpleEnhancePrompt({
   locationLabelText: "Brickell, Miami, Florida",
   locationSceneText: "Brickell skyline and streets.",
 });
-assert.match(backSeatsPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
-assert.match(backSeatsPrompt, /Keep this EXACT cabin from the upload/i);
-assert.match(backSeatsPrompt, /remove people|clean visible dirt|No location swap/i);
-assert.doesNotMatch(backSeatsPrompt, /THROUGH-GLASS BACKGROUND ONLY/i);
-assert.doesNotMatch(backSeatsPrompt, /Brickell/i);
+assert.match(backSeatsPrompt, /THROUGH-GLASS BACKGROUND \+ CABIN CLEANUP ONLY/i);
+assert.match(backSeatsPrompt, /SAME CABIN ABOVE ALL ELSE/i);
+assert.match(backSeatsPrompt, /Brickell/i);
+assert.doesNotMatch(backSeatsPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
 
 const trunk = minimalAnalysis({ photoType: "trunk", cropState: "full_vehicle" });
 assert.equal(trunk.editStrategy, "TRUNK_OPENING");
@@ -140,11 +139,12 @@ const tiltedGlassSwapPrompt = buildSimpleEnhancePrompt({
   locationSceneText:
     "Brickell, Miami, Florida. Modern glass high-rises, clean streets, palm trees, blue sky with soft clouds.",
 });
-assert.match(tiltedGlassSwapPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
-assert.match(tiltedGlassSwapPrompt, /Keep this EXACT cabin from the upload/i);
-assert.doesNotMatch(tiltedGlassSwapPrompt, /THROUGH-GLASS BACKGROUND ONLY/i);
-assert.doesNotMatch(tiltedGlassSwapPrompt, /replace ONLY the real-world scenery visible through/i);
-assert.doesNotMatch(tiltedGlassSwapPrompt, /Brickell/i);
+assert.match(tiltedGlassSwapPrompt, /THROUGH-GLASS BACKGROUND \+ CABIN CLEANUP ONLY/i);
+assert.match(tiltedGlassSwapPrompt, /replace ONLY the real-world scenery visible through/i);
+assert.match(tiltedGlassSwapPrompt, /SAME CABIN ABOVE ALL ELSE/i);
+assert.match(tiltedGlassSwapPrompt, /Horizon \/ camera-roll lock/i);
+assert.match(tiltedGlassSwapPrompt, /slight camera roll \/ tilted horizon/i);
+assert.doesNotMatch(tiltedGlassSwapPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
 
 // Fisheye / macro interiors still force lighting cleanup (unsafe for glass swap).
 const fisheyeMacroInterior = minimalAnalysis({

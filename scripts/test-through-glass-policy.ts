@@ -57,29 +57,31 @@ const backSeats = minimalAnalysis({
 assert.notEqual(getDetailCloseupType(backSeats), "screen");
 assert.equal(backSeats.editStrategy, "INTERIOR_GLASS_ENV_SWAP");
 assert.equal(backSeats.enhanceFrameKind, "interior_through_glass");
-assert.equal(isInteriorLightingOnlyEnhance(backSeats), true);
+assert.equal(isInteriorLightingOnlyEnhance(backSeats), false);
 
-// 2) Option A: cabin locked — no catalog location swap, cleanup-only prompt, no glass mask.
+// 2) Through-glass: allow Brickell through glass, cabin-locked prompt, no heuristic mask.
 const policy = getTeslaEditPolicy(backSeats);
-assert.equal(policy.allowBackgroundSwap, false);
-assert.equal(policy.mode, "cleanup_only");
-assert.match(policy.reason, /Interior cabin photo/i);
+assert.equal(policy.allowBackgroundSwap, true);
+assert.equal(policy.mode, "background_replace");
+assert.match(policy.reason, /Through-glass interior/i);
 
 const throughGlassPrompt = buildSimpleEnhancePrompt({
-  background: "key_biscayne_bill_baggs_lighthouse",
+  background: "brickell",
   lighting: "sunrise",
   analysis: backSeats,
-  locationLabelText: "Key Biscayne Bill Baggs lighthouse",
-  locationSceneText: "Lighthouse, palms, coastal sunrise.",
+  locationLabelText: "Brickell, Miami, Florida",
+  locationSceneText: "Brickell skyline and streets.",
 });
-assert.match(throughGlassPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
-assert.match(throughGlassPrompt, /Keep this EXACT cabin from the upload/i);
-assert.match(throughGlassPrompt, /No location swap/i);
-assert.doesNotMatch(throughGlassPrompt, /THROUGH-GLASS BACKGROUND ONLY/i);
-assert.doesNotMatch(throughGlassPrompt, /Key Biscayne|lighthouse/i);
+assert.match(throughGlassPrompt, /THROUGH-GLASS BACKGROUND \+ CABIN CLEANUP ONLY/i);
+assert.match(throughGlassPrompt, /SAME CABIN ABOVE ALL ELSE/i);
+assert.match(throughGlassPrompt, /Brickell, Miami, Florida/i);
+assert.match(throughGlassPrompt, /replace ONLY the real-world scenery visible through/i);
+assert.match(throughGlassPrompt, /remove people|clean visible dirt/i);
+assert.match(throughGlassPrompt, /Emitting-display lock/i);
+assert.doesNotMatch(throughGlassPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
 assert.equal(shouldAttachInteriorGlassMask(backSeats), false);
 
-// Windshield-forward cabin also cleanup-only.
+// Windshield-forward cabin also gets through-glass location.
 const windshieldCabin = minimalAnalysis({
   photoType: "interior",
   shotType: "view_from_front_door",
@@ -93,8 +95,8 @@ const windshieldCabin = minimalAnalysis({
     viewAngle: "interior",
   } as PhotoAnalysis["sceneAndEditability"],
 });
-assert.equal(isInteriorLightingOnlyEnhance(windshieldCabin), true);
-assert.equal(getTeslaEditPolicy(windshieldCabin).allowBackgroundSwap, false);
+assert.equal(isInteriorLightingOnlyEnhance(windshieldCabin), false);
+assert.equal(getTeslaEditPolicy(windshieldCabin).allowBackgroundSwap, true);
 const windshieldPrompt = buildSimpleEnhancePrompt({
   background: "design_district",
   lighting: "sunset",
@@ -102,8 +104,9 @@ const windshieldPrompt = buildSimpleEnhancePrompt({
   locationLabelText: "Design District",
   locationSceneText: "Murals and palms.",
 });
-assert.match(windshieldPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
-assert.doesNotMatch(windshieldPrompt, /Design District|THROUGH-GLASS/i);
+assert.match(windshieldPrompt, /THROUGH-GLASS BACKGROUND \+ CABIN CLEANUP ONLY/i);
+assert.match(windshieldPrompt, /Design District/i);
+assert.doesNotMatch(windshieldPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
 
 // True dash/screen close-up still blocks location swap.
 const dashCloseup = minimalAnalysis({
@@ -120,6 +123,16 @@ const dashCloseup = minimalAnalysis({
   } as PhotoAnalysis["sceneAndEditability"],
 });
 assert.equal(getDetailCloseupType(dashCloseup), "screen");
+assert.equal(isInteriorLightingOnlyEnhance(dashCloseup), true);
 assert.equal(getTeslaEditPolicy(dashCloseup).allowBackgroundSwap, false);
+const dashPrompt = buildSimpleEnhancePrompt({
+  background: "brickell",
+  lighting: "daytime",
+  analysis: dashCloseup,
+  locationLabelText: "Brickell, Miami, Florida",
+  locationSceneText: "Brickell skyline.",
+});
+assert.match(dashPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
+assert.doesNotMatch(dashPrompt, /Brickell|THROUGH-GLASS/i);
 
-console.log("interior cabin cleanup-only policy tests passed");
+console.log("through-glass cabin-locked policy tests passed");

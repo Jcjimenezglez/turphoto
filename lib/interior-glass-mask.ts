@@ -125,6 +125,6 @@ export async function buildInteriorGlassEditMaskPng(options: {
 
 export function shouldAttachInteriorGlassMask(analysis?: PhotoAnalysis | null): boolean {
   void analysis;
-  // Option A: never send heuristic glass masks — they cause cabin drift / cut artifacts on gpt-image-2.
+  // Never send heuristic glass masks — they caused cabin drift / hard cut artifacts on gpt-image-2.
   return false;
 }

@@ -1558,21 +1558,17 @@ function buildInteriorGlassSceneEditContractInstruction(options: {
     ].join("\n");
   }
 
-  const glass = options.analysis?.sceneAndEditability?.glassExposure ?? "unknown";
-  const hasSubstantialGlass = glass === "large" || glass === "moderate";
   const replaceLine = hasBackgroundReference
     ? `Replace ONLY the real-world scenery visible through the vehicle's transparent side, rear, and windshield glass with ${options.locationLabelText} (use image 2 as the location reference when provided).`
     : `Replace ONLY the real-world scenery visible through the vehicle's transparent side, rear, and windshield glass with ${options.locationLabelText}.`;
-  const glassMandate = hasSubstantialGlass
-    ? "CRITICAL: outdoor scenery through side/rear windows MUST change — trash bins, parked cars, houses, foliage, and street clutter behind the glass must become the requested location. Leaving the original through-glass background is a failure."
-    : "If little glass is visible, do not invent windows or widen the frame — keep the cabin and only nudge ambient color / faint reflections.";
 
   return [
-    "TASK: THROUGH-GLASS BACKGROUND ONLY.",
-    "Keep this EXACT interior from the upload — same seats, dash, wheel, console, trim, screens, materials, crop, and camera angle. Do NOT turn this into an exterior car photo.",
+    "TASK: THROUGH-GLASS BACKGROUND + CABIN CLEANUP ONLY.",
+    "PRIMARY RULE: SAME CABIN ABOVE ALL ELSE — same idea as keeping the exact car on an exterior edit. The uploaded interior is non-negotiable: same seats, dash, wheel, console, trim, screens and on-screen UI, materials, crop, and camera angle. Do not redesign, restyle, or substitute a similar cabin from another trim or model.",
     replaceLine,
     `Scene (through-glass only): ${options.locationSceneText}`,
-    glassMandate,
+    "The outdoor view through the windows should become the requested location (replace suburban clutter, trash bins, parked cars, houses, foliage behind the glass). Change glass scenery only — if cabin identity and the new scene conflict, preserve the cabin.",
+    "Also allowed on the cabin: remove people if present, clean visible dirt or trash, and gently adjust lighting/color from light entering the glass.",
     `Keep cabin lighting anchored to the upload; only adjust light coming through glass (${cabinAmbient}) so it feels coherent with ${lighting.mood}.`,
     rollLock,
     "Do not paint scenery onto seats, plastics, or active screen UI. Do not treat infotainment maps or 360-camera imagery as windows to replace.",
@@ -1659,7 +1655,8 @@ function buildTrunkSceneEditContractInstruction(options: {
 function buildEmittingDisplayLockInstruction(analysis?: PhotoAnalysis | null): string {
   if (!analysis) return "";
   const detail = getDetailCloseupType(analysis);
-  if (detail !== "screen" && analysis.photoType !== "dashboard") return "";
+  const throughGlass = resolveEditStrategyForPrompt(analysis) === "INTERIOR_GLASS_ENV_SWAP";
+  if (detail !== "screen" && analysis.photoType !== "dashboard" && !throughGlass) return "";
   return " Emitting-display lock: digital instrument cluster and center-screen pixels are emissive LCD/OLED UI, not transparent side glass. Never paint catalog skies, streets, palm trees, or location scenery into those displays as fake reflections or full-screen replacements. Preserve the upload's on-screen UI (maps, camera feeds, PRNDL, widgets); only subtle sharpening, glare control, or white balance on the bezel or glass surface are acceptable—not new scenic imagery inside the active screen area.";
 }
 
@@ -1813,7 +1810,8 @@ function shouldUseInteriorCleanupOnlyPrompt(options: {
   analysis?: PhotoAnalysis | null;
   background?: string | null;
 }) {
-  // Option A: all interior cabin shots (including through-glass) are cleanup + lighting only.
+  // No usable through-glass vista (macros / constrained ambient): cleanup + lighting only.
+  // Through-glass cabin overviews use the glass-swap prompt instead.
   void options.background;
   if (!options.analysis) return false;
   return isInteriorLightingOnlyEnhance(options.analysis);

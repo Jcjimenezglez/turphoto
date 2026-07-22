@@ -115,8 +115,8 @@ const SIMPLE_ENHANCE_FLOW_ENABLED = true;
 
 /**
  * Resolve which location id reaches the prompt.
- * Interior cabin frames always keep the upload scene — catalog locations must not rewrite
- * through-glass vistas or invent scenery into the cabin (Option A: cabin locked like exterior body).
+ * Lighting-only / no-glass interiors keep the upload scene.
+ * Through-glass interiors may receive the requested catalog location (applied only through glass).
  */
 function resolveEffectiveEnhanceBackground(
   requestedBackground: string | undefined,
