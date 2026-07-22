@@ -741,6 +741,26 @@ function resolveReferenceImageUrl(imagePath: string): string {
 }
 
 /**
+ * Fetch a catalog soft-reference and re-upload to fal with a correct Content-Type.
+ * Some Pick-location previews were saved as JPEG bytes under a `.png` path; fal returns
+ * 422 Unprocessable Entity when Content-Type/extension and bytes disagree.
+ */
+async function uploadLocationSoftReferenceImage(imagePath: string): Promise<string> {
+  configureFalServer();
+  const publicUrl = resolveReferenceImageUrl(imagePath);
+  const res = await fetch(publicUrl, {
+    headers: { "User-Agent": "Shoturo/1.0" },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!res.ok) throw new Error(`Could not fetch location reference: ${res.status}`);
+  const buffer = Buffer.from(await res.arrayBuffer());
+  const jpeg = await sharp(buffer).rotate().jpeg({ quality: 90 }).toBuffer();
+  return fal.storage.upload(new Blob([new Uint8Array(jpeg)], { type: "image/jpeg" }), {
+    lifecycle: getFalMediaLifecycle(),
+  });
+}
+
+/**
  * Attach the Pick-location preview (or softReference) as fal image 2 when the edit
  * can actually use place identity: exterior heroes (not detail macros) and through-glass interiors.
  */
@@ -1298,10 +1318,19 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     softReferenceImage: locationSoftReferenceImage,
     analysis: mergedAnalysis,
   });
-  const locationReferenceImageUrls =
-    useSoftBackgroundReference && locationSoftReferenceImage
-      ? [resolveReferenceImageUrl(locationSoftReferenceImage)]
-      : [];
+  let locationReferenceImageUrls: string[] = [];
+  if (useSoftBackgroundReference && locationSoftReferenceImage) {
+    try {
+      locationReferenceImageUrls = [await uploadLocationSoftReferenceImage(locationSoftReferenceImage)];
+    } catch (error) {
+      console.warn("[enhance-submit]", {
+        event: "location_soft_reference_upload_failed",
+        background: editBackground,
+        softReferenceImage: locationSoftReferenceImage,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
   const locationLabelText = resolvePromptLocationLabelText(editBackground, {
     backgroundLabel: catalogEntry?.label ?? null,
   });
