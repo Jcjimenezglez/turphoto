@@ -979,10 +979,23 @@ function isInteriorLikelyMacro(
   return false;
 }
 
+function isCabinOverviewShotType(
+  shotType: PhotoAnalysis["shotType"] | null | undefined
+): boolean {
+  return (
+    shotType === "view_from_front_door" ||
+    shotType === "front_seats" ||
+    shotType === "back_seats_from_front_side" ||
+    shotType === "dashboard_mid_backseat"
+  );
+}
+
 /**
  * Extreme interior framing where through-glass location swap is unsafe
  * (fisheye/macro/tight crop). Mild dutch tilt alone is NOT fragile — those
  * shots need glass swap with a matching horizon roll lock instead.
+ * Cabin overviews (back seats / from door / front seats) are never fragile
+ * just because cropState is partial_cutoff or vision mislabels framingClass.
  */
 export function isInteriorCompositionFragile(
   analysis: Pick<
@@ -1005,6 +1018,9 @@ export function isInteriorCompositionFragile(
     domain === "interior_cabin" ||
     domain === "interior_macro";
   if (!interior) return false;
+
+  // Known cabin-overview listing shots always allow through-glass location swaps.
+  if (isCabinOverviewShotType(analysis.shotType)) return false;
 
   if (analysis.riskFlags.some((flag) => /interior_composition_fragile/i.test(flag))) {
     return true;
@@ -1424,9 +1440,30 @@ function applySceneCompositionDefaults(
   analysis: PhotoAnalysis,
   scene: SceneAndEditability
 ): SceneAndEditability {
-  const domain = scene.sceneDomain ?? inferSceneDomainFromPhotoType(analysis.photoType);
-  const glass = scene.glassExposure ?? inferGlassExposureHeuristic(analysis, domain);
-  const framing = scene.framingClass ?? inferFramingClassFromAnalysis(analysis);
+  let domain = scene.sceneDomain ?? inferSceneDomainFromPhotoType(analysis.photoType);
+  // Cabin overview listing shots: never trust vision "none/sliver/unknown" glass or control_macro framing.
+  if (isCabinOverviewShotType(analysis.shotType)) {
+    if (domain === "interior_macro" || domain === "ambiguous") {
+      domain = "interior_cabin";
+    }
+  }
+  let glass = scene.glassExposure ?? inferGlassExposureHeuristic(analysis, domain);
+  if (
+    isCabinOverviewShotType(analysis.shotType) &&
+    (glass === "none" || glass === "sliver" || glass === "unknown")
+  ) {
+    glass = inferGlassExposureHeuristic(analysis, domain);
+    if (glass === "none" || glass === "sliver" || glass === "unknown") {
+      glass = analysis.shotType === "back_seats_from_front_side" ? "large" : "moderate";
+    }
+  }
+  let framing = scene.framingClass ?? inferFramingClassFromAnalysis(analysis);
+  if (
+    isCabinOverviewShotType(analysis.shotType) &&
+    (framing === "control_macro" || framing === "dashboard_detail" || framing === "unknown")
+  ) {
+    framing = "cabin_wide";
+  }
   const embedded = scene.embeddedSyntheticExteriorInDisplay;
   const embeddedConf = Number.isFinite(scene.embeddedSyntheticExteriorConfidence)
     ? scene.embeddedSyntheticExteriorConfidence
@@ -1441,7 +1478,13 @@ function applySceneCompositionDefaults(
     riskFlags.push("sideways_content");
     issues.push("Photo appears rotated sideways or upside-down");
   }
-  if (isInteriorCompositionFragile({ ...analysis, sceneAndEditability: scene })) {
+  const sceneForFragile = {
+    ...scene,
+    sceneDomain: domain,
+    glassExposure: glass,
+    framingClass: framing,
+  };
+  if (isInteriorCompositionFragile({ ...analysis, sceneAndEditability: sceneForFragile })) {
     riskFlags.push("interior_composition_fragile");
     issues.push("Interior framing is fisheye, macro, or tightly cropped — lighting cleanup only");
   }

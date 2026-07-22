@@ -167,7 +167,6 @@ import {
 import {
   applyUserConfirmedIdentityToAnalysis,
   deriveInputQualityAssessment,
-  shouldShowLimitedPhotoQualityBanner,
   formatVehicleTrimDisplayLabel,
   formatTeslaModel,
   getCanonicalBatchAnalysis,
@@ -185,7 +184,6 @@ import {
   normalizeSceneAnchor,
   normalizeTeslaModel,
   isExteriorDetailShotType,
-  isInteriorLightingOnlyEnhance,
   type PhotoAnalysis,
   type PhotoQa,
   type SceneAnchor,
@@ -484,28 +482,6 @@ function OutOfPhotosNotice({ remainingPhotos }: { remainingPhotos: number }) {
           Add more photos
         </Link>
       </div>
-    </div>
-  );
-}
-
-function LowInputQualityNotice() {
-  return (
-    <div className="rounded-[16px] border border-amber-500/40 bg-amber-500/10 p-4">
-      <p className="text-sm text-foreground">
-        This shot’s pretty weak, so the result might not look amazing, but you can still run it—next time,
-        try more light or a sharper photo if you can.
-      </p>
-    </div>
-  );
-}
-
-function InteriorLightingOnlyNotice() {
-  return (
-    <div className="rounded-[16px] border border-border bg-muted/40 p-4">
-      <p className="text-sm text-foreground">
-        This shot has little or no window glass showing outside, so location won&apos;t change the scene.
-        We&apos;ll clean up the cabin and apply your lighting preset only.
-      </p>
     </div>
   );
 }
@@ -2780,28 +2756,6 @@ export function CarPhotoUpload({
     const base = photos.length === 1 ? "Identifying your car" : "Identifying your photos";
     return `${base}...${carAnalysisProgressPercent}%`;
   }, [detectingCar, photos.length, carAnalysisProgressPercent]);
-  const showLowInputQualityNotice = useMemo(() => {
-    if (detectingCar || photos.length === 0) return false;
-    return photos.some((photo) => {
-      const analysis = resolvePhotoAnalysis(photo);
-      if (!analysis) return false;
-      const iq =
-        photo.inputQuality ??
-        deriveInputQualityAssessment(analysis, {
-          width: photo.width,
-          height: photo.height,
-          warnings: photo.warnings,
-        });
-      return shouldShowLimitedPhotoQualityBanner(iq);
-    });
-  }, [photos, detectingCar, resolvePhotoAnalysis]);
-  const showInteriorLightingOnlyNotice = useMemo(() => {
-    if (detectingCar || photos.length === 0) return false;
-    return photos.some((photo) => {
-      const analysis = resolvePhotoAnalysis(photo);
-      return analysis ? isInteriorLightingOnlyEnhance(analysis) : false;
-    });
-  }, [photos, detectingCar, resolvePhotoAnalysis]);
   const getEffectiveSessionScene = useCallback(() => {
     if (resolvedSessionSceneState?.background && resolvedSessionSceneState?.lighting) {
       return resolvedSessionSceneState;
@@ -4050,8 +4004,6 @@ export function CarPhotoUpload({
                       onSelect={handleLightingSelect}
                     />
                   </div>
-                  {showLowInputQualityNotice && <LowInputQualityNotice />}
-                  {showInteriorLightingOnlyNotice && <InteriorLightingOnlyNotice />}
                 </div>
               </div>
               <div className="flex-shrink-0 p-4 border-t border-border bg-background md:hidden">
@@ -4445,16 +4397,6 @@ export function CarPhotoUpload({
                       {!canGenerate && (
                         <div className="mb-4">
                           <OutOfPhotosNotice remainingPhotos={remainingPhotos} />
-                        </div>
-                      )}
-                      {showLowInputQualityNotice && (
-                        <div className="mb-4">
-                          <LowInputQualityNotice />
-                        </div>
-                      )}
-                      {showInteriorLightingOnlyNotice && (
-                        <div className="mb-4">
-                          <InteriorLightingOnlyNotice />
                         </div>
                       )}
                       <DeferredStepMake

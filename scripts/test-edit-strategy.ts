@@ -65,6 +65,40 @@ const cabin = minimalAnalysis({
 });
 assert.equal(cabin.editStrategy, "INTERIOR_GLASS_ENV_SWAP");
 
+// Production failure: back seats with a real side-window vista was routed to lighting-only
+// because vision said glass=none + framing=control_macro + crop=partial_cutoff.
+const backSeatsWithWindow = normalizePhotoAnalysis({
+  make: "Tesla",
+  model: "model_y",
+  photoType: "interior",
+  shotType: "back_seats_from_front_side",
+  viewAngle: "interior",
+  cropState: "partial_cutoff",
+  sceneAndEditability: {
+    sceneDomain: "interior_cabin",
+    glassExposure: "none",
+    framingClass: "control_macro",
+    photoType: "interior",
+    shotType: "back_seats_from_front_side",
+    cropState: "partial_cutoff",
+  },
+  observedFacts: null,
+});
+assert.equal(backSeatsWithWindow.editStrategy, "INTERIOR_GLASS_ENV_SWAP");
+assert.equal(backSeatsWithWindow.enhanceFrameKind, "interior_through_glass");
+assert.ok(["moderate", "large"].includes(backSeatsWithWindow.sceneAndEditability?.glassExposure ?? ""));
+assert.equal(backSeatsWithWindow.sceneAndEditability?.framingClass, "cabin_wide");
+const backSeatsPrompt = buildSimpleEnhancePrompt({
+  background: "brickell",
+  lighting: "dawn",
+  analysis: backSeatsWithWindow,
+  locationLabelText: "Brickell, Miami, Florida",
+  locationSceneText: "Brickell skyline and streets.",
+});
+assert.match(backSeatsPrompt, /THROUGH-GLASS BACKGROUND ONLY/i);
+assert.match(backSeatsPrompt, /Brickell/i);
+assert.doesNotMatch(backSeatsPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
+
 const trunk = minimalAnalysis({ photoType: "trunk", cropState: "full_vehicle" });
 assert.equal(trunk.editStrategy, "TRUNK_OPENING");
 
