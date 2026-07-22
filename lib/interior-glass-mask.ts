@@ -24,16 +24,6 @@ function isCabinOverviewShot(shotType: ShotType | null | undefined): boolean {
   );
 }
 
-function isWindshieldForwardShot(shotType: ShotType | null | undefined, photoType: string): boolean {
-  return (
-    shotType === "view_from_front_door" ||
-    shotType === "front_seats" ||
-    shotType === "dashboard_mid_backseat" ||
-    photoType === "dashboard" ||
-    (photoType === "interior" && !isCabinOverviewShot(shotType) && shotType !== "back_seats_from_front_side")
-  );
-}
-
 function encodeRgbaMask(width: number, height: number, isEditable: (x: number, y: number) => boolean): Buffer {
   const channels = 4;
   const data = Buffer.alloc(width * height * channels, 0);
@@ -54,7 +44,7 @@ function encodeRgbaMask(width: number, height: number, isEditable: (x: number, y
 
 /**
  * Build a PNG mask buffer matching the image dimensions.
- * Mask geometry is shot-aware: windshield shots keep dash/screens opaque; back seats open side glass.
+ * Mask geometry is shot-aware: back-seat / side-window frames must not lock the outdoor vista.
  */
 export async function buildInteriorGlassEditMaskPng(options: {
   width: number;
@@ -86,38 +76,45 @@ export async function buildInteriorGlassEditMaskPng(options: {
   } else if (
     shotType === "front_seats" ||
     shotType === "view_from_front_door" ||
-    shotType === "dashboard_mid_backseat" ||
-    isWindshieldForwardShot(shotType, photoType)
+    shotType === "dashboard_mid_backseat"
   ) {
-    // Windshield is a thin upper band. Prior ratios (~0.5+) made dash/screens editable and
-    // gpt-image-2 redesigned the cockpit. Keep glass to the true windshield + slim side slits.
-    const glassTopRatio =
-      glass === "large" ? 0.28 : glass === "moderate" ? 0.22 : glass === "sliver" ? 0.15 : 0.24;
+    let glassTopRatio =
+      glass === "large" ? 0.62 : glass === "moderate" ? 0.52 : glass === "sliver" ? 0.34 : 0.55;
     const glassBottom = Math.round(height * clamp01(glassTopRatio));
-    const sideGlassBottom = Math.round(height * 0.38);
+    const cabinProtectTop = Math.round(height * 0.58);
     isEditable = (x, y) => {
-      // Slim side-window columns (A-pillar gaps).
-      if (y < sideGlassBottom && (x < width * 0.08 || x > width * 0.92)) return true;
-      // Main windshield band only — dash/screens/wheel stay opaque.
-      if (y < glassBottom) return true;
-      return false;
+      let editable = false;
+      if (y < glassBottom) editable = true;
+      if (y < cabinProtectTop && (x < width * 0.18 || x > width * 0.82)) editable = true;
+      if (y >= cabinProtectTop) editable = false;
+      if (y >= height * 0.32 && y <= height * 0.62 && x >= width * 0.38 && x <= width * 0.62) {
+        editable = false;
+      }
+      return editable;
     };
   } else {
-    // Default: conservative upper glass band for unknown cabin framings.
+    // Default: windshield-forward / general cabin — upper glass band.
     let glassTopRatio =
-      glass === "large" ? 0.3 : glass === "moderate" ? 0.24 : glass === "sliver" ? 0.16 : 0.26;
-    if (photoType === "dashboard") glassTopRatio = Math.min(glassTopRatio, 0.2);
+      glass === "large" ? 0.52 : glass === "moderate" ? 0.42 : glass === "sliver" ? 0.28 : 0.45;
+    if (photoType === "dashboard") glassTopRatio = Math.min(glassTopRatio, 0.38);
+    if (photoType === "interior") glassTopRatio = Math.max(glassTopRatio, 0.4);
+    if (isCabinOverviewShot(shotType)) glassTopRatio = Math.max(glassTopRatio, 0.55);
+
     const glassBottom = Math.round(height * clamp01(glassTopRatio));
-    const cabinTop = Math.round(height * 0.32);
+    const screenProtectTop = Math.round(height * 0.3);
+    const screenLeft = Math.round(width * 0.36);
+    const screenRight = Math.round(width * 0.64);
+    const screenBottom = Math.round(height * 0.58);
+    const cabinTop = Math.round(height * (isCabinOverviewShot(shotType) ? 0.62 : 0.5));
 
     isEditable = (x, y) => {
       let editable = false;
       if (y < glassBottom) editable = true;
-      if (y < cabinTop && (x < width * 0.1 || x > width * 0.9)) editable = true;
-      if (y >= cabinTop) editable = false;
-      if (y >= height * 0.22 && y <= height * 0.58 && x >= width * 0.22 && x <= width * 0.85) {
+      if (y < cabinTop && (x < width * 0.14 || x > width * 0.86)) editable = true;
+      if (y >= screenProtectTop && y <= screenBottom && x >= screenLeft && x <= screenRight) {
         editable = false;
       }
+      if (y >= cabinTop) editable = false;
       return editable;
     };
   }
@@ -130,8 +127,4 @@ export function shouldAttachInteriorGlassMask(analysis?: PhotoAnalysis | null): 
   if (!analysis) return false;
   // Only when we intentionally edit through-glass scenery — never on lighting-cleanup macros.
   return deriveEditStrategy(analysis) === "INTERIOR_GLASS_ENV_SWAP";
-}
-
-export function shouldCompositeInteriorGlassCabin(analysis?: PhotoAnalysis | null): boolean {
-  return shouldAttachInteriorGlassMask(analysis);
 }

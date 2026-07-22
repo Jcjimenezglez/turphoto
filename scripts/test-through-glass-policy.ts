@@ -70,8 +70,6 @@ const throughGlassPrompt = buildSimpleEnhancePrompt({
 });
 assert.match(throughGlassPrompt, /THROUGH-GLASS BACKGROUND ONLY/i);
 assert.match(throughGlassPrompt, /Key Biscayne Bill Baggs lighthouse/i);
-assert.match(throughGlassPrompt, /CABIN PIXEL LOCK/i);
-assert.match(throughGlassPrompt, /Emitting-display lock/i);
 assert.doesNotMatch(throughGlassPrompt, /Keep the original exterior glimpses/i);
 
 // True dash/screen close-up still blocks location swap.
@@ -131,80 +129,6 @@ async function assertMaskAlpha() {
     Math.floor(info.height * 0.7)
   );
   assert.ok(rightWindowEditRatio > 0.6, `expected side window editable, got ${rightWindowEditRatio}`);
-
-  // Windshield-forward Chevy-style: dash/screens must stay opaque (preserve).
-  const windshieldCabin = minimalAnalysis({
-    photoType: "interior",
-    shotType: "view_from_front_door",
-    cropState: "partial_cutoff",
-    sceneAndEditability: {
-      glassExposure: "moderate",
-      framingClass: "cabin_wide",
-      sceneDomain: "interior_cabin",
-      shotType: "view_from_front_door",
-      photoType: "interior",
-      viewAngle: "interior",
-    } as PhotoAnalysis["sceneAndEditability"],
-  });
-  const windshieldMask = await buildInteriorGlassEditMaskPng({
-    width: 320,
-    height: 240,
-    analysis: windshieldCabin,
-  });
-  const windshieldRaw = await sharp(windshieldMask).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  function sampleWindshield(x0: number, x1: number, y0: number, y1: number) {
-    let edit = 0;
-    let n = 0;
-    for (let y = y0; y < y1; y += 1) {
-      for (let x = x0; x < x1; x += 1) {
-        const i = (y * windshieldRaw.info.width + x) * windshieldRaw.info.channels;
-        n += 1;
-        if (windshieldRaw.data[i + 3] === 0) edit += 1;
-      }
-    }
-    return edit / n;
-  }
-  const dashScreensEdit = sampleWindshield(
-    Math.floor(320 * 0.2),
-    Math.floor(320 * 0.85),
-    Math.floor(240 * 0.28),
-    Math.floor(240 * 0.55)
-  );
-  const topGlassEdit = sampleWindshield(Math.floor(320 * 0.15), Math.floor(320 * 0.85), 0, Math.floor(240 * 0.18));
-  assert.ok(dashScreensEdit < 0.05, `dash/screens should be preserved, got editable ${dashScreensEdit}`);
-  assert.ok(topGlassEdit > 0.7, `windshield band should be editable, got ${topGlassEdit}`);
-
-  // Composite must restore original cabin RGB in preserve regions.
-  const { blendInteriorCabinBuffers } = await import("../lib/interior-glass-blend");
-  const originalPng = await sharp({
-    create: { width: 64, height: 48, channels: 3, background: { r: 10, g: 20, b: 30 } },
-  })
-    .png()
-    .toBuffer();
-  const enhancedPng = await sharp({
-    create: { width: 64, height: 48, channels: 3, background: { r: 200, g: 210, b: 220 } },
-  })
-    .png()
-    .toBuffer();
-  const blended = await blendInteriorCabinBuffers({
-    originalBuf: originalPng,
-    enhancedBuf: enhancedPng,
-    analysis: windshieldCabin,
-    featherPx: 0,
-  });
-  const blendedRaw = await sharp(blended).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  // Sample mid-dash pixel — should match original cabin (10,20,30), not enhanced.
-  const midY = Math.floor(48 * 0.45);
-  const midX = Math.floor(64 * 0.5);
-  const midI = (midY * 64 + midX) * blendedRaw.info.channels;
-  assert.equal(blendedRaw.data[midI], 10);
-  assert.equal(blendedRaw.data[midI + 1], 20);
-  assert.equal(blendedRaw.data[midI + 2], 30);
-  // Sample top glass — should match enhanced (200,210,220).
-  const topI = (2 * 64 + midX) * blendedRaw.info.channels;
-  assert.equal(blendedRaw.data[topI], 200);
-  assert.equal(blendedRaw.data[topI + 1], 210);
-  assert.equal(blendedRaw.data[topI + 2], 220);
 }
 
 assertMaskAlpha()

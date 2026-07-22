@@ -10,8 +10,6 @@ import {
   validateEnhancedPhoto,
   type SubmittedEnhanceRouting,
 } from "@/lib/enhance-pipeline";
-import { compositeInteriorCabinFromOriginal } from "@/lib/interior-glass-composite";
-import { shouldCompositeInteriorGlassCabin } from "@/lib/interior-glass-mask";
 import {
   getExteriorDetailShotType,
   getLearningFeedbackSummary,
@@ -677,7 +675,7 @@ async function advanceJob(job: PhotoJobRow) {
     });
 
     if (status.status === "COMPLETED") {
-      let enhancedUrl = status.url;
+      const enhancedUrl = status.url;
       if (!enhancedUrl) {
         logPhotoJobEvent("advance_completed_without_image", {
           jobId: job.id,
@@ -695,36 +693,6 @@ async function advanceJob(job: PhotoJobRow) {
         });
         return;
       }
-
-      const normalizedAnalysisForComposite = normalizePhotoAnalysis(job.analysis);
-      if (shouldCompositeInteriorGlassCabin(normalizedAnalysisForComposite)) {
-        try {
-          enhancedUrl = await compositeInteriorCabinFromOriginal({
-            originalUrl: job.original_url,
-            enhancedUrl,
-            analysis: normalizedAnalysisForComposite,
-          });
-          logPhotoJobEvent("interior_glass_cabin_composited", {
-            jobId: job.id,
-            photoSetId: job.photo_set_id,
-            userId: job.user_id,
-            photoIndex: job.photo_index,
-            requestId: job.request_id,
-          });
-        } catch (compositeError) {
-          logPhotoJobEvent("interior_glass_cabin_composite_failed", {
-            jobId: job.id,
-            photoSetId: job.photo_set_id,
-            userId: job.user_id,
-            photoIndex: job.photo_index,
-            requestId: job.request_id,
-            error:
-              compositeError instanceof Error ? compositeError.message : String(compositeError),
-          });
-          // Keep provider output if composite fails — better a drifted cabin than a failed job.
-        }
-      }
-
       const primaryValidation = await validateEnhancedPhoto({
         originalUrl: job.original_url,
         enhancedUrl,
@@ -744,7 +712,7 @@ async function advanceJob(job: PhotoJobRow) {
       ].sort((a, b) => b.validation.ranking.total - a.validation.ranking.total);
       const bestCandidate = rankedCandidates[0];
       const bestValidation = bestCandidate.validation;
-      const normalizedAnalysis = normalizedAnalysisForComposite;
+      const normalizedAnalysis = normalizePhotoAnalysis(job.analysis);
       const nextPolicy = mergeJobPolicy(job.policy, {
         retryMode: false,
         retryClass: bestValidation.retryClass,
