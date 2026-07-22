@@ -1079,6 +1079,30 @@ function customFeaturesSuggestInterior(analysis: PhotoAnalysis): boolean {
 }
 
 /**
+ * Vision often leaves photoType=unknown on steering-wheel macros, but brand/model evidence
+ * still mentions the crest/logo on the wheel. That is enough to route as interior cleanup.
+ */
+function identityEvidenceSuggestsInteriorCabin(analysis: PhotoAnalysis): boolean {
+  const chunks: string[] = [];
+  const raw = analysis.rawIdentitySuggestions;
+  if (raw?.brandEvidence?.length) chunks.push(...raw.brandEvidence);
+  if (raw?.trimEvidence?.length) chunks.push(...raw.trimEvidence);
+  if (raw?.makeSuggestion) chunks.push(String(raw.makeSuggestion));
+  if (raw?.modelSuggestion) chunks.push(String(raw.modelSuggestion));
+  if (raw?.bodyStyleSuggestion) chunks.push(String(raw.bodyStyleSuggestion));
+  if (analysis.resolvedIdentity?.why?.length) chunks.push(...analysis.resolvedIdentity.why);
+  for (const hyp of analysis.identityHypotheses ?? []) {
+    if (hyp.positiveEvidence?.length) chunks.push(...hyp.positiveEvidence);
+    if (hyp.negativeEvidence?.length) chunks.push(...hyp.negativeEvidence);
+  }
+  const pack = chunks.join(" ").toLowerCase();
+  if (!pack.trim()) return false;
+  return /steering.?wheel|steering column|dashboard|instrument cluster|cockpit|cabin interior|interior cabin|airbag|infotainment|center console|gear selector|seat bolster|wheel hub|crest on (the )?steering|logo on (the )?steering/i.test(
+    pack
+  );
+}
+
+/**
  * Returns true when the photo has essentially no visible exterior vehicle body, wheels, or outdoor scene:
  * a strong signal that the upload is an interior-only macro even if vision tagged it "exterior".
  */
@@ -1113,7 +1137,12 @@ export function isInteriorOnlyMislabeledExterior(analysis: PhotoAnalysis): boole
 
   const noExteriorPresence = observedFactsShowNoExteriorPresence(analysis);
   const interiorSignal =
-    observedFactsSuggestInteriorCabin(analysis) || customFeaturesSuggestInterior(analysis);
+    observedFactsSuggestInteriorCabin(analysis) ||
+    customFeaturesSuggestInterior(analysis) ||
+    identityEvidenceSuggestsInteriorCabin(analysis);
+
+  // Identity text often names the steering-wheel crest even when photoType stays unknown.
+  if (identityEvidenceSuggestsInteriorCabin(analysis)) return true;
 
   // If vision simply has no exterior body/wheels visible, the upload cannot be a listing-style exterior shot.
   if (noExteriorPresence) return true;
@@ -1178,6 +1207,7 @@ function shouldReclassifyInteriorLedShot(analysis: PhotoAnalysis): boolean {
   if (embeddedSyntheticExteriorOnScreen(analysis)) return true;
   if (observedFactsSuggestInteriorCabin(analysis)) return true;
   if (customFeaturesSuggestInterior(analysis)) return true;
+  if (identityEvidenceSuggestsInteriorCabin(analysis)) return true;
 
   const vis = analysis.observedFacts?.vehicleAreaVisibility;
   if (!vis) return false;
@@ -1219,12 +1249,18 @@ function shouldReclassifyInteriorLedShot(analysis: PhotoAnalysis): boolean {
 function pickInteriorPhotoTypeFromLedObservables(analysis: PhotoAnalysis): "dashboard" | "interior" {
   const vis = analysis.observedFacts?.vehicleAreaVisibility;
   const tight = analysis.cropState === "tight_crop" || analysis.cropState === "partial_cutoff";
+  const wheelMacro = identityEvidenceSuggestsInteriorCabin(analysis);
 
-  if (embeddedSyntheticExteriorOnScreen(analysis) || observedFactsSuggestInteriorCabin(analysis) || customFeaturesSuggestInterior(analysis)) {
-    return tight ? "dashboard" : "interior";
+  if (
+    embeddedSyntheticExteriorOnScreen(analysis) ||
+    observedFactsSuggestInteriorCabin(analysis) ||
+    customFeaturesSuggestInterior(analysis) ||
+    wheelMacro
+  ) {
+    return tight || wheelMacro ? "dashboard" : "interior";
   }
 
-  if (!vis) return "interior";
+  if (!vis) return wheelMacro ? "dashboard" : "interior";
 
   const dash = vis.dashboard;
   const rearCab = vis.rearCabin;

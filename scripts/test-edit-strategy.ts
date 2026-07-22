@@ -178,6 +178,57 @@ assert.equal(mislabeledCockpit.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
 assert.equal(mislabeledCockpit.photoType, "dashboard");
 assert.ok(mislabeledCockpit.issues.includes("reclassified_interior_from_exterior_vision"));
 
+// Production failure: vision left photoType=unknown but brand evidence names the steering-wheel crest.
+// Must NOT route to EXTERIOR_ENV_SWAP (that invented a full Macan exterior from a wheel close-up).
+const unknownWheelCrest = normalizePhotoAnalysis({
+  make: "Porsche",
+  model: "panamera",
+  photoType: "unknown",
+  shotType: "unknown",
+  cropState: "unknown",
+  viewAngle: "unknown",
+  interiorColor: "black",
+  observedFacts: null,
+  sceneAndEditability: {
+    sceneDomain: "ambiguous",
+    glassExposure: "sliver",
+    framingClass: "unknown",
+    photoType: "unknown",
+  },
+  rawIdentitySuggestions: {
+    brandEvidence: ["Porsche crest on steering wheel center"],
+    makeSuggestion: "Porsche",
+    modelSuggestion: "Panamera",
+    makeConfidence: 1,
+    modelConfidence: 0.9,
+  },
+  resolvedIdentity: {
+    brand: "Porsche",
+    modelFamily: "panamera",
+    why: ["vision_brand_evidence:Porsche crest on steering wheel center"],
+  },
+  identityHypotheses: [
+    {
+      brand: "Porsche",
+      score: 0.5,
+      positiveEvidence: ["vision_brand_evidence:Porsche crest on steering wheel center"],
+    },
+  ],
+});
+assert.equal(unknownWheelCrest.photoType, "dashboard");
+assert.equal(unknownWheelCrest.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
+assert.equal(unknownWheelCrest.enhanceFrameKind, "interior_lighting_cleanup");
+assert.ok(unknownWheelCrest.issues.includes("reclassified_interior_from_exterior_vision"));
+const unknownWheelPrompt = buildSimpleEnhancePrompt({
+  background: "brickell",
+  lighting: "sunset",
+  analysis: unknownWheelCrest,
+  locationLabelText: "Brickell, Miami, Florida",
+  locationSceneText: "Brickell skyline.",
+});
+assert.match(unknownWheelPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
+assert.doesNotMatch(unknownWheelPrompt, /BACKGROUND REPLACEMENT|THROUGH-GLASS|Brickell/i);
+
 const realExterior = normalizePhotoAnalysis({
   make: "Cadillac",
   model: "unknown",
