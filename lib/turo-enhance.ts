@@ -1569,6 +1569,7 @@ function buildInteriorGlassSceneEditContractInstruction(options: {
   return [
     "TASK: THROUGH-GLASS BACKGROUND ONLY.",
     "Keep this EXACT interior from the upload — same seats, dash, wheel, console, trim, screens, materials, crop, and camera angle. Do NOT turn this into an exterior car photo.",
+    "CABIN PIXEL LOCK: The uploaded cabin is the locked base image. Preserve the exact steering wheel, brand crest/logo, dual screens and their on-screen UI, wood/metal trim strips, vents, knobs, cupholders, seats, door panels, mirror, and any hanging accessories. Do not redesign, restyle, or substitute a similar interior from another trim or model.",
     replaceLine,
     `Scene (through-glass only): ${options.locationSceneText}`,
     glassMandate,
@@ -1658,7 +1659,8 @@ function buildTrunkSceneEditContractInstruction(options: {
 function buildEmittingDisplayLockInstruction(analysis?: PhotoAnalysis | null): string {
   if (!analysis) return "";
   const detail = getDetailCloseupType(analysis);
-  if (detail !== "screen" && analysis.photoType !== "dashboard") return "";
+  const throughGlass = resolveEditStrategyForPrompt(analysis) === "INTERIOR_GLASS_ENV_SWAP";
+  if (detail !== "screen" && analysis.photoType !== "dashboard" && !throughGlass) return "";
   return " Emitting-display lock: digital instrument cluster and center-screen pixels are emissive LCD/OLED UI, not transparent side glass. Never paint catalog skies, streets, palm trees, or location scenery into those displays as fake reflections or full-screen replacements. Preserve the upload's on-screen UI (maps, camera feeds, PRNDL, widgets); only subtle sharpening, glare control, or white balance on the bezel or glass surface are acceptable—not new scenic imagery inside the active screen area.";
 }
 
