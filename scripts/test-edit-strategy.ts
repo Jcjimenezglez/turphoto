@@ -301,6 +301,48 @@ const betweenSeatCupHolder = normalizePhotoAnalysis({
 assert.equal(betweenSeatCupHolder.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
 assert.equal(betweenSeatCupHolder.enhanceFrameKind, "interior_lighting_cleanup");
 
+// Steering-wheel / cluster close-up: even if vision claims large glass, do not through-glass location swap.
+const steeringWheelCloseup = normalizePhotoAnalysis({
+  make: "Porsche",
+  model: "unknown",
+  photoType: "interior",
+  shotType: "dashboard_closeup",
+  viewAngle: "interior",
+  cropState: "tight_crop",
+  cameraProfile: "shallow depth of field, steering wheel close-up",
+  sceneAndEditability: {
+    sceneDomain: "interior_cabin",
+    glassExposure: "large",
+    framingClass: "cabin_wide",
+  },
+  observedFacts: {
+    vehicleAreaVisibility: {
+      front: 0.05,
+      rear: 0.02,
+      driverSide: 0.12,
+      passengerSide: 0.08,
+      dashboard: 0.72,
+      rearCabin: 0.08,
+      wheelFront: 0,
+      wheelRear: 0,
+    },
+    exterior: {},
+    wheelAndTire: {},
+    interior: {},
+  },
+});
+assert.equal(steeringWheelCloseup.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
+assert.equal(steeringWheelCloseup.enhanceFrameKind, "interior_lighting_cleanup");
+const steeringWheelPrompt = buildSimpleEnhancePrompt({
+  background: "bill_baggs",
+  lighting: "sunset",
+  analysis: steeringWheelCloseup,
+  locationLabelText: "Bill Baggs Cape Florida State Park",
+  locationSceneText: "Lighthouse, palms, beach, coastal road.",
+});
+assert.match(steeringWheelPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
+assert.doesNotMatch(steeringWheelPrompt, /lighthouse|Bill Baggs|THROUGH-GLASS/i);
+
 const interiorLocationPrompt = buildSimpleEnhancePrompt({
   background: "brickell",
   lighting: "daytime",
@@ -309,12 +351,12 @@ const interiorLocationPrompt = buildSimpleEnhancePrompt({
   locationSceneText:
     "Brickell, Miami, Florida. Modern glass high-rises, clean streets, palm trees, blue sky with soft clouds.",
 });
-assert.match(interiorLocationPrompt, /INTERIOR CLEANUP \+ OPTIONAL AMBIENT ONLY/i);
-assert.match(interiorLocationPrompt, /subtle ambient color \/ faint reflections/i);
-assert.match(interiorLocationPrompt, /Do NOT place the interior outdoors/i);
-assert.match(interiorLocationPrompt, /never paste a new background or invent windows/i);
-assert.match(interiorLocationPrompt, /Brickell, Miami, Florida/i);
-assert.doesNotMatch(interiorLocationPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
+// No usable through-glass vista: ignore catalog location; cleanup + lighting only.
+assert.match(interiorLocationPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
+assert.match(interiorLocationPrompt, /No location swap/i);
+assert.doesNotMatch(interiorLocationPrompt, /Brickell, Miami, Florida/i);
+assert.doesNotMatch(interiorLocationPrompt, /OPTIONAL AMBIENT ONLY/i);
+assert.doesNotMatch(interiorLocationPrompt, /replace ONLY the real-world scenery visible through/i);
 
 const noAnalysisLocationPrompt = buildSimpleEnhancePrompt({
   background: "bill_baggs",

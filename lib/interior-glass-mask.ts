@@ -72,14 +72,6 @@ export async function buildInteriorGlassEditMaskPng(options: {
 
 export function shouldAttachInteriorGlassMask(analysis?: PhotoAnalysis | null): boolean {
   if (!analysis) return false;
-  const strategy = deriveEditStrategy(analysis);
-  if (strategy === "INTERIOR_GLASS_ENV_SWAP") return true;
-  const glass = analysis.sceneAndEditability?.glassExposure;
-  const photoType = analysis.photoType;
-  const isInterior =
-    photoType === "interior" ||
-    photoType === "dashboard" ||
-    photoType === "seats" ||
-    analysis.viewAngle === "interior";
-  return isInterior && (glass === "large" || glass === "moderate");
+  // Only when we intentionally edit through-glass scenery — never on lighting-cleanup macros.
+  return deriveEditStrategy(analysis) === "INTERIOR_GLASS_ENV_SWAP";
 }

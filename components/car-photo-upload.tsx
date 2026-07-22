@@ -185,6 +185,7 @@ import {
   normalizeSceneAnchor,
   normalizeTeslaModel,
   isExteriorDetailShotType,
+  isInteriorLightingOnlyEnhance,
   type PhotoAnalysis,
   type PhotoQa,
   type SceneAnchor,
@@ -493,6 +494,17 @@ function LowInputQualityNotice() {
       <p className="text-sm text-foreground">
         This shot’s pretty weak, so the result might not look amazing, but you can still run it—next time,
         try more light or a sharper photo if you can.
+      </p>
+    </div>
+  );
+}
+
+function InteriorLightingOnlyNotice() {
+  return (
+    <div className="rounded-[16px] border border-border bg-muted/40 p-4">
+      <p className="text-sm text-foreground">
+        This shot has little or no window glass showing outside, so location won&apos;t change the scene.
+        We&apos;ll clean up the cabin and apply your lighting preset only.
       </p>
     </div>
   );
@@ -2783,6 +2795,13 @@ export function CarPhotoUpload({
       return shouldShowLimitedPhotoQualityBanner(iq);
     });
   }, [photos, detectingCar, resolvePhotoAnalysis]);
+  const showInteriorLightingOnlyNotice = useMemo(() => {
+    if (detectingCar || photos.length === 0) return false;
+    return photos.some((photo) => {
+      const analysis = resolvePhotoAnalysis(photo);
+      return analysis ? isInteriorLightingOnlyEnhance(analysis) : false;
+    });
+  }, [photos, detectingCar, resolvePhotoAnalysis]);
   const getEffectiveSessionScene = useCallback(() => {
     if (resolvedSessionSceneState?.background && resolvedSessionSceneState?.lighting) {
       return resolvedSessionSceneState;
@@ -4032,6 +4051,7 @@ export function CarPhotoUpload({
                     />
                   </div>
                   {showLowInputQualityNotice && <LowInputQualityNotice />}
+                  {showInteriorLightingOnlyNotice && <InteriorLightingOnlyNotice />}
                 </div>
               </div>
               <div className="flex-shrink-0 p-4 border-t border-border bg-background md:hidden">
@@ -4430,6 +4450,11 @@ export function CarPhotoUpload({
                       {showLowInputQualityNotice && (
                         <div className="mb-4">
                           <LowInputQualityNotice />
+                        </div>
+                      )}
+                      {showInteriorLightingOnlyNotice && (
+                        <div className="mb-4">
+                          <InteriorLightingOnlyNotice />
                         </div>
                       )}
                       <DeferredStepMake

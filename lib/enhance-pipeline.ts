@@ -112,7 +112,11 @@ const PROVIDER_RESULT_TIMEOUT_MS = 12_000;
 const KEEP_SAME_BACKGROUND_ID = "none";
 const SIMPLE_ENHANCE_FLOW_ENABLED = true;
 
-/** Interior macro/detail shots can use a requested location only as constrained ambience, never as a full scene swap. */
+/**
+ * Resolve which location id reaches the prompt.
+ * Interior frames with little/no through-glass vista always keep the upload scene —
+ * a selected catalog location must not invent windows or paste scenery into the cabin.
+ */
 function resolveEffectiveEnhanceBackground(
   requestedBackground: string | undefined,
   analysis: PhotoAnalysis | null
@@ -120,8 +124,10 @@ function resolveEffectiveEnhanceBackground(
   const policy = getTeslaEditPolicy(analysis);
   const isInteriorLightingCleanupFrame =
     analysis != null && deriveEnhanceFrameKind(analysis) === "interior_lighting_cleanup";
-  const isScreenDetail = getDetailCloseupType(analysis) === "screen";
-  if (!policy.allowBackgroundSwap && !(isInteriorLightingCleanupFrame && !isScreenDetail && requestedBackground)) {
+  if (isInteriorLightingCleanupFrame) {
+    return KEEP_SAME_BACKGROUND_ID;
+  }
+  if (!policy.allowBackgroundSwap) {
     return KEEP_SAME_BACKGROUND_ID;
   }
   return requestedBackground ?? "miami_beach";

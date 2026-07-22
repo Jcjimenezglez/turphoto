@@ -1805,14 +1805,11 @@ function shouldUseInteriorCleanupOnlyPrompt(options: {
   analysis?: PhotoAnalysis | null;
   background?: string | null;
 }) {
-  if (!options.analysis || deriveEnhanceFrameKind(options.analysis) !== "interior_lighting_cleanup") {
-    return false;
-  }
-  // Fragile fisheye/macro/tight cabin shots must never get location paste through glass.
-  if (isInteriorCompositionFragile(options.analysis)) return true;
-  const requestedLocation = Boolean(options.background && options.background !== KEEP_SAME_BACKGROUND_ID);
-  if (!requestedLocation) return true;
-  return getDetailCloseupType(options.analysis) === "screen";
+  // No through-glass vista: ignore any selected catalog location. Cleanup + lighting only.
+  // (Previously we still passed "subtle ambient" location flavor, and the model invented windows.)
+  void options.background;
+  if (!options.analysis) return false;
+  return deriveEnhanceFrameKind(options.analysis) === "interior_lighting_cleanup";
 }
 
 export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {

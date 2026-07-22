@@ -880,14 +880,33 @@ function inferGlassExposureHeuristic(
 ): GlassExposureBand {
   if (domain === "exterior" || domain === "trunk") return "large";
   if (domain === "interior_macro" || analysis.photoType === "dashboard") {
-    return analysis.shotType === "dashboard_closeup" ? "sliver" : "moderate";
+    return analysis.shotType === "dashboard_closeup" ? "none" : "sliver";
   }
   const rear = analysis.observedFacts?.vehicleAreaVisibility.rearCabin ?? 0;
   const dash = analysis.observedFacts?.vehicleAreaVisibility.dashboard ?? 0;
+  const extMax = analysis.observedFacts
+    ? exteriorBodyVisibilityMax(analysis.observedFacts.vehicleAreaVisibility)
+    : 0;
+  // Wheel / cluster close-ups: no usable through-glass vista.
+  if (
+    analysis.cropState === "tight_crop" ||
+    analysis.cropState === "partial_cutoff" ||
+    analysis.shotType === "dashboard_closeup"
+  ) {
+    return "none";
+  }
+  // High dash with almost no rear cabin — unless this is a known cabin-overview shot type.
+  const cabinOverview =
+    analysis.shotType === "view_from_front_door" ||
+    analysis.shotType === "front_seats" ||
+    analysis.shotType === "back_seats_from_front_side" ||
+    analysis.shotType === "dashboard_mid_backseat";
+  if (!cabinOverview && dash >= 0.45 && rear < 0.22 && extMax < 0.2) return "sliver";
   if (analysis.shotType === "back_seats_from_front_side" || rear >= 0.5) return "large";
   if (analysis.shotType === "dashboard_mid_backseat" || analysis.shotType === "front_seats") return rear >= 0.35 ? "moderate" : "sliver";
+  if (analysis.shotType === "view_from_front_door") return rear >= 0.2 || dash >= 0.35 ? "moderate" : "sliver";
   if (analysis.cropState === "full_vehicle" && dash >= 0.4) return "moderate";
-  if (analysis.cropState !== "full_vehicle" || analysis.shotType === "dashboard_closeup") return "sliver";
+  if (analysis.cropState !== "full_vehicle") return "sliver";
   return "moderate";
 }
 
@@ -940,10 +959,14 @@ function isInteriorLikelyMacro(
   const cue = `${analysis.cameraProfile ?? ""} ${analysis.vehiclePose ?? ""} ${analysis.shotType}`.toLowerCase();
   // Avoid bare "steering" / "screen" — those appear in almost every driver cockpit overview.
   if (
-    /close-?up|macro|detail|cluster close|stalk|shifter|screen close|display close|console bin|button|knob|cup.?holder|armrest|tunnel|storage bin|footwell/i.test(
+    /close-?up|macro|detail|cluster close|stalk|shifter|screen close|display close|console bin|button|knob|cup.?holder|armrest|tunnel|storage bin|footwell|steering.?wheel close|wheel rim|airbag|shallow depth|bokeh|crest close/i.test(
       cue
     )
   ) {
+    return true;
+  }
+  // High dash fill with almost no rear cabin / body = wheel or cluster detail, not a glass vista.
+  if (vis && (vis.dashboard ?? 0) >= 0.5 && (vis.rearCabin ?? 0) < 0.18 && exteriorBodyVisibilityMax(vis) < 0.18) {
     return true;
   }
   if (
@@ -1316,6 +1339,19 @@ export function deriveEditStrategy(analysis: PhotoAnalysis): EditStrategy {
     a.shotType !== "dashboard_mid_backseat"
   ) {
     // Tunnel / console / footwell: no meaningful through-glass vista — do not run glass env swap.
+    return "INTERIOR_CONSTRAINED_AMBIENT";
+  }
+
+  // Wheel / dash-dominant frames with little rear cabin: do not invent a windshield vista for location.
+  if (
+    vis &&
+    interiorClass &&
+    (vis.dashboard ?? 0) >= 0.42 &&
+    (vis.rearCabin ?? 0) < 0.22 &&
+    exteriorBodyVisibilityMax(vis) < 0.22 &&
+    a.shotType !== "back_seats_from_front_side" &&
+    a.shotType !== "view_from_front_door"
+  ) {
     return "INTERIOR_CONSTRAINED_AMBIENT";
   }
 
