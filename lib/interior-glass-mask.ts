@@ -97,7 +97,8 @@ export async function buildInteriorGlassEditMaskPng(options: {
   let glassTopRatio =
     glass === "large" ? 0.52 : glass === "moderate" ? 0.42 : glass === "sliver" ? 0.28 : 0.45;
   if (photoType === "dashboard") glassTopRatio = Math.min(glassTopRatio, 0.38);
-  if (photoType === "interior" || photoType === "seats") glassTopRatio = Math.max(glassTopRatio, 0.4);
+  // `seats` returns earlier with a side-window mask; only interior remains here.
+  if (photoType === "interior") glassTopRatio = Math.max(glassTopRatio, 0.4);
   if (isCabinOverviewShot(shotType)) glassTopRatio = Math.max(glassTopRatio, 0.55);
 
   const glassBottom = Math.round(height * clamp01(glassTopRatio));
