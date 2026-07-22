@@ -32,8 +32,11 @@ import {
   COMPOSITION_REPAIR_PROMPT,
   COMPOSITION_REPAIR_SYSTEM_PROMPT,
   SCENE_EDITABILITY_VISION_RULES,
-  isCompositionClassificationWeak,
+  applyCompositionConsistencyOverrides,
+  getCompositionInconsistencyReasons,
+  isCompositionInconsistent,
   mergeCompositionRepair,
+  shouldAlwaysRunCompositionPass,
 } from "@/lib/vision-scene-editability";
 import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
 import { requireToolApiAccess } from "@/lib/tool-access";
@@ -58,6 +61,8 @@ type AnalyzeImageMetrics = {
   likelyTesla: boolean;
   usedEscalatedVisionPass: boolean;
   usedCompositionRepairPass: boolean;
+  compositionRepairPasses: number;
+  compositionInconsistent: boolean;
   usedTeslaTrimRefinement: boolean;
   referenceImagesLoaded: number;
   timingsMs: {
@@ -69,6 +74,15 @@ type AnalyzeImageMetrics = {
     paintSampling: number;
     trimRefinement: number;
     total: number;
+  };
+  composition?: {
+    rawGlass: string | null;
+    rawFraming: string | null;
+    repairedGlass: string | null;
+    repairedFraming: string | null;
+    finalGlass: string | null;
+    finalFraming: string | null;
+    inconsistencyReasons: string[];
   };
 };
 
@@ -656,27 +670,69 @@ async function analyzeImageOnce(
 
   let compositionRepairMs = 0;
   let usedCompositionRepairPass = false;
-  if (!quickMode && isCompositionClassificationWeak(normalized)) {
+  let compositionRepairPasses = 0;
+  const rawGlass = normalized.sceneAndEditability?.glassExposure ?? null;
+  const rawFraming = normalized.sceneAndEditability?.framingClass ?? null;
+  let repairedGlass: string | null = null;
+  let repairedFraming: string | null = null;
+
+  const runCompositionPass = async () => {
+    const compositionStartedAt = Date.now();
+    const compositionResult = await runRawAnalysisVision({
+      imageDataUrl,
+      prompt: COMPOSITION_REPAIR_PROMPT,
+      systemPrompt: COMPOSITION_REPAIR_SYSTEM_PROMPT,
+      model: HARD_VISION_MODEL,
+      maxTokens: ANALYSIS_COMPOSITION_REPAIR_MAX_TOKENS,
+    });
+    compositionRepairMs += elapsedSince(compositionStartedAt);
+    const compositionOutput = (compositionResult.data as { output?: string })?.output ?? "{}";
+    const compositionParsed = extractJson(compositionOutput);
+    normalized = mergeCompositionRepair(normalized, compositionParsed);
+    usedCompositionRepairPass = true;
+    compositionRepairPasses += 1;
+    repairedGlass = normalized.sceneAndEditability?.glassExposure ?? null;
+    repairedFraming = normalized.sceneAndEditability?.framingClass ?? null;
+  };
+
+  if (!quickMode && shouldAlwaysRunCompositionPass(normalized)) {
     try {
-      const compositionStartedAt = Date.now();
-      const compositionResult = await runRawAnalysisVision({
-        imageDataUrl,
-        prompt: COMPOSITION_REPAIR_PROMPT,
-        systemPrompt: COMPOSITION_REPAIR_SYSTEM_PROMPT,
-        model: HARD_VISION_MODEL,
-        maxTokens: ANALYSIS_COMPOSITION_REPAIR_MAX_TOKENS,
-      });
-      compositionRepairMs = elapsedSince(compositionStartedAt);
-      const compositionOutput = (compositionResult.data as { output?: string })?.output ?? "{}";
-      const compositionParsed = extractJson(compositionOutput);
-      normalized = mergeCompositionRepair(normalized, compositionParsed);
-      usedCompositionRepairPass = true;
+      await runCompositionPass();
+      // One HARD retry if still confidently inconsistent after merge/overrides.
+      if (isCompositionInconsistent(normalized) && compositionRepairPasses < 2) {
+        await runCompositionPass();
+      }
+      if (isCompositionInconsistent(normalized)) {
+        normalized = applyCompositionConsistencyOverrides(normalized);
+      }
     } catch (error) {
       console.warn("[detect-car] composition repair failed", {
         error: error instanceof Error ? error.message : String(error),
       });
+      if (isCompositionInconsistent(normalized)) {
+        normalized = applyCompositionConsistencyOverrides(normalized);
+      }
     }
   }
+
+  const compositionInconsistencyReasons = getCompositionInconsistencyReasons(normalized);
+  const compositionInconsistent = compositionInconsistencyReasons.length > 0;
+  console.info("[detect-car]", {
+    event: "composition_routing",
+    rawGlass,
+    rawFraming,
+    repairedGlass,
+    repairedFraming,
+    finalGlass: normalized.sceneAndEditability?.glassExposure ?? null,
+    finalFraming: normalized.sceneAndEditability?.framingClass ?? null,
+    usedCompositionRepairPass,
+    compositionRepairPasses,
+    compositionInconsistent,
+    inconsistencyReasons: compositionInconsistencyReasons,
+    photoType: normalized.photoType,
+    shotType: normalized.shotType,
+    editStrategy: normalized.editStrategy,
+  });
 
   const finalize = (analysis: PhotoAnalysis) =>
     withAdaptiveAnalysisMetadata(analysis, {
@@ -703,6 +759,8 @@ async function analyzeImageOnce(
         likelyTesla: fallbackResolvedIdentity?.brand === "tesla" || normalized.brandFamily === "tesla",
         usedEscalatedVisionPass: false,
         usedCompositionRepairPass: false,
+        compositionRepairPasses: 0,
+        compositionInconsistent: false,
         usedTeslaTrimRefinement: false,
         referenceImagesLoaded: 0,
         timingsMs: {
@@ -754,6 +812,8 @@ async function analyzeImageOnce(
     likelyTesla,
     usedEscalatedVisionPass,
     usedCompositionRepairPass,
+    compositionRepairPasses,
+    compositionInconsistent,
     usedTeslaTrimRefinement: options.usedTeslaTrimRefinement,
     referenceImagesLoaded: options.referenceImagesLoaded ?? 0,
     timingsMs: {
@@ -765,6 +825,15 @@ async function analyzeImageOnce(
       paintSampling: paintSamplingMs,
       trimRefinement: options.trimRefinementMs ?? 0,
       total: elapsedSince(startedAt),
+    },
+    composition: {
+      rawGlass,
+      rawFraming,
+      repairedGlass,
+      repairedFraming,
+      finalGlass: options.analysis.sceneAndEditability?.glassExposure ?? null,
+      finalFraming: options.analysis.sceneAndEditability?.framingClass ?? null,
+      inconsistencyReasons: getCompositionInconsistencyReasons(options.analysis),
     },
   });
 
@@ -1138,6 +1207,8 @@ export async function POST(req: Request) {
               likelyTesla: false,
               usedEscalatedVisionPass: false,
               usedCompositionRepairPass: false,
+              compositionRepairPasses: 0,
+              compositionInconsistent: false,
               usedTeslaTrimRefinement: false,
               referenceImagesLoaded: 0,
               timingsMs: {
@@ -1169,6 +1240,9 @@ export async function POST(req: Request) {
         likelyTesla: result.metrics.likelyTesla,
         usedEscalatedVisionPass: result.metrics.usedEscalatedVisionPass,
         usedCompositionRepairPass: result.metrics.usedCompositionRepairPass,
+        compositionRepairPasses: result.metrics.compositionRepairPasses,
+        compositionInconsistent: result.metrics.compositionInconsistent,
+        composition: result.metrics.composition ?? null,
         usedTeslaTrimRefinement: result.metrics.usedTeslaTrimRefinement,
         referenceImagesLoaded: result.metrics.referenceImagesLoaded,
         timingsMs: result.metrics.timingsMs,

@@ -2,7 +2,21 @@ import {
   normalizePhotoAnalysis,
   type PhotoAnalysis,
   type SceneAndEditability,
+  type ShotType,
+  type GlassExposureBand,
+  type SceneFramingClass,
 } from "@/lib/photo-analysis";
+
+const CABIN_OVERVIEW_SHOT_TYPES: ReadonlySet<ShotType> = new Set([
+  "view_from_front_door",
+  "front_seats",
+  "back_seats_from_front_side",
+  "dashboard_mid_backseat",
+]);
+
+export function isCabinOverviewShotType(shotType: ShotType | null | undefined): boolean {
+  return Boolean(shotType && CABIN_OVERVIEW_SHOT_TYPES.has(shotType));
+}
 
 /**
  * Hard classification rules for vision → editStrategy / prompt routing.
@@ -27,34 +41,38 @@ Decide these fields BEFORE inventing identity details. Never leave photoType or 
 - trunk: cargo opening.
 - ambiguous: ONLY when you genuinely cannot tell inside vs outside.
 
-3) glassExposure — how much of the FRAME shows the REAL outdoor world through PHYSICAL glass (windshield / side / rear). Not infotainment maps, not camera 360 UI, not reflections of cabin lights:
-- none: no outdoor scenery through glass (typical steering-wheel / cluster / console macros).
-- sliver: a thin strip of outdoor world.
-- moderate: meaningful window area but cabin still dominates.
-- large: windshield/side glass is a major share of the frame.
+3) glassExposure — estimate what % of the FRAME shows the REAL outdoor world through PHYSICAL glass (windshield / side / rear). Not infotainment maps, not camera 360 UI, not cabin light reflections:
+- none: ~0% outdoor through glass (typical steering-wheel / cluster / console macros with no windows).
+- sliver: a thin strip (~under 8%).
+- moderate: meaningful window area (~8–35%) but cabin still dominates.
+- large: windshield/side/rear glass is a major share (~35%+).
 - unknown: only if glass vs solid trim cannot be judged.
+If ANY clear outdoor scenery (street, trees, cars, sky, buildings) is visible through a window, glassExposure MUST be moderate or large — never none.
 
 4) framingClass:
 - exterior_hero: full/partial vehicle listing exterior.
-- cabin_wide: wide interior with seats + glass.
+- cabin_wide: wide interior with seats + glass (back seats, from front door, front seats overview).
 - dashboard_detail: wheel / cluster / mid-dash led.
-- control_macro: extreme close-up of stalk/knob/screen/console.
+- control_macro: extreme close-up of stalk/knob/screen/console only.
 - trunk_opening: trunk/cargo.
 - unknown: last resort.
+Never label a back-seat / cabin overview as control_macro.
 
-5) shotType shortcuts:
-- steering wheel / crest-on-wheel / AIRBAG hub / cluster peek → dashboard_closeup + photoType dashboard + sceneDomain interior_macro + glassExposure none (unless a real outdoor vista fills much of the frame).
-- wide cabin looking out windshield → view_from_front_door or front_seats + interior + interior_cabin + glass moderate/large.
+5) shotType shortcuts (HARD LOCKS):
+- steering wheel / crest-on-wheel / AIRBAG hub / cluster peek with NO outdoor window vista → dashboard_closeup + photoType dashboard + sceneDomain interior_macro + glassExposure none + framingClass dashboard_detail|control_macro.
+- back_seats_from_front_side / front_seats / view_from_front_door / dashboard_mid_backseat → photoType interior|seats + sceneDomain interior_cabin + framingClass cabin_wide + glassExposure moderate|large (NEVER none, NEVER control_macro when outdoor scenery is visible through glass).
 - exterior three-quarter listing → front_3_4 / rear_3_4 + exterior + exterior_hero.
 
 6) observedFacts.vehicleAreaVisibility MUST be filled (0-1) even on interiors:
 - For wheel/dash macros: dashboard high (often ≥0.55), front/rear/wheels near 0, rearCabin low.
+- For back seats / cabin overviews: rearCabin high (often ≥0.4), dashboard lower, wheels near 0.
 - For exterior heroes: body/wheels high, dashboard near 0.
 
 7) Consistency locks:
 - If brandEvidence mentions steering wheel / crest on wheel / cabin / cluster → photoType must NOT be exterior or unknown; use dashboard (or interior).
 - Never set sceneDomain=exterior when the camera is clearly inside the cabin.
 - Never set glassExposure=large when no outdoor scenery is visible through glass.
+- Never set glassExposure=none when outdoor scenery is clearly visible through a side/rear/windshield window.
 `.trim();
 
 export const COMPOSITION_REPAIR_PROMPT = `
@@ -63,7 +81,10 @@ Re-analyze ONLY composition/editability for this vehicle photo. Return JSON only
 
 ${SCENE_EDITABILITY_VISION_RULES}
 
-Focus on preventing misroutes: a steering-wheel close-up must be dashboard/interior_macro/glass none, NEVER exterior.
+First estimate what percent of the frame is outdoor scenery through PHYSICAL glass, then map to glassExposure bands.
+Prevent misroutes:
+- Steering-wheel close-up with no windows → dashboard / interior_macro / glass none / NEVER exterior.
+- Back seats / cabin overview with a visible side or rear window to the outdoors → interior_cabin / cabin_wide / glass moderate|large / NEVER glass none / NEVER control_macro.
 `.trim();
 
 export const COMPOSITION_REPAIR_SYSTEM_PROMPT = `
@@ -73,18 +94,66 @@ Identity (make/model/year) is out of scope. Prefer a concrete interior/dashboard
 ${SCENE_EDITABILITY_VISION_RULES}
 `.trim();
 
-export function isCompositionClassificationWeak(analysis: PhotoAnalysis | null | undefined): boolean {
-  if (!analysis) return true;
+export type CompositionInconsistencyReason =
+  | "cabin_overview_glass_too_low"
+  | "cabin_overview_framing_macro"
+  | "interior_cabin_glass_none_with_rear_cabin"
+  | "control_macro_with_cabin_depth"
+  | "photo_type_unknown"
+  | "scene_domain_ambiguous"
+  | "glass_unknown"
+  | "cabin_framing_unknown"
+  | "cabin_visibility_missing"
+  | "wheel_evidence_exterior_route";
+
+/**
+ * Confident-wrong composition labels that must force repair / overrides.
+ */
+export function getCompositionInconsistencyReasons(
+  analysis: PhotoAnalysis | null | undefined
+): CompositionInconsistencyReason[] {
+  if (!analysis) return ["photo_type_unknown"];
+  const reasons: CompositionInconsistencyReason[] = [];
   const scene = analysis.sceneAndEditability;
-  if (analysis.photoType === "unknown") return true;
-  if (!scene || scene.sceneDomain === "ambiguous") return true;
-  if (scene.glassExposure === "unknown") return true;
+  const glass = scene?.glassExposure ?? "unknown";
+  const framing = scene?.framingClass ?? "unknown";
+  const domain = scene?.sceneDomain ?? "ambiguous";
+  const vis = analysis.observedFacts?.vehicleAreaVisibility;
   const isCabin =
     analysis.photoType === "interior" || analysis.photoType === "dashboard" || analysis.photoType === "seats";
-  if (scene.framingClass === "unknown" && isCabin) return true;
-  const vis = analysis.observedFacts?.vehicleAreaVisibility;
-  if (!vis && isCabin) return true;
-  // Identity already named the wheel but routing still looks exterior-ish → force repair.
+
+  if (analysis.photoType === "unknown") reasons.push("photo_type_unknown");
+  if (!scene || domain === "ambiguous") reasons.push("scene_domain_ambiguous");
+  if (glass === "unknown") reasons.push("glass_unknown");
+  if (framing === "unknown" && isCabin) reasons.push("cabin_framing_unknown");
+  if (!vis && isCabin) reasons.push("cabin_visibility_missing");
+
+  if (isCabinOverviewShotType(analysis.shotType)) {
+    if (glass === "none" || glass === "sliver" || glass === "unknown") {
+      reasons.push("cabin_overview_glass_too_low");
+    }
+    if (framing === "control_macro" || framing === "dashboard_detail") {
+      reasons.push("cabin_overview_framing_macro");
+    }
+  }
+
+  if (
+    (analysis.photoType === "interior" || analysis.photoType === "seats") &&
+    domain === "interior_cabin" &&
+    glass === "none" &&
+    (vis?.rearCabin ?? 0) >= 0.35
+  ) {
+    reasons.push("interior_cabin_glass_none_with_rear_cabin");
+  }
+
+  if (
+    framing === "control_macro" &&
+    analysis.cropState !== "tight_crop" &&
+    ((vis?.rearCabin ?? 0) >= 0.28 || analysis.photoType === "seats" || isCabinOverviewShotType(analysis.shotType))
+  ) {
+    reasons.push("control_macro_with_cabin_depth");
+  }
+
   const evidence = [
     ...(analysis.rawIdentitySuggestions?.brandEvidence ?? []),
     ...(analysis.resolvedIdentity?.why ?? []),
@@ -93,16 +162,141 @@ export function isCompositionClassificationWeak(analysis: PhotoAnalysis | null |
     .toLowerCase();
   if (
     /steering.?wheel|crest on (the )?steering|airbag|instrument cluster|cockpit/.test(evidence) &&
-    (analysis.photoType === "exterior" || scene.sceneDomain === "exterior")
+    (analysis.photoType === "exterior" || domain === "exterior")
   ) {
-    return true;
+    reasons.push("wheel_evidence_exterior_route");
   }
-  return false;
+
+  return Array.from(new Set(reasons));
+}
+
+export function isCompositionInconsistent(analysis: PhotoAnalysis | null | undefined): boolean {
+  return getCompositionInconsistencyReasons(analysis).length > 0;
+}
+
+export function isCompositionClassificationWeak(analysis: PhotoAnalysis | null | undefined): boolean {
+  return isCompositionInconsistent(analysis);
+}
+
+/** Always run a dedicated HARD composition pass for cabin-led or unknown frames. */
+export function shouldAlwaysRunCompositionPass(analysis: PhotoAnalysis | null | undefined): boolean {
+  if (!analysis) return true;
+  return (
+    analysis.photoType === "interior" ||
+    analysis.photoType === "dashboard" ||
+    analysis.photoType === "seats" ||
+    analysis.photoType === "unknown" ||
+    isCabinOverviewShotType(analysis.shotType) ||
+    isCompositionClassificationWeak(analysis)
+  );
 }
 
 function preferConcreteLabel<T extends string>(preferred: T | undefined | null, fallback: T, unknownToken: T): T {
   if (preferred && preferred !== unknownToken) return preferred;
   return fallback;
+}
+
+function cabinOverviewGlassFallback(shotType: ShotType | null | undefined): GlassExposureBand {
+  return shotType === "back_seats_from_front_side" ? "large" : "moderate";
+}
+
+function resolveMergedGlassExposure(options: {
+  shotType: ShotType;
+  repairGlass: GlassExposureBand | undefined;
+  baseGlass: GlassExposureBand | undefined;
+}): GlassExposureBand {
+  const { shotType, repairGlass, baseGlass } = options;
+  if (isCabinOverviewShotType(shotType)) {
+    if (repairGlass === "moderate" || repairGlass === "large") return repairGlass;
+    if (baseGlass === "moderate" || baseGlass === "large") return baseGlass;
+    return cabinOverviewGlassFallback(shotType);
+  }
+  if (repairGlass && repairGlass !== "unknown") return repairGlass;
+  if (baseGlass && baseGlass !== "unknown") return baseGlass;
+  return repairGlass ?? baseGlass ?? "unknown";
+}
+
+function resolveMergedFramingClass(options: {
+  shotType: ShotType;
+  repairFraming: SceneFramingClass | undefined;
+  baseFraming: SceneFramingClass | undefined;
+}): SceneFramingClass {
+  const { shotType, repairFraming, baseFraming } = options;
+  if (isCabinOverviewShotType(shotType)) {
+    if (repairFraming === "cabin_wide") return "cabin_wide";
+    if (baseFraming === "cabin_wide") return "cabin_wide";
+    if (repairFraming && repairFraming !== "control_macro" && repairFraming !== "dashboard_detail" && repairFraming !== "unknown") {
+      return repairFraming;
+    }
+    return "cabin_wide";
+  }
+  if (repairFraming && repairFraming !== "unknown") return repairFraming;
+  if (baseFraming && baseFraming !== "unknown") return baseFraming;
+  return repairFraming ?? baseFraming ?? "unknown";
+}
+
+/**
+ * Deterministic overrides when vision stays confidently wrong after repair.
+ */
+export function applyCompositionConsistencyOverrides(analysis: PhotoAnalysis): PhotoAnalysis {
+  const reasons = getCompositionInconsistencyReasons(analysis);
+  if (!reasons.length) return analysis;
+
+  const scene = analysis.sceneAndEditability;
+  let photoType = analysis.photoType;
+  let shotType = analysis.shotType;
+  let glass = scene?.glassExposure ?? "unknown";
+  let framing = scene?.framingClass ?? "unknown";
+  let domain = scene?.sceneDomain ?? "ambiguous";
+  const issues = [...(analysis.issues ?? [])];
+
+  if (isCabinOverviewShotType(shotType)) {
+    if (photoType === "dashboard" || photoType === "unknown") photoType = "interior";
+    if (domain === "interior_macro" || domain === "ambiguous") domain = "interior_cabin";
+    if (glass === "none" || glass === "sliver" || glass === "unknown") {
+      glass = cabinOverviewGlassFallback(shotType);
+    }
+    if (framing === "control_macro" || framing === "dashboard_detail" || framing === "unknown") {
+      framing = "cabin_wide";
+    }
+  }
+
+  if (
+    reasons.includes("interior_cabin_glass_none_with_rear_cabin") &&
+    (glass === "none" || glass === "sliver")
+  ) {
+    glass = "moderate";
+    if (framing === "control_macro") framing = "cabin_wide";
+    if (domain === "interior_macro") domain = "interior_cabin";
+  }
+
+  if (reasons.includes("control_macro_with_cabin_depth") && framing === "control_macro") {
+    framing = "cabin_wide";
+    if (glass === "none") glass = "moderate";
+  }
+
+  issues.push("composition_inconsistency_unresolved");
+  for (const reason of reasons) {
+    issues.push(`composition_inconsistency:${reason}`);
+  }
+
+  return normalizePhotoAnalysis({
+    ...analysis,
+    photoType,
+    shotType,
+    sceneAndEditability: scene
+      ? {
+          ...scene,
+          photoType,
+          shotType,
+          sceneDomain: domain,
+          glassExposure: glass,
+          framingClass: framing,
+          issues: Array.from(new Set([...(scene.issues ?? []), ...issues])).slice(0, 16),
+        }
+      : scene,
+    issues: Array.from(new Set(issues)).slice(0, 16),
+  });
 }
 
 /**
@@ -117,6 +311,25 @@ export function mergeCompositionRepair(base: PhotoAnalysis, repairRaw: unknown):
 
   const baseScene = base.sceneAndEditability;
   const repairScene = repair.sceneAndEditability;
+  const glassExposure = resolveMergedGlassExposure({
+    shotType: nextShotType,
+    repairGlass: repairScene?.glassExposure,
+    baseGlass: baseScene?.glassExposure,
+  });
+  const framingClass = resolveMergedFramingClass({
+    shotType: nextShotType,
+    repairFraming: repairScene?.framingClass,
+    baseFraming: baseScene?.framingClass,
+  });
+  const sceneDomain =
+    isCabinOverviewShotType(nextShotType)
+      ? "interior_cabin"
+      : repairScene?.sceneDomain && repairScene.sceneDomain !== "ambiguous"
+        ? repairScene.sceneDomain
+        : baseScene?.sceneDomain && baseScene.sceneDomain !== "ambiguous"
+          ? baseScene.sceneDomain
+          : repairScene?.sceneDomain ?? baseScene?.sceneDomain ?? "ambiguous";
+
   const mergedScene: SceneAndEditability | null = repairScene
     ? {
         ...(baseScene ?? repairScene),
@@ -125,24 +338,9 @@ export function mergeCompositionRepair(base: PhotoAnalysis, repairRaw: unknown):
         shotType: preferConcreteLabel(repairScene.shotType, nextShotType, "unknown"),
         cropState: preferConcreteLabel(repairScene.cropState, nextCropState, "unknown"),
         viewAngle: preferConcreteLabel(repairScene.viewAngle, nextViewAngle, "unknown"),
-        sceneDomain:
-          repairScene.sceneDomain && repairScene.sceneDomain !== "ambiguous"
-            ? repairScene.sceneDomain
-            : baseScene?.sceneDomain && baseScene.sceneDomain !== "ambiguous"
-              ? baseScene.sceneDomain
-              : repairScene.sceneDomain ?? baseScene?.sceneDomain ?? "ambiguous",
-        glassExposure:
-          repairScene.glassExposure && repairScene.glassExposure !== "unknown"
-            ? repairScene.glassExposure
-            : baseScene?.glassExposure && baseScene.glassExposure !== "unknown"
-              ? baseScene.glassExposure
-              : repairScene.glassExposure ?? baseScene?.glassExposure ?? "unknown",
-        framingClass:
-          repairScene.framingClass && repairScene.framingClass !== "unknown"
-            ? repairScene.framingClass
-            : baseScene?.framingClass && baseScene.framingClass !== "unknown"
-              ? baseScene.framingClass
-              : repairScene.framingClass ?? baseScene?.framingClass ?? "unknown",
+        sceneDomain,
+        glassExposure,
+        framingClass,
         issues: Array.from(
           new Set([...(baseScene?.issues ?? []), ...(repairScene.issues ?? []), "composition_repair_pass"])
         ).slice(0, 16),
@@ -150,7 +348,15 @@ export function mergeCompositionRepair(base: PhotoAnalysis, repairRaw: unknown):
           new Set([...(baseScene?.riskFlags ?? []), ...(repairScene.riskFlags ?? [])])
         ).slice(0, 16),
       }
-    : baseScene;
+    : baseScene
+      ? {
+          ...baseScene,
+          sceneDomain,
+          glassExposure,
+          framingClass,
+          issues: Array.from(new Set([...(baseScene.issues ?? []), "composition_repair_pass"])).slice(0, 16),
+        }
+      : null;
 
   const baseVis = base.observedFacts?.vehicleAreaVisibility;
   const repairVis = repair.observedFacts?.vehicleAreaVisibility;
@@ -186,9 +392,9 @@ export function mergeCompositionRepair(base: PhotoAnalysis, repairRaw: unknown):
         }
       : base.observedFacts;
 
-  return normalizePhotoAnalysis({
+  const merged = normalizePhotoAnalysis({
     ...base,
-    photoType: nextPhotoType,
+    photoType: isCabinOverviewShotType(nextShotType) && nextPhotoType === "dashboard" ? "interior" : nextPhotoType,
     shotType: nextShotType,
     cropState: nextCropState,
     viewAngle: nextViewAngle,
@@ -198,4 +404,9 @@ export function mergeCompositionRepair(base: PhotoAnalysis, repairRaw: unknown):
     sceneAndEditability: mergedScene,
     issues: Array.from(new Set([...(base.issues ?? []), "composition_repair_pass"])).slice(0, 16),
   });
+
+  if (isCompositionInconsistent(merged)) {
+    return applyCompositionConsistencyOverrides(merged);
+  }
+  return merged;
 }

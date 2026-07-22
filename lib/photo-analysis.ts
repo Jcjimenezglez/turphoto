@@ -879,6 +879,18 @@ function inferGlassExposureHeuristic(
   domain: SceneDomain
 ): GlassExposureBand {
   if (domain === "exterior" || domain === "trunk") return "large";
+
+  // Cabin overviews first — never invent glass=none from partial_cutoff.
+  if (isCabinOverviewShotType(analysis.shotType)) {
+    const rear = analysis.observedFacts?.vehicleAreaVisibility.rearCabin ?? 0;
+    if (analysis.shotType === "back_seats_from_front_side" || rear >= 0.5) return "large";
+    if (analysis.shotType === "dashboard_mid_backseat" || analysis.shotType === "front_seats") {
+      return rear >= 0.35 ? "moderate" : "moderate";
+    }
+    if (analysis.shotType === "view_from_front_door") return "moderate";
+    return "moderate";
+  }
+
   if (domain === "interior_macro" || analysis.photoType === "dashboard") {
     return analysis.shotType === "dashboard_closeup" ? "none" : "sliver";
   }
@@ -888,24 +900,15 @@ function inferGlassExposureHeuristic(
     ? exteriorBodyVisibilityMax(analysis.observedFacts.vehicleAreaVisibility)
     : 0;
   // Wheel / cluster close-ups: no usable through-glass vista.
-  if (
-    analysis.cropState === "tight_crop" ||
-    analysis.cropState === "partial_cutoff" ||
-    analysis.shotType === "dashboard_closeup"
-  ) {
+  if (analysis.shotType === "dashboard_closeup" || analysis.cropState === "tight_crop") {
     return "none";
   }
-  // High dash with almost no rear cabin — unless this is a known cabin-overview shot type.
-  const cabinOverview =
-    analysis.shotType === "view_from_front_door" ||
-    analysis.shotType === "front_seats" ||
-    analysis.shotType === "back_seats_from_front_side" ||
-    analysis.shotType === "dashboard_mid_backseat";
-  if (!cabinOverview && dash >= 0.45 && rear < 0.22 && extMax < 0.2) return "sliver";
-  if (analysis.shotType === "back_seats_from_front_side" || rear >= 0.5) return "large";
-  if (analysis.shotType === "dashboard_mid_backseat" || analysis.shotType === "front_seats") return rear >= 0.35 ? "moderate" : "sliver";
-  if (analysis.shotType === "view_from_front_door") return rear >= 0.2 || dash >= 0.35 ? "moderate" : "sliver";
+  // High dash with almost no rear cabin.
+  if (dash >= 0.45 && rear < 0.22 && extMax < 0.2) return "sliver";
+  if (rear >= 0.5) return "large";
   if (analysis.cropState === "full_vehicle" && dash >= 0.4) return "moderate";
+  // partial_cutoff alone is common on cabin photos — do not force none.
+  if (analysis.cropState === "partial_cutoff" || analysis.cropState === "occluded") return "sliver";
   if (analysis.cropState !== "full_vehicle") return "sliver";
   return "moderate";
 }
@@ -913,8 +916,9 @@ function inferGlassExposureHeuristic(
 function inferFramingClassFromAnalysis(analysis: Pick<PhotoAnalysis, "photoType" | "shotType" | "cropState">): SceneFramingClass {
   if (analysis.photoType === "trunk") return "trunk_opening";
   if (analysis.photoType === "exterior" && analysis.cropState === "full_vehicle") return "exterior_hero";
+  if (isCabinOverviewShotType(analysis.shotType)) return "cabin_wide";
   if (analysis.photoType === "dashboard" || analysis.shotType === "dashboard_closeup") return "dashboard_detail";
-  if (analysis.photoType === "interior" && analysis.cropState !== "full_vehicle") return "control_macro";
+  if (analysis.photoType === "interior" && analysis.cropState === "tight_crop") return "control_macro";
   if (analysis.photoType === "interior" || analysis.photoType === "seats") return "cabin_wide";
   return "unknown";
 }
