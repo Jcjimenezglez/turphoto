@@ -1,4 +1,5 @@
 import type { PhotoAnalysis } from "@/lib/photo-analysis";
+import { isCabinOverviewShotType } from "@/lib/vision-scene-editability";
 
 export type DetailCloseupType =
   | "wheel"
@@ -26,6 +27,8 @@ export function getDetailCloseupType(analysis?: PhotoAnalysis | null): Exclude<D
   ]
     .filter(Boolean)
     .join(" ");
+  const cabinOverview = isCabinOverviewShotType(analysis.shotType);
+  const framingMacro = analysis.sceneAndEditability?.framingClass === "control_macro";
   const compositionSensitive =
     analysis.cropState === "tight_crop" ||
     analysis.cropState === "partial_cutoff" ||
@@ -136,13 +139,19 @@ export function getDetailCloseupType(analysis?: PhotoAnalysis | null): Exclude<D
   ) {
     return "screen";
   }
+  // Cabin overviews often have partial_cutoff + a sliver of the center screen — that is NOT a
+  // screen close-up. Only treat true dash/macro/screen crops as "screen".
   if (
-    (analysis.photoType === "dashboard" || analysis.photoType === "interior") &&
-    (analysis.shotType === "dashboard_closeup" || screenCuePresent || compositionSensitive)
+    (analysis.photoType === "dashboard" || analysis.photoType === "interior" || analysis.photoType === "seats") &&
+    !cabinOverview &&
+    (analysis.shotType === "dashboard_closeup" ||
+      framingMacro ||
+      screenCuePresent ||
+      (analysis.photoType === "dashboard" && compositionSensitive))
   ) {
     return "screen";
   }
-  if (compositionSensitive) {
+  if (compositionSensitive && !cabinOverview) {
     return "generic";
   }
   return null;
