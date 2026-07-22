@@ -1557,16 +1557,21 @@ function buildInteriorGlassSceneEditContractInstruction(options: {
     ].join("\n");
   }
 
+  const glass = options.analysis?.sceneAndEditability?.glassExposure ?? "unknown";
+  const hasSubstantialGlass = glass === "large" || glass === "moderate";
   const replaceLine = hasBackgroundReference
     ? `Replace ONLY the real-world scenery visible through the vehicle's transparent side, rear, and windshield glass with ${options.locationLabelText} (use image 2 as the location reference when provided).`
     : `Replace ONLY the real-world scenery visible through the vehicle's transparent side, rear, and windshield glass with ${options.locationLabelText}.`;
+  const glassMandate = hasSubstantialGlass
+    ? "CRITICAL: outdoor scenery through side/rear windows MUST change — trash bins, parked cars, houses, foliage, and street clutter behind the glass must become the requested location. Leaving the original through-glass background is a failure."
+    : "If little glass is visible, do not invent windows or widen the frame — keep the cabin and only nudge ambient color / faint reflections.";
 
   return [
     "TASK: THROUGH-GLASS BACKGROUND ONLY.",
     "Keep this EXACT interior from the upload — same seats, dash, wheel, console, trim, screens, materials, crop, and camera angle. Do NOT turn this into an exterior car photo.",
     replaceLine,
     `Scene (through-glass only): ${options.locationSceneText}`,
-    "If little glass is visible, do not invent windows or widen the frame — keep the cabin and only nudge ambient color / faint reflections.",
+    glassMandate,
     `Keep cabin lighting anchored to the upload; only adjust light coming through glass (${cabinAmbient}) so it feels coherent with ${lighting.mood}.`,
     rollLock,
     "Do not paint scenery onto seats, plastics, or active screen UI. Do not treat infotainment maps or 360-camera imagery as windows to replace.",
