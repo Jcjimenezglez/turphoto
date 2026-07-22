@@ -52,7 +52,8 @@ import {
   getTeslaTrimReferenceDataUrls,
   sampleVehicleBodyColorHex,
 } from "@/lib/vision-utils";
-import { LOCATION_CATALOG_BY_ID, type LocationFilter, type LocationSceneFingerprint } from "@/lib/location-catalog";
+import { getLocationSoftReferenceImage, LOCATION_CATALOG_BY_ID, type LocationFilter, type LocationSceneFingerprint } from "@/lib/location-catalog";
+import { shouldAttachLocationSoftReference } from "@/lib/location-soft-reference";
 import { getSessionReferenceContextFromSceneAnchor } from "@/lib/session-360-references";
 import {
   classifyRetryDrift,
@@ -739,17 +740,15 @@ function resolveReferenceImageUrl(imagePath: string): string {
   return `${baseUrl}${imagePath.startsWith("/") ? "" : "/"}${imagePath}`;
 }
 
+/**
+ * Attach the Pick-location preview (or softReference) as fal image 2 when the edit
+ * can actually use place identity: exterior heroes (not detail macros) and through-glass interiors.
+ */
 function shouldUseSoftBackgroundReference(options: {
   softReferenceImage?: string;
   analysis?: PhotoAnalysis | null;
-  fragileVehicleMode: boolean;
 }) {
-  const { softReferenceImage, analysis, fragileVehicleMode } = options;
-  if (!softReferenceImage || !analysis) return false;
-  if (fragileVehicleMode) return false;
-  if (analysis.photoType !== "exterior") return false;
-  if (analysis.cropState !== "full_vehicle") return false;
-  return true;
+  return shouldAttachLocationSoftReference(options);
 }
 
 function shouldUseTeslaTrimReference(options: {
@@ -1294,14 +1293,14 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
   const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
+  const locationSoftReferenceImage = getLocationSoftReferenceImage(catalogEntry);
   const useSoftBackgroundReference = shouldUseSoftBackgroundReference({
-    softReferenceImage: catalogEntry?.softReferenceImage,
+    softReferenceImage: locationSoftReferenceImage,
     analysis: mergedAnalysis,
-    fragileVehicleMode: policy.fragileVehicleMode,
   });
   const locationReferenceImageUrls =
-    useSoftBackgroundReference && catalogEntry?.softReferenceImage
-      ? [resolveReferenceImageUrl(catalogEntry.softReferenceImage)]
+    useSoftBackgroundReference && locationSoftReferenceImage
+      ? [resolveReferenceImageUrl(locationSoftReferenceImage)]
       : [];
   const locationLabelText = resolvePromptLocationLabelText(editBackground, {
     backgroundLabel: catalogEntry?.label ?? null,

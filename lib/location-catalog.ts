@@ -676,31 +676,57 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
     },
   },
   coconut_grove_biscayne_bay_waterfront: {
+    prompt:
+      "Biscayne Bay Waterfront in Coconut Grove, Miami, Florida. Match the Pick-location preview identity: a paved waterfront plaza with a grey-and-white starburst / compass-rose pattern in the stone, calm Biscayne Bay with white sailboats and yachts, the Miami downtown skyline across the water, bright blue sky with soft white clouds, and a tall palm with coastal greenery at the edge. The scene should feel like Peacock Park / bayfront Coconut Grove overlook — open waterfront plaza + bay + skyline — not a generic marina parking lot, not Key Biscayne residential streets, and not Brickell Avenue canyon. Professional automotive photography backdrop, listing-ready.",
+    editorialContext:
+      "Treat Biscayne Bay Waterfront as place-identity guidance from the Pick-location preview. Match plaza compass-rose pavement, bay, boats, and distant Miami skyline cues without forcing an exact copied composition if it would change the vehicle.",
     previewImage: "/locations/biscayne-bay-waterfront-preview.png",
+    softReferenceImage: "/locations/biscayne-bay-waterfront-preview.png",
+    softReferenceStrength: "high_85",
   },
   brickell: {
     previewImage: "/locations/brickell-preview.png",
+    softReferenceImage: "/locations/brickell-preview.png",
+    softReferenceStrength: "high_75",
   },
   brickell_brickell_avenue_skyline: {
     previewImage: "/locations/brickell-avenue-skyline-preview.png",
+    softReferenceImage: "/locations/brickell-avenue-skyline-preview.png",
+    softReferenceStrength: "high_75",
   },
   design_district: {
     previewImage: "/locations/design-district-preview.png",
+    softReferenceImage: "/locations/design-district-preview.png",
+    softReferenceStrength: "high_75",
   },
   design_district_ne_2nd_avenue_luxury_row: {
     previewImage: "/locations/design-district-ne-2nd-luxury-row-preview.png",
+    softReferenceImage: "/locations/design-district-ne-2nd-luxury-row-preview.png",
+    softReferenceStrength: "high_75",
   },
   wynwood: {
     previewImage: "/locations/wynwood-preview.png",
+    softReferenceImage: "/locations/wynwood-preview.png",
+    softReferenceStrength: "high_75",
   },
   wynwood_wynwood_walls: {
     previewImage: "/locations/wynwood-walls-preview.png",
+    softReferenceImage: "/locations/wynwood-walls-preview.png",
+    softReferenceStrength: "high_75",
   },
   key_biscayne: {
+    prompt:
+      "Key Biscayne in Miami, Florida. Match the Pick-location preview identity: an upscale tropical residential street lined with tall slender palm trees on both sides, light stone or concrete pavement, white Mediterranean-style two-story homes with brown tile roofs and lush landscaping, and a calm water view visible at the far end of the street under a bright blue sky. The scene should feel quiet, residential, and island-like — palm-lined Key Biscayne neighborhood — not downtown Brickell towers, not a causeway overlook with compass-rose plaza, and not a crowded beach parking lot. Professional automotive photography backdrop, listing-ready.",
+    editorialContext:
+      "Treat Key Biscayne as place-identity guidance from the Pick-location preview. Match palm-lined residential street, Mediterranean homes, and distant water cues without forcing an exact copied composition if it would change the vehicle.",
     previewImage: "/locations/key-biscayne-preview.png",
+    softReferenceImage: "/locations/key-biscayne-preview.png",
+    softReferenceStrength: "high_85",
   },
   key_biscayne_bill_baggs_lighthouse: {
     previewImage: "/locations/key-biscayne-bill-baggs-preview.png",
+    softReferenceImage: "/locations/key-biscayne-bill-baggs-preview.png",
+    softReferenceStrength: "high_75",
   },
   southwest_coconut_grove_matheson_hammock_park_marina: {
     prompt:
@@ -819,6 +845,21 @@ export function getLocationPickerPreviewImage(entry: LocationCatalogEntry): stri
   if (entry.parentId) {
     const parent = LOCATION_CATALOG_BY_ID.get(entry.parentId);
     if (parent) return getLocationPickerPreviewImage(parent);
+  }
+  return undefined;
+}
+
+/**
+ * Image used as fal location soft-reference: explicit softReference, else the same preview
+ * shown in Pick location (so generation matches what the user selected).
+ */
+export function getLocationSoftReferenceImage(entry: LocationCatalogEntry | null | undefined): string | undefined {
+  if (!entry) return undefined;
+  if (entry.softReferenceImage) return entry.softReferenceImage;
+  if (entry.previewImage) return entry.previewImage;
+  if (entry.parentId) {
+    const parent = LOCATION_CATALOG_BY_ID.get(entry.parentId);
+    if (parent) return getLocationSoftReferenceImage(parent);
   }
   return undefined;
 }

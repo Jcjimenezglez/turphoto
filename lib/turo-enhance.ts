@@ -1490,8 +1490,10 @@ function buildAdaptiveSceneEditContractInstruction(options: {
   locationLabelText: string;
   locationSceneText: string;
   lightingText?: string | null;
+  hasBackgroundReference?: boolean;
 }) {
   const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
+  const hasBackgroundReference = options.hasBackgroundReference === true && !keepSameBackground;
   const lightingKey = normalizeLightingPresetId(options.lighting);
   const lighting = getLightingPresetDescriptor(lightingKey);
   const lightingText = options.lightingText ?? resolvePromptLightingText(options.lighting);
@@ -1513,10 +1515,14 @@ function buildAdaptiveSceneEditContractInstruction(options: {
       ? `Lighting: keep a similar time-of-day and exposure character as the upload (${lightingText}), but rebuild light direction, ground shadow, and reflections so the car belongs in the new scene.`
       : `Lighting: ${lightingText}. Target: ${lighting.mood}. ${lighting.environment}`;
 
+  const replaceLine = hasBackgroundReference
+    ? `Replace only the background with: ${options.locationLabelText}. Image 2 is the Pick-location preview for this exact place — match that location identity (landmarks, vegetation, water, pavement, skyline cues), not a generic Miami stand-in. Do not copy the preview's exact framing onto the car.`
+    : `Replace only the background with: ${options.locationLabelText}.`;
+
   return [
     "TASK: BACKGROUND REPLACEMENT + RELIGHT ONLY.",
     "Keep this EXACT vehicle from the upload — same make, model, color, body, wheels, trim, proportions, pose, camera angle, and framing. Do not redesign or beautify the car.",
-    `Replace only the background with: ${options.locationLabelText}.`,
+    replaceLine,
     `Scene: ${options.locationSceneText}`,
     "Relight the car so it belongs in the new scene: one light direction shared by car and environment, matching ground shadow, and reflections of the new surroundings — never a pasted cutout.",
     lightingLine,
@@ -1559,7 +1565,7 @@ function buildInteriorGlassSceneEditContractInstruction(options: {
   }
 
   const replaceLine = hasBackgroundReference
-    ? `Replace ONLY the real-world scenery visible through the vehicle's transparent side, rear, and windshield glass with ${options.locationLabelText} (use image 2 as the location reference when provided).`
+    ? `Replace ONLY the real-world scenery visible through the vehicle's transparent side, rear, and windshield glass with ${options.locationLabelText}. Image 2 is the Pick-location preview for this exact place — match that location identity through the glass (landmarks, vegetation, water, pavement, skyline cues), not a generic Miami street. Do not copy the preview's framing into the cabin.`
     : `Replace ONLY the real-world scenery visible through the vehicle's transparent side, rear, and windshield glass with ${options.locationLabelText}.`;
 
   return [

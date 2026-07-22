@@ -81,6 +81,17 @@ assert.match(throughGlassPrompt, /Emitting-display lock/i);
 assert.doesNotMatch(throughGlassPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
 assert.equal(shouldAttachInteriorGlassMask(backSeats), false);
 
+const throughGlassWithRef = buildSimpleEnhancePrompt({
+  background: "brickell",
+  lighting: "sunrise",
+  analysis: backSeats,
+  locationLabelText: "Brickell, Miami, Florida",
+  locationSceneText: "Brickell skyline and streets.",
+  hasBackgroundReference: true,
+});
+assert.match(throughGlassWithRef, /Pick-location preview/i);
+assert.match(throughGlassWithRef, /not a generic Miami street/i);
+
 // Windshield-forward cabin also gets through-glass location.
 const windshieldCabin = minimalAnalysis({
   photoType: "interior",
