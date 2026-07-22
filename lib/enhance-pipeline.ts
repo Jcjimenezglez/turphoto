@@ -80,8 +80,13 @@ export const MODEL = resolveEnhanceModel();
 export const HARD_MODEL = resolveHardEnhanceModel();
 /** fal `openai/gpt-image-2/edit` input.image_size — infer dimensions from source. */
 export const ENHANCE_IMAGE_SIZE = "auto" as const;
-/** fal `openai/gpt-image-2/edit` input.quality */
+/**
+ * fal `openai/gpt-image-2/edit` input.quality — API only accepts auto|low|medium|high
+ * (not 0–100). `high` is the maximum.
+ */
 export const ENHANCE_QUALITY = "high" as const;
+/** Lossless output — avoid jpeg/webp compression on fal results. */
+export const ENHANCE_OUTPUT_FORMAT = "png" as const;
 export const RESULT_PENDING_STATUS = "RESULT_PENDING";
 export const GENERIC_GENERATION_ERROR =
   "We couldn't process this photo right now. Please try again.";
@@ -771,6 +776,7 @@ function buildEnhanceModelInput(
     num_images: 1,
     image_size: ENHANCE_IMAGE_SIZE,
     quality: ENHANCE_QUALITY,
+    output_format: ENHANCE_OUTPUT_FORMAT,
   };
 }
 

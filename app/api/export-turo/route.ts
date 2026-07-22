@@ -27,7 +27,7 @@ async function buildExportJpeg(imageUrl: string) {
 
   return image
     .resize(TURO_OUT_WIDTH, TURO_OUT_HEIGHT, { fit: "cover", position: "center" })
-    .jpeg({ quality: 95 })
+    .jpeg({ quality: 100, mozjpeg: true })
     .toBuffer();
 }
 

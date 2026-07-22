@@ -877,7 +877,7 @@ function ResultPhotoView({
   const imageLoading = eager ? "eager" : "lazy";
   const imageFetchPriority = eager ? "high" : "low";
   const previewWidth = isDesktop ? 1600 : 960;
-  const previewQuality = isDesktop ? 82 : 74;
+  const previewQuality = 100;
   const originalDisplaySrc = getDisplayImageSrc(photo.url, previewWidth, previewQuality);
   const enhancedDisplaySrc = getDisplayImageSrc(photo.enhanced, previewWidth, previewQuality);
 

@@ -23,8 +23,8 @@ export function getHistoryListThumbnailUrl(url: string | null | undefined): stri
 
 /** On-screen previews should stay sharp on Retina without decoding oversized 2.5K assets everywhere. */
 const RESULTS_PREVIEW_DEFAULT_WIDTH = 1600;
-/** Slightly lower quality keeps bytes/decode cost down while preserving listing-detail clarity. */
-const RESULTS_PREVIEW_DEFAULT_QUALITY = 82;
+/** Max WebP quality for Results/compare — avoid preview compression looking like generation pixelation. */
+const RESULTS_PREVIEW_DEFAULT_QUALITY = 100;
 
 /**
  * On-screen Results / compare / share views. Full-resolution URLs are still used for export/download.
