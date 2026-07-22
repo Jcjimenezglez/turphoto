@@ -1433,11 +1433,24 @@ export function deriveEnhanceFrameKind(analysis: PhotoAnalysis): EnhanceFrameKin
 }
 
 /**
- * Interior jobs where there is little or no real through-glass exterior to swap: enhance lighting/grade only;
- * catalog/preset locations must not be pasted into solid trim, seats, or console plastics.
+ * Interior cabin jobs: keep the uploaded cabin locked (like exterior keeps the car).
+ * Catalog location swaps — including through-glass — are disabled; only lighting/cleanup apply.
+ * (Option A: through-glass env swap regenerates cabins on gpt-image-2, so we do not attempt it.)
  */
 export function isInteriorLightingOnlyEnhance(analysis: PhotoAnalysis): boolean {
-  return deriveEnhanceFrameKind(analysis) === "interior_lighting_cleanup";
+  const strategy = deriveEditStrategy(analysis);
+  if (strategy === "INTERIOR_GLASS_ENV_SWAP" || strategy === "INTERIOR_CONSTRAINED_AMBIENT") {
+    return true;
+  }
+  const frame = deriveEnhanceFrameKind(analysis);
+  if (frame === "interior_lighting_cleanup" || frame === "interior_through_glass") {
+    return true;
+  }
+  return (
+    analysis.photoType === "interior" ||
+    analysis.photoType === "seats" ||
+    analysis.photoType === "dashboard"
+  );
 }
 
 function applySceneCompositionDefaults(

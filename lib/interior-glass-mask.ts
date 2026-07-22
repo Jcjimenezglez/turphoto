@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { deriveEditStrategy, type PhotoAnalysis, type ShotType } from "@/lib/photo-analysis";
+import type { PhotoAnalysis, ShotType } from "@/lib/photo-analysis";
 
 /**
  * Heuristic windshield/side-glass mask for fal `openai/gpt-image-2/edit` `mask_url`.
@@ -124,7 +124,7 @@ export async function buildInteriorGlassEditMaskPng(options: {
 }
 
 export function shouldAttachInteriorGlassMask(analysis?: PhotoAnalysis | null): boolean {
-  if (!analysis) return false;
-  // Only when we intentionally edit through-glass scenery — never on lighting-cleanup macros.
-  return deriveEditStrategy(analysis) === "INTERIOR_GLASS_ENV_SWAP";
+  void analysis;
+  // Option A: never send heuristic glass masks — they cause cabin drift / cut artifacts on gpt-image-2.
+  return false;
 }

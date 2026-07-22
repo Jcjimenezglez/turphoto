@@ -1,5 +1,4 @@
 import {
-  deriveEditStrategy,
   getExteriorDetailShotType,
   isInteriorCompositionFragile,
   isInteriorLightingOnlyEnhance,
@@ -151,19 +150,11 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
     analysis.customFeatureConfidence >= 0.45 ||
     preservationRisk !== "low" ||
     fragileVehicleMode;
-  const glass = analysis.sceneAndEditability?.glassExposure;
-  const throughGlassSwapEligible =
-    deriveEditStrategy(analysis) === "INTERIOR_GLASS_ENV_SWAP" &&
-    (glass === "large" || glass === "moderate");
   const cockpitScreenCloseup = getDetailCloseupType(analysis) === "screen";
-  /** No real through-glass exterior (or screen/detail close-up): location prompts are unsafe or meaningless. */
+  /** Interior cabin is locked like exterior body: never catalog location / through-glass env swap. */
   const interiorCompositionFragile = isInteriorCompositionFragile(analysis);
-  // Through-glass cabin shots with visible outdoor vista must keep catalog location swaps even if
-  // a false-positive "screen" close-up label appears (e.g. partial_cutoff + corner of infotainment).
   const interiorMacroLocationSwapUnsafe =
-    (cockpitScreenCloseup && !throughGlassSwapEligible) ||
-    isInteriorLightingOnlyEnhance(analysis) ||
-    interiorCompositionFragile;
+    cockpitScreenCloseup || isInteriorLightingOnlyEnhance(analysis) || interiorCompositionFragile;
   const sidewaysUnresolved =
     isSidewaysContentOrientation(analysis.sceneAndEditability?.contentOrientation) ||
     analysis.riskFlags.some((flag) => /sideways_content|content_orientation_unresolved/i.test(flag));
@@ -184,7 +175,9 @@ export function getTeslaEditPolicy(analysis?: PhotoAnalysis | null): EditPolicy 
       : interiorCompositionFragile
       ? "Oblique or wide-angle interior framing: disable catalog location swap; lighting and cleanup only to preserve cabin perspective"
       : interiorMacroLocationSwapUnsafe
-      ? cockpitScreenCloseup
+      ? isInteriorLightingOnlyEnhance(analysis)
+        ? "Interior cabin photo: disable catalog location swap; keep the uploaded cabin locked and enhance lighting/cleanup only"
+        : cockpitScreenCloseup
         ? "Cockpit screen/detail close-up: disable catalog location swap; preserve LCD/cluster pixels and enhance only"
         : "Interior with little or no outdoor background visible: disable catalog location swap; lighting and cleanup only"
       : compositionLockedDetailShot

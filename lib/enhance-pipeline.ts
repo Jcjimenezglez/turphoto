@@ -19,6 +19,7 @@ import {
   getLearningFeedbackSummary,
   mergePhotoWithCanonicalAnalysis,
   deriveEnhanceFrameKind,
+  isInteriorLightingOnlyEnhance,
   normalizePhotoAnalysis,
   normalizePhotoQa,
   normalizeSceneAnchor,
@@ -114,14 +115,17 @@ const SIMPLE_ENHANCE_FLOW_ENABLED = true;
 
 /**
  * Resolve which location id reaches the prompt.
- * Interior frames with little/no through-glass vista always keep the upload scene —
- * a selected catalog location must not invent windows or paste scenery into the cabin.
+ * Interior cabin frames always keep the upload scene — catalog locations must not rewrite
+ * through-glass vistas or invent scenery into the cabin (Option A: cabin locked like exterior body).
  */
 function resolveEffectiveEnhanceBackground(
   requestedBackground: string | undefined,
   analysis: PhotoAnalysis | null
 ): string {
   const policy = getTeslaEditPolicy(analysis);
+  if (analysis != null && isInteriorLightingOnlyEnhance(analysis)) {
+    return KEEP_SAME_BACKGROUND_ID;
+  }
   const isInteriorLightingCleanupFrame =
     analysis != null && deriveEnhanceFrameKind(analysis) === "interior_lighting_cleanup";
   if (isInteriorLightingCleanupFrame) {

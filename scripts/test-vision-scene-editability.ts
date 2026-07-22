@@ -107,8 +107,9 @@ const backSeatsPrompt = buildSimpleEnhancePrompt({
   locationLabelText: "Brickell, Miami, Florida",
   locationSceneText: "Brickell skyline.",
 });
-assert.match(backSeatsPrompt, /THROUGH-GLASS BACKGROUND ONLY/i);
-assert.match(backSeatsPrompt, /Brickell/i);
+assert.match(backSeatsPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
+assert.doesNotMatch(backSeatsPrompt, /THROUGH-GLASS BACKGROUND ONLY/i);
+assert.doesNotMatch(backSeatsPrompt, /Brickell/i);
 
 const overridden = applyCompositionConsistencyOverrides(rawWrongCabin);
 assert.equal(overridden.editStrategy, "INTERIOR_GLASS_ENV_SWAP");

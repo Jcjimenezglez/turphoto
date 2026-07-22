@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
-import sharp from "sharp";
 import { getTeslaEditPolicy } from "../lib/brand-policies";
-import { buildInteriorGlassEditMaskPng } from "../lib/interior-glass-mask";
-import { normalizePhotoAnalysis, type PhotoAnalysis } from "../lib/photo-analysis";
+import { shouldAttachInteriorGlassMask } from "../lib/interior-glass-mask";
+import {
+  isInteriorLightingOnlyEnhance,
+  normalizePhotoAnalysis,
+  type PhotoAnalysis,
+} from "../lib/photo-analysis";
 import { buildSimpleEnhancePrompt } from "../lib/turo-enhance";
 import { getDetailCloseupType } from "../lib/vehicle-detail-closeup";
 
@@ -54,12 +57,13 @@ const backSeats = minimalAnalysis({
 assert.notEqual(getDetailCloseupType(backSeats), "screen");
 assert.equal(backSeats.editStrategy, "INTERIOR_GLASS_ENV_SWAP");
 assert.equal(backSeats.enhanceFrameKind, "interior_through_glass");
+assert.equal(isInteriorLightingOnlyEnhance(backSeats), true);
 
-// 2) Policy must allow catalog location swap for through-glass cabin overviews.
+// 2) Option A: cabin locked — no catalog location swap, cleanup-only prompt, no glass mask.
 const policy = getTeslaEditPolicy(backSeats);
-assert.equal(policy.allowBackgroundSwap, true);
-assert.equal(policy.mode, "background_replace");
-assert.doesNotMatch(policy.reason, /Cockpit screen\/detail close-up/i);
+assert.equal(policy.allowBackgroundSwap, false);
+assert.equal(policy.mode, "cleanup_only");
+assert.match(policy.reason, /Interior cabin photo/i);
 
 const throughGlassPrompt = buildSimpleEnhancePrompt({
   background: "key_biscayne_bill_baggs_lighthouse",
@@ -68,9 +72,38 @@ const throughGlassPrompt = buildSimpleEnhancePrompt({
   locationLabelText: "Key Biscayne Bill Baggs lighthouse",
   locationSceneText: "Lighthouse, palms, coastal sunrise.",
 });
-assert.match(throughGlassPrompt, /THROUGH-GLASS BACKGROUND ONLY/i);
-assert.match(throughGlassPrompt, /Key Biscayne Bill Baggs lighthouse/i);
-assert.doesNotMatch(throughGlassPrompt, /Keep the original exterior glimpses/i);
+assert.match(throughGlassPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
+assert.match(throughGlassPrompt, /Keep this EXACT cabin from the upload/i);
+assert.match(throughGlassPrompt, /No location swap/i);
+assert.doesNotMatch(throughGlassPrompt, /THROUGH-GLASS BACKGROUND ONLY/i);
+assert.doesNotMatch(throughGlassPrompt, /Key Biscayne|lighthouse/i);
+assert.equal(shouldAttachInteriorGlassMask(backSeats), false);
+
+// Windshield-forward cabin also cleanup-only.
+const windshieldCabin = minimalAnalysis({
+  photoType: "interior",
+  shotType: "view_from_front_door",
+  cropState: "partial_cutoff",
+  sceneAndEditability: {
+    glassExposure: "moderate",
+    framingClass: "cabin_wide",
+    sceneDomain: "interior_cabin",
+    shotType: "view_from_front_door",
+    photoType: "interior",
+    viewAngle: "interior",
+  } as PhotoAnalysis["sceneAndEditability"],
+});
+assert.equal(isInteriorLightingOnlyEnhance(windshieldCabin), true);
+assert.equal(getTeslaEditPolicy(windshieldCabin).allowBackgroundSwap, false);
+const windshieldPrompt = buildSimpleEnhancePrompt({
+  background: "design_district",
+  lighting: "sunset",
+  analysis: windshieldCabin,
+  locationLabelText: "Design District",
+  locationSceneText: "Murals and palms.",
+});
+assert.match(windshieldPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
+assert.doesNotMatch(windshieldPrompt, /Design District|THROUGH-GLASS/i);
 
 // True dash/screen close-up still blocks location swap.
 const dashCloseup = minimalAnalysis({
@@ -89,53 +122,4 @@ const dashCloseup = minimalAnalysis({
 assert.equal(getDetailCloseupType(dashCloseup), "screen");
 assert.equal(getTeslaEditPolicy(dashCloseup).allowBackgroundSwap, false);
 
-// 3) Mask must be RGBA with transparent editable regions (OpenAI/gpt-image-2 convention).
-async function assertMaskAlpha() {
-  const maskPng = await buildInteriorGlassEditMaskPng({
-    width: 320,
-    height: 240,
-    analysis: backSeats,
-  });
-  const meta = await sharp(maskPng).metadata();
-  assert.equal(meta.hasAlpha, true);
-  assert.equal(meta.channels, 4);
-
-  const { data, info } = await sharp(maskPng).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  let transparent = 0;
-  let opaque = 0;
-  for (let i = 3; i < data.length; i += info.channels) {
-    if (data[i] === 0) transparent += 1;
-    else if (data[i] === 255) opaque += 1;
-  }
-  assert.ok(transparent > 0, "mask must have transparent (editable) pixels");
-  assert.ok(opaque > 0, "mask must have opaque (preserve) pixels");
-
-  function sampleAlpha(x0: number, x1: number, y0: number, y1: number) {
-    let edit = 0;
-    let n = 0;
-    for (let y = y0; y < y1; y += 1) {
-      for (let x = x0; x < x1; x += 1) {
-        const i = (y * info.width + x) * info.channels;
-        n += 1;
-        if (data[i + 3] === 0) edit += 1;
-      }
-    }
-    return edit / n;
-  }
-  const rightWindowEditRatio = sampleAlpha(
-    Math.floor(info.width * 0.55),
-    Math.floor(info.width * 0.95),
-    Math.floor(info.height * 0.25),
-    Math.floor(info.height * 0.7)
-  );
-  assert.ok(rightWindowEditRatio > 0.6, `expected side window editable, got ${rightWindowEditRatio}`);
-}
-
-assertMaskAlpha()
-  .then(() => {
-    console.log("through-glass policy + mask alpha tests passed");
-  })
-  .catch((error) => {
-    console.error(error);
-    process.exit(1);
-  });
+console.log("interior cabin cleanup-only policy tests passed");

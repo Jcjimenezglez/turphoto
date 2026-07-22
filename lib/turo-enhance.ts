@@ -25,6 +25,7 @@ import {
   getPreferredTeslaTrimId,
   getSafeCarLabel,
   isInteriorCompositionFragile,
+  isInteriorLightingOnlyEnhance,
   type EditStrategy,
   type PhotoAnalysis,
   type SceneAnchor,
@@ -1792,7 +1793,9 @@ export function buildInteriorLightingCleanupOnlyPrompt(options: InteriorLighting
     "TASK: INTERIOR LIGHTING + CLEANUP ONLY.",
     `Lighting (${lightingText}): ${lightingPreset}`,
     keepSameLighting,
-    "Improve clarity and mild cleanup only. No location swap.",
+    "Keep this EXACT cabin from the upload — same seats, dash, wheel, console, trim, screens, materials, crop, and camera angle. Do not redesign or substitute a similar interior.",
+    "Allowed edits only: remove people if present, clean visible dirt or trash, and adjust lighting/color as requested. Keep original scenery through any windows.",
+    "No location swap. Do not change the outdoor view through glass into a catalog location.",
     framing,
     vehicleLine,
     interiorColor,
@@ -1801,7 +1804,7 @@ export function buildInteriorLightingCleanupOnlyPrompt(options: InteriorLighting
     sessionInstruction,
     displayLock,
     correctionPriorities,
-    "No text or watermarks.",
+    "No text, watermarks, or people.",
   ].filter(Boolean);
   return parts.join(" ");
 }
@@ -1810,11 +1813,10 @@ function shouldUseInteriorCleanupOnlyPrompt(options: {
   analysis?: PhotoAnalysis | null;
   background?: string | null;
 }) {
-  // No through-glass vista: ignore any selected catalog location. Cleanup + lighting only.
-  // (Previously we still passed "subtle ambient" location flavor, and the model invented windows.)
+  // Option A: all interior cabin shots (including through-glass) are cleanup + lighting only.
   void options.background;
   if (!options.analysis) return false;
-  return deriveEnhanceFrameKind(options.analysis) === "interior_lighting_cleanup";
+  return isInteriorLightingOnlyEnhance(options.analysis);
 }
 
 export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
