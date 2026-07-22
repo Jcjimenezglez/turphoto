@@ -63,6 +63,16 @@ import {
   type ShotContractId,
 } from "@/lib/generation-routing";
 import { getFalMediaLifecycle, getFalRequestHeaders } from "@/lib/fal-lifecycle";
+import {
+  ENHANCE_MAX_LONG_EDGE,
+  resolveEnhanceImageSize,
+  type EnhancePixelSize,
+} from "@/lib/enhance-image-size";
+import {
+  buildInteriorGlassEditMaskPng,
+  shouldAttachInteriorGlassMask,
+} from "@/lib/interior-glass-mask";
+import sharp from "sharp";
 
 export type EnhanceModelId = "openai/gpt-image-2/edit";
 
@@ -78,7 +88,10 @@ function resolveHardEnhanceModel(): AdaptiveEnhanceModelId | null {
 
 export const MODEL = resolveEnhanceModel();
 export const HARD_MODEL = resolveHardEnhanceModel();
-/** fal `openai/gpt-image-2/edit` input.image_size — infer dimensions from source. */
+/**
+ * @deprecated Prefer explicit `{ width, height }` from `resolveEnhanceImageSize`.
+ * Kept as fallback only when source dims cannot be read.
+ */
 export const ENHANCE_IMAGE_SIZE = "auto" as const;
 /**
  * fal `openai/gpt-image-2/edit` input.quality — API only accepts auto|low|medium|high
@@ -87,6 +100,7 @@ export const ENHANCE_IMAGE_SIZE = "auto" as const;
 export const ENHANCE_QUALITY = "high" as const;
 /** Lossless output — avoid jpeg/webp compression on fal results. */
 export const ENHANCE_OUTPUT_FORMAT = "png" as const;
+export { ENHANCE_MAX_LONG_EDGE };
 export const RESULT_PENDING_STATUS = "RESULT_PENDING";
 export const GENERIC_GENERATION_ERROR =
   "We couldn't process this photo right now. Please try again.";
@@ -764,20 +778,112 @@ function shouldUseTeslaTrimReference(options: {
   return (options.analysis.generationContract?.conflictFlags.length ?? 0) > 0;
 }
 
+async function resolveSourcePixelSize(
+  imageUrl: string,
+  inputMeta?: InputPhotoMeta | null
+): Promise<{ source: EnhancePixelSize; requested: EnhancePixelSize }> {
+  const metaW = typeof inputMeta?.width === "number" && inputMeta.width > 0 ? inputMeta.width : null;
+  const metaH = typeof inputMeta?.height === "number" && inputMeta.height > 0 ? inputMeta.height : null;
+  let sourceWidth = metaW;
+  let sourceHeight = metaH;
+  if (!sourceWidth || !sourceHeight) {
+    try {
+      const res = await fetch(imageUrl, {
+        headers: { "User-Agent": "Shoturo/1.0" },
+        signal: AbortSignal.timeout(15000),
+      });
+      if (res.ok) {
+        const buffer = Buffer.from(await res.arrayBuffer());
+        const metadata = await sharp(buffer).rotate().metadata();
+        sourceWidth = metadata.width ?? sourceWidth;
+        sourceHeight = metadata.height ?? sourceHeight;
+      }
+    } catch {
+      // fall through to defaults
+    }
+  }
+  const source: EnhancePixelSize = {
+    width: sourceWidth && sourceWidth > 0 ? sourceWidth : 1536,
+    height: sourceHeight && sourceHeight > 0 ? sourceHeight : 1024,
+  };
+  return { source, requested: resolveEnhanceImageSize(source.width, source.height) };
+}
+
+/**
+ * Upload a fal-ready working copy of the source, resized to the exact `image_size`
+ * we will request. This keeps mask_url and image_urls[0] dimension-aligned (fal requires
+ * the mask to match the first image) and avoids fal's tiny auto downscale of huge phones.
+ */
+async function uploadEnhanceWorkingImage(
+  imageUrl: string,
+  target: EnhancePixelSize
+): Promise<string> {
+  configureFalServer();
+  const res = await fetch(imageUrl, {
+    headers: { "User-Agent": "Shoturo/1.0" },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!res.ok) throw new Error(`Could not fetch image: ${res.status}`);
+  const buffer = Buffer.from(await res.arrayBuffer());
+  const png = await sharp(buffer)
+    .rotate()
+    .resize(target.width, target.height, { fit: "fill" })
+    .png()
+    .toBuffer();
+  return fal.storage.upload(new Blob([new Uint8Array(png)], { type: "image/png" }), {
+    lifecycle: getFalMediaLifecycle(),
+  });
+}
+
+async function resolveOptionalInteriorGlassMaskUrl(options: {
+  analysis?: PhotoAnalysis | null;
+  imageSize: EnhancePixelSize;
+  keepSameBackground: boolean;
+}): Promise<string | null> {
+  if (options.keepSameBackground) return null;
+  if (!shouldAttachInteriorGlassMask(options.analysis)) return null;
+  try {
+    const maskPng = await buildInteriorGlassEditMaskPng({
+      width: options.imageSize.width,
+      height: options.imageSize.height,
+      analysis: options.analysis,
+    });
+    configureFalServer();
+    return fal.storage.upload(new Blob([new Uint8Array(maskPng)], { type: "image/png" }), {
+      lifecycle: getFalMediaLifecycle(),
+    });
+  } catch (error) {
+    console.warn("[enhance-submit]", {
+      event: "interior_glass_mask_failed",
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return null;
+  }
+}
+
 function buildEnhanceModelInput(
   _model: AdaptiveEnhanceModelId,
   falImageUrl: string,
   prompt: string,
-  referenceImageUrls: string[] = []
+  referenceImageUrls: string[] = [],
+  options?: {
+    imageSize?: EnhancePixelSize | typeof ENHANCE_IMAGE_SIZE;
+    maskUrl?: string | null;
+  }
 ) {
-  return {
+  const imageSize = options?.imageSize ?? ENHANCE_IMAGE_SIZE;
+  const input: Record<string, unknown> = {
     image_urls: [falImageUrl, ...referenceImageUrls],
     prompt,
     num_images: 1,
-    image_size: ENHANCE_IMAGE_SIZE,
+    image_size: imageSize,
     quality: ENHANCE_QUALITY,
     output_format: ENHANCE_OUTPUT_FORMAT,
   };
+  if (options?.maskUrl) {
+    input.mask_url = options.maskUrl;
+  }
+  return input;
 }
 
 function getReferenceImageLimitForModel(model: AdaptiveEnhanceModelId) {
@@ -965,12 +1071,17 @@ async function runBlockingEnhanceCandidate(options: {
   prompt: string;
   model: AdaptiveEnhanceModelId;
   referenceImageUrls: string[];
+  imageSize?: EnhancePixelSize;
+  maskUrl?: string | null;
 }) {
   configureFalServer();
   const falImageUrl = await resolveFalImageUrl(options.imageUrl);
   const result = await withTimeout(
     fal.subscribe(options.model, {
-      input: buildEnhanceModelInput(options.model, falImageUrl, options.prompt, options.referenceImageUrls),
+      input: buildEnhanceModelInput(options.model, falImageUrl, options.prompt, options.referenceImageUrls, {
+        imageSize: options.imageSize,
+        maskUrl: options.maskUrl,
+      }),
       headers: getFalRequestHeaders({ includeMediaLifecycle: true }),
     }),
     75_000,
@@ -1196,7 +1307,16 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     ? []
     : locationReferenceImageUrls;
   if (useSimpleEnhanceFlow) {
-    const falImageUrl = await resolveFalImageUrl(params.imageUrl);
+    const { source: sourceSize, requested: requestedImageSize } = await resolveSourcePixelSize(
+      params.imageUrl,
+      params.inputMeta
+    );
+    const falImageUrl = await uploadEnhanceWorkingImage(params.imageUrl, requestedImageSize);
+    const maskUrl = await resolveOptionalInteriorGlassMaskUrl({
+      analysis: mergedAnalysis,
+      imageSize: requestedImageSize,
+      keepSameBackground: editBackground === KEEP_SAME_BACKGROUND_ID,
+    });
     const prompt = buildSimpleEnhancePrompt({
       background: editBackground,
       lighting: editLighting,
@@ -1228,10 +1348,17 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       glassExposure: mergedAnalysis?.sceneAndEditability?.glassExposure ?? null,
       enhanceFrameKind: mergedAnalysis ? deriveEnhanceFrameKind(mergedAnalysis) : null,
       isInteriorLightingCleanupFrame,
+      inputWidth: sourceSize.width,
+      inputHeight: sourceSize.height,
+      requestedImageSize,
+      hasInteriorGlassMask: Boolean(maskUrl),
     });
     const job = await withTimeout(
       fal.queue.submit(MODEL, {
-        input: buildEnhanceModelInput(MODEL, falImageUrl, prompt, referenceImageUrls),
+        input: buildEnhanceModelInput(MODEL, falImageUrl, prompt, referenceImageUrls, {
+          imageSize: requestedImageSize,
+          maskUrl,
+        }),
         headers: getFalRequestHeaders({ includeMediaLifecycle: true }),
       }),
       PROVIDER_SUBMIT_TIMEOUT_MS,
@@ -1263,7 +1390,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         simpleEnhanceFlow: true,
       },
       inputQuality,
-      previewResolution: ENHANCE_IMAGE_SIZE,
+      previewResolution: requestedImageSize,
     };
   }
   const routing = getGenerationRoutingDecision({
@@ -1318,7 +1445,16 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         : routing.trimReferenceLimit;
   const detailTrimRefLimit = sensitiveIdentityDetailType ? Math.max(2, routing.trimReferenceLimit) : 0;
 
-  const falImageUrl = await resolveFalImageUrl(params.imageUrl);
+  const { source: sourceSize, requested: requestedImageSize } = await resolveSourcePixelSize(
+    params.imageUrl,
+    params.inputMeta
+  );
+  const falImageUrl = await uploadEnhanceWorkingImage(params.imageUrl, requestedImageSize);
+  const maskUrl = await resolveOptionalInteriorGlassMaskUrl({
+    analysis: mergedAnalysis,
+    imageSize: requestedImageSize,
+    keepSameBackground: editBackground === KEEP_SAME_BACKGROUND_ID,
+  });
   const paintReferenceHex =
     mergedAnalysis?.photoType === "exterior" ? await sampleVehicleBodyColorHex(params.imageUrl) : null;
   const paintReferenceHint = getPaintReferenceHint(paintReferenceHex);
@@ -1505,7 +1641,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     model: effectiveModel,
     promptLength: prompt.length,
     referenceImageCount: referenceImageUrls.length,
-    imageSize: ENHANCE_IMAGE_SIZE,
+    imageSize: requestedImageSize,
     quality: ENHANCE_QUALITY,
     sessionReferenceCount: sessionIdentityReferenceUrls.length,
     originalSensitiveDetailCropCount: originalSensitiveIdentityDetailCropReferenceUrls.length,
@@ -1532,6 +1668,10 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     heroReferencesSuppressed: suppressBroadHeroReferences,
     authorityReferenceCount: authorityReferenceCandidates.length,
     lowInputQuality,
+    inputWidth: sourceSize.width,
+    inputHeight: sourceSize.height,
+    requestedImageSize,
+    hasInteriorGlassMask: Boolean(maskUrl),
   });
   const job = await withTimeout(
     fal.queue.submit(effectiveModel, {
@@ -1539,7 +1679,8 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         effectiveModel,
         falImageUrl,
         prompt,
-        referenceImageUrls
+        referenceImageUrls,
+        { imageSize: requestedImageSize, maskUrl }
       ),
       headers: getFalRequestHeaders({ includeMediaLifecycle: true }),
     }),
@@ -1557,13 +1698,17 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     providerStatus: getQueueStatus(job),
     promptLength: prompt.length,
     referenceImageCount: referenceImageUrls.length,
-    imageSize: ENHANCE_IMAGE_SIZE,
+    imageSize: requestedImageSize,
     quality: ENHANCE_QUALITY,
     detailType: sensitiveIdentityDetailType,
     shotType: mergedAnalysis?.shotType ?? null,
     viewAngle: mergedAnalysis?.viewAngle ?? null,
     cropState: mergedAnalysis?.cropState ?? null,
     heroReferencesSuppressed: suppressBroadHeroReferences,
+    inputWidth: sourceSize.width,
+    inputHeight: sourceSize.height,
+    requestedImageSize,
+    hasInteriorGlassMask: Boolean(maskUrl),
   });
 
   return {
@@ -1579,7 +1724,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       editFragilityScore: deriveEditFragilityScore(mergedAnalysis, { lowInputQuality }),
     },
     inputQuality,
-    previewResolution: ENHANCE_IMAGE_SIZE,
+    previewResolution: requestedImageSize,
   };
 }
 
@@ -1667,8 +1812,10 @@ export async function getEnhanceJobStatus(params: {
     };
   }
 
-  const images = (result.data as { images?: { url: string }[] })?.images;
+  const images = (result.data as { images?: { url: string; width?: number; height?: number }[] })?.images;
   const url = images?.[0]?.url;
+  let outputWidth = images?.[0]?.width ?? null;
+  let outputHeight = images?.[0]?.height ?? null;
   if (!url) {
     return {
       requestId: params.requestId,
@@ -1676,6 +1823,37 @@ export async function getEnhanceJobStatus(params: {
       error: "The provider finished but did not return an image.",
     };
   }
+
+  if (!outputWidth || !outputHeight) {
+    try {
+      const probe = await fetch(url, {
+        headers: { "User-Agent": "Shoturo/1.0" },
+        signal: AbortSignal.timeout(12000),
+      });
+      if (probe.ok) {
+        const meta = await sharp(Buffer.from(await probe.arrayBuffer())).metadata();
+        outputWidth = meta.width ?? outputWidth;
+        outputHeight = meta.height ?? outputHeight;
+      }
+    } catch {
+      // keep nulls
+    }
+  }
+
+  console.info("[enhance-submit]", {
+    event: "provider_completed",
+    requestId: params.requestId,
+    model,
+    outputWidth,
+    outputHeight,
+    urlHost: (() => {
+      try {
+        return new URL(url).hostname;
+      } catch {
+        return null;
+      }
+    })(),
+  });
 
   await chargeCompletedEnhance({
     userId: params.userId,
@@ -2027,6 +2205,14 @@ export async function generateAndRankEnhanceCandidates(params: {
     retryClass: null,
   });
 
+  const { requested: requestedImageSize } = await resolveSourcePixelSize(params.imageUrl, params.inputMeta);
+  const workingImageUrl = await uploadEnhanceWorkingImage(params.imageUrl, requestedImageSize);
+  const maskUrl = await resolveOptionalInteriorGlassMaskUrl({
+    analysis: enrichedAnalysis,
+    imageSize: requestedImageSize,
+    keepSameBackground: editBackground === KEEP_SAME_BACKGROUND_ID,
+  });
+
   const candidates = await Promise.all(
     promptVariants.map(async (variant) => {
       const effectiveModel = MODEL;
@@ -2046,10 +2232,12 @@ export async function generateAndRankEnhanceCandidates(params: {
           ];
       const referenceImageUrls = selectReferenceImageUrlsForModel(effectiveModel, authorityReferenceCandidates);
       const url = await runBlockingEnhanceCandidate({
-        imageUrl: params.imageUrl,
+        imageUrl: workingImageUrl,
         prompt: variant.prompt,
         model: effectiveModel,
         referenceImageUrls,
+        imageSize: requestedImageSize,
+        maskUrl,
       });
       const validation = await validateEnhancedPhoto({
         originalUrl: params.imageUrl,

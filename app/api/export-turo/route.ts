@@ -3,7 +3,7 @@ import JSZip from "jszip";
 import sharp from "sharp";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
-// Turo export: 5000×3354 (≈3:2), JPEG max quality
+// Turo export target: 5000×3354 (≈3:2). Never upscale below this — export native if smaller.
 const TURO_OUT_WIDTH = 5000;
 const TURO_OUT_HEIGHT = 3354;
 
@@ -23,12 +23,20 @@ async function buildExportJpeg(imageUrl: string) {
   if (!res.ok) throw new Error(`Failed to fetch: ${res.status}`);
 
   const buffer = Buffer.from(await res.arrayBuffer());
-  const image = sharp(buffer);
+  const image = sharp(buffer).rotate();
+  const metadata = await image.metadata();
+  const width = metadata.width ?? 0;
+  const height = metadata.height ?? 0;
 
-  return image
-    .resize(TURO_OUT_WIDTH, TURO_OUT_HEIGHT, { fit: "cover", position: "center" })
-    .jpeg({ quality: 100, mozjpeg: true })
-    .toBuffer();
+  // Never invent megapixels: only downscale/cover when the source is large enough.
+  if (width >= TURO_OUT_WIDTH && height >= TURO_OUT_HEIGHT) {
+    return image
+      .resize(TURO_OUT_WIDTH, TURO_OUT_HEIGHT, { fit: "cover", position: "center" })
+      .jpeg({ quality: 100, mozjpeg: true })
+      .toBuffer();
+  }
+
+  return image.jpeg({ quality: 100, mozjpeg: true }).toBuffer();
 }
 
 export async function POST(req: Request) {
