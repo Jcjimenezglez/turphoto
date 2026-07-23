@@ -8,6 +8,7 @@ import { normalizePhotoAnalysis } from "@/lib/photo-analysis";
 import { LazyMount } from "@/components/lazy-mount";
 import { getResultsScreenPreviewUrl } from "@/lib/photo-display-url";
 import { getContainedImageRect } from "@/lib/contained-image-rect";
+import { ContainedMediaFrame } from "@/components/contained-media-frame";
 import { cn } from "@/lib/utils";
 
 type UploadedPhoto = {
@@ -257,7 +258,7 @@ function DesktopStage({
 
 function ResultsMediaFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative flex aspect-[4/3] w-full min-w-0 max-w-full items-center justify-center overflow-hidden bg-transparent md:aspect-auto md:h-full md:max-h-full">
+    <div className="relative flex h-[min(55vh,520px)] w-full min-w-0 max-w-full items-center justify-center overflow-hidden bg-transparent md:h-full md:max-h-full md:min-h-0">
       {children}
     </div>
   );
@@ -795,7 +796,7 @@ export function ResultsSection({
                         rootMargin="500px"
                         fallback={
                           <div
-                            className="aspect-[4/3] w-full rounded-none border border-border bg-muted/30"
+                            className="h-[min(55vh,520px)] w-full rounded-none bg-muted/30"
                             aria-hidden
                           />
                         }
@@ -969,6 +970,10 @@ function ResultPhotoView({
   const originalDisplaySrc = getDisplayImageSrc(photo.url, previewWidth, previewQuality);
   const enhancedDisplaySrc = getDisplayImageSrc(photo.enhanced, previewWidth, previewQuality);
 
+  useEffect(() => {
+    setEnhancedLoaded(false);
+  }, [enhancedDisplaySrc]);
+
   return (
     <ResultsMediaFrame>
       {viewMode === "comparison" ? (
@@ -996,39 +1001,33 @@ function ResultPhotoView({
           )}
         </>
       ) : isOriginal ? (
-        <img
+        <ContainedMediaFrame
           src={originalDisplaySrc}
           alt="Before"
-          className="h-full w-full object-contain"
           loading={imageLoading}
           fetchPriority={imageFetchPriority}
           decoding="async"
         />
       ) : (
-        <>
+        <ContainedMediaFrame
+          src={enhancedDisplaySrc}
+          alt="After"
+          loading={imageLoading}
+          fetchPriority={imageFetchPriority}
+          decoding="async"
+          onLoad={() => setEnhancedLoaded(true)}
+        >
           {!enhancedLoaded && (
-            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-muted/80">
-              <Loader2 className="h-10 w-10 animate-spin text-foreground" />
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-black/50">
+              <Loader2 className="h-10 w-10 animate-spin text-white" />
               {isLoading ? (
-                <p className="text-sm text-muted-foreground">Finishing the last details</p>
+                <p className="text-sm text-white/90">Finishing the last details</p>
               ) : (
-                <p className="text-sm text-muted-foreground">Loading…</p>
+                <p className="text-sm text-white/90">Loading…</p>
               )}
             </div>
           )}
-          <img
-            src={enhancedDisplaySrc}
-            alt="After"
-            className={cn(
-              "h-full w-full object-contain",
-              !enhancedLoaded && "absolute opacity-0"
-            )}
-            loading={imageLoading}
-            fetchPriority={imageFetchPriority}
-            decoding="async"
-            onLoad={() => setEnhancedLoaded(true)}
-          />
-        </>
+        </ContainedMediaFrame>
       )}
     </ResultsMediaFrame>
   );

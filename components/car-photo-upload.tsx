@@ -3972,59 +3972,61 @@ export function CarPhotoUpload({
                     </button>
                   )}
                 </div>
-                <div className="mt-4 w-full border-y border-border flex justify-center">
+                <div className="mt-4 w-full">
                   {photos.length === 1 ? (
-                    <div
-                      className="relative w-fit max-w-full overflow-hidden cursor-pointer"
-                      onClick={() => {
-                        if (justHidOverlayRef.current) return;
-                        if (selectedPhotoIndex === 0) return;
-                        setSelectedPhotoIndex(0);
-                      }}
-                    >
-                        <img
-                          src={photos[0]!.url}
-                          alt="Car photo"
-                          className="block max-h-[45vh] w-auto max-w-full object-contain object-center rounded-none"
-                          loading="eager"
-                          fetchPriority="high"
-                          decoding="async"
-                        />
+                    <div className="relative mx-auto h-[min(50vh,420px)] w-full max-w-full">
+                      <ContainedMediaFrame
+                        src={photos[0]!.url}
+                        alt="Car photo"
+                        className="cursor-pointer"
+                        loading="eager"
+                        fetchPriority="high"
+                        decoding="async"
+                        onFrameClick={() => {
+                          if (justHidOverlayRef.current) return;
+                          if (selectedPhotoIndex === 0) return;
+                          setSelectedPhotoIndex(0);
+                        }}
+                      >
                         {selectedPhotoIndex === 0 && (
                           <div
                             className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 bg-black/40 p-3"
-                            onClick={() => setSelectedPhotoIndex(null)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedPhotoIndex(null);
+                            }}
                           >
-{renderPhotoOverlayActions(0)}
+                            {renderPhotoOverlayActions(0)}
                           </div>
                         )}
                         {photos[0]!.uploading && (
-                          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                            <span className="text-white text-center text-sm font-medium">Uploading photos...</span>
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                            <span className="text-center text-sm font-medium text-white">Uploading photos...</span>
                           </div>
                         )}
                         {photos[0]!.queued && !photos[0]!.pending && !photos[0]!.uploading && (
-                          <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
+                          <div className="absolute left-2 top-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
                             Queued
                           </div>
                         )}
                         {photos[0]!.pending && (
-                          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/50">
                             <Loader2 className="h-8 w-8 animate-spin text-white" />
                           </div>
                         )}
                         {showBlockingCarAnalysisOverlay && !photos[0]!.uploading && !photos[0]!.pending && (
-                          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                            <span className="text-white text-center text-sm font-medium">{carAnalyzingOverlayLabel}</span>
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                            <span className="text-center text-sm font-medium text-white">{carAnalyzingOverlayLabel}</span>
                           </div>
                         )}
+                      </ContainedMediaFrame>
                     </div>
                   ) : (
                     <div className="relative">
                       <div
                         ref={carouselRef}
                         onScroll={updateCarouselIndex}
-                        className="flex overflow-x-auto snap-x snap-mandatory gap-0 scrollbar-hide w-full min-w-full"
+                        className="flex h-[min(50vh,420px)] w-full min-w-full snap-x snap-mandatory overflow-x-auto scrollbar-hide"
                         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
                       >
                         {photos.map((photo, i) => (
@@ -4035,10 +4037,7 @@ export function CarPhotoUpload({
                               if (selectedPhotoIndex === i) return;
                               setSelectedPhotoIndex(i);
                             }}
-                            className={cn(
-                              "relative flex-shrink-0 snap-center cursor-pointer overflow-hidden",
-                              "w-full min-w-full aspect-[4/3] max-h-[50vh]"
-                            )}
+                            className="relative h-full w-full min-w-full flex-shrink-0 cursor-pointer snap-center overflow-hidden"
                           >
                             {shouldLoadCarouselAsset(i, carouselIndex) ? (
                               <ContainedMediaFrame
@@ -4060,23 +4059,23 @@ export function CarPhotoUpload({
                                   </div>
                                 )}
                                 {photo.uploading && (
-                                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                                    <span className="text-white text-center text-sm font-medium">Uploading photos...</span>
+                                  <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                                    <span className="text-center text-sm font-medium text-white">Uploading photos...</span>
                                   </div>
                                 )}
                                 {photo.queued && !photo.pending && !photo.uploading && (
-                                  <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
+                                  <div className="absolute left-2 top-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
                                     Queued
                                   </div>
                                 )}
                                 {photo.pending && (
-                                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                                  <div className="absolute inset-0 flex items-center justify-center bg-black/50">
                                     <Loader2 className="h-8 w-8 animate-spin text-white" />
                                   </div>
                                 )}
                                 {showBlockingCarAnalysisOverlay && !photo.uploading && !photo.pending && (
-                                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                                    <span className="text-white text-center text-sm font-medium">{carAnalyzingOverlayLabel}</span>
+                                  <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                                    <span className="text-center text-sm font-medium text-white">{carAnalyzingOverlayLabel}</span>
                                   </div>
                                 )}
                               </ContainedMediaFrame>
@@ -4086,7 +4085,7 @@ export function CarPhotoUpload({
                           </div>
                         ))}
                       </div>
-                      <div className="flex justify-center gap-1.5 pt-2" aria-label="Photo navigation">
+                      <div className="flex justify-center gap-1.5 pt-3" aria-label="Photo navigation">
                         {photos.map((_, dot) => (
                           <span
                             key={dot}
