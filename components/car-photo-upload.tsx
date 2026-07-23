@@ -412,53 +412,97 @@ function shouldLoadCarouselAsset(index: number, activeIndex: number, radius = 1)
 
 function DesktopEditorStage({
   children,
+  title,
   onBack,
+  onEditTitle,
+  editTitleDisabled,
+  onAdd,
+  showAdd,
+  addDisabled,
   onPrev,
   onNext,
   showPrev,
   showNext,
 }: {
   children: React.ReactNode;
+  title?: string | null;
   onBack?: () => void;
+  onEditTitle?: () => void;
+  editTitleDisabled?: boolean;
+  onAdd?: () => void;
+  showAdd?: boolean;
+  addDisabled?: boolean;
   onPrev?: () => void;
   onNext?: () => void;
   showPrev?: boolean;
   showNext?: boolean;
 }) {
   return (
-    <div className="relative hidden md:flex flex-1 self-stretch min-h-0 items-center justify-center bg-muted/70 px-16 py-5 lg:px-24 lg:py-6 xl:px-28">
-      {onBack && (
-        <button
-          type="button"
-          onClick={onBack}
-          className="absolute left-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-[12px] border border-border bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background"
-          aria-label="Back"
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-      )}
-      {showPrev && onPrev && (
-        <button
-          type="button"
-          onClick={onPrev}
-          className="absolute left-5 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-black/10 bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background"
-          aria-label="Previous photo"
-        >
-          <ChevronLeft className="h-6 w-6" />
-        </button>
-      )}
-      {showNext && onNext && (
-        <button
-          type="button"
-          onClick={onNext}
-          className="absolute right-5 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-black/10 bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background"
-          aria-label="Next photo"
-        >
-          <ChevronRight className="h-6 w-6" />
-        </button>
-      )}
-      <div className="flex w-full max-w-[1020px] min-h-0 flex-col items-center justify-center xl:max-w-[1140px]">
-        {children}
+    <div className="relative hidden md:flex flex-1 self-stretch min-h-0 flex-col bg-muted/70">
+      <div className="flex shrink-0 items-center gap-3 px-4 py-3">
+        {onBack ? (
+          <button
+            type="button"
+            onClick={onBack}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-border bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background"
+            aria-label="Back"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+        ) : (
+          <div className="h-10 w-10 shrink-0" aria-hidden />
+        )}
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <p className="truncate text-sm font-medium text-foreground">{title?.trim() || "Untitled"}</p>
+          {onEditTitle ? (
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-9 w-9 shrink-0"
+              aria-label="Edit title"
+              onClick={onEditTitle}
+              disabled={editTitleDisabled}
+            >
+              <Pencil className={cn("h-4 w-4 text-muted-foreground", editTitleDisabled && "opacity-50")} />
+            </Button>
+          ) : null}
+        </div>
+        {showAdd && onAdd ? (
+          <button
+            type="button"
+            onClick={onAdd}
+            disabled={addDisabled}
+            className="shrink-0 rounded-[12px] border border-border bg-background/90 px-4 py-2 text-sm font-medium text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background touch-manipulation disabled:opacity-50 inline-flex items-center gap-1.5"
+          >
+            <Plus className="h-4 w-4 text-muted-foreground" />
+            Add
+          </button>
+        ) : null}
+      </div>
+      <div className="relative flex flex-1 min-h-0 items-center justify-center px-16 py-5 lg:px-24 lg:py-6 xl:px-28">
+        {showPrev && onPrev && (
+          <button
+            type="button"
+            onClick={onPrev}
+            className="absolute left-5 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-black/10 bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background"
+            aria-label="Previous photo"
+          >
+            <ChevronLeft className="h-6 w-6" />
+          </button>
+        )}
+        {showNext && onNext && (
+          <button
+            type="button"
+            onClick={onNext}
+            className="absolute right-5 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-black/10 bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background"
+            aria-label="Next photo"
+          >
+            <ChevronRight className="h-6 w-6" />
+          </button>
+        )}
+        <div className="flex w-full max-w-[1020px] min-h-0 flex-col items-center justify-center xl:max-w-[1140px]">
+          {children}
+        </div>
       </div>
     </div>
   );
@@ -4162,7 +4206,7 @@ export function CarPhotoUpload({
                           className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 bg-black/40 p-3"
                           onClick={() => setSelectedPhotoIndex(null)}
                         >
-                        className="hidden md:flex absolute right-2 top-1/2 -tr{renderPhotoOverlayActions(i, { clearSelectionOnRemove: true })}
+                          {renderPhotoOverlayActions(i, { clearSelectionOnRemove: true })}
                         </div>
                       )}
                       {photos.some((p) => p.uploading) && (
@@ -4203,6 +4247,7 @@ export function CarPhotoUpload({
             )}
             </div>
             <DesktopEditorStage
+              title={displayTitle}
               onBack={
                 toolHeader?.headerState && "onClose" in toolHeader.headerState
                   ? () => {
@@ -4211,6 +4256,11 @@ export function CarPhotoUpload({
                     }
                   : undefined
               }
+              onEditTitle={openEditTitle}
+              editTitleDisabled={detectingCar}
+              onAdd={() => fileInputRef.current?.click()}
+              showAdd={photos.length < MAX_PHOTOS}
+              addDisabled={uploading}
               onPrev={() => scrollCarouselTo(carouselIndex - 1)}
               onNext={() => scrollCarouselTo(carouselIndex + 1)}
               showPrev={photos.length > 1 && carouselIndex > 0}
@@ -4342,41 +4392,7 @@ export function CarPhotoUpload({
                   <div className="hidden md:flex md:w-[340px] md:shrink-0 md:flex-col md:border-l md:border-border md:bg-background md:overflow-hidden">
                     <div className="flex flex-1 flex-col min-h-0 overflow-y-auto">
                       <div className="px-4 py-4 border-b border-border">
-                        <div className="flex items-center justify-between gap-2 min-w-0">
-                          <p className="truncate text-sm font-medium text-foreground flex-1">{displayTitle ?? "Untitled"}</p>
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            className="h-9 w-9 shrink-0"
-                            aria-label="Edit title"
-                            onClick={openEditTitle}
-                            disabled={detectingCar}
-                          >
-                            <Pencil className={cn("h-4 w-4 text-muted-foreground", detectingCar && "opacity-50")} />
-                          </Button>
-                        </div>
-                      </div>
-                      <div className="px-4 py-4 border-b border-border">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex flex-col items-start gap-0 min-w-0 flex-1 text-left">
-                            <span className="text-sm text-foreground">Photos {photos.length}/{MAX_PHOTOS}</span>
-                            <DeferredPhotoGuideTrigger
-                              photos={photos.map((p) => ({ url: p.url, analysis: p.analysis }))}
-                              className="mt-2 text-left"
-                            />
-                          </div>
-                          {photos.length < MAX_PHOTOS && (
-                            <button
-                              type="button"
-                              onClick={() => fileInputRef.current?.click()}
-                              disabled={uploading}
-                              className="shrink-0 rounded-[12px] border border-border bg-muted/50 px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors touch-manipulation disabled:opacity-50 inline-flex items-center gap-1.5"
-                            >
-                              <Plus className="h-4 w-4 text-muted-foreground" />
-                              Add
-                            </button>
-                          )}
-                        </div>
+                        <h2 className="text-sm font-semibold text-foreground">Edit</h2>
                       </div>
                       <div className="flex flex-col border-b border-border">
                         <DeferredLocationPickerTrigger
