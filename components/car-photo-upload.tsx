@@ -430,7 +430,8 @@ function DesktopHeaderIconButton({
       disabled={disabled}
       aria-label={label}
       className={cn(
-        "group relative z-10 inline-flex h-10 w-10 shrink-0 items-center justify-center text-foreground transition-opacity hover:opacity-70 disabled:opacity-40",
+        "group relative z-10 inline-flex h-10 shrink-0 items-center justify-center gap-1.5 text-foreground transition-opacity hover:opacity-70 disabled:opacity-40",
+        !className?.includes("w-") && "w-10",
         className
       )}
     >
@@ -479,8 +480,9 @@ function DesktopEditorStage({
     <div className="flex h-full min-h-0 w-full flex-1 flex-col bg-muted/70">
       <div className="relative flex shrink-0 items-center gap-3 px-4 py-3">
         {onBack ? (
-          <DesktopHeaderIconButton label="Back" onClick={onBack}>
+          <DesktopHeaderIconButton label="Home" onClick={onBack} className="w-auto px-1">
             <ChevronLeft className="h-5 w-5" />
+            <span className="text-sm font-medium">Home</span>
           </DesktopHeaderIconButton>
         ) : (
           <div className="relative z-10 h-10 w-10 shrink-0" aria-hidden />
@@ -490,7 +492,7 @@ function DesktopEditorStage({
             <p className="truncate text-sm font-medium text-foreground">{title?.trim() || "Untitled"}</p>
             {onEditTitle ? (
               <DesktopHeaderIconButton
-                label="Edit title"
+                label="Edit vehicle details"
                 onClick={onEditTitle}
                 disabled={editTitleDisabled}
                 className="h-8 w-8"
@@ -501,8 +503,9 @@ function DesktopEditorStage({
           </div>
         </div>
         {showAdd && onAdd ? (
-          <DesktopHeaderIconButton label="Add photos" onClick={onAdd} disabled={addDisabled} className="ml-auto">
+          <DesktopHeaderIconButton label="Add" onClick={onAdd} disabled={addDisabled} className="ml-auto w-auto px-1">
             <Plus className="h-5 w-5" />
+            <span className="text-sm font-medium">Add</span>
           </DesktopHeaderIconButton>
         ) : (
           <div className="relative z-10 ml-auto h-10 w-10 shrink-0" aria-hidden />
