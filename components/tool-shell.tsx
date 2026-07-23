@@ -140,13 +140,18 @@ function MobileTopBar({ headerState, pathname }: { headerState: Exclude<ToolHead
     headerState.type === "edition" && "onEditTitle" in headerState && Boolean(headerState.onEditTitle);
   const canShare =
     headerState.type === "results" && "onShare" in headerState && Boolean(headerState.onShare);
+  const canAdd =
+    headerState.type === "edition" &&
+    "showAdd" in headerState &&
+    headerState.showAdd &&
+    Boolean(headerState.onAdd);
 
   return (
-    <div className="relative flex w-full items-center">
+    <div className="flex w-full items-center gap-2">
       <Button
         variant="ghost"
         size="icon"
-        className="relative z-10 min-h-[36px] min-w-[36px] shrink-0 touch-manipulation text-foreground"
+        className="min-h-[36px] min-w-[36px] shrink-0 touch-manipulation text-foreground"
         aria-label={isResultsFromHome ? "Close" : headerState.type === "edition" ? "Back" : headerState.type === "loading" ? "Back" : "Back"}
         onClick={() => {
           if (headerState.type === "edition") headerState.onClose();
@@ -161,37 +166,47 @@ function MobileTopBar({ headerState, pathname }: { headerState: Exclude<ToolHead
         )}
       </Button>
 
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-14">
+      <div className="min-w-0 flex-1 text-left">
         {title ? (
           canEditTitle ? (
             <button
               type="button"
-              className="pointer-events-auto max-w-full truncate text-sm font-medium text-foreground"
+              className="block max-w-full truncate text-left text-sm font-medium text-foreground"
               onClick={headerState.type === "edition" ? headerState.onEditTitle : undefined}
               aria-label="Edit vehicle details"
             >
               {title}
             </button>
           ) : (
-            <p className="max-w-full truncate text-center text-sm font-medium text-foreground">{title}</p>
+            <p className="truncate text-sm font-medium text-foreground">{title}</p>
           )
         ) : null}
       </div>
 
-      {canShare ? (
+      {canAdd ? (
         <Button
           variant="outline"
           size="sm"
-          className="relative z-10 ml-auto h-9 shrink-0 gap-1.5 px-2.5"
+          className="h-9 shrink-0 gap-1.5 px-2.5"
+          aria-label="Add photos"
+          disabled={headerState.type === "edition" ? headerState.addDisabled : false}
+          onClick={headerState.type === "edition" ? headerState.onAdd : undefined}
+        >
+          <Plus className="h-4 w-4" />
+          <span className="text-sm font-medium">Add</span>
+        </Button>
+      ) : canShare ? (
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-9 shrink-0 gap-1.5 px-2.5"
           aria-label="Share"
           onClick={headerState.type === "results" ? headerState.onShare : undefined}
         >
           <Share className="h-4 w-4" />
           <span className="text-sm font-medium">Share</span>
         </Button>
-      ) : (
-        <div className="ml-auto h-9 w-9 shrink-0" aria-hidden />
-      )}
+      ) : null}
     </div>
   );
 }

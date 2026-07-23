@@ -9,7 +9,15 @@ import {
 
 export type ToolHeaderState =
   | { type: "default" }
-  | { type: "edition"; onClose: () => void; onEditTitle?: () => void; title?: string | null }
+  | {
+      type: "edition";
+      onClose: () => void;
+      onEditTitle?: () => void;
+      onAdd?: () => void;
+      showAdd?: boolean;
+      addDisabled?: boolean;
+      title?: string | null;
+    }
   | { type: "loading"; onStop: () => void; onClose: () => void; title?: string | null }
   | { type: "results"; onClose: () => void; onShare?: () => void; title?: string | null };
 

@@ -604,7 +604,7 @@ export function ResultsSection({
   if (!isLoading && enhancedPhotos.length === 0) return null;
 
   return (
-    <section className="flex flex-col gap-4 flex-1 min-h-0">
+    <section className="flex min-h-0 flex-1 flex-col gap-4 bg-background">
       {showLoadingOnly ? (
         <div className="flex flex-1 min-h-0 flex flex-col items-center justify-center gap-6 rounded-none bg-muted/30 border border-border">
           <div className="relative">
@@ -663,7 +663,7 @@ export function ResultsSection({
           </button>
         </div>
       ) : (
-        <div className="flex flex-1 flex-col md:flex-row min-h-0 overflow-hidden">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background md:flex-row">
           {/* Desktop: photo stage */}
           <div className="relative hidden min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:flex">
             <DesktopStage
@@ -713,25 +713,27 @@ export function ResultsSection({
           </div>
 
           {/* Mobile: scroll area + Download fixed at bottom */}
-          <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:hidden">
-            <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto scrollbar-hide">
-              <div className="flex shrink-0 flex-col border-b border-border">
-                <div className="flex flex-wrap items-center justify-center gap-2 p-4">
-                  {(["original", "comparison", "enhanced"] as const).map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() => setViewMode(mode)}
-                      className={cn(
-                        "rounded-full px-4 py-2 text-sm font-medium transition-colors",
-                        viewMode === mode
-                          ? "bg-foreground text-background"
-                          : "bg-muted/50 text-foreground hover:bg-muted"
-                      )}
-                    >
-                      {mode === "comparison" ? "Compare" : mode === "original" ? "Before" : "After"}
-                    </button>
-                  ))}
+          <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background md:hidden">
+            <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-background scrollbar-hide">
+              <div className="flex shrink-0 flex-col border-b border-border bg-background">
+                <div className="p-4">
+                  <div className="flex w-full items-center justify-center gap-1 rounded-[12px] border border-border p-1">
+                    {(["original", "comparison", "enhanced"] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => setViewMode(mode)}
+                        className={cn(
+                          "flex-1 rounded-[10px] px-2 py-2.5 text-center text-sm font-medium transition-colors",
+                          viewMode === mode
+                            ? "bg-foreground text-background"
+                            : "text-foreground hover:bg-muted"
+                        )}
+                      >
+                        {mode === "comparison" ? "Compare" : mode === "original" ? "Before" : "After"}
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 <div className="flex flex-col gap-1.5 border-t border-border px-4 py-3">
                   <p className="text-sm text-foreground">
@@ -782,7 +784,7 @@ export function ResultsSection({
                 </div>
               ) : null}
               {enhancedPhotos.length === 1 ? (
-                <div className="min-h-0 w-full min-w-0 flex-1 overflow-hidden">
+                <div className="w-full min-w-0 bg-background">
                   <ResultPhotoView
                     key={`${enhancedPhotos[0]!.index}-${viewMode}`}
                     photo={{

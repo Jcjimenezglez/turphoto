@@ -2216,6 +2216,9 @@ export function CarPhotoUpload({
         title: displayTitle,
         onClose: handleClose,
         onEditTitle: openEditTitle,
+        onAdd: () => fileInputRef.current?.click(),
+        showAdd: photos.length < MAX_PHOTOS,
+        addDisabled: uploading,
       });
       return () => setState({ type: "default" });
     }
@@ -2254,7 +2257,7 @@ export function CarPhotoUpload({
     }
     setState({ type: "default" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- toolHeader causes render loop if in deps
-  }, [addPhotos, displayTitle, view, photos, openEditTitle, handleShare, router]);
+  }, [addPhotos, displayTitle, view, photos, photos.length, uploading, openEditTitle, handleShare, router]);
 
   const filePrefix = useMemo(() => {
     const first = (user?.firstName ?? "").trim();
@@ -3951,23 +3954,10 @@ export function CarPhotoUpload({
           </div>
         ) : view === "edition" ? (
           <>
-            <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
+            <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-background md:flex-row">
               {/* Mobile: single scroll area */}
-              <div className="flex flex-1 min-h-0 flex-col overflow-y-auto scrollbar-hide py-4 md:hidden">
-                {photos.length < MAX_PHOTOS && (
-                  <div className="flex justify-end px-4">
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      disabled={uploading}
-                      className="inline-flex shrink-0 touch-manipulation items-center gap-1.5 rounded-[12px] border border-border bg-muted/50 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50"
-                    >
-                      <Plus className="h-4 w-4 text-muted-foreground" />
-                      Add
-                    </button>
-                  </div>
-                )}
-                <div className={cn("w-full", photos.length < MAX_PHOTOS ? "mt-3" : undefined)}>
+              <div className="flex flex-1 min-h-0 flex-col overflow-y-auto bg-background scrollbar-hide md:hidden">
+                <div className="w-full">
                   {(() => {
                     const activeIndex = photos.length === 1 ? 0 : carouselIndex;
                     const activePhoto = photos[activeIndex] ?? photos[0]!;
