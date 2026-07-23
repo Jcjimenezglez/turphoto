@@ -13,6 +13,7 @@ export type ToolHeaderState =
       type: "edition";
       onClose: () => void;
       onEditTitle?: () => void;
+      editTitleDisabled?: boolean;
       onAdd?: () => void;
       showAdd?: boolean;
       addDisabled?: boolean;

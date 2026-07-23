@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { MapPin, ChevronRight, ArrowLeft } from "lucide-react";
+import { MapPin, ChevronRight, ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { StepBackground } from "./step-background";
@@ -117,7 +117,7 @@ export function LocationPickerTrigger({
                 className="-ml-1 flex min-w-[36px] min-h-[36px] items-center justify-center rounded-[12px] hover:bg-muted touch-manipulation"
                 aria-label="Back"
               >
-                <ArrowLeft className="h-5 w-5 text-muted-foreground" />
+                <ChevronLeft className="h-5 w-5 text-muted-foreground" />
               </button>
               <h2 className="text-base font-semibold">Pick location</h2>
             </header>

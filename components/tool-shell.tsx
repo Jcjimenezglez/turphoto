@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { UserMenu } from "@/components/user-menu";
 import { CreditsBadge } from "@/components/credits-badge";
-import { X, ArrowLeft, Share, Plus, History, Home } from "lucide-react";
+import { X, ChevronLeft, Share, Plus, History, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToolHeader, type ToolHeaderState } from "@/contexts/tool-header-context";
 import { useAddPhotos } from "@/contexts/add-photos-context";
@@ -108,16 +108,12 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
                 if (headerState.type === "loading") headerState.onStop();
               }}
             >
-              {headerState.type === "loading" ? (
-                <ArrowLeft className="h-5 w-5 text-muted-foreground" />
-              ) : (
-                <X className="h-5 w-5 text-muted-foreground" />
-              )}
+              <ChevronLeft className="h-5 w-5 text-muted-foreground" />
             </Button>
             <div className="flex-1 px-2 text-left min-w-0">
-              {"title" in headerState && headerState.title ? (
-                <p className="truncate text-sm font-medium text-foreground">{headerState.title}</p>
-              ) : null}
+              <p className="truncate text-sm font-medium text-foreground">
+                {"title" in headerState ? headerState.title?.trim() || "Untitled" : "Untitled"}
+              </p>
             </div>
           </header>
         )}
@@ -135,9 +131,12 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
 
 function MobileTopBar({ headerState, pathname }: { headerState: Exclude<ToolHeaderState, { type: "default" }>; pathname: string }) {
   const isResultsFromHome = headerState.type === "results" && pathname === "/home";
-  const title = "title" in headerState ? headerState.title?.trim() : null;
+  const title = ("title" in headerState ? headerState.title?.trim() : null) || "Untitled";
   const canEditTitle =
     headerState.type === "edition" && "onEditTitle" in headerState && Boolean(headerState.onEditTitle);
+  const editTitleDisabled =
+    headerState.type === "edition" && Boolean(headerState.editTitleDisabled);
+  const titleReadyToEdit = canEditTitle && !editTitleDisabled;
   const canShare =
     headerState.type === "results" && "onShare" in headerState && Boolean(headerState.onShare);
   const canAdd =
@@ -152,7 +151,7 @@ function MobileTopBar({ headerState, pathname }: { headerState: Exclude<ToolHead
         variant="ghost"
         size="icon"
         className="min-h-[36px] min-w-[36px] shrink-0 touch-manipulation text-foreground"
-        aria-label={isResultsFromHome ? "Close" : headerState.type === "edition" ? "Back" : headerState.type === "loading" ? "Back" : "Back"}
+        aria-label={isResultsFromHome ? "Close" : "Back"}
         onClick={() => {
           if (headerState.type === "edition") headerState.onClose();
           if (headerState.type === "loading") headerState.onStop();
@@ -162,25 +161,27 @@ function MobileTopBar({ headerState, pathname }: { headerState: Exclude<ToolHead
         {isResultsFromHome ? (
           <X className="h-5 w-5 text-muted-foreground" />
         ) : (
-          <ArrowLeft className="h-5 w-5 text-muted-foreground" />
+          <ChevronLeft className="h-5 w-5 text-muted-foreground" />
         )}
       </Button>
 
       <div className="min-w-0 flex-1 text-left">
-        {title ? (
-          canEditTitle ? (
-            <button
-              type="button"
-              className="block max-w-full truncate text-left text-sm font-medium text-foreground"
-              onClick={headerState.type === "edition" ? headerState.onEditTitle : undefined}
-              aria-label="Edit vehicle details"
-            >
-              {title}
-            </button>
-          ) : (
-            <p className="truncate text-sm font-medium text-foreground">{title}</p>
-          )
-        ) : null}
+        {canEditTitle ? (
+          <button
+            type="button"
+            className={cn(
+              "block max-w-full truncate text-left text-sm font-medium text-foreground disabled:opacity-60",
+              titleReadyToEdit && "underline underline-offset-2"
+            )}
+            onClick={headerState.type === "edition" ? headerState.onEditTitle : undefined}
+            disabled={editTitleDisabled}
+            aria-label="Edit vehicle details"
+          >
+            {title}
+          </button>
+        ) : (
+          <p className="truncate text-sm font-medium text-foreground">{title}</p>
+        )}
       </div>
 
       {canAdd ? (

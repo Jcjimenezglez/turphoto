@@ -2213,9 +2213,10 @@ export function CarPhotoUpload({
     if (view === "edition") {
       setState({
         type: "edition",
-        title: displayTitle,
+        title: displayTitle?.trim() || "Untitled",
         onClose: handleClose,
         onEditTitle: openEditTitle,
+        editTitleDisabled: detectingCar,
         onAdd: () => fileInputRef.current?.click(),
         showAdd: photos.length < MAX_PHOTOS,
         addDisabled: uploading,
@@ -2225,7 +2226,7 @@ export function CarPhotoUpload({
     if (view === "loading") {
       setState({
         type: "loading",
-        title: displayTitle,
+        title: displayTitle?.trim() || "Untitled",
         onStop: stopProcessing,
         onClose: () => {
           stopProcessing();
@@ -2237,7 +2238,7 @@ export function CarPhotoUpload({
     if (view === "results") {
       setState({
         type: "results",
-        title: displayTitle,
+        title: displayTitle?.trim() || "Untitled",
         onClose: () => {
           if (photosRef.current.some((photo) => photo.pending || photo.queued || photo.qaPending)) {
             void stopProcessing();
@@ -2257,7 +2258,7 @@ export function CarPhotoUpload({
     }
     setState({ type: "default" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- toolHeader causes render loop if in deps
-  }, [addPhotos, displayTitle, view, photos, photos.length, uploading, openEditTitle, handleShare, router]);
+  }, [addPhotos, displayTitle, view, photos, photos.length, uploading, detectingCar, openEditTitle, handleShare, router]);
 
   const filePrefix = useMemo(() => {
     const first = (user?.firstName ?? "").trim();
