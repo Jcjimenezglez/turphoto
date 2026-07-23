@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -37,6 +38,7 @@ export function ContainedMediaFrame({
   ...imgProps
 }: ContainedMediaFrameProps) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null);
 
@@ -53,9 +55,34 @@ export function ContainedMediaFrame({
     return () => observer.disconnect();
   }, []);
 
+  const syncNaturalSize = useCallback((img: HTMLImageElement) => {
+    if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+      setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
+      return true;
+    }
+    return false;
+  }, []);
+
   useEffect(() => {
     setNaturalSize(null);
   }, [src]);
+
+  useLayoutEffect(() => {
+    const img = imgRef.current;
+    if (!img) return;
+    // Cached images often skip onLoad; sync once the new src is committed.
+    if (img.complete) {
+      syncNaturalSize(img);
+    }
+  }, [src, syncNaturalSize]);
+
+  const handleLoad = useCallback(
+    (e: SyntheticEvent<HTMLImageElement>) => {
+      syncNaturalSize(e.currentTarget);
+      onLoad?.(e);
+    },
+    [onLoad, syncNaturalSize]
+  );
 
   const box = useMemo(() => {
     if (!naturalSize || stageSize.width <= 0 || stageSize.height <= 0) {
@@ -68,17 +95,6 @@ export function ContainedMediaFrame({
       naturalSize.height
     );
   }, [naturalSize, stageSize]);
-
-  const handleLoad = useCallback(
-    (e: SyntheticEvent<HTMLImageElement>) => {
-      const img = e.currentTarget;
-      if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-        setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
-      }
-      onLoad?.(e);
-    },
-    [onLoad]
-  );
 
   return (
     <div
@@ -95,6 +111,7 @@ export function ContainedMediaFrame({
         }
       >
         <img
+          ref={imgRef}
           src={src}
           alt={alt}
           className={cn(

@@ -969,7 +969,22 @@ function ResultPhotoView({
   const enhancedDisplaySrc = getDisplayImageSrc(photo.enhanced, previewWidth, previewQuality);
 
   useEffect(() => {
+    let cancelled = false;
     setEnhancedLoaded(false);
+
+    const img = new window.Image();
+    const markLoaded = () => {
+      if (!cancelled) setEnhancedLoaded(true);
+    };
+    img.onload = markLoaded;
+    img.onerror = markLoaded;
+    img.src = enhancedDisplaySrc;
+    // Cached images can be complete before onload is assigned.
+    if (img.complete) markLoaded();
+
+    return () => {
+      cancelled = true;
+    };
   }, [enhancedDisplaySrc]);
 
   return (
@@ -1013,7 +1028,6 @@ function ResultPhotoView({
           loading={imageLoading}
           fetchPriority={imageFetchPriority}
           decoding="async"
-          onLoad={() => setEnhancedLoaded(true)}
         >
           {!enhancedLoaded && (
             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-black/50">
