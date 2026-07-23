@@ -262,6 +262,26 @@ function ResultsMediaFrame({ children }: { children: React.ReactNode }) {
   );
 }
 
+function getContainedImageRect(
+  containerW: number,
+  containerH: number,
+  imageW: number,
+  imageH: number
+) {
+  if (containerW <= 0 || containerH <= 0 || imageW <= 0 || imageH <= 0) {
+    return { left: 0, top: 0, width: Math.max(containerW, 0), height: Math.max(containerH, 0) };
+  }
+  const scale = Math.min(containerW / imageW, containerH / imageH);
+  const width = imageW * scale;
+  const height = imageH * scale;
+  return {
+    left: (containerW - width) / 2,
+    top: (containerH - height) / 2,
+    width,
+    height,
+  };
+}
+
 function DesktopCompareViewer({
   beforeSrc,
   afterSrc,
@@ -287,6 +307,34 @@ function DesktopCompareViewer({
   const rafRef = useRef<number | null>(null);
   const stopDraggingRef = useRef<() => void>(() => {});
   const [position, setPosition] = useState(50);
+  const [imageSize, setImageSize] = useState<{ width: number; height: number } | null>(null);
+  const [contentRect, setContentRect] = useState({ left: 0, top: 0, width: 0, height: 0 });
+
+  const syncContentRect = useCallback(() => {
+    const container = containerRef.current;
+    if (!container || !imageSize) return;
+    const { width, height } = container.getBoundingClientRect();
+    setContentRect(getContainedImageRect(width, height, imageSize.width, imageSize.height));
+  }, [imageSize]);
+
+  useEffect(() => {
+    const img = new window.Image();
+    img.onload = () => {
+      if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+        setImageSize({ width: img.naturalWidth, height: img.naturalHeight });
+      }
+    };
+    img.src = afterSrc;
+  }, [afterSrc]);
+
+  useEffect(() => {
+    syncContentRect();
+    const container = containerRef.current;
+    if (!container) return;
+    const observer = new ResizeObserver(() => syncContentRect());
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [syncContentRect]);
 
   const applyVisualPosition = useCallback((x: number) => {
     if (beforeClipRef.current) beforeClipRef.current.style.clipPath = `inset(0 ${100 - x}% 0 0)`;
@@ -381,6 +429,9 @@ function DesktopCompareViewer({
     };
   }, [handlePointerMove, stopDragging]);
 
+  const labelInset = 12;
+  const hasContentRect = contentRect.width > 0 && contentRect.height > 0;
+
   return (
     <div
       ref={containerRef}
@@ -426,27 +477,47 @@ function DesktopCompareViewer({
       </div>
       <div
         ref={dividerRef}
-        className="absolute inset-y-0 z-10 w-px bg-white/90 shadow-[0_0_0_1px_rgba(0,0,0,0.08)] will-change-[left]"
-        style={{ left: `${position}%`, transform: "translateX(-0.5px)" }}
+        className="absolute z-10 w-px bg-white/90 shadow-[0_0_0_1px_rgba(0,0,0,0.08)] will-change-[left]"
+        style={{
+          left: `${position}%`,
+          top: hasContentRect ? contentRect.top : 0,
+          height: hasContentRect ? contentRect.height : "100%",
+          transform: "translateX(-0.5px)",
+        }}
       />
       <div
         ref={handleRef}
-        className="absolute top-1/2 z-20 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 shadow-lg backdrop-blur will-change-[left]"
-        style={{ left: `${position}%` }}
+        className="absolute z-20 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 shadow-lg backdrop-blur will-change-[left]"
+        style={{
+          left: `${position}%`,
+          top: hasContentRect ? contentRect.top + contentRect.height / 2 : "50%",
+        }}
       >
         <img src="/icon.png" alt="" className="h-5 w-5 object-contain" aria-hidden />
       </div>
       <span
         ref={labelBeforeRef}
-        className="absolute left-3 top-3 z-20 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white transition-opacity"
-        style={{ opacity: position > 12 ? 1 : 0 }}
+        className="absolute z-20 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white transition-opacity"
+        style={{
+          left: hasContentRect ? contentRect.left + labelInset : 12,
+          top: hasContentRect ? contentRect.top + labelInset : 12,
+          opacity: position > 12 ? 1 : 0,
+        }}
       >
         {beforeLabel}
       </span>
       <span
         ref={labelAfterRef}
-        className="absolute right-3 top-3 z-20 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white transition-opacity"
-        style={{ opacity: position < 88 ? 1 : 0 }}
+        className="absolute z-20 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white transition-opacity"
+        style={{
+          left: hasContentRect
+            ? contentRect.left + contentRect.width - labelInset
+            : undefined,
+          right: hasContentRect ? undefined : 12,
+          top: hasContentRect ? contentRect.top + labelInset : 12,
+          transform: hasContentRect ? "translateX(-100%)" : undefined,
+          opacity: position < 88 ? 1 : 0,
+        }}
       >
         {afterLabel}
       </span>

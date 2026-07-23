@@ -279,18 +279,49 @@ export function BeforeAfterSlider({
           <Image src="/icon.png" alt="" width={20} height={20} className="w-5 h-5 object-contain" aria-hidden />
         </div>
       </div>
-      {/* Labels - left = Original (hidden when slider near left), right = Improved (hidden when slider near right) */}
+      {/* Labels anchored to the fitted image bounds, not the letterboxed container */}
       <span
         ref={labelBeforeRef}
-        className="absolute left-3 top-3 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white z-20 transition-opacity duration-150"
-        style={{ opacity: position > 15 ? 1 : 0 }}
+        className="absolute z-20 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white transition-opacity duration-150"
+        style={{
+          opacity: position > 15 ? 1 : 0,
+          left: beforeImageStyle && typeof beforeImageStyle.left === "number"
+            ? beforeImageStyle.left + 12
+            : 12,
+          top: beforeImageStyle && typeof beforeImageStyle.top === "number"
+            ? beforeImageStyle.top + 12
+            : 12,
+        }}
       >
         {beforeLabel}
       </span>
       <span
         ref={labelAfterRef}
-        className="absolute right-3 top-3 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white z-20 transition-opacity duration-150"
-        style={{ opacity: position < 85 ? 1 : 0 }}
+        className="absolute z-20 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white transition-opacity duration-150"
+        style={{
+          opacity: position < 85 ? 1 : 0,
+          left:
+            afterImageStyle &&
+            typeof afterImageStyle.left === "number" &&
+            typeof afterImageStyle.width === "number"
+              ? afterImageStyle.left + afterImageStyle.width - 12
+              : undefined,
+          right:
+            afterImageStyle &&
+            typeof afterImageStyle.left === "number" &&
+            typeof afterImageStyle.width === "number"
+              ? undefined
+              : 12,
+          top: afterImageStyle && typeof afterImageStyle.top === "number"
+            ? afterImageStyle.top + 12
+            : 12,
+          transform:
+            afterImageStyle &&
+            typeof afterImageStyle.left === "number" &&
+            typeof afterImageStyle.width === "number"
+              ? "translateX(-100%)"
+              : undefined,
+        }}
       >
         {afterLabel}
       </span>
