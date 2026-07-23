@@ -410,6 +410,41 @@ function shouldLoadCarouselAsset(index: number, activeIndex: number, radius = 1)
   return Math.abs(index - activeIndex) <= radius;
 }
 
+function DesktopHeaderIconButton({
+  label,
+  onClick,
+  disabled,
+  className,
+  children,
+}: {
+  label: string;
+  onClick?: () => void;
+  disabled?: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      className={cn(
+        "group relative z-10 inline-flex h-10 w-10 shrink-0 items-center justify-center text-foreground transition-opacity hover:opacity-70 disabled:opacity-40",
+        className
+      )}
+    >
+      {children}
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute left-1/2 top-full z-30 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-[11px] font-medium text-background opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+      >
+        {label}
+      </span>
+    </button>
+  );
+}
+
 function DesktopEditorStage({
   children,
   title,
@@ -444,14 +479,9 @@ function DesktopEditorStage({
     <div className="flex h-full min-h-0 w-full flex-1 flex-col bg-muted/70">
       <div className="relative flex shrink-0 items-center gap-3 px-4 py-3">
         {onBack ? (
-          <button
-            type="button"
-            onClick={onBack}
-            className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-border bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background"
-            aria-label="Back"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
+          <DesktopHeaderIconButton label="Back" onClick={onBack}>
+            <ChevronLeft className="h-5 w-5" />
+          </DesktopHeaderIconButton>
         ) : (
           <div className="relative z-10 h-10 w-10 shrink-0" aria-hidden />
         )}
@@ -459,38 +489,37 @@ function DesktopEditorStage({
           <div className="pointer-events-auto flex min-w-0 max-w-full items-center gap-1.5">
             <p className="truncate text-sm font-medium text-foreground">{title?.trim() || "Untitled"}</p>
             {onEditTitle ? (
-              <button
-                type="button"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
-                aria-label="Edit title"
+              <DesktopHeaderIconButton
+                label="Edit title"
                 onClick={onEditTitle}
                 disabled={editTitleDisabled}
+                className="h-8 w-8"
               >
                 <Pencil className="h-4 w-4" />
-              </button>
+              </DesktopHeaderIconButton>
             ) : null}
           </div>
         </div>
         {showAdd && onAdd ? (
-          <button
-            type="button"
-            onClick={onAdd}
-            disabled={addDisabled}
-            className="relative z-10 ml-auto shrink-0 rounded-[12px] border border-border bg-background/90 px-4 py-2 text-sm font-medium text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background touch-manipulation disabled:opacity-50 inline-flex items-center gap-1.5"
-          >
-            <Plus className="h-4 w-4 text-muted-foreground" />
-            Add
-          </button>
+          <DesktopHeaderIconButton label="Add photos" onClick={onAdd} disabled={addDisabled} className="ml-auto">
+            <Plus className="h-5 w-5" />
+          </DesktopHeaderIconButton>
         ) : (
-          <div className="relative z-10 ml-auto h-10 w-[5.5rem] shrink-0" aria-hidden />
+          <div className="relative z-10 ml-auto h-10 w-10 shrink-0" aria-hidden />
         )}
       </div>
 
       {/* Fixed side rails keep the photo centered whether prev/next are active */}
-      <div className="grid min-h-0 flex-1 grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-stretch gap-2 px-3 pb-3">
+      <div className="grid min-h-0 flex-1 grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-stretch gap-4 p-4">
         <div className="flex items-center justify-center">
           {showPrev && onPrev ? (
-            <button type="button" onClick={onPrev} className={navButtonClassName} aria-label="Previous photo">
+            <button
+              type="button"
+              onClick={onPrev}
+              className={navButtonClassName}
+              aria-label="Previous photo"
+              title="Previous photo"
+            >
               <ChevronLeft className="h-6 w-6" />
             </button>
           ) : (
@@ -502,7 +531,13 @@ function DesktopEditorStage({
 
         <div className="flex items-center justify-center">
           {showNext && onNext ? (
-            <button type="button" onClick={onNext} className={navButtonClassName} aria-label="Next photo">
+            <button
+              type="button"
+              onClick={onNext}
+              className={navButtonClassName}
+              aria-label="Next photo"
+              title="Next photo"
+            >
               <ChevronRight className="h-6 w-6" />
             </button>
           ) : (
@@ -526,7 +561,7 @@ function DesktopEditorPhotoFrame({
       <div className="relative min-h-0 flex-1">
         <div className="absolute inset-0 flex items-center justify-center">{children}</div>
       </div>
-      {footer ? <div className="flex shrink-0 justify-center pt-2">{footer}</div> : null}
+      {footer ? <div className="flex shrink-0 justify-center py-4">{footer}</div> : null}
     </div>
   );
 }
