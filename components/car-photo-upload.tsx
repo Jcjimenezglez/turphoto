@@ -439,45 +439,48 @@ function DesktopEditorStage({
 }) {
   return (
     <div className="relative hidden md:flex flex-1 self-stretch min-h-0 flex-col bg-muted/70">
-      <div className="flex shrink-0 items-center gap-3 px-4 py-3">
+      <div className="relative flex shrink-0 items-center gap-3 px-4 py-3">
         {onBack ? (
           <button
             type="button"
             onClick={onBack}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-border bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background"
+            className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-border bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background"
             aria-label="Back"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
         ) : (
-          <div className="h-10 w-10 shrink-0" aria-hidden />
+          <div className="relative z-10 h-10 w-10 shrink-0" aria-hidden />
         )}
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          <p className="truncate text-sm font-medium text-foreground">{title?.trim() || "Untitled"}</p>
-          {onEditTitle ? (
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-9 w-9 shrink-0"
-              aria-label="Edit title"
-              onClick={onEditTitle}
-              disabled={editTitleDisabled}
-            >
-              <Pencil className={cn("h-4 w-4 text-muted-foreground", editTitleDisabled && "opacity-50")} />
-            </Button>
-          ) : null}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-16">
+          <div className="pointer-events-auto flex min-w-0 max-w-full items-center gap-1.5">
+            <p className="truncate text-sm font-medium text-foreground">{title?.trim() || "Untitled"}</p>
+            {onEditTitle ? (
+              <button
+                type="button"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+                aria-label="Edit title"
+                onClick={onEditTitle}
+                disabled={editTitleDisabled}
+              >
+                <Pencil className="h-4 w-4" />
+              </button>
+            ) : null}
+          </div>
         </div>
         {showAdd && onAdd ? (
           <button
             type="button"
             onClick={onAdd}
             disabled={addDisabled}
-            className="shrink-0 rounded-[12px] border border-border bg-background/90 px-4 py-2 text-sm font-medium text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background touch-manipulation disabled:opacity-50 inline-flex items-center gap-1.5"
+            className="relative z-10 ml-auto shrink-0 rounded-[12px] border border-border bg-background/90 px-4 py-2 text-sm font-medium text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background touch-manipulation disabled:opacity-50 inline-flex items-center gap-1.5"
           >
             <Plus className="h-4 w-4 text-muted-foreground" />
             Add
           </button>
-        ) : null}
+        ) : (
+          <div className="relative z-10 ml-auto h-10 w-[5.5rem] shrink-0" aria-hidden />
+        )}
       </div>
       <div className="relative flex flex-1 min-h-0 items-center justify-center px-16 py-5 lg:px-24 lg:py-6 xl:px-28">
         {showPrev && onPrev && (
@@ -4394,12 +4397,12 @@ export function CarPhotoUpload({
                       <div className="px-4 py-4 border-b border-border">
                         <h2 className="text-sm font-semibold text-foreground">Edit</h2>
                       </div>
-                      <div className="flex flex-col border-b border-border">
+                      <div className="flex flex-col">
                         <DeferredLocationPickerTrigger
                           options={TURO_BACKGROUND_OPTIONS}
                           selected={background}
                           onSelect={handleBackgroundSelect}
-                          className="rounded-none border-b border-border px-4 py-4"
+                          className="rounded-none px-4 py-4"
                         />
                         <DeferredLightingPickerTrigger
                           options={TURO_LIGHTING_OPTIONS}
