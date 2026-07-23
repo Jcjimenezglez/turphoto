@@ -3,12 +3,11 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Loader2, Download, Square, Share, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
-import { PhotoGuideTrigger } from "@/components/photo-guide-trigger";
-import { normalizePhotoAnalysis } from "@/lib/photo-analysis";
 import { LazyMount } from "@/components/lazy-mount";
 import { getResultsScreenPreviewUrl } from "@/lib/photo-display-url";
 import { getContainedImageRect } from "@/lib/contained-image-rect";
 import { ContainedMediaFrame } from "@/components/contained-media-frame";
+import { MobileAdaptivePhotoStage } from "@/components/mobile-adaptive-photo-stage";
 import { cn } from "@/lib/utils";
 
 type UploadedPhoto = {
@@ -256,9 +255,29 @@ function DesktopStage({
   );
 }
 
-function ResultsMediaFrame({ children }: { children: React.ReactNode }) {
+function ResultsMediaFrame({
+  children,
+  fitSrc,
+}: {
+  children: React.ReactNode;
+  fitSrc?: string;
+}) {
+  const isDesktop = useDesktopResultsMedia();
+
+  if (isDesktop) {
+    return (
+      <div className="relative flex h-full min-h-0 w-full min-w-0 max-w-full items-center justify-center overflow-hidden bg-transparent">
+        {children}
+      </div>
+    );
+  }
+
+  if (fitSrc) {
+    return <MobileAdaptivePhotoStage src={fitSrc}>{children}</MobileAdaptivePhotoStage>;
+  }
+
   return (
-    <div className="relative flex h-[min(55vh,520px)] w-full min-w-0 max-w-full items-center justify-center overflow-hidden bg-transparent md:h-full md:max-h-full md:min-h-0">
+    <div className="relative flex h-[min(50vh,420px)] w-full min-w-0 max-w-full items-center justify-center overflow-hidden bg-transparent">
       {children}
     </div>
   );
@@ -693,30 +712,11 @@ export function ResultsSection({
             </DesktopStage>
           </div>
 
-          {/* Mobile: scroll area + Download/Share fixed at bottom */}
+          {/* Mobile: scroll area + Download fixed at bottom */}
           <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:hidden">
             <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto scrollbar-hide">
-              <div className="flex shrink-0 flex-col border-b border-border px-4 py-3">
-                <PhotoGuideTrigger
-                  photos={photos.map((p) => ({
-                    url: p.url,
-                    analysis: p.analysis ? normalizePhotoAnalysis(p.analysis) : undefined,
-                  }))}
-                />
-              </div>
               <div className="flex shrink-0 flex-col border-b border-border">
-                <div className="flex flex-col gap-1.5 p-4">
-                  <p className="text-sm text-foreground">
-                    <span className="font-semibold">Location:</span>{" "}
-                    <span className="font-normal text-foreground/90">{locationLabel}</span>
-                  </p>
-                  <p className="text-sm text-foreground">
-                    <span className="font-semibold">Light:</span>{" "}
-                    <span className="font-normal text-foreground/90">{lightingLabel}</span>
-                  </p>
-                </div>
-                <div className="h-px bg-border" aria-hidden />
-                <div className="flex flex-wrap gap-2 p-4">
+                <div className="flex flex-wrap items-center justify-center gap-2 p-4">
                   {(["original", "comparison", "enhanced"] as const).map((mode) => (
                     <button
                       key={mode}
@@ -732,6 +732,16 @@ export function ResultsSection({
                       {mode === "comparison" ? "Compare" : mode === "original" ? "Before" : "After"}
                     </button>
                   ))}
+                </div>
+                <div className="flex flex-col gap-1.5 border-t border-border px-4 py-3">
+                  <p className="text-sm text-foreground">
+                    <span className="font-semibold">Location:</span>{" "}
+                    <span className="font-normal text-foreground/90">{locationLabel}</span>
+                  </p>
+                  <p className="text-sm text-foreground">
+                    <span className="font-semibold">Light:</span>{" "}
+                    <span className="font-normal text-foreground/90">{lightingLabel}</span>
+                  </p>
                 </div>
               </div>
               {isLoading ? (
@@ -796,7 +806,7 @@ export function ResultsSection({
                         rootMargin="500px"
                         fallback={
                           <div
-                            className="h-[min(55vh,520px)] w-full rounded-none bg-muted/30"
+                            className="h-[min(50vh,420px)] w-full rounded-none bg-muted/30"
                             aria-hidden
                           />
                         }
@@ -816,36 +826,24 @@ export function ResultsSection({
             </div>
             <div className="flex shrink-0 flex-col gap-4 border-t border-border bg-background p-4">
               {!hideDownloadButton && (
-                <div className="flex flex-col gap-3">
-                  <button
-                    type="button"
-                    onClick={onDownload}
-                    disabled={downloading || enhancedPhotos.length === 0}
-                    className={cn(
-                      "inline-flex min-h-[64px] w-full touch-manipulation items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold",
-                      "bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-                    )}
-                  >
-                    {downloading ? (
-                      "Preparing…"
-                    ) : (
-                      <>
-                        <Download className="h-5 w-5" />
-                        Download
-                      </>
-                    )}
-                  </button>
-                  {onShare && (
-                    <button
-                      type="button"
-                      onClick={onShare}
-                      className="inline-flex min-h-[64px] w-full touch-manipulation items-center justify-center gap-3 rounded-[12px] border border-border px-8 py-5 text-base font-semibold text-foreground transition-colors hover:bg-muted"
-                    >
-                      <Share className="h-5 w-5 text-foreground" />
-                      Share
-                    </button>
+                <button
+                  type="button"
+                  onClick={onDownload}
+                  disabled={downloading || enhancedPhotos.length === 0}
+                  className={cn(
+                    "inline-flex min-h-[64px] w-full touch-manipulation items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold",
+                    "bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                   )}
-                </div>
+                >
+                  {downloading ? (
+                    "Preparing…"
+                  ) : (
+                    <>
+                      <Download className="h-5 w-5" />
+                      Download
+                    </>
+                  )}
+                </button>
               )}
             </div>
           </div>
@@ -975,7 +973,7 @@ function ResultPhotoView({
   }, [enhancedDisplaySrc]);
 
   return (
-    <ResultsMediaFrame>
+    <ResultsMediaFrame fitSrc={isOriginal ? originalDisplaySrc : enhancedDisplaySrc}>
       {viewMode === "comparison" ? (
         <>
           {isDesktop ? (

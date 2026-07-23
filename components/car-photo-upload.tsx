@@ -602,11 +602,11 @@ import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
 import {
   DeferredLightingPickerTrigger,
   DeferredLocationPickerTrigger,
-  DeferredPhotoGuideTrigger,
   DeferredStepMake,
 } from "@/components/deferred-edit-controls";
 import { DeferredResultsSection } from "@/components/deferred-results-section";
 import { ContainedMediaFrame } from "@/components/contained-media-frame";
+import { MobileAdaptivePhotoStage } from "@/components/mobile-adaptive-photo-stage";
 import { toUserFacingJobError } from "@/lib/user-facing-job-error";
 
 type UploadedPhoto = {
@@ -2246,13 +2246,15 @@ export function CarPhotoUpload({
           }
           handleClose();
         },
-        onEditTitle: openEditTitle,
+        onShare: () => {
+          void handleShare();
+        },
       });
       return () => setState({ type: "default" });
     }
     setState({ type: "default" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- toolHeader causes render loop if in deps
-  }, [addPhotos, displayTitle, view, photos, openEditTitle, router]);
+  }, [addPhotos, displayTitle, view, photos, openEditTitle, handleShare, router]);
 
   const filePrefix = useMemo(() => {
     const first = (user?.firstName ?? "").trim();
@@ -3952,155 +3954,171 @@ export function CarPhotoUpload({
             <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
               {/* Mobile: single scroll area */}
               <div className="flex flex-1 min-h-0 flex-col overflow-y-auto scrollbar-hide py-4 md:hidden">
-                <div className="flex items-center justify-between gap-2 px-4">
-                  <div className="flex flex-col items-start gap-0 min-w-0 flex-1 text-left">
-                    <span className="text-sm text-foreground">Photos {photos.length}/{MAX_PHOTOS}</span>
-                    <DeferredPhotoGuideTrigger
-                      photos={photos.map((p) => ({ url: p.url, analysis: p.analysis }))}
-                      className="text-left"
-                    />
-                  </div>
-                  {photos.length < MAX_PHOTOS && (
+                {photos.length < MAX_PHOTOS && (
+                  <div className="flex justify-end px-4">
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       disabled={uploading}
-                      className="shrink-0 rounded-[12px] border border-border bg-muted/50 px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors touch-manipulation disabled:opacity-50 inline-flex items-center gap-1.5"
+                      className="inline-flex shrink-0 touch-manipulation items-center gap-1.5 rounded-[12px] border border-border bg-muted/50 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50"
                     >
                       <Plus className="h-4 w-4 text-muted-foreground" />
                       Add
                     </button>
-                  )}
-                </div>
-                <div className="mt-4 w-full">
-                  {photos.length === 1 ? (
-                    <div className="relative mx-auto h-[min(50vh,420px)] w-full max-w-full">
-                      <ContainedMediaFrame
-                        src={photos[0]!.url}
-                        alt="Car photo"
-                        className="cursor-pointer"
-                        loading="eager"
-                        fetchPriority="high"
-                        decoding="async"
-                        onFrameClick={() => {
-                          if (justHidOverlayRef.current) return;
-                          if (selectedPhotoIndex === 0) return;
-                          setSelectedPhotoIndex(0);
-                        }}
-                      >
-                        {selectedPhotoIndex === 0 && (
+                  </div>
+                )}
+                <div className={cn("w-full", photos.length < MAX_PHOTOS ? "mt-3" : undefined)}>
+                  {(() => {
+                    const activeIndex = photos.length === 1 ? 0 : carouselIndex;
+                    const activePhoto = photos[activeIndex] ?? photos[0]!;
+                    const photoPager = (
+                      <div className="flex flex-col items-center gap-2 px-4 py-3">
+                        <p className="text-xs tabular-nums text-muted-foreground">
+                          {Math.min(activeIndex, Math.max(photos.length - 1, 0)) + 1} / {MAX_PHOTOS}
+                        </p>
+                        <div className="flex min-h-1.5 justify-center gap-1.5" aria-label="Photo navigation">
+                          {photos.map((_, dot) => (
+                            <span
+                              key={dot}
+                              className={cn(
+                                "h-1.5 rounded-full transition-all",
+                                dot === activeIndex ? "w-4 bg-foreground" : "w-1.5 bg-muted-foreground/60"
+                              )}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    );
+
+                    if (photos.length === 1) {
+                      const photo = photos[0]!;
+                      return (
+                        <>
+                          <MobileAdaptivePhotoStage src={photo.url}>
+                            <ContainedMediaFrame
+                              src={photo.url}
+                              alt="Car photo"
+                              className="cursor-pointer"
+                              loading="eager"
+                              fetchPriority="high"
+                              decoding="async"
+                              onFrameClick={() => {
+                                if (justHidOverlayRef.current) return;
+                                if (selectedPhotoIndex === 0) return;
+                                setSelectedPhotoIndex(0);
+                              }}
+                            >
+                              {selectedPhotoIndex === 0 && (
+                                <div
+                                  className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 bg-black/40 p-3"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedPhotoIndex(null);
+                                  }}
+                                >
+                                  {renderPhotoOverlayActions(0)}
+                                </div>
+                              )}
+                              {photo.uploading && (
+                                <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                                  <span className="text-center text-sm font-medium text-white">Uploading photos...</span>
+                                </div>
+                              )}
+                              {photo.queued && !photo.pending && !photo.uploading && (
+                                <div className="absolute left-2 top-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
+                                  Queued
+                                </div>
+                              )}
+                              {photo.pending && (
+                                <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                                  <Loader2 className="h-8 w-8 animate-spin text-white" />
+                                </div>
+                              )}
+                              {showBlockingCarAnalysisOverlay && !photo.uploading && !photo.pending && (
+                                <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                                  <span className="text-center text-sm font-medium text-white">{carAnalyzingOverlayLabel}</span>
+                                </div>
+                              )}
+                            </ContainedMediaFrame>
+                          </MobileAdaptivePhotoStage>
+                          {photoPager}
+                        </>
+                      );
+                    }
+
+                    return (
+                      <>
+                        <MobileAdaptivePhotoStage src={activePhoto.url}>
                           <div
-                            className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 bg-black/40 p-3"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedPhotoIndex(null);
-                            }}
+                            ref={carouselRef}
+                            onScroll={updateCarouselIndex}
+                            className="flex h-full w-full min-w-full snap-x snap-mandatory overflow-x-auto scrollbar-hide"
+                            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
                           >
-                            {renderPhotoOverlayActions(0)}
-                          </div>
-                        )}
-                        {photos[0]!.uploading && (
-                          <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-                            <span className="text-center text-sm font-medium text-white">Uploading photos...</span>
-                          </div>
-                        )}
-                        {photos[0]!.queued && !photos[0]!.pending && !photos[0]!.uploading && (
-                          <div className="absolute left-2 top-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
-                            Queued
-                          </div>
-                        )}
-                        {photos[0]!.pending && (
-                          <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-                            <Loader2 className="h-8 w-8 animate-spin text-white" />
-                          </div>
-                        )}
-                        {showBlockingCarAnalysisOverlay && !photos[0]!.uploading && !photos[0]!.pending && (
-                          <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-                            <span className="text-center text-sm font-medium text-white">{carAnalyzingOverlayLabel}</span>
-                          </div>
-                        )}
-                      </ContainedMediaFrame>
-                    </div>
-                  ) : (
-                    <div className="relative">
-                      <div
-                        ref={carouselRef}
-                        onScroll={updateCarouselIndex}
-                        className="flex h-[min(50vh,420px)] w-full min-w-full snap-x snap-mandatory overflow-x-auto scrollbar-hide"
-                        style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-                      >
-                        {photos.map((photo, i) => (
-                          <div
-                            key={i}
-                            onClick={() => {
-                              if (justHidOverlayRef.current) return;
-                              if (selectedPhotoIndex === i) return;
-                              setSelectedPhotoIndex(i);
-                            }}
-                            className="relative h-full w-full min-w-full flex-shrink-0 cursor-pointer snap-center overflow-hidden"
-                          >
-                            {shouldLoadCarouselAsset(i, carouselIndex) ? (
-                              <ContainedMediaFrame
-                                src={photo.url}
-                                alt={`Photo ${i + 1}`}
-                                loading={i === carouselIndex ? "eager" : "lazy"}
-                                fetchPriority={i === carouselIndex ? "high" : "low"}
-                                decoding="async"
+                            {photos.map((photo, i) => (
+                              <div
+                                key={i}
+                                onClick={() => {
+                                  if (justHidOverlayRef.current) return;
+                                  if (selectedPhotoIndex === i) return;
+                                  setSelectedPhotoIndex(i);
+                                }}
+                                className="relative h-full w-full min-w-full flex-shrink-0 cursor-pointer snap-center overflow-hidden"
                               >
-                                {selectedPhotoIndex === i && (
-                                  <div
-                                    className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 bg-black/40 p-3"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setSelectedPhotoIndex(null);
-                                    }}
+                                {shouldLoadCarouselAsset(i, carouselIndex) ? (
+                                  <ContainedMediaFrame
+                                    src={photo.url}
+                                    alt={`Photo ${i + 1}`}
+                                    loading={i === carouselIndex ? "eager" : "lazy"}
+                                    fetchPriority={i === carouselIndex ? "high" : "low"}
+                                    decoding="async"
                                   >
-                                    {renderPhotoOverlayActions(i, { clearSelectionOnRemove: true })}
-                                  </div>
+                                    {selectedPhotoIndex === i && (
+                                      <div
+                                        className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 bg-black/40 p-3"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setSelectedPhotoIndex(null);
+                                        }}
+                                      >
+                                        {renderPhotoOverlayActions(i, { clearSelectionOnRemove: true })}
+                                      </div>
+                                    )}
+                                    {photo.uploading && (
+                                      <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                                        <span className="text-center text-sm font-medium text-white">Uploading photos...</span>
+                                      </div>
+                                    )}
+                                    {photo.queued && !photo.pending && !photo.uploading && (
+                                      <div className="absolute left-2 top-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
+                                        Queued
+                                      </div>
+                                    )}
+                                    {photo.pending && (
+                                      <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                                        <Loader2 className="h-8 w-8 animate-spin text-white" />
+                                      </div>
+                                    )}
+                                    {showBlockingCarAnalysisOverlay && !photo.uploading && !photo.pending && (
+                                      <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                                        <span className="text-center text-sm font-medium text-white">{carAnalyzingOverlayLabel}</span>
+                                      </div>
+                                    )}
+                                  </ContainedMediaFrame>
+                                ) : (
+                                  <div className="h-full w-full bg-muted/30" aria-hidden />
                                 )}
-                                {photo.uploading && (
-                                  <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-                                    <span className="text-center text-sm font-medium text-white">Uploading photos...</span>
-                                  </div>
-                                )}
-                                {photo.queued && !photo.pending && !photo.uploading && (
-                                  <div className="absolute left-2 top-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
-                                    Queued
-                                  </div>
-                                )}
-                                {photo.pending && (
-                                  <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-                                    <Loader2 className="h-8 w-8 animate-spin text-white" />
-                                  </div>
-                                )}
-                                {showBlockingCarAnalysisOverlay && !photo.uploading && !photo.pending && (
-                                  <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-                                    <span className="text-center text-sm font-medium text-white">{carAnalyzingOverlayLabel}</span>
-                                  </div>
-                                )}
-                              </ContainedMediaFrame>
-                            ) : (
-                              <div className="h-full w-full bg-muted/30" aria-hidden />
-                            )}
+                              </div>
+                            ))}
                           </div>
-                        ))}
-                      </div>
-                      <div className="flex justify-center gap-1.5 pt-3" aria-label="Photo navigation">
-                        {photos.map((_, dot) => (
-                          <span
-                            key={dot}
-                            className={cn(
-                              "h-1.5 rounded-full transition-all",
-                              dot === carouselIndex ? "w-4 bg-foreground" : "w-1.5 bg-muted-foreground/60"
-                            )}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                        </MobileAdaptivePhotoStage>
+                        {photoPager}
+                      </>
+                    );
+                  })()}
                 </div>
-                <div className="flex flex-col gap-4 px-4 pt-4 pb-4">
-                  <div className="flex flex-col sm:flex-row flex-wrap gap-2">
+                <div className="border-t border-border px-4 pt-4 pb-4">
+                  <div className="flex flex-col gap-2">
                     <DeferredLocationPickerTrigger
                       options={TURO_BACKGROUND_OPTIONS}
                       selected={background}

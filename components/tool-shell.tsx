@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { UserMenu } from "@/components/user-menu";
 import { CreditsBadge } from "@/components/credits-badge";
-import { X, ArrowLeft, Pencil, Plus, History, Home } from "lucide-react";
+import { X, ArrowLeft, Share, Plus, History, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToolHeader, type ToolHeaderState } from "@/contexts/tool-header-context";
 import { useAddPhotos } from "@/contexts/add-photos-context";
@@ -135,12 +135,18 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
 
 function MobileTopBar({ headerState, pathname }: { headerState: Exclude<ToolHeaderState, { type: "default" }>; pathname: string }) {
   const isResultsFromHome = headerState.type === "results" && pathname === "/home";
+  const title = "title" in headerState ? headerState.title?.trim() : null;
+  const canEditTitle =
+    headerState.type === "edition" && "onEditTitle" in headerState && Boolean(headerState.onEditTitle);
+  const canShare =
+    headerState.type === "results" && "onShare" in headerState && Boolean(headerState.onShare);
+
   return (
-    <>
+    <div className="relative flex w-full items-center">
       <Button
         variant="ghost"
         size="icon"
-        className="min-w-[36px] min-h-[36px] touch-manipulation text-foreground md:min-w-[48px] md:min-h-[48px]"
+        className="relative z-10 min-h-[36px] min-w-[36px] shrink-0 touch-manipulation text-foreground"
         aria-label={isResultsFromHome ? "Close" : headerState.type === "edition" ? "Back" : headerState.type === "loading" ? "Back" : "Back"}
         onClick={() => {
           if (headerState.type === "edition") headerState.onClose();
@@ -154,19 +160,39 @@ function MobileTopBar({ headerState, pathname }: { headerState: Exclude<ToolHead
           <ArrowLeft className="h-5 w-5 text-muted-foreground" />
         )}
       </Button>
-      <div className="flex-1 px-2 text-left min-w-0">
-        {"title" in headerState && headerState.title ? (
-          <p className="truncate text-sm font-medium text-foreground">{headerState.title}</p>
+
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-14">
+        {title ? (
+          canEditTitle ? (
+            <button
+              type="button"
+              className="pointer-events-auto max-w-full truncate text-sm font-medium text-foreground"
+              onClick={headerState.type === "edition" ? headerState.onEditTitle : undefined}
+              aria-label="Edit vehicle details"
+            >
+              {title}
+            </button>
+          ) : (
+            <p className="max-w-full truncate text-center text-sm font-medium text-foreground">{title}</p>
+          )
         ) : null}
       </div>
-      {(headerState.type === "edition" || headerState.type === "results") &&
-      "onEditTitle" in headerState &&
-      headerState.onEditTitle ? (
-        <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" aria-label="Edit title" onClick={headerState.onEditTitle}>
-          <Pencil className="h-4 w-4 text-muted-foreground" />
+
+      {canShare ? (
+        <Button
+          variant="outline"
+          size="sm"
+          className="relative z-10 ml-auto h-9 shrink-0 gap-1.5 px-2.5"
+          aria-label="Share"
+          onClick={headerState.type === "results" ? headerState.onShare : undefined}
+        >
+          <Share className="h-4 w-4" />
+          <span className="text-sm font-medium">Share</span>
         </Button>
-      ) : null}
-    </>
+      ) : (
+        <div className="ml-auto h-9 w-9 shrink-0" aria-hidden />
+      )}
+    </div>
   );
 }
 

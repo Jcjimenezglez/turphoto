@@ -252,10 +252,7 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
       type: "results",
       title: displayTitle,
       onClose: () => router.push("/history"),
-      onEditTitle: () => {
-        setEditInputValue(displayTitle);
-        setEditTitleOpen(true);
-      },
+      onShare: () => setShareModalOpen(true),
     });
     return () => setState({ type: "default" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- photos from set is stable; setHeaderState identity causes loop
