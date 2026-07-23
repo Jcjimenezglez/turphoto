@@ -382,76 +382,86 @@ function DesktopCompareViewer({
   }, [handlePointerMove, stopDragging]);
 
   return (
-    <div
-      ref={containerRef}
-      className="relative hidden h-full w-full select-none overflow-hidden bg-black/5 md:block md:touch-none"
-      onPointerDown={handlePointerDown}
-      role="slider"
-      aria-label={`Compare before and after: ${Math.round(position)}%`}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={Math.round(position)}
-      tabIndex={0}
-      onKeyDown={handleKeyDown}
-    >
-      {/* Improved: fija, recorte muestra position% → 100% (derecha) */}
+    <div className="relative hidden h-full w-full overflow-hidden md:grid md:place-items-center">
       <div
-        ref={afterClipRef}
-        className="absolute inset-0 will-change-[clip-path]"
-        style={{ clipPath: `inset(0 0 0 ${position}%)` }}
+        ref={containerRef}
+        className="relative max-h-full max-w-full select-none touch-none"
+        onPointerDown={handlePointerDown}
+        role="slider"
+        aria-label={`Compare before and after: ${Math.round(position)}%`}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(position)}
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
       >
+        {/* Sizes the compare box to the visible image so labels sit on the photo */}
         <img
           src={afterSrc}
-          alt={afterLabel}
-          className="absolute inset-0 h-full w-full object-cover md:object-contain scale-[1.035] md:scale-100"
+          alt=""
+          aria-hidden
+          className="pointer-events-none block h-auto max-h-full w-auto max-w-full opacity-0"
           loading={imageLoading}
-          fetchPriority={imageLoading === "eager" ? "high" : "low"}
           decoding="async"
           draggable={false}
         />
-      </div>
-      {/* Original: fija, recorte muestra 0 → position% (izquierda) */}
-      <div
-        ref={beforeClipRef}
-        className="absolute inset-0 will-change-[clip-path]"
-        style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
-      >
-        <img
-          src={beforeSrc}
-          alt={beforeLabel}
-          className="absolute inset-0 h-full w-full object-cover md:object-contain scale-[1.035] md:scale-100"
-          loading={imageLoading}
-          fetchPriority={imageLoading === "eager" ? "high" : "low"}
-          decoding="async"
-          draggable={false}
+        <div
+          ref={afterClipRef}
+          className="absolute inset-0 will-change-[clip-path]"
+          style={{ clipPath: `inset(0 0 0 ${position}%)` }}
+        >
+          <img
+            src={afterSrc}
+            alt={afterLabel}
+            className="absolute inset-0 h-full w-full object-cover"
+            loading={imageLoading}
+            fetchPriority={imageLoading === "eager" ? "high" : "low"}
+            decoding="async"
+            draggable={false}
+          />
+        </div>
+        <div
+          ref={beforeClipRef}
+          className="absolute inset-0 will-change-[clip-path]"
+          style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
+        >
+          <img
+            src={beforeSrc}
+            alt={beforeLabel}
+            className="absolute inset-0 h-full w-full object-cover"
+            loading={imageLoading}
+            fetchPriority={imageLoading === "eager" ? "high" : "low"}
+            decoding="async"
+            draggable={false}
+          />
+        </div>
+        <div
+          ref={dividerRef}
+          className="absolute inset-y-0 z-10 w-px bg-white/90 shadow-[0_0_0_1px_rgba(0,0,0,0.08)] will-change-[left]"
+          style={{ left: `${position}%`, transform: "translateX(-0.5px)" }}
         />
+        <div
+          ref={handleRef}
+          className="absolute top-1/2 z-20 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 shadow-lg backdrop-blur will-change-[left]"
+          style={{ left: `${position}%` }}
+        >
+          <img src="/icon.png" alt="" className="h-5 w-5 object-contain" aria-hidden />
+        </div>
+        <span
+          ref={labelBeforeRef}
+          className="absolute left-3 top-3 z-20 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white transition-opacity"
+          style={{ opacity: position > 12 ? 1 : 0 }}
+        >
+          {beforeLabel}
+        </span>
+        <span
+          ref={labelAfterRef}
+          className="absolute right-3 top-3 z-20 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white transition-opacity"
+          style={{ opacity: position < 88 ? 1 : 0 }}
+        >
+          {afterLabel}
+        </span>
       </div>
-      <div
-        ref={dividerRef}
-        className="absolute inset-y-0 z-10 w-px bg-white/90 shadow-[0_0_0_1px_rgba(0,0,0,0.08)] will-change-[left]"
-        style={{ left: `${position}%`, transform: "translateX(-0.5px)" }}
-      />
-      <div
-        ref={handleRef}
-        className="absolute top-1/2 z-20 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 shadow-lg backdrop-blur will-change-[left]"
-        style={{ left: `${position}%` }}
-      >
-        <img src="/icon.png" alt="" className="h-5 w-5 object-contain" aria-hidden />
-      </div>
-      <span
-        ref={labelBeforeRef}
-        className="absolute left-4 top-4 z-20 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white transition-opacity"
-        style={{ opacity: position > 12 ? 1 : 0 }}
-      >
-        {beforeLabel}
-      </span>
-      <span
-        ref={labelAfterRef}
-        className="absolute right-4 top-4 z-20 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white transition-opacity"
-        style={{ opacity: position < 88 ? 1 : 0 }}
-      >
-        {afterLabel}
-      </span>
     </div>
   );
 }
@@ -672,7 +682,6 @@ export function ResultsSection({
               </div>
               <div className="flex shrink-0 flex-col border-b border-border">
                 <div className="flex flex-col gap-1.5 p-4">
-                  <p className="text-xs font-medium uppercase tracking-wide text-foreground/70">Scene details</p>
                   <p className="text-sm text-foreground">
                     <span className="font-semibold">Location:</span>{" "}
                     <span className="font-normal text-foreground/90">{locationLabel}</span>
@@ -862,7 +871,7 @@ export function ResultsSection({
                   </div>
                 </div>
               )}
-              <div className="border-b border-border px-4 py-4">
+              <div className="px-4 py-4">
                 <div className="flex w-full items-center justify-center gap-1 rounded-[12px] border border-border p-1">
                   {(["comparison", "original", "enhanced"] as const).map((mode) => (
                     <button
@@ -880,10 +889,7 @@ export function ResultsSection({
                     </button>
                   ))}
                 </div>
-              </div>
-              <div className="px-4 py-4">
-                <p className="text-xs font-medium uppercase tracking-wide text-foreground/70">Scene details</p>
-                <p className="mt-1 text-sm text-foreground">
+                <p className="mt-4 text-sm text-foreground">
                   <span className="font-semibold">Location:</span>{" "}
                   <span className="font-normal text-foreground/90">{locationLabel}</span>
                 </p>
