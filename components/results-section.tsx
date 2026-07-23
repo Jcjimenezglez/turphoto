@@ -612,31 +612,20 @@ export function ResultsSection({
         <div className="flex flex-1 flex-col md:flex-row min-h-0 overflow-hidden">
           {/* Desktop: photo stage */}
           <div className="relative hidden min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:flex">
-            {enhancedPhotos.length === 1 ? (
-              <DesktopStage title={title} onClose={!isLoading ? onClose : undefined} onShare={onShare}>
-                <ResultPhotoView
-                  key={`${enhancedPhotos[0]!.index}-${viewMode}`}
-                  photo={{
-                    url: enhancedPhotos[0]!.url,
-                    enhanced: enhancedPhotos[0]!.enhanced!,
-                    index: enhancedPhotos[0]!.index,
-                  }}
-                  viewMode={viewMode}
-                  isLoading={isLoading}
-                  eager
-                />
-              </DesktopStage>
-            ) : (
-              <DesktopStage
-                title={title}
-                onClose={!isLoading ? onClose : undefined}
-                onShare={onShare}
-                onPrev={() => scrollCarouselTo(activeCarouselIndex - 1)}
-                onNext={() => scrollCarouselTo(activeCarouselIndex + 1)}
-                showPrev={activeCarouselIndex > 0}
-                showNext={activeCarouselIndex < enhancedPhotos.length - 1}
-                footer={
-                  <div className="flex justify-center gap-1.5" aria-label="Photo navigation">
+            <DesktopStage
+              title={title}
+              onClose={!isLoading ? onClose : undefined}
+              onShare={onShare}
+              onPrev={() => scrollCarouselTo(activeCarouselIndex - 1)}
+              onNext={() => scrollCarouselTo(activeCarouselIndex + 1)}
+              showPrev={enhancedPhotos.length > 1 && activeCarouselIndex > 0}
+              showNext={enhancedPhotos.length > 1 && activeCarouselIndex < enhancedPhotos.length - 1}
+              footer={
+                <div className="flex flex-col items-center gap-2">
+                  <p className="text-xs tabular-nums text-muted-foreground">
+                    {enhancedPhotos.length === 0 ? 0 : activeCarouselIndex + 1} / 15
+                  </p>
+                  <div className="flex min-h-1.5 justify-center gap-1.5" aria-label="Photo navigation">
                     {enhancedPhotos.map((_, dot) => (
                       <span
                         key={dot}
@@ -647,26 +636,26 @@ export function ResultsSection({
                       />
                     ))}
                   </div>
-                }
-              >
-                {activeEnhancedPhoto ? (
-                  <ResultPhotoView
-                    key={`${activeEnhancedPhoto.index}-${viewMode}`}
-                    photo={{
-                      url: activeEnhancedPhoto.url,
-                      enhanced: activeEnhancedPhoto.enhanced!,
-                      index: activeEnhancedPhoto.index,
-                      analysis: activeEnhancedPhoto.analysis,
-                    }}
-                    viewMode={viewMode}
-                    isLoading={isLoading}
-                    eager
-                  />
-                ) : (
-                  <div className="h-full w-full bg-muted/30" aria-hidden />
-                )}
-              </DesktopStage>
-            )}
+                </div>
+              }
+            >
+              {activeEnhancedPhoto ? (
+                <ResultPhotoView
+                  key={`${activeEnhancedPhoto.index}-${viewMode}`}
+                  photo={{
+                    url: activeEnhancedPhoto.url,
+                    enhanced: activeEnhancedPhoto.enhanced!,
+                    index: activeEnhancedPhoto.index,
+                    analysis: activeEnhancedPhoto.analysis,
+                  }}
+                  viewMode={viewMode}
+                  isLoading={isLoading}
+                  eager
+                />
+              ) : (
+                <div className="h-full w-full bg-muted/30" aria-hidden />
+              )}
+            </DesktopStage>
           </div>
 
           {/* Mobile: scroll area + Download/Share fixed at bottom */}
@@ -693,7 +682,7 @@ export function ResultsSection({
                 </div>
                 <div className="h-px bg-border" aria-hidden />
                 <div className="flex flex-wrap gap-2 p-4">
-                  {(["comparison", "original", "enhanced"] as const).map((mode) => (
+                  {(["original", "comparison", "enhanced"] as const).map((mode) => (
                     <button
                       key={mode}
                       type="button"
@@ -829,11 +818,8 @@ export function ResultsSection({
           {/* Desktop sidebar */}
           <aside className="hidden w-[340px] shrink-0 flex-col overflow-hidden border-l border-border bg-background md:flex">
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-              <div className="border-b border-border px-4 py-4">
-                <h2 className="text-sm font-semibold text-foreground">Results</h2>
-              </div>
               {isLoading && (
-                <div className="mx-4 mb-2 mt-2 shrink-0 rounded-none border border-border bg-muted/30 px-4 py-3">
+                <div className="mx-4 mb-2 mt-4 shrink-0 rounded-none border border-border bg-muted/30 px-4 py-3">
                   <div className="flex flex-col gap-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0 flex-1">
@@ -873,7 +859,7 @@ export function ResultsSection({
               )}
               <div className="px-4 py-4">
                 <div className="flex w-full items-center justify-center gap-1 rounded-[12px] border border-border p-1">
-                  {(["comparison", "original", "enhanced"] as const).map((mode) => (
+                  {(["original", "comparison", "enhanced"] as const).map((mode) => (
                     <button
                       key={mode}
                       type="button"

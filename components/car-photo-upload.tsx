@@ -4157,8 +4157,11 @@ export function CarPhotoUpload({
                     ) : (
                       <DesktopEditorPhotoFrame
                         footer={
-                          photos.length > 1 ? (
-                            <div className="flex justify-center gap-1.5" aria-label="Photo navigation">
+                          <div className="flex flex-col items-center gap-2">
+                            <p className="text-xs tabular-nums text-muted-foreground">
+                              {Math.min(carouselIndex, Math.max(photos.length - 1, 0)) + 1} / {MAX_PHOTOS}
+                            </p>
+                            <div className="flex min-h-1.5 justify-center gap-1.5" aria-label="Photo navigation">
                               {photos.map((_, dot) => (
                                 <span
                                   key={dot}
@@ -4169,7 +4172,7 @@ export function CarPhotoUpload({
                                 />
                               ))}
                             </div>
-                          ) : undefined
+                          </div>
                         }
                       >
                         {(() => {
@@ -4228,26 +4231,23 @@ export function CarPhotoUpload({
                   </DesktopEditorStage>
                 </div>
 
-                <aside className="flex w-[340px] shrink-0 flex-col overflow-hidden border-l border-border bg-background">
-                  <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                    <div className="border-b border-border px-4 py-4">
-                      <h2 className="text-sm font-semibold text-foreground">Edit</h2>
+                  <aside className="flex w-[340px] shrink-0 flex-col overflow-hidden border-l border-border bg-background">
+                    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+                      <div className="flex flex-col">
+                        <DeferredLocationPickerTrigger
+                          options={TURO_BACKGROUND_OPTIONS}
+                          selected={background}
+                          onSelect={handleBackgroundSelect}
+                          className="rounded-none px-4 py-4"
+                        />
+                        <DeferredLightingPickerTrigger
+                          options={TURO_LIGHTING_OPTIONS}
+                          selected={lighting}
+                          onSelect={handleLightingSelect}
+                          className="rounded-none px-4 py-4"
+                        />
+                      </div>
                     </div>
-                    <div className="flex flex-col">
-                      <DeferredLocationPickerTrigger
-                        options={TURO_BACKGROUND_OPTIONS}
-                        selected={background}
-                        onSelect={handleBackgroundSelect}
-                        className="rounded-none px-4 py-4"
-                      />
-                      <DeferredLightingPickerTrigger
-                        options={TURO_LIGHTING_OPTIONS}
-                        selected={lighting}
-                        onSelect={handleLightingSelect}
-                        className="rounded-none px-4 py-4"
-                      />
-                    </div>
-                  </div>
                   <div className="shrink-0 border-t border-border px-4 py-4">
                     {!canGenerate && (
                       <div className="mb-4">
