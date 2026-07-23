@@ -1343,6 +1343,7 @@ export function CarPhotoUpload({
   const [view, setView] = useState<CreateView>(createOnly ? "edition" : "home");
   const [detectingCar, setDetectingCar] = useState(false);
   const detectingCarInFlightRef = useRef(0);
+  const detectingCarEpochRef = useRef(0);
   const [carAnalysisProgressPercent, setCarAnalysisProgressPercent] = useState(0);
   const [background, setBackground] = useState(initialEditSelection.background);
   const [locationSelectionMeta, setLocationSelectionMeta] = useState<LocationSelectionMeta>(
@@ -1408,6 +1409,7 @@ export function CarPhotoUpload({
     didHydrateActiveCreateSessionRef.current = false;
     handledPendingSelectionRef.current = false;
     dismissedIdentityPromptUrlsRef.current.clear();
+    detectingCarEpochRef.current += 1;
     detectingCarInFlightRef.current = 0;
     setPhotos([]);
     setView("home");
@@ -1441,9 +1443,12 @@ export function CarPhotoUpload({
   const beginDetectingCar = useCallback(() => {
     detectingCarInFlightRef.current += 1;
     setDetectingCar(true);
+    return detectingCarEpochRef.current;
   }, []);
 
-  const endDetectingCar = useCallback(() => {
+  const endDetectingCar = useCallback((epoch: number) => {
+    // Ignore stale finally blocks after Stop/reset invalidated the epoch.
+    if (epoch !== detectingCarEpochRef.current) return;
     detectingCarInFlightRef.current = Math.max(0, detectingCarInFlightRef.current - 1);
     if (detectingCarInFlightRef.current === 0) {
       setDetectingCar(false);
@@ -2552,11 +2557,11 @@ export function CarPhotoUpload({
             }
           } catch { /* ignore */ }
           updatePhotoAt(index, (p) => ({ ...p, width, height, warnings }));
-          beginDetectingCar();
+          const detectingEpoch = beginDetectingCar();
           try {
             await runPhotoAnalysisPipeline(photo.url, { width, height, warnings });
           } finally {
-            endDetectingCar();
+            endDetectingCar(detectingEpoch);
           }
           if (canonicalAnchorUrlsRef.current.size === 0) {
             const readyPhotos = photosRef.current.filter((p) => !p.uploading);
@@ -2846,6 +2851,7 @@ export function CarPhotoUpload({
       };
     });
 
+    detectingCarEpochRef.current += 1;
     detectingCarInFlightRef.current = 0;
     setDetectingCar(false);
     setProcessing(false);
@@ -3363,7 +3369,7 @@ export function CarPhotoUpload({
                   return u ? { ...photo, width: u.width, height: u.height, warnings: u.warnings } : photo;
                 })
             );
-            beginDetectingCar();
+            const detectingEpoch = beginDetectingCar();
             try {
               await Promise.allSettled(
                 toAddFiltered.map((photo) =>
@@ -3375,7 +3381,7 @@ export function CarPhotoUpload({
                 )
               );
             } finally {
-              endDetectingCar();
+              endDetectingCar(detectingEpoch);
             }
             if (canonicalAnchorUrlsRef.current.size === 0) {
               const readyPhotos = photosRef.current.filter((p) => !p.uploading);

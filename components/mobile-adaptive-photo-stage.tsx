@@ -51,12 +51,14 @@ export function MobileAdaptivePhotoStage({
   useEffect(() => {
     setNatural(null);
     const img = new window.Image();
-    img.onload = () => {
+    const apply = () => {
       if (img.naturalWidth > 0 && img.naturalHeight > 0) {
         setNatural({ width: img.naturalWidth, height: img.naturalHeight });
       }
     };
+    img.onload = apply;
     img.src = src;
+    if (img.complete) apply();
   }, [src]);
 
   const maxH = Math.min(

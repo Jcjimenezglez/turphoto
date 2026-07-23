@@ -328,12 +328,14 @@ function DesktopCompareViewer({
   useEffect(() => {
     setImageSize(null);
     const img = new window.Image();
-    img.onload = () => {
+    const apply = () => {
       if (img.naturalWidth > 0 && img.naturalHeight > 0) {
         setImageSize({ width: img.naturalWidth, height: img.naturalHeight });
       }
     };
+    img.onload = apply;
     img.src = afterSrc;
+    if (img.complete) apply();
   }, [afterSrc]);
 
   const box =
@@ -666,7 +668,7 @@ export function ResultsSection({
           <div className="relative hidden min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:flex">
             <DesktopStage
               title={title}
-              onClose={!isLoading ? onClose : undefined}
+              onClose={onClose}
               onShare={onShare}
               onPrev={() => scrollCarouselTo(activeCarouselIndex - 1)}
               onNext={() => scrollCarouselTo(activeCarouselIndex + 1)}

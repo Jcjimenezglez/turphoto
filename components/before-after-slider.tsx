@@ -13,12 +13,14 @@ function useImageDimensions(src: string): Dimensions | null {
   useEffect(() => {
     setDims(null);
     const img = new window.Image();
-    img.onload = () => {
+    const apply = () => {
       if (img.naturalWidth > 0 && img.naturalHeight > 0) {
         setDims({ width: img.naturalWidth, height: img.naturalHeight });
       }
     };
+    img.onload = apply;
     img.src = src;
+    if (img.complete) apply();
   }, [src]);
 
   return dims;

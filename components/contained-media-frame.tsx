@@ -63,18 +63,20 @@ export function ContainedMediaFrame({
     return false;
   }, []);
 
-  useEffect(() => {
-    setNaturalSize(null);
-  }, [src]);
-
   useLayoutEffect(() => {
     const img = imgRef.current;
-    if (!img) return;
-    // Cached images often skip onLoad; sync once the new src is committed.
-    if (img.complete) {
-      syncNaturalSize(img);
+    // Reset and sync in the same layout pass. A separate useEffect(null) after
+    // this would wipe cached sizes when onLoad is skipped.
+    if (!img) {
+      setNaturalSize(null);
+      return;
     }
-  }, [src, syncNaturalSize]);
+    if (img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
+      setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
+      return;
+    }
+    setNaturalSize(null);
+  }, [src]);
 
   const handleLoad = useCallback(
     (e: SyntheticEvent<HTMLImageElement>) => {
