@@ -3862,7 +3862,7 @@ export function CarPhotoUpload({
                       className="shrink-0 rounded-[12px] border border-border bg-muted/50 px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors touch-manipulation disabled:opacity-50 inline-flex items-center gap-1.5"
                     >
                       <Plus className="h-4 w-4 text-muted-foreground" />
-                      Add more
+                      Add
                     </button>
                   )}
                 </div>
@@ -4018,14 +4018,14 @@ export function CarPhotoUpload({
                     disabledReasonDisplay={generationDisabledReasonDisplay}
                     allDone={allDone}
                     hasAnyEnhanced={hasAnyEnhanced}
-                    primaryActionLabel={detectingCar ? "Identifying..." : undefined}
+                    primaryActionLabel={detectingCar ? "Analyzing..." : undefined}
                   />
                 </div>
 
               {/* Desktop: 2-column */}
               <div className="hidden md:flex md:flex-1 md:min-w-0 md:overflow-hidden">
                 <div className="flex flex-col md:flex-row md:flex-1 md:min-h-0 md:min-w-0 gap-4 md:gap-0">
-                  {/* Mobile block 1: Photos + Add more */}
+                  {/* Mobile block 1: Photos + Add */}
                   <div className="flex md:hidden items-center justify-between gap-2 px-4">
                     <div className="flex flex-col items-start gap-0 min-w-0 flex-1 text-left">
                       <span className="text-sm text-foreground">Photos {photos.length}/{MAX_PHOTOS}</span>
@@ -4042,7 +4042,7 @@ export function CarPhotoUpload({
                         className="shrink-0 rounded-[12px] border border-border bg-muted/50 px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors touch-manipulation disabled:opacity-50 inline-flex items-center gap-1.5"
                       >
                         <Plus className="h-4 w-4 text-muted-foreground" />
-                        Add more
+                        Add
                       </button>
                     )}
                   </div>
@@ -4373,7 +4373,7 @@ export function CarPhotoUpload({
                               className="shrink-0 rounded-[12px] border border-border bg-muted/50 px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors touch-manipulation disabled:opacity-50 inline-flex items-center gap-1.5"
                             >
                               <Plus className="h-4 w-4 text-muted-foreground" />
-                              Add more
+                              Add
                             </button>
                           )}
                         </div>
@@ -4410,7 +4410,7 @@ export function CarPhotoUpload({
                         allDone={allDone}
                         hasAnyEnhanced={hasAnyEnhanced}
                         fullWidth
-                        primaryActionLabel={detectingCar ? "Identifying..." : undefined}
+                        primaryActionLabel={detectingCar ? "Analyzing..." : undefined}
                       />
                     </div>
                   </div>

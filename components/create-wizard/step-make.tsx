@@ -30,7 +30,7 @@ export function StepMake({
 }) {
   const isDisabled = processing || uploading || Boolean(disabledReason);
   const showReason = disabledReasonDisplay ?? disabledReason;
-  const buttonLabel = processing ? "Improving..." : uploading ? "Uploading..." : primaryActionLabel ?? "Improve photos";
+  const buttonLabel = processing ? "Improving..." : uploading ? "Uploading..." : primaryActionLabel ?? "Improve";
 
   return (
     <div className="flex flex-1 flex-col gap-4">

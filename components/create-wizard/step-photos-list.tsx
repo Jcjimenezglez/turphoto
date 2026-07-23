@@ -61,7 +61,7 @@ export function StepPhotosList({
             aria-label="Add more photos"
           >
             <ImageIcon className="h-8 w-8 text-muted-foreground" />
-            <span className="text-sm font-medium text-muted-foreground">Add more</span>
+            <span className="text-sm font-medium text-muted-foreground">Add</span>
           </button>
         )}
       </div>
