@@ -606,6 +606,7 @@ import {
   DeferredStepMake,
 } from "@/components/deferred-edit-controls";
 import { DeferredResultsSection } from "@/components/deferred-results-section";
+import { ContainedMediaFrame } from "@/components/contained-media-frame";
 import { toUserFacingJobError } from "@/lib/user-facing-job-error";
 
 type UploadedPhoto = {
@@ -4040,44 +4041,47 @@ export function CarPhotoUpload({
                             )}
                           >
                             {shouldLoadCarouselAsset(i, carouselIndex) ? (
-                              <img
+                              <ContainedMediaFrame
                                 src={photo.url}
                                 alt={`Photo ${i + 1}`}
-                                className="w-full h-auto object-contain object-center rounded-none"
                                 loading={i === carouselIndex ? "eager" : "lazy"}
                                 fetchPriority={i === carouselIndex ? "high" : "low"}
                                 decoding="async"
-                              />
+                              >
+                                {selectedPhotoIndex === i && (
+                                  <div
+                                    className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 bg-black/40 p-3"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSelectedPhotoIndex(null);
+                                    }}
+                                  >
+                                    {renderPhotoOverlayActions(i, { clearSelectionOnRemove: true })}
+                                  </div>
+                                )}
+                                {photo.uploading && (
+                                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                                    <span className="text-white text-center text-sm font-medium">Uploading photos...</span>
+                                  </div>
+                                )}
+                                {photo.queued && !photo.pending && !photo.uploading && (
+                                  <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
+                                    Queued
+                                  </div>
+                                )}
+                                {photo.pending && (
+                                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                                    <Loader2 className="h-8 w-8 animate-spin text-white" />
+                                  </div>
+                                )}
+                                {showBlockingCarAnalysisOverlay && !photo.uploading && !photo.pending && (
+                                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                                    <span className="text-white text-center text-sm font-medium">{carAnalyzingOverlayLabel}</span>
+                                  </div>
+                                )}
+                              </ContainedMediaFrame>
                             ) : (
                               <div className="h-full w-full bg-muted/30" aria-hidden />
-                            )}
-                            {selectedPhotoIndex === i && (
-                              <div
-                                className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 bg-black/40 p-3"
-                                onClick={() => setSelectedPhotoIndex(null)}
-                              >
-     {renderPhotoOverlayActions(i, { clearSelectionOnRemove: true })}
-                              </div>
-                            )}
-                            {photo.uploading && (
-                              <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                                <span className="text-white text-center text-sm font-medium">Uploading photos...</span>
-                              </div>
-                            )}
-                            {photo.queued && !photo.pending && !photo.uploading && (
-                              <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
-                                Queued
-                              </div>
-                            )}
-                            {photo.pending && (
-                              <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                                <Loader2 className="h-8 w-8 animate-spin text-white" />
-                              </div>
-                            )}
-                            {showBlockingCarAnalysisOverlay && !photo.uploading && !photo.pending && (
-                              <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                                <span className="text-white text-center text-sm font-medium">{carAnalyzingOverlayLabel}</span>
-                              </div>
                             )}
                           </div>
                         ))}
@@ -4179,26 +4183,26 @@ export function CarPhotoUpload({
                           const activeIndex = photos.length === 1 ? 0 : carouselIndex;
                           const photo = photos[activeIndex] ?? photos[0]!;
                           return (
-                            <div
-                              className="relative flex h-full w-full cursor-pointer items-center justify-center"
-                              onClick={() => {
+                            <ContainedMediaFrame
+                              src={photo.url}
+                              alt={photos.length === 1 ? "Car photo" : `Photo ${activeIndex + 1}`}
+                              className="cursor-pointer"
+                              loading="eager"
+                              fetchPriority="high"
+                              decoding="async"
+                              onFrameClick={() => {
                                 if (justHidOverlayRef.current) return;
                                 if (selectedPhotoIndex === activeIndex) return;
                                 setSelectedPhotoIndex(activeIndex);
                               }}
                             >
-                              <img
-                                src={photo.url}
-                                alt={photos.length === 1 ? "Car photo" : `Photo ${activeIndex + 1}`}
-                                className="max-h-full max-w-full object-contain object-center"
-                                loading="eager"
-                                fetchPriority="high"
-                                decoding="async"
-                              />
                               {selectedPhotoIndex === activeIndex && (
                                 <div
                                   className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 bg-black/40 p-3"
-                                  onClick={() => setSelectedPhotoIndex(null)}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedPhotoIndex(null);
+                                  }}
                                 >
                                   {renderPhotoOverlayActions(activeIndex, photos.length > 1 ? { clearSelectionOnRemove: true } : undefined)}
                                 </div>
@@ -4223,7 +4227,7 @@ export function CarPhotoUpload({
                                   <span className="text-center text-sm font-medium text-white">{carAnalyzingOverlayLabel}</span>
                                 </div>
                               )}
-                            </div>
+                            </ContainedMediaFrame>
                           );
                         })()}
                       </DesktopEditorPhotoFrame>
