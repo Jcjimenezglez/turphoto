@@ -256,7 +256,7 @@ function DesktopStage({
 
 function ResultsMediaFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative aspect-[4/3] w-full min-w-0 max-w-full overflow-hidden bg-transparent md:aspect-auto md:h-full md:max-h-full">
+    <div className="relative flex aspect-[4/3] w-full min-w-0 max-w-full items-center justify-center overflow-hidden bg-transparent md:aspect-auto md:h-full md:max-h-full">
       {children}
     </div>
   );
@@ -965,7 +965,7 @@ function ResultPhotoView({
         <img
           src={originalDisplaySrc}
           alt="Before"
-          className="h-full w-full object-cover md:object-contain md:scale-100"
+          className="h-full w-full object-contain"
           loading={imageLoading}
           fetchPriority={imageFetchPriority}
           decoding="async"
@@ -986,7 +986,7 @@ function ResultPhotoView({
             src={enhancedDisplaySrc}
             alt="After"
             className={cn(
-              "h-full w-full object-cover md:object-contain md:scale-100",
+              "h-full w-full object-contain",
               !enhancedLoaded && "absolute opacity-0"
             )}
             loading={imageLoading}

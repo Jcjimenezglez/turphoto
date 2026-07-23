@@ -562,7 +562,7 @@ function DesktopEditorPhotoFrame({
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
       <div className="relative min-h-0 flex-1">
-        <div className="absolute inset-0 flex items-center justify-center">{children}</div>
+        <div className="absolute inset-0 flex items-center justify-center overflow-hidden">{children}</div>
       </div>
       {footer ? <div className="flex shrink-0 justify-center py-4">{footer}</div> : null}
     </div>
@@ -4180,7 +4180,7 @@ export function CarPhotoUpload({
                           const photo = photos[activeIndex] ?? photos[0]!;
                           return (
                             <div
-                              className="relative max-h-full max-w-full cursor-pointer overflow-hidden"
+                              className="relative flex h-full w-full cursor-pointer items-center justify-center"
                               onClick={() => {
                                 if (justHidOverlayRef.current) return;
                                 if (selectedPhotoIndex === activeIndex) return;
@@ -4190,7 +4190,7 @@ export function CarPhotoUpload({
                               <img
                                 src={photo.url}
                                 alt={photos.length === 1 ? "Car photo" : `Photo ${activeIndex + 1}`}
-                                className="block h-auto max-h-full w-auto max-w-full object-contain object-center"
+                                className="max-h-full max-w-full object-contain object-center"
                                 loading="eager"
                                 fetchPriority="high"
                                 decoding="async"
