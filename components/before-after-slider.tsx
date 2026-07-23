@@ -50,7 +50,7 @@ function computeUnifiedImageStyle(
   after: Dimensions,
   container: Dimensions
 ): CSSProperties {
-  const scale = Math.max(
+  const scale = Math.min(
     container.width / before.width,
     container.height / before.height,
     container.width / after.width,
@@ -221,7 +221,7 @@ export function BeforeAfterSlider({
             fill
             sizes={sizes}
             unoptimized={unoptimized}
-            className="object-cover object-center"
+            className="object-contain object-center"
             loading={priority ? undefined : imageLoading}
             preload={priority}
             fetchPriority={priority ? "high" : "auto"}
@@ -256,7 +256,7 @@ export function BeforeAfterSlider({
             fill
             sizes={sizes}
             unoptimized={unoptimized}
-            className="object-cover object-center"
+            className="object-contain object-center"
             loading={imageLoading}
             fetchPriority={priority ? "high" : "auto"}
             quality={quality}
