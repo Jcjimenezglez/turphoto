@@ -16,6 +16,8 @@ const SERVER_UPLOAD_QUALITY_STEPS = [0.86, 0.8, 0.74, 0.68] as const;
 const SERVER_UPLOAD_SCALE_STEPS = [1, 0.9, 0.8, 0.72] as const;
 /** Wall-clock progress hint while /api/detect-car runs (caps at 99% until completion). */
 const CAR_ANALYSIS_PROGRESS_MS = 10_000;
+const DETECT_CAR_QUICK_TIMEOUT_MS = 30_000;
+const DETECT_CAR_FULL_TIMEOUT_MS = 75_000;
 
 function sanitizeUploadName(value: string) {
   return value.replace(/[^a-zA-Z0-9._-]+/g, "-");
@@ -1340,6 +1342,7 @@ export function CarPhotoUpload({
   const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
   const [view, setView] = useState<CreateView>(createOnly ? "edition" : "home");
   const [detectingCar, setDetectingCar] = useState(false);
+  const detectingCarInFlightRef = useRef(0);
   const [carAnalysisProgressPercent, setCarAnalysisProgressPercent] = useState(0);
   const [background, setBackground] = useState(initialEditSelection.background);
   const [locationSelectionMeta, setLocationSelectionMeta] = useState<LocationSelectionMeta>(
@@ -1405,6 +1408,7 @@ export function CarPhotoUpload({
     didHydrateActiveCreateSessionRef.current = false;
     handledPendingSelectionRef.current = false;
     dismissedIdentityPromptUrlsRef.current.clear();
+    detectingCarInFlightRef.current = 0;
     setPhotos([]);
     setView("home");
     setDetectingCar(false);
@@ -1433,6 +1437,18 @@ export function CarPhotoUpload({
   useEffect(() => {
     viewRef.current = view;
   }, [view]);
+
+  const beginDetectingCar = useCallback(() => {
+    detectingCarInFlightRef.current += 1;
+    setDetectingCar(true);
+  }, []);
+
+  const endDetectingCar = useCallback(() => {
+    detectingCarInFlightRef.current = Math.max(0, detectingCarInFlightRef.current - 1);
+    if (detectingCarInFlightRef.current === 0) {
+      setDetectingCar(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (!detectingCar) {
@@ -1885,8 +1901,8 @@ export function CarPhotoUpload({
 
   const getPendingAnalysisReason = useCallback(
     (items: UploadedPhoto[], provisionalTitle?: string | null) => {
-      if (!detectingCar || items.length === 0) return null;
-      if (provisionalTitle) return `Looks like ${provisionalTitle}. Finalizing details...`;
+      // Once we have a usable identity, allow Improve while full analysis finishes in the background.
+      if (!detectingCar || items.length === 0 || provisionalTitle) return null;
       return items.length === 1 ? "Identifying your car..." : "Identifying your photos...";
     },
     [detectingCar]
@@ -1948,22 +1964,32 @@ export function CarPhotoUpload({
   );
 
   const requestPhotoAnalysis = useCallback(async (photoUrl: string, analysisMode: "quick" | "full") => {
-    const detRes = await fetch("/api/detect-car", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ imageUrls: [photoUrl], analysisMode }),
-    });
-    if (!detRes.ok) return null;
-    const { analyses, correctedImageUrls } = (await detRes.json()) as {
-      analyses?: PhotoAnalysis[];
-      correctedImageUrls?: Array<string | null>;
-    };
-    const analysis = analyses?.[0] ?? null;
-    if (!analysis) return null;
-    return {
-      analysis,
-      correctedImageUrl: correctedImageUrls?.[0] ?? null,
-    };
+    const controller = new AbortController();
+    const timeoutMs = analysisMode === "quick" ? DETECT_CAR_QUICK_TIMEOUT_MS : DETECT_CAR_FULL_TIMEOUT_MS;
+    const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const detRes = await fetch("/api/detect-car", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ imageUrls: [photoUrl], analysisMode }),
+        signal: controller.signal,
+      });
+      if (!detRes.ok) return null;
+      const { analyses, correctedImageUrls } = (await detRes.json()) as {
+        analyses?: PhotoAnalysis[];
+        correctedImageUrls?: Array<string | null>;
+      };
+      const analysis = analyses?.[0] ?? null;
+      if (!analysis) return null;
+      return {
+        analysis,
+        correctedImageUrl: correctedImageUrls?.[0] ?? null,
+      };
+    } catch {
+      return null;
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
   }, []);
 
   const preferStableIdentityAcrossPasses = useCallback(
@@ -2159,7 +2185,7 @@ export function CarPhotoUpload({
   const displayTitle = customSessionTitle ?? currentCarTitle;
   const showBlockingCarAnalysisOverlay = detectingCar && !currentCarTitle;
   const openEditTitle = useCallback(() => {
-    if (detectingCar) return;
+    if (detectingCar && !currentCarTitle) return;
     const sourcePhoto = photosRef.current[carouselIndex] ?? photosRef.current[0] ?? null;
     const sourceAnalysis = sourcePhoto ? resolvePhotoAnalysis(sourcePhoto) : null;
     openManualIdentityPrompt(sourcePhoto?.url ?? null, sourceAnalysis, {
@@ -2168,7 +2194,7 @@ export function CarPhotoUpload({
       source: "edit_title",
       reason: "Update this car for the session. These details help us generate better results.",
     });
-  }, [carouselIndex, detectingCar, openManualIdentityPrompt, resolvePhotoAnalysis]);
+  }, [carouselIndex, currentCarTitle, detectingCar, openManualIdentityPrompt, resolvePhotoAnalysis]);
 
   const handleShare = useCallback(async () => {
     const items = photosRef.current;
@@ -2213,7 +2239,7 @@ export function CarPhotoUpload({
         title: displayTitle?.trim() || "Untitled",
         onClose: handleClose,
         onEditTitle: openEditTitle,
-        editTitleDisabled: detectingCar,
+        editTitleDisabled: detectingCar && !currentCarTitle,
         onAdd: () => fileInputRef.current?.click(),
         showAdd: photos.length < MAX_PHOTOS,
         addDisabled: uploading,
@@ -2255,7 +2281,7 @@ export function CarPhotoUpload({
     }
     setState({ type: "default" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- toolHeader causes render loop if in deps
-  }, [addPhotos, displayTitle, view, photos, photos.length, uploading, detectingCar, openEditTitle, handleShare, router]);
+  }, [addPhotos, displayTitle, view, photos, photos.length, uploading, detectingCar, currentCarTitle, openEditTitle, handleShare, router]);
 
   const filePrefix = useMemo(() => {
     const first = (user?.firstName ?? "").trim();
@@ -2526,11 +2552,11 @@ export function CarPhotoUpload({
             }
           } catch { /* ignore */ }
           updatePhotoAt(index, (p) => ({ ...p, width, height, warnings }));
-          setDetectingCar(true);
+          beginDetectingCar();
           try {
             await runPhotoAnalysisPipeline(photo.url, { width, height, warnings });
           } finally {
-            setDetectingCar(false);
+            endDetectingCar();
           }
           if (canonicalAnchorUrlsRef.current.size === 0) {
             const readyPhotos = photosRef.current.filter((p) => !p.uploading);
@@ -2548,7 +2574,7 @@ export function CarPhotoUpload({
         replaceIndexRef.current = null;
       }
     },
-    [compareIndex, runPhotoAnalysisPipeline, updatePhotoAt, uploading]
+    [compareIndex, beginDetectingCar, endDetectingCar, runPhotoAnalysisPipeline, updatePhotoAt, uploading]
   );
 
   const derivePhotoStatus = useCallback((photo: UploadedPhoto) => {
@@ -2820,6 +2846,7 @@ export function CarPhotoUpload({
       };
     });
 
+    detectingCarInFlightRef.current = 0;
     setDetectingCar(false);
     setProcessing(false);
     setProcessingIndices([]);
@@ -2859,7 +2886,8 @@ export function CarPhotoUpload({
   const generationDisabledReason = !canGenerate
     ? "You are out of photos. Add more to continue."
     : pendingAnalysisReason;
-  const generationDisabledReasonDisplay = detectingCar ? "" : generationDisabledReason;
+  const generationDisabledReasonDisplay =
+    detectingCar && !currentCarTitle ? "" : generationDisabledReason;
   const carAnalyzingOverlayLabel = useMemo(() => {
     if (!detectingCar || photos.length === 0) return "Identifying your photos...0%";
     const base = photos.length === 1 ? "Identifying your car" : "Identifying your photos";
@@ -3335,7 +3363,7 @@ export function CarPhotoUpload({
                   return u ? { ...photo, width: u.width, height: u.height, warnings: u.warnings } : photo;
                 })
             );
-            setDetectingCar(true);
+            beginDetectingCar();
             try {
               await Promise.allSettled(
                 toAddFiltered.map((photo) =>
@@ -3347,7 +3375,7 @@ export function CarPhotoUpload({
                 )
               );
             } finally {
-              setDetectingCar(false);
+              endDetectingCar();
             }
             if (canonicalAnchorUrlsRef.current.size === 0) {
               const readyPhotos = photosRef.current.filter((p) => !p.uploading);
@@ -3378,7 +3406,7 @@ export function CarPhotoUpload({
         setUploading(false);
       }
     },
-    [addPhotos, runPhotoAnalysisPipeline, uploading]
+    [addPhotos, beginDetectingCar, endDetectingCar, runPhotoAnalysisPipeline, uploading]
   );
 
   useEffect(() => {
@@ -4132,7 +4160,7 @@ export function CarPhotoUpload({
                     disabledReasonDisplay={generationDisabledReasonDisplay}
                     allDone={allDone}
                     hasAnyEnhanced={hasAnyEnhanced}
-                    primaryActionLabel={detectingCar ? "Analyzing..." : undefined}
+                    primaryActionLabel={detectingCar && !currentCarTitle ? "Analyzing..." : undefined}
                   />
                 </div>
 
@@ -4150,7 +4178,7 @@ export function CarPhotoUpload({
                         : undefined
                     }
                     onEditTitle={openEditTitle}
-                    editTitleDisabled={detectingCar}
+                    editTitleDisabled={detectingCar && !currentCarTitle}
                     onAdd={() => fileInputRef.current?.click()}
                     showAdd={photos.length < MAX_PHOTOS}
                     addDisabled={uploading}
@@ -4274,7 +4302,7 @@ export function CarPhotoUpload({
                       allDone={allDone}
                       hasAnyEnhanced={hasAnyEnhanced}
                       fullWidth
-                      primaryActionLabel={detectingCar ? "Analyzing..." : undefined}
+                      primaryActionLabel={detectingCar && !currentCarTitle ? "Analyzing..." : undefined}
                     />
                   </div>
                 </aside>
