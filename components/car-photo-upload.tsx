@@ -437,8 +437,11 @@ function DesktopEditorStage({
   showPrev?: boolean;
   showNext?: boolean;
 }) {
+  const navButtonClassName =
+    "flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background";
+
   return (
-    <div className="relative hidden md:flex flex-1 self-stretch min-h-0 flex-col bg-muted/70">
+    <div className="flex h-full min-h-0 w-full flex-1 flex-col bg-muted/70">
       <div className="relative flex shrink-0 items-center gap-3 px-4 py-3">
         {onBack ? (
           <button
@@ -482,31 +485,48 @@ function DesktopEditorStage({
           <div className="relative z-10 ml-auto h-10 w-[5.5rem] shrink-0" aria-hidden />
         )}
       </div>
-      <div className="relative flex flex-1 min-h-0 items-center justify-center px-16 py-5 lg:px-24 lg:py-6 xl:px-28">
-        {showPrev && onPrev && (
-          <button
-            type="button"
-            onClick={onPrev}
-            className="absolute left-5 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-black/10 bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background"
-            aria-label="Previous photo"
-          >
-            <ChevronLeft className="h-6 w-6" />
-          </button>
-        )}
-        {showNext && onNext && (
-          <button
-            type="button"
-            onClick={onNext}
-            className="absolute right-5 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-black/10 bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background"
-            aria-label="Next photo"
-          >
-            <ChevronRight className="h-6 w-6" />
-          </button>
-        )}
-        <div className="flex w-full max-w-[1020px] min-h-0 flex-col items-center justify-center xl:max-w-[1140px]">
-          {children}
+
+      {/* Fixed side rails keep the photo centered whether prev/next are active */}
+      <div className="grid min-h-0 flex-1 grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-stretch gap-2 px-3 pb-3">
+        <div className="flex items-center justify-center">
+          {showPrev && onPrev ? (
+            <button type="button" onClick={onPrev} className={navButtonClassName} aria-label="Previous photo">
+              <ChevronLeft className="h-6 w-6" />
+            </button>
+          ) : (
+            <div className="h-10 w-10" aria-hidden />
+          )}
+        </div>
+
+        <div className="flex min-h-0 min-w-0 items-center justify-center">{children}</div>
+
+        <div className="flex items-center justify-center">
+          {showNext && onNext ? (
+            <button type="button" onClick={onNext} className={navButtonClassName} aria-label="Next photo">
+              <ChevronRight className="h-6 w-6" />
+            </button>
+          ) : (
+            <div className="h-10 w-10" aria-hidden />
+          )}
         </div>
       </div>
+    </div>
+  );
+}
+
+function DesktopEditorPhotoFrame({
+  children,
+  footer,
+}: {
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+}) {
+  return (
+    <div className="flex h-full min-h-0 w-full flex-col">
+      <div className="relative min-h-0 flex-1">
+        <div className="absolute inset-0 flex items-center justify-center">{children}</div>
+      </div>
+      {footer ? <div className="flex shrink-0 justify-center pt-2">{footer}</div> : null}
     </div>
   );
 }
@@ -4069,371 +4089,149 @@ export function CarPhotoUpload({
                   />
                 </div>
 
-              {/* Desktop: 2-column */}
-              <div className="hidden md:flex md:flex-1 md:min-w-0 md:overflow-hidden">
-                <div className="flex flex-col md:flex-row md:flex-1 md:min-h-0 md:min-w-0 gap-4 md:gap-0">
-                  {/* Mobile block 1: Photos + Add */}
-                  <div className="flex md:hidden items-center justify-between gap-2 px-4">
-                    <div className="flex flex-col items-start gap-0 min-w-0 flex-1 text-left">
-                      <span className="text-sm text-foreground">Photos {photos.length}/{MAX_PHOTOS}</span>
-                      <DeferredPhotoGuideTrigger
-                        photos={photos.map((p) => ({ url: p.url, analysis: p.analysis }))}
-                        className="text-left"
-                      />
-                    </div>
-                    {photos.length < MAX_PHOTOS && (
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        disabled={uploading}
-                        className="shrink-0 rounded-[12px] border border-border bg-muted/50 px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors touch-manipulation disabled:opacity-50 inline-flex items-center gap-1.5"
-                      >
-                        <Plus className="h-4 w-4 text-muted-foreground" />
-                        Add
-                      </button>
-                    )}
-                  </div>
-                  {/* Left: Image area — DesktopEditorStage goes inside on desktop */}
-                  <div className="relative flex flex-1 min-h-0 min-w-0 flex-col overflow-hidden md:items-center md:justify-center md:self-stretch md:p-2 md:bg-muted md:overflow-hidden">
-            <div className="w-full md:hidden">
-            {photos.length === 1 ? (
-              <>
-              <div
-                className="overflow-x-hidden cursor-pointer"
-                onClick={() => {
-                if (justHidOverlayRef.current) return;
-                if (selectedPhotoIndex === 0) return;
-                setSelectedPhotoIndex(0);
-              }}
-              >
-                <div className="relative w-fit max-w-full overflow-hidden">
-                <img
-                  src={photos[0]!.url}
-                  alt="Car photo"
-                  className="block max-h-[45vh] sm:max-h-none md:max-h-[70vh] w-auto max-w-full object-contain object-center rounded-none"
-                  loading="eager"
-                  fetchPriority="high"
-                  decoding="async"
-                />
-                {selectedPhotoIndex === 0 && (
-                  <div
-                    className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 bg-black/40 p-3"
-                    onClick={() => setSelectedPhotoIndex(null)}
-                  >
-{renderPhotoOverlayActions(0)}
-                  </div>
-                )}
-                {photos[0]!.uploading && (
-                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                    <span className="text-white text-center text-sm font-medium">Uploading photos...</span>
-                  </div>
-                )}
-                {photos[0]!.queued && !photos[0]!.pending && !photos[0]!.uploading && (
-                  <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
-                    Queued
-                  </div>
-                )}
-                {photos[0]!.pending && (
-                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                    <Loader2 className="h-8 w-8 animate-spin text-white" />
-                  </div>
-                )}
-                {showBlockingCarAnalysisOverlay && !photos[0]!.uploading && !photos[0]!.pending && (
-                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                    <span className="text-white text-center text-sm font-medium">{carAnalyzingOverlayLabel}</span>
-                  </div>
-                )}
-                </div>
-              </div>
-              </>
-) : (
-              <div className="relative sm:mx-auto sm:min-w-0 sm:max-w-4xl md:mx-0 md:max-w-full md:max-h-full md:w-full md:h-full md:flex md:flex-col md:items-center md:justify-center md:min-h-0">
-                {photos.length > 1 && (
-                  <>
-                    {carouselIndex > 0 && (
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); scrollCarouselTo(carouselIndex - 1); }}
-                        className="hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 z-10 h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
-                        aria-label="Previous photo"
-                      >
-                        <ChevronLeft className="h-6 w-6" />
-                      </button>
-                    )}
-                    {carouselIndex < photos.length - 1 && (
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); scrollCarouselTo(carouselIndex + 1); }}
-                        className="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 z-10 h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
-                        aria-label="Next photo"
-                      >
-                        <ChevronRight className="h-6 w-6" />
-                      </button>
-                    )}
-                  </>
-                )}
-                <div
-                  ref={carouselRef}
-                  onScroll={updateCarouselIndex}
-                  className="flex overflow-x-auto snap-x snap-mandatory gap-0 scrollbar-hide w-full min-w-full md:flex-1 md:min-h-0 md:overflow-x-auto"
-                  style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-                >
-                  {photos.map((photo, i) => (
-                    <div
-                      key={i}
-                      onClick={() => {
-                      if (justHidOverlayRef.current) return;
-                      if (selectedPhotoIndex === i) return;
-                      setSelectedPhotoIndex(i);
-                    }}
-                      className={cn(
-                        "relative flex-shrink-0 snap-center cursor-pointer overflow-hidden",
-                        "w-full min-w-full sm:w-full sm:min-w-0 aspect-[4/3] max-h-[50vh] sm:max-h-none",
-                        "md:h-full md:min-w-full md:w-full md:aspect-[4/3] md:max-h-none"
-                      )}
-                    >
-                      {shouldLoadCarouselAsset(i, carouselIndex) ? (
-                        <img
-                          src={photo.url}
-                          alt={`Photo ${i + 1}`}
-                          className="w-full h-auto md:h-full object-contain object-center rounded-none"
-                          loading={i === carouselIndex ? "eager" : "lazy"}
-                          fetchPriority={i === carouselIndex ? "high" : "low"}
-                          decoding="async"
-                        />
-                      ) : (
-                        <div className="h-full w-full bg-muted/30" aria-hidden />
-                      )}
-                      {selectedPhotoIndex === i && (
-                        <div
-                          className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 bg-black/40 p-3"
-                          onClick={() => setSelectedPhotoIndex(null)}
-                        >
-                          {renderPhotoOverlayActions(i, { clearSelectionOnRemove: true })}
-                        </div>
-                      )}
-                      {photos.some((p) => p.uploading) && (
-                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                          <span className="text-white text-center text-sm font-medium">Uploading photos...</span>
-                        </div>
-                      )}
-                      {photo.queued && !photo.pending && !photo.uploading && (
-                        <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
-                          Queued
-                        </div>
-                      )}
-                      {photos.some((p) => p.pending) && (
-                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                          <Loader2 className="h-8 w-8 animate-spin text-white" />
-                        </div>
-                      )}
-                      {showBlockingCarAnalysisOverlay && !photos.some((p) => p.uploading) && !photos.some((p) => p.pending) && (
-                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                          <span className="text-white text-center text-sm font-medium">{carAnalyzingOverlayLabel}</span>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                <div className="flex justify-center gap-1.5 pt-2 md:flex-shrink-0 md:pb-2" aria-label="Photo navigation">
-                  {photos.map((_, dot) => (
-                    <span
-                      key={dot}
-                      className={cn(
-                        "h-1.5 rounded-full transition-all",
-                        dot === carouselIndex ? "w-4 bg-foreground" : "w-1.5 bg-muted-foreground/60"
-                      )}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-            </div>
-            <DesktopEditorStage
-              title={displayTitle}
-              onBack={
-                toolHeader?.headerState && "onClose" in toolHeader.headerState
-                  ? () => {
-                      const s = toolHeader?.headerState;
-                      if (s && "onClose" in s) s.onClose();
+              {/* Desktop: photo stage + edit sidebar */}
+              <div className="hidden md:flex md:min-h-0 md:min-w-0 md:flex-1 md:overflow-hidden">
+                <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+                  <DesktopEditorStage
+                    title={displayTitle}
+                    onBack={
+                      toolHeader?.headerState && "onClose" in toolHeader.headerState
+                        ? () => {
+                            const s = toolHeader?.headerState;
+                            if (s && "onClose" in s) s.onClose();
+                          }
+                        : undefined
                     }
-                  : undefined
-              }
-              onEditTitle={openEditTitle}
-              editTitleDisabled={detectingCar}
-              onAdd={() => fileInputRef.current?.click()}
-              showAdd={photos.length < MAX_PHOTOS}
-              addDisabled={uploading}
-              onPrev={() => scrollCarouselTo(carouselIndex - 1)}
-              onNext={() => scrollCarouselTo(carouselIndex + 1)}
-              showPrev={photos.length > 1 && carouselIndex > 0}
-              showNext={photos.length > 1 && carouselIndex < photos.length - 1}
-            >
-              {photos.length === 0 ? (
-                <div className="flex aspect-[4/3] w-full items-center justify-center bg-muted/30">
-                  <p className="text-sm text-muted-foreground">Select photos to edit</p>
-                </div>
-              ) : photos.length === 1 ? (
-                <div
-                  className="overflow-x-hidden cursor-pointer"
-                  onClick={() => {
-                    if (justHidOverlayRef.current) return;
-                    if (selectedPhotoIndex === 0) return;
-                    setSelectedPhotoIndex(0);
-                  }}
-                >
-                  <div className="relative w-fit max-w-full overflow-hidden">
-                    <img
-                      src={photos[0]!.url}
-                      alt="Car photo"
-                      className="block max-h-[70vh] w-auto max-w-full object-contain object-center rounded-none"
-                      loading="eager"
-                      fetchPriority="high"
-                      decoding="async"
-                    />
-                    {selectedPhotoIndex === 0 && (
-                      <div
-                        className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 bg-black/40 p-3"
-                        onClick={() => setSelectedPhotoIndex(null)}
-                      >
-{renderPhotoOverlayActions(0)}
-                      </div>
-                    )}
-                    {photos[0]!.uploading && (
-                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                        <span className="text-white text-center text-sm font-medium">Uploading photos...</span>
-                      </div>
-                    )}
-                    {photos[0]!.queued && !photos[0]!.pending && !photos[0]!.uploading && (
-                      <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
-                        Queued
-                      </div>
-                    )}
-                    {photos[0]!.pending && (
-                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                        <Loader2 className="h-8 w-8 animate-spin text-white" />
-                      </div>
-                    )}
-                    {showBlockingCarAnalysisOverlay && !photos[0]!.uploading && !photos[0]!.pending && (
-                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                        <span className="text-white text-center text-sm font-medium">{carAnalyzingOverlayLabel}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <div
-                    className="relative w-full overflow-hidden cursor-pointer"
-                    onClick={() => {
-                      if (justHidOverlayRef.current) return;
-                      if (selectedPhotoIndex === carouselIndex) return;
-                      setSelectedPhotoIndex(carouselIndex);
-                    }}
+                    onEditTitle={openEditTitle}
+                    editTitleDisabled={detectingCar}
+                    onAdd={() => fileInputRef.current?.click()}
+                    showAdd={photos.length < MAX_PHOTOS}
+                    addDisabled={uploading}
+                    onPrev={() => scrollCarouselTo(carouselIndex - 1)}
+                    onNext={() => scrollCarouselTo(carouselIndex + 1)}
+                    showPrev={photos.length > 1 && carouselIndex > 0}
+                    showNext={photos.length > 1 && carouselIndex < photos.length - 1}
                   >
-                    <div className="relative w-fit max-w-full overflow-hidden">
-                      {shouldLoadCarouselAsset(carouselIndex, carouselIndex) ? (
-                        <img
-                          src={photos[carouselIndex]?.url ?? photos[0]!.url}
-                          alt={`Photo ${(carouselIndex ?? 0) + 1}`}
-                          className="block max-h-[70vh] w-auto max-w-full object-contain object-center rounded-none"
-                          loading="eager"
-                          fetchPriority="high"
-                          decoding="async"
-                        />
-                      ) : (
-                        <div className="h-full w-full bg-muted/30" aria-hidden />
-                      )}
-                      {selectedPhotoIndex === carouselIndex && (
-                        <div
-                          className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 bg-black/40 p-3"
-                          onClick={() => setSelectedPhotoIndex(null)}
-                        >
-                    {renderPhotoOverlayActions(carouselIndex, { clearSelectionOnRemove: true })}
-                        </div>
-                      )}
-                      {photos.some((p) => p.uploading) && (
-                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                          <span className="text-white text-center text-sm font-medium">Uploading photos...</span>
-                        </div>
-                      )}
-                      {photos[carouselIndex] && photos[carouselIndex]!.queued && !photos[carouselIndex]!.pending && !photos[carouselIndex]!.uploading && (
-                        <div className="absolute top-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
-                          Queued
-                        </div>
-                      )}
-                      {photos.some((p) => p.pending) && (
-                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                          <Loader2 className="h-8 w-8 animate-spin text-white" />
-                        </div>
-                      )}
-                      {showBlockingCarAnalysisOverlay && !photos.some((p) => p.uploading) && !photos.some((p) => p.pending) && (
-                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                          <span className="text-white text-center text-sm font-medium">{carAnalyzingOverlayLabel}</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex justify-center gap-1.5 pt-2 md:flex-shrink-0 md:pb-2" aria-label="Photo navigation">
-                    {photos.map((_, dot) => (
-                      <span
-                        key={dot}
-                        className={cn(
-                          "h-1.5 rounded-full transition-all",
-                          dot === carouselIndex ? "w-4 bg-foreground" : "w-1.5 bg-muted-foreground/60"
-                        )}
-                      />
-                    ))}
-                  </div>
-                </>
-              )}
-            </DesktopEditorStage>
-            </div>
-            </div>
-
-                  {/* Right: Controls (desktop only) */}
-                  <div className="hidden md:flex md:w-[340px] md:shrink-0 md:flex-col md:border-l md:border-border md:bg-background md:overflow-hidden">
-                    <div className="flex flex-1 flex-col min-h-0 overflow-y-auto">
-                      <div className="px-4 py-4 border-b border-border">
-                        <h2 className="text-sm font-semibold text-foreground">Edit</h2>
+                    {photos.length === 0 ? (
+                      <div className="flex h-full w-full items-center justify-center bg-muted/30">
+                        <p className="text-sm text-muted-foreground">Select photos to edit</p>
                       </div>
-                      <div className="flex flex-col">
-                        <DeferredLocationPickerTrigger
-                          options={TURO_BACKGROUND_OPTIONS}
-                          selected={background}
-                          onSelect={handleBackgroundSelect}
-                          className="rounded-none px-4 py-4"
-                        />
-                        <DeferredLightingPickerTrigger
-                          options={TURO_LIGHTING_OPTIONS}
-                          selected={lighting}
-                          onSelect={handleLightingSelect}
-                          className="rounded-none px-4 py-4"
-                        />
-                      </div>
-                    </div>
-                    <div className="flex-shrink-0 px-4 py-4 border-t border-border">
-                      {!canGenerate && (
-                        <div className="mb-4">
-                          <OutOfPhotosNotice remainingPhotos={remainingPhotos} />
-                        </div>
-                      )}
-                      <DeferredStepMake
-                        photoCount={photos.length}
-                        onMakePro={processAll}
-                        onViewResults={undefined}
-                        processing={processing}
-                        uploading={uploading}
-                        disabledReason={generationDisabledReason}
-                        disabledReasonDisplay={generationDisabledReasonDisplay}
-                        allDone={allDone}
-                        hasAnyEnhanced={hasAnyEnhanced}
-                        fullWidth
-                        primaryActionLabel={detectingCar ? "Analyzing..." : undefined}
-                      />
-                    </div>
-                  </div>
+                    ) : (
+                      <DesktopEditorPhotoFrame
+                        footer={
+                          photos.length > 1 ? (
+                            <div className="flex justify-center gap-1.5" aria-label="Photo navigation">
+                              {photos.map((_, dot) => (
+                                <span
+                                  key={dot}
+                                  className={cn(
+                                    "h-1.5 rounded-full transition-all",
+                                    dot === carouselIndex ? "w-4 bg-foreground" : "w-1.5 bg-muted-foreground/60"
+                                  )}
+                                />
+                              ))}
+                            </div>
+                          ) : undefined
+                        }
+                      >
+                        {(() => {
+                          const activeIndex = photos.length === 1 ? 0 : carouselIndex;
+                          const photo = photos[activeIndex] ?? photos[0]!;
+                          return (
+                            <div
+                              className="relative max-h-full max-w-full cursor-pointer overflow-hidden"
+                              onClick={() => {
+                                if (justHidOverlayRef.current) return;
+                                if (selectedPhotoIndex === activeIndex) return;
+                                setSelectedPhotoIndex(activeIndex);
+                              }}
+                            >
+                              <img
+                                src={photo.url}
+                                alt={photos.length === 1 ? "Car photo" : `Photo ${activeIndex + 1}`}
+                                className="block h-auto max-h-full w-auto max-w-full object-contain object-center"
+                                loading="eager"
+                                fetchPriority="high"
+                                decoding="async"
+                              />
+                              {selectedPhotoIndex === activeIndex && (
+                                <div
+                                  className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 bg-black/40 p-3"
+                                  onClick={() => setSelectedPhotoIndex(null)}
+                                >
+                                  {renderPhotoOverlayActions(activeIndex, photos.length > 1 ? { clearSelectionOnRemove: true } : undefined)}
+                                </div>
+                              )}
+                              {photo.uploading && (
+                                <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                                  <span className="text-center text-sm font-medium text-white">Uploading photos...</span>
+                                </div>
+                              )}
+                              {photo.queued && !photo.pending && !photo.uploading && (
+                                <div className="absolute left-2 top-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-medium">
+                                  Queued
+                                </div>
+                              )}
+                              {photo.pending && (
+                                <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                                  <Loader2 className="h-8 w-8 animate-spin text-white" />
+                                </div>
+                              )}
+                              {showBlockingCarAnalysisOverlay && !photo.uploading && !photo.pending && (
+                                <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                                  <span className="text-center text-sm font-medium text-white">{carAnalyzingOverlayLabel}</span>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })()}
+                      </DesktopEditorPhotoFrame>
+                    )}
+                  </DesktopEditorStage>
                 </div>
+
+                <aside className="flex w-[340px] shrink-0 flex-col overflow-hidden border-l border-border bg-background">
+                  <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+                    <div className="border-b border-border px-4 py-4">
+                      <h2 className="text-sm font-semibold text-foreground">Edit</h2>
+                    </div>
+                    <div className="flex flex-col">
+                      <DeferredLocationPickerTrigger
+                        options={TURO_BACKGROUND_OPTIONS}
+                        selected={background}
+                        onSelect={handleBackgroundSelect}
+                        className="rounded-none px-4 py-4"
+                      />
+                      <DeferredLightingPickerTrigger
+                        options={TURO_LIGHTING_OPTIONS}
+                        selected={lighting}
+                        onSelect={handleLightingSelect}
+                        className="rounded-none px-4 py-4"
+                      />
+                    </div>
+                  </div>
+                  <div className="shrink-0 border-t border-border px-4 py-4">
+                    {!canGenerate && (
+                      <div className="mb-4">
+                        <OutOfPhotosNotice remainingPhotos={remainingPhotos} />
+                      </div>
+                    )}
+                    <DeferredStepMake
+                      photoCount={photos.length}
+                      onMakePro={processAll}
+                      onViewResults={undefined}
+                      processing={processing}
+                      uploading={uploading}
+                      disabledReason={generationDisabledReason}
+                      disabledReasonDisplay={generationDisabledReasonDisplay}
+                      allDone={allDone}
+                      hasAnyEnhanced={hasAnyEnhanced}
+                      fullWidth
+                      primaryActionLabel={detectingCar ? "Analyzing..." : undefined}
+                    />
+                  </div>
+                </aside>
+              </div>
             </div>
           </>
         ) : view === "loading" || view === "results" ? (
