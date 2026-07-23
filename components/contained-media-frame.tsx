@@ -99,7 +99,7 @@ export function ContainedMediaFrame({
   return (
     <div
       ref={stageRef}
-      className={cn("relative flex h-full w-full items-center justify-center bg-background", className)}
+      className={cn("relative flex h-full w-full items-center justify-center bg-transparent", className)}
       onClick={onFrameClick}
     >
       <div

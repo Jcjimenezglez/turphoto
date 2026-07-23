@@ -73,7 +73,7 @@ export function MobileAdaptivePhotoStage({
   return (
     <div
       ref={stageRef}
-      className={cn("relative w-full overflow-hidden bg-background", className)}
+      className={cn("relative w-full overflow-hidden bg-transparent", className)}
       style={{ height }}
     >
       {children}
