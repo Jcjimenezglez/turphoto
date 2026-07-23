@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Loader2, Download, Square, Share, Pencil, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Loader2, Download, Square, Share, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
-import { Button } from "@/components/ui/button";
 import { PhotoGuideTrigger } from "@/components/photo-guide-trigger";
 import { normalizePhotoAnalysis } from "@/lib/photo-analysis";
 import { LazyMount } from "@/components/lazy-mount";
@@ -128,45 +127,128 @@ function getProcessingStatusSummary(photos: UploadedPhoto[]) {
   };
 }
 
+function ResultsHeaderIconButton({
+  label,
+  onClick,
+  disabled,
+  className,
+  children,
+}: {
+  label: string;
+  onClick?: () => void;
+  disabled?: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      className={cn(
+        "group relative z-10 inline-flex h-10 shrink-0 items-center justify-center gap-1.5 px-1 text-foreground transition-opacity hover:opacity-70 disabled:opacity-40",
+        className
+      )}
+    >
+      {children}
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute left-1/2 top-full z-30 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-[11px] font-medium text-background opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+      >
+        {label}
+      </span>
+    </button>
+  );
+}
+
 function DesktopStage({
   children,
+  title,
+  onClose,
+  onShare,
   onPrev,
   onNext,
   showPrev,
   showNext,
-  className,
+  footer,
 }: {
   children: React.ReactNode;
+  title?: string | null;
+  onClose?: () => void;
+  onShare?: () => void;
   onPrev?: () => void;
   onNext?: () => void;
   showPrev?: boolean;
   showNext?: boolean;
-  className?: string;
+  footer?: React.ReactNode;
 }) {
+  const navButtonClassName =
+    "flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background";
+
   return (
-    <div className={cn("relative flex-1 self-stretch min-h-0 min-w-0 flex items-center justify-center bg-muted/70 px-16 py-5 lg:px-24 lg:py-6 xl:px-28", className)}>
-      {showPrev && onPrev && (
-        <button
-          type="button"
-          onClick={onPrev}
-          className="absolute left-5 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-black/10 bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background"
-          aria-label="Previous photo"
-        >
-          <ChevronLeft className="h-6 w-6" />
-        </button>
-      )}
-      {showNext && onNext && (
-        <button
-          type="button"
-          onClick={onNext}
-          className="absolute right-5 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-black/10 bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background"
-          aria-label="Next photo"
-        >
-          <ChevronRight className="h-6 w-6" />
-        </button>
-      )}
-      <div className="flex w-full min-w-0 max-w-[1020px] min-h-0 flex-col items-center justify-center xl:max-w-[1140px]">
-        {children}
+    <div className="hidden h-full min-h-0 w-full flex-1 flex-col bg-muted/70 md:flex">
+      <div className="relative flex shrink-0 items-center gap-3 px-4 py-3">
+        {onClose ? (
+          <ResultsHeaderIconButton label="Close" onClick={onClose}>
+            <X className="h-5 w-5" />
+            <span className="text-sm font-medium">Close</span>
+          </ResultsHeaderIconButton>
+        ) : (
+          <div className="h-10 w-[4.5rem] shrink-0" aria-hidden />
+        )}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-20">
+          <p className="truncate text-sm font-medium text-foreground">{title?.trim() || "Untitled"}</p>
+        </div>
+        {onShare ? (
+          <ResultsHeaderIconButton label="Share" onClick={onShare} className="ml-auto">
+            <Share className="h-5 w-5" />
+            <span className="text-sm font-medium">Share</span>
+          </ResultsHeaderIconButton>
+        ) : (
+          <div className="ml-auto h-10 w-[4.5rem] shrink-0" aria-hidden />
+        )}
+      </div>
+
+      <div className="grid min-h-0 flex-1 grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-stretch gap-4 p-4">
+        <div className="flex items-center justify-center">
+          {showPrev && onPrev ? (
+            <button
+              type="button"
+              onClick={onPrev}
+              className={navButtonClassName}
+              aria-label="Previous photo"
+              title="Previous photo"
+            >
+              <ChevronLeft className="h-6 w-6" />
+            </button>
+          ) : (
+            <div className="h-10 w-10" aria-hidden />
+          )}
+        </div>
+
+        <div className="flex min-h-0 min-w-0 flex-col items-center justify-center">
+          <div className="relative min-h-0 w-full flex-1">
+            <div className="absolute inset-0 flex items-center justify-center">{children}</div>
+          </div>
+          {footer ? <div className="flex shrink-0 justify-center py-4">{footer}</div> : null}
+        </div>
+
+        <div className="flex items-center justify-center">
+          {showNext && onNext ? (
+            <button
+              type="button"
+              onClick={onNext}
+              className={navButtonClassName}
+              aria-label="Next photo"
+              title="Next photo"
+            >
+              <ChevronRight className="h-6 w-6" />
+            </button>
+          ) : (
+            <div className="h-10 w-10" aria-hidden />
+          )}
+        </div>
       </div>
     </div>
   );
@@ -174,7 +256,7 @@ function DesktopStage({
 
 function ResultsMediaFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative aspect-[4/3] w-full min-w-0 max-w-full overflow-hidden bg-transparent md:aspect-[3/2] md:max-w-[1020px] xl:max-w-[1140px]">
+    <div className="relative aspect-[4/3] w-full min-w-0 max-w-full overflow-hidden bg-transparent md:aspect-auto md:h-full md:max-h-full">
       {children}
     </div>
   );
@@ -183,8 +265,8 @@ function ResultsMediaFrame({ children }: { children: React.ReactNode }) {
 function DesktopCompareViewer({
   beforeSrc,
   afterSrc,
-  beforeLabel = "Original",
-  afterLabel = "Improved",
+  beforeLabel = "Before",
+  afterLabel = "After",
   imageLoading,
 }: {
   beforeSrc: string;
@@ -194,8 +276,8 @@ function DesktopCompareViewer({
   imageLoading: "eager" | "lazy";
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const beforeClipRef = useRef<HTMLDivElement>(null); // Original: muestra 0 → position%
-  const afterClipRef = useRef<HTMLDivElement>(null);  // Improved: muestra position% → 100%
+  const beforeClipRef = useRef<HTMLDivElement>(null);
+  const afterClipRef = useRef<HTMLDivElement>(null);
   const dividerRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<HTMLDivElement>(null);
   const labelBeforeRef = useRef<HTMLSpanElement>(null);
@@ -321,7 +403,7 @@ function DesktopCompareViewer({
         <img
           src={afterSrc}
           alt={afterLabel}
-          className="absolute inset-0 h-full w-full object-cover scale-[1.035]"
+          className="absolute inset-0 h-full w-full object-cover md:object-contain scale-[1.035] md:scale-100"
           loading={imageLoading}
           fetchPriority={imageLoading === "eager" ? "high" : "low"}
           decoding="async"
@@ -337,7 +419,7 @@ function DesktopCompareViewer({
         <img
           src={beforeSrc}
           alt={beforeLabel}
-          className="absolute inset-0 h-full w-full object-cover scale-[1.035]"
+          className="absolute inset-0 h-full w-full object-cover md:object-contain scale-[1.035] md:scale-100"
           loading={imageLoading}
           fetchPriority={imageLoading === "eager" ? "high" : "low"}
           decoding="async"
@@ -389,7 +471,7 @@ export function ResultsSection({
   onShare,
   onClose,
   title,
-  onEditTitle,
+  onEditTitle: _onEditTitle,
 }: {
   photos: UploadedPhoto[];
   processingIndices: number[];
@@ -518,21 +600,10 @@ export function ResultsSection({
         </div>
       ) : (
         <div className="flex flex-1 flex-col md:flex-row min-h-0 overflow-hidden">
-          {/* Left: Images + Mobile controls. Mobile: scroll area + Download/Share fixed at bottom */}
-          <div className="relative flex flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden md:items-center md:justify-center md:self-stretch md:p-2 md:bg-muted md:overflow-hidden">
-            {onClose && !isLoading && (
-              <button
-                type="button"
-                onClick={onClose}
-                className="absolute left-4 top-4 z-20 hidden h-10 w-10 items-center justify-center rounded-[12px] border border-border bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background md:flex"
-                aria-label="Close"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-            {/* Desktop: carousel/comparison — direct child, fills container, same dimensions as Original/Improved */}
+          {/* Desktop: photo stage */}
+          <div className="relative hidden min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:flex">
             {enhancedPhotos.length === 1 ? (
-              <DesktopStage className="hidden md:flex">
+              <DesktopStage title={title} onClose={!isLoading ? onClose : undefined} onShare={onShare}>
                 <ResultPhotoView
                   key={`${enhancedPhotos[0]!.index}-${viewMode}`}
                   photo={{
@@ -547,11 +618,26 @@ export function ResultsSection({
               </DesktopStage>
             ) : (
               <DesktopStage
-                className="hidden md:flex"
+                title={title}
+                onClose={!isLoading ? onClose : undefined}
+                onShare={onShare}
                 onPrev={() => scrollCarouselTo(activeCarouselIndex - 1)}
                 onNext={() => scrollCarouselTo(activeCarouselIndex + 1)}
                 showPrev={activeCarouselIndex > 0}
                 showNext={activeCarouselIndex < enhancedPhotos.length - 1}
+                footer={
+                  <div className="flex justify-center gap-1.5" aria-label="Photo navigation">
+                    {enhancedPhotos.map((_, dot) => (
+                      <span
+                        key={dot}
+                        className={cn(
+                          "h-1.5 rounded-full transition-all",
+                          dot === activeCarouselIndex ? "w-4 bg-foreground" : "w-1.5 bg-muted-foreground/60"
+                        )}
+                      />
+                    ))}
+                  </div>
+                }
               >
                 {activeEnhancedPhoto ? (
                   <ResultPhotoView
@@ -567,139 +653,135 @@ export function ResultsSection({
                     eager
                   />
                 ) : (
-                  <div className="aspect-[4/3] w-full max-w-[1020px] bg-muted/30 md:aspect-[3/2] xl:max-w-[1140px]" aria-hidden />
+                  <div className="h-full w-full bg-muted/30" aria-hidden />
                 )}
-                <div className="flex justify-center gap-1.5 pt-2 flex-shrink-0 pb-2" aria-label="Photo navigation">
-                  {enhancedPhotos.map((_, dot) => (
-                    <span
-                      key={dot}
-                      className={cn(
-                        "h-1.5 rounded-full transition-all",
-                        dot === activeCarouselIndex ? "w-4 bg-foreground" : "w-1.5 bg-muted-foreground/60"
-                      )}
-                    />
-                  ))}
-                </div>
               </DesktopStage>
             )}
-            {/* Mobile: scrollable content (title + guide, Scene details, progress, images) */}
-            <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden scrollbar-hide md:hidden">
-            <div className="flex flex-col shrink-0 border-b border-border px-4 py-3 md:hidden">
-              <PhotoGuideTrigger
-                photos={photos.map((p) => ({ url: p.url, analysis: p.analysis ? normalizePhotoAnalysis(p.analysis) : undefined }))}
-              />
-            </div>
-            {/* Mobile: Scene details + pills below header */}
-            <div className="flex flex-col shrink-0 border-b border-border">
-              <div className="p-4 flex flex-col gap-1.5">
-                <p className="text-xs font-medium text-foreground/70 uppercase tracking-wide">Scene details</p>
-                <p className="text-sm text-foreground">
-                  <span className="font-semibold">Location:</span> <span className="font-normal text-foreground/90">{locationLabel}</span>
-                </p>
-                <p className="text-sm text-foreground">
-                  <span className="font-semibold">Light:</span> <span className="font-normal text-foreground/90">{lightingLabel}</span>
-                </p>
-              </div>
-              <div className="h-px bg-border" aria-hidden />
-              <div className="p-4 flex gap-2 flex-wrap">
-                {(["comparison", "original", "enhanced"] as const).map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => setViewMode(mode)}
-                    className={cn(
-                      "rounded-full px-4 py-2 text-sm font-medium transition-colors",
-                      viewMode === mode ? "bg-foreground text-background" : "bg-muted/50 text-foreground hover:bg-muted"
-                    )}
-                  >
-                    {mode === "comparison" ? "Compare" : mode === "original" ? "Original" : "Improved"}
-                  </button>
-                ))}
-              </div>
-            </div>
-            {/* Mobile only: progress bar above images */}
-            {isLoading ? (
-              <div className="flex md:hidden items-center justify-between gap-4 rounded-none border border-border bg-muted/30 px-4 py-3 shrink-0">
-                <div className="min-w-0">
-                  {loadingStatus.title ? (
-                    <p className="text-sm font-medium text-foreground">{loadingStatus.title}</p>
-                  ) : null}
-                  {loadingStatus.detail ? (
-                    <p className="text-xs text-muted-foreground">{loadingStatus.detail}</p>
-                  ) : null}
-                  <p className="text-[11px] text-muted-foreground/90">
-                    {doneCount} of {totalProcessing} images complete
-                  </p>
-                  {showDelayedMessage ? (
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      This is taking longer than usual. Your remaining photos are still processing.
-                    </p>
-                  ) : null}
-                  {error ? (
-                    <p className="mt-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-                      {error}
-                    </p>
-                  ) : null}
-                </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  <span className="text-sm font-semibold tabular-nums">{progressPercent}%</span>
-                  <button
-                    type="button"
-                    onClick={onStop}
-                    className="flex items-center gap-2 rounded-[12px] border border-border bg-background px-4 py-2 text-sm font-medium hover:bg-muted transition-colors"
-                    aria-label="Stop"
-                  >
-                    <Square className="h-3.5 w-3.5 fill-current text-muted-foreground" />
-                    Stop
-                  </button>
-                </div>
-              </div>
-            ) : null}
-            {enhancedPhotos.length === 1 ? (
-              <div className="min-w-0 w-full flex-1 min-h-0 overflow-hidden">
-                <ResultPhotoView
-                  key={`${enhancedPhotos[0]!.index}-${viewMode}`}
-                  photo={{
-                    url: enhancedPhotos[0]!.url,
-                    enhanced: enhancedPhotos[0]!.enhanced!,
-                    index: enhancedPhotos[0]!.index,
-                  }}
-                  viewMode={viewMode}
-                  isLoading={isLoading}
-                  eager
+          </div>
+
+          {/* Mobile: scroll area + Download/Share fixed at bottom */}
+          <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:hidden">
+            <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto scrollbar-hide">
+              <div className="flex shrink-0 flex-col border-b border-border px-4 py-3">
+                <PhotoGuideTrigger
+                  photos={photos.map((p) => ({
+                    url: p.url,
+                    analysis: p.analysis ? normalizePhotoAnalysis(p.analysis) : undefined,
+                  }))}
                 />
               </div>
-            ) : (
-              <div className="flex flex-1 flex-col gap-4 min-h-0 min-w-0 overflow-y-auto">
-                <div className="flex flex-col gap-5 min-w-0">
-                  {enhancedPhotos.map((p, listIndex) => (
-                    <LazyMount
-                      key={p.index}
-                      className="min-w-0"
-                      eager={listIndex === 0}
-                      rootMargin="500px"
-                      fallback={
-                        <div
-                          className="aspect-[4/3] w-full rounded-none border border-border bg-muted/30"
-                          aria-hidden
-                        />
-                      }
+              <div className="flex shrink-0 flex-col border-b border-border">
+                <div className="flex flex-col gap-1.5 p-4">
+                  <p className="text-xs font-medium uppercase tracking-wide text-foreground/70">Scene details</p>
+                  <p className="text-sm text-foreground">
+                    <span className="font-semibold">Location:</span>{" "}
+                    <span className="font-normal text-foreground/90">{locationLabel}</span>
+                  </p>
+                  <p className="text-sm text-foreground">
+                    <span className="font-semibold">Light:</span>{" "}
+                    <span className="font-normal text-foreground/90">{lightingLabel}</span>
+                  </p>
+                </div>
+                <div className="h-px bg-border" aria-hidden />
+                <div className="flex flex-wrap gap-2 p-4">
+                  {(["comparison", "original", "enhanced"] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => setViewMode(mode)}
+                      className={cn(
+                        "rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                        viewMode === mode
+                          ? "bg-foreground text-background"
+                          : "bg-muted/50 text-foreground hover:bg-muted"
+                      )}
                     >
-                      <ResultPhotoView
-                        key={`${p.index}-${viewMode}`}
-                        photo={{ url: p.url, enhanced: p.enhanced!, index: p.index, analysis: p.analysis }}
-                        viewMode={viewMode}
-                        isLoading={isLoading}
-                        eager={listIndex === 0}
-                      />
-                    </LazyMount>
+                      {mode === "comparison" ? "Compare" : mode === "original" ? "Before" : "After"}
+                    </button>
                   ))}
                 </div>
               </div>
-            )}
+              {isLoading ? (
+                <div className="flex shrink-0 items-center justify-between gap-4 border border-border bg-muted/30 px-4 py-3">
+                  <div className="min-w-0">
+                    {loadingStatus.title ? (
+                      <p className="text-sm font-medium text-foreground">{loadingStatus.title}</p>
+                    ) : null}
+                    {loadingStatus.detail ? (
+                      <p className="text-xs text-muted-foreground">{loadingStatus.detail}</p>
+                    ) : null}
+                    <p className="text-[11px] text-muted-foreground/90">
+                      {doneCount} of {totalProcessing} images complete
+                    </p>
+                    {showDelayedMessage ? (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        This is taking longer than usual. Your remaining photos are still processing.
+                      </p>
+                    ) : null}
+                    {error ? (
+                      <p className="mt-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                        {error}
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3">
+                    <span className="text-sm font-semibold tabular-nums">{progressPercent}%</span>
+                    <button
+                      type="button"
+                      onClick={onStop}
+                      className="flex items-center gap-2 rounded-[12px] border border-border bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
+                      aria-label="Stop"
+                    >
+                      <Square className="h-3.5 w-3.5 fill-current text-muted-foreground" />
+                      Stop
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+              {enhancedPhotos.length === 1 ? (
+                <div className="min-h-0 w-full min-w-0 flex-1 overflow-hidden">
+                  <ResultPhotoView
+                    key={`${enhancedPhotos[0]!.index}-${viewMode}`}
+                    photo={{
+                      url: enhancedPhotos[0]!.url,
+                      enhanced: enhancedPhotos[0]!.enhanced!,
+                      index: enhancedPhotos[0]!.index,
+                    }}
+                    viewMode={viewMode}
+                    isLoading={isLoading}
+                    eager
+                  />
+                </div>
+              ) : (
+                <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto">
+                  <div className="flex min-w-0 flex-col gap-5">
+                    {enhancedPhotos.map((p, listIndex) => (
+                      <LazyMount
+                        key={p.index}
+                        className="min-w-0"
+                        eager={listIndex === 0}
+                        rootMargin="500px"
+                        fallback={
+                          <div
+                            className="aspect-[4/3] w-full rounded-none border border-border bg-muted/30"
+                            aria-hidden
+                          />
+                        }
+                      >
+                        <ResultPhotoView
+                          key={`${p.index}-${viewMode}`}
+                          photo={{ url: p.url, enhanced: p.enhanced!, index: p.index, analysis: p.analysis }}
+                          viewMode={viewMode}
+                          isLoading={isLoading}
+                          eager={listIndex === 0}
+                        />
+                      </LazyMount>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
-            {/* Mobile: Download/Share - fixed at bottom */}
-            <div className="flex flex-col gap-4 md:hidden p-4 flex-shrink-0 border-t border-border bg-background">
+            <div className="flex shrink-0 flex-col gap-4 border-t border-border bg-background p-4">
               {!hideDownloadButton && (
                 <div className="flex flex-col gap-3">
                   <button
@@ -707,11 +789,13 @@ export function ResultsSection({
                     onClick={onDownload}
                     disabled={downloading || enhancedPhotos.length === 0}
                     className={cn(
-                      "w-full inline-flex items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold min-h-[64px] touch-manipulation",
-                      "bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+                      "inline-flex min-h-[64px] w-full touch-manipulation items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold",
+                      "bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                     )}
                   >
-                    {downloading ? "Preparing…" : (
+                    {downloading ? (
+                      "Preparing…"
+                    ) : (
                       <>
                         <Download className="h-5 w-5" />
                         Download
@@ -722,7 +806,7 @@ export function ResultsSection({
                     <button
                       type="button"
                       onClick={onShare}
-                      className="w-full inline-flex items-center justify-center gap-3 rounded-[12px] border border-border px-8 py-5 text-base font-semibold min-h-[64px] text-foreground hover:bg-muted transition-colors touch-manipulation"
+                      className="inline-flex min-h-[64px] w-full touch-manipulation items-center justify-center gap-3 rounded-[12px] border border-border px-8 py-5 text-base font-semibold text-foreground transition-colors hover:bg-muted"
                     >
                       <Share className="h-5 w-5 text-foreground" />
                       Share
@@ -733,127 +817,105 @@ export function ResultsSection({
             </div>
           </div>
 
-          {/* Right: Controls (desktop only) */}
-          <div className="hidden md:flex md:w-[340px] md:shrink-0 md:flex-col md:border-l md:border-border md:bg-background md:overflow-hidden">
-              <div className="flex flex-1 flex-col min-h-0 overflow-y-auto">
-                <div className="px-4 py-4 border-b border-border">
-                  <div className="flex items-center justify-between gap-2 min-w-0">
-                    <p className="truncate text-sm font-medium text-foreground flex-1">{title ?? "Untitled"}</p>
-                    {onEditTitle && (
-                      <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" aria-label="Edit title" onClick={onEditTitle}>
-                        <Pencil className="h-4 w-4 text-muted-foreground" />
-                      </Button>
-                    )}
-                  </div>
-                  <PhotoGuideTrigger
-                    photos={photos.map((p) => ({ url: p.url, analysis: p.analysis ? normalizePhotoAnalysis(p.analysis) : undefined }))}
-                    className="mt-2 block"
-                  />
-                </div>
-                {/* Desktop: progress bar in panel when generating */}
-                {isLoading && (
-                  <div className="mx-4 mt-2 mb-2 rounded-none border border-border bg-muted/30 px-4 py-3 shrink-0">
-                    <div className="flex flex-col gap-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="min-w-0 flex-1">
-                          {loadingStatus.title ? (
-                            <p className="text-sm font-medium text-foreground truncate">{loadingStatus.title}</p>
-                          ) : null}
-                          {loadingStatus.detail ? (
-                            <p className="text-xs text-muted-foreground">{loadingStatus.detail}</p>
-                          ) : null}
-                          <p className="text-[11px] text-muted-foreground/90">
-                            {doneCount} of {totalProcessing} images complete
+          {/* Desktop sidebar */}
+          <aside className="hidden w-[340px] shrink-0 flex-col overflow-hidden border-l border-border bg-background md:flex">
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+              <div className="border-b border-border px-4 py-4">
+                <h2 className="text-sm font-semibold text-foreground">Results</h2>
+              </div>
+              {isLoading && (
+                <div className="mx-4 mb-2 mt-2 shrink-0 rounded-none border border-border bg-muted/30 px-4 py-3">
+                  <div className="flex flex-col gap-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        {loadingStatus.title ? (
+                          <p className="truncate text-sm font-medium text-foreground">{loadingStatus.title}</p>
+                        ) : null}
+                        {loadingStatus.detail ? (
+                          <p className="text-xs text-muted-foreground">{loadingStatus.detail}</p>
+                        ) : null}
+                        <p className="text-[11px] text-muted-foreground/90">
+                          {doneCount} of {totalProcessing} images complete
+                        </p>
+                        {showDelayedMessage && (
+                          <p className="mt-0.5 text-xs text-muted-foreground">Taking longer than usual…</p>
+                        )}
+                        {error ? (
+                          <p className="mt-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                            {error}
                           </p>
-                          {showDelayedMessage && (
-                            <p className="mt-0.5 text-xs text-muted-foreground">
-                              Taking longer than usual…
-                            </p>
-                          )}
-                          {error ? (
-                            <p className="mt-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-                              {error}
-                            </p>
-                          ) : null}
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="text-sm font-semibold tabular-nums">{progressPercent}%</span>
-                        <button
-                          type="button"
-                          onClick={onStop}
-                          className="flex items-center gap-2 rounded-[12px] border border-border bg-background px-4 py-2 text-sm font-medium hover:bg-muted transition-colors"
-                          aria-label="Stop"
-                        >
-                          <Square className="h-3.5 w-3.5 fill-current text-muted-foreground" />
-                          Stop
-                        </button>
+                        ) : null}
                       </div>
                     </div>
-                  </div>
-                )}
-                <div className="px-4 py-4 border-b border-border">
-                  <p className="text-xs font-medium text-foreground/70 uppercase tracking-wide">
-                    Scene details
-                  </p>
-                  <p className="text-sm text-foreground mt-1">
-                    <span className="font-semibold">Location:</span> <span className="font-normal text-foreground/90">{locationLabel}</span>
-                  </p>
-                  <p className="text-sm text-foreground">
-                    <span className="font-semibold">Light:</span> <span className="font-normal text-foreground/90">{lightingLabel}</span>
-                  </p>
-                </div>
-                <div className="px-4 py-4 border-b border-border">
-                  <div className="flex gap-2 flex-wrap">
-                    {(["comparison", "original", "enhanced"] as const).map((mode) => (
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-sm font-semibold tabular-nums">{progressPercent}%</span>
                       <button
-                        key={mode}
                         type="button"
-                        onClick={() => setViewMode(mode)}
-                        className={cn(
-                          "rounded-full px-4 py-2 text-sm font-medium transition-colors",
-                          viewMode === mode
-                            ? "bg-foreground text-background"
-                            : "bg-muted/50 text-foreground hover:bg-muted"
-                        )}
+                        onClick={onStop}
+                        className="flex items-center gap-2 rounded-[12px] border border-border bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
+                        aria-label="Stop"
                       >
-                        {mode === "comparison" ? "Compare" : mode === "original" ? "Original" : "Improved"}
+                        <Square className="h-3.5 w-3.5 fill-current text-muted-foreground" />
+                        Stop
                       </button>
-                    ))}
+                    </div>
                   </div>
-                </div>
-              </div>
-              {!hideDownloadButton && (
-                <div className="flex-shrink-0 px-4 py-4 border-t border-border space-y-3">
-                  <button
-                    type="button"
-                    onClick={onDownload}
-                    disabled={downloading || enhancedPhotos.length === 0}
-                    className={cn(
-                      "w-full inline-flex items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold min-h-[64px] touch-manipulation",
-                      "bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
-                    )}
-                  >
-                    {downloading ? "Preparing…" : (
-                      <>
-                        <Download className="h-5 w-5" />
-                        Download
-                      </>
-                    )}
-                  </button>
-                  {onShare && (
-                    <button
-                      type="button"
-                      onClick={onShare}
-                      className="w-full inline-flex items-center justify-center gap-3 rounded-[12px] border border-border px-8 py-5 text-base font-semibold min-h-[64px] text-foreground hover:bg-muted transition-colors touch-manipulation"
-                    >
-                      <Share className="h-5 w-5 text-foreground" />
-                      Share
-                    </button>
-                  )}
                 </div>
               )}
-          </div>
+              <div className="border-b border-border px-4 py-4">
+                <div className="flex w-full items-center justify-center gap-1 rounded-[12px] border border-border p-1">
+                  {(["comparison", "original", "enhanced"] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => setViewMode(mode)}
+                      className={cn(
+                        "flex-1 rounded-[10px] px-2 py-2.5 text-center text-sm font-medium transition-colors",
+                        viewMode === mode
+                          ? "bg-foreground text-background"
+                          : "text-foreground hover:bg-muted"
+                      )}
+                    >
+                      {mode === "comparison" ? "Compare" : mode === "original" ? "Before" : "After"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="px-4 py-4">
+                <p className="text-xs font-medium uppercase tracking-wide text-foreground/70">Scene details</p>
+                <p className="mt-1 text-sm text-foreground">
+                  <span className="font-semibold">Location:</span>{" "}
+                  <span className="font-normal text-foreground/90">{locationLabel}</span>
+                </p>
+                <p className="text-sm text-foreground">
+                  <span className="font-semibold">Light:</span>{" "}
+                  <span className="font-normal text-foreground/90">{lightingLabel}</span>
+                </p>
+              </div>
+            </div>
+            {!hideDownloadButton && (
+              <div className="shrink-0 border-t border-border px-4 py-4">
+                <button
+                  type="button"
+                  onClick={onDownload}
+                  disabled={downloading || enhancedPhotos.length === 0}
+                  className={cn(
+                    "inline-flex min-h-[64px] w-full touch-manipulation items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold",
+                    "bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  )}
+                >
+                  {downloading ? (
+                    "Preparing…"
+                  ) : (
+                    <>
+                      <Download className="h-5 w-5" />
+                      Download
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
+          </aside>
         </div>
       )}
     </section>
@@ -889,8 +951,8 @@ function ResultPhotoView({
             <DesktopCompareViewer
               beforeSrc={originalDisplaySrc}
               afterSrc={enhancedDisplaySrc}
-              beforeLabel="Original"
-              afterLabel="Improved"
+              beforeLabel="Before"
+              afterLabel="After"
               imageLoading={imageLoading}
             />
           ) : (
@@ -898,8 +960,8 @@ function ResultPhotoView({
               <BeforeAfterSlider
                 beforeSrc={originalDisplaySrc}
                 afterSrc={enhancedDisplaySrc}
-                beforeLabel="Original"
-                afterLabel="Improved"
+                beforeLabel="Before"
+                afterLabel="After"
                 className="h-full w-full"
                 imageLoading={imageLoading}
                 unoptimized
@@ -910,8 +972,8 @@ function ResultPhotoView({
       ) : isOriginal ? (
         <img
           src={originalDisplaySrc}
-          alt="Original"
-          className="h-full w-full object-cover md:scale-[1.035]"
+          alt="Before"
+          className="h-full w-full object-cover md:object-contain md:scale-100"
           loading={imageLoading}
           fetchPriority={imageFetchPriority}
           decoding="async"
@@ -919,7 +981,7 @@ function ResultPhotoView({
       ) : (
         <>
           {!enhancedLoaded && (
-            <div className="absolute inset-0 bg-muted/80 flex flex-col items-center justify-center gap-2 z-10">
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-muted/80">
               <Loader2 className="h-10 w-10 animate-spin text-foreground" />
               {isLoading ? (
                 <p className="text-sm text-muted-foreground">Finishing the last details</p>
@@ -930,8 +992,11 @@ function ResultPhotoView({
           )}
           <img
             src={enhancedDisplaySrc}
-            alt="Improved"
-            className={cn("h-full w-full object-cover md:scale-[1.035]", !enhancedLoaded && "opacity-0 absolute")}
+            alt="After"
+            className={cn(
+              "h-full w-full object-cover md:object-contain md:scale-100",
+              !enhancedLoaded && "absolute opacity-0"
+            )}
             loading={imageLoading}
             fetchPriority={imageFetchPriority}
             decoding="async"

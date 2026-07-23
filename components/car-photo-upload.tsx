@@ -503,7 +503,7 @@ function DesktopEditorStage({
           </div>
         </div>
         {showAdd && onAdd ? (
-          <DesktopHeaderIconButton label="Add" onClick={onAdd} disabled={addDisabled} className="ml-auto w-auto px-1">
+          <DesktopHeaderIconButton label="Add photos" onClick={onAdd} disabled={addDisabled} className="ml-auto w-auto px-1">
             <Plus className="h-5 w-5" />
             <span className="text-sm font-medium">Add</span>
           </DesktopHeaderIconButton>
