@@ -535,7 +535,6 @@ export function ResultsSection({
   onShare,
   onClose,
   title,
-  onEditTitle: _onEditTitle,
 }: {
   photos: UploadedPhoto[];
   processingIndices: number[];
@@ -551,7 +550,6 @@ export function ResultsSection({
   onShare?: () => void;
   onClose?: () => void;
   title?: string | null;
-  onEditTitle?: () => void;
 }) {
   const [viewMode, setViewMode] = useState<"comparison" | "original" | "enhanced">("comparison");
   const [timeProgress, setTimeProgress] = useState(0);

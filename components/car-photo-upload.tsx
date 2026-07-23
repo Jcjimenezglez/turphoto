@@ -152,16 +152,13 @@ async function uploadFilesViaApi(files: File[]): Promise<string[]> {
   return uploadedUrls;
 }
 import {
-  Download,
   Loader2,
   Plus,
   Trash2,
   ImagePlus,
-  Share,
   Pencil,
   ChevronLeft,
   ChevronRight,
-  X,
   RotateCw,
 } from "lucide-react";
 import {
@@ -4309,7 +4306,6 @@ export function CarPhotoUpload({
                 }
                 onShare={handleShare}
                 title={displayTitle}
-                onEditTitle={openEditTitle}
                 onClose={
                   (() => {
                     const s = toolHeader?.headerState;
