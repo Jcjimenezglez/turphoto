@@ -73,7 +73,7 @@ export const HOME_SECTIONS = {
     kicker: "Use cases",
     title: "One photo problem across the places you publish",
     description:
-      "On Turo, private sales, or marketplaces, buyers leave when the first photo looks careless. Cleaner listing photos help the same car get more opens wherever you post.",
+      "Turo hosts, private sellers, marketplaces, indie lots, flippers, dealership desks, and studios all lose when the first photo looks careless. Cleaner listing photos help the same car get more opens.",
   },
   platforms: {
     kicker: "Platforms",
@@ -85,7 +85,7 @@ export const HOME_SECTIONS = {
     kicker: "Pricing",
     title: "Plans that match how many cars you edit",
     description:
-      "Choose a plan that matches your gallery volume, from $29.99. Every plan includes photo credits for listing-ready edits on your photos.",
+      "Choose a plan that matches your gallery volume, from $29.99. Credits cover Turo, private sales, marketplaces, indie lots, flippers, dealership desks, and studio delivery.",
   },
   compare: {
     kicker: "Compare",
@@ -145,7 +145,7 @@ export const STATIC_PAGE_HERO = {
   pricing: {
     title: "Plans that match how many cars you edit",
     description:
-      "Choose a plan that matches your gallery volume, from $29.99. Every plan includes photo credits for Turo, private-sale, and marketplace photos.",
+      "Choose a plan that matches your gallery volume, from $29.99. Credits cover Turo, private sales, marketplaces, indie lots, flippers, dealership desks, and studio delivery.",
   },
   faq: {
     kicker: "FAQs",
@@ -537,7 +537,7 @@ const PRICING_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     kicker: "Pricing",
     title: "Are weak photos costing me more than the credits to fix them?",
     description:
-      "Buy credits for Turo refreshes, fix one weak first photo, batch-update marketplace listings, or polish a private sale without dealer-scale pricing.",
+      "Buy credits for Turo refreshes, private sales, marketplace batches, indie lots, flippers, dealership desks, or studio delivery—without dealer-scale pricing.",
     overviewTitle: "Choose credits for the listing problem you have this week",
     examplesTitle: "Workflows where the wrong pricing model hurts more than bad photos",
   },

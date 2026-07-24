@@ -23,14 +23,14 @@ export const AFFILIATE_AUDIENCE_CARDS = [
       "Hosts with an audience of other car sharers who want cleaner listing photos without hiring a photographer.",
   },
   {
-    title: "Car dealers & flippers",
+    title: "Car dealers, lots & flippers",
     description:
-      "Dealers, wholesalers, and marketplace sellers who recommend tools that speed up photo prep for inventory.",
+      "Indie lots, wholesalers, and marketplace sellers who recommend tools that speed up photo prep for inventory.",
   },
   {
-    title: "Creators & educators",
+    title: "Creators, educators & studios",
     description:
-      "YouTubers, bloggers, and course creators teaching side hustles, Turo, or online car sales.",
+      "YouTubers, bloggers, course creators, and automotive photographers teaching side hustles, Turo, or online car sales.",
   },
 ] as const;
 

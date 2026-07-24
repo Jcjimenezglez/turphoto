@@ -1,32 +1,30 @@
 import Link from "next/link";
-import { CarFront, LayoutGrid, Store } from "lucide-react";
+import {
+  Building2,
+  Camera,
+  CarFront,
+  LayoutGrid,
+  RefreshCw,
+  Store,
+  Truck,
+  Warehouse,
+  type LucideIcon,
+} from "lucide-react";
+import {
+  MARKETING_SOLUTIONS,
+  type MarketingSolutionIcon,
+} from "@/lib/marketing-solutions";
 
-const AUDIENCE_GUIDES = [
-  {
-    title: "Turo hosts",
-    description:
-      "Good for hosts refreshing hero angles, testing multiple looks, and upgrading listing photos without scheduling another shoot.",
-    href: "/platforms/turo",
-    linkLabel: "See Turo workflow",
-    icon: CarFront,
-  },
-  {
-    title: "Sell a car online",
-    description:
-      "Best when you need enough credits for a full listing gallery, a few retries, and a cleaner hero image before you publish to classifieds or resale sites.",
-    href: "/use-cases/sell-car-online",
-    linkLabel: "See online selling workflow",
-    icon: Store,
-  },
-  {
-    title: "Marketplace listings",
-    description:
-      "Useful when you want faster cleanup for Facebook Marketplace, eBay, and other channels where the first image gets the tap.",
-    href: "/use-cases/marketplace-listings",
-    linkLabel: "See marketplace workflow",
-    icon: LayoutGrid,
-  },
-];
+const SOLUTION_ICONS: Record<MarketingSolutionIcon, LucideIcon> = {
+  car: CarFront,
+  store: Store,
+  grid: LayoutGrid,
+  lot: Warehouse,
+  host: RefreshCw,
+  flip: Truck,
+  dealer: Building2,
+  camera: Camera,
+};
 
 export function PricingAudienceGuides() {
   return (
@@ -40,24 +38,24 @@ export function PricingAudienceGuides() {
             Choose credits based on the listing workflow you run
           </h2>
           <p className="mt-4 text-muted-foreground md:text-lg">
-            Shoturo pricing starts with Turo hosts, then one-car online sales and marketplace
-            listings. Higher volume still works with larger credit packs, without a long-term
-            platform contract.
+            Shoturo pricing fits Turo hosts, private sales, marketplaces, indie lots,
+            side-hustle fleets, flippers, dealership desks, and studios. Higher volume still
+            works with larger credit packs, without a long-term platform contract.
           </p>
         </div>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {AUDIENCE_GUIDES.map((guide) => {
-            const Icon = guide.icon;
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {MARKETING_SOLUTIONS.map((guide) => {
+            const Icon = SOLUTION_ICONS[guide.icon];
             return (
-              <article key={guide.title} className="rounded-2xl border border-border bg-card p-6">
+              <article key={guide.id} className="rounded-2xl border border-border bg-card p-6">
                 <div className="flex items-start gap-3">
                   <div className="rounded-md bg-muted p-2 text-muted-foreground">
                     <Icon className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground">{guide.title}</h3>
+                    <h3 className="font-semibold text-foreground">{guide.label}</h3>
                     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                      {guide.description}
+                      {guide.pricingBody}
                     </p>
                   </div>
                 </div>
@@ -65,7 +63,7 @@ export function PricingAudienceGuides() {
                   href={guide.href}
                   className="mt-5 inline-flex text-sm font-medium text-foreground underline underline-offset-4"
                 >
-                  {guide.linkLabel}
+                  {guide.pricingLinkLabel}
                 </Link>
               </article>
             );

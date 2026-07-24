@@ -1,6 +1,7 @@
 import { applyProblemHeroToMarketingPage } from "@/lib/seo/problem-hero-copy";
 import { deriveOgImage } from "@/lib/seo/page-metadata";
 import { PAGE_PRIMARY_KEYWORDS } from "@/lib/seo/keyword-map";
+import { MARKETING_SOLUTIONS } from "@/lib/marketing-solutions";
 import {
   buildHowToSchema,
   buildSoftwareApplicationSchema,
@@ -2373,14 +2374,8 @@ export function getFooterPlatformLinks(): SeoLink[] {
 }
 
 export function getFooterUseCaseLinks(): SeoLink[] {
-  return [
-    { href: "/platforms/turo", label: "Turo hosts" },
-    { href: "/use-cases/sell-car-online", label: "Sell a car online" },
-    { href: "/use-cases/marketplace-listings", label: "Marketplace listings" },
-    { href: "/use-cases/indie-used-car-lots", label: "Indie used-car lots" },
-    { href: "/use-cases/side-hustle-hosts", label: "Side-hustle hosts" },
-    { href: "/use-cases/car-flippers-wholesale", label: "Flippers & wholesale" },
-    { href: "/use-cases/dealership-dms", label: "Dealerships & DMS" },
-    { href: "/use-cases/automotive-photographers", label: "Photographers & studios" },
-  ];
+  return MARKETING_SOLUTIONS.map((solution) => ({
+    href: solution.href,
+    label: solution.label,
+  }));
 }

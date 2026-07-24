@@ -20,6 +20,7 @@ import { LANDING_CORE_STEPS } from "@/lib/seo/landing-content";
 import { LANDING_EXAMPLES } from "@/lib/seo/landing-examples";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
 import { getToolPages } from "@/lib/seo/marketing-pages";
+import { MARKETING_SOLUTIONS } from "@/lib/marketing-solutions";
 import { CREDIT_TOP_UP_PLANS } from "@/lib/credit-packs";
 import { MARKETING_SEO_LAST_UPDATED } from "@/lib/seo/marketing-pages";
 import { normalizeSeoDate } from "@/lib/seo/freshness";
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
   ...buildPageMetadata({
     title: "AI Photo Editor for Car Listings | Shoturo",
     description:
-      "AI photo editor for car listings. Fix messy backgrounds and flat lighting on your photos so buyers open the listing. Turo, marketplaces, and private sales. Plans from $29.99.",
+      "AI photo editor for car listings. Fix messy backgrounds and flat lighting on your photos so buyers open the listing. Turo, marketplaces, private sales, indie lots, and more. Plans from $29.99.",
     path: "/",
     ogImage: "/og-image.png",
   }),
@@ -306,44 +307,20 @@ export default function LandingPage() {
             <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.useCases.title}</h2>
             <p className={MARKETING_SECTION.description}>{HOME_SECTIONS.useCases.description}</p>
           </div>
-          <div className="grid gap-8 md:grid-cols-3">
-            {(
-              [
-                {
-                  href: "/platforms/turo",
-                  src: "/locations/rickenbacker-improved.webp",
-                  alt: "Car photo improved for a Turo listing",
-                  title: "Turo hosts",
-                  body: "Guests decide from the search thumbnail. Refresh your angles on the photos you already have so listings look intentional, without waiting on a photographer.",
-                },
-                {
-                  href: "/use-cases/sell-car-online",
-                  src: "/locations/miami-beach-improved.webp",
-                  alt: "Car photo improved for selling a car online",
-                  title: "Sell a car online",
-                  body: "Turn driveway or parking-lot photos into cleaner listing images. Buyers open listings that look cared for before they compare price or mileage.",
-                },
-                {
-                  href: "/platforms/facebook-marketplace",
-                  src: "/locations/design-district-improved.webp",
-                  alt: "Car photo improved for Facebook Marketplace",
-                  title: "Marketplace listings",
-                  body: "Weak first photos get skipped in the feed. Clean up background and light for Facebook Marketplace, eBay, and other places where buyers scroll past before they message.",
-                },
-              ] as const
-            ).map((item) => (
-              <article key={item.href}>
+          <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
+            {MARKETING_SOLUTIONS.map((item) => (
+              <article key={item.id}>
                 <div className="aspect-[4/3] overflow-hidden border border-border bg-muted/20">
                   <Image
-                    src={item.src}
-                    alt={item.alt}
+                    src={item.image}
+                    alt={item.imageAlt}
                     width={1200}
                     height={900}
                     className="h-full w-full object-cover"
-                    sizes="(min-width: 768px) 33vw, 100vw"
+                    sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
                   />
                 </div>
-                <h3 className="mt-4 text-lg font-semibold text-foreground">{item.title}</h3>
+                <h3 className="mt-4 text-lg font-semibold text-foreground">{item.label}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
                 <Link
                   href={item.href}

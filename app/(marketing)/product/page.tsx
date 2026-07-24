@@ -168,10 +168,10 @@ export default function ProductPage() {
               Use cases
             </p>
             <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-              Built for hosts and sellers who already have the photos
+              Built for hosts, sellers, lots, and studios who already have the photos
             </h2>
           </div>
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
             {useCasePages.map((page) => (
               <article key={page.slug} className="rounded-lg border border-border bg-card overflow-hidden">
                 <Image

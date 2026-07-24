@@ -3,6 +3,11 @@
  * Single source of truth for desktop dropdowns and mobile sections.
  */
 
+import {
+  MARKETING_SOLUTIONS,
+  MARKETING_SOLUTIONS_HUB,
+} from "@/lib/marketing-solutions";
+
 export type MarketingNavItem = {
   label: string;
   description: string;
@@ -51,50 +56,15 @@ export const MARKETING_NAV_GROUPS: MarketingNavGroup[] = [
     id: "solutions",
     label: "Solutions",
     items: [
+      ...MARKETING_SOLUTIONS.map((solution) => ({
+        label: solution.label,
+        description: solution.navDescription,
+        href: solution.href,
+      })),
       {
-        label: "Turo hosts",
-        description: "Cleaner hero shots that win the click",
-        href: "/platforms/turo",
-      },
-      {
-        label: "Sell a car online",
-        description: "Private-sale photos that look trustworthy",
-        href: "/use-cases/sell-car-online",
-      },
-      {
-        label: "Marketplace listings",
-        description: "Facebook, eBay, and feed-ready images",
-        href: "/use-cases/marketplace-listings",
-      },
-      {
-        label: "Indie used-car lots",
-        description: "Consistent inventory photos without a studio pipeline",
-        href: "/use-cases/indie-used-car-lots",
-      },
-      {
-        label: "Side-hustle hosts",
-        description: "1–3 cars: heroes that win the booking click",
-        href: "/use-cases/side-hustle-hosts",
-      },
-      {
-        label: "Flippers & wholesale",
-        description: "List faster from the photos you already shot",
-        href: "/use-cases/car-flippers-wholesale",
-      },
-      {
-        label: "Dealerships & DMS",
-        description: "When credits beat a merchandising contract",
-        href: "/use-cases/dealership-dms",
-      },
-      {
-        label: "Photographers & studios",
-        description: "Finish listing galleries faster for clients",
-        href: "/use-cases/automotive-photographers",
-      },
-      {
-        label: "All use cases",
-        description: "Where Shoturo fits your listing workflow",
-        href: "/use-cases",
+        label: MARKETING_SOLUTIONS_HUB.label,
+        description: MARKETING_SOLUTIONS_HUB.description,
+        href: MARKETING_SOLUTIONS_HUB.href,
       },
     ],
   },

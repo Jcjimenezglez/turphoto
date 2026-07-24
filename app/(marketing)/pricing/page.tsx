@@ -12,6 +12,7 @@ import { STATIC_PAGE_HERO } from "@/lib/seo/problem-hero-copy";
 import { MarketingInteriorHero } from "@/components/marketing-interior-hero";
 import { PRICING_FAQ_ITEMS } from "@/lib/faq-data";
 import { MARKETING_SEO_LAST_UPDATED } from "@/lib/seo/marketing-pages";
+import { MARKETING_SOLUTIONS } from "@/lib/marketing-solutions";
 import { normalizeSeoDate } from "@/lib/seo/freshness";
 import { buildFaqPageSchema, buildProductSchema } from "@/lib/seo/schema";
 import { getSiteUrl } from "@/lib/site-url";
@@ -19,7 +20,7 @@ import { getSiteUrl } from "@/lib/site-url";
 export const metadata: Metadata = buildPageMetadata({
   title: "Shoturo Pricing for Car Listing Photos",
   description:
-    "Buy a Shoturo plan for the AI photo editor for car listings. Improve Turo, online car sales, and marketplace photos. Plans from $29.99.",
+    "Buy a Shoturo plan for the AI photo editor for car listings. Improve Turo, private sale, marketplace, indie lot, and dealership photos. Plans from $29.99.",
   path: "/pricing",
   ogImage: "/og-image.png",
 });
@@ -72,8 +73,8 @@ export default function PricingPage() {
         </Suspense>
       </div>
       <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">
-        Better car photos help listings feel more trustworthy on Turo, private-sale sites,
-        and marketplaces like Facebook Marketplace and eBay.
+        Better car photos help listings feel more trustworthy for Turo hosts, private sales,
+        marketplaces, indie lots, flippers, dealership desks, and studio clients.
       </p>
 
       <PricingAudienceGuides />
@@ -87,7 +88,7 @@ export default function PricingPage() {
             Shoturo vs PhotoRoom vs Spyne for car listing photos
           </h2>
           <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground md:text-base">
-            Approximate framing for Turo hosts, private sellers, and smaller inventory teams.
+            Approximate framing for hosts, private sellers, indie lots, and smaller inventory teams.
             Verify current competitor plans on their sites before you buy—this table is for workflow
             fit, not live price quotes.
           </p>
@@ -126,8 +127,8 @@ export default function PricingPage() {
             </table>
           </div>
           <p className="mt-4 text-xs text-muted-foreground">
-            Turo hosts and private sellers typically start with the Casual host plan; larger fleets
-            pick Semi-pro or Fleet. See{" "}
+            Most hosts and private sellers start with the Casual host plan; indie lots, flippers,
+            and larger fleets pick Semi-pro or Fleet. See{" "}
             <Link href="/compare/shoturo-vs-photoroom" className="underline hover:text-foreground">
               Shoturo vs PhotoRoom
             </Link>{" "}
@@ -150,28 +151,21 @@ export default function PricingPage() {
           </h2>
           <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground md:text-base">
             Shoturo works best when you already have real vehicle photos and need a
-            faster way to improve presentation. Use the links below to match credits to
-            Turo refreshes, one-car online sales, or marketplace batches.
+            faster way to improve presentation. Match credits to the audience workflow you run.
           </p>
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
-            <Link href="/platforms/turo" className="rounded-lg border border-border bg-card p-5 hover:bg-muted/40">
-              <h3 className="font-semibold text-foreground">Turo workflow</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                See how credits fit hero refreshes, gallery consistency, and host-oriented listing photos.
-              </p>
-            </Link>
-            <Link href="/use-cases/sell-car-online" className="rounded-lg border border-border bg-card p-5 hover:bg-muted/40">
-              <h3 className="font-semibold text-foreground">Sell a car online</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Plan a one-car gallery with enough room for retries before you publish.
-              </p>
-            </Link>
-            <Link href="/use-cases/marketplace-listings" className="rounded-lg border border-border bg-card p-5 hover:bg-muted/40">
-              <h3 className="font-semibold text-foreground">Marketplace listings</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Upgrade first-image trust for local and resale marketplaces without a heavier editing stack.
-              </p>
-            </Link>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {MARKETING_SOLUTIONS.map((solution) => (
+              <Link
+                key={solution.id}
+                href={solution.href}
+                className="rounded-lg border border-border bg-card p-5 hover:bg-muted/40"
+              >
+                <h3 className="font-semibold text-foreground">{solution.label}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  {solution.navDescription}
+                </p>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
