@@ -78,7 +78,7 @@ export const MARKETING_SOLUTIONS: MarketingSolution[] = [
     pricingBody:
       "Good when you refresh inventory in waves and need every unit to look consistent without a studio pipeline.",
     pricingLinkLabel: "See indie lot workflow",
-    image: "/locations/design-district-improved.webp",
+    image: "/locations/old-cutler-improved.webp",
     imageAlt: "Car photo improved for an indie used-car lot listing",
     icon: "lot",
   },

@@ -9,20 +9,20 @@ export type LandingExample = {
 
 export const LANDING_EXAMPLES: LandingExample[] = [
   {
-    id: "hero-driveway",
+    id: "model-y-waterfront",
     label: "Curb shot → listing hero",
-    beforeSrc: "/demo/before.webp",
-    afterSrc: "/demo/after.webp",
+    beforeSrc: "/locations/model-y-waterfront-original.webp",
+    afterSrc: "/locations/model-y-waterfront-improved.webp",
     caption:
       "Swap a busy residential backdrop for a cleaner waterfront scene so the car stands out in search.",
   },
   {
-    id: "miami-beach",
-    label: "Flat lot → beach listing",
-    beforeSrc: "/locations/miami-beach-original.webp",
-    afterSrc: "/locations/miami-beach-improved.webp",
+    id: "chevy-silverado",
+    label: "Tree shade → coastal light",
+    beforeSrc: "/locations/chevy-silverado-original.webp",
+    afterSrc: "/locations/chevy-silverado-improved.webp",
     caption:
-      "Same vehicle with brighter light and a cleaner scene. Hosts notice this when listing views pick up.",
+      "Same Silverado with cleaner light and a brighter coastal scene so the truck reads clearer in search.",
   },
   {
     id: "classic-street",
