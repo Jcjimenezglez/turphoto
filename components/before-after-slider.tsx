@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useCallback, useEffect, useRef, type CSSProperties } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { getContainedImageRect } from "@/lib/contained-image-rect";
 import { cn } from "@/lib/utils";
 
@@ -47,44 +47,6 @@ function useContainerSize(ref: React.RefObject<HTMLDivElement | null>): Dimensio
   return size;
 }
 
-function computeCompareBox(
-  before: Dimensions,
-  after: Dimensions,
-  container: Dimensions
-) {
-  // Fit both images with the same scale so compare framing stays aligned.
-  const scale = Math.min(
-    container.width / before.width,
-    container.height / before.height,
-    container.width / after.width,
-    container.height / after.height
-  );
-  const width = Math.max(before.width, after.width) * scale;
-  // Use the larger fitted height so neither image is clipped oddly; both are centered in the box.
-  const fittedBeforeH = before.height * scale;
-  const fittedAfterH = after.height * scale;
-  const height = Math.max(fittedBeforeH, fittedAfterH);
-  const left = (container.width - width) / 2;
-  const top = (container.height - height) / 2;
-  return { left, top, width, height, scale };
-}
-
-function imageStyleInBox(
-  image: Dimensions,
-  box: { width: number; height: number; scale: number }
-): CSSProperties {
-  const width = image.width * box.scale;
-  const height = image.height * box.scale;
-  return {
-    position: "absolute",
-    width,
-    height,
-    left: (box.width - width) / 2,
-    top: (box.height - height) / 2,
-    maxWidth: "none",
-  };
-}
-
 export type BeforeAfterSliderProps = {
   beforeSrc: string;
   afterSrc: string;
@@ -98,6 +60,10 @@ export type BeforeAfterSliderProps = {
   quality?: number;
 };
 
+/**
+ * Classic before/after slider: both images fill the same frame with object-cover
+ * so mismatched aspect ratios never leave a shorter Before side.
+ */
 export function BeforeAfterSlider({
   beforeSrc,
   afterSrc,
@@ -121,33 +87,20 @@ export function BeforeAfterSlider({
   const latestXRef = useRef<number | null>(null);
   const pendingXRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
-  const beforeDims = useImageDimensions(beforeSrc);
   const afterDims = useImageDimensions(afterSrc);
   const stageSize = useContainerSize(stageRef);
 
-  // Prefer a shared box sized to both images; fall back to after-only contain rect.
+  // Size the frame to the After image contained in the stage (matches desktop Compare).
+  // Both images then cover that frame so Before/After always share the same height.
   const compareBox =
-    beforeDims && afterDims && stageSize
-      ? computeCompareBox(beforeDims, afterDims, stageSize)
-      : afterDims && stageSize
-        ? {
-            ...getContainedImageRect(
-              stageSize.width,
-              stageSize.height,
-              afterDims.width,
-              afterDims.height
-            ),
-            scale: Math.min(
-              stageSize.width / afterDims.width,
-              stageSize.height / afterDims.height
-            ),
-          }
-        : null;
-
-  const beforeImageStyle =
-    beforeDims && compareBox ? imageStyleInBox(beforeDims, compareBox) : undefined;
-  const afterImageStyle =
-    afterDims && compareBox ? imageStyleInBox(afterDims, compareBox) : undefined;
+    afterDims && stageSize && stageSize.width > 0 && stageSize.height > 0
+      ? getContainedImageRect(
+          stageSize.width,
+          stageSize.height,
+          afterDims.width,
+          afterDims.height
+        )
+      : null;
 
   const applyVisualPosition = useCallback((x: number) => {
     if (beforeClipRef.current) beforeClipRef.current.style.clipPath = `inset(0 ${100 - x}% 0 0)`;
@@ -248,70 +201,37 @@ export function BeforeAfterSlider({
           className="absolute inset-0 overflow-hidden will-change-[clip-path]"
           style={{ clipPath: `inset(0 0 0 ${position}%)` }}
         >
-          {afterImageStyle && afterDims ? (
-            <Image
-              src={afterSrc}
-              alt={afterLabel}
-              width={afterDims.width}
-              height={afterDims.height}
-              sizes={sizes}
-              unoptimized={unoptimized}
-              style={afterImageStyle}
-              loading={priority ? undefined : imageLoading}
-              preload={priority}
-              fetchPriority={priority ? "high" : "auto"}
-              quality={quality}
-              draggable={false}
-            />
-          ) : (
-            <Image
-              src={afterSrc}
-              alt={afterLabel}
-              fill
-              sizes={sizes}
-              unoptimized={unoptimized}
-              className="object-contain object-center"
-              loading={priority ? undefined : imageLoading}
-              preload={priority}
-              fetchPriority={priority ? "high" : "auto"}
-              quality={quality}
-              draggable={false}
-            />
-          )}
+          <Image
+            src={afterSrc}
+            alt={afterLabel}
+            fill
+            sizes={sizes}
+            unoptimized={unoptimized}
+            className="object-cover object-center"
+            loading={priority ? undefined : imageLoading}
+            preload={priority}
+            fetchPriority={priority ? "high" : "auto"}
+            quality={quality}
+            draggable={false}
+          />
         </div>
         <div
           ref={beforeClipRef}
           className="absolute inset-0 overflow-hidden will-change-[clip-path]"
           style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
         >
-          {beforeImageStyle && beforeDims ? (
-            <Image
-              src={beforeSrc}
-              alt={beforeLabel}
-              width={beforeDims.width}
-              height={beforeDims.height}
-              sizes={sizes}
-              unoptimized={unoptimized}
-              style={beforeImageStyle}
-              loading={imageLoading}
-              fetchPriority={priority ? "high" : "auto"}
-              quality={quality}
-              draggable={false}
-            />
-          ) : (
-            <Image
-              src={beforeSrc}
-              alt={beforeLabel}
-              fill
-              sizes={sizes}
-              unoptimized={unoptimized}
-              className="object-contain object-center"
-              loading={imageLoading}
-              fetchPriority={priority ? "high" : "auto"}
-              quality={quality}
-              draggable={false}
-            />
-          )}
+          <Image
+            src={beforeSrc}
+            alt={beforeLabel}
+            fill
+            sizes={sizes}
+            unoptimized={unoptimized}
+            className="object-cover object-center"
+            loading={imageLoading}
+            fetchPriority={priority ? "high" : "auto"}
+            quality={quality}
+            draggable={false}
+          />
         </div>
         <div
           ref={handleRef}
