@@ -10,11 +10,11 @@ export type LandingExample = {
 export const LANDING_EXAMPLES: LandingExample[] = [
   {
     id: "hero-driveway",
-    label: "Driveway → listing hero",
+    label: "Curb shot → listing hero",
     beforeSrc: "/demo/before.webp",
     afterSrc: "/demo/after.webp",
     caption:
-      "Swap a cluttered residential background for a cleaner scene so the car stands out in search.",
+      "Swap a busy residential backdrop for a cleaner waterfront scene so the car stands out in search.",
   },
   {
     id: "miami-beach",
