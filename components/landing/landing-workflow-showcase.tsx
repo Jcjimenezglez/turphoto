@@ -12,7 +12,7 @@ export function LandingWorkflowShowcase() {
   const step = LANDING_CORE_STEPS[active] ?? LANDING_CORE_STEPS[0];
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:gap-12">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,0.34fr)_minmax(0,0.66fr)] lg:items-start lg:gap-10">
       <div
         role="tablist"
         aria-label="How Shoturo works"
@@ -91,10 +91,10 @@ export function LandingWorkflowShowcase() {
           <Image
             src={step.image}
             alt={step.alt}
-            width={960}
-            height={720}
+            width={1280}
+            height={800}
             className="hidden h-auto w-full object-cover md:block"
-            sizes="(min-width: 1024px) 55vw, 100vw"
+            sizes="(min-width: 1024px) 66vw, 100vw"
             loading="lazy"
           />
         </MarketingProductStage>
