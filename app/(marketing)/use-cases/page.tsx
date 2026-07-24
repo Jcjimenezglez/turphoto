@@ -35,19 +35,18 @@ export default function UseCasesPage() {
           <li key={page.slug}>
             <Link
               href={page.path}
-              className="block rounded-xl border border-black/[0.08] bg-card p-5 transition-colors hover:border-foreground/20"
+              className="flex h-full flex-col rounded-2xl border border-black/[0.1] bg-background p-5 transition-colors hover:border-black/20 hover:bg-[#F6F5F2]/40"
             >
-              <div className="flex items-start gap-3">
-                <div className="rounded-md bg-muted p-2 text-muted-foreground">
-                  <BriefcaseBusiness className="h-4 w-4" />
-                </div>
-                <div>
-                  <h2 className="font-semibold text-foreground">{page.title}</h2>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {page.description}
-                  </p>
-                </div>
+              <div className="rounded-xl bg-[#F6F5F2] p-2 text-muted-foreground w-fit">
+                <BriefcaseBusiness className="h-4 w-4" />
               </div>
+              <h2 className="mt-4 text-base font-medium text-foreground">{page.title}</h2>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
+                {page.description}
+              </p>
+              <span className="mt-5 inline-flex text-sm font-medium text-foreground">
+                Explore →
+              </span>
             </Link>
           </li>
         ))}

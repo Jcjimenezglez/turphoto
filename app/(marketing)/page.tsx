@@ -104,7 +104,7 @@ export default function LandingPage() {
       <JsonLd data={breadcrumbJsonLd} />
 
       {/* Hero */}
-      <section className="relative w-full pt-10 md:pt-14">
+      <section className="relative w-full pb-10 pt-10 md:pb-14 md:pt-14">
         <div className={HOME_SHELL}>
           <div className="hero-fade-in max-w-2xl pb-8 pt-6 md:pb-10 md:pt-8">
             <h1 className="text-balance text-[2rem] font-medium leading-[1.12] tracking-tight text-foreground md:text-[2.75rem] lg:text-[3.25rem]">
@@ -298,7 +298,7 @@ export default function LandingPage() {
               <Link
                 key={item.id}
                 href={item.href}
-                className="group overflow-hidden rounded-2xl border border-black/[0.06] bg-[#F6F5F2]/50 transition-colors hover:border-black/15 hover:bg-[#F6F5F2]"
+                className="group overflow-hidden rounded-2xl border border-black/[0.1] bg-background transition-colors hover:border-black/20 hover:bg-[#F6F5F2]/50"
               >
                 <div className="aspect-[16/10] overflow-hidden">
                   <Image
@@ -349,8 +349,8 @@ export default function LandingPage() {
             <h2 className={HOME_SECTION.title}>{HOME_SECTIONS.pricing.title}</h2>
             <p className={HOME_SECTION.body}>{HOME_SECTIONS.pricing.description}</p>
           </div>
-          <PricingCards variant="home" />
-          <p className="mt-8 max-w-2xl text-sm text-muted-foreground">
+          <PricingCards />
+          <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">
             One-time plans with photo credits — no subscription. Cleaner listing photos for Turo,
             private sales, and marketplaces.{" "}
             <Link href="/pricing" className="font-medium text-foreground underline underline-offset-4">

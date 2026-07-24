@@ -8,7 +8,7 @@ const PROOF_AVATARS = TESTIMONIALS.slice(0, 5);
 
 export function LandingProofStrip() {
   return (
-    <section className="w-full border-y border-black/[0.06] bg-[#F6F5F2] py-8 md:py-10">
+    <section className="mt-8 w-full border-y border-black/[0.06] bg-[#F6F5F2] py-8 md:mt-10 md:py-10">
       <div className={HOME_SHELL}>
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-3">

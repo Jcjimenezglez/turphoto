@@ -144,8 +144,11 @@ export default function ProductPage() {
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             {toolPages.map((page) => (
-              <article key={page.slug} className="rounded-xl border border-black/[0.08] bg-card p-6">
-                <h3 className="font-semibold text-foreground">{page.title}</h3>
+              <article
+                key={page.slug}
+                className="rounded-2xl border border-black/[0.1] bg-background p-5 transition-colors hover:border-black/20"
+              >
+                <h3 className="text-base font-medium text-foreground">{page.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                   {page.metaDescription}
                 </p>
@@ -171,27 +174,30 @@ export default function ProductPage() {
               Built for hosts, sellers, lots, and studios who already have the photos
             </h2>
           </div>
-          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {useCasePages.map((page) => (
-              <article key={page.slug} className="rounded-xl border border-black/[0.08] bg-card overflow-hidden">
+              <article
+                key={page.slug}
+                className="overflow-hidden rounded-2xl border border-black/[0.1] bg-background transition-colors hover:border-black/20"
+              >
                 <Image
                   src={page.examples[0]?.afterImage ?? "/what-you-get/improved.webp"}
                   alt={page.examples[0]?.alt ?? page.title}
                   width={1200}
                   height={900}
-                  className="w-full h-auto object-cover"
+                  className="aspect-[16/10] w-full object-cover"
                   sizes="(min-width: 1024px) 360px, 100vw"
                 />
-                <div className="p-6">
-                  <h3 className="font-semibold text-foreground">{page.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                <div className="p-5">
+                  <h3 className="text-base font-medium text-foreground">{page.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {page.metaDescription}
                   </p>
                   <Link
                     href={page.path}
-                    className="mt-5 inline-flex text-sm font-medium text-foreground underline underline-offset-4"
+                    className="mt-4 inline-flex text-sm font-medium text-foreground"
                   >
-                    Explore use case
+                    Explore →
                   </Link>
                 </div>
               </article>
@@ -214,18 +220,21 @@ export default function ProductPage() {
               Turo, online sales, and marketplaces.
             </p>
           </div>
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-3">
             {featuredComparePages.map((page) => (
-              <article key={page.slug} className="rounded-xl border border-black/[0.08] bg-card p-6">
-                <h3 className="font-semibold text-foreground">Shoturo vs {page.competitorName}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              <article
+                key={page.slug}
+                className="rounded-2xl border border-black/[0.1] bg-background p-5 transition-colors hover:border-black/20"
+              >
+                <h3 className="text-base font-medium text-foreground">Shoturo vs {page.competitorName}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                   {page.metaDescription}
                 </p>
                 <Link
                   href={`/compare/${page.slug}`}
-                  className="mt-5 inline-flex text-sm font-medium text-foreground underline underline-offset-4"
+                  className="mt-4 inline-flex text-sm font-medium text-foreground"
                 >
-                  Explore comparison
+                  Explore →
                 </Link>
               </article>
             ))}

@@ -158,12 +158,15 @@ export default function PricingPage() {
               <Link
                 key={solution.id}
                 href={solution.href}
-                className="rounded-xl border border-black/[0.08] bg-card p-5 hover:bg-muted/40"
+                className="rounded-2xl border border-black/[0.1] bg-background p-5 transition-colors hover:border-black/20 hover:bg-white"
               >
-                <h3 className="font-semibold text-foreground">{solution.label}</h3>
+                <h3 className="text-base font-medium text-foreground">{solution.label}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                   {solution.navDescription}
                 </p>
+                <span className="mt-4 inline-flex text-sm font-medium text-foreground">
+                  Explore →
+                </span>
               </Link>
             ))}
           </div>

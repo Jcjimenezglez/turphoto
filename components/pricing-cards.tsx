@@ -24,22 +24,21 @@ type PlanFromApi = {
 };
 
 type PricingCardsProps = {
-  /** Homepage styling only — default keeps /pricing unchanged. */
+  /** @deprecated Kept for callers; all pages use the same marketing design. */
   variant?: "default" | "home";
 };
 
-const HOME_PLAN_BENEFITS = [
+const PLAN_BENEFITS = [
   "edited photos",
   "Background + lighting",
   "4K export, no watermark",
   "Listing-ready download",
 ] as const;
 
-export function PricingCards({ variant = "default" }: PricingCardsProps) {
+export function PricingCards({ variant: _variant = "default" }: PricingCardsProps) {
   const router = useRouter();
   const [loading, setLoading] = useState<string | null>(null);
   const [plans, setPlans] = useState<PlanFromApi[]>([]);
-  const isHome = variant === "home";
 
   useEffect(() => {
     fetch("/api/pricing-config")
@@ -78,100 +77,44 @@ export function PricingCards({ variant = "default" }: PricingCardsProps) {
   }
 
   return (
-    <div
-      className={cn(
-        "grid w-full items-stretch gap-6 md:grid-cols-2 lg:grid-cols-4",
-        isHome ? "lg:gap-5" : "lg:gap-8"
-      )}
-    >
+    <div className="grid w-full items-stretch gap-6 md:grid-cols-2 lg:grid-cols-4 lg:gap-5">
       {plans.map((plan) => (
         <div key={plan.key} className="relative">
           {plan.featured && (
-            <span
-              className={cn(
-                "absolute left-1/2 z-10 -translate-x-1/2 rounded-full border bg-background px-3 py-1 text-xs font-medium text-foreground",
-                isHome
-                  ? "-top-3 border-black/10 shadow-sm"
-                  : "-top-3 border-foreground"
-              )}
-            >
+            <span className="absolute left-1/2 z-10 -top-3 -translate-x-1/2 rounded-full border border-black/15 bg-background px-3 py-1 text-xs font-medium text-foreground shadow-sm">
               Most popular
             </span>
           )}
           <Card
             className={cn(
-              "flex h-full px-4",
-              isHome
-                ? cn(
-                    "rounded-2xl border-black/[0.08] shadow-none ring-0",
-                    plan.featured && "border-foreground/25 bg-[#F6F5F2]/20"
-                  )
-                : plan.featured
-                  ? "border-foreground ring-1 ring-foreground/15"
-                  : ""
+              "flex h-full rounded-2xl border bg-background px-4 shadow-none ring-0",
+              plan.featured
+                ? "border-foreground/35 ring-1 ring-foreground/20"
+                : "border-black/[0.1]"
             )}
           >
             <CardHeader className="flex-1 px-0 pb-4 pt-6">
-              <CardTitle className={cn(isHome && "text-lg font-medium")}>{plan.name}</CardTitle>
+              <CardTitle className="text-lg font-medium">{plan.name}</CardTitle>
               <CardDescription className="space-y-0 border-b border-black/[0.06] pb-2">
                 <span className="block text-2xl font-bold text-foreground">${plan.price}</span>
                 <span className="mt-1 block text-sm text-muted-foreground">{plan.description}</span>
               </CardDescription>
               <ul className="mt-2 space-y-2 text-sm text-muted-foreground">
-                {isHome ? (
-                  <>
-                    <li className="flex items-center gap-2">
-                      <Check className="h-4 w-4 shrink-0 text-foreground" />
-                      {plan.credits} {HOME_PLAN_BENEFITS[0]}
-                    </li>
-                    {HOME_PLAN_BENEFITS.slice(1).map((benefit) => (
-                      <li key={benefit} className="flex items-center gap-2">
-                        <Check className="h-4 w-4 shrink-0 text-foreground" />
-                        {benefit}
-                      </li>
-                    ))}
-                  </>
-                ) : (
-                  <>
-                    <li className="flex items-center gap-2">
-                      <Check className="h-4 w-4 shrink-0 text-emerald-500" />
-                      {plan.credits} edited photos
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="h-4 w-4 shrink-0 text-emerald-500" />
-                      Background replacement
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="h-4 w-4 shrink-0 text-emerald-500" />
-                      Lighting enhancement
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="h-4 w-4 shrink-0 text-emerald-500" />
-                      4K images
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="h-4 w-4 shrink-0 text-emerald-500" />
-                      Real-photo workflow
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="h-4 w-4 shrink-0 text-emerald-500" />
-                      No watermark
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="h-4 w-4 shrink-0 text-emerald-500" />
-                      Email support
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="h-4 w-4 shrink-0 text-emerald-500" />
-                      Listing-ready export
-                    </li>
-                  </>
-                )}
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 shrink-0 text-foreground" />
+                  {plan.credits} {PLAN_BENEFITS[0]}
+                </li>
+                {PLAN_BENEFITS.slice(1).map((benefit) => (
+                  <li key={benefit} className="flex items-center gap-2">
+                    <Check className="h-4 w-4 shrink-0 text-foreground" />
+                    {benefit}
+                  </li>
+                ))}
               </ul>
             </CardHeader>
             <CardFooter className="mt-auto px-0 pb-6">
               <Button
-                className={cn("w-full min-h-[44px]", isHome && "rounded-full")}
+                className="w-full min-h-[44px] rounded-full"
                 variant={plan.featured ? "default" : "outline"}
                 disabled={!!loading || !plan.priceId?.trim()}
                 onClick={() => {

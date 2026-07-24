@@ -11,10 +11,10 @@ export function LandingHomeFaqs() {
   return (
     <section id="faqs" className={HOME_SECTION.bandPlain}>
       <div className={HOME_SHELL}>
-        <div className={HOME_SECTION.header}>
+        <div className={HOME_SECTION.headerCenter}>
           <p className={HOME_SECTION.eyebrow}>FAQs</p>
-          <h2 className={HOME_SECTION.title}>Questions before you buy</h2>
-          <p className={HOME_SECTION.body}>
+          <h2 className={`${HOME_SECTION.title} mx-auto`}>Questions before you buy</h2>
+          <p className={`${HOME_SECTION.body} mx-auto`}>
             Short answers on how Shoturo works and what you get with a plan.
           </p>
         </div>
@@ -32,7 +32,7 @@ export function LandingHomeFaqs() {
             </details>
           ))}
         </div>
-        <p className="mt-8 text-sm text-muted-foreground">
+        <p className="mt-8 text-center text-sm text-muted-foreground">
           Need more detail?{" "}
           <Link
             href="/faq"
