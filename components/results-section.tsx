@@ -604,7 +604,7 @@ export function ResultsSection({
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-4 bg-background">
       {showLoadingOnly ? (
-        <div className="flex flex-1 min-h-0 flex flex-col items-center justify-center gap-6 rounded-none bg-muted/30 border border-border">
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 rounded-none border border-border bg-[#F6F5F1]">
           <div className="relative">
             <svg className="h-24 w-24 -rotate-90" viewBox="0 0 100 100">
               <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="8" className="text-muted/30" />
