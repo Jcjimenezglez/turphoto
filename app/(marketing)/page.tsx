@@ -3,32 +3,35 @@ import Image from "next/image";
 import Link from "next/link";
 import { Quote, Star } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
-import { DeferredBeforeAfterSlider } from "@/components/deferred-before-after-slider";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
-import { LandingCta } from "@/components/landing-cta";
-import { LandingFaqs } from "@/components/landing-faqs";
+import { LandingHomeCta } from "@/components/landing/landing-home-cta";
+import { LandingHomeFaqs } from "@/components/landing/landing-home-faqs";
+import { LandingFeatureStory } from "@/components/landing/landing-feature-story";
+import { LandingProofStrip } from "@/components/landing/landing-proof-strip";
+import { LandingWorkflowShowcase } from "@/components/landing/landing-workflow-showcase";
+import { MarketingProductStage } from "@/components/landing/marketing-product-stage";
 import {
   MarketingCtaLink,
   MARKETING_PRIMARY_CTA_ARIA_LABEL,
 } from "@/components/marketing-cta-link";
-import { MarketingPricingPreview } from "@/components/marketing-pricing-preview";
+import { PricingCards } from "@/components/pricing-cards";
 import { JsonLd } from "@/components/json-ld";
 import { LANDING_FAQ_ITEMS } from "@/lib/faq-data";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 import { HOME_HERO, HOME_SECTIONS } from "@/lib/seo/problem-hero-copy";
-import { LANDING_CORE_STEPS } from "@/lib/seo/landing-content";
 import { LANDING_EXAMPLES } from "@/lib/seo/landing-examples";
-import { getAllComparePages } from "@/lib/seo/compare-pages";
-import { getToolPages } from "@/lib/seo/marketing-pages";
 import { MARKETING_SOLUTIONS } from "@/lib/marketing-solutions";
 import { BILLING_PLANS } from "@/lib/billing";
 import { MARKETING_SEO_LAST_UPDATED } from "@/lib/seo/marketing-pages";
 import { normalizeSeoDate } from "@/lib/seo/freshness";
-import { MARKETING_SECTION, MARKETING_SHELL } from "@/lib/marketing-section";
+import { HOME_SECTION, HOME_SHELL } from "@/lib/landing-home";
 
 /** Set to a `/public` mp4/webm path when a short product walkthrough is ready. */
 const HERO_VIDEO_SRC: string | null = null;
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
+
+const FEATURED_SOLUTIONS = MARKETING_SOLUTIONS.slice(0, 4);
+const FEATURED_TESTIMONIALS = TESTIMONIALS.slice(0, 3);
 
 export const metadata: Metadata = {
   ...buildPageMetadata({
@@ -44,7 +47,6 @@ export const metadata: Metadata = {
 };
 
 export default function LandingPage() {
-  const toolPages = getToolPages();
   const sortedPrices = BILLING_PLANS.map((plan) => plan.price).sort((a, b) => a - b);
   const pageLastModified = normalizeSeoDate(MARKETING_SEO_LAST_UPDATED);
   const faqJsonLd = {
@@ -94,14 +96,6 @@ export default function LandingPage() {
       },
     ],
   };
-  const featuredComparePages = getAllComparePages().filter((page) =>
-    [
-      "shoturo-vs-spyne",
-      "shoturo-vs-car-studio-ai",
-      "shoturo-vs-autofox",
-      "shoturo-vs-motorcut",
-    ].includes(page.slug)
-  );
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-background">
@@ -109,106 +103,136 @@ export default function LandingPage() {
       <JsonLd data={appJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
 
-      <section className="relative w-full pt-16 md:pt-20">
-        <div className={MARKETING_SHELL}>
-          <div className="hero-fade-in max-w-2xl pb-10 pt-8 md:pb-12 md:pt-12">
-            <h1 className="text-balance text-3xl font-semibold leading-[1.15] tracking-tight text-foreground md:text-5xl">
+      {/* Hero */}
+      <section className="relative w-full pt-10 md:pt-14">
+        <div className={HOME_SHELL}>
+          <div className="hero-fade-in max-w-2xl pb-8 pt-6 md:pb-10 md:pt-8">
+            <h1 className="text-balance text-[2rem] font-medium leading-[1.12] tracking-tight text-foreground md:text-[2.75rem] lg:text-[3.25rem]">
               {HOME_HERO.title}
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-[17px]">
               {HOME_HERO.subtitle}
             </p>
-            <div className="mt-8 flex flex-col items-start gap-3">
-              <MarketingCtaLink emphasis="hero" ariaLabel={MARKETING_PRIMARY_CTA_ARIA_LABEL} />
-              <p className="text-[13px] text-muted-foreground">Plans from $29.99</p>
+            <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+              <MarketingCtaLink
+                emphasis="home"
+                ariaLabel={MARKETING_PRIMARY_CTA_ARIA_LABEL}
+              />
+              <Link
+                href="#examples"
+                className="inline-flex h-11 items-center rounded-full border border-black/10 bg-transparent px-5 text-[15px] font-medium text-foreground transition-colors hover:bg-[#F6F5F2]"
+              >
+                See examples
+              </Link>
             </div>
+            <p className="mt-3 text-[13px] text-muted-foreground">Plans from $29.99</p>
           </div>
 
-          {/* Same shell width as header/content; aspect matches demo assets (~5:3) to avoid stretch/pixelation */}
-          <div className="overflow-hidden border border-border bg-muted/20">
-            <div className="aspect-[5/3] w-full sm:aspect-[16/10]">
-              {HERO_VIDEO_SRC ? (
-                <video
-                  src={HERO_VIDEO_SRC}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  className="h-full w-full object-cover"
-                  aria-label="Shoturo demo"
-                />
-              ) : (
-                <BeforeAfterSlider
-                  beforeSrc="/demo/before.webp"
-                  afterSrc="/demo/after.webp"
-                  beforeLabel="Before"
-                  afterLabel="After"
-                  imageLoading="eager"
-                  priority
-                  sizes="(min-width: 1280px) 1280px, 100vw"
-                  quality={90}
-                />
-              )}
-            </div>
-          </div>
+          <MarketingProductStage
+            className="hero-fade-in"
+            frameClassName="aspect-[5/3] w-full sm:aspect-[16/10]"
+          >
+            {HERO_VIDEO_SRC ? (
+              <video
+                src={HERO_VIDEO_SRC}
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="h-full w-full object-cover"
+                aria-label="Shoturo demo"
+              />
+            ) : (
+              <BeforeAfterSlider
+                beforeSrc="/demo/before.webp"
+                afterSrc="/demo/after.webp"
+                beforeLabel="Before"
+                afterLabel="After"
+                imageLoading="eager"
+                priority
+                sizes="(min-width: 1280px) 1280px, 100vw"
+                quality={90}
+                variant="home"
+              />
+            )}
+          </MarketingProductStage>
         </div>
       </section>
 
-      <section id="examples" className={MARKETING_SECTION.band}>
-        <div className={MARKETING_SHELL}>
-          <div className={MARKETING_SECTION.header}>
-            <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.examples.kicker}</p>
-            <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.examples.title}</h2>
-            <p className={MARKETING_SECTION.description}>{HOME_SECTIONS.examples.description}</p>
+      <LandingProofStrip />
+
+      {/* Product stories */}
+      <section id="examples" className={HOME_SECTION.band}>
+        <div className={`${HOME_SHELL} space-y-20 md:space-y-28`}>
+          <div className={HOME_SECTION.header}>
+            <p className={HOME_SECTION.eyebrow}>{HOME_SECTIONS.examples.kicker}</p>
+            <h2 className={HOME_SECTION.title}>{HOME_SECTIONS.examples.title}</h2>
+            <p className={HOME_SECTION.body}>{HOME_SECTIONS.examples.description}</p>
           </div>
-          <div className="grid gap-10 md:grid-cols-3">
-            {LANDING_EXAMPLES.map((example) => (
-              <article key={example.id} className="flex flex-col gap-3">
-                <p className="text-sm font-medium text-foreground">{example.label}</p>
-                <div className="aspect-[4/3] overflow-hidden border border-border bg-muted/30">
-                  <DeferredBeforeAfterSlider
-                    beforeSrc={example.beforeSrc}
-                    afterSrc={example.afterSrc}
-                    beforeLabel="Before"
-                    afterLabel="After"
-                    sizes="(min-width: 768px) 33vw, 100vw"
-                  />
-                </div>
-                <p className="text-sm leading-relaxed text-muted-foreground">{example.caption}</p>
-              </article>
-            ))}
-          </div>
+
+          <LandingFeatureStory
+            eyebrow="Background"
+            title={LANDING_EXAMPLES[0].label}
+            body={LANDING_EXAMPLES[0].caption}
+            beforeSrc={LANDING_EXAMPLES[0].beforeSrc}
+            afterSrc={LANDING_EXAMPLES[0].afterSrc}
+          />
+          <LandingFeatureStory
+            eyebrow="Lighting"
+            title={LANDING_EXAMPLES[1].label}
+            body={LANDING_EXAMPLES[1].caption}
+            beforeSrc={LANDING_EXAMPLES[1].beforeSrc}
+            afterSrc={LANDING_EXAMPLES[1].afterSrc}
+            reverse
+          />
+          <LandingFeatureStory
+            eyebrow="Consistency"
+            title={LANDING_EXAMPLES[2].label}
+            body={LANDING_EXAMPLES[2].caption}
+            beforeSrc={LANDING_EXAMPLES[2].beforeSrc}
+            afterSrc={LANDING_EXAMPLES[2].afterSrc}
+          />
         </div>
       </section>
 
-      <section id="testimonials" className="relative w-full py-16 md:py-24">
-        <div className={MARKETING_SHELL}>
-          <div className={MARKETING_SECTION.header}>
+      {/* Testimonials — 3 strong */}
+      <section id="testimonials" className={HOME_SECTION.bandWarm}>
+        <div className={HOME_SHELL}>
+          <div className={HOME_SECTION.header}>
             <div className="mb-3 flex items-center gap-2">
               <div className="flex items-center gap-0.5">
                 {[1, 2, 3, 4, 5].map((i) => (
-                  <Star key={i} className="h-4 w-4 fill-foreground text-foreground" aria-hidden />
+                  <Star
+                    key={i}
+                    className="h-3.5 w-3.5 fill-foreground text-foreground"
+                    aria-hidden
+                  />
                 ))}
               </div>
               <span className="text-sm text-muted-foreground">
                 {TESTIMONIAL_RATING} · Trusted by car sellers and Turo hosts
               </span>
             </div>
-            <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.testimonials.title}</h2>
-            <p className={MARKETING_SECTION.description}>{HOME_SECTIONS.testimonials.description}</p>
+            <h2 className={HOME_SECTION.title}>{HOME_SECTIONS.testimonials.title}</h2>
+            <p className={HOME_SECTION.body}>{HOME_SECTIONS.testimonials.description}</p>
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            {TESTIMONIALS.map((t, i) => (
-              <blockquote key={i} className={MARKETING_SECTION.tileMuted}>
-                <Quote className="mb-4 h-6 w-6 text-muted-foreground/50" />
-                <p className="leading-relaxed text-foreground">&ldquo;{t.quote}&rdquo;</p>
-                <footer className="mt-4 flex items-center gap-3">
+          <div className="grid gap-4 md:grid-cols-3">
+            {FEATURED_TESTIMONIALS.map((t) => (
+              <blockquote
+                key={t.name}
+                className="rounded-2xl border border-black/[0.06] bg-background p-5 md:p-6"
+              >
+                <Quote className="mb-4 h-5 w-5 text-muted-foreground/40" aria-hidden />
+                <p className="text-[15px] leading-relaxed text-foreground">
+                  &ldquo;{t.quote}&rdquo;
+                </p>
+                <footer className="mt-5 flex items-center gap-3">
                   <Image
                     src={t.avatar}
                     alt=""
-                    width={40}
-                    height={40}
-                    className="h-10 w-10 rounded-full object-cover"
+                    width={36}
+                    height={36}
+                    className="h-9 w-9 rounded-full object-cover"
                   />
                   <div>
                     <cite className="not-italic">
@@ -216,219 +240,128 @@ export default function LandingPage() {
                         href={t.turoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-medium text-foreground hover:underline"
+                        className="text-sm font-medium text-foreground hover:underline"
                       >
                         {t.name}
                       </Link>
                     </cite>
-                    <span className="text-muted-foreground"> — {t.role}</span>
+                    <span className="block text-xs text-muted-foreground">{t.role}</span>
                   </div>
                 </footer>
               </blockquote>
             ))}
           </div>
+          <div className="mt-8">
+            <Link
+              href="/testimonials"
+              className="text-sm font-medium text-foreground underline underline-offset-4"
+            >
+              Read all customer stories
+            </Link>
+          </div>
         </div>
       </section>
 
-      <section className={MARKETING_SECTION.bandMuted}>
-        <div className={MARKETING_SHELL}>
-          <h2 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+      {/* Pain band */}
+      <section className={HOME_SECTION.bandPlain}>
+        <div className={HOME_SHELL}>
+          <h2 className="max-w-2xl text-balance text-[1.75rem] font-medium leading-[1.15] tracking-tight text-foreground md:text-[2.125rem]">
             {HOME_SECTIONS.painBand.title}
           </h2>
-          <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-[17px]">
             {HOME_SECTIONS.painBand.description}
           </p>
         </div>
       </section>
 
-      <section id="product" className="w-full py-16 md:py-24">
-        <div className={MARKETING_SHELL}>
-          <div className={MARKETING_SECTION.header}>
-            <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.howItWorks.kicker}</p>
-            <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.howItWorks.title}</h2>
+      {/* How it works — tabs */}
+      <section id="product" className={HOME_SECTION.bandWarm}>
+        <div className={HOME_SHELL}>
+          <div className={HOME_SECTION.header}>
+            <p className={HOME_SECTION.eyebrow}>{HOME_SECTIONS.howItWorks.kicker}</p>
+            <h2 className={HOME_SECTION.title}>{HOME_SECTIONS.howItWorks.title}</h2>
           </div>
-          <div className="grid grid-cols-1 gap-8">
-            {LANDING_CORE_STEPS.map((item) => (
-              <article key={item.title} className="overflow-hidden border border-border">
-                <div className="border-b border-border p-6 pb-4">
-                  <h3 className="font-semibold text-foreground">{item.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>
-                </div>
-                <Image
-                  src={item.imageMobile}
-                  alt={item.alt}
-                  width={800}
-                  height={600}
-                  className="block h-auto w-full object-cover md:hidden"
-                  sizes="100vw"
-                  loading="lazy"
-                />
-                <Image
-                  src={item.image}
-                  alt={item.alt}
-                  width={800}
-                  height={600}
-                  className="hidden h-auto w-full object-cover md:block"
-                  sizes="(min-width: 768px) min(80vw, 800px), 100vw"
-                  loading="lazy"
-                />
-              </article>
-            ))}
-          </div>
+          <LandingWorkflowShowcase />
         </div>
       </section>
 
-      <section id="tools" className={MARKETING_SECTION.bandMuted}>
-        <div className={MARKETING_SHELL}>
-          <div className={MARKETING_SECTION.header}>
-            <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.tools.kicker}</p>
-            <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.tools.title}</h2>
-            <p className={MARKETING_SECTION.description}>{HOME_SECTIONS.tools.description}</p>
+      {/* Use cases — compact bento */}
+      <section id="use-cases" className={HOME_SECTION.band}>
+        <div className={HOME_SHELL}>
+          <div className={HOME_SECTION.header}>
+            <p className={HOME_SECTION.eyebrow}>{HOME_SECTIONS.useCases.kicker}</p>
+            <h2 className={HOME_SECTION.title}>{HOME_SECTIONS.useCases.title}</h2>
+            <p className={HOME_SECTION.body}>{HOME_SECTIONS.useCases.description}</p>
           </div>
-          <ul className="grid gap-3 md:grid-cols-3">
-            {toolPages.map((page) => (
-              <li key={page.slug}>
-                <Link href={page.path} className={`block h-full ${MARKETING_SECTION.tile}`}>
-                  <h3 className="font-semibold text-foreground">{page.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {page.description}
-                  </p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section id="use-cases" className="w-full py-16 md:py-24">
-        <div className={MARKETING_SHELL}>
-          <div className={MARKETING_SECTION.header}>
-            <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.useCases.kicker}</p>
-            <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.useCases.title}</h2>
-            <p className={MARKETING_SECTION.description}>{HOME_SECTIONS.useCases.description}</p>
-          </div>
-          <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
-            {MARKETING_SOLUTIONS.map((item) => (
-              <article key={item.id}>
-                <div className="aspect-[4/3] overflow-hidden border border-border bg-muted/20">
+          <div className="grid gap-3 sm:grid-cols-2">
+            {FEATURED_SOLUTIONS.map((item) => (
+              <Link
+                key={item.id}
+                href={item.href}
+                className="group overflow-hidden rounded-2xl border border-black/[0.06] bg-[#F6F5F2]/50 transition-colors hover:border-black/15 hover:bg-[#F6F5F2]"
+              >
+                <div className="aspect-[16/10] overflow-hidden">
                   <Image
                     src={item.image}
                     alt={item.imageAlt}
                     width={1200}
-                    height={900}
-                    className="h-full w-full object-cover"
-                    sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
+                    height={750}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                    sizes="(min-width: 640px) 50vw, 100vw"
                   />
                 </div>
-                <h3 className="mt-4 text-lg font-semibold text-foreground">{item.label}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
-                <Link
-                  href={item.href}
-                  className="mt-4 inline-flex text-sm font-medium text-foreground underline underline-offset-4"
-                >
-                  Explore use case
-                </Link>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="platforms" className={MARKETING_SECTION.bandMuted}>
-        <div className={MARKETING_SHELL}>
-          <div className={MARKETING_SECTION.header}>
-            <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.platforms.kicker}</p>
-            <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.platforms.title}</h2>
-            <p className={MARKETING_SECTION.description}>{HOME_SECTIONS.platforms.description}</p>
-          </div>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {(
-              [
-                {
-                  href: "/platforms/turo",
-                  title: "Turo",
-                  body: "Stronger first photos and a consistent gallery so hosts get more opens from search.",
-                },
-                {
-                  href: "/platforms/facebook-marketplace",
-                  title: "Facebook Marketplace",
-                  body: "Upgrade local listing photos so the first feed image gets the tap.",
-                },
-                {
-                  href: "/platforms/ebay",
-                  title: "eBay",
-                  body: "Cleaner resale photos on your uploads, without a slow desktop editing workflow.",
-                },
-                {
-                  href: "/use-cases/sell-car-online",
-                  title: "Private sale",
-                  body: "Listing photos for classifieds and one-off sales when the driveway shot is holding you back.",
-                },
-              ] as const
-            ).map((item) => (
-              <Link key={item.href} href={item.href} className={MARKETING_SECTION.tile}>
-                <h3 className="font-semibold text-foreground">{item.title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{item.body}</p>
+                <div className="p-5">
+                  <h3 className="text-base font-medium text-foreground">{item.label}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+                  <span className="mt-4 inline-flex text-sm font-medium text-foreground">
+                    Explore →
+                  </span>
+                </div>
               </Link>
             ))}
           </div>
           <p className="mt-8 text-sm text-muted-foreground">
-            Shoturo is an AI photo editor for car listings. Improve background and lighting on your
-            photos so buyers open the listing.{" "}
-            <Link href="/product" className="text-foreground underline underline-offset-4">
-              See how it works
+            Also for indie lots, flippers, dealerships, and studios.{" "}
+            <Link href="/use-cases" className="font-medium text-foreground underline underline-offset-4">
+              See all use cases
             </Link>
-            .
+            {" · "}
+            <Link href="/tools" className="font-medium text-foreground underline underline-offset-4">
+              Tools
+            </Link>
+            {" · "}
+            <Link href="/platforms" className="font-medium text-foreground underline underline-offset-4">
+              Platforms
+            </Link>
+            {" · "}
+            <Link href="/compare" className="font-medium text-foreground underline underline-offset-4">
+              Compare
+            </Link>
           </p>
         </div>
       </section>
 
-      <section id="pricing" className="w-full py-16 md:py-24">
-        <div className={MARKETING_SHELL}>
-          <div className={MARKETING_SECTION.header}>
-            <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.pricing.kicker}</p>
-            <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.pricing.title}</h2>
-            <p className={MARKETING_SECTION.description}>{HOME_SECTIONS.pricing.description}</p>
+      {/* Pricing */}
+      <section id="pricing" className={HOME_SECTION.bandWarm}>
+        <div className={HOME_SHELL}>
+          <div className={HOME_SECTION.header}>
+            <p className={HOME_SECTION.eyebrow}>{HOME_SECTIONS.pricing.kicker}</p>
+            <h2 className={HOME_SECTION.title}>{HOME_SECTIONS.pricing.title}</h2>
+            <p className={HOME_SECTION.body}>{HOME_SECTIONS.pricing.description}</p>
           </div>
-          <MarketingPricingPreview />
+          <PricingCards variant="home" />
           <p className="mt-8 max-w-2xl text-sm text-muted-foreground">
-            Cleaner listing photos help the same car look more credible on Turo, private-sale sites,
-            and marketplaces like Facebook Marketplace and eBay. Plans from $29.99 with photo credits
-            included.
+            One-time plans with photo credits — no subscription. Cleaner listing photos for Turo,
+            private sales, and marketplaces.{" "}
+            <Link href="/pricing" className="font-medium text-foreground underline underline-offset-4">
+              Full pricing details
+            </Link>
           </p>
         </div>
       </section>
 
-      <section id="compare" className={MARKETING_SECTION.bandMuted}>
-        <div className={MARKETING_SHELL}>
-          <div className={MARKETING_SECTION.header}>
-            <p className={MARKETING_SECTION.kicker}>{HOME_SECTIONS.compare.kicker}</p>
-            <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.compare.title}</h2>
-            <p className={MARKETING_SECTION.description}>{HOME_SECTIONS.compare.description}</p>
-          </div>
-          <div className="grid gap-2 md:grid-cols-2">
-            {featuredComparePages.map((page) => (
-              <Link key={page.slug} href={`/compare/${page.slug}`} className={MARKETING_SECTION.tile}>
-                <h3 className="font-semibold text-foreground">
-                  {page.heroTitle ?? `Shoturo vs ${page.competitorName}`}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{page.tldr}</p>
-              </Link>
-            ))}
-          </div>
-          <div className="mt-6">
-            <Link
-              href="/compare"
-              className="text-sm font-medium text-foreground underline underline-offset-4"
-            >
-              Explore all compare pages
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <LandingFaqs />
-      <LandingCta />
+      <LandingHomeFaqs />
+      <LandingHomeCta />
     </div>
   );
 }

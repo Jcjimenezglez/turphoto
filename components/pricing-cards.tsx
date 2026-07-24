@@ -23,10 +23,23 @@ type PlanFromApi = {
   priceId: string;
 };
 
-export function PricingCards() {
+type PricingCardsProps = {
+  /** Homepage styling only — default keeps /pricing unchanged. */
+  variant?: "default" | "home";
+};
+
+const HOME_PLAN_BENEFITS = [
+  "edited photos",
+  "Background + lighting",
+  "4K export, no watermark",
+  "Listing-ready download",
+] as const;
+
+export function PricingCards({ variant = "default" }: PricingCardsProps) {
   const router = useRouter();
   const [loading, setLoading] = useState<string | null>(null);
   const [plans, setPlans] = useState<PlanFromApi[]>([]);
+  const isHome = variant === "home";
 
   useEffect(() => {
     fetch("/api/pricing-config")
@@ -65,64 +78,100 @@ export function PricingCards() {
   }
 
   return (
-    <div className="grid w-full gap-6 md:grid-cols-2 lg:grid-cols-4 lg:gap-8 items-stretch">
+    <div
+      className={cn(
+        "grid w-full items-stretch gap-6 md:grid-cols-2 lg:grid-cols-4",
+        isHome ? "lg:gap-5" : "lg:gap-8"
+      )}
+    >
       {plans.map((plan) => (
         <div key={plan.key} className="relative">
           {plan.featured && (
-            <span className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 rounded-full border border-foreground bg-background px-3 py-1 text-xs font-medium text-foreground">
+            <span
+              className={cn(
+                "absolute left-1/2 z-10 -translate-x-1/2 rounded-full border bg-background px-3 py-1 text-xs font-medium text-foreground",
+                isHome
+                  ? "-top-3 border-black/10 shadow-sm"
+                  : "-top-3 border-foreground"
+              )}
+            >
               Most popular
             </span>
           )}
           <Card
             className={cn(
-              plan.featured ? "border-foreground ring-1 ring-foreground/15" : "",
-              "flex h-full px-4"
+              "flex h-full px-4",
+              isHome
+                ? cn(
+                    "rounded-2xl border-black/[0.08] shadow-none ring-0",
+                    plan.featured && "border-foreground/25 bg-[#F6F5F2]/20"
+                  )
+                : plan.featured
+                  ? "border-foreground ring-1 ring-foreground/15"
+                  : ""
             )}
           >
-            <CardHeader className="pt-6 pb-4 px-0 flex-1">
-              <CardTitle>{plan.name}</CardTitle>
-              <CardDescription className="border-b border-border pb-2 space-y-0">
+            <CardHeader className="flex-1 px-0 pb-4 pt-6">
+              <CardTitle className={cn(isHome && "text-lg font-medium")}>{plan.name}</CardTitle>
+              <CardDescription className="space-y-0 border-b border-border pb-2">
                 <span className="block text-2xl font-bold text-foreground">${plan.price}</span>
-                <span className="block text-sm text-muted-foreground mt-1">{plan.description}</span>
+                <span className="mt-1 block text-sm text-muted-foreground">{plan.description}</span>
               </CardDescription>
               <ul className="mt-2 space-y-2 text-sm text-muted-foreground">
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
-                  {plan.credits} edited photos
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
-                  Background replacement
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
-                  Lighting enhancement
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
-                  4K images
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
-                  Real-photo workflow
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
-                  No watermark
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
-                  Email support
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-emerald-500 shrink-0" />
-                  Listing-ready export
-                </li>
+                {isHome ? (
+                  <>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-4 w-4 shrink-0 text-foreground" />
+                      {plan.credits} {HOME_PLAN_BENEFITS[0]}
+                    </li>
+                    {HOME_PLAN_BENEFITS.slice(1).map((benefit) => (
+                      <li key={benefit} className="flex items-center gap-2">
+                        <Check className="h-4 w-4 shrink-0 text-foreground" />
+                        {benefit}
+                      </li>
+                    ))}
+                  </>
+                ) : (
+                  <>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-4 w-4 shrink-0 text-emerald-500" />
+                      {plan.credits} edited photos
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-4 w-4 shrink-0 text-emerald-500" />
+                      Background replacement
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-4 w-4 shrink-0 text-emerald-500" />
+                      Lighting enhancement
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-4 w-4 shrink-0 text-emerald-500" />
+                      4K images
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-4 w-4 shrink-0 text-emerald-500" />
+                      Real-photo workflow
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-4 w-4 shrink-0 text-emerald-500" />
+                      No watermark
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-4 w-4 shrink-0 text-emerald-500" />
+                      Email support
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-4 w-4 shrink-0 text-emerald-500" />
+                      Listing-ready export
+                    </li>
+                  </>
+                )}
               </ul>
             </CardHeader>
-            <CardFooter className="px-0 pb-6 mt-auto">
+            <CardFooter className="mt-auto px-0 pb-6">
               <Button
-                className="w-full min-h-[44px]"
+                className={cn("w-full min-h-[44px]", isHome && "rounded-full")}
                 variant={plan.featured ? "default" : "outline"}
                 disabled={!!loading || !plan.priceId?.trim()}
                 onClick={() => {

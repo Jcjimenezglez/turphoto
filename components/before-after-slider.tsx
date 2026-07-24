@@ -15,6 +15,8 @@ export type BeforeAfterSliderProps = {
   sizes?: string;
   unoptimized?: boolean;
   quality?: number;
+  /** Homepage polish only — defaults preserve tool/SEO templates. */
+  variant?: "default" | "home";
 };
 
 /**
@@ -32,7 +34,9 @@ export function BeforeAfterSlider({
   sizes = "100vw",
   unoptimized = false,
   quality = 82,
+  variant = "default",
 }: BeforeAfterSliderProps) {
+  const isHome = variant === "home";
   const [position, setPosition] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
   const beforeClipRef = useRef<HTMLDivElement>(null);
@@ -171,20 +175,47 @@ export function BeforeAfterSlider({
         aria-valuemax={100}
         aria-label={`Compare before and after: ${Math.round(position)}%`}
       >
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white border-2 border-border shadow-lg flex items-center justify-center pointer-events-none">
-          <Image src="/icon.png" alt="" width={20} height={20} className="w-5 h-5 object-contain" aria-hidden />
+        <div
+          className={cn(
+            "pointer-events-none absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-border bg-white shadow-lg",
+            isHome && "border-black/10 shadow-md"
+          )}
+        >
+          <span
+            className={cn(
+              "h-2.5 w-2.5 rounded-full",
+              isHome ? "bg-brand" : "hidden"
+            )}
+            aria-hidden
+          />
+          {!isHome ? (
+            <Image
+              src="/icon.png"
+              alt=""
+              width={20}
+              height={20}
+              className="h-5 w-5 object-contain"
+              aria-hidden
+            />
+          ) : null}
         </div>
       </div>
       <span
         ref={labelBeforeRef}
-        className="absolute left-3 top-3 z-20 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white transition-opacity duration-150"
+        className={cn(
+          "absolute left-3 top-3 z-20 px-2 py-1 text-xs font-medium text-white transition-opacity duration-150",
+          isHome ? "rounded-full bg-black/55 backdrop-blur-sm" : "rounded-md bg-black/60"
+        )}
         style={{ opacity: position > 15 ? 1 : 0 }}
       >
         {beforeLabel}
       </span>
       <span
         ref={labelAfterRef}
-        className="absolute right-3 top-3 z-20 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white transition-opacity duration-150"
+        className={cn(
+          "absolute right-3 top-3 z-20 px-2 py-1 text-xs font-medium text-white transition-opacity duration-150",
+          isHome ? "rounded-full bg-black/55 backdrop-blur-sm" : "rounded-md bg-black/60"
+        )}
         style={{ opacity: position < 85 ? 1 : 0 }}
       >
         {afterLabel}
