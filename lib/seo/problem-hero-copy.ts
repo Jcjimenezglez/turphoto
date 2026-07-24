@@ -36,62 +36,62 @@ export const HOME_HERO = {
   title: "Buyers decide on your photo before they read the listing.",
   /** Category line under the H1 — keep to one sentence. */
   subtitle:
-    "AI photo editor for car listings—fix background and lighting on your real upload.",
+    "AI photo editor for car listings. Fix background and lighting on the photo you already have.",
   /** Denser value line for lower-page CTAs / sections — not shown in the hero. */
   description:
-    "Most car photos fail on presentation—a messy background, flat lighting, or a rushed first image. Shoturo fixes that on your real upload, with plans from $29.99.",
+    "Messy backgrounds and flat lighting make good cars look forgettable. Shoturo fixes both on your upload. Plans from $29.99.",
 };
 
 export const HOME_SECTIONS = {
   testimonials: {
-    title: "They had the car. The photo was holding them back.",
+    title: "Hosts who stopped losing clicks to weak listing photos",
     description:
-      "Hosts and sellers who were losing clicks on listings that looked casual, dark, or cluttered—until they fixed the first image buyers see.",
+      "Sellers whose listings looked casual, dark, or cluttered until they cleaned up the first photo buyers see.",
   },
   painBand: {
-    title: "The photo is usually fine. The presentation is not.",
+    title: "Driveway clutter and flat light cost you the click",
     description:
-      "You usually already have a usable shot. What costs the click is the scene and the light—driveway clutter, a flat lot, or a hero that looks rushed next to every other car in the feed. You do not need another shoot to fix that.",
+      "You usually already have a usable shot. What loses the click is driveway clutter, a flat lot, or a first photo that looks rushed next to every other car in the feed. You do not need another shoot.",
   },
   examples: {
     kicker: "Examples",
-    title: "Real uploads. Listing-ready results.",
+    title: "Same cars, cleaned up for listings",
     description:
-      "Same car, cleaner presentation. Background and lighting fixed on the real upload so the first image earns the open—not a reshoot.",
+      "Background and lighting fixed on the photo you shot, so buyers see the car instead of the driveway.",
   },
   howItWorks: {
     kicker: "How it works",
-    title: "Fix the part of the photo that makes people scroll past",
+    title: "Clean up the parts of the photo that make people scroll past",
   },
   tools: {
     kicker: "Tools",
-    title: "Start with the listing problems that cost clicks fastest",
+    title: "Fix the listing problems that lose clicks first",
     description:
-      "Distracting backgrounds and flat light make good cars look forgettable in search. Start with the fix that matches what is hurting your listing photo—background, lighting, or a full gallery refresh.",
+      "Distracting backgrounds and flat light make good cars look forgettable in search. Start with background, lighting, or a full gallery refresh.",
   },
   useCases: {
     kicker: "Use cases",
-    title: "Same photo problem, different places you publish",
+    title: "One photo problem across the places you publish",
     description:
-      "Whether you host on Turo, sell one car online, or post across marketplaces, buyers bounce when the first image does not feel trustworthy. Cleaner listing photos help the same vehicle earn more opens wherever it appears.",
+      "On Turo, private sales, or marketplaces, buyers leave when the first photo looks careless. Cleaner listing photos help the same car get more opens wherever you post.",
   },
   platforms: {
     kicker: "Platforms",
-    title: "Every marketplace punishes a weak first image",
+    title: "Weak first photos get skipped on every marketplace",
     description:
-      "Turo search, Marketplace feeds, and classified grids all punish the same thing: a listing that looks casual before anyone reads the details. Fix the hero once, then publish where you sell.",
+      "Turo search, Marketplace feeds, and classified grids show your first photo before anyone reads the details. Fix that photo once, then publish where you sell.",
   },
   pricing: {
     kicker: "Pricing",
     title: "Plans that match how many cars you edit",
     description:
-      "Choose a plan that matches your gallery volume—from $29.99. Every plan includes photo credits for listing-ready edits on real uploads.",
+      "Choose a plan that matches your gallery volume, from $29.99. Every plan includes photo credits for listing-ready edits on your photos.",
   },
   compare: {
     kicker: "Compare",
-    title: "Still picking a tool while your listing photos look rushed?",
+    title: "Still comparing tools while your listing photos look rushed?",
     description:
-      "Most AI tools optimize for creative cutouts. Car listings need trust on a real photo—cleaner background, better light, same vehicle—so guests and buyers open the listing.",
+      "Car listings need a believable photo: cleaner background, better light, same vehicle. Shoturo is built for that, not creative cutouts.",
   },
 };
 

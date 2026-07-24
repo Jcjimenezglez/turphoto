@@ -9,10 +9,10 @@ export function LandingCta() {
       <div className={MARKETING_SHELL}>
         <div className="max-w-2xl">
           <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-            Get listing-ready photos
+            Start editing
           </p>
           <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-            Stop losing clicks on photos that look rushed
+            Pick a plan and clean up your listing photos
           </h2>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-[17px]">
             {HOME_HERO.description}

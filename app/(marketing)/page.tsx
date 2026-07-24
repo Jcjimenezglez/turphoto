@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   ...buildPageMetadata({
     title: "AI Photo Editor for Car Listings | Shoturo",
     description:
-      "AI photo editor for car listings. Fix messy backgrounds and flat lighting on real uploads so the first image earns the open—Turo, marketplaces, and private sales. Plans from $29.99.",
+      "AI photo editor for car listings. Fix messy backgrounds and flat lighting on your photos so buyers open the listing. Turo, marketplaces, and private sales. Plans from $29.99.",
     path: "/",
     ogImage: "/og-image.png",
   }),
@@ -190,7 +190,7 @@ export default function LandingPage() {
                 ))}
               </div>
               <span className="text-sm text-muted-foreground">
-                {TESTIMONIAL_RATING} — Trusted by car sellers and Turo hosts
+                {TESTIMONIAL_RATING} · Trusted by car sellers and Turo hosts
               </span>
             </div>
             <h2 className={MARKETING_SECTION.title}>{HOME_SECTIONS.testimonials.title}</h2>
@@ -314,21 +314,21 @@ export default function LandingPage() {
                   src: "/locations/rickenbacker-improved.webp",
                   alt: "Car photo improved for a Turo listing",
                   title: "Turo hosts",
-                  body: "Guests decide from the search thumbnail. Refresh hero angles on real uploads so listings look intentional—without waiting on a photographer or reshooting the car every time.",
+                  body: "Guests decide from the search thumbnail. Refresh your angles on the photos you already have so listings look intentional, without waiting on a photographer.",
                 },
                 {
                   href: "/use-cases/sell-car-online",
                   src: "/locations/miami-beach-improved.webp",
                   alt: "Car photo improved for selling a car online",
                   title: "Sell a car online",
-                  body: "Turn ordinary driveway or parking-lot photos into cleaner car listing images. Buyers open listings that look cared-for before they compare price or mileage.",
+                  body: "Turn driveway or parking-lot photos into cleaner listing images. Buyers open listings that look cared for before they compare price or mileage.",
                 },
                 {
                   href: "/platforms/facebook-marketplace",
                   src: "/locations/design-district-improved.webp",
                   alt: "Car photo improved for Facebook Marketplace",
                   title: "Marketplace listings",
-                  body: "Feeds punish weak first images. Clean up background and light for Facebook Marketplace, eBay, and other places where buyers scroll past before they message you.",
+                  body: "Weak first photos get skipped in the feed. Clean up background and light for Facebook Marketplace, eBay, and other places where buyers scroll past before they message.",
                 },
               ] as const
             ).map((item) => (
@@ -370,22 +370,22 @@ export default function LandingPage() {
                 {
                   href: "/platforms/turo",
                   title: "Turo",
-                  body: "Stronger hero shots and gallery consistency so hosts earn more opens from search.",
+                  body: "Stronger first photos and a consistent gallery so hosts get more opens from search.",
                 },
                 {
                   href: "/platforms/facebook-marketplace",
                   title: "Facebook Marketplace",
-                  body: "Upgrade local car listing photos so the first feed image earns the tap.",
+                  body: "Upgrade local listing photos so the first feed image gets the tap.",
                 },
                 {
                   href: "/platforms/ebay",
                   title: "eBay",
-                  body: "Cleaner resale photos on real uploads—without a slow desktop editing workflow.",
+                  body: "Cleaner resale photos on your uploads, without a slow desktop editing workflow.",
                 },
                 {
                   href: "/use-cases/sell-car-online",
                   title: "Private sale",
-                  body: "Listing-ready car photos for classifieds and one-off sales when the driveway shot is holding you back.",
+                  body: "Listing photos for classifieds and one-off sales when the driveway shot is holding you back.",
                 },
               ] as const
             ).map((item) => (
@@ -396,8 +396,8 @@ export default function LandingPage() {
             ))}
           </div>
           <p className="mt-8 text-sm text-muted-foreground">
-            Shoturo is an AI photo editor for car listings: improve background and lighting on real
-            uploads so the first image earns the open.{" "}
+            Shoturo is an AI photo editor for car listings. Improve background and lighting on your
+            photos so buyers open the listing.{" "}
             <Link href="/product" className="text-foreground underline underline-offset-4">
               See how it works
             </Link>
@@ -415,9 +415,9 @@ export default function LandingPage() {
           </div>
           <MarketingPricingPreview />
           <p className="mt-8 max-w-2xl text-sm text-muted-foreground">
-            Cleaner listing photos help the same car feel more trustworthy on Turo, private-sale
-            sites, and marketplaces like Facebook Marketplace and eBay—plans from $29.99 with photo
-            credits included.
+            Cleaner listing photos help the same car look more credible on Turo, private-sale sites,
+            and marketplaces like Facebook Marketplace and eBay. Plans from $29.99 with photo credits
+            included.
           </p>
         </div>
       </section>
