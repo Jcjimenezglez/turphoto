@@ -25,10 +25,11 @@ export const LANDING_EXAMPLES: LandingExample[] = [
       "Same vehicle with brighter light and a cleaner scene. Hosts notice this when listing views pick up.",
   },
   {
-    id: "wynwood",
-    label: "Street noise → polished scene",
-    beforeSrc: "/locations/wynwood-original.webp",
-    afterSrc: "/locations/wynwood-improved.webp",
-    caption: "Clean up a busy street so buyers see the car first.",
+    id: "classic-street",
+    label: "Hedge curb → classic street",
+    beforeSrc: "/locations/classic-street-original.webp",
+    afterSrc: "/locations/classic-street-improved.webp",
+    caption:
+      "Keep the same classic convertible and swap a plain residential backdrop for a listing-ready street scene.",
   },
 ];
