@@ -31,8 +31,8 @@ export function BottomNav() {
       <Link
         href="/home"
         className={cn(
-          "flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[48px] rounded-[12px] touch-manipulation transition-colors hover:bg-muted/50",
-          pathname === "/home" ? "text-foreground bg-muted/30" : "text-muted-foreground"
+          "flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[48px] rounded-[12px] touch-manipulation transition-colors hover:bg-muted/50 text-foreground",
+          pathname === "/home" && "bg-muted/30"
         )}
         aria-label="Home"
       >
@@ -52,8 +52,8 @@ export function BottomNav() {
       <Link
         href="/history"
         className={cn(
-          "flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[48px] rounded-[12px] touch-manipulation transition-colors hover:bg-muted/50",
-          pathname?.startsWith("/history") ? "text-foreground bg-muted/30" : "text-muted-foreground"
+          "flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[48px] rounded-[12px] touch-manipulation transition-colors hover:bg-muted/50 text-foreground",
+          pathname?.startsWith("/history") && "bg-muted/30"
         )}
         aria-label="History"
       >

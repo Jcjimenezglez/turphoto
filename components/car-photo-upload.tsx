@@ -158,7 +158,6 @@ import {
   Plus,
   Trash2,
   ImagePlus,
-  Pencil,
   ChevronLeft,
   ChevronRight,
   RotateCw,
@@ -481,30 +480,30 @@ function DesktopEditorStage({
         {onBack ? (
           <DesktopHeaderIconButton label="Home" onClick={onBack} className="w-auto px-1">
             <ChevronLeft className="h-5 w-5" />
-            <span className="text-sm font-medium">Home</span>
           </DesktopHeaderIconButton>
         ) : (
           <div className="relative z-10 h-10 w-10 shrink-0" aria-hidden />
         )}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-16">
-          <div className="pointer-events-auto flex min-w-0 max-w-full items-center gap-1.5">
-            <p className="truncate text-sm font-medium text-foreground">{title?.trim() || "Untitled"}</p>
+          <div className="pointer-events-auto flex min-w-0 max-w-full items-center justify-center">
             {onEditTitle ? (
-              <DesktopHeaderIconButton
-                label="Edit vehicle details"
+              <button
+                type="button"
                 onClick={onEditTitle}
                 disabled={editTitleDisabled}
-                className="h-8 w-8"
+                className="max-w-full truncate text-sm font-medium text-foreground underline underline-offset-2 disabled:no-underline disabled:opacity-60"
+                aria-label="Edit vehicle details"
               >
-                <Pencil className="h-4 w-4" />
-              </DesktopHeaderIconButton>
-            ) : null}
+                {title?.trim() || "Untitled"}
+              </button>
+            ) : (
+              <p className="truncate text-sm font-medium text-foreground">{title?.trim() || "Untitled"}</p>
+            )}
           </div>
         </div>
         {showAdd && onAdd ? (
           <DesktopHeaderIconButton label="Add photos" onClick={onAdd} disabled={addDisabled} className="ml-auto w-auto px-1">
             <Plus className="h-5 w-5" />
-            <span className="text-sm font-medium">Add</span>
           </DesktopHeaderIconButton>
         ) : (
           <div className="relative z-10 ml-auto h-10 w-10 shrink-0" aria-hidden />
@@ -3998,17 +3997,6 @@ export function CarPhotoUpload({
                         <p className="text-xs tabular-nums text-muted-foreground">
                           {Math.min(activeIndex, Math.max(photos.length - 1, 0)) + 1} / {MAX_PHOTOS}
                         </p>
-                        <div className="flex min-h-1.5 justify-center gap-1.5" aria-label="Photo navigation">
-                          {photos.map((_, dot) => (
-                            <span
-                              key={dot}
-                              className={cn(
-                                "h-1.5 rounded-full transition-all",
-                                dot === activeIndex ? "w-4 bg-foreground" : "w-1.5 bg-muted-foreground/60"
-                              )}
-                            />
-                          ))}
-                        </div>
                       </div>
                     );
 
@@ -4204,17 +4192,6 @@ export function CarPhotoUpload({
                             <p className="text-xs tabular-nums text-muted-foreground">
                               {Math.min(carouselIndex, Math.max(photos.length - 1, 0)) + 1} / {MAX_PHOTOS}
                             </p>
-                            <div className="flex min-h-1.5 justify-center gap-1.5" aria-label="Photo navigation">
-                              {photos.map((_, dot) => (
-                                <span
-                                  key={dot}
-                                  className={cn(
-                                    "h-1.5 rounded-full transition-all",
-                                    dot === carouselIndex ? "w-4 bg-foreground" : "w-1.5 bg-muted-foreground/60"
-                                  )}
-                                />
-                              ))}
-                            </div>
                           </div>
                         }
                       >

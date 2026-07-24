@@ -193,10 +193,9 @@ function DesktopStage({
         {onClose ? (
           <ResultsHeaderIconButton label="Close" onClick={onClose}>
             <X className="h-5 w-5" />
-            <span className="text-sm font-medium">Close</span>
           </ResultsHeaderIconButton>
         ) : (
-          <div className="h-10 w-[4.5rem] shrink-0" aria-hidden />
+          <div className="h-10 w-10 shrink-0" aria-hidden />
         )}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-20">
           <p className="truncate text-sm font-medium text-foreground">{title?.trim() || "Untitled"}</p>
@@ -204,10 +203,9 @@ function DesktopStage({
         {onShare ? (
           <ResultsHeaderIconButton label="Share" onClick={onShare} className="ml-auto">
             <Share className="h-5 w-5" />
-            <span className="text-sm font-medium">Share</span>
           </ResultsHeaderIconButton>
         ) : (
-          <div className="ml-auto h-10 w-[4.5rem] shrink-0" aria-hidden />
+          <div className="ml-auto h-10 w-10 shrink-0" aria-hidden />
         )}
       </div>
 
@@ -679,17 +677,6 @@ export function ResultsSection({
                   <p className="text-xs tabular-nums text-muted-foreground">
                     {enhancedPhotos.length === 0 ? 0 : activeCarouselIndex + 1} / 15
                   </p>
-                  <div className="flex min-h-1.5 justify-center gap-1.5" aria-label="Photo navigation">
-                    {enhancedPhotos.map((_, dot) => (
-                      <span
-                        key={dot}
-                        className={cn(
-                          "h-1.5 rounded-full transition-all",
-                          dot === activeCarouselIndex ? "w-4 bg-foreground" : "w-1.5 bg-muted-foreground/60"
-                        )}
-                      />
-                    ))}
-                  </div>
                 </div>
               }
             >

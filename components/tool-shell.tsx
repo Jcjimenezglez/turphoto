@@ -33,7 +33,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
       {/* Mobile: top header */}
       <header className="flex md:hidden h-14 min-h-14 shrink-0 items-center justify-between px-4 w-full bg-background border-b border-border pt-[env(safe-area-inset-top)]">
         {showTopBar ? (
-          <MobileTopBar headerState={headerState as Exclude<ToolHeaderState, { type: "default" }>} pathname={pathname} />
+          <MobileTopBar headerState={headerState as Exclude<ToolHeaderState, { type: "default" }>} />
         ) : (
           <MobileDefaultHeader />
         )}
@@ -108,7 +108,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
                 if (headerState.type === "loading") headerState.onStop();
               }}
             >
-              <ChevronLeft className="h-5 w-5 text-muted-foreground" />
+              <ChevronLeft className="h-5 w-5 text-foreground" />
             </Button>
             <div className="flex-1 px-2 text-left min-w-0">
               <p className="truncate text-sm font-medium text-foreground">
@@ -117,7 +117,6 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
             </div>
           </header>
         )}
-
         <main id="main-content" className="flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden relative" role="main">
           {children}
         </main>
@@ -129,8 +128,8 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function MobileTopBar({ headerState, pathname }: { headerState: Exclude<ToolHeaderState, { type: "default" }>; pathname: string }) {
-  const isResultsFromHome = headerState.type === "results" && pathname === "/home";
+function MobileTopBar({ headerState }: { headerState: Exclude<ToolHeaderState, { type: "default" }> }) {
+  const isResultsView = headerState.type === "results";
   const title = ("title" in headerState ? headerState.title?.trim() : null) || "Untitled";
   const canEditTitle =
     headerState.type === "edition" && "onEditTitle" in headerState && Boolean(headerState.onEditTitle);
@@ -151,17 +150,17 @@ function MobileTopBar({ headerState, pathname }: { headerState: Exclude<ToolHead
         variant="ghost"
         size="icon"
         className="min-h-[36px] min-w-[36px] shrink-0 touch-manipulation text-foreground"
-        aria-label={isResultsFromHome ? "Close" : "Back"}
+        aria-label={isResultsView ? "Close" : "Back"}
         onClick={() => {
           if (headerState.type === "edition") headerState.onClose();
           if (headerState.type === "loading") headerState.onStop();
           if (headerState.type === "results") headerState.onClose();
         }}
       >
-        {isResultsFromHome ? (
-          <X className="h-5 w-5 text-muted-foreground" />
+        {isResultsView ? (
+          <X className="h-5 w-5 text-foreground" />
         ) : (
-          <ChevronLeft className="h-5 w-5 text-muted-foreground" />
+          <ChevronLeft className="h-5 w-5 text-foreground" />
         )}
       </Button>
 
@@ -186,26 +185,24 @@ function MobileTopBar({ headerState, pathname }: { headerState: Exclude<ToolHead
 
       {canAdd ? (
         <Button
-          variant="outline"
-          size="sm"
-          className="h-9 shrink-0 gap-1.5 px-2.5"
+          variant="ghost"
+          size="icon"
+          className="min-h-[36px] min-w-[36px] shrink-0 touch-manipulation text-foreground"
           aria-label="Add photos"
           disabled={headerState.type === "edition" ? headerState.addDisabled : false}
           onClick={headerState.type === "edition" ? headerState.onAdd : undefined}
         >
-          <Plus className="h-4 w-4" />
-          <span className="text-sm font-medium">Add</span>
+          <Plus className="h-5 w-5 text-foreground" />
         </Button>
       ) : canShare ? (
         <Button
-          variant="outline"
-          size="sm"
-          className="h-9 shrink-0 gap-1.5 px-2.5"
+          variant="ghost"
+          size="icon"
+          className="min-h-[36px] min-w-[36px] shrink-0 touch-manipulation border-0 bg-transparent text-foreground shadow-none hover:bg-transparent"
           aria-label="Share"
           onClick={headerState.type === "results" ? headerState.onShare : undefined}
         >
-          <Share className="h-4 w-4" />
-          <span className="text-sm font-medium">Share</span>
+          <Share className="h-5 w-5 text-foreground" />
         </Button>
       ) : null}
     </div>

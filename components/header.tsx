@@ -12,7 +12,7 @@ export function Header() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 w-full border-b border-black/[0.05] bg-background/75 backdrop-blur-xl supports-[backdrop-filter]:bg-background/65">
       <div
-        className={`relative grid h-14 w-full grid-cols-[auto_1fr_auto] items-center gap-3 md:h-16 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-4 ${MARKETING_SHELL}`}
+        className={`relative flex h-14 w-full items-center justify-between gap-3 md:grid md:h-16 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-4 ${MARKETING_SHELL}`}
       >
         <div className="flex min-w-0 items-center">
           <HomeLogoLink />

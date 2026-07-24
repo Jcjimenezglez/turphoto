@@ -23,7 +23,7 @@ export function MobileNav() {
   const close = () => setIsMenuOpen(false);
 
   return (
-    <div className="flex items-center justify-end md:hidden">
+    <div className="flex shrink-0 items-center justify-end md:hidden">
       <button
         type="button"
         aria-expanded={isMenuOpen}
@@ -38,7 +38,7 @@ export function MobileNav() {
       {isMenuOpen ? (
         <div
           id="mobile-navigation"
-          className="absolute left-0 right-0 top-14 max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-black/[0.06] bg-background/95 px-4 py-4 shadow-lg backdrop-blur-xl md:top-16"
+          className="absolute left-0 right-0 top-14 max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-black/[0.06] bg-background/95 px-6 py-4 shadow-lg backdrop-blur-xl md:top-16 md:px-10 lg:px-12"
         >
           <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
             {MARKETING_NAV_GROUPS.map((group) => {
