@@ -188,7 +188,7 @@ function DesktopStage({
     "flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background";
 
   return (
-    <div className="hidden h-full min-h-0 w-full flex-1 flex-col bg-muted/70 md:flex">
+    <div className="hidden h-full min-h-0 w-full flex-1 flex-col bg-[#F6F5F1] md:flex">
       <div className="relative flex shrink-0 items-center gap-3 px-4 py-3">
         {onClose ? (
           <ResultsHeaderIconButton label="Close" onClick={onClose}>
