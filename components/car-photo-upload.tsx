@@ -156,6 +156,7 @@ async function uploadFilesViaApi(files: File[]): Promise<string[]> {
 import {
   Loader2,
   Plus,
+  Pencil,
   Trash2,
   ImagePlus,
   ChevronLeft,
@@ -450,9 +451,6 @@ function DesktopEditorStage({
   onBack,
   onEditTitle,
   editTitleDisabled,
-  onAdd,
-  showAdd,
-  addDisabled,
   onPrev,
   onNext,
   showPrev,
@@ -463,9 +461,6 @@ function DesktopEditorStage({
   onBack?: () => void;
   onEditTitle?: () => void;
   editTitleDisabled?: boolean;
-  onAdd?: () => void;
-  showAdd?: boolean;
-  addDisabled?: boolean;
   onPrev?: () => void;
   onNext?: () => void;
   showPrev?: boolean;
@@ -485,29 +480,22 @@ function DesktopEditorStage({
           <div className="relative z-10 h-10 w-10 shrink-0" aria-hidden />
         )}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-16">
-          <div className="pointer-events-auto flex min-w-0 max-w-full items-center justify-center">
+          <div className="pointer-events-auto flex min-w-0 max-w-full items-center justify-center gap-1.5">
+            <p className="truncate text-sm font-medium text-foreground">{title?.trim() || "Untitled"}</p>
             {onEditTitle ? (
               <button
                 type="button"
                 onClick={onEditTitle}
                 disabled={editTitleDisabled}
-                className="max-w-full truncate text-sm font-medium text-foreground underline underline-offset-2 disabled:no-underline disabled:opacity-60"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-foreground transition-opacity hover:opacity-70 disabled:opacity-60"
                 aria-label="Edit vehicle details"
               >
-                {title?.trim() || "Untitled"}
+                <Pencil className="h-4 w-4" />
               </button>
-            ) : (
-              <p className="truncate text-sm font-medium text-foreground">{title?.trim() || "Untitled"}</p>
-            )}
+            ) : null}
           </div>
         </div>
-        {showAdd && onAdd ? (
-          <DesktopHeaderIconButton label="Add photos" onClick={onAdd} disabled={addDisabled} className="ml-auto w-auto px-1">
-            <Plus className="h-5 w-5" />
-          </DesktopHeaderIconButton>
-        ) : (
-          <div className="relative z-10 ml-auto h-10 w-10 shrink-0" aria-hidden />
-        )}
+        <div className="relative z-10 ml-auto h-10 w-10 shrink-0" aria-hidden />
       </div>
 
       {/* Fixed side rails keep the photo centered whether prev/next are active */}
@@ -2244,9 +2232,6 @@ export function CarPhotoUpload({
         onClose: handleClose,
         onEditTitle: openEditTitle,
         editTitleDisabled: detectingCar && !currentCarTitle,
-        onAdd: () => fileInputRef.current?.click(),
-        showAdd: photos.length < MAX_PHOTOS,
-        addDisabled: uploading,
       });
       return () => setState({ type: "default" });
     }
@@ -3993,10 +3978,20 @@ export function CarPhotoUpload({
                     const activeIndex = photos.length === 1 ? 0 : carouselIndex;
                     const activePhoto = photos[activeIndex] ?? photos[0]!;
                     const photoPager = (
-                      <div className="flex flex-col items-center gap-2 px-4 py-3">
+                      <div className="flex items-center justify-center gap-2 px-4 py-3">
                         <p className="text-xs tabular-nums text-muted-foreground">
                           {Math.min(activeIndex, Math.max(photos.length - 1, 0)) + 1} / {MAX_PHOTOS}
                         </p>
+                        {photos.length < MAX_PHOTOS ? (
+                          <button
+                            type="button"
+                            onClick={() => fileInputRef.current?.click()}
+                            disabled={uploading}
+                            className="text-xs text-muted-foreground underline underline-offset-2 disabled:opacity-50"
+                          >
+                            Add photos
+                          </button>
+                        ) : null}
                       </div>
                     );
 
@@ -4173,9 +4168,6 @@ export function CarPhotoUpload({
                     }
                     onEditTitle={openEditTitle}
                     editTitleDisabled={detectingCar && !currentCarTitle}
-                    onAdd={() => fileInputRef.current?.click()}
-                    showAdd={photos.length < MAX_PHOTOS}
-                    addDisabled={uploading}
                     onPrev={() => scrollCarouselTo(carouselIndex - 1)}
                     onNext={() => scrollCarouselTo(carouselIndex + 1)}
                     showPrev={photos.length > 1 && carouselIndex > 0}
@@ -4188,10 +4180,20 @@ export function CarPhotoUpload({
                     ) : (
                       <DesktopEditorPhotoFrame
                         footer={
-                          <div className="flex flex-col items-center gap-2">
+                          <div className="flex items-center justify-center gap-2">
                             <p className="text-xs tabular-nums text-muted-foreground">
                               {Math.min(carouselIndex, Math.max(photos.length - 1, 0)) + 1} / {MAX_PHOTOS}
                             </p>
+                            {photos.length < MAX_PHOTOS ? (
+                              <button
+                                type="button"
+                                onClick={() => fileInputRef.current?.click()}
+                                disabled={uploading}
+                                className="text-xs text-muted-foreground underline underline-offset-2 disabled:opacity-50"
+                              >
+                                Add photos
+                              </button>
+                            ) : null}
                           </div>
                         }
                       >

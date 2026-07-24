@@ -702,37 +702,6 @@ export function ResultsSection({
           {/* Mobile: scroll area + Download fixed at bottom */}
           <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background md:hidden">
             <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-background scrollbar-hide">
-              <div className="flex shrink-0 flex-col border-b border-border bg-background">
-                <div className="p-4">
-                  <div className="flex w-full items-center justify-center gap-1 rounded-[12px] border border-border p-1">
-                    {(["original", "comparison", "enhanced"] as const).map((mode) => (
-                      <button
-                        key={mode}
-                        type="button"
-                        onClick={() => setViewMode(mode)}
-                        className={cn(
-                          "flex-1 rounded-[10px] px-2 py-2.5 text-center text-sm font-medium transition-colors",
-                          viewMode === mode
-                            ? "bg-foreground text-background"
-                            : "text-foreground hover:bg-muted"
-                        )}
-                      >
-                        {mode === "comparison" ? "Compare" : mode === "original" ? "Before" : "After"}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="flex flex-col gap-1.5 border-t border-border px-4 py-3">
-                  <p className="text-sm text-foreground">
-                    <span className="font-semibold">Location:</span>{" "}
-                    <span className="font-normal text-foreground/90">{locationLabel}</span>
-                  </p>
-                  <p className="text-sm text-foreground">
-                    <span className="font-semibold">Light:</span>{" "}
-                    <span className="font-normal text-foreground/90">{lightingLabel}</span>
-                  </p>
-                </div>
-              </div>
               {isLoading ? (
                 <div className="flex shrink-0 items-center justify-between gap-4 border border-border bg-muted/30 px-4 py-3">
                   <div className="min-w-0">
@@ -783,6 +752,9 @@ export function ResultsSection({
                     isLoading={isLoading}
                     eager
                   />
+                  <div className="flex items-center justify-center px-4 py-3">
+                    <p className="text-xs tabular-nums text-muted-foreground">1 / 15</p>
+                  </div>
                 </div>
               ) : (
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto">
@@ -800,18 +772,56 @@ export function ResultsSection({
                           />
                         }
                       >
-                        <ResultPhotoView
-                          key={`${p.index}-${viewMode}`}
-                          photo={{ url: p.url, enhanced: p.enhanced!, index: p.index, analysis: p.analysis }}
-                          viewMode={viewMode}
-                          isLoading={isLoading}
-                          eager={listIndex === 0}
-                        />
+                        <div className="w-full min-w-0 bg-background">
+                          <ResultPhotoView
+                            key={`${p.index}-${viewMode}`}
+                            photo={{ url: p.url, enhanced: p.enhanced!, index: p.index, analysis: p.analysis }}
+                            viewMode={viewMode}
+                            isLoading={isLoading}
+                            eager={listIndex === 0}
+                          />
+                          <div className="flex items-center justify-center px-4 py-3">
+                            <p className="text-xs tabular-nums text-muted-foreground">
+                              {listIndex + 1} / 15
+                            </p>
+                          </div>
+                        </div>
                       </LazyMount>
                     ))}
                   </div>
                 </div>
               )}
+              <div className="flex shrink-0 flex-col border-t border-border bg-background">
+                <div className="p-4">
+                  <div className="flex w-full items-center justify-center gap-1 rounded-[12px] border border-border p-1">
+                    {(["original", "comparison", "enhanced"] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => setViewMode(mode)}
+                        className={cn(
+                          "flex-1 rounded-[10px] px-2 py-2.5 text-center text-sm font-medium transition-colors",
+                          viewMode === mode
+                            ? "bg-foreground text-background"
+                            : "text-foreground hover:bg-muted"
+                        )}
+                      >
+                        {mode === "comparison" ? "Compare" : mode === "original" ? "Before" : "After"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex flex-col gap-1.5 border-t border-border px-4 py-3">
+                  <p className="text-sm text-foreground">
+                    <span className="font-semibold">Location:</span>{" "}
+                    <span className="font-normal text-foreground/90">{locationLabel}</span>
+                  </p>
+                  <p className="text-sm text-foreground">
+                    <span className="font-semibold">Light:</span>{" "}
+                    <span className="font-normal text-foreground/90">{lightingLabel}</span>
+                  </p>
+                </div>
+              </div>
             </div>
             <div className="flex shrink-0 flex-col gap-4 border-t border-border bg-background p-4">
               {!hideDownloadButton && (

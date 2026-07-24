@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { UserMenu } from "@/components/user-menu";
 import { CreditsBadge } from "@/components/credits-badge";
-import { X, ChevronLeft, Share, Plus, History, Home } from "lucide-react";
+import { X, ChevronLeft, Share, Plus, Pencil, History, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToolHeader, type ToolHeaderState } from "@/contexts/tool-header-context";
 import { useAddPhotos } from "@/contexts/add-photos-context";
@@ -135,14 +135,8 @@ function MobileTopBar({ headerState }: { headerState: Exclude<ToolHeaderState, {
     headerState.type === "edition" && "onEditTitle" in headerState && Boolean(headerState.onEditTitle);
   const editTitleDisabled =
     headerState.type === "edition" && Boolean(headerState.editTitleDisabled);
-  const titleReadyToEdit = canEditTitle && !editTitleDisabled;
   const canShare =
     headerState.type === "results" && "onShare" in headerState && Boolean(headerState.onShare);
-  const canAdd =
-    headerState.type === "edition" &&
-    "showAdd" in headerState &&
-    headerState.showAdd &&
-    Boolean(headerState.onAdd);
 
   return (
     <div className="flex w-full items-center gap-2">
@@ -165,34 +159,19 @@ function MobileTopBar({ headerState }: { headerState: Exclude<ToolHeaderState, {
       </Button>
 
       <div className="min-w-0 flex-1 text-left">
-        {canEditTitle ? (
-          <button
-            type="button"
-            className={cn(
-              "block max-w-full truncate text-left text-sm font-medium text-foreground disabled:opacity-60",
-              titleReadyToEdit && "underline underline-offset-2"
-            )}
-            onClick={headerState.type === "edition" ? headerState.onEditTitle : undefined}
-            disabled={editTitleDisabled}
-            aria-label="Edit vehicle details"
-          >
-            {title}
-          </button>
-        ) : (
-          <p className="truncate text-sm font-medium text-foreground">{title}</p>
-        )}
+        <p className="truncate text-sm font-medium text-foreground">{title}</p>
       </div>
 
-      {canAdd ? (
+      {canEditTitle ? (
         <Button
           variant="ghost"
           size="icon"
           className="min-h-[36px] min-w-[36px] shrink-0 touch-manipulation text-foreground"
-          aria-label="Add photos"
-          disabled={headerState.type === "edition" ? headerState.addDisabled : false}
-          onClick={headerState.type === "edition" ? headerState.onAdd : undefined}
+          aria-label="Edit vehicle details"
+          disabled={editTitleDisabled}
+          onClick={headerState.type === "edition" ? headerState.onEditTitle : undefined}
         >
-          <Plus className="h-5 w-5 text-foreground" />
+          <Pencil className="h-5 w-5 text-foreground" />
         </Button>
       ) : canShare ? (
         <Button
