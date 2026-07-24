@@ -7,13 +7,13 @@ export function LandingCta() {
   return (
     <section id="resources" className="w-full bg-[#F6F5F2] py-16 md:py-24">
       <div className={MARKETING_SHELL}>
-        <div className="max-w-xl">
+        <div className="mx-auto max-w-xl text-center">
           <p className={MARKETING_SECTION.eyebrow}>Start editing</p>
-          <h2 className={MARKETING_SECTION.title}>
+          <h2 className={`${MARKETING_SECTION.title} mx-auto`}>
             Pick a plan and clean up your listing photos
           </h2>
-          <p className={MARKETING_SECTION.body}>{HOME_HERO.description}</p>
-          <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+          <p className={`${MARKETING_SECTION.body} mx-auto`}>{HOME_HERO.description}</p>
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <MarketingCtaLink emphasis="home" />
             <Link
               href="/product"
