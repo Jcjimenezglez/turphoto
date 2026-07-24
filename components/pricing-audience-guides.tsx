@@ -21,7 +21,7 @@ const AUDIENCE_GUIDES = [
   {
     title: "Marketplace listings",
     description:
-      "Useful when you want faster cleanup for Facebook Marketplace, eBay, and other channels where the first image drives trust.",
+      "Useful when you want faster cleanup for Facebook Marketplace, eBay, and other channels where the first image gets the tap.",
     href: "/use-cases/marketplace-listings",
     linkLabel: "See marketplace workflow",
     icon: LayoutGrid,
@@ -40,9 +40,9 @@ export function PricingAudienceGuides() {
             Choose credits based on the listing workflow you run
           </h2>
           <p className="mt-4 text-muted-foreground md:text-lg">
-            Shoturo pricing is built around Turo hosts first, then one-car online sales and
-            marketplace listings. Teams with higher volume can still scale up with larger
-            credit packs—without a long-term platform contract.
+            Shoturo pricing starts with Turo hosts, then one-car online sales and marketplace
+            listings. Higher volume still works with larger credit packs, without a long-term
+            platform contract.
           </p>
         </div>
         <div className="mt-10 grid gap-6 md:grid-cols-3">

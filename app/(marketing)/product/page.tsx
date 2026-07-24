@@ -30,7 +30,7 @@ import { MARKETING_SHELL, MARKETING_SHELL_WIDE } from "@/lib/marketing-section";
 export const metadata: Metadata = buildPageMetadata({
   title: "AI Photo Editor for Car Listings — How It Works | Shoturo",
   description:
-    "AI photo editor for car listings: upload a real photo, improve background and lighting, and export a listing-ready image—without a photographer wait. Plans from $29.99.",
+    "AI photo editor for car listings: upload a photo, improve background and lighting, and export a listing image without waiting on a photographer. Plans from $29.99.",
   path: "/product",
   ogImage: "/demo/after.webp",
 });
@@ -136,7 +136,7 @@ export default function ProductPage() {
           <div className="mb-10 max-w-2xl text-left md:mb-12">
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Tools</p>
             <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-              Start with the workflow that matches the car-photo job
+              Start with the tool that matches the job
             </h2>
             <div className="mt-6 flex justify-start">
               <MarketingCtaLink emphasis="hero" />
@@ -168,7 +168,7 @@ export default function ProductPage() {
               Use cases
             </p>
             <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-              Built for the moments where better car photos change outcomes
+              Built for hosts and sellers who already have the photos
             </h2>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
@@ -207,11 +207,11 @@ export default function ProductPage() {
               Compare
             </p>
             <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-              See how Shoturo compares to other automotive listing tools
+              How Shoturo compares to other car listing tools
             </h2>
             <p className="mt-4 text-muted-foreground md:text-lg">
-              These are the tools buyers and sellers research most when comparing AI car
-              photo workflows for Turo, online sales, and marketplaces.
+              These are the tools people research most when comparing AI car photo workflows for
+              Turo, online sales, and marketplaces.
             </p>
           </div>
           <div className="grid gap-6 md:grid-cols-3">

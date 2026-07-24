@@ -147,8 +147,7 @@ function ExampleCard({ example }: { example: SeoExample }) {
         </div>
       ) : (
         <div className="flex min-h-52 items-center justify-center bg-muted/40 p-8 text-left text-sm text-muted-foreground">
-          Use this page as a playbook for creating cleaner, more professional car
-          listing photos.
+          Use this page as a practical guide for cleaner car listing photos.
         </div>
       )}
     </article>
@@ -627,9 +626,8 @@ function GuideLinkSection({ link }: { link: SeoLink }) {
             Need the full Turo photo angle guide?
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
-            This page covers when and how to refresh real listing photos with Shoturo. For
-            the official 12-angle walk-around, crop rules, and gallery checklist, use the
-            complete host guide.
+            This page covers when to refresh listing photos with Shoturo. For the official 12-angle
+            walk-around, crop rules, and gallery checklist, use the complete host guide.
           </p>
         </div>
         <Link
@@ -685,12 +683,12 @@ export function MarketingSeoPageTemplate({
   overviewTitle,
   overviewBody,
   highlightItems = [],
-  examplesKicker = "The difference buyers notice",
+  examplesKicker = "Before and after",
   examplesTitle,
   examples,
   stepItems,
-  stepsTitle = "Stop publishing photos that look rushed",
-  stepsDescription = "You already have the photo. The hard part is making it look clean, bright, and trustworthy before someone scrolls past.",
+  stepsTitle = "Clean up listing photos before you publish",
+  stepsDescription = "You already have the photo. Make it look clean and bright before someone scrolls past.",
   internalLinksTitle = "Explore related pages",
   internalLinks = [],
   resourceLinksTitle = "Helpful references",

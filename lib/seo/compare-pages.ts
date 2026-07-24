@@ -362,7 +362,7 @@ const KIND_TLDR: Record<CompetitorKind, string> = {
 
 const KIND_BODY_SECOND: Record<CompetitorKind, string> = {
   imageGen:
-    "Creative generators are incredible for ideation, but listing photos need repeatability: the same real subject, believable lighting, and backgrounds that read as a coherent photo set.",
+    "Creative generators are useful for ideation, but listing photos need repeatability: the same real subject, believable lighting, and backgrounds that read as a coherent photo set.",
   generalLLM:
     "A general assistant can help you brainstorm prompts, but it usually will not give you a guided editing flow built around publish-ready listing images.",
   videoPlatform:
@@ -567,10 +567,10 @@ function buildPage(raw: RawComparePage): ComparePageDef {
   const decisionAngles = buildDecisionAngles(kind, competitorName);
   const tldr =
     kind === "automotiveListing"
-      ? `Shoturo and ${competitorName} both speak to car sellers, but they are not the same tradeoff. Shoturo emphasizes real-upload editing, curated automotive scenes, lighting control, and batch-friendly angles for marketplaces. ${competitorName} may lean on different templates, automation, or synthetic styles—check their current positioning and sample outputs.`
+      ? `Shoturo edits your real car photos: background, lighting, and multi-angle galleries for hosts and private sellers. ${competitorName} often targets dealer-style inventory or synthetic listing visuals. Check their live samples against your vehicle count.`
       : kind === "productCatalog"
-        ? `${competitorName} excels at fast cutouts and simple backgrounds across broad categories. Shoturo is narrower: listing-first automotive stills with backgrounds and lighting tuned for vehicles, meant for multi-photo Turo and resale galleries rather than a single cutout.`
-        : `Shoturo is built for automotive listing photos—your real car in frame, believable backgrounds and lighting, and a batch-friendly workflow. ${competitorName} is stronger for ${KIND_TLDR[kind]}, not for an end-to-end vehicle listing toolkit.`;
+        ? `${competitorName} is strong at fast cutouts and simple backgrounds across many product types. Shoturo is narrower: car listing stills with backgrounds and lighting tuned for vehicles and multi-photo galleries.`
+        : `Shoturo is built for car listing photos from your real upload: backgrounds, lighting, and a multi-angle gallery flow. ${competitorName} is stronger for ${KIND_TLDR[kind]}.`;
 
   const intro =
     slug === "shoturo-vs-photoroom"
@@ -584,7 +584,7 @@ function buildPage(raw: RawComparePage): ComparePageDef {
             : `${competitorName} is a popular choice in the AI image ecosystem. If you are comparing options for vehicle listing photos—Turo, online car sales, Facebook Marketplace, eBay, or classifieds—this page explains how that experience differs from Shoturo's focused workflow.`;
 
   const bodyParagraphs = [
-    "Shoturo assumes you already have real photos of a specific vehicle. The product centers on background replacement and lighting enhancement while keeping the car itself consistent across shots, which is what buyers and renters use to judge condition and trust the listing.",
+    "Shoturo starts from real photos of a specific vehicle. It replaces weak backgrounds and improves lighting while keeping the car consistent across shots, which is what buyers and renters use to judge condition.",
     KIND_BODY_SECOND[kind],
     ...(slug === "shoturo-vs-photoroom"
       ? [
