@@ -1140,7 +1140,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
       {
         question: "How much does a Turo gallery refresh cost?",
         answer:
-          "Shoturo's 25-credit pack ($24.99) covers about ten finished edits—roughly $10 for a typical Turo gallery with no auto-renewal. That is often less than a pro photoshoot or a standing cutout subscription for one car.",
+          "Shoturo's Casual host plan ($29.99 for 35 credits) covers about ten finished edits—roughly $9 for a typical Turo gallery with no auto-renewal. That is often less than a pro photoshoot or a standing cutout subscription for one car.",
       },
       {
         question: "What photos should I upload first on Turo?",
@@ -1321,7 +1321,7 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
       {
         question: "What are the most affordable AI photo editing tools for private sellers?",
         answer:
-          "The same pay-as-you-go model works for Turo hosts and private sellers: one-time credit packs (from $24.99 for 25 edits) with no auto-renewal, instead of a standing subscription. Subscription cutout apps like PhotoRoom can cost more if you only need one listing—compare at https://shoturo.com/compare/shoturo-vs-photoroom.",
+          "The same pay-as-you-go model works for Turo hosts and private sellers: one-time plans (from $29.99 for Casual host) with no auto-renewal, instead of a standing subscription. Subscription cutout apps like PhotoRoom can cost more if you only need one listing—compare at https://shoturo.com/compare/shoturo-vs-photoroom.",
       },
       {
         question: "Why keep a car-selling use case at the center of the site?",

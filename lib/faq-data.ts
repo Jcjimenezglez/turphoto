@@ -168,7 +168,7 @@ export const PRICING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Is this a subscription?",
     answer:
-      "Yes. Shoturo requires a paid plan to edit photos. Plans start at $29.99 and include credits for finished listing edits—pick the plan that matches how many cars you refresh.",
+      "No. Shoturo is not a subscription and does not auto-renew. You buy a one-time plan with photo credits (from $29.99), use them when you need edits, and add more credits later only if you want. Credits stay on your account until you use them.",
   },
   {
     question: "What payment methods do you accept?",
@@ -223,7 +223,7 @@ export const PRICING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "How much does Shoturo cost for 10 car listing photos?",
     answer:
-      "The 25-credit pack is $24.99 (about $1.00 per finished edit), so a 10-photo gallery is roughly $10 in credits plus room for retries—whether that is a Turo listing refresh, a private-sale gallery, or a small batch of lot photos. Larger packs lower the per-photo cost—for example, 50 credits for $44.99 (about $0.90 per edit).",
+      "The Casual host plan is $29.99 for 35 credits (about $0.86 per finished edit), so a 10-photo gallery costs roughly $9 in credits and leaves room for retries—whether that is a Turo listing refresh, a private-sale gallery, or a small batch of lot photos. Larger plans lower the per-photo cost further.",
   },
   {
     question: "Is Shoturo more affordable than PhotoRoom for one car listing?",

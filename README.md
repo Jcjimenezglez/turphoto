@@ -1,44 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Shoturo
 
-## Getting Started
+AI photo editor for car listings. Upload a real vehicle photo, replace the background, improve lighting, and download listing-ready images for Turo, marketplaces, private sales, and small lots.
 
-First, run the development server:
+**Live:** [shoturo.com](https://shoturo.com)
+
+## Stack
+
+- **Next.js 16** (App Router) + React
+- **Clerk** — auth
+- **Supabase** — users, credits, photo jobs, history
+- **Stripe** — one-time plan checkout + credit top-ups (not a subscription)
+- **fal.ai** — car detection and image enhance (`openai/gpt-image-2/edit`)
+
+## Pricing model
+
+Shoturo sells **one-time plans with photo credits** (no auto-renew):
+
+| Plan | Price | Credits |
+|------|-------|---------|
+| Casual host | $29.99 | 35 |
+| Semi-pro | $89.99 | 100 |
+| Fleet | $219.99 | 250 |
+| Large fleet | $499.99 | 600 |
+
+Each finished edit uses **1 credit**. After purchase, users can buy credit top-ups if they run out.
+
+## Local development
 
 ```bash
+cp .env.example .env.local
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Dev server: [http://localhost:3000](http://localhost:3000) (webpack, port 3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Full env var and service setup: see [`SETUP.md`](./SETUP.md).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Useful scripts
 
-## Learn More
+```bash
+npm run lint
+npm run build
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Product surface
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Area | Routes |
+|------|--------|
+| Marketing | `/`, `/product`, `/pricing`, `/compare`, `/tools`, `/use-cases`, `/blog` |
+| Tool | `/home` (upload → enhance → download) |
+| Account | `/history`, `/billing`, `/checkout` |
+| Growth | `/affiliates` |
+| Admin | `/admin/credits` |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Middleware lives in `proxy.ts` (Clerk auth + referral cookie capture).
 
-## Deploy on Vercel
+## Deploy
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
-## Image Pipeline
-
-The image enhance pipeline is fixed to `openai/gpt-image-2/edit` (via fal.ai).
-
-- Required env var: `FAL_KEY`
-- Deprecated and should not be set: `FAL_ENHANCE_MODEL`
-- Deprecated and should not be set: `FAL_ENHANCE_MODEL_HARD`
+Connected to Vercel: **push to `main` auto-deploys production**. Do not also run `vercel --prod` after a push (double deploy).

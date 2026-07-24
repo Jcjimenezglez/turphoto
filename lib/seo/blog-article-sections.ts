@@ -1142,7 +1142,7 @@ const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
         {
           label: "Shoturo credits",
           value: "~$10 one-time",
-          detail: "25-credit pack covers about ten finished listing edits.",
+          detail: "Casual host plan ($29.99 / 35 credits) covers about ten finished listing edits.",
         },
         {
           label: "Cutout subscription",

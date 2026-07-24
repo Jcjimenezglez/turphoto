@@ -21,7 +21,7 @@ import { LANDING_EXAMPLES } from "@/lib/seo/landing-examples";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
 import { getToolPages } from "@/lib/seo/marketing-pages";
 import { MARKETING_SOLUTIONS } from "@/lib/marketing-solutions";
-import { CREDIT_TOP_UP_PLANS } from "@/lib/credit-packs";
+import { BILLING_PLANS } from "@/lib/billing";
 import { MARKETING_SEO_LAST_UPDATED } from "@/lib/seo/marketing-pages";
 import { normalizeSeoDate } from "@/lib/seo/freshness";
 import { MARKETING_SECTION, MARKETING_SHELL } from "@/lib/marketing-section";
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 
 export default function LandingPage() {
   const toolPages = getToolPages();
-  const sortedPrices = CREDIT_TOP_UP_PLANS.map((plan) => plan.price).sort((a, b) => a - b);
+  const sortedPrices = BILLING_PLANS.map((plan) => plan.price).sort((a, b) => a - b);
   const pageLastModified = normalizeSeoDate(MARKETING_SEO_LAST_UPDATED);
   const faqJsonLd = {
     "@context": "https://schema.org",
@@ -75,9 +75,9 @@ export default function LandingPage() {
     },
     offers: {
       "@type": "AggregateOffer",
-      offerCount: CREDIT_TOP_UP_PLANS.length,
-      lowPrice: String(sortedPrices[0] ?? 24.99),
-      highPrice: String(sortedPrices.at(-1) ?? 124.99),
+      offerCount: BILLING_PLANS.length,
+      lowPrice: String(sortedPrices[0] ?? 29.99),
+      highPrice: String(sortedPrices.at(-1) ?? 499.99),
       priceCurrency: "USD",
       url: `${SITE_URL}/pricing`,
     },

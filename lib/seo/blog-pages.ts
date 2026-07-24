@@ -916,7 +916,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
       {
         question: "How much does an Autofox alternative cost for a Turo gallery?",
         answer:
-          "Shoturo's 25-credit pack ($24.99, about $1.00 per finished edit) covers a typical 10-photo Turo gallery for roughly $10 one-time. Dealer platforms usually price around inventory contracts—compare against how many vehicles you actually list per month.",
+          "Shoturo's Casual host plan ($29.99 for 35 credits, about $0.86 per finished edit) covers a typical 10-photo Turo gallery for roughly $9 one-time. Dealer platforms usually price around inventory contracts—compare against how many vehicles you actually list per month.",
       },
       {
         question: "Can I use AI-edited photos on Turo after switching from Autofox?",
@@ -1024,7 +1024,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
       {
         question: "How much does a MotorCut alternative cost for a 10-photo gallery?",
         answer:
-          "Shoturo's 25-credit pack ($24.99, about $1.00 per finished edit) covers a typical 10-photo listing for roughly $10 one-time. Automotive packages usually price around how often you edit—compare against your actual monthly vehicle count.",
+          "Shoturo's Casual host plan ($29.99 for 35 credits, about $0.86 per finished edit) covers a typical 10-photo listing for roughly $9 one-time. Automotive packages usually price around how often you edit—compare against your actual monthly vehicle count.",
       },
       {
         question: "MotorCut vs Shoturo: which keeps the real car believable?",
@@ -1262,7 +1262,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
       {
         question: "How much does car background removal cost for a 10-photo gallery?",
         answer:
-          "Shoturo's 25-credit pack ($24.99, about $1.00 per finished edit) covers a typical 10-photo listing for roughly $10 one-time. Compare that to reshooting or keeping a general cutout app subscribed for one gallery.",
+          "Shoturo's Casual host plan ($29.99 for 35 credits, about $0.86 per finished edit) covers a typical 10-photo listing for roughly $9 one-time. Compare that to reshooting or keeping a general cutout app subscribed for one gallery.",
       },
     ],
     structuredData: [
@@ -1461,7 +1461,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
       {
         question: "What is the cheapest way to remove background from a car photo?",
         answer:
-          "For one listing gallery, pay-as-you-go credits often beat a monthly cutout subscription. Shoturo's 25-credit pack ($24.99) covers about ten finished edits for roughly $10 total—compare that to keeping PhotoRoom or Canva Pro active for a single sale.",
+          "For one listing gallery, pay-as-you-go credits often beat a monthly cutout subscription. Shoturo's Casual host plan ($29.99 for 35 credits) covers about ten finished edits for roughly $9 total—compare that to keeping PhotoRoom or Canva Pro active for a single sale.",
       },
       {
         question: "How do I remove background from a car photo for Turo?",
@@ -1799,7 +1799,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
       {
         question: "What is the best AI photo editor for Turo hosts on a budget?",
         answer:
-          "Pay-as-you-go credits on real uploads usually beat dealer platform contracts for one-car hosts. Shoturo's 25-credit pack covers a typical 10-photo gallery for roughly $10 one-time. Compare PhotoRoom only if you already pay for a general design subscription you use weekly.",
+          "Pay-as-you-go credits on real uploads usually beat dealer platform contracts for one-car hosts. Shoturo's Casual host plan covers a typical 10-photo gallery for roughly $9 one-time. Compare PhotoRoom only if you already pay for a general design subscription you use weekly.",
       },
       {
         question: "Should I fix Turo photos before comparing AI editors?",

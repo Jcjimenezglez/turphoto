@@ -1,5 +1,5 @@
 import type { FaqItem } from "@/lib/faq-data";
-import { CREDIT_TOP_UP_PLANS } from "@/lib/credit-packs";
+import { BILLING_PLANS } from "@/lib/billing";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 import type { MarketingStep } from "@/lib/seo/marketing-pages";
 import { getSiteUrl } from "@/lib/site-url";
@@ -49,7 +49,7 @@ export function buildProductSchema(options: {
   id?: string;
   includeRating?: boolean;
 }) {
-  const sortedPrices = CREDIT_TOP_UP_PLANS.map((plan) => plan.price).sort((a, b) => a - b);
+  const sortedPrices = BILLING_PLANS.map((plan) => plan.price).sort((a, b) => a - b);
   const siteUrl = getSiteUrl();
 
   return {
@@ -66,13 +66,13 @@ export function buildProductSchema(options: {
     ...(options.includeRating !== false ? { aggregateRating: buildAggregateRating() } : {}),
     offers: {
       "@type": "AggregateOffer",
-      offerCount: CREDIT_TOP_UP_PLANS.length,
-      lowPrice: String(sortedPrices[0] ?? 24.99),
-      highPrice: String(sortedPrices.at(-1) ?? 124.99),
+      offerCount: BILLING_PLANS.length,
+      lowPrice: String(sortedPrices[0] ?? 29.99),
+      highPrice: String(sortedPrices.at(-1) ?? 499.99),
       priceCurrency: "USD",
-      offers: CREDIT_TOP_UP_PLANS.map((plan) => ({
+      offers: BILLING_PLANS.map((plan) => ({
         "@type": "Offer",
-        name: `${plan.credits} photo credits`,
+        name: `${plan.name} (${plan.credits} photo credits)`,
         price: String(plan.price),
         priceCurrency: "USD",
         url: `${siteUrl}/pricing`,
@@ -91,7 +91,7 @@ export function buildSoftwareApplicationSchema(options: {
   includeOffers?: boolean;
 }) {
   const siteUrl = getSiteUrl();
-  const sortedPrices = CREDIT_TOP_UP_PLANS.map((plan) => plan.price).sort((a, b) => a - b);
+  const sortedPrices = BILLING_PLANS.map((plan) => plan.price).sort((a, b) => a - b);
 
   return {
     "@context": "https://schema.org",
@@ -107,9 +107,9 @@ export function buildSoftwareApplicationSchema(options: {
       ? {
           offers: {
             "@type": "AggregateOffer",
-            offerCount: CREDIT_TOP_UP_PLANS.length,
-            lowPrice: String(sortedPrices[0] ?? 24.99),
-            highPrice: String(sortedPrices.at(-1) ?? 124.99),
+            offerCount: BILLING_PLANS.length,
+            lowPrice: String(sortedPrices[0] ?? 29.99),
+            highPrice: String(sortedPrices.at(-1) ?? 499.99),
             priceCurrency: "USD",
             url: `${siteUrl}/pricing`,
           },
