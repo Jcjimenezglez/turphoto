@@ -73,7 +73,7 @@ export const HOME_SECTIONS = {
     kicker: "Use cases",
     title: "One photo problem across the places you publish",
     description:
-      "On Turo, private sales, or marketplaces, buyers leave when the first photo looks careless. Cleaner listing photos help the same car get more opens wherever you post.",
+      "Indie lots, side-hustle hosts, flippers, dealership desks, and studios all lose when the first photo looks careless. Cleaner listing photos help the same car get more opens.",
   },
   platforms: {
     kicker: "Platforms",
@@ -112,7 +112,7 @@ export const HUB_HERO_COPY = {
     kicker: "Use cases",
     title: "Different listing goals, same photo fix",
     description:
-      "On Turo, private sales, or marketplaces, buyers leave when the first photo looks careless. Same cleanup, different places you publish.",
+      "Indie lots, side-hustle hosts, flippers, dealership desks, and studios share the same first-photo problem. Same cleanup, different workflow.",
   },
   compare: {
     title: "Still comparing tools while your listing photos look rushed?",
@@ -326,6 +326,46 @@ const USE_CASE_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
       "Online-only buyers only have your photos. Remove background clutter and fix flat lighting for clearer visual proof.",
     overviewTitle: "Why Carvana-style listings need extra visual proof",
     examplesTitle: "Photos that fail when buyers only have the screen",
+  },
+  "indie-used-car-lots": {
+    kicker: "Indie lots",
+    title: "Are uneven lot photos costing us leads?",
+    description:
+      "When every unit looks different, shoppers doubt the whole inventory. Unify backgrounds and light on the photos you already shot.",
+    overviewTitle: "Why indie lots lose on inconsistent presentation",
+    examplesTitle: "Lot photos that make the whole store look careless",
+  },
+  "side-hustle-hosts": {
+    kicker: "Side-hustle hosts",
+    title: "Are my 1–3 car photos costing me bookings?",
+    description:
+      "Small fleets feel every weak thumbnail. Clean the background and light on the photos you already have.",
+    overviewTitle: "Why side-hustle hosts cannot afford a weak first photo",
+    examplesTitle: "Host photos that lose the search click",
+  },
+  "car-flippers-wholesale": {
+    kicker: "Flippers & wholesale",
+    title: "Are slow photo edits costing me turn rate?",
+    description:
+      "Rushed curb shots still need a clean first image. Fix background and light in minutes, then list the next car.",
+    overviewTitle: "Why flippers need usable photos faster than perfect ones",
+    examplesTitle: "Flip photos that stall the list–sell loop",
+  },
+  "dealership-dms": {
+    kicker: "Dealerships & DMS",
+    title: "Am I buying a platform when photos are the real gap?",
+    description:
+      "If the problem is lot clutter and flat light on real uploads, start with credit-based cleanup—not a full DMS imaging stack.",
+    overviewTitle: "When dealership photo tools are the wrong shape",
+    examplesTitle: "Inventory photos that need cleanup, not another contract",
+  },
+  "automotive-photographers": {
+    kicker: "Photographers & studios",
+    title: "Is listing delivery the bottleneck after the shoot?",
+    description:
+      "Keep the shoot. Speed up the last mile: clean backgrounds and light so clients get listing-ready stills faster.",
+    overviewTitle: "How studios finish listing galleries without another session",
+    examplesTitle: "Client shoots that still need a listing pass",
   },
 };
 

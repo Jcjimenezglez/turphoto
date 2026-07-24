@@ -12,7 +12,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 export const metadata: Metadata = {
   title: "Vehicle Listing Photo Use Cases | Shoturo",
   description:
-    "Vehicle listing photo use cases: Turo, sell car online, marketplace listings, and dealer inventory—cleaner real-car photos without a slower editing workflow.",
+    "Vehicle listing photo use cases for indie lots, side-hustle hosts, flippers, dealerships, and automotive photographers—cleaner real-car photos without a slower editing workflow.",
   alternates: {
     canonical: `${BASE_URL}/use-cases`,
   },

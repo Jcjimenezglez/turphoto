@@ -52,19 +52,29 @@ export const MARKETING_NAV_GROUPS: MarketingNavGroup[] = [
     label: "Solutions",
     items: [
       {
-        label: "Turo hosts",
-        description: "Cleaner hero shots that win the click",
-        href: "/platforms/turo",
+        label: "Indie used-car lots",
+        description: "Consistent inventory photos without a studio pipeline",
+        href: "/use-cases/indie-used-car-lots",
       },
       {
-        label: "Sell a car online",
-        description: "Private-sale photos that look trustworthy",
-        href: "/use-cases/sell-car-online",
+        label: "Side-hustle hosts",
+        description: "1–3 cars: heroes that win the booking click",
+        href: "/use-cases/side-hustle-hosts",
       },
       {
-        label: "Marketplace listings",
-        description: "Facebook, eBay, and feed-ready images",
-        href: "/use-cases/marketplace-listings",
+        label: "Flippers & wholesale",
+        description: "List faster from the photos you already shot",
+        href: "/use-cases/car-flippers-wholesale",
+      },
+      {
+        label: "Dealerships & DMS",
+        description: "When credits beat a merchandising contract",
+        href: "/use-cases/dealership-dms",
+      },
+      {
+        label: "Photographers & studios",
+        description: "Finish listing galleries faster for clients",
+        href: "/use-cases/automotive-photographers",
       },
       {
         label: "All use cases",

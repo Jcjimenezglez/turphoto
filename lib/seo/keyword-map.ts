@@ -49,6 +49,11 @@ export const PAGE_PRIMARY_KEYWORDS: Record<string, string> = {
   "/use-cases/ecommerce-product-photos": "e-commerce listing photos",
   "/use-cases/carmax-sell-car-photos": "photos before selling to CarMax",
   "/use-cases/carvana-sell-car-photos": "photos before selling to Carvana",
+  "/use-cases/indie-used-car-lots": "indie used car lot listing photos",
+  "/use-cases/side-hustle-hosts": "side hustle host listing photos",
+  "/use-cases/car-flippers-wholesale": "car flipper listing photos",
+  "/use-cases/dealership-dms": "dealership DMS photo workflow",
+  "/use-cases/automotive-photographers": "automotive photographer listing photos",
   "/tools/car-photo-background-removal": "car image background remover",
   "/tools/background-changer": "car background replacement",
   "/tools/photo-enhancer": "car image enhancer",
@@ -165,6 +170,31 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   entry("photos before selling to Carvana", "/use-cases/carvana-sell-car-photos", "solution", "p1", {
     cluster: "sell-portal-photos",
     isPrimary: true,
+  }),
+  entry("indie used car lot listing photos", "/use-cases/indie-used-car-lots", "solution", "p0", {
+    cluster: "role-dealer",
+    isPrimary: true,
+    notes: "PRIMARY for indie / independent used-car lot Solutions page.",
+  }),
+  entry("side hustle host listing photos", "/use-cases/side-hustle-hosts", "solution", "p0", {
+    cluster: "platform-turo",
+    isPrimary: true,
+    notes: "PRIMARY for 1–3 car side-hustle host Solutions page.",
+  }),
+  entry("car flipper listing photos", "/use-cases/car-flippers-wholesale", "solution", "p0", {
+    cluster: "role-private-seller",
+    isPrimary: true,
+    notes: "PRIMARY for flipper / wholesale Solutions page.",
+  }),
+  entry("dealership DMS photo workflow", "/use-cases/dealership-dms", "solution", "p1", {
+    cluster: "role-dealer",
+    isPrimary: true,
+    notes: "Honest fit page vs Spyne/Autofox/DMS stacks.",
+  }),
+  entry("automotive photographer listing photos", "/use-cases/automotive-photographers", "solution", "p1", {
+    cluster: "listing-core",
+    isPrimary: true,
+    notes: "Partner / studio workflow—not replace-the-photographer messaging.",
   }),
 
   // —— P0 PRIMARY: tools (commercial, car-adapted) ——

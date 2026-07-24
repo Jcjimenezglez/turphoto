@@ -1616,6 +1616,326 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
     ],
     structuredData: [breadcrumbSchema("Photos before selling to Carvana", "/use-cases/carvana-sell-car-photos")],
   },
+  {
+    slug: "indie-used-car-lots",
+    path: "/use-cases/indie-used-car-lots",
+    kicker: "Indie lots",
+    title: "Listing photos for indie used-car lots",
+    description:
+      "Keep every unit on the lot looking consistent: clean backgrounds and even light on the photos you already shot, without a studio pipeline.",
+    metaTitle: "Indie Used-Car Lot Listing Photos | Shoturo",
+    metaDescription:
+      "AI photo editor for indie used-car lots. Unify backgrounds and lighting across inventory so every unit looks listing-ready—pay-as-you-go credits, no dealer contract.",
+    overviewTitle: "Why indie lots lose leads on uneven lot photos",
+    overviewBody: [
+      "Independent used-car lots compete with bigger dealers on the same Autotrader and Marketplace grids. When one car looks bright and the next looks like a rushed lot shot, shoppers assume the whole inventory is lower quality.",
+      "Shoturo is built for real uploads from the lot: clean the background, even out flat light, and keep the same vehicle identity across angles. You do not need a full virtual-studio merchandising stack to refresh a wave of inventory.",
+      "Credit packs fit smaller teams that refresh photos in batches—ten to fifty cars—without locking into a Spyne- or Autofox-style contract before the workflow proves itself.",
+    ],
+    highlightItems: [
+      "Consistent presentation across units on the same lot",
+      "Works from phone or lot-camera photos you already have",
+      "Credit packs sized for inventory refresh waves",
+      "Pairs with Autotrader, CarGurus, and Marketplace posts",
+    ],
+    examplesTitle: "Lot photos that need a listing-ready pass",
+    examples: [
+      {
+        title: "Busy lot to cleaner hero",
+        description: "Remove lot clutter and flat light so the car reads first in search.",
+        beforeImage: "/locations/design-district-original.webp",
+        afterImage: "/locations/design-district-improved.webp",
+        alt: "Indie lot car photo before and after cleanup",
+      },
+      {
+        title: "Multi-unit consistency",
+        description: "Apply a similar background and light standard across the week’s inventory.",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
+        alt: "Consistent inventory gallery before and after",
+      },
+    ],
+    internalLinks: [
+      { href: "/use-cases/dealer-inventory-photos", label: "Dealer inventory photos", description: "Broader inventory SEO workflow." },
+      { href: "/platforms/autotrader", label: "Autotrader listings", description: "Publish cleaner classified inventory photos." },
+      { href: "/pricing/private-sellers-vs-dealerships", label: "Pricing by volume", description: "Match credits to lot size." },
+      { href: "/compare/shoturo-vs-spyne", label: "Shoturo vs Spyne", description: "When credits beat a dealer stack." },
+    ],
+    faqItems: [
+      {
+        question: "Is Shoturo built for small used-car dealerships?",
+        answer:
+          "Yes for indie and independent lots that already shoot real photos and need faster cleanup. It is strongest when you want consistent listing stills without buying a full dealer merchandising platform.",
+      },
+      {
+        question: "How many cars can I edit with a credit pack?",
+        answer:
+          "It depends on angles per unit. A typical refresh uses a few exterior shots per car. Start with a mid-size pack if you refresh inventory weekly; see current plans on the pricing page.",
+      },
+      {
+        question: "Do I need Spyne or Autofox instead?",
+        answer:
+          "Those tools often assume dealer-scale automation and contracts. Shoturo fits when the job is cleaning real lot photos with pay-as-you-go credits. Compare at https://shoturo.com/compare/shoturo-vs-spyne.",
+      },
+    ],
+    structuredData: [breadcrumbSchema("Indie used-car lot photos", "/use-cases/indie-used-car-lots")],
+  },
+  {
+    slug: "side-hustle-hosts",
+    path: "/use-cases/side-hustle-hosts",
+    kicker: "Side-hustle hosts",
+    title: "Listing photos for side-hustle hosts with 1–3 cars",
+    description:
+      "You host one to three cars. Fix cluttered backgrounds and flat light on the photos you already have so search thumbnails win the click.",
+    metaTitle: "Side-Hustle Host Listing Photos (1–3 Cars) | Shoturo",
+    metaDescription:
+      "AI photo editor for side-hustle hosts with 1–3 cars. Cleaner Turo heroes and galleries on real uploads—pay-as-you-go credits, no photographer required.",
+    overviewTitle: "Why small fleets feel every weak first photo",
+    overviewBody: [
+      "Side-hustle hosts do not have a photo team. One dark driveway shot or busy street background can cost a weekend of bookings on a car that pays the car payment.",
+      "Shoturo starts from the photos you already took for Turo or another share platform. Clean the background, brighten flat light, and refresh hero angles without scheduling another shoot.",
+      "Credit packs fit one-car and three-car hosts: refresh a full gallery, test a couple of looks, and stop paying when you are done—no dealer software and no monthly photo app you barely use.",
+    ],
+    highlightItems: [
+      "Built for hosts with one to three vehicles",
+      "Hero and gallery refreshes without a reshoot",
+      "Pay-as-you-go credits instead of a standing photo subscription",
+      "Same workflow as the core Turo host path",
+    ],
+    examplesTitle: "Host photos that lose the search thumbnail",
+    examples: [
+      {
+        title: "Driveway hero to booking-ready",
+        description: "Clean the scene and light so guests open the listing instead of scrolling past.",
+        beforeImage: "/locations/rickenbacker-original.webp",
+        afterImage: "/locations/rickenbacker-improved.webp",
+        alt: "Side-hustle host Turo photo before and after",
+      },
+      {
+        title: "Gallery consistency across angles",
+        description: "Keep the same car looking intentional from front three-quarter through rear shots.",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
+        alt: "Small fleet gallery before and after",
+      },
+    ],
+    internalLinks: [
+      { href: "/platforms/turo", label: "Turo listing photos", description: "Platform-specific host workflow." },
+      { href: "/blog/turo-listing-photos-complete-guide-2026", label: "Turo photo guide", description: "Angles and crop-safe framing." },
+      { href: "/pricing", label: "Photo credit plans", description: "Packs sized for one-car galleries." },
+      { href: "/blog/turo-listing-photo-mistakes-that-cost-clicks", label: "Photo mistakes that cost clicks", description: "What weak hosts usually miss." },
+    ],
+    faqItems: [
+      {
+        question: "Is Shoturo good for hosts with only one or two cars?",
+        answer:
+          "Yes. That is one of the strongest fits: real uploads, pay-as-you-go credits, and listing-ready heroes without a photographer or dealer contract.",
+      },
+      {
+        question: "How is this different from the main Turo page?",
+        answer:
+          "The Turo platform page covers host workflows in general. This page is written for side-hustle fleets of one to three cars—budget, volume, and refresh cadence.",
+      },
+      {
+        question: "Do I need a photographer for Turo?",
+        answer:
+          "Not if your capture is already usable. Shoturo improves background and lighting on the photos you have. Use Turo’s photographer program only when you need a full reshoot.",
+      },
+    ],
+    structuredData: [breadcrumbSchema("Side-hustle host listing photos", "/use-cases/side-hustle-hosts")],
+  },
+  {
+    slug: "car-flippers-wholesale",
+    path: "/use-cases/car-flippers-wholesale",
+    kicker: "Flippers & wholesale",
+    title: "Faster listing photos for flippers and wholesale",
+    description:
+      "Turn rushed lot and curb photos into usable listing stills in minutes so you can post, sell, and move to the next car.",
+    metaTitle: "Car Flipper & Wholesale Listing Photos | Shoturo",
+    metaDescription:
+      "AI photo editor for car flippers and wholesale sellers. Clean backgrounds and lighting on real uploads so you list faster—pay-as-you-go credits.",
+    overviewTitle: "Why flippers need speed more than a studio look",
+    overviewBody: [
+      "Flippers and wholesale sellers make money on turn rate. Waiting on a photographer or wrestling Photoshop on every unit slows the list–sell–buy loop.",
+      "Shoturo is for the photos you already took at the auction lot, curb, or driveway: remove clutter, fix flat light, export, and publish to Marketplace, Craigslist, or wholesale boards the same day.",
+      "This is not a showroom merchandising platform. It is a fast cleanup lane for people who need the first photo to look intentional enough to get the tap—then move on.",
+    ],
+    highlightItems: [
+      "Minutes per car, not a studio day",
+      "Works from rushed phone photos",
+      "Credit packs for batch listing days",
+      "Fits Marketplace, Craigslist, and local wholesale posts",
+    ],
+    examplesTitle: "Rushed flips that still need a clean first photo",
+    examples: [
+      {
+        title: "Curb shot to list-ready",
+        description: "Clean the background enough that buyers see the car, not the street.",
+        beforeImage: "/locations/miami-beach-original.webp",
+        afterImage: "/locations/miami-beach-improved.webp",
+        alt: "Flipper car listing photo before and after",
+      },
+      {
+        title: "Same-day multi-car batch",
+        description: "Run several units through the same cleanup flow before you publish.",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
+        alt: "Wholesale batch listing photos before and after",
+      },
+    ],
+    internalLinks: [
+      { href: "/use-cases/marketplace-listings", label: "Marketplace listings", description: "Feed-ready first photos." },
+      { href: "/platforms/facebook-marketplace", label: "Facebook Marketplace", description: "Where many flips get the first tap." },
+      { href: "/platforms/craigslist-cars", label: "Craigslist car photos", description: "Local wholesale and private-sale posts." },
+      { href: "/pricing", label: "Credit packs", description: "Buy credits for listing days, not a yearly contract." },
+    ],
+    faqItems: [
+      {
+        question: "Is Shoturo for car flippers?",
+        answer:
+          "Yes when the job is turning real phone photos into cleaner listing stills quickly. It is not a synthetic catalog generator or a dealer DMS add-on.",
+      },
+      {
+        question: "Will this make wholesale cars look over-edited?",
+        answer:
+          "Keep edits honest: cleaner background and light, same vehicle. Buyers still need to recognize the car they will see in person.",
+      },
+      {
+        question: "How is this different from PhotoRoom?",
+        answer:
+          "PhotoRoom is a general cutout tool. Shoturo is tuned for car listing scenes and lighting on real vehicle uploads. Compare at https://shoturo.com/compare/shoturo-vs-photoroom.",
+      },
+    ],
+    structuredData: [breadcrumbSchema("Flipper and wholesale listing photos", "/use-cases/car-flippers-wholesale")],
+  },
+  {
+    slug: "dealership-dms",
+    path: "/use-cases/dealership-dms",
+    kicker: "Dealerships & DMS",
+    title: "When Shoturo fits dealership and DMS photo workflows",
+    description:
+      "Pay-as-you-go cleanup on real inventory photos—useful for teams that need listing-ready stills without buying a full merchandising platform first.",
+    metaTitle: "Dealership & DMS Listing Photo Workflow | Shoturo",
+    metaDescription:
+      "Shoturo for dealership photo workflows: clean real inventory photos with credits. Compare when pay-as-you-go beats Spyne, Autofox, or DMS-tied imaging stacks.",
+    overviewTitle: "What big dealerships actually need from photo tools",
+    overviewBody: [
+      "Large dealership groups often buy imaging inside a broader merchandising or DMS-adjacent stack: inventory sync, SLAs, brand kits, and sales-led onboarding. That is a different product shape than Shoturo.",
+      "Shoturo still helps when a used-car desk, internet manager, or indie brand inside a group already has real lot photos and needs faster background and lighting cleanup before posting to Autotrader, Cars.com, or the dealer site.",
+      "Use this page to decide fit: if you need API-deep DMS automation and enterprise contracts, shortlist Spyne or Autofox. If you need listing-ready stills from uploads with flexible credits, Shoturo is the simpler path.",
+    ],
+    highlightItems: [
+      "Honest fit: listing cleanup, not full DMS replacement",
+      "Useful for used-car desks and satellite lots",
+      "Compare against Spyne and Autofox before you sign a platform deal",
+      "Credit packs for pilots without a year-long contract",
+    ],
+    examplesTitle: "Inventory photos that need cleanup—not a new platform",
+    examples: [
+      {
+        title: "Lot capture to retail-ready",
+        description: "Clean clutter and light so retail channels get a consistent first image.",
+        beforeImage: "/locations/design-district-original.webp",
+        afterImage: "/locations/design-district-improved.webp",
+        alt: "Dealership lot photo before and after",
+      },
+      {
+        title: "Pilot a gallery refresh",
+        description: "Test credit-based edits on a subset of inventory before committing to a platform.",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
+        alt: "Dealership gallery pilot before and after",
+      },
+    ],
+    internalLinks: [
+      { href: "/use-cases/indie-used-car-lots", label: "Indie used-car lots", description: "Stronger fit for independent inventory teams." },
+      { href: "/compare/shoturo-vs-spyne", label: "Shoturo vs Spyne", description: "Dealer stack vs pay-as-you-go edits." },
+      { href: "/compare/shoturo-vs-autofox", label: "Shoturo vs Autofox", description: "When merchandising platforms are overkill." },
+      { href: "/pricing/private-sellers-vs-dealerships", label: "Pricing by workflow", description: "Credits vs dealer-style packaging." },
+    ],
+    faqItems: [
+      {
+        question: "Does Shoturo integrate with my DMS?",
+        answer:
+          "Not as a native DMS module today. Shoturo is a self-serve editor for real photo uploads. Teams export finished stills into whatever channel or inventory tool they already use.",
+      },
+      {
+        question: "When should a dealership choose Spyne or Autofox instead?",
+        answer:
+          "When you need inventory-scale automation, branded studio pipelines, or sales-led packaging tied to dealership operations. Shoturo is the better pilot when the gap is presentation on photos you already have.",
+      },
+      {
+        question: "Can a large group still use Shoturo?",
+        answer:
+          "Yes for desks or lots that want credit-based cleanup without waiting on a platform rollout. Start with one team’s inventory wave and compare output to your current process.",
+      },
+    ],
+    structuredData: [breadcrumbSchema("Dealership and DMS photo workflow", "/use-cases/dealership-dms")],
+  },
+  {
+    slug: "automotive-photographers",
+    path: "/use-cases/automotive-photographers",
+    kicker: "Photographers & studios",
+    title: "Shoturo for automotive photographers and studios",
+    description:
+      "Finish client galleries faster: clean lot clutter and flat light on real shoots so hosts and dealers get listing-ready stills without another session.",
+    metaTitle: "Automotive Photographer & Studio Workflow | Shoturo",
+    metaDescription:
+      "AI photo editor for automotive photographers and studios. Speed up listing-ready delivery on real car shoots—background and lighting cleanup, pay-as-you-go credits.",
+    overviewTitle: "How studios use Shoturo without replacing the shoot",
+    overviewBody: [
+      "Shoturo is not a substitute for a professional car shoot. Clients still hire you for framing, angles, and on-site control. The gap is the last mile: driveway clutter, uneven lot light, or a host who needs listing stills tonight.",
+      "Studios and automotive photographers use Shoturo as a post-shoot cleanup lane—unify backgrounds, even out light, and deliver a listing-ready set faster. That keeps your shoot fee intact while you add a faster delivery option.",
+      "It also works as a partner path: recommend Shoturo to hosts and indie lots who cannot book a full session, or use an affiliate link when your audience needs DIY cleanup between shoots.",
+    ],
+    highlightItems: [
+      "Post-shoot cleanup, not a replacement for photography",
+      "Faster listing-ready delivery for Turo and dealer clients",
+      "Optional DIY path for clients between booked shoots",
+      "Affiliate-friendly for creators teaching car-share or resale",
+    ],
+    examplesTitle: "Client shoots that still need a listing pass",
+    examples: [
+      {
+        title: "On-location cleanup",
+        description: "Keep the real car and framing; clean the scene so the listing thumbnail holds up.",
+        beforeImage: "/locations/rickenbacker-original.webp",
+        afterImage: "/locations/rickenbacker-improved.webp",
+        alt: "Automotive photographer client photo before and after",
+      },
+      {
+        title: "Batch delivery for multi-car clients",
+        description: "Apply a consistent finish across a small fleet gallery after the shoot day.",
+        beforeImage: "/demo/before.webp",
+        afterImage: "/demo/after.webp",
+        alt: "Studio batch car gallery before and after",
+      },
+    ],
+    internalLinks: [
+      { href: "/affiliates", label: "Affiliate program", description: "Earn when hosts and dealers buy a plan." },
+      { href: "/platforms/turo", label: "Turo hosts", description: "Where many photo clients publish." },
+      { href: "/use-cases/indie-used-car-lots", label: "Indie lots", description: "Inventory clients who need consistent stills." },
+      { href: "/tools/virtual-car-photo-studio", label: "Virtual studio tool", description: "Consistent look from real uploads." },
+    ],
+    faqItems: [
+      {
+        question: "Does Shoturo replace automotive photographers?",
+        answer:
+          "No. It cleans background and lighting on real photos. Clients still need strong capture for angles, detail, and on-site quality. Shoturo helps finish listing assets faster after the shoot.",
+      },
+      {
+        question: "Can I offer Shoturo as an add-on to clients?",
+        answer:
+          "Yes. Many studios use it for rush listing delivery or as a lower-cost option between full sessions. You can also share an affiliate link via https://shoturo.com/affiliates.",
+      },
+      {
+        question: "Is the virtual studio tool meant for photographers?",
+        answer:
+          "The virtual studio workflow is listing-first for hosts and sellers. Photographers use it when the client outcome is a consistent listing gallery, not a creative portfolio piece.",
+      },
+    ],
+    structuredData: [breadcrumbSchema("Automotive photographer workflow", "/use-cases/automotive-photographers")],
+  },
 ];
 
 function formatFileSizeMb(bytes: number) {
@@ -1972,18 +2292,25 @@ export function getPlatformPages() {
 }
 
 /**
- * Primary use-case index: Turo first, then sell online, then marketplaces.
- * Legacy pages (`vehicle-listing-photos`, `ecommerce-product-photos`) stay routable via
- * `getUseCasePageBySlug` / `getAllUseCasePages` but are omitted here so the public index stays three stories.
+ * Primary use-case index: audience Solutions (indie lots, side-hustle hosts, flippers,
+ * dealerships/DMS, photographers). Legacy pages stay routable via
+ * `getUseCasePageBySlug` / `getAllUseCasePages` but are omitted from the public hub.
  */
 export function getUseCasePages() {
-  const turo = getPlatformPageBySlug("turo");
-  const sellOnline = getUseCasePageBySlug("sell-car-online");
-  const marketplaces = getUseCasePageBySlug("marketplace-listings");
-  if (!turo || !sellOnline || !marketplaces) {
-    throw new Error("Missing primary marketing use-case pages (turo, sell-car-online, marketplace-listings).");
+  const slugs = [
+    "indie-used-car-lots",
+    "side-hustle-hosts",
+    "car-flippers-wholesale",
+    "dealership-dms",
+    "automotive-photographers",
+  ] as const;
+  const pages = slugs.map((slug) => getUseCasePageBySlug(slug));
+  for (let i = 0; i < pages.length; i++) {
+    if (!pages[i]) {
+      throw new Error(`Missing primary marketing use-case page: ${slugs[i]}`);
+    }
   }
-  return [turo, sellOnline, marketplaces];
+  return pages as MarketingSeoPage[];
 }
 
 /** Every `/use-cases/*` page (sitemaps, audits, static generation)—includes URLs omitted from the public index. */
@@ -2037,8 +2364,10 @@ export function getFooterPlatformLinks(): SeoLink[] {
 
 export function getFooterUseCaseLinks(): SeoLink[] {
   return [
-    { href: "/platforms/turo", label: "Turo hosts" },
-    { href: "/use-cases/sell-car-online", label: "Sell a car online" },
-    { href: "/use-cases/marketplace-listings", label: "Marketplace listings" },
+    { href: "/use-cases/indie-used-car-lots", label: "Indie used-car lots" },
+    { href: "/use-cases/side-hustle-hosts", label: "Side-hustle hosts" },
+    { href: "/use-cases/car-flippers-wholesale", label: "Flippers & wholesale" },
+    { href: "/use-cases/dealership-dms", label: "Dealerships & DMS" },
+    { href: "/use-cases/automotive-photographers", label: "Photographers & studios" },
   ];
 }
