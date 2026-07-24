@@ -59,7 +59,7 @@ export default function PricingPage() {
       />
 
       <div className="mx-auto mt-14 w-full">
-        <p className="text-center text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground mb-6">
+        <p className="text-center text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground mb-6">
           Packages
         </p>
         <Suspense
@@ -80,11 +80,11 @@ export default function PricingPage() {
       <PricingAudienceGuides />
 
       <section className="mx-auto max-w-5xl pb-8">
-        <div className="rounded-2xl border border-border bg-card p-6 md:p-8">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+        <div className="rounded-2xl border border-black/[0.06] bg-background p-6 md:p-8">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
             Pricing comparison
           </p>
-          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-3xl">
+          <h2 className="mt-3 text-[1.75rem] font-medium text-foreground md:text-[2.125rem]">
             Shoturo vs PhotoRoom vs Spyne for car listing photos
           </h2>
           <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground md:text-base">
@@ -95,7 +95,7 @@ export default function PricingPage() {
           <div className="mt-6 overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-border">
+                <tr className="border-b border-black/[0.06]">
                   <th className="py-3 pr-4 font-semibold text-foreground">Tool</th>
                   <th className="py-3 pr-4 font-semibold text-foreground">Pricing model</th>
                   <th className="py-3 pr-4 font-semibold text-foreground">Typical cost for 10 listing edits</th>
@@ -103,7 +103,7 @@ export default function PricingPage() {
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
-                <tr className="border-b border-border">
+                <tr className="border-b border-black/[0.06]">
                   <td className="py-3 pr-4 font-medium text-foreground">Shoturo</td>
                   <td className="py-3 pr-4">Paid plans with photo credits</td>
                   <td className="py-3 pr-4">
@@ -111,7 +111,7 @@ export default function PricingPage() {
                   </td>
                   <td className="py-3">No</td>
                 </tr>
-                <tr className="border-b border-border">
+                <tr className="border-b border-black/[0.06]">
                   <td className="py-3 pr-4 font-medium text-foreground">PhotoRoom</td>
                   <td className="py-3 pr-4">Often subscription or mobile credits</td>
                   <td className="py-3 pr-4">Varies by plan—often monthly if you edit regularly</td>
@@ -142,11 +142,11 @@ export default function PricingPage() {
       </section>
 
       <section className="mx-auto max-w-5xl pb-8">
-        <div className="rounded-2xl border border-border bg-muted/30 p-6 md:p-8">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+        <div className="rounded-2xl border border-black/[0.06] bg-[#F6F5F2] p-6 md:p-8">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
             Compare and plan
           </p>
-          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-3xl">
+          <h2 className="mt-3 text-[1.75rem] font-medium text-foreground md:text-[2.125rem]">
             Use pricing with the workflow that matches your listing volume
           </h2>
           <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground md:text-base">
@@ -158,7 +158,7 @@ export default function PricingPage() {
               <Link
                 key={solution.id}
                 href={solution.href}
-                className="rounded-lg border border-border bg-card p-5 hover:bg-muted/40"
+                className="rounded-xl border border-black/[0.08] bg-card p-5 hover:bg-muted/40"
               >
                 <h3 className="font-semibold text-foreground">{solution.label}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">

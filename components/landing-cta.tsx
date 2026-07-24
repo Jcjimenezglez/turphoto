@@ -1,24 +1,26 @@
-import { MarketingCtaLink, MARKETING_PRIMARY_CTA_SHELL } from "@/components/marketing-cta-link";
+import Link from "next/link";
+import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { HOME_HERO } from "@/lib/seo/problem-hero-copy";
 import { MARKETING_SECTION, MARKETING_SHELL } from "@/lib/marketing-section";
-import { cn } from "@/lib/utils";
 
 export function LandingCta() {
   return (
-    <section id="resources" className={MARKETING_SECTION.bandPlain}>
+    <section id="resources" className="w-full bg-[#F6F5F2] py-16 md:py-24">
       <div className={MARKETING_SHELL}>
-        <div className="max-w-2xl">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-            Start editing
-          </p>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+        <div className="max-w-xl">
+          <p className={MARKETING_SECTION.eyebrow}>Start editing</p>
+          <h2 className={MARKETING_SECTION.title}>
             Pick a plan and clean up your listing photos
           </h2>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-[17px]">
-            {HOME_HERO.description}
-          </p>
-          <div className={cn("mt-8", MARKETING_PRIMARY_CTA_SHELL, "justify-start")}>
-            <MarketingCtaLink emphasis="hero" />
+          <p className={MARKETING_SECTION.body}>{HOME_HERO.description}</p>
+          <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+            <MarketingCtaLink emphasis="home" />
+            <Link
+              href="/product"
+              className="inline-flex h-11 items-center rounded-full border border-black/10 bg-background px-5 text-[15px] font-medium text-foreground transition-colors hover:bg-white"
+            >
+              See how it works
+            </Link>
           </div>
           <p className="mt-3 text-[13px] text-muted-foreground">Plans from $29.99</p>
         </div>

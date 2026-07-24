@@ -25,7 +25,7 @@ export function RelatedLinksBlock({
             <Link
               key={link.href}
               href={link.href}
-              className="rounded-xl border border-border bg-card p-5 transition-transform hover:-translate-y-0.5"
+              className="rounded-xl border border-black/[0.06] bg-background p-5 transition-transform hover:-translate-y-0.5"
             >
               <p className="font-medium text-foreground">{link.label}</p>
               {link.description ? (

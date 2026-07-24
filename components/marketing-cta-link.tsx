@@ -7,19 +7,18 @@ import { cn } from "@/lib/utils";
 export const MARKETING_PRIMARY_CTA_SHELL = "flex justify-center";
 
 /**
- * Interior/page heroes — compact, no glow shadow, intrinsic width.
- * Homepage can still use `emphasis="hero"` with the same treatment for consistency.
+ * Interior/page heroes — pill CTAs matching homepage.
  */
 const HERO_EMPHASIS_CLASSNAME =
-  "h-11 min-h-11 w-auto gap-2 px-5 text-[15px] font-medium shadow-none sm:px-6";
+  "h-11 min-h-11 w-auto gap-2 rounded-full px-6 text-[15px] font-medium shadow-none sm:px-6";
 
-/** Homepage-only pill CTA. Does not change default/hero/header styling elsewhere. */
+/** Homepage / marketing primary pill CTA. */
 const HOME_EMPHASIS_CLASSNAME =
   "h-11 min-h-11 w-auto gap-2 rounded-full px-6 text-[15px] font-medium shadow-none";
 
-/** Extra vertical room for the nav primary CTA (`size="sm"` only). No hero shadow — keeps the header bar balanced. */
+/** Nav primary CTA — compact pill. */
 const HEADER_NAV_CTA_CLASSNAME =
-  "h-10 min-h-10 gap-1.5 px-4 py-2 text-sm shadow-none";
+  "h-9 min-h-9 gap-1.5 rounded-full px-4 py-2 text-sm shadow-none";
 
 /** Default primary CTA copy — car listings broadly, not Turo-only. */
 export const MARKETING_PRIMARY_CTA_LABEL = "Improve my car photos";

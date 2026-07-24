@@ -84,7 +84,7 @@ export default function TestimonialsPage() {
             }
             actions={
               <>
-                <MarketingCtaLink emphasis="hero" />
+                <MarketingCtaLink emphasis="home" />
                 <Link
                   href="/platforms/turo"
                   className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
@@ -98,7 +98,7 @@ export default function TestimonialsPage() {
             {TESTIMONIALS.map((t, i) => (
               <blockquote
                 key={i}
-                className="rounded-2xl border border-border bg-card p-6 md:p-8"
+                className="rounded-2xl border border-black/[0.06] bg-background p-6 md:p-8"
               >
                 <Quote className="h-8 w-8 text-muted-foreground/40 mb-4" />
                 <p className="italic text-foreground leading-relaxed">

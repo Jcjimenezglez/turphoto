@@ -113,7 +113,7 @@ export function PricingCards({ variant = "default" }: PricingCardsProps) {
           >
             <CardHeader className="flex-1 px-0 pb-4 pt-6">
               <CardTitle className={cn(isHome && "text-lg font-medium")}>{plan.name}</CardTitle>
-              <CardDescription className="space-y-0 border-b border-border pb-2">
+              <CardDescription className="space-y-0 border-b border-black/[0.06] pb-2">
                 <span className="block text-2xl font-bold text-foreground">${plan.price}</span>
                 <span className="mt-1 block text-sm text-muted-foreground">{plan.description}</span>
               </CardDescription>

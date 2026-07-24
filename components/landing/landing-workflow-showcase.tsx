@@ -56,7 +56,7 @@ export function LandingWorkflowShowcase() {
                   : "bg-transparent text-foreground hover:bg-black/[0.04]"
               )}
             >
-              <span className="block text-[11px] font-medium uppercase tracking-[0.14em] opacity-70">
+              <span className="block text-[11px] font-medium uppercase tracking-[0.16em] opacity-70">
                 Step {index + 1}
               </span>
               <span className="mt-1 block text-base font-medium">{item.title}</span>

@@ -34,7 +34,7 @@ export function AffiliateProgramBanner() {
   if (!visible) return null;
 
   return (
-    <div className="shrink-0 w-full border-b border-border bg-muted/50 px-4 py-2.5 md:px-6">
+    <div className="shrink-0 w-full border-b border-black/[0.06] bg-muted/50 px-4 py-2.5 md:px-6">
       <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
         <p className="text-sm text-foreground">
           <span className="font-medium">Refer hosts or sellers</span>

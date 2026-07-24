@@ -14,7 +14,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const mobileNavLinkClass =
-  "block rounded-[12px] px-3 py-2 text-sm text-foreground transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "block rounded-xl px-3 py-2 text-sm text-foreground transition-colors hover:bg-[#F6F5F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export function MobileNav() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -30,7 +30,7 @@ export function MobileNav() {
         aria-controls="mobile-navigation"
         aria-label={isMenuOpen ? "Close menu" : "Open menu"}
         onClick={() => setIsMenuOpen((open) => !open)}
-        className="inline-flex items-center gap-2 rounded-[12px] border border-border bg-background px-3 py-2 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-background px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-[#F6F5F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {isMenuOpen ? <X className="h-4 w-4" aria-hidden /> : <Menu className="h-4 w-4" aria-hidden />}
         <span>Menu</span>
@@ -38,13 +38,13 @@ export function MobileNav() {
       {isMenuOpen ? (
         <div
           id="mobile-navigation"
-          className="absolute left-0 right-0 top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border/60 bg-background px-4 py-4 shadow-lg"
+          className="absolute left-0 right-0 top-14 max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-black/[0.06] bg-background/95 px-4 py-4 shadow-lg backdrop-blur-xl md:top-16"
         >
           <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
             {MARKETING_NAV_GROUPS.map((group) => {
               const isOpen = openGroupId === group.id;
               return (
-                <div key={group.id} className="rounded-[12px] border border-border/70">
+                <div key={group.id} className="rounded-2xl border border-black/[0.06]">
                   <button
                     type="button"
                     className="flex w-full items-center justify-between px-3 py-2.5 text-left text-sm font-medium text-foreground"
@@ -58,7 +58,7 @@ export function MobileNav() {
                     />
                   </button>
                   {isOpen ? (
-                    <div className="border-t border-border/70 px-1 py-1">
+                    <div className="border-t border-black/[0.06] px-1 py-1">
                       {group.items.map((item) => (
                         <Link
                           key={item.href}

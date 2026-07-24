@@ -37,14 +37,14 @@ export default function ToolsPage() {
         kicker={HUB_HERO_COPY.tools.kicker}
         title={HUB_HERO_COPY.tools.title}
         description={HUB_HERO_COPY.tools.description}
-        actions={<MarketingCtaLink emphasis="hero" />}
+        actions={<MarketingCtaLink emphasis="home" />}
       />
       <ul className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {pages.map((page) => (
           <li key={page.slug}>
             <Link
               href={page.path}
-              className="block rounded-lg border border-border bg-card p-5 transition-colors hover:border-foreground/20"
+              className="block rounded-xl border border-black/[0.08] bg-card p-5 transition-colors hover:border-foreground/20"
             >
               <div className="flex items-start gap-3">
                 <div className="rounded-md bg-muted p-2 text-muted-foreground">
@@ -62,8 +62,8 @@ export default function ToolsPage() {
         ))}
       </ul>
 
-      <section className="mt-16 border-t border-border pt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+      <section className="mt-16 border-t border-black/[0.06] pt-12">
+        <h2 className="text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">
           Compare alternatives
         </h2>
         <p className="mt-3 max-w-2xl text-sm text-muted-foreground md:text-base">
@@ -75,7 +75,7 @@ export default function ToolsPage() {
             <li key={page.slug}>
               <Link
                 href={`/compare/${page.slug}`}
-                className="block rounded-lg border border-border bg-card p-5 transition-colors hover:border-foreground/20"
+                className="block rounded-xl border border-black/[0.08] bg-card p-5 transition-colors hover:border-foreground/20"
               >
                 <h3 className="font-semibold text-foreground">Shoturo vs {page.competitorName}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">

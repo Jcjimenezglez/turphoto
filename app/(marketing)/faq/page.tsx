@@ -36,7 +36,7 @@ export default function FaqPage() {
       <div className={`${MARKETING_SHELL} pt-24 pb-16 md:pt-28 md:pb-20`}>
         <header className={MARKETING_SECTION.headerCenter}>
           <p className={MARKETING_SECTION.kicker}>{STATIC_PAGE_HERO.faq.kicker}</p>
-          <h1 className="mt-3 text-balance text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
+          <h1 className="mt-3 text-balance text-[2.125rem] font-medium tracking-tight text-foreground md:text-4xl">
             {STATIC_PAGE_HERO.faq.title}
           </h1>
           <p className={cn(MARKETING_SECTION.description, "mx-auto")}>
@@ -48,7 +48,7 @@ export default function FaqPage() {
           {FAQ_PAGE_ITEMS.map((item) => (
             <details
               key={item.question}
-              className="group rounded-lg border border-border bg-card px-5 py-4 text-left"
+              className="group rounded-xl border border-black/[0.08] bg-card px-5 py-4 text-left"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-foreground">
                 {item.question}

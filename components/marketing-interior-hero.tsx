@@ -45,7 +45,7 @@ export function MarketingInteriorHero({
 
   if (variant === "inline") {
     return (
-      <header className={cn("border-b border-border/60 pb-10 md:pb-12", className)}>{body}</header>
+      <header className={cn("border-b border-black/[0.06] pb-10 md:pb-12", className)}>{body}</header>
     );
   }
 

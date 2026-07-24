@@ -78,7 +78,7 @@ export default async function BlogDetailPage({ params }: Props) {
       articleInsert={showTuroPillarSections ? <TuroPhotoGuideSections /> : undefined}
     >
       {showTuroChecklistCapture ? (
-        <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+        <section className="w-full bg-[#F6F5F2] py-16 md:py-20">
           <div className={MARKETING_SHELL_NARROW}>
             <EmailCaptureBanner />
           </div>

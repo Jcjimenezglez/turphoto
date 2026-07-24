@@ -34,7 +34,7 @@ export function AffiliateEarningsCalculator() {
   }).format(selectedPlan.commission);
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 md:p-10">
+    <div className="rounded-2xl border border-black/[0.06] bg-background p-6 md:p-10">
       <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
         <div className="space-y-6">
           <div>
@@ -92,7 +92,7 @@ export function AffiliateEarningsCalculator() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-border bg-muted/30 p-8 text-center">
+        <div className="rounded-2xl border border-black/[0.06] bg-[#F6F5F2] p-8 text-center">
           <p className="text-sm font-medium uppercase tracking-widest text-muted-foreground">
             Estimated earnings
           </p>

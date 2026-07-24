@@ -28,14 +28,14 @@ export default function PlatformsPage() {
         kicker={HUB_HERO_COPY.platforms.kicker}
         title={HUB_HERO_COPY.platforms.title}
         description={HUB_HERO_COPY.platforms.description}
-        actions={<MarketingCtaLink emphasis="hero" />}
+        actions={<MarketingCtaLink emphasis="home" />}
       />
       <ul className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {pages.map((page) => (
           <li key={page.slug}>
             <Link
               href={page.path}
-              className="block rounded-lg border border-border bg-card p-5 transition-colors hover:border-foreground/20"
+              className="block rounded-xl border border-black/[0.08] bg-card p-5 transition-colors hover:border-foreground/20"
             >
               <div className="flex items-start gap-3">
                 <div className="rounded-md bg-muted p-2 text-muted-foreground">

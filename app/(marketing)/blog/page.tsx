@@ -50,14 +50,14 @@ export default function BlogPage() {
       />
       <div className="mt-14 grid gap-4 md:grid-cols-2">
         {posts.map((post) => (
-          <article key={post.slug} className="rounded-2xl border border-border bg-card p-6">
+          <article key={post.slug} className="rounded-2xl border border-black/[0.06] bg-background p-6">
             <div className="flex items-start gap-3">
               <div className="rounded-md bg-muted p-2 text-muted-foreground">
                 <FileText className="h-4 w-4" />
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                     {post.kicker}
                   </p>
                   {post.lastUpdated ? (

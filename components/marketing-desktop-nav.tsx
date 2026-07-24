@@ -17,10 +17,10 @@ import {
 import { cn } from "@/lib/utils";
 
 const navTriggerClass =
-  "inline-flex shrink-0 items-center gap-1 rounded-[12px] px-2 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-popup-open:text-foreground";
+  "inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-sm text-muted-foreground transition-colors hover:bg-[#F6F5F2] hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-popup-open:bg-[#F6F5F2] data-popup-open:text-foreground";
 
 const navLinkClass =
-  "shrink-0 text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-[12px] px-2 py-1 whitespace-nowrap";
+  "shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-sm text-muted-foreground transition-colors hover:bg-[#F6F5F2] hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 function NavDropdown({ group }: { group: MarketingNavGroup }) {
   const router = useRouter();

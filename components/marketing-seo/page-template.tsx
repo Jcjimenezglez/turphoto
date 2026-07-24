@@ -101,8 +101,8 @@ function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
 
 function ExampleCard({ example }: { example: SeoExample }) {
   const content = (
-    <article className="overflow-hidden rounded-lg border border-border bg-card">
-      <div className="border-b border-border p-6">
+    <article className="overflow-hidden rounded-xl border border-black/[0.08] bg-card">
+      <div className="border-b border-black/[0.06] p-6">
         <div className="flex items-start gap-3">
           <div className="mt-0.5 rounded-md bg-muted p-2 text-muted-foreground">
             <Images className="h-4 w-4" />
@@ -184,10 +184,10 @@ function FaqSection({
       <JsonLd data={faqJsonLd} />
       <div className={MARKETING_SHELL}>
         <div className="mx-auto mb-10 max-w-2xl text-center md:mb-12">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
             FAQs
           </p>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+          <h2 className="mt-3 text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">
             Common questions
           </h2>
         </div>
@@ -195,7 +195,7 @@ function FaqSection({
           {items.map((item) => (
             <details
               key={item.question}
-              className="group rounded-lg border border-border bg-card px-5 py-4 text-left"
+              className="group rounded-xl border border-black/[0.08] bg-card px-5 py-4 text-left"
             >
               <summary className="cursor-pointer list-none font-medium text-foreground">
                 {item.question}
@@ -215,17 +215,17 @@ function FactsGrid({ title, facts }: { title: string; facts: SeoFact[] }) {
   if (!facts.length) return null;
 
   return (
-    <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+    <section className="w-full bg-[#F6F5F2] py-16 md:py-20">
       <div className={MARKETING_SHELL_WIDE}>
         <div className="mb-10 max-w-2xl text-left">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
             Data points
           </p>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">{title}</h2>
+          <h2 className="mt-3 text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">{title}</h2>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {facts.map((fact) => (
-            <article key={`${fact.label}-${fact.value}`} className="rounded-lg border border-border bg-card p-5">
+            <article key={`${fact.label}-${fact.value}`} className="rounded-xl border border-black/[0.08] bg-card p-5">
               <p className="text-sm font-medium text-muted-foreground">{fact.label}</p>
               <p className="mt-2 text-lg font-semibold text-foreground">{fact.value}</p>
               {fact.detail ? (
@@ -254,7 +254,7 @@ function LinkGrid({
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         {links.map((link) => {
           const body = (
-            <div className="rounded-xl border border-border bg-card p-5">
+            <div className="rounded-xl border border-black/[0.06] bg-card p-5">
               <div className="flex items-start gap-3">
                 <div className="mt-0.5 rounded-md bg-muted p-2 text-muted-foreground">
                   {link.external ? (
@@ -341,7 +341,7 @@ function HeroSection({
           </Link>
         ) : (
           <>
-            <MarketingCtaLink emphasis="hero" />
+            <MarketingCtaLink emphasis="home" />
             <Link
               href="#examples"
               className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
@@ -376,13 +376,13 @@ function ProofSection({
               {TESTIMONIAL_RATING} - {socialProofLabel}
             </span>
           </div>
-          <h2 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">{socialProofTitle}</h2>
+          <h2 className="text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">{socialProofTitle}</h2>
         </div>
         <div className="grid gap-6 md:grid-cols-2">
           {TESTIMONIALS.map((testimonial, i) => (
             <blockquote
               key={`${testimonial.turoUrl}-${i}`}
-              className="rounded-lg border border-border bg-card p-6 md:p-8"
+              className="rounded-xl border border-black/[0.08] bg-card p-6 md:p-8"
             >
               <Quote className="mb-4 h-8 w-8 text-muted-foreground/40" />
               <p className="leading-relaxed text-foreground">&ldquo;{testimonial.quote}&rdquo;</p>
@@ -430,20 +430,20 @@ function OverviewSection({
   return (
     <section
       id="overview"
-      className={`w-full py-16 md:py-20 ${isArticle ? "" : "border-y border-border bg-muted/30"}`}
+      className={`w-full py-16 md:py-20 ${isArticle ? "" : "bg-[#F6F5F2]"}`}
     >
       <div className={isArticle ? MARKETING_SHELL_NARROW : MARKETING_SHELL_WIDE}>
         <div className={isArticle ? "text-left" : "mx-auto max-w-3xl text-left"}>
           {isArticle ? null : (
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
               Overview
             </p>
           )}
           <h2
             className={
               isArticle
-                ? "text-2xl font-semibold tracking-tight text-foreground md:text-3xl"
-                : "mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl"
+                ? "text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]"
+                : "mt-3 text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]"
             }
           >
             {overviewTitle}
@@ -453,7 +453,7 @@ function OverviewSection({
           className={
             isArticle
               ? "mt-6 space-y-4 text-base leading-relaxed text-muted-foreground"
-              : "mt-10 rounded-lg border border-border bg-card p-6 md:p-8"
+              : "mt-10 rounded-xl border border-black/[0.08] bg-card p-6 md:p-8"
           }
         >
           <div
@@ -472,7 +472,7 @@ function OverviewSection({
               {highlightItems.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm text-foreground"
+                  className="flex items-start gap-3 rounded-xl border border-black/[0.06] bg-muted/40 px-4 py-3 text-sm text-foreground"
                 >
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
                   <span>{item}</span>
@@ -498,13 +498,13 @@ function ExamplesSection({
   if (!examples.length) return null;
 
   return (
-    <section id="examples" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+    <section id="examples" className="w-full bg-[#F6F5F2] py-16 md:py-20">
       <div className={MARKETING_SHELL}>
         <div className="mb-10 max-w-2xl text-left md:mb-12">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
             {examplesKicker}
           </p>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">{examplesTitle}</h2>
+          <h2 className="mt-3 text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">{examplesTitle}</h2>
         </div>
         <div className="grid gap-8">
           {examples.map((example) => (
@@ -534,14 +534,14 @@ function StepsSection({
   return (
     <section
       id="how-it-works"
-      className="w-full border-y border-border bg-muted/30 py-16 md:py-20"
+      className="w-full bg-[#F6F5F2] py-16 md:py-20"
     >
       <div className={isArticle ? MARKETING_SHELL_NARROW : MARKETING_SHELL_WIDE}>
         <div className={isArticle ? "text-left" : "mx-auto max-w-3xl text-left"}>
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
             {isArticle ? "Photo guide" : "How it works"}
           </p>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">{stepsTitle}</h2>
+          <h2 className="mt-3 text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">{stepsTitle}</h2>
           <p
             className={
               isArticle
@@ -556,9 +556,9 @@ function StepsSection({
           {stepItems.map((step) => (
             <article
               key={step.title}
-              className="overflow-hidden rounded-xl border border-border bg-card"
+              className="overflow-hidden rounded-xl border border-black/[0.06] bg-card"
             >
-              <div className="border-b border-border p-6 pb-4">
+              <div className="border-b border-black/[0.06] p-6 pb-4">
                 <h3 className="font-semibold text-foreground">{step.title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{step.description}</p>
                 {step.bullets?.length ? (
@@ -616,13 +616,13 @@ function LinksSection({
 
 function GuideLinkSection({ link }: { link: SeoLink }) {
   return (
-    <section id="photo-guide" className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
+    <section id="photo-guide" className="w-full bg-[#F6F5F2] py-16 md:py-20">
       <div className={MARKETING_SHELL_NARROW}>
         <div className="text-left">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
             Capture first
           </p>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+          <h2 className="mt-3 text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">
             Need the full Turo photo angle guide?
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
@@ -632,7 +632,7 @@ function GuideLinkSection({ link }: { link: SeoLink }) {
         </div>
         <Link
           href={link.href}
-          className="mt-8 block rounded-lg border border-border bg-card p-6 transition-transform hover:-translate-y-0.5 md:p-8"
+          className="mt-8 block rounded-xl border border-black/[0.08] bg-card p-6 transition-transform hover:-translate-y-0.5 md:p-8"
         >
           <div className="flex items-start gap-4">
             <div className="mt-0.5 rounded-md bg-muted p-2 text-muted-foreground">
@@ -656,9 +656,9 @@ function GuideLinkSection({ link }: { link: SeoLink }) {
 
 function ArticleCtaSection() {
   return (
-    <section className="w-full border-y border-border bg-muted/30 py-12 md:py-16">
+    <section className="w-full bg-[#F6F5F2] py-12 md:py-16">
       <div className={`${MARKETING_SHELL_NARROW} text-left`}>
-        <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
           After you shoot
         </p>
         <h2 className="mt-3 text-xl font-semibold tracking-tight text-foreground md:text-2xl">
@@ -668,7 +668,7 @@ function ArticleCtaSection() {
           Shoturo is built by a Turo host for background cleanup, lighting, and crop-safe exports.
         </p>
         <div className="mt-6 flex justify-start">
-          <MarketingCtaLink emphasis="hero" />
+          <MarketingCtaLink emphasis="home" />
         </div>
       </div>
     </section>

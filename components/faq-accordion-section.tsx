@@ -27,7 +27,7 @@ export function FaqAccordionSection({ items, id = "faqs" }: Props) {
           {items.map((item) => (
             <details
               key={item.question}
-              className="group rounded-lg border border-border bg-card px-5 py-4 text-left"
+              className="group rounded-xl border border-black/[0.08] bg-card px-5 py-4 text-left"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground">
                 {item.question}

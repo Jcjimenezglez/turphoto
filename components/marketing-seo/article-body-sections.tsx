@@ -23,10 +23,10 @@ function SectionShell({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="w-full border-b border-border py-14 md:py-16">
+    <section id={id} className="w-full border-b border-black/[0.06] py-14 md:py-16">
       <div className={MARKETING_SHELL_NARROW}>
         {title ? (
-          <h2 className="text-2xl font-bold text-foreground md:text-3xl">{title}</h2>
+          <h2 className="text-[1.75rem] font-medium text-foreground md:text-[2.125rem]">{title}</h2>
         ) : null}
         {description ? (
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">{description}</p>
@@ -93,17 +93,17 @@ function StatsBlock({ section }: { section: Extract<ArticleSection, { type: "sta
         {section.items.map((item) => (
           <article
             key={`${item.label}-${item.value}`}
-            className="rounded-2xl border border-border bg-card p-5 md:p-6"
+            className="rounded-2xl border border-black/[0.06] bg-background p-5 md:p-6"
           >
             <div className="flex items-start gap-3">
               <div className="mt-0.5 rounded-md bg-muted p-2 text-muted-foreground">
                 <BarChart3 className="h-4 w-4" aria-hidden />
               </div>
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                   {item.label}
                 </p>
-                <p className="mt-2 text-2xl font-bold text-foreground">{item.value}</p>
+                <p className="mt-2 text-[1.75rem] font-medium text-foreground">{item.value}</p>
                 {item.detail ? (
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.detail}</p>
                 ) : null}
@@ -123,7 +123,7 @@ function ChecklistBlock({ section }: { section: Extract<ArticleSection, { type: 
         {section.items.map((item, index) => (
           <li
             key={item}
-            className="flex gap-4 rounded-xl border border-border bg-card px-4 py-3 text-sm leading-relaxed text-foreground"
+            className="flex gap-4 rounded-xl border border-black/[0.06] bg-card px-4 py-3 text-sm leading-relaxed text-foreground"
           >
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-semibold text-foreground">
               {index + 1}
@@ -182,7 +182,7 @@ function StepsBlock({ section }: { section: Extract<ArticleSection, { type: "ste
     <SectionShell title={section.title} description={section.description}>
       <ol className="space-y-4">
         {section.items.map((item, index) => (
-          <li key={item.title} className="rounded-2xl border border-border bg-card p-6">
+          <li key={item.title} className="rounded-2xl border border-black/[0.06] bg-background p-6">
             <div className="flex gap-4">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
                 {index + 1}
@@ -202,7 +202,7 @@ function StepsBlock({ section }: { section: Extract<ArticleSection, { type: "ste
 function PullquoteBlock({ section }: { section: Extract<ArticleSection, { type: "pullquote" }> }) {
   return (
     <SectionShell>
-      <blockquote className="relative rounded-2xl border border-border bg-muted/30 px-8 py-8 md:px-10">
+      <blockquote className="relative rounded-2xl border border-black/[0.06] bg-[#F6F5F2] px-8 py-8 md:px-10">
         <Quote className="mb-4 h-8 w-8 text-primary/40" aria-hidden />
         <p className="text-lg font-medium leading-relaxed text-foreground md:text-xl">
           &ldquo;{section.quote}&rdquo;
@@ -218,7 +218,7 @@ function PullquoteBlock({ section }: { section: Extract<ArticleSection, { type: 
 function FigureBlock({ section }: { section: Extract<ArticleSection, { type: "figure" }> }) {
   return (
     <SectionShell>
-      <figure className="overflow-hidden rounded-2xl border border-border bg-card">
+      <figure className="overflow-hidden rounded-2xl border border-black/[0.06] bg-background">
         <div className="relative aspect-[16/10] w-full bg-muted/30">
           <Image
             src={section.src}
@@ -229,7 +229,7 @@ function FigureBlock({ section }: { section: Extract<ArticleSection, { type: "fi
           />
         </div>
         {section.caption ? (
-          <figcaption className="border-t border-border px-4 py-3 text-sm leading-relaxed text-muted-foreground md:px-6">
+          <figcaption className="border-t border-black/[0.06] px-4 py-3 text-sm leading-relaxed text-muted-foreground md:px-6">
             {section.caption}
           </figcaption>
         ) : null}

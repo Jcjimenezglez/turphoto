@@ -11,7 +11,7 @@ import {
 function CropSafeZoneDiagram() {
   return (
     <div
-      className="mx-auto mt-6 max-w-md rounded-xl border border-border bg-muted/30 p-6"
+      className="mx-auto mt-6 max-w-md rounded-xl border border-black/[0.06] bg-muted/30 p-6"
       aria-label="Diagram: Turo may crop about 20% from uploaded listing photo edges"
     >
       <div className="relative aspect-[4/3] rounded-lg border-2 border-dashed border-primary/40 bg-background p-4">
@@ -48,9 +48,9 @@ function SectionShell({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="w-full border-b border-border py-14 md:py-16">
+    <section id={id} className="w-full border-b border-black/[0.06] py-14 md:py-16">
       <div className={MARKETING_SHELL_NARROW}>
-        <h2 className="text-2xl font-bold text-foreground md:text-3xl">{title}</h2>
+        <h2 className="text-[1.75rem] font-medium text-foreground md:text-[2.125rem]">{title}</h2>
         {description ? (
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">{description}</p>
         ) : null}
@@ -92,7 +92,7 @@ export function TuroPhotoGuideSections() {
       >
         <div className="space-y-10">
           {TURO_PHOTO_BEST_PRACTICES.map((block) => (
-            <article key={block.title} className="rounded-2xl border border-border bg-card p-6 md:p-8">
+            <article key={block.title} className="rounded-2xl border border-black/[0.06] bg-background p-6 md:p-8">
               <h3 className="text-lg font-semibold text-foreground">{block.title}</h3>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{block.body}</p>
               {block.tip ? (
@@ -116,10 +116,10 @@ export function TuroPhotoGuideSections() {
           {TURO_CAPTURE_TIPS.map((tip, index) => (
             <article
               key={tip.title}
-              className="overflow-hidden rounded-2xl border border-border bg-card"
+              className="overflow-hidden rounded-2xl border border-black/[0.06] bg-background"
             >
-              <div className="border-b border-border p-6">
-                <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+              <div className="border-b border-black/[0.06] p-6">
+                <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                   Tip {index + 1}
                 </p>
                 <h3 className="mt-2 text-lg font-semibold text-foreground">{tip.title}</h3>
@@ -183,7 +183,7 @@ export function TuroPhotoGuideSections() {
           {TURO_PROHIBITED_LISTING_PHOTOS.map((item) => (
             <li
               key={item}
-              className="flex gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3 text-sm leading-relaxed text-foreground"
+              className="flex gap-3 rounded-xl border border-black/[0.06] bg-muted/30 px-4 py-3 text-sm leading-relaxed text-foreground"
             >
               <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden />
               {item}

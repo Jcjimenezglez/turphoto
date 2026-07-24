@@ -47,7 +47,7 @@ export function EmailCaptureBanner() {
   }
 
   return (
-    <section className="rounded-xl border border-border bg-card p-5">
+    <section className="rounded-xl border border-black/[0.06] bg-background p-5">
       <h3 className="text-base font-semibold text-foreground">
         Free Turo listing photo checklist
       </h3>

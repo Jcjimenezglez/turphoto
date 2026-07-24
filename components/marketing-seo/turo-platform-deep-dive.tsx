@@ -65,13 +65,13 @@ const funnelSteps = [
 
 export function TuroPlatformDeepDive() {
   return (
-    <section className="w-full border-y border-border bg-background py-16 md:py-20">
+    <section className="w-full bg-background py-16 md:py-20">
       <div className={`${MARKETING_SHELL} space-y-12`}>
         <div className="mx-auto max-w-3xl text-center">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
             Turo photo playbook
           </p>
-          <h2 className="mt-3 text-2xl font-bold text-foreground md:text-4xl">
+          <h2 className="mt-3 text-[1.75rem] font-medium text-foreground md:text-4xl">
             Build a stronger Turo gallery without guessing
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
@@ -89,32 +89,32 @@ export function TuroPlatformDeepDive() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-4">
-          <article className="rounded-2xl border border-border bg-card p-5">
+          <article className="rounded-2xl border border-black/[0.06] bg-background p-5">
             <p className="text-sm font-medium text-muted-foreground">Turo minimum</p>
-            <p className="mt-2 text-2xl font-bold text-foreground">1 photo</p>
+            <p className="mt-2 text-[1.75rem] font-medium text-foreground">1 photo</p>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               A listing can exist with one photo, but one image rarely answers every
               guest question.
             </p>
           </article>
-          <article className="rounded-2xl border border-border bg-card p-5">
+          <article className="rounded-2xl border border-black/[0.06] bg-background p-5">
             <p className="text-sm font-medium text-muted-foreground">Suggested coverage</p>
-            <p className="mt-2 text-2xl font-bold text-foreground">10+ photos</p>
+            <p className="mt-2 text-[1.75rem] font-medium text-foreground">10+ photos</p>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               Turo recommends walking around the vehicle and capturing at least 10
               exterior and interior photos.
             </p>
           </article>
-          <article className="rounded-2xl border border-border bg-card p-5">
+          <article className="rounded-2xl border border-black/[0.06] bg-background p-5">
             <p className="text-sm font-medium text-muted-foreground">Upload crop</p>
-            <p className="mt-2 text-2xl font-bold text-foreground">~20%</p>
+            <p className="mt-2 text-[1.75rem] font-medium text-foreground">~20%</p>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               Turo says images are cropped by about 20%, so the car needs breathing room.
             </p>
           </article>
-          <article className="rounded-2xl border border-border bg-card p-5">
+          <article className="rounded-2xl border border-black/[0.06] bg-background p-5">
             <p className="text-sm font-medium text-muted-foreground">Shoturo fit</p>
-            <p className="mt-2 text-2xl font-bold text-foreground">Real uploads</p>
+            <p className="mt-2 text-[1.75rem] font-medium text-foreground">Real uploads</p>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               Best when your actual car photos are usable but too dark, cluttered, or
               inconsistent.
@@ -133,8 +133,8 @@ export function TuroPlatformDeepDive() {
         </div>
 
         <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="overflow-hidden rounded-2xl border border-border bg-card">
-            <div className="border-b border-border p-6">
+          <div className="overflow-hidden rounded-2xl border border-black/[0.06] bg-background">
+            <div className="border-b border-black/[0.06] p-6">
               <h3 className="text-xl font-semibold text-foreground">
                 Which photo workflow should a Turo host use?
               </h3>
@@ -166,7 +166,7 @@ export function TuroPlatformDeepDive() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-6">
+          <div className="rounded-2xl border border-black/[0.06] bg-background p-6">
             <h3 className="text-xl font-semibold text-foreground">Listing-photo funnel</h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               Photos do three jobs before a guest ever messages you.
@@ -188,7 +188,7 @@ export function TuroPlatformDeepDive() {
         </div>
 
         <div className="grid gap-8 lg:grid-cols-2">
-          <div className="rounded-2xl border border-border bg-card p-6 md:p-8">
+          <div className="rounded-2xl border border-black/[0.06] bg-background p-6 md:p-8">
             <h3 className="text-xl font-semibold text-foreground">
               Turo gallery checklist
             </h3>
@@ -211,13 +211,13 @@ export function TuroPlatformDeepDive() {
             </Link>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-6 md:p-8">
+          <div className="rounded-2xl border border-black/[0.06] bg-background p-6 md:p-8">
             <h3 className="text-xl font-semibold text-foreground">
               Mistakes that weaken Turo photos
             </h3>
             <div className="mt-6 grid gap-4">
               {mistakes.map((mistake) => (
-                <article key={mistake.title} className="rounded-xl border border-border bg-muted/30 p-4">
+                <article key={mistake.title} className="rounded-xl border border-black/[0.06] bg-muted/30 p-4">
                   <h4 className="font-medium text-foreground">{mistake.title}</h4>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {mistake.body}

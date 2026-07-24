@@ -38,7 +38,7 @@ function Breadcrumbs({ competitorName }: { competitorName: string }) {
 function CompareMesh({ currentSlug }: { currentSlug: string }) {
   const pages = getAllComparePages().filter((p) => p.slug !== currentSlug);
   return (
-    <section className="mt-16 border-t border-border pt-12" aria-labelledby="compare-mesh-heading">
+    <section className="mt-16 border-t border-black/[0.06] pt-12" aria-labelledby="compare-mesh-heading">
       <h2 id="compare-mesh-heading" className="text-xl font-bold text-foreground md:text-2xl">
         More comparisons
       </h2>
@@ -113,10 +113,10 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
 
             <Breadcrumbs competitorName={page.competitorName} />
 
-            <p className="text-sm font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="text-sm font-medium uppercase tracking-[0.16em] text-muted-foreground">
               {hero.kicker}
             </p>
-            <h1 className="mt-3 text-balance text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
+            <h1 className="mt-3 text-balance text-[2.125rem] font-medium tracking-tight text-foreground md:text-4xl">
               {page.heroTitle ?? hero.title}
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-[17px]">
@@ -128,13 +128,13 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
               <time dateTime={normalizeSeoDate(page.lastVerifiedAt)}>{formatSeoDate(page.lastVerifiedAt)}</time>.
             </p>
 
-            <div className="mt-8 rounded-xl border border-border bg-muted/30 p-6 md:p-8">
+            <div className="mt-8 rounded-xl border border-black/[0.06] bg-muted/30 p-6 md:p-8">
               <p className="text-sm font-semibold text-foreground">
                 <span className="text-foreground">TL;DR:</span> {page.tldr}
               </p>
             </div>
 
-            <div className="mt-8 overflow-hidden rounded-lg border border-border bg-card">
+            <div className="mt-8 overflow-hidden rounded-xl border border-black/[0.08] bg-card">
               <div className="relative aspect-[16/9]">
                 <Image
                   src={page.heroImage}
@@ -144,14 +144,14 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
                   sizes="(min-width: 1024px) 960px, 100vw"
                 />
               </div>
-              <div className="border-t border-border p-5 text-sm text-muted-foreground">
+              <div className="border-t border-black/[0.06] p-5 text-sm text-muted-foreground">
                 A real Shoturo output example to keep each compare page anchored in the
                 product&apos;s listing workflow.
               </div>
             </div>
 
             <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-              <MarketingCtaLink emphasis="hero" />
+              <MarketingCtaLink emphasis="home" />
               <Link
                 href="#comparison-table"
                 className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
@@ -169,15 +169,15 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
             </div>
 
             <div className="mt-10 grid gap-4 md:grid-cols-3">
-              <article className="rounded-xl border border-border bg-card p-5">
+              <article className="rounded-xl border border-black/[0.06] bg-card p-5">
                 <p className="text-sm font-medium text-muted-foreground">Shoturo fits best</p>
                 <p className="mt-2 text-sm leading-relaxed text-foreground">{page.shoturoBestFor}</p>
               </article>
-              <article className="rounded-xl border border-border bg-card p-5">
+              <article className="rounded-xl border border-black/[0.06] bg-card p-5">
                 <p className="text-sm font-medium text-muted-foreground">{page.competitorName} fits best</p>
                 <p className="mt-2 text-sm leading-relaxed text-foreground">{page.competitorBestFor}</p>
               </article>
-              <article className="rounded-xl border border-border bg-card p-5">
+              <article className="rounded-xl border border-black/[0.06] bg-card p-5">
                 <p className="text-sm font-medium text-muted-foreground">Verify before buying</p>
                 <ul className="mt-2 space-y-2 text-sm leading-relaxed text-foreground">
                   {page.verifyBeforeBuying.map((item) => (
@@ -188,7 +188,7 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
             </div>
 
             {page.sourceLinks.length ? (
-              <div className="mt-10 rounded-xl border border-border bg-card p-6">
+              <div className="mt-10 rounded-xl border border-black/[0.06] bg-card p-6">
                 <h2 className="text-lg font-semibold text-foreground md:text-xl">Official links to verify now</h2>
                 <ul className="mt-4 space-y-2">
                   {page.sourceLinks.map((link) => (
@@ -214,10 +214,10 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
                   Side-by-side framing for Turo hosts and private sellers refreshing one gallery.
                   Verify live competitor plans on their sites.
                 </p>
-                <div className="mt-6 overflow-x-auto rounded-xl border border-border">
+                <div className="mt-6 overflow-x-auto rounded-xl border border-black/[0.06]">
                   <table className="w-full min-w-[640px] border-collapse text-left text-sm">
                     <thead>
-                      <tr className="border-b border-border bg-muted/40">
+                      <tr className="border-b border-black/[0.06] bg-muted/40">
                         <th scope="col" className="p-4 font-semibold text-foreground">
                           Item
                         </th>
@@ -231,7 +231,7 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
                     </thead>
                     <tbody>
                       {page.pricingComparison.rows.map((row) => (
-                        <tr key={row.label} className="border-b border-border last:border-0">
+                        <tr key={row.label} className="border-b border-black/[0.06] last:border-0">
                           <th scope="row" className="p-4 font-medium text-foreground align-top">
                             {row.label}
                           </th>
@@ -258,7 +258,7 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
                   {page.sideBySideExamples.map((example) => (
                     <figure
                       key={example.title}
-                      className="overflow-hidden rounded-xl border border-border bg-card"
+                      className="overflow-hidden rounded-xl border border-black/[0.06] bg-card"
                     >
                       <div className="relative aspect-[16/10]">
                         <Image
@@ -269,7 +269,7 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
                           sizes="(min-width: 768px) 440px, 100vw"
                         />
                       </div>
-                      <figcaption className="border-t border-border p-4 text-sm text-muted-foreground">
+                      <figcaption className="border-t border-black/[0.06] p-4 text-sm text-muted-foreground">
                         {example.title}
                       </figcaption>
                     </figure>
@@ -284,10 +284,10 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
                 High-level differences for <strong className="text-foreground">car-photo editing</strong>.
                 Third-party products change often; verify details on the vendor&apos;s site.
               </p>
-              <div className="mt-6 overflow-x-auto rounded-xl border border-border">
+              <div className="mt-6 overflow-x-auto rounded-xl border border-black/[0.06]">
                 <table className="w-full min-w-[640px] border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-border bg-muted/40">
+                    <tr className="border-b border-black/[0.06] bg-muted/40">
                       <th scope="col" className="p-4 font-semibold text-foreground">
                         Feature
                       </th>
@@ -301,7 +301,7 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
                   </thead>
                   <tbody>
                     {page.tableRows.map((row) => (
-                      <tr key={row.id} className="border-b border-border last:border-0">
+                      <tr key={row.id} className="border-b border-black/[0.06] last:border-0">
                         <th
                           scope="row"
                           className="p-4 font-medium text-foreground align-top w-[28%]"

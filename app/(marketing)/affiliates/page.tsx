@@ -75,11 +75,11 @@ export default function AffiliatesPage() {
 
       <section className="w-full pt-24 pb-14 md:pt-28 md:pb-16">
         <div className={MARKETING_SHELL}>
-          <div className="max-w-3xl border-b border-border/60 pb-10 md:pb-12">
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+          <div className="max-w-3xl border-b border-black/[0.06] pb-10 md:pb-12">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
               Earn cash commissions
             </p>
-            <h1 className="mt-3 text-balance text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
+            <h1 className="mt-3 text-balance text-[2.125rem] font-medium tracking-tight text-foreground md:text-4xl">
               Shoturo affiliate program
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-[17px]">
@@ -93,13 +93,13 @@ export default function AffiliatesPage() {
         </div>
       </section>
 
-      <section className="w-full border-y border-border/60 bg-muted/40 py-14 md:py-16">
+      <section className="w-full bg-[#F6F5F2] py-14 md:py-16">
         <div className={MARKETING_SHELL}>
           <div className="mx-auto mb-10 max-w-2xl text-center">
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
               Your potential earnings
             </p>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+            <h2 className="mt-3 text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">
               See what referrals could pay
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
@@ -117,9 +117,9 @@ export default function AffiliatesPage() {
             {AFFILIATE_STATS.map((stat) => (
               <div
                 key={stat.label}
-                className="rounded-2xl border border-border bg-card p-6 text-center"
+                className="rounded-2xl border border-black/[0.06] bg-background p-6 text-center"
               >
-                <p className="text-2xl font-bold text-foreground md:text-3xl">{stat.value}</p>
+                <p className="text-[1.75rem] font-medium text-foreground md:text-[2.125rem]">{stat.value}</p>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{stat.label}</p>
               </div>
             ))}
@@ -127,13 +127,13 @@ export default function AffiliatesPage() {
         </div>
       </section>
 
-      <section className="w-full border-y border-border/60 bg-muted/40 py-14 md:py-16">
+      <section className="w-full bg-[#F6F5F2] py-14 md:py-16">
         <div className={MARKETING_SHELL}>
           <div className="mx-auto mb-12 max-w-2xl text-center">
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
               Who it&apos;s for
             </p>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+            <h2 className="mt-3 text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">
               Who is the Shoturo affiliate program for?
             </h2>
           </div>
@@ -141,7 +141,7 @@ export default function AffiliatesPage() {
             {AFFILIATE_AUDIENCE_CARDS.map((card) => (
               <article
                 key={card.title}
-                className="rounded-2xl border border-border bg-card p-6 md:p-8"
+                className="rounded-2xl border border-black/[0.06] bg-background p-6 md:p-8"
               >
                 <h3 className="text-lg font-semibold text-foreground">{card.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
@@ -156,10 +156,10 @@ export default function AffiliatesPage() {
       <section className="w-full py-16 md:py-20">
         <div className={MARKETING_SHELL}>
           <div className="mx-auto mb-12 max-w-2xl text-center">
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
               Simple process
             </p>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+            <h2 className="mt-3 text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">
               How the affiliate program works
             </h2>
           </div>
@@ -167,7 +167,7 @@ export default function AffiliatesPage() {
             {AFFILIATE_STEPS.map((item) => (
               <article
                 key={item.step}
-                className="rounded-2xl border border-border bg-card p-6"
+                className="rounded-2xl border border-black/[0.06] bg-background p-6"
               >
                 <span className="inline-flex size-10 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
                   {item.step}
@@ -184,9 +184,9 @@ export default function AffiliatesPage() {
 
       <FaqAccordionSection items={AFFILIATE_FAQ_ITEMS} id="affiliate-faqs" />
 
-      <section className="w-full border-t border-border bg-muted/30 py-16 md:py-20">
+      <section className="w-full bg-[#F6F5F2] py-16 md:py-20">
         <div className={`${MARKETING_SHELL_NARROW} text-center`}>
-          <h2 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+          <h2 className="text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">
             Start earning today
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-muted-foreground">

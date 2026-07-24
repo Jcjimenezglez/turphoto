@@ -50,7 +50,7 @@ export default function CompareHubPage() {
                 </ol>
               </nav>
             }
-            actions={<MarketingCtaLink emphasis="hero" />}
+            actions={<MarketingCtaLink emphasis="home" />}
           />
 
           <h2 className="mt-14 text-lg font-semibold text-foreground md:text-xl">

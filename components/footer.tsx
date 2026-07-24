@@ -28,7 +28,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="w-full border-t border-border/70 bg-background">
+    <footer className="w-full border-t border-black/[0.06] bg-background">
       <div className={`${MARKETING_SHELL} py-12 md:py-20 lg:py-24`}>
         <div className="grid gap-12 text-left md:grid-cols-[minmax(0,1.2fr)_repeat(4,minmax(0,1fr))]">
           <div className="flex flex-col gap-4">
@@ -85,7 +85,7 @@ export function Footer() {
             </div>
           </div>
           <nav className="flex flex-col gap-2" aria-label="Tools">
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
               Tools
             </p>
             {toolLinks.map((link) => (
@@ -106,7 +106,7 @@ export function Footer() {
             </Link>
           </nav>
           <nav className="flex flex-col gap-2" aria-label="Platforms">
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
               Platforms
             </p>
             {platformLinks.map((link) => (
@@ -121,7 +121,7 @@ export function Footer() {
             ))}
           </nav>
           <nav className="flex flex-col gap-2" aria-label="Use case pages">
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
               Use Cases
             </p>
             {useCaseLinks.map((link) => (
@@ -136,7 +136,7 @@ export function Footer() {
             ))}
           </nav>
           <nav className="flex flex-col gap-2" aria-label="Resources">
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
               Resources
             </p>
             {resourceLinks.map((link) => (
@@ -151,7 +151,7 @@ export function Footer() {
             ))}
           </nav>
         </div>
-        <div className="mt-12 border-t border-border pt-8 text-sm text-muted-foreground">
+        <div className="mt-12 border-t border-black/[0.06] pt-8 text-sm text-muted-foreground">
           © {new Date().getFullYear()} Shoturo. All rights reserved.
         </div>
       </div>

@@ -9,7 +9,7 @@ export default function MarketingLayout({
   return (
     <>
       <Header />
-      <main id="main-content" className="min-h-[calc(100vh-3.5rem)] pt-16" role="main">
+      <main id="main-content" className="min-h-[calc(100vh-3.5rem)] pt-14 md:pt-16" role="main">
         {children}
       </main>
       <Footer />
