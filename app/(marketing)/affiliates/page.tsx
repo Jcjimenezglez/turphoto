@@ -19,7 +19,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 export const metadata: Metadata = {
   title: "Affiliate program — earn 20% cash per referral | Shoturo",
   description:
-    "Join the Shoturo affiliate program: share your link and earn 20% cash when friends buy their first plan. Built for Turo hosts, dealers, and creators.",
+    "Join the Shoturo affiliate program: share your link and earn 20% cash when friends buy their first plan. Built for Turo hosts, dealers, flippers, studios, and creators.",
   alternates: {
     canonical: "/affiliates",
   },
