@@ -2292,25 +2292,35 @@ export function getPlatformPages() {
 }
 
 /**
- * Primary use-case index: audience Solutions (indie lots, side-hustle hosts, flippers,
- * dealerships/DMS, photographers). Legacy pages stay routable via
- * `getUseCasePageBySlug` / `getAllUseCasePages` but are omitted from the public hub.
+ * Primary use-case index: core listing workflows first, then audience Solutions.
+ * Legacy pages stay routable via `getUseCasePageBySlug` / `getAllUseCasePages`
+ * but are omitted from the public hub.
  */
 export function getUseCasePages() {
-  const slugs = [
+  const turo = getPlatformPageBySlug("turo");
+  const sellOnline = getUseCasePageBySlug("sell-car-online");
+  const marketplaces = getUseCasePageBySlug("marketplace-listings");
+  const audienceSlugs = [
     "indie-used-car-lots",
     "side-hustle-hosts",
     "car-flippers-wholesale",
     "dealership-dms",
     "automotive-photographers",
   ] as const;
-  const pages = slugs.map((slug) => getUseCasePageBySlug(slug));
-  for (let i = 0; i < pages.length; i++) {
-    if (!pages[i]) {
-      throw new Error(`Missing primary marketing use-case page: ${slugs[i]}`);
+  const audiencePages = audienceSlugs.map((slug) => getUseCasePageBySlug(slug));
+
+  if (!turo || !sellOnline || !marketplaces) {
+    throw new Error(
+      "Missing primary marketing use-case pages (turo, sell-car-online, marketplace-listings)."
+    );
+  }
+  for (let i = 0; i < audiencePages.length; i++) {
+    if (!audiencePages[i]) {
+      throw new Error(`Missing audience use-case page: ${audienceSlugs[i]}`);
     }
   }
-  return pages as MarketingSeoPage[];
+
+  return [turo, sellOnline, marketplaces, ...(audiencePages as MarketingSeoPage[])];
 }
 
 /** Every `/use-cases/*` page (sitemaps, audits, static generation)—includes URLs omitted from the public index. */
@@ -2364,6 +2374,9 @@ export function getFooterPlatformLinks(): SeoLink[] {
 
 export function getFooterUseCaseLinks(): SeoLink[] {
   return [
+    { href: "/platforms/turo", label: "Turo hosts" },
+    { href: "/use-cases/sell-car-online", label: "Sell a car online" },
+    { href: "/use-cases/marketplace-listings", label: "Marketplace listings" },
     { href: "/use-cases/indie-used-car-lots", label: "Indie used-car lots" },
     { href: "/use-cases/side-hustle-hosts", label: "Side-hustle hosts" },
     { href: "/use-cases/car-flippers-wholesale", label: "Flippers & wholesale" },

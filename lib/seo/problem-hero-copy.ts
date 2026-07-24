@@ -73,7 +73,7 @@ export const HOME_SECTIONS = {
     kicker: "Use cases",
     title: "One photo problem across the places you publish",
     description:
-      "Indie lots, side-hustle hosts, flippers, dealership desks, and studios all lose when the first photo looks careless. Cleaner listing photos help the same car get more opens.",
+      "On Turo, private sales, or marketplaces, buyers leave when the first photo looks careless. Cleaner listing photos help the same car get more opens wherever you post.",
   },
   platforms: {
     kicker: "Platforms",
@@ -112,7 +112,7 @@ export const HUB_HERO_COPY = {
     kicker: "Use cases",
     title: "Different listing goals, same photo fix",
     description:
-      "Indie lots, side-hustle hosts, flippers, dealership desks, and studios share the same first-photo problem. Same cleanup, different workflow.",
+      "On Turo, private sales, marketplaces, indie lots, and more—buyers leave when the first photo looks careless. Same cleanup, different workflow.",
   },
   compare: {
     title: "Still comparing tools while your listing photos look rushed?",

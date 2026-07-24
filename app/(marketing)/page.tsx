@@ -310,25 +310,25 @@ export default function LandingPage() {
             {(
               [
                 {
-                  href: "/use-cases/indie-used-car-lots",
-                  src: "/locations/design-district-improved.webp",
-                  alt: "Car photo improved for an indie used-car lot listing",
-                  title: "Indie used-car lots",
-                  body: "Uneven lot photos make the whole inventory look weaker. Unify backgrounds and light on the shots you already have.",
-                },
-                {
-                  href: "/use-cases/side-hustle-hosts",
+                  href: "/platforms/turo",
                   src: "/locations/rickenbacker-improved.webp",
-                  alt: "Car photo improved for a side-hustle host listing",
-                  title: "Side-hustle hosts",
-                  body: "With one to three cars, every weak thumbnail hurts. Refresh heroes on the photos you already shot.",
+                  alt: "Car photo improved for a Turo listing",
+                  title: "Turo hosts",
+                  body: "Guests decide from the search thumbnail. Refresh your angles on the photos you already have so listings look intentional, without waiting on a photographer.",
                 },
                 {
-                  href: "/use-cases/car-flippers-wholesale",
+                  href: "/use-cases/sell-car-online",
                   src: "/locations/miami-beach-improved.webp",
-                  alt: "Car photo improved for a flipper listing",
-                  title: "Flippers & wholesale",
-                  body: "Turn rate beats studio polish. Clean the first photo fast, list, and move to the next car.",
+                  alt: "Car photo improved for selling a car online",
+                  title: "Sell a car online",
+                  body: "Turn driveway or parking-lot photos into cleaner listing images. Buyers open listings that look cared for before they compare price or mileage.",
+                },
+                {
+                  href: "/platforms/facebook-marketplace",
+                  src: "/locations/design-district-improved.webp",
+                  alt: "Car photo improved for Facebook Marketplace",
+                  title: "Marketplace listings",
+                  body: "Weak first photos get skipped in the feed. Clean up background and light for Facebook Marketplace, eBay, and other places where buyers scroll past before they message.",
                 },
               ] as const
             ).map((item) => (

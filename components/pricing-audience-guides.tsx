@@ -3,27 +3,27 @@ import { CarFront, LayoutGrid, Store } from "lucide-react";
 
 const AUDIENCE_GUIDES = [
   {
-    title: "Indie used-car lots",
+    title: "Turo hosts",
     description:
-      "Good when you refresh inventory in waves and need every unit to look consistent without a studio pipeline.",
-    href: "/use-cases/indie-used-car-lots",
-    linkLabel: "See indie lot workflow",
-    icon: Store,
-  },
-  {
-    title: "Side-hustle hosts",
-    description:
-      "Best for hosts with one to three cars who need hero and gallery refreshes without a photographer.",
-    href: "/use-cases/side-hustle-hosts",
-    linkLabel: "See side-hustle workflow",
+      "Good for hosts refreshing hero angles, testing multiple looks, and upgrading listing photos without scheduling another shoot.",
+    href: "/platforms/turo",
+    linkLabel: "See Turo workflow",
     icon: CarFront,
   },
   {
-    title: "Flippers & wholesale",
+    title: "Sell a car online",
     description:
-      "Useful when turn rate matters and you need usable first photos from rushed lot or curb shots.",
-    href: "/use-cases/car-flippers-wholesale",
-    linkLabel: "See flipper workflow",
+      "Best when you need enough credits for a full listing gallery, a few retries, and a cleaner hero image before you publish to classifieds or resale sites.",
+    href: "/use-cases/sell-car-online",
+    linkLabel: "See online selling workflow",
+    icon: Store,
+  },
+  {
+    title: "Marketplace listings",
+    description:
+      "Useful when you want faster cleanup for Facebook Marketplace, eBay, and other channels where the first image gets the tap.",
+    href: "/use-cases/marketplace-listings",
+    linkLabel: "See marketplace workflow",
     icon: LayoutGrid,
   },
 ];

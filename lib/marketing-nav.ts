@@ -52,6 +52,21 @@ export const MARKETING_NAV_GROUPS: MarketingNavGroup[] = [
     label: "Solutions",
     items: [
       {
+        label: "Turo hosts",
+        description: "Cleaner hero shots that win the click",
+        href: "/platforms/turo",
+      },
+      {
+        label: "Sell a car online",
+        description: "Private-sale photos that look trustworthy",
+        href: "/use-cases/sell-car-online",
+      },
+      {
+        label: "Marketplace listings",
+        description: "Facebook, eBay, and feed-ready images",
+        href: "/use-cases/marketplace-listings",
+      },
+      {
         label: "Indie used-car lots",
         description: "Consistent inventory photos without a studio pipeline",
         href: "/use-cases/indie-used-car-lots",
