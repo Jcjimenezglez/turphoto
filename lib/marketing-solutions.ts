@@ -39,8 +39,8 @@ export const MARKETING_SOLUTIONS: MarketingSolution[] = [
     pricingBody:
       "Good for hosts refreshing hero angles, testing multiple looks, and upgrading listing photos without scheduling another shoot.",
     pricingLinkLabel: "See Turo workflow",
-    image: "/locations/rickenbacker-improved.webp",
-    imageAlt: "Car photo improved for a Turo listing",
+    image: "/locations/use-case-turo-ocean-drive.webp",
+    imageAlt: "Listing photo improved for a Turo host on Ocean Drive",
     icon: "car",
   },
   {
@@ -65,7 +65,7 @@ export const MARKETING_SOLUTIONS: MarketingSolution[] = [
     pricingBody:
       "Useful when you want faster cleanup for Facebook Marketplace, eBay, and other channels where the first image gets the tap.",
     pricingLinkLabel: "See marketplace workflow",
-    image: "/locations/design-district-improved.webp",
+    image: "/locations/wynwood-improved.webp",
     imageAlt: "Car photo improved for marketplace listings",
     icon: "grid",
   },
@@ -78,8 +78,8 @@ export const MARKETING_SOLUTIONS: MarketingSolution[] = [
     pricingBody:
       "Good when you refresh inventory in waves and need every unit to look consistent without a studio pipeline.",
     pricingLinkLabel: "See indie lot workflow",
-    image: "/locations/old-cutler-improved.webp",
-    imageAlt: "Car photo improved for an indie used-car lot listing",
+    image: "/locations/chevy-silverado-improved.webp",
+    imageAlt: "Truck photo improved for an indie used-car lot listing",
     icon: "lot",
   },
   {
@@ -91,7 +91,7 @@ export const MARKETING_SOLUTIONS: MarketingSolution[] = [
     pricingBody:
       "Best for hosts with one to three cars who need hero and gallery refreshes without a photographer.",
     pricingLinkLabel: "See side-hustle workflow",
-    image: "/locations/rickenbacker-improved.webp",
+    image: "/locations/model-y-waterfront-improved.webp",
     imageAlt: "Car photo improved for a side-hustle host listing",
     icon: "host",
   },
@@ -104,7 +104,7 @@ export const MARKETING_SOLUTIONS: MarketingSolution[] = [
     pricingBody:
       "Useful when turn rate matters and you need usable first photos from rushed lot or curb shots.",
     pricingLinkLabel: "See flipper workflow",
-    image: "/locations/miami-beach-improved.webp",
+    image: "/locations/use-case-hummer-trees.webp",
     imageAlt: "Car photo improved for a flipper listing",
     icon: "flip",
   },
@@ -117,7 +117,7 @@ export const MARKETING_SOLUTIONS: MarketingSolution[] = [
     pricingBody:
       "Fit for desks and lots that need listing-ready stills from real photos without locking into a year-long merchandising platform first.",
     pricingLinkLabel: "See dealership workflow",
-    image: "/locations/wynwood-improved.webp",
+    image: "/locations/classic-street-improved.webp",
     imageAlt: "Car photo improved for a dealership listing",
     icon: "dealer",
   },
@@ -130,7 +130,7 @@ export const MARKETING_SOLUTIONS: MarketingSolution[] = [
     pricingBody:
       "Useful as a post-shoot cleanup lane or client add-on when listing delivery is the bottleneck after capture.",
     pricingLinkLabel: "See studio workflow",
-    image: "/locations/key-biscayne-improved.webp",
+    image: "/locations/use-case-model-y-trees.webp",
     imageAlt: "Car photo improved for a studio client listing",
     icon: "camera",
   },
