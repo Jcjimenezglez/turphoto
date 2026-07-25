@@ -1014,6 +1014,9 @@ export function isInteriorCompositionFragile(
     | "riskFlags"
   >
 ): boolean {
+  // Contaminated interior_* sceneDomain must not mark exterior heroes as fragile cabin frames.
+  if (isConfidentExteriorListingFrame(analysis)) return false;
+
   const domain = analysis.sceneAndEditability?.sceneDomain;
   const interior =
     analysis.photoType === "interior" ||
@@ -1132,7 +1135,7 @@ function observedFactsShowNoExteriorPresence(analysis: PhotoAnalysis): boolean {
   return exteriorBodyVisibilityMax(vis) < 0.14;
 }
 
-function shotTypeImpliesCabin(analysis: PhotoAnalysis): boolean {
+function shotTypeImpliesCabin(analysis: Pick<PhotoAnalysis, "shotType">): boolean {
   return (
     analysis.shotType === "dashboard_mid_backseat" ||
     analysis.shotType === "front_seats" ||
@@ -1148,12 +1151,23 @@ function shotTypeImpliesCabin(analysis: PhotoAnalysis): boolean {
 export function isInteriorOnlyMislabeledExterior(analysis: PhotoAnalysis): boolean {
   if (analysis.photoType !== "exterior" && analysis.photoType !== "unknown") return false;
 
+  // Clear exterior listing heroes must not be flipped by contaminated sceneDomain /
+  // batch-canonical cabin evidence from other photos in the set.
+  if (isConfidentExteriorListingFrame(analysis)) return false;
+
   if (analysis.viewAngle === "interior") return true;
   if (shotTypeImpliesCabin(analysis)) return true;
 
   const sceneDomain =
     analysis.sceneAndEditability?.sceneDomain ?? inferSceneDomainFromPhotoType(analysis.photoType);
-  if (sceneDomain === "interior_cabin" || sceneDomain === "interior_macro") return true;
+  // sceneDomain alone is not enough — batch merge used to stamp interior_* onto exteriors.
+  if (
+    (sceneDomain === "interior_cabin" || sceneDomain === "interior_macro") &&
+    analysis.sceneAndEditability?.framingClass !== "exterior_hero" &&
+    !isFullCarHeroShot(analysis.shotType)
+  ) {
+    return true;
+  }
 
   const noExteriorPresence = observedFactsShowNoExteriorPresence(analysis);
   const interiorSignal =
@@ -1203,6 +1217,10 @@ export function isInteriorOnlyMislabeledExterior(analysis: PhotoAnalysis): boole
 function shouldReclassifyInteriorLedShot(analysis: PhotoAnalysis): boolean {
   const pt = analysis.photoType;
   if (pt === "trunk" || pt === "interior" || pt === "seats" || pt === "dashboard") return false;
+
+  // Never reclassify a confident exterior listing frame — even if a prior batch merge
+  // stamped reclassified_interior_from_exterior_vision onto scene.issues.
+  if (isConfidentExteriorListingFrame(analysis)) return false;
 
   const issues = analysis.issues ?? [];
   const sceneIssues = analysis.sceneAndEditability?.issues ?? [];
@@ -1302,6 +1320,42 @@ function isFullCarHeroShot(shotType: ShotType): boolean {
   );
 }
 
+/**
+ * Confident listing-style exterior frame. Used to block batch-canonical contamination
+ * (interior sceneDomain / cabin evidence bleeding onto a clear exterior hero).
+ */
+function isConfidentExteriorListingFrame(
+  analysis: Pick<PhotoAnalysis, "photoType" | "shotType" | "cropState" | "viewAngle" | "sceneAndEditability">
+): boolean {
+  if (analysis.photoType !== "exterior") return false;
+  if (analysis.viewAngle === "interior") return false;
+  if (shotTypeImpliesCabin(analysis)) return false;
+  if (analysis.shotType === "wheel_closeup" || analysis.shotType === "exterior_detail") return false;
+
+  const framing = analysis.sceneAndEditability?.framingClass;
+  // Hero shot types (side / 3/4 / front / rear) are enough on their own.
+  if (isFullCarHeroShot(analysis.shotType)) return true;
+  // exterior_hero framing + full vehicle, but only when shotType isn't an unknown cabin mislabel.
+  if (framing === "exterior_hero" && analysis.cropState === "full_vehicle" && analysis.shotType !== "unknown") {
+    return true;
+  }
+  return false;
+}
+
+function isCabinPhotoType(photoType: PhotoType): boolean {
+  return photoType === "interior" || photoType === "dashboard" || photoType === "seats";
+}
+
+function sanitizeCompositionRiskFlags(
+  analysis: Pick<PhotoAnalysis, "photoType" | "shotType" | "cropState" | "viewAngle" | "sceneAndEditability">,
+  flags: string[]
+): string[] {
+  if (!isConfidentExteriorListingFrame(analysis) && !(analysis.photoType === "exterior" && isFullCarHeroShot(analysis.shotType))) {
+    return flags;
+  }
+  return flags.filter((flag) => !/interior_composition_fragile/i.test(flag));
+}
+
 function applyMislabeledExteriorInteriorCorrection(analysis: PhotoAnalysis): PhotoAnalysis {
   if (!shouldReclassifyInteriorLedShot(analysis)) return analysis;
 
@@ -1352,6 +1406,12 @@ export function deriveEditStrategy(analysis: PhotoAnalysis): EditStrategy {
 
   if (a.photoType === "trunk" || domain === "trunk") return "TRUNK_OPENING";
 
+  // Confident exterior listing frames always get exterior swap — never let a contaminated
+  // interior_* sceneDomain (from batch canonical merge) route them to cabin prompts.
+  if (isConfidentExteriorListingFrame(a) && !isInteriorOnlyMislabeledExterior(a)) {
+    return "EXTERIOR_ENV_SWAP";
+  }
+
   const visionSaysInterior = domain === "interior_cabin" || domain === "interior_macro";
   if (isInteriorOnlyMislabeledExterior(a)) {
     return "INTERIOR_CONSTRAINED_AMBIENT";
@@ -1360,10 +1420,7 @@ export function deriveEditStrategy(analysis: PhotoAnalysis): EditStrategy {
     return "EXTERIOR_ENV_SWAP";
   }
 
-  const isInteriorPhoto =
-    a.photoType === "interior" ||
-    a.photoType === "seats" ||
-    a.photoType === "dashboard";
+  const isInteriorPhoto = isCabinPhotoType(a.photoType);
   const interiorClass = isInteriorPhoto || visionSaysInterior;
 
   if (!interiorClass) return "EXTERIOR_ENV_SWAP";
@@ -1457,6 +1514,13 @@ function applySceneCompositionDefaults(
   scene: SceneAndEditability
 ): SceneAndEditability {
   let domain = scene.sceneDomain ?? inferSceneDomainFromPhotoType(analysis.photoType);
+  // Resolve photoType ↔ sceneDomain mismatches instead of only logging them.
+  // Batch-canonical merge previously stamped interior_* onto clear exterior heroes.
+  if (isConfidentExteriorListingFrame(analysis) || (analysis.photoType === "exterior" && isFullCarHeroShot(analysis.shotType))) {
+    domain = "exterior";
+  } else if (isCabinPhotoType(analysis.photoType) && (domain === "exterior" || domain === "ambiguous")) {
+    domain = analysis.photoType === "dashboard" ? "interior_macro" : "interior_cabin";
+  }
   // Cabin overview listing shots: never trust vision "none/sliver/unknown" glass or control_macro framing.
   if (isCabinOverviewShotType(analysis.shotType)) {
     if (domain === "interior_macro" || domain === "ambiguous") {
@@ -1474,6 +1538,11 @@ function applySceneCompositionDefaults(
     }
   }
   let framing = scene.framingClass ?? inferFramingClassFromAnalysis(analysis);
+  if (isConfidentExteriorListingFrame(analysis) || (analysis.photoType === "exterior" && isFullCarHeroShot(analysis.shotType))) {
+    if (framing === "cabin_wide" || framing === "dashboard_detail" || framing === "control_macro" || framing === "unknown") {
+      framing = "exterior_hero";
+    }
+  }
   if (
     isCabinOverviewShotType(analysis.shotType) &&
     (framing === "control_macro" || framing === "dashboard_detail" || framing === "unknown")
@@ -1500,7 +1569,24 @@ function applySceneCompositionDefaults(
     glassExposure: glass,
     framingClass: framing,
   };
-  if (isInteriorCompositionFragile({ ...analysis, sceneAndEditability: sceneForFragile })) {
+  const confidentExterior =
+    isConfidentExteriorListingFrame(analysis) ||
+    (analysis.photoType === "exterior" && isFullCarHeroShot(analysis.shotType));
+  if (confidentExterior) {
+    // Drop contaminated cabin-fragile flags stamped by a prior bad batch merge.
+    for (let i = riskFlags.length - 1; i >= 0; i -= 1) {
+      if (/interior_composition_fragile/i.test(riskFlags[i] ?? "")) riskFlags.splice(i, 1);
+    }
+    for (let i = issues.length - 1; i >= 0; i -= 1) {
+      if (
+        /Interior framing is fisheye|photoType_sceneDomain_mismatch_review|reclassified_interior_from_exterior_vision/i.test(
+          issues[i] ?? ""
+        )
+      ) {
+        issues.splice(i, 1);
+      }
+    }
+  } else if (isInteriorCompositionFragile({ ...analysis, sceneAndEditability: sceneForFragile })) {
     riskFlags.push("interior_composition_fragile");
     issues.push("Interior framing is fisheye, macro, or tightly cropped — lighting cleanup only");
   }
@@ -3233,16 +3319,29 @@ export function normalizePhotoAnalysis(raw: unknown): PhotoAnalysis {
   const sceneFilled = mergedStructural.sceneAndEditability
     ? applySceneCompositionDefaults(mergedStructural, mergedStructural.sceneAndEditability)
     : null;
-  const withScene = {
+  const withSceneBase = {
     ...mergedStructural,
-    riskFlags: Array.from(
-      new Set([...(mergedStructural.riskFlags ?? []), ...((sceneFilled?.riskFlags as string[] | undefined) ?? [])])
+    sceneAndEditability: sceneFilled,
+  } as PhotoAnalysis;
+  const withScene = {
+    ...withSceneBase,
+    riskFlags: sanitizeCompositionRiskFlags(
+      withSceneBase,
+      Array.from(
+        new Set([...(mergedStructural.riskFlags ?? []), ...((sceneFilled?.riskFlags as string[] | undefined) ?? [])])
+      )
     ).slice(0, 16),
     issues: Array.from(
       new Set([...(mergedStructural.issues ?? []), ...((sceneFilled?.issues as string[] | undefined) ?? [])])
-    ).slice(0, 12),
-    sceneAndEditability: sceneFilled,
-    editStrategy: deriveEditStrategy({ ...mergedStructural, sceneAndEditability: sceneFilled } as PhotoAnalysis),
+    )
+      .filter((issue) => {
+        if (!isConfidentExteriorListingFrame(withSceneBase) && !(withSceneBase.photoType === "exterior" && isFullCarHeroShot(withSceneBase.shotType))) {
+          return true;
+        }
+        return !/Interior framing is fisheye|photoType_sceneDomain_mismatch_review|reclassified_interior_from_exterior_vision/i.test(issue);
+      })
+      .slice(0, 12),
+    editStrategy: deriveEditStrategy(withSceneBase),
   };
 
   return {
@@ -3324,7 +3423,9 @@ export function getCanonicalBatchAnalysis(analyses: Array<PhotoAnalysis | undefi
 
   const identityHypotheses = buildConsensusIdentityHypotheses(candidates);
   const resolvedIdentity = buildConsensusResolvedIdentity(identityHypotheses, base);
-  const observedFacts = buildConsensusObservedFacts(candidates);
+  // Identity-only consensus. Do NOT max cabin+exterior visibility across mixed batches —
+  // that previously reclassified exterior anchors as dashboard via interior evidence bleed.
+  const observedFacts = base.observedFacts;
   const yearGuess =
     resolvedIdentity?.exactYear ??
     base.yearGuess ??
@@ -3381,23 +3482,31 @@ export function getCanonicalBatchAnalysis(analyses: Array<PhotoAnalysis | undefi
     carLabel: buildCarLabel(make, model, yearGuess, color, resolvedIdentity),
     identityConfidence: resolvedIdentity?.identityConfidence ?? base.identityConfidence,
     riskFlags,
-    customFeatures,
-    customFeatureConfidence: averageFeatureConfidence(customFeatures),
+    // Keep the anchor photo's features for composition; consensus features are identity-only.
+    customFeatures: base.customFeatures.length ? base.customFeatures : customFeatures,
+    customFeatureConfidence: averageFeatureConfidence(
+      base.customFeatures.length ? base.customFeatures : customFeatures
+    ),
     observedFacts,
     identityHypotheses,
     resolvedIdentity,
+    // Preserve the anchor photo's composition — never reclassify from other photos in the set.
+    photoType: base.photoType,
+    shotType: base.shotType,
+    viewAngle: base.viewAngle,
+    cropState: base.cropState,
+    sceneAndEditability: base.sceneAndEditability,
     generationContract: null,
     editStrategy: base.editStrategy,
   } as PhotoAnalysis;
 
-  const correctedMerged = applyMislabeledExteriorInteriorCorrection(merged);
-  const sceneFilled = correctedMerged.sceneAndEditability
-    ? applySceneCompositionDefaults(correctedMerged, correctedMerged.sceneAndEditability)
+  const sceneFilled = merged.sceneAndEditability
+    ? applySceneCompositionDefaults(merged, merged.sceneAndEditability)
     : null;
   const withScene = {
-    ...correctedMerged,
+    ...merged,
     sceneAndEditability: sceneFilled,
-    editStrategy: deriveEditStrategy({ ...correctedMerged, sceneAndEditability: sceneFilled } as PhotoAnalysis),
+    editStrategy: deriveEditStrategy({ ...merged, sceneAndEditability: sceneFilled } as PhotoAnalysis),
   };
 
   return {
@@ -3700,6 +3809,9 @@ export function mergePhotoWithCanonicalAnalysis(
   const preserveAnalysisStructure =
     isExteriorDetailShotType(analysis.shotType) || Boolean(getExteriorDetailShotType(analysis));
 
+  // Composition is ALWAYS per-photo. Canonical is identity-only.
+  // Spreading canonical.sceneAndEditability previously stamped interior_* sceneDomain /
+  // reclassified_interior issues onto clear exterior heroes (and vice versa).
   const mergedPhotoType = analysis.photoType !== "unknown" ? analysis.photoType : canonical.photoType;
   const mergedShotType = preserveAnalysisStructure
     ? analysis.shotType
@@ -3707,8 +3819,14 @@ export function mergePhotoWithCanonicalAnalysis(
       ? analysis.shotType
       : canonical.shotType;
   const mergedCropState = preserveAnalysisStructure ? analysis.cropState : analysis.cropState ?? canonical.cropState;
-  const mergedObserved = analysis.observedFacts ?? canonical.observedFacts;
+  const mergedViewAngle = preserveAnalysisStructure
+    ? analysis.viewAngle
+    : analysis.viewAngle !== "unknown"
+      ? analysis.viewAngle
+      : canonical.viewAngle;
+  const mergedObserved = analysis.observedFacts ?? null;
   const sceneFallbackDomain = inferSceneDomainFromPhotoType(mergedPhotoType);
+  const photoScene = analysis.sceneAndEditability;
 
   const merged = {
     ...analysis,
@@ -3727,37 +3845,30 @@ export function mergePhotoWithCanonicalAnalysis(
     color,
     paintReferenceHex,
     teslaPaint,
-    viewAngle: preserveAnalysisStructure
-      ? analysis.viewAngle
-      : analysis.viewAngle !== "unknown"
-        ? analysis.viewAngle
-        : canonical.viewAngle,
-    shotType: preserveAnalysisStructure
-      ? analysis.shotType
-      : analysis.shotType !== "unknown"
-        ? analysis.shotType
-        : canonical.shotType,
+    photoType: mergedPhotoType,
+    viewAngle: mergedViewAngle,
+    shotType: mergedShotType,
     facingDirection: analysis.facingDirection !== "unknown" ? analysis.facingDirection : canonical.facingDirection,
     identityConfidence: Math.max(analysis.identityConfidence, Math.min(0.98, canonical.identityConfidence * 0.98)),
     materialProfile,
     wheelSpec: analysis.wheelSpec ?? canonical.wheelSpec,
     accessorySummary: analysis.accessorySummary ?? canonical.accessorySummary,
     riskFlags,
-    customFeatures,
-    customFeatureConfidence: averageFeatureConfidence(customFeatures),
+    // Keep this photo's custom features for composition routing; canonical features are
+    // identity helpers only and must not flip exterior↔interior via cabin feature labels.
+    customFeatures: analysis.customFeatures.length ? analysis.customFeatures : canonical.customFeatures,
+    customFeatureConfidence: averageFeatureConfidence(
+      analysis.customFeatures.length ? analysis.customFeatures : canonical.customFeatures
+    ),
     carLabel,
-    observedFacts: analysis.observedFacts ?? canonical.observedFacts,
+    observedFacts: mergedObserved,
     identityHypotheses: userConfirmedIdentity ? analysis.identityHypotheses : identityHypotheses,
     resolvedIdentity,
-    cropState: preserveAnalysisStructure ? analysis.cropState : analysis.cropState ?? canonical.cropState,
+    cropState: mergedCropState,
     sceneAndEditability: {
-      ...(canonical.sceneAndEditability ?? analysis.sceneAndEditability ?? {
+      ...(photoScene ?? {
         photoType: mergedPhotoType,
-        viewAngle: preserveAnalysisStructure
-          ? analysis.viewAngle
-          : analysis.viewAngle !== "unknown"
-            ? analysis.viewAngle
-            : canonical.viewAngle,
+        viewAngle: mergedViewAngle,
         shotType: mergedShotType,
         facingDirection:
           analysis.facingDirection !== "unknown" ? analysis.facingDirection : canonical.facingDirection,
@@ -3765,9 +3876,9 @@ export function mergePhotoWithCanonicalAnalysis(
         cropState: mergedCropState,
         surfaceState: analysis.surfaceState !== "unknown" ? analysis.surfaceState : canonical.surfaceState,
         reflectionProfile: analysis.reflectionProfile ?? canonical.reflectionProfile,
-        issues: [...analysis.issues, ...canonical.issues],
-        riskFlags: [...analysis.riskFlags, ...canonical.riskFlags],
-        editabilityScore: Math.max(analysis.editabilityScore, canonical.editabilityScore),
+        issues: [...analysis.issues],
+        riskFlags: [...analysis.riskFlags],
+        editabilityScore: analysis.editabilityScore,
         sceneDomain: sceneFallbackDomain,
         glassExposure: inferGlassExposureHeuristic(
           {
@@ -3788,16 +3899,40 @@ export function mergePhotoWithCanonicalAnalysis(
         contentOrientation: "unknown" as ContentOrientation,
       }),
       photoType: mergedPhotoType,
-      viewAngle: preserveAnalysisStructure
-        ? analysis.viewAngle
-        : analysis.viewAngle !== "unknown"
-          ? analysis.viewAngle
-          : canonical.viewAngle,
+      viewAngle: mergedViewAngle,
       shotType: mergedShotType,
       cropState: mergedCropState,
-      contentOrientation: (analysis.sceneAndEditability?.contentOrientation ??
-        canonical.sceneAndEditability?.contentOrientation ??
-        "unknown") as ContentOrientation,
+      sceneDomain:
+        photoScene?.sceneDomain && photoScene.sceneDomain !== "ambiguous"
+          ? photoScene.sceneDomain
+          : sceneFallbackDomain,
+      glassExposure:
+        photoScene?.glassExposure && photoScene.glassExposure !== "unknown"
+          ? photoScene.glassExposure
+          : inferGlassExposureHeuristic(
+              {
+                photoType: mergedPhotoType,
+                shotType: mergedShotType,
+                cropState: mergedCropState,
+                observedFacts: mergedObserved,
+              },
+              sceneFallbackDomain
+            ),
+      framingClass:
+        photoScene?.framingClass && photoScene.framingClass !== "unknown"
+          ? photoScene.framingClass
+          : inferFramingClassFromAnalysis({
+              photoType: mergedPhotoType,
+              shotType: mergedShotType,
+              cropState: mergedCropState,
+            }),
+      // Never inherit composition/reclassify issues from the batch canonical.
+      issues: Array.from(new Set([...(analysis.issues ?? []), ...(photoScene?.issues ?? [])])).slice(0, 16),
+      riskFlags: Array.from(new Set([...(analysis.riskFlags ?? []), ...(photoScene?.riskFlags ?? [])])).slice(
+        0,
+        16
+      ),
+      contentOrientation: (photoScene?.contentOrientation ?? "unknown") as ContentOrientation,
     },
     generationContract: null,
     editStrategy: analysis.editStrategy,

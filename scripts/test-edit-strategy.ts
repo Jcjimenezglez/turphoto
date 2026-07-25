@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
-import { normalizePhotoAnalysis, type PhotoAnalysis } from "../lib/photo-analysis";
+import {
+  getCanonicalBatchAnalysis,
+  mergePhotoWithCanonicalAnalysis,
+  normalizePhotoAnalysis,
+  type PhotoAnalysis,
+} from "../lib/photo-analysis";
 import { buildSimpleEnhancePrompt } from "../lib/turo-enhance";
 
 function minimalAnalysis(partial: Partial<PhotoAnalysis> & Pick<PhotoAnalysis, "photoType">): PhotoAnalysis {
@@ -488,5 +493,132 @@ const blueHourExteriorPrompt = buildSimpleEnhancePrompt({
 });
 assert.match(blueHourExteriorPrompt, /dim with the ambient light/i);
 assert.match(blueHourExteriorPrompt, /REALISM LOCKS/i);
+
+// Production failure (fesalazar12): mixed exterior+interior batch. Canonical was dashboard /
+// interior_macro and merge stamped that sceneDomain onto a clear side-profile exterior,
+// routing it to INTERIOR_CONSTRAINED_AMBIENT (model then invented a cabin).
+const contaminatedExteriorSide = normalizePhotoAnalysis({
+  make: "Hyundai",
+  model: "kona",
+  photoType: "exterior",
+  shotType: "passenger_side",
+  viewAngle: "side",
+  cropState: "full_vehicle",
+  sceneAndEditability: {
+    photoType: "exterior",
+    shotType: "passenger_side",
+    viewAngle: "side",
+    cropState: "full_vehicle",
+    sceneDomain: "interior_macro",
+    glassExposure: "large",
+    framingClass: "exterior_hero",
+    issues: [
+      "composition_repair_pass",
+      "reclassified_interior_from_exterior_vision",
+      "photoType_sceneDomain_mismatch_review",
+    ],
+    riskFlags: ["interior_composition_fragile"],
+  },
+  observedFacts: null,
+});
+assert.equal(contaminatedExteriorSide.editStrategy, "EXTERIOR_ENV_SWAP");
+assert.equal(contaminatedExteriorSide.enhanceFrameKind, "exterior_listing");
+assert.equal(contaminatedExteriorSide.sceneAndEditability?.sceneDomain, "exterior");
+assert.ok(!contaminatedExteriorSide.riskFlags.includes("interior_composition_fragile"));
+
+const contaminatedExteriorRear = normalizePhotoAnalysis({
+  make: "Hyundai",
+  model: "kona",
+  photoType: "exterior",
+  shotType: "rear_3_4",
+  viewAngle: "rear_three_quarter",
+  cropState: "full_vehicle",
+  sceneAndEditability: {
+    photoType: "exterior",
+    shotType: "rear_3_4",
+    viewAngle: "rear_three_quarter",
+    cropState: "full_vehicle",
+    sceneDomain: "interior_macro",
+    glassExposure: "large",
+    framingClass: "exterior_hero",
+    issues: ["reclassified_interior_from_exterior_vision", "photoType_sceneDomain_mismatch_review"],
+    riskFlags: ["interior_composition_fragile"],
+  },
+  observedFacts: null,
+});
+assert.equal(contaminatedExteriorRear.editStrategy, "EXTERIOR_ENV_SWAP");
+assert.equal(contaminatedExteriorRear.sceneAndEditability?.sceneDomain, "exterior");
+
+const cabinCanonical = normalizePhotoAnalysis({
+  make: "Hyundai",
+  model: "kona",
+  photoType: "dashboard",
+  shotType: "dashboard_closeup",
+  viewAngle: "interior",
+  cropState: "tight_crop",
+  sceneAndEditability: {
+    photoType: "dashboard",
+    shotType: "dashboard_closeup",
+    viewAngle: "interior",
+    cropState: "tight_crop",
+    sceneDomain: "interior_macro",
+    glassExposure: "none",
+    framingClass: "dashboard_detail",
+    issues: ["reclassified_interior_from_exterior_vision"],
+    riskFlags: [],
+  },
+  customFeatures: [
+    {
+      tag: "unknown",
+      label: "steering wheel crest",
+      confidence: 0.9,
+      severity: "important",
+      evidence: [],
+    },
+  ],
+  observedFacts: {
+    vehicleAreaVisibility: {
+      front: 0,
+      rear: 0,
+      driverSide: 0.1,
+      passengerSide: 0.1,
+      dashboard: 0.85,
+      rearCabin: 0.1,
+      wheelFront: 0,
+      wheelRear: 0,
+    },
+    exterior: {},
+    wheelAndTire: {},
+    interior: { cluster: [{ value: true, confidence: 0.9 }] },
+  },
+});
+assert.equal(cabinCanonical.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
+
+const mergedExteriorWithCabinCanonical = mergePhotoWithCanonicalAnalysis(
+  contaminatedExteriorSide,
+  cabinCanonical
+);
+assert.ok(mergedExteriorWithCabinCanonical);
+assert.equal(mergedExteriorWithCabinCanonical!.photoType, "exterior");
+assert.equal(mergedExteriorWithCabinCanonical!.shotType, "passenger_side");
+assert.equal(mergedExteriorWithCabinCanonical!.editStrategy, "EXTERIOR_ENV_SWAP");
+assert.equal(mergedExteriorWithCabinCanonical!.enhanceFrameKind, "exterior_listing");
+assert.equal(mergedExteriorWithCabinCanonical!.sceneAndEditability?.sceneDomain, "exterior");
+assert.doesNotMatch(
+  (mergedExteriorWithCabinCanonical!.sceneAndEditability?.issues ?? []).join(" "),
+  /reclassified_interior_from_exterior_vision/
+);
+
+const batchCanonical = getCanonicalBatchAnalysis([contaminatedExteriorSide, cabinCanonical]);
+assert.ok(batchCanonical);
+assert.equal(batchCanonical!.photoType, "exterior");
+assert.equal(batchCanonical!.editStrategy, "EXTERIOR_ENV_SWAP");
+assert.equal(batchCanonical!.sceneAndEditability?.sceneDomain, "exterior");
+
+const interiorKeptInterior = mergePhotoWithCanonicalAnalysis(cabinCanonical, contaminatedExteriorSide);
+assert.ok(interiorKeptInterior);
+assert.equal(interiorKeptInterior!.photoType, "dashboard");
+assert.equal(interiorKeptInterior!.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
+assert.notEqual(interiorKeptInterior!.sceneAndEditability?.sceneDomain, "exterior");
 
 console.log("editStrategy tests passed");
