@@ -1007,6 +1007,7 @@ export function isInteriorCompositionFragile(
     | "photoType"
     | "shotType"
     | "cropState"
+    | "viewAngle"
     | "cameraProfile"
     | "vehiclePose"
     | "observedFacts"
@@ -1325,7 +1326,8 @@ function isFullCarHeroShot(shotType: ShotType): boolean {
  * (interior sceneDomain / cabin evidence bleeding onto a clear exterior hero).
  */
 function isConfidentExteriorListingFrame(
-  analysis: Pick<PhotoAnalysis, "photoType" | "shotType" | "cropState" | "viewAngle" | "sceneAndEditability">
+  analysis: Pick<PhotoAnalysis, "photoType" | "shotType" | "cropState" | "sceneAndEditability"> &
+    Partial<Pick<PhotoAnalysis, "viewAngle">>
 ): boolean {
   if (analysis.photoType !== "exterior") return false;
   if (analysis.viewAngle === "interior") return false;
@@ -1347,7 +1349,8 @@ function isCabinPhotoType(photoType: PhotoType): boolean {
 }
 
 function sanitizeCompositionRiskFlags(
-  analysis: Pick<PhotoAnalysis, "photoType" | "shotType" | "cropState" | "viewAngle" | "sceneAndEditability">,
+  analysis: Pick<PhotoAnalysis, "photoType" | "shotType" | "cropState" | "sceneAndEditability"> &
+    Partial<Pick<PhotoAnalysis, "viewAngle">>,
   flags: string[]
 ): string[] {
   if (!isConfidentExteriorListingFrame(analysis) && !(analysis.photoType === "exterior" && isFullCarHeroShot(analysis.shotType))) {
