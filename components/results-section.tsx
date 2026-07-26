@@ -38,6 +38,8 @@ const LOADING_BENEFITS = [
   "Optimizing reflections and material appearance",
 ];
 
+const compareNaturalSizeCache = new Map<string, { width: number; height: number }>();
+
 function getDisplayImageSrc(src: string, width = 1600, quality = 82) {
   return getResultsScreenPreviewUrl(src, { width, quality });
 }
@@ -318,11 +320,17 @@ function DesktopCompareViewer({
   }, []);
 
   useEffect(() => {
-    setImageSize(null);
+    const cached = compareNaturalSizeCache.get(afterSrc);
+    if (cached) {
+      setImageSize(cached);
+    }
+
     const img = new window.Image();
     const apply = () => {
       if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-        setImageSize({ width: img.naturalWidth, height: img.naturalHeight });
+        const next = { width: img.naturalWidth, height: img.naturalHeight };
+        compareNaturalSizeCache.set(afterSrc, next);
+        setImageSize(next);
       }
     };
     img.onload = apply;
@@ -658,7 +666,7 @@ export function ResultsSection({
             >
               {activeEnhancedPhoto ? (
                 <ResultPhotoView
-                  key={`${activeEnhancedPhoto.index}-${viewMode}`}
+                  key={viewMode}
                   photo={{
                     url: activeEnhancedPhoto.url,
                     enhanced: activeEnhancedPhoto.enhanced!,

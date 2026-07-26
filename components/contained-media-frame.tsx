@@ -23,6 +23,16 @@ type ContainedMediaFrameProps = {
   onFrameClick?: () => void;
 } & Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "alt" | "className" | "children">;
 
+const naturalSizeCache = new Map<string, { width: number; height: number }>();
+
+function readCachedNaturalSize(src: string) {
+  return naturalSizeCache.get(src) ?? null;
+}
+
+function writeCachedNaturalSize(src: string, size: { width: number; height: number }) {
+  naturalSizeCache.set(src, size);
+}
+
 /**
  * Centers an object-contain image and sizes a frame to the rendered image rect
  * so overlays (loading, identifying, selection) only cover the photo — not letterboxing.
@@ -40,7 +50,9 @@ export function ContainedMediaFrame({
   const stageRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
-  const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null);
+  const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(
+    () => readCachedNaturalSize(src)
+  );
 
   useEffect(() => {
     const el = stageRef.current;
@@ -55,35 +67,42 @@ export function ContainedMediaFrame({
     return () => observer.disconnect();
   }, []);
 
-  const syncNaturalSize = useCallback((img: HTMLImageElement) => {
+  const syncNaturalSize = useCallback((img: HTMLImageElement, imageSrc = src) => {
     if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-      setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
+      const next = { width: img.naturalWidth, height: img.naturalHeight };
+      writeCachedNaturalSize(imageSrc, next);
+      setNaturalSize(next);
       return true;
     }
     return false;
-  }, []);
+  }, [src]);
 
   useLayoutEffect(() => {
+    const cached = readCachedNaturalSize(src);
+    if (cached) {
+      setNaturalSize(cached);
+    }
+
     const img = imgRef.current;
-    // Reset and sync in the same layout pass. A separate useEffect(null) after
-    // this would wipe cached sizes when onLoad is skipped.
     if (!img) {
-      setNaturalSize(null);
+      if (!cached) setNaturalSize(null);
       return;
     }
     if (img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
-      setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
+      syncNaturalSize(img, src);
       return;
     }
-    setNaturalSize(null);
-  }, [src]);
+    // Keep prior/cached size while the next image decodes so the frame never
+    // collapses into intrinsic-image layout (expanded flash → snap).
+    if (!cached) setNaturalSize(null);
+  }, [src, syncNaturalSize]);
 
   const handleLoad = useCallback(
     (e: SyntheticEvent<HTMLImageElement>) => {
-      syncNaturalSize(e.currentTarget);
+      syncNaturalSize(e.currentTarget, src);
       onLoad?.(e);
     },
-    [onLoad, syncNaturalSize]
+    [onLoad, src, syncNaturalSize]
   );
 
   const box = useMemo(() => {
@@ -101,7 +120,7 @@ export function ContainedMediaFrame({
   return (
     <div
       ref={stageRef}
-      className={cn("relative flex h-full w-full items-center justify-center bg-transparent", className)}
+      className={cn("relative flex h-full w-full items-center justify-center overflow-hidden bg-transparent", className)}
       onClick={onFrameClick}
     >
       <div
@@ -109,7 +128,12 @@ export function ContainedMediaFrame({
         style={
           box
             ? { width: box.width, height: box.height }
-            : { maxWidth: "100%", maxHeight: "100%" }
+            : {
+                // Explicit stage fill while measuring — never rely on max-* alone,
+                // or the img sizes to intrinsic pixels and then snaps down.
+                position: "absolute",
+                inset: 0,
+              }
         }
       >
         <img
@@ -117,9 +141,8 @@ export function ContainedMediaFrame({
           src={src}
           alt={alt}
           className={cn(
-            box
-              ? "absolute inset-0 h-full w-full object-cover"
-              : "block max-h-full max-w-full object-contain object-center",
+            "absolute inset-0 h-full w-full",
+            box ? "object-cover" : "object-contain object-center",
             imgClassName
           )}
           onLoad={handleLoad}

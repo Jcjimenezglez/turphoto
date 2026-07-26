@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
  * Full-width photo stage whose height matches the image aspect ratio (capped),
  * so landscape photos don't leave large empty bands above/below on mobile.
  */
+const naturalSizeCache = new Map<string, { width: number; height: number }>();
+
 export function MobileAdaptivePhotoStage({
   src,
   children,
@@ -26,7 +28,9 @@ export function MobileAdaptivePhotoStage({
   const stageRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [viewportH, setViewportH] = useState(0);
-  const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
+  const [natural, setNatural] = useState<{ width: number; height: number } | null>(
+    () => naturalSizeCache.get(src) ?? null
+  );
 
   useEffect(() => {
     const el = stageRef.current;
@@ -49,16 +53,26 @@ export function MobileAdaptivePhotoStage({
   }, []);
 
   useEffect(() => {
-    setNatural(null);
+    const cached = naturalSizeCache.get(src);
+    if (cached) {
+      setNatural(cached);
+    }
+
     const img = new window.Image();
     const apply = () => {
       if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-        setNatural({ width: img.naturalWidth, height: img.naturalHeight });
+        const next = { width: img.naturalWidth, height: img.naturalHeight };
+        naturalSizeCache.set(src, next);
+        setNatural(next);
       }
     };
     img.onload = apply;
     img.src = src;
     if (img.complete) apply();
+
+    // Do not clear to null on src change — that collapses height to the fallback
+    // and then expands (visible jump). Keep prior/cached size until the next
+    // natural size is known.
   }, [src]);
 
   const maxH = Math.min(
