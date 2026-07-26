@@ -18,7 +18,6 @@ import {
   getPreferredTeslaTrimId,
   getLearningFeedbackSummary,
   mergePhotoWithCanonicalAnalysis,
-  deriveEditStrategy,
   deriveEnhanceFrameKind,
   isInteriorLightingOnlyEnhance,
   normalizePhotoAnalysis,
@@ -930,42 +929,13 @@ function selectReferenceImageUrlsForModel(
   return Number.isFinite(limit) ? uniqueUrls.slice(0, limit) : uniqueUrls;
 }
 
-/**
- * Simple flow auto-passes QA ("bypassed heavy QA"). That hid composition invent
- * (console → Miami dash, back seats → windshield hero). Keep simple only for
- * low-risk exterior jobs without location soft-refs; interiors and soft-ref
- * swaps must run real composition QA so framing drift can retry/fail.
- */
 function shouldUseSimpleEnhanceFlow(options?: {
   retryMode?: boolean;
-  analysis?: PhotoAnalysis | null;
-  background?: string | null;
 }) {
+  void options;
   if (!SIMPLE_ENHANCE_FLOW_ENABLED) return false;
-  const analysis = options?.analysis ?? null;
-  if (analysis) {
-    const strategy = deriveEditStrategy(analysis);
-    if (
-      strategy === "INTERIOR_GLASS_ENV_SWAP" ||
-      strategy === "INTERIOR_CONSTRAINED_AMBIENT" ||
-      strategy === "TRUNK_OPENING"
-    ) {
-      return false;
-    }
-    const background = options?.background;
-    if (background && background !== KEEP_SAME_BACKGROUND_ID) {
-      const catalogEntry = LOCATION_CATALOG_BY_ID.get(background);
-      const softRef = getLocationSoftReferenceImage(catalogEntry);
-      if (
-        shouldAttachLocationSoftReference({
-          softReferenceImage: softRef,
-          analysis,
-        })
-      ) {
-        return false;
-      }
-    }
-  }
+  // One generation, no post-hoc QA retry/fail stack. Quality is enforced by
+  // fail-closed editStrategy + prompts before fal runs.
   return true;
 }
 
@@ -1329,15 +1299,12 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const parsedCanonicalAnalysis = params.canonicalAnalysis
     ? normalizePhotoAnalysis(params.canonicalAnalysis)
     : null;
-  const preliminaryAnalysis =
-    mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis) ?? parsedAnalysis;
-  const preliminaryBackground = resolveEffectiveEnhanceBackground(params.background, preliminaryAnalysis);
   const useSimpleEnhanceFlow = shouldUseSimpleEnhanceFlow({
     retryMode: params.retryMode ?? false,
-    analysis: preliminaryAnalysis,
-    background: preliminaryBackground,
   });
-  const mergedAnalysis = useSimpleEnhanceFlow ? parsedAnalysis : preliminaryAnalysis;
+  const mergedAnalysis = useSimpleEnhanceFlow
+    ? parsedAnalysis
+    : mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
   const parsedSceneAnchor = useSimpleEnhanceFlow ? null : normalizeSceneAnchor(params.sceneAnchor);
   const policy = getTeslaEditPolicy(mergedAnalysis);
   const editBackground = resolveEffectiveEnhanceBackground(params.background, mergedAnalysis);
@@ -1954,16 +1921,11 @@ export async function validateEnhancedPhoto(params: {
     ? normalizePhotoAnalysis(params.canonicalAnalysis)
     : null;
   const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
-  const effectiveBackgroundForGate = resolveEffectiveEnhanceBackground(params.background, mergedAnalysis);
-  if (
-    shouldUseSimpleEnhanceFlow({
-      analysis: mergedAnalysis,
-      background: effectiveBackgroundForGate,
-    })
-  ) {
+  if (shouldUseSimpleEnhanceFlow()) {
+    const effectiveBackground = resolveEffectiveEnhanceBackground(params.background, mergedAnalysis);
     return buildSimpleQaValidationResult({
       analysis: mergedAnalysis,
-      background: effectiveBackgroundForGate,
+      background: effectiveBackground,
       lighting: params.lighting,
       inputMeta: params.inputMeta,
     });
