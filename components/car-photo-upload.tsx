@@ -3244,12 +3244,16 @@ export function CarPhotoUpload({
       const currentCount = photosRef.current.length;
       const slotsLeft = Math.max(0, MAX_PHOTOS - currentCount);
       if (slotsLeft === 0) {
-        setError(`Maximum ${MAX_PHOTOS} photos.`);
+        setError(`Limit is ${MAX_PHOTOS} photos per set.`);
         return;
       }
 
       if (toAdd.length > slotsLeft) {
-        setError(`Select up to ${slotsLeft} photos. You selected ${toAdd.length}.`);
+        setError(
+          slotsLeft === MAX_PHOTOS
+            ? `You can upload up to ${MAX_PHOTOS} photos. You selected ${toAdd.length}.`
+            : `Only ${slotsLeft} more photo${slotsLeft === 1 ? "" : "s"} fit in this set (max ${MAX_PHOTOS}). You selected ${toAdd.length}.`
+        );
         return;
       }
 
@@ -3980,7 +3984,7 @@ export function CarPhotoUpload({
                     const photoPager = (
                       <div className="flex items-center justify-center gap-2 px-4 py-3">
                         <p className="text-xs tabular-nums text-muted-foreground">
-                          {Math.min(activeIndex, Math.max(photos.length - 1, 0)) + 1} / {MAX_PHOTOS}
+                          {Math.min(activeIndex, Math.max(photos.length - 1, 0)) + 1} / {photos.length}
                         </p>
                         {photos.length < MAX_PHOTOS ? (
                           <button
@@ -4182,7 +4186,7 @@ export function CarPhotoUpload({
                         footer={
                           <div className="flex items-center justify-center gap-2">
                             <p className="text-xs tabular-nums text-muted-foreground">
-                              {Math.min(carouselIndex, Math.max(photos.length - 1, 0)) + 1} / {MAX_PHOTOS}
+                              {Math.min(carouselIndex, Math.max(photos.length - 1, 0)) + 1} / {photos.length}
                             </p>
                             {photos.length < MAX_PHOTOS ? (
                               <button

@@ -25,8 +25,6 @@ type UploadedPhoto = {
   } | null;
 };
 
-const BASE_PROGRESS_DURATION_MS = 200_000;
-const EXTRA_IMAGE_PROGRESS_DURATION_MS = 250_000;
 const LOADING_BENEFITS = [
   "4K resolution for Turo-quality listings",
   "Meets Turo photo guidelines automatically",
@@ -39,10 +37,6 @@ const LOADING_BENEFITS = [
   "Preserving logos, badges, and custom details",
   "Optimizing reflections and material appearance",
 ];
-
-function estimateProgressDurationMs(totalProcessing: number) {
-  return BASE_PROGRESS_DURATION_MS + Math.max(0, totalProcessing - 1) * EXTRA_IMAGE_PROGRESS_DURATION_MS;
-}
 
 function getDisplayImageSrc(src: string, width = 1600, quality = 82) {
   return getResultsScreenPreviewUrl(src, { width, quality });
@@ -524,7 +518,7 @@ export function ResultsSection({
   photos,
   processingIndices,
   processing,
-  processingStartTime,
+  processingStartTime: _processingStartTime,
   error,
   onStop,
   onDownload,
@@ -552,7 +546,6 @@ export function ResultsSection({
   title?: string | null;
 }) {
   const [viewMode, setViewMode] = useState<"comparison" | "original" | "enhanced">("comparison");
-  const [timeProgress, setTimeProgress] = useState(0);
   const [benefitIndex, setBenefitIndex] = useState(0);
   const [carouselIndex, setCarouselIndex] = useState(0);
   const enhancedPhotos = photos
@@ -568,22 +561,9 @@ export function ResultsSection({
 
   const remainingCount = processingIndices.filter((i) => !photos[i]?.enhanced).length;
   const doneCount = enhancedPhotos.length;
-  const totalProcessing = doneCount + remainingCount;
-  const isLoading = processing && totalProcessing > 0;
-  const progressDurationMs = estimateProgressDurationMs(totalProcessing || 1);
+  const totalProcessing = Math.max(doneCount + remainingCount, 1);
+  const isLoading = processing && doneCount + remainingCount > 0;
   const loadingStatus = getProcessingStatusSummary(photos);
-
-  useEffect(() => {
-    if (!isLoading || processingStartTime == null) return;
-    const tick = () => {
-      const elapsed = Date.now() - processingStartTime;
-      const pct = Math.min(100, Math.round((elapsed / progressDurationMs) * 100));
-      setTimeProgress(pct);
-    };
-    tick();
-    const id = setInterval(tick, 500);
-    return () => clearInterval(id);
-  }, [isLoading, processingStartTime, progressDurationMs]);
 
   useEffect(() => {
     if (!isLoading) return;
@@ -593,8 +573,9 @@ export function ResultsSection({
     return () => clearInterval(id);
   }, [isLoading]);
 
-  const progressPercent = isLoading ? timeProgress : 100;
-  const showDelayedMessage = isLoading && progressPercent >= 100;
+  const progressPercent = isLoading
+    ? Math.min(100, Math.round((doneCount / totalProcessing) * 100))
+    : 100;
   const hasPartialResults = enhancedPhotos.length > 0;
   const showLoadingOnly = isLoading && !hasPartialResults;
 
@@ -637,11 +618,6 @@ export function ResultsSection({
           <p className="text-sm text-muted-foreground text-center px-4 max-w-xs">
             {LOADING_BENEFITS[benefitIndex]}
           </p>
-          {showDelayedMessage ? (
-            <p className="text-xs text-muted-foreground text-center px-4 max-w-xs">
-              This is taking longer than usual. Your remaining photos are still processing.
-            </p>
-          ) : null}
           {error ? (
             <div className="mx-4 max-w-md rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-3 text-center text-sm text-destructive">
               {error}
@@ -675,7 +651,7 @@ export function ResultsSection({
               footer={
                 <div className="flex flex-col items-center gap-2">
                   <p className="text-xs tabular-nums text-muted-foreground">
-                    {enhancedPhotos.length === 0 ? 0 : activeCarouselIndex + 1} / 15
+                    {enhancedPhotos.length === 0 ? 0 : activeCarouselIndex + 1} / {photos.length}
                   </p>
                 </div>
               }
@@ -714,11 +690,6 @@ export function ResultsSection({
                     <p className="text-[11px] text-muted-foreground/90">
                       {doneCount} of {totalProcessing} images complete
                     </p>
-                    {showDelayedMessage ? (
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        This is taking longer than usual. Your remaining photos are still processing.
-                      </p>
-                    ) : null}
                     {error ? (
                       <p className="mt-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs text-destructive">
                         {error}
@@ -753,7 +724,9 @@ export function ResultsSection({
                     eager
                   />
                   <div className="flex items-center justify-center px-4 py-3">
-                    <p className="text-xs tabular-nums text-muted-foreground">1 / 15</p>
+                    <p className="text-xs tabular-nums text-muted-foreground">
+                      1 / {photos.length}
+                    </p>
                   </div>
                 </div>
               ) : (
@@ -782,7 +755,7 @@ export function ResultsSection({
                           />
                           <div className="flex items-center justify-center px-4 py-3">
                             <p className="text-xs tabular-nums text-muted-foreground">
-                              {listIndex + 1} / 15
+                              {listIndex + 1} / {photos.length}
                             </p>
                           </div>
                         </div>
@@ -864,9 +837,6 @@ export function ResultsSection({
                         <p className="text-[11px] text-muted-foreground/90">
                           {doneCount} of {totalProcessing} images complete
                         </p>
-                        {showDelayedMessage && (
-                          <p className="mt-0.5 text-xs text-muted-foreground">Taking longer than usual…</p>
-                        )}
                         {error ? (
                           <p className="mt-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs text-destructive">
                             {error}
