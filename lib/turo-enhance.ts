@@ -1483,6 +1483,22 @@ function buildExteriorRealismLocks(lightingKey: string): string {
   );
 }
 
+/**
+ * Universal scene-type lock for every enhance prompt.
+ * The pixels in the upload decide exterior vs interior — never the analysis taxonomy.
+ */
+const SCENE_TYPE_HARD_LOCK =
+  "COMPOSITION LOCK (critical): The uploaded image defines the scene type. If the upload shows the car exterior, keep an exterior photo of that same car—never invent a cabin or interior. If the upload shows a cabin/interior, keep that interior framing—never invent a full-vehicle exterior hero. Never swap exterior↔interior.";
+
+function withSceneTypeHardLock(prompt: string): string {
+  const trimmed = prompt.trim();
+  if (!trimmed) return SCENE_TYPE_HARD_LOCK;
+  if (trimmed.includes("COMPOSITION LOCK (critical): The uploaded image defines the scene type")) {
+    return trimmed;
+  }
+  return `${trimmed} ${SCENE_TYPE_HARD_LOCK}`;
+}
+
 /** Short exterior scene prompt (social-style) used by the simple enhance flow. */
 function buildAdaptiveSceneEditContractInstruction(options: {
   background: string;
@@ -1825,15 +1841,17 @@ function shouldUseInteriorCleanupOnlyPrompt(options: {
 
 export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
   if (options.analysis && shouldUseInteriorCleanupOnlyPrompt(options)) {
-    return buildInteriorLightingCleanupOnlyPrompt({
-      analysis: options.analysis,
-      lighting: options.lighting,
-      lightingText: options.lightingText ?? resolvePromptLightingText(options.lighting),
-      sessionReferenceContext: options.sessionReferenceContext ?? null,
-      retryMode: options.retryMode,
-      retryInstructions: options.retryInstructions,
-      lowInputQuality: options.lowInputQuality,
-    });
+    return withSceneTypeHardLock(
+      buildInteriorLightingCleanupOnlyPrompt({
+        analysis: options.analysis,
+        lighting: options.lighting,
+        lightingText: options.lightingText ?? resolvePromptLightingText(options.lighting),
+        sessionReferenceContext: options.sessionReferenceContext ?? null,
+        retryMode: options.retryMode,
+        retryInstructions: options.retryInstructions,
+        lowInputQuality: options.lowInputQuality,
+      })
+    );
   }
   const locationLabelText =
     options.locationLabelText ??
@@ -1857,7 +1875,7 @@ export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
   });
   const displayLock = buildEmittingDisplayLockInstruction(options.analysis);
   const body = displayLock ? `${contract}${displayLock}` : contract;
-  return body;
+  return withSceneTypeHardLock(body);
 }
 
 export function buildEnhancePrompt(options: {
@@ -1877,15 +1895,17 @@ export function buildEnhancePrompt(options: {
   lowInputQuality?: boolean;
 }): string {
   if (options.analysis && shouldUseInteriorCleanupOnlyPrompt(options)) {
-    return buildInteriorLightingCleanupOnlyPrompt({
-      analysis: options.analysis,
-      lighting: options.lighting,
-      lightingText: options.lightingText ?? resolvePromptLightingText(options.lighting),
-      retryMode: options.retryMode,
-      retryInstructions: options.retryInstructions,
-      lowInputQuality: options.lowInputQuality,
-      sessionReferenceContext: options.sessionReferenceContext ?? null,
-    });
+    return withSceneTypeHardLock(
+      buildInteriorLightingCleanupOnlyPrompt({
+        analysis: options.analysis,
+        lighting: options.lighting,
+        lightingText: options.lightingText ?? resolvePromptLightingText(options.lighting),
+        retryMode: options.retryMode,
+        retryInstructions: options.retryInstructions,
+        lowInputQuality: options.lowInputQuality,
+        sessionReferenceContext: options.sessionReferenceContext ?? null,
+      })
+    );
   }
   const policy = getTeslaEditPolicy(options.analysis);
   const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
@@ -2031,5 +2051,7 @@ export function buildEnhancePrompt(options: {
       : "";
   const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
   const emittingDisplayLockInstruction = buildEmittingDisplayLockInstruction(options.analysis);
-  return `${vehicleFingerprintInstruction} ${preserve} ${uploadAuthorityInstruction} ${backgroundSupportInstruction} ${SAME_CAR_PRIORITY} ${basePrompt} ${lighting} ${keepSameLightingInstruction} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${localCropLockInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${interiorColorInstruction}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${emittingDisplayLockInstruction}${interiorShotTypeLock}${fullVehicleSwapOverride}${riskInstruction}${strictIdentityInstruction}${correctionPriorities}${endReminder}`;
+  return withSceneTypeHardLock(
+    `${vehicleFingerprintInstruction} ${preserve} ${uploadAuthorityInstruction} ${backgroundSupportInstruction} ${SAME_CAR_PRIORITY} ${basePrompt} ${lighting} ${keepSameLightingInstruction} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${localCropLockInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${interiorColorInstruction}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${emittingDisplayLockInstruction}${interiorShotTypeLock}${fullVehicleSwapOverride}${riskInstruction}${strictIdentityInstruction}${correctionPriorities}${endReminder}`
+  );
 }

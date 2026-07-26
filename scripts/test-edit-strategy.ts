@@ -463,7 +463,9 @@ assert.match(noAnalysisLocationPrompt, /Bill Baggs Cape Florida State Park/i);
 assert.match(noAnalysisLocationPrompt, /real unfiltered phone listing photo/i);
 assert.doesNotMatch(noAnalysisLocationPrompt, /do not place the interior outdoors/i);
 assert.doesNotMatch(noAnalysisLocationPrompt, /First determine whether the uploaded image is an exterior/i);
-assert.ok(noAnalysisLocationPrompt.split(/\s+/).length < 400);
+assert.ok(noAnalysisLocationPrompt.split(/\s+/).length < 480);
+assert.match(noAnalysisLocationPrompt, /COMPOSITION LOCK \(critical\): The uploaded image defines the scene type/i);
+assert.match(noAnalysisLocationPrompt, /Never swap exterior↔interior/i);
 
 const exteriorRelightPrompt = buildSimpleEnhancePrompt({
   background: "brickell",
@@ -482,7 +484,10 @@ assert.match(exteriorRelightPrompt, /phone-photo gloss/i);
 assert.match(exteriorRelightPrompt, /Do not invent headlights-on/i);
 assert.doesNotMatch(exteriorRelightPrompt, /do not place the interior outdoors/i);
 assert.doesNotMatch(exteriorRelightPrompt, /Exterior relight mandate/i);
-assert.ok(exteriorRelightPrompt.split(/\s+/).length < 400);
+assert.ok(exteriorRelightPrompt.split(/\s+/).length < 480);
+assert.match(exteriorRelightPrompt, /COMPOSITION LOCK \(critical\): The uploaded image defines the scene type/i);
+assert.match(fragileInteriorCleanupPrompt, /COMPOSITION LOCK \(critical\): The uploaded image defines the scene type/i);
+assert.match(fragileInteriorCleanupPrompt, /never invent a full-vehicle exterior hero/i);
 
 const blueHourExteriorPrompt = buildSimpleEnhancePrompt({
   background: "brickell",
