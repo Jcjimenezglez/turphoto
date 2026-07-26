@@ -1587,6 +1587,7 @@ function buildInteriorGlassSceneEditContractInstruction(options: {
   return [
     "TASK: THROUGH-GLASS BACKGROUND + CABIN CLEANUP ONLY.",
     "PRIMARY RULE: SAME CABIN ABOVE ALL ELSE — same idea as keeping the exact car on an exterior edit. The uploaded interior is non-negotiable: same seats, dash, wheel, console, trim, screens and on-screen UI, materials, crop, and camera angle. Do not redesign, restyle, or substitute a similar cabin from another trim or model.",
+    "VIEWPOINT LOCK: Keep the exact same camera position and subject from the upload. If the upload is seats, console, cupholders, armrest, or a back-seat view, the output must stay that same subject and angle — never invent a dashboard/windshield hero, never reframe to look out the front glass, never swap to a different cabin vantage.",
     replaceLine,
     `Scene (through-glass only): ${options.locationSceneText}`,
     "The outdoor view through the windows should become the requested location (replace suburban clutter, trash bins, parked cars, houses, foliage behind the glass). Change glass scenery only — if cabin identity and the new scene conflict, preserve the cabin.",

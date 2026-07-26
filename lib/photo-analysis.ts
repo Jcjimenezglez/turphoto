@@ -934,12 +934,14 @@ function isInteriorLikelyMacro(
   if (analysis.shotType === "dashboard_closeup") return true;
 
   // Cabin overviews with a through-glass vista are not macros — they need glass env swap.
+  // Exception: tight_crop "front_seats" is often a console/cupholder tunnel mislabel with no glass.
   if (
     analysis.shotType === "view_from_front_door" ||
     analysis.shotType === "front_seats" ||
     analysis.shotType === "back_seats_from_front_side" ||
     analysis.shotType === "dashboard_mid_backseat"
   ) {
+    if (analysis.cropState === "tight_crop") return true;
     return false;
   }
   const framing = analysis.sceneAndEditability?.framingClass;
@@ -1027,8 +1029,11 @@ export function isInteriorCompositionFragile(
     domain === "interior_macro";
   if (!interior) return false;
 
-  // Known cabin-overview listing shots always allow through-glass location swaps.
-  if (isCabinOverviewShotType(analysis.shotType)) return false;
+  // Known cabin-overview listing shots allow through-glass — except tight macros that
+  // vision mislabeled as front_seats/cabin_wide (cupholder/console tunnel crops).
+  if (isCabinOverviewShotType(analysis.shotType) && analysis.cropState !== "tight_crop") {
+    return false;
+  }
 
   if (analysis.riskFlags.some((flag) => /interior_composition_fragile/i.test(flag))) {
     return true;
@@ -1428,6 +1433,16 @@ export function deriveEditStrategy(analysis: PhotoAnalysis): EditStrategy {
 
   if (!interiorClass) return "EXTERIOR_ENV_SWAP";
 
+  // Tight interior crops never get through-glass location swap — vision often labels
+  // cupholder/console/footwell macros as front_seats + glass=moderate, which invented
+  // windshield Miami heroes (production failure: photo 7 console → dash skyline).
+  if (
+    interiorClass &&
+    (a.cropState === "tight_crop" || a.sceneAndEditability?.framingClass === "control_macro")
+  ) {
+    return "INTERIOR_CONSTRAINED_AMBIENT";
+  }
+
   if (domain === "interior_macro" || a.photoType === "dashboard" || isInteriorLikelyMacro(a)) {
     return "INTERIOR_CONSTRAINED_AMBIENT";
   }
@@ -1525,7 +1540,8 @@ function applySceneCompositionDefaults(
     domain = analysis.photoType === "dashboard" ? "interior_macro" : "interior_cabin";
   }
   // Cabin overview listing shots: never trust vision "none/sliver/unknown" glass or control_macro framing.
-  if (isCabinOverviewShotType(analysis.shotType)) {
+  // Skip glass inflation on tight_crop — those are often console/seat macros mislabeled as cabin_wide.
+  if (isCabinOverviewShotType(analysis.shotType) && analysis.cropState !== "tight_crop") {
     if (domain === "interior_macro" || domain === "ambiguous") {
       domain = "interior_cabin";
     }
@@ -1533,12 +1549,20 @@ function applySceneCompositionDefaults(
   let glass = scene.glassExposure ?? inferGlassExposureHeuristic(analysis, domain);
   if (
     isCabinOverviewShotType(analysis.shotType) &&
+    analysis.cropState !== "tight_crop" &&
     (glass === "none" || glass === "sliver" || glass === "unknown")
   ) {
     glass = inferGlassExposureHeuristic(analysis, domain);
     if (glass === "none" || glass === "sliver" || glass === "unknown") {
       glass = analysis.shotType === "back_seats_from_front_side" ? "large" : "moderate";
     }
+  }
+  if (analysis.cropState === "tight_crop" && (domain === "interior_cabin" || domain === "interior_macro" || isCabinPhotoType(analysis.photoType))) {
+    // Tight interior crops almost never have a usable through-glass vista to swap.
+    if (glass === "moderate" || glass === "large" || glass === "unknown") {
+      glass = "none";
+    }
+    if (domain === "interior_cabin") domain = "interior_macro";
   }
   let framing = scene.framingClass ?? inferFramingClassFromAnalysis(analysis);
   if (isConfidentExteriorListingFrame(analysis) || (analysis.photoType === "exterior" && isFullCarHeroShot(analysis.shotType))) {
@@ -1548,9 +1572,15 @@ function applySceneCompositionDefaults(
   }
   if (
     isCabinOverviewShotType(analysis.shotType) &&
+    analysis.cropState !== "tight_crop" &&
     (framing === "control_macro" || framing === "dashboard_detail" || framing === "unknown")
   ) {
     framing = "cabin_wide";
+  }
+  if (analysis.cropState === "tight_crop" && isCabinPhotoType(analysis.photoType)) {
+    if (framing === "cabin_wide" || framing === "unknown") {
+      framing = "control_macro";
+    }
   }
   const embedded = scene.embeddedSyntheticExteriorInDisplay;
   const embeddedConf = Number.isFinite(scene.embeddedSyntheticExteriorConfidence)

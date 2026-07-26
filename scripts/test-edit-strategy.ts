@@ -626,4 +626,40 @@ assert.equal(interiorKeptInterior!.photoType, "dashboard");
 assert.equal(interiorKeptInterior!.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
 assert.notEqual(interiorKeptInterior!.sceneAndEditability?.sceneDomain, "exterior");
 
+// Production failure (jcjimenezglez photo 7): cupholder/console tight crop mislabeled as
+// front_seats + cabin_wide + glass=moderate → INTERIOR_GLASS_ENV_SWAP invented a Miami
+// windshield dashboard hero with nothing in common with the upload.
+const consoleCupholderMislabeledAsFrontSeats = normalizePhotoAnalysis({
+  make: "Tesla",
+  model: "model_y",
+  photoType: "interior",
+  shotType: "front_seats",
+  viewAngle: "interior",
+  cropState: "tight_crop",
+  sceneAndEditability: {
+    photoType: "interior",
+    shotType: "front_seats",
+    viewAngle: "interior",
+    cropState: "tight_crop",
+    sceneDomain: "interior_cabin",
+    glassExposure: "moderate",
+    framingClass: "cabin_wide",
+    issues: ["composition_inconsistency:cabin_visibility_missing"],
+    riskFlags: [],
+  },
+  observedFacts: null,
+});
+assert.equal(consoleCupholderMislabeledAsFrontSeats.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
+assert.equal(consoleCupholderMislabeledAsFrontSeats.enhanceFrameKind, "interior_lighting_cleanup");
+assert.equal(consoleCupholderMislabeledAsFrontSeats.sceneAndEditability?.glassExposure, "none");
+const consoleCleanupPrompt = buildSimpleEnhancePrompt({
+  background: "rickenbacker_causeway",
+  lighting: "daytime",
+  analysis: consoleCupholderMislabeledAsFrontSeats,
+  locationLabelText: "Rickenbacker Causeway",
+  locationSceneText: "Rickenbacker bridge, bay, Miami skyline, palms.",
+});
+assert.match(consoleCleanupPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
+assert.doesNotMatch(consoleCleanupPrompt, /THROUGH-GLASS|Rickenbacker|skyline/i);
+
 console.log("editStrategy tests passed");

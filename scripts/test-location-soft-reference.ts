@@ -52,7 +52,8 @@ assert.equal(
 );
 assert.match(bayWaterfront.prompt ?? "", /compass-rose|starburst|skyline/i);
 
-// 2) Attach rules: exterior heroes + through-glass; skip exterior detail macros and cabin macros.
+// 2) Attach rules: exterior heroes only. Through-glass interiors stay text-only for place
+// identity — outdoor soft refs caused cabin composition invent (console → Miami dash).
 const exteriorHero = minimalAnalysis({
   photoType: "exterior",
   shotType: "front_3_4",
@@ -116,7 +117,7 @@ assert.equal(
     softReferenceImage: "/locations/biscayne-bay-waterfront-preview.png",
     analysis: throughGlass,
   }),
-  true
+  false
 );
 
 const dashMacro = minimalAnalysis({
@@ -141,7 +142,7 @@ assert.equal(
   false
 );
 
-// 3) Prompts tell the model to match Pick-location reference identity.
+// 3) Prompts tell the model to match Pick-location reference identity (exterior only).
 const exteriorPrompt = buildSimpleEnhancePrompt({
   background: "key_biscayne",
   lighting: "daytime",
@@ -160,10 +161,10 @@ const glassPrompt = buildSimpleEnhancePrompt({
   analysis: throughGlass,
   locationLabelText: "Biscayne Bay Waterfront",
   locationSceneText: bayWaterfront.prompt!,
-  hasBackgroundReference: true,
+  hasBackgroundReference: false,
 });
-assert.match(glassPrompt, /Pick-location preview/i);
-assert.match(glassPrompt, /not a generic Miami street/i);
-assert.match(glassPrompt, /compass-rose|starburst|skyline/i);
+assert.match(glassPrompt, /THROUGH-GLASS BACKGROUND \+ CABIN CLEANUP ONLY/i);
+assert.match(glassPrompt, /VIEWPOINT LOCK/i);
+assert.match(glassPrompt, /Biscayne Bay Waterfront|compass-rose|starburst|skyline/i);
 
 console.log("test-location-soft-reference: ok");
