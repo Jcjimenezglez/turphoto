@@ -662,4 +662,58 @@ const consoleCleanupPrompt = buildSimpleEnhancePrompt({
 assert.match(consoleCleanupPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
 assert.doesNotMatch(consoleCleanupPrompt, /THROUGH-GLASS|Rickenbacker|skyline/i);
 
+// Fail-closed: front_seats + glass=moderate without visibility/depth evidence must NOT
+// through-glass (labels alone invented Miami windshield heroes from cabin macros).
+const frontSeatsLabelOnlyNoVista = normalizePhotoAnalysis({
+  make: "Tesla",
+  model: "model_y",
+  photoType: "interior",
+  shotType: "front_seats",
+  viewAngle: "interior",
+  cropState: "partial_cutoff",
+  sceneAndEditability: {
+    photoType: "interior",
+    shotType: "front_seats",
+    viewAngle: "interior",
+    cropState: "partial_cutoff",
+    sceneDomain: "interior_cabin",
+    glassExposure: "moderate",
+    framingClass: "cabin_wide",
+  },
+  observedFacts: null,
+});
+assert.equal(frontSeatsLabelOnlyNoVista.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
+assert.equal(frontSeatsLabelOnlyNoVista.enhanceFrameKind, "interior_lighting_cleanup");
+
+// Ambiguous domain must never default into through-glass.
+const ambiguousInterior = normalizePhotoAnalysis({
+  make: "Tesla",
+  model: "model_y",
+  photoType: "interior",
+  shotType: "unknown",
+  viewAngle: "interior",
+  cropState: "full_vehicle",
+  sceneAndEditability: {
+    sceneDomain: "ambiguous",
+    glassExposure: "moderate",
+    framingClass: "cabin_wide",
+  },
+  observedFacts: {
+    vehicleAreaVisibility: {
+      front: 0,
+      rear: 0,
+      driverSide: 0.2,
+      passengerSide: 0.2,
+      dashboard: 0.4,
+      rearCabin: 0.4,
+      wheelFront: 0,
+      wheelRear: 0,
+    },
+    exterior: {},
+    wheelAndTire: {},
+    interior: {},
+  },
+});
+assert.equal(ambiguousInterior.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
+
 console.log("editStrategy tests passed");

@@ -1402,6 +1402,73 @@ function applyMislabeledExteriorInteriorCorrection(analysis: PhotoAnalysis): Pho
   };
 }
 
+/**
+ * Fail-closed gate for through-glass location swap.
+ * Requires a real cabin overview + usable glass + corroborating depth/vista cues.
+ * Labels alone (e.g. front_seats + glass=moderate) are not enough — that path invented
+ * windshield Miami heroes from console/cupholder macros.
+ */
+export function hasStrongThroughGlassEvidence(analysis: PhotoAnalysis): boolean {
+  const scene = analysis.sceneAndEditability;
+  const domain = scene?.sceneDomain ?? inferSceneDomainFromPhotoType(analysis.photoType);
+  const glass = scene?.glassExposure ?? "unknown";
+  const framing = scene?.framingClass ?? "unknown";
+  const shot = analysis.shotType;
+  const crop = analysis.cropState;
+  const vis = analysis.observedFacts?.vehicleAreaVisibility;
+
+  if (crop === "tight_crop") return false;
+  if (framing === "control_macro" || framing === "dashboard_detail") return false;
+  if (domain === "interior_macro" || domain === "ambiguous" || analysis.photoType === "dashboard") {
+    return false;
+  }
+  if (glass !== "moderate" && glass !== "large") return false;
+  if (isInteriorLikelyMacro(analysis) || isInteriorCompositionFragile(analysis)) return false;
+
+  // front_seats alone is a mislabel magnet for console/tunnel macros — require cabin_wide
+  // framing plus depth evidence. Stronger overview shot types can stand alone.
+  const strongOverviewShot =
+    shot === "back_seats_from_front_side" ||
+    shot === "view_from_front_door" ||
+    shot === "dashboard_mid_backseat";
+  const frontSeatsOverview = shot === "front_seats" && framing === "cabin_wide";
+  const cabinWideFrame = framing === "cabin_wide";
+  if (!strongOverviewShot && !frontSeatsOverview && !cabinWideFrame) return false;
+
+  if (vis) {
+    const rear = vis.rearCabin ?? 0;
+    const dash = vis.dashboard ?? 0;
+    const extMax = exteriorBodyVisibilityMax(vis);
+    // Tunnel / console / footwell: no meaningful through-glass vista.
+    if (
+      extMax < 0.14 &&
+      dash < 0.28 &&
+      rear < 0.36 &&
+      shot !== "back_seats_from_front_side" &&
+      shot !== "dashboard_mid_backseat"
+    ) {
+      return false;
+    }
+    // front_seats without cabin depth → treat as unsafe (often cupholders/armrest).
+    if (shot === "front_seats" && rear < 0.28 && dash < 0.35) return false;
+    // Dash-dominant with almost no rear cabin: do not invent a windshield vista.
+    if (
+      dash >= 0.42 &&
+      rear < 0.22 &&
+      extMax < 0.22 &&
+      shot !== "back_seats_from_front_side" &&
+      shot !== "view_from_front_door"
+    ) {
+      return false;
+    }
+  } else if (!strongOverviewShot) {
+    // No visibility facts: only trust the strongest cabin-overview shot types.
+    return false;
+  }
+
+  return true;
+}
+
 /** Deterministic strategy for prompts, routing, and QA. */
 export function deriveEditStrategy(analysis: PhotoAnalysis): EditStrategy {
   const corrected = applyMislabeledExteriorInteriorCorrection(analysis);
@@ -1410,7 +1477,6 @@ export function deriveEditStrategy(analysis: PhotoAnalysis): EditStrategy {
   const a = { ...corrected, sceneAndEditability: scene } as PhotoAnalysis;
 
   const domain: SceneDomain = scene?.sceneDomain ?? inferSceneDomainFromPhotoType(a.photoType);
-  const glass = scene?.glassExposure ?? inferGlassExposureHeuristic(a, domain);
 
   if (a.photoType === "trunk" || domain === "trunk") return "TRUNK_OPENING";
 
@@ -1433,60 +1499,11 @@ export function deriveEditStrategy(analysis: PhotoAnalysis): EditStrategy {
 
   if (!interiorClass) return "EXTERIOR_ENV_SWAP";
 
-  // Tight interior crops never get through-glass location swap — vision often labels
-  // cupholder/console/footwell macros as front_seats + glass=moderate, which invented
-  // windshield Miami heroes (production failure: photo 7 console → dash skyline).
-  if (
-    interiorClass &&
-    (a.cropState === "tight_crop" || a.sceneAndEditability?.framingClass === "control_macro")
-  ) {
+  // Fail closed: through-glass only with strong cabin+glass evidence. Everything else is
+  // lighting/cleanup so a bad label cannot invent a different cabin vantage + location.
+  if (!hasStrongThroughGlassEvidence(a)) {
     return "INTERIOR_CONSTRAINED_AMBIENT";
   }
-
-  if (domain === "interior_macro" || a.photoType === "dashboard" || isInteriorLikelyMacro(a)) {
-    return "INTERIOR_CONSTRAINED_AMBIENT";
-  }
-
-  // Fisheye / macro / tight crop: glass env swap is unsafe — cleanup only.
-  // Mild dutch tilt alone still uses glass swap with a horizon-roll lock in the prompt.
-  if (isInteriorCompositionFragile(a)) {
-    return "INTERIOR_CONSTRAINED_AMBIENT";
-  }
-
-  if (domain === "ambiguous") {
-    return isInteriorLikelyMacro(a) || isInteriorCompositionFragile(a)
-      ? "INTERIOR_CONSTRAINED_AMBIENT"
-      : "INTERIOR_GLASS_ENV_SWAP";
-  }
-
-  const vis = a.observedFacts?.vehicleAreaVisibility;
-  if (
-    vis &&
-    interiorClass &&
-    exteriorBodyVisibilityMax(vis) < 0.14 &&
-    (vis.dashboard ?? 0) < 0.28 &&
-    (vis.rearCabin ?? 0) < 0.36 &&
-    a.shotType !== "back_seats_from_front_side" &&
-    a.shotType !== "dashboard_mid_backseat"
-  ) {
-    // Tunnel / console / footwell: no meaningful through-glass vista — do not run glass env swap.
-    return "INTERIOR_CONSTRAINED_AMBIENT";
-  }
-
-  // Wheel / dash-dominant frames with little rear cabin: do not invent a windshield vista for location.
-  if (
-    vis &&
-    interiorClass &&
-    (vis.dashboard ?? 0) >= 0.42 &&
-    (vis.rearCabin ?? 0) < 0.22 &&
-    exteriorBodyVisibilityMax(vis) < 0.22 &&
-    a.shotType !== "back_seats_from_front_side" &&
-    a.shotType !== "view_from_front_door"
-  ) {
-    return "INTERIOR_CONSTRAINED_AMBIENT";
-  }
-
-  if (glass === "none" || glass === "sliver" || glass === "unknown") return "INTERIOR_CONSTRAINED_AMBIENT";
   return "INTERIOR_GLASS_ENV_SWAP";
 }
 
@@ -1547,8 +1564,12 @@ function applySceneCompositionDefaults(
     }
   }
   let glass = scene.glassExposure ?? inferGlassExposureHeuristic(analysis, domain);
+  // Only inflate missing glass for shot types that almost always include a window vista.
+  // Never invent glass for front_seats — that label is commonly wrong on console macros.
   if (
-    isCabinOverviewShotType(analysis.shotType) &&
+    (analysis.shotType === "back_seats_from_front_side" ||
+      analysis.shotType === "view_from_front_door" ||
+      analysis.shotType === "dashboard_mid_backseat") &&
     analysis.cropState !== "tight_crop" &&
     (glass === "none" || glass === "sliver" || glass === "unknown")
   ) {
