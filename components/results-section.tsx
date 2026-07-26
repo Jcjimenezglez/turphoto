@@ -38,6 +38,37 @@ const LOADING_BENEFITS = [
   "Optimizing reflections and material appearance",
 ];
 
+/** Soft time budget so the % moves before the first photo lands. */
+const BASE_PROGRESS_DURATION_MS = 200_000;
+const EXTRA_IMAGE_PROGRESS_DURATION_MS = 90_000;
+
+function estimateProgressDurationMs(totalProcessing: number) {
+  return BASE_PROGRESS_DURATION_MS + Math.max(0, totalProcessing - 1) * EXTRA_IMAGE_PROGRESS_DURATION_MS;
+}
+
+/**
+ * Count floor (done/total) + time fill so UI never sits at 0% while waiting.
+ * Time never reaches 100% alone — only real completion does.
+ */
+function computeLoadingProgressPercent(options: {
+  doneCount: number;
+  totalProcessing: number;
+  elapsedMs: number;
+}) {
+  const total = Math.max(1, options.totalProcessing);
+  const done = Math.min(Math.max(0, options.doneCount), total);
+  if (done >= total) return 100;
+
+  const countPct = (done / total) * 100;
+  const durationMs = estimateProgressDurationMs(total);
+  const timePct = Math.min(95, (Math.max(0, options.elapsedMs) / durationMs) * 100);
+  // Soft-cap just under the next completed-photo milestone so a long wait
+  // on photo 1 of 4 tops out near ~24%, then jumps when it lands.
+  const nextMilestone = ((done + 1) / total) * 100;
+  const softCap = Math.min(95, nextMilestone - 1);
+  return Math.max(0, Math.min(softCap, Math.max(countPct, timePct)));
+}
+
 const compareNaturalSizeCache = new Map<string, { width: number; height: number }>();
 
 function getDisplayImageSrc(src: string, width = 1600, quality = 82) {
@@ -526,7 +557,7 @@ export function ResultsSection({
   photos,
   processingIndices,
   processing,
-  processingStartTime: _processingStartTime,
+  processingStartTime,
   error,
   onStop,
   onDownload,
@@ -554,6 +585,8 @@ export function ResultsSection({
   title?: string | null;
 }) {
   const [viewMode, setViewMode] = useState<"comparison" | "original" | "enhanced">("comparison");
+  const [timeProgress, setTimeProgress] = useState(0);
+  const [elapsedMs, setElapsedMs] = useState(0);
   const [benefitIndex, setBenefitIndex] = useState(0);
   const [carouselIndex, setCarouselIndex] = useState(0);
   const enhancedPhotos = photos
@@ -574,6 +607,28 @@ export function ResultsSection({
   const loadingStatus = getProcessingStatusSummary(photos);
 
   useEffect(() => {
+    if (!isLoading || processingStartTime == null) {
+      setTimeProgress(isLoading ? 0 : 100);
+      setElapsedMs(0);
+      return;
+    }
+    const tick = () => {
+      const elapsed = Date.now() - processingStartTime;
+      setElapsedMs(elapsed);
+      setTimeProgress(
+        computeLoadingProgressPercent({
+          doneCount,
+          totalProcessing,
+          elapsedMs: elapsed,
+        })
+      );
+    };
+    tick();
+    const id = setInterval(tick, 400);
+    return () => clearInterval(id);
+  }, [isLoading, processingStartTime, doneCount, totalProcessing]);
+
+  useEffect(() => {
     if (!isLoading) return;
     const id = setInterval(() => {
       setBenefitIndex((i) => (i + 1) % LOADING_BENEFITS.length);
@@ -581,9 +636,9 @@ export function ResultsSection({
     return () => clearInterval(id);
   }, [isLoading]);
 
-  const progressPercent = isLoading
-    ? Math.min(100, Math.round((doneCount / totalProcessing) * 100))
-    : 100;
+  const progressPercent = isLoading ? Math.round(timeProgress) : 100;
+  const showDelayedMessage =
+    isLoading && remainingCount > 0 && elapsedMs >= estimateProgressDurationMs(totalProcessing);
   const hasPartialResults = enhancedPhotos.length > 0;
   const showLoadingOnly = isLoading && !hasPartialResults;
 
@@ -626,6 +681,11 @@ export function ResultsSection({
           <p className="text-sm text-muted-foreground text-center px-4 max-w-xs">
             {LOADING_BENEFITS[benefitIndex]}
           </p>
+          {showDelayedMessage ? (
+            <p className="text-xs text-muted-foreground text-center px-4 max-w-xs">
+              This is taking longer than usual. Your remaining photos are still processing.
+            </p>
+          ) : null}
           {error ? (
             <div className="mx-4 max-w-md rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-3 text-center text-sm text-destructive">
               {error}
@@ -698,6 +758,11 @@ export function ResultsSection({
                     <p className="text-[11px] text-muted-foreground/90">
                       {doneCount} of {totalProcessing} images complete
                     </p>
+                    {showDelayedMessage ? (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        This is taking longer than usual. Your remaining photos are still processing.
+                      </p>
+                    ) : null}
                     {error ? (
                       <p className="mt-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs text-destructive">
                         {error}
@@ -845,6 +910,11 @@ export function ResultsSection({
                         <p className="text-[11px] text-muted-foreground/90">
                           {doneCount} of {totalProcessing} images complete
                         </p>
+                        {showDelayedMessage ? (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            This is taking longer than usual. Your remaining photos are still processing.
+                          </p>
+                        ) : null}
                         {error ? (
                           <p className="mt-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs text-destructive">
                             {error}
