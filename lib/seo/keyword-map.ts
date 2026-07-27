@@ -45,17 +45,17 @@ export const PAGE_PRIMARY_KEYWORDS: Record<string, string> = {
   "/use-cases/vehicle-listing-photos": "vehicle listing photos",
   "/use-cases/sell-car-online": "sell car online photos",
   "/use-cases/marketplace-listings": "marketplace listing photos",
-  "/use-cases/dealer-inventory-photos": "best ai photo editor for dealership listings",
+  "/use-cases/dealer-inventory-photos": "ai car photo editor for dealerships",
   "/use-cases/ecommerce-product-photos": "e-commerce listing photos",
   "/use-cases/carmax-sell-car-photos": "photos before selling to CarMax",
   "/use-cases/carvana-sell-car-photos": "photos before selling to Carvana",
-  "/use-cases/indie-used-car-lots": "indie used car lot listing photos",
+  "/use-cases/indie-used-car-lots": "ai car photo editor for independent dealerships",
   "/use-cases/side-hustle-hosts": "side hustle host listing photos",
   "/use-cases/car-flippers-wholesale": "car flipper listing photos",
   "/use-cases/dealership-dms": "dealership DMS photo workflow",
   "/use-cases/automotive-photographers": "automotive photographer listing photos",
-  "/tools/car-photo-background-removal": "car image background remover",
-  "/tools/background-changer": "car background replacement",
+  "/tools/car-photo-background-removal": "ai car background remover for dealerships",
+  "/tools/background-changer": "ai car photo editor background replacement",
   "/tools/photo-enhancer": "car image enhancer",
   "/tools/virtual-car-photo-studio": "virtual studio for Turo host photos",
   "/platforms/turo": "Turo listing photos",
@@ -151,11 +151,15 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   }),
   entry("dealer inventory photos", "/use-cases/dealer-inventory-photos", "solution", "p1", {
     cluster: "role-dealer",
-    notes: "Secondary; primary targets best ai photo editor for dealership listings.",
+    notes: "Secondary; primary targets ai car photo editor for dealerships.",
   }),
-  entry("best ai photo editor for dealership listings", "/use-cases/dealer-inventory-photos", "solution", "p0", {
+  entry("ai car photo editor for dealerships", "/use-cases/dealer-inventory-photos", "solution", "p0", {
     cluster: "role-dealer",
     isPrimary: true,
+  }),
+  entry("best ai photo editor for dealership listings", "/use-cases/dealer-inventory-photos", "solution", "p1", {
+    cluster: "role-dealer",
+    notes: "Support variant on dealer inventory page.",
   }),
   entry("e-commerce listing photos", "/use-cases/ecommerce-product-photos", "solution", "p2", {
     cluster: "listing-core",
@@ -171,10 +175,14 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "sell-portal-photos",
     isPrimary: true,
   }),
-  entry("indie used car lot listing photos", "/use-cases/indie-used-car-lots", "solution", "p0", {
+  entry("ai car photo editor for independent dealerships", "/use-cases/indie-used-car-lots", "solution", "p0", {
     cluster: "role-dealer",
     isPrimary: true,
     notes: "PRIMARY for indie / independent used-car lot Solutions page.",
+  }),
+  entry("indie used car lot listing photos", "/use-cases/indie-used-car-lots", "solution", "p1", {
+    cluster: "role-dealer",
+    notes: "Support variant; primary is ai car photo editor for independent dealerships.",
   }),
   entry("side hustle host listing photos", "/use-cases/side-hustle-hosts", "solution", "p0", {
     cluster: "platform-turo",
@@ -198,10 +206,14 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   }),
 
   // —— P0 PRIMARY: tools (commercial, car-adapted) ——
-  entry("car image background remover", "/tools/car-photo-background-removal", "solution", "p0", {
+  entry("car image background remover", "/tools/car-photo-background-removal", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "Support; primary is ai car background remover for dealerships.",
+  }),
+  entry("ai car background remover for dealerships", "/tools/car-photo-background-removal", "solution", "p0", {
     cluster: "tool-background",
     isPrimary: true,
-    notes: "PRIMARY: commercial tool term adapted from PhotoRoom background-remover cluster.",
+    notes: "PRIMARY: commercial tool term aligned with competitor Source titles.",
   }),
   entry("background remover for Turo listing photos", "/tools/car-photo-background-removal", "solution", "p1", {
     cluster: "tool-background",
@@ -213,16 +225,20 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   }),
   entry("remove background", "/tools/car-photo-background-removal", "solution", "p1", {
     cluster: "tool-background",
-    notes: "Generic long-tail; primary is car image background remover.",
+    notes: "Generic long-tail; primary is ai car background remover for dealerships.",
   }),
-  entry("car background replacement", "/tools/background-changer", "solution", "p0", {
+  entry("car background replacement", "/tools/background-changer", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "Support; primary is ai car photo editor background replacement.",
+  }),
+  entry("ai car photo editor background replacement", "/tools/background-changer", "solution", "p0", {
     cluster: "tool-background",
     isPrimary: true,
-    notes: "PRIMARY: commercial changer term for listing scenes.",
+    notes: "PRIMARY: commercial changer term aligned with competitor Source titles.",
   }),
   entry("change car photo background for listings", "/tools/background-changer", "solution", "p1", {
     cluster: "tool-background",
-    notes: "Support variant; primary is car background replacement.",
+    notes: "Support variant; primary is ai car photo editor background replacement.",
   }),
   entry("background changer", "/tools/background-changer", "solution", "p1", {
     cluster: "tool-background",

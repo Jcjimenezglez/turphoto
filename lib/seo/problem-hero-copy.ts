@@ -171,7 +171,7 @@ const TOOL_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
   },
   "background-changer": {
     kicker: "Background changer",
-    title: "Change car photo backgrounds for listing galleries",
+    title: "AI car photo editor with background replacement for listings",
     description:
       "Swap weak driveways and lots for cleaner scenes, relight the vehicle, and export gallery photos without a reshoot.",
     overviewTitle: "Car background replacement when the capture is good but the scene is not",
@@ -187,7 +187,7 @@ const TOOL_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
   },
   "car-photo-background-removal": {
     kicker: "Background removal",
-    title: "Remove car photo backgrounds that cost listing clicks",
+    title: "AI car background remover for dealerships and listings",
     description:
       "Go from a driveway or lot photo to a cleaner listing image. Isolate the vehicle and keep the focus on the car.",
     overviewTitle: "Why background removal is the fastest listing-photo fix",
@@ -297,9 +297,9 @@ const USE_CASE_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
   },
   "dealer-inventory-photos": {
     kicker: "Dealers",
-    title: "Are inconsistent lot photos costing us leads?",
+    title: "AI car photo editor for dealerships",
     description:
-      "Unify backgrounds and lighting so every vehicle on the lot looks consistent at first glance.",
+      "Unify backgrounds and lighting on real lot photos so every vehicle looks listing-ready—without a full merchandising platform.",
     overviewTitle: "Why inconsistent inventory photos hurt conversion",
     examplesTitle: "Lot photos that make buyers doubt the whole store",
   },
@@ -329,7 +329,7 @@ const USE_CASE_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
   },
   "indie-used-car-lots": {
     kicker: "Indie lots",
-    title: "Are uneven lot photos costing us leads?",
+    title: "AI car photo editor for independent dealerships",
     description:
       "When every unit looks different, shoppers doubt the whole inventory. Unify backgrounds and light on the photos you already shot.",
     overviewTitle: "Why indie lots lose on inconsistent presentation",

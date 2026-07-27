@@ -139,12 +139,12 @@ const TOOL_PAGES: MarketingSeoPage[] = [
     slug: "background-changer",
     path: "/tools/background-changer",
     kicker: "Tool",
-    title: "Change car photo backgrounds for listing-ready galleries",
+    title: "AI car photo editor with background replacement for listings",
     description:
       "Go from a weak driveway or lot photo to a cleaner listing scene—swap the background, relight the vehicle, and export gallery-ready images without a reshoot.",
-    metaTitle: "Car Background Changer for Listings | Shoturo",
+    metaTitle: "AI Car Photo Editor | Background Replacement for Listings | Shoturo",
     metaDescription:
-      "Car background changer for listing photos. Replace distracting scenes, relight the vehicle, and export gallery-ready images—plans from $29.99 with photo credits.",
+      "AI car photo editor with background replacement for listings. Replace distracting scenes, relight the vehicle, and export gallery-ready images—plans from $29.99 with photo credits.",
     overviewTitle: "Car background replacement when the capture is good but the scene is not",
     overviewBody: [
       "Guests and buyers judge the hero thumbnail in seconds. A sharp car still loses opens when the driveway, parking lot, or street behind it looks rushed—so the listing never gets a fair read.",
@@ -392,12 +392,12 @@ const TOOL_PAGES: MarketingSeoPage[] = [
     slug: "car-photo-background-removal",
     path: "/tools/car-photo-background-removal",
     kicker: "Tool",
-    title: "Remove car photo backgrounds that cost listing clicks",
+    title: "AI car background remover for dealerships and listings",
     description:
       "Go from a driveway or lot photo to a listing-ready car image—isolate the vehicle, replace the scene, and keep the focus on the car.",
-    metaTitle: "Car Image Background Remover for Listings | Shoturo",
+    metaTitle: "AI Car Background Remover for Dealerships & Listings | Shoturo",
     metaDescription:
-      "Car image background remover for listing photos on real uploads. Background replacement and lighting in one flow—plans from $29.99 with photo credits.",
+      "AI car background remover for dealerships and listings on real uploads. Background replacement and lighting in one flow—plans from $29.99 with photo credits.",
     overviewTitle: "Car background remover for listing photos—not generic cutouts",
     overviewBody: [
       "Guests and buyers judge the hero thumbnail in seconds. A cluttered driveway or busy lot steals attention from the car, so strong vehicles still lose opens before anyone reads the price.",
@@ -1458,12 +1458,12 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
     slug: "dealer-inventory-photos",
     path: "/use-cases/dealer-inventory-photos",
     kicker: "Use case",
-    title: "Best AI photo editor for dealership and listing photos",
+    title: "AI car photo editor for dealerships",
     description:
-      "Best AI photo editor for Turo hosts, private sellers, and dealership listings: real uploads, background replacement, lighting enhancement, and pay-as-you-go credits.",
-    metaTitle: "Best AI Photo Editor for Dealership Listings | Shoturo",
+      "AI car photo editor for dealerships and listing teams: real uploads, background replacement, lighting enhancement, and pay-as-you-go credits—without a full merchandising platform contract.",
+    metaTitle: "AI Car Photo Editor for Dealerships | Shoturo",
     metaDescription:
-      "Best AI photo editor for car dealership listings—and the same real-photo workflow Turo hosts and private sellers use. Background removal, lighting, and pay-as-you-go credits.",
+      "AI car photo editor for dealerships—real lot photos, background removal, lighting, and pay-as-you-go credits. The same workflow Turo hosts and private sellers use for listing-ready stills.",
     overviewTitle: "Why dealership inventory needs a listing-first photo workflow",
     overviewBody: [
       "Dealer inventory lives on thumbnails. When lot photos are uneven, buyers may assume the whole catalog is lower quality before they compare price or history.",
@@ -1515,7 +1515,7 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
           "Not always. It is strongest when you already have usable photos and need faster cleanup, consistency, and lighting improvements before publishing.",
       },
     ],
-    structuredData: [breadcrumbSchema("Dealer inventory photos", "/use-cases/dealer-inventory-photos")],
+    structuredData: [breadcrumbSchema("AI car photo editor for dealerships", "/use-cases/dealer-inventory-photos")],
   },
   {
     slug: "carmax-sell-car-photos",
@@ -1621,12 +1621,12 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
     slug: "indie-used-car-lots",
     path: "/use-cases/indie-used-car-lots",
     kicker: "Indie lots",
-    title: "Listing photos for indie used-car lots",
+    title: "AI car photo editor for independent dealerships",
     description:
-      "Keep every unit on the lot looking consistent: clean backgrounds and even light on the photos you already shot, without a studio pipeline.",
-    metaTitle: "Indie Used-Car Lot Listing Photos | Shoturo",
+      "AI car photo editor for independent dealerships and indie lots: clean backgrounds and even light on the photos you already shot, without a studio pipeline.",
+    metaTitle: "AI Car Photo Editor for Independent Dealerships | Shoturo",
     metaDescription:
-      "AI photo editor for indie used-car lots. Unify backgrounds and lighting across inventory so every unit looks listing-ready—pay-as-you-go credits, no dealer contract.",
+      "AI car photo editor for independent dealerships. Unify backgrounds and lighting across inventory so every unit looks listing-ready—pay-as-you-go credits, no dealer contract.",
     overviewTitle: "Why indie lots lose leads on uneven lot photos",
     overviewBody: [
       "Independent used-car lots compete with bigger dealers on the same Autotrader and Marketplace grids. When one car looks bright and the next looks like a rushed lot shot, shoppers assume the whole inventory is lower quality.",
@@ -1679,7 +1679,7 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
           "Those tools often assume dealer-scale automation and contracts. Shoturo fits when the job is cleaning real lot photos with pay-as-you-go credits. Compare at https://shoturo.com/compare/shoturo-vs-spyne.",
       },
     ],
-    structuredData: [breadcrumbSchema("Indie used-car lot photos", "/use-cases/indie-used-car-lots")],
+    structuredData: [breadcrumbSchema("AI car photo editor for independent dealerships", "/use-cases/indie-used-car-lots")],
   },
   {
     slug: "side-hustle-hosts",
