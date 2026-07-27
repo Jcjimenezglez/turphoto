@@ -1045,7 +1045,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
       },
     ],
     stepItems: [],
-    resourceLinksTitle: "Official Turo photo resources",
+    resourceLinksTitle: "Turo photo resources & community",
     resourceLinks: [
       {
         href: "https://help.turo.com/listing-photos-guide-rJBHuRQSh",
@@ -1063,6 +1063,12 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
         href: "https://turo.com/blog/insights/6-ways-to-boost-your-turo-search-ranking/",
         label: "Turo blog: photos and search ranking",
         description: "Why more good photos can help visibility in search.",
+        external: true,
+      },
+      {
+        href: "https://www.reddit.com/r/turo/comments/1tzjxzi/finally_redid_my_listing_photos_thoughts/",
+        label: "Reddit r/turo: listing photo refresh discussion",
+        description: "Host thread on redoing Turo listing photos—community feedback and before/after thoughts.",
         external: true,
       },
     ],
