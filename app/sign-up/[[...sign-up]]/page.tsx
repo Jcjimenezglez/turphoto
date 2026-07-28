@@ -19,7 +19,7 @@ export default async function SignUpPage({ searchParams }: Props) {
       ? `/checkout/start?price_id=${encodeURIComponent(checkoutPriceId)}`
       : checkoutCustomCredits
         ? `/checkout/start?custom_credits=${encodeURIComponent(checkoutCustomCredits)}`
-        : "/pricing";
+        : "/home";
 
   return (
     <main className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center p-4" id="main-content">
@@ -28,7 +28,11 @@ export default async function SignUpPage({ searchParams }: Props) {
           <div className="rounded-2xl border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
             Create your account and we&apos;ll continue from the same checkout flow automatically.
           </div>
-        ) : null}
+        ) : (
+          <div className="rounded-2xl border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
+            Create your account to improve 1 car listing photo free — no card required.
+          </div>
+        )}
         <SignUp forceRedirectUrl={redirectUrl} fallbackRedirectUrl={redirectUrl} />
       </div>
     </main>

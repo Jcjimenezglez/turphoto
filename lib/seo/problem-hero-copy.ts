@@ -39,7 +39,7 @@ export const HOME_HERO = {
     "AI photo editor for car listings. Fix background and lighting on the photo you already have.",
   /** Denser value line for lower-page CTAs / sections — not shown in the hero. */
   description:
-    "Messy backgrounds and flat lighting make good cars look forgettable. Shoturo fixes both on your upload. Plans from $29.99.",
+    "Messy backgrounds and flat lighting make good cars look forgettable. Shoturo fixes both on your upload. Try 1 photo free.",
 };
 
 export const HOME_SECTIONS = {
@@ -136,7 +136,7 @@ export const STATIC_PAGE_HERO = {
   product: {
     title: "Your listing still looks rushed with the photos you have",
     description:
-      "Shoturo is an AI photo editor for car listings. Fix messy backgrounds and flat lighting on the photo you already have, without reshooting the car. Plans from $29.99.",
+      "Shoturo is an AI photo editor for car listings. Fix messy backgrounds and flat lighting on the photo you already have, without reshooting the car. Try 1 photo free.",
   },
   productSteps: {
     kicker: "What you get",

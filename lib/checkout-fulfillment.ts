@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getCreditsByPriceId, isPlanPriceId, normalizePlanFromPriceId } from "@/lib/billing-server";
 import { getStripe } from "@/lib/stripe";
 import { processAffiliateCommission } from "@/lib/affiliate-commissions";
+import { sendReferralProgramIntroEmail } from "@/lib/email/referral-program-intro";
 
 type CheckoutPurchaseType = "plan" | "credit_pack";
 type CheckoutAccessStage =
@@ -729,6 +730,46 @@ async function grantPurchaseToUser(record: CheckoutPurchaseRecord, current: {
         sessionId: record.sessionId,
         error,
       });
+    }
+
+    if (record.purchaseType === "plan") {
+      try {
+        const { count: planPurchaseCount } = await supabase
+          .from("checkout_fulfillments")
+          .select("stripe_session_id", { count: "exact", head: true })
+          .eq("user_id", supabaseUser.id)
+          .eq("purchase_type", "plan");
+
+        if ((planPurchaseCount ?? 0) === 1) {
+          const to = supabaseUser.email ?? current.email ?? record.checkoutEmail;
+          if (to) {
+            let firstName: string | null = null;
+            try {
+              const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY! });
+              const clerkUser = await clerk.users.getUser(current.clerkUserId);
+              firstName = clerkUser.firstName ?? null;
+            } catch {
+              // optional personalization
+            }
+            const emailResult = await sendReferralProgramIntroEmail({
+              to,
+              clerkUserId: current.clerkUserId,
+              firstName,
+            });
+            if (!emailResult.sent && emailResult.skipReason) {
+              console.warn("[affiliates] intro email not sent", {
+                clerkUserId: current.clerkUserId,
+                skipReason: emailResult.skipReason,
+              });
+            }
+          }
+        }
+      } catch (error) {
+        console.error("[affiliates] intro email failed", {
+          sessionId: record.sessionId,
+          error,
+        });
+      }
     }
   }
 

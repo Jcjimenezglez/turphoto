@@ -555,22 +555,33 @@ function DesktopEditorPhotoFrame({
   );
 }
 
-function OutOfPhotosNotice({ remainingPhotos }: { remainingPhotos: number }) {
+function OutOfPhotosNotice({
+  remainingPhotos,
+  exhaustedFreeTrial,
+}: {
+  remainingPhotos: number;
+  exhaustedFreeTrial?: boolean;
+}) {
   return (
     <div className="rounded-[16px] border border-border bg-muted/40 p-4">
       <div className="flex flex-col gap-3">
         <div>
-          <p className="text-sm font-medium text-foreground">You are out of photos</p>
+          <p className="text-sm font-medium text-foreground">
+            {exhaustedFreeTrial
+              ? "Free trial used — buy a package to continue"
+              : "You are out of photos"}
+          </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {remainingPhotos} photos left. You can still access your history and saved edits, but you
-            need more photos to run new edits.
+            {exhaustedFreeTrial
+              ? `${remainingPhotos} photos left. Your free edit is done. Buy a one-time photo package to keep improving listing photos. You can still open history and saved edits.`
+              : `${remainingPhotos} photos left. You can still access your history and saved edits, but you need more photos to run new edits.`}
           </p>
         </div>
         <Link
           href="/pricing"
           className="inline-flex min-h-[40px] w-full items-center justify-center rounded-[12px] border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
         >
-          Add more photos
+          {exhaustedFreeTrial ? "See plans" : "Add more photos"}
         </Link>
       </div>
     </div>
@@ -1316,10 +1327,12 @@ export function CarPhotoUpload({
   createOnly = false,
   remainingPhotos = 0,
   canGenerate = true,
+  exhaustedFreeTrial = false,
 }: {
   createOnly?: boolean;
   remainingPhotos?: number;
   canGenerate?: boolean;
+  exhaustedFreeTrial?: boolean;
 } = {}) {
   const router = useRouter();
   const { user } = useUser();
@@ -4142,7 +4155,12 @@ export function CarPhotoUpload({
                 </div>
               </div>
               <div className="flex-shrink-0 p-4 border-t border-border bg-background md:hidden">
-                  {!canGenerate && <OutOfPhotosNotice remainingPhotos={remainingPhotos} />}
+                  {!canGenerate && (
+                    <OutOfPhotosNotice
+                      remainingPhotos={remainingPhotos}
+                      exhaustedFreeTrial={exhaustedFreeTrial}
+                    />
+                  )}
                 <DeferredStepMake
                     photoCount={photos.length}
                     onMakePro={processAll}
@@ -4277,7 +4295,10 @@ export function CarPhotoUpload({
                   <div className="shrink-0 border-t border-border px-4 py-4">
                     {!canGenerate && (
                       <div className="mb-4">
-                        <OutOfPhotosNotice remainingPhotos={remainingPhotos} />
+                        <OutOfPhotosNotice
+                          remainingPhotos={remainingPhotos}
+                          exhaustedFreeTrial={exhaustedFreeTrial}
+                        />
                       </div>
                     )}
                     <DeferredStepMake

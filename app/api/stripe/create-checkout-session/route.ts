@@ -168,6 +168,17 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Missing priceId" }, { status: 400 });
     }
 
+    // Custom $/photo top-ups are retired — same tiers as marketing plans only.
+    if (customCredits !== undefined && customCredits !== null && !priceId) {
+      return NextResponse.json(
+        {
+          error:
+            "Custom credit amounts are no longer available. Choose a photo package from pricing.",
+        },
+        { status: 400 }
+      );
+    }
+
     const normalizedPriceId = typeof priceId === "string" ? priceId.trim() : "";
     const requestedCredits = Number.parseInt(String(customCredits ?? ""), 10);
     const hasCustomCredits = Number.isFinite(requestedCredits);

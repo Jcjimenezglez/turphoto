@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useAuth } from "@clerk/nextjs";
 import { ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/lib/button-variants";
 import { cn } from "@/lib/utils";
@@ -20,11 +23,14 @@ const HOME_EMPHASIS_CLASSNAME =
 const HEADER_NAV_CTA_CLASSNAME =
   "h-9 min-h-9 gap-1.5 rounded-full px-4 py-2 text-sm shadow-none";
 
-/** Default primary CTA copy — car listings broadly, not Turo-only. */
-export const MARKETING_PRIMARY_CTA_LABEL = "Improve my car photos";
+/** Default primary CTA copy — free trial wow funnel. */
+export const MARKETING_PRIMARY_CTA_LABEL = "Try free — improve 1 photo";
 
 export const MARKETING_PRIMARY_CTA_ARIA_LABEL =
-  "Improve my car listing photos — view pricing and photo packages";
+  "Try Shoturo free — create an account and improve one car listing photo";
+
+export const MARKETING_PRIMARY_CTA_HREF_SIGNED_OUT = "/sign-up";
+export const MARKETING_PRIMARY_CTA_HREF_SIGNED_IN = "/home";
 
 type MarketingCtaLinkProps = {
   className?: string;
@@ -40,7 +46,7 @@ type MarketingCtaLinkProps = {
 
 export function MarketingCtaLink({
   className,
-  href = "/pricing",
+  href,
   label = MARKETING_PRIMARY_CTA_LABEL,
   ariaLabel,
   emphasis = "default",
@@ -49,6 +55,13 @@ export function MarketingCtaLink({
   showArrow: showArrowProp,
   onClick,
 }: MarketingCtaLinkProps) {
+  const { isSignedIn } = useAuth();
+  const resolvedHref =
+    href ??
+    (isSignedIn
+      ? MARKETING_PRIMARY_CTA_HREF_SIGNED_IN
+      : MARKETING_PRIMARY_CTA_HREF_SIGNED_OUT);
+
   const headerNavApplies = emphasis === "header" && size === "sm";
   const heroApplies = emphasis === "hero" && size !== "sm" && size !== "icon";
   const homeApplies = emphasis === "home" && size !== "sm" && size !== "icon";
@@ -56,7 +69,7 @@ export function MarketingCtaLink({
 
   return (
     <Link
-      href={href}
+      href={resolvedHref}
       className={cn(
         buttonVariants({ size, variant }),
         headerNavApplies && HEADER_NAV_CTA_CLASSNAME,

@@ -109,7 +109,7 @@ export default function PricingPage() {
                   <td className="py-3 pr-4">
                     Plans from $29.99 with included credits for finished listing edits.
                   </td>
-                  <td className="py-3">No</td>
+                  <td className="py-3">1 free photo on signup</td>
                 </tr>
                 <tr className="border-b border-black/[0.06]">
                   <td className="py-3 pr-4 font-medium text-foreground">PhotoRoom</td>

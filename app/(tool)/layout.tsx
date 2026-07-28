@@ -13,7 +13,7 @@ export default function ToolLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ClerkProvider signInForceRedirectUrl="/home" signUpForceRedirectUrl="/pricing">
+    <ClerkProvider signInForceRedirectUrl="/home" signUpForceRedirectUrl="/home">
       <AddPhotosProvider>
         <ToolHeaderProvider>
           <AffiliateModalProvider>

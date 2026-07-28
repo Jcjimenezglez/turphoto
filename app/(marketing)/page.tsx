@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   ...buildPageMetadata({
     title: "AI Photo Editor for Car Listings | Shoturo",
     description:
-      "AI photo editor for car listings. Fix messy backgrounds and flat lighting on your photos so buyers open the listing. Turo, marketplaces, private sales, indie lots, and more. Plans from $29.99.",
+      "AI photo editor for car listings. Fix messy backgrounds and flat lighting on your photos so buyers open the listing. Try 1 photo free — no card required.",
     path: "/",
     ogImage: "/og-image.png",
   }),
@@ -125,7 +125,7 @@ export default function LandingPage() {
                 See examples
               </Link>
             </div>
-            <p className="mt-3 text-[13px] text-muted-foreground">Plans from $29.99</p>
+            <p className="mt-3 text-[13px] text-muted-foreground">1 free photo · no card required</p>
           </div>
 
           <MarketingProductStage

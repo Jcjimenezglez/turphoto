@@ -1,16 +1,20 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  MAX_CUSTOM_CREDITS,
-  MIN_CUSTOM_CREDITS,
-  CUSTOM_CREDIT_PRICE_PER_PHOTO_CENTS,
-  getCustomCreditsAmount,
-  isValidCustomCredits,
-} from "@/lib/credit-packs";
+import { cn } from "@/lib/utils";
+
+type PlanFromApi = {
+  key: string;
+  name: string;
+  description: string;
+  price: number;
+  credits: number;
+  featured: boolean;
+  priceId: string;
+};
 
 type BuyMorePhotosFormProps = {
   title?: string;
@@ -19,103 +23,107 @@ type BuyMorePhotosFormProps = {
   compact?: boolean;
 };
 
+/**
+ * Top-ups use the same price/credit tiers as marketing plans
+ * (e.g. $29.99 → 35 photos). No cheaper custom per-photo rate.
+ */
 export function BuyMorePhotosForm({
   title = "Buy more photos",
-  description = "Choose exactly how many additional edited photos you want to buy.",
-  buttonLabel = "Buy more photos",
+  description = "Same packages as pricing — pick a plan to add photos to your account.",
   compact = false,
 }: BuyMorePhotosFormProps) {
-  const [quantity, setQuantity] = useState("25");
-  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+  const [plans, setPlans] = useState<PlanFromApi[]>([]);
+  const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const parsedQuantity = useMemo(() => {
-    const value = Number.parseInt(quantity, 10);
-    return Number.isNaN(value) ? null : value;
-  }, [quantity]);
-
-  const totalPrice = parsedQuantity !== null ? getCustomCreditsAmount(parsedQuantity) : 0;
-
-  async function handleCheckout() {
-    if (parsedQuantity === null || !isValidCustomCredits(parsedQuantity)) {
-      setError(`Enter a number between ${MIN_CUSTOM_CREDITS} and ${MAX_CUSTOM_CREDITS} photos.`);
-      return;
-    }
-
-    setError(null);
-    setLoading(true);
-
-    try {
-      const res = await fetch("/api/stripe/create-checkout-session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ customCredits: parsedQuantity }),
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/pricing-config")
+      .then((r) => r.json())
+      .then((data: { plans?: PlanFromApi[] }) => {
+        if (!cancelled) setPlans(data.plans ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setPlans([]);
+          setError("Could not load packages. Please try again.");
+        }
       });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-      const data = await res.json();
-
-      if (data.url) {
-        window.location.href = data.url;
-        return;
-      }
-
-      throw new Error(data.error || "Something went wrong");
-    } catch (checkoutError) {
-      setLoading(false);
-      setError(
-        checkoutError instanceof Error
-          ? checkoutError.message
-          : "We couldn't start checkout. Please try again."
-      );
-    }
+  function handlePurchase(priceId: string) {
+    if (!priceId?.trim()) return;
+    setError(null);
+    setLoading(priceId);
+    router.push(`/checkout/start?price_id=${encodeURIComponent(priceId)}`);
   }
 
-  const isValid = parsedQuantity !== null && isValidCustomCredits(parsedQuantity);
+  if (plans.length === 0 && !error) {
+    return (
+      <div className="flex items-center justify-center py-8 text-sm text-muted-foreground">
+        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        Loading packages…
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
       <div className="space-y-1">
-        <h3 className={compact ? "text-lg font-semibold text-foreground" : "text-xl font-semibold text-foreground"}>
+        <h3
+          className={
+            compact
+              ? "text-lg font-semibold text-foreground"
+              : "text-xl font-semibold text-foreground"
+          }
+        >
           {title}
         </h3>
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
 
-      <div className="space-y-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-          <div className="flex-1 min-w-0">
-            <label htmlFor="custom-photo-quantity" className="text-sm font-medium text-foreground">
-              Number of photos
-            </label>
-            <Input
-              id="custom-photo-quantity"
-              type="number"
-              min={MIN_CUSTOM_CREDITS}
-              max={MAX_CUSTOM_CREDITS}
-              step={1}
-              inputMode="numeric"
-              value={quantity}
-              onChange={(event) => setQuantity(event.target.value)}
-              placeholder={`${MIN_CUSTOM_CREDITS}`}
-              className="mt-1.5 h-11"
-              aria-invalid={error ? "true" : "false"}
-            />
-          </div>
-          {isValid && (
-            <div className="text-lg font-semibold text-foreground sm:self-end sm:pb-1">
-              ${totalPrice.toFixed(2)}
-            </div>
-          )}
-        </div>
-
-        <Button
-          className="w-full min-h-[44px]"
-          onClick={() => void handleCheckout()}
-          disabled={loading}
-        >
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : buttonLabel}
-        </Button>
-      </div>
+      <ul className="space-y-2">
+        {plans.map((plan) => (
+          <li key={plan.key}>
+            <button
+              type="button"
+              disabled={!!loading || !plan.priceId?.trim()}
+              onClick={() => handlePurchase(plan.priceId)}
+              className={cn(
+                "flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-3 text-left transition-colors",
+                plan.featured
+                  ? "border-foreground/30 bg-muted/40"
+                  : "border-border hover:bg-muted/30",
+                loading && loading !== plan.priceId && "opacity-60"
+              )}
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">
+                  {plan.name}
+                  {plan.featured ? (
+                    <span className="ml-2 text-xs font-normal text-muted-foreground">Popular</span>
+                  ) : null}
+                </p>
+                <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  {plan.credits} edited photos
+                </p>
+              </div>
+              <div className="shrink-0 text-right">
+                {loading === plan.priceId ? (
+                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                ) : (
+                  <span className="text-sm font-semibold text-foreground">${plan.price}</span>
+                )}
+              </div>
+            </button>
+          </li>
+        ))}
+      </ul>
 
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
     </div>

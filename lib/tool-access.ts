@@ -17,6 +17,8 @@ export type ToolAccess = {
   currentPeriodEnd: string | null;
   canGenerate: boolean;
   hasAccess: boolean;
+  /** True when the user has a paid fulfillment/claim or plan — not free-trial-only. */
+  hasPaidEntitlement: boolean;
 };
 
 const LOCAL_DEV_ACCESS_EMAIL = "jcjimenezglez@gmail.com";
@@ -65,7 +67,7 @@ async function loadToolAccessForClerkUser(clerkUserId: string): Promise<ToolAcce
 
   const { data: userRecord, error: userError } = await supabase
     .from("users")
-    .select("credits, plan")
+    .select("credits, plan, trial_granted")
     .eq("id", user.id)
     .single();
 
@@ -75,10 +77,12 @@ async function loadToolAccessForClerkUser(clerkUserId: string): Promise<ToolAcce
   }
 
   const credits = userRecord.credits ?? 0;
-  const hasDirectAccess = Boolean(userRecord.plan) || credits > 0;
+  const trialGranted = Boolean(userRecord.trial_granted);
+  const hasPlan = Boolean(userRecord.plan);
+  const hasDirectAccess = hasPlan || credits > 0 || trialGranted;
 
-  let hasPreviousPurchase = hasDirectAccess;
-  if (!hasPreviousPurchase) {
+  let hasPaidPurchase = hasPlan;
+  if (!hasPaidPurchase) {
     const [
       { data: fulfillments, error: fulfillmentError },
       { data: claimedPurchases, error: claimedPurchasesError },
@@ -106,14 +110,14 @@ async function loadToolAccessForClerkUser(clerkUserId: string): Promise<ToolAcce
       throw new Error(claimedPurchasesError.message || "Failed to load claimed purchase access");
     }
 
-    hasPreviousPurchase =
+    hasPaidPurchase =
       (fulfillments?.length ?? 0) > 0 ||
       (claimedPurchases?.length ?? 0) > 0;
   }
 
-  // hasAccess = account access. canGenerate = permission to spend remaining balance.
+  // hasAccess = account access (incl. free trial). canGenerate = spend remaining balance.
   const canGenerate = hasToolEntitlement(null, credits);
-  const hasAccess = hasPreviousPurchase;
+  const hasAccess = hasDirectAccess || hasPaidPurchase;
 
   if (await hasLocalDevAccessOverride(clerkUserId)) {
     return {
@@ -125,6 +129,7 @@ async function loadToolAccessForClerkUser(clerkUserId: string): Promise<ToolAcce
       currentPeriodEnd: null,
       canGenerate: true,
       hasAccess: true,
+      hasPaidEntitlement: true,
     };
   }
 
@@ -137,6 +142,7 @@ async function loadToolAccessForClerkUser(clerkUserId: string): Promise<ToolAcce
     currentPeriodEnd: null,
     canGenerate,
     hasAccess,
+    hasPaidEntitlement: hasPaidPurchase,
   };
 }
 
@@ -176,7 +182,7 @@ export async function requireToolApiAccess() {
     if (!access.hasAccess) {
       return NextResponse.json(
         {
-          error: "A previous purchase is required.",
+          error: "Create a free account or buy a package to use the editor.",
           code: "billing_access_required",
           source: "billing",
           requestId: createToolRequestId("tool_access"),

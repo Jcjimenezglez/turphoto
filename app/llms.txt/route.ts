@@ -15,7 +15,7 @@ export async function GET() {
 
 - [Home](${base}/): Product promise, before/after examples, and primary CTA.
 - [Product](${base}/product): How the AI editor works and what to expect from car-photo outputs.
-- [Packages / pricing](${base}/pricing): Paid plans with photo credits for finished edits. Plans from $29.99.
+- [Packages / pricing](${base}/pricing): One-time photo packages with credits for finished edits. Try 1 photo free on signup; plans from $29.99.
 - [FAQs](${base}/faq): Canonical FAQ content for models and search (also available as JSON-LD FAQPage on that URL).
 - [Testimonials](${base}/testimonials): Real customer proof from Turo hosts and other car sellers.
 - [Compare](${base}/compare): Side-by-side guides for **car photo editing** against general AI image tools.

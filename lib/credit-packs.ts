@@ -1,9 +1,12 @@
 /**
- * Legacy fixed credit packs plus shared pricing helpers for custom credit purchases.
+ * Legacy fixed credit packs (deprecated for UI).
+ * Live top-ups use BILLING_PLANS tiers via /api/pricing-config — same $/credits as marketing plans.
+ * Custom per-photo checkout remains in the API for old links but is not offered in-product.
  */
 
 export const MIN_CUSTOM_CREDITS = 10;
 export const MAX_CUSTOM_CREDITS = 500;
+/** @deprecated Do not use for new purchases — undercuts plan pricing. */
 export const CUSTOM_CREDIT_PRICE_PER_PHOTO_CENTS = 83;
 
 export type CreditPackKey = "credit25" | "credit50" | "credit100" | "credit150";

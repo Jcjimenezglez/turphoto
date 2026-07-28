@@ -72,7 +72,7 @@ export const LANDING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Is there a free tier?",
     answer:
-      "No. The editor runs on credits from paid photo packages; you need a package to generate results.",
+      "Yes. New accounts get 1 free photo credit to try the editor—no card required. After that, buy a photo package to keep editing.",
   },
   {
     question: "What if I'm not happy with the result?",
@@ -97,7 +97,7 @@ export const LANDING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "What should a small dealership expect to pay for AI photo editing monthly?",
     answer:
-      "Shoturo requires a paid plan with photo credits (from $29.99). Choose Casual host, Semi-pro, Fleet, or Large fleet based on how many cars you edit. Dealer-oriented platforms like Spyne often use custom pricing at inventory scale—see https://shoturo.com/compare/shoturo-vs-spyne and https://shoturo.com/pricing.",
+      "Shoturo starts with 1 free photo on signup, then paid plans with photo credits (from $29.99). Choose Casual host, Semi-pro, Fleet, or Large fleet based on how many cars you edit. Dealer-oriented platforms like Spyne often use custom pricing at inventory scale—see https://shoturo.com/compare/shoturo-vs-spyne and https://shoturo.com/pricing.",
   },
 ];
 
@@ -148,7 +148,7 @@ export const PRICING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Is Shoturo free?",
     answer:
-      "No. Shoturo is sold through paid photo packages (credits). One finished photo uses one credit, and you need an active package balance to use the editor.",
+      "You can improve 1 photo free when you create an account. More edits use paid photo packages (credits). One finished photo uses one credit.",
   },
   {
     question: "Why use Shoturo instead of a generic photo editor?",

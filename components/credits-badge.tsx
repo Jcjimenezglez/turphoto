@@ -72,7 +72,7 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
             <CardContent className="pt-6">
               <BuyMorePhotosForm
                 title="Buy more photos"
-                description="Keep your account and history. Choose exactly how many additional edited photos you want."
+                description="Same packages as pricing — $29.99 gets 35 photos, just like Casual host."
                 compact
               />
             </CardContent>

@@ -20,6 +20,7 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
   const router = useRouter();
   const affiliateModal = useAffiliateModal();
   const [credits, setCredits] = useState<number | null>(null);
+  const [affiliateEligible, setAffiliateEligible] = useState(false);
 
   useEffect(() => {
     if (!isLoaded || !user) return;
@@ -32,6 +33,16 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
       .catch(() => {
         if (!cancelled) setCredits(null);
       });
+
+    fetch("/api/affiliates/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { eligible?: boolean } | null) => {
+        if (!cancelled) setAffiliateEligible(Boolean(data?.eligible));
+      })
+      .catch(() => {
+        if (!cancelled) setAffiliateEligible(false);
+      });
+
     return () => {
       cancelled = true;
     };
@@ -91,9 +102,11 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
         <DropdownMenuItem onClick={() => router.push("/pricing")}>
           Pricing
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => affiliateModal?.openAffiliateModal()}>
-          Affiliate
-        </DropdownMenuItem>
+        {affiliateEligible ? (
+          <DropdownMenuItem onClick={() => affiliateModal?.openAffiliateModal()}>
+            Affiliate
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuItem
           onClick={() => {
             window.location.href = `mailto:${CONTACT_EMAIL}`;

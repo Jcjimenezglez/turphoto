@@ -118,7 +118,7 @@ const SHOTURO_COLUMN: Record<CompareRowId, string> = {
   batchWorkflow: "Yes—multiple photos per session",
   easeOfUse: "Preset-based; minimal prompt engineering",
   pricingModel: "Paid plans with photo credits",
-  freeTier: "No free tier",
+  freeTier: "1 free photo on signup",
   api: "No public API (web app)",
   mobile: "Web app; works in mobile browsers",
   video: "Photo-focused (no video output)",
