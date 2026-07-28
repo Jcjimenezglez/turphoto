@@ -106,7 +106,7 @@ export const HUB_HERO_COPY = {
     kicker: "Platforms",
     title: "Buyers judge your first photo in seconds on every platform",
     description:
-      "Turo search, Marketplace feeds, and classified grids show your first photo before anyone reads the details. Start with the platform you publish on most.",
+      "Turo search, Marketplace feeds, and classified grids show your first photo before anyone reads the details. Try 1 photo free, then publish where you sell.",
   },
   useCases: {
     kicker: "Use cases",
@@ -208,63 +208,63 @@ const PLATFORM_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     kicker: "Turo hosts",
     title: "AI photo editor for Turo listing photos",
     description:
-      "Refresh Turo listing photos with cleaner backgrounds and light. Try 1 photo free; then paid plans with photo credits. No dealer contract. When to edit vs reshoot; full angle guide linked below.",
+      "Refresh Turo listing photos with cleaner backgrounds and light. Try 1 photo free—no card required. When to edit vs reshoot; full angle guide linked below.",
     overviewTitle: "Turo listing photos: when to refresh your uploads vs reshoot",
     examplesTitle: "Where Turo hosts improve listing photos first",
   },
   "facebook-marketplace": {
     kicker: "Marketplace sellers",
-    title: "Are my Marketplace photos costing me buyers?",
+    title: "Facebook Marketplace car photos that get the tap",
     description:
-      "Messy backgrounds and flat lighting lose the scroll on Facebook Marketplace. Clean the first photo before you worry about price.",
-    overviewTitle: "Why the first Marketplace photo decides the conversation",
-    examplesTitle: "Listings that lose in the feed before price matters",
+      "Feed buyers decide from the first car photo. Clean driveway clutter and flat light before you drop the price. Try 1 photo free.",
+    overviewTitle: "Why the first Marketplace car photo decides the conversation",
+    examplesTitle: "Car listings that lose in the feed before price matters",
   },
   cargurus: {
     kicker: "Car sellers",
-    title: "Are my CarGurus photos costing me inquiries?",
+    title: "CarGurus listing photos that hold up side by side",
     description:
-      "On comparison shopping sites, a weak first photo puts you behind cleaner listings. Fix the scene and light on the photo you have.",
-    overviewTitle: "Why presentation gaps hurt on comparison shopping sites",
+      "Shoppers compare many cars fast. A weak thumbnail puts you behind cleaner listings. Fix scene and light on the photo you have—try 1 free.",
+    overviewTitle: "Why presentation gaps hurt on CarGurus",
     examplesTitle: "Photos that fall behind similar listings",
   },
   autotrader: {
     kicker: "Listings",
-    title: "Are my Autotrader photos costing me leads?",
+    title: "Autotrader listing photos that win the thumbnail",
     description:
-      "Autotrader search rewards a clear thumbnail. Remove background clutter and fix flat lighting so your car holds up side by side.",
+      "Autotrader search rewards a clear first image. Remove lot clutter and fix flat lighting so your car holds up next to others. Try 1 photo free.",
     overviewTitle: "Why Autotrader rewards cleaner first images",
     examplesTitle: "Thumbnails that lose the side-by-side comparison",
   },
   "craigslist-cars": {
     kicker: "Private sellers",
-    title: "Are my Craigslist photos costing me replies?",
+    title: "Craigslist car photos that earn the first reply",
     description:
-      "Craigslist buyers decide from the hero shot. Clean the background and brighten dark photos before the first reply.",
-    overviewTitle: "Why Craigslist listings live or die on the hero shot",
+      "Craigslist buyers decide from the hero shot. Clean the driveway and brighten dark phone photos before you post. Try 1 photo free.",
+    overviewTitle: "Why Craigslist car listings live or die on the hero shot",
     examplesTitle: "Photos that trigger skepticism before the first reply",
   },
   ebay: {
-    kicker: "eBay sellers",
-    title: "Are my eBay photos costing me bids?",
+    kicker: "eBay Motors",
+    title: "eBay car listing pictures remote buyers can trust",
     description:
-      "Remote buyers only have your photos. Remove background noise and fix flat lighting without a reshoot.",
-    overviewTitle: "Why eBay car listings need extra visual trust",
+      "On eBay Motors, buyers only have your photos. Remove background noise and fix flat lighting without a reshoot. Try 1 photo free.",
+    overviewTitle: "Why eBay Motors listings need extra visual trust",
     examplesTitle: "Photos that fail buyers who only have pixels to judge",
   },
   amazon: {
-    kicker: "Amazon sellers",
-    title: "Are inconsistent catalog photos costing me sales?",
+    kicker: "Amazon auto",
+    title: "Amazon listing photos for auto inventory",
     description:
-      "Unify backgrounds and lighting so every listing looks consistent in your catalog.",
-    overviewTitle: "Why Amazon-style listings lose sales on weak presentation",
+      "Unify backgrounds and lighting so auto listings look consistent in search. Try 1 photo free—no card required.",
+    overviewTitle: "Why Amazon-style auto listings lose sales on weak presentation",
     examplesTitle: "Product shots that look off-brand next to competitors",
   },
   shopify: {
     kicker: "Shopify stores",
-    title: "Are mismatched product photos costing me conversions?",
+    title: "Shopify vehicle photos that convert in the grid",
     description:
-      "Match backgrounds and lighting so your storefront looks consistent at first glance.",
+      "Match backgrounds and lighting so vehicle inventory looks consistent at first glance. Try 1 photo free.",
     overviewTitle: "Why visual consistency matters on Shopify vehicle pages",
     examplesTitle: "Store photos that undermine trust at first glance",
   },
