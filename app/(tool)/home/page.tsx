@@ -10,6 +10,7 @@ export default async function HomePage() {
         remainingPhotos={access.credits}
         canGenerate={access.canGenerate}
         exhaustedFreeTrial={exhaustedFreeTrial}
+        hasPaidEntitlement={access.hasPaidEntitlement}
       />
     </div>
   );

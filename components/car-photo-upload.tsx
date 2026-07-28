@@ -581,7 +581,7 @@ function OutOfPhotosNotice({
           href="/pricing"
           className="inline-flex min-h-[40px] w-full items-center justify-center rounded-[12px] border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
         >
-          {exhaustedFreeTrial ? "See plans" : "Add more photos"}
+          {exhaustedFreeTrial ? "Choose a plan" : "Add more photos"}
         </Link>
       </div>
     </div>
@@ -1328,11 +1328,13 @@ export function CarPhotoUpload({
   remainingPhotos = 0,
   canGenerate = true,
   exhaustedFreeTrial = false,
+  hasPaidEntitlement = false,
 }: {
   createOnly?: boolean;
   remainingPhotos?: number;
   canGenerate?: boolean;
   exhaustedFreeTrial?: boolean;
+  hasPaidEntitlement?: boolean;
 } = {}) {
   const router = useRouter();
   const { user } = useUser();
@@ -2886,11 +2888,16 @@ export function CarPhotoUpload({
   const remainingToProcess = getPhotosToProcess(photos).length;
   const allDone = photos.length > 0 && remainingToProcess === 0;
   const pendingAnalysisReason = getPendingAnalysisReason(photos, currentCarTitle);
+  const maxPhotosInSet = hasPaidEntitlement ? MAX_PHOTOS : 1;
+  // Keep Improve disabled when out of credits, but never show the old "out of photos" line above the button.
   const generationDisabledReason = !canGenerate
-    ? "You are out of photos. Add more to continue."
+    ? "out_of_photos"
     : pendingAnalysisReason;
-  const generationDisabledReasonDisplay =
-    detectingCar && !currentCarTitle ? "" : generationDisabledReason;
+  const generationDisabledReasonDisplay = !canGenerate
+    ? ""
+    : detectingCar && !currentCarTitle
+      ? ""
+      : generationDisabledReason;
   const carAnalyzingOverlayLabel = useMemo(() => {
     if (!detectingCar || photos.length === 0) return "Identifying your photos...0%";
     const base = photos.length === 1 ? "Identifying your car" : "Identifying your photos";
@@ -3255,17 +3262,23 @@ export function CarPhotoUpload({
       }
 
       const currentCount = photosRef.current.length;
-      const slotsLeft = Math.max(0, MAX_PHOTOS - currentCount);
+      const slotsLeft = Math.max(0, maxPhotosInSet - currentCount);
       if (slotsLeft === 0) {
-        setError(`Limit is ${MAX_PHOTOS} photos per set.`);
+        setError(
+          hasPaidEntitlement
+            ? `Limit is ${maxPhotosInSet} photos per set.`
+            : "Free trial includes 1 photo. Choose a plan to edit more."
+        );
         return;
       }
 
       if (toAdd.length > slotsLeft) {
         setError(
-          slotsLeft === MAX_PHOTOS
-            ? `You can upload up to ${MAX_PHOTOS} photos. You selected ${toAdd.length}.`
-            : `Only ${slotsLeft} more photo${slotsLeft === 1 ? "" : "s"} fit in this set (max ${MAX_PHOTOS}). You selected ${toAdd.length}.`
+          !hasPaidEntitlement
+            ? "Free trial includes 1 photo. Choose a plan to edit more."
+            : slotsLeft === maxPhotosInSet
+              ? `You can upload up to ${maxPhotosInSet} photos. You selected ${toAdd.length}.`
+              : `Only ${slotsLeft} more photo${slotsLeft === 1 ? "" : "s"} fit in this set (max ${maxPhotosInSet}). You selected ${toAdd.length}.`
         );
         return;
       }
@@ -3413,7 +3426,7 @@ export function CarPhotoUpload({
         setUploading(false);
       }
     },
-    [addPhotos, beginDetectingCar, endDetectingCar, runPhotoAnalysisPipeline, uploading]
+    [addPhotos, beginDetectingCar, endDetectingCar, hasPaidEntitlement, maxPhotosInSet, runPhotoAnalysisPipeline, uploading]
   );
 
   useEffect(() => {
@@ -3999,16 +4012,6 @@ export function CarPhotoUpload({
                         <p className="text-xs tabular-nums text-muted-foreground">
                           {Math.min(activeIndex, Math.max(photos.length - 1, 0)) + 1} / {photos.length}
                         </p>
-                        {photos.length < MAX_PHOTOS ? (
-                          <button
-                            type="button"
-                            onClick={() => fileInputRef.current?.click()}
-                            disabled={uploading}
-                            className="text-xs text-muted-foreground underline underline-offset-2 disabled:opacity-50"
-                          >
-                            Add photos
-                          </button>
-                        ) : null}
                       </div>
                     );
 
@@ -4206,16 +4209,6 @@ export function CarPhotoUpload({
                             <p className="text-xs tabular-nums text-muted-foreground">
                               {Math.min(carouselIndex, Math.max(photos.length - 1, 0)) + 1} / {photos.length}
                             </p>
-                            {photos.length < MAX_PHOTOS ? (
-                              <button
-                                type="button"
-                                onClick={() => fileInputRef.current?.click()}
-                                disabled={uploading}
-                                className="text-xs text-muted-foreground underline underline-offset-2 disabled:opacity-50"
-                              >
-                                Add photos
-                              </button>
-                            ) : null}
                           </div>
                         }
                       >
