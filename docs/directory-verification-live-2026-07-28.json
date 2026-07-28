@@ -1,0 +1,56 @@
+[
+  {
+    "directory": "Product Hunt",
+    "url": "https://www.producthunt.com/products/shoturo",
+    "http": "403",
+    "has_shoturo_com": false,
+    "has_shoturo_name": false,
+    "cloudflare_blocked": true,
+    "slug_ok": false
+  },
+  {
+    "directory": "CodeTrendy",
+    "url": "https://codetrendy.com/listing/shoturo",
+    "http": "200",
+    "has_shoturo_com": true,
+    "has_shoturo_name": true,
+    "cloudflare_blocked": false,
+    "slug_ok": true
+  },
+  {
+    "directory": "AgentSpot",
+    "url": "https://search.agent.spot/product/fa4feecd-1e7c-44c3-a8c6-6cbfc4bbf2ed",
+    "http": "200",
+    "has_shoturo_com": true,
+    "has_shoturo_name": true,
+    "cloudflare_blocked": false,
+    "slug_ok": true
+  },
+  {
+    "directory": "AIToolsMatic",
+    "url": "https://aitoolsmatic.com/company/4997/shoturo",
+    "http": "200",
+    "has_shoturo_com": true,
+    "has_shoturo_name": true,
+    "cloudflare_blocked": false,
+    "slug_ok": true
+  },
+  {
+    "directory": "Dynamic Business",
+    "url": "https://dynamicbusiness.com/ai-tools/shoturo-ai-photo-enhancement-tool.html",
+    "http": "200",
+    "has_shoturo_com": true,
+    "has_shoturo_name": true,
+    "cloudflare_blocked": false,
+    "slug_ok": true
+  },
+  {
+    "directory": "TopAI category",
+    "url": "https://topai.tools/s/background-removal",
+    "http": "403",
+    "has_shoturo_com": false,
+    "has_shoturo_name": false,
+    "cloudflare_blocked": true,
+    "slug_ok": false
+  }
+]
