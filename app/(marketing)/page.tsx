@@ -351,7 +351,7 @@ export default function LandingPage() {
           </div>
           <PricingCards />
           <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">
-            One-time plans with photo credits — no subscription. Cleaner listing photos for Turo,
+            Try 1 photo free, then one-time plans with photo credits — no subscription. Cleaner listing photos for Turo,
             private sales, and marketplaces.{" "}
             <Link href="/pricing" className="font-medium text-foreground underline underline-offset-4">
               Full pricing details

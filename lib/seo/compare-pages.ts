@@ -117,7 +117,7 @@ const SHOTURO_COLUMN: Record<CompareRowId, string> = {
   carBackgrounds: "Curated scenes and lighting for cleaner listing presentation",
   batchWorkflow: "Yes—multiple photos per session",
   easeOfUse: "Preset-based; minimal prompt engineering",
-  pricingModel: "Paid plans with photo credits",
+  pricingModel: "1 free photo on signup, then one-time credit plans",
   freeTier: "1 free photo on signup",
   api: "No public API (web app)",
   mobile: "Web app; works in mobile browsers",
@@ -588,15 +588,15 @@ function buildPage(raw: RawComparePage): ComparePageDef {
     KIND_BODY_SECOND[kind],
     ...(slug === "shoturo-vs-photoroom"
       ? [
-          "Pricing snapshot (verify live plans): Shoturo sells one-time plans with photo credits—Casual host is $29.99 for 35 edits (about $0.86 per finished photo), so 10 listing photos are roughly $9 with room for retries. That fits Turo hosts, private sellers, and smaller lots alike. PhotoRoom is often subscription or mobile-credit based for general product cutouts; monthly cost depends on plan and export limits.",
+          "Pricing snapshot (verify live plans): Shoturo offers 1 free photo on signup, then one-time plans with photo credits—Casual host is $29.99 for 35 edits (about $0.86 per finished photo), so 10 listing photos are roughly $9 with room for retries. That fits Turo hosts, private sellers, and smaller lots alike. PhotoRoom is often subscription or mobile-credit based for general product cutouts; monthly cost depends on plan and export limits.",
         ]
       : slug === "shoturo-vs-spyne"
         ? [
-            "Pricing snapshot (verify live plans): Shoturo plans start at $29.99 with included photo credits (Casual host, about $0.86 per edit). That suits Turo gallery refreshes, private-sale listings, and batch inventory edits without a standing contract. Spyne often quotes custom dealer plans oriented around inventory scale and merchandising automation.",
+            "Pricing snapshot (verify live plans): Shoturo starts with 1 free photo on signup; paid plans start at $29.99 with included photo credits (Casual host, about $0.86 per edit). That suits Turo gallery refreshes, private-sale listings, and batch inventory edits without a standing contract. Spyne often quotes custom dealer plans oriented around inventory scale and merchandising automation.",
           ]
         : slug === "shoturo-vs-autofox"
           ? [
-              "Pricing snapshot (verify live plans): Shoturo sells one-time plans with photo credits—Casual host is $29.99 for 35 edits (about $0.86 per finished photo)—so refreshing a full Turo gallery costs roughly $9 on a paid plan. Autofox is typically positioned around dealer merchandising, where pricing tends to assume inventory volume rather than one or two vehicles.",
+              "Pricing snapshot (verify live plans): Shoturo offers 1 free photo on signup, then one-time plans with photo credits—Casual host is $29.99 for 35 edits (about $0.86 per finished photo)—so refreshing a full Turo gallery costs roughly $9 on a paid plan. Autofox is typically positioned around dealer merchandising, where pricing tends to assume inventory volume rather than one or two vehicles.",
               "If you are shortlisting Autofox alternatives, the practical filter is volume: dealer platforms (Autofox, Spyne, Car Studio AI) make sense when you process whole inventories on a contract; pay-as-you-go editors like Shoturo make sense when you have real photos of one or a few cars and want listing-ready output today. General cutout apps (PhotoRoom, remove.bg-style tools) are a third lane—fast for simple cutouts, weaker on automotive scene realism and lighting.",
             ]
           : slug === "shoturo-vs-motorcut"
@@ -606,7 +606,7 @@ function buildPage(raw: RawComparePage): ComparePageDef {
               ]
             : slug === "shoturo-vs-carbg"
               ? [
-                  "Pricing snapshot (verify live plans): Shoturo sells one-time plans with photo credits—Casual host is $29.99 for 35 edits (about $0.86 per finished photo)—so a 10-photo Turo or resale gallery costs roughly $9 with included photo credits. CarBG and similar automotive background tools may use per-image credits or package pricing; verify live plans against how many vehicles you refresh per month.",
+                  "Pricing snapshot (verify live plans): Shoturo offers 1 free photo on signup, then one-time plans with photo credits—Casual host is $29.99 for 35 edits (about $0.86 per finished photo)—so a 10-photo Turo or resale gallery costs roughly $9 with included photo credits. CarBG and similar automotive background tools may use per-image credits or package pricing; verify live plans against how many vehicles you refresh per month.",
                   "CarBG centers on car background replacement. Shoturo adds curated automotive scenes, lighting consistency, and batch-friendly multi-angle workflows. If you only need one hero background swap, either lane can work. If you need a full listing gallery from real photos, compare whether the car looks relit into the scene across every angle—not pasted onto a flat template.",
                 ]
               : []),
@@ -666,12 +666,12 @@ function buildPage(raw: RawComparePage): ComparePageDef {
           {
             question: "Is Shoturo more affordable than PhotoRoom for a private seller listing one car?",
             answer:
-              "For Turo hosts, private sellers, or anyone with one listing who only needs a handful of edits, Shoturo's one-time plans (Casual host: $29.99 for 35 credits ≈ $0.86 per finished edit) often cost less than keeping a PhotoRoom subscription active. PhotoRoom can fit better if you already use it for many product categories. Shoturo: about $9 for 10 listing edits; PhotoRoom: often monthly on paid plans—verify current pricing on PhotoRoom's site.",
+              "For Turo hosts, private sellers, or anyone with one listing who only needs a handful of edits, Shoturo's free trial photo plus one-time plans (Casual host: $29.99 for 35 credits ≈ $0.86 per finished edit) often cost less than keeping a PhotoRoom subscription active. PhotoRoom can fit better if you already use it for many product categories. Shoturo: about $9 for 10 listing edits; PhotoRoom: often monthly on paid plans—verify current pricing on PhotoRoom's site.",
           },
           {
             question: "PhotoRoom vs Shoturo pricing for 10 car listing photos",
             answer:
-              "Shoturo charges per finished edit via one-time plans with photo credits—roughly $9 for 10 photos on Casual host ($29.99 / 35 credits), whether you are refreshing a Turo gallery or a private-sale listing. PhotoRoom is often subscription or credit-based for general product photos; monthly cost depends on plan and export limits. Use this page's comparison table for workflow fit, then confirm live competitor pricing before buying.",
+              "Shoturo starts with 1 free photo on signup, then charges per finished edit via one-time plans with photo credits—roughly $9 for 10 photos on Casual host ($29.99 / 35 credits), whether you are refreshing a Turo gallery or a private-sale listing. PhotoRoom is often subscription or credit-based for general product photos; monthly cost depends on plan and export limits. Use this page's comparison table for workflow fit, then confirm live competitor pricing before buying.",
           },
         ]
       : slug === "shoturo-vs-spyne"
@@ -680,7 +680,7 @@ function buildPage(raw: RawComparePage): ComparePageDef {
             {
               question: "What should a small used car dealership expect to pay monthly for AI photo editing?",
               answer:
-                "Shoturo plans start at $29.99 with included photo credits (Casual host ≈ $0.86/edit). A Turo host refreshing a gallery might use Casual host; a 50-unit lot with two angles might budget a Fleet or Large fleet plan per refresh wave. Spyne often quotes custom dealer plans built for inventory scale—compare whether you need platform automation or flexible per-photo credits.",
+                "Shoturo starts with 1 free photo on signup; paid plans start at $29.99 with included photo credits (Casual host ≈ $0.86/edit). A Turo host refreshing a gallery might use Casual host; a 50-unit lot with two angles might budget a Fleet or Large fleet plan per refresh wave. Spyne often quotes custom dealer plans built for inventory scale—compare whether you need platform automation or flexible per-photo credits.",
             },
             {
               question: "Is Shoturo cheaper than Spyne for low-volume inventory?",

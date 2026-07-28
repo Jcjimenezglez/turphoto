@@ -30,7 +30,7 @@ import { MARKETING_SHELL, MARKETING_SHELL_WIDE } from "@/lib/marketing-section";
 export const metadata: Metadata = buildPageMetadata({
   title: "AI Photo Editor for Car Listings — How It Works | Shoturo",
   description:
-    "AI photo editor for car listings: upload a photo, improve background and lighting, and export a listing image without waiting on a photographer. Plans from $29.99.",
+    "AI photo editor for car listings: try 1 photo free, then improve background and lighting on your upload without waiting on a photographer. Plans from $29.99.",
   path: "/product",
   ogImage: "/demo/after.webp",
 });
@@ -48,14 +48,14 @@ export default function ProductPage() {
     name: "Shoturo",
     path: "/product",
     description:
-      "AI photo editor for car listings: upload a real photo, improve background and lighting, and export a listing-ready image. Plans from $29.99.",
+      "AI photo editor for car listings: try 1 photo free on signup, then improve background and lighting on real uploads. Plans from $29.99.",
     dateModified: pageLastModified,
   });
   const productJsonLd = buildProductSchema({
     id: `${siteUrl}/product#product`,
     name: "Shoturo AI photo editor for car listings",
     description:
-      "AI photo editor for Turo hosts, private sellers, and marketplace listings—paid plans with photo credits from $29.99.",
+      "AI photo editor for Turo hosts, private sellers, and marketplace listings—try 1 photo free, then paid plans from $29.99.",
     url: `${siteUrl}/product`,
     dateModified: pageLastModified,
   });

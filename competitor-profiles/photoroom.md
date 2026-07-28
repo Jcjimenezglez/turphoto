@@ -12,7 +12,7 @@
 | Dimension | PhotoRoom | Shoturo today | Steal? |
 |---|---|---|---|
 | Hero promise | Outcome: “Sell at first sight” | Outcome restored (buyer decides on photo) | Keep / sharpen |
-| Primary CTA | “Start creating” → product | “Improve my car photos” → pricing | Consider product-path CTA later |
+| Primary CTA | “Start creating” → product | “Try it for free” → sign-up | Free trial wow funnel |
 | Nav model | Product / Solutions / Resources / Pricing (+ Enterprise) | Flat: Pricing, Compare, Use Cases, Testimonials, Product | Yes — regroup like PR |
 | Demo | Interactive product visual in hero | Before/after slider + examples | Strengthen; video next |
 | Tool pages | Try-on-page + outcome sections + keyword density | SEO long pages | Yes — commercial tool pages |
@@ -37,7 +37,7 @@ PhotoRoom top nav:
 **Shoturo proposal (no Enterprise):**
 
 ```
-Product ▾   Solutions ▾   Resources ▾   Pricing          Login   [Improve my car photos]
+Product ▾   Solutions ▾   Resources ▾   Pricing          Login   [Try it for free]
 ```
 
 - **Product** → Background remover / changer, enhancer, virtual studio (benefit one-liners)

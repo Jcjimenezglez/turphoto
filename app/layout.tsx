@@ -27,7 +27,7 @@ const SCHEMA_ORG = {
         reviewCount: TESTIMONIALS.length,
       },
       description:
-        "AI photo editor for car listings. Upload a real car photo, improve the background and lighting, and create a cleaner image for Turo, marketplaces, and selling online.",
+        "AI photo editor for car listings. Try 1 photo free on signup, then improve background and lighting on real car uploads for Turo, marketplaces, and selling online.",
     },
     {
       "@type": "WebSite",

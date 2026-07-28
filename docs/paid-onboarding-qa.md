@@ -1,6 +1,15 @@
 # Paid Onboarding QA
 
-Use this checklist whenever the paid onboarding or generation pipeline changes.
+Use this checklist whenever the paid onboarding, free trial, or generation pipeline changes.
+
+## Free trial wow funnel
+
+- Landing CTA “Try it for free” sends signed-out users to `/sign-up` (signed-in → `/home`).
+- New Clerk signup without checkout params redirects to `/home`.
+- New Supabase user gets `credits: 1` and `trial_granted: true` (idempotent; no re-grant on login).
+- Trial user can open `/home`, upload 1 photo, enhance, and download.
+- Second generate is blocked; paywall copy offers “Choose a plan” → `/pricing`.
+- Affiliate menu/email stay hidden until a fulfilled plan purchase.
 
 ## Auth-first checkout
 
@@ -9,6 +18,7 @@ Use this checklist whenever the paid onboarding or generation pipeline changes.
 - Stripe checkout is created with the signed-in user already attached.
 - Existing user clicks a pricing card while signed in and goes straight to `/checkout/start`.
 - Signed-in user reaches Stripe without seeing `/pricing` again during the flow.
+- “Buy more photos” offers the same plan tiers as `/pricing` (no cheaper custom $/photo path).
 
 ## Post-payment success
 
@@ -24,6 +34,7 @@ Use this checklist whenever the paid onboarding or generation pipeline changes.
 - One-time package buyer can generate with credits even if subscription rows are absent.
 - Subscription webhook updates do not overwrite one-time buyer credits.
 - Returning buyer with remaining credits can upload and edit immediately.
+- Trial-only users keep `/home` access after spending the free credit (`trial_granted`), but cannot generate until they buy.
 
 ## Generation pipeline
 

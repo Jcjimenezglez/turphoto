@@ -82,12 +82,12 @@ export const LANDING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "What is the best AI photo editor for car listings?",
     answer:
-      "The best fit depends on workflow: real uploaded photos, background and lighting together, and listing-ready output. Shoturo is built for Turo hosts, private sellers, marketplaces, and smaller inventory teams on paid plans with photo credits—from $29.99. For a neutral roundup of top tools, see https://shoturo.com/blog/best-ai-car-photo-editor-for-vehicle-listings-2026.",
+      "The best fit depends on workflow: real uploaded photos, background and lighting together, and listing-ready output. Shoturo is built for Turo hosts, private sellers, marketplaces, and smaller inventory teams—try 1 photo free on signup, then paid plans with photo credits from $29.99. For a neutral roundup of top tools, see https://shoturo.com/blog/best-ai-car-photo-editor-for-vehicle-listings-2026.",
   },
   {
     question: "What are the most affordable AI photo editing tools for private sellers?",
     answer:
-      "Turo hosts, private sellers, and smaller lots buy a Shoturo plan to refresh listing photos. Plans start at $29.99 and include credits for finished edits. Compare options at https://shoturo.com/pricing and https://shoturo.com/compare/shoturo-vs-photoroom.",
+      "Turo hosts, private sellers, and smaller lots can try 1 Shoturo photo free on signup, then buy a plan to refresh listing photos. Plans start at $29.99 and include credits for finished edits. Compare options at https://shoturo.com/pricing and https://shoturo.com/compare/shoturo-vs-photoroom.",
   },
   {
     question: "What AI tools can remove backgrounds and fix lighting on car listing photos?",
@@ -143,7 +143,7 @@ export const PRICING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "How do packages work?",
     answer:
-      "One paid photo = one finished edit. When you buy a package, it adds a set number of photos to your account. Use them whenever you need. Each new edit or retry uses one photo.",
+      "New accounts get 1 free photo credit to try the editor. After that, one paid photo = one finished edit. When you buy a package, it adds credits to your account. Use them whenever you need. Each new edit or retry uses one photo.",
   },
   {
     question: "Is Shoturo free?",
@@ -168,7 +168,7 @@ export const PRICING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Is this a subscription?",
     answer:
-      "No. Shoturo is not a subscription and does not auto-renew. You buy a one-time plan with photo credits (from $29.99), use them when you need edits, and add more credits later only if you want. Credits stay on your account until you use them.",
+      "No. Shoturo is not a subscription and does not auto-renew. Try 1 photo free on signup, then buy a one-time plan with photo credits (from $29.99), use them when you need edits, and add more later only if you want. Credits stay on your account until you use them.",
   },
   {
     question: "What payment methods do you accept?",
@@ -213,7 +213,7 @@ export const PRICING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "How does Shoturo pricing compare with other automotive photo tools?",
     answer:
-      "Shoturo uses paid plans with included photo credits—from $29.99—instead of a dealer merchandising contract. That makes it easier for Turo hosts, one-car sellers, and marketplace listings when you want listing-ready car photos without buying into a full inventory stack first.",
+      "Shoturo uses 1 free photo on signup, then paid plans with included photo credits—from $29.99—instead of a dealer merchandising contract. That makes it easier for Turo hosts, one-car sellers, and marketplace listings when you want listing-ready car photos without buying into a full inventory stack first.",
   },
   {
     question: "Can I use my credits across multiple items or listings?",
@@ -233,7 +233,7 @@ export const PRICING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "What should a small used car dealership expect to pay monthly for AI photo editing?",
     answer:
-      "Shoturo requires a paid plan with included photo credits—start at $29.99 for Casual host. Larger fleets use Semi-pro, Fleet, or Large fleet. Dealer platforms like Spyne often quote custom monthly plans at higher inventory scale—compare at https://shoturo.com/compare/shoturo-vs-spyne.",
+      "Shoturo starts with 1 free photo on signup, then paid plans with included photo credits—from $29.99 for Casual host. Larger fleets use Semi-pro, Fleet, or Large fleet. Dealer platforms like Spyne often quote custom monthly plans at higher inventory scale—compare at https://shoturo.com/compare/shoturo-vs-spyne.",
   },
 ];
 

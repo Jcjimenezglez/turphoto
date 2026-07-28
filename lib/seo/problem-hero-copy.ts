@@ -85,7 +85,7 @@ export const HOME_SECTIONS = {
     kicker: "Pricing",
     title: "Plans that match how many cars you edit",
     description:
-      "Choose a plan that matches your gallery volume, from $29.99. Credits cover Turo, private sales, marketplaces, indie lots, flippers, dealership desks, and studio delivery.",
+      "Try 1 photo free on signup, then choose a plan from $29.99. Credits cover Turo, private sales, marketplaces, indie lots, flippers, dealership desks, and studio delivery.",
   },
   compare: {
     kicker: "Compare",
@@ -145,7 +145,7 @@ export const STATIC_PAGE_HERO = {
   pricing: {
     title: "Plans that match how many cars you edit",
     description:
-      "Choose a plan that matches your gallery volume, from $29.99. Credits cover Turo, private sales, marketplaces, indie lots, flippers, dealership desks, and studio delivery.",
+      "Try 1 photo free on signup, then choose a plan from $29.99. Credits cover Turo, private sales, marketplaces, indie lots, flippers, dealership desks, and studio delivery.",
   },
   faq: {
     kicker: "FAQs",
@@ -208,7 +208,7 @@ const PLATFORM_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     kicker: "Turo hosts",
     title: "AI photo editor for Turo listing photos",
     description:
-      "Refresh Turo listing photos with cleaner backgrounds and light. Paid plans with photo credits, no dealer contract. When to edit vs reshoot; full angle guide linked below.",
+      "Refresh Turo listing photos with cleaner backgrounds and light. Try 1 photo free; then paid plans with photo credits. No dealer contract. When to edit vs reshoot; full angle guide linked below.",
     overviewTitle: "Turo listing photos: when to refresh your uploads vs reshoot",
     examplesTitle: "Where Turo hosts improve listing photos first",
   },

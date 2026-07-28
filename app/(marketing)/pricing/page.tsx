@@ -20,7 +20,7 @@ import { getSiteUrl } from "@/lib/site-url";
 export const metadata: Metadata = buildPageMetadata({
   title: "Shoturo Pricing for Car Listing Photos",
   description:
-    "Buy a Shoturo plan for the AI photo editor for car listings. Improve Turo, private sale, marketplace, indie lot, and dealership photos. Plans from $29.99.",
+    "AI photo editor for car listings. Try 1 photo free on signup, then buy a one-time plan for Turo, private sale, marketplace, indie lot, and dealership photos. Plans from $29.99.",
   path: "/pricing",
   ogImage: "/og-image.png",
 });
@@ -105,9 +105,9 @@ export default function PricingPage() {
               <tbody className="text-muted-foreground">
                 <tr className="border-b border-black/[0.06]">
                   <td className="py-3 pr-4 font-medium text-foreground">Shoturo</td>
-                  <td className="py-3 pr-4">Paid plans with photo credits</td>
+                  <td className="py-3 pr-4">1 free photo, then paid credit plans</td>
                   <td className="py-3 pr-4">
-                    Plans from $29.99 with included credits for finished listing edits.
+                    Try 1 photo free; then plans from $29.99 with credits for finished listing edits.
                   </td>
                   <td className="py-3">1 free photo on signup</td>
                 </tr>

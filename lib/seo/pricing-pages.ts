@@ -30,7 +30,7 @@ const PRICING_GUIDE_PAGES: MarketingSeoPage[] = [
     overviewTitle: "Choose pricing based on your listing volume, not a forced subscription",
     overviewBody: [
       "Turo hosts, private sellers, marketplace posters, indie lots, side-hustle fleets, flippers, dealership desks, and studios rarely need the same number of edits in the same week. Some need one strong gallery. Others refresh inventory in waves or finish client stills after a shoot.",
-      "Shoturo is built around flexible photo credits so you can start with the work you actually have. Higher volume still scales with larger packs—this page URL is legacy, but the guidance matches how the product is positioned today.",
+      "Shoturo starts with 1 free photo on signup, then flexible photo credits so you can continue with the work you actually have. Higher volume still scales with larger packs—this page URL is legacy, but the guidance matches how the product is positioned today.",
       "Use this guide to match credit packages to your workflow: Turo refreshes, one-car private sales, marketplace batches, indie lot waves, flip days, dealership pilots, or studio delivery.",
     ],
     highlightItems: [
@@ -135,7 +135,7 @@ const PRICING_GUIDE_PAGES: MarketingSeoPage[] = [
       {
         question: "Does Shoturo require a long-term subscription?",
         answer:
-          "No. Shoturo uses credit packages instead of forcing a recurring contract. Buy credits when you need them and use them across your car-photo workflow.",
+          "No. Shoturo starts with 1 free photo on signup, then uses credit packages instead of a recurring contract. Buy credits when you need them and use them across your car-photo workflow.",
       },
       {
         question: "Can I use one package across different listing workflows?",

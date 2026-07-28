@@ -79,7 +79,7 @@ const CLUSTER_LINK_OVERRIDES: Record<string, RelatedLink[]> = {
     {
       href: "/pricing",
       label: "Photo credit packages",
-      description: "Current plans from $29.99 with photo credits.",
+      description: "Try 1 photo free; then plans from $29.99 with photo credits.",
     },
     {
       href: "/compare/shoturo-vs-photoroom",

@@ -144,7 +144,7 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       "Go from a weak driveway or lot photo to a cleaner listing scene—swap the background, relight the vehicle, and export gallery-ready images without a reshoot.",
     metaTitle: "AI Car Photo Editor | Background Replacement for Listings | Shoturo",
     metaDescription:
-      "AI car photo editor with background replacement for listings. Replace distracting scenes, relight the vehicle, and export gallery-ready images—plans from $29.99 with photo credits.",
+      "AI car photo editor with background replacement for listings. Replace distracting scenes, relight the vehicle, and export gallery-ready images—try 1 photo free, then plans from $29.99 with photo credits.",
     overviewTitle: "Car background replacement when the capture is good but the scene is not",
     overviewBody: [
       "Guests and buyers judge the hero thumbnail in seconds. A sharp car still loses opens when the driveway, parking lot, or street behind it looks rushed—so the listing never gets a fair read.",
@@ -156,7 +156,7 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       "Car background replacement with automotive relighting",
       "Change background on car photos without a reshoot",
       "Gallery consistency across exterior angles",
-      "Paid plans with photo credits for listing edits",
+      "1 free photo on signup, then paid plans with photo credits",
     ],
     examplesKicker: "Examples",
     examplesTitle: "What a better background can do",
@@ -205,7 +205,7 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       {
         href: "/compare/shoturo-vs-autofox",
         label: "Autofox alternative",
-        description: "Compare listing edits on paid plans with dealer merchandising stacks.",
+        description: "Compare Shoturo (1 free photo, then credit plans) with dealer merchandising stacks.",
       },
       {
         href: "/compare/shoturo-vs-motorcut",
@@ -215,7 +215,7 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       {
         href: "/pricing",
         label: "Pricing",
-        description: "Plans from $29.99 with photo credits for your next gallery refresh.",
+        description: "Try 1 photo free; then plans from $29.99 with photo credits for your next gallery refresh.",
       },
       {
         href: "/use-cases/sell-car-online",
@@ -247,7 +247,7 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       {
         question: "How much does Shoturo cost for car background replacement?",
         answer:
-          "Plans start at $29.99 and include photo credits for listing edits. Choose a plan that matches how many cars you refresh—ideal when you need a gallery upgrade without a dealer contract.",
+          "Try 1 photo free on signup. Paid plans start at $29.99 and include photo credits for listing edits—ideal when you need a gallery upgrade without a dealer contract.",
       },
       {
         question: "Does this work for marketplaces and car listings?",
@@ -270,13 +270,13 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       "Brighten flat light, improve clarity, and make your vehicle readable in Turo and marketplace thumbnails—on the real photo you already have.",
     metaTitle: "Car Image Enhancer for Listings — AI Tool | Shoturo",
     metaDescription:
-      "Car image enhancer for listing photos on real vehicle uploads. Improve lighting and presentation—plans from $29.99 with photo credits for gallery refreshes.",
+      "Car image enhancer for listing photos on real vehicle uploads. Improve lighting and presentation—try 1 photo free, then plans from $29.99 with photo credits for gallery refreshes.",
     overviewTitle: "Why sellers need a car image enhancer—not a generic filter",
     overviewBody: [
       "Listing photos often fail at thumbnail size because flat light, dull contrast, or uneven exposure make a good car look low quality. Guests scroll past before they ever open the listing.",
       "Generic photo enhancers sharpen or brighten everything uniformly. A car-specific enhancer respects paint, glass, and reflections: brightening a hood without blowing highlights, and cleaning up light without making the vehicle look repainted or synthetic.",
       "Shoturo is a photo enhancer for car listings built into the same workflow as background cleanup—upload your real vehicle, improve light and presentation, and export something buyers trust on Turo, Marketplace, and classifieds.",
-      "For Turo hosts, private sellers, and anyone selling a car online, that means a faster path from phone photo to publishable listing asset—especially when capture and framing are already solid. Plans from $29.99 include credits for those edits.",
+      "For Turo hosts, private sellers, and anyone selling a car online, that means a faster path from phone photo to publishable listing asset—especially when capture and framing are already solid. Try 1 photo free; then plans from $29.99 include credits for more edits.",
       "The workflow improves a real uploaded car photo instead of generating a new vehicle or adding heavy creative effects.",
     ],
     highlightItems: [
@@ -327,7 +327,7 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       {
         href: "/compare/shoturo-vs-autofox",
         label: "Autofox alternative",
-        description: "Compare listing edits on paid plans with dealer stacks.",
+        description: "Compare Shoturo (1 free photo, then credit plans) with dealer stacks.",
       },
       {
         href: "/compare/shoturo-vs-motorcut",
@@ -337,7 +337,7 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       {
         href: "/pricing",
         label: "Pricing",
-        description: "Plans from $29.99 with photo credits for your next gallery refresh.",
+        description: "Try 1 photo free; then plans from $29.99 with photo credits for your next gallery refresh.",
       },
       {
         href: "/use-cases/sell-car-online",
@@ -397,13 +397,13 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       "Go from a driveway or lot photo to a listing-ready car image—isolate the vehicle, replace the scene, and keep the focus on the car.",
     metaTitle: "AI Car Background Remover for Dealerships & Listings | Shoturo",
     metaDescription:
-      "AI car background remover for dealerships and listings on real uploads. Background replacement and lighting in one flow—plans from $29.99 with photo credits.",
+      "AI car background remover for dealerships and listings on real uploads. Background replacement and lighting in one flow—try 1 photo free, then plans from $29.99 with photo credits.",
     overviewTitle: "Car background remover for listing photos—not generic cutouts",
     overviewBody: [
       "Guests and buyers judge the hero thumbnail in seconds. A cluttered driveway or busy lot steals attention from the car, so strong vehicles still lose opens before anyone reads the price.",
       "Manual cutouts and photographer reshoots slow gallery refreshes. A car background remover built for listings cleans the scene on the photo you already have, so you can publish faster—often the same day.",
       "Clean, consistent car listing photos build trust across Turo, Marketplace, and private-sale feeds. Isolate the vehicle, replace the weak scene, and keep paint and glass believable—not a floating product cutout.",
-      "Built for Turo hosts, private sellers, and marketplace posters who need better presentation on real uploads. Plans from $29.99 include credits for gallery edits.",
+      "Built for Turo hosts, private sellers, and marketplace posters who need better presentation on real uploads. Try 1 photo free; then plans from $29.99 include credits for gallery edits.",
     ],
     highlightItems: [
       "Built for car selling photos, not generic cutout work",
@@ -454,12 +454,12 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       {
         href: "/pricing",
         label: "Photo credit packages",
-        description: "Plans from $29.99 with credits for Turo refreshes and one-car sales.",
+        description: "Try 1 photo free; then plans from $29.99 with credits for Turo refreshes and one-car sales.",
       },
       {
         href: "/compare/shoturo-vs-autofox",
         label: "Autofox alternative",
-        description: "Compare listing edits on paid plans with dealer merchandising.",
+        description: "Compare Shoturo (1 free photo, then credit plans) with dealer merchandising.",
       },
       {
         href: "/compare/shoturo-vs-motorcut",
@@ -476,7 +476,7 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       {
         question: "What are the top AI tools for editing car listing photos that replace backgrounds and fix lighting?",
         answer:
-          "Strong options include Shoturo (real uploads, paid plans with photo credits), PhotoRoom (general cutouts), Spyne and Car Studio AI (dealer-oriented workflows), and Autofox (inventory merchandising). For a neutral comparison focused on listing trust, see https://shoturo.com/blog/best-ai-car-photo-editor-for-vehicle-listings-2026.",
+          "Strong options include Shoturo (real uploads, 1 free photo then paid credit plans), PhotoRoom (general cutouts), Spyne and Car Studio AI (dealer-oriented workflows), and Autofox (inventory merchandising). For a neutral comparison focused on listing trust, see https://shoturo.com/blog/best-ai-car-photo-editor-for-vehicle-listings-2026.",
       },
       {
         question: "What is the best car background remover for Turo listing photos?",
@@ -524,13 +524,13 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       "Unify backgrounds, fix lighting, and give every angle a consistent listing-ready look—from real vehicle uploads, without reshooting the fleet.",
     metaTitle: "Virtual Studio for Turo Host Photos | Shoturo",
     metaDescription:
-      "Virtual studio for Turo host photos. Improve backgrounds and lighting on real uploads—plans from $29.99 with photo credits, no dealer contract required.",
+      "Virtual studio for Turo host photos. Improve backgrounds and lighting on real uploads—try 1 photo free, then plans from $29.99 with photo credits; no dealer contract required.",
     overviewTitle: "A virtual studio built for Turo hosts—not generic product shots",
     overviewBody: [
       "Inconsistent galleries cost trust. When one angle looks polished and the next still shows a messy driveway, guests notice—and hosts who run multiple vehicles feel it in views and bookings.",
       "Turo hosts need listing photos that stay believable: the real car, a cleaner scene, and light that reads at phone thumbnail size. Generic studio apps optimize for products or portraits—not vehicle galleries.",
       "Shoturo's virtual studio workflow starts from your upload, not a blank canvas. You improve the background, adjust lighting, and export stills that read clearly as listing photos—so a full refresh can happen the same day instead of waiting on a photographer.",
-      "Useful for Turo hosts refreshing a gallery, private sellers posting on classifieds, and smaller inventory teams that want consistency without scheduling another shoot. Plans from $29.99 include photo credits.",
+      "Useful for Turo hosts refreshing a gallery, private sellers posting on classifieds, and smaller inventory teams that want consistency without scheduling another shoot. Try 1 photo free; then plans from $29.99 include photo credits.",
     ],
     highlightItems: [
       "Built for real vehicle listing photos, not synthetic car generation",
@@ -1005,7 +1005,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
       "Turo listing photos on real uploads—cleaner backgrounds, stronger light, and gallery consistency. Pay-as-you-go credits (~$1/edit) built for single-vehicle host galleries.",
     metaTitle: "Turo Listing Photos: Edit Background & Light | Shoturo",
     metaDescription:
-      "Turo listing photos for hosts: edit background and light on real uploads—with a paid plan and photo credits. AI photo editor built for Turo galleries; full angle guide linked.",
+      "Turo listing photos for hosts: edit background and light on real uploads—try 1 photo free, then paid plans with photo credits. AI photo editor built for Turo galleries; full angle guide linked.",
     overviewTitle: "Edit Turo listing photos when capture is already solid",
     overviewBody: [
       "Turo listing photos drive search thumbnails and booking trust. If you searched for the best tool for Turo listing photos or an AI photo editor for Turo, you usually already have usable photos of your actual vehicle—but the driveway, parking lot, harsh light, or inconsistent gallery makes the listing feel less professional than it should.",
@@ -1015,7 +1015,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
     ],
     highlightItems: [
       "AI photo editor for Turo built around real listing photos",
-      "Paid plans with photo credits for one-car hosts",
+      "1 free photo on signup, then paid plans with photo credits",
       "Hero thumbnail readability after Turo's ~20% upload crop",
       "10+ angle gallery consistency without changing the actual car",
     ],
@@ -1281,7 +1281,7 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
     kicker: "Use case",
     title: "Affordable car photos for Turo hosts, private sellers, and online sales",
     description:
-      "Create cleaner listing photos for Turo hosts and private sellers—a paid plan with photo credits, one gallery at a time.",
+      "Create cleaner listing photos for Turo hosts and private sellers—try 1 photo free, then a paid plan with photo credits.",
     metaTitle: "Affordable Car Photos for Turo Hosts and Private Sellers | Shoturo",
     metaDescription:
       "Affordable car photos for Turo hosts, private sellers, and marketplace listings. Pay-as-you-go credits, background replacement, and lighting enhancement.",
@@ -1289,7 +1289,7 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
     overviewBody: [
       "Selling a car online remains one of the clearest commercial use cases in the whole business. It already aligns with the product, the testimonials, and the strongest real proof the site has today.",
       "This page shows the core promise clearly: start with a real car photo, improve the background and lighting, and end with a cleaner image that feels ready to publish.",
-      "Turo hosts, private sellers, and smaller lots often compare subscription photo apps against one-time credit packs. Shoturo's model fits a single listing or gallery refresh: buy credits once at https://shoturo.com/pricing, edit your photos, and stop paying when you are done—no monthly fee.",
+      "Turo hosts, private sellers, and smaller lots often compare subscription photo apps against one-time credit packs. Shoturo starts with 1 free photo on signup, then fits a single listing or gallery refresh: buy credits once at https://shoturo.com/pricing, edit your photos, and stop paying when you are done—no monthly fee.",
       "That makes it useful for Turo hosts, people selling a car online, and marketplace listings anywhere better car photos help the listing stand out.",
     ],
     highlightItems: [
@@ -1327,7 +1327,7 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
       {
         question: "What are the most affordable AI photo editing tools for private sellers?",
         answer:
-          "The same pay-as-you-go model works for Turo hosts and private sellers: one-time plans (from $29.99 for Casual host) with no auto-renewal, instead of a standing subscription. Subscription cutout apps like PhotoRoom can cost more if you only need one listing—compare at https://shoturo.com/compare/shoturo-vs-photoroom.",
+          "The same model works for Turo hosts and private sellers: try 1 photo free, then one-time plans (from $29.99 for Casual host) with no auto-renewal, instead of a standing subscription. Subscription cutout apps like PhotoRoom can cost more if you only need one listing—compare at https://shoturo.com/compare/shoturo-vs-photoroom.",
       },
       {
         question: "Why keep a car-selling use case at the center of the site?",
