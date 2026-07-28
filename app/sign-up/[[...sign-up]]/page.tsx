@@ -30,7 +30,7 @@ export default async function SignUpPage({ searchParams }: Props) {
           </div>
         ) : (
           <div className="rounded-2xl border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-            Create your account to improve 1 car listing photo free — no card required.
+            1 free photo · no card required
           </div>
         )}
         <SignUp forceRedirectUrl={redirectUrl} fallbackRedirectUrl={redirectUrl} />
