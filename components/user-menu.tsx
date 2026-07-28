@@ -21,17 +21,24 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
   const affiliateModal = useAffiliateModal();
   const [credits, setCredits] = useState<number | null>(null);
   const [affiliateEligible, setAffiliateEligible] = useState(false);
+  const [hasPaidEntitlement, setHasPaidEntitlement] = useState(false);
 
   useEffect(() => {
     if (!isLoaded || !user) return;
     let cancelled = false;
     fetch("/api/me", { cache: "no-store" })
       .then((r) => r.json())
-      .then((data: { user?: { credits?: number } | null }) => {
-        if (!cancelled) setCredits(data.user?.credits ?? null);
+      .then((data: { user?: { credits?: number; hasPaidEntitlement?: boolean } | null }) => {
+        if (!cancelled) {
+          setCredits(data.user?.credits ?? null);
+          setHasPaidEntitlement(Boolean(data.user?.hasPaidEntitlement));
+        }
       })
       .catch(() => {
-        if (!cancelled) setCredits(null);
+        if (!cancelled) {
+          setCredits(null);
+          setHasPaidEntitlement(false);
+        }
       });
 
     fetch("/api/affiliates/me", { cache: "no-store" })
@@ -96,9 +103,11 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
         <DropdownMenuItem onClick={() => openUserProfile()}>
           Account
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => router.push("/billing")}>
-          Billing
-        </DropdownMenuItem>
+        {hasPaidEntitlement ? (
+          <DropdownMenuItem onClick={() => router.push("/billing")}>
+            Billing
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuItem onClick={() => router.push("/pricing")}>
           Pricing
         </DropdownMenuItem>

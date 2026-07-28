@@ -29,6 +29,7 @@ export async function GET() {
         plan: access.plan,
         canGenerate: access.canGenerate,
         hasAccess: access.hasAccess,
+        hasPaidEntitlement: access.hasPaidEntitlement,
       },
       subscription: access.subscriptionStatus
         ? {

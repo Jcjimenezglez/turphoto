@@ -4012,6 +4012,16 @@ export function CarPhotoUpload({
                         <p className="text-xs tabular-nums text-muted-foreground">
                           {Math.min(activeIndex, Math.max(photos.length - 1, 0)) + 1} / {photos.length}
                         </p>
+                        {hasPaidEntitlement && photos.length < MAX_PHOTOS ? (
+                          <button
+                            type="button"
+                            onClick={() => fileInputRef.current?.click()}
+                            disabled={uploading}
+                            className="text-xs text-muted-foreground underline underline-offset-2 disabled:opacity-50"
+                          >
+                            Add photos
+                          </button>
+                        ) : null}
                       </div>
                     );
 
@@ -4209,6 +4219,16 @@ export function CarPhotoUpload({
                             <p className="text-xs tabular-nums text-muted-foreground">
                               {Math.min(carouselIndex, Math.max(photos.length - 1, 0)) + 1} / {photos.length}
                             </p>
+                            {hasPaidEntitlement && photos.length < MAX_PHOTOS ? (
+                              <button
+                                type="button"
+                                onClick={() => fileInputRef.current?.click()}
+                                disabled={uploading}
+                                className="text-xs text-muted-foreground underline underline-offset-2 disabled:opacity-50"
+                              >
+                                Add photos
+                              </button>
+                            ) : null}
                           </div>
                         }
                       >
