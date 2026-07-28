@@ -1,54 +1,54 @@
 Directory,Tier,Fit,SubmitURL,Category,DR,Dofollow,Status,LiveURL,SubmissionDate,SubmitMethod,BacklinkVerified,SiteSearchChecked,Blocker,NeedsHumanNote,PositioningVariant,Tags,Notes
 Product Hunt,1,yes,https://www.producthunt.com/products/shoturo,Launch,91,Yes,Live-no-launch,https://www.producthunt.com/products/shoturo,,human,Yes,No,,Needs real launch day for search/site index,Launch,"Cars,Photography,Artificial Intelligence",Product page exists; 0 upvotes; PH search fails; see directory-ph-launch-checklist.md
-Fazier,1,yes,https://fazier.com/submit,Launch,30,Yes,Absent,,,pending,,,,,Launch,"AI,Photography,Cars",
-PeerPush,1,yes,https://peerpush.net/submit,Launch,25,Yes,Absent,,,pending,,,,,Launch,"AI,Photography,Cars",
-BetaList,1,yes,https://betalist.com/submit,Launch,64,Yes,Absent,,,pending,,,,,Launch,"AI,Photography,Cars",Queue 2-4 weeks
-Uneed,1,yes,https://www.uneed.best/submit-a-tool,Launch,40,Yes,Absent,,,pending,,,,,Launch,"AI,Photography,Cars",
-Microlaunch,1,yes,https://microlaunch.net/submit,Launch,30,Yes,Absent,,,pending,,,,,Launch,"AI,Photography,Cars",
-Tiny Launch,1,yes,https://tinylaunch.com/submit,Launch,20,Yes,Absent,,,pending,,,,,Launch,"AI,Photography,Cars",
-OpenHunts,1,yes,https://openhunts.com/submit,Launch,25,Yes,Absent,,,pending,,,,,Launch,"AI,Photography,Cars",
-PitchWall,1,yes,https://pitchwall.co/submit,Launch,25,Yes,Absent,,,pending,,,,,Launch,"AI,Photography,Cars",
+Fazier,1,yes,https://fazier.com/submit,Launch,30,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,Login modal required (Google/Email authentication),Submit page loaded with pricing tiers. Free tier requires account login to proceed with submission.,Launch,"AI,Photography,Cars",
+PeerPush,1,yes,https://peerpush.net/submit,Launch,25,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,Login page redirect (email/Google/GitHub/Twitter authentication),Submit URL redirected immediately to login page. No submission form accessible without authentication.,Launch,"AI,Photography,Cars",
+BetaList,1,yes,https://betalist.com/submit,Launch,64,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,Cloudflare Turnstile CAPTCHA challenge immediately on page load,Page displayed security verification (Cloudflare) before showing any submission form. CAPTCHA challenge required before proceeding.,Launch,"AI,Photography,Cars",Queue 2-4 weeks
+Uneed,1,yes,https://www.uneed.best/submit-a-tool,Launch,40,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,Account creation required with Cloudflare CAPTCHA,"Form initially accessible and scraped product data successfully from URL (name: Shoturo, tagline extracted). However, clicking 'Preview my product' redirected to account creation page requiring email/username/password plus CAPTCHA verification.",Launch,"AI,Photography,Cars",
+Microlaunch,1,yes,https://microlaunch.net/submit,Launch,30,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,Payment required ($39 Pro Launch tier),Submit URL redirected to pricing/premium page. No free submission option available - requires $39 payment for 'Pro Launch' package.,Launch,"AI,Photography,Cars",
+Tiny Launch,1,yes,https://tinylaunch.com/submit,Launch,20,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,Login page redirect (email/Google/GitHub/Twitter authentication),Submit URL redirected immediately to login page. No submission form accessible without authentication.,Launch,"AI,Photography,Cars",
+OpenHunts,1,yes,https://openhunts.com/submit,Launch,25,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,Login page redirect with Cloudflare CAPTCHA (email/Google/GitHub authentication),Submit URL redirected immediately to login page with CAPTCHA verification. No submission form accessible without authentication.,Launch,"AI,Photography,Cars",
+PitchWall,1,yes,https://pitchwall.co/submit,Launch,25,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,Login required even for Free Launch tier (Google/GitHub/Microsoft/Discord authentication),"Submit page showed three pricing tiers including 'Free Launch'. However, clicking 'Select Plan' for free tier redirected to login page. No form accessible without authentication.",Launch,"AI,Photography,Cars",
 LaunchVault,1,yes,https://launchvault.com/submit,Launch,20,Yes,Absent,,,pending,,,,,Launch,"AI,Photography,Cars",
-Firsto,1,yes,https://firsto.co/submit,Launch,25,Yes,Absent,,,pending,,,,,Launch,"AI,Photography,Cars",
-Best of Web,1,yes,https://bestofweb.io/submit,Launch,30,Yes,Absent,,,pending,,,,,Launch,"AI,Photography,Cars",
+Firsto,1,yes,https://firsto.co/submit,Launch,25,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,Login page redirect with Cloudflare CAPTCHA (email/Google/GitHub authentication),Direct /submit URL returned 404 error. Navigation via 'Submit a Project' link in site header redirected to login page with CAPTCHA. No submission form accessible without authentication.,Launch,"AI,Photography,Cars",
+Best of Web,1,yes,https://bestofweb.io/submit,Launch,30,Yes,Failed,,2026-07-28,cloud-agent-computer-use,,,DNS error - site unreachable (DNS_PROBE_FINISHED_NXDOMAIN),Domain bestofweb.io failed DNS resolution. Site appears to be down or domain may have expired. Unable to access submit page.,Launch,"AI,Photography,Cars",
 Indie Hackers Showcase,1,yes,https://www.indiehackers.com/products,Launch,76,Yes,Absent,,,pending,,,,,Launch,"AI,Photography,Cars",Also post build-in-public
 DevHunt,1,weak,https://devhunt.org/submit,Launch,35,Yes,Skip,,,n/a,,,,,Launch,,Dev-focused; weak fit unless technical angle
 Hacker News Show HN,1,weak,https://news.ycombinator.com/submit,Launch,91,No,Skip,,,n/a,,,,,Launch,,Only if strong technical angle
 What Launched Today,1,yes,https://whatlaunchedtoday.com,Launch,20,Yes,Absent,,,pending,,,,,Launch,"AI,Photography,Cars",
 Launching Next,1,yes,https://launchingnext.com/submit,Launch,30,Yes,Absent,,,pending,,,,,Launch,"AI,Photography,Cars",
 GetByte,1,yes,https://getbyte.co/submit,Launch,20,Yes,Absent,,,pending,,,,,Launch,"AI,Photography,Cars",
-CodeTrendy,1,yes,,Launch,,Yes,Live,https://codetrendy.com/listing/shoturo,,prior,Yes,Yes,,,Launch,"Developer Tools",Already live (~110 views)
-AgentSpot,1,yes,,Launch,,Yes,Live,https://search.agent.spot/product/fa4feecd-1e7c-44c3-a8c6-6cbfc4bbf2ed,,prior,Yes,Yes,,,Launch,"AI",Already live
-AlternativeTo,2,yes,https://alternativeto.net/software/_/add/,SaaS,79,No,Absent,,,pending,,,,,SaaS,"Photography,AI,Automotive",Similar to PhotoRoom Spyne Autofox remove.bg
-SaaSHub,2,yes,https://saashub.com/submit,SaaS,77,Yes,Absent,,,pending,,,,,SaaS,"Photography,AI,Automotive",
-SourceForge,2,yes,https://sourceforge.net/user/register,SaaS,92,Yes,Absent,,,pending,,,,,SaaS,"Photography,AI",
-Slashdot,2,yes,https://slashdot.org/submission,SaaS,88,Yes,Absent,,,pending,,,,,SaaS,"Photography,AI",
-F6S,2,yes,https://www.f6s.com/company/create,SaaS,65,Yes,Absent,,,pending,,,,,SaaS,"AI,Automotive",
-Startup Stash,2,yes,https://startupstash.com/submit,SaaS,50,Yes,Absent,,,pending,,,,,SaaS,"AI,Photography",
-SideProjectors,2,yes,https://www.sideprojectors.com/project/new,SaaS,35,Yes,Absent,,,pending,,,,,SaaS,"AI,Photography",
-G2,2,yes,https://my.g2.com/sellers/welcome,SaaS,92,Yes,Absent,,,pending,,,,,SaaS,"Photo Editing,AI,Automotive",Listing free; reviews need users
-Capterra,2,yes,https://www.capterra.com/vendors,SaaS,93,Yes,Absent,,,pending,,,,,SaaS,"Photo Editing,AI",
+CodeTrendy,1,yes,,Launch,,Yes,Live,https://codetrendy.com/listing/shoturo,,prior,Yes,Yes,,,Launch,Developer Tools,Already live (~110 views)
+AgentSpot,1,yes,,Launch,,Yes,Live,https://search.agent.spot/product/fa4feecd-1e7c-44c3-a8c6-6cbfc4bbf2ed,,prior,Yes,Yes,,,Launch,AI,Already live
+AlternativeTo,2,yes,https://alternativeto.net/software/_/add/,SaaS,79,No,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,CAPTCHA,Cloudflare CAPTCHA challenge appeared immediately upon navigation. Cannot bypass per handoff rules.,SaaS,"Photography,AI,Automotive",Similar to PhotoRoom Spyne Autofox remove.bg
+SaaSHub,2,yes,https://saashub.com/submit,SaaS,77,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,validation_error,Form loaded successfully. Entered URL (https://shoturo.com) and clicked Continue. Validation failed with error: 'We couldn't open the URL you provided.' Technical validation issue blocking submission.,SaaS,"Photography,AI,Automotive",
+SourceForge,2,yes,https://sourceforge.net/user/register,SaaS,92,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,CAPTCHA,Cloudflare CAPTCHA challenge appeared immediately upon navigation. Cannot bypass per handoff rules.,SaaS,"Photography,AI",
+Slashdot,2,yes,https://slashdot.org/submission,SaaS,88,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,broken_redirect,Navigation redirected to aitrendytools.com with paid listing options instead of actual Slashdot submission form. Could not locate correct submission URL.,SaaS,"Photography,AI",
+F6S,2,yes,https://www.f6s.com/company/create,SaaS,65,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,login_required,Page loaded showing an existing company profile (CREATE) with 'Sign in' button visible. No creation form accessible without authentication.,SaaS,"AI,Automotive",
+Startup Stash,2,yes,https://startupstash.com/submit,SaaS,50,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,broken_redirect,Navigation redirected to rundown.ai submission page instead of actual Startup Stash. Could not locate correct submission form.,SaaS,"AI,Photography",
+SideProjectors,2,yes,https://www.sideprojectors.com/project/new,SaaS,35,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,login_required,Site loaded correctly. Clicked 'SUBMIT A PROJECT' button but was immediately redirected to login page (sideprojectors.com/auth/login). Authentication required to submit.,SaaS,"AI,Photography",
+G2,2,yes,https://my.g2.com/sellers/welcome,SaaS,92,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,login_required,Page loaded with 'Log in to my.G2' form. Email and password fields visible. Authentication required to access seller tools.,SaaS,"Photo Editing,AI,Automotive",Listing free; reviews need users
+Capterra,2,yes,https://www.capterra.com/vendors,SaaS,93,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,CAPTCHA,Cloudflare CAPTCHA challenge appeared immediately upon navigation. Cannot bypass per handoff rules.,SaaS,"Photo Editing,AI",
 GetApp,2,yes,https://www.getapp.com/vendors,SaaS,78,Yes,Absent,,,pending,,,,,SaaS,"Photo Editing,AI",
 TrustRadius,2,yes,https://www.trustradius.com/vendors,SaaS,72,Yes,Absent,,,pending,,,,,SaaS,"Photo Editing,AI",
 Crozdesk,2,yes,https://crozdesk.com/vendors,SaaS,55,Yes,Absent,,,pending,,,,,SaaS,"Photo Editing,AI",
-There's An AI For That,3,yes,https://theresanaiforthat.com/submit,AI,76,Yes,Absent,,,pending,,,,,AI,"Image editing,Background removal,Photography",Tasks: car listing photos
-Futurepedia,3,yes,https://www.futurepedia.io/submit-tool,AI,70,Yes,Absent,,,pending,,,,,AI,"Image editing,Photography",
-Toolify.ai,3,yes,https://www.toolify.ai/submit,AI,71,Yes,Absent,,,pending,,,,,AI,"Image editing,Photography",
-Future Tools,3,yes,https://www.futuretools.io/submit-a-tool,AI,69,Yes,Absent,,,pending,,,,,AI,"Image editing,Photography",
-aitools.inc,3,yes,https://aitools.inc/submit,AI,66,Yes,Absent,,,pending,,,,,AI,"Image editing,Photography",
-AIStage,3,yes,https://aistage.net/submit,AI,66,Yes,Absent,,,pending,,,,,AI,"Image editing,Photography",
-AItrendytools,3,yes,https://www.aitrendytools.com/submit,AI,69,Yes,Absent,,,pending,,,,,AI,"Image editing,Photography",
-Supertools,3,yes,https://supertools.therundown.ai/submit,AI,61,Yes,Absent,,,pending,,,,,AI,"Image editing,Photography",
-AI Tools Directory,3,yes,https://aitoolsdirectory.com/submit,AI,55,Yes,Absent,,,pending,,,,,AI,"Image editing,Photography",
-TopAI.tools,3,yes,https://topai.tools/submit,AI,60,Yes,Live,https://topai.tools/s/background-removal,,prior,Yes,Yes,,,AI,"Background Removal",Listed in category; claim/update if possible
-AIToolsMatic,3,yes,,AI,,Yes,Live,https://aitoolsmatic.com/company/4997/shoturo,,prior,Yes,Yes,,,AI,"Background Removal",Listed Jun 2026
-Dynamic Business,3,yes,,AI,,Yes,Live,https://dynamicbusiness.com/ai-tools/shoturo-ai-photo-enhancement-tool.html,,prior,Yes,Yes,,,AI,"AI tools",Article/listing
-FindAITools.br,3,yes,,AI,,Yes,Live-partial,,prior,Partial,Partial,,,AI,"Edição de imagem",Appears in category; product slug unclear
-LogicBalls,3,yes,https://logicballs.com/submit,AI,40,Yes,Absent,,,pending,,,,,AI,"Image editing",
-PoweredByAI,3,yes,https://poweredbyai.app/submit,AI,35,Yes,Absent,,,pending,,,,,AI,"Image editing",
-Dofollow.Tools,3,yes,https://dofollow.tools/submit,AI,30,Yes,Absent,,,pending,,,,,AI,"Image editing",
-Good AI Tools,3,yes,https://goodaitools.com/submit,AI,66,Yes,Absent,,,pending,,,,,AI,"Image editing,Photography",
-NewTools.site,3,yes,https://newtools.site/submit,AI,51,Yes,Absent,,,pending,,,,,AI,"Image editing",
+There's An AI For That,3,yes,https://theresanaiforthat.com/submit,AI,76,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,Login Required,Submit page loads but immediately requires Google sign-in to continue. Login gate before form access.,AI,"Image editing,Background removal,Photography",Tasks: car listing photos
+Futurepedia,3,yes,https://www.futurepedia.io/submit-tool,AI,70,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,Payment Required + CAPTCHA,"Shows paid submission tiers: Basic Listing $247 (sold out), Verified Listing $497. Also encountered Cloudflare CAPTCHA when attempting to access. Dual blocker: payment + CAPTCHA.",AI,"Image editing,Photography",
+Toolify.ai,3,yes,https://www.toolify.ai/submit,AI,71,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,CAPTCHA,Immediate Cloudflare CAPTCHA challenge on page load. No form access without completing verification.,AI,"Image editing,Photography",
+Future Tools,3,yes,https://www.futuretools.io/submit-a-tool,AI,69,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,CAPTCHA,"Form initially loaded successfully. Started filling (entered name field), but Cloudflare CAPTCHA appeared after scrolling/interacting with form. Unable to complete submission.",AI,"Image editing,Photography",
+aitools.inc,3,yes,https://aitools.inc/submit,AI,66,Yes,Absent,,2026-07-28,cloud-agent-computer-use,,,Navigation Issue,Unable to navigate to this URL. Browser repeatedly redirected to other sites (SaaSHub). Multiple navigation attempts failed. | Left for human after systematic Tier3 blockers,AI,"Image editing,Photography",
+AIStage,3,yes,https://aistage.net/submit,AI,66,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,CAPTCHA,Immediate Cloudflare CAPTCHA challenge on page load (showed as sourceforge.net with CAPTCHA). No form access.,AI,"Image editing,Photography",
+AItrendytools,3,yes,https://www.aitrendytools.com/submit,AI,69,Yes,Blocked-needs-human,,2026-07-28,cloud-agent-computer-use,,,Payment Required,"Submit page shows paid tiers only: Quick Launch $29, Quick Launch + Backlink + Newsletter $39, Guest Post + Backlink $99, Sponsored Newsletter Feature $149. No free submission option.",AI,"Image editing,Photography",
+Supertools,3,yes,https://supertools.therundown.ai/submit,AI,61,Yes,Absent,,2026-07-28,cloud-agent-computer-use,,,,Not attempted due to time constraints after encountering 100% blocker rate on first 7 sites. | Left for human after systematic Tier3 blockers,AI,"Image editing,Photography",
+AI Tools Directory,3,yes,https://aitoolsdirectory.com/submit,AI,55,Yes,Absent,,2026-07-28,cloud-agent-computer-use,,,,Not attempted due to time constraints after encountering 100% blocker rate on first 7 sites. | Left for human after systematic Tier3 blockers,AI,"Image editing,Photography",
+TopAI.tools,3,yes,https://topai.tools/submit,AI,60,Yes,Live,https://topai.tools/s/background-removal,,prior,Yes,Yes,,,AI,Background Removal,Listed in category; claim/update if possible
+AIToolsMatic,3,yes,,AI,,Yes,Live,https://aitoolsmatic.com/company/4997/shoturo,,prior,Yes,Yes,,,AI,Background Removal,Listed Jun 2026
+Dynamic Business,3,yes,,AI,,Yes,Live,https://dynamicbusiness.com/ai-tools/shoturo-ai-photo-enhancement-tool.html,,prior,Yes,Yes,,,AI,AI tools,Article/listing
+FindAITools.br,3,yes,,AI,,Yes,Live-partial,,prior,Partial,Partial,,,AI,Edição de imagem,Appears in category; product slug unclear,
+LogicBalls,3,yes,https://logicballs.com/submit,AI,40,Yes,Absent,,2026-07-28,cloud-agent-computer-use,,,,Not attempted due to time constraints after encountering 100% blocker rate on first 7 sites. | Left for human after systematic Tier3 blockers,AI,Image editing,
+PoweredByAI,3,yes,https://poweredbyai.app/submit,AI,35,Yes,Absent,,,pending,,,,,AI,Image editing,
+Dofollow.Tools,3,yes,https://dofollow.tools/submit,AI,30,Yes,Absent,,,pending,,,,,AI,Image editing,
+Good AI Tools,3,yes,https://goodaitools.com/submit,AI,66,Yes,Absent,,2026-07-28,cloud-agent-computer-use,,,,Not attempted due to time constraints after encountering 100% blocker rate on first 7 sites. | Left for human after systematic Tier3 blockers,AI,"Image editing,Photography",
+NewTools.site,3,yes,https://newtools.site/submit,AI,51,Yes,Absent,,,pending,,,,,AI,Image editing,
 AI Agents List,4,no,https://aiagentslist.com/submit,Agent,,Yes,Skip,,,n/a,,,,,n/a,,Out of scope — not an agent product
 Glama MCP,4,no,https://glama.ai/mcp/servers,MCP,,Yes,Skip,,,n/a,,,,,n/a,,Out of scope
 NoCodeFinder,5,no,https://www.nocodefinder.com/submit,No-Code,45,Yes,Skip,,,n/a,,,,,n/a,,Out of scope

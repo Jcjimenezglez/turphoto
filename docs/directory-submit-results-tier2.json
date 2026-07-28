@@ -1,0 +1,65 @@
+[
+  {
+    "directory": "AlternativeTo",
+    "url_attempted": "https://alternativeto.net/software/_/add/",
+    "status": "blocked",
+    "blocker_type": "CAPTCHA",
+    "notes": "Cloudflare CAPTCHA challenge appeared immediately upon navigation. Cannot bypass per handoff rules."
+  },
+  {
+    "directory": "SaaSHub",
+    "url_attempted": "https://saashub.com/submit",
+    "status": "blocked",
+    "blocker_type": "validation_error",
+    "notes": "Form loaded successfully. Entered URL (https://shoturo.com) and clicked Continue. Validation failed with error: 'We couldn't open the URL you provided.' Technical validation issue blocking submission."
+  },
+  {
+    "directory": "SourceForge",
+    "url_attempted": "https://sourceforge.net",
+    "status": "blocked",
+    "blocker_type": "CAPTCHA",
+    "notes": "Cloudflare CAPTCHA challenge appeared immediately upon navigation. Cannot bypass per handoff rules."
+  },
+  {
+    "directory": "Slashdot",
+    "url_attempted": "https://slashdot.org/submission",
+    "status": "blocked",
+    "blocker_type": "broken_redirect",
+    "notes": "Navigation redirected to aitrendytools.com with paid listing options instead of actual Slashdot submission form. Could not locate correct submission URL."
+  },
+  {
+    "directory": "F6S",
+    "url_attempted": "https://www.f6s.com/company/create",
+    "status": "blocked",
+    "blocker_type": "login_required",
+    "notes": "Page loaded showing an existing company profile (CREATE) with 'Sign in' button visible. No creation form accessible without authentication."
+  },
+  {
+    "directory": "Startup Stash",
+    "url_attempted": "https://startupstash.com/submit",
+    "status": "blocked",
+    "blocker_type": "broken_redirect",
+    "notes": "Navigation redirected to rundown.ai submission page instead of actual Startup Stash. Could not locate correct submission form."
+  },
+  {
+    "directory": "SideProjectors",
+    "url_attempted": "https://www.sideprojectors.com/project/new",
+    "status": "blocked",
+    "blocker_type": "login_required",
+    "notes": "Site loaded correctly. Clicked 'SUBMIT A PROJECT' button but was immediately redirected to login page (sideprojectors.com/auth/login). Authentication required to submit."
+  },
+  {
+    "directory": "G2",
+    "url_attempted": "https://my.g2.com/sellers/welcome",
+    "status": "blocked",
+    "blocker_type": "login_required",
+    "notes": "Page loaded with 'Log in to my.G2' form. Email and password fields visible. Authentication required to access seller tools."
+  },
+  {
+    "directory": "Capterra",
+    "url_attempted": "https://www.capterra.com/vendors",
+    "status": "blocked",
+    "blocker_type": "CAPTCHA",
+    "notes": "Cloudflare CAPTCHA challenge appeared immediately upon navigation. Cannot bypass per handoff rules."
+  }
+]
