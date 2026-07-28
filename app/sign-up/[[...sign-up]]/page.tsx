@@ -24,15 +24,6 @@ export default async function SignUpPage({ searchParams }: Props) {
   return (
     <main className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center p-4" id="main-content">
       <div className="flex w-full max-w-md flex-col gap-4">
-        {sessionId || checkoutPriceId || checkoutCustomCredits ? (
-          <div className="rounded-2xl border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-            Create your account and we&apos;ll continue from the same checkout flow automatically.
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-            1 free photo · no card required
-          </div>
-        )}
         <SignUp forceRedirectUrl={redirectUrl} fallbackRedirectUrl={redirectUrl} />
       </div>
     </main>
