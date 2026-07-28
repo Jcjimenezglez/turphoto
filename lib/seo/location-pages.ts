@@ -471,6 +471,8 @@ function getCountryIntro(countrySlug: string, cityCount: number, neighborhoodCou
   return `${countryName} now rolls up ${cityCount} city hubs, ${neighborhoodCount} neighborhood-style locations, and ${spotCount} iconic spots inside one shared location system for Shoturo.`;
 }
 
+const LOCATION_INTERNAL_LINK_LIMIT = 100;
+
 function getCountryExamples(countrySlug: string): SeoExample[] {
   return getPublicCityPages(countrySlug)
     .slice(0, 6)
@@ -493,7 +495,7 @@ function getCountryExamples(countrySlug: string): SeoExample[] {
 }
 
 function getCountryInternalLinks(countrySlug: string): SeoLink[] {
-  const cityPages = getPublicCityPages(countrySlug).slice(0, 8);
+  const cityPages = getPublicCityPages(countrySlug).slice(0, LOCATION_INTERNAL_LINK_LIMIT);
   return cityPages.map((city) => ({
     href: getLocationCityHref(city),
     label: `${city.name} car photo locations`,
@@ -568,7 +570,7 @@ function getCityPreviewExamples(citySlug: string, countrySlug: string, limit = 6
 function getSiblingCityLinks(countrySlug: string, currentCitySlug: string): SeoLink[] {
   return getPublicCityPages(countrySlug)
     .filter((city) => city.slug !== currentCitySlug)
-    .slice(0, 8)
+    .slice(0, LOCATION_INTERNAL_LINK_LIMIT)
     .map((city) => ({
       href: getLocationCityHref(city),
       label: `${city.name} car photo locations`,
