@@ -38,4 +38,12 @@ export const LAUNCH_BADGES: LaunchBadge[] = [
     width: 230,
     height: 54,
   },
+  {
+    id: "startupbase",
+    href: "https://startupbase.io/products/shoturo?utm_source=startupbase&utm_medium=badge&utm_campaign=featured-badge-light",
+    imageSrc: "https://statics.startupbase.io/site/badges/featured-on-sb.svg",
+    alt: "Featured on StartupBase",
+    width: 200,
+    height: 55,
+  },
 ];
