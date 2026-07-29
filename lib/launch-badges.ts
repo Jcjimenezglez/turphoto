@@ -54,4 +54,12 @@ export const LAUNCH_BADGES: LaunchBadge[] = [
     width: 195,
     height: 105,
   },
+  {
+    id: "firsto",
+    href: "https://firsto.co/projects/shoturo",
+    imageSrc: "https://firsto.co/images/badges/find-us-on-firsto.svg",
+    alt: "Find us on Firsto",
+    width: 111,
+    height: 42,
+  },
 ];
