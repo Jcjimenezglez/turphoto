@@ -16,7 +16,7 @@ export const LAUNCH_BADGES: LaunchBadge[] = [
     id: "product-hunt",
     href: "https://www.producthunt.com/products/shoturo?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-shoturo-2",
     imageSrc:
-      "https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1209364&theme=light&t=1785291488601",
+      "https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1209364&theme=light&t=1785320955927",
     alt: "Shoturo - AI photo editor for car listings | Product Hunt",
     width: 250,
     height: 54,
