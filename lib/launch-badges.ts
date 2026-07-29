@@ -48,7 +48,7 @@ export const LAUNCH_BADGES: LaunchBadge[] = [
   },
   {
     id: "openhunts",
-    href: "https://openhunts.com",
+    href: "https://openhunts.com/projects/shoturo",
     imageSrc: "https://cdn.openhunts.com/badges/club.webp",
     alt: "OpenHunts Club Member",
     width: 195,
