@@ -102,4 +102,12 @@ export const LAUNCH_BADGES: LaunchBadge[] = [
     width: 200,
     height: 54,
   },
+  {
+    id: "frogdr",
+    href: "https://frogdr.com/shoturo.com?utm_source=shoturo.com",
+    imageSrc: "https://frogdr.com/shoturo.com/badge-white.svg?badge=1&round=1",
+    alt: "Monitor your Domain Rating with FrogDR",
+    width: 250,
+    height: 54,
+  },
 ];
