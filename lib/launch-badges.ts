@@ -1,11 +1,21 @@
-export type LaunchBadge = {
+export type LaunchImageBadge = {
   id: string;
   href: string;
+  kind?: "image";
   imageSrc: string;
   alt: string;
   width: number;
   height: number;
 };
+
+export type LaunchBoworaBadge = {
+  id: "bowora";
+  href: string;
+  kind: "bowora";
+  alt: string;
+};
+
+export type LaunchBadge = LaunchImageBadge | LaunchBoworaBadge;
 
 /**
  * Launch / directory embed badges shown above the marketing footer.
@@ -69,5 +79,11 @@ export const LAUNCH_BADGES: LaunchBadge[] = [
     alt: "Feature On Launch Vault",
     width: 195,
     height: 54,
+  },
+  {
+    id: "bowora",
+    kind: "bowora",
+    href: "https://bowora.com/?via=l7wmji5f",
+    alt: "Featured on Bowora",
   },
 ];
