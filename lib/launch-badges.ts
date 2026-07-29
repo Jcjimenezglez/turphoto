@@ -86,4 +86,12 @@ export const LAUNCH_BADGES: LaunchBadge[] = [
     href: "https://bowora.com/shoturo.com",
     alt: "Featured on Bowora",
   },
+  {
+    id: "tinylaunch",
+    href: "https://tinylaunch.com",
+    imageSrc: "https://tinylaunch.com/tinylaunch_badge_featured_on.svg",
+    alt: "TinyLaunch Badge",
+    width: 202,
+    height: 54,
+  },
 ];
