@@ -30,4 +30,12 @@ export const LAUNCH_BADGES: LaunchBadge[] = [
     width: 270,
     height: 54,
   },
+  {
+    id: "peerpush",
+    href: "https://peerpush.com/p/shoturo",
+    imageSrc: "https://peerpush.com/p/shoturo/badge.png",
+    alt: "Shoturo on PeerPush",
+    width: 230,
+    height: 54,
+  },
 ];
