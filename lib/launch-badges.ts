@@ -21,4 +21,13 @@ export const LAUNCH_BADGES: LaunchBadge[] = [
     width: 250,
     height: 54,
   },
+  {
+    id: "fazier",
+    href: "https://fazier.com/launches/shoturo.com",
+    imageSrc:
+      "https://fazier.com/api/v1/public/badges/launch_badges.svg?badge_type=featured&theme=light",
+    alt: "Featured on Fazier",
+    width: 250,
+    height: 54,
+  },
 ];
