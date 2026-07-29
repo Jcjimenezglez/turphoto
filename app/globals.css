@@ -175,6 +175,21 @@
   .hero-fade-in {
     animation: hero-fade-in 0.7s ease-out both;
   }
+
+  .launch-badges-marquee {
+    animation: launch-badges-marquee 45s linear infinite;
+  }
+
+  .launch-badges-marquee:hover {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .launch-badges-marquee {
+      animation: none;
+      transform: none;
+    }
+  }
 }
 
 @keyframes picker-slide-in-right {
@@ -203,5 +218,14 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes launch-badges-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
   }
 }

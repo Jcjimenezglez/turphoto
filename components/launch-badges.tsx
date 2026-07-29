@@ -30,7 +30,7 @@ function LaunchBadgeLink({ badge }: { badge: LaunchBadge }) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={badge.alt}
-        className="inline-flex h-[50px] w-[170px] items-center gap-2.5 rounded-lg bg-black px-3.5 py-2 text-white opacity-90 no-underline transition-opacity hover:opacity-100"
+        className="inline-flex h-[50px] w-[170px] shrink-0 items-center gap-2.5 rounded-lg bg-black px-3.5 py-2 text-white opacity-90 no-underline transition-opacity hover:opacity-100"
       >
         <BoworaBadgeMark />
         <span className="flex flex-col leading-tight">
@@ -46,7 +46,7 @@ function LaunchBadgeLink({ badge }: { badge: LaunchBadge }) {
       href={badge.href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-block opacity-90 transition-opacity hover:opacity-100"
+      className="inline-flex h-[54px] shrink-0 items-center opacity-90 transition-opacity hover:opacity-100"
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- external launch embed SVGs */}
       <img
@@ -54,8 +54,30 @@ function LaunchBadgeLink({ badge }: { badge: LaunchBadge }) {
         alt={badge.alt}
         width={badge.width}
         height={badge.height}
+        className="h-[54px] w-auto max-w-[250px] object-contain"
       />
     </a>
+  );
+}
+
+function BadgeTrack({
+  badges,
+  ariaHidden,
+}: {
+  badges: LaunchBadge[];
+  ariaHidden?: boolean;
+}) {
+  return (
+    <ul
+      className="flex shrink-0 items-center gap-8 px-4 md:gap-10 md:px-5"
+      aria-hidden={ariaHidden || undefined}
+    >
+      {badges.map((badge) => (
+        <li key={`${ariaHidden ? "dup-" : ""}${badge.id}`} className="shrink-0">
+          <LaunchBadgeLink badge={badge} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -65,21 +87,27 @@ export function LaunchBadges() {
   return (
     <section
       aria-label="Launch badges"
-      className="w-full border-t border-black/[0.06] bg-[#F6F5F2]"
+      className="w-full overflow-hidden border-t border-black/[0.06] bg-[#F6F5F2]"
     >
-      <div
-        className={`${MARKETING_SHELL} flex flex-col items-center gap-5 py-10 md:py-12`}
-      >
+      <div className={`${MARKETING_SHELL} flex flex-col items-center pt-10 md:pt-12`}>
         <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
           Featured on
         </p>
-        <ul className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
-          {LAUNCH_BADGES.map((badge) => (
-            <li key={badge.id}>
-              <LaunchBadgeLink badge={badge} />
-            </li>
-          ))}
-        </ul>
+      </div>
+
+      <div
+        className="relative mt-5 pb-10 md:mt-6 md:pb-12"
+        style={{
+          maskImage:
+            "linear-gradient(to right, transparent, black 6%, black 94%, transparent)",
+          WebkitMaskImage:
+            "linear-gradient(to right, transparent, black 6%, black 94%, transparent)",
+        }}
+      >
+        <div className="launch-badges-marquee flex w-max items-center">
+          <BadgeTrack badges={LAUNCH_BADGES} />
+          <BadgeTrack badges={LAUNCH_BADGES} ariaHidden />
+        </div>
       </div>
     </section>
   );
