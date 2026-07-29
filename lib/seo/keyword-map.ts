@@ -45,17 +45,17 @@ export const PAGE_PRIMARY_KEYWORDS: Record<string, string> = {
   "/use-cases/vehicle-listing-photos": "vehicle listing photos",
   "/use-cases/sell-car-online": "sell car online photos",
   "/use-cases/marketplace-listings": "marketplace listing photos",
-  "/use-cases/dealer-inventory-photos": "ai car photo editor for dealerships",
+  "/use-cases/dealer-inventory-photos": "dealer inventory photos",
   "/use-cases/ecommerce-product-photos": "e-commerce listing photos",
   "/use-cases/carmax-sell-car-photos": "photos before selling to CarMax",
   "/use-cases/carvana-sell-car-photos": "photos before selling to Carvana",
-  "/use-cases/indie-used-car-lots": "ai car photo editor for independent dealerships",
+  "/use-cases/indie-used-car-lots": "indie used car lot listing photos",
   "/use-cases/side-hustle-hosts": "side hustle host listing photos",
   "/use-cases/car-flippers-wholesale": "car flipper listing photos",
   "/use-cases/dealership-dms": "dealership DMS photo workflow",
   "/use-cases/automotive-photographers": "automotive photographer listing photos",
   "/tools/car-photo-background-removal": "ai car background remover for dealerships",
-  "/tools/background-changer": "ai car photo editor background replacement",
+  "/tools/background-changer": "car background replacement",
   "/tools/photo-enhancer": "car image enhancer",
   "/tools/virtual-car-photo-studio": "virtual studio for Turo host photos",
   "/platforms/turo": "Turo listing photos",
@@ -66,12 +66,14 @@ export const PAGE_PRIMARY_KEYWORDS: Record<string, string> = {
   "/platforms/craigslist-cars": "Craigslist car photos",
   "/platforms/shopify": "Shopify product photos",
   "/platforms/amazon": "Amazon listing photos",
+  "/platforms/cars-com": "Cars.com listing photos",
   "/compare/shoturo-vs-photoroom": "PhotoRoom alternative",
   "/compare/shoturo-vs-spyne": "Spyne alternative",
   "/compare/shoturo-vs-carbg": "CarBG alternative",
   "/compare/shoturo-vs-canva": "Shoturo vs Canva",
   "/compare/shoturo-vs-autofox": "Autofox alternative",
   "/compare/shoturo-vs-motorcut": "MotorCut alternative",
+  "/compare/shoturo-vs-remove-bg": "remove.bg alternative",
   "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026": "best ai photo editor for car listings",
   "/blog/turo-listing-photo-checklist-for-hosts": "Turo listing photo checklist",
   "/blog/turo-listing-photos-click-through-and-bookings": "improve Turo listing photos",
@@ -149,13 +151,13 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "platform-marketplace",
     isPrimary: true,
   }),
-  entry("dealer inventory photos", "/use-cases/dealer-inventory-photos", "solution", "p1", {
-    cluster: "role-dealer",
-    notes: "Secondary; primary targets ai car photo editor for dealerships.",
-  }),
-  entry("ai car photo editor for dealerships", "/use-cases/dealer-inventory-photos", "solution", "p0", {
+  entry("dealer inventory photos", "/use-cases/dealer-inventory-photos", "solution", "p0", {
     cluster: "role-dealer",
     isPrimary: true,
+  }),
+  entry("ai car photo editor for dealerships", "/use-cases/dealer-inventory-photos", "solution", "p2", {
+    cluster: "role-dealer",
+    notes: "DEPRECATED primary pattern; keep as support only.",
   }),
   entry("best ai photo editor for dealership listings", "/use-cases/dealer-inventory-photos", "solution", "p1", {
     cluster: "role-dealer",
@@ -175,14 +177,14 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "sell-portal-photos",
     isPrimary: true,
   }),
-  entry("ai car photo editor for independent dealerships", "/use-cases/indie-used-car-lots", "solution", "p0", {
+  entry("indie used car lot listing photos", "/use-cases/indie-used-car-lots", "solution", "p0", {
     cluster: "role-dealer",
     isPrimary: true,
     notes: "PRIMARY for indie / independent used-car lot Solutions page.",
   }),
-  entry("indie used car lot listing photos", "/use-cases/indie-used-car-lots", "solution", "p1", {
+  entry("ai car photo editor for independent dealerships", "/use-cases/indie-used-car-lots", "solution", "p2", {
     cluster: "role-dealer",
-    notes: "Support variant; primary is ai car photo editor for independent dealerships.",
+    notes: "DEPRECATED primary pattern; keep as support only.",
   }),
   entry("side hustle host listing photos", "/use-cases/side-hustle-hosts", "solution", "p0", {
     cluster: "platform-turo",
@@ -227,18 +229,18 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "tool-background",
     notes: "Generic long-tail; primary is ai car background remover for dealerships.",
   }),
-  entry("car background replacement", "/tools/background-changer", "solution", "p1", {
-    cluster: "tool-background",
-    notes: "Support; primary is ai car photo editor background replacement.",
-  }),
-  entry("ai car photo editor background replacement", "/tools/background-changer", "solution", "p0", {
+  entry("car background replacement", "/tools/background-changer", "solution", "p0", {
     cluster: "tool-background",
     isPrimary: true,
-    notes: "PRIMARY: commercial changer term aligned with competitor Source titles.",
+    notes: "PRIMARY: commercial changer term without deprecated 'car photo editor' pattern.",
+  }),
+  entry("ai car photo editor background replacement", "/tools/background-changer", "solution", "p2", {
+    cluster: "tool-background",
+    notes: "DEPRECATED primary pattern; keep as support only.",
   }),
   entry("change car photo background for listings", "/tools/background-changer", "solution", "p1", {
     cluster: "tool-background",
-    notes: "Support variant; primary is ai car photo editor background replacement.",
+    notes: "Support variant; primary is car background replacement.",
   }),
   entry("background changer", "/tools/background-changer", "solution", "p1", {
     cluster: "tool-background",
@@ -613,9 +615,16 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   entry("Craigslist car listing pictures", "/platforms/craigslist-cars", "solution", "p1", {
     cluster: "platform-classifieds",
   }),
-  entry("Cars.com listing photos", "/use-cases/vehicle-listing-photos", "solution", "p1", {
+  entry("Cars.com listing photos", "/platforms/cars-com", "solution", "p1", {
     cluster: "platform-classifieds",
-    notes: "No dedicated page yet; route to vehicle-listing-photos until /platforms/cars-com exists.",
+    isPrimary: true,
+  }),
+  entry("remove.bg alternative", "/compare/shoturo-vs-remove-bg", "comparison", "p1", {
+    cluster: "comparison",
+    isPrimary: true,
+  }),
+  entry("remove.bg alternative for car listings", "/compare/shoturo-vs-remove-bg", "comparison", "p1", {
+    cluster: "comparison",
   }),
   entry("AI photo editor car dealership inventory", "/use-cases/dealer-inventory-photos", "solution", "p1", {
     cluster: "role-dealer",

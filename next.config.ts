@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
       { pathname: "/logotipo.svg" },
       { pathname: "/icon.png" },
       { pathname: "/demo/**" },
+      { pathname: "/seo-proof/**" },
       { pathname: "/gallery/**" },
       { pathname: "/locations/**" },
       { pathname: "/testimonials/**" },

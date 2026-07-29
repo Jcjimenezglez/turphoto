@@ -581,7 +581,9 @@ function buildPage(raw: RawComparePage): ComparePageDef {
           ? `If you searched for a MotorCut alternative, you want automotive background cleanup without a heavy manual workflow. This page compares MotorCut-style listing imagery with Shoturo's real-upload editor for Turo hosts and private sellers.`
           : slug === "shoturo-vs-carbg"
             ? `If you searched for CarBG or a CarBG alternative, you want automotive background replacement that still looks like your actual vehicle in search. This page compares CarBG-style car background tools with Shoturo's real-upload editor for Turo hosts, private sellers, and small lots.`
-            : `${competitorName} is a popular choice in the AI image ecosystem. If you are comparing options for vehicle listing photos—Turo, online car sales, Facebook Marketplace, eBay, or classifieds—this page explains how that experience differs from Shoturo's focused workflow.`;
+            : slug === "shoturo-vs-remove-bg"
+              ? `If you searched for a remove.bg alternative for cars, you usually want more than a flat cutout. This page compares remove.bg-style background removal with Shoturo's listing workflow—real vehicle uploads, scene replacement, and lighting for Turo and marketplaces.`
+              : `${competitorName} is a popular choice in the AI image ecosystem. If you are comparing options for vehicle listing photos—Turo, online car sales, Facebook Marketplace, eBay, or classifieds—this page explains how that experience differs from Shoturo's focused workflow.`;
 
   const bodyParagraphs = [
     "Shoturo starts from real photos of a specific vehicle. It replaces weak backgrounds and improves lighting while keeping the car consistent across shots, which is what buyers and renters use to judge condition.",
@@ -627,11 +629,17 @@ function buildPage(raw: RawComparePage): ComparePageDef {
             ? "CarBG Alternative — Car Background Tool | Shoturo"
             : slug === "shoturo-vs-spyne"
               ? "Spyne Alternative for Car Listing Photos | Shoturo"
-              : primaryKeyword.startsWith("Shoturo vs")
-                ? `${primaryKeyword} (2026) | Shoturo`
-                : isAutomotiveAlternative
-                  ? `Shoturo vs ${competitorName}: Car Listing Alternative (2026) | Shoturo`
-                  : `Shoturo vs ${competitorName} for Car Listings (2026) | Shoturo`;
+              : slug === "shoturo-vs-remove-bg"
+                ? "remove.bg Alternative for Car Listings | Shoturo"
+                : slug === "shoturo-vs-car-studio-ai"
+                  ? "Car Studio AI Alternative for Car Listings | Shoturo"
+                  : slug === "shoturo-vs-car-photo-booth"
+                    ? "Car Photo Booth Alternative for Listings | Shoturo"
+                    : primaryKeyword.startsWith("Shoturo vs")
+                      ? `${primaryKeyword} (2026) | Shoturo`
+                      : isAutomotiveAlternative
+                        ? `Shoturo vs ${competitorName}: Car Listing Alternative (2026) | Shoturo`
+                        : `Shoturo vs ${competitorName} for Car Listings (2026) | Shoturo`;
 
   const heroTitle =
     slug === "shoturo-vs-autofox"
@@ -642,7 +650,15 @@ function buildPage(raw: RawComparePage): ComparePageDef {
           ? "CarBG alternative for car listing photos"
           : slug === "shoturo-vs-spyne"
             ? "Spyne alternative for car listing photos"
-            : undefined;
+            : slug === "shoturo-vs-photoroom"
+              ? "PhotoRoom alternative for car listings"
+              : slug === "shoturo-vs-remove-bg"
+                ? "remove.bg alternative for car listings"
+                : slug === "shoturo-vs-car-studio-ai"
+                  ? "Car Studio AI alternative for car listings"
+                  : slug === "shoturo-vs-car-photo-booth"
+                    ? "Car Photo Booth alternative for car listings"
+                    : undefined;
 
   const metaDescription =
     slug === "shoturo-vs-photoroom"
@@ -655,9 +671,11 @@ function buildPage(raw: RawComparePage): ComparePageDef {
             ? "CarBG alternative for car background replacement on listing photos. Compare Shoturo vs CarBG for real uploads, lighting, batch galleries, and pay-as-you-go credits."
             : slug === "shoturo-vs-spyne"
               ? "Spyne alternative for car listing photos. Compare Shoturo for real uploads and pay-as-you-go credits vs dealer merchandising stacks."
-              : isAutomotiveAlternative
-                ? `Looking for a ${competitorName} alternative for Turo or vehicle listing photos? Compare Shoturo for real uploads, background edits, lighting, and listing-ready stills.`
-                : `Compare Shoturo and ${competitorName} for vehicle listing photos. See which option is built for car backgrounds, batch edits, and Turo-ready stills.`;
+              : slug === "shoturo-vs-remove-bg"
+                ? "remove.bg alternative for car listings. Compare generic cutouts with Shoturo's real-upload background and lighting workflow for Turo and marketplaces."
+                : isAutomotiveAlternative
+                  ? `Looking for a ${competitorName} alternative for Turo or vehicle listing photos? Compare Shoturo for real uploads, background edits, lighting, and listing-ready stills.`
+                  : `Compare Shoturo and ${competitorName} for vehicle listing photos. See which option is built for car backgrounds, batch edits, and Turo-ready stills.`;
 
   const faqs =
     slug === "shoturo-vs-photoroom"
@@ -832,6 +850,18 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
     slug: "shoturo-vs-spyne",
     competitorName: "Spyne",
     kind: "automotiveListing",
+    sideBySideExamples: [
+      {
+        title: "Host gallery refresh without a dealer stack",
+        shoturoImage: "/seo-proof/sedan-miami-after.webp",
+        alt: "Car listing photo after Shoturo cleanup for Turo hosts",
+      },
+      {
+        title: "Real upload → listing-ready still",
+        shoturoImage: "/seo-proof/silverado-after.webp",
+        alt: "Pickup listing photo after Shoturo background and lighting",
+      },
+    ],
     competitorOverrides: {
       primaryFocus: "AI imaging and workflows aimed at dealers and automotive retail",
       batchWorkflow: "Often oriented around inventory scale—confirm current product",
@@ -890,12 +920,12 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
     sideBySideExamples: [
       {
         title: "Driveway hero → listing-ready scene",
-        shoturoImage: "/demo/after.webp",
+        shoturoImage: "/seo-proof/cybertruck-after.webp",
         alt: "Turo listing photo after Shoturo background and lighting cleanup",
       },
       {
         title: "Real upload preserved across angles",
-        shoturoImage: "/what-you-get/improved.webp",
+        shoturoImage: "/seo-proof/classic-after.webp",
         alt: "Improved car listing photo with consistent presentation",
       },
     ],
@@ -945,12 +975,12 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
     sideBySideExamples: [
       {
         title: "Parking-lot capture → cleaner listing scene",
-        shoturoImage: "/locations/miami-beach-improved.webp",
+        shoturoImage: "/seo-proof/silverado-after.webp",
         alt: "Car listing photo after Shoturo scene replacement and relighting",
       },
       {
         title: "Before and after on a real Turo upload",
-        shoturoImage: "/demo/after.webp",
+        shoturoImage: "/seo-proof/sedan-miami-after.webp",
         alt: "Before and after car background cleanup for listings",
       },
     ],
@@ -966,18 +996,72 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
     slug: "shoturo-vs-carbg",
     competitorName: "CarBG",
     kind: "automotiveListing",
+    sideBySideExamples: [
+      {
+        title: "Car background swap on a real upload",
+        shoturoImage: "/seo-proof/classic-after.webp",
+        alt: "Classic car listing photo after Shoturo background replacement",
+      },
+      {
+        title: "Listing-ready scene with matched light",
+        shoturoImage: "/seo-proof/cybertruck-after.webp",
+        alt: "Vehicle listing photo after Shoturo scene and lighting cleanup",
+      },
+    ],
     competitorOverrides: {
       primaryFocus: "Car background replacement and automotive scene cleanup",
       carBackgrounds: "Centered on car backgrounds—compare realism and workflow breadth",
       preserveVehicle: "Check how closely the real uploaded vehicle stays intact",
       pricingModel: "Verify current self-serve versus custom pricing",
-      freeTier: "Check current trial or starter tier status",
+      free tiers: "Check current trial or starter tier status",
     },
   },
   {
     slug: "shoturo-vs-photoroom",
     competitorName: "PhotoRoom",
     kind: "productCatalog",
+    sideBySideExamples: [
+      {
+        title: "Product cutout lane vs car listing scene",
+        shoturoImage: "/seo-proof/sedan-miami-after.webp",
+        alt: "Car listing photo after Shoturo background and lighting for marketplaces",
+      },
+      {
+        title: "Real vehicle kept believable",
+        shoturoImage: "/seo-proof/silverado-after.webp",
+        alt: "Pickup listing photo after Shoturo cleanup for car listings",
+      },
+    ],
+  },
+  {
+    slug: "shoturo-vs-remove-bg",
+    competitorName: "remove.bg",
+    kind: "productCatalog",
+    sourceLinks: [
+      { label: "remove.bg website", href: "https://www.remove.bg" },
+      { label: "Car background remover", href: "https://shoturo.com/tools/car-photo-background-removal" },
+      { label: "Shoturo pricing", href: "https://shoturo.com/pricing" },
+    ],
+    sideBySideExamples: [
+      {
+        title: "Beyond a flat cutout",
+        shoturoImage: "/seo-proof/classic-after.webp",
+        alt: "Car listing photo after Shoturo scene replacement versus a plain cutout",
+      },
+      {
+        title: "Listing-ready light and scene",
+        shoturoImage: "/seo-proof/cybertruck-after.webp",
+        alt: "Vehicle photo after Shoturo background and lighting for listings",
+      },
+    ],
+    competitorOverrides: {
+      primaryFocus: "Fast background removal and cutouts across many subject types",
+      carBackgrounds: "Strong at isolation; weaker at automotive scene realism and relighting",
+      preserveVehicle: "Keeps the subject; listing realism depends on what you place behind it",
+      pricingModel: "Credits or subscription—verify current remove.bg plans",
+      free tiers: "Limited free previews—check current free tier limits",
+      batchWorkflow: "API and batch cutouts—confirm automotive listing fit",
+    },
   },
   { slug: "shoturo-vs-remini", competitorName: "Remini", kind: "mobileEnhance" },
   { slug: "shoturo-vs-lensa", competitorName: "Lensa", kind: "mobileEnhance" },

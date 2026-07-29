@@ -142,9 +142,9 @@ const TOOL_PAGES: MarketingSeoPage[] = [
     title: "AI car photo editor with background replacement for listings",
     description:
       "Go from a weak driveway or lot photo to a cleaner listing scene—swap the background, relight the vehicle, and export gallery-ready images without a reshoot.",
-    metaTitle: "AI Car Photo Editor | Background Replacement for Listings | Shoturo",
+    metaTitle: "Car Photo Background Changer for Listings | Shoturo",
     metaDescription:
-      "AI car photo editor with background replacement for listings. Replace distracting scenes, relight the vehicle, and export gallery-ready images—try 1 photo free, then plans from $29.99 with photo credits.",
+      "Car photo background changer for listings. Replace distracting scenes, relight the vehicle, and export gallery-ready images—try 1 photo free, then plans from $29.99 with photo credits.",
     overviewTitle: "Car background replacement when the capture is good but the scene is not",
     overviewBody: [
       "Guests and buyers judge the hero thumbnail in seconds. A sharp car still loses opens when the driveway, parking lot, or street behind it looks rushed—so the listing never gets a fair read.",
@@ -165,24 +165,25 @@ const TOOL_PAGES: MarketingSeoPage[] = [
         title: "From casual to listing-ready",
         description:
           "Swap a distracting original scene for one that makes the car look deliberate and easier to trust in search.",
-        beforeImage: "/demo/before.webp",
-        afterImage: "/demo/after.webp",
+        beforeImage: "/seo-proof/cybertruck-before.webp",
+        afterImage: "/seo-proof/cybertruck-after.webp",
         alt: "Before and after listing photo with changed background",
       },
       {
-        title: "Scene consistency",
+        title: "Lot clutter to cleaner scene",
         description:
-          "Use a cleaner environment across exterior angles so the gallery feels like one intentional shoot.",
-        afterImage: "/what-you-get/pick-location.webp",
-        alt: "Shoturo background selection interface",
+          "Replace busy trees and harsh shadows with a clearer sky so the truck reads in Marketplace thumbnails.",
+        beforeImage: "/seo-proof/silverado-before.webp",
+        afterImage: "/seo-proof/silverado-after.webp",
+        alt: "Pickup truck listing photo before and after background change",
       },
       {
         title: "Automotive listings",
         description:
           "Cars are a strong fit when the original lot or driveway hurts perceived quality before buyers open the listing.",
-        beforeImage: "/demo/before.webp",
-        afterImage: "/demo/after.webp",
-        alt: "Car listing photo with changed background in Shoturo",
+        beforeImage: "/seo-proof/classic-before.webp",
+        afterImage: "/seo-proof/classic-after.webp",
+        alt: "Classic car listing photo with changed background in Shoturo",
       },
     ],
     internalLinksTitle: "Related pages",
@@ -259,7 +260,7 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       softwareApplicationSchema("Background Changer", "/tools/background-changer"),
       howToSchema("/tools/background-changer", DEFAULT_STEPS),
     ],
-    lastUpdated: "2026-07-17",
+    lastUpdated: "2026-07-29",
   },
   {
     slug: "photo-enhancer",
@@ -268,7 +269,7 @@ const TOOL_PAGES: MarketingSeoPage[] = [
     title: "Enhance car listing photos that look flat in search",
     description:
       "Brighten flat light, improve clarity, and make your vehicle readable in Turo and marketplace thumbnails—on the real photo you already have.",
-    metaTitle: "Car Image Enhancer for Listings — AI Tool | Shoturo",
+    metaTitle: "Car Image Enhancer for Listing Photos | Shoturo",
     metaDescription:
       "Car image enhancer for listing photos on real vehicle uploads. Improve lighting and presentation—try 1 photo free, then plans from $29.99 with photo credits for gallery refreshes.",
     overviewTitle: "Why sellers need a car image enhancer—not a generic filter",
@@ -292,24 +293,25 @@ const TOOL_PAGES: MarketingSeoPage[] = [
         title: "Brighter first impression",
         description:
           "Improve overall lighting so the car feels clearer and easier to trust when it appears in search results.",
-        beforeImage: "/demo/before.webp",
-        afterImage: "/demo/after.webp",
+        beforeImage: "/seo-proof/sedan-miami-before.webp",
+        afterImage: "/seo-proof/sedan-miami-after.webp",
         alt: "Listing photo improved with Shoturo lighting enhancement",
       },
       {
-        title: "Lighting workflow",
-        description:
-          "Enhance the image after you set the scene so the result looks coherent rather than half-finished.",
-        afterImage: "/what-you-get/pick-lighting.webp",
-        alt: "Shoturo lighting selection step",
-      },
-      {
-        title: "Car listing polish",
+        title: "Classic listing polish",
         description:
           "Enhance a real vehicle photo so it looks more like a professional listing image without changing the subject itself.",
-        beforeImage: "/locations/old-cutler-original.webp",
-        afterImage: "/locations/old-cutler-improved.webp",
-        alt: "Car photo enhanced with improved lighting",
+        beforeImage: "/seo-proof/classic-before.webp",
+        afterImage: "/seo-proof/classic-after.webp",
+        alt: "Classic car photo enhanced with improved lighting and scene",
+      },
+      {
+        title: "Flat dock to listing-ready",
+        description:
+          "When the car is sharp but the sky and water look washed out, cleaner light and scene help the hero thumbnail.",
+        beforeImage: "/seo-proof/sedan-miami-before.webp",
+        afterImage: "/seo-proof/sedan-miami-after.webp",
+        alt: "Car photo enhanced for marketplace listing readability",
       },
     ],
     internalLinksTitle: "Related pages",
@@ -386,7 +388,7 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       softwareApplicationSchema("Photo Enhancer", "/tools/photo-enhancer"),
       howToSchema("/tools/photo-enhancer", DEFAULT_STEPS),
     ],
-    lastUpdated: "2026-07-17",
+    lastUpdated: "2026-07-29",
   },
   {
     slug: "car-photo-background-removal",
@@ -395,9 +397,9 @@ const TOOL_PAGES: MarketingSeoPage[] = [
     title: "AI car background remover for dealerships and listings",
     description:
       "Go from a driveway or lot photo to a listing-ready car image—isolate the vehicle, replace the scene, and keep the focus on the car.",
-    metaTitle: "AI Car Background Remover for Dealerships & Listings | Shoturo",
+    metaTitle: "AI Car Background Remover for Listings | Shoturo",
     metaDescription:
-      "AI car background remover for dealerships and listings on real uploads. Background replacement and lighting in one flow—try 1 photo free, then plans from $29.99 with photo credits.",
+      "AI car background remover for listings on real uploads. Background replacement and lighting in one flow—try 1 photo free, then plans from $29.99 with photo credits.",
     overviewTitle: "Car background remover for listing photos—not generic cutouts",
     overviewBody: [
       "Guests and buyers judge the hero thumbnail in seconds. A cluttered driveway or busy lot steals attention from the car, so strong vehicles still lose opens before anyone reads the price.",
@@ -418,24 +420,24 @@ const TOOL_PAGES: MarketingSeoPage[] = [
         title: "Private-sale hero image",
         description:
           "Clean up a driveway or lot photo so the first image looks more trustworthy before buyers open the listing.",
-        beforeImage: "/locations/miami-beach-original.webp",
-        afterImage: "/locations/miami-beach-improved.webp",
+        beforeImage: "/seo-proof/cybertruck-before.webp",
+        afterImage: "/seo-proof/cybertruck-after.webp",
         alt: "Private seller car photo before and after background removal",
       },
       {
         title: "Turo-ready upgrade",
         description:
           "Replace a distracting original scene and improve lighting so the same real car feels more polished in search results.",
-        beforeImage: "/demo/before.webp",
-        afterImage: "/demo/after.webp",
+        beforeImage: "/seo-proof/silverado-before.webp",
+        afterImage: "/seo-proof/silverado-after.webp",
         alt: "Turo car photo before and after background removal",
       },
       {
         title: "Marketplace clarity",
         description:
           "Make car selling photos easier to trust when the original background makes the listing feel casual or rushed.",
-        beforeImage: "/demo/before.webp",
-        afterImage: "/demo/after.webp",
+        beforeImage: "/seo-proof/classic-before.webp",
+        afterImage: "/seo-proof/classic-after.webp",
         alt: "Car selling photo before and after Shoturo cleanup",
       },
     ],
@@ -470,6 +472,11 @@ const TOOL_PAGES: MarketingSeoPage[] = [
         href: "/compare/shoturo-vs-photoroom",
         label: "Shoturo vs PhotoRoom",
         description: "Compare listing-focused edits with general product-photo tools.",
+      },
+      {
+        href: "/compare/shoturo-vs-remove-bg",
+        label: "Shoturo vs remove.bg",
+        description: "Compare car listing edits with generic cutout tools.",
       },
     ],
     faqItems: [
@@ -513,7 +520,7 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       softwareApplicationSchema("Remove background from car photos", "/tools/car-photo-background-removal"),
       howToSchema("/tools/car-photo-background-removal", DEFAULT_STEPS),
     ],
-    lastUpdated: "2026-07-17",
+    lastUpdated: "2026-07-29",
   },
   {
     slug: "virtual-car-photo-studio",
@@ -522,9 +529,9 @@ const TOOL_PAGES: MarketingSeoPage[] = [
     title: "Make every car photo look like one consistent listing",
     description:
       "Unify backgrounds, fix lighting, and give every angle a consistent listing-ready look—from real vehicle uploads, without reshooting the fleet.",
-    metaTitle: "Virtual Studio for Turo Host Photos | Shoturo",
+    metaTitle: "Virtual Car Photo Studio for Listings | Shoturo",
     metaDescription:
-      "Virtual studio for Turo host photos. Improve backgrounds and lighting on real uploads—try 1 photo free, then plans from $29.99 with photo credits; no dealer contract required.",
+      "Virtual car photo studio for listing photos. Improve backgrounds and lighting on real uploads—try 1 photo free, then plans from $29.99 with photo credits; no dealer contract required.",
     overviewTitle: "A virtual studio built for Turo hosts—not generic product shots",
     overviewBody: [
       "Inconsistent galleries cost trust. When one angle looks polished and the next still shows a messy driveway, guests notice—and hosts who run multiple vehicles feel it in views and bookings.",
@@ -544,15 +551,17 @@ const TOOL_PAGES: MarketingSeoPage[] = [
         title: "Driveway to listing studio look",
         description:
           "Replace a weak outdoor scene with a cleaner, more deliberate background while keeping the real vehicle.",
-        beforeImage: "/locations/miami-beach-original.webp",
-        afterImage: "/locations/miami-beach-improved.webp",
+        beforeImage: "/seo-proof/classic-before.webp",
+        afterImage: "/seo-proof/classic-after.webp",
+        alt: "Classic car before and after virtual studio scene",
       },
       {
         title: "Consistent dealer-style presentation",
         description:
           "Apply a similar visual standard across multiple angles when inventory photos feel uneven.",
-        beforeImage: "/demo/before.webp",
-        afterImage: "/demo/after.webp",
+        beforeImage: "/seo-proof/sedan-miami-before.webp",
+        afterImage: "/seo-proof/sedan-miami-after.webp",
+        alt: "Sedan listing photo before and after studio-style presentation",
       },
     ],
     internalLinks: [
@@ -603,7 +612,7 @@ const TOOL_PAGES: MarketingSeoPage[] = [
       softwareApplicationSchema("Virtual Car Photo Studio", "/tools/virtual-car-photo-studio"),
       howToSchema("/tools/virtual-car-photo-studio", DEFAULT_STEPS),
     ],
-    lastUpdated: "2026-07-17",
+    lastUpdated: "2026-07-29",
   },
 ];
 
@@ -849,15 +858,15 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
       {
         title: "Feed-ready hero shot",
         description: "Clean the first image so the listing earns the tap before price becomes the only lever.",
-        beforeImage: "/demo/before.webp",
-        afterImage: "/demo/after.webp",
+        beforeImage: "/seo-proof/sedan-miami-before.webp",
+        afterImage: "/seo-proof/sedan-miami-after.webp",
         alt: "Facebook Marketplace car photo before and after cleaner listing presentation",
       },
       {
         title: "Driveway to listing scene",
         description: "Replace a distracting local driveway with a cleaner background while keeping the real car.",
-        beforeImage: "/locations/design-district-original.webp",
-        afterImage: "/locations/design-district-improved.webp",
+        beforeImage: "/seo-proof/cybertruck-before.webp",
+        afterImage: "/seo-proof/cybertruck-after.webp",
         alt: "Marketplace vehicle listing before and after background cleanup",
       },
     ],
@@ -866,9 +875,10 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
       { href: "/tools/photo-enhancer", label: "Photo Enhancer", description: "Improve lighting so local listings feel more polished." },
       { href: "/use-cases/marketplace-listings", label: "Marketplace use case", description: "Cross-platform car listing photo workflow." },
       { href: "/platforms/craigslist-cars", label: "Craigslist car photos", description: "Same local-sale workflow for another channel." },
+      { href: "/platforms/cars-com", label: "Cars.com listing photos", description: "Classified listing photos for another buyer channel." },
       { href: "/pricing", label: "Pricing", description: "One-time credit packs after your free photo." },
     ],
-    lastUpdated: "2026-07-28",
+    lastUpdated: "2026-07-29",
     faqItems: [
       {
         question: "Can Shoturo help with Facebook Marketplace car photos?",
@@ -892,6 +902,78 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
       },
     ],
     structuredData: [breadcrumbSchema("Facebook Marketplace photos", "/platforms/facebook-marketplace")],
+  },
+  {
+    slug: "cars-com",
+    path: "/platforms/cars-com",
+    kicker: "Cars.com",
+    title: "Cars.com listing photos that hold up in search",
+    description:
+      "Cars.com shoppers compare many vehicles fast. A weak thumbnail loses the scroll—clean scene and light on the photo you already have. Try 1 photo free.",
+    metaTitle: "Cars.com Listing Photos | Shoturo",
+    metaDescription:
+      "Cars.com listing photos with background cleanup and lighting on real uploads. Try 1 photo free—cleaner vehicle classified images with Shoturo.",
+    overviewTitle: "Why Cars.com listing photos need a clear first image",
+    overviewBody: [
+      "On Cars.com, buyers scan grids of similar cars. The listings that earn the open usually look intentional—not like a rushed driveway snapshot next to polished inventory photos.",
+      "Shoturo helps private sellers and small lots start from a real phone or lot photo, clean the background, balance the light, and export a hero that reads at thumbnail size.",
+      "Tip: fix the primary exterior first, then refresh two or three supporting angles so the gallery does not drop off after the first tap.",
+      "Try 1 photo free on signup. Buy credits only when you need a full gallery refresh.",
+    ],
+    highlightItems: [
+      "1 free photo on signup—no card required",
+      "Built for vehicle classifieds, not generic product cutouts",
+      "Hero-shot cleanup for Cars.com search grids",
+      "Same real-upload workflow as Marketplace and Autotrader",
+    ],
+    examplesTitle: "Cars.com photo upgrades",
+    examples: [
+      {
+        title: "Search-grid hero",
+        description: "Clean the first image so your car does not look weaker than dealer neighbors in the results.",
+        beforeImage: "/seo-proof/silverado-before.webp",
+        afterImage: "/seo-proof/silverado-after.webp",
+        alt: "Cars.com listing photo before and after cleaner presentation",
+      },
+      {
+        title: "Lot clutter to listing scene",
+        description: "Replace a busy original scene while keeping the real vehicle intact.",
+        beforeImage: "/seo-proof/cybertruck-before.webp",
+        afterImage: "/seo-proof/cybertruck-after.webp",
+        alt: "Cars.com vehicle photo before and after background cleanup",
+      },
+    ],
+    internalLinks: [
+      { href: "/tools/car-photo-background-removal", label: "Car background remover", description: "Clean driveway and lot scenes for classifieds." },
+      { href: "/platforms/autotrader", label: "Autotrader listing photos", description: "Same classified workflow on another channel." },
+      { href: "/platforms/facebook-marketplace", label: "Marketplace car photos", description: "Local-sale companion channel." },
+      { href: "/use-cases/sell-car-online", label: "Sell a car online", description: "Private-sale listing photo hub." },
+      { href: "/pricing", label: "Pricing", description: "One-time credit packs after your free photo." },
+    ],
+    lastUpdated: "2026-07-29",
+    faqItems: [
+      {
+        question: "Can Shoturo help with Cars.com listing photos?",
+        answer:
+          "Yes. It cleans backgrounds and lighting on real vehicle uploads so your Cars.com listing looks more intentional next to other inventory.",
+      },
+      {
+        question: "Can I try Cars.com photo edits for free?",
+        answer:
+          "Yes. Sign up and edit 1 photo free with no card required. Buy a credit pack only if you need more angles.",
+      },
+      {
+        question: "Does Shoturo invent a different car?",
+        answer:
+          "No. It improves presentation on your real upload. Keep condition notes honest and do not hide damage.",
+      },
+      {
+        question: "Is this the same workflow as Autotrader or Marketplace?",
+        answer:
+          "Yes. The job is the same: a clearer hero and consistent exterior angles from photos you already took.",
+      },
+    ],
+    structuredData: [breadcrumbSchema("Cars.com listing photos", "/platforms/cars-com")],
   },
   {
     slug: "cargurus",
@@ -1136,22 +1218,22 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
       {
         title: "Driveway photo cleanup",
         description: "Use a cleaner scene and stronger light when the car is real and usable, but the original driveway background weakens the first impression.",
-        beforeImage: "/locations/miami-beach-original.webp",
-        afterImage: "/locations/miami-beach-improved.webp",
+        beforeImage: "/seo-proof/cybertruck-before.webp",
+        afterImage: "/seo-proof/cybertruck-after.webp",
         alt: "Turo driveway photo before and after cleaner listing presentation",
       },
       {
         title: "Hero image with breathing room",
         description: "Improve a candidate first image while keeping enough space around the car for Turo's crop and gallery display.",
-        beforeImage: "/demo/before.webp",
-        afterImage: "/demo/after.webp",
+        beforeImage: "/seo-proof/sedan-miami-before.webp",
+        afterImage: "/seo-proof/sedan-miami-after.webp",
         alt: "Turo hero image before and after with cleaner background and lighting",
       },
       {
         title: "Gallery consistency check",
         description: "Use a similar visual standard across exterior angles so guests do not move from a polished hero image into a weak, mismatched gallery.",
-        beforeImage: "/demo/before.webp",
-        afterImage: "/demo/after.webp",
+        beforeImage: "/seo-proof/classic-before.webp",
+        afterImage: "/seo-proof/classic-after.webp",
         alt: "Turo gallery photo before and after consistency improvement",
       },
     ],
@@ -1414,14 +1496,16 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
       {
         title: "Driveway to resale listing",
         description: "Turn an ordinary lot or driveway image into a cleaner listing photo that feels more deliberate and more premium.",
-        beforeImage: "/locations/miami-beach-original.webp",
-        afterImage: "/locations/miami-beach-improved.webp",
+        beforeImage: "/seo-proof/sedan-miami-before.webp",
+        afterImage: "/seo-proof/sedan-miami-after.webp",
+        alt: "Sedan listing photo before and after Shoturo background cleanup",
       },
       {
         title: "Consistent hero angles",
         description: "Use the same workflow across multiple vehicle photos when you want a more coherent listing presentation.",
-        beforeImage: "/demo/before.webp",
-        afterImage: "/demo/after.webp",
+        beforeImage: "/seo-proof/classic-before.webp",
+        afterImage: "/seo-proof/classic-after.webp",
+        alt: "Classic car listing photos before and after Shoturo scene replacement",
       },
     ],
     internalLinks: [
@@ -1482,22 +1566,22 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
       {
         title: "Private seller listing",
         description: "Use a cleaner background and stronger light to make a one-car listing feel more premium and easier to trust.",
-        beforeImage: "/locations/miami-beach-original.webp",
-        afterImage: "/locations/miami-beach-improved.webp",
+        beforeImage: "/seo-proof/silverado-before.webp",
+        afterImage: "/seo-proof/silverado-after.webp",
         alt: "Private seller vehicle listing photo before and after",
       },
       {
         title: "Turo hero angle",
         description: "Create a stronger first image for a vehicle listing without changing the actual car buyers or renters will see.",
-        beforeImage: "/demo/before.webp",
-        afterImage: "/demo/after.webp",
+        beforeImage: "/seo-proof/sedan-miami-before.webp",
+        afterImage: "/seo-proof/sedan-miami-after.webp",
         alt: "Turo hero angle before and after Shoturo",
       },
       {
         title: "Marketplace batch",
         description: "Upgrade listing consistency across multiple angles when the vehicle photos are usable but visually uneven.",
-        beforeImage: "/demo/before.webp",
-        afterImage: "/demo/after.webp",
+        beforeImage: "/seo-proof/classic-before.webp",
+        afterImage: "/seo-proof/classic-after.webp",
         alt: "Vehicle listing batch example with Shoturo",
       },
     ],
@@ -1649,6 +1733,7 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
       "Many sellers still list privately, message buyers, or compare offers before completing a CarMax sale. In those steps, photo quality still affects trust.",
       "Shoturo helps when you want clearer presentation on real photos. It does not replace CarMax's inspection or offer process.",
       "This page is for photo intent only. It is not meant to compete on transactional queries like 'CarMax sell my car'.",
+      "Typical flow: clean the hero and 2–3 exterior angles you already shot, keep damage honest, then publish or message while you compare offers. If CarMax is your only path and you will not list elsewhere, skip edits and go straight to their process.",
     ],
     highlightItems: [
       "Photo workflow for sellers comparing exit options",
@@ -1661,14 +1746,23 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
       {
         title: "Private listing while you compare offers",
         description: "Publish a cleaner gallery if you are still advertising the car elsewhere.",
-        beforeImage: "/demo/before.webp",
-        afterImage: "/demo/after.webp",
+        beforeImage: "/seo-proof/classic-before.webp",
+        afterImage: "/seo-proof/classic-after.webp",
+        alt: "Car listing photo before selling to CarMax — before and after",
+      },
+      {
+        title: "Hero shot for buyer messages",
+        description: "A clearer first image helps when you send photos in texts or Marketplace posts during offer shopping.",
+        beforeImage: "/seo-proof/silverado-before.webp",
+        afterImage: "/seo-proof/silverado-after.webp",
+        alt: "Pickup listing photo cleaned up before CarMax comparison",
       },
     ],
     internalLinks: [
       { href: "/use-cases/sell-car-online", label: "Sell a car online", description: "Broader private-sale photo workflow." },
       { href: "/use-cases/carvana-sell-car-photos", label: "Carvana sell photos", description: "Same photo angle for another instant-offer channel." },
       { href: "/tools/car-photo-background-removal", label: "Car background removal", description: "Clean up driveways and lots." },
+      { href: "/platforms/facebook-marketplace", label: "Marketplace car photos", description: "Local listing channel while you compare offers." },
     ],
     faqItems: [
       {
@@ -1681,8 +1775,19 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
         answer:
           "No. Shoturo is for presentation cleanup on accurate photos, not for hiding condition issues buyers or CarMax will still evaluate in person.",
       },
+      {
+        question: "When should I edit photos before CarMax?",
+        answer:
+          "Edit when you still plan to list privately, post on Marketplace, or send galleries to other buyers while comparing the CarMax offer. Skip edits if you are only completing their appraisal flow.",
+      },
+      {
+        question: "How many photos should I clean up?",
+        answer:
+          "Start with the hero exterior and two or three strong angles. That is enough for private listings and messages without spending credits on every snapshot.",
+      },
     ],
     structuredData: [breadcrumbSchema("Photos before selling to CarMax", "/use-cases/carmax-sell-car-photos")],
+    lastUpdated: "2026-07-29",
   },
   {
     slug: "carvana-sell-car-photos",
@@ -1699,6 +1804,7 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
       "Searches like 'Carvana sell my car' are about completing a sale, not editing photos. Shoturo targets the narrower job: making real car photos look clearer before you publish or message buyers.",
       "If you are still listing the vehicle while comparing Carvana's offer, cleaner photos can help private-sale conversations feel more trustworthy.",
       "Shoturo does not generate a different vehicle and does not replace Carvana's appraisal process.",
+      "Use the same real-upload workflow as other sell-online pages: fix background and light, keep condition honest, and only spend credits on angles you will actually publish.",
     ],
     highlightItems: [
       "Supports private listings during offer comparison",
@@ -1711,14 +1817,23 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
       {
         title: "Cleaner gallery while comparing offers",
         description: "Improve presentation if the car is still advertised locally or online.",
-        beforeImage: "/locations/miami-beach-original.webp",
-        afterImage: "/locations/miami-beach-improved.webp",
+        beforeImage: "/seo-proof/sedan-miami-before.webp",
+        afterImage: "/seo-proof/sedan-miami-after.webp",
+        alt: "Car listing photo before selling to Carvana — before and after",
+      },
+      {
+        title: "Lot photo to message-ready hero",
+        description: "A clearer first image helps when you share the car with other buyers while waiting on Carvana.",
+        beforeImage: "/seo-proof/cybertruck-before.webp",
+        afterImage: "/seo-proof/cybertruck-after.webp",
+        alt: "Vehicle photo cleaned up before Carvana offer comparison",
       },
     ],
     internalLinks: [
       { href: "/use-cases/carmax-sell-car-photos", label: "CarMax sell photos", description: "Same workflow for another instant-offer channel." },
       { href: "/use-cases/sell-car-online", label: "Sell a car online", description: "Private-sale listing photo hub." },
       { href: "/tools/photo-enhancer", label: "Photo enhancer", description: "Improve lighting on usable shots." },
+      { href: "/platforms/cars-com", label: "Cars.com listing photos", description: "Another channel for private listings." },
     ],
     faqItems: [
       {
@@ -1731,8 +1846,19 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
         answer:
           "It is about photos only. For completing a Carvana sale, use Carvana directly; use Shoturo when you need better car listing images.",
       },
+      {
+        question: "Should I edit photos if Carvana is my only buyer?",
+        answer:
+          "Usually no. Edit when you still need private listings, Marketplace posts, or buyer messages. Skip edits if you will only complete Carvana's appraisal.",
+      },
+      {
+        question: "Can I try this for free?",
+        answer:
+          "Yes. Sign up and edit 1 photo free with no card required, then buy credits only if you need more angles.",
+      },
     ],
     structuredData: [breadcrumbSchema("Photos before selling to Carvana", "/use-cases/carvana-sell-car-photos")],
+    lastUpdated: "2026-07-29",
   },
   {
     slug: "indie-used-car-lots",
