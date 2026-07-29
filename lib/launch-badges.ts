@@ -62,4 +62,12 @@ export const LAUNCH_BADGES: LaunchBadge[] = [
     width: 111,
     height: 42,
   },
+  {
+    id: "launchvault",
+    href: "https://www.launchvault.dev",
+    imageSrc: "https://www.launchvault.dev/images/badges/launch-valut-badge.svg",
+    alt: "Feature On Launch Vault",
+    width: 195,
+    height: 54,
+  },
 ];
