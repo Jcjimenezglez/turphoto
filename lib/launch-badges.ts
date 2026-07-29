@@ -83,7 +83,7 @@ export const LAUNCH_BADGES: LaunchBadge[] = [
   {
     id: "bowora",
     kind: "bowora",
-    href: "https://bowora.com/?via=l7wmji5f",
+    href: "https://bowora.com/shoturo.com",
     alt: "Featured on Bowora",
   },
 ];
