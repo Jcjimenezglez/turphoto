@@ -110,4 +110,12 @@ export const LAUNCH_BADGES: LaunchBadge[] = [
     width: 250,
     height: 54,
   },
+  {
+    id: "wired-business",
+    href: "https://wired.business",
+    imageSrc: "https://wired.business/badge0-white.svg",
+    alt: "Featured on Wired Business",
+    width: 200,
+    height: 54,
+  },
 ];
