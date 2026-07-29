@@ -74,7 +74,7 @@ export const LAUNCH_BADGES: LaunchBadge[] = [
   },
   {
     id: "launchvault",
-    href: "https://www.launchvault.dev",
+    href: "https://www.launchvault.dev/projects/shoturo",
     imageSrc: "https://www.launchvault.dev/images/badges/launch-valut-badge.svg",
     alt: "Feature On Launch Vault",
     width: 195,
