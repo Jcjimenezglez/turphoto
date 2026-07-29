@@ -35,7 +35,8 @@ const CLUSTER_RULES: Array<{ key: string; match: (path: string) => boolean }> = 
     match: (path) =>
       path.includes("/platforms/cargurus") ||
       path.includes("/platforms/autotrader") ||
-      path.includes("/platforms/craigslist"),
+      path.includes("/platforms/craigslist") ||
+      path.includes("/platforms/cars-com"),
   },
   {
     key: "dealer",
@@ -47,7 +48,8 @@ const CLUSTER_RULES: Array<{ key: string; match: (path: string) => boolean }> = 
       path.includes("/tools/car-photo-background-removal") ||
       path.includes("/use-cases/sell-car-online") ||
       path.includes("/pricing") ||
-      path.includes("shoturo-vs-photoroom"),
+      path.includes("shoturo-vs-photoroom") ||
+      path.includes("shoturo-vs-remove-bg"),
   },
   {
     key: "sell-portal",
@@ -85,6 +87,11 @@ const CLUSTER_LINK_OVERRIDES: Record<string, RelatedLink[]> = {
       href: "/compare/shoturo-vs-photoroom",
       label: "Shoturo vs PhotoRoom",
       description: "Credits vs subscription for car listing cutouts.",
+    },
+    {
+      href: "/compare/shoturo-vs-remove-bg",
+      label: "remove.bg alternative",
+      description: "Listing scenes and lighting vs flat cutouts.",
     },
   ],
   compare: [

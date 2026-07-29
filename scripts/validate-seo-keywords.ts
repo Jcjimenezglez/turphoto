@@ -85,6 +85,9 @@ for (const slug of [
   "shoturo-vs-spyne",
   "shoturo-vs-carbg",
   "shoturo-vs-canva",
+  "shoturo-vs-autofox",
+  "shoturo-vs-motorcut",
+  "shoturo-vs-remove-bg",
 ]) {
   const path = `/compare/${slug}`;
   if (!PAGE_PRIMARY_KEYWORDS[path]) {

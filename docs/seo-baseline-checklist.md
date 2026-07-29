@@ -8,7 +8,7 @@ Use this once per quarter and when starting a 90-day sprint. Goal: capture a rep
 2. **Sitemaps**: Submit `https://shoturo.com/sitemap.xml` (or your domain + `/sitemap.xml`). Confirm “Success”.
 3. **Pages**: Export **Performance** for last 90 days (Queries + Pages). Save as `gsc-pages-90d.csv` for `npm run seo:audit -- tmp/gsc-pages-90d.csv`.
 4. **Indexing**: Review **Pages** → indexed vs excluded; fix crawl errors and accidental soft-404s.
-5. **Manual checks**: Request indexing for top 5 URLs: `/`, `/product`, `/pricing`, `/platforms/turo`, `/use-cases/vehicle-listing-photos`.
+5. **Manual checks**: Request indexing for top URLs: `/`, `/product`, `/pricing`, `/platforms/turo`, `/platforms/cars-com`, `/use-cases/vehicle-listing-photos`, `/compare/shoturo-vs-remove-bg`.
 
 ## Bing Webmaster Tools
 
@@ -54,15 +54,16 @@ Use this once per quarter and when starting a 90-day sprint. Goal: capture a rep
 
 | URL | Primary keyword |
 |-----|-----------------|
-| `/` | ai photo editor |
-| `/product` | vehicle listing photo workflow |
+| `/` | ai photo editor for car listings |
+| `/product` | step by step ai photo editor car listing |
 | `/use-cases/vehicle-listing-photos` | vehicle listing photos |
-| `/tools/background-remover` | background remover |
-| `/tools/car-photo-background-removal` | remove background |
-| `/tools/background-changer` | background changer |
-| `/tools/photo-enhancer` | photo enhancer |
+| `/tools/car-photo-background-removal` | ai car background remover for dealerships |
+| `/tools/background-changer` | car background replacement |
+| `/tools/photo-enhancer` | car image enhancer |
 | `/platforms/turo` | Turo listing photos |
+| `/platforms/cars-com` | Cars.com listing photos |
 | `/compare/shoturo-vs-photoroom` | PhotoRoom alternative |
+| `/compare/shoturo-vs-remove-bg` | remove.bg alternative |
 
 Do **not** use `car photo editor` or `ai car photo editor` as primaries (low Planner volume). Automotive differentiation belongs in title qualifiers, H2s, and FAQs.
 

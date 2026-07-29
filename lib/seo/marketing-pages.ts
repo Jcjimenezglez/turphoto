@@ -83,7 +83,7 @@ export type MarketingSeoPage = {
   indexable?: boolean;
 };
 
-export const MARKETING_SEO_LAST_UPDATED = "2026-07-17";
+export const MARKETING_SEO_LAST_UPDATED = "2026-07-29";
 
 const DEFAULT_STEPS: MarketingStep[] = [
   {

@@ -5,7 +5,7 @@
 
 import { getPrimaryKeywordForPath } from "@/lib/seo/keyword-map";
 
-export const COMPARE_PAGES_LAST_UPDATED = "2026-07-11";
+export const COMPARE_PAGES_LAST_UPDATED = "2026-07-29";
 
 export type CompareRowId =
   | "primaryFocus"

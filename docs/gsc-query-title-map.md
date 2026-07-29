@@ -98,16 +98,16 @@ Deep location pages (neighborhood + spot) stay live but are `noindex` and exclud
 
 ---
 
-## Internal links applied (2026-07-11)
+## Internal links applied (2026-07-29)
 
 | From | To | Anchor |
 |---|---|---|
-| Footer Core | `/platforms/turo` | Turo listing photos |
-| Footer Compare | Autofox / MotorCut / CarBG / Spyne | `X alternative` |
+| Footer Core | `/platforms/turo` (+ other platforms via footer map) | Turo listing photos |
+| Footer Compare | Autofox / MotorCut / CarBG / Spyne / PhotoRoom / remove.bg | `X alternative` |
 | Homepage compare cards | featured compare URLs | `heroTitle` (e.g. Autofox alternative…) |
 | Blog Autofox / MotorCut | compare + tool | Autofox/MotorCut alternative; car background remover |
-| Compare Autofox / MotorCut | tool + pricing | sourceLinks: Car background remover, Shoturo pricing |
-| Tools | pricing + compare | Pricing; Autofox/MotorCut alternative |
+| Compare core + remove.bg | tool + pricing + seo-proof stills | sourceLinks / sideBySideExamples |
+| Tools + JTBD P0 | `/seo-proof/*` before/after | Unique PH-split pairs (not only `/demo/`) |
 | Related-links compare cluster | tool / pricing / blog | Car background remover; Autofox alternative |
 
 ---
@@ -128,6 +128,8 @@ Deep location pages (neighborhood + spot) stay live but are `noindex` and exclud
 | Autofox | `/compare/shoturo-vs-autofox` | Pos < 10, CTR > 2% |
 | MotorCut | `/compare/shoturo-vs-motorcut` | Pos < 5, CTR > 3% |
 | Turo | `/platforms/turo` | CTR > 1.5% (from ~0.5%) |
+| Cars.com | `/platforms/cars-com` | Impressions > 0; index within 14d |
+| remove.bg | `/compare/shoturo-vs-remove-bg` | Impressions on `*remove.bg*alternative*` |
 | Background remover | `/tools/car-photo-background-removal` | Pos < 30 |
 | Image enhancer | `/tools/photo-enhancer` | Pos < 35 |
 
@@ -140,13 +142,19 @@ Do this after the title changes are live on production:
 1. Deploy to production (push to `main`).
 2. In GSC **URL Inspection**, request indexing for:
    - `/platforms/turo`
+   - `/platforms/cars-com`
    - `/compare/shoturo-vs-autofox`
    - `/compare/shoturo-vs-motorcut`
    - `/compare/shoturo-vs-carbg`
    - `/compare/shoturo-vs-spyne`
+   - `/compare/shoturo-vs-photoroom`
+   - `/compare/shoturo-vs-remove-bg`
    - `/tools/photo-enhancer`
    - `/tools/car-photo-background-removal`
    - `/tools/background-changer`
+   - `/tools/virtual-car-photo-studio`
+   - `/use-cases/carmax-sell-car-photos`
+   - `/use-cases/carvana-sell-car-photos`
    - `/blog/autofox-alternative-for-turo-hosts`
    - `/blog/alternative-to-motorcut-for-car-listings`
    - `/blog/spyne-and-car-studio-alternatives-for-sellers`
@@ -158,8 +166,16 @@ Do this after the title changes are live on production:
 5. **Day 28:** compare against KPIs; keep winners, iterate losers.
 6. Re-export GSC CSVs; refresh this doc and `tmp/gsc-query-title-map.csv` (set `status=measured`).
 
-### Out of scope (still)
+### Phase 1 shipped (2026-07-29)
 
-- New SEO pages
+- Unique before/after packs in `public/seo-proof/` on tools, Turo, Marketplace, sell-car-online, vehicle-listing, and core compares.
+- New URLs: `/platforms/cars-com`, `/compare/shoturo-vs-remove-bg`.
+- Keyword map + `npm run seo:validate-keywords` green; `llms.txt` refreshed for AI crawlers.
+
+### Still Phase 2 (wait for GSC)
+
+- New tool pages (lighting presets / upscaler) only if queries justify
+- Retitle generic AI compares with impressions
+- More platforms beyond Cars.com only with demand
 - Google Ads / Reddit
 - Expanding location pages

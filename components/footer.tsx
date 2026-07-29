@@ -25,6 +25,7 @@ export function Footer() {
     { href: "/compare/shoturo-vs-motorcut", label: "MotorCut alternative" },
     { href: "/compare/shoturo-vs-carbg", label: "CarBG alternative" },
     { href: "/compare/shoturo-vs-photoroom", label: "PhotoRoom alternative" },
+    { href: "/compare/shoturo-vs-remove-bg", label: "remove.bg alternative" },
   ];
 
   return (

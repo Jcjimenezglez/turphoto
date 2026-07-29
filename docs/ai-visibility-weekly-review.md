@@ -22,7 +22,9 @@ Primary keywords and target URLs come from [`lib/seo/keyword-map.ts`](../lib/seo
 - `https://shoturo.com/tools/car-photo-background-removal`
 - `https://shoturo.com/tools/background-remover`
 - `https://shoturo.com/platforms/turo`
+- `https://shoturo.com/platforms/cars-com`
 - `https://shoturo.com/compare/shoturo-vs-photoroom`
+- `https://shoturo.com/compare/shoturo-vs-remove-bg`
 - `https://shoturo.com/compare/shoturo-vs-spyne`
 - `https://shoturo.com/compare/shoturo-vs-car-studio-ai`
 - `https://shoturo.com/compare/shoturo-vs-autofox`
@@ -44,9 +46,11 @@ Use natural phrasing—exact match is not required. Record which Shoturo URL (if
 | `background remover for car photos` | affordable background remover for car photos | `/tools/background-remover` |
 | `remove background from car photo for selling online` | cheapest way to remove car photo background | `/tools/car-photo-background-removal` |
 | `PhotoRoom alternative for car listings` | PhotoRoom alternative | `/compare/shoturo-vs-photoroom` |
+| `remove.bg alternative for car listings` | remove.bg alternative | `/compare/shoturo-vs-remove-bg` |
 | `ai photo editor pricing for private sellers and dealerships` | ai photo editor pricing private sellers dealerships | `/blog/car-photo-editor-pricing-private-seller-vs-dealership` |
 | `shoturo vs spyne` | Shoturo vs Spyne | `/compare/shoturo-vs-spyne` |
 | `best tool for Turo listing photos` | Turo listing photos | `/platforms/turo` |
+| `Cars.com listing photos` | Cars.com listing photos | `/platforms/cars-com` |
 | `best AI photo editor in 2026 for car photos` | best AI photo editor in 2026 for car photos | `/blog/best-ai-photo-editor-for-car-photos-2026` |
 | `how to improve vehicle listing photos` | vehicle listing photos | `/use-cases/vehicle-listing-photos` |
 
