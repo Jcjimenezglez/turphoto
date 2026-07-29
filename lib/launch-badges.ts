@@ -118,4 +118,12 @@ export const LAUNCH_BADGES: LaunchBadge[] = [
     width: 200,
     height: 54,
   },
+  {
+    id: "good-ai-tools",
+    href: "https://goodaitools.com/ai/shoturo",
+    imageSrc: "https://goodaitools.com/assets/images/badge-dark.png",
+    alt: "Good AI Tools",
+    width: 207,
+    height: 54,
+  },
 ];
