@@ -94,4 +94,12 @@ export const LAUNCH_BADGES: LaunchBadge[] = [
     width: 202,
     height: 54,
   },
+  {
+    id: "twelve-tools",
+    href: "https://twelve.tools",
+    imageSrc: "https://twelve.tools/badge0-white.svg",
+    alt: "Featured on Twelve Tools",
+    width: 200,
+    height: 54,
+  },
 ];
