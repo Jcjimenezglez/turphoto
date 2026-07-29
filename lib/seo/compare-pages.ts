@@ -1013,7 +1013,7 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
       carBackgrounds: "Centered on car backgrounds—compare realism and workflow breadth",
       preserveVehicle: "Check how closely the real uploaded vehicle stays intact",
       pricingModel: "Verify current self-serve versus custom pricing",
-      free tiers: "Check current trial or starter tier status",
+      freeTier: "Check current trial or starter tier status",
     },
   },
   {
@@ -1059,7 +1059,7 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
       carBackgrounds: "Strong at isolation; weaker at automotive scene realism and relighting",
       preserveVehicle: "Keeps the subject; listing realism depends on what you place behind it",
       pricingModel: "Credits or subscription—verify current remove.bg plans",
-      free tiers: "Limited free previews—check current free tier limits",
+      freeTier: "Limited free previews—check current free tier limits",
       batchWorkflow: "API and batch cutouts—confirm automotive listing fit",
     },
   },
