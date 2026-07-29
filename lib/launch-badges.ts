@@ -46,4 +46,12 @@ export const LAUNCH_BADGES: LaunchBadge[] = [
     width: 200,
     height: 55,
   },
+  {
+    id: "openhunts",
+    href: "https://openhunts.com",
+    imageSrc: "https://cdn.openhunts.com/badges/club.webp",
+    alt: "OpenHunts Club Member",
+    width: 195,
+    height: 105,
+  },
 ];
