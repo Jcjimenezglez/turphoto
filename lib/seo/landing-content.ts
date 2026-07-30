@@ -8,9 +8,17 @@ export type LandingStep = {
 
 export const LANDING_CORE_STEPS: LandingStep[] = [
   {
+    title: "Shoot once (or use what you have)",
+    description:
+      "Skip hiring a photographer for a gallery refresh. Use daylight phone or camera shots of the real car—the same vehicle buyers will see.",
+    image: "/what-you-get/upload.webp",
+    imageMobile: "/what-you-get/upload-mobile.webp",
+    alt: "Start with a real car listing photo—no photographer required",
+  },
+  {
     title: "Upload",
     description:
-      "Start with a car photo from your phone or camera: the same vehicle buyers will see.",
+      "Drop the photo into Shoturo. Try 1 edit free on signup, then use credits when you need more.",
     image: "/what-you-get/upload.webp",
     imageMobile: "/what-you-get/upload-mobile.webp",
     alt: "Upload a real car listing photo in Shoturo",

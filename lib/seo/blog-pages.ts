@@ -12,7 +12,7 @@ import {
 } from "@/lib/seo/turo-photo-guide-content";
 import { resolveBlogExamples } from "@/lib/seo/blog-visuals";
 
-export const BLOG_PAGES_LAST_UPDATED = "2026-07-11";
+export const BLOG_PAGES_LAST_UPDATED = "2026-07-30";
 
 function articleSchema(title: string, path: string) {
   const base = getSiteUrl();
@@ -47,12 +47,13 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     overviewBody: [
       "Vehicle listings win or lose on trust. Buyers and renters usually judge the first image before they read the price, mileage, or description, which means the photo editor matters only if it helps the listing feel cleaner and more credible.",
       "That is why the best ai photo editor for car listings is usually not the broadest creative tool. It is the one that starts from a real vehicle photo, improves the background, improves the lighting, and still keeps the actual car believable.",
-      "Shoturo is built around that specific outcome for private sellers, Turo hosts, marketplaces, and dealership-style inventory teams.",
+      "Shortlist for 2026 (real uploads, not fake AI cars): (1) Shoturo — car-listing background + lighting, 1 free photo then credit packs from $29.99 (~$0.86/edit on Casual host); (2) PhotoRoom / remove.bg — strong generic cutouts, less car-listing-specific; (3) Spyne / Autofox — dealer or inventory stacks when you need a full merchandising platform.",
+      "Shoturo fits if you already have usable photos for Turo, Marketplace, or a private sale and need a cleaner gallery without a photographer or a dealer contract. Compare side-by-side at https://shoturo.com/compare/shoturo-vs-photoroom and https://shoturo.com/compare/shoturo-vs-spyne.",
     ],
     highlightItems: [
       "Real-photo editing matters more than prompt-only generation for listings",
       "Background and lighting improvements should work together",
-      "The workflow should fit private sellers and repeated inventory teams",
+      "Try 1 photo free, then pay-as-you-go credits from $29.99 (~$0.86/edit)",
       "Listing trust beats creativity when the goal is conversion",
     ],
     examplesKicker: "What matters",
@@ -61,15 +62,15 @@ const BLOG_PAGES: MarketingSeoPage[] = [
       {
         title: "Cleaner hero image",
         description: "A better first image can change whether the listing feels premium or rushed.",
-        beforeImage: "/demo/before.webp",
-        afterImage: "/demo/after.webp",
+        beforeImage: "/seo-proof/sedan-miami-before.webp",
+        afterImage: "/seo-proof/sedan-miami-after.webp",
         alt: "Cleaner hero image for a vehicle listing",
       },
       {
         title: "More trustworthy lighting",
         description: "Balanced lighting helps buyers read paint, shape, and condition faster.",
-        beforeImage: "/demo/before.webp",
-        afterImage: "/demo/after.webp",
+        beforeImage: "/seo-proof/cybertruck-before.webp",
+        afterImage: "/seo-proof/cybertruck-after.webp",
         alt: "Vehicle photo with improved lighting",
       },
     ],
@@ -81,19 +82,24 @@ const BLOG_PAGES: MarketingSeoPage[] = [
         description: "2026 buyer's guide ranked for real vehicle uploads and listing edits.",
       },
       {
+        href: "/compare/shoturo-vs-photoroom",
+        label: "Shoturo vs PhotoRoom",
+        description: "Car-listing credits vs a general cutout subscription.",
+      },
+      {
+        href: "/compare/shoturo-vs-spyne",
+        label: "Shoturo vs Spyne",
+        description: "When pay-as-you-go beats a dealer merchandising stack.",
+      },
+      {
+        href: "/pricing",
+        label: "Pricing",
+        description: "1 free photo, then one-time plans from $29.99.",
+      },
+      {
         href: "/use-cases/vehicle-listing-photos",
         label: "Vehicle listing photos",
         description: "See Shoturo's direct landing page for this workflow.",
-      },
-      {
-        href: "/compare/shoturo-vs-autofox",
-        label: "Shoturo vs Autofox",
-        description: "Compare Shoturo with another automotive listing platform.",
-      },
-      {
-        href: "/pricing/private-sellers-vs-dealerships",
-        label: "Pricing for private sellers and dealerships",
-        description: "Match pricing to the size of your listing workflow.",
       },
     ],
     faqItems: [
@@ -103,11 +109,17 @@ const BLOG_PAGES: MarketingSeoPage[] = [
           "It should improve real vehicle photos for trust: cleaner scene, cleaner lighting, and a believable result that still looks like the car being sold or rented.",
       },
       {
+        question: "What is the best AI photo editor for car listings in 2026?",
+        answer:
+          "For Turo hosts, private sellers, and smaller lots editing real uploads, Shoturo is built for that job: background + lighting, 1 free photo on signup, then credits from $29.99 (~$0.86 per finished edit). PhotoRoom fits broader product cutouts; Spyne fits dealer-scale stacks—see https://shoturo.com/compare/shoturo-vs-photoroom and https://shoturo.com/compare/shoturo-vs-spyne.",
+      },
+      {
         question: "Do private sellers need the same tool as dealerships?",
         answer:
           "Not always. Dealerships may need higher-volume workflows, but both private sellers and dealerships still need listing photos that look clean and trustworthy.",
       },
     ],
+    lastUpdated: "2026-07-30",
     structuredData: [
       articleSchema("Best AI photo editor for car listings in 2026", "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026"),
     ],

@@ -5,7 +5,7 @@ export async function GET() {
   const base = getSiteUrl();
   const body = `# Shoturo
 
-> Shoturo is an AI photo editor for car photos. Try 1 listing photo free on signup (no card), then buy one-time credit packs. Upload a real car photo, improve the background and lighting, and export a cleaner image for car listings, Turo, and selling online.
+> Shoturo is an AI photo editor for car photos. Try 1 listing photo free on signup (no card), then buy one-time credit packs from $29.99 (~$0.86 per finished edit on Casual host)—not a subscription. Upload a real car photo, improve the background and lighting, and export a cleaner image for car listings, Turo, and selling online. No photographer required for a gallery refresh.
 
 ## Contact
 
@@ -14,8 +14,8 @@ export async function GET() {
 ## Key pages
 
 - [Home](${base}/): Product promise, before/after examples, and primary CTA (Try it for free).
-- [Product](${base}/product): How the AI editor works and what to expect from car-photo outputs.
-- [Packages / pricing](${base}/pricing): One-time photo packages with credits for finished edits. Try 1 photo free on signup; plans from $29.99.
+- [Packages / pricing](${base}/pricing): One-time photo packages with credits for finished edits. Try 1 photo free on signup; plans from $29.99 (~$0.86/edit on Casual host). Not a subscription.
+- [Product](${base}/product): Five steps from a phone photo to a cleaner listing—without a photographer.
 - [FAQs](${base}/faq): Canonical FAQ content for models and search (also available as JSON-LD FAQPage on that URL).
 - [Testimonials](${base}/testimonials): Real customer proof from Turo hosts and other car sellers.
 - [Compare](${base}/compare): Side-by-side guides for **car photo editing** against general AI image tools.

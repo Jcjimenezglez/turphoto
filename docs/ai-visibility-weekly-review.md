@@ -63,9 +63,23 @@ Run monthly or when a P0 URL gains traction:
 - `Shoturo vs Autofox` → `/compare/shoturo-vs-autofox`
 - `remove background from car photo for Turo and Facebook Marketplace` → `/blog/how-to-remove-backgrounds-from-car-photos-for-turo-and-marketplace`
 
-### OpenLens generic prompts (0% visibility baseline — Jun 2026)
+### OpenLens snapshot (Jul 27, 2026) — re-run pending
 
-Re-test weekly after on-site AEO updates. Success = Shoturo cited on ≥2 platforms for ≥2 prompts.
+Report: OpenLens AI Visibility PDF generated Jul 30; responses captured **Jul 27**. Shoturo #1 overall (59.4% visibility) on branded prompts; many **unbranded** “best / affordable / how-to” prompts still 0%.
+
+Site changes **after** that scrape (do not treat Jul 27 as fully current):
+
+- Jul 28: free-trial FAQ + llms copy
+- Jul 29: SEO Phase 1 (BA proof, JTBD, compares)
+- Jul 30: unbranded citability micro-pass (best-of blog, sell-car-online, product 5-step, pricing $/edit in heroes + llms.txt)
+
+**When you can re-run OpenLens:** replace the Jun 2026 “0% baseline” table below with fresh scores. Success still = cited on ≥2 platforms for ≥2 prompts that were 0%.
+
+**GSC this week:** request indexing for the GEO wave URLs in [`tmp/gsc-inspection-queue.md`](../tmp/gsc-inspection-queue.md) (best-of, sell-car-online, dealer-inventory, product, pricing, PhotoRoom/Spyne compares, llms.txt). Check CTR on `photoroom alternative` etc.
+
+**YouTube to record:** [`youtube-driveway-before-after.md`](./youtube-driveway-before-after.md)
+
+### OpenLens generic prompts (historical 0% visibility baseline — Jun 2026; refresh after next run)
 
 | Prompt (natural phrasing) | Expected URL |
 |----------------------------|--------------|

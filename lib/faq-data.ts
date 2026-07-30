@@ -135,7 +135,7 @@ export const PRODUCT_FAQ_ITEMS: FaqItem[] = [
   {
     question: "How do I make used car listing images look professional without hiring a photographer?",
     answer:
-      "Upload a real car photo, clean the background, improve the lighting, and export a listing-ready image—usually in under a minute per angle. Shoturo's workflow keeps the actual vehicle believable while improving presentation. Start at https://shoturo.com/product for the full step-by-step flow.",
+      "Five steps: (1) shoot once in daylight or reuse a usable phone photo, (2) upload to Shoturo (1 free photo on signup), (3) change the background, (4) improve the lighting, (5) download and publish. Keeps the real car—no fake AI vehicle. Full flow: https://shoturo.com/product. Plans from $29.99 at https://shoturo.com/pricing.",
   },
 ];
 

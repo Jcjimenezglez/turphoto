@@ -13,6 +13,18 @@ Reuse these phrases consistently:
 - It is built for Turo hosts, private sellers, marketplaces, and dealerships.
 - The output is a cleaner, more trustworthy vehicle listing image.
 
+## YouTube asset 0 (record first — GEO priority)
+
+Full script + outline: [`youtube-driveway-before-after.md`](./youtube-driveway-before-after.md)
+
+Title:
+`Turo listing photos: driveway before vs listing-ready after`
+
+Primary CTAs:
+`https://shoturo.com` · `https://shoturo.com/platforms/turo` · `https://shoturo.com/pricing`
+
+Assets: `public/seo-proof/*-before.webp`, `*-after.webp`, `*-side-by-side.webp`
+
 ## YouTube asset 1
 
 Title:

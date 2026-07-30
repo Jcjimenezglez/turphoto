@@ -83,7 +83,7 @@ export type MarketingSeoPage = {
   indexable?: boolean;
 };
 
-export const MARKETING_SEO_LAST_UPDATED = "2026-07-29";
+export const MARKETING_SEO_LAST_UPDATED = "2026-07-30";
 
 const DEFAULT_STEPS: MarketingStep[] = [
   {
@@ -1480,17 +1480,18 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
       "Affordable car photos for Turo hosts, private sellers, and marketplace listings. Pay-as-you-go credits, background replacement, and lighting enhancement.",
     overviewTitle: "Why this page matters for Shoturo",
     overviewBody: [
-      "Selling a car online remains one of the clearest commercial use cases in the whole business. It already aligns with the product, the testimonials, and the strongest real proof the site has today.",
-      "This page shows the core promise clearly: start with a real car photo, improve the background and lighting, and end with a cleaner image that feels ready to publish.",
-      "Turo hosts, private sellers, and smaller lots often compare subscription photo apps against one-time credit packs. Shoturo starts with 1 free photo on signup, then fits a single listing or gallery refresh: buy credits once at https://shoturo.com/pricing, edit your photos, and stop paying when you are done—no monthly fee.",
-      "That makes it useful for Turo hosts, people selling a car online, and marketplace listings anywhere better car photos help the listing stand out.",
+      "Casual host math for one listing: try 1 photo free on signup, then $29.99 for 35 credits (~$0.86 per finished edit). A typical 10-photo gallery costs about $9 in credits, with room for retries—no monthly subscription.",
+      "Selling a car online remains one of the clearest commercial use cases. Start with a real car photo, improve the background and lighting, and publish a cleaner image for Marketplace, classifieds, or a private sale.",
+      "Turo hosts, private sellers, and smaller lots often compare subscription cutout apps against one-time credit packs. Buy credits once at https://shoturo.com/pricing, edit your photos, and stop paying when you are done.",
+      "That makes Shoturo useful anywhere better car photos help the listing stand out—without hiring a photographer for a single gallery refresh.",
     ],
     highlightItems: [
-      "Protects the strongest existing car-photo equity",
+      "1 free photo, then Casual host $29.99 / ~$0.86 per edit (~$9 for 10 photos)",
       "Matches the core promise of an ai photo editor built for car listings",
       "Works for resale marketplaces, classifieds, and inventory pages",
-      "Natural redirect target for much of the old `/usa/*` cluster",
+      "No monthly fee—credits until you use them",
     ],
+    lastUpdated: "2026-07-30",
     examplesTitle: "Why Shoturo already works well for car listings",
     examples: [
       {
@@ -1522,7 +1523,7 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
       {
         question: "What are the most affordable AI photo editing tools for private sellers?",
         answer:
-          "The same model works for Turo hosts and private sellers: try 1 photo free, then one-time plans (from $29.99 for Casual host) with no auto-renewal, instead of a standing subscription. Subscription cutout apps like PhotoRoom can cost more if you only need one listing—compare at https://shoturo.com/compare/shoturo-vs-photoroom.",
+          "Shoturo: 1 free photo on signup, then Casual host at $29.99 for 35 credits (~$0.86/edit—about $9 for a 10-photo gallery). No auto-renewal. Subscription cutout apps like PhotoRoom can cost more for a single listing—compare at https://shoturo.com/compare/shoturo-vs-photoroom.",
       },
       {
         question: "Why keep a car-selling use case at the center of the site?",
@@ -1669,9 +1670,10 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
     overviewBody: [
       "Dealer inventory lives on thumbnails. When lot photos are uneven, buyers may assume the whole catalog is lower quality before they compare price or history.",
       "Shoturo is built for real vehicle uploads, not synthetic catalog generation. The same workflow also serves Turo hosts refreshing a gallery and private sellers polishing one-car listings.",
-      "Smaller teams can refresh backgrounds and lighting in batch-friendly sessions instead of rebuilding a full studio pipeline for every unit. Pay-as-you-go credits avoid locking into Spyne-style platform contracts when you only need listing-ready stills.",
+      "Smaller teams can refresh backgrounds and lighting in batch-friendly sessions instead of rebuilding a full studio pipeline for every unit. Pay-as-you-go credits (plans from $29.99; Casual host ~$0.86/edit) avoid locking into Spyne-style platform contracts when you only need listing-ready stills.",
       "For higher-volume dealer automation, compare Shoturo with Spyne and Car Studio AI at https://shoturo.com/compare/shoturo-vs-spyne—Shoturo fits when you already have real lot photos and need faster cleanup.",
     ],
+    lastUpdated: "2026-07-30",
     highlightItems: [
       "Listing-first editing for real inventory photos",
       "Background and lighting improvements in one workflow",

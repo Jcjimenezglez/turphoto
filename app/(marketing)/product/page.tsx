@@ -67,7 +67,7 @@ export default function ProductPage() {
   const howToJsonLd = buildHowToSchema("/product", LANDING_CORE_STEPS, {
     name: "How to edit car listing photos with Shoturo",
     description:
-      "Upload a real car photo, change the background, improve lighting, and download a listing-ready image.",
+      "Shoot once with your phone (or reuse a usable shot), upload to Shoturo, improve background and lighting, and download a listing-ready image—no photographer required.",
   });
 
   return (

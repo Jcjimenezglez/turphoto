@@ -20,7 +20,7 @@ import { getSiteUrl } from "@/lib/site-url";
 export const metadata: Metadata = buildPageMetadata({
   title: "Shoturo Pricing for Car Listing Photos",
   description:
-    "AI photo editor for car listings. Try 1 photo free on signup, then buy a one-time plan for Turo, private sale, marketplace, indie lot, and dealership photos. Plans from $29.99.",
+    "AI photo editor for car listings. Try 1 photo free on signup, then buy a one-time plan from $29.99 (~$0.86/edit on Casual host). No subscription. Credits for Turo, private sale, marketplace, indie lot, and dealership photos.",
   path: "/pricing",
   ogImage: "/og-image.png",
 });

@@ -85,7 +85,7 @@ export const HOME_SECTIONS = {
     kicker: "Pricing",
     title: "Plans that match how many cars you edit",
     description:
-      "Try 1 photo free on signup, then choose a plan from $29.99. Credits cover Turo, private sales, marketplaces, indie lots, flippers, dealership desks, and studio delivery.",
+      "Try 1 photo free on signup, then one-time credit packs from $29.99 (~$0.86/edit on Casual host). No subscription. Credits cover Turo, private sales, marketplaces, indie lots, flippers, dealership desks, and studio delivery.",
   },
   compare: {
     kicker: "Compare",
@@ -136,16 +136,16 @@ export const STATIC_PAGE_HERO = {
   product: {
     title: "Your listing still looks rushed with the photos you have",
     description:
-      "Shoturo is an AI photo editor for car listings. Fix messy backgrounds and flat lighting on the photo you already have, without reshooting the car. Try 1 photo free.",
+      "Shoturo is an AI photo editor for car listings. Fix messy backgrounds and flat lighting on the photo you already have—no photographer required. Try 1 photo free.",
   },
   productSteps: {
     kicker: "What you get",
-    title: "Four steps from upload to a cleaner listing photo",
+    title: "Five steps from a phone photo to a cleaner listing—without a photographer",
   },
   pricing: {
     title: "Plans that match how many cars you edit",
     description:
-      "Try 1 photo free on signup, then choose a plan from $29.99. Credits cover Turo, private sales, marketplaces, indie lots, flippers, dealership desks, and studio delivery.",
+      "Try 1 photo free on signup, then one-time credit packs from $29.99 (~$0.86/edit on Casual host). No subscription. Credits cover Turo, private sales, marketplaces, indie lots, flippers, dealership desks, and studio delivery.",
   },
   faq: {
     kicker: "FAQs",
