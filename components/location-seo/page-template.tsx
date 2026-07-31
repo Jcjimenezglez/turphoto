@@ -207,6 +207,43 @@ function LinkGrid({
 }) {
   if (!links.length) return null;
 
+  // Country hubs list every city — use a compact directory instead of large cards.
+  const compact = links.length > 16;
+
+  if (compact) {
+    return (
+      <div>
+        <h3 className="text-lg font-semibold text-foreground">{title}</h3>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {links.length} city hubs — open any market to browse local car photo locations.
+        </p>
+        <ul className="mt-6 columns-1 gap-x-8 sm:columns-2 lg:columns-3">
+          {links.map((link) => (
+            <li key={link.href} className="mb-2 break-inside-avoid">
+              {link.external ? (
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
+                >
+                  {link.label.replace(/ car photo locations$/i, "")}
+                </a>
+              ) : (
+                <Link
+                  href={link.href}
+                  className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
+                >
+                  {link.label.replace(/ car photo locations$/i, "")}
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+
   return (
     <div>
       <h3 className="text-lg font-semibold text-foreground">{title}</h3>

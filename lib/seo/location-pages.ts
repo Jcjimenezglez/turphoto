@@ -23,6 +23,11 @@ import {
   getPublicSpotPage,
   getPublicSpotPages,
 } from "@/lib/locations/public-pages";
+import {
+  getBalancedSiblingCityLinks,
+  getCountryCityDirectoryLinks,
+  getCountryExampleCitySlugs,
+} from "@/lib/seo/location-city-links";
 import { isDeepLocationPathIndexable } from "@/lib/seo/location-index-policy";
 import { deriveOgImage } from "@/lib/seo/page-metadata";
 import { applyLocationProblemHero } from "@/lib/seo/problem-hero-copy";
@@ -214,7 +219,7 @@ export type LocationSeoLightingPage = {
   lastUpdated?: string;
 };
 
-export const LOCATION_SEO_LAST_UPDATED = "2026-05-06";
+export const LOCATION_SEO_LAST_UPDATED = "2026-07-31";
 
 const COUNTRY_REFERENCE_LINKS: Record<string, SeoLink[]> = {
   usa: [
@@ -472,13 +477,17 @@ function getCountryIntro(countrySlug: string, cityCount: number, neighborhoodCou
 }
 
 function getCountryExamples(countrySlug: string): SeoExample[] {
-  return getPublicCityPages(countrySlug)
-    .slice(0, 6)
-    .map((city) => {
-      const neighborhoodCount = getPublicNeighborhoodPages(countrySlug, city.slug).length;
-      const spotCount = getPublicSpotPages(countrySlug, city.slug).length;
+  const bySlug = new Map(getPublicCityPages(countrySlug).map((city) => [city.slug, city]));
 
-      return {
+  return getCountryExampleCitySlugs(countrySlug, 6).flatMap((slug) => {
+    const city = bySlug.get(slug);
+    if (!city) return [];
+
+    const neighborhoodCount = getPublicNeighborhoodPages(countrySlug, city.slug).length;
+    const spotCount = getPublicSpotPages(countrySlug, city.slug).length;
+
+    return [
+      {
         title: city.name,
         description: `${neighborhoodCount} locations and ${spotCount} spots currently mapped for ${city.name}.`,
         href: getLocationCityHref(city),
@@ -488,17 +497,13 @@ function getCountryExamples(countrySlug: string): SeoExample[] {
             .map((entry) => getLocationPickerPreviewImage(entry))
             .find(Boolean),
         alt: `${city.name} car photo locations`,
-      };
-    });
+      },
+    ];
+  });
 }
 
 function getCountryInternalLinks(countrySlug: string): SeoLink[] {
-  const cityPages = getPublicCityPages(countrySlug).slice(0, 8);
-  return cityPages.map((city) => ({
-    href: getLocationCityHref(city),
-    label: `${city.name} car photo locations`,
-    description: `Browse the current ${city.name} city hub.`,
-  }));
+  return getCountryCityDirectoryLinks(countrySlug);
 }
 
 function getCountryFaqs(countrySlug: string): SeoFaqItem[] {
@@ -566,14 +571,7 @@ function getCityPreviewExamples(citySlug: string, countrySlug: string, limit = 6
 }
 
 function getSiblingCityLinks(countrySlug: string, currentCitySlug: string): SeoLink[] {
-  return getPublicCityPages(countrySlug)
-    .filter((city) => city.slug !== currentCitySlug)
-    .slice(0, 8)
-    .map((city) => ({
-      href: getLocationCityHref(city),
-      label: `${city.name} car photo locations`,
-      description: `See the location hub for ${city.name}.`,
-    }));
+  return getBalancedSiblingCityLinks(countrySlug, currentCitySlug);
 }
 
 function getCityFaqs(
@@ -809,7 +807,7 @@ export function getLocationSeoCountryPages(): LocationSeoCountryPage[] {
       examplesTitle: `Start with the strongest ${country.name} city hubs`,
       examplesKicker: `${country.name} rollout`,
       examples: getCountryExamples(country.slug),
-      internalLinksTitle: `Explore active ${country.name} cities`,
+      internalLinksTitle: `All ${country.name} city hubs`,
       internalLinks: getCountryInternalLinks(country.slug),
       resourceLinksTitle: `Official ${country.name} references`,
       resourceLinks: COUNTRY_REFERENCE_LINKS[country.slug] ?? [],
