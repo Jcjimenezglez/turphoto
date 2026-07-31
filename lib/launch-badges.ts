@@ -32,6 +32,14 @@ export const LAUNCH_BADGES: LaunchBadge[] = [
     height: 54,
   },
   {
+    id: "uneed",
+    href: "https://www.uneed.best/tool/shoturo",
+    imageSrc: "https://www.uneed.best/EMBED1.png",
+    alt: "Featured on Uneed",
+    width: 462,
+    height: 152,
+  },
+  {
     id: "fazier",
     href: "https://fazier.com/launches/shoturo",
     imageSrc:
