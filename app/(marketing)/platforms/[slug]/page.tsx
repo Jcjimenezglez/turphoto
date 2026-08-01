@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MarketingSeoPageTemplate } from "@/components/marketing-seo/page-template";
-import { buildPageMetadata } from "@/lib/seo/page-metadata";
+import { SolutionMarketingPage } from "@/components/marketing-seo/solution-marketing-page";
 import { TuroPlatformDeepDive } from "@/components/marketing-seo/turo-platform-deep-dive";
-import { TURO_PILLAR_GUIDE_LINK } from "@/lib/seo/turo-photo-guide-content";
+import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import {
-  MARKETING_SEO_LAST_UPDATED,
-  getDefaultMarketingSteps,
   getPlatformPageBySlug,
   getPlatformSlugs,
 } from "@/lib/seo/marketing-pages";
@@ -41,39 +38,11 @@ export default async function PlatformPage({ params }: Props) {
   const isTuroPage = page.slug === "turo";
 
   return (
-    <MarketingSeoPageTemplate
-      kicker={page.kicker}
-      title={page.title}
-      description={page.description}
-      breadcrumbItems={[
-        { label: "Home", href: "/" },
-        { label: "Platforms", href: "/platforms" },
-        { label: page.title },
-      ]}
-      overviewTitle={page.overviewTitle}
-      overviewBody={page.overviewBody}
-      highlightItems={page.highlightItems}
-      examplesKicker={page.examplesKicker}
-      examplesTitle={page.examplesTitle}
-      examples={page.examples}
-      internalLinksTitle={page.internalLinksTitle}
-      internalLinks={page.internalLinks}
-      resourceLinksTitle={page.resourceLinksTitle}
-      resourceLinks={page.resourceLinks}
-      factsTitle={page.factsTitle}
-      facts={page.facts}
-      faqItems={page.faqItems}
-      structuredData={page.structuredData}
-      stepItems={page.stepItems ?? getDefaultMarketingSteps()}
-      stepsTitle={page.stepsTitle}
-      stepsDescription={page.stepsDescription}
-      guideLink={isTuroPage ? TURO_PILLAR_GUIDE_LINK : undefined}
-      socialProofTitle={page.socialProofTitle}
-      socialProofLabel={page.socialProofLabel}
-      lastUpdated={page.lastUpdated ?? MARKETING_SEO_LAST_UPDATED}
-      currentPath={page.path}
+    <SolutionMarketingPage
+      page={page}
+      breadcrumbParent={{ label: "Platforms", href: "/platforms" }}
     >
       {isTuroPage ? <TuroPlatformDeepDive /> : null}
-    </MarketingSeoPageTemplate>
+    </SolutionMarketingPage>
   );
 }

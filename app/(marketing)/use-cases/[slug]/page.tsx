@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MarketingSeoPageTemplate } from "@/components/marketing-seo/page-template";
+import { SolutionMarketingPage } from "@/components/marketing-seo/solution-marketing-page";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import {
-  MARKETING_SEO_LAST_UPDATED,
-  getDefaultMarketingSteps,
   getUseCasePageBySlug,
   getUseCaseSlugs,
 } from "@/lib/seo/marketing-pages";
@@ -37,36 +35,9 @@ export default async function UseCasePage({ params }: Props) {
   if (!page) notFound();
 
   return (
-    <MarketingSeoPageTemplate
-      kicker={page.kicker}
-      title={page.title}
-      description={page.description}
-      breadcrumbItems={[
-        { label: "Home", href: "/" },
-        { label: "Use cases", href: "/use-cases" },
-        { label: page.title },
-      ]}
-      overviewTitle={page.overviewTitle}
-      overviewBody={page.overviewBody}
-      highlightItems={page.highlightItems}
-      examplesKicker={page.examplesKicker}
-      examplesTitle={page.examplesTitle}
-      examples={page.examples}
-      internalLinksTitle={page.internalLinksTitle}
-      internalLinks={page.internalLinks}
-      resourceLinksTitle={page.resourceLinksTitle}
-      resourceLinks={page.resourceLinks}
-      factsTitle={page.factsTitle}
-      facts={page.facts}
-      faqItems={page.faqItems}
-      structuredData={page.structuredData}
-      stepItems={page.stepItems ?? getDefaultMarketingSteps()}
-      stepsTitle={page.stepsTitle}
-      stepsDescription={page.stepsDescription}
-      socialProofTitle={page.socialProofTitle}
-      socialProofLabel={page.socialProofLabel}
-      lastUpdated={page.lastUpdated ?? MARKETING_SEO_LAST_UPDATED}
-      currentPath={page.path}
+    <SolutionMarketingPage
+      page={page}
+      breadcrumbParent={{ label: "Use cases", href: "/use-cases" }}
     />
   );
 }
