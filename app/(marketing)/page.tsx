@@ -26,8 +26,8 @@ import { MARKETING_SEO_LAST_UPDATED } from "@/lib/seo/marketing-pages";
 import { normalizeSeoDate } from "@/lib/seo/freshness";
 import { HOME_SECTION, HOME_SHELL } from "@/lib/landing-home";
 
-/** Set to a `/public` mp4/webm path when a short product walkthrough is ready. */
-const HERO_VIDEO_SRC: string | null = null;
+/** YouTube embed for homepage hero demo. */
+const HERO_VIDEO_SRC: string | null = "https://www.youtube.com/embed/6fBHpA7n0Go";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
 const FEATURED_SOLUTIONS = MARKETING_SOLUTIONS.slice(0, 4);
@@ -35,7 +35,7 @@ const FEATURED_TESTIMONIALS = TESTIMONIALS.slice(0, 3);
 
 export const metadata: Metadata = {
   ...buildPageMetadata({
-    title: "AI Photo Editor for Car Listings | Shoturo",
+    title: "AI Photo Editor and Listing Studio for Car Photography | Shoturo",
     description:
       "AI photo editor for car listings. Fix messy backgrounds and flat lighting on your photos so buyers open the listing. Try 1 photo free — no card required.",
     path: "/",
@@ -133,15 +133,25 @@ export default function LandingPage() {
             frameClassName="aspect-[5/3] w-full sm:aspect-[16/10]"
           >
             {HERO_VIDEO_SRC ? (
-              <video
-                src={HERO_VIDEO_SRC}
-                autoPlay
-                muted
-                loop
-                playsInline
-                className="h-full w-full object-cover"
-                aria-label="Shoturo demo"
-              />
+              HERO_VIDEO_SRC.includes("youtube") || HERO_VIDEO_SRC.includes("youtu.be") ? (
+                <iframe
+                  src={HERO_VIDEO_SRC.includes("embed") ? HERO_VIDEO_SRC : "https://www.youtube.com/embed/6fBHpA7n0Go"}
+                  title="Shoturo demo"
+                  className="h-full w-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : (
+                <video
+                  src={HERO_VIDEO_SRC}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="h-full w-full object-cover"
+                  aria-label="Shoturo demo"
+                />
+              )
             ) : (
               <BeforeAfterSlider
                 beforeSrc="/demo/before.webp"

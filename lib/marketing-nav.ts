@@ -28,17 +28,22 @@ export const MARKETING_NAV_GROUPS: MarketingNavGroup[] = [
       {
         label: "Background remover",
         description: "Isolate the car from cluttered scenes",
-        href: "/tools/car-photo-background-removal",
-      },
-      {
-        label: "Background changer",
-        description: "Swap driveway shots for listing-ready scenes",
-        href: "/tools/background-changer",
+        href: "/tools/background-remover",
       },
       {
         label: "Photo enhancer",
         description: "Fix flat lighting for stronger thumbnails",
         href: "/tools/photo-enhancer",
+      },
+      {
+        label: "Batch editor",
+        description: "Edit a full car gallery in one upload",
+        href: "/batch",
+      },
+      {
+        label: "Background library",
+        description: "Studio, outdoor, and lighting scenes",
+        href: "/background-library",
       },
       {
         label: "Virtual studio",
@@ -72,6 +77,16 @@ export const MARKETING_NAV_GROUPS: MarketingNavGroup[] = [
     id: "resources",
     label: "Resources",
     items: [
+      {
+        label: "Glossary",
+        description: "Car listing photo terms and definitions",
+        href: "/glossary",
+      },
+      {
+        label: "Customer stories",
+        description: "Real Turo hosts who fixed the first image",
+        href: "/customer-stories",
+      },
       {
         label: "Blog",
         description: "Guides for listing photo problems that cost clicks",

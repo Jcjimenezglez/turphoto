@@ -243,7 +243,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     internalLinksTitle: "Related pages",
     internalLinks: [
       {
-        href: "/tools/car-photo-background-removal",
+        href: "/tools/background-remover",
         label: "Car background remover",
         description: "Remove or replace weak backgrounds on real vehicle listing photos.",
       },
@@ -895,7 +895,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
         description: "Another automotive editor hosts shortlist alongside Autofox.",
       },
       {
-        href: "/tools/car-photo-background-removal",
+        href: "/tools/background-remover",
         label: "Car background remover",
         description: "Clean up real vehicle photos before you publish.",
       },
@@ -1003,7 +1003,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
         description: "Another automotive background tool sellers shortlist alongside MotorCut.",
       },
       {
-        href: "/tools/car-photo-background-removal",
+        href: "/tools/background-remover",
         label: "Car background remover",
         description: "Clean up real vehicle photos before you publish.",
       },
@@ -1215,12 +1215,12 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     internalLinksTitle: "Tools and related guides",
     internalLinks: [
       {
-        href: "/tools/car-photo-background-removal",
+        href: "/tools/background-remover",
         label: "Car background remover",
         description: "Remove or replace weak backgrounds on real vehicle listing photos.",
       },
       {
-        href: "/tools/background-changer",
+        href: "/tools/change-background-color",
         label: "Car background replacement",
         description: "When you need full scene replacement—not just isolation.",
       },
@@ -1339,7 +1339,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
         description: "Platform overview for cleaning up real Marketplace listing photos.",
       },
       {
-        href: "/tools/car-photo-background-removal",
+        href: "/tools/background-remover",
         label: "Car background removal",
         description: "Remove weak driveways and lots from your hero shot.",
       },
@@ -1448,7 +1448,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     internalLinksTitle: "Tool and related guides",
     internalLinks: [
       {
-        href: "/tools/car-photo-background-removal",
+        href: "/tools/background-remover",
         label: "Car photo background removal tool",
         description: "Run the workflow on real vehicle uploads with pay-as-you-go credits.",
       },
@@ -1557,7 +1557,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
         description: "Full feature table, pricing snapshot, and FAQ for car listing workflows.",
       },
       {
-        href: "/tools/car-photo-background-removal",
+        href: "/tools/background-remover",
         label: "Car background removal",
         description: "Automotive background workflow PhotoRoom users often compare.",
       },
@@ -1656,12 +1656,12 @@ const BLOG_PAGES: MarketingSeoPage[] = [
     internalLinksTitle: "Tools and related guides",
     internalLinks: [
       {
-        href: "/tools/background-changer",
+        href: "/tools/change-background-color",
         label: "Car background changer tool",
         description: "Replace weak scenes on real vehicle listing photos.",
       },
       {
-        href: "/tools/car-photo-background-removal",
+        href: "/tools/background-remover",
         label: "Car background removal",
         description: "Start here when you need isolation before scene replacement.",
       },

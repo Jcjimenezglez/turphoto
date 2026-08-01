@@ -207,7 +207,7 @@ export function getCustomerStoryPageBySlug(slug: string) {
 }
 
 export function getCustomerStorySlugs() {
-  return ["customer-stories", ...CUSTOMER_STORY_PAGES.map((page) => page.slug)];
+  return CUSTOMER_STORY_PAGES.map((page) => page.slug);
 }
 
 export function getCustomerStorySitePaths() {

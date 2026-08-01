@@ -13,6 +13,10 @@ export function Footer() {
   const platformLinks = getFooterPlatformLinks();
   const useCaseLinks = getFooterUseCaseLinks();
   const resourceLinks = [
+    { href: "/glossary", label: "Glossary" },
+    { href: "/background-library", label: "Background library" },
+    { href: "/batch", label: "Batch editor" },
+    { href: "/customer-stories", label: "Customer stories" },
     { href: "/blog", label: "Blog" },
     { href: "/compare", label: "Compare" },
     { href: "/testimonials", label: "Testimonials" },

@@ -33,6 +33,7 @@ import type {
   SeoFaqItem,
   SeoLink,
 } from "@/lib/seo/marketing-pages";
+import { getToolPages } from "@/lib/seo/marketing-pages";
 import { getSiteUrl } from "@/lib/site-url";
 import { MARKETING_SHELL, MARKETING_SHELL_NARROW, MARKETING_SHELL_WIDE } from "@/lib/marketing-section";
 
@@ -76,6 +77,9 @@ type Props = {
   /** Structured article sections (prose, stats, checklists) for blog posts */
   articleSections?: ArticleSection[];
   children?: ReactNode;
+  outcomeBlocks?: { title: string; body: string }[];
+  showRelatedTools?: boolean;
+  showStoryCards?: boolean;
 };
 
 function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
@@ -414,6 +418,90 @@ function ProofSection({
   );
 }
 
+function OutcomeBlocksSection({ blocks }: { blocks: { title: string; body: string }[] }) {
+  if (!blocks.length) return null;
+  return (
+    <section className="w-full py-16 md:py-20">
+      <div className={MARKETING_SHELL_WIDE}>
+        <div className="grid gap-6 md:grid-cols-2">
+          {blocks.map((block) => (
+            <article key={block.title} className="rounded-xl border border-black/[0.08] bg-card p-6">
+              <h2 className="text-lg font-semibold text-foreground">{block.title}</h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{block.body}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function RelatedToolsSection({ currentPath }: { currentPath?: string }) {
+  const tools = getToolPages().filter((tool) => tool.path !== currentPath).slice(0, 12);
+  if (!tools.length) return null;
+  return (
+    <section className="w-full border-t border-black/[0.06] bg-[#F6F5F2] py-16 md:py-20">
+      <div className={MARKETING_SHELL_WIDE}>
+        <div className="mb-10 max-w-2xl text-left">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+            Related tools
+          </p>
+          <h2 className="mt-3 text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">
+            More car listing photo tools
+          </h2>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {tools.map((tool) => (
+            <Link
+              key={tool.slug}
+              href={tool.path}
+              className="rounded-xl border border-black/[0.08] bg-card p-5 transition-colors hover:border-foreground/20"
+            >
+              <h3 className="font-semibold text-foreground">{tool.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{tool.description}</p>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function StoryCardsSection() {
+  const stories = TESTIMONIALS.slice(0, 3);
+  return (
+    <section className="w-full py-16 md:py-20">
+      <div className={MARKETING_SHELL_WIDE}>
+        <div className="mb-10 max-w-2xl text-left">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+            Customer stories
+          </p>
+          <h2 className="mt-3 text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">
+            Hosts who fixed the photo first
+          </h2>
+        </div>
+        <div className="grid gap-6 md:grid-cols-3">
+          {stories.map((story) => (
+            <blockquote key={story.name} className="rounded-xl border border-black/[0.08] bg-card p-6">
+              <Quote className="h-5 w-5 text-muted-foreground" />
+              <p className="mt-4 text-sm leading-relaxed text-foreground">{story.quote}</p>
+              <footer className="mt-4 text-sm text-muted-foreground">
+                <div className="font-medium text-foreground">{story.name}</div>
+                <div>{story.role}</div>
+              </footer>
+            </blockquote>
+          ))}
+        </div>
+        <div className="mt-8">
+          <Link href="/customer-stories" className="text-sm font-medium text-foreground underline-offset-4 hover:underline">
+            Read all customer stories
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function OverviewSection({
   overviewTitle,
   overviewBody,
@@ -706,6 +794,9 @@ export function MarketingSeoPageTemplate({
   articleInsert,
   articleSections = [],
   children,
+  outcomeBlocks = [],
+  showRelatedTools = false,
+  showStoryCards = false,
 }: Props) {
   const siteUrl = getSiteUrl();
   const breadcrumbJsonLd = {
@@ -813,7 +904,10 @@ export function MarketingSeoPageTemplate({
           {proof}
           {factsSection}
           {overview}
+          {outcomeBlocks.length ? <OutcomeBlocksSection blocks={outcomeBlocks} /> : null}
           {stepsOrGuide}
+          {showStoryCards ? <StoryCardsSection /> : null}
+          {showRelatedTools ? <RelatedToolsSection currentPath={currentPath} /> : null}
           {links}
           {relatedLinks}
           {children}

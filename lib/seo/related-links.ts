@@ -45,7 +45,7 @@ const CLUSTER_RULES: Array<{ key: string; match: (path: string) => boolean }> = 
   {
     key: "affordability",
     match: (path) =>
-      path.includes("/tools/car-photo-background-removal") ||
+      path.includes("/tools/background-remover") ||
       path.includes("/use-cases/sell-car-online") ||
       path.includes("/pricing") ||
       path.includes("shoturo-vs-photoroom") ||
@@ -69,7 +69,7 @@ const CLUSTER_RULES: Array<{ key: string; match: (path: string) => boolean }> = 
 const CLUSTER_LINK_OVERRIDES: Record<string, RelatedLink[]> = {
   affordability: [
     {
-      href: "/tools/car-photo-background-removal",
+      href: "/tools/background-remover",
       label: "Affordable background remover",
       description: "Pay-as-you-go credits for private sellers and hosts.",
     },
@@ -106,7 +106,7 @@ const CLUSTER_LINK_OVERRIDES: Record<string, RelatedLink[]> = {
       description: "Pay-as-you-go pricing for listing gallery refreshes.",
     },
     {
-      href: "/tools/car-photo-background-removal",
+      href: "/tools/background-remover",
       label: "Car background remover",
       description: "Remove or replace weak scenes on real vehicle photos.",
     },

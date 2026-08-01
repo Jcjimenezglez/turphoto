@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MarketingSeoPageTemplate } from "@/components/marketing-seo/page-template";
+import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { getDefaultMarketingSteps } from "@/lib/seo/marketing-pages";
 import { getVehicleSeoPage, getVehicleSlugs } from "@/lib/seo/vehicle-pages";
-
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
 type Props = {
   params: Promise<{ make: string; model: string }>;
@@ -19,19 +18,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = getVehicleSeoPage(make, model);
   if (!page) return {};
 
-  return {
+  return buildPageMetadata({
     title: page.metaTitle,
     description: page.metaDescription,
-    alternates: {
-      canonical: `${BASE_URL}${page.path}`,
-    },
-    openGraph: {
-      title: page.metaTitle,
-      description: page.metaDescription,
-      url: `${BASE_URL}${page.path}`,
-      type: "website",
-    },
-  };
+    path: page.path,
+    ogImage: page.ogImage,
+    indexable: page.indexable,
+  });
 }
 
 export default async function VehicleModelPage({ params }: Props) {

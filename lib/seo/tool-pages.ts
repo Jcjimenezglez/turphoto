@@ -1,5 +1,4 @@
 import type { MarketingSeoPage } from "@/lib/seo/marketing-pages";
-import { MARKETING_SEO_LAST_UPDATED } from "@/lib/seo/marketing-pages";
 import {
   buildHowToSchema,
   buildSoftwareApplicationSchema,
@@ -251,7 +250,7 @@ function buildBackgroundRemoverPage(): MarketingSeoPage {
       buildHowToSchema(path, steps),
     ],
     stepItems: steps,
-    lastUpdated: MARKETING_SEO_LAST_UPDATED,
+    lastUpdated: "2026-07-31",
   };
 }
 

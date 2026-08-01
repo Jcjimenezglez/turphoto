@@ -28,6 +28,7 @@ import {
   getCountryCityDirectoryLinks,
   getCountryExampleCitySlugs,
 } from "@/lib/seo/location-city-links";
+import { isCityPathIndexable } from "@/lib/seo/city-index-policy";
 import { isDeepLocationPathIndexable } from "@/lib/seo/location-index-policy";
 import { deriveOgImage } from "@/lib/seo/page-metadata";
 import { applyLocationProblemHero } from "@/lib/seo/problem-hero-copy";
@@ -872,7 +873,11 @@ export function getLocationSeoCityPages(countrySlug: string): LocationSeoCityPag
     };
 
     page.structuredData = getCityStructuredData(page, cityFacts);
-    return attachLocationPageSeo(applyLocationProblemHero(page, "city"));
+    const enriched = attachLocationPageSeo(applyLocationProblemHero(page, "city"));
+    return {
+      ...enriched,
+      indexable: isCityPathIndexable(enriched.href),
+    };
   });
 }
 
@@ -1080,16 +1085,9 @@ export { getLocationLegacyRedirect } from "@/lib/seo/legacy-redirects";
 export function getLocationSeoSitePaths() {
   return [
     ...getLocationSeoCountryPages().map((page) => page.href),
-    ...getPublicCityPages().map((page) => page.href),
-    // Deep pages (neighborhood + spot) only enter the sitemap when the
-    // performance allowlist marks them indexable. See location-index-policy.ts.
-    ...getPublicNeighborhoodPages()
+    ...getPublicCityPages()
       .map((page) => page.href)
-      .filter((href) => isDeepLocationPathIndexable(href)),
-    ...getPublicSpotPages()
-      .map((page) => page.href)
-      .filter((href) => isDeepLocationPathIndexable(href)),
-    ...getLocationSeoLightingPages("usa").map((page) => page.href),
+      .filter((href) => isCityPathIndexable(href)),
   ];
 }
 

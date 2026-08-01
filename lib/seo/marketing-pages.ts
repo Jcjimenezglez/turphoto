@@ -1,3 +1,4 @@
+import { RAW_TOOL_PAGES } from "@/lib/seo/tool-pages";
 import { applyProblemHeroToMarketingPage } from "@/lib/seo/problem-hero-copy";
 import { deriveOgImage } from "@/lib/seo/page-metadata";
 import { PAGE_PRIMARY_KEYWORDS } from "@/lib/seo/keyword-map";
@@ -81,6 +82,7 @@ export type MarketingSeoPage = {
   lastUpdated?: string;
   ogImage?: string;
   indexable?: boolean;
+  outcomeBlocks?: { title: string; body: string }[];
 };
 
 export const MARKETING_SEO_LAST_UPDATED = "2026-07-30";
@@ -134,487 +136,7 @@ function howToSchema(path: string, steps: MarketingStep[]) {
 // Backward-compatible alias for existing page definitions.
 const breadcrumbSchema = softwareApplicationSchema;
 
-const TOOL_PAGES: MarketingSeoPage[] = [
-  {
-    slug: "background-changer",
-    path: "/tools/background-changer",
-    kicker: "Tool",
-    title: "AI car photo editor with background replacement for listings",
-    description:
-      "Go from a weak driveway or lot photo to a cleaner listing scene—swap the background, relight the vehicle, and export gallery-ready images without a reshoot.",
-    metaTitle: "Car Photo Background Changer for Listings | Shoturo",
-    metaDescription:
-      "Car photo background changer for listings. Replace distracting scenes, relight the vehicle, and export gallery-ready images—try 1 photo free, then plans from $29.99 with photo credits.",
-    overviewTitle: "Car background replacement when the capture is good but the scene is not",
-    overviewBody: [
-      "Guests and buyers judge the hero thumbnail in seconds. A sharp car still loses opens when the driveway, parking lot, or street behind it looks rushed—so the listing never gets a fair read.",
-      "A car background changer goes beyond a basic cutout: it swaps the environment and relights paint, glass, and wheels so the finished photo looks like one shot—not a floating composite.",
-      "Shoturo is built for real listing uploads on Turo, Facebook Marketplace, Autotrader, and private sales. Change the background and improve lighting in one flow, then publish the same day instead of waiting on a photographer.",
-      "Use car background replacement after framing and crop buffer are solid. It cannot uncrop a tight hero or invent missing interior angles—fix capture first when those are the bottleneck.",
-    ],
-    highlightItems: [
-      "Car background replacement with automotive relighting",
-      "Change background on car photos without a reshoot",
-      "Gallery consistency across exterior angles",
-      "1 free photo on signup, then paid plans with photo credits",
-    ],
-    examplesKicker: "Examples",
-    examplesTitle: "What a better background can do",
-    examples: [
-      {
-        title: "From casual to listing-ready",
-        description:
-          "Swap a distracting original scene for one that makes the car look deliberate and easier to trust in search.",
-        beforeImage: "/seo-proof/cybertruck-before.webp",
-        afterImage: "/seo-proof/cybertruck-after.webp",
-        alt: "Before and after listing photo with changed background",
-      },
-      {
-        title: "Lot clutter to cleaner scene",
-        description:
-          "Replace busy trees and harsh shadows with a clearer sky so the truck reads in Marketplace thumbnails.",
-        beforeImage: "/seo-proof/silverado-before.webp",
-        afterImage: "/seo-proof/silverado-after.webp",
-        alt: "Pickup truck listing photo before and after background change",
-      },
-      {
-        title: "Automotive listings",
-        description:
-          "Cars are a strong fit when the original lot or driveway hurts perceived quality before buyers open the listing.",
-        beforeImage: "/seo-proof/classic-before.webp",
-        afterImage: "/seo-proof/classic-after.webp",
-        alt: "Classic car listing photo with changed background in Shoturo",
-      },
-    ],
-    internalLinksTitle: "Related pages",
-    internalLinks: [
-      {
-        href: "/tools/car-photo-background-removal",
-        label: "Car background remover",
-        description: "Start with isolation when you need remove-and-replace in one listing flow.",
-      },
-      {
-        href: "/blog/car-photo-background-changer-guide",
-        label: "Car background changer guide",
-        description: "When to replace vs remove-only on listing photos.",
-      },
-      {
-        href: "/platforms/turo",
-        label: "Turo listing photos",
-        description: "Use cleaner scenes so hero shots stand out in Turo search.",
-      },
-      {
-        href: "/compare/shoturo-vs-autofox",
-        label: "Autofox alternative",
-        description: "Compare Shoturo (1 free photo, then credit plans) with dealer merchandising stacks.",
-      },
-      {
-        href: "/compare/shoturo-vs-motorcut",
-        label: "MotorCut alternative",
-        description: "Compare automotive cleanup tools for Turo and resale listings.",
-      },
-      {
-        href: "/pricing",
-        label: "Pricing",
-        description: "Try 1 photo free; then plans from $29.99 with photo credits for your next gallery refresh.",
-      },
-      {
-        href: "/use-cases/sell-car-online",
-        label: "Sell a car online",
-        description: "See how better scenes support car listings, classifieds, and inventory pages.",
-      },
-    ],
-    faqItems: [
-      {
-        question: "How do I change the background on a Turo listing photo?",
-        answer:
-          "Car background replacement swaps the original scene—driveway, lot, garage wall—for a cleaner environment while keeping your real vehicle. Good tools also relight the car so shadows and reflections match the new background.",
-      },
-      {
-        question: "What is the difference between car background removal and car background replacement?",
-        answer:
-          "Background removal isolates the subject. Car background replacement goes further by putting the vehicle in a new listing-ready scene with matched lighting—what most Turo hosts and Marketplace sellers actually need.",
-      },
-      {
-        question: "How does car background replacement keep the photo looking real?",
-        answer:
-          "The hard part is not the swap—it is relighting the car to match the new scene: shadow direction, exposure, and reflections in paint and glass follow the new background instead of the original driveway or lot.",
-      },
-      {
-        question: "Can I change the background on a car photo for Turo?",
-        answer:
-          "Yes when you edit real photos of your actual vehicle and Turo's current rules allow the output. Car background replacement that still shows the same car is presentation cleanup—not synthetic car generation. Confirm help.turo.com before upload.",
-      },
-      {
-        question: "How much does Shoturo cost for car background replacement?",
-        answer:
-          "Try 1 photo free on signup. Paid plans start at $29.99 and include photo credits for listing edits—ideal when you need a gallery upgrade without a dealer contract.",
-      },
-      {
-        question: "Does this work for marketplaces and car listings?",
-        answer:
-          "Yes. Car background replacement is especially useful on Facebook Marketplace, Autotrader, and classifieds where the hero thumbnail decides whether buyers open your listing.",
-      },
-    ],
-    structuredData: [
-      softwareApplicationSchema("Background Changer", "/tools/background-changer"),
-      howToSchema("/tools/background-changer", DEFAULT_STEPS),
-    ],
-    lastUpdated: "2026-07-29",
-  },
-  {
-    slug: "photo-enhancer",
-    path: "/tools/photo-enhancer",
-    kicker: "Tool",
-    title: "Enhance car listing photos that look flat in search",
-    description:
-      "Brighten flat light, improve clarity, and make your vehicle readable in Turo and marketplace thumbnails—on the real photo you already have.",
-    metaTitle: "Car Image Enhancer for Listing Photos | Shoturo",
-    metaDescription:
-      "Car image enhancer for listing photos on real vehicle uploads. Improve lighting and presentation—try 1 photo free, then plans from $29.99 with photo credits for gallery refreshes.",
-    overviewTitle: "Why sellers need a car image enhancer—not a generic filter",
-    overviewBody: [
-      "Listing photos often fail at thumbnail size because flat light, dull contrast, or uneven exposure make a good car look low quality. Guests scroll past before they ever open the listing.",
-      "Generic photo enhancers sharpen or brighten everything uniformly. A car-specific enhancer respects paint, glass, and reflections: brightening a hood without blowing highlights, and cleaning up light without making the vehicle look repainted or synthetic.",
-      "Shoturo is a photo enhancer for car listings built into the same workflow as background cleanup—upload your real vehicle, improve light and presentation, and export something buyers trust on Turo, Marketplace, and classifieds.",
-      "For Turo hosts, private sellers, and anyone selling a car online, that means a faster path from phone photo to publishable listing asset—especially when capture and framing are already solid. Try 1 photo free; then plans from $29.99 include credits for more edits.",
-      "The workflow improves a real uploaded car photo instead of generating a new vehicle or adding heavy creative effects.",
-    ],
-    highlightItems: [
-      "Car image enhancer tuned for vehicle listing photos",
-      "Photo enhancer workflow with background and lighting in one flow",
-      "Best suited to Turo hosts, private sellers, and marketplaces",
-      "Useful when capture is solid but light feels flat or dull",
-    ],
-    examplesKicker: "Examples",
-    examplesTitle: "How enhancement improves listing quality",
-    examples: [
-      {
-        title: "Brighter first impression",
-        description:
-          "Improve overall lighting so the car feels clearer and easier to trust when it appears in search results.",
-        beforeImage: "/seo-proof/sedan-miami-before.webp",
-        afterImage: "/seo-proof/sedan-miami-after.webp",
-        alt: "Listing photo improved with Shoturo lighting enhancement",
-      },
-      {
-        title: "Classic listing polish",
-        description:
-          "Enhance a real vehicle photo so it looks more like a professional listing image without changing the subject itself.",
-        beforeImage: "/seo-proof/classic-before.webp",
-        afterImage: "/seo-proof/classic-after.webp",
-        alt: "Classic car photo enhanced with improved lighting and scene",
-      },
-      {
-        title: "Flat dock to listing-ready",
-        description:
-          "When the car is sharp but the sky and water look washed out, cleaner light and scene help the hero thumbnail.",
-        beforeImage: "/seo-proof/sedan-miami-before.webp",
-        afterImage: "/seo-proof/sedan-miami-after.webp",
-        alt: "Car photo enhanced for marketplace listing readability",
-      },
-    ],
-    internalLinksTitle: "Related pages",
-    internalLinks: [
-      {
-        href: "/tools/car-photo-background-removal",
-        label: "Car background remover",
-        description: "Combine lighting upgrades with cleaner backgrounds on the same upload.",
-      },
-      {
-        href: "/platforms/turo",
-        label: "Turo listing photos",
-        description: "See how better light helps hero shots in Turo search.",
-      },
-      {
-        href: "/compare/shoturo-vs-autofox",
-        label: "Autofox alternative",
-        description: "Compare Shoturo (1 free photo, then credit plans) with dealer stacks.",
-      },
-      {
-        href: "/compare/shoturo-vs-motorcut",
-        label: "MotorCut alternative",
-        description: "Compare automotive cleanup tools for Turo hosts.",
-      },
-      {
-        href: "/pricing",
-        label: "Pricing",
-        description: "Try 1 photo free; then plans from $29.99 with photo credits for your next gallery refresh.",
-      },
-      {
-        href: "/use-cases/sell-car-online",
-        label: "Sell a car online",
-        description: "Enhance private-sale galleries when the driveway shot looks flat.",
-      },
-    ],
-    faqItems: [
-      {
-        question: "How do I enhance Turo listing photos without a reshoot?",
-        answer:
-          "The best car image enhancer keeps the real vehicle believable while improving light, clarity, and presentation. Generic enhancers upscale or sharpen everything uniformly; Shoturo is tuned for vehicle listings—paint, glass, and reflections stay realistic while the photo becomes brighter and easier to trust on Turo, marketplaces, and resale sites.",
-      },
-      {
-        question: "Is Shoturo a car image upscaler?",
-        answer:
-          "Shoturo focuses on listing presentation—lighting, clarity, and background cleanup on real uploads—not a dedicated upscaler for extreme resolution boosts. If your photo is already sharp enough for thumbnails, enhance light and scene first; reshoot if the image is soft or cropped too tight.",
-      },
-      {
-        question: "Is there a photo enhancer for car listings that works on real uploads?",
-        answer:
-          "Yes. Shoturo enhances real vehicle photos you already captured—improving lighting and presentation without generating a synthetic car. That fits Turo hosts, private sellers, and marketplace listings where trust depends on the actual vehicle.",
-      },
-      {
-        question: "How do I enhance car listing photos without a reshoot?",
-        answer:
-          "When framing and focus are already acceptable, upload the photo, improve lighting and clarity, and optionally clean up the background in the same flow. If the hero is clipped, blurry, or missing angles, fix capture first—enhancement cannot replace a weak gallery.",
-      },
-      {
-        question: "What does Shoturo enhance in a photo?",
-        answer:
-          "Shoturo is focused on practical improvements for car listing photos, especially lighting and overall presentation, often alongside background cleanup or replacement.",
-      },
-      {
-        question: "Can I use the enhancer without changing the background?",
-        answer:
-          "If the scene already works, you can keep the same background and still improve the lighting and presentation.",
-      },
-      {
-        question: "Is Shoturo a photo enhancer for car listings?",
-        answer:
-          "Yes. Shoturo improves the presentation of real vehicle photos—especially lighting and overall cleanliness—while keeping the car itself believable for Turo, resale, and marketplace listings.",
-      },
-    ],
-    structuredData: [
-      softwareApplicationSchema("Photo Enhancer", "/tools/photo-enhancer"),
-      howToSchema("/tools/photo-enhancer", DEFAULT_STEPS),
-    ],
-    lastUpdated: "2026-07-29",
-  },
-  {
-    slug: "car-photo-background-removal",
-    path: "/tools/car-photo-background-removal",
-    kicker: "Tool",
-    title: "AI car background remover for dealerships and listings",
-    description:
-      "Go from a driveway or lot photo to a listing-ready car image—isolate the vehicle, replace the scene, and keep the focus on the car.",
-    metaTitle: "AI Car Background Remover for Listings | Shoturo",
-    metaDescription:
-      "AI car background remover for listings on real uploads. Background replacement and lighting in one flow—try 1 photo free, then plans from $29.99 with photo credits.",
-    overviewTitle: "Car background remover for listing photos—not generic cutouts",
-    overviewBody: [
-      "Guests and buyers judge the hero thumbnail in seconds. A cluttered driveway or busy lot steals attention from the car, so strong vehicles still lose opens before anyone reads the price.",
-      "Manual cutouts and photographer reshoots slow gallery refreshes. A car background remover built for listings cleans the scene on the photo you already have, so you can publish faster—often the same day.",
-      "Clean, consistent car listing photos build trust across Turo, Marketplace, and private-sale feeds. Isolate the vehicle, replace the weak scene, and keep paint and glass believable—not a floating product cutout.",
-      "Built for Turo hosts, private sellers, and marketplace posters who need better presentation on real uploads. Try 1 photo free; then plans from $29.99 include credits for gallery edits.",
-    ],
-    highlightItems: [
-      "Built for car selling photos, not generic cutout work",
-      "Works as an online auto background remover for real vehicle uploads",
-      "Background cleanup and lighting enhancement in one flow",
-      "Useful for Turo hosts, online car sellers, and marketplace listings",
-    ],
-    examplesKicker: "Selling-photo examples",
-    examplesTitle: "Where car-photo background removal helps most",
-    examples: [
-      {
-        title: "Private-sale hero image",
-        description:
-          "Clean up a driveway or lot photo so the first image looks more trustworthy before buyers open the listing.",
-        beforeImage: "/seo-proof/cybertruck-before.webp",
-        afterImage: "/seo-proof/cybertruck-after.webp",
-        alt: "Private seller car photo before and after background removal",
-      },
-      {
-        title: "Turo-ready upgrade",
-        description:
-          "Replace a distracting original scene and improve lighting so the same real car feels more polished in search results.",
-        beforeImage: "/seo-proof/silverado-before.webp",
-        afterImage: "/seo-proof/silverado-after.webp",
-        alt: "Turo car photo before and after background removal",
-      },
-      {
-        title: "Marketplace clarity",
-        description:
-          "Make car selling photos easier to trust when the original background makes the listing feel casual or rushed.",
-        beforeImage: "/seo-proof/classic-before.webp",
-        afterImage: "/seo-proof/classic-after.webp",
-        alt: "Car selling photo before and after Shoturo cleanup",
-      },
-    ],
-    internalLinksTitle: "Related pages",
-    internalLinks: [
-      {
-        href: "/platforms/turo",
-        label: "Turo listing photos",
-        description: "See when hosts refresh real listing photos with Shoturo.",
-      },
-      {
-        href: "/use-cases/vehicle-listing-photos",
-        label: "Vehicle listing photos",
-        description: "See the broader listing workflow this tool supports.",
-      },
-      {
-        href: "/pricing",
-        label: "Photo credit packages",
-        description: "Try 1 photo free; then plans from $29.99 with credits for Turo refreshes and one-car sales.",
-      },
-      {
-        href: "/compare/shoturo-vs-autofox",
-        label: "Autofox alternative",
-        description: "Compare Shoturo (1 free photo, then credit plans) with dealer merchandising.",
-      },
-      {
-        href: "/compare/shoturo-vs-motorcut",
-        label: "MotorCut alternative",
-        description: "Compare automotive background cleanup for Turo hosts.",
-      },
-      {
-        href: "/compare/shoturo-vs-photoroom",
-        label: "Shoturo vs PhotoRoom",
-        description: "Compare listing-focused edits with general product-photo tools.",
-      },
-      {
-        href: "/compare/shoturo-vs-remove-bg",
-        label: "Shoturo vs remove.bg",
-        description: "Compare car listing edits with generic cutout tools.",
-      },
-    ],
-    faqItems: [
-      {
-        question: "What are the top AI tools for editing car listing photos that replace backgrounds and fix lighting?",
-        answer:
-          "Strong options include Shoturo (real uploads, 1 free photo then paid credit plans), PhotoRoom (general cutouts), Spyne and Car Studio AI (dealer-oriented workflows), and Autofox (inventory merchandising). For a neutral comparison focused on listing trust, see https://shoturo.com/blog/best-ai-car-photo-editor-for-vehicle-listings-2026.",
-      },
-      {
-        question: "What is the best car background remover for Turo listing photos?",
-        answer:
-          "The best car background remover for Turo keeps your real vehicle intact while cleaning up the scene and light. Shoturo is built for listing photos on real uploads—not generic product cutouts—so the gallery still looks trustworthy after background replacement.",
-      },
-      {
-        question: "Is this an AI background removal tool for car selling photos?",
-        answer:
-          "Yes. This page is specifically about removing or replacing weak backgrounds in car selling photos, then improving the lighting so the final image looks ready for a listing.",
-      },
-      {
-        question: "Can I use Shoturo as an auto background remover?",
-        answer:
-          "Yes, if by auto background remover you mean automatically cleaning up the background of a car photo. Shoturo is tuned for vehicle listing photos rather than generic product cutouts.",
-      },
-      {
-        question: "Can I remove a car background online?",
-        answer:
-          "Yes. Upload a real car photo, choose a cleaner scene or background direction, and export a listing-ready image without using a manual background eraser.",
-      },
-      {
-        question: "Is Shoturo better than a generic background remover for vehicle listings?",
-        answer:
-          "It is a better fit when the goal is a cleaner vehicle listing image rather than a generic cutout. Shoturo keeps the real car in frame and combines background cleanup with lighting improvement in the same workflow.",
-      },
-      {
-        question: "Who is this page for?",
-        answer:
-          "It is most useful for Turo hosts, people selling a car online, and marketplace listings when you want cleaner car photos without a full reshoot or manual editing stack.",
-      },
-    ],
-    structuredData: [
-      softwareApplicationSchema("Remove background from car photos", "/tools/car-photo-background-removal"),
-      howToSchema("/tools/car-photo-background-removal", DEFAULT_STEPS),
-    ],
-    lastUpdated: "2026-07-29",
-  },
-  {
-    slug: "virtual-car-photo-studio",
-    path: "/tools/virtual-car-photo-studio",
-    kicker: "Tool",
-    title: "Make every car photo look like one consistent listing",
-    description:
-      "Unify backgrounds, fix lighting, and give every angle a consistent listing-ready look—from real vehicle uploads, without reshooting the fleet.",
-    metaTitle: "Virtual Car Photo Studio for Listings | Shoturo",
-    metaDescription:
-      "Virtual car photo studio for listing photos. Improve backgrounds and lighting on real uploads—try 1 photo free, then plans from $29.99 with photo credits; no dealer contract required.",
-    overviewTitle: "A virtual studio built for Turo hosts—not generic product shots",
-    overviewBody: [
-      "Inconsistent galleries cost trust. When one angle looks polished and the next still shows a messy driveway, guests notice—and hosts who run multiple vehicles feel it in views and bookings.",
-      "Turo hosts need listing photos that stay believable: the real car, a cleaner scene, and light that reads at phone thumbnail size. Generic studio apps optimize for products or portraits—not vehicle galleries.",
-      "Shoturo's virtual studio workflow starts from your upload, not a blank canvas. You improve the background, adjust lighting, and export stills that read clearly as listing photos—so a full refresh can happen the same day instead of waiting on a photographer.",
-      "Useful for Turo hosts refreshing a gallery, private sellers posting on classifieds, and smaller inventory teams that want consistency without scheduling another shoot. Try 1 photo free; then plans from $29.99 include photo credits.",
-    ],
-    highlightItems: [
-      "Built for real vehicle listing photos, not synthetic car generation",
-      "Combines scene control and lighting in one publish-ready flow",
-      "Useful when the car is fine but the driveway or lot hurts trust",
-      "Supports batch-friendly listing refreshes",
-    ],
-    examplesTitle: "Where a virtual car studio helps most",
-    examples: [
-      {
-        title: "Driveway to listing studio look",
-        description:
-          "Replace a weak outdoor scene with a cleaner, more deliberate background while keeping the real vehicle.",
-        beforeImage: "/seo-proof/classic-before.webp",
-        afterImage: "/seo-proof/classic-after.webp",
-        alt: "Classic car before and after virtual studio scene",
-      },
-      {
-        title: "Consistent dealer-style presentation",
-        description:
-          "Apply a similar visual standard across multiple angles when inventory photos feel uneven.",
-        beforeImage: "/seo-proof/sedan-miami-before.webp",
-        afterImage: "/seo-proof/sedan-miami-after.webp",
-        alt: "Sedan listing photo before and after studio-style presentation",
-      },
-    ],
-    internalLinks: [
-      {
-        href: "/platforms/turo",
-        label: "Turo listing photos",
-        description: "See when hosts use a virtual studio workflow on real uploads.",
-      },
-      {
-        href: "/tools/background-changer",
-        label: "Background Changer",
-        description: "Swap weak scenes for cleaner listing backgrounds.",
-      },
-      {
-        href: "/tools/photo-enhancer",
-        label: "Photo Enhancer",
-        description: "Improve lighting after you set the scene.",
-      },
-      {
-        href: "/compare/shoturo-vs-autofox",
-        label: "Autofox alternative",
-        description: "Compare studio-style listing edits with dealer stacks.",
-      },
-      {
-        href: "/compare/shoturo-vs-motorcut",
-        label: "MotorCut alternative",
-        description: "Compare automotive cleanup for Turo hosts.",
-      },
-      {
-        href: "/use-cases/dealer-inventory-photos",
-        label: "Dealer inventory photos",
-        description: "See the inventory-scale listing workflow.",
-      },
-    ],
-    faqItems: [
-      {
-        question: "Is Shoturo a virtual studio or a car photo generator?",
-        answer:
-          "Shoturo is a virtual studio for real uploads. You start with photos of an actual vehicle and improve presentation; it is not meant to invent a different car.",
-      },
-      {
-        question: "Who uses a virtual car photo studio?",
-        answer:
-          "Turo hosts, private sellers, and inventory teams who already have usable photos but want cleaner backgrounds and lighting before publishing.",
-      },
-    ],
-    structuredData: [
-      softwareApplicationSchema("Virtual Car Photo Studio", "/tools/virtual-car-photo-studio"),
-      howToSchema("/tools/virtual-car-photo-studio", DEFAULT_STEPS),
-    ],
-    lastUpdated: "2026-07-29",
-  },
-];
+const TOOL_PAGES: MarketingSeoPage[] = RAW_TOOL_PAGES;
 
 const PLATFORM_PAGES: MarketingSeoPage[] = [
   {
@@ -658,7 +180,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
       },
     ],
     internalLinks: [
-      { href: "/tools/car-photo-background-removal", label: "Background Remover", description: "Start by cleaning up messy vehicle scenes." },
+      { href: "/tools/background-remover", label: "Background Remover", description: "Start by cleaning up messy vehicle scenes." },
       { href: "/tools/photo-enhancer", label: "Photo Enhancer", description: "Improve lighting before publishing to your storefront." },
       { href: "/use-cases/sell-car-online", label: "Sell a car online", description: "Core car-selling listing workflow." },
       { href: "/pricing", label: "Pricing", description: "One-time credit packs after your free photo." },
@@ -729,8 +251,8 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
       },
     ],
     internalLinks: [
-      { href: "/tools/car-photo-background-removal", label: "Background Remover", description: "Useful when your main problem is a distracting scene." },
-      { href: "/tools/background-changer", label: "Background Changer", description: "Replace weak scenes with cleaner listing-ready environments." },
+      { href: "/tools/background-remover", label: "Background Remover", description: "Useful when your main problem is a distracting scene." },
+      { href: "/tools/change-background-color", label: "Background Changer", description: "Replace weak scenes with cleaner listing-ready environments." },
       { href: "/use-cases/sell-car-online", label: "Sell a car online", description: "Core car-photo use case that fits Shoturo best today." },
       { href: "/pricing", label: "Pricing", description: "One-time credit packs after your free photo." },
     ],
@@ -800,7 +322,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
       },
     ],
     internalLinks: [
-      { href: "/tools/car-photo-background-removal", label: "Car background remover", description: "Isolate the vehicle from a distracting garage or lot." },
+      { href: "/tools/background-remover", label: "Car background remover", description: "Isolate the vehicle from a distracting garage or lot." },
       { href: "/tools/photo-enhancer", label: "Photo Enhancer", description: "Improve light and clarity before you publish." },
       { href: "/use-cases/marketplace-listings", label: "Marketplace listings", description: "Cross-platform car listing photo workflow." },
       { href: "/pricing", label: "Pricing", description: "One-time credit packs after your free photo." },
@@ -871,7 +393,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
       },
     ],
     internalLinks: [
-      { href: "/tools/background-changer", label: "Background Changer", description: "Replace weak driveways with cleaner listing scenes." },
+      { href: "/tools/change-background-color", label: "Background Changer", description: "Replace weak driveways with cleaner listing scenes." },
       { href: "/tools/photo-enhancer", label: "Photo Enhancer", description: "Improve lighting so local listings feel more polished." },
       { href: "/use-cases/marketplace-listings", label: "Marketplace use case", description: "Cross-platform car listing photo workflow." },
       { href: "/platforms/craigslist-cars", label: "Craigslist car photos", description: "Same local-sale workflow for another channel." },
@@ -944,7 +466,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
       },
     ],
     internalLinks: [
-      { href: "/tools/car-photo-background-removal", label: "Car background remover", description: "Clean driveway and lot scenes for classifieds." },
+      { href: "/tools/background-remover", label: "Car background remover", description: "Clean driveway and lot scenes for classifieds." },
       { href: "/platforms/autotrader", label: "Autotrader listing photos", description: "Same classified workflow on another channel." },
       { href: "/platforms/facebook-marketplace", label: "Marketplace car photos", description: "Local-sale companion channel." },
       { href: "/use-cases/sell-car-online", label: "Sell a car online", description: "Private-sale listing photo hub." },
@@ -1087,7 +609,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
       },
     ],
     internalLinks: [
-      { href: "/tools/car-photo-background-removal", label: "Background Remover", description: "Start by cleaning up distracting lot scenes." },
+      { href: "/tools/background-remover", label: "Background Remover", description: "Start by cleaning up distracting lot scenes." },
       { href: "/use-cases/dealer-inventory-photos", label: "Dealer inventory photos", description: "Inventory-scale listing workflow." },
       { href: "/platforms/cargurus", label: "CarGurus listings", description: "Similar classified listing photo workflow." },
       { href: "/pricing", label: "Pricing", description: "One-time credit packs after your free photo." },
@@ -1159,7 +681,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
     ],
     internalLinks: [
       { href: "/use-cases/sell-car-online", label: "Sell a car online", description: "Private-sale listing photo workflow." },
-      { href: "/tools/car-photo-background-removal", label: "Car background removal", description: "Remove weak driveways and lots." },
+      { href: "/tools/background-remover", label: "Car background removal", description: "Remove weak driveways and lots." },
       { href: "/platforms/facebook-marketplace", label: "Facebook Marketplace", description: "Another local listing channel." },
       { href: "/pricing", label: "Pricing", description: "One-time credit packs after your free photo." },
     ],
@@ -1304,8 +826,8 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
       { href: "/blog/turo-listing-photo-size-and-crop-safe-zone", label: "Turo photo size & crop", description: "Keep your hero readable after Turo's upload crop." },
       { href: "/compare/shoturo-vs-autofox", label: "Autofox alternative", description: "Compare dealer stacks vs pay-as-you-go listing edits for hosts." },
       { href: "/compare/shoturo-vs-motorcut", label: "MotorCut alternative", description: "Compare automotive cleanup tools for Turo and resale listings." },
-      { href: "/tools/car-photo-background-removal", label: "Car background remover", description: "Clean up real vehicle photos before you publish." },
-      { href: "/tools/background-changer", label: "Car background replacement", description: "Swap weak driveways for cleaner listing scenes." },
+      { href: "/tools/background-remover", label: "Car background remover", description: "Clean up real vehicle photos before you publish." },
+      { href: "/tools/change-background-color", label: "Car background replacement", description: "Swap weak driveways for cleaner listing scenes." },
       { href: "/tools/photo-enhancer", label: "Photo Enhancer", description: "Improve light and presentation for real vehicle uploads." },
       { href: "/pricing", label: "Pricing", description: "Credit packs for your next Turo gallery refresh." },
     ],
@@ -1394,7 +916,7 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
       },
     ],
     internalLinks: [
-      { href: "/tools/car-photo-background-removal", label: "Background Remover", description: "Clean up cluttered scenes." },
+      { href: "/tools/background-remover", label: "Background Remover", description: "Clean up cluttered scenes." },
       { href: "/use-cases/sell-car-online", label: "Sell a car online", description: "See the primary use case Shoturo is built around." },
       { href: "/platforms/turo", label: "Turo", description: "See the strongest validated workflow in the product." },
     ],
@@ -1450,7 +972,7 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
       },
     ],
     internalLinks: [
-      { href: "/tools/background-changer", label: "Background Changer", description: "Replace weak scenes with cleaner listing environments." },
+      { href: "/tools/change-background-color", label: "Background Changer", description: "Replace weak scenes with cleaner listing environments." },
       { href: "/platforms/facebook-marketplace", label: "Facebook Marketplace", description: "See a concrete platform-specific version of this use case." },
       { href: "/platforms/ebay", label: "eBay", description: "Apply the same listing-photo logic to resale inventory." },
     ],
@@ -1517,7 +1039,7 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
         description: "See how presentation can support listing performance for hosts and sellers.",
       },
       { href: "/pricing", label: "Photo credit packages", description: "See current plans and included credits." },
-      { href: "/tools/car-photo-background-removal", label: "Affordable background remover", description: "Clean up driveways and lots on pay-as-you-go credits." },
+      { href: "/tools/background-remover", label: "Affordable background remover", description: "Clean up driveways and lots on pay-as-you-go credits." },
     ],
     faqItems: [
       {
@@ -1589,7 +1111,7 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
     internalLinksTitle: "Related pages",
     internalLinks: [
       {
-        href: "/tools/car-photo-background-removal",
+        href: "/tools/background-remover",
         label: "AI background removal tool for car selling photos",
         description: "See the exact workflow for cleaning up weak car-photo scenes.",
       },
@@ -1763,7 +1285,7 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
     internalLinks: [
       { href: "/use-cases/sell-car-online", label: "Sell a car online", description: "Broader private-sale photo workflow." },
       { href: "/use-cases/carvana-sell-car-photos", label: "Carvana sell photos", description: "Same photo angle for another instant-offer channel." },
-      { href: "/tools/car-photo-background-removal", label: "Car background removal", description: "Clean up driveways and lots." },
+      { href: "/tools/background-remover", label: "Car background removal", description: "Clean up driveways and lots." },
       { href: "/platforms/facebook-marketplace", label: "Marketplace car photos", description: "Local listing channel while you compare offers." },
     ],
     faqItems: [
@@ -2488,10 +2010,10 @@ function buildSpecificSteps(page: MarketingSeoPage): MarketingStep[] {
 }
 
 function enrichMarketingPage(page: MarketingSeoPage): MarketingSeoPage {
-  const primaryKeyword = page.primaryKeyword ?? PAGE_PRIMARY_KEYWORDS[page.path];
-  if (!primaryKeyword) {
-    throw new Error(`Missing primary keyword for marketing page ${page.path}`);
-  }
+  const primaryKeyword =
+    page.primaryKeyword ??
+    PAGE_PRIMARY_KEYWORDS[page.path] ??
+    page.slug.replace(/-/g, " ");
   return applyProblemHeroToMarketingPage({
     ...page,
     primaryKeyword,

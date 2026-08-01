@@ -173,7 +173,7 @@ export function getBackgroundLibraryPageBySlug(slug: string) {
 }
 
 export function getBackgroundLibrarySlugs() {
-  return ["background-library", ...BACKGROUND_LIBRARY_TYPE_PAGES.map((page) => page.slug)];
+  return BACKGROUND_LIBRARY_TYPE_PAGES.map((page) => page.slug);
 }
 
 export function getBackgroundLibrarySitePaths() {

@@ -96,7 +96,7 @@ function toolLink(slug: string) {
 function buildToolCategoryPage(def: ToolCategoryDef): MarketingSeoPage {
   return buildProgrammaticMarketingPage({
     slug: def.slug,
-    path: `/tool-categories/${def.slug}`,
+    path: `/tools/category/${def.slug}`,
     kind: "tool-category",
     title: def.title,
     description: def.description,
@@ -150,18 +150,17 @@ export const TOOL_CATEGORY_HUB_PAGE: MarketingSeoPage = buildProgrammaticMarketi
 export const TOOL_CATEGORY_SLUGS = PHOTOROOM_MIRROR_INVENTORY.toolCategories;
 
 export function getToolCategoryPages() {
-  return [TOOL_CATEGORY_HUB_PAGE, ...TOOL_CATEGORY_PAGES];
+  return TOOL_CATEGORY_PAGES;
 }
 
 export function getToolCategoryPageBySlug(slug: string) {
-  if (slug === "tool-categories") return TOOL_CATEGORY_HUB_PAGE;
   return TOOL_CATEGORY_PAGES.find((page) => page.slug === slug) ?? null;
 }
 
 export function getToolCategorySlugs() {
-  return ["tool-categories", ...TOOL_CATEGORY_PAGES.map((page) => page.slug)];
+  return TOOL_CATEGORY_PAGES.map((page) => page.slug);
 }
 
 export function getToolCategorySitePaths() {
-  return getToolCategoryPages().map((page) => page.path);
+  return TOOL_CATEGORY_PAGES.map((page) => page.path);
 }

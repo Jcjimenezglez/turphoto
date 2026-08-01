@@ -5,7 +5,8 @@ import type {
   SeoFaqItem,
   SeoLink,
 } from "@/lib/seo/marketing-pages";
-import { MARKETING_SEO_LAST_UPDATED } from "@/lib/seo/marketing-pages";
+
+const PROGRAMMATIC_LAST_UPDATED = "2026-07-31";
 import {
   buildHowToSchema,
   buildSoftwareApplicationSchema,
@@ -209,7 +210,7 @@ export function buildProgrammaticMarketingPage(
       buildHowToSchema(input.path, steps),
     ],
     stepItems: steps,
-    lastUpdated: input.lastUpdated ?? MARKETING_SEO_LAST_UPDATED,
+    lastUpdated: input.lastUpdated ?? PROGRAMMATIC_LAST_UPDATED,
     indexable: input.indexable,
   };
 }

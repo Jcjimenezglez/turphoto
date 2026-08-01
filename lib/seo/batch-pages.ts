@@ -162,7 +162,7 @@ export function getBatchPageBySlug(slug: string) {
 }
 
 export function getBatchSlugs() {
-  return ["batch", ...BATCH_SUB_PAGES.map((page) => page.slug)];
+  return BATCH_SUB_PAGES.map((page) => page.slug);
 }
 
 export function getBatchSitePaths() {

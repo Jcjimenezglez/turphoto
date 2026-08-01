@@ -56,4 +56,10 @@ PhotoRoom `/tools/background-remover` uses: keyword+benefit H1 → journey sub �
 | product photo → listing-ready | driveway/lot photo → listing-ready car gallery |
 | Increase conversions with clean images | More clicks, views, and bookings from cleaner listing photos (VoC language only) |
 | Start for free | Try it for free · 1 free photo · no card required |
-| Batch / Enterprise / API | Out of scope for Shoturo home/tools v1 |
+| Batch / Enterprise / API | Batch marketing at `/batch`; Enterprise out of scope |
+
+---
+
+## Batch hub, glossary, background-library, customer stories
+
+See `lib/seo/photoroom-mirror-inventory.ts` for full slug lists. Copy pattern: PR title structure + product→car swap in subtitle; VoC quotes only (no fake stats).

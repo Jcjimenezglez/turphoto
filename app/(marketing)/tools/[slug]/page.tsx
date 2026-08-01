@@ -67,6 +67,9 @@ export default async function ToolPage({ params }: Props) {
       socialProofLabel={page.socialProofLabel}
       lastUpdated={page.lastUpdated ?? MARKETING_SEO_LAST_UPDATED}
       currentPath={page.path}
+      outcomeBlocks={page.outcomeBlocks}
+      showRelatedTools={true}
+      showStoryCards={true}
     />
   );
 }

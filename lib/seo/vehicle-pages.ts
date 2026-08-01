@@ -1,5 +1,6 @@
 import type { MarketingSeoPage } from "@/lib/seo/marketing-pages";
 import { applyProblemHeroToVehiclePage } from "@/lib/seo/problem-hero-copy";
+import { isVehiclePathIndexable } from "@/lib/seo/vehicle-index-policy";
 
 type VehicleSeed = {
   make: string;
@@ -129,7 +130,7 @@ function buildVehiclePage(seed: VehicleSeed): VehicleSeoPage {
         description: "General listing strategy for private sellers and marketplaces.",
       },
       {
-        href: "/lighting/day",
+        href: "/background-library/overcast-backgrounds",
         label: "Lighting presets for listings",
         description: "Pick lighting styles that keep images clean and realistic.",
       },
@@ -163,6 +164,7 @@ function buildVehiclePage(seed: VehicleSeed): VehicleSeoPage {
     ],
     stepItems: undefined,
     lastUpdated: "2026-05-08",
+    indexable: isVehiclePathIndexable(path),
   };
 }
 
@@ -183,7 +185,7 @@ export function getVehicleSlugs() {
 }
 
 export function getVehicleSitePaths() {
-  return ["/cars", ...VEHICLE_SEO_PAGES.map((page) => page.path)];
+  return ["/cars", ...VEHICLE_SEO_PAGES.filter((page) => page.indexable).map((page) => page.path)];
 }
 
 export function getVehicleHubGroups() {

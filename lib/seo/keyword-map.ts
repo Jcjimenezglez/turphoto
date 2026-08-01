@@ -54,10 +54,27 @@ export const PAGE_PRIMARY_KEYWORDS: Record<string, string> = {
   "/use-cases/car-flippers-wholesale": "car flipper listing photos",
   "/use-cases/dealership-dms": "dealership DMS photo workflow",
   "/use-cases/automotive-photographers": "automotive photographer listing photos",
-  "/tools/car-photo-background-removal": "ai car background remover for dealerships",
-  "/tools/background-changer": "car background replacement",
-  "/tools/photo-enhancer": "car image enhancer",
+  "/tools/background-remover": "background remover",
+  "/tools/change-background-color": "change background color",
+  "/tools/photo-enhancer": "photo enhancer",
+  "/tools/white-background": "white background",
+  "/tools/black-background": "black background",
+  "/tools/customize-background": "customize background",
+  "/tools/add-background": "add background",
+  "/tools/edit-with-ai": "edit with ai",
+  "/tools/instant-shadows": "instant shadows",
+  "/tools/image-resizer": "image resizer",
+  "/tools/bulk-resize-images": "bulk resize images",
+  "/tools/batch-mode": "batch photo editor",
+  "/tools/blur-background": "blur background",
+  "/tools/image-brightener": "image brightener",
+  "/tools/car-photo-beautifier": "car photo beautifier",
+  "/tools/transparent-background": "transparent background",
   "/tools/virtual-car-photo-studio": "virtual studio for Turo host photos",
+  "/batch": "batch photo editor",
+  "/glossary": "car listing photo glossary",
+  "/background-library": "background library car photos",
+  "/customer-stories": "customer stories car listings",
   "/platforms/turo": "Turo listing photos",
   "/platforms/facebook-marketplace": "Facebook Marketplace car photos",
   "/platforms/ebay": "eBay car listing pictures",
@@ -208,41 +225,41 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   }),
 
   // —— P0 PRIMARY: tools (commercial, car-adapted) ——
-  entry("car image background remover", "/tools/car-photo-background-removal", "solution", "p1", {
+  entry("car image background remover", "/tools/background-remover", "solution", "p1", {
     cluster: "tool-background",
     notes: "Support; primary is ai car background remover for dealerships.",
   }),
-  entry("ai car background remover for dealerships", "/tools/car-photo-background-removal", "solution", "p0", {
+  entry("ai car background remover for dealerships", "/tools/background-remover", "solution", "p0", {
     cluster: "tool-background",
     isPrimary: true,
     notes: "PRIMARY: commercial tool term aligned with competitor Source titles.",
   }),
-  entry("background remover for Turo listing photos", "/tools/car-photo-background-removal", "solution", "p1", {
+  entry("background remover for Turo listing photos", "/tools/background-remover", "solution", "p1", {
     cluster: "tool-background",
     notes: "Turo-qualified support variant on remover tool page.",
   }),
-  entry("remove background from Turo car photos", "/tools/car-photo-background-removal", "solution", "p1", {
+  entry("remove background from Turo car photos", "/tools/background-remover", "solution", "p1", {
     cluster: "tool-background",
     notes: "Turo-qualified support variant on remover tool page.",
   }),
-  entry("remove background", "/tools/car-photo-background-removal", "solution", "p1", {
+  entry("remove background", "/tools/background-remover", "solution", "p1", {
     cluster: "tool-background",
     notes: "Generic long-tail; primary is ai car background remover for dealerships.",
   }),
-  entry("car background replacement", "/tools/background-changer", "solution", "p0", {
+  entry("car background replacement", "/tools/change-background-color", "solution", "p0", {
     cluster: "tool-background",
     isPrimary: true,
     notes: "PRIMARY: commercial changer term without deprecated 'car photo editor' pattern.",
   }),
-  entry("ai car photo editor background replacement", "/tools/background-changer", "solution", "p2", {
+  entry("ai car photo editor background replacement", "/tools/change-background-color", "solution", "p2", {
     cluster: "tool-background",
     notes: "DEPRECATED primary pattern; keep as support only.",
   }),
-  entry("change car photo background for listings", "/tools/background-changer", "solution", "p1", {
+  entry("change car photo background for listings", "/tools/change-background-color", "solution", "p1", {
     cluster: "tool-background",
     notes: "Support variant; primary is car background replacement.",
   }),
-  entry("background changer", "/tools/background-changer", "solution", "p1", {
+  entry("background changer", "/tools/change-background-color", "solution", "p1", {
     cluster: "tool-background",
     notes: "Generic shorthand on changer tool page.",
   }),
@@ -491,11 +508,11 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "tool-background",
     notes: "FAQ variant on background changer guide.",
   }),
-  entry("car background replacement tool", "/tools/background-changer", "solution", "p1", {
+  entry("car background replacement tool", "/tools/change-background-color", "solution", "p1", {
     cluster: "tool-background",
     notes: "FAQ variant on background-changer tool page.",
   }),
-  entry("change background car photo", "/tools/background-changer", "solution", "p1", {
+  entry("change background car photo", "/tools/change-background-color", "solution", "p1", {
     cluster: "tool-background",
     notes: "FAQ variant on background-changer tool page.",
   }),
@@ -584,7 +601,7 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   entry("professional car photos to sell online", "/use-cases/sell-car-online", "solution", "p1", {
     cluster: "role-private-seller",
   }),
-  entry("remove background from car photo", "/tools/car-photo-background-removal", "solution", "p1", {
+  entry("remove background from car photo", "/tools/background-remover", "solution", "p1", {
     cluster: "tool-background",
     notes: "Tool page secondary; blog guide owns how-to primary.",
   }),
@@ -600,10 +617,10 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   entry("most affordable AI photo editing tools for private sellers", "/use-cases/sell-car-online", "solution", "p1", {
     cluster: "affordability",
   }),
-  entry("affordable AI photo editor private seller", "/tools/car-photo-background-removal", "solution", "p1", {
+  entry("affordable AI photo editor private seller", "/tools/background-remover", "solution", "p1", {
     cluster: "affordability",
   }),
-  entry("top AI tools for car listing photos background and lighting", "/tools/car-photo-background-removal", "solution", "p1", {
+  entry("top AI tools for car listing photos background and lighting", "/tools/background-remover", "solution", "p1", {
     cluster: "tool-background",
   }),
   entry("best AI photo editor for car dealership listings", "/use-cases/dealer-inventory-photos", "solution", "p1", {
@@ -632,10 +649,10 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   entry("vehicle inventory photography", "/use-cases/dealer-inventory-photos", "solution", "p1", {
     cluster: "role-dealer",
   }),
-  entry("white background car photo", "/tools/car-photo-background-removal", "solution", "p1", {
+  entry("white background car photo", "/tools/background-remover", "solution", "p1", {
     cluster: "tool-background",
   }),
-  entry("car listing background editor", "/tools/background-changer", "solution", "p1", { cluster: "tool-background" }),
+  entry("car listing background editor", "/tools/change-background-color", "solution", "p1", { cluster: "tool-background" }),
   entry("AI car photo editing", "/use-cases/vehicle-listing-photos", "solution", "p1", {
     cluster: "listing-core",
   }),
@@ -662,7 +679,7 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "listing-core",
     notes: "DEPRECATED: slug retained; visible title uses best ai photo editor for car listings.",
   }),
-  entry("auto background remover", "/tools/car-photo-background-removal", "solution", "p2", {
+  entry("auto background remover", "/tools/background-remover", "solution", "p2", {
     cluster: "tool-background",
     notes: "Ambiguous: automatic vs automotive.",
   }),

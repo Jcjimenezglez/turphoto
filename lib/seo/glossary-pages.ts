@@ -308,7 +308,7 @@ export function getGlossaryPageBySlug(slug: string) {
 }
 
 export function getGlossarySlugs() {
-  return ["glossary", ...GLOSSARY_PAGES.map((page) => page.slug)];
+  return GLOSSARY_PAGES.map((page) => page.slug);
 }
 
 export function getGlossarySitePaths() {
