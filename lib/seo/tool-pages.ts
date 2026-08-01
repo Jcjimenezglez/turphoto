@@ -196,8 +196,26 @@ function buildLeanToolPage(seed: ToolSeed): MarketingSeoPage {
       "Listing-ready exports",
       "Try 1 photo free",
     ],
-    includeExamples: false,
-    includeSteps: false,
+    examples: getToolExamples(seed.slug),
+    stepItems: getDefaultProgrammaticSteps().slice(0, 3),
+    outcomeBlocks: [
+      {
+        title: seed.benefit,
+        body: seed.overviewExtra ?? seed.benefit,
+      },
+      {
+        title: "Same day publishing",
+        body: "Refresh heroes and gallery angles without scheduling another shoot.",
+      },
+      {
+        title: "Real vehicle trust",
+        body: "Keep paint, glass, and wheels believable—no synthetic car surprises at pickup.",
+      },
+      {
+        title: "Gallery consistency",
+        body: "Apply the same scene direction across hero, 3/4, and profile angles.",
+      },
+    ],
     internalLinks: [
       { href: "/tools/background-remover", label: "Background remover", description: "Start with scene cleanup." },
       { href: "/tools/photo-enhancer", label: "Photo enhancer", description: "Fix flat light on heroes." },
