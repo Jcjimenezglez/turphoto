@@ -1,5 +1,9 @@
 import type { MarketingSeoPage } from "@/lib/seo/marketing-pages";
 import { TESTIMONIALS } from "@/lib/landing-testimonials";
+import {
+  CUSTOMER_STORY_HOST_DATA,
+  getCustomerStoryHostData,
+} from "@/lib/seo/customer-story-data";
 import { PHOTOROOM_MIRROR_INVENTORY } from "@/lib/seo/photoroom-mirror-inventory";
 import { buildProgrammaticMarketingPage } from "@/lib/seo/programmatic-marketing-page";
 
@@ -99,45 +103,33 @@ const STORY_SEEDS: StorySeed[] = [
 
 function buildCustomerStoryPage(seed: StorySeed): MarketingSeoPage {
   const path = `/customer-stories/${seed.slug}`;
+  const hostData = getCustomerStoryHostData(seed.slug);
 
-  return buildProgrammaticMarketingPage({
+  const page = buildProgrammaticMarketingPage({
     slug: seed.slug,
     path,
     kind: "customer-story",
+    pageArchetype: "customer-story",
     kicker: "Customer story",
     title: `${seed.name}: ${seed.outcome.split(".")[0]}`,
-    description: `"${seed.quote}" — ${seed.role}. See how Shoturo helped improve real Turo listing photos.`,
+    description: `"${seed.quote}" — ${seed.role}.`,
     metaTitle: `${seed.name} Customer Story | Turo Listing Photos | Shoturo`,
     metaDescription: `${seed.name}, ${seed.role}: ${seed.outcome} Read the Shoturo customer story.`,
     primaryKeyword: `Turo host ${seed.city} listing photos`,
     overviewTitle: `${seed.name}'s listing photo workflow`,
     overviewBody: [
-      seed.quote,
+      hostData?.storyAngle ?? seed.quote,
       seed.outcome,
-      `${seed.name} used Shoturo on real vehicle uploads—background and lighting fixes without a reshoot. Try 1 photo free; then plans from $29.99 include credits for gallery refreshes.`,
+      `${seed.name} used Shoturo on real vehicle uploads—background and lighting fixes without a reshoot.`,
     ],
     highlightItems: [
       seed.role,
       seed.city,
-      "Real Turo listing photo workflow",
-      "Background and lighting improvements on uploads",
+      hostData?.fleetHighlight ?? "Real Turo listing photo workflow",
+      "Background and lighting on real uploads",
     ],
-    examples: [
-      {
-        title: "Before: casual driveway or lot",
-        description: "Original photos that looked like every other listing in the feed.",
-        beforeImage: "/demo/before.webp",
-        afterImage: "/demo/after.webp",
-        alt: `${seed.name} listing photo before and after Shoturo`,
-      },
-      {
-        title: "After: cleaner hero presentation",
-        description: seed.outcome,
-        beforeImage: "/seo-proof/sedan-miami-before.webp",
-        afterImage: "/seo-proof/sedan-miami-after.webp",
-        alt: `${seed.name} Turo listing with improved presentation`,
-      },
-    ],
+    includeExamples: false,
+    includeSteps: false,
     internalLinks: [
       { href: "/customer-stories", label: "All customer stories", description: "More Turo host and seller stories." },
       { href: "/platforms/turo", label: "Turo listing photos", description: "Platform-specific listing guidance." },
@@ -165,6 +157,27 @@ function buildCustomerStoryPage(seed: StorySeed): MarketingSeoPage {
     ],
     structuredDataName: `${seed.name} story`,
   });
+
+  const enriched: MarketingSeoPage = {
+    ...page,
+    hostName: seed.name,
+    turoUrl: seed.turoUrl,
+  };
+
+  if (!hostData) return enriched;
+
+  return {
+    ...enriched,
+    hostProfile: {
+      turoProfileImage: hostData.turoProfileImage,
+      turoStats: hostData.turoStats,
+      allStarHost: hostData.allStarHost,
+      fleetHighlight: hostData.fleetHighlight,
+      workflowChanges: hostData.workflowChanges,
+      guestReview: hostData.guestReview,
+      storySlug: hostData.slug,
+    },
+  };
 }
 
 export const CUSTOMER_STORY_PAGES: MarketingSeoPage[] = STORY_SEEDS.map(buildCustomerStoryPage);
@@ -173,19 +186,22 @@ export const CUSTOMER_STORIES_HUB_PAGE: MarketingSeoPage = buildProgrammaticMark
   slug: "customer-stories",
   path: "/customer-stories",
   kind: "customer-story",
+  pageArchetype: "customer-stories-hub",
   title: "Turo host and seller customer stories",
   description:
     "Real hosts and sellers share how cleaner listing photos improved views, clicks, and bookings—with Shoturo on real vehicle uploads.",
   metaTitle: "Customer Stories | Turo Listing Photos | Shoturo",
   metaDescription:
     "Shoturo customer stories from Turo hosts in Miami, Orlando, and beyond. Cleaner listing photos, more views, faster workflows.",
-  primaryKeyword: "Shoturo customer stories Turo hosts",
+  primaryKeyword: "customer stories car listings",
   overviewTitle: "Listing photos that earned more clicks",
   overviewBody: [
     "Better photos make people click—that is the thread across these host stories.",
     "Each story starts from a real vehicle upload: fix background and lighting, export listing-ready heroes, publish the same day.",
-    "Browse stories below from markets in the Photoroom mirror inventory.",
+    "Browse verified Turo host profiles with trips, ratings, and fleet details below.",
   ],
+  includeExamples: false,
+  includeSteps: false,
   internalLinks: CUSTOMER_STORY_PAGES.map((page) => ({
     href: page.path,
     label: page.title.split(":")[0] ?? page.slug,
@@ -194,7 +210,6 @@ export const CUSTOMER_STORIES_HUB_PAGE: MarketingSeoPage = buildProgrammaticMark
   structuredDataName: "Customer stories",
 });
 
-/** Slugs from inventory—must match STORY_SEEDS */
 export const CUSTOMER_STORY_SLUGS = PHOTOROOM_MIRROR_INVENTORY.customerStories;
 
 export function getCustomerStoryPages() {
@@ -213,3 +228,5 @@ export function getCustomerStorySlugs() {
 export function getCustomerStorySitePaths() {
   return getCustomerStoryPages().map((page) => page.path);
 }
+
+export { CUSTOMER_STORY_HOST_DATA };

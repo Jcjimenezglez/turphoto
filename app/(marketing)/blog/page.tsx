@@ -36,7 +36,7 @@ export default function BlogPage() {
         description={HUB_HERO_COPY.blog.description}
         actions={
           <>
-            <Link href="/tools/car-photo-background-removal" className={cn(buttonVariants({ size: "lg" }))}>
+            <Link href="/tools/background-remover" className={cn(buttonVariants({ size: "lg" }))}>
               Explore tools
             </Link>
             <Link

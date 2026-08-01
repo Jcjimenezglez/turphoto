@@ -51,6 +51,26 @@ export const MARKETING_NAV_GROUPS: MarketingNavGroup[] = [
         href: "/tools/virtual-car-photo-studio",
       },
       {
+        label: "Background editing",
+        description: "Remove, replace, and customize listing scenes",
+        href: "/tools/category/background-editing",
+      },
+      {
+        label: "Photo enhancement",
+        description: "Brighten, beautify, and polish real uploads",
+        href: "/tools/category/photo-enhancement",
+      },
+      {
+        label: "Batch editing",
+        description: "Fleet and inventory gallery workflows",
+        href: "/tools/category/batch-editing",
+      },
+      {
+        label: "Resize & export",
+        description: "Platform-ready dimensions and bulk exports",
+        href: "/tools/category/resize-export",
+      },
+      {
         label: "See all tools",
         description: "Full tool hub for car listing photos",
         href: "/tools",

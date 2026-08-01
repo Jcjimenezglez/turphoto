@@ -2,6 +2,7 @@ import type { MarketingSeoPage } from "@/lib/seo/marketing-pages";
 import { getIndexableCityPaths } from "@/lib/seo/city-index-policy";
 import { PHOTOROOM_MIRROR_INVENTORY } from "@/lib/seo/photoroom-mirror-inventory";
 import { buildProgrammaticMarketingPage } from "@/lib/seo/programmatic-marketing-page";
+import { getHubExamples } from "@/lib/seo/page-visuals";
 
 const BACKGROUND_TYPE_COPY: Record<
   string,
@@ -111,6 +112,7 @@ function buildBackgroundTypePage(slug: string): MarketingSeoPage {
     slug,
     path: `/background-library/${slug}`,
     kind: "background-library",
+    pageArchetype: "background-type",
     title: `${entry.label} for car listing photos`,
     description: `${entry.scene} Apply ${entry.label.toLowerCase()} to real vehicle uploads for Turo and marketplace galleries.`,
     metaTitle: `${entry.label} for Car Listings | Shoturo`,
@@ -128,6 +130,8 @@ function buildBackgroundTypePage(slug: string): MarketingSeoPage {
       { href: "/tools/customize-background", label: "Customize background", description: "Fine-tune scenes for your gallery." },
       ...cityLinksForBackgroundLibrary().slice(0, 4),
     ],
+    includeExamples: false,
+    includeSteps: false,
     structuredDataName: entry.label,
   });
 }
@@ -139,19 +143,23 @@ export const BACKGROUND_LIBRARY_HUB_PAGE: MarketingSeoPage = buildProgrammaticMa
   slug: "background-library",
   path: "/background-library",
   kind: "background-library",
+  pageArchetype: "background-hub",
   title: "Car listing background library",
   description:
     "White, black, studio, urban, beach, and minimalist backgrounds for real vehicle uploads—built for Turo heroes and marketplace galleries.",
   metaTitle: "Car Listing Background Library | Shoturo",
   metaDescription:
     "Browse car listing backgrounds: white, studio, urban, beach, golden hour, and more. Apply to real uploads. Try 1 photo free, then plans from $29.99.",
-  primaryKeyword: "car listing background library",
+  primaryKeyword: "background library car photos",
   overviewTitle: "Listing backgrounds that keep the real vehicle in frame",
   overviewBody: [
     "The right background makes a hero thumbnail trustworthy—wrong scenes make good cars look rushed in search.",
     "Shoturo's background library maps common listing scenes to car-specific workflows: replace weak driveways and lots without floating composites.",
     "Browse types below, or explore city guides for local background inspiration in top Turo markets.",
   ],
+  examples: getHubExamples("/background-library"),
+  examplesTitle: "Background upgrade on a real upload",
+  includeSteps: false,
   internalLinks: [
     ...BACKGROUND_LIBRARY_TYPE_PAGES.map((page) => ({
       href: page.path,

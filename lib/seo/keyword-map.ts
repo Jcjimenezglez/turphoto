@@ -71,7 +71,7 @@ export const PAGE_PRIMARY_KEYWORDS: Record<string, string> = {
   "/tools/car-photo-beautifier": "car photo beautifier",
   "/tools/transparent-background": "transparent background",
   "/tools/virtual-car-photo-studio": "virtual studio for Turo host photos",
-  "/batch": "batch photo editor",
+  "/batch": "batch car photo editing",
   "/glossary": "car listing photo glossary",
   "/background-library": "background library car photos",
   "/customer-stories": "customer stories car listings",
@@ -231,8 +231,12 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   }),
   entry("ai car background remover for dealerships", "/tools/background-remover", "solution", "p0", {
     cluster: "tool-background",
+    notes: "Commercial tool term aligned with competitor Source titles.",
+  }),
+  entry("background remover", "/tools/background-remover", "solution", "p0", {
+    cluster: "tool-background",
     isPrimary: true,
-    notes: "PRIMARY: commercial tool term aligned with competitor Source titles.",
+    notes: "PRIMARY: canonical tool slug keyword.",
   }),
   entry("background remover for Turo listing photos", "/tools/background-remover", "solution", "p1", {
     cluster: "tool-background",
@@ -248,8 +252,12 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   }),
   entry("car background replacement", "/tools/change-background-color", "solution", "p0", {
     cluster: "tool-background",
+    notes: "Commercial changer term without deprecated 'car photo editor' pattern.",
+  }),
+  entry("change background color", "/tools/change-background-color", "solution", "p0", {
+    cluster: "tool-background",
     isPrimary: true,
-    notes: "PRIMARY: commercial changer term without deprecated 'car photo editor' pattern.",
+    notes: "PRIMARY: canonical tool slug keyword.",
   }),
   entry("ai car photo editor background replacement", "/tools/change-background-color", "solution", "p2", {
     cluster: "tool-background",
@@ -265,16 +273,12 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   }),
   entry("car image enhancer", "/tools/photo-enhancer", "solution", "p0", {
     cluster: "tool-enhance",
+    notes: "Commercial enhancer term for listing thumbnails.",
+  }),
+  entry("photo enhancer", "/tools/photo-enhancer", "solution", "p0", {
+    cluster: "tool-enhance",
     isPrimary: true,
-    notes: "PRIMARY: commercial enhancer term for listing thumbnails.",
-  }),
-  entry("enhance Turo listing photos", "/tools/photo-enhancer", "solution", "p1", {
-    cluster: "tool-enhance",
-    notes: "Turo-qualified support variant on enhancer tool page.",
-  }),
-  entry("photo enhancer", "/tools/photo-enhancer", "solution", "p1", {
-    cluster: "tool-enhance",
-    notes: "Generic shorthand on enhancer tool page.",
+    notes: "PRIMARY: canonical tool slug keyword.",
   }),
   entry("virtual studio for Turo host photos", "/tools/virtual-car-photo-studio", "solution", "p0", {
     cluster: "tool-studio",
@@ -284,6 +288,80 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   entry("virtual photo studio", "/tools/virtual-car-photo-studio", "solution", "p1", {
     cluster: "tool-studio",
     notes: "Generic shorthand on studio tool page.",
+  }),
+
+  entry("white background", "/tools/white-background", "solution", "p1", {
+    cluster: "tool-background",
+    isPrimary: true,
+  }),
+  entry("black background", "/tools/black-background", "solution", "p1", {
+    cluster: "tool-background",
+    isPrimary: true,
+  }),
+  entry("customize background", "/tools/customize-background", "solution", "p1", {
+    cluster: "tool-background",
+    isPrimary: true,
+  }),
+  entry("add background", "/tools/add-background", "solution", "p1", {
+    cluster: "tool-background",
+    isPrimary: true,
+  }),
+  entry("edit with ai", "/tools/edit-with-ai", "solution", "p1", {
+    cluster: "tool-enhance",
+    isPrimary: true,
+  }),
+  entry("instant shadows", "/tools/instant-shadows", "solution", "p1", {
+    cluster: "tool-enhance",
+    isPrimary: true,
+  }),
+  entry("image resizer", "/tools/image-resizer", "solution", "p1", {
+    cluster: "tool-enhance",
+    isPrimary: true,
+  }),
+  entry("bulk resize images", "/tools/bulk-resize-images", "solution", "p1", {
+    cluster: "tool-enhance",
+    isPrimary: true,
+  }),
+  entry("batch photo editor", "/tools/batch-mode", "solution", "p1", {
+    cluster: "tool-enhance",
+    isPrimary: true,
+  }),
+  entry("blur background", "/tools/blur-background", "solution", "p1", {
+    cluster: "tool-background",
+    isPrimary: true,
+  }),
+  entry("image brightener", "/tools/image-brightener", "solution", "p1", {
+    cluster: "tool-enhance",
+    isPrimary: true,
+  }),
+  entry("car photo beautifier", "/tools/car-photo-beautifier", "solution", "p1", {
+    cluster: "tool-enhance",
+    isPrimary: true,
+  }),
+  entry("transparent background", "/tools/transparent-background", "solution", "p1", {
+    cluster: "tool-background",
+    isPrimary: true,
+  }),
+  entry("batch car photo editing", "/batch", "solution", "p1", {
+    cluster: "tool-enhance",
+    isPrimary: true,
+  }),
+  entry("car listing photo glossary", "/glossary", "solution", "p1", {
+    cluster: "listing-core",
+    isPrimary: true,
+  }),
+  entry("background library car photos", "/background-library", "solution", "p1", {
+    cluster: "tool-background",
+    isPrimary: true,
+  }),
+  entry("customer stories car listings", "/customer-stories", "solution", "p1", {
+    cluster: "brand",
+    isPrimary: true,
+  }),
+
+  entry("enhance Turo listing photos", "/tools/photo-enhancer", "solution", "p1", {
+    cluster: "tool-enhance",
+    notes: "Turo-qualified support variant on enhancer tool page.",
   }),
 
   // —— P0 PRIMARY: platforms ——

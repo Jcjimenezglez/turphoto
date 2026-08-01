@@ -5,12 +5,13 @@ import type {
   SeoFaqItem,
   SeoLink,
 } from "@/lib/seo/marketing-pages";
-
-const PROGRAMMATIC_LAST_UPDATED = "2026-07-31";
+import type { PageArchetype } from "@/lib/seo/page-archetypes";
 import {
   buildHowToSchema,
   buildSoftwareApplicationSchema,
 } from "@/lib/seo/schema";
+
+const PROGRAMMATIC_LAST_UPDATED = "2026-08-01";
 
 export type ProgrammaticPageKind =
   | "tool"
@@ -24,6 +25,7 @@ export type ProgrammaticMarketingPageInput = {
   slug: string;
   path: string;
   kind: ProgrammaticPageKind;
+  pageArchetype?: PageArchetype;
   kicker?: string;
   title: string;
   description: string;
@@ -43,6 +45,11 @@ export type ProgrammaticMarketingPageInput = {
   structuredDataName?: string;
   lastUpdated?: string;
   indexable?: boolean;
+  outcomeBlocks?: { title: string; body: string }[];
+  /** When false, omit examples even if archetype allows them */
+  includeExamples?: boolean;
+  /** When false, omit steps even if archetype allows them */
+  includeSteps?: boolean;
 };
 
 const DEFAULT_STEPS: MarketingStep[] = [
@@ -79,33 +86,6 @@ const DEFAULT_STEPS: MarketingStep[] = [
   },
 ];
 
-const DEFAULT_EXAMPLES: SeoExample[] = [
-  {
-    title: "Driveway to listing-ready",
-    description:
-      "Swap a distracting original scene for one that makes the car look deliberate and easier to trust in search.",
-    beforeImage: "/seo-proof/cybertruck-before.webp",
-    afterImage: "/seo-proof/cybertruck-after.webp",
-    alt: "Before and after listing photo with improved background",
-  },
-  {
-    title: "Lot clutter to cleaner scene",
-    description:
-      "Replace busy trees and harsh shadows with a clearer sky so the vehicle reads in Marketplace thumbnails.",
-    beforeImage: "/seo-proof/silverado-before.webp",
-    afterImage: "/seo-proof/silverado-after.webp",
-    alt: "Pickup truck listing photo before and after cleanup",
-  },
-  {
-    title: "Flat light to clearer hero",
-    description:
-      "Improve lighting and presentation so the same real car feels more professional without a reshoot.",
-    beforeImage: "/seo-proof/classic-before.webp",
-    afterImage: "/seo-proof/classic-after.webp",
-    alt: "Classic car listing photo with improved presentation",
-  },
-];
-
 const DEFAULT_INTERNAL_LINKS: SeoLink[] = [
   {
     href: "/tools/background-remover",
@@ -127,37 +107,7 @@ const DEFAULT_INTERNAL_LINKS: SeoLink[] = [
     label: "Sell a car online",
     description: "Listing workflow for private sellers and marketplaces.",
   },
-  {
-    href: "/compare/shoturo-vs-photoroom",
-    label: "Shoturo vs PhotoRoom",
-    description: "Compare listing-focused edits with general product-photo tools.",
-  },
 ];
-
-function defaultFaqs(label: string): SeoFaqItem[] {
-  return [
-    {
-      question: `How does Shoturo handle ${label} for car listing photos?`,
-      answer:
-        "Shoturo starts from a real vehicle upload—not a synthetic car. You improve background, lighting, and presentation in one workflow, then export a listing-ready image for Turo, marketplaces, or private sales.",
-    },
-    {
-      question: "Can I try Shoturo before buying credits?",
-      answer:
-        "Yes. Sign up for 1 free photo on signup, then choose a plan from $29.99 with photo credits when you need more gallery edits.",
-    },
-    {
-      question: "Who is this workflow best for?",
-      answer:
-        "Turo hosts, private sellers, marketplace posters, and smaller inventory teams who need cleaner listing photos without scheduling another shoot.",
-    },
-    {
-      question: "Does this replace a professional photographer?",
-      answer:
-        "It helps when you already have a usable photo but the scene or light hurts trust. If the hero is clipped, blurry, or missing angles, fix capture first—Shoturo improves presentation, not missing shots.",
-    },
-  ];
-}
 
 function kickerForKind(kind: ProgrammaticPageKind): string {
   switch (kind) {
@@ -176,15 +126,34 @@ function kickerForKind(kind: ProgrammaticPageKind): string {
   }
 }
 
+function archetypeForKind(kind: ProgrammaticPageKind, slug: string): PageArchetype {
+  switch (kind) {
+    case "glossary":
+      return slug === "glossary" ? "glossary-hub" : "glossary-term";
+    case "batch":
+      return slug === "batch" ? "batch-hub" : "batch-workflow";
+    case "background-library":
+      return slug === "background-library" ? "background-hub" : "background-type";
+    case "customer-story":
+      return slug === "customer-stories" ? "customer-stories-hub" : "customer-story";
+    case "tool-category":
+      return "tool-category";
+    case "tool":
+      return "tool-lean";
+  }
+}
+
 export function buildProgrammaticMarketingPage(
   input: ProgrammaticMarketingPageInput
 ): MarketingSeoPage {
   const label = input.structuredDataName ?? input.title;
-  const steps = input.stepItems ?? DEFAULT_STEPS;
+  const pageArchetype = input.pageArchetype ?? archetypeForKind(input.kind, input.slug);
+  const steps = input.includeSteps === false ? [] : (input.stepItems ?? []);
 
   return {
     slug: input.slug,
     path: input.path,
+    pageArchetype,
     kicker: input.kicker ?? kickerForKind(input.kind),
     title: input.title,
     description: input.description,
@@ -193,23 +162,22 @@ export function buildProgrammaticMarketingPage(
     primaryKeyword: input.primaryKeyword,
     overviewTitle: input.overviewTitle,
     overviewBody: input.overviewBody,
-    highlightItems: input.highlightItems ?? [
-      "Built for real vehicle listing photos",
-      "Background and lighting improvements in one flow",
-      "Useful for Turo hosts, marketplaces, and private sellers",
-      "Try 1 photo free; then plans from $29.99 with photo credits",
-    ],
-    examplesKicker: input.examplesKicker ?? "Examples",
-    examplesTitle: input.examplesTitle ?? "What better listing photos look like",
-    examples: input.examples ?? DEFAULT_EXAMPLES,
+    highlightItems: input.highlightItems ?? [],
+    examplesKicker: input.examplesKicker,
+    examplesTitle: input.examplesTitle ?? "",
+    examples: input.includeExamples === false ? [] : (input.examples ?? []),
     internalLinksTitle: input.internalLinksTitle ?? "Related pages",
     internalLinks: input.internalLinks ?? DEFAULT_INTERNAL_LINKS,
-    faqItems: input.faqItems ?? defaultFaqs(label.toLowerCase()),
-    structuredData: [
-      buildSoftwareApplicationSchema({ name: `Shoturo ${label}`, path: input.path }),
-      buildHowToSchema(input.path, steps),
-    ],
+    faqItems: input.faqItems ?? [],
+    structuredData:
+      steps.length > 0
+        ? [
+            buildSoftwareApplicationSchema({ name: `Shoturo ${label}`, path: input.path }),
+            buildHowToSchema(input.path, steps),
+          ]
+        : [buildSoftwareApplicationSchema({ name: `Shoturo ${label}`, path: input.path })],
     stepItems: steps,
+    outcomeBlocks: input.outcomeBlocks,
     lastUpdated: input.lastUpdated ?? PROGRAMMATIC_LAST_UPDATED,
     indexable: input.indexable,
   };

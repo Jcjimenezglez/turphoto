@@ -27,12 +27,15 @@ import {
 } from "@/lib/seo/freshness";
 import { buildFaqPageSchema } from "@/lib/seo/schema";
 import type {
+  HostProfileData,
   MarketingStep,
   SeoExample,
   SeoFact,
   SeoFaqItem,
   SeoLink,
 } from "@/lib/seo/marketing-pages";
+import { getSectionVisibility, type PageArchetype } from "@/lib/seo/page-archetypes";
+import { HostProfileProof } from "@/components/marketing-seo/host-profile-proof";
 import { getToolPages } from "@/lib/seo/marketing-pages";
 import { getSiteUrl } from "@/lib/site-url";
 import { MARKETING_SHELL, MARKETING_SHELL_NARROW, MARKETING_SHELL_WIDE } from "@/lib/marketing-section";
@@ -80,6 +83,10 @@ type Props = {
   outcomeBlocks?: { title: string; body: string }[];
   showRelatedTools?: boolean;
   showStoryCards?: boolean;
+  pageArchetype?: PageArchetype;
+  hostProfile?: HostProfileData;
+  hostName?: string;
+  turoUrl?: string;
 };
 
 function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
@@ -797,8 +804,21 @@ export function MarketingSeoPageTemplate({
   outcomeBlocks = [],
   showRelatedTools = false,
   showStoryCards = false,
+  pageArchetype,
+  hostProfile,
+  hostName,
+  turoUrl,
 }: Props) {
   const siteUrl = getSiteUrl();
+  const visibility = getSectionVisibility(pageArchetype ?? "hub");
+  const showExamples = visibility.examples && examples.length > 0;
+  const showProof = visibility.proof;
+  const showSteps = visibility.steps && stepItems.length > 0;
+  const showOutcomeBlocks = visibility.outcomeBlocks && outcomeBlocks.length > 0;
+  const showRelatedToolsSection = (showRelatedTools || visibility.relatedTools) && visibility.relatedTools;
+  const showStoryCardsSection = (showStoryCards || visibility.storyCards) && visibility.storyCards;
+  const showLandingCta = visibility.landingCta;
+  const showFacts = visibility.facts && facts.length > 0;
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -814,7 +834,6 @@ export function MarketingSeoPageTemplate({
   const isArticle = layoutVariant === "article-first";
   const hasArticleBody = articleSections.length > 0;
   const showExamplesFooter = !isArticle || !hasArticleBody;
-  const showMarketingSteps = stepItems.length > 0;
   const showArticleFooterCtas = isArticle;
 
   const hero = (
@@ -827,9 +846,9 @@ export function MarketingSeoPageTemplate({
       layoutVariant={layoutVariant}
     />
   );
-  const proof = (
+  const proof = showProof ? (
     <ProofSection socialProofLabel={socialProofLabel} socialProofTitle={socialProofTitle} />
-  );
+  ) : null;
   const overview = (
     <OverviewSection
       overviewTitle={overviewTitle}
@@ -838,28 +857,28 @@ export function MarketingSeoPageTemplate({
       layoutVariant={layoutVariant}
     />
   );
-  const factsSection = <FactsGrid title={factsTitle} facts={facts} />;
-  const examplesSection = (
+  const factsSection = showFacts ? <FactsGrid title={factsTitle} facts={facts} /> : null;
+  const examplesSection = showExamples ? (
     <ExamplesSection
       examplesKicker={examplesKicker}
       examplesTitle={examplesTitle}
       examples={examples}
     />
-  );
-  const stepsSection = (
+  ) : null;
+  const stepsSection = showSteps ? (
     <StepsSection
       stepItems={stepItems}
       stepsTitle={stepsTitle}
       stepsDescription={stepsDescription}
       layoutVariant={layoutVariant}
     />
-  );
+  ) : null;
   const articleBody = articleSections.length ? (
     <ArticleBodySections sections={articleSections} />
   ) : null;
   const guideLinkSection = guideLink ? <GuideLinkSection link={guideLink} /> : null;
   const stepsOrGuide =
-    showMarketingSteps ? stepsSection : guideLink ? guideLinkSection : null;
+    showSteps ? stepsSection : guideLink ? guideLinkSection : null;
   const links = (
     <LinksSection
       internalLinksTitle={internalLinksTitle}
@@ -871,7 +890,11 @@ export function MarketingSeoPageTemplate({
   const articleCta = <ArticleCtaSection />;
   const relatedLinks = <RelatedLinksBlock currentPath={currentPath} />;
   const faq = <FaqSection items={faqItems} lastUpdated={lastUpdated} currentPath={currentPath} />;
-  const landingCta = <LandingCta />;
+  const landingCta = showLandingCta ? <LandingCta /> : null;
+  const hostProfileSection =
+    hostProfile && hostName ? (
+      <HostProfileProof hostProfile={hostProfile} hostName={hostName} turoUrl={turoUrl} />
+    ) : null;
 
   return (
     <div className="min-h-screen bg-background">
@@ -902,12 +925,13 @@ export function MarketingSeoPageTemplate({
           {hero}
           {examplesSection}
           {proof}
+          {hostProfileSection}
           {factsSection}
           {overview}
-          {outcomeBlocks.length ? <OutcomeBlocksSection blocks={outcomeBlocks} /> : null}
+          {showOutcomeBlocks ? <OutcomeBlocksSection blocks={outcomeBlocks} /> : null}
           {stepsOrGuide}
-          {showStoryCards ? <StoryCardsSection /> : null}
-          {showRelatedTools ? <RelatedToolsSection currentPath={currentPath} /> : null}
+          {showStoryCardsSection ? <StoryCardsSection /> : null}
+          {showRelatedToolsSection ? <RelatedToolsSection currentPath={currentPath} /> : null}
           {links}
           {relatedLinks}
           {children}

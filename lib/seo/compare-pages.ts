@@ -888,7 +888,7 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
     kind: "automotiveListing",
     sourceLinks: [
       { label: "Autofox website", href: "https://www.autofox.ai" },
-      { label: "Car background remover", href: "https://shoturo.com/tools/car-photo-background-removal" },
+      { label: "Car background remover", href: "https://shoturo.com/tools/background-remover" },
       { label: "Shoturo pricing", href: "https://shoturo.com/pricing" },
     ],
     pricingComparison: {
@@ -943,7 +943,7 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
     kind: "automotiveListing",
     sourceLinks: [
       { label: "MotorCut website", href: "https://www.motorcut.com" },
-      { label: "Car background remover", href: "https://shoturo.com/tools/car-photo-background-removal" },
+      { label: "Car background remover", href: "https://shoturo.com/tools/background-remover" },
       { label: "Shoturo pricing", href: "https://shoturo.com/pricing" },
     ],
     pricingComparison: {
@@ -1039,7 +1039,7 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
     kind: "productCatalog",
     sourceLinks: [
       { label: "remove.bg website", href: "https://www.remove.bg" },
-      { label: "Car background remover", href: "https://shoturo.com/tools/car-photo-background-removal" },
+      { label: "Car background remover", href: "https://shoturo.com/tools/background-remover" },
       { label: "Shoturo pricing", href: "https://shoturo.com/pricing" },
     ],
     sideBySideExamples: [

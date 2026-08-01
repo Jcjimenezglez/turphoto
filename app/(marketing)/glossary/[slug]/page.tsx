@@ -5,10 +5,7 @@ import {
   getGlossaryPageBySlug,
   getGlossarySlugs,
 } from "@/lib/seo/glossary-pages";
-import {
-  MARKETING_SEO_LAST_UPDATED,
-  getDefaultMarketingSteps,
-} from "@/lib/seo/marketing-pages";
+import { MARKETING_SEO_LAST_UPDATED } from "@/lib/seo/marketing-pages";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 
 type Props = {
@@ -62,13 +59,14 @@ export default async function GlossaryTermPage({ params }: Props) {
       facts={page.facts}
       faqItems={page.faqItems}
       structuredData={page.structuredData}
-      stepItems={page.stepItems ?? getDefaultMarketingSteps()}
+      stepItems={page.stepItems ?? []}
       stepsTitle={page.stepsTitle}
       stepsDescription={page.stepsDescription}
       socialProofTitle={page.socialProofTitle}
       socialProofLabel={page.socialProofLabel}
       lastUpdated={page.lastUpdated ?? MARKETING_SEO_LAST_UPDATED}
       currentPath={page.path}
+      pageArchetype={page.pageArchetype}
     />
   );
 }
