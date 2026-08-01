@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
       { pathname: "/gallery/**" },
       { pathname: "/locations/**" },
       { pathname: "/testimonials/**" },
+      { pathname: "/customer-stories/**" },
       { pathname: "/what-you-get/**" },
       { pathname: "/photo-guide/**" },
       { pathname: "/blog/**" },

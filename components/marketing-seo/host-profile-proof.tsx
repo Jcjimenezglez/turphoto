@@ -40,8 +40,9 @@ export function HostProfileProof({ hostProfile, hostName, turoUrl }: Props) {
                     ? `${hostName} Turo host profile — ${stats.trips} trips, ${stats.rating} rating, ${stats.yearsHosting} years hosting`
                     : `${hostName} Turo host profile`
                 }
-                width={1200}
-                height={800}
+                width={640}
+                height={640}
+                unoptimized
                 className="h-auto w-full object-cover object-top"
                 sizes="(min-width: 1024px) 720px, 100vw"
               />

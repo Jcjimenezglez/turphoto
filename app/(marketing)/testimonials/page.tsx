@@ -103,7 +103,6 @@ export default function TestimonialsPage() {
             {TESTIMONIALS.map((t, i) => {
               const storySlug = TESTIMONIAL_STORY_SLUGS[t.name];
               const hostData = storySlug ? CUSTOMER_STORY_HOST_DATA[storySlug] : undefined;
-              const profileImage = hostData?.turoProfileImage;
 
               return (
                 <blockquote
@@ -116,15 +115,15 @@ export default function TestimonialsPage() {
                   </p>
                   <footer className="mt-4 flex items-start gap-3">
                     <Image
-                      src={profileImage ?? t.avatar}
+                      src={t.avatar}
                       alt={
                         hostData?.turoStats
                           ? `${t.name} Turo host — ${hostData.turoStats.trips} trips`
-                          : ""
+                          : `${t.name} Turo host`
                       }
-                      width={40}
-                      height={40}
-                      className="h-10 w-10 rounded-full object-cover"
+                      width={48}
+                      height={48}
+                      className="h-12 w-12 rounded-full object-cover"
                     />
                     <div>
                       <cite className="not-italic">
