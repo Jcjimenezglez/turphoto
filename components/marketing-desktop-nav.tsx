@@ -3,38 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  ArrowRight,
-  BookOpen,
-  Building2,
-  Camera,
-  CarFront,
-  ChevronDown,
-  Columns2,
-  Crop,
-  Eraser,
-  FileText,
-  Grid2X2,
-  ImageIcon,
-  Layers,
-  LayoutGrid,
-  Package,
-  RefreshCw,
-  Sparkles,
-  Store,
-  SunMedium,
-  Truck,
-  Users,
-  Wand2,
-  Warehouse,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { MARKETING_NAV_ICONS } from "@/components/marketing-nav-icons";
 import {
   MARKETING_NAV_GROUPS,
   MARKETING_NAV_PRICING,
@@ -46,35 +22,6 @@ import {
 } from "@/lib/marketing-nav";
 import { cn } from "@/lib/utils";
 
-const NAV_ICONS: Record<MarketingNavIcon, LucideIcon> = {
-  eraser: Eraser,
-  sparkles: Sparkles,
-  layers: Layers,
-  image: ImageIcon,
-  studio: Package,
-  sun: SunMedium,
-  wand: Wand2,
-  crop: Crop,
-  shadow: Columns2,
-  batch: LayoutGrid,
-  resize: Crop,
-  grid: Grid2X2,
-  car: CarFront,
-  store: Store,
-  lot: Warehouse,
-  host: RefreshCw,
-  flip: Truck,
-  dealer: Building2,
-  camera: Camera,
-  platform: LayoutGrid,
-  book: BookOpen,
-  users: Users,
-  file: FileText,
-  compare: Columns2,
-  product: Package,
-  arrow: ArrowRight,
-};
-
 const navTriggerClass =
   "inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-sm text-muted-foreground transition-colors hover:bg-[#F6F5F2] hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-popup-open:bg-brand/10 data-popup-open:text-foreground data-popup-open:ring-1 data-popup-open:ring-brand/25";
 
@@ -83,7 +30,7 @@ const navLinkClass =
 
 function NavItemIcon({ icon }: { icon?: MarketingNavIcon }) {
   if (!icon) return null;
-  const Icon = NAV_ICONS[icon];
+  const Icon = MARKETING_NAV_ICONS[icon];
   return (
     <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#F6F5F2] text-foreground/70">
       <Icon className="size-4" aria-hidden />
@@ -250,7 +197,7 @@ function NavMegaMenu({ group }: { group: MarketingNavGroup }) {
         <ChevronDown className="h-3.5 w-3.5 opacity-70" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        align="start"
+        align="center"
         sideOffset={12}
         className={cn(
           "overflow-hidden rounded-2xl p-0 shadow-xl ring-1 ring-black/8",
