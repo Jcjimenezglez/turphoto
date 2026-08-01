@@ -52,3 +52,18 @@ The file `proxy.ts` at the repo root acts as Next.js middleware (Clerk auth + re
 ### patch-package
 
 The `postinstall` script runs `patch-package`. There is one patch: `patches/@base-ui+react+1.2.0.patch`. This runs automatically with `npm install`.
+
+### Marketing page templates
+
+Use these React templates for marketing/SEO routes (Photoroom-aligned layout):
+
+| Template | Route pattern |
+|----------|----------------|
+| `ToolMarketingPage` | `/tools/[slug]` |
+| `SolutionMarketingPage` | `/use-cases/[slug]`, `/platforms/[slug]`, programmatic lean pages (batch, glossary, background-library, tool categories, customer stories), `/cars/[make]/[model]` |
+| `ArticleMarketingPage` | `/blog/[slug]` |
+| `HubMarketingPage` | Resource hubs (`/blog`, `/batch`, `/glossary`, `/compare`, `/cars`, etc.) |
+| `CompareMarketingPage` | `/compare/[slug]` |
+| `LocationSeoPageTemplate` | Geo pages (`/usa`, `/canada`, cities, neighborhoods, spots) |
+
+Shared primitives: `MarketingCtaBand` (footer CTA band), `SolutionFaqSection` (two-column FAQs), `SolutionPageHero` (split hero with image collage).

@@ -3,8 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { JsonLd } from "@/components/json-ld";
-import { ProductFaqs } from "@/components/product-faqs";
-import { LandingCta } from "@/components/landing-cta";
+import { MarketingCtaBand } from "@/components/marketing-seo/marketing-cta-band";
+import { SolutionFaqSection } from "@/components/marketing-seo/solution-faq-section";
 import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { SolutionPageHero } from "@/components/marketing-seo/solution-page-hero";
@@ -93,7 +93,7 @@ export default function ProductPage() {
         </div>
       </section>
 
-      <section className="w-full bg-[#F6F5F2] py-14 md:py-16">
+      <section className="w-full py-16 md:py-20">
         <div className={MARKETING_SHELL_WIDE}>
           <div className="mb-10 max-w-2xl text-left md:mb-12">
             <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">{STATIC_PAGE_HERO.productSteps.kicker}</p>
@@ -135,7 +135,7 @@ export default function ProductPage() {
         </div>
       </section>
 
-      <section className="w-full bg-[#F6F5F2] py-14 md:py-16">
+      <section className="w-full bg-[#F6F5F2] py-16 md:py-20">
         <div className={MARKETING_SHELL_WIDE}>
           <div className="mb-10 max-w-2xl text-left md:mb-12">
             <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">Tools</p>
@@ -168,7 +168,7 @@ export default function ProductPage() {
         </div>
       </section>
 
-      <section className="w-full bg-[#F6F5F2] py-14 md:py-16">
+      <section className="w-full bg-[#F6F5F2] py-16 md:py-20">
         <div className={MARKETING_SHELL_WIDE}>
           <div className="mb-10 max-w-2xl text-left md:mb-12">
             <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
@@ -210,7 +210,7 @@ export default function ProductPage() {
         </div>
       </section>
 
-      <section className="w-full bg-[#F6F5F2] py-14 md:py-16">
+      <section className="w-full bg-[#F6F5F2] py-16 md:py-20">
         <div className={MARKETING_SHELL_WIDE}>
           <div className="mb-10 max-w-2xl text-left md:mb-12">
             <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
@@ -246,8 +246,12 @@ export default function ProductPage() {
         </div>
       </section>
 
-      <ProductFaqs />
-      <LandingCta />
+      <SolutionFaqSection
+        items={PRODUCT_FAQ_ITEMS}
+        path="/product"
+        lastUpdated={MARKETING_SEO_LAST_UPDATED}
+      />
+      <MarketingCtaBand />
     </div>
   );
 }

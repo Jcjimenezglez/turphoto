@@ -11,10 +11,10 @@ import {
 import type { ReactNode } from "react";
 import { DeferredBeforeAfterSlider } from "@/components/deferred-before-after-slider";
 import { JsonLd } from "@/components/json-ld";
-import { LandingCta } from "@/components/landing-cta";
-import { MarketingCtaLink } from "@/components/marketing-cta-link";
-import { MarketingInteriorHero } from "@/components/marketing-interior-hero";
+import { MarketingCtaBand } from "@/components/marketing-seo/marketing-cta-band";
 import { RelatedLinksBlock } from "@/components/marketing-seo/related-links-block";
+import { SolutionFaqSection } from "@/components/marketing-seo/solution-faq-section";
+import { SolutionPageHero } from "@/components/marketing-seo/solution-page-hero";
 import { TESTIMONIALS, TESTIMONIAL_RATING } from "@/lib/landing-testimonials";
 import {
   addDateModifiedToStructuredData,
@@ -127,46 +127,10 @@ function ExampleCard({ example }: { example: SeoExample }) {
   );
 }
 
-function FaqSection({ items, lastUpdated }: { items: SeoFaqItem[]; lastUpdated?: string }) {
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    ...(lastUpdated ? { dateModified: normalizeSeoDate(lastUpdated) } : {}),
-    mainEntity: items.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: item.answer,
-      },
-    })),
-  };
-
+function FaqSection({ items, lastUpdated, path }: { items: SeoFaqItem[]; lastUpdated?: string; path?: string }) {
+  if (!path) return null;
   return (
-    <section id="faqs" className="w-full py-16 md:py-20">
-      <JsonLd data={faqJsonLd} />
-      <div className={MARKETING_SHELL}>
-        <div className="mx-auto mb-10 max-w-2xl text-center md:mb-12">
-          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">FAQs</p>
-          <h2 className="mt-3 text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">
-            Frequently asked questions
-          </h2>
-        </div>
-        <div className="mx-auto max-w-2xl space-y-2">
-          {items.map((item) => (
-            <details
-              key={item.question}
-              className="group rounded-xl border border-black/[0.08] bg-card px-5 py-4 text-left"
-            >
-              <summary className="cursor-pointer list-none font-medium text-foreground">
-                {item.question}
-              </summary>
-              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{item.answer}</p>
-            </details>
-          ))}
-        </div>
-      </div>
-    </section>
+    <SolutionFaqSection items={items} path={path} lastUpdated={lastUpdated} />
   );
 }
 
@@ -324,6 +288,9 @@ export function LocationSeoPageTemplate({
     })),
   };
   const datedStructuredData = addDateModifiedToStructuredData(structuredData, lastUpdated);
+  const heroImages = examples
+    .flatMap((example) => [example.afterImage, example.beforeImage])
+    .filter((src): src is string => Boolean(src));
 
   return (
     <div className="min-h-screen bg-background">
@@ -332,25 +299,90 @@ export function LocationSeoPageTemplate({
         <JsonLd key={index} data={item} />
       ))}
 
-      <MarketingInteriorHero
-        kicker={kicker}
-        title={title}
-        description={description}
-        breadcrumbs={<Breadcrumbs items={breadcrumbItems} />}
-        meta={
-          lastUpdated ? (
-            <p className="mt-3 text-sm text-muted-foreground">
+      <div className="bg-[#F6F5F2] pt-24 md:pt-28">
+        <div className={MARKETING_SHELL}>
+          <Breadcrumbs items={breadcrumbItems} />
+          {lastUpdated ? (
+            <p className="mb-2 text-sm text-muted-foreground">
               Last updated{" "}
               <time dateTime={normalizeSeoDate(lastUpdated)}>{formatSeoDate(lastUpdated)}</time>
             </p>
-          ) : null
-        }
-        actions={<MarketingCtaLink emphasis="home" />}
-      />
+          ) : null}
+        </div>
+        <SolutionPageHero
+          kicker={kicker}
+          title={title}
+          description={description}
+          heroImages={heroImages}
+        />
+      </div>
 
-      <FactsGrid title={factsTitle} facts={facts} />
+      <section className="w-full bg-[#F6F5F2] py-12 md:py-16">
+        <div className={`${MARKETING_SHELL_NARROW} text-center`}>
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+            Sound familiar?
+          </p>
+          <h2 className="mt-3 text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">
+            {LANDING_PAIN_COPY.title}
+          </h2>
+          <p className="mt-4 leading-relaxed text-muted-foreground">{LANDING_PAIN_COPY.body}</p>
+        </div>
+        {highlightItems.length ? (
+          <div className={`${MARKETING_SHELL_WIDE} mt-10`}>
+            <ul className="grid gap-3 md:grid-cols-2">
+              {highlightItems.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-3 rounded-xl border border-black/[0.06] bg-card px-4 py-3 text-sm text-foreground"
+                >
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </section>
 
-      <section className="relative w-full py-16 md:py-24 lg:py-28">
+      <section className="w-full py-16 md:py-20">
+        <div className={MARKETING_SHELL_WIDE}>
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+              Why this page matters
+            </p>
+            <h2 className="mt-3 text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">
+              {overviewTitle}
+            </h2>
+          </div>
+          <div className="mt-10 rounded-2xl border border-black/[0.08] bg-card p-6 md:p-8">
+            <div className="space-y-4 text-sm leading-relaxed text-muted-foreground md:text-base">
+              {overviewBody.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="w-full bg-[#F6F5F2] py-16 md:py-20">
+        <div className={MARKETING_SHELL}>
+          <div className="mb-10 max-w-2xl text-left md:mb-12">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+              {examplesKicker}
+            </p>
+            <h2 className="mt-3 text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">
+              {examplesTitle}
+            </h2>
+          </div>
+          <div className="grid gap-8">
+            {examples.map((example) => (
+              <ExampleCard key={`${example.title}-${example.href ?? "inline"}`} example={example} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="relative w-full py-16 md:py-24">
         <div className={MARKETING_SHELL}>
           <div className="mb-10 max-w-2xl text-left md:mb-12">
             <div className="mb-4 inline-flex flex-col items-center gap-2 sm:flex-row sm:gap-1">
@@ -396,66 +428,6 @@ export function LocationSeoPageTemplate({
         </div>
       </section>
 
-      <section className="w-full bg-[#F6F5F2] py-12 md:py-16">
-        <div className={`${MARKETING_SHELL_NARROW} text-center`}>
-          <h2 className="text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">
-            {LANDING_PAIN_COPY.title}
-          </h2>
-          <p className="mt-4 leading-relaxed text-muted-foreground">{LANDING_PAIN_COPY.body}</p>
-        </div>
-      </section>
-
-      <section className="w-full bg-[#F6F5F2] py-16 md:py-20">
-        <div className={MARKETING_SHELL_WIDE}>
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-              Why this page matters
-            </p>
-            <h2 className="mt-3 text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">
-              {overviewTitle}
-            </h2>
-          </div>
-          <div className="mt-10 rounded-xl border border-black/[0.08] bg-card p-6 md:p-8">
-            <div className="space-y-4 text-sm leading-relaxed text-muted-foreground md:text-base">
-              {overviewBody.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-            {highlightItems.length ? (
-              <ul className="mt-6 grid gap-3 md:grid-cols-2">
-                {highlightItems.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-3 rounded-xl border border-black/[0.06] bg-muted/40 px-4 py-3 text-sm text-foreground"
-                  >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-        </div>
-      </section>
-
-      <section className="w-full bg-[#F6F5F2] py-16 md:py-20">
-        <div className={MARKETING_SHELL}>
-          <div className="mb-10 max-w-2xl text-left md:mb-12">
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-              {examplesKicker}
-            </p>
-            <h2 className="mt-3 text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">
-              {examplesTitle}
-            </h2>
-          </div>
-          <div className="grid gap-8">
-            {examples.map((example) => (
-              <ExampleCard key={`${example.title}-${example.href ?? "inline"}`} example={example} />
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section className="w-full bg-[#F6F5F2] py-16 md:py-20">
         <div className={MARKETING_SHELL_WIDE}>
           <div className="mb-10 max-w-2xl text-left md:mb-12">
@@ -496,6 +468,8 @@ export function LocationSeoPageTemplate({
         </div>
       </section>
 
+      <FactsGrid title={factsTitle} facts={facts} />
+
       <section className="w-full py-16 md:py-20">
         <div className={`${MARKETING_SHELL_WIDE} space-y-10`}>
           <LinkGrid title={internalLinksTitle} links={internalLinks} />
@@ -505,8 +479,8 @@ export function LocationSeoPageTemplate({
 
       <RelatedLinksBlock currentPath={currentPath} />
       {children}
-      <FaqSection items={faqItems} lastUpdated={lastUpdated} />
-      <LandingCta />
+      <FaqSection items={faqItems} lastUpdated={lastUpdated} path={currentPath} />
+      <MarketingCtaBand />
     </div>
   );
 }

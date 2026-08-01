@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { LandingCta } from "@/components/landing-cta";
+import { MarketingCtaBand } from "@/components/marketing-seo/marketing-cta-band";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { MARKETING_SHELL, MARKETING_SHELL_WIDE } from "@/lib/marketing-section";
 
@@ -136,7 +136,7 @@ export function HubMarketingPage({
       ))}
 
       {children}
-      <LandingCta />
+      <MarketingCtaBand />
     </div>
   );
 }

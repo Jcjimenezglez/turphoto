@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import { ArrowRight, BookOpen, CheckCircle2, ExternalLink } from "lucide-react";
 import { DeferredBeforeAfterSlider } from "@/components/deferred-before-after-slider";
 import { JsonLd } from "@/components/json-ld";
-import { LandingCta } from "@/components/landing-cta";
+import { MarketingCtaBand } from "@/components/marketing-seo/marketing-cta-band";
+import { SolutionFaqSection } from "@/components/marketing-seo/solution-faq-section";
 import { LandingFeatureStory } from "@/components/landing/landing-feature-story";
 import { MarketingProductStage } from "@/components/landing/marketing-product-stage";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
@@ -19,7 +20,6 @@ import {
 } from "@/lib/seo/freshness";
 import type { MarketingSeoPage, SeoLink } from "@/lib/seo/marketing-pages";
 import { getToolPages } from "@/lib/seo/marketing-pages";
-import { buildFaqPageSchema } from "@/lib/seo/schema";
 import {
   resolveSolutionExamples,
   resolveSolutionFacts,
@@ -31,7 +31,7 @@ import {
 } from "@/lib/seo/solution-page-defaults";
 import { getSiteUrl } from "@/lib/site-url";
 
-type SolutionMarketingPageOptions = {
+export type SolutionMarketingPageOptions = {
   showRelatedSolutions?: boolean;
   showStoryCards?: boolean;
   showScaleSection?: boolean;
@@ -642,50 +642,6 @@ function SolutionLinkGrid({ title, links }: { title: string; links: SeoLink[] })
   );
 }
 
-function SolutionFaqSection({ page }: { page: MarketingSeoPage }) {
-  if (!page.faqItems.length) return null;
-  const siteUrl = getSiteUrl();
-  const faqUrl = `${siteUrl}${page.path}`;
-  const faqJsonLd = buildFaqPageSchema(page.faqItems, {
-    url: faqUrl,
-    id: `${faqUrl}#faqpage`,
-    ...(page.lastUpdated ? { dateModified: normalizeSeoDate(page.lastUpdated) } : {}),
-  });
-
-  return (
-    <section id="faqs" className="w-full py-16 md:py-20">
-      <JsonLd data={faqJsonLd} />
-      <div className={MARKETING_SHELL_WIDE}>
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
-          <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-              FAQs
-            </p>
-            <h2 className="mt-3 text-[1.75rem] font-medium tracking-tight text-foreground md:text-[2.125rem]">
-              Frequently asked questions
-            </h2>
-          </div>
-          <div className="space-y-2">
-            {page.faqItems.map((item) => (
-              <details
-                key={item.question}
-                className="group rounded-xl border border-black/[0.08] bg-card px-5 py-4 text-left"
-              >
-                <summary className="cursor-pointer list-none font-medium text-foreground">
-                  {item.question}
-                </summary>
-                <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                  {item.answer}
-                </p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export function SolutionMarketingPage({
   page,
   breadcrumbParent,
@@ -791,8 +747,12 @@ export function SolutionMarketingPage({
       </section>
       <RelatedLinksBlock currentPath={page.path} />
       {children}
-      <SolutionFaqSection page={page} />
-      <LandingCta />
+      <SolutionFaqSection
+        items={page.faqItems}
+        path={page.path}
+        lastUpdated={page.lastUpdated}
+      />
+      <MarketingCtaBand />
     </div>
   );
 }

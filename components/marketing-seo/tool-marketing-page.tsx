@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2, ExternalLink } from "lucide-react";
 import { DeferredBeforeAfterSlider } from "@/components/deferred-before-after-slider";
 import { JsonLd } from "@/components/json-ld";
-import { LandingCta } from "@/components/landing-cta";
+import { MarketingCtaBand } from "@/components/marketing-seo/marketing-cta-band";
 import { LandingFeatureStory } from "@/components/landing/landing-feature-story";
 import { MarketingProductStage } from "@/components/landing/marketing-product-stage";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
@@ -488,7 +488,7 @@ export function ToolMarketingPage({ page }: Props) {
       </section>
       <RelatedLinksBlock currentPath={page.path} />
       <ToolFaqSection page={page} />
-      <LandingCta />
+      <MarketingCtaBand />
     </div>
   );
 }

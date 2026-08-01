@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ComparePageTemplate } from "@/components/compare-page-template";
+import { CompareMarketingPage } from "@/components/marketing-seo/compare-marketing-page";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import {
   getComparePageBySlug,
@@ -32,5 +32,5 @@ export default async function CompareDetailPage({ params }: Props) {
   const { slug } = await params;
   const page = getComparePageBySlug(slug);
   if (!page) notFound();
-  return <ComparePageTemplate page={page} />;
+  return <CompareMarketingPage page={page} />;
 }

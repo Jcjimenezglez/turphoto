@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MarketingSeoPageTemplate } from "@/components/marketing-seo/page-template";
+import {
+  SolutionMarketingPage,
+} from "@/components/marketing-seo/solution-marketing-page";
+import { VEHICLE_PAGE_OPTIONS } from "@/lib/seo/vehicle-page-defaults";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
-import { getDefaultMarketingSteps } from "@/lib/seo/marketing-pages";
 import { getVehicleSeoPage, getVehicleSlugs } from "@/lib/seo/vehicle-pages";
 
 type Props = {
@@ -33,36 +35,10 @@ export default async function VehicleModelPage({ params }: Props) {
   if (!page) notFound();
 
   return (
-    <MarketingSeoPageTemplate
-      kicker={page.kicker}
-      title={page.title}
-      description={page.description}
-      breadcrumbItems={[
-        { label: "Home", href: "/" },
-        { label: "Cars", href: "/cars" },
-        { label: page.title },
-      ]}
-      overviewTitle={page.overviewTitle}
-      overviewBody={page.overviewBody}
-      highlightItems={page.highlightItems}
-      examplesKicker={page.examplesKicker}
-      examplesTitle={page.examplesTitle}
-      examples={page.examples}
-      internalLinksTitle={page.internalLinksTitle}
-      internalLinks={page.internalLinks}
-      resourceLinksTitle={page.resourceLinksTitle}
-      resourceLinks={page.resourceLinks}
-      factsTitle={page.factsTitle}
-      facts={page.facts}
-      faqItems={page.faqItems}
-      structuredData={page.structuredData}
-      stepItems={page.stepItems ?? getDefaultMarketingSteps()}
-      stepsTitle={page.stepsTitle}
-      stepsDescription={page.stepsDescription}
-      socialProofTitle={page.socialProofTitle}
-      socialProofLabel={page.socialProofLabel}
-      lastUpdated={page.lastUpdated}
-      currentPath={page.path}
+    <SolutionMarketingPage
+      page={page}
+      breadcrumbParent={{ label: "Cars", href: "/cars" }}
+      options={VEHICLE_PAGE_OPTIONS}
     />
   );
 }

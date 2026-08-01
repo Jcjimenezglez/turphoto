@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { LandingCta } from "@/components/landing-cta";
+import { MarketingCtaBand } from "@/components/marketing-seo/marketing-cta-band";
 import { JsonLd } from "@/components/json-ld";
 import { PricingAffiliateBanner } from "@/components/pricing-affiliate-banner";
 import { PricingAudienceGuides } from "@/components/pricing-audience-guides";
@@ -160,7 +160,7 @@ export default function PricingPage() {
       <PricingAudienceGuides />
       <PricingSupportSection />
       <PricingFaqs />
-      <LandingCta />
+      <MarketingCtaBand />
     </div>
   );
 }

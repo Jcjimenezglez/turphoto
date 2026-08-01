@@ -4,17 +4,19 @@ import Link from "next/link";
 import { STATIC_PAGE_HERO } from "@/lib/seo/problem-hero-copy";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 import { Quote, Star } from "lucide-react";
-import { TestimonialsFaqs } from "@/components/testimonials-faqs";
-import { LandingCta } from "@/components/landing-cta";
+import { MarketingCtaBand } from "@/components/marketing-seo/marketing-cta-band";
+import { SolutionFaqSection } from "@/components/marketing-seo/solution-faq-section";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
-import { MarketingInteriorHero } from "@/components/marketing-interior-hero";
 import { HostProfileMiniStats } from "@/components/marketing-seo/host-profile-proof";
 import { JsonLd } from "@/components/json-ld";
 import {
   CUSTOMER_STORY_HOST_DATA,
   TESTIMONIAL_STORY_SLUGS,
 } from "@/lib/seo/customer-story-data";
-import { MARKETING_SHELL } from "@/lib/marketing-section";
+import { TESTIMONIALS_FAQ_ITEMS } from "@/lib/faq-data";
+import { MARKETING_SHELL, MARKETING_SHELL_WIDE } from "@/lib/marketing-section";
+import { buttonVariants } from "@/lib/button-variants";
+import { cn } from "@/lib/utils";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
@@ -68,37 +70,41 @@ export default function TestimonialsPage() {
   return (
     <div className="min-h-screen bg-background">
       <JsonLd data={reviewsJsonLd} />
-      <section className="relative w-full pt-24 pb-12 md:pt-28 md:pb-16">
-        <div className={MARKETING_SHELL}>
-          <MarketingInteriorHero
-            variant="inline"
-            className="mb-10 border-b-0 pb-0 md:mb-12 md:pb-0"
-            title={STATIC_PAGE_HERO.testimonials.title}
-            description={STATIC_PAGE_HERO.testimonials.description}
-            meta={
-              <div className="mt-4 flex items-center gap-2">
-                <div className="flex items-center gap-1">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden />
-                  ))}
-                </div>
-                <span className="text-sm text-muted-foreground">
-                  {TESTIMONIAL_RATING} — Trusted by Turo hosts and car sellers
-                </span>
-              </div>
-            }
-            actions={
-              <>
-                <MarketingCtaLink emphasis="home" />
-                <Link
-                  href="/platforms/turo"
-                  className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                >
-                  Turo listing photo guide
-                </Link>
-              </>
-            }
-          />
+      <section className="w-full border-b border-black/[0.06] bg-[#F6F5F2] pt-24 pb-12 md:pt-28 md:pb-16">
+        <div className={`${MARKETING_SHELL} text-center`}>
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+            Testimonials
+          </p>
+          <h1 className="mx-auto mt-3 max-w-3xl text-balance text-[2rem] font-medium leading-[1.12] tracking-tight text-foreground md:text-[2.75rem]">
+            {STATIC_PAGE_HERO.testimonials.title}
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-[17px]">
+            {STATIC_PAGE_HERO.testimonials.description}
+          </p>
+          <div className="mt-4 flex items-center justify-center gap-2">
+            <div className="flex items-center gap-1">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden />
+              ))}
+            </div>
+            <span className="text-sm text-muted-foreground">
+              {TESTIMONIAL_RATING} — Trusted by Turo hosts and car sellers
+            </span>
+          </div>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <MarketingCtaLink emphasis="home" />
+            <Link
+              href="/customer-stories"
+              className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 rounded-full px-6")}
+            >
+              Read customer stories
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="w-full py-16 md:py-20">
+        <div className={MARKETING_SHELL_WIDE}>
           <div className="grid gap-6 md:grid-cols-2">
             {TESTIMONIALS.map((t, i) => {
               const storySlug = TESTIMONIAL_STORY_SLUGS[t.name];
@@ -161,8 +167,8 @@ export default function TestimonialsPage() {
         </div>
       </section>
 
-      <TestimonialsFaqs />
-      <LandingCta />
+      <SolutionFaqSection items={TESTIMONIALS_FAQ_ITEMS} path="/testimonials" />
+      <MarketingCtaBand />
     </div>
   );
 }
