@@ -1,17 +1,43 @@
 import type { MarketingSeoPage } from "@/lib/seo/marketing-pages";
 import { PHOTOROOM_MIRROR_INVENTORY } from "@/lib/seo/photoroom-mirror-inventory";
 import { buildProgrammaticMarketingPage } from "@/lib/seo/programmatic-marketing-page";
+import { getHubExamples } from "@/lib/seo/page-visuals";
 
-const BATCH_LABELS: Record<string, { label: string; summary: string; workflow: string }> = {
+type BatchLabel = {
+  label: string;
+  summary: string;
+  workflow: string;
+  whenToUse: string;
+  whenNotToUse: string;
+  workflowSteps: string[];
+};
+
+const BATCH_LABELS: Record<string, Partial<BatchLabel> & Pick<BatchLabel, "label" | "summary" | "workflow">> = {
   "background-remover": {
     label: "Batch background remover",
     summary: "Remove or replace weak backgrounds across multiple listing angles in one session.",
     workflow: "Upload a gallery set, isolate each vehicle, and apply a consistent scene direction.",
+    whenToUse: "Refreshing a Turo fleet or lot inventory where every exterior angle needs the same scene tone.",
+    whenNotToUse: "When the original capture is blurry, clipped, or missing angles—fix capture first.",
+    workflowSteps: [
+      "Upload all exterior angles for one vehicle or a small fleet set.",
+      "Pick one background direction to apply across heroes and 3/4 shots.",
+      "Review thumbnails at phone size before exporting the full gallery.",
+      "Publish to Turo or classifieds with consistent scene presentation.",
+    ],
   },
   "change-background-color": {
     label: "Batch background color change",
     summary: "Swap scene colors to a unified palette across inventory or fleet photos.",
     workflow: "Pick a target color or tone, then apply it across exterior angles for gallery consistency.",
+    whenToUse: "When photos are sharp but driveway or lot colors clash across gallery angles.",
+    whenNotToUse: "When clutter and objects dominate the scene—start with full background replacement instead.",
+    workflowSteps: [
+      "Group photos by vehicle or by fleet refresh batch.",
+      "Select a target palette that matches your brand or marketplace convention.",
+      "Apply the same color direction to hero and profile shots.",
+      "Export all angles with matching dimensions for upload.",
+    ],
   },
   "ai-backgrounds": {
     label: "Batch AI backgrounds",
@@ -92,17 +118,43 @@ function titleCaseSlug(slug: string): string {
     .join(" ");
 }
 
-function buildBatchSubPage(slug: string): MarketingSeoPage {
-  const entry = BATCH_LABELS[slug] ?? {
-    label: titleCaseSlug(slug),
-    summary: `Batch ${titleCaseSlug(slug).toLowerCase()} for car listing photo workflows.`,
-    workflow: "Upload multiple real vehicle photos and apply consistent settings across the set.",
+function normalizeBatchLabel(
+  slug: string,
+  entry: Partial<BatchLabel> & Pick<BatchLabel, "label" | "summary" | "workflow">
+): BatchLabel {
+  return {
+    ...entry,
+    whenToUse:
+      entry.whenToUse ??
+      `When you need to ${entry.summary.toLowerCase()} across multiple Turo or marketplace angles in one session.`,
+    whenNotToUse:
+      entry.whenNotToUse ??
+      "When originals are blurry, clipped, or missing key angles—reshoot or recapture before batch editing.",
+    workflowSteps:
+      entry.workflowSteps ??
+      [
+        `Start from sharp real uploads for each vehicle angle.`,
+        entry.workflow,
+        "Review heroes at phone thumbnail size before publishing.",
+        "Export with consistent dimensions for your listing platform.",
+      ],
   };
+}
+
+function buildBatchSubPage(slug: string): MarketingSeoPage {
+  const raw =
+    BATCH_LABELS[slug] ?? {
+      label: titleCaseSlug(slug),
+      summary: `Batch ${titleCaseSlug(slug).toLowerCase()} for car listing photo workflows.`,
+      workflow: "Upload multiple real vehicle photos and apply consistent settings across the set.",
+    };
+  const entry = normalizeBatchLabel(slug, raw);
 
   return buildProgrammaticMarketingPage({
     slug,
     path: `/batch/${slug}`,
     kind: "batch",
+    pageArchetype: "batch-workflow",
     title: `${entry.label} for car listing photos`,
     description: `${entry.summary} Built for Turo hosts, private sellers, and inventory refreshes.`,
     metaTitle: `${entry.label} | Batch Car Photo Editing | Shoturo`,
@@ -112,8 +164,13 @@ function buildBatchSubPage(slug: string): MarketingSeoPage {
     overviewBody: [
       entry.summary,
       entry.workflow,
-      "Shoturo batch workflows start from real vehicle uploads—improve presentation across a gallery without scheduling another shoot.",
+      `When to use: ${entry.whenToUse}`,
+      `When not to use: ${entry.whenNotToUse}`,
+      ...entry.workflowSteps.map((step, index) => `Step ${index + 1}: ${step}`),
     ],
+    includeExamples: false,
+    includeSteps: false,
+    highlightItems: [entry.label, "Batch listing workflow", entry.whenToUse, entry.whenNotToUse],
     internalLinks: [
       { href: "/batch", label: "Batch hub", description: "Browse all batch listing-photo workflows." },
       { href: "/tools/batch-mode", label: "Batch mode tool", description: "Edit multiple listing photos in one session." },
@@ -131,6 +188,7 @@ export const BATCH_HUB_PAGE: MarketingSeoPage = buildProgrammaticMarketingPage({
   slug: "batch",
   path: "/batch",
   kind: "batch",
+  pageArchetype: "batch-hub",
   title: "Batch edit car listing photos faster",
   description:
     "Background removal, resizing, format conversion, and presentation fixes across multiple real vehicle uploads—built for Turo fleets and inventory refreshes.",
@@ -144,6 +202,9 @@ export const BATCH_HUB_PAGE: MarketingSeoPage = buildProgrammaticMarketingPage({
     "Shoturo batch pages map common multi-photo jobs—background cleanup, resize, format conversion, and subtle polish—to car listing context.",
     "Pick a batch workflow below, upload your real gallery, and export listing-ready sets the same day.",
   ],
+  examples: getHubExamples("/batch"),
+  examplesTitle: "Fleet refresh on real uploads",
+  includeSteps: false,
   internalLinks: BATCH_SUB_PAGES.map((page) => ({
     href: page.path,
     label: page.title.replace(" for car listing photos", ""),

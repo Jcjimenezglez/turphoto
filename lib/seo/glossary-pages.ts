@@ -1,6 +1,7 @@
 import type { MarketingSeoPage } from "@/lib/seo/marketing-pages";
 import { PHOTOROOM_MIRROR_INVENTORY } from "@/lib/seo/photoroom-mirror-inventory";
 import { buildProgrammaticMarketingPage } from "@/lib/seo/programmatic-marketing-page";
+import { getHubExamples } from "@/lib/seo/page-visuals";
 
 const GLOSSARY_DEFINITIONS: Record<string, { term: string; definition: string; listingTip: string }> = {
   "background-replacement": {
@@ -210,6 +211,28 @@ const GLOSSARY_DEFINITIONS: Record<string, { term: string; definition: string; l
   },
 };
 
+const GLOSSARY_RELATED: Record<string, string[]> = {
+  "background-replacement": ["cutout", "composite", "shadow", "reflection"],
+  "batch-editing": ["digital-asset-management", "image-resizing", "file-format"],
+  "image-enhancement": ["exposure", "contrast", "color-correction", "noise-reduction"],
+  "hero-image": ["thumbnail", "aspect-ratio", "cropping", "listing-photography"],
+  "cutout": ["background-replacement", "transparent-background", "knockout", "png"],
+  shadow: ["reflection", "composite", "background-replacement", "visual-realism"],
+  exposure: ["contrast", "hdr", "color-correction", "image-enhancement"],
+  jpeg: ["png", "webp", "compression", "file-format"],
+  png: ["jpeg", "webp", "cutout", "transparent-background"],
+  webp: ["jpeg", "png", "compression", "cross-platform-image-formatting"],
+};
+
+const GLOSSARY_PLATFORM_NOTES: Record<string, string> = {
+  "hero-image":
+    "On Turo, the hero is the search thumbnail guests tap before reading trip rules. On Facebook Marketplace, it is the feed image that competes with every other local listing.",
+  "batch-editing":
+    "Turo hosts with multiple vehicles use batch editing to refresh fleets before peak season. Indie lots use it to standardize lot photos before pushing inventory to classifieds.",
+  "background-replacement":
+    "Marketplace buyers forgive imperfect paint photos less than Turo guests forgive lifestyle angles—but both audiences punish cluttered driveways in the first image.",
+};
+
 function titleCaseSlug(slug: string): string {
   return slug
     .split("-")
@@ -224,10 +247,14 @@ function buildGlossaryPage(slug: string): MarketingSeoPage {
     listingTip: "Apply this concept when improving real vehicle photos for search thumbnails.",
   };
 
+  const related = GLOSSARY_RELATED[slug] ?? [];
+  const platformNote = GLOSSARY_PLATFORM_NOTES[slug];
+
   return buildProgrammaticMarketingPage({
     slug,
     path: `/glossary/${slug}`,
     kind: "glossary",
+    pageArchetype: "glossary-term",
     title: `${entry.term} for car listing photos`,
     description: `${entry.definition} See how ${entry.term.toLowerCase()} applies to Turo, marketplace, and private-sale galleries.`,
     metaTitle: `${entry.term} | Car Listing Photo Glossary | Shoturo`,
@@ -237,19 +264,27 @@ function buildGlossaryPage(slug: string): MarketingSeoPage {
     overviewBody: [
       entry.definition,
       entry.listingTip,
+      platformNote ??
+        "On Turo, this usually shows up in hero thumbnails and gallery trust. On Marketplace and classifieds, it affects whether buyers open the listing at all.",
       "Shoturo helps Turo hosts, private sellers, and marketplace posters improve real uploads—background, lighting, and presentation—without generating synthetic vehicles.",
     ],
     highlightItems: [
       entry.term,
       "Listing-photography glossary",
-      "Practical tips for Turo and marketplace sellers",
+      platformNote ? "Turo and marketplace context" : "Practical seller context",
       "Related Shoturo tools for background and lighting",
     ],
+    includeExamples: false,
+    includeSteps: false,
     examplesTitle: `Why ${entry.term.toLowerCase()} matters in search`,
     internalLinks: [
       { href: "/glossary", label: "Glossary hub", description: "Browse all car listing photo terms." },
+      ...related.map((rel) => ({
+        href: `/glossary/${rel}`,
+        label: GLOSSARY_DEFINITIONS[rel]?.term ?? titleCaseSlug(rel),
+        description: GLOSSARY_DEFINITIONS[rel]?.listingTip?.slice(0, 100) ?? "Related listing photo term.",
+      })),
       { href: "/tools/background-remover", label: "Background remover", description: "Clean up weak listing scenes on real uploads." },
-      { href: "/tools/photo-enhancer", label: "Photo enhancer", description: "Improve light and clarity on listing heroes." },
       { href: "/blog", label: "Blog", description: "Guides for Turo hosts and online car sellers." },
     ],
     faqItems: [
@@ -277,6 +312,7 @@ export const GLOSSARY_HUB_PAGE: MarketingSeoPage = buildProgrammaticMarketingPag
   slug: "glossary",
   path: "/glossary",
   kind: "glossary",
+  pageArchetype: "glossary-hub",
   title: "Car listing photo glossary",
   description:
     "Definitions and practical tips for background replacement, exposure, batch editing, and other listing-photo concepts—written for Turo hosts and online car sellers.",
@@ -290,6 +326,9 @@ export const GLOSSARY_HUB_PAGE: MarketingSeoPage = buildProgrammaticMarketingPag
     "This glossary translates common photo-editing terms into car listing context: Turo galleries, marketplace heroes, and private-sale trust.",
     "Each term links to related Shoturo tools when you are ready to improve real uploads.",
   ],
+  examples: getHubExamples("/glossary"),
+  examplesTitle: "Glossary concepts in practice",
+  includeSteps: false,
   internalLinks: GLOSSARY_PAGES.slice(0, 8).map((page) => ({
     href: page.path,
     label: page.title.replace(" for car listing photos", ""),

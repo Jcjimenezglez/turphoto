@@ -98,6 +98,7 @@ function buildToolCategoryPage(def: ToolCategoryDef): MarketingSeoPage {
     slug: def.slug,
     path: `/tools/category/${def.slug}`,
     kind: "tool-category",
+    pageArchetype: "tool-category",
     title: def.title,
     description: def.description,
     metaTitle: `${def.title.split(" for")[0]} | Shoturo`,
@@ -110,6 +111,8 @@ function buildToolCategoryPage(def: ToolCategoryDef): MarketingSeoPage {
       "Pick a tool below to improve real vehicle uploads—background, lighting, and export in one listing-oriented flow.",
     ],
     highlightItems: def.highlights,
+    includeExamples: false,
+    includeSteps: false,
     internalLinks: [
       { href: "/tools", label: "All tools", description: "Browse the full Shoturo tool index." },
       ...def.toolSlugs.map(toolLink),

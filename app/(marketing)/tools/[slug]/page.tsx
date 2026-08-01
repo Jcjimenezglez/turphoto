@@ -4,7 +4,6 @@ import { MarketingSeoPageTemplate } from "@/components/marketing-seo/page-templa
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import {
   MARKETING_SEO_LAST_UPDATED,
-  getDefaultMarketingSteps,
   getToolPageBySlug,
   getToolSlugs,
 } from "@/lib/seo/marketing-pages";
@@ -60,7 +59,7 @@ export default async function ToolPage({ params }: Props) {
       facts={page.facts}
       faqItems={page.faqItems}
       structuredData={page.structuredData}
-      stepItems={page.stepItems ?? getDefaultMarketingSteps()}
+      stepItems={page.stepItems ?? []}
       stepsTitle={page.stepsTitle}
       stepsDescription={page.stepsDescription}
       socialProofTitle={page.socialProofTitle}
@@ -68,8 +67,7 @@ export default async function ToolPage({ params }: Props) {
       lastUpdated={page.lastUpdated ?? MARKETING_SEO_LAST_UPDATED}
       currentPath={page.path}
       outcomeBlocks={page.outcomeBlocks}
-      showRelatedTools={true}
-      showStoryCards={true}
+      pageArchetype={page.pageArchetype}
     />
   );
 }

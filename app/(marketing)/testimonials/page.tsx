@@ -8,7 +8,12 @@ import { TestimonialsFaqs } from "@/components/testimonials-faqs";
 import { LandingCta } from "@/components/landing-cta";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { MarketingInteriorHero } from "@/components/marketing-interior-hero";
+import { HostProfileMiniStats } from "@/components/marketing-seo/host-profile-proof";
 import { JsonLd } from "@/components/json-ld";
+import {
+  CUSTOMER_STORY_HOST_DATA,
+  TESTIMONIAL_STORY_SLUGS,
+} from "@/lib/seo/customer-story-data";
 import { MARKETING_SHELL } from "@/lib/marketing-section";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
@@ -95,39 +100,64 @@ export default function TestimonialsPage() {
             }
           />
           <div className="grid gap-6 md:grid-cols-2">
-            {TESTIMONIALS.map((t, i) => (
-              <blockquote
-                key={i}
-                className="rounded-2xl border border-black/[0.06] bg-background p-6 md:p-8"
-              >
-                <Quote className="h-8 w-8 text-muted-foreground/40 mb-4" />
-                <p className="italic text-foreground leading-relaxed">
-                  &ldquo;{t.quote}&rdquo;
-                </p>
-                <footer className="mt-4 flex items-center gap-3">
-                  <Image
-                    src={t.avatar}
-                    alt=""
-                    width={40}
-                    height={40}
-                    className="h-10 w-10 rounded-full object-cover"
-                  />
-                  <div>
-                    <cite className="not-italic">
-                      <Link
-                        href={t.turoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-semibold text-foreground hover:underline"
-                      >
-                        {t.name}
-                      </Link>
-                    </cite>
-                    <span className="text-muted-foreground"> — {t.role}</span>
-                  </div>
-                </footer>
-              </blockquote>
-            ))}
+            {TESTIMONIALS.map((t, i) => {
+              const storySlug = TESTIMONIAL_STORY_SLUGS[t.name];
+              const hostData = storySlug ? CUSTOMER_STORY_HOST_DATA[storySlug] : undefined;
+              const profileImage = hostData?.turoProfileImage;
+
+              return (
+                <blockquote
+                  key={i}
+                  className="rounded-2xl border border-black/[0.06] bg-background p-6 md:p-8"
+                >
+                  <Quote className="h-8 w-8 text-muted-foreground/40 mb-4" />
+                  <p className="italic text-foreground leading-relaxed">
+                    &ldquo;{t.quote}&rdquo;
+                  </p>
+                  <footer className="mt-4 flex items-start gap-3">
+                    <Image
+                      src={profileImage ?? t.avatar}
+                      alt={
+                        hostData?.turoStats
+                          ? `${t.name} Turo host — ${hostData.turoStats.trips} trips`
+                          : ""
+                      }
+                      width={40}
+                      height={40}
+                      className="h-10 w-10 rounded-full object-cover"
+                    />
+                    <div>
+                      <cite className="not-italic">
+                        <Link
+                          href={t.turoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-foreground hover:underline"
+                        >
+                          {t.name}
+                        </Link>
+                      </cite>
+                      <span className="text-muted-foreground"> — {t.role}</span>
+                      {hostData ? (
+                        <HostProfileMiniStats
+                          hostProfile={{
+                            turoStats: hostData.turoStats,
+                            allStarHost: hostData.allStarHost,
+                            fleetHighlight: hostData.fleetHighlight,
+                          }}
+                          storyHref={storySlug ? `/customer-stories/${storySlug}` : undefined}
+                        />
+                      ) : storySlug ? (
+                        <HostProfileMiniStats
+                          hostProfile={{}}
+                          storyHref={`/customer-stories/${storySlug}`}
+                        />
+                      ) : null}
+                    </div>
+                  </footer>
+                </blockquote>
+              );
+            })}
           </div>
         </div>
       </section>

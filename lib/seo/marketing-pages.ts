@@ -2,6 +2,7 @@ import { RAW_TOOL_PAGES } from "@/lib/seo/tool-pages";
 import { applyProblemHeroToMarketingPage } from "@/lib/seo/problem-hero-copy";
 import { deriveOgImage } from "@/lib/seo/page-metadata";
 import { PAGE_PRIMARY_KEYWORDS } from "@/lib/seo/keyword-map";
+import type { PageArchetype } from "@/lib/seo/page-archetypes";
 import { MARKETING_SOLUTIONS } from "@/lib/marketing-solutions";
 import {
   buildHowToSchema,
@@ -50,9 +51,25 @@ export type MarketingStep = {
   bullets?: string[];
 };
 
+export type HostProfileData = {
+  turoProfileImage?: string;
+  turoStats?: {
+    trips: number;
+    rating: number;
+    yearsHosting: number;
+    fleetSize: number;
+  };
+  allStarHost?: boolean;
+  fleetHighlight?: string;
+  workflowChanges?: string[];
+  guestReview?: { author: string; quote: string };
+  storySlug?: string;
+};
+
 export type MarketingSeoPage = {
   slug: string;
   path: string;
+  pageArchetype?: PageArchetype;
   kicker: string;
   title: string;
   description: string;
@@ -83,6 +100,9 @@ export type MarketingSeoPage = {
   ogImage?: string;
   indexable?: boolean;
   outcomeBlocks?: { title: string; body: string }[];
+  hostProfile?: HostProfileData;
+  hostName?: string;
+  turoUrl?: string;
 };
 
 export const MARKETING_SEO_LAST_UPDATED = "2026-07-30";
@@ -2014,6 +2034,10 @@ function enrichMarketingPage(page: MarketingSeoPage): MarketingSeoPage {
     page.primaryKeyword ??
     PAGE_PRIMARY_KEYWORDS[page.path] ??
     page.slug.replace(/-/g, " ");
+  const skipDefaultSteps =
+    page.pageArchetype &&
+    page.pageArchetype !== "tool-rich" &&
+    page.pageArchetype !== "hub";
   return applyProblemHeroToMarketingPage({
     ...page,
     primaryKeyword,
@@ -2021,7 +2045,7 @@ function enrichMarketingPage(page: MarketingSeoPage): MarketingSeoPage {
     factsTitle: page.factsTitle ?? FACTS_TITLE_BY_SLUG[page.slug] ?? "Verified details for this workflow",
     facts: page.facts ?? FACTS_BY_SLUG[page.slug] ?? [],
     resourceLinks: page.resourceLinks ?? PLATFORM_RESOURCE_LINKS[page.slug] ?? [],
-    stepItems: page.stepItems ?? buildSpecificSteps(page),
+    stepItems: page.stepItems ?? (skipDefaultSteps ? [] : buildSpecificSteps(page)),
     ogImage:
       page.ogImage ??
       deriveOgImage(page.examples.map((example) => example.afterImage ?? example.beforeImage)),

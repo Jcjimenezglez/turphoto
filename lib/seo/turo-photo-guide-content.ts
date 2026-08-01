@@ -365,7 +365,7 @@ export function getTuroClusterInternalLinks(options?: {
       description: "When to improve scene and light on real photos.",
     },
     {
-      href: "/tools/car-photo-background-removal",
+      href: "/tools/background-remover",
       label: "Car background remover",
       description: "Remove or replace weak backgrounds on real vehicle uploads.",
     },
