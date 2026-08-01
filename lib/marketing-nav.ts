@@ -1,6 +1,6 @@
 /**
- * Marketing header/mobile nav — PhotoRoom-style IA without Enterprise.
- * Single source of truth for desktop dropdowns and mobile sections.
+ * Marketing header/mobile nav — PhotoRoom-style mega menus.
+ * Single source of truth for desktop columns and mobile sections.
  */
 
 import {
@@ -8,128 +8,336 @@ import {
   MARKETING_SOLUTIONS_HUB,
 } from "@/lib/marketing-solutions";
 
+export type MarketingNavIcon =
+  | "eraser"
+  | "sparkles"
+  | "layers"
+  | "image"
+  | "studio"
+  | "sun"
+  | "wand"
+  | "crop"
+  | "shadow"
+  | "batch"
+  | "resize"
+  | "grid"
+  | "car"
+  | "store"
+  | "lot"
+  | "host"
+  | "flip"
+  | "dealer"
+  | "camera"
+  | "platform"
+  | "book"
+  | "users"
+  | "file"
+  | "compare"
+  | "product"
+  | "arrow";
+
 export type MarketingNavItem = {
   label: string;
-  description: string;
+  description?: string;
   href: string;
+  icon?: MarketingNavIcon;
+};
+
+export type MarketingNavCta = {
+  label: string;
+  description?: string;
+  href: string;
+};
+
+export type MarketingNavColumn = {
+  title: string;
+  items: MarketingNavItem[];
+  /** Soft brand-tint footer link (PhotoRoom “See all tools” style) */
+  cta?: MarketingNavCta;
+};
+
+export type MarketingNavFeatured = {
+  kicker: string;
+  title: string;
+  href: string;
+  image: string;
+  imageAlt: string;
+  ctaLabel: string;
 };
 
 export type MarketingNavGroup = {
   id: "product" | "solutions" | "resources";
   label: string;
-  items: MarketingNavItem[];
+  columns: MarketingNavColumn[];
+  /** Right-rail featured panel (Resources) */
+  featured?: MarketingNavFeatured;
 };
+
+function solutionItem(
+  id: string,
+  icon: MarketingNavIcon
+): MarketingNavItem {
+  const solution = MARKETING_SOLUTIONS.find((s) => s.id === id);
+  if (!solution) {
+    throw new Error(`Unknown marketing solution: ${id}`);
+  }
+  return {
+    label: solution.label,
+    description: solution.navDescription,
+    href: solution.href,
+    icon,
+  };
+}
 
 export const MARKETING_NAV_GROUPS: MarketingNavGroup[] = [
   {
     id: "product",
     label: "Product",
-    items: [
+    columns: [
       {
-        label: "Background remover",
-        description: "Isolate the car from cluttered scenes",
-        href: "/tools/background-remover",
+        title: "Create",
+        items: [
+          {
+            label: "Background remover",
+            description: "Isolate the car from cluttered scenes",
+            href: "/tools/background-remover",
+            icon: "eraser",
+          },
+          {
+            label: "Virtual studio",
+            description: "Consistent listing look without a reshoot",
+            href: "/tools/virtual-car-photo-studio",
+            icon: "studio",
+          },
+          {
+            label: "White background",
+            description: "Marketplace-ready clean cutouts",
+            href: "/tools/white-background",
+            icon: "image",
+          },
+          {
+            label: "Instant shadows",
+            description: "Natural ground shadows under the car",
+            href: "/tools/instant-shadows",
+            icon: "shadow",
+          },
+          {
+            label: "Background library",
+            description: "Studio, outdoor, and lighting scenes",
+            href: "/background-library",
+            icon: "layers",
+          },
+        ],
+        cta: {
+          label: "Background editing",
+          description: "Remove, replace, and customize listing scenes",
+          href: "/tools/category/background-editing",
+        },
       },
       {
-        label: "Photo enhancer",
-        description: "Fix flat lighting for stronger thumbnails",
-        href: "/tools/photo-enhancer",
+        title: "Edit",
+        items: [
+          {
+            label: "Photo enhancer",
+            description: "Fix flat lighting for stronger thumbnails",
+            href: "/tools/photo-enhancer",
+            icon: "sparkles",
+          },
+          {
+            label: "Image brightener",
+            description: "Lift dark driveway and lot shots",
+            href: "/tools/image-brightener",
+            icon: "sun",
+          },
+          {
+            label: "Customize background",
+            description: "Swap scenes for the look you need",
+            href: "/tools/customize-background",
+            icon: "wand",
+          },
+          {
+            label: "Image resizer",
+            description: "Crop and size for each platform",
+            href: "/tools/image-resizer",
+            icon: "crop",
+          },
+          {
+            label: "Edit with AI",
+            description: "Guided cleanup on photos you already shot",
+            href: "/tools/edit-with-ai",
+            icon: "wand",
+          },
+        ],
+        cta: {
+          label: "Photo enhancement",
+          description: "Brighten, beautify, and polish real uploads",
+          href: "/tools/category/photo-enhancement",
+        },
       },
       {
-        label: "Batch editor",
-        description: "Edit a full car gallery in one upload",
-        href: "/batch",
-      },
-      {
-        label: "Background library",
-        description: "Studio, outdoor, and lighting scenes",
-        href: "/background-library",
-      },
-      {
-        label: "Virtual studio",
-        description: "Consistent listing look without a reshoot",
-        href: "/tools/virtual-car-photo-studio",
-      },
-      {
-        label: "Background editing",
-        description: "Remove, replace, and customize listing scenes",
-        href: "/tools/category/background-editing",
-      },
-      {
-        label: "Photo enhancement",
-        description: "Brighten, beautify, and polish real uploads",
-        href: "/tools/category/photo-enhancement",
-      },
-      {
-        label: "Batch editing",
-        description: "Fleet and inventory gallery workflows",
-        href: "/tools/category/batch-editing",
-      },
-      {
-        label: "Resize & export",
-        description: "Platform-ready dimensions and bulk exports",
-        href: "/tools/category/resize-export",
-      },
-      {
-        label: "See all tools",
-        description: "Full tool hub for car listing photos",
-        href: "/tools",
+        title: "Scale",
+        items: [
+          {
+            label: "Batch editor",
+            description: "Edit a full car gallery in one upload",
+            href: "/batch",
+            icon: "batch",
+          },
+          {
+            label: "Batch editing",
+            description: "Fleet and inventory gallery workflows",
+            href: "/tools/category/batch-editing",
+            icon: "grid",
+          },
+          {
+            label: "Resize & export",
+            description: "Platform-ready dimensions and bulk exports",
+            href: "/tools/category/resize-export",
+            icon: "resize",
+          },
+          {
+            label: "Product overview",
+            description: "How the editor works end to end",
+            href: "/product",
+            icon: "product",
+          },
+        ],
+        cta: {
+          label: "See all tools",
+          description: "Full tool hub for car listing photos",
+          href: "/tools",
+        },
       },
     ],
   },
   {
     id: "solutions",
     label: "Solutions",
-    items: [
-      ...MARKETING_SOLUTIONS.map((solution) => ({
-        label: solution.label,
-        description: solution.navDescription,
-        href: solution.href,
-      })),
+    columns: [
       {
-        label: MARKETING_SOLUTIONS_HUB.label,
-        description: MARKETING_SOLUTIONS_HUB.description,
-        href: MARKETING_SOLUTIONS_HUB.href,
+        title: "By host",
+        items: [
+          solutionItem("side-hustle-hosts", "host"),
+          solutionItem("turo-hosts", "car"),
+          solutionItem("indie-used-car-lots", "lot"),
+          solutionItem("dealership-dms", "dealer"),
+        ],
+        cta: {
+          label: "See pricing by audience",
+          description: "Credits that fit your listing volume",
+          href: "/pricing",
+        },
+      },
+      {
+        title: "By workflow",
+        items: [
+          solutionItem("sell-car-online", "store"),
+          solutionItem("marketplace-listings", "grid"),
+          solutionItem("car-flippers-wholesale", "flip"),
+          solutionItem("automotive-photographers", "camera"),
+        ],
+      },
+      {
+        title: "Platforms",
+        items: [
+          {
+            label: "Turo",
+            description: "Hero shots that win the booking click",
+            href: "/platforms/turo",
+            icon: "car",
+          },
+          {
+            label: "Facebook Marketplace",
+            description: "Feed-ready first images buyers tap",
+            href: "/platforms/facebook-marketplace",
+            icon: "platform",
+          },
+          {
+            label: "Autotrader",
+            description: "Cleaner classified inventory photos",
+            href: "/platforms/autotrader",
+            icon: "platform",
+          },
+          {
+            label: "CarGurus",
+            description: "Thumbnails that hold up in search",
+            href: "/platforms/cargurus",
+            icon: "platform",
+          },
+          {
+            label: "Craigslist",
+            description: "Trustworthy private-sale stills",
+            href: "/platforms/craigslist-cars",
+            icon: "platform",
+          },
+        ],
+        cta: {
+          label: MARKETING_SOLUTIONS_HUB.label,
+          description: MARKETING_SOLUTIONS_HUB.description,
+          href: MARKETING_SOLUTIONS_HUB.href,
+        },
       },
     ],
   },
   {
     id: "resources",
     label: "Resources",
-    items: [
+    columns: [
       {
-        label: "Glossary",
-        description: "Car listing photo terms and definitions",
-        href: "/glossary",
+        title: "Learn",
+        items: [
+          { label: "Blog", href: "/blog" },
+          { label: "Glossary", href: "/glossary" },
+          { label: "Customer stories", href: "/customer-stories" },
+          { label: "Testimonials", href: "/testimonials" },
+        ],
       },
       {
-        label: "Customer stories",
-        description: "Real Turo hosts who fixed the first image",
-        href: "/customer-stories",
-      },
-      {
-        label: "Blog",
-        description: "Guides for listing photo problems that cost clicks",
-        href: "/blog",
-      },
-      {
-        label: "Compare",
-        description: "Shoturo vs PhotoRoom, Spyne, Autofox, and more",
-        href: "/compare",
-      },
-      {
-        label: "Testimonials",
-        description: "Hosts and sellers who fixed the first image",
-        href: "/testimonials",
-      },
-      {
-        label: "Product overview",
-        description: "How the editor works end to end",
-        href: "/product",
+        title: "Compare",
+        items: [
+          { label: "Shoturo vs alternatives", href: "/compare" },
+          { label: "Product overview", href: "/product" },
+          { label: "Pricing", href: "/pricing" },
+          { label: "FAQ", href: "/faq" },
+        ],
       },
     ],
+    featured: {
+      kicker: "Customer stories",
+      title: "How hosts fix the first image that wins the click",
+      href: "/customer-stories",
+      image: "/locations/miami-beach-improved.webp",
+      imageAlt: "Car listing photo improved for a Miami host",
+      ctaLabel: "See all stories",
+    },
   },
 ];
+
+/** Flat item list for mobile accordions and simple consumers */
+export function getMarketingNavFlatItems(
+  group: MarketingNavGroup
+): MarketingNavItem[] {
+  const items = group.columns.flatMap((column) => column.items);
+  for (const column of group.columns) {
+    if (column.cta) {
+      items.push({
+        label: column.cta.label,
+        description: column.cta.description,
+        href: column.cta.href,
+        icon: "arrow",
+      });
+    }
+  }
+  if (group.featured) {
+    items.push({
+      label: group.featured.ctaLabel,
+      description: group.featured.title,
+      href: group.featured.href,
+      icon: "arrow",
+    });
+  }
+  return items;
+}
 
 export const MARKETING_NAV_PRICING = {
   label: "Pricing",

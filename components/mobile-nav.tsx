@@ -58,20 +58,62 @@ export function MobileNav() {
                     />
                   </button>
                   {isOpen ? (
-                    <div className="border-t border-black/[0.06] px-1 py-1">
-                      {group.items.map((item) => (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          className={mobileNavLinkClass}
-                          onClick={close}
-                        >
-                          <span className="font-medium">{item.label}</span>
-                          <span className="mt-0.5 block text-xs text-muted-foreground">
-                            {item.description}
-                          </span>
-                        </Link>
+                    <div className="space-y-3 border-t border-black/[0.06] px-1 py-2">
+                      {group.columns.map((column) => (
+                        <div key={column.title}>
+                          <p className="px-3 pb-1 text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
+                            {column.title}
+                          </p>
+                          {column.items.map((item) => (
+                            <Link
+                              key={item.href}
+                              href={item.href}
+                              className={mobileNavLinkClass}
+                              onClick={close}
+                            >
+                              <span className="font-medium">{item.label}</span>
+                              {item.description ? (
+                                <span className="mt-0.5 block text-xs text-muted-foreground">
+                                  {item.description}
+                                </span>
+                              ) : null}
+                            </Link>
+                          ))}
+                          {column.cta ? (
+                            <Link
+                              href={column.cta.href}
+                              className="mx-1 mt-1 flex items-center justify-between rounded-xl bg-brand/10 px-3 py-2.5 text-sm font-medium text-foreground"
+                              onClick={close}
+                            >
+                              <span>
+                                {column.cta.label}
+                                {column.cta.description ? (
+                                  <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+                                    {column.cta.description}
+                                  </span>
+                                ) : null}
+                              </span>
+                            </Link>
+                          ) : null}
+                        </div>
                       ))}
+                      {group.featured ? (
+                        <div className="mx-1 rounded-xl bg-[#F6F5F2] p-3">
+                          <p className="text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
+                            {group.featured.kicker}
+                          </p>
+                          <p className="mt-2 text-sm font-medium text-foreground">
+                            {group.featured.title}
+                          </p>
+                          <Link
+                            href={group.featured.href}
+                            className="mt-3 flex items-center justify-between rounded-xl bg-brand/10 px-3 py-2.5 text-sm font-medium text-foreground"
+                            onClick={close}
+                          >
+                            {group.featured.ctaLabel}
+                          </Link>
+                        </div>
+                      ) : null}
                     </div>
                   ) : null}
                 </div>
