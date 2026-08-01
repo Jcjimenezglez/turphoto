@@ -3,6 +3,21 @@ import { getDefaultMarketingSteps } from "@/lib/seo/marketing-pages";
 import type { MarketingSeoPage, SeoExample, SeoFact } from "@/lib/seo/marketing-pages";
 import { getHubExamples } from "@/lib/seo/page-visuals";
 
+const HUB_ROOTS = new Set([
+  "/batch",
+  "/background-library",
+  "/glossary",
+  "/tools",
+  "/blog",
+  "/customer-stories",
+  "/compare",
+]);
+
+function resolveHubPath(path: string): string | undefined {
+  const segment = `/${path.split("/").filter(Boolean)[0] ?? ""}`;
+  return HUB_ROOTS.has(segment) ? segment : undefined;
+}
+
 const FALLBACK_EXAMPLE: SeoExample = {
   title: "Listing-ready presentation",
   description:
@@ -52,7 +67,8 @@ export function resolveSolutionExamples(page: MarketingSeoPage): SeoExample[] {
       },
     ];
   }
-  const hub = getHubExamples(page.path);
+  const hubPath = resolveHubPath(page.path);
+  const hub = hubPath ? getHubExamples(hubPath) : undefined;
   if (hub?.length) return hub;
   return [FALLBACK_EXAMPLE];
 }
@@ -119,7 +135,7 @@ export function resolveSolutionOutcomeBlocks(
 }
 
 export function resolveSolutionSteps(page: MarketingSeoPage) {
-  if (page.stepItems?.length) return page.stepItems.slice(0, 4);
+  if (page.stepItems !== undefined) return page.stepItems.slice(0, 4);
   return getDefaultMarketingSteps().slice(0, 4);
 }
 

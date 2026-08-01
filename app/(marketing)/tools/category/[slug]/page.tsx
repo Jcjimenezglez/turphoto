@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MarketingSeoPageTemplate } from "@/components/marketing-seo/page-template";
-import { MARKETING_SEO_LAST_UPDATED } from "@/lib/seo/marketing-pages";
+import {
+  LEAN_CONTENT_PAGE_OPTIONS,
+  SolutionMarketingPage,
+} from "@/components/marketing-seo/solution-marketing-page";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import {
   getToolCategoryPageBySlug,
@@ -36,37 +38,10 @@ export default async function ToolCategoryPage({ params }: Props) {
   if (!page) notFound();
 
   return (
-    <MarketingSeoPageTemplate
-      kicker={page.kicker}
-      title={page.title}
-      description={page.description}
-      breadcrumbItems={[
-        { label: "Home", href: "/" },
-        { label: "Tools", href: "/tools" },
-        { label: page.overviewTitle ?? page.title },
-      ]}
-      overviewTitle={page.overviewTitle}
-      overviewBody={page.overviewBody}
-      highlightItems={page.highlightItems}
-      examplesKicker={page.examplesKicker}
-      examplesTitle={page.examplesTitle}
-      examples={page.examples}
-      internalLinksTitle={page.internalLinksTitle}
-      internalLinks={page.internalLinks}
-      resourceLinksTitle={page.resourceLinksTitle}
-      resourceLinks={page.resourceLinks}
-      factsTitle={page.factsTitle}
-      facts={page.facts}
-      faqItems={page.faqItems}
-      structuredData={page.structuredData}
-      stepItems={page.stepItems ?? []}
-      stepsTitle={page.stepsTitle}
-      stepsDescription={page.stepsDescription}
-      socialProofTitle={page.socialProofTitle}
-      socialProofLabel={page.socialProofLabel}
-      lastUpdated={page.lastUpdated ?? MARKETING_SEO_LAST_UPDATED}
-      currentPath={page.path}
-      pageArchetype={page.pageArchetype}
+    <SolutionMarketingPage
+      page={page}
+      breadcrumbParent={{ label: "Tools", href: "/tools" }}
+      options={LEAN_CONTENT_PAGE_OPTIONS}
     />
   );
 }

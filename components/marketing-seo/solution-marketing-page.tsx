@@ -31,10 +31,56 @@ import {
 } from "@/lib/seo/solution-page-defaults";
 import { getSiteUrl } from "@/lib/site-url";
 
+type SolutionMarketingPageOptions = {
+  showRelatedSolutions?: boolean;
+  showStoryCards?: boolean;
+  showScaleSection?: boolean;
+  showWorkflowSteps?: boolean;
+  showToolsBento?: boolean;
+  showPainPoints?: boolean;
+  showOverviewIntro?: boolean;
+  showBenefitRows?: boolean;
+};
+
+const DEFAULT_SOLUTION_OPTIONS: Required<SolutionMarketingPageOptions> = {
+  showRelatedSolutions: true,
+  showStoryCards: true,
+  showScaleSection: true,
+  showWorkflowSteps: true,
+  showToolsBento: true,
+  showPainPoints: true,
+  showOverviewIntro: true,
+  showBenefitRows: true,
+};
+
+export const LEAN_CONTENT_PAGE_OPTIONS: SolutionMarketingPageOptions = {
+  showRelatedSolutions: false,
+  showStoryCards: false,
+  showScaleSection: false,
+  showWorkflowSteps: false,
+  showToolsBento: true,
+  showPainPoints: true,
+  showOverviewIntro: true,
+  showBenefitRows: true,
+};
+
+export const ARTICLE_PAGE_OPTIONS: SolutionMarketingPageOptions = {
+  showRelatedSolutions: false,
+  showStoryCards: false,
+  showScaleSection: false,
+  showWorkflowSteps: true,
+  showToolsBento: false,
+  showPainPoints: false,
+  showOverviewIntro: false,
+  showBenefitRows: false,
+};
+
 type Props = {
   page: MarketingSeoPage;
   breadcrumbParent: { label: string; href: string };
   children?: ReactNode;
+  afterHero?: ReactNode;
+  options?: SolutionMarketingPageOptions;
 };
 
 function SolutionPainPointsSection({
@@ -597,6 +643,7 @@ function SolutionLinkGrid({ title, links }: { title: string; links: SeoLink[] })
 }
 
 function SolutionFaqSection({ page }: { page: MarketingSeoPage }) {
+  if (!page.faqItems.length) return null;
   const siteUrl = getSiteUrl();
   const faqUrl = `${siteUrl}${page.path}`;
   const faqJsonLd = buildFaqPageSchema(page.faqItems, {
@@ -639,7 +686,14 @@ function SolutionFaqSection({ page }: { page: MarketingSeoPage }) {
   );
 }
 
-export function SolutionMarketingPage({ page, breadcrumbParent, children }: Props) {
+export function SolutionMarketingPage({
+  page,
+  breadcrumbParent,
+  children,
+  afterHero,
+  options,
+}: Props) {
+  const resolvedOptions = { ...DEFAULT_SOLUTION_OPTIONS, ...options };
   const siteUrl = getSiteUrl();
   const examples = resolveSolutionExamples(page);
   const heroImages = resolveSolutionHeroImages(page);
@@ -683,20 +737,33 @@ export function SolutionMarketingPage({ page, breadcrumbParent, children }: Prop
         description={page.description}
         heroImages={heroImages}
       />
-      <SolutionPainPointsSection points={painPoints} />
-      <SolutionOverviewIntro title={page.overviewTitle} body={page.overviewBody} />
-      <SolutionBenefitRows blocks={outcomeBlocks} examples={examples} />
-      <SolutionToolsBento toolLinks={toolLinks} />
-      <SolutionWorkflowCards
-        steps={steps}
-        title={page.stepsTitle}
-        description={page.stepsDescription}
-      />
-      <SolutionScaleSection
-        title="Bulk listing photo editing at scale"
-        body={page.overviewBody}
-        galleryImages={galleryImages}
-      />
+      {afterHero}
+      {resolvedOptions.showPainPoints ? (
+        <SolutionPainPointsSection points={painPoints} />
+      ) : null}
+      {resolvedOptions.showOverviewIntro ? (
+        <SolutionOverviewIntro title={page.overviewTitle} body={page.overviewBody} />
+      ) : null}
+      {resolvedOptions.showBenefitRows ? (
+        <SolutionBenefitRows blocks={outcomeBlocks} examples={examples} />
+      ) : null}
+      {resolvedOptions.showToolsBento ? (
+        <SolutionToolsBento toolLinks={toolLinks} />
+      ) : null}
+      {resolvedOptions.showWorkflowSteps && steps.length > 0 ? (
+        <SolutionWorkflowCards
+          steps={steps}
+          title={page.stepsTitle}
+          description={page.stepsDescription}
+        />
+      ) : null}
+      {resolvedOptions.showScaleSection && galleryImages.length > 0 ? (
+        <SolutionScaleSection
+          title="Bulk listing photo editing at scale"
+          body={page.overviewBody}
+          galleryImages={galleryImages}
+        />
+      ) : null}
       <SolutionStatsBand facts={facts} />
       <SolutionExamplesGallery
         examples={examples}
@@ -704,8 +771,10 @@ export function SolutionMarketingPage({ page, breadcrumbParent, children }: Prop
         kicker={page.examplesKicker}
       />
       <SolutionHighlightsBand items={page.highlightItems} />
-      <SolutionRelatedGrid currentPath={page.path} />
-      <SolutionStoryCards />
+      {resolvedOptions.showRelatedSolutions ? (
+        <SolutionRelatedGrid currentPath={page.path} />
+      ) : null}
+      {resolvedOptions.showStoryCards ? <SolutionStoryCards /> : null}
       <section className="w-full py-16 md:py-20">
         <div className={`${MARKETING_SHELL_WIDE} space-y-10`}>
           <SolutionLinkGrid

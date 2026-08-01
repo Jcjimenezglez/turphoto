@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Loader2 } from "lucide-react";
@@ -12,11 +12,7 @@ import {
   CardDescription,
   CardFooter,
 } from "@/components/ui/card";
-import {
-  FREE_TRIAL_CREDITS,
-  PRICING_PAGE_BENEFITS,
-  PRICING_PLAN_COLUMNS,
-} from "@/lib/pricing-page-content";
+import { FREE_TRIAL_CREDITS, PRICING_PAGE_BENEFITS } from "@/lib/pricing-page-content";
 import { buttonVariants } from "@/lib/button-variants";
 import { cn } from "@/lib/utils";
 
@@ -82,8 +78,6 @@ export function PricingCards({
     );
   }
 
-  const paidColumns = PRICING_PLAN_COLUMNS.filter((column) => !column.isFree);
-
   return (
     <div
       className={cn(
@@ -134,9 +128,7 @@ export function PricingCards({
         </div>
       ) : null}
 
-      {plans.map((plan) => {
-        const column = paidColumns.find((entry) => entry.key === plan.key);
-        return (
+      {plans.map((plan) => (
           <div key={plan.key} className="relative">
             {plan.featured ? (
               <span className="absolute left-1/2 z-10 -top-3 -translate-x-1/2 rounded-full border border-black/15 bg-background px-3 py-1 text-xs font-medium text-foreground shadow-sm">
@@ -189,9 +181,7 @@ export function PricingCards({
                         : "text-muted-foreground"
                     )}
                   >
-                    {isMarketing && column?.perEditLabel
-                      ? `${column.perEditLabel} per finished edit`
-                      : plan.description}
+                    {plan.description}
                   </span>
                 </CardDescription>
                 <ul
@@ -263,8 +253,7 @@ export function PricingCards({
               </CardFooter>
             </Card>
           </div>
-        );
-      })}
+      ))}
     </div>
   );
 }

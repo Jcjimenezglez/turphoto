@@ -7,7 +7,7 @@ import { ProductFaqs } from "@/components/product-faqs";
 import { LandingCta } from "@/components/landing-cta";
 import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
-import { MarketingInteriorHero } from "@/components/marketing-interior-hero";
+import { SolutionPageHero } from "@/components/marketing-seo/solution-page-hero";
 import { STATIC_PAGE_HERO } from "@/lib/seo/problem-hero-copy";
 import { LANDING_CORE_STEPS } from "@/lib/seo/landing-content";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
@@ -26,6 +26,7 @@ import {
 } from "@/lib/seo/schema";
 import { getSiteUrl } from "@/lib/site-url";
 import { MARKETING_SHELL, MARKETING_SHELL_WIDE } from "@/lib/marketing-section";
+import { getHubExamples } from "@/lib/seo/page-visuals";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "AI Photo Editor for Car Listings — How It Works | Shoturo",
@@ -43,6 +44,10 @@ export default function ProductPage() {
   const featuredComparePages = getAllComparePages().filter((page) =>
     ["shoturo-vs-spyne", "shoturo-vs-autofox", "shoturo-vs-motorcut", "shoturo-vs-car-studio-ai"].includes(page.slug)
   );
+  const hubExamples = getHubExamples("/tools") ?? [];
+  const heroImages = hubExamples
+    .flatMap((example) => [example.afterImage, example.beforeImage])
+    .filter((src): src is string => Boolean(src));
 
   const softwareJsonLd = buildSoftwareApplicationSchema({
     name: "Shoturo",
@@ -76,15 +81,14 @@ export default function ProductPage() {
       <JsonLd data={productJsonLd} />
       <JsonLd data={faqJsonLd} />
       <JsonLd data={howToJsonLd} />
-      <section className="w-full pt-24 pb-12 md:pt-28 md:pb-16">
+      <SolutionPageHero
+        kicker="Product"
+        title={STATIC_PAGE_HERO.product.title}
+        description={STATIC_PAGE_HERO.product.description}
+        heroImages={heroImages}
+      />
+      <section className="w-full pb-12 md:pb-16">
         <div className={MARKETING_SHELL}>
-          <MarketingInteriorHero
-            variant="inline"
-            className="mb-10 border-b-0 pb-0 md:mb-12 md:pb-0"
-            title={STATIC_PAGE_HERO.product.title}
-            description={STATIC_PAGE_HERO.product.description}
-            actions={<MarketingCtaLink emphasis="home" />}
-          />
           <DeferredHomeGallery />
         </div>
       </section>

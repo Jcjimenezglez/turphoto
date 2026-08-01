@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Swords } from "lucide-react";
+import { HubMarketingPage } from "@/components/marketing-seo/hub-marketing-page";
 import { getCompareHubHero } from "@/lib/seo/problem-hero-copy";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
-import { MarketingCtaLink } from "@/components/marketing-cta-link";
-import { MarketingInteriorHero } from "@/components/marketing-interior-hero";
-import { MARKETING_SHELL } from "@/lib/marketing-section";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
@@ -30,52 +27,16 @@ export default function CompareHubPage() {
   const hero = getCompareHubHero();
 
   return (
-    <div className="min-h-screen bg-background">
-      <section className="w-full pt-24 pb-16 md:pt-28 md:pb-20">
-        <div className={MARKETING_SHELL}>
-          <MarketingInteriorHero
-            variant="inline"
-            title={hero.title}
-            description={hero.description}
-            breadcrumbs={
-              <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
-                <ol className="flex flex-wrap items-center gap-2">
-                  <li>
-                    <Link href="/" className="hover:text-foreground hover:underline">
-                      Home
-                    </Link>
-                  </li>
-                  <span>/</span>
-                  <li className="text-foreground">Compare</li>
-                </ol>
-              </nav>
-            }
-            actions={<MarketingCtaLink emphasis="home" />}
-          />
-
-          <h2 className="mt-14 text-lg font-semibold text-foreground md:text-xl">
-            Shoturo vs…
-          </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {pages.length} comparisons. Third-party products change frequently, so
-            use each guide as orientation and confirm details on the vendor&apos;s site.
-          </p>
-
-          <ul className="mt-10 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" role="list">
-            {pages.map((p) => (
-              <li key={p.slug}>
-                <Link
-                  href={`/compare/${p.slug}`}
-                  className="flex items-center gap-2 rounded-lg border border-transparent px-2 py-2 text-sm text-muted-foreground transition-colors hover:border-border hover:bg-muted/40 hover:text-foreground"
-                >
-                  <Swords className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-                  <span>vs {p.competitorName}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    </div>
+    <HubMarketingPage
+      kicker="Compare"
+      title={hero.title}
+      description={hero.description}
+      items={pages.map((page) => ({
+        href: `/compare/${page.slug}`,
+        title: `Shoturo vs ${page.competitorName}`,
+        description: page.metaDescription,
+        icon: <Swords className="size-4" aria-hidden />,
+      }))}
+    />
   );
 }

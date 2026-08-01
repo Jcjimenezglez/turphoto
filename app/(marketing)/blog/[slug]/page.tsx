@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EmailCaptureBanner } from "@/components/email-capture-banner";
-import { MarketingSeoPageTemplate } from "@/components/marketing-seo/page-template";
+import { ArticleMarketingPage } from "@/components/marketing-seo/article-marketing-page";
 import { TuroPhotoGuideSections } from "@/components/marketing-seo/turo-photo-guide-sections";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { getBlogArticleSections } from "@/lib/seo/blog-article-sections";
+import { getBlogPageBySlug, getBlogSlugs } from "@/lib/seo/blog-pages";
 import { MARKETING_SHELL_NARROW } from "@/lib/marketing-section";
-import {
-  BLOG_PAGES_LAST_UPDATED,
-  getBlogPageBySlug,
-  getBlogSlugs,
-} from "@/lib/seo/blog-pages";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -43,37 +39,9 @@ export default async function BlogDetailPage({ params }: Props) {
   const showTuroPillarSections = slug === "turo-listing-photos-complete-guide-2026";
 
   return (
-    <MarketingSeoPageTemplate
-      kicker={page.kicker}
-      title={page.title}
-      description={page.description}
-      breadcrumbItems={[
-        { label: "Home", href: "/" },
-        { label: "Blog", href: "/blog" },
-        { label: page.title },
-      ]}
-      overviewTitle={page.overviewTitle}
-      overviewBody={page.overviewBody}
-      highlightItems={page.highlightItems}
-      examplesKicker={page.examplesKicker}
-      examplesTitle={page.examplesTitle}
-      examples={page.examples}
-      internalLinksTitle={page.internalLinksTitle}
-      internalLinks={page.internalLinks}
-      resourceLinksTitle={page.resourceLinksTitle}
-      resourceLinks={page.resourceLinks}
-      factsTitle={page.factsTitle}
-      facts={page.facts}
-      faqItems={page.faqItems}
-      structuredData={page.structuredData}
-      stepItems={page.stepItems ?? []}
-      stepsTitle={page.stepsTitle}
-      stepsDescription={page.stepsDescription}
-      socialProofTitle={page.socialProofTitle}
-      socialProofLabel={page.socialProofLabel}
-      lastUpdated={page.lastUpdated ?? BLOG_PAGES_LAST_UPDATED}
-      currentPath={page.path}
-      layoutVariant="article-first"
+    <ArticleMarketingPage
+      page={page}
+      breadcrumbParent={{ label: "Blog", href: "/blog" }}
       articleSections={getBlogArticleSections(slug)}
       articleInsert={showTuroPillarSections ? <TuroPhotoGuideSections /> : undefined}
     >
@@ -84,6 +52,6 @@ export default async function BlogDetailPage({ params }: Props) {
           </div>
         </section>
       ) : null}
-    </MarketingSeoPageTemplate>
+    </ArticleMarketingPage>
   );
 }

@@ -98,7 +98,7 @@ export function ComparePageTemplate({ page }: { page: ComparePageDef }) {
       <JsonLd data={faqJsonLd} />
       <JsonLd data={articleJsonLd} />
       <div className="min-h-screen bg-background">
-        <section className="w-full pt-24 pb-12 md:pt-28 md:pb-16">
+        <section className="w-full border-b border-black/[0.06] bg-[#F6F5F2] pt-24 pb-12 md:pt-28 md:pb-16">
           <div className={MARKETING_SHELL_WIDE}>
             <Link
               href="/compare"

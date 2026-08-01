@@ -7,7 +7,6 @@ export type PricingPlanColumn = {
   name: string;
   priceLabel: string;
   creditsLabel: string;
-  perEditLabel?: string;
   description: string;
   featured: boolean;
   isFree: boolean;
@@ -28,11 +27,6 @@ export type PricingComparisonGroup = {
   rows: PricingComparisonRow[];
 };
 
-function formatPerEdit(price: number, credits: number): string {
-  if (credits <= 0) return "—";
-  return `~$${(price / credits).toFixed(2)}`;
-}
-
 export const PRICING_PLAN_COLUMNS: PricingPlanColumn[] = [
   {
     key: "free",
@@ -48,7 +42,6 @@ export const PRICING_PLAN_COLUMNS: PricingPlanColumn[] = [
     name: plan.name,
     priceLabel: `$${plan.price.toFixed(2)}`,
     creditsLabel: `${plan.credits} photos`,
-    perEditLabel: formatPerEdit(plan.price, plan.credits),
     description: plan.description,
     featured: plan.featured,
     isFree: false,
@@ -81,16 +74,6 @@ export const PRICING_COMPARISON_GROUPS: PricingComparisonGroup[] = [
           ...BILLING_PLANS.map((plan) => ({
             type: "text" as const,
             value: `$${plan.price.toFixed(2)}`,
-          })),
-        ],
-      },
-      {
-        label: "Approx. per finished edit",
-        cells: [
-          { type: "text", value: "—" },
-          ...BILLING_PLANS.map((plan) => ({
-            type: "text" as const,
-            value: formatPerEdit(plan.price, plan.credits),
           })),
         ],
       },
