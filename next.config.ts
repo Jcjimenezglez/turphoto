@@ -1,6 +1,34 @@
 import type { NextConfig } from "next";
 import { SEO_REDIRECTS } from "@/lib/seo/redirects";
 
+/**
+ * Soft-ref location images are fetched over HTTP at runtime (see
+ * uploadLocationSoftReferenceImage), so they must not be traced into
+ * serverless bundles. NFT inclusion of public/locations alone pushes
+ * /api/enhance over Vercel's 250mb uncompressed limit.
+ */
+const MARKETING_ASSET_TRACE_EXCLUDES = [
+  "./Locations/**",
+  "./public/locations/**",
+  "./public/blog/**",
+  "./public/demo/**",
+  "./public/gallery/**",
+  "./public/seo-proof/**",
+  "./public/photo-guide/**",
+  "./public/what-you-get/**",
+  "./public/testimonials/**",
+  "./public/customer-stories/**",
+  "./public/og-image.png",
+  "./tmp/**",
+  "./tsconfig.tsbuildinfo",
+  "./evals/**",
+  "./scripts/**",
+  "./docs/**",
+  "./competitor-profiles/**",
+  "./.agents/**",
+  "./content/**",
+] as const;
+
 const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
@@ -18,6 +46,9 @@ const nextConfig: NextConfig = {
       { pathname: "/photo-guide/**" },
       { pathname: "/blog/**" },
     ],
+  },
+  outputFileTracingExcludes: {
+    "*": [...MARKETING_ASSET_TRACE_EXCLUDES],
   },
   async redirects() {
     return SEO_REDIRECTS.map(({ source, destination, permanent }) => ({
