@@ -46,7 +46,7 @@ export function DeferredBeforeAfterSlider(props: BeforeAfterSliderProps) {
             sizes={props.sizes ?? "100vw"}
             className="object-cover"
             loading="lazy"
-            quality={80}
+            quality={90}
           />
           <span className="absolute right-3 top-3 z-20 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white">
             {props.afterLabel ?? "Improved"}

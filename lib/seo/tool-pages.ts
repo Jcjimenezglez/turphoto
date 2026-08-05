@@ -276,7 +276,7 @@ function buildBackgroundRemoverPage(): MarketingSeoPage {
       "1 free photo on signup, then paid plans with photo credits",
     ],
     examplesKicker: "Examples",
-    examplesTitle: "Background remover before and after on real car photos",
+    examplesTitle: "Background remover to white studio on real car photos",
     examples,
     internalLinksTitle: "Related pages",
     internalLinks: [
@@ -312,15 +312,15 @@ function buildBackgroundRemoverPage(): MarketingSeoPage {
     outcomeBlocks: [
       {
         title: "Remove the background that costs the open",
-        body: "Buyers decide on your photo before they read price or trim. A background remover fixes the driveway or lot that steals the click.",
+        body: "Buyers decide on your photo before they read price or trim. A background remover isolates the car on a clean white studio background so the vehicle wins the click.",
       },
       {
         title: "Isolate the car, publish the same day",
-        body: "Skip photographer scheduling when the vehicle is fine but the cluttered scene is not—remove and replace the background on the upload you already have.",
+        body: "Skip photographer scheduling when the vehicle is fine but the cluttered scene is not—remove the driveway or lot and export a white-studio cutout from the upload you already have.",
       },
       {
-        title: "Same background direction across the gallery",
-        body: "Apply one removed-and-replaced scene across hero, 3/4, and profile angles so the listing looks deliberate.",
+        title: "White studio consistency across the gallery",
+        body: "Apply the same removed-background / white-studio look across hero, 3/4, and profile angles so the listing looks deliberate.",
       },
       {
         title: "Real car after background removal",

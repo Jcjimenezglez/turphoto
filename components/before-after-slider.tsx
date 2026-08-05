@@ -33,7 +33,7 @@ export function BeforeAfterSlider({
   priority = false,
   sizes = "100vw",
   unoptimized = false,
-  quality = 82,
+  quality = 90,
   variant = "default",
 }: BeforeAfterSliderProps) {
   const isHome = variant === "home";
