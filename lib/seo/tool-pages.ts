@@ -108,7 +108,7 @@ const LEAN_TOOL_SEEDS: ToolSeed[] = [
   {
     slug: "bulk-resize-images",
     title: "Bulk resize car listing photos for inventory refreshes",
-    shortLabel: "Bulk resize",
+    shortLabel: "Bulk resize images",
     benefit: "Resize multiple gallery angles to the same output spec when you refresh a fleet or lot.",
     keyword: "bulk resize car photos",
     overviewExtra:
@@ -149,7 +149,7 @@ const LEAN_TOOL_SEEDS: ToolSeed[] = [
     title: "Beautify car listing photos for Turo and marketplace galleries",
     shortLabel: "Car photo beautifier",
     benefit: "Polish presentation—background, light, and clarity—on real uploads without changing the vehicle.",
-    keyword: "car photo beautifier",
+    keyword: "product beautifier",
     overviewExtra:
       "Beautify combines scene cleanup, light balance, and clarity in one pass when you need a faster single-step refresh.",
     faq1: {
@@ -180,7 +180,7 @@ function buildLeanToolPage(seed: ToolSeed): MarketingSeoPage {
     pageArchetype: "tool-lean",
     title: seed.title,
     description: `${seed.benefit}—on the real photo you already have.`,
-    metaTitle: `${seed.shortLabel} for Car Listings | Shoturo`,
+    metaTitle: `${seed.shortLabel} for Car Photos | Shoturo`,
     metaDescription: `${seed.shortLabel} for car listing photos on real uploads. ${seed.benefit} Try 1 photo free, then plans from $29.99 with photo credits.`,
     overviewTitle: `${seed.shortLabel} for car listings—not generic product shots`,
     overviewBody: [
@@ -259,9 +259,9 @@ function buildBackgroundRemoverPage(): MarketingSeoPage {
     title: "Remove car photo backgrounds that cost listing clicks",
     description:
       "Go from a driveway or lot photo to a listing-ready car image—without a reshoot or a photographer wait.",
-    metaTitle: "Car Background Remover for Listings | Shoturo",
+    metaTitle: "Background Remover for Car Photos | Shoturo",
     metaDescription:
-      "Car background remover for listing photos on real uploads. Isolate the vehicle, replace weak scenes, and relight for trust—try 1 photo free, then plans from $29.99 with photo credits.",
+      "Background remover for car photos on real uploads. Isolate the vehicle, replace weak scenes, and relight for trust—try 1 photo free, then plans from $29.99 with photo credits.",
     overviewTitle: "Car background remover for listing photos—not generic cutouts",
     overviewBody: [
       "Guests and buyers judge the hero thumbnail in seconds. A cluttered driveway or busy lot steals attention from the car, so strong vehicles still lose opens before anyone reads the price.",

@@ -24,7 +24,7 @@ Use this once per quarter and when starting a 90-day sprint. Goal: capture a rep
 ## Technical sanity
 
 1. **Robots**: Open `/robots.txt` — confirm app routes (`/home`, `/api/`, etc.) stay disallowed; sitemap line points to production origin.
-2. **Canonicals**: Spot-check `/tools/background-changer`, `/blog/...`, `/compare/...` — `alternates.canonical` should match `NEXT_PUBLIC_SITE_URL` in non-prod.
+2. **Canonicals**: Spot-check `/tools/background-remover`, `/blog/...`, `/compare/...` — `alternates.canonical` should match `NEXT_PUBLIC_SITE_URL` in non-prod.
 3. **Well-known**: Confirm `/.well-known/security.txt` returns contact metadata; `llms.txt` links to it.
 4. **Indexation**: Use `indexable: false` in lib/seo page data only for thin/experimental URLs identified by audit.
 5. **Local audit**: `npm run seo:audit` (optional GSC CSV as first argument). Review `tmp/seo-audit-priority.csv`.
@@ -52,20 +52,24 @@ Use this once per quarter and when starting a 90-day sprint. Goal: capture a rep
 
 ## Primary keyword matrix (P0)
 
+Steal proven PhotoRoom commercial heads; car photography is on-page context only.
+
 | URL | Primary keyword |
 |-----|-----------------|
-| `/` | ai photo editor for car listings |
+| `/` | ai photo editor and listing studio for car photography |
+| `/tools` | ai photo editor |
 | `/product` | step by step ai photo editor car listing |
 | `/use-cases/vehicle-listing-photos` | vehicle listing photos |
-| `/tools/car-photo-background-removal` | ai car background remover for dealerships |
-| `/tools/background-changer` | car background replacement |
-| `/tools/photo-enhancer` | car image enhancer |
+| `/tools/background-remover` | background remover |
+| `/tools/change-background-color` | change background color |
+| `/tools/photo-enhancer` | photo enhancer |
+| `/tools/virtual-car-photo-studio` | virtual studio |
 | `/platforms/turo` | Turo listing photos |
 | `/platforms/cars-com` | Cars.com listing photos |
 | `/compare/shoturo-vs-photoroom` | PhotoRoom alternative |
 | `/compare/shoturo-vs-remove-bg` | remove.bg alternative |
 
-Do **not** use `car photo editor` or `ai car photo editor` as primaries (low Planner volume). Automotive differentiation belongs in title qualifiers, H2s, and FAQs.
+Do **not** invent qualified head terms (`ai photo editor for car listings`, `ai car background remover for dealerships`) as primaries. Do **not** use `car photo editor` or `ai car photo editor` as primaries. Automotive differentiation belongs in title qualifiers (“for Car Photos”), H2s, and FAQs.
 
 ## Manual SERP gap review (~15 min per P0 URL)
 

@@ -11,9 +11,9 @@ import { getToolPages } from "@/lib/seo/marketing-pages";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Car Listing Photo Tools | Shoturo",
+  title: "AI Photo Editor - Car Photo Editing Tools | Shoturo",
   description:
-    "Car listing photo tools for Turo hosts and sellers: background remover, photo enhancer, batch workflows, background library, and glossary—on real uploads. Try 1 photo free; plans from $29.99.",
+    "Enhance your photos with our AI photo editor. Background remover, photo enhancer, lighting fixes, and batch tools for car photography on real uploads. Try 1 photo free; plans from $29.99.",
   path: "/tools",
   ogImage: "/og-image.png",
 });
@@ -37,6 +37,11 @@ export default function ToolsPage() {
     .slice(0, 6);
   const glossaryTerms = getGlossaryPages().filter((page) => page.slug !== "glossary").slice(0, 6);
 
+  const backgroundCategory = categories.find((c) => c.slug === "background-editing");
+  const enhanceCategory = categories.find((c) => c.slug === "photo-enhancement");
+  const batchCategory = categories.find((c) => c.slug === "batch-editing");
+  const resizeCategory = categories.find((c) => c.slug === "resize-export");
+
   return (
     <HubMarketingPage
       kicker={HUB_HERO_COPY.tools.kicker}
@@ -44,38 +49,86 @@ export default function ToolsPage() {
       description={HUB_HERO_COPY.tools.description}
       sections={[
         {
-          title: "All tools",
+          title: "AI background editing",
           description:
-            "Background, enhancement, batch, and export workflows built for real vehicle uploads.",
-          items: pages.map((page) => ({
-            href: page.path,
-            title: page.title,
-            description: page.description,
-            icon: <Wrench className="size-4" aria-hidden />,
-          })),
+            backgroundCategory?.description ??
+            "Remove, replace, blur, and customize backgrounds on real vehicle uploads.",
+          seeAllHref: "/tools/category/background-editing",
+          seeAllLabel: "All background editing tools →",
+          items: pages
+            .filter((page) =>
+              [
+                "background-remover",
+                "change-background-color",
+                "white-background",
+                "black-background",
+                "blur-background",
+                "transparent-background",
+                "add-background",
+                "customize-background",
+              ].includes(page.slug),
+            )
+            .map((page) => ({
+              href: page.path,
+              title: page.overviewTitle ?? page.title,
+              description: page.description,
+              icon: <Wrench className="size-4" aria-hidden />,
+            })),
         },
         {
-          title: "Tool categories",
+          title: "AI photo enhancement",
           description:
-            "Browse by job type—background editing, enhancement, batch, and resize/export.",
-          items: categories.map((page) => ({
-            href: page.path,
-            title: page.title,
-            description: page.description,
-            icon: <Wrench className="size-4" aria-hidden />,
-          })),
+            enhanceCategory?.description ??
+            "Brighten flat light, beautify presentation, and edit with AI on real uploads.",
+          seeAllHref: "/tools/category/photo-enhancement",
+          seeAllLabel: "All photo enhancement tools →",
+          items: pages
+            .filter((page) =>
+              [
+                "photo-enhancer",
+                "image-brightener",
+                "car-photo-beautifier",
+                "instant-shadows",
+                "edit-with-ai",
+                "virtual-car-photo-studio",
+              ].includes(page.slug),
+            )
+            .map((page) => ({
+              href: page.path,
+              title: page.overviewTitle ?? page.title,
+              description: page.description,
+              icon: <Wrench className="size-4" aria-hidden />,
+            })),
         },
         {
-          title: "Batch editing",
-          description: "Multi-photo jobs for fleets and inventory refreshes.",
-          seeAllHref: "/batch",
-          seeAllLabel: "View all batch workflows →",
-          items: batchPages.map((page) => ({
-            href: page.path,
-            title: page.title,
-            description: page.description,
-            icon: <Layers className="size-4" aria-hidden />,
-          })),
+          title: "Batch & export",
+          description:
+            batchCategory?.description ??
+            "Edit multiple listing photos and export platform-ready sizes.",
+          seeAllHref: "/tools/category/batch-editing",
+          seeAllLabel: "Batch editing tools →",
+          items: [
+            ...pages
+              .filter((page) =>
+                ["batch-mode", "bulk-resize-images", "image-resizer"].includes(page.slug),
+              )
+              .map((page) => ({
+                href: page.path,
+                title: page.overviewTitle ?? page.title,
+                description: page.description,
+                icon: <Layers className="size-4" aria-hidden />,
+              })),
+            ...(resizeCategory
+              ? [
+                  {
+                    href: resizeCategory.path,
+                    title: "Resize & export",
+                    description: resizeCategory.description,
+                    icon: <Layers className="size-4" aria-hidden />,
+                  },
+                ]
+              : []),
+          ],
         },
         {
           title: "Background library",
@@ -87,6 +140,18 @@ export default function ToolsPage() {
             title: page.title,
             description: page.description,
             icon: <ImageIcon className="size-4" aria-hidden />,
+          })),
+        },
+        {
+          title: "Batch workflows",
+          description: "Multi-photo jobs for fleets and inventory refreshes.",
+          seeAllHref: "/batch",
+          seeAllLabel: "View all batch workflows →",
+          items: batchPages.map((page) => ({
+            href: page.path,
+            title: page.title,
+            description: page.description,
+            icon: <Layers className="size-4" aria-hidden />,
           })),
         },
         {

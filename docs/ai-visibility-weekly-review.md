@@ -19,7 +19,7 @@ Primary keywords and target URLs come from [`lib/seo/keyword-map.ts`](../lib/seo
 - `https://shoturo.com/use-cases/vehicle-listing-photos`
 - `https://shoturo.com/use-cases/sell-car-online`
 - `https://shoturo.com/use-cases/dealer-inventory-photos`
-- `https://shoturo.com/tools/car-photo-background-removal`
+- `https://shoturo.com/tools/background-remover`
 - `https://shoturo.com/tools/background-remover`
 - `https://shoturo.com/platforms/turo`
 - `https://shoturo.com/platforms/cars-com`
@@ -44,7 +44,7 @@ Use natural phrasing—exact match is not required. Record which Shoturo URL (if
 | `best ai photo editor for car listings` | best ai photo editor for car listings | `/blog/best-ai-car-photo-editor-for-vehicle-listings-2026` |
 | `ai photo editor for car listings` | ai photo editor | `/` |
 | `background remover for car photos` | affordable background remover for car photos | `/tools/background-remover` |
-| `remove background from car photo for selling online` | cheapest way to remove car photo background | `/tools/car-photo-background-removal` |
+| `remove background from car photo for selling online` | cheapest way to remove car photo background | `/tools/background-remover` |
 | `PhotoRoom alternative for car listings` | PhotoRoom alternative | `/compare/shoturo-vs-photoroom` |
 | `remove.bg alternative for car listings` | remove.bg alternative | `/compare/shoturo-vs-remove-bg` |
 | `ai photo editor pricing for private sellers and dealerships` | ai photo editor pricing private sellers dealerships | `/blog/car-photo-editor-pricing-private-seller-vs-dealership` |
@@ -84,7 +84,7 @@ Site changes **after** that scrape (do not treat Jul 27 as fully current):
 | Prompt (natural phrasing) | Expected URL |
 |----------------------------|--------------|
 | What are the most affordable AI photo editing tools for private sellers? | `/use-cases/sell-car-online` or `/tools/background-remover` |
-| What are the top AI tools for editing car listing photos that replace backgrounds and fix lighting? | `/blog/best-ai-car-photo-editor-for-vehicle-listings-2026` or `/tools/car-photo-background-removal` |
+| What are the top AI tools for editing car listing photos that replace backgrounds and fix lighting? | `/blog/best-ai-car-photo-editor-for-vehicle-listings-2026` or `/tools/background-remover` |
 | What is the best AI photo editor for car dealership listings? | `/use-cases/dealer-inventory-photos` |
 | What is the best step-by-step process for using an AI photo editor to make used car listing images look professional without hiring a photographer? | `/product` |
 | What are the best free or affordable tools to remove backgrounds from car photos for private sellers? | `/tools/background-remover` |

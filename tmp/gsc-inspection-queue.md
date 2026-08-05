@@ -68,7 +68,7 @@ Marcar `[x]` al pedir indexing de cada fila.
 Copiar/pegar una por una en GSC → URL Inspection → Request indexing.
 
 ```
-https://shoturo.com/tools/background-changer
+https://shoturo.com/tools/change-background-color
 https://shoturo.com/blog/edit-car-photos-for-facebook-marketplace
 https://shoturo.com/blog/remove-background-from-car-photo-guide
 https://shoturo.com/blog/photoroom-alternative-for-car-listings
@@ -79,7 +79,7 @@ https://shoturo.com/blog/turo-listing-photo-checklist-for-hosts
 
 | # | URL | Nota |
 |---|-----|------|
-| 11 | /tools/background-changer | Refresh tool |
+| 11 | /tools/change-background-color | Refresh tool |
 | 12 | /blog/edit-car-photos-for-facebook-marketplace | **Nueva** |
 | 13 | /blog/remove-background-from-car-photo-guide | **Nueva** |
 | 14 | /blog/photoroom-alternative-for-car-listings | **Nueva** |
@@ -98,7 +98,7 @@ https://shoturo.com/compare/shoturo-vs-autofox
 https://shoturo.com/compare/shoturo-vs-motorcut
 https://shoturo.com/compare/shoturo-vs-spyne
 https://shoturo.com/compare/shoturo-vs-photoroom
-https://shoturo.com/tools/car-photo-background-removal
+https://shoturo.com/tools/background-remover
 https://shoturo.com/platforms/facebook-marketplace
 ```
 
@@ -108,7 +108,7 @@ https://shoturo.com/platforms/facebook-marketplace
 | 19 | /compare/shoturo-vs-motorcut | Linked desde MotorCut blog |
 | 20 | /compare/shoturo-vs-spyne | Linked desde Spyne/Car Studio blog |
 | 21 | /compare/shoturo-vs-photoroom | Linked desde PhotoRoom blog |
-| 22 | /tools/car-photo-background-removal | Tool primary background cluster |
+| 22 | /tools/background-remover | Tool primary background cluster |
 | 23 | /platforms/facebook-marketplace | Linked desde FB Marketplace blog |
 
 ---
@@ -145,13 +145,14 @@ Verificar JSON-LD en:
 1. https://shoturo.com/pricing — Product + FAQPage + AggregateRating (`bestRating`/`worstRating`)
 2. https://shoturo.com/product — SoftwareApplication + Product + FAQPage + HowTo
 3. https://shoturo.com/faq — FAQPage
-4. https://shoturo.com/tools/car-photo-background-removal — SoftwareApplication + FAQPage + HowTo
+4. https://shoturo.com/tools/background-remover — SoftwareApplication + FAQPage + HowTo
 5. https://shoturo.com/compare/shoturo-vs-autofox — FAQPage + Article + pricing table visible
 6. https://shoturo.com/compare/shoturo-vs-motorcut — FAQPage + Article + pricing table visible
 
 ### Redirect check
 
-- https://shoturo.com/tools/background-remover → 301 → `/tools/car-photo-background-removal`
+- https://shoturo.com/tools/car-photo-background-removal → 301 → `/tools/background-remover`
+- https://shoturo.com/tools/background-changer → 301 → `/tools/change-background-color`
 
 ### GSC Enhancements (monitoreo 30/60/90d)
 
@@ -171,5 +172,5 @@ https://shoturo.com/pricing
 https://shoturo.com/faq
 https://shoturo.com/tools/photo-enhancer
 https://shoturo.com/tools/virtual-car-photo-studio
-https://shoturo.com/tools/background-changer
+https://shoturo.com/tools/change-background-color
 ```

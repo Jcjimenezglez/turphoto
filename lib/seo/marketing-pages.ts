@@ -1202,12 +1202,12 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
     slug: "dealer-inventory-photos",
     path: "/use-cases/dealer-inventory-photos",
     kicker: "Use case",
-    title: "AI car photo editor for dealerships",
+    title: "Dealer inventory photos that look listing-ready",
     description:
-      "AI car photo editor for dealerships and listing teams: real uploads, background replacement, lighting enhancement, and pay-as-you-go credits—without a full merchandising platform contract.",
-    metaTitle: "AI Car Photo Editor for Dealerships | Shoturo",
+      "Dealer inventory photos with background replacement, lighting enhancement, and pay-as-you-go credits—on real lot uploads, without a full merchandising platform contract.",
+    metaTitle: "Dealer Inventory Photos | Shoturo",
     metaDescription:
-      "AI car photo editor for dealerships—real lot photos, background removal, lighting, and pay-as-you-go credits. The same workflow Turo hosts and private sellers use for listing-ready stills.",
+      "Dealer inventory photos—real lot uploads, background removal, lighting, and pay-as-you-go credits. The same workflow Turo hosts and private sellers use for listing-ready stills.",
     overviewTitle: "Why dealership inventory needs a listing-first photo workflow",
     overviewBody: [
       "Dealer inventory lives on thumbnails. When lot photos are uneven, buyers may assume the whole catalog is lower quality before they compare price or history.",
@@ -1408,12 +1408,12 @@ const USE_CASE_PAGES: MarketingSeoPage[] = [
     slug: "indie-used-car-lots",
     path: "/use-cases/indie-used-car-lots",
     kicker: "Indie lots",
-    title: "AI car photo editor for independent dealerships",
+    title: "Indie used car lot listing photos",
     description:
-      "AI car photo editor for independent dealerships and indie lots: clean backgrounds and even light on the photos you already shot, without a studio pipeline.",
-    metaTitle: "AI Car Photo Editor for Independent Dealerships | Shoturo",
+      "Indie used car lot listing photos: clean backgrounds and even light on the photos you already shot, without a studio pipeline.",
+    metaTitle: "Indie Used Car Lot Listing Photos | Shoturo",
     metaDescription:
-      "AI car photo editor for independent dealerships. Unify backgrounds and lighting across inventory so every unit looks listing-ready—pay-as-you-go credits, no dealer contract.",
+      "Indie used car lot listing photos. Unify backgrounds and lighting across inventory so every unit looks listing-ready—pay-as-you-go credits, no dealer contract.",
     overviewTitle: "Why indie lots lose leads on uneven lot photos",
     overviewBody: [
       "Independent used-car lots compete with bigger dealers on the same Autotrader and Marketplace grids. When one car looks bright and the next looks like a rushed lot shot, shoppers assume the whole inventory is lower quality.",
@@ -2070,6 +2070,7 @@ export function getPlatformPages() {
   const indexOrder = [
     "turo",
     "facebook-marketplace",
+    "cars-com",
     "cargurus",
     "autotrader",
     "craigslist-cars",

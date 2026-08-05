@@ -72,35 +72,26 @@ Shoturo already has Tools / Platforms / Compare / Guides — rebalance so **comm
 
 Export: `Keyword Stats 2026-07-17` · 1,247 keywords.
 
-**Caveat:** This seed is PhotoRoom-adjacent. Volume is dominated by brand + huge generics (`photo editor`, `ai photo editor` @ 500k). Classic head terms like exact “background remover” are under-represented vs what PhotoRoom ranks for organically. Do **not** treat top volume as a to-do list.
+**Caveat:** This seed is PhotoRoom-adjacent. Volume is dominated by brand + huge generics (`photo editor`, `ai photo editor` @ 500k). Classic head terms like exact “background remover” are under-represented vs what PhotoRoom ranks for organically — use the **live PhotoRoom URL inventory** for tool heads, and the CSV for relative volume among included clusters.
 
-### Clusters that matter for Shoturo
+### Steal proven keywords (current strategy)
 
-| Cluster | Volume signal | Shoturo adaptation | Priority |
+| Cluster | PhotoRoom pattern | Shoturo ownership | Priority |
 |---|---|---|---|
-| AI photo editor (+ free/best variants) | Very high | Qualify on-page: **AI photo editor for car listings** | P0 home/tools meta — not naked “ai photo editor” war |
-| Product photography / product photos | Mid (5k) | **Car listing photos**, vehicle listing photos | P0 use cases / platforms |
-| Change background / cut out apps | Mid-low (500) | **Car background remover / changer** | P0 tools |
-| Batch / bulk edit | Mid-low (500) | Multi-photo gallery refresh for hosts | P1 |
-| PhotoRoom brand | 5k app / login | Compare + alternative pages only | P2 |
+| AI photo editor | `/tools` hub title | **`/tools` primary = `ai photo editor`** | P0 hub |
+| Listing studio + vertical | Home title “…for Product Photography” | Home title “…for **Car Photography**” | P0 home |
+| Tool heads | `background remover`, `photo enhancer`, `change background color`, etc. | Same naked primaries on `/tools/{slug}` | P0 tools |
+| Product photography | Mid (5k) | On-page car photography context — not invented “for car listings” head terms | Context |
+| Batch / studio | Mid | `batch photo editor`, `virtual studio` | P0/P1 |
 
 ### Do not chase
 
+- Invented qualifiers as primaries (`ai photo editor for car listings`, `ai car background remover for dealerships`)
 - Generic “photo editor free” / app download intent  
 - Fashion/ghost mannequin / clothing recolor (PhotoRoom’s catalog, not cars)  
 - More Turo guide informational volume without a commercial landing
 
----
-
-## Conversion takeaways for Shoturo
-
-**Status (2026-07-17):** Nav IA shipped (Product / Solutions / Resources / Pricing). Keyword map P0 rebuilt around car-qualified commercial terms; guide posts demoted to P1/P2. Tool marketing layout puts examples under the hero CTA.
-
-1. **Nav like Product / Solutions / Resources / Pricing** (no Enterprise). ✅  
-2. **Home stays outcome + demo**, not SEO hub. ✅ (prior restore)  
-3. **Tool pages**: outcome H1 + visual + clear CTA; keyword in natural repetition. ✅  
-4. **Keyword map**: rebuild P0 around PhotoRoom-style **commercial tool + product-photo** terms adapted to cars. ✅  
-5. Keep blogs; demote them under Resources. ✅
+Vertical differentiation = one clear line (“for car photography” / “on real car uploads”) + tool discovery before conversion.
 
 ---
 

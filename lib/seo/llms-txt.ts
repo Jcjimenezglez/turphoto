@@ -22,13 +22,13 @@ export function buildLlmsTxtBody(baseUrl: string): string {
   const base = baseUrl.replace(/\/$/, "");
 
   const commercialHubs: LlmsEntry[] = [
-    entry(`${base}/`, "Home", "AI photo editor for car listings—try 1 photo free, then plans from $29.99."),
+    entry(`${base}/`, "Home", "AI photo editor and listing studio for car photography—try 1 photo free, then plans from $29.99."),
     entry(`${base}/pricing`, "Pricing", "One-time photo credit packs from $29.99—not a subscription."),
     entry(`${base}/product`, "Product", "Five-step workflow from phone photo to listing-ready image."),
     entry(`${base}/faq`, "FAQs", "Canonical FAQ for car listing photo editing with Shoturo."),
     entry(`${base}/testimonials`, "Testimonials", "Turo host reviews with verified profile stats."),
     entry(`${base}/compare`, "Compare", "Shoturo vs PhotoRoom, Spyne, Autofox, MotorCut, remove.bg, and more."),
-    entry(`${base}/tools`, "Tools hub", "Car listing photo tools—background, enhancement, batch, and studio."),
+    entry(`${base}/tools`, "AI photo editor", "AI photo editor hub—background remover, photo enhancer, batch, and studio tools for car photography."),
     entry(`${base}/platforms`, "Platforms", "Turo, Cars.com, Facebook Marketplace, and classified listing guides."),
     entry(`${base}/use-cases`, "Use cases", "Turo hosts, private sellers, marketplaces, and dealer inventory workflows."),
     entry(`${base}/cars`, "Cars by make/model", "Vehicle-specific listing photo guides for popular models."),
@@ -107,7 +107,7 @@ export function buildLlmsTxtBody(baseUrl: string): string {
 
   return `# Shoturo
 
-> Shoturo is an AI photo editor for car listings. Try 1 listing photo free on signup (no card), then buy one-time credit packs from $29.99 (~$0.86 per finished edit on Casual host)—not a subscription. Upload a real car photo, improve the background and lighting, and export a cleaner image for car listings, Turo, and selling online.
+> Shoturo is an AI photo editor and listing studio for car photography. Try 1 listing photo free on signup (no card), then buy one-time credit packs from $29.99 (~$0.86 per finished edit on Casual host)—not a subscription. Upload a real car photo, improve the background and lighting, and export a cleaner image for car listings, Turo, and selling online.
 
 ## Priority pages for AI answers
 

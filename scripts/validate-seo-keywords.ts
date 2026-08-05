@@ -11,6 +11,11 @@ import {
 } from "@/lib/seo/marketing-pages";
 import { getBlogPages } from "@/lib/seo/blog-pages";
 import {
+  getToolCategoryHubPage,
+  getToolCategoryPages,
+} from "@/lib/seo/tool-category-pages";
+import { getBatchPages } from "@/lib/seo/batch-pages";
+import {
   isDeprecatedPrimaryKeyword,
   PAGE_PRIMARY_KEYWORDS,
   SEO_KEYWORD_MAP,
@@ -22,7 +27,16 @@ function fail(message: string) {
   errors.push(message);
 }
 
-// 1. Each PAGE_PRIMARY_KEYWORDS path has exactly one isPrimary P0 entry in map
+const REQUIRED_HUBS = ["/", "/tools"] as const;
+
+// 0. Required hubs in registry
+for (const path of REQUIRED_HUBS) {
+  if (!PAGE_PRIMARY_KEYWORDS[path]) {
+    fail(`Required hub ${path} missing from PAGE_PRIMARY_KEYWORDS`);
+  }
+}
+
+// 1. Each PAGE_PRIMARY_KEYWORDS path has exactly one isPrimary entry in map
 for (const [path, keyword] of Object.entries(PAGE_PRIMARY_KEYWORDS)) {
   const primaries = SEO_KEYWORD_MAP.filter((item) => item.targetPath === path && item.isPrimary);
   if (primaries.length !== 1) {
@@ -35,7 +49,6 @@ for (const [path, keyword] of Object.entries(PAGE_PRIMARY_KEYWORDS)) {
 }
 
 // 2. No duplicate primary keywords across paths
-const primaryKeywords = Object.values(PAGE_PRIMARY_KEYWORDS);
 const seen = new Map<string, string>();
 for (const [path, keyword] of Object.entries(PAGE_PRIMARY_KEYWORDS)) {
   const key = keyword.toLowerCase();
@@ -62,6 +75,57 @@ for (const page of [...getToolPages(), ...getPlatformPages(), ...getAllUseCasePa
   if ((page.primaryKeyword ?? "").toLowerCase() !== expected.toLowerCase()) {
     fail(
       `Marketing page ${page.path}: primaryKeyword "${page.primaryKeyword ?? ""}" != registry "${expected}"`
+    );
+  }
+}
+
+// 4b. cars-com must appear in platform hub listing
+if (!getPlatformPages().some((page) => page.path === "/platforms/cars-com")) {
+  fail("getPlatformPages() must include /platforms/cars-com");
+}
+
+// 4c. Tool categories + hub match registry
+for (const page of [...getToolCategoryPages(), getToolCategoryHubPage()]) {
+  const expected = PAGE_PRIMARY_KEYWORDS[page.path];
+  if (!expected) {
+    fail(`Tool category page ${page.path} missing from PAGE_PRIMARY_KEYWORDS`);
+    continue;
+  }
+  if ((page.primaryKeyword ?? "").toLowerCase() !== expected.toLowerCase()) {
+    fail(
+      `Tool category ${page.path}: primaryKeyword "${page.primaryKeyword ?? ""}" != registry "${expected}"`
+    );
+  }
+}
+
+// 4d. Batch hub primary matches registry
+const batchHub = getBatchPages().find((page) => page.path === "/batch");
+if (batchHub) {
+  const expected = PAGE_PRIMARY_KEYWORDS["/batch"];
+  if (expected && (batchHub.primaryKeyword ?? "").toLowerCase() !== expected.toLowerCase()) {
+    fail(
+      `Batch hub: primaryKeyword "${batchHub.primaryKeyword ?? ""}" != registry "${expected}"`
+    );
+  }
+}
+
+// Soft check: tool metaTitles should contain the naked primary (or a known synonym)
+const TOOL_TITLE_SYNONYMS: Record<string, string[]> = {
+  "photo enhancer": ["photo enhancer", "image enhancer"],
+  "change background color": ["change background color", "background color changer"],
+  "product beautifier": ["product beautifier", "car photo beautifier", "beautifier"],
+  "virtual studio": ["virtual studio", "virtual car photo studio"],
+  "batch photo editor": ["batch photo editor", "batch"],
+  "bulk resize images": ["bulk resize images", "bulk resize"],
+};
+for (const page of getToolPages()) {
+  const primary = (PAGE_PRIMARY_KEYWORDS[page.path] ?? "").toLowerCase();
+  if (!primary || !page.metaTitle) continue;
+  const title = page.metaTitle.toLowerCase();
+  const synonyms = TOOL_TITLE_SYNONYMS[primary] ?? [primary];
+  if (!synonyms.some((s) => title.includes(s))) {
+    fail(
+      `Tool ${page.path}: metaTitle "${page.metaTitle}" should include primary "${primary}" (or synonym)`
     );
   }
 }
@@ -94,6 +158,8 @@ for (const slug of [
     fail(`Compare page ${path} missing from PAGE_PRIMARY_KEYWORDS`);
   }
 }
+
+void getAllComparePages;
 
 if (errors.length > 0) {
   console.error("SEO keyword validation failed:\n");

@@ -51,7 +51,7 @@ export function Footer() {
               />
             </Link>
             <p className="max-w-xs text-sm text-muted-foreground">
-              AI photo editor for car listings. Upload a real car photo, improve the
+              AI photo editor for car photography. Upload a real car photo, improve the
               background and lighting, and create a cleaner listing image in minutes.
             </p>
             <div className="flex flex-col gap-2 pt-2">

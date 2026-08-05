@@ -13,9 +13,9 @@ type ToolCategoryDef = {
 const TOOL_CATEGORIES: ToolCategoryDef[] = [
   {
     slug: "background-editing",
-    title: "Background editing tools for car listing photos",
+    title: "AI background editing tools for car photos",
     description:
-      "Remove, replace, blur, and customize listing backgrounds on real vehicle uploads—built for Turo heroes and marketplace thumbnails.",
+      "Remove, replace, blur, and customize backgrounds on real vehicle uploads—built for Turo heroes and marketplace thumbnails.",
     toolSlugs: [
       "background-remover",
       "white-background",
@@ -35,7 +35,7 @@ const TOOL_CATEGORIES: ToolCategoryDef[] = [
   },
   {
     slug: "photo-enhancement",
-    title: "Photo enhancement tools for car listings",
+    title: "AI photo enhancement tools for car photos",
     description:
       "Brighten flat light, beautify presentation, add shadows, and edit with AI on real uploads—without generating synthetic vehicles.",
     toolSlugs: [
@@ -55,7 +55,7 @@ const TOOL_CATEGORIES: ToolCategoryDef[] = [
   },
   {
     slug: "batch-editing",
-    title: "Batch editing tools for fleet and inventory galleries",
+    title: "Batch editing tools for car photo galleries",
     description:
       "Edit multiple listing photos in one session—backgrounds, polish, and export specs for Turo fleets and lot refreshes.",
     toolSlugs: ["batch-mode", "bulk-resize-images"],
@@ -68,9 +68,9 @@ const TOOL_CATEGORIES: ToolCategoryDef[] = [
   },
   {
     slug: "resize-export",
-    title: "Resize and export tools for listing platforms",
+    title: "Resize and export tools for car photos",
     description:
-      "Resize car listing photos for Turo, marketplaces, and classifieds—single images or bulk exports from the same edited masters.",
+      "Resize car photos for Turo, marketplaces, and classifieds—single images or bulk exports from the same edited masters.",
     toolSlugs: ["image-resizer", "bulk-resize-images"],
     highlights: [
       "Platform-friendly dimensions without distorting the vehicle",
@@ -128,17 +128,17 @@ export const TOOL_CATEGORY_HUB_PAGE: MarketingSeoPage = buildProgrammaticMarketi
   slug: "tool-categories",
   path: "/tool-categories",
   kind: "tool-category",
-  title: "Car listing photo tool categories",
+  title: "Photo editing tools for car photography",
   description:
-    "Background editing, photo enhancement, batch workflows, and resize/export tools—organized for Turo hosts and online car sellers.",
-  metaTitle: "Car Listing Photo Tool Categories | Shoturo",
+    "Background editing, photo enhancement, batch workflows, and resize/export—organized for car photography on real uploads.",
+  metaTitle: "Photo Editing Tools for Car Photography | Shoturo",
   metaDescription:
-    "Browse Shoturo tool categories: background editing, enhancement, batch, and resize/export for car listing photos.",
-  primaryKeyword: "car listing photo tools",
-  overviewTitle: "Find the right listing-photo fix faster",
+    "Browse Shoturo photo editing tools by category: background editing, enhancement, batch, and resize/export for car photos.",
+  primaryKeyword: "photo editing tools",
+  overviewTitle: "Find the right photo fix faster",
   overviewBody: [
     "Distracting backgrounds and flat light make good cars look forgettable in search. Start with the category that matches what is hurting your hero thumbnail.",
-    "Each category links to individual tools with car-listing-specific guidance—not generic product-photo workflows.",
+    "Each category links to individual tools with car-photography guidance—not generic product-photo workflows.",
     "Inventory mirrors Photoroom category structure adapted for Turo, marketplace, and private-sale listings.",
   ],
   internalLinks: TOOL_CATEGORY_PAGES.map((page) => ({
@@ -154,6 +154,10 @@ export const TOOL_CATEGORY_SLUGS = PHOTOROOM_MIRROR_INVENTORY.toolCategories;
 
 export function getToolCategoryPages() {
   return TOOL_CATEGORY_PAGES;
+}
+
+export function getToolCategoryHubPage() {
+  return TOOL_CATEGORY_HUB_PAGE;
 }
 
 export function getToolCategoryPageBySlug(slug: string) {

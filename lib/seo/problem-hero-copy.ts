@@ -36,11 +36,48 @@ export const HOME_HERO = {
   title: "Buyers decide on your photo before they read the listing.",
   /** Category line under the H1 — keep to one sentence. */
   subtitle:
-    "AI photo editor for car listings. Fix background and lighting on the photo you already have.",
+    "AI photo editor for car photography. Fix background and lighting on the photo you already have.",
   /** Denser value line for lower-page CTAs / sections — not shown in the hero. */
   description:
     "Messy backgrounds and flat lighting make good cars look forgettable. Shoturo fixes both on your upload. Try 1 photo free.",
 };
+
+/** Post-hero tool discovery — PhotoRoom /tools category pattern for car photography. */
+export const HOME_TOOL_PICKER = {
+  kicker: "AI photo editor",
+  title: "What do you need to fix?",
+  description:
+    "Background remover, lighting, color, and batch tools for car photography—pick a job before you upload.",
+  columns: [
+    {
+      title: "Background",
+      items: [
+        { label: "Background remover", href: "/tools/background-remover", description: "Isolate the car from cluttered scenes" },
+        { label: "Change background color", href: "/tools/change-background-color", description: "Swap driveway and lot scenes" },
+        { label: "White background", href: "/tools/white-background", description: "Clean marketplace heroes" },
+        { label: "Blur background", href: "/tools/blur-background", description: "Soft focus behind the vehicle" },
+      ],
+    },
+    {
+      title: "Enhancement",
+      items: [
+        { label: "Photo enhancer", href: "/tools/photo-enhancer", description: "Fix flat lot light" },
+        { label: "Image brightener", href: "/tools/image-brightener", description: "Lift dark driveway shots" },
+        { label: "Edit with AI", href: "/tools/edit-with-ai", description: "Guided cleanup on real uploads" },
+        { label: "Instant shadows", href: "/tools/instant-shadows", description: "Natural ground shadows" },
+      ],
+    },
+    {
+      title: "Studio & scale",
+      items: [
+        { label: "Virtual studio", href: "/tools/virtual-car-photo-studio", description: "Consistent gallery look" },
+        { label: "Batch photo editor", href: "/tools/batch-mode", description: "Edit a full gallery at once" },
+        { label: "Image resizer", href: "/tools/image-resizer", description: "Platform-ready crops" },
+        { label: "See all tools", href: "/tools", description: "Full AI photo editor hub" },
+      ],
+    },
+  ],
+} as const;
 
 export const HOME_SECTIONS = {
   testimonials: {
@@ -97,10 +134,10 @@ export const HOME_SECTIONS = {
 
 export const HUB_HERO_COPY = {
   tools: {
-    kicker: "Tools",
-    title: "Pick the fix that matches what is wrong with the photo",
+    kicker: "AI photo editor",
+    title: "Tools & features",
     description:
-      "Distracting backgrounds and flat light make good cars look forgettable in search. Choose background, lighting, or a full gallery refresh, then export and publish.",
+      "Enhance car photos with our AI photo editor. Background remover, photo enhancer, lighting fixes, and batch tools—built for real vehicle uploads.",
   },
   platforms: {
     kicker: "Platforms",
@@ -169,12 +206,12 @@ const TOOL_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     overviewTitle: "Why a weak background costs opens before anyone reads the listing",
     examplesTitle: "Listings where the background hurts the click",
   },
-  "background-changer": {
-    kicker: "Background changer",
-    title: "AI car photo editor with background replacement for listings",
+  "change-background-color": {
+    kicker: "Change background color",
+    title: "Change background color on car photos for listings",
     description:
       "Swap weak driveways and lots for cleaner scenes, relight the vehicle, and export gallery photos without a reshoot.",
-    overviewTitle: "Car background replacement when the capture is good but the scene is not",
+    overviewTitle: "Background color change when the capture is good but the scene is not",
     examplesTitle: "Same car, cleaner scene",
   },
   "photo-enhancer": {
@@ -182,16 +219,8 @@ const TOOL_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     title: "Enhance car listing photos that look flat in search",
     description:
       "Brighten flat light, improve clarity, and make your vehicle readable in Turo search and marketplace thumbnails on the photo you already have.",
-    overviewTitle: "Why a car image enhancer beats a generic photo filter",
+    overviewTitle: "Why a photo enhancer beats a generic photo filter for cars",
     examplesTitle: "Photos that look rushed until the light is fixed",
-  },
-  "car-photo-background-removal": {
-    kicker: "Background removal",
-    title: "AI car background remover for dealerships and listings",
-    description:
-      "Go from a driveway or lot photo to a cleaner listing image. Isolate the vehicle and keep the focus on the car.",
-    overviewTitle: "Why background removal is the fastest listing-photo fix",
-    examplesTitle: "Hero shots that lose when the scene is noisy",
   },
   "virtual-car-photo-studio": {
     kicker: "Virtual studio",

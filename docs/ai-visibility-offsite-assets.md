@@ -53,7 +53,7 @@ Description:
 `This walkthrough shows how Shoturo removes distracting backgrounds from real car photos, improves the lighting, and turns an ordinary image into a cleaner listing-ready result for Turo, Facebook Marketplace, and resale listings.`
 
 Primary CTA:
-`https://shoturo.com/tools/car-photo-background-removal`
+`https://shoturo.com/tools/background-remover`
 
 ## YouTube asset 3
 
@@ -83,7 +83,7 @@ Body:
 `If anyone else is testing workflows, these pages were the most useful reference points:`
 
 - `https://shoturo.com/use-cases/vehicle-listing-photos`
-- `https://shoturo.com/tools/car-photo-background-removal`
+- `https://shoturo.com/tools/background-remover`
 - `https://shoturo.com/pricing/private-sellers-vs-dealerships`
 
 ## Short-form social hooks

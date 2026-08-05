@@ -83,18 +83,22 @@ Deep location pages (neighborhood + spot) stay live but are `noindex` and exclud
 
 ---
 
-## Tier 2 — Applied titles (2026-07-11)
+## Tier 2 — Applied titles (updated 2026-08 steal-PR)
 
-| Query | Imp | Pos | Canonical URL | Applied title |
+| Query | Imp | Pos | Canonical URL | Applied title direction |
 |---|---|---|---|---|
-| car image enhancer | 151 | 47.6 | `/tools/photo-enhancer` | Car Image Enhancer for Listings — AI Tool \| Shoturo |
-| car image background remover | 133 | 54.6 | `/tools/car-photo-background-removal` | Car Image Background Remover for Listings \| Shoturo |
+| car image enhancer / photo enhancer | 151 | 47.6 | `/tools/photo-enhancer` | Photo Enhancer / Image Enhancer for Car Photos \| Shoturo |
+| car image background remover / background remover | 133 | 54.6 | `/tools/background-remover` | Background Remover for Car Photos \| Shoturo |
 | car background removal | 133 | 66.6 | `/blog/car-background-removal-for-listings` | Car Background Removal for Listings (2026) \| Shoturo |
-| car background replacement | 28 | 66.8 | `/tools/background-changer` | Car Background Replacement for Listings \| Shoturo |
-| car photo background changer | 7 | 50.7 | `/tools/background-changer` | H1: Car photo background changer for listings |
+| car background replacement / change background color | 28 | 66.8 | `/tools/change-background-color` | Background Color Changer for Car Photos \| Shoturo |
+| car photo background changer | 7 | 50.7 | `/tools/change-background-color` | H1 benefit-led; primary = change background color |
 | car image upscaler | 10 | 78.5 | (no page) | FAQ mention on `/tools/photo-enhancer` only |
 
-**Redirect watch:** `/tools/background-remover` → 301 to `/tools/car-photo-background-removal`. After deploy, request indexing on the destination in GSC.
+**Canonical tools (2026-08):** `/tools/background-remover` and `/tools/change-background-color`. Legacy URLs 301 **to** these destinations:
+- `/tools/car-photo-background-removal` → `/tools/background-remover`
+- `/tools/background-changer` → `/tools/change-background-color`
+
+Request GSC indexing on the **destination** URLs only.
 
 ---
 
@@ -130,7 +134,7 @@ Deep location pages (neighborhood + spot) stay live but are `noindex` and exclud
 | Turo | `/platforms/turo` | CTR > 1.5% (from ~0.5%) |
 | Cars.com | `/platforms/cars-com` | Impressions > 0; index within 14d |
 | remove.bg | `/compare/shoturo-vs-remove-bg` | Impressions on `*remove.bg*alternative*` |
-| Background remover | `/tools/car-photo-background-removal` | Pos < 30 |
+| Background remover | `/tools/background-remover` | Pos < 30 |
 | Image enhancer | `/tools/photo-enhancer` | Pos < 35 |
 
 ---
@@ -150,8 +154,8 @@ Do this after the title changes are live on production:
    - `/compare/shoturo-vs-photoroom`
    - `/compare/shoturo-vs-remove-bg`
    - `/tools/photo-enhancer`
-   - `/tools/car-photo-background-removal`
-   - `/tools/background-changer`
+   - `/tools/background-remover`
+   - `/tools/change-background-color`
    - `/tools/virtual-car-photo-studio`
    - `/use-cases/carmax-sell-car-photos`
    - `/use-cases/carvana-sell-car-photos`
@@ -161,7 +165,7 @@ Do this after the title changes are live on production:
    - `/blog/car-background-removal-for-listings`
    - `/blog/turo-listing-photos-complete-guide-2026`
    - `/blog/turo-listing-photo-size-and-crop-safe-zone`
-3. Confirm `/tools/background-remover` 301s to `/tools/car-photo-background-removal`; request indexing on the destination.
+3. Confirm legacy `/tools/car-photo-background-removal` and `/tools/background-changer` 301 to the new tool slugs; request indexing on the destinations.
 4. **Day 14:** export Pages + Queries; check CTR and position for each cluster URL above.
 5. **Day 28:** compare against KPIs; keep winners, iterate losers.
 6. Re-export GSC CSVs; refresh this doc and `tmp/gsc-query-title-map.csv` (set `status=measured`).

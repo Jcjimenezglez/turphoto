@@ -7,7 +7,7 @@ export const LANDING_FAQ_ITEMS: FaqItem[] = [
   {
     question: "How does Shoturo work?",
     answer:
-      "Shoturo is an AI photo editor for car photos. Upload a real car photo, improve the background, adjust the lighting, and export a cleaner image that is ready for a listing.",
+      "Shoturo is an AI photo editor for car photography. Upload a real car photo, improve the background, adjust the lighting, and export a cleaner image that is ready for a listing.",
   },
   {
     question: "What kind of photos is Shoturo best for?",

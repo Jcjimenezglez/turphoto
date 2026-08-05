@@ -192,10 +192,10 @@ export const BATCH_HUB_PAGE: MarketingSeoPage = buildProgrammaticMarketingPage({
   title: "Batch edit car listing photos faster",
   description:
     "Background removal, resizing, format conversion, and presentation fixes across multiple real vehicle uploads—built for Turo fleets and inventory refreshes.",
-  metaTitle: "Batch Car Photo Editing for Listings | Shoturo",
+  metaTitle: "Batch Photo Editor for Car Photos | Shoturo",
   metaDescription:
-    "Batch-edit car listing photos: backgrounds, shadows, resize, and export. Real uploads for Turo hosts and sellers. Try 1 photo free, then plans from $29.99.",
-  primaryKeyword: "batch car photo editing",
+    "Batch photo editor for car photos: backgrounds, shadows, resize, and export. Real uploads for Turo hosts and sellers. Try 1 photo free, then plans from $29.99.",
+  primaryKeyword: "batch photo editor for car photos",
   overviewTitle: "Batch workflows for listing galleries—not one-off cutouts",
   overviewBody: [
     "Hosts and sellers rarely fix one photo. Turo fleets, marketplace batches, and lot refreshes need the same background, light, and export spec across every angle.",

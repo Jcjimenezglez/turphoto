@@ -8,6 +8,7 @@ import { LandingHomeCta } from "@/components/landing/landing-home-cta";
 import { LandingHomeFaqs } from "@/components/landing/landing-home-faqs";
 import { LandingFeatureStory } from "@/components/landing/landing-feature-story";
 import { LandingProofStrip } from "@/components/landing/landing-proof-strip";
+import { LandingToolPicker } from "@/components/landing/landing-tool-picker";
 import { LandingWorkflowShowcase } from "@/components/landing/landing-workflow-showcase";
 import { MarketingProductStage } from "@/components/landing/marketing-product-stage";
 import {
@@ -37,7 +38,7 @@ export const metadata: Metadata = {
   ...buildPageMetadata({
     title: "AI Photo Editor and Listing Studio for Car Photography | Shoturo",
     description:
-      "AI photo editor for car listings. Fix messy backgrounds and flat lighting on your photos so buyers open the listing. Try 1 photo free — no card required.",
+      "AI photo editor and listing studio for car photography. Background remover, photo enhancer, and lighting fixes on real uploads so buyers open the listing. Try 1 photo free — no card required.",
     path: "/",
     ogImage: "/og-image.png",
   }),
@@ -170,6 +171,8 @@ export default function LandingPage() {
       </section>
 
       <LandingProofStrip />
+
+      <LandingToolPicker />
 
       {/* Product stories */}
       <section id="examples" className={HOME_SECTION.band}>
