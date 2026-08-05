@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { BookOpen, ImageIcon, Layers, Wrench } from "lucide-react";
 import { HubMarketingPage } from "@/components/marketing-seo/hub-marketing-page";
+import { MARKETING_NAV_ICONS } from "@/components/marketing-nav-icons";
 import { getAllComparePages } from "@/lib/seo/compare-pages";
 import { getBatchPages } from "@/lib/seo/batch-pages";
 import { getBackgroundLibraryPages } from "@/lib/seo/background-library-pages";
@@ -8,7 +8,13 @@ import { getGlossaryPages } from "@/lib/seo/glossary-pages";
 import { HUB_HERO_COPY } from "@/lib/seo/problem-hero-copy";
 import { getToolCategoryPages } from "@/lib/seo/tool-category-pages";
 import { getToolPages } from "@/lib/seo/marketing-pages";
+import { getMarketingNavIconForHref } from "@/lib/seo/marketing-link-icons";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
+
+function hubNavIcon(href: string) {
+  const Icon = MARKETING_NAV_ICONS[getMarketingNavIconForHref(href)];
+  return <Icon className="size-4" aria-hidden />;
+}
 
 export const metadata: Metadata = buildPageMetadata({
   title: "AI Photo Editor - Car Photo Editing Tools | Shoturo",
@@ -72,7 +78,7 @@ export default function ToolsPage() {
               href: page.path,
               title: page.overviewTitle ?? page.title,
               description: page.description,
-              icon: <Wrench className="size-4" aria-hidden />,
+              icon: hubNavIcon(page.path),
             })),
         },
         {
@@ -97,7 +103,7 @@ export default function ToolsPage() {
               href: page.path,
               title: page.overviewTitle ?? page.title,
               description: page.description,
-              icon: <Wrench className="size-4" aria-hidden />,
+              icon: hubNavIcon(page.path),
             })),
         },
         {
@@ -116,7 +122,7 @@ export default function ToolsPage() {
                 href: page.path,
                 title: page.overviewTitle ?? page.title,
                 description: page.description,
-                icon: <Layers className="size-4" aria-hidden />,
+                icon: hubNavIcon(page.path),
               })),
             ...(resizeCategory
               ? [
@@ -124,7 +130,7 @@ export default function ToolsPage() {
                     href: resizeCategory.path,
                     title: "Resize & export",
                     description: resizeCategory.description,
-                    icon: <Layers className="size-4" aria-hidden />,
+                    icon: hubNavIcon(resizeCategory.path),
                   },
                 ]
               : []),
@@ -139,7 +145,7 @@ export default function ToolsPage() {
             href: page.path,
             title: page.title,
             description: page.description,
-            icon: <ImageIcon className="size-4" aria-hidden />,
+            icon: hubNavIcon(page.path),
           })),
         },
         {
@@ -151,7 +157,7 @@ export default function ToolsPage() {
             href: page.path,
             title: page.title,
             description: page.description,
-            icon: <Layers className="size-4" aria-hidden />,
+            icon: hubNavIcon(page.path),
           })),
         },
         {
@@ -163,7 +169,7 @@ export default function ToolsPage() {
             href: page.path,
             title: page.title,
             description: page.description,
-            icon: <BookOpen className="size-4" aria-hidden />,
+            icon: hubNavIcon(page.path),
           })),
         },
         {
@@ -176,7 +182,7 @@ export default function ToolsPage() {
             href: `/compare/${page.slug}`,
             title: `Shoturo vs ${page.competitorName}`,
             description: page.metaDescription,
-            icon: <Wrench className="size-4" aria-hidden />,
+            icon: hubNavIcon(`/compare/${page.slug}`),
           })),
         },
       ]}

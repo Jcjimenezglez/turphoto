@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRight, BookOpen, CheckCircle2, ExternalLink } from "lucide-react";
+import { ArrowRight, CheckCircle2, ExternalLink } from "lucide-react";
 import { DeferredBeforeAfterSlider } from "@/components/deferred-before-after-slider";
 import { JsonLd } from "@/components/json-ld";
 import { MarketingCtaBand } from "@/components/marketing-seo/marketing-cta-band";
@@ -9,6 +9,7 @@ import { SolutionFaqSection } from "@/components/marketing-seo/solution-faq-sect
 import { LandingFeatureStory } from "@/components/landing/landing-feature-story";
 import { MarketingProductStage } from "@/components/landing/marketing-product-stage";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import { MARKETING_NAV_ICONS } from "@/components/marketing-nav-icons";
 import { RelatedLinksBlock } from "@/components/marketing-seo/related-links-block";
 import { SolutionPageHero } from "@/components/marketing-seo/solution-page-hero";
 import { TESTIMONIALS } from "@/lib/landing-testimonials";
@@ -20,6 +21,7 @@ import {
 } from "@/lib/seo/freshness";
 import type { MarketingSeoPage, SeoLink } from "@/lib/seo/marketing-pages";
 import { getToolPages } from "@/lib/seo/marketing-pages";
+import { getMarketingNavIconForHref } from "@/lib/seo/marketing-link-icons";
 import {
   resolveSolutionExamples,
   resolveSolutionFacts,
@@ -589,6 +591,20 @@ function SolutionStoryCards() {
   );
 }
 
+function SolutionLinkNavIcon({
+  href,
+  external,
+}: {
+  href: string;
+  external?: boolean;
+}) {
+  if (external) {
+    return <ExternalLink className="size-4" aria-hidden />;
+  }
+  const Icon = MARKETING_NAV_ICONS[getMarketingNavIconForHref(href)];
+  return <Icon className="size-4" aria-hidden />;
+}
+
 function SolutionLinkGrid({ title, links }: { title: string; links: SeoLink[] }) {
   if (!links.length) return null;
   return (
@@ -599,12 +615,8 @@ function SolutionLinkGrid({ title, links }: { title: string; links: SeoLink[] })
           const body = (
             <div className="rounded-xl border border-black/[0.06] bg-card p-5">
               <div className="flex items-start gap-3">
-                <div className="mt-0.5 rounded-md bg-muted p-2 text-muted-foreground">
-                  {link.external ? (
-                    <ExternalLink className="size-4" aria-hidden />
-                  ) : (
-                    <BookOpen className="size-4" aria-hidden />
-                  )}
+                <div className="mt-0.5 rounded-xl bg-[#F6F5F2] p-2 text-muted-foreground">
+                  <SolutionLinkNavIcon href={link.href} external={link.external} />
                 </div>
                 <div>
                   <p className="font-medium text-foreground">{link.label}</p>

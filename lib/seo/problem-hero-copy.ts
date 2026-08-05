@@ -204,7 +204,7 @@ const TOOL_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     description:
       "Go from a driveway or lot photo to a cleaner listing image so guests see your vehicle first.",
     overviewTitle: "Why a weak background costs opens before anyone reads the listing",
-    examplesTitle: "Listings where the background hurts the click",
+    examplesTitle: "Background remover examples on real car photos",
   },
   "change-background-color": {
     kicker: "Change background color",

@@ -276,7 +276,7 @@ function buildBackgroundRemoverPage(): MarketingSeoPage {
       "1 free photo on signup, then paid plans with photo credits",
     ],
     examplesKicker: "Examples",
-    examplesTitle: "Where car-photo background removal helps most",
+    examplesTitle: "Background remover before and after on real car photos",
     examples,
     internalLinksTitle: "Related pages",
     internalLinks: [
@@ -311,20 +311,20 @@ function buildBackgroundRemoverPage(): MarketingSeoPage {
     ],
     outcomeBlocks: [
       {
-        title: "First image wins the click",
-        body: "Buyers decide on your photo before they read price or trim. Background removal fixes the scene that costs the open.",
+        title: "Remove the background that costs the open",
+        body: "Buyers decide on your photo before they read price or trim. A background remover fixes the driveway or lot that steals the click.",
       },
       {
-        title: "Same day publishing",
-        body: "Skip photographer scheduling when the car is fine but the driveway is not.",
+        title: "Isolate the car, publish the same day",
+        body: "Skip photographer scheduling when the vehicle is fine but the cluttered scene is not—remove and replace the background on the upload you already have.",
       },
       {
-        title: "Gallery consistency",
-        body: "Apply the same scene direction across hero, 3/4, and profile angles.",
+        title: "Same background direction across the gallery",
+        body: "Apply one removed-and-replaced scene across hero, 3/4, and profile angles so the listing looks deliberate.",
       },
       {
-        title: "Real vehicle trust",
-        body: "Keep paint, glass, and wheels believable—no synthetic car surprises at pickup.",
+        title: "Real car after background removal",
+        body: "Keep paint, glass, and wheels believable after you remove the original scene—no synthetic car surprises at pickup.",
       },
     ],
     structuredData: [

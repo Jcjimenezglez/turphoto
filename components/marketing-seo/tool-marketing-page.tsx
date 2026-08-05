@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CheckCircle2, ExternalLink } from "lucide-react";
+import { ArrowRight, CheckCircle2, ExternalLink } from "lucide-react";
 import { DeferredBeforeAfterSlider } from "@/components/deferred-before-after-slider";
 import { JsonLd } from "@/components/json-ld";
 import { MarketingCtaBand } from "@/components/marketing-seo/marketing-cta-band";
 import { LandingFeatureStory } from "@/components/landing/landing-feature-story";
 import { MarketingProductStage } from "@/components/landing/marketing-product-stage";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import { MARKETING_NAV_ICONS } from "@/components/marketing-nav-icons";
 import { RelatedLinksBlock } from "@/components/marketing-seo/related-links-block";
 import { ToolPageHero } from "@/components/marketing-seo/tool-page-hero";
 import { TESTIMONIALS } from "@/lib/landing-testimonials";
@@ -16,6 +17,10 @@ import {
 } from "@/lib/seo/freshness";
 import type { MarketingSeoPage, SeoLink } from "@/lib/seo/marketing-pages";
 import { getToolPages } from "@/lib/seo/marketing-pages";
+import {
+  getMarketingNavIconForHref,
+  getMarketingNavIconForToolSlug,
+} from "@/lib/seo/marketing-link-icons";
 import { buildFaqPageSchema } from "@/lib/seo/schema";
 import {
   resolveToolExamples,
@@ -29,6 +34,29 @@ import { MARKETING_SHELL, MARKETING_SHELL_WIDE } from "@/lib/marketing-section";
 type Props = {
   page: MarketingSeoPage;
 };
+
+const BACKGROUND_TOOL_SLUGS = new Set([
+  "background-remover",
+  "change-background-color",
+  "white-background",
+  "black-background",
+  "blur-background",
+  "transparent-background",
+  "add-background",
+  "customize-background",
+  "instant-shadows",
+  "virtual-car-photo-studio",
+  "photo-enhancer",
+  "batch-mode",
+]);
+
+function LinkNavIcon({ href, external }: { href: string; external?: boolean }) {
+  if (external) {
+    return <ExternalLink className="size-4" aria-hidden />;
+  }
+  const Icon = MARKETING_NAV_ICONS[getMarketingNavIconForHref(href)];
+  return <Icon className="size-4" aria-hidden />;
+}
 
 function ToolBenefitRows({
   blocks,
@@ -165,10 +193,14 @@ function ToolExamplesGallery({
   examples,
   title,
   kicker,
+  beforeLabel = "Before",
+  afterLabel = "After",
 }: {
   examples: ReturnType<typeof resolveToolExamples>;
   title: string;
   kicker?: string;
+  beforeLabel?: string;
+  afterLabel?: string;
 }) {
   const withPairs = examples.filter((e) => e.beforeImage && e.afterImage);
   if (!withPairs.length) return null;
@@ -200,8 +232,8 @@ function ToolExamplesGallery({
                 <DeferredBeforeAfterSlider
                   beforeSrc={example.beforeImage!}
                   afterSrc={example.afterImage!}
-                  beforeLabel="Original"
-                  afterLabel="Improved"
+                  beforeLabel={beforeLabel}
+                  afterLabel={afterLabel}
                   sizes="(min-width: 1024px) 50vw, 100vw"
                   variant="home"
                 />
@@ -215,7 +247,19 @@ function ToolExamplesGallery({
 }
 
 function ToolRelatedToolsGrid({ currentPath }: { currentPath: string }) {
-  const tools = getToolPages().filter((tool) => tool.path !== currentPath).slice(0, 12);
+  const currentSlug = currentPath.replace(/^\/tools\//, "");
+  const preferBackgroundCluster = BACKGROUND_TOOL_SLUGS.has(currentSlug);
+
+  const tools = getToolPages()
+    .filter((tool) => tool.path !== currentPath)
+    .sort((a, b) => {
+      if (!preferBackgroundCluster) return a.slug.localeCompare(b.slug);
+      const aBg = BACKGROUND_TOOL_SLUGS.has(a.slug) ? 0 : 1;
+      const bBg = BACKGROUND_TOOL_SLUGS.has(b.slug) ? 0 : 1;
+      if (aBg !== bBg) return aBg - bBg;
+      return a.slug.localeCompare(b.slug);
+    })
+    .slice(0, 12);
   if (!tools.length) return null;
 
   return (
@@ -234,23 +278,29 @@ function ToolRelatedToolsGrid({ currentPath }: { currentPath: string }) {
           </p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {tools.map((tool) => (
-            <Link
-              key={tool.slug}
-              href={tool.path}
-              className="group flex items-start justify-between gap-3 rounded-xl border border-black/[0.08] bg-card p-4 transition-colors hover:border-foreground/20 hover:bg-[#F6F5F2]/50"
-            >
-              <div className="min-w-0">
-                <h3 className="font-medium text-foreground group-hover:underline">
-                  {tool.title.replace(/ that.*/i, "").slice(0, 48)}
-                </h3>
-                <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-                  {tool.description}
-                </p>
-              </div>
-              <ArrowRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-            </Link>
-          ))}
+          {tools.map((tool) => {
+            const Icon = MARKETING_NAV_ICONS[getMarketingNavIconForToolSlug(tool.slug)];
+            return (
+              <Link
+                key={tool.slug}
+                href={tool.path}
+                className="group flex items-start gap-3 rounded-xl border border-black/[0.08] bg-card p-4 transition-colors hover:border-foreground/20 hover:bg-[#F6F5F2]/50"
+              >
+                <div className="rounded-xl bg-[#F6F5F2] p-2 text-muted-foreground">
+                  <Icon className="size-4" aria-hidden />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-medium text-foreground group-hover:underline">
+                    {tool.title.replace(/ that.*/i, "").slice(0, 48)}
+                  </h3>
+                  <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                    {tool.description}
+                  </p>
+                </div>
+                <ArrowRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -316,12 +366,8 @@ function ToolLinkGrid({ title, links }: { title: string; links: SeoLink[] }) {
           const body = (
             <div className="rounded-xl border border-black/[0.06] bg-card p-5">
               <div className="flex items-start gap-3">
-                <div className="mt-0.5 rounded-md bg-muted p-2 text-muted-foreground">
-                  {link.external ? (
-                    <ExternalLink className="size-4" aria-hidden />
-                  ) : (
-                    <BookOpen className="size-4" aria-hidden />
-                  )}
+                <div className="mt-0.5 rounded-xl bg-[#F6F5F2] p-2 text-muted-foreground">
+                  <LinkNavIcon href={link.href} external={link.external} />
                 </div>
                 <div>
                   <p className="font-medium text-foreground">{link.label}</p>

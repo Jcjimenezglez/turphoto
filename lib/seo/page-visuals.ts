@@ -10,22 +10,22 @@ const PAIRS: Record<string, BeforeAfterPair> = {
   cybertruck: {
     before: "/seo-proof/cybertruck-before.webp",
     after: "/seo-proof/cybertruck-after.webp",
-    alt: "Private seller car photo before and after background removal",
+    alt: "Background remover before and after on a Cybertruck listing photo",
   },
   silverado: {
     before: "/seo-proof/silverado-before.webp",
     after: "/seo-proof/silverado-after.webp",
-    alt: "Pickup truck listing photo before and after cleanup",
+    alt: "Background remover before and after on a Silverado listing photo",
   },
   classic: {
     before: "/seo-proof/classic-before.webp",
     after: "/seo-proof/classic-after.webp",
-    alt: "Classic car listing photo with improved presentation",
+    alt: "Background remover before and after on a classic car listing photo",
   },
   sedanMiami: {
     before: "/seo-proof/sedan-miami-before.webp",
     after: "/seo-proof/sedan-miami-after.webp",
-    alt: "Miami Turo listing photo before and after Shoturo",
+    alt: "Background remover before and after on a Miami sedan listing photo",
   },
 };
 
@@ -36,21 +36,27 @@ const TOOL_EXAMPLE_ASSIGNMENTS: Record<
   "background-remover": [
     {
       pair: "cybertruck",
-      title: "Private-sale hero image",
+      title: "Background remover: driveway to listing scene",
       description:
-        "Clean up a driveway or lot photo so the first image looks more trustworthy before buyers open the listing.",
+        "Remove a wet driveway and fence, then place the same real Cybertruck in a cleaner listing background.",
     },
     {
       pair: "silverado",
-      title: "Turo-ready upgrade",
+      title: "Background remover: cluttered lot to clean hero",
       description:
-        "Replace a distracting original scene and improve lighting so the same real car feels more polished in search results.",
+        "Cut the overgrown lot and lake clutter behind a Silverado so the first image is the truck—not the scene.",
     },
     {
       pair: "classic",
-      title: "Marketplace clarity",
+      title: "Background remover: bushes to studio wall",
       description:
-        "Make car selling photos easier to trust when the original background makes the listing feel casual or rushed.",
+        "Isolate a classic car from dense foliage and replace the background for a trustworthy marketplace thumbnail.",
+    },
+    {
+      pair: "sedanMiami",
+      title: "Background remover: street clutter to Miami listing",
+      description:
+        "Remove distracting street and lot elements from a sedan photo and export a listing-ready background.",
     },
   ],
   "photo-enhancer": [
