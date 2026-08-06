@@ -145,7 +145,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Clean up clutter and isolate the car.",
     category: "background",
     filters: ["all", "background"],
-    enabled: true,
+    enabled: false,
     featured: true,
     quickAction: true,
   },
@@ -155,7 +155,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Place the car in a listing-ready scene.",
     category: "background",
     filters: ["all", "background"],
-    enabled: true,
+    enabled: false,
     featured: true,
     quickAction: true,
   },
@@ -165,7 +165,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Pick scenes that match your brand.",
     category: "background",
     filters: ["all", "background"],
-    enabled: true,
+    enabled: false,
     quickAction: true,
   },
   {
@@ -174,7 +174,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Swap weak lot colors for a cleaner palette.",
     category: "background",
     filters: ["all", "background"],
-    enabled: true,
+    enabled: false,
   },
   {
     slug: "blur-background",
@@ -198,7 +198,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Classified-ready white studio heroes.",
     category: "studio",
     filters: ["all", "studio"],
-    enabled: true,
+    enabled: false,
     quickAction: true,
   },
   {
@@ -215,7 +215,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Consistent gallery scenes across angles.",
     category: "studio",
     filters: ["all", "studio"],
-    enabled: true,
+    enabled: false,
   },
   {
     slug: "instant-shadows",
@@ -223,7 +223,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Ground the car in the new scene.",
     category: "studio",
     filters: ["all", "studio"],
-    enabled: true,
+    enabled: false,
   },
   {
     slug: "photo-enhancer",
@@ -231,7 +231,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Fix flat light and dull contrast.",
     category: "enhance",
     filters: ["all", "enhance"],
-    enabled: true,
+    enabled: false,
     quickAction: true,
   },
   {
@@ -240,7 +240,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Lift dark driveway and garage shots.",
     category: "enhance",
     filters: ["all", "enhance"],
-    enabled: true,
+    enabled: false,
     quickAction: true,
   },
   {
@@ -249,7 +249,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Polish scene, light, and clarity in one pass.",
     category: "enhance",
     filters: ["all", "enhance"],
-    enabled: true,
+    enabled: false,
     quickAction: true,
   },
   {
@@ -258,7 +258,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Background and lighting in one flow.",
     category: "enhance",
     filters: ["all", "enhance"],
-    enabled: true,
+    enabled: false,
     quickAction: true,
   },
   {
@@ -267,7 +267,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Edit multiple angles in one session.",
     category: "export",
     filters: ["all", "export"],
-    enabled: true,
+    enabled: false,
     featured: true,
     quickAction: true,
   },
@@ -339,7 +339,7 @@ export function getHomeFeaturedTools(): HomeToolDefinition[] {
 }
 
 export function getHomeQuickActionTools(): HomeToolDefinition[] {
-  return HOME_TOOL_CATALOG.filter((tool) => tool.quickAction && tool.enabled);
+  return HOME_TOOL_CATALOG.filter((tool) => tool.quickAction);
 }
 
 export function getHomeToolsByCategory(category: HomeToolCategory): HomeToolDefinition[] {
