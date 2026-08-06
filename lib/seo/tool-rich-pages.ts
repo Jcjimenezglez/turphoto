@@ -25,7 +25,8 @@ function mergeToolFaqs(
 
 function richToolBase(
   slug: string,
-  data: Omit<MarketingSeoPage, "slug" | "path" | "pageArchetype">
+  data: Omit<MarketingSeoPage, "slug" | "path" | "pageArchetype" | "metaTitle" | "lastUpdated"> &
+    Partial<Pick<MarketingSeoPage, "metaTitle" | "lastUpdated">>
 ): MarketingSeoPage {
   const path = `/tools/${slug}`;
   const steps = data.stepItems ?? getDefaultProgrammaticSteps();
