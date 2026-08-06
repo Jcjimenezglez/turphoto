@@ -52,20 +52,20 @@ export function buildPhotoEnhancerPage(): MarketingSeoPage {
       "Pairs with background replacement for full gallery refreshes",
       "Pay-as-you-go credits—no subscription",
     ],
-    examplesTitle: "Where enhancement helps listing CTR",
+    examplesTitle: "Same location, clearer light on real car photos",
     examples: [],
     outcomeBlocks: [
       {
         title: "Flat light costs the open",
-        body: "Underexposed heroes hide paint depth and trim detail at thumbnail size. Enhancement makes the same car readable before anyone reads the description.",
+        body: "Underexposed heroes hide paint depth at thumbnail size. Enhancement lifts clarity and exposure on the same lot or street—background stays, the car reads clearly.",
       },
       {
         title: "Faster than reshooting",
-        body: "When the framing is fine but the light is weak, enhancement fixes presentation in minutes—not another afternoon at the lot.",
+        body: "When framing is fine but light is weak, enhance the photo you already have in minutes—not another afternoon at the lot.",
       },
       {
-        title: "Fleet consistency",
-        body: "Apply similar light direction across SUVs, sedans, and trucks so search results look like one operator—not random driveway snapshots.",
+        title: "Same scene, better presentation",
+        body: "Photo enhancer keeps the original location and improves paint, glass, and trim readability—no scene swap required.",
       },
       {
         title: "Real vehicle fidelity",
@@ -127,24 +127,24 @@ export function buildChangeBackgroundColorPage(): MarketingSeoPage {
       "Works with white, black, and custom scene tones",
       "Listing-ready exports for Turo and classifieds",
     ],
-    examplesTitle: "When background color consistency matters",
+    examplesTitle: "Driveway to deliberate listing scene",
     examples: [],
     outcomeBlocks: [
       {
         title: "Gallery cohesion",
-        body: "Match hero and profile shots to one deliberate color story so the listing feels professionally managed.",
+        body: "Swap weak driveway or lot colors for a deliberate listing scene so hero and profile shots share one color story.",
       },
       {
         title: "Marketplace trust",
-        body: "Neutral or branded backgrounds read cleaner than random asphalt and lawn edges in Facebook Marketplace grids.",
+        body: "Neutral or branded scene backgrounds read cleaner than random asphalt and lawn edges in Marketplace grids.",
       },
       {
         title: "Speed over reshoots",
-        body: "Change color on photos you already captured instead of waiting for matching weather and lot availability.",
+        body: "Change the background scene on photos you already captured instead of waiting for matching weather and lot availability.",
       },
       {
-        title: "Pair with removal",
-        body: "Start with isolation when clutter is extreme; use color change when the scene is close but the tone is wrong.",
+        title: "Real car, new scene",
+        body: "Replace the weak background while keeping paint, glass, and wheels believable—the vehicle buyers will receive.",
       },
     ],
     internalLinks: [
@@ -202,24 +202,24 @@ export function buildWhiteBackgroundPage(): MarketingSeoPage {
       "Pairs with enhancement for flat phone shots",
       "Export for classified and marketplace specs",
     ],
-    examplesTitle: "White background listing examples",
+    examplesTitle: "White studio heroes from real driveway photos",
     examples: [],
     outcomeBlocks: [
       {
         title: "Classified convention",
-        body: "Many buyers expect a clean white or neutral hero on Craigslist, CarGurus, and Facebook Marketplace.",
+        body: "Many buyers expect a clean white studio hero on Craigslist, CarGurus, and Facebook Marketplace.",
       },
       {
         title: "No studio rental",
-        body: "Get a white-scene hero from the driveway photo you already have.",
+        body: "Get a white-studio hero from the driveway or lot photo you already have—isolate the car on pure white.",
       },
       {
         title: "Contrast for dark paint",
         body: "White frames help black and dark grey vehicles read in small search thumbnails.",
       },
       {
-        title: "First image only",
-        body: "Use white on the hero; keep lifestyle angles for secondary gallery shots if you prefer.",
+        title: "Ground shadow included",
+        body: "Soft ground shadow keeps the cutout from looking pasted—paint reflections stay believable.",
       },
     ],
     internalLinks: [
@@ -277,12 +277,12 @@ export function buildVirtualStudioPage(): MarketingSeoPage {
       "Automotive relighting on every upload",
       "Faster than scheduling a photographer per car",
     ],
-    examplesTitle: "Virtual studio listing outcomes",
+    examplesTitle: "Casual capture to consistent listing gallery",
     examples: [],
     outcomeBlocks: [
       {
         title: "One gallery, one look",
-        body: "Stop mixing random driveways and parking lots in the same Turo or classified gallery.",
+        body: "Stop mixing random driveways and parking lots in the same Turo or classified gallery—unify to one listing scene.",
       },
       {
         title: "Location personality",
@@ -352,12 +352,12 @@ export function buildBatchModePage(): MarketingSeoPage {
       "Faster than per-photo manual editing",
       "Built for Turo fleets and small inventory lots",
     ],
-    examplesTitle: "Batch gallery refresh examples",
+    examplesTitle: "Same scene direction across a full gallery",
     examples: [],
     outcomeBlocks: [
       {
         title: "Fleet weekends back",
-        body: "Process a full vehicle set in one sitting instead of spreading edits across nights.",
+        body: "Process a full vehicle set in one sitting with the same listing scene on every angle.",
       },
       {
         title: "Same look, every angle",
@@ -368,8 +368,8 @@ export function buildBatchModePage(): MarketingSeoPage {
         body: "Pay per finished edit, not a dealer merchandising platform you do not need.",
       },
       {
-        title: "Marketing pages, real product",
-        body: "Explore batch workflows at /batch for format conversion and resize jobs; batch mode is the in-editor multi-photo flow.",
+        title: "Consistent scene refresh",
+        body: "Apply one background and light direction across multiple uploads so the gallery publishes the same day.",
       },
     ],
     internalLinks: [

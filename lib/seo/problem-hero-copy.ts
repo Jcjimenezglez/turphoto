@@ -206,21 +206,53 @@ const TOOL_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     overviewTitle: "Why a weak background costs opens before anyone reads the listing",
     examplesTitle: "Background remover to white studio on real car photos",
   },
+  "white-background": {
+    kicker: "White background",
+    title: "White background car photos for clean listing galleries",
+    description:
+      "Place your real vehicle on a clean white studio scene that reads clearly in classified and marketplace thumbnails.",
+    overviewTitle: "White studio heroes without renting a bay",
+    examplesTitle: "White studio heroes from real driveway photos",
+  },
+  "transparent-background": {
+    kicker: "Transparent background",
+    title: "Transparent background car photos for flexible listing layouts",
+    description:
+      "Export PNG cutouts from real uploads when you need overlays, ads, or multi-channel listing layouts.",
+    overviewTitle: "When a cutout beats a full scene for marketing",
+    examplesTitle: "Cutout base for PNG export and overlays",
+  },
+  "black-background": {
+    kicker: "Black background",
+    title: "Black background car photos for premium listing presentation",
+    description:
+      "Give hero shots a darker, more premium frame on the real photo you already have.",
+    overviewTitle: "When black studio backgrounds win the thumbnail",
+    examplesTitle: "Premium black studio heroes from real uploads",
+  },
   "change-background-color": {
     kicker: "Change background color",
     title: "Change background color on car photos for listings",
     description:
       "Swap weak driveways and lots for cleaner scenes, relight the vehicle, and export gallery photos without a reshoot.",
     overviewTitle: "Background color change when the capture is good but the scene is not",
-    examplesTitle: "Same car, cleaner scene",
+    examplesTitle: "Driveway to deliberate listing scene",
   },
-  "photo-enhancer": {
-    kicker: "Photo enhancer",
-    title: "Enhance car listing photos that look flat in search",
+  "add-background": {
+    kicker: "Add background",
+    title: "Add backgrounds to car listing photos from real uploads",
     description:
-      "Brighten flat light, improve clarity, and make your vehicle readable in Turo search and marketplace thumbnails on the photo you already have.",
-    overviewTitle: "Why a photo enhancer beats a generic photo filter for cars",
-    examplesTitle: "Photos that look rushed until the light is fixed",
+      "Replace empty or weak scenes with listing-ready environments on the photo you already have.",
+    overviewTitle: "Adding a scene when removal alone is not enough",
+    examplesTitle: "Weak lot to listing-ready scene",
+  },
+  "customize-background": {
+    kicker: "Customize background",
+    title: "Customize car photo backgrounds for listing-ready scenes",
+    description:
+      "Pick scenes and tones that match your brand or marketplace without reshooting the vehicle.",
+    overviewTitle: "Brand-matched scenes across a mixed fleet",
+    examplesTitle: "Brand-matched listing scenes on real photos",
   },
   "virtual-car-photo-studio": {
     kicker: "Virtual studio",
@@ -228,7 +260,63 @@ const TOOL_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     description:
       "Unify backgrounds, fix lighting, and give every angle a consistent look without reshooting the fleet.",
     overviewTitle: "Why inconsistent gallery photos cost trust",
-    examplesTitle: "From driveway snapshot to listing presentation",
+    examplesTitle: "Casual capture to consistent listing gallery",
+  },
+  "instant-shadows": {
+    kicker: "Instant shadows",
+    title: "Add realistic shadows to car listing photos",
+    description:
+      "Ground the vehicle in the new scene so composite listing photos look like one believable shot.",
+    overviewTitle: "Why floating cars hurt marketplace trust",
+    examplesTitle: "Grounded listing scenes with contact shadows",
+  },
+  "photo-enhancer": {
+    kicker: "Photo enhancer",
+    title: "Enhance car listing photos that look flat in search",
+    description:
+      "Brighten flat light, improve clarity, and make your vehicle readable in Turo search and marketplace thumbnails on the photo you already have.",
+    overviewTitle: "Why a photo enhancer beats a generic photo filter for cars",
+    examplesTitle: "Same location, clearer light on real car photos",
+  },
+  "image-brightener": {
+    kicker: "Image brightener",
+    title: "Brighten dark car listing photos without blowing highlights",
+    description:
+      "Lift flat or underexposed listing shots so paint and trim read clearly in search.",
+    overviewTitle: "When dark driveway light costs the click",
+    examplesTitle: "Dark driveway to readable listing light",
+  },
+  "car-photo-beautifier": {
+    kicker: "Car photo beautifier",
+    title: "Beautify car listing photos for Turo and marketplace galleries",
+    description:
+      "Polish presentation—background, light, and clarity—on real uploads without changing the vehicle.",
+    overviewTitle: "One-pass polish when you need speed",
+    examplesTitle: "Scene and light polish in one pass",
+  },
+  "edit-with-ai": {
+    kicker: "Edit with AI",
+    title: "Edit car listing photos with AI—background and lighting in one flow",
+    description:
+      "Improve background, light, and presentation on real vehicle uploads without a manual editing stack.",
+    overviewTitle: "AI editing built for listing photos, not synthetic cars",
+    examplesTitle: "One AI pass: scene and light on real uploads",
+  },
+  "batch-mode": {
+    kicker: "Batch mode",
+    title: "Batch edit car listing photos faster",
+    description:
+      "Apply the same background and lighting direction across multiple real uploads in one session.",
+    overviewTitle: "When one hero is easy but five cars is a weekend",
+    examplesTitle: "Same scene direction across a full gallery",
+  },
+  "blur-background": {
+    kicker: "Blur background",
+    title: "Blur car photo backgrounds to keep focus on the vehicle",
+    description:
+      "Soften distracting driveways and lots while keeping the car sharp in hero thumbnails.",
+    overviewTitle: "Blur vs replace when the scene is almost fine",
+    examplesTitle: "Sharp car, soft background on real photos",
   },
 };
 

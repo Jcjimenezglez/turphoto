@@ -26,6 +26,203 @@ type ToolSeed = {
   faq1?: { q: string; a: string };
 };
 
+type LeanToolPageCopy = {
+  examplesTitle: string;
+  outcomeBlocks: { title: string; body: string }[];
+};
+
+const LEAN_TOOL_PAGE_COPY: Record<string, LeanToolPageCopy> = {
+  "black-background": {
+    examplesTitle: "Premium black studio heroes from real uploads",
+    outcomeBlocks: [
+      {
+        title: "High-contrast premium frame",
+        body: "Place light-colored vehicles on a pure black studio background so the silhouette pops in classified and enthusiast feeds.",
+      },
+      {
+        title: "No studio rental",
+        body: "Get a black-studio hero from the driveway or lot photo you already have—soft rim light and ground shadow included.",
+      },
+      {
+        title: "Sports and luxury heroes",
+        body: "Black backgrounds work especially well for sports cars and light paint where contrast helps the thumbnail win the click.",
+      },
+      {
+        title: "Real vehicle trust",
+        body: "Keep paint, glass, and wheels believable on black—no synthetic car surprises at pickup.",
+      },
+    ],
+  },
+  "transparent-background": {
+    examplesTitle: "Cutout base for PNG export and overlays",
+    outcomeBlocks: [
+      {
+        title: "PNG flexibility",
+        body: "Isolate the car on white for a transparent PNG cutout you can drop into ads, overlays, or multi-channel layouts.",
+      },
+      {
+        title: "Marketing composites",
+        body: "Dealer ads and social creatives need a clean cutout—not a cluttered lot behind the vehicle.",
+      },
+      {
+        title: "Same isolation, more formats",
+        body: "Start from the same background removal as white-studio heroes, then export PNG when your channel needs transparency.",
+      },
+      {
+        title: "Marketplace heroes",
+        body: "For Turo and Marketplace first images, a full scene often converts better—but cutouts power your design stack.",
+      },
+    ],
+  },
+  "customize-background": {
+    examplesTitle: "Brand-matched listing scenes on real photos",
+    outcomeBlocks: [
+      {
+        title: "Fleet brand personality",
+        body: "Pick scene tones that match your host or lot brand instead of random driveway colors across the gallery.",
+      },
+      {
+        title: "Mixed inventory consistency",
+        body: "Apply one customized scene direction across SUVs, sedans, and trucks so search results look intentional.",
+      },
+      {
+        title: "No reshoot required",
+        body: "Customize the background on photos you already captured—publish the same day.",
+      },
+      {
+        title: "Real car, your scene",
+        body: "Shoturo keeps the actual vehicle in frame while you choose the listing environment.",
+      },
+    ],
+  },
+  "add-background": {
+    examplesTitle: "Weak lot to listing-ready scene",
+    outcomeBlocks: [
+      {
+        title: "Empty scene to listing environment",
+        body: "Replace a weak or empty lot with a deliberate listing-ready background on the photo you already have.",
+      },
+      {
+        title: "Beyond simple removal",
+        body: "Adding a background places the vehicle in a full scene with matched light—not just a cutout on white.",
+      },
+      {
+        title: "Trust at thumbnail size",
+        body: "Buyers decide on the hero before they read price. A proper listing scene beats a cluttered original lot.",
+      },
+      {
+        title: "Same day publishing",
+        body: "Refresh heroes without scheduling another shoot when the car is fine but the scene is not.",
+      },
+    ],
+  },
+  "edit-with-ai": {
+    examplesTitle: "One AI pass: scene and light on real uploads",
+    outcomeBlocks: [
+      {
+        title: "Background and light together",
+        body: "Fix weak scenes and flat lighting in one listing-oriented AI workflow—no manual cutout stack.",
+      },
+      {
+        title: "Conservative listing edits",
+        body: "Improve presentation on the real car instead of generating a synthetic vehicle buyers will not receive.",
+      },
+      {
+        title: "Faster than reshooting",
+        body: "When framing is fine but the whole photo looks rushed, AI editing polishes scene and clarity together.",
+      },
+      {
+        title: "Built for marketplaces",
+        body: "Turo hosts and private sellers use AI editing to refresh heroes before they publish.",
+      },
+    ],
+  },
+  "instant-shadows": {
+    examplesTitle: "Grounded listing scenes with contact shadows",
+    outcomeBlocks: [
+      {
+        title: "No floating cutout look",
+        body: "Matched ground shadows anchor the vehicle in the new listing scene so composites look photographed—not pasted.",
+      },
+      {
+        title: "Trust on hero thumbnails",
+        body: "Floating cars without tire contact are a common trust killer on marketplace heroes.",
+      },
+      {
+        title: "Scene swap with grounding",
+        body: "Replace the weak background and add natural contact shadow in one listing-ready pass.",
+      },
+      {
+        title: "Real vehicle fidelity",
+        body: "Shadows follow the actual wheels and stance on your upload—paint and glass stay believable.",
+      },
+    ],
+  },
+  "blur-background": {
+    examplesTitle: "Sharp car, soft background on real photos",
+    outcomeBlocks: [
+      {
+        title: "Focus on the vehicle",
+        body: "Keep the car sharp while softening distracting driveways, bushes, or waterfront clutter behind it.",
+      },
+      {
+        title: "When blur beats replacement",
+        body: "Blur when the scene is almost fine. Replace when signs, other cars, or lot clutter steal attention.",
+      },
+      {
+        title: "Natural depth of field",
+        body: "Background blur mimics a professional lens so buyers focus on paint and trim—not the environment.",
+      },
+      {
+        title: "Hero thumbnail clarity",
+        body: "A soft background helps dark and light paint read clearly at phone thumbnail size.",
+      },
+    ],
+  },
+  "image-brightener": {
+    examplesTitle: "Dark driveway to readable listing light",
+    outcomeBlocks: [
+      {
+        title: "Lift underexposed captures",
+        body: "Brighten dark driveway and garage shots so paint and trim read clearly—same location, better exposure.",
+      },
+      {
+        title: "Without blowing highlights",
+        body: "Lift shadows on paint and trim while watching hood highlights before you export for Turo or Marketplace.",
+      },
+      {
+        title: "Night and garage heroes",
+        body: "Phone captures in low light often need a brightness lift before they work as listing thumbnails.",
+      },
+      {
+        title: "Same scene, brighter car",
+        body: "Image brightener keeps the original background and makes the vehicle legible in search.",
+      },
+    ],
+  },
+  "car-photo-beautifier": {
+    examplesTitle: "Scene and light polish in one pass",
+    outcomeBlocks: [
+      {
+        title: "Full presentation polish",
+        body: "Beautify combines scene cleanup, light balance, and clarity when you need a faster single-step refresh.",
+      },
+      {
+        title: "Lot to listing-ready",
+        body: "Turn a cluttered lot photo into a listing-ready hero with matched scene and light on the same truck.",
+      },
+      {
+        title: "One pass, real upload",
+        body: "No separate background removal and enhancement steps—polish presentation on the photo you already have.",
+      },
+      {
+        title: "Real vehicle guarantee",
+        body: "Beautify improves how the car looks in the listing—not what car buyers will receive.",
+      },
+    ],
+  },
+};
+
 const LEAN_TOOL_SEEDS: ToolSeed[] = [
   {
     slug: "black-background",
@@ -173,6 +370,26 @@ const LEAN_TOOL_SEEDS: ToolSeed[] = [
 ];
 
 function buildLeanToolPage(seed: ToolSeed): MarketingSeoPage {
+  const pageCopy = LEAN_TOOL_PAGE_COPY[seed.slug];
+  const defaultOutcomeBlocks = [
+    {
+      title: seed.benefit,
+      body: seed.overviewExtra ?? seed.benefit,
+    },
+    {
+      title: "Same day publishing",
+      body: "Refresh heroes and gallery angles without scheduling another shoot.",
+    },
+    {
+      title: "Real vehicle trust",
+      body: "Keep paint, glass, and wheels believable—no synthetic car surprises at pickup.",
+    },
+    {
+      title: "Gallery consistency",
+      body: "Apply the same scene direction across hero, 3/4, and profile angles.",
+    },
+  ];
+
   return buildProgrammaticMarketingPage({
     slug: seed.slug,
     path: `/tools/${seed.slug}`,
@@ -197,25 +414,9 @@ function buildLeanToolPage(seed: ToolSeed): MarketingSeoPage {
       "Try 1 photo free",
     ],
     examples: getToolExamples(seed.slug),
+    examplesTitle: pageCopy?.examplesTitle,
     stepItems: getDefaultProgrammaticSteps().slice(0, 3),
-    outcomeBlocks: [
-      {
-        title: seed.benefit,
-        body: seed.overviewExtra ?? seed.benefit,
-      },
-      {
-        title: "Same day publishing",
-        body: "Refresh heroes and gallery angles without scheduling another shoot.",
-      },
-      {
-        title: "Real vehicle trust",
-        body: "Keep paint, glass, and wheels believable—no synthetic car surprises at pickup.",
-      },
-      {
-        title: "Gallery consistency",
-        body: "Apply the same scene direction across hero, 3/4, and profile angles.",
-      },
-    ],
+    outcomeBlocks: pageCopy?.outcomeBlocks ?? defaultOutcomeBlocks,
     internalLinks: [
       { href: "/tools/background-remover", label: "Background remover", description: "Start with scene cleanup." },
       { href: "/tools/photo-enhancer", label: "Photo enhancer", description: "Fix flat light on heroes." },

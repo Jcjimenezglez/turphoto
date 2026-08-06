@@ -71,7 +71,7 @@ function ToolBenefitRows({
     <section className="w-full py-16 md:py-24">
       <div className={`${MARKETING_SHELL_WIDE} space-y-20 md:space-y-28`}>
         {blocks.slice(0, 4).map((block, index) => {
-          const example = pairs[index % pairs.length];
+          const example = pairs[index] ?? pairs[pairs.length - 1];
           if (example?.beforeImage && example.afterImage) {
             return (
               <LandingFeatureStory
