@@ -5,6 +5,22 @@ import {
 } from "@/lib/seo/schema";
 import { getDefaultProgrammaticSteps } from "@/lib/seo/programmatic-marketing-page";
 import { getToolExamples } from "@/lib/seo/page-visuals";
+import { getToolKeywordFaqs } from "@/lib/seo/tool-keyword-faqs";
+
+function mergeToolFaqs(
+  slug: string,
+  base: { question: string; answer: string }[]
+): { question: string; answer: string }[] {
+  const keywordFaqs = getToolKeywordFaqs(slug);
+  const seen = new Set(base.map((item) => item.question.toLowerCase()));
+  const merged = [...base];
+  for (const item of keywordFaqs) {
+    if (seen.has(item.question.toLowerCase())) continue;
+    merged.push(item);
+    seen.add(item.question.toLowerCase());
+  }
+  return merged.slice(0, 6);
+}
 
 function richToolBase(
   slug: string,
@@ -78,7 +94,7 @@ export function buildPhotoEnhancerPage(): MarketingSeoPage {
       { href: "/platforms/turo", label: "Turo listing photos", description: "Hero-shot workflow for hosts." },
       { href: "/pricing", label: "Pricing", description: "Try 1 photo free; credits from $29.99." },
     ],
-    faqItems: [
+    faqItems: mergeToolFaqs("photo-enhancer", [
       {
         question: "What is the best car image enhancer for Turo listing photos?",
         answer:
@@ -99,7 +115,7 @@ export function buildPhotoEnhancerPage(): MarketingSeoPage {
         answer:
           "Try 1 photo free on signup. Paid plans start at $29.99 with photo credits for listing edits.",
       },
-    ],
+    ]),
     examplesKicker: "Examples",
     internalLinksTitle: "Related pages",
   });
@@ -153,7 +169,7 @@ export function buildChangeBackgroundColorPage(): MarketingSeoPage {
       { href: "/background-library", label: "Background library", description: "Browse scene types for listing photos." },
       { href: "/pricing", label: "Pricing", description: "Credit packs from $29.99." },
     ],
-    faqItems: [
+    faqItems: mergeToolFaqs("change-background-color", [
       {
         question: "How do I change the background color of a car listing photo?",
         answer:
@@ -174,7 +190,7 @@ export function buildChangeBackgroundColorPage(): MarketingSeoPage {
         answer:
           "Yes. Apply the same color direction across multiple angles; use batch mode when refreshing a fleet.",
       },
-    ],
+    ]),
     examplesKicker: "Examples",
     internalLinksTitle: "Related pages",
   });
@@ -228,7 +244,7 @@ export function buildWhiteBackgroundPage(): MarketingSeoPage {
       { href: "/use-cases/sell-car-online", label: "Sell car online", description: "Private-seller photo workflow." },
       { href: "/pricing", label: "Pricing", description: "Try 1 photo free." },
     ],
-    faqItems: [
+    faqItems: mergeToolFaqs("white-background", [
       {
         question: "How do I get a white background on a car photo for selling online?",
         answer:
@@ -249,7 +265,7 @@ export function buildWhiteBackgroundPage(): MarketingSeoPage {
         answer:
           "Yes. Use batch workflows to apply the same white scene across multiple units.",
       },
-    ],
+    ]),
     examplesKicker: "Examples",
     internalLinksTitle: "Related pages",
   });
@@ -303,7 +319,7 @@ export function buildVirtualStudioPage(): MarketingSeoPage {
       { href: "/platforms/turo", label: "Turo listing photos", description: "Host gallery best practices." },
       { href: "/pricing", label: "Pricing", description: "Credit packs for gallery sets." },
     ],
-    faqItems: [
+    faqItems: mergeToolFaqs("virtual-car-photo-studio", [
       {
         question: "What is a virtual photo studio for car listings?",
         answer:
@@ -324,7 +340,7 @@ export function buildVirtualStudioPage(): MarketingSeoPage {
         answer:
           "Yes. Apply the same scene direction to hero, 3/4, and profile uploads; use batch mode for speed.",
       },
-    ],
+    ]),
     examplesKicker: "Examples",
     internalLinksTitle: "Related pages",
   });
@@ -378,7 +394,7 @@ export function buildBatchModePage(): MarketingSeoPage {
       { href: "/customer-stories/shaddai-car-rental", label: "Shaddai Car Rental story", description: "16-vehicle fleet consistency." },
       { href: "/pricing", label: "Pricing", description: "Credit packs for inventory volume." },
     ],
-    faqItems: [
+    faqItems: mergeToolFaqs("batch-mode", [
       {
         question: "Can I batch edit car photos for Turo listings?",
         answer:
@@ -399,7 +415,7 @@ export function buildBatchModePage(): MarketingSeoPage {
         answer:
           "Use credits per finished edit. Plans from $29.99 include photo credits sized for gallery refreshes.",
       },
-    ],
+    ]),
     examplesKicker: "Examples",
     internalLinksTitle: "Related pages",
   });

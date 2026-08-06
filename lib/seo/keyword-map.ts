@@ -778,8 +778,9 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   entry("vehicle inventory photography", "/use-cases/dealer-inventory-photos", "solution", "p1", {
     cluster: "role-dealer",
   }),
-  entry("white background car photo", "/tools/background-remover", "solution", "p1", {
+  entry("white background car photo", "/tools/white-background", "solution", "p1", {
     cluster: "tool-background",
+    notes: "White-background tool owns classified hero variant.",
   }),
   entry("car listing background editor", "/tools/change-background-color", "solution", "p1", { cluster: "tool-background" }),
   entry("AI car photo editing", "/use-cases/vehicle-listing-photos", "solution", "p1", {
@@ -789,6 +790,220 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
   entry("Amazon auto listing photos", "/platforms/amazon", "solution", "p1", { cluster: "platform-marketplace" }),
   entry("Shopify vehicle inventory photos", "/platforms/shopify", "solution", "p1", {
     cluster: "platform-marketplace",
+  }),
+
+  // —— Tool long-tail per page (car-qualified variants) ——
+  entry("car background remover", "/tools/background-remover", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "Tool owns commercial — blog post is FAQ support.",
+  }),
+  entry("instant car background removal", "/tools/background-remover", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "FAQ variant on background-remover tool page.",
+  }),
+  entry("ai car background removal", "/tools/background-remover", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "FAQ variant on background-remover tool page.",
+  }),
+  entry("automotive background removal", "/tools/background-remover", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "Tool page support — blog owns educational primary.",
+  }),
+  entry("remove car background", "/tools/background-remover", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "Colloquial variant on background-remover tool page.",
+  }),
+  entry("bg remove car", "/tools/background-remover", "solution", "p2", {
+    cluster: "tool-background",
+    notes: "Colloquial variant; FAQ only.",
+  }),
+  entry("white background car listing", "/tools/white-background", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "Car-qualified variant on white-background tool page.",
+  }),
+  entry("car on white background", "/tools/white-background", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "FAQ variant on white-background tool page.",
+  }),
+  entry("classified white background car photo", "/tools/white-background", "solution", "p2", {
+    cluster: "tool-background",
+    notes: "Classified-specific FAQ on white-background tool page.",
+  }),
+  entry("transparent background car photo", "/tools/transparent-background", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "Car-qualified variant on transparent-background tool page.",
+  }),
+  entry("car png cutout", "/tools/transparent-background", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "Export intent variant on transparent-background tool page.",
+  }),
+  entry("car photo transparent png", "/tools/transparent-background", "solution", "p2", {
+    cluster: "tool-background",
+    notes: "FAQ variant on transparent-background tool page.",
+  }),
+  entry("black background car photo", "/tools/black-background", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "Car-qualified variant on black-background tool page.",
+  }),
+  entry("car on black background", "/tools/black-background", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "FAQ variant on black-background tool page.",
+  }),
+  entry("premium black car listing photo", "/tools/black-background", "solution", "p2", {
+    cluster: "tool-background",
+    notes: "Premium hero intent on black-background tool page.",
+  }),
+  entry("car photo background changer", "/tools/change-background-color", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "Tool page owns commercial — blog guide is educational support.",
+  }),
+  entry("change car background photo", "/tools/change-background-color", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "FAQ variant on change-background-color tool page.",
+  }),
+  entry("listing background color car", "/tools/change-background-color", "solution", "p2", {
+    cluster: "tool-background",
+    notes: "Gallery consistency variant on change-background-color tool page.",
+  }),
+  entry("add background to car photo", "/tools/add-background", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "How-to variant on add-background tool page.",
+  }),
+  entry("car photo with new background", "/tools/add-background", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "FAQ variant on add-background tool page.",
+  }),
+  entry("replace empty car background", "/tools/add-background", "solution", "p2", {
+    cluster: "tool-background",
+    notes: "Weak-scene intent on add-background tool page.",
+  }),
+  entry("customize car listing background", "/tools/customize-background", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "Fleet brand variant on customize-background tool page.",
+  }),
+  entry("brand car photo background", "/tools/customize-background", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "Brand intent on customize-background tool page.",
+  }),
+  entry("fleet car background consistency", "/tools/customize-background", "solution", "p2", {
+    cluster: "tool-background",
+    notes: "Multi-vehicle variant on customize-background tool page.",
+  }),
+  entry("virtual car photo studio", "/tools/virtual-car-photo-studio", "solution", "p1", {
+    cluster: "tool-studio",
+    notes: "Car-qualified variant on virtual-car-photo-studio tool page.",
+  }),
+  entry("online car photo studio", "/tools/virtual-car-photo-studio", "solution", "p1", {
+    cluster: "tool-studio",
+    notes: "FAQ variant on virtual-car-photo-studio tool page.",
+  }),
+  entry("car listing virtual studio", "/tools/virtual-car-photo-studio", "solution", "p2", {
+    cluster: "tool-studio",
+    notes: "Listing intent on virtual-car-photo-studio tool page.",
+  }),
+  entry("car photo ground shadow", "/tools/instant-shadows", "solution", "p1", {
+    cluster: "tool-enhance",
+    notes: "FAQ variant on instant-shadows tool page.",
+  }),
+  entry("add shadow to car listing photo", "/tools/instant-shadows", "solution", "p1", {
+    cluster: "tool-enhance",
+    notes: "Listing intent on instant-shadows tool page.",
+  }),
+  entry("car photo shadows", "/tools/instant-shadows", "solution", "p1", {
+    cluster: "tool-enhance",
+    notes: "Shorthand variant on instant-shadows tool page.",
+  }),
+  entry("improve car photo quality listing", "/tools/photo-enhancer", "solution", "p1", {
+    cluster: "tool-enhance",
+    notes: "Quality intent on photo-enhancer tool page.",
+  }),
+  entry("fix flat car listing photo", "/tools/photo-enhancer", "solution", "p1", {
+    cluster: "tool-enhance",
+    notes: "Flat-light problem variant on photo-enhancer tool page.",
+  }),
+  entry("car photo clarity enhancer", "/tools/photo-enhancer", "solution", "p2", {
+    cluster: "tool-enhance",
+    notes: "Clarity variant on photo-enhancer tool page.",
+  }),
+  entry("brighten dark car photo", "/tools/image-brightener", "solution", "p1", {
+    cluster: "tool-enhance",
+    notes: "Dark-capture variant on image-brightener tool page.",
+  }),
+  entry("fix underexposed car listing photo", "/tools/image-brightener", "solution", "p1", {
+    cluster: "tool-enhance",
+    notes: "Underexposure problem on image-brightener tool page.",
+  }),
+  entry("brighten car listing photos", "/tools/image-brightener", "solution", "p1", {
+    cluster: "tool-enhance",
+    notes: "Listing plural variant on image-brightener tool page.",
+  }),
+  entry("beautify car listing photos", "/tools/car-photo-beautifier", "solution", "p1", {
+    cluster: "tool-enhance",
+    notes: "Listing plural variant on car-photo-beautifier tool page.",
+  }),
+  entry("polish car listing photo", "/tools/car-photo-beautifier", "solution", "p1", {
+    cluster: "tool-enhance",
+    notes: "Single-photo polish intent on car-photo-beautifier tool page.",
+  }),
+  entry("car photo makeover listing", "/tools/car-photo-beautifier", "solution", "p2", {
+    cluster: "tool-enhance",
+    notes: "Informal variant on car-photo-beautifier tool page.",
+  }),
+  entry("ai car photo editor listing", "/tools/edit-with-ai", "solution", "p1", {
+    cluster: "tool-enhance",
+    notes: "Listing-qualified AI editor on edit-with-ai tool page.",
+  }),
+  entry("edit car listing with ai", "/tools/edit-with-ai", "solution", "p1", {
+    cluster: "tool-enhance",
+    notes: "FAQ variant on edit-with-ai tool page.",
+  }),
+  entry("ai car photo editing tool", "/tools/edit-with-ai", "solution", "p2", {
+    cluster: "tool-enhance",
+    notes: "Support variant on edit-with-ai tool page.",
+  }),
+  entry("batch edit car listing photos", "/tools/batch-mode", "solution", "p1", {
+    cluster: "tool-enhance",
+    notes: "Fleet gallery variant on batch-mode tool page.",
+  }),
+  entry("bulk edit car photos listing", "/tools/batch-mode", "solution", "p1", {
+    cluster: "tool-enhance",
+    notes: "Bulk intent on batch-mode tool page.",
+  }),
+  entry("edit multiple car listing photos", "/tools/batch-mode", "solution", "p2", {
+    cluster: "tool-enhance",
+    notes: "Multi-angle variant on batch-mode tool page.",
+  }),
+  entry("blur car photo background", "/tools/blur-background", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "Car-qualified blur variant on blur-background tool page.",
+  }),
+  entry("car background blur listing", "/tools/blur-background", "solution", "p1", {
+    cluster: "tool-background",
+    notes: "Listing intent on blur-background tool page.",
+  }),
+  entry("depth of field car listing photo", "/tools/blur-background", "solution", "p2", {
+    cluster: "tool-background",
+    notes: "Photography-language variant on blur-background tool page.",
+  }),
+  entry("resize car listing photos", "/tools/image-resizer", "solution", "p1", {
+    cluster: "tool-enhance",
+    notes: "Listing resize intent on image-resizer tool page.",
+  }),
+  entry("car photo size for turo", "/tools/image-resizer", "solution", "p1", {
+    cluster: "platform-turo",
+    notes: "Turo dimension FAQ on image-resizer tool page.",
+  }),
+  entry("resize car photos for marketplace", "/tools/image-resizer", "solution", "p1", {
+    cluster: "tool-enhance",
+    notes: "Marketplace export variant on image-resizer tool page.",
+  }),
+  entry("bulk resize car listing photos", "/tools/bulk-resize-images", "solution", "p1", {
+    cluster: "tool-enhance",
+    notes: "Inventory bulk resize on bulk-resize-images tool page.",
+  }),
+  entry("resize car inventory photos batch", "/tools/bulk-resize-images", "solution", "p2", {
+    cluster: "tool-enhance",
+    notes: "Dealer/lot variant on bulk-resize-images tool page.",
   }),
 
   // —— P2: deprecated / ambiguous / reject ——

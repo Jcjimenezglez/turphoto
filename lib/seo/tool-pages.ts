@@ -8,6 +8,7 @@ import {
   getDefaultProgrammaticSteps,
 } from "@/lib/seo/programmatic-marketing-page";
 import { getToolExamples } from "@/lib/seo/page-visuals";
+import { getToolKeywordFaqs } from "@/lib/seo/tool-keyword-faqs";
 import {
   buildBatchModePage,
   buildChangeBackgroundColorPage,
@@ -369,6 +370,21 @@ const LEAN_TOOL_SEEDS: ToolSeed[] = [
   },
 ];
 
+function mergeToolFaqs(
+  slug: string,
+  base: { question: string; answer: string }[]
+): { question: string; answer: string }[] {
+  const keywordFaqs = getToolKeywordFaqs(slug);
+  const seen = new Set(base.map((item) => item.question.toLowerCase()));
+  const merged = [...base];
+  for (const item of keywordFaqs) {
+    if (seen.has(item.question.toLowerCase())) continue;
+    merged.push(item);
+    seen.add(item.question.toLowerCase());
+  }
+  return merged.slice(0, 6);
+}
+
 function buildLeanToolPage(seed: ToolSeed): MarketingSeoPage {
   const pageCopy = LEAN_TOOL_PAGE_COPY[seed.slug];
   const defaultOutcomeBlocks = [
@@ -423,26 +439,29 @@ function buildLeanToolPage(seed: ToolSeed): MarketingSeoPage {
       { href: "/platforms/turo", label: "Turo listing photos", description: "Host gallery guidance." },
       { href: "/pricing", label: "Pricing", description: "Credit packs from $29.99." },
     ],
-    faqItems: [
-      seed.faq1 ?? {
-        q: `How does ${seed.shortLabel.toLowerCase()} help car listing photos?`,
-        a: seed.benefit,
-      },
-      {
-        question: "Can I try Shoturo before buying credits?",
-        answer: "Yes. Sign up for 1 free photo on signup, then choose a plan from $29.99 with photo credits.",
-      },
-      {
-        question: "Who is this workflow best for?",
-        answer:
-          "Turo hosts, private sellers, marketplace posters, and smaller inventory teams refreshing real uploads.",
-      },
-      {
-        question: "Does this change the actual vehicle?",
-        answer:
-          "No. Shoturo improves scene and light on the car you upload—it does not generate a different vehicle.",
-      },
-    ].map((item) => ("q" in item ? { question: item.q, answer: item.a } : item)),
+    faqItems: mergeToolFaqs(
+      seed.slug,
+      [
+        seed.faq1 ?? {
+          q: `How does ${seed.shortLabel.toLowerCase()} help car listing photos?`,
+          a: seed.benefit,
+        },
+        {
+          question: "Can I try Shoturo before buying credits?",
+          answer: "Yes. Sign up for 1 free photo on signup, then choose a plan from $29.99 with photo credits.",
+        },
+        {
+          question: "Who is this workflow best for?",
+          answer:
+            "Turo hosts, private sellers, marketplace posters, and smaller inventory teams refreshing real uploads.",
+        },
+        {
+          question: "Does this change the actual vehicle?",
+          answer:
+            "No. Shoturo improves scene and light on the car you upload—it does not generate a different vehicle.",
+        },
+      ].map((item) => ("q" in item ? { question: item.q, answer: item.a } : item))
+    ),
     structuredDataName: seed.shortLabel,
   });
 }
@@ -488,7 +507,7 @@ function buildBackgroundRemoverPage(): MarketingSeoPage {
       { href: "/compare/shoturo-vs-remove-bg", label: "Shoturo vs remove.bg", description: "Compare car listing edits with generic cutout tools." },
       { href: "/pricing", label: "Pricing", description: "Try 1 photo free; then plans from $29.99 with photo credits." },
     ],
-    faqItems: [
+    faqItems: mergeToolFaqs("background-remover", [
       {
         question: "What is the best car background remover for Turo listing photos?",
         answer:
@@ -509,7 +528,7 @@ function buildBackgroundRemoverPage(): MarketingSeoPage {
         answer:
           "Try 1 photo free on signup. Paid plans start at $29.99 and include photo credits for listing edits—ideal when you need a gallery upgrade without a dealer contract.",
       },
-    ],
+    ]),
     outcomeBlocks: [
       {
         title: "Remove the background that costs the open",
