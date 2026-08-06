@@ -595,7 +595,11 @@ import {
   TURO_BACKGROUND_OPTIONS,
   TURO_LIGHTING_OPTIONS,
 } from "@/lib/create-options";
-import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
+import { HomeDashboard } from "@/components/home-dashboard";
+import {
+  getHomeToolEditSelection,
+  type HomeToolSlug,
+} from "@/lib/home-tool-catalog";
 import {
   DeferredLightingPickerTrigger,
   DeferredLocationPickerTrigger,
@@ -1833,6 +1837,27 @@ export function CarPhotoUpload({
       });
     },
     [background, locationSelectionMeta]
+  );
+
+  const applyHomeToolSelection = useCallback((slug: HomeToolSlug) => {
+    const selection = getHomeToolEditSelection(slug);
+    if (!selection) return;
+    setBackground(selection.background);
+    setLighting(selection.lighting);
+    setLocationSelectionMeta(selection.locationSelectionMeta);
+    saveLastEditSelection(selection);
+  }, []);
+
+  const handleHomeAddPhotos = useCallback(() => {
+    addPhotos?.invokeAddPhotos();
+  }, [addPhotos]);
+
+  const handleHomeToolSelect = useCallback(
+    (slug: HomeToolSlug) => {
+      applyHomeToolSelection(slug);
+      addPhotos?.invokeAddPhotos();
+    },
+    [addPhotos, applyHomeToolSelection]
   );
 
   const openManualIdentityPrompt = useCallback(
@@ -3972,18 +3997,11 @@ export function CarPhotoUpload({
         )}
 
         {view === "home" ? (
-          <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide">
-            <section className="w-full border-y border-border bg-muted/30 py-16 md:py-20">
-              <div className="container mx-auto max-w-6xl px-4 md:px-8">
-                <div className="mx-auto max-w-2xl text-center mb-12">
-                  <h2 className="text-2xl font-bold text-foreground md:text-4xl">
-                    See what Shoturo can do
-                  </h2>
-                </div>
-                <DeferredHomeGallery />
-              </div>
-            </section>
-          </div>
+          <HomeDashboard
+            onAddPhotos={handleHomeAddPhotos}
+            onSelectTool={handleHomeToolSelect}
+            exhaustedFreeTrial={exhaustedFreeTrial}
+          />
         ) : view === "edition" && createOnly && photos.length === 0 ? (
           <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-6 px-4 py-12">
             <p className="text-sm text-muted-foreground text-center max-w-xs">

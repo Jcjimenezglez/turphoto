@@ -395,6 +395,17 @@ export function getToolExamples(slug: string): SeoExample[] | undefined {
   return assignments.map(buildExample);
 }
 
+/** First after-image for in-app tool tiles (home dashboard). */
+export function getToolPreviewImage(slug: string): { src: string; alt: string } {
+  const examples = getToolExamples(slug);
+  const first = examples?.[0];
+  if (first?.afterImage) {
+    return { src: first.afterImage, alt: first.alt ?? first.title };
+  }
+  const fallback = SCENE_PAIRS.sedanMiami;
+  return { src: fallback.after, alt: fallback.alt };
+}
+
 export function getHubExamples(path: string): SeoExample[] | undefined {
   const pairKey = HUB_EXAMPLES[path];
   if (!pairKey) return undefined;
