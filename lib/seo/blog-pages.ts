@@ -1,5 +1,6 @@
 import type { MarketingSeoPage } from "@/lib/seo/marketing-pages";
 import { applyProblemHeroToMarketingPage } from "@/lib/seo/problem-hero-copy";
+import { mergeBlogToolClusterLinks } from "@/lib/seo/blog-tool-cluster-links";
 import { deriveOgImage } from "@/lib/seo/page-metadata";
 import { PAGE_PRIMARY_KEYWORDS } from "@/lib/seo/keyword-map";
 import { getSiteUrl } from "@/lib/site-url";
@@ -2050,16 +2051,18 @@ function enrichBlogPage(page: MarketingSeoPage): MarketingSeoPage {
     throw new Error(`Missing primary keyword for blog page ${page.path}`);
   }
   const examples = resolveBlogExamples(page.slug, page.examples);
-  return applyProblemHeroToMarketingPage({
-    ...page,
-    examples,
-    primaryKeyword,
-    lastUpdated: page.lastUpdated ?? BLOG_PAGES_LAST_UPDATED,
-    ogImage:
-      page.ogImage ??
-      deriveOgImage(examples.map((example) => example.afterImage ?? example.beforeImage)),
-    indexable: page.indexable ?? true,
-  });
+  return mergeBlogToolClusterLinks(
+    applyProblemHeroToMarketingPage({
+      ...page,
+      examples,
+      primaryKeyword,
+      lastUpdated: page.lastUpdated ?? BLOG_PAGES_LAST_UPDATED,
+      ogImage:
+        page.ogImage ??
+        deriveOgImage(examples.map((example) => example.afterImage ?? example.beforeImage)),
+      indexable: page.indexable ?? true,
+    })
+  );
 }
 
 function bySlug(slug: string) {

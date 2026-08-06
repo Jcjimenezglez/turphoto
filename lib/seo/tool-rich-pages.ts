@@ -6,6 +6,7 @@ import {
 import { getDefaultProgrammaticSteps } from "@/lib/seo/programmatic-marketing-page";
 import { getToolExamples } from "@/lib/seo/page-visuals";
 import { getToolKeywordFaqs } from "@/lib/seo/tool-keyword-faqs";
+import { getToolMetaTitle, TOOL_PAGES_LAST_UPDATED } from "@/lib/seo/tool-meta";
 
 function mergeToolFaqs(
   slug: string,
@@ -36,13 +37,14 @@ function richToolBase(
     path,
     pageArchetype: "tool-rich",
     kicker: data.kicker ?? "Tool",
+    metaTitle: data.metaTitle ?? getToolMetaTitle(slug),
     examples,
     structuredData: [
       buildSoftwareApplicationSchema({ name: `Shoturo ${slug}`, path }),
       buildHowToSchema(path, steps),
     ],
     stepItems: steps,
-    lastUpdated: data.lastUpdated ?? "2026-08-01",
+    lastUpdated: data.lastUpdated ?? TOOL_PAGES_LAST_UPDATED,
   };
 }
 
@@ -52,7 +54,6 @@ export function buildPhotoEnhancerPage(): MarketingSeoPage {
     title: "Enhance car listing photos that look flat in search",
     description:
       "Brighten flat light and improve clarity on real vehicle uploads so Turo and marketplace thumbnails earn the click.",
-    metaTitle: "Image Enhancer / Photo Enhancer for Car Photos | Shoturo",
     metaDescription:
       "Photo enhancer for car photos on real uploads. Fix flat lot light and dull contrast—try 1 photo free, then plans from $29.99 with photo credits.",
     overviewTitle: "Car image enhancer for listing thumbnails—not portrait filters",
@@ -127,7 +128,6 @@ export function buildChangeBackgroundColorPage(): MarketingSeoPage {
     title: "Change car photo background color for listing consistency",
     description:
       "Swap weak driveway or lot colors for a deliberate listing palette across your gallery—on the real photo you already have.",
-    metaTitle: "Background Color Changer for Car Photos | Shoturo",
     metaDescription:
       "Change car photo background color for Turo and marketplace listings on real uploads. Gallery consistency without a reshoot—try 1 photo free.",
     overviewTitle: "Background color changes for car listings—not product cutouts",
@@ -202,7 +202,6 @@ export function buildWhiteBackgroundPage(): MarketingSeoPage {
     title: "White background car photos for clean listing galleries",
     description:
       "Place your real vehicle on a clean white scene that reads clearly in classified and marketplace thumbnails.",
-    metaTitle: "White Background for Car Photos | Shoturo",
     metaDescription:
       "White background car photos for listings on real uploads. Clean classified heroes without a studio shoot—try 1 photo free.",
     overviewTitle: "White background heroes for car listings",
@@ -277,7 +276,6 @@ export function buildVirtualStudioPage(): MarketingSeoPage {
     title: "Virtual car photo studio for consistent listing galleries",
     description:
       "Unify backgrounds and lighting across angles so every shot feels like one deliberate gallery—without a physical studio.",
-    metaTitle: "Virtual Studio for Car Photos | Shoturo",
     metaDescription:
       "Virtual car photo studio for Turo and marketplace listings on real uploads. Consistent gallery presentation—try 1 photo free.",
     overviewTitle: "Virtual studio presentation for real listing photos",
@@ -352,7 +350,6 @@ export function buildBatchModePage(): MarketingSeoPage {
     title: "Batch edit car listing photos faster",
     description:
       "Apply the same background and lighting direction across multiple real uploads in one session—built for fleet and inventory refreshes.",
-    metaTitle: "Batch Photo Editor for Car Photos | Shoturo",
     metaDescription:
       "Batch edit car listing photos: backgrounds, light, and export on real uploads. Turo fleets and inventory—try 1 photo free.",
     overviewTitle: "Batch editing for listing galleries—not one-off cutouts",
