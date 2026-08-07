@@ -114,7 +114,7 @@ export function LocationPickerTrigger({
       >
         <Images className="h-6 w-6 shrink-0 text-muted-foreground" />
         <div className="flex-1 min-w-0">
-          <span className="block text-sm font-semibold text-foreground">Background</span>
+          <span className="block text-sm font-semibold text-foreground">Step 1. Background</span>
           <span className="block text-sm font-normal text-foreground truncate">{label}</span>
         </div>
         <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />

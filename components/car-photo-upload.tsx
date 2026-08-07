@@ -1359,7 +1359,6 @@ export function CarPhotoUpload({
   );
   const [lighting, setLighting] = useState(initialEditSelection.lighting);
   const [enhanceMode, setEnhanceMode] = useState<EnhanceModeId | null>(null);
-  const [instantShadows, setInstantShadows] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [rotatingIndexes, setRotatingIndexes] = useState<Set<number>>(() => new Set());
   const rotatingIndexesRef = useRef<Set<number>>(new Set());
@@ -1429,7 +1428,6 @@ export function CarPhotoUpload({
     setLocationSelectionMeta(initial.locationSelectionMeta);
     setLighting(initial.lighting);
     setEnhanceMode(null);
-    setInstantShadows(false);
     setUploading(false);
     setRotatingIndexes(new Set());
     rotatingIndexesRef.current.clear();
@@ -3067,9 +3065,7 @@ export function CarPhotoUpload({
             height: photo.height,
             warnings: photo.warnings ?? [],
             instantShadows:
-              isStudioBackgroundId(resolvedBackground) || isColorBackgroundId(resolvedBackground)
-                ? instantShadows
-                : false,
+              isStudioBackgroundId(resolvedBackground) || isColorBackgroundId(resolvedBackground),
             enhanceMode:
               resolvedBackground === KEEP_BACKGROUND_ID ? enhanceMode : null,
           },
@@ -3096,7 +3092,6 @@ export function CarPhotoUpload({
       resolvePhotoAnalysis,
       canonicalBatchAnalysis,
       buildSceneAnchorPayload,
-      instantShadows,
       enhanceMode,
     ]
   );
@@ -3214,9 +3209,7 @@ export function CarPhotoUpload({
               warnings: photo.warnings ?? [],
               instantShadows:
                 isStudioBackgroundId(resolveBackgroundForPhoto(photo, resolvedAnalysis)) ||
-                isColorBackgroundId(resolveBackgroundForPhoto(photo, resolvedAnalysis))
-                  ? instantShadows
-                  : false,
+                isColorBackgroundId(resolveBackgroundForPhoto(photo, resolvedAnalysis)),
               enhanceMode:
                 resolveBackgroundForPhoto(photo, resolvedAnalysis) === KEEP_BACKGROUND_ID
                   ? enhanceMode
@@ -3287,7 +3280,6 @@ export function CarPhotoUpload({
       canonicalBatchAnalysis,
       buildSceneAnchorPayload,
       syncServerPhotoJobs,
-      instantShadows,
       enhanceMode,
     ]
   );
@@ -4262,36 +4254,18 @@ export function CarPhotoUpload({
                       enableColorBackground
                       enableTransparentBackground
                     />
-                    {background === KEEP_BACKGROUND_ID ? (
-                      <DeferredEnhancePickerTrigger
-                        selected={enhanceMode}
-                        onSelect={handleEnhanceModeSelect}
-                        enabledModeIds={["photo-enhancer", "image-brightener", "car-photo-beautifier"]}
-                      />
-                    ) : null}
-                    {background ? (
-                      <DeferredLightingPickerTrigger
-                        options={TURO_LIGHTING_OPTIONS}
-                        selected={lighting}
-                        onSelect={handleLightingSelect}
-                      />
-                    ) : null}
-                    {isStudioBackgroundId(background) || isColorBackgroundId(background) ? (
-                      <label className="flex flex-col gap-1 p-[12px] min-h-[48px] touch-manipulation">
-                        <span className="flex items-center gap-3">
-                          <input
-                            type="checkbox"
-                            checked={instantShadows}
-                            onChange={(event) => setInstantShadows(event.target.checked)}
-                            className="h-4 w-4 rounded border-border"
-                          />
-                          <span className="text-sm font-semibold text-foreground">Shadow under car</span>
-                        </span>
-                        <span className="pl-7 text-xs text-muted-foreground">
-                          Optional. Adds a soft contact shadow so the car doesn’t look cut out.
-                        </span>
-                      </label>
-                    ) : null}
+                    <DeferredLightingPickerTrigger
+                      options={TURO_LIGHTING_OPTIONS}
+                      selected={lighting}
+                      onSelect={handleLightingSelect}
+                      disabled={!background}
+                    />
+                    <DeferredEnhancePickerTrigger
+                      selected={enhanceMode}
+                      onSelect={handleEnhanceModeSelect}
+                      enabledModeIds={["photo-enhancer", "image-brightener", "car-photo-beautifier"]}
+                      disabled={background !== KEEP_BACKGROUND_ID}
+                    />
                   </div>
                 </div>
               </div>
@@ -4425,38 +4399,20 @@ export function CarPhotoUpload({
                           enableTransparentBackground
                           className="rounded-none px-4 py-4"
                         />
-                        {background === KEEP_BACKGROUND_ID ? (
-                          <DeferredEnhancePickerTrigger
-                            selected={enhanceMode}
-                            onSelect={handleEnhanceModeSelect}
-                            enabledModeIds={["photo-enhancer", "image-brightener", "car-photo-beautifier"]}
-                            className="rounded-none px-4 py-4"
-                          />
-                        ) : null}
-                        {background ? (
-                          <DeferredLightingPickerTrigger
-                            options={TURO_LIGHTING_OPTIONS}
-                            selected={lighting}
-                            onSelect={handleLightingSelect}
-                            className="rounded-none px-4 py-4"
-                          />
-                        ) : null}
-                        {isStudioBackgroundId(background) || isColorBackgroundId(background) ? (
-                          <label className="flex flex-col gap-1 rounded-none px-4 py-4 min-h-[48px] touch-manipulation">
-                            <span className="flex items-center gap-3">
-                              <input
-                                type="checkbox"
-                                checked={instantShadows}
-                                onChange={(event) => setInstantShadows(event.target.checked)}
-                                className="h-4 w-4 rounded border-border"
-                              />
-                              <span className="text-sm font-semibold text-foreground">Shadow under car</span>
-                            </span>
-                            <span className="pl-7 text-xs text-muted-foreground">
-                              Optional. Adds a soft contact shadow so the car doesn’t look cut out.
-                            </span>
-                          </label>
-                        ) : null}
+                        <DeferredLightingPickerTrigger
+                          options={TURO_LIGHTING_OPTIONS}
+                          selected={lighting}
+                          onSelect={handleLightingSelect}
+                          disabled={!background}
+                          className="rounded-none px-4 py-4"
+                        />
+                        <DeferredEnhancePickerTrigger
+                          selected={enhanceMode}
+                          onSelect={handleEnhanceModeSelect}
+                          enabledModeIds={["photo-enhancer", "image-brightener", "car-photo-beautifier"]}
+                          disabled={background !== KEEP_BACKGROUND_ID}
+                          className="rounded-none px-4 py-4"
+                        />
                       </div>
                     </div>
                   <div className="shrink-0 border-t border-border px-4 py-4">

@@ -13,11 +13,15 @@ export function LightingPickerTrigger({
   selected,
   onSelect,
   className,
+  disabled = false,
+  disabledHint = "Choose background first",
 }: {
   options: LightingOption[];
   selected: string | null;
   onSelect: (id: string) => void;
   className?: string;
+  disabled?: boolean;
+  disabledHint?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -39,7 +43,9 @@ export function LightingPickerTrigger({
   };
 
   const selectedOption = options.find((o) => o.id === selected);
-  const label = selectedOption?.label ?? (selected ? "Lighting" : "Choose");
+  const label = disabled
+    ? disabledHint
+    : selectedOption?.label ?? (selected ? "Lighting" : "Choose");
 
   const handleSelect = (id: string) => {
     onSelect(id);
@@ -49,6 +55,13 @@ export function LightingPickerTrigger({
       setClosing(true);
     }
   };
+
+  useEffect(() => {
+    if (disabled && open) {
+      setOpen(false);
+      setClosing(false);
+    }
+  }, [disabled, open]);
 
   useEffect(() => {
     if (open && !isDesktop) {
@@ -71,16 +84,22 @@ export function LightingPickerTrigger({
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          if (disabled) return;
+          setOpen(true);
+        }}
+        disabled={disabled}
+        aria-disabled={disabled}
         className={cn(
           "flex items-center gap-3 p-[12px] text-left transition-colors min-h-[48px] touch-manipulation w-full sm:w-auto text-foreground hover:bg-muted/50 rounded-[12px]",
+          disabled && "cursor-not-allowed opacity-50 hover:bg-transparent",
           className
         )}
       >
         <Sun className="h-6 w-6 shrink-0 text-muted-foreground" />
         <div className="flex-1 min-w-0">
           <span className="block text-sm font-semibold text-foreground">
-            Lighting
+            Step 2. Lighting
           </span>
           <span className="block text-sm font-normal text-foreground truncate">{label}</span>
         </div>

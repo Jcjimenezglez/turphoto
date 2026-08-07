@@ -16,11 +16,15 @@ export function EnhancePickerTrigger({
   onSelect,
   className,
   enabledModeIds,
+  disabled = false,
+  disabledHint = "Available with Keep same",
 }: {
   selected: EnhanceModeId | null;
   onSelect: (id: EnhanceModeId) => void;
   className?: string;
   enabledModeIds?: EnhanceModeId[];
+  disabled?: boolean;
+  disabledHint?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -30,7 +34,7 @@ export function EnhancePickerTrigger({
     enabledModeIds ? enabledModeIds.includes(mode.id) : mode.enabled
   );
   const selectedMode = getEnhanceMode(selected);
-  const label = selectedMode?.label ?? "Choose";
+  const label = disabled ? disabledHint : selectedMode?.label ?? "Optional";
 
   const handleBack = () => {
     if (isDesktop) setOpen(false);
@@ -49,6 +53,13 @@ export function EnhancePickerTrigger({
     if (isDesktop) setOpen(false);
     else setClosing(true);
   };
+
+  useEffect(() => {
+    if (disabled && open) {
+      setOpen(false);
+      setClosing(false);
+    }
+  }, [disabled, open]);
 
   useEffect(() => {
     if (open && !isDesktop) document.body.style.overflow = "hidden";
@@ -94,15 +105,21 @@ export function EnhancePickerTrigger({
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          if (disabled) return;
+          setOpen(true);
+        }}
+        disabled={disabled}
+        aria-disabled={disabled}
         className={cn(
           "flex items-center gap-3 p-[12px] text-left transition-colors min-h-[48px] touch-manipulation w-full sm:w-auto text-foreground hover:bg-muted/50 rounded-[12px]",
+          disabled && "cursor-not-allowed opacity-50 hover:bg-transparent",
           className
         )}
       >
         <Sparkles className="h-6 w-6 shrink-0 text-muted-foreground" />
         <div className="flex-1 min-w-0">
-          <span className="block text-sm font-semibold text-foreground">Enhance</span>
+          <span className="block text-sm font-semibold text-foreground">Step 3. Enhance</span>
           <span className="block text-sm font-normal text-foreground truncate">{label}</span>
         </div>
         <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
