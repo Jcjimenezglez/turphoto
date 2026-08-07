@@ -292,9 +292,9 @@ export const MARKETING_NAV_GROUPS: MarketingNavGroup[] = [
           },
         ],
         cta: {
-          label: MARKETING_SOLUTIONS_HUB.label,
-          description: MARKETING_SOLUTIONS_HUB.description,
-          href: MARKETING_SOLUTIONS_HUB.href,
+          label: "All platforms",
+          description: "Facebook, Craigslist, Autotrader, and more",
+          href: "/platforms",
         },
       },
     ],
@@ -306,6 +306,7 @@ export const MARKETING_NAV_GROUPS: MarketingNavGroup[] = [
       {
         title: "Learn",
         items: [
+          { label: "Guides", href: "/guides", icon: "book" },
           { label: "Blog", href: "/blog" },
           { label: "Glossary", href: "/glossary" },
           { label: "Customer stories", href: "/customer-stories" },
@@ -323,12 +324,12 @@ export const MARKETING_NAV_GROUPS: MarketingNavGroup[] = [
       },
     ],
     featured: {
-      kicker: "Customer stories",
-      title: "How hosts fix the first image that wins the click",
-      href: "/customer-stories",
+      kicker: "Guides",
+      title: "Car photography and listing photos without a reshoot",
+      href: "/guides/car-photography",
       image: "/locations/miami-beach-improved.webp",
-      imageAlt: "Car listing photo improved for a Miami host",
-      ctaLabel: "See all stories",
+      imageAlt: "Car listing photo improved for online sale",
+      ctaLabel: "Read the guide",
     },
   },
 ];

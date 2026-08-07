@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ImageIcon } from "lucide-react";
+import { ImageIcon, Plus } from "lucide-react";
 import { getHistoryListThumbnailUrl } from "@/lib/photo-display-url";
 
 const CACHE_KEY = "shoturo-history-list";
 const CACHE_MAX_AGE_MS = 2 * 60 * 1000;
 const HISTORY_RETENTION_DAYS = 7;
-const RECENT_LIMIT = 4;
+const RECENT_LIMIT = 8;
 
 type PhotoSet = {
   id: string;
@@ -87,6 +87,32 @@ function RecentSessionThumb({ set }: { set: PhotoSet }) {
   );
 }
 
+function HomeEmptyState() {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center px-4 py-10 text-center md:py-16">
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F6F5F2] text-muted-foreground">
+        <ImageIcon className="h-8 w-8" aria-hidden />
+      </div>
+      <h2 className="mt-5 text-lg font-semibold tracking-tight text-foreground md:text-xl">
+        Your edited photos appear here
+      </h2>
+      <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
+        <span className="md:hidden">
+          Tap the <Plus className="mx-0.5 inline h-4 w-4 align-text-bottom" aria-hidden /> button below
+          to upload a car photo.
+        </span>
+        <span className="hidden md:inline">
+          Click <Plus className="mx-0.5 inline h-4 w-4 align-text-bottom" aria-hidden /> in the sidebar
+          to upload a car photo.
+        </span>
+      </p>
+      <p className="mt-3 max-w-sm text-xs text-muted-foreground">
+        Change the background and fix the light on the photo you already have — same car, listing-ready.
+      </p>
+    </div>
+  );
+}
+
 export function HomeRecentSessions() {
   const [sets, setSets] = useState<PhotoSet[] | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -114,12 +140,23 @@ export function HomeRecentSessions() {
   }, [fetchList]);
 
   const recent = (sets ?? []).filter(hasEnhancedOutput).slice(0, RECENT_LIMIT);
-  if (!loaded || !recent.length) return null;
+
+  if (!loaded) {
+    return (
+      <div className="flex flex-1 items-center justify-center py-16">
+        <p className="text-sm text-muted-foreground">Loading recent edits…</p>
+      </div>
+    );
+  }
+
+  if (!recent.length) {
+    return <HomeEmptyState />;
+  }
 
   return (
     <section className="w-full">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold text-foreground md:text-base">Recently edited</h2>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="text-base font-semibold text-foreground md:text-lg">Recently edited</h2>
         <Link
           href="/history"
           className="shrink-0 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
@@ -127,7 +164,7 @@ export function HomeRecentSessions() {
           View all
         </Link>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {recent.map((set) => (
           <Link
             key={set.id}
@@ -137,7 +174,7 @@ export function HomeRecentSessions() {
             <div className="relative aspect-[4/3] overflow-hidden bg-muted/40">
               <RecentSessionThumb set={set} />
             </div>
-            <div className="px-3 py-2">
+            <div className="px-3 py-2.5">
               <p className="truncate text-sm font-medium text-foreground">{getDisplayTitle(set)}</p>
             </div>
           </Link>

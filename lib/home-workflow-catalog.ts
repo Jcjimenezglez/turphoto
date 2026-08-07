@@ -56,3 +56,18 @@ export function getHomeWorkflowSelection(slug: HomeWorkflowSlug): HomeToolEditSe
   const workflow = HOME_WORKFLOW_CATALOG.find((entry) => entry.slug === slug);
   return workflow?.selection ?? HOME_WORKFLOW_CATALOG[2]!.selection;
 }
+
+/** Marketing / sign-up links can pass ?preset=sell|dealer|quick (applied on first /home load). */
+export function parseHomeWorkflowPreset(value: string): HomeWorkflowSlug | null {
+  const normalized = value.trim().toLowerCase();
+  const map: Record<string, HomeWorkflowSlug> = {
+    sell: "sell-a-car",
+    "sell-a-car": "sell-a-car",
+    dealer: "dealer-lot",
+    "dealer-lot": "dealer-lot",
+    lot: "dealer-lot",
+    quick: "quick-fix",
+    "quick-fix": "quick-fix",
+  };
+  return map[normalized] ?? null;
+}

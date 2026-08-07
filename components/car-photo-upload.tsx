@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 
 type PreparedUpload = {
@@ -598,6 +598,7 @@ import {
 import { HomeDashboard } from "@/components/home-dashboard";
 import {
   getHomeWorkflowSelection,
+  parseHomeWorkflowPreset,
   type HomeWorkflowSlug,
 } from "@/lib/home-workflow-catalog";
 import {
@@ -1847,17 +1848,17 @@ export function CarPhotoUpload({
     saveLastEditSelection(selection);
   }, []);
 
-  const handleHomeAddPhotos = useCallback(() => {
-    addPhotos?.invokeAddPhotos();
-  }, [addPhotos]);
-
-  const handleHomeWorkflowSelect = useCallback(
-    (slug: HomeWorkflowSlug) => {
-      applyHomeWorkflowSelection(slug);
-      addPhotos?.invokeAddPhotos();
-    },
-    [addPhotos, applyHomeWorkflowSelection]
-  );
+  const searchParams = useSearchParams();
+  const presetAppliedRef = useRef(false);
+  useEffect(() => {
+    if (presetAppliedRef.current) return;
+    const raw = searchParams.get("preset");
+    if (!raw) return;
+    const slug = parseHomeWorkflowPreset(raw);
+    if (!slug) return;
+    presetAppliedRef.current = true;
+    applyHomeWorkflowSelection(slug);
+  }, [searchParams, applyHomeWorkflowSelection]);
 
   const openManualIdentityPrompt = useCallback(
     (
@@ -3996,11 +3997,7 @@ export function CarPhotoUpload({
         )}
 
         {view === "home" ? (
-          <HomeDashboard
-            onAddPhotos={handleHomeAddPhotos}
-            onSelectWorkflow={handleHomeWorkflowSelect}
-            exhaustedFreeTrial={exhaustedFreeTrial}
-          />
+          <HomeDashboard exhaustedFreeTrial={exhaustedFreeTrial} />
         ) : view === "edition" && createOnly && photos.length === 0 ? (
           <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-6 px-4 py-12">
             <p className="text-sm text-muted-foreground text-center max-w-xs">
