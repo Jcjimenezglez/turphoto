@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { DeferredHomeGallery } from "@/components/deferred-home-gallery";
+import { HomeExamplesGallery } from "@/components/home-examples-gallery";
 
 type HomeExamplesShowcaseProps = {
   title?: string;
@@ -31,10 +31,8 @@ export function HomeExamplesShowcase({
           </p>
         ) : null}
       </div>
-      <div className="mt-8 w-full border-y border-border bg-muted/30 py-10 md:py-14">
-        <div className="mx-auto w-full max-w-6xl px-2 sm:px-4 md:px-6">
-          <DeferredHomeGallery />
-        </div>
+      <div className="mt-6 w-full md:mt-8">
+        <HomeExamplesGallery />
       </div>
     </section>
   );
