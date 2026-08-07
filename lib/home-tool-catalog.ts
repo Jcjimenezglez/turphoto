@@ -194,11 +194,12 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
   },
   {
     slug: "white-background",
-    label: "White background",
-    description: "Classified-ready white studio heroes.",
+    label: "White studio",
+    description: "Marketplace-ready white seamless backgrounds.",
     category: "studio",
     filters: ["all", "studio"],
-    enabled: false,
+    enabled: true,
+    featured: true,
     quickAction: true,
   },
   {
