@@ -9,12 +9,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { UploadIntentSheet } from "@/components/upload-intent-sheet";
-import type { HomeWorkflowSlug } from "@/lib/home-workflow-catalog";
 
 type AddPhotosTrigger = (() => void) | null;
 type FileHandler = ((files: File[]) => void) | null;
-type PresetHandler = ((slug: HomeWorkflowSlug | null) => void) | null;
 export type DraftOrigin = "home" | "history" | "unknown";
 export type DraftStage = "idle" | "editing" | "uploading" | "processing" | "results";
 type PendingSelection = { files: File[]; origin: DraftOrigin } | null;
@@ -27,7 +24,6 @@ let draftStageStore: DraftStage = "idle";
 const AddPhotosContext = createContext<{
   invokeAddPhotos: () => void;
   registerTrigger: (fn: AddPhotosTrigger) => void;
-  registerPresetHandler: (fn: PresetHandler) => void;
   registerFileHandler: (fn: FileHandler) => void;
   draftOrigin: DraftOrigin;
   draftStage: DraftStage;
@@ -41,19 +37,13 @@ const AddPhotosContext = createContext<{
 
 export function AddPhotosProvider({ children }: { children: ReactNode }) {
   const triggerRef = useRef<AddPhotosTrigger>(null);
-  const presetHandlerRef = useRef<PresetHandler>(null);
   const fileHandlerRef = useRef<FileHandler>(null);
   const pendingSelectionRef = useRef<PendingSelection>(pendingSelectionStore);
   const [draftOrigin, setDraftOriginState] = useState<DraftOrigin>(draftOriginStore);
   const [draftStage, setDraftStageState] = useState<DraftStage>(draftStageStore);
-  const [uploadIntentOpen, setUploadIntentOpen] = useState(false);
 
   const registerTrigger = useCallback((fn: AddPhotosTrigger) => {
     triggerRef.current = fn;
-  }, []);
-
-  const registerPresetHandler = useCallback((fn: PresetHandler) => {
-    presetHandlerRef.current = fn;
   }, []);
 
   const registerFileHandler = useCallback((fn: FileHandler) => {
@@ -61,12 +51,6 @@ export function AddPhotosProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const invokeAddPhotos = useCallback(() => {
-    setUploadIntentOpen(true);
-  }, []);
-
-  const completeUploadIntent = useCallback((slug: HomeWorkflowSlug | null) => {
-    presetHandlerRef.current?.(slug);
-    setUploadIntentOpen(false);
     triggerRef.current?.();
   }, []);
 
@@ -117,7 +101,6 @@ export function AddPhotosProvider({ children }: { children: ReactNode }) {
     () => ({
       invokeAddPhotos,
       registerTrigger,
-      registerPresetHandler,
       registerFileHandler,
       draftOrigin,
       draftStage,
@@ -131,7 +114,6 @@ export function AddPhotosProvider({ children }: { children: ReactNode }) {
     [
       invokeAddPhotos,
       registerTrigger,
-      registerPresetHandler,
       registerFileHandler,
       draftOrigin,
       draftStage,
@@ -146,11 +128,6 @@ export function AddPhotosProvider({ children }: { children: ReactNode }) {
   return (
     <AddPhotosContext.Provider value={value}>
       {children}
-      <UploadIntentSheet
-        open={uploadIntentOpen}
-        onOpenChange={setUploadIntentOpen}
-        onSelect={completeUploadIntent}
-      />
     </AddPhotosContext.Provider>
   );
 }

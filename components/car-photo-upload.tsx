@@ -1848,14 +1848,6 @@ export function CarPhotoUpload({
     saveLastEditSelection(selection);
   }, []);
 
-  useEffect(() => {
-    if (!addPhotos) return;
-    addPhotos.registerPresetHandler((slug) => {
-      if (slug) applyHomeWorkflowSelection(slug);
-    });
-    return () => addPhotos.registerPresetHandler(null);
-  }, [addPhotos, applyHomeWorkflowSelection]);
-
   const searchParams = useSearchParams();
   const presetAppliedRef = useRef(false);
   useEffect(() => {
