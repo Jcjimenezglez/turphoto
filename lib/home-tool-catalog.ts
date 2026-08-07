@@ -232,7 +232,8 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Fix flat light and dull contrast.",
     category: "enhance",
     filters: ["all", "enhance"],
-    enabled: false,
+    enabled: true,
+    featured: true,
     quickAction: true,
   },
   {

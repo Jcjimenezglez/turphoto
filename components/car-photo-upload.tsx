@@ -588,6 +588,12 @@ import {
   isEditSelectionComplete,
   isTransparentBackgroundId,
 } from "@/lib/background-modes";
+import {
+  buildEnhanceKeepSameMeta,
+  getEnhanceMode,
+  resolveEnhanceModeFromSelection,
+  type EnhanceModeId,
+} from "@/lib/enhance-modes";
 import { HomeDashboard } from "@/components/home-dashboard";
 import {
   getHomeWorkflowSelection,
@@ -597,6 +603,7 @@ import {
 import {
   DeferredLightingPickerTrigger,
   DeferredLocationPickerTrigger,
+  DeferredEnhancePickerTrigger,
   DeferredStepMake,
 } from "@/components/deferred-edit-controls";
 import { DeferredResultsSection } from "@/components/deferred-results-section";
@@ -1823,6 +1830,18 @@ export function CarPhotoUpload({
     },
     [background, locationSelectionMeta]
   );
+
+  const handleEnhanceModeSelect = useCallback((id: EnhanceModeId) => {
+    const mode = getEnhanceMode(id);
+    if (!mode) return;
+    const nextMeta = buildEnhanceKeepSameMeta();
+    setBackground(mode.background);
+    setLighting(mode.lighting);
+    setLocationSelectionMeta(nextMeta);
+    maybeSaveLastEditSelection(mode.background, mode.lighting, nextMeta);
+  }, []);
+
+  const activeEnhanceMode = resolveEnhanceModeFromSelection(background, lighting);
 
   const applyHomeWorkflowSelection = useCallback((slug: HomeWorkflowSlug) => {
     const selection = getHomeWorkflowSelection(slug);
@@ -4165,6 +4184,11 @@ export function CarPhotoUpload({
                       selected={background}
                       onSelect={handleBackgroundSelect}
                     />
+                    <DeferredEnhancePickerTrigger
+                      selected={activeEnhanceMode}
+                      onSelect={handleEnhanceModeSelect}
+                      enabledModeIds={["photo-enhancer"]}
+                    />
                     {!isTransparentBackgroundId(background) ? (
                       <DeferredLightingPickerTrigger
                         options={TURO_LIGHTING_OPTIONS}
@@ -4300,6 +4324,12 @@ export function CarPhotoUpload({
                           options={TURO_BACKGROUND_OPTIONS}
                           selected={background}
                           onSelect={handleBackgroundSelect}
+                          className="rounded-none px-4 py-4"
+                        />
+                        <DeferredEnhancePickerTrigger
+                          selected={activeEnhanceMode}
+                          onSelect={handleEnhanceModeSelect}
+                          enabledModeIds={["photo-enhancer"]}
                           className="rounded-none px-4 py-4"
                         />
                         {!isTransparentBackgroundId(background) ? (

@@ -1,0 +1,71 @@
+import { KEEP_BACKGROUND_ID, KEEP_LIGHTING_ID } from "@/lib/create-options";
+import type { LocationSelectionMeta } from "@/lib/location-catalog";
+
+export type EnhanceModeId = "photo-enhancer" | "image-brightener" | "car-photo-beautifier";
+
+export type EnhanceModeDefinition = {
+  id: EnhanceModeId;
+  label: string;
+  description: string;
+  background: string;
+  lighting: string;
+  enabled: boolean;
+};
+
+export const ENHANCE_MODES: EnhanceModeDefinition[] = [
+  {
+    id: "photo-enhancer",
+    label: "Photo enhancer",
+    description: "Fix flat light and dull contrast in place.",
+    background: KEEP_BACKGROUND_ID,
+    lighting: KEEP_LIGHTING_ID,
+    enabled: true,
+  },
+  {
+    id: "image-brightener",
+    label: "Image brightener",
+    description: "Lift dark driveway and garage shots.",
+    background: KEEP_BACKGROUND_ID,
+    lighting: "golden_hour",
+    enabled: false,
+  },
+  {
+    id: "car-photo-beautifier",
+    label: "Car photo beautifier",
+    description: "Polish scene, light, and clarity in one pass.",
+    background: KEEP_BACKGROUND_ID,
+    lighting: "daytime",
+    enabled: false,
+  },
+];
+
+export function getEnhanceMode(id: EnhanceModeId | null | undefined) {
+  if (!id) return null;
+  return ENHANCE_MODES.find((mode) => mode.id === id) ?? null;
+}
+
+export function resolveEnhanceModeFromSelection(
+  background: string | null | undefined,
+  lighting: string | null | undefined
+): EnhanceModeId | null {
+  if (background !== KEEP_BACKGROUND_ID || !lighting) return null;
+  const match = ENHANCE_MODES.find(
+    (mode) => mode.enabled && mode.background === background && mode.lighting === lighting
+  );
+  return match?.id ?? null;
+}
+
+export function buildEnhanceKeepSameMeta(): LocationSelectionMeta {
+  return {
+    countrySlug: null,
+    citySlug: null,
+    groupSlug: null,
+    tagSlugs: [],
+    query: null,
+    sort: null,
+    usedSearch: false,
+    usedFilters: false,
+    usedSort: false,
+    selectionSource: "manual",
+  };
+}
