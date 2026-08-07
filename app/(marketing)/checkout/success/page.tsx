@@ -1,7 +1,9 @@
 import { auth } from "@clerk/nextjs/server";
 import { createHash } from "node:crypto";
+import { redirect } from "next/navigation";
 import Script from "next/script";
-import { claimCheckoutPurchase } from "@/lib/checkout-fulfillment";
+import { claimCheckoutPurchase, getCheckoutSuccessAccess } from "@/lib/checkout-fulfillment";
+import { CheckoutPendingClient } from "@/components/checkout-pending-client";
 import { CheckoutSuccessClient } from "@/components/checkout-success-client";
 import { getStripe } from "@/lib/stripe";
 
@@ -92,9 +94,21 @@ export default async function CheckoutSuccessPage({ searchParams }: Props) {
   const params = await searchParams;
   const sessionId = params.session_id?.trim() ?? "";
   const affiliateOpen = params.affiliate === "open";
-  const { userId } = await auth();
 
-  if (sessionId && userId) {
+  if (!sessionId) {
+    redirect("/pricing");
+  }
+
+  const access = await getCheckoutSuccessAccess(sessionId);
+  if (access.status === "denied") {
+    redirect("/pricing");
+  }
+  if (access.status === "pending") {
+    return <CheckoutPendingClient sessionId={access.sessionId} />;
+  }
+
+  const { userId } = await auth();
+  if (userId) {
     try {
       await claimCheckoutPurchase(sessionId, userId);
     } catch (error) {
@@ -106,9 +120,7 @@ export default async function CheckoutSuccessPage({ searchParams }: Props) {
     }
   }
 
-  const googleAdsConversionPayload = sessionId
-    ? await getGoogleAdsConversionPayload(sessionId)
-    : null;
+  const googleAdsConversionPayload = await getGoogleAdsConversionPayload(sessionId);
 
   return (
     <>

@@ -544,6 +544,34 @@ export async function getCheckoutPurchaseRecord(sessionId: string) {
   return (await getStoredCheckoutPurchaseRecord(sessionId)) ?? ensureCheckoutPurchaseRecordBySessionId(sessionId);
 }
 
+export type CheckoutSuccessAccess =
+  | { status: "confirmed"; record: CheckoutPurchaseRecord }
+  | { status: "pending"; sessionId: string }
+  | { status: "denied" };
+
+/** Gate /checkout/success — only confirmed Stripe payments may see the success screen. */
+export async function getCheckoutSuccessAccess(sessionId: string): Promise<CheckoutSuccessAccess> {
+  const normalized = sessionId.trim();
+  if (!normalized || !normalized.startsWith("cs_")) {
+    return { status: "denied" };
+  }
+
+  try {
+    const record = await getCheckoutPurchaseRecord(normalized);
+    const isSettled =
+      record.paymentStatus === "paid" || record.paymentStatus === "no_payment_required";
+    if (!isSettled) {
+      return { status: "pending", sessionId: normalized };
+    }
+    return { status: "confirmed", record };
+  } catch (error) {
+    if (error instanceof CheckoutAccessError && error.code === "session_not_ready" && error.retryable) {
+      return { status: "pending", sessionId: normalized };
+    }
+    return { status: "denied" };
+  }
+}
+
 async function getCurrentClerkUser(clerkUserId: string) {
   const secretKey = process.env.CLERK_SECRET_KEY;
   if (!secretKey) {
