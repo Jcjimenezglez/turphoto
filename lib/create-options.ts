@@ -243,7 +243,7 @@ const KEEP_LIGHTING_ID = "keep_same";
 
 export const TURO_LIGHTING_OPTIONS: LightingOption[] = [
   { id: KEEP_LIGHTING_ID, label: "Keep same", icon: ImageIcon },
-  ...(["dawn", "daytime", "sunset"] as const)
+  ...(["dawn", "daytime", "sunset", "golden_hour"] as const)
     .map((id) => LIGHTING_OPTIONS.find((o) => o.id === id))
     .filter((o): o is NonNullable<typeof o> => o != null),
 ];
@@ -253,6 +253,7 @@ const LIGHTING_DISPLAY_ID_MAP: Record<string, string> = {
   dawn: "dawn",
   daytime: "daytime",
   sunset: "sunset",
+  golden_hour: "golden_hour",
 };
 
 export function getLightingDisplayLabel(lightingId: string | null | undefined): string {

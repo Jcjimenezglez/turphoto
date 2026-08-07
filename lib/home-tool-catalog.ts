@@ -243,7 +243,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Lift dark driveway and garage shots.",
     category: "enhance",
     filters: ["all", "enhance"],
-    enabled: false,
+    enabled: true,
     quickAction: true,
   },
   {
@@ -252,7 +252,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Polish scene, light, and clarity in one pass.",
     category: "enhance",
     filters: ["all", "enhance"],
-    enabled: false,
+    enabled: true,
     quickAction: true,
   },
   {

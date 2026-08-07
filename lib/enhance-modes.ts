@@ -27,7 +27,7 @@ export const ENHANCE_MODES: EnhanceModeDefinition[] = [
     description: "Lift dark driveway and garage shots.",
     background: KEEP_BACKGROUND_ID,
     lighting: "golden_hour",
-    enabled: false,
+    enabled: true,
   },
   {
     id: "car-photo-beautifier",
@@ -35,7 +35,7 @@ export const ENHANCE_MODES: EnhanceModeDefinition[] = [
     description: "Polish scene, light, and clarity in one pass.",
     background: KEEP_BACKGROUND_ID,
     lighting: "daytime",
-    enabled: false,
+    enabled: true,
   },
 ];
 

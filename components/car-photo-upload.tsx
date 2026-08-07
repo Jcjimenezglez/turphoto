@@ -4188,7 +4188,7 @@ export function CarPhotoUpload({
                     <DeferredEnhancePickerTrigger
                       selected={activeEnhanceMode}
                       onSelect={handleEnhanceModeSelect}
-                      enabledModeIds={["photo-enhancer"]}
+                      enabledModeIds={["photo-enhancer", "image-brightener", "car-photo-beautifier"]}
                     />
                     {!isTransparentBackgroundId(background) ? (
                       <DeferredLightingPickerTrigger
@@ -4331,7 +4331,7 @@ export function CarPhotoUpload({
                         <DeferredEnhancePickerTrigger
                           selected={activeEnhanceMode}
                           onSelect={handleEnhanceModeSelect}
-                          enabledModeIds={["photo-enhancer"]}
+                          enabledModeIds={["photo-enhancer", "image-brightener", "car-photo-beautifier"]}
                           className="rounded-none px-4 py-4"
                         />
                         {!isTransparentBackgroundId(background) ? (
