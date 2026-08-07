@@ -215,26 +215,46 @@ export const MARKETING_NAV_GROUPS: MarketingNavGroup[] = [
     label: "Solutions",
     columns: [
       {
-        title: "By host",
-        items: [
-          solutionItem("side-hustle-hosts", "host"),
-          solutionItem("turo-hosts", "car"),
-          solutionItem("indie-used-car-lots", "lot"),
-          solutionItem("dealership-dms", "dealer"),
-        ],
-        cta: {
-          label: "See pricing by audience",
-          description: "Credits that fit your listing volume",
-          href: "/pricing",
-        },
-      },
-      {
-        title: "By workflow",
+        title: "By audience",
         items: [
           solutionItem("sell-car-online", "store"),
           solutionItem("marketplace-listings", "grid"),
-          solutionItem("car-flippers-wholesale", "flip"),
-          solutionItem("automotive-photographers", "camera"),
+          solutionItem("for-dealers", "lot"),
+          solutionItem("turo-hosts", "host"),
+        ],
+        cta: {
+          label: MARKETING_SOLUTIONS_HUB.label,
+          description: MARKETING_SOLUTIONS_HUB.description,
+          href: MARKETING_SOLUTIONS_HUB.href,
+        },
+      },
+      {
+        title: "Hubs",
+        items: [
+          {
+            label: "Car background",
+            description: "Listing-photo backgrounds — not wallpapers",
+            href: "/car-background",
+            icon: "layers",
+          },
+          {
+            label: "Sell car photos",
+            description: "Private-sale listing workflow",
+            href: "/sell-car-photos",
+            icon: "store",
+          },
+          {
+            label: "For dealers",
+            description: "Car merchandising for indie lots",
+            href: "/for-dealers",
+            icon: "dealer",
+          },
+          {
+            label: "Guides",
+            description: "Car photography and editing guides",
+            href: "/guides",
+            icon: "book",
+          },
         ],
       },
       {

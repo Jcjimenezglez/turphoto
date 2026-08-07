@@ -802,49 +802,22 @@ function buildPage(raw: RawComparePage): ComparePageDef {
 }
 
 const RAW_COMPARE_PAGES: RawComparePage[] = [
-  { slug: "shoturo-vs-midjourney", competitorName: "Midjourney", kind: "imageGen" },
-  { slug: "shoturo-vs-chatgpt", competitorName: "ChatGPT", kind: "generalLLM" },
-  { slug: "shoturo-vs-gemini", competitorName: "Gemini", kind: "generalLLM" },
-  { slug: "shoturo-vs-headshot-pro", competitorName: "Headshot Pro", kind: "headshot" },
-  { slug: "shoturo-vs-runway", competitorName: "Runway", kind: "videoPlatform" },
-  { slug: "shoturo-vs-kling-ai", competitorName: "Kling AI", kind: "videoPlatform" },
-  { slug: "shoturo-vs-luma", competitorName: "Luma", kind: "videoPlatform" },
-  { slug: "shoturo-vs-pika", competitorName: "Pika", kind: "videoPlatform" },
-  { slug: "shoturo-vs-higgsfield", competitorName: "Higgsfield", kind: "videoPlatform" },
-  { slug: "shoturo-vs-freepik", competitorName: "Freepik", kind: "designSuite" },
-  { slug: "shoturo-vs-krea", competitorName: "Krea", kind: "imageGen" },
-  { slug: "shoturo-vs-leonardo-ai", competitorName: "Leonardo AI", kind: "imageGen" },
-  { slug: "shoturo-vs-ideogram", competitorName: "Ideogram", kind: "imageGen" },
   {
-    slug: "shoturo-vs-stable-diffusion",
-    competitorName: "Stable Diffusion",
-    kind: "openCommunity",
-  },
-  {
-    slug: "shoturo-vs-magnific",
-    competitorName: "Magnific",
-    kind: "imageGen",
-    competitorOverrides: {
-      primaryFocus: "AI upscaling, enhancement, and detail refinement",
-    },
-  },
-  { slug: "shoturo-vs-adobe-firefly", competitorName: "Adobe Firefly", kind: "designSuite" },
-  { slug: "shoturo-vs-claude", competitorName: "Claude", kind: "generalLLM" },
-  { slug: "shoturo-vs-fal", competitorName: "FAL", kind: "devtools" },
-  { slug: "shoturo-vs-replicate", competitorName: "Replicate", kind: "devtools" },
-  { slug: "shoturo-vs-getimg", competitorName: "getimg.ai", kind: "aggregator" },
-  { slug: "shoturo-vs-canva", competitorName: "Canva", kind: "designSuite" },
-  {
-    slug: "shoturo-vs-bing-image-creator",
-    competitorName: "Bing Image Creator",
-    kind: "generalLLM",
-  },
-  { slug: "shoturo-vs-openart", competitorName: "OpenArt", kind: "aggregator" },
-  { slug: "shoturo-vs-meta-ai", competitorName: "Meta AI", kind: "generalLLM" },
-  {
-    slug: "shoturo-vs-car-photo-booth",
-    competitorName: "Car Photo Booth",
-    kind: "automotiveListing",
+    slug: "shoturo-vs-photoroom",
+    competitorName: "PhotoRoom",
+    kind: "productCatalog",
+    sideBySideExamples: [
+      {
+        title: "Product cutout lane vs car listing scene",
+        shoturoImage: "/seo-proof/sedan-miami-after.webp",
+        alt: "Car listing photo after Shoturo background and lighting for marketplaces",
+      },
+      {
+        title: "Real vehicle kept believable",
+        shoturoImage: "/seo-proof/silverado-after.webp",
+        alt: "Pickup listing photo after Shoturo cleanup for car listings",
+      },
+    ],
   },
   {
     slug: "shoturo-vs-spyne",
@@ -871,17 +844,30 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
     },
   },
   {
-    slug: "shoturo-vs-car-studio-ai",
-    competitorName: "Car Studio AI",
+    slug: "shoturo-vs-carbg",
+    competitorName: "CarBG",
     kind: "automotiveListing",
+    sideBySideExamples: [
+      {
+        title: "Car background swap on a real upload",
+        shoturoImage: "/seo-proof/classic-after.webp",
+        alt: "Classic car listing photo after Shoturo background replacement",
+      },
+      {
+        title: "Listing-ready scene with matched light",
+        shoturoImage: "/seo-proof/cybertruck-after.webp",
+        alt: "Vehicle listing photo after Shoturo scene and lighting cleanup",
+      },
+    ],
     competitorOverrides: {
-      primaryFocus: "Automotive studio-style imagery and listing presentation workflows",
-      preserveVehicle: "Varies—check how synthetic the final look becomes for your workflow",
-      batchWorkflow: "Often oriented around inventory volume and repeated dealership output",
-      pricingModel: "Usually plan-based or custom—verify current packaging",
-      video: "Check current motion or merchandising add-ons",
+      primaryFocus: "Car background replacement and automotive scene cleanup",
+      carBackgrounds: "Centered on car backgrounds—compare realism and workflow breadth",
+      preserveVehicle: "Check how closely the real uploaded vehicle stays intact",
+      pricingModel: "Verify current self-serve versus custom pricing",
+      freeTier: "Check current trial or starter tier status",
     },
   },
+  { slug: "shoturo-vs-canva", competitorName: "Canva", kind: "designSuite" },
   {
     slug: "shoturo-vs-autofox",
     competitorName: "Autofox",
@@ -993,47 +979,6 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
     },
   },
   {
-    slug: "shoturo-vs-carbg",
-    competitorName: "CarBG",
-    kind: "automotiveListing",
-    sideBySideExamples: [
-      {
-        title: "Car background swap on a real upload",
-        shoturoImage: "/seo-proof/classic-after.webp",
-        alt: "Classic car listing photo after Shoturo background replacement",
-      },
-      {
-        title: "Listing-ready scene with matched light",
-        shoturoImage: "/seo-proof/cybertruck-after.webp",
-        alt: "Vehicle listing photo after Shoturo scene and lighting cleanup",
-      },
-    ],
-    competitorOverrides: {
-      primaryFocus: "Car background replacement and automotive scene cleanup",
-      carBackgrounds: "Centered on car backgrounds—compare realism and workflow breadth",
-      preserveVehicle: "Check how closely the real uploaded vehicle stays intact",
-      pricingModel: "Verify current self-serve versus custom pricing",
-      freeTier: "Check current trial or starter tier status",
-    },
-  },
-  {
-    slug: "shoturo-vs-photoroom",
-    competitorName: "PhotoRoom",
-    kind: "productCatalog",
-    sideBySideExamples: [
-      {
-        title: "Product cutout lane vs car listing scene",
-        shoturoImage: "/seo-proof/sedan-miami-after.webp",
-        alt: "Car listing photo after Shoturo background and lighting for marketplaces",
-      },
-      {
-        title: "Real vehicle kept believable",
-        shoturoImage: "/seo-proof/silverado-after.webp",
-        alt: "Pickup listing photo after Shoturo cleanup for car listings",
-      },
-    ],
-  },
-  {
     slug: "shoturo-vs-remove-bg",
     competitorName: "remove.bg",
     kind: "productCatalog",
@@ -1063,8 +1008,18 @@ const RAW_COMPARE_PAGES: RawComparePage[] = [
       batchWorkflow: "API and batch cutouts—confirm automotive listing fit",
     },
   },
-  { slug: "shoturo-vs-remini", competitorName: "Remini", kind: "mobileEnhance" },
-  { slug: "shoturo-vs-lensa", competitorName: "Lensa", kind: "mobileEnhance" },
+  {
+    slug: "shoturo-vs-car-studio-ai",
+    competitorName: "Car Studio AI",
+    kind: "automotiveListing",
+    competitorOverrides: {
+      primaryFocus: "Automotive studio-style imagery and listing presentation workflows",
+      preserveVehicle: "Varies—check how synthetic the final look becomes for your workflow",
+      batchWorkflow: "Often oriented around inventory volume and repeated dealership output",
+      pricingModel: "Usually plan-based or custom—verify current packaging",
+      video: "Check current motion or merchandising add-ons",
+    },
+  },
 ];
 
 export const COMPARE_PAGES: ComparePageDef[] = RAW_COMPARE_PAGES.map(buildPage);

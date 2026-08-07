@@ -3,6 +3,21 @@ import { PHOTOROOM_MIRROR_INVENTORY } from "@/lib/seo/photoroom-mirror-inventory
 import { buildProgrammaticMarketingPage } from "@/lib/seo/programmatic-marketing-page";
 import { getHubExamples } from "@/lib/seo/page-visuals";
 
+const INDEXABLE_GLOSSARY_SLUGS = new Set([
+  "background-replacement",
+  "batch-editing",
+  "hero-image",
+  "listing-photography",
+  "visual-realism",
+  "image-enhancement",
+  "fidelity",
+  "knockout",
+  "exposure",
+  "color-correction",
+  "aspect-ratio",
+  "cropping",
+]);
+
 const GLOSSARY_DEFINITIONS: Record<string, { term: string; definition: string; listingTip: string }> = {
   "background-replacement": {
     term: "Background replacement",
@@ -306,7 +321,9 @@ function buildGlossaryPage(slug: string): MarketingSeoPage {
   });
 }
 
-export const GLOSSARY_PAGES: MarketingSeoPage[] = PHOTOROOM_MIRROR_INVENTORY.glossary.map(buildGlossaryPage);
+export const GLOSSARY_PAGES: MarketingSeoPage[] = PHOTOROOM_MIRROR_INVENTORY.glossary
+  .filter((slug) => INDEXABLE_GLOSSARY_SLUGS.has(slug))
+  .map(buildGlossaryPage);
 
 export const GLOSSARY_HUB_PAGE: MarketingSeoPage = buildProgrammaticMarketingPage({
   slug: "glossary",

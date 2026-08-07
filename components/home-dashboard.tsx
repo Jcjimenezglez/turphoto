@@ -1,16 +1,23 @@
 "use client";
 
-import { Upload } from "lucide-react";
+import { Car, Store, Wrench, Upload } from "lucide-react";
 import { HomeRecentSessions } from "@/components/home-recent-sessions";
-import { HOME_TOOL_CATALOG, type HomeToolDefinition, type HomeToolSlug } from "@/lib/home-tool-catalog";
-import { HOME_TOOL_ICON_STYLES } from "@/lib/home-tool-icons";
-import { cn } from "@/lib/utils";
+import {
+  HOME_WORKFLOW_CATALOG,
+  type HomeWorkflowSlug,
+} from "@/lib/home-workflow-catalog";
 
 type HomeDashboardProps = {
   onAddPhotos: () => void;
-  onSelectTool: (slug: HomeToolSlug) => void;
+  onSelectWorkflow: (slug: HomeWorkflowSlug) => void;
   exhaustedFreeTrial?: boolean;
 };
+
+const WORKFLOW_ICONS = {
+  "sell-a-car": Car,
+  "dealer-lot": Store,
+  "quick-fix": Wrench,
+} as const;
 
 function StartFromPhotoAction({ onClick }: { onClick: () => void }) {
   return (
@@ -29,61 +36,54 @@ function StartFromPhotoAction({ onClick }: { onClick: () => void }) {
   );
 }
 
-function ToolAction({
-  tool,
+function WorkflowAction({
+  slug,
+  label,
+  description,
   onSelect,
 }: {
-  tool: HomeToolDefinition;
-  onSelect: (slug: HomeToolSlug) => void;
+  slug: HomeWorkflowSlug;
+  label: string;
+  description: string;
+  onSelect: (slug: HomeWorkflowSlug) => void;
 }) {
-  const disabled = !tool.enabled;
-  const style = HOME_TOOL_ICON_STYLES[tool.slug];
-  const Icon = style.icon;
+  const Icon = WORKFLOW_ICONS[slug];
 
   return (
     <button
       type="button"
-      disabled={disabled}
-      onClick={() => onSelect(tool.slug)}
-      className={cn(
-        "relative flex w-[88px] shrink-0 flex-col items-center gap-2 text-center sm:w-[96px]",
-        disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
-      )}
+      onClick={() => onSelect(slug)}
+      className="relative flex w-[104px] shrink-0 flex-col items-center gap-2 text-center sm:w-[112px]"
     >
-      <span
-        className={cn(
-          "flex h-14 w-14 items-center justify-center rounded-2xl transition-transform sm:h-16 sm:w-16",
-          !disabled && "hover:scale-[1.03]",
-          style.tileClass
-        )}
-      >
-        <Icon className={cn("h-6 w-6 sm:h-7 sm:w-7", style.iconClass)} aria-hidden />
+      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F6F5F2] text-foreground transition-transform hover:scale-[1.03] sm:h-16 sm:w-16">
+        <Icon className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden />
       </span>
-      <span className="max-w-[5.5rem] text-xs font-medium leading-tight text-foreground">
-        {tool.label}
-      </span>
-      {disabled ? (
-        <span className="absolute -right-0.5 top-0 rounded-full bg-muted px-1.5 py-0.5 text-[9px] font-medium text-muted-foreground">
-          Soon
-        </span>
-      ) : null}
+      <span className="max-w-[6.5rem] text-xs font-medium leading-tight text-foreground">{label}</span>
+      <span className="max-w-[6.5rem] text-[10px] leading-tight text-muted-foreground">{description}</span>
     </button>
   );
 }
 
-export function HomeDashboard({ onAddPhotos, onSelectTool }: HomeDashboardProps) {
+export function HomeDashboard({ onAddPhotos, onSelectWorkflow }: HomeDashboardProps) {
   return (
     <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide">
       <div className="mx-auto w-full max-w-6xl px-4 py-5 md:px-8 md:py-6">
         <h1 className="text-xl font-semibold tracking-tight text-foreground md:text-2xl">Home</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Pick a workflow, then upload your car photo.</p>
 
         <section className="mt-6 flex items-start gap-3 sm:gap-4">
           <StartFromPhotoAction onClick={onAddPhotos} />
 
           <div className="min-w-0 flex-1 overflow-x-auto pb-1 scrollbar-hide">
             <div className="flex w-max items-start gap-3 pr-1 sm:gap-4">
-              {HOME_TOOL_CATALOG.map((tool) => (
-                <ToolAction key={tool.slug} tool={tool} onSelect={onSelectTool} />
+              {HOME_WORKFLOW_CATALOG.map((workflow) => (
+                <WorkflowAction
+                  key={workflow.slug}
+                  slug={workflow.slug}
+                  label={workflow.label}
+                  description={workflow.description}
+                  onSelect={onSelectWorkflow}
+                />
               ))}
             </div>
           </div>

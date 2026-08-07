@@ -185,7 +185,7 @@ export function getVehicleSlugs() {
 }
 
 export function getVehicleSitePaths() {
-  return ["/cars", ...VEHICLE_SEO_PAGES.filter((page) => page.indexable).map((page) => page.path)];
+  return [];
 }
 
 export function getVehicleHubGroups() {

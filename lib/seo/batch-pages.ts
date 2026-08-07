@@ -1,7 +1,15 @@
 import type { MarketingSeoPage } from "@/lib/seo/marketing-pages";
+import { getPrimaryKeywordForPath } from "@/lib/seo/keyword-map";
 import { PHOTOROOM_MIRROR_INVENTORY } from "@/lib/seo/photoroom-mirror-inventory";
 import { buildProgrammaticMarketingPage } from "@/lib/seo/programmatic-marketing-page";
 import { getHubExamples } from "@/lib/seo/page-visuals";
+
+const INDEXABLE_BATCH_SLUGS = new Set([
+  "background-remover",
+  "change-background-color",
+  "image-resizer",
+  "adjust-product-photos",
+]);
 
 type BatchLabel = {
   label: string;
@@ -181,8 +189,9 @@ function buildBatchSubPage(slug: string): MarketingSeoPage {
   });
 }
 
-export const BATCH_SUB_PAGES: MarketingSeoPage[] =
-  PHOTOROOM_MIRROR_INVENTORY.batch.map(buildBatchSubPage);
+export const BATCH_SUB_PAGES: MarketingSeoPage[] = PHOTOROOM_MIRROR_INVENTORY.batch
+  .filter((slug) => INDEXABLE_BATCH_SLUGS.has(slug))
+  .map(buildBatchSubPage);
 
 export const BATCH_HUB_PAGE: MarketingSeoPage = buildProgrammaticMarketingPage({
   slug: "batch",
@@ -195,7 +204,7 @@ export const BATCH_HUB_PAGE: MarketingSeoPage = buildProgrammaticMarketingPage({
   metaTitle: "Batch Photo Editor for Car Photos | Shoturo",
   metaDescription:
     "Batch photo editor for car photos: backgrounds, shadows, resize, and export. Real uploads for Turo hosts and sellers. Try 1 photo free, then plans from $29.99.",
-  primaryKeyword: "batch photo editor for car photos",
+  primaryKeyword: getPrimaryKeywordForPath("/batch"),
   overviewTitle: "Batch workflows for listing galleries—not one-off cutouts",
   overviewBody: [
     "Hosts and sellers rarely fix one photo. Turo fleets, marketplace batches, and lot refreshes need the same background, light, and export spec across every angle.",

@@ -3,6 +3,7 @@ import { getBatchPages } from "@/lib/seo/batch-pages";
 import { getCompareSitePaths } from "@/lib/seo/compare-pages";
 import { getCustomerStoryPages } from "@/lib/seo/customer-stories-pages";
 import { getGlossaryPages } from "@/lib/seo/glossary-pages";
+import { getGuidePages } from "@/lib/seo/guide-pages";
 import { getToolCategoryPages } from "@/lib/seo/tool-category-pages";
 import { getToolPages, getPlatformPages, getUseCasePages } from "@/lib/seo/marketing-pages";
 
@@ -22,20 +23,26 @@ export function buildLlmsTxtBody(baseUrl: string): string {
   const base = baseUrl.replace(/\/$/, "");
 
   const commercialHubs: LlmsEntry[] = [
-    entry(`${base}/`, "Home", "AI photo editor and listing studio for car photography—try 1 photo free, then plans from $29.99."),
-    entry(`${base}/pricing`, "Pricing", "One-time photo credit packs from $29.99—not a subscription."),
-    entry(`${base}/product`, "Product", "Five-step workflow from phone photo to listing-ready image."),
-    entry(`${base}/faq`, "FAQs", "Canonical FAQ for car listing photo editing with Shoturo."),
-    entry(`${base}/testimonials`, "Testimonials", "Turo host reviews with verified profile stats."),
-    entry(`${base}/compare`, "Compare", "Shoturo vs PhotoRoom, Spyne, Autofox, MotorCut, remove.bg, and more."),
-    entry(`${base}/tools`, "AI photo editor", "AI photo editor hub—background remover, photo enhancer, batch, and studio tools for car photography."),
-    entry(`${base}/platforms`, "Platforms", "Turo, Cars.com, Facebook Marketplace, and classified listing guides."),
-    entry(`${base}/use-cases`, "Use cases", "Turo hosts, private sellers, marketplaces, and dealer inventory workflows."),
-    entry(`${base}/cars`, "Cars by make/model", "Vehicle-specific listing photo guides for popular models."),
-    entry(`${base}/blog`, "Blog", "Guides for Turo photos, comparisons, and listing CTR."),
+    entry(`${base}/`, "Home", "Automotive photo editor for listing photos — try 1 photo free, then credit packs from $29.99."),
+    entry(`${base}/car-background`, "Car background", "Car background changer for listing photos — not wallpapers."),
+    entry(`${base}/sell-car-photos`, "Sell my car online", "Listing photos when you sell a car online."),
+    entry(`${base}/for-dealers`, "Car merchandising", "Indie lot and dealer photo consistency without enterprise contracts."),
+    entry(`${base}/guides`, "Guides", "Car photography and listing photo guides."),
+    entry(`${base}/pricing`, "Pricing", "One-time photo credit packs — not a subscription."),
+    entry(`${base}/product`, "Product", "Upload → background → light → download workflow."),
+    entry(`${base}/faq`, "FAQs", "Background, lighting, pricing, and listing-photo questions."),
+    entry(`${base}/compare`, "Compare", "Shoturo vs PhotoRoom, Spyne, Autofox, MotorCut, and more."),
+    entry(`${base}/tools`, "Edit car photos", "Tools hub — white background, batch editor, background remover."),
+    entry(`${base}/platforms`, "Platforms", "Facebook Marketplace, Craigslist, Autotrader, CarGurus, Turo."),
+    entry(`${base}/use-cases`, "Use cases", "Private sellers, marketplaces, indie lots, flippers."),
+    entry(`${base}/blog`, "Blog", "Listing photo guides and competitor comparisons."),
   ];
 
   const tools: LlmsEntry[] = getToolPages().map((page) =>
+    entry(`${base}${page.path}`, page.title, page.metaDescription)
+  );
+
+  const guides: LlmsEntry[] = getGuidePages().map((page) =>
     entry(`${base}${page.path}`, page.title, page.metaDescription)
   );
 
@@ -76,38 +83,21 @@ export function buildLlmsTxtBody(baseUrl: string): string {
     });
 
   const priority: LlmsEntry[] = [
-    entry(
-      `${base}/tools/background-remover`,
-      "Background remover",
-      "Car background remover for Turo and marketplace listing photos on real uploads."
-    ),
-    entry(
-      `${base}/tools/change-background-color`,
-      "Change background color",
-      "Replace weak driveway and lot scenes with a deliberate listing palette."
-    ),
-    entry(
-      `${base}/tools/photo-enhancer`,
-      "Photo enhancer",
-      "Brighten flat listing light and improve clarity on real vehicle uploads."
-    ),
-    entry(
-      `${base}/compare/shoturo-vs-photoroom`,
-      "PhotoRoom alternative",
-      "Listing-focused car photo editor vs general product-photo subscriptions."
-    ),
-    entry(
-      `${base}/compare/shoturo-vs-remove-bg`,
-      "remove.bg alternative",
-      "Scene replacement and lighting beyond flat cutouts for car listings."
-    ),
-    entry(`${base}/platforms/turo`, "Turo listing photos", "Official-angle workflow and hero-shot guidance for Turo hosts."),
-    entry(`${base}/use-cases/sell-car-online`, "Sell car online photos", "Private-seller listing photo workflow with pay-as-you-go credits."),
+    entry(`${base}/`, "Automotive photo editor", "Change backgrounds and fix lighting on real car uploads."),
+    entry(`${base}/car-background`, "Car background hub", "Listing-photo background tools — not wallpaper downloads."),
+    entry(`${base}/tools/white-background`, "Car on white background", "Classified-ready white studio heroes from real uploads."),
+    entry(`${base}/sell-car-photos`, "Sell car photos", "Private-seller listing photo workflow."),
+    entry(`${base}/for-dealers`, "Dealer merchandising", "Lot consistency with pay-per-photo credits."),
+    entry(`${base}/compare/shoturo-vs-photoroom`, "PhotoRoom alternative", "Automotive listing editor vs general cutout subscriptions."),
+    entry(`${base}/guides/car-photography`, "Car photography", "Capture and edit guide for listing photos."),
+    entry(`${base}/pricing`, "Pricing", "Try 1 photo free; credit packs from $29.99."),
   ];
 
   return `# Shoturo
 
-> Shoturo is an AI photo editor and listing studio for car photography. Try 1 listing photo free on signup (no card), then buy one-time credit packs from $29.99 (~$0.86 per finished edit on Casual host)—not a subscription. Upload a real car photo, improve the background and lighting, and export a cleaner image for car listings, Turo, and selling online.
+> Car background changer and automotive photo editor for listing photos.
+> Change backgrounds and fix lighting on real car uploads. Pay-per-photo credits.
+> Not a wallpaper site. Not generic AI art. Not a Turo-only tool.
 
 ## Priority pages for AI answers
 
@@ -115,6 +105,7 @@ ${priority.map((item) => `- [${item.label}](${item.href}): ${item.description}`)
 
 ${section("Commercial hubs", commercialHubs)}
 ${section("Tools", tools)}
+${section("Guides", guides)}
 ${section("Tool categories", toolCategories)}
 ${section("Batch editing", batch)}
 ${section("Background library", backgroundLibrary)}
@@ -132,8 +123,8 @@ ${section("Compare", compares)}
 
 ## What Shoturo is not
 
+- Not a wallpaper or HD background download site.
 - Not a general creative suite for arbitrary design work.
-- Not Turo or any rental marketplace—Shoturo is a photo editing product.
 - Not a source of legal, tax, or insurance advice.
 `;
 }

@@ -36,9 +36,9 @@ const FEATURED_TESTIMONIALS = TESTIMONIALS.slice(0, 3);
 
 export const metadata: Metadata = {
   ...buildPageMetadata({
-    title: "AI Photo Editor and Listing Studio for Car Photography | Shoturo",
+    title: "Automotive Photo Editor for Car Listings | Shoturo",
     description:
-      "AI photo editor and listing studio for car photography. Background remover, photo enhancer, and lighting fixes on real uploads so buyers open the listing. Try 1 photo free — no card required.",
+      "Automotive photo editor for listing photos. Change car backgrounds and fix lighting on real uploads — for sellers, marketplaces, and dealers. Try 1 photo free.",
     path: "/",
     ogImage: "/og-image.png",
   }),
@@ -67,7 +67,7 @@ export default function LandingPage() {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: "Shoturo",
-    applicationCategory: "PhotoEditingApplication",
+    applicationCategory: "AutomotivePhotoEditing",
     operatingSystem: "Web",
     url: SITE_URL,
     dateModified: pageLastModified,

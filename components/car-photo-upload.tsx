@@ -597,9 +597,9 @@ import {
 } from "@/lib/create-options";
 import { HomeDashboard } from "@/components/home-dashboard";
 import {
-  getHomeToolEditSelection,
-  type HomeToolSlug,
-} from "@/lib/home-tool-catalog";
+  getHomeWorkflowSelection,
+  type HomeWorkflowSlug,
+} from "@/lib/home-workflow-catalog";
 import {
   DeferredLightingPickerTrigger,
   DeferredLocationPickerTrigger,
@@ -1839,9 +1839,8 @@ export function CarPhotoUpload({
     [background, locationSelectionMeta]
   );
 
-  const applyHomeToolSelection = useCallback((slug: HomeToolSlug) => {
-    const selection = getHomeToolEditSelection(slug);
-    if (!selection) return;
+  const applyHomeWorkflowSelection = useCallback((slug: HomeWorkflowSlug) => {
+    const selection = getHomeWorkflowSelection(slug);
     setBackground(selection.background);
     setLighting(selection.lighting);
     setLocationSelectionMeta(selection.locationSelectionMeta);
@@ -1852,12 +1851,12 @@ export function CarPhotoUpload({
     addPhotos?.invokeAddPhotos();
   }, [addPhotos]);
 
-  const handleHomeToolSelect = useCallback(
-    (slug: HomeToolSlug) => {
-      applyHomeToolSelection(slug);
+  const handleHomeWorkflowSelect = useCallback(
+    (slug: HomeWorkflowSlug) => {
+      applyHomeWorkflowSelection(slug);
       addPhotos?.invokeAddPhotos();
     },
-    [addPhotos, applyHomeToolSelection]
+    [addPhotos, applyHomeWorkflowSelection]
   );
 
   const openManualIdentityPrompt = useCallback(
@@ -3999,7 +3998,7 @@ export function CarPhotoUpload({
         {view === "home" ? (
           <HomeDashboard
             onAddPhotos={handleHomeAddPhotos}
-            onSelectTool={handleHomeToolSelect}
+            onSelectWorkflow={handleHomeWorkflowSelect}
             exhaustedFreeTrial={exhaustedFreeTrial}
           />
         ) : view === "edition" && createOnly && photos.length === 0 ? (

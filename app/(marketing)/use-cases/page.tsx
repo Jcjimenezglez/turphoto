@@ -7,9 +7,9 @@ import { getUseCasePages } from "@/lib/seo/marketing-pages";
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
 export const metadata: Metadata = {
-  title: "Vehicle Listing Photo Use Cases | Shoturo",
+  title: "Car Listing Photo Use Cases | Shoturo",
   description:
-    "Vehicle listing photo use cases for Turo hosts, private sellers, marketplaces, indie lots, flippers, dealerships, and photographers—cleaner real-car photos without a slower editing workflow.",
+    "Sell a car online, marketplace listings, indie lots, and flippers — cleaner backgrounds and lighting on real car photos.",
   alternates: {
     canonical: `${BASE_URL}/use-cases`,
   },

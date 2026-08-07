@@ -27,27 +27,25 @@ export const MARKETING_SECTION_DEFAULTS: Required<
   stepsDescription:
     "You already have the photo. Make it look clean and bright before someone scrolls past, so buyers open the listing.",
   socialProofTitle: "Sellers who fixed the photo first",
-  socialProofLabel: "Trusted by Turo hosts and car sellers",
+  socialProofLabel: "Trusted by private sellers, dealers, and hosts",
   examplesKicker: "Before and after",
 };
 
-/** PhotoRoom-guided commercial home framing. Hero stays sparse: outcome H1 + one line. */
+/** Keyword-first home framing — automotive photo editor for listing photos. */
 export const HOME_HERO = {
-  title: "Buyers decide on your photo before they read the listing.",
-  /** Category line under the H1 — keep to one sentence. */
+  title: "Change the background. Fix the light. Same car, listing-ready.",
   subtitle:
-    "AI photo editor for car photography. Fix background and lighting on the photo you already have.",
-  /** Denser value line for lower-page CTAs / sections — not shown in the hero. */
+    "Automotive photo editor for sellers, marketplaces, and dealers — not wallpapers.",
   description:
     "Messy backgrounds and flat lighting make good cars look forgettable. Shoturo fixes both on your upload. Try 1 photo free.",
 };
 
 /** Post-hero tool discovery — PhotoRoom /tools category pattern for car photography. */
 export const HOME_TOOL_PICKER = {
-  kicker: "AI photo editor",
+  kicker: "Automotive photo editor",
   title: "What do you need to fix?",
   description:
-    "Background remover, lighting, color, and batch tools for car photography—pick a job before you upload.",
+    "Car background changer, white studio, lighting, and batch tools — pick a job before you upload.",
   columns: [
     {
       title: "Background",
@@ -108,15 +106,15 @@ export const HOME_SECTIONS = {
   },
   useCases: {
     kicker: "Use cases",
-    title: "One photo problem across the places you publish",
+    title: "Sell online, marketplaces, indie lots, and flippers",
     description:
-      "Turo hosts, private sellers, marketplaces, indie lots, flippers, dealership desks, and studios all lose when the first photo looks careless. Cleaner listing photos help the same car get more opens.",
+      "Private sellers, marketplace listings, indie lots, and wholesale flippers all lose when the first photo looks careless. Cleaner listing photos help the same car get more opens.",
   },
   platforms: {
     kicker: "Platforms",
     title: "Weak first photos get skipped on every marketplace",
     description:
-      "Turo search, Marketplace feeds, and classified grids show your first photo before anyone reads the details. Fix that photo once, then publish where you sell.",
+      "Facebook Marketplace, Craigslist, Autotrader, CarGurus, and Turo show your first photo before anyone reads the details. Fix that photo once, then publish where you sell.",
   },
   pricing: {
     kicker: "Pricing",
@@ -134,10 +132,10 @@ export const HOME_SECTIONS = {
 
 export const HUB_HERO_COPY = {
   tools: {
-    kicker: "AI photo editor",
-    title: "Tools & features",
+    kicker: "Edit car photos",
+    title: "Tools to edit car photos for listings",
     description:
-      "Enhance car photos with our AI photo editor. Background remover, photo enhancer, lighting fixes, and batch tools—built for real vehicle uploads.",
+      "Car on white background, background remover, batch photo editor, and lighting fixes — built for real vehicle uploads.",
   },
   platforms: {
     kicker: "Platforms",
@@ -160,7 +158,13 @@ export const HUB_HERO_COPY = {
     kicker: "Blog",
     title: "Guides for listing photo problems that cost clicks",
     description:
-      "Background clutter, weak lighting, pricing confusion, and platform-specific mistakes for sellers who already photographed the car.",
+      "Background clutter, weak lighting, and platform-specific mistakes for sellers who already photographed the car.",
+  },
+  guides: {
+    kicker: "Guides",
+    title: "Car photography and listing photo guides",
+    description:
+      "Car photography, photos for sale, editing without Photoshop, and when to change car backgrounds on real uploads.",
   },
   cars: {
     title: "Give your model a first photo that holds up in search",
@@ -199,20 +203,20 @@ export const STATIC_PAGE_HERO = {
 
 const TOOL_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
   "background-remover": {
-    kicker: "Background remover",
-    title: "Remove car photo backgrounds that cost listing clicks",
+    kicker: "Car photo background",
+    title: "Car photo background cleanup for listing photos",
     description:
-      "Go from a driveway or lot photo to a cleaner listing image so guests see your vehicle first.",
-    overviewTitle: "Why a weak background costs opens before anyone reads the listing",
-    examplesTitle: "Background remover to white studio on real car photos",
+      "Remove cluttered driveways and lots from real car uploads so buyers see the vehicle first — for marketplaces, classifieds, and dealer inventory.",
+    overviewTitle: "Car photo background problems that cost listing clicks",
+    examplesTitle: "Car photo background remover on real uploads",
   },
   "white-background": {
     kicker: "White background",
-    title: "White background car photos for clean listing galleries",
+    title: "Car on white background for classified and marketplace heroes",
     description:
-      "Place your real vehicle on a clean white studio scene that reads clearly in classified and marketplace thumbnails.",
-    overviewTitle: "White studio heroes without renting a bay",
-    examplesTitle: "White studio heroes from real driveway photos",
+      "Place your real vehicle on a clean white studio scene that reads clearly in search thumbnails and private-sale galleries.",
+    overviewTitle: "Car on white background without renting a bay",
+    examplesTitle: "Driveway to car on white background",
   },
   "transparent-background": {
     kicker: "Transparent background",
@@ -231,11 +235,11 @@ const TOOL_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     examplesTitle: "Premium black studio heroes from real uploads",
   },
   "change-background-color": {
-    kicker: "Change background color",
-    title: "Change background color on car photos for listings",
+    kicker: "Car background changer",
+    title: "Car background changer for listing photos",
     description:
       "Swap weak driveways and lots for cleaner scenes, relight the vehicle, and export gallery photos without a reshoot.",
-    overviewTitle: "Background color change when the capture is good but the scene is not",
+    overviewTitle: "Car background changer when capture is good but the scene is not",
     examplesTitle: "Driveway to deliberate listing scene",
   },
   "add-background": {
@@ -255,8 +259,8 @@ const TOOL_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     examplesTitle: "Brand-matched listing scenes on real photos",
   },
   "virtual-car-photo-studio": {
-    kicker: "Virtual studio",
-    title: "Make every car photo look like one consistent listing",
+    kicker: "Automotive photo editing",
+    title: "Automotive photo editing for consistent listing galleries",
     description:
       "Unify backgrounds, fix lighting, and give every angle a consistent look without reshooting the fleet.",
     overviewTitle: "Why inconsistent gallery photos cost trust",
@@ -271,12 +275,12 @@ const TOOL_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     examplesTitle: "Grounded listing scenes with contact shadows",
   },
   "photo-enhancer": {
-    kicker: "Photo enhancer",
-    title: "Enhance car listing photos that look flat in search",
+    kicker: "Professional car photos",
+    title: "Professional car photos from the shots you already have",
     description:
-      "Brighten flat light, improve clarity, and make your vehicle readable in Turo search and marketplace thumbnails on the photo you already have.",
-    overviewTitle: "Why a photo enhancer beats a generic photo filter for cars",
-    examplesTitle: "Same location, clearer light on real car photos",
+      "Brighten flat light, improve clarity, and make your vehicle readable in marketplace thumbnails on the photo you already have.",
+    overviewTitle: "Why professional car photos start with better light, not filters",
+    examplesTitle: "Same location, professional car photo light on real uploads",
   },
   "image-brightener": {
     kicker: "Image brightener",
@@ -303,12 +307,12 @@ const TOOL_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     examplesTitle: "One AI pass: scene and light on real uploads",
   },
   "batch-mode": {
-    kicker: "Batch mode",
-    title: "Batch edit car listing photos faster",
+    kicker: "Batch photo editor",
+    title: "Batch photo editor for car listing galleries",
     description:
-      "Apply the same background and lighting direction across multiple real uploads in one session.",
-    overviewTitle: "When one hero is easy but five cars is a weekend",
-    examplesTitle: "Same scene direction across a full gallery",
+      "Apply the same background and lighting direction across multiple real uploads in one session — built for lots and multi-angle refreshes.",
+    overviewTitle: "When one hero is easy but a full gallery is a weekend",
+    examplesTitle: "Batch photo editor across a full gallery",
   },
   "blur-background": {
     kicker: "Blur background",
@@ -323,10 +327,10 @@ const TOOL_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
 const PLATFORM_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
   turo: {
     kicker: "Turo hosts",
-    title: "AI photo editor for Turo listing photos",
+    title: "Turo photos: cleaner backgrounds and light on real uploads",
     description:
-      "Refresh Turo listing photos with cleaner backgrounds and light. Try 1 photo free—no card required. When to edit vs reshoot; full angle guide linked below.",
-    overviewTitle: "Turo listing photos: when to refresh your uploads vs reshoot",
+      "Refresh Turo listing photos when capture is solid but the driveway or flat light costs the click. Try 1 photo free — capture rules in our Turo guide.",
+    overviewTitle: "Turo photos: when to refresh uploads vs reshoot",
     examplesTitle: "Where Turo hosts improve listing photos first",
   },
   "facebook-marketplace": {
@@ -737,19 +741,19 @@ export function applyLocationProblemHero<T extends LocationProblemPage>(
   if (level === "lighting") {
     const label = lightingLabel ?? page.title.split(" lighting")[0] ?? "This lighting";
     return applyLocationFields(page, {
-      title: "Is flat lighting costing me Turo bookings?",
+      title: `Car photography lighting in ${label}`,
       heroDescription: `Brighten dull photos and even out flat lighting so your listing reads in search. ${label} on the car photo you already have.`,
-      overviewTitle: `When ${label.toLowerCase()} fixes what guests feel in the first second`,
-      examplesTitle: "Scenes where better light might save the booking",
+      overviewTitle: `When ${label.toLowerCase()} fixes what buyers feel in the first second`,
+      examplesTitle: "Scenes where better light might save the click",
       examplesKicker: "Lighting",
     });
   }
 
   if (level === "spot" && page.name && page.cityName) {
     return applyLocationFields(page, {
-      title: `Are my Turo photos near ${page.name} costing me bookings?`,
+      title: `Car photography near ${page.name}`,
       heroDescription: `Shoot near ${page.name} and still end up with a weak first photo. Clean the background and light for your ${page.cityName} listing.`,
-      overviewTitle: `Why ${page.name} photos might still be costing bookings`,
+      overviewTitle: `Why ${page.name} photos might still be costing clicks`,
       examplesTitle: "Spot-level shots where the first image still decides the click",
       examplesKicker: "Local spots",
     });
@@ -757,9 +761,9 @@ export function applyLocationProblemHero<T extends LocationProblemPage>(
 
   if (level === "neighborhood" && page.name && page.cityName) {
     return applyLocationFields(page, {
-      title: `Are my ${page.name} listing photos costing me bookings?`,
+      title: `Car photography in ${page.name}`,
       heroDescription: `Driveway and lot photos in ${page.name} often look rushed in search. Remove street clutter and fix flat lighting.`,
-      overviewTitle: `Why ${page.name} hosts might be losing clicks on presentation`,
+      overviewTitle: `Why ${page.name} listings might be losing clicks on presentation`,
       examplesTitle: `${page.cityName} photos where the scene hurts the listing`,
       examplesKicker: "Neighborhood",
     });
@@ -767,17 +771,17 @@ export function applyLocationProblemHero<T extends LocationProblemPage>(
 
   if (level === "city" && page.name && page.cityName) {
     return applyLocationFields(page, {
-      title: `Are my ${page.cityName} Turo photos costing me bookings?`,
-      heroDescription: `Cluttered driveways and flat light lose opens in ${page.cityName}. Fix both on the photos you already shot.`,
-      overviewTitle: `Why ${page.cityName} hosts feel the presentation gap first`,
-      examplesTitle: `${page.cityName} listing photos that might be costing bookings`,
+      title: `Car photography in ${page.cityName}`,
+      heroDescription: `Cluttered driveways and flat light lose opens in ${page.cityName}. Fix both on the photos you already shot — sell online or refresh listings.`,
+      overviewTitle: `Why ${page.cityName} sellers feel the presentation gap first`,
+      examplesTitle: `${page.cityName} listing photos that might be costing clicks`,
       examplesKicker: "City listings",
     });
   }
 
   if (level === "country" && page.name) {
     return applyLocationFields(page, {
-      title: `Are my Turo photos in ${page.name} costing me bookings?`,
+      title: `Sell car online in ${page.name} — listing photos`,
       heroDescription: `Listings in ${page.name} blend into the feed when the first photo looks careless. Clean the background and light on your car photos.`,
       overviewTitle: `Why ${page.name} listings might be losing on the first image`,
       examplesTitle: `${page.name} scenes where presentation beats another shoot`,

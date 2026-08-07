@@ -2068,15 +2068,11 @@ export function getToolPages() {
 
 export function getPlatformPages() {
   const indexOrder = [
-    "turo",
     "facebook-marketplace",
-    "cars-com",
-    "cargurus",
-    "autotrader",
     "craigslist-cars",
-    "ebay",
-    "amazon",
-    "shopify",
+    "autotrader",
+    "cargurus",
+    "turo",
   ] as const;
   return indexOrder
     .map((slug) => PLATFORM_PAGES.find((page) => page.slug === slug))
@@ -2090,30 +2086,19 @@ export function getPlatformPages() {
  * but are omitted from the public hub.
  */
 export function getUseCasePages() {
-  const turo = getPlatformPageBySlug("turo");
-  const sellOnline = getUseCasePageBySlug("sell-car-online");
-  const marketplaces = getUseCasePageBySlug("marketplace-listings");
-  const audienceSlugs = [
+  const slugs = [
+    "sell-car-online",
+    "marketplace-listings",
     "indie-used-car-lots",
-    "side-hustle-hosts",
     "car-flippers-wholesale",
-    "dealership-dms",
-    "automotive-photographers",
   ] as const;
-  const audiencePages = audienceSlugs.map((slug) => getUseCasePageBySlug(slug));
-
-  if (!turo || !sellOnline || !marketplaces) {
-    throw new Error(
-      "Missing primary marketing use-case pages (turo, sell-car-online, marketplace-listings)."
-    );
-  }
-  for (let i = 0; i < audiencePages.length; i++) {
-    if (!audiencePages[i]) {
-      throw new Error(`Missing audience use-case page: ${audienceSlugs[i]}`);
+  const pages = slugs.map((slug) => getUseCasePageBySlug(slug));
+  for (let i = 0; i < pages.length; i++) {
+    if (!pages[i]) {
+      throw new Error(`Missing use-case page: ${slugs[i]}`);
     }
   }
-
-  return [turo, sellOnline, marketplaces, ...(audiencePages as MarketingSeoPage[])];
+  return pages as MarketingSeoPage[];
 }
 
 /** Every `/use-cases/*` page (sitemaps, audits, static generation)—includes URLs omitted from the public index. */
@@ -2150,9 +2135,13 @@ export function getAllMarketingSeoPaths() {
     "/tools",
     "/platforms",
     "/use-cases",
+    "/car-background",
+    "/sell-car-photos",
+    "/for-dealers",
+    "/guides",
     ...TOOL_PAGES.map((page) => page.path),
-    ...PLATFORM_PAGES.map((page) => page.path),
-    ...USE_CASE_PAGES.map((page) => page.path),
+    ...getPlatformPages().map((page) => page.path),
+    ...getUseCasePages().map((page) => page.path),
     "/blog",
   ];
 }

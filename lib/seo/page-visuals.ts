@@ -372,6 +372,15 @@ const HUB_EXAMPLES: Record<string, CarKey> = {
   "/background-library": "sedanMiami",
   "/glossary": "classic",
   "/tools": "cybertruck",
+  "/car-background": "sedanMiami",
+  "/sell-car-photos": "classic",
+  "/for-dealers": "silverado",
+  "/guides": "cybertruck",
+  "/guides/car-photography": "sedanMiami",
+  "/guides/how-to-take-car-photos-for-sale": "classic",
+  "/guides/car-photography-tips": "cybertruck",
+  "/guides/edit-car-photos-without-photoshop": "sedanMiami",
+  "/guides/turo-photos": "classic",
 };
 
 function resolvePair(assignment: ToolExampleAssignment): BeforeAfterPair {

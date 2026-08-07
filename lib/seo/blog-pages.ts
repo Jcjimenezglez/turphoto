@@ -11,6 +11,7 @@ import {
   TURO_OFFICIAL_RESOURCE_LINKS,
   TURO_PILLAR_BLOG_PATH,
 } from "@/lib/seo/turo-photo-guide-content";
+import { isRedirectedBlogSlug } from "@/lib/seo/guide-pages";
 import { resolveBlogExamples } from "@/lib/seo/blog-visuals";
 
 export const BLOG_PAGES_LAST_UPDATED = "2026-07-30";
@@ -2066,12 +2067,18 @@ function enrichBlogPage(page: MarketingSeoPage): MarketingSeoPage {
 }
 
 function bySlug(slug: string) {
+  if (isRedirectedBlogSlug(slug)) return null;
   const page = BLOG_PAGES.find((entry) => entry.slug === slug) ?? null;
   return page ? enrichBlogPage(page) : null;
 }
 
+function isIndexableBlogPage(page: MarketingSeoPage): boolean {
+  if (isRedirectedBlogSlug(page.slug)) return false;
+  return Boolean(PAGE_PRIMARY_KEYWORDS[page.path]);
+}
+
 export function getBlogPages() {
-  return BLOG_PAGES.map(enrichBlogPage);
+  return BLOG_PAGES.filter(isIndexableBlogPage).map(enrichBlogPage);
 }
 
 export function getBlogPageBySlug(slug: string) {
@@ -2079,9 +2086,9 @@ export function getBlogPageBySlug(slug: string) {
 }
 
 export function getBlogSlugs() {
-  return BLOG_PAGES.map((page) => page.slug);
+  return BLOG_PAGES.filter(isIndexableBlogPage).map((page) => page.slug);
 }
 
 export function getBlogSitePaths() {
-  return BLOG_PAGES.map((page) => page.path);
+  return getBlogPages().map((page) => page.path);
 }

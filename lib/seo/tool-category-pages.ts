@@ -1,4 +1,5 @@
 import type { MarketingSeoPage } from "@/lib/seo/marketing-pages";
+import { getPrimaryKeywordForPath } from "@/lib/seo/keyword-map";
 import { PHOTOROOM_MIRROR_INVENTORY } from "@/lib/seo/photoroom-mirror-inventory";
 import { buildProgrammaticMarketingPage } from "@/lib/seo/programmatic-marketing-page";
 
@@ -94,16 +95,17 @@ function toolLink(slug: string) {
 }
 
 function buildToolCategoryPage(def: ToolCategoryDef): MarketingSeoPage {
+  const path = `/tools/category/${def.slug}`;
   return buildProgrammaticMarketingPage({
     slug: def.slug,
-    path: `/tools/category/${def.slug}`,
+    path,
     kind: "tool-category",
     pageArchetype: "tool-category",
     title: def.title,
     description: def.description,
     metaTitle: `${def.title.split(" for")[0]} | Shoturo`,
     metaDescription: `${def.description} Browse tools and try 1 photo free, then plans from $29.99 with photo credits.`,
-    primaryKeyword: def.slug.replace(/-/g, " "),
+    primaryKeyword: getPrimaryKeywordForPath(path),
     overviewTitle: def.title.split(" for")[0] ?? def.title,
     overviewBody: [
       def.description,
@@ -134,7 +136,7 @@ export const TOOL_CATEGORY_HUB_PAGE: MarketingSeoPage = buildProgrammaticMarketi
   metaTitle: "Photo Editing Tools for Car Photography | Shoturo",
   metaDescription:
     "Browse Shoturo photo editing tools by category: background editing, enhancement, batch, and resize/export for car photos.",
-  primaryKeyword: "photo editing tools",
+  primaryKeyword: getPrimaryKeywordForPath("/tool-categories"),
   overviewTitle: "Find the right photo fix faster",
   overviewBody: [
     "Distracting backgrounds and flat light make good cars look forgettable in search. Start with the category that matches what is hurting your hero thumbnail.",

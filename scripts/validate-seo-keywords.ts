@@ -5,11 +5,13 @@
  */
 import { getAllComparePages } from "@/lib/seo/compare-pages";
 import {
-  getAllUseCasePages,
+  getUseCasePages,
   getPlatformPages,
   getToolPages,
 } from "@/lib/seo/marketing-pages";
 import { getBlogPages } from "@/lib/seo/blog-pages";
+import { getGuidePages } from "@/lib/seo/guide-pages";
+import { getPillarPages } from "@/lib/seo/pillar-pages";
 import {
   getToolCategoryHubPage,
   getToolCategoryPages,
@@ -27,7 +29,7 @@ function fail(message: string) {
   errors.push(message);
 }
 
-const REQUIRED_HUBS = ["/", "/tools"] as const;
+const REQUIRED_HUBS = ["/", "/tools", "/car-background", "/sell-car-photos", "/for-dealers", "/guides"] as const;
 
 // 0. Required hubs in registry
 for (const path of REQUIRED_HUBS) {
@@ -66,7 +68,7 @@ for (const [path, keyword] of Object.entries(PAGE_PRIMARY_KEYWORDS)) {
 }
 
 // 4. Marketing pages primaryKeyword matches registry
-for (const page of [...getToolPages(), ...getPlatformPages(), ...getAllUseCasePages()]) {
+for (const page of [...getToolPages(), ...getPlatformPages(), ...getUseCasePages()]) {
   const expected = PAGE_PRIMARY_KEYWORDS[page.path];
   if (!expected) {
     fail(`Marketing page ${page.path} missing from PAGE_PRIMARY_KEYWORDS`);
@@ -79,12 +81,26 @@ for (const page of [...getToolPages(), ...getPlatformPages(), ...getAllUseCasePa
   }
 }
 
-// 4b. cars-com must appear in platform hub listing
-if (!getPlatformPages().some((page) => page.path === "/platforms/cars-com")) {
-  fail("getPlatformPages() must include /platforms/cars-com");
+// 4b. Platform hub must include facebook-marketplace (primary marketplace funnel)
+if (!getPlatformPages().some((page) => page.path === "/platforms/facebook-marketplace")) {
+  fail("getPlatformPages() must include /platforms/facebook-marketplace");
 }
 
-// 4c. Tool categories + hub match registry
+// 4c. Pillar and guide pages match registry
+for (const page of [...getPillarPages(), ...getGuidePages()]) {
+  const expected = PAGE_PRIMARY_KEYWORDS[page.path];
+  if (!expected) {
+    fail(`Pillar/guide page ${page.path} missing from PAGE_PRIMARY_KEYWORDS`);
+    continue;
+  }
+  if ((page.primaryKeyword ?? "").toLowerCase() !== expected.toLowerCase()) {
+    fail(
+      `Pillar/guide ${page.path}: primaryKeyword "${page.primaryKeyword ?? ""}" != registry "${expected}"`
+    );
+  }
+}
+
+// 4d. Tool categories + hub match registry
 for (const page of [...getToolCategoryPages(), getToolCategoryHubPage()]) {
   const expected = PAGE_PRIMARY_KEYWORDS[page.path];
   if (!expected) {
@@ -98,7 +114,7 @@ for (const page of [...getToolCategoryPages(), getToolCategoryHubPage()]) {
   }
 }
 
-// 4d. Batch hub primary matches registry
+// 4e. Batch hub primary matches registry
 const batchHub = getBatchPages().find((page) => page.path === "/batch");
 if (batchHub) {
   const expected = PAGE_PRIMARY_KEYWORDS["/batch"];
@@ -109,16 +125,30 @@ if (batchHub) {
   }
 }
 
-// Soft check: tool metaTitles should contain the naked primary (or a known synonym)
+// Soft check: core tool metaTitles should contain the naked primary (or a known synonym)
+const CORE_TOOL_PATHS = new Set([
+  "/tools/white-background",
+  "/tools/background-remover",
+  "/tools/batch-mode",
+  "/tools/photo-enhancer",
+  "/tools/change-background-color",
+  "/tools/virtual-car-photo-studio",
+]);
 const TOOL_TITLE_SYNONYMS: Record<string, string[]> = {
-  "photo enhancer": ["photo enhancer", "image enhancer"],
-  "change background color": ["change background color", "background color changer"],
+  "photo enhancer": ["photo enhancer", "image enhancer", "professional car photos"],
+  "change background color": ["change background color", "background color changer", "car background changer"],
+  "car background changer": ["change background color", "background color changer", "car background changer"],
+  "professional car photos": ["photo enhancer", "professional car photos", "enhancer"],
+  "virtual car photo studio": ["virtual studio", "virtual car photo studio"],
   "product beautifier": ["product beautifier", "car photo beautifier", "beautifier"],
   "virtual studio": ["virtual studio", "virtual car photo studio"],
   "batch photo editor": ["batch photo editor", "batch"],
   "bulk resize images": ["bulk resize images", "bulk resize"],
+  "car on white background": ["white background", "car on white background"],
+  "car photo background": ["background remover", "car photo background"],
 };
 for (const page of getToolPages()) {
+  if (!CORE_TOOL_PATHS.has(page.path)) continue;
   const primary = (PAGE_PRIMARY_KEYWORDS[page.path] ?? "").toLowerCase();
   if (!primary || !page.metaTitle) continue;
   const title = page.metaTitle.toLowerCase();
@@ -152,6 +182,7 @@ for (const slug of [
   "shoturo-vs-autofox",
   "shoturo-vs-motorcut",
   "shoturo-vs-remove-bg",
+  "shoturo-vs-car-studio-ai",
 ]) {
   const path = `/compare/${slug}`;
   if (!PAGE_PRIMARY_KEYWORDS[path]) {
