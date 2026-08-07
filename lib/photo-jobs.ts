@@ -693,6 +693,29 @@ async function advanceJob(job: PhotoJobRow) {
         });
         return;
       }
+
+      // Transparent PNG cutouts skip generative QA — accept the Bria output directly.
+      if (job.background === "transparent") {
+        await updatePhotoJob(job.id, {
+          provider_status: "COMPLETED",
+          status: "done",
+          enhanced_url: enhancedUrl,
+          better_than_input: true,
+          completed_at: now,
+          updated_at: now,
+          error: null,
+        });
+        await syncPhotoSetFromJobs(job.photo_set_id, job.user_id);
+        logPhotoJobEvent("advance_completed_background_remove", {
+          jobId: job.id,
+          photoSetId: job.photo_set_id,
+          userId: job.user_id,
+          photoIndex: job.photo_index,
+          requestId: job.request_id,
+        });
+        return;
+      }
+
       const primaryValidation = await validateEnhancedPhoto({
         originalUrl: job.original_url,
         enhancedUrl,

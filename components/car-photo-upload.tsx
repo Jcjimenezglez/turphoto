@@ -3918,6 +3918,8 @@ export function CarPhotoUpload({
     if (!enhanced.length) return;
     setDownloading(true);
     setError(null);
+    const exportAsPng = isTransparentBackgroundId(background);
+    const extension = exportAsPng ? "png" : "jpg";
     try {
       const archiveBaseName = sanitizeDownloadName(displayTitle, "Shoturo Export");
       if (enhanced.length > 1) {
@@ -3926,6 +3928,7 @@ export function CarPhotoUpload({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             archiveName: `${archiveBaseName}.zip`,
+            format: exportAsPng ? "png" : "jpeg",
             images: photos
               .map((photo, index) => ({ photo, index }))
               .filter(({ photo }) => photo.enhanced)
@@ -3934,7 +3937,7 @@ export function CarPhotoUpload({
                 const exportName = getTuroExportShotName(shotId);
                 return {
                   imageUrl: photo.enhanced,
-                  fileName: `${filePrefix}_${exportName}.jpg`,
+                  fileName: `${filePrefix}_${exportName}.${extension}`,
                 };
               }),
           }),
@@ -3955,12 +3958,16 @@ export function CarPhotoUpload({
         const url = p.enhanced || p.url;
         const shotId = p.shotId ?? TURO_SHOTS[Math.min(i, TURO_SHOTS.length - 1)];
         const exportName = getTuroExportShotName(shotId);
-        const fileName = `${filePrefix}_${exportName}.jpg`;
+        const fileName = `${filePrefix}_${exportName}.${extension}`;
 
         const res = await fetch("/api/export-turo", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ imageUrl: url, fileName }),
+          body: JSON.stringify({
+            imageUrl: url,
+            fileName,
+            format: exportAsPng ? "png" : "jpeg",
+          }),
         });
         if (!res.ok) {
           // Fallback: direct download if export fails
@@ -4199,6 +4206,7 @@ export function CarPhotoUpload({
                       onSelect={handleBackgroundSelect}
                       enableBlackStudio
                       enableColorBackground
+                      enableTransparentBackground
                     />
                     <DeferredEnhancePickerTrigger
                       selected={activeEnhanceMode}
@@ -4353,6 +4361,7 @@ export function CarPhotoUpload({
                           onSelect={handleBackgroundSelect}
                           enableBlackStudio
                           enableColorBackground
+                          enableTransparentBackground
                           className="rounded-none px-4 py-4"
                         />
                         <DeferredEnhancePickerTrigger

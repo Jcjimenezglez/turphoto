@@ -1,5 +1,5 @@
 import { KEEP_BACKGROUND_ID, KEEP_LIGHTING_ID } from "@/lib/create-options";
-import { buildColorBackgroundId } from "@/lib/background-modes";
+import { buildColorBackgroundId, TRANSPARENT_BACKGROUND_ID } from "@/lib/background-modes";
 import { getLocationCatalogEntry, type LocationSelectionMeta } from "@/lib/location-catalog";
 import { getToolPreviewImage } from "@/lib/seo/page-visuals";
 
@@ -120,7 +120,38 @@ function studioSelection(locationId: string = "studio"): HomeToolEditSelection {
 }
 
 const TOOL_EDIT_SELECTIONS: Partial<Record<HomeToolSlug, HomeToolEditSelection>> = {
-  "background-remover": keepSameSelection(),
+  "background-remover": {
+    background: TRANSPARENT_BACKGROUND_ID,
+    lighting: KEEP_LIGHTING_ID,
+    locationSelectionMeta: {
+      countrySlug: null,
+      citySlug: null,
+      groupSlug: "transparent",
+      tagSlugs: ["transparent", "png"],
+      query: null,
+      sort: null,
+      usedSearch: false,
+      usedFilters: false,
+      usedSort: false,
+      selectionSource: "manual",
+    },
+  },
+  "transparent-background": {
+    background: TRANSPARENT_BACKGROUND_ID,
+    lighting: KEEP_LIGHTING_ID,
+    locationSelectionMeta: {
+      countrySlug: null,
+      citySlug: null,
+      groupSlug: "transparent",
+      tagSlugs: ["transparent", "png"],
+      query: null,
+      sort: null,
+      usedSearch: false,
+      usedFilters: false,
+      usedSort: false,
+      selectionSource: "manual",
+    },
+  },
   "add-background": sceneSelection(),
   "customize-background": sceneSelection(),
   "change-background-color": {
@@ -159,10 +190,10 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
   {
     slug: "background-remover",
     label: "Background remover",
-    description: "Clean up clutter and isolate the car.",
+    description: "Isolate the car as a transparent PNG cutout.",
     category: "background",
     filters: ["all", "background"],
-    enabled: false,
+    enabled: true,
     featured: true,
     quickAction: true,
   },
@@ -207,7 +238,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "PNG cutouts for ads and overlays.",
     category: "background",
     filters: ["all", "background"],
-    enabled: false,
+    enabled: true,
   },
   {
     slug: "white-background",

@@ -184,16 +184,17 @@ export type QaValidationResult =
     };
 
 export type SubmittedEnhanceRouting = {
-  model: AdaptiveEnhanceModelId;
-  candidateCount: number;
-  difficultyScore: number;
-  fragilityScore: number;
-  shotContractId: ShotContractId;
-  authorityParts: string[];
-  escalationReasons: string[];
-  sessionReferenceLimit: number;
-  trimReferenceLimit: number;
-  retryBudget: number;
+  model: AdaptiveEnhanceModelId | string;
+  candidateCount?: number;
+  difficultyScore?: number;
+  fragilityScore?: number;
+  shotContractId?: ShotContractId;
+  authorityParts?: string[];
+  escalationReasons?: string[];
+  sessionReferenceLimit?: number;
+  trimReferenceLimit?: number;
+  retryBudget?: number;
+  mode?: string;
 };
 
 export type BlockingEnhanceCandidate = {
@@ -1295,6 +1296,32 @@ function buildTeslaOfficialTrimReferenceGuardrailInstruction(options: {
 
 export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   configureFalServer();
+
+  if (params.background === "transparent") {
+    const { submitBackgroundRemoveJob, BACKGROUND_REMOVE_MODEL } = await import(
+      "@/lib/background-removal"
+    );
+    const removed = await submitBackgroundRemoveJob({ imageUrl: params.imageUrl });
+    const parsedAnalysis = params.analysis ? normalizePhotoAnalysis(params.analysis) : null;
+    const policy = getTeslaEditPolicy(parsedAnalysis);
+    const inputQuality = deriveInputQualityAssessment(parsedAnalysis, params.inputMeta);
+    return {
+      requestId: removed.requestId,
+      status: removed.status,
+      policy: {
+        ...policy,
+        adaptiveRouting: {
+          model: BACKGROUND_REMOVE_MODEL,
+          mode: "background_remove" as const,
+        },
+        simpleEnhanceFlow: true,
+        backgroundRemove: true,
+      },
+      inputQuality,
+      previewResolution: null,
+    };
+  }
+
   const parsedAnalysis = params.analysis ? normalizePhotoAnalysis(params.analysis) : null;
   const parsedCanonicalAnalysis = params.canonicalAnalysis
     ? normalizePhotoAnalysis(params.canonicalAnalysis)
@@ -1771,7 +1798,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
 export async function getEnhanceJobStatus(params: {
   requestId: string;
   userId: string;
-  model?: AdaptiveEnhanceModelId | null;
+  model?: AdaptiveEnhanceModelId | string | null;
 }): Promise<EnhanceStatusResult> {
   configureFalServer();
   const model = params.model ?? MODEL;
@@ -1852,10 +1879,14 @@ export async function getEnhanceJobStatus(params: {
     };
   }
 
-  const images = (result.data as { images?: { url: string; width?: number; height?: number }[] })?.images;
-  const url = images?.[0]?.url;
-  let outputWidth = images?.[0]?.width ?? null;
-  let outputHeight = images?.[0]?.height ?? null;
+  const data = result.data as {
+    images?: { url: string; width?: number; height?: number }[];
+    image?: { url: string; width?: number; height?: number };
+  };
+  const images = data?.images;
+  const url = images?.[0]?.url ?? data?.image?.url;
+  let outputWidth = images?.[0]?.width ?? data?.image?.width ?? null;
+  let outputHeight = images?.[0]?.height ?? data?.image?.height ?? null;
   if (!url) {
     return {
       requestId: params.requestId,

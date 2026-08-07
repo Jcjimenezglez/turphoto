@@ -15,7 +15,16 @@ function sanitizeDownloadName(value: string | undefined, fallback: string) {
   return clean || fallback;
 }
 
-async function buildExportJpeg(imageUrl: string) {
+async function buildExportImage(
+  imageUrl: string,
+  options?: {
+    format?: "jpeg" | "png";
+    width?: number;
+    height?: number;
+    fit?: "cover" | "contain" | "inside";
+  }
+) {
+  const format = options?.format ?? "jpeg";
   const res = await fetch(imageUrl, {
     headers: { "User-Agent": "Shoturo/1.0" },
     signal: AbortSignal.timeout(30000),
@@ -23,20 +32,38 @@ async function buildExportJpeg(imageUrl: string) {
   if (!res.ok) throw new Error(`Failed to fetch: ${res.status}`);
 
   const buffer = Buffer.from(await res.arrayBuffer());
-  const image = sharp(buffer).rotate();
+  let image = sharp(buffer).rotate();
   const metadata = await image.metadata();
   const width = metadata.width ?? 0;
   const height = metadata.height ?? 0;
 
-  // Never invent megapixels: only downscale/cover when the source is large enough.
-  if (width >= TURO_OUT_WIDTH && height >= TURO_OUT_HEIGHT) {
-    return image
-      .resize(TURO_OUT_WIDTH, TURO_OUT_HEIGHT, { fit: "cover", position: "center" })
-      .jpeg({ quality: 100, mozjpeg: true })
-      .toBuffer();
+  const targetWidth = options?.width ?? TURO_OUT_WIDTH;
+  const targetHeight = options?.height ?? TURO_OUT_HEIGHT;
+  const fit = options?.fit ?? "cover";
+
+  if (options?.width || options?.height) {
+    image = image.resize(targetWidth, targetHeight, {
+      fit,
+      position: "center",
+      background: format === "png" ? { r: 0, g: 0, b: 0, alpha: 0 } : { r: 255, g: 255, b: 255, alpha: 1 },
+    });
+  } else if (format === "jpeg" && width >= TURO_OUT_WIDTH && height >= TURO_OUT_HEIGHT) {
+    image = image.resize(TURO_OUT_WIDTH, TURO_OUT_HEIGHT, { fit: "cover", position: "center" });
   }
 
-  return image.jpeg({ quality: 100, mozjpeg: true }).toBuffer();
+  if (format === "png") {
+    return {
+      buffer: await image.png().toBuffer(),
+      contentType: "image/png" as const,
+      extension: "png" as const,
+    };
+  }
+
+  return {
+    buffer: await image.jpeg({ quality: 100, mozjpeg: true }).toBuffer(),
+    contentType: "image/jpeg" as const,
+    extension: "jpg" as const,
+  };
 }
 
 export async function POST(req: Request) {
@@ -45,19 +72,34 @@ export async function POST(req: Request) {
     if (access instanceof NextResponse) return access;
     void access;
 
-    const { imageUrl, fileName, images, archiveName } = (await req.json()) as {
+    const body = (await req.json()) as {
       imageUrl?: string;
       fileName?: string;
       images?: Array<{ imageUrl: string; fileName?: string }>;
       archiveName?: string;
+      format?: "jpeg" | "png";
+      width?: number;
+      height?: number;
+      fit?: "cover" | "contain" | "inside";
     };
-    if (Array.isArray(images) && images.length > 1) {
+    const format = body.format === "png" ? "png" : "jpeg";
+
+    if (Array.isArray(body.images) && body.images.length > 1) {
       const zip = new JSZip();
       await Promise.all(
-        images.map(async (item, index) => {
-          const jpeg = await buildExportJpeg(item.imageUrl);
-          const safeName = sanitizeDownloadName(item.fileName, `photo-${index + 1}.jpg`);
-          zip.file(safeName.endsWith(".jpg") ? safeName : `${safeName}.jpg`, jpeg);
+        body.images.map(async (item, index) => {
+          const exported = await buildExportImage(item.imageUrl, {
+            format,
+            width: body.width,
+            height: body.height,
+            fit: body.fit,
+          });
+          const fallback = `photo-${index + 1}.${exported.extension}`;
+          const safeName = sanitizeDownloadName(item.fileName, fallback);
+          const withExt = safeName.endsWith(`.${exported.extension}`)
+            ? safeName
+            : `${safeName.replace(/\.(jpg|jpeg|png)$/i, "")}.${exported.extension}`;
+          zip.file(withExt, exported.buffer);
         })
       );
       const archive = await zip.generateAsync({
@@ -65,7 +107,7 @@ export async function POST(req: Request) {
         compression: "DEFLATE",
         compressionOptions: { level: 6 },
       });
-      const safeArchiveName = sanitizeDownloadName(archiveName, "shoturo-export.zip");
+      const safeArchiveName = sanitizeDownloadName(body.archiveName, "shoturo-export.zip");
       return new NextResponse(new Uint8Array(archive), {
         headers: {
           "Content-Type": "application/zip",
@@ -74,16 +116,24 @@ export async function POST(req: Request) {
       });
     }
 
-    if (!imageUrl) {
+    if (!body.imageUrl) {
       return NextResponse.json({ error: "imageUrl required" }, { status: 400 });
     }
-    const jpeg = await buildExportJpeg(imageUrl);
-    const safeFileName = sanitizeDownloadName(fileName, "photo.jpg");
+    const exported = await buildExportImage(body.imageUrl, {
+      format,
+      width: body.width,
+      height: body.height,
+      fit: body.fit,
+    });
+    const safeFileName = sanitizeDownloadName(body.fileName, `photo.${exported.extension}`);
+    const withExt = safeFileName.endsWith(`.${exported.extension}`)
+      ? safeFileName
+      : `${safeFileName.replace(/\.(jpg|jpeg|png)$/i, "")}.${exported.extension}`;
 
-    return new NextResponse(new Blob([new Uint8Array(jpeg)]), {
+    return new NextResponse(new Blob([new Uint8Array(exported.buffer)]), {
       headers: {
-        "Content-Type": "image/jpeg",
-        "Content-Disposition": `attachment; filename="${safeFileName.endsWith(".jpg") ? safeFileName : `${safeFileName}.jpg`}"`,
+        "Content-Type": exported.contentType,
+        "Content-Disposition": `attachment; filename="${withExt}"`,
       },
     });
   } catch (err) {
