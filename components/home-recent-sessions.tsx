@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ImageIcon, Plus } from "lucide-react";
+import { ImageIcon } from "lucide-react";
+import { HomeExamplesShowcase } from "@/components/home-examples-showcase";
 import { getHistoryListThumbnailUrl } from "@/lib/photo-display-url";
 
 const CACHE_KEY = "shoturo-history-list";
@@ -89,26 +90,8 @@ function RecentSessionThumb({ set }: { set: PhotoSet }) {
 
 function HomeEmptyState() {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center px-4 py-10 text-center md:py-16">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F6F5F2] text-muted-foreground">
-        <ImageIcon className="h-8 w-8" aria-hidden />
-      </div>
-      <h2 className="mt-5 text-lg font-semibold tracking-tight text-foreground md:text-xl">
-        Your edited photos appear here
-      </h2>
-      <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-        <span className="md:hidden">
-          Tap the <Plus className="mx-0.5 inline h-4 w-4 align-text-bottom" aria-hidden /> button below
-          to upload a car photo.
-        </span>
-        <span className="hidden md:inline">
-          Click <Plus className="mx-0.5 inline h-4 w-4 align-text-bottom" aria-hidden /> in the sidebar
-          to upload a car photo.
-        </span>
-      </p>
-      <p className="mt-3 max-w-sm text-xs text-muted-foreground">
-        Change the background and fix the light on the photo you already have — same car, listing-ready.
-      </p>
+    <div className="flex flex-1 flex-col py-2 md:py-4">
+      <HomeExamplesShowcase />
     </div>
   );
 }

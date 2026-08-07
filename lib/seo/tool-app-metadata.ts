@@ -1,0 +1,18 @@
+import { buildPageMetadata } from "@/lib/seo/page-metadata";
+import { HOME_HERO } from "@/lib/seo/problem-hero-copy";
+
+/** Authenticated app routes — noindex, keyword-aligned titles for browser tabs. */
+export const TOOL_HOME_PAGE_METADATA = buildPageMetadata({
+  title: "Automotive Photo Editor | Shoturo",
+  description: HOME_HERO.description,
+  path: "/home",
+  indexable: false,
+});
+
+export const TOOL_HISTORY_PAGE_METADATA = buildPageMetadata({
+  title: "Edit History | Automotive Photo Editor | Shoturo",
+  description:
+    "Your improved car listing photos from the last 7 days. Change backgrounds and fix lighting on real uploads.",
+  path: "/history",
+  indexable: false,
+});
