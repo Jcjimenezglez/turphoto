@@ -286,6 +286,7 @@ type SimpleEnhancePromptOptions = {
   retryMode?: boolean;
   retryInstructions?: string[];
   lowInputQuality?: boolean;
+  instantShadows?: boolean;
 };
 
 function getObservedFactValue(
@@ -1887,7 +1888,14 @@ export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
     hasBackgroundReference: options.hasBackgroundReference,
   });
   const displayLock = buildEmittingDisplayLockInstruction(options.analysis);
-  const body = displayLock ? `${contract}${displayLock}` : contract;
+  const shadowLock =
+    options.instantShadows &&
+    (options.background === "studio" ||
+      options.background === "studio_black" ||
+      options.background.startsWith("color:"))
+      ? " Add a soft, natural ground contact shadow under the tires so the car sits believably on the studio floor—no floating cutout, no hard drop-shadow sticker."
+      : "";
+  const body = `${displayLock ? `${contract}${displayLock}` : contract}${shadowLock}`;
   return withSceneTypeHardLock(body);
 }
 

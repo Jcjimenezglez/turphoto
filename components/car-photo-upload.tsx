@@ -586,6 +586,7 @@ import {
 import {
   getEditSelectionIncompleteReason,
   isEditSelectionComplete,
+  isStudioBackgroundId,
   isTransparentBackgroundId,
 } from "@/lib/background-modes";
 import {
@@ -1355,6 +1356,7 @@ export function CarPhotoUpload({
     initialEditSelection.locationSelectionMeta
   );
   const [lighting, setLighting] = useState(initialEditSelection.lighting);
+  const [instantShadows, setInstantShadows] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [rotatingIndexes, setRotatingIndexes] = useState<Set<number>>(() => new Set());
   const rotatingIndexesRef = useRef<Set<number>>(new Set());
@@ -3030,6 +3032,7 @@ export function CarPhotoUpload({
             width: photo.width,
             height: photo.height,
             warnings: photo.warnings ?? [],
+            instantShadows: isStudioBackgroundId(resolvedBackground) ? instantShadows : false,
           },
         }),
       });
@@ -3054,6 +3057,7 @@ export function CarPhotoUpload({
       resolvePhotoAnalysis,
       canonicalBatchAnalysis,
       buildSceneAnchorPayload,
+      instantShadows,
     ]
   );
 
@@ -3168,6 +3172,9 @@ export function CarPhotoUpload({
               width: photo.width,
               height: photo.height,
               warnings: photo.warnings ?? [],
+              instantShadows: isStudioBackgroundId(resolveBackgroundForPhoto(photo, resolvedAnalysis))
+                ? instantShadows
+                : false,
             },
           };
         })
@@ -3180,7 +3187,7 @@ export function CarPhotoUpload({
         analysis: PhotoAnalysis | null;
         canonicalAnalysis: PhotoAnalysis | null;
         sceneAnchor: ReturnType<typeof buildSceneAnchorPayload>;
-        inputMeta: { width?: number; height?: number; warnings?: string[] };
+        inputMeta: { width?: number; height?: number; warnings?: string[]; instantShadows?: boolean };
       }>;
 
       if (!payload.length) return;
@@ -3228,6 +3235,7 @@ export function CarPhotoUpload({
       canonicalBatchAnalysis,
       buildSceneAnchorPayload,
       syncServerPhotoJobs,
+      instantShadows,
     ]
   );
 
@@ -4197,6 +4205,17 @@ export function CarPhotoUpload({
                         onSelect={handleLightingSelect}
                       />
                     ) : null}
+                    {isStudioBackgroundId(background) ? (
+                      <label className="flex items-center gap-3 p-[12px] min-h-[48px] touch-manipulation">
+                        <input
+                          type="checkbox"
+                          checked={instantShadows}
+                          onChange={(event) => setInstantShadows(event.target.checked)}
+                          className="h-4 w-4 rounded border-border"
+                        />
+                        <span className="text-sm font-semibold text-foreground">Ground shadow</span>
+                      </label>
+                    ) : null}
                   </div>
                 </div>
               </div>
@@ -4341,6 +4360,17 @@ export function CarPhotoUpload({
                             onSelect={handleLightingSelect}
                             className="rounded-none px-4 py-4"
                           />
+                        ) : null}
+                        {isStudioBackgroundId(background) ? (
+                          <label className="flex items-center gap-3 rounded-none px-4 py-4 min-h-[48px] touch-manipulation">
+                            <input
+                              type="checkbox"
+                              checked={instantShadows}
+                              onChange={(event) => setInstantShadows(event.target.checked)}
+                              className="h-4 w-4 rounded border-border"
+                            />
+                            <span className="text-sm font-semibold text-foreground">Ground shadow</span>
+                          </label>
                         ) : null}
                       </div>
                     </div>

@@ -1367,6 +1367,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       lightingText,
       hasBackgroundReference:
         !isInteriorLightingCleanupFrame && locationReferenceImageUrls.length > 0,
+      instantShadows: params.inputMeta?.instantShadows === true,
       sessionReferenceContext: getSessionReferenceContextFromSceneAnchor(params.sceneAnchor),
       retryMode: params.retryMode ?? false,
       retryInstructions: params.retryInstructions ?? [],

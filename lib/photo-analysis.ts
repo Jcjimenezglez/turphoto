@@ -359,6 +359,8 @@ export type InputPhotoMeta = {
   width?: number | null;
   height?: number | null;
   warnings?: string[];
+  /** When true on studio backgrounds, prompt asks for a natural ground contact shadow. */
+  instantShadows?: boolean;
 };
 
 export type InputQualityAssessment = {

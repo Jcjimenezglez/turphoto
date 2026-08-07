@@ -225,7 +225,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Ground the car in the new scene.",
     category: "studio",
     filters: ["all", "studio"],
-    enabled: false,
+    enabled: true,
   },
   {
     slug: "photo-enhancer",
