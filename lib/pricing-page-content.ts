@@ -1,7 +1,5 @@
 import { BILLING_PLANS } from "@/lib/billing";
 
-export const FREE_TRIAL_CREDITS = 1;
-
 export type PricingPlanColumn = {
   key: string;
   name: string;
@@ -27,26 +25,15 @@ export type PricingComparisonGroup = {
   rows: PricingComparisonRow[];
 };
 
-export const PRICING_PLAN_COLUMNS: PricingPlanColumn[] = [
-  {
-    key: "free",
-    name: "Free trial",
-    priceLabel: "$0",
-    creditsLabel: "1 photo",
-    description: "Try the editor on a real car upload—no card required.",
-    featured: false,
-    isFree: true,
-  },
-  ...BILLING_PLANS.map((plan) => ({
-    key: plan.key,
-    name: plan.name,
-    priceLabel: `$${plan.price.toFixed(2)}`,
-    creditsLabel: `${plan.credits} photos`,
-    description: plan.description,
-    featured: plan.featured,
-    isFree: false,
-  })),
-];
+export const PRICING_PLAN_COLUMNS: PricingPlanColumn[] = BILLING_PLANS.map((plan) => ({
+  key: plan.key,
+  name: plan.name,
+  priceLabel: `$${plan.price.toFixed(2)}`,
+  creditsLabel: `${plan.credits} photos`,
+  description: plan.description,
+  featured: plan.featured,
+  isFree: false,
+}));
 
 function cellForAllPlans(value: string): PricingComparisonCell[] {
   return PRICING_PLAN_COLUMNS.map(() => ({ type: "text", value }));
@@ -62,20 +49,14 @@ export const PRICING_COMPARISON_GROUPS: PricingComparisonGroup[] = [
     rows: [
       {
         label: "Included photo credits",
-        cells: [
-          { type: "text", value: "1" },
-          ...BILLING_PLANS.map((plan) => ({ type: "text" as const, value: String(plan.credits) })),
-        ],
+        cells: BILLING_PLANS.map((plan) => ({ type: "text" as const, value: String(plan.credits) })),
       },
       {
         label: "One-time price",
-        cells: [
-          { type: "text", value: "$0" },
-          ...BILLING_PLANS.map((plan) => ({
-            type: "text" as const,
-            value: `$${plan.price.toFixed(2)}`,
-          })),
-        ],
+        cells: BILLING_PLANS.map((plan) => ({
+          type: "text" as const,
+          value: `$${plan.price.toFixed(2)}`,
+        })),
       },
       {
         label: "Subscription or auto-renew",
@@ -118,7 +99,6 @@ export const PRICING_COMPARISON_GROUPS: PricingComparisonGroup[] = [
       {
         label: "Typical use",
         cells: [
-          { type: "text", value: "Try before you buy" },
           { type: "text", value: "1–2 cars" },
           { type: "text", value: "3–9 cars" },
           { type: "text", value: "10–29 cars" },

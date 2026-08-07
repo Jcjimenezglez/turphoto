@@ -12,7 +12,7 @@ import { MARKETING_SHELL } from "@/lib/marketing-section";
 const QUICK_BENEFITS = [
   "Real car uploads",
   "Listing-ready in minutes",
-  "1 free photo · no card",
+  "One-time credit packs",
 ] as const;
 
 type ToolPageHeroProps = {

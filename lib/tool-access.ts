@@ -67,7 +67,7 @@ async function loadToolAccessForClerkUser(clerkUserId: string): Promise<ToolAcce
 
   const { data: userRecord, error: userError } = await supabase
     .from("users")
-    .select("credits, plan, trial_granted")
+    .select("credits, plan")
     .eq("id", user.id)
     .single();
 
@@ -77,9 +77,8 @@ async function loadToolAccessForClerkUser(clerkUserId: string): Promise<ToolAcce
   }
 
   const credits = userRecord.credits ?? 0;
-  const trialGranted = Boolean(userRecord.trial_granted);
   const hasPlan = Boolean(userRecord.plan);
-  const hasDirectAccess = hasPlan || credits > 0 || trialGranted;
+  const hasDirectAccess = hasPlan || credits > 0;
 
   let hasPaidPurchase = hasPlan;
   if (!hasPaidPurchase) {
@@ -115,7 +114,7 @@ async function loadToolAccessForClerkUser(clerkUserId: string): Promise<ToolAcce
       (claimedPurchases?.length ?? 0) > 0;
   }
 
-  // hasAccess = account access (incl. free trial). canGenerate = spend remaining balance.
+  // hasAccess = paid purchase or remaining credits. canGenerate = spend remaining balance.
   const canGenerate = hasToolEntitlement(null, credits);
   const hasAccess = hasDirectAccess || hasPaidPurchase;
 
@@ -182,7 +181,7 @@ export async function requireToolApiAccess() {
     if (!access.hasAccess) {
       return NextResponse.json(
         {
-          error: "Create a free account or buy a package to use the editor.",
+          error: "Buy a photo package to use the editor.",
           code: "billing_access_required",
           source: "billing",
           requestId: createToolRequestId("tool_access"),

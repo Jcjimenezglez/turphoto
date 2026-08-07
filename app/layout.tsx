@@ -13,98 +13,98 @@ import "./globals.css";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shoturo.com";
 
 const SCHEMA_ORG = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: "Shoturo",
-      url: SITE_URL,
-      logo: `${SITE_URL}/icon.png`,
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: TESTIMONIAL_RATING,
-        reviewCount: TESTIMONIALS.length,
-      },
-      description:
-        "AI photo editor for car listings. Try 1 photo free on signup, then improve background and lighting on real car uploads for Turo, marketplaces, and selling online.",
-    },
-    {
-      "@type": "WebSite",
-      "@id": `${SITE_URL}/#website`,
-      name: "Shoturo",
-      url: SITE_URL,
-      description:
-        "Upload a real car photo and turn it into a cleaner listing image with better background and lighting using Shoturo.",
-      publisher: { "@id": `${SITE_URL}/#organization` },
-    },
-  ],
+ "@context": "https://schema.org",
+ "@graph": [
+ {
+ "@type": "Organization",
+ "@id": `${SITE_URL}/#organization`,
+ name: "Shoturo",
+ url: SITE_URL,
+ logo: `${SITE_URL}/icon.png`,
+ aggregateRating: {
+ "@type": "AggregateRating",
+ ratingValue: TESTIMONIAL_RATING,
+ reviewCount: TESTIMONIALS.length,
+ },
+ description:
+ "AI photo editor for car listings. improve background and lighting on real car uploads for Turo, marketplaces, and selling online.",
+ },
+ {
+ "@type": "WebSite",
+ "@id": `${SITE_URL}/#website`,
+ name: "Shoturo",
+ url: SITE_URL,
+ description:
+ "Upload a real car photo and turn it into a cleaner listing image with better background and lighting using Shoturo.",
+ publisher: { "@id": `${SITE_URL}/#organization` },
+ },
+ ],
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: "AI Photo Editor for Car Listings | Shoturo",
-  description:
-    "AI photo editor for car listings. Upload a real car photo and turn it into a cleaner listing image with better background and lighting using Shoturo.",
-  openGraph: {
-    title: "AI Photo Editor for Car Listings | Shoturo",
-    description:
-      "AI photo editor for car listings. Upload a real car photo and turn it into a cleaner listing image with better background and lighting using Shoturo.",
-    url: SITE_URL,
-    siteName: "Shoturo",
-    type: "website",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Before and after car photo improved with Shoturo",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "AI Photo Editor for Car Listings | Shoturo",
-    description:
-      "AI photo editor for car listings. Upload a real car photo and turn it into a cleaner listing image with better background and lighting using Shoturo.",
-    images: ["/og-image.png"],
-  },
-  icons: {
-    icon: "/icon.png",
-    apple: "/icon.png",
-  },
+ metadataBase: new URL(SITE_URL),
+ title: "AI Photo Editor for Car Listings | Shoturo",
+ description:
+ "AI photo editor for car listings. Upload a real car photo and turn it into a cleaner listing image with better background and lighting using Shoturo.",
+ openGraph: {
+ title: "AI Photo Editor for Car Listings | Shoturo",
+ description:
+ "AI photo editor for car listings. Upload a real car photo and turn it into a cleaner listing image with better background and lighting using Shoturo.",
+ url: SITE_URL,
+ siteName: "Shoturo",
+ type: "website",
+ images: [
+ {
+ url: "/og-image.png",
+ width: 1200,
+ height: 630,
+ alt: "Before and after car photo improved with Shoturo",
+ },
+ ],
+ },
+ twitter: {
+ card: "summary_large_image",
+ title: "AI Photo Editor for Car Listings | Shoturo",
+ description:
+ "AI photo editor for car listings. Upload a real car photo and turn it into a cleaner listing image with better background and lighting using Shoturo.",
+ images: ["/og-image.png"],
+ },
+ icons: {
+ icon: "/icon.png",
+ apple: "/icon.png",
+ },
 };
 
 export default function RootLayout({
-  children,
+ children,
 }: Readonly<{
-  children: React.ReactNode;
+ children: React.ReactNode;
 }>) {
-  return (
-    <html
-      lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable}`}
-      suppressHydrationWarning
-    >
-      <head>
-        <meta name="google-site-verification" content="ZDh1JUwgcIsCFWAIKdRvb6QoUxxRJtouoMWGnWweBXw" />
-        <link rel="icon" href="/icon.png?v=3" type="image/png" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA_ORG) }}
-        />
-      </head>
-      <body className="antialiased" suppressHydrationWarning>
-        <Suspense fallback={null}>
-          <MarketingAnalytics />
-          <AttributionFirstTouch />
-          <AttributionMixpanelSync />
-        </Suspense>
-        <div id="portal-root" />
-        <SkipLink />
-        {children}
-        <Analytics />
-      </body>
-    </html>
-  );
+ return (
+ <html
+ lang="en"
+ className={`${GeistSans.variable} ${GeistMono.variable}`}
+ suppressHydrationWarning
+ >
+ <head>
+ <meta name="google-site-verification" content="ZDh1JUwgcIsCFWAIKdRvb6QoUxxRJtouoMWGnWweBXw" />
+ <link rel="icon" href="/icon.png?v=3" type="image/png" />
+ <script
+ type="application/ld+json"
+ dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA_ORG) }}
+ />
+ </head>
+ <body className="antialiased" suppressHydrationWarning>
+ <Suspense fallback={null}>
+ <MarketingAnalytics />
+ <AttributionFirstTouch />
+ <AttributionMixpanelSync />
+ </Suspense>
+ <div id="portal-root" />
+ <SkipLink />
+ {children}
+ <Analytics />
+ </body>
+ </html>
+ );
 }

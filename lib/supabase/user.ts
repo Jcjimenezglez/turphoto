@@ -1,9 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 
-const FREE_TRIAL_CREDITS = 1;
-
 /**
- * Idempotent user bootstrap. New accounts get 1 free trial credit + trial_granted.
+ * Idempotent user bootstrap. New accounts start with zero credits until purchase.
  * Existing rows are never reset or topped up on login.
  */
 export async function getOrCreateUser(clerkUserId: string) {
@@ -28,8 +26,8 @@ export async function getOrCreateUser(clerkUserId: string) {
     .from("users")
     .insert({
       clerk_user_id: clerkUserId,
-      credits: FREE_TRIAL_CREDITS,
-      trial_granted: true,
+      credits: 0,
+      trial_granted: false,
     })
     .select("id")
     .single();

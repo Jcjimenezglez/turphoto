@@ -16,5 +16,5 @@ export function buildAppEntryHref(
   isSignedIn: boolean
 ): string {
   if (isSignedIn) return `/home?preset=${preset}`;
-  return buildSignUpHref({ preset });
+  return `/pricing?preset=${preset}`;
 }

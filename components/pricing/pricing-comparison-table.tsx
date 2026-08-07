@@ -33,7 +33,7 @@ export function PricingComparisonTable() {
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
             Every paid plan includes the same editor workflow—only the number of photo credits
-            changes. Try 1 photo free on signup, then buy credits when you need more listing edits.
+            changes. Buy credits when you need listing edits.
           </p>
         </div>
 

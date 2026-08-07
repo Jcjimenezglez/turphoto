@@ -27,13 +27,13 @@ const HOME_EMPHASIS_CLASSNAME =
 const HEADER_NAV_CTA_CLASSNAME =
   "h-9 min-h-9 gap-1.5 rounded-full px-4 py-2 text-sm shadow-none";
 
-/** Default primary CTA copy — free trial wow funnel. */
-export const MARKETING_PRIMARY_CTA_LABEL = "Try it for free";
+/** Default primary CTA copy — pay-first funnel. */
+export const MARKETING_PRIMARY_CTA_LABEL = "View pricing";
 
 export const MARKETING_PRIMARY_CTA_ARIA_LABEL =
-  "Try Shoturo for free — create an account and improve one car listing photo";
+  "View Shoturo pricing and buy photo credits";
 
-export const MARKETING_PRIMARY_CTA_HREF_SIGNED_OUT = "/sign-up";
+export const MARKETING_PRIMARY_CTA_HREF_SIGNED_OUT = "/pricing";
 export const MARKETING_PRIMARY_CTA_HREF_SIGNED_IN = "/home";
 
 type MarketingCtaLinkProps = {

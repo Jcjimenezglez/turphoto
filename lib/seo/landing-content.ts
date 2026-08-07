@@ -18,7 +18,7 @@ export const LANDING_CORE_STEPS: LandingStep[] = [
   {
     title: "Upload",
     description:
-      "Drop the photo into Shoturo. Try 1 edit free on signup, then use credits when you need more.",
+      "Drop the photo into Shoturo. Use your credits when you need more edits.",
     image: "/what-you-get/upload.webp",
     imageMobile: "/what-you-get/upload-mobile.webp",
     alt: "Upload a real car listing photo in Shoturo",

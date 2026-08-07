@@ -555,33 +555,22 @@ function DesktopEditorPhotoFrame({
   );
 }
 
-function OutOfPhotosNotice({
-  remainingPhotos,
-  exhaustedFreeTrial,
-}: {
-  remainingPhotos: number;
-  exhaustedFreeTrial?: boolean;
-}) {
+function OutOfPhotosNotice({ remainingPhotos }: { remainingPhotos: number }) {
   return (
     <div className="rounded-[16px] border border-border bg-muted/40 p-4">
       <div className="flex flex-col gap-3">
         <div>
-          <p className="text-sm font-medium text-foreground">
-            {exhaustedFreeTrial
-              ? "Free trial used — buy a package to continue"
-              : "You are out of photos"}
-          </p>
+          <p className="text-sm font-medium text-foreground">You are out of photos</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {exhaustedFreeTrial
-              ? `${remainingPhotos} photos left. Your free edit is done. Buy a one-time photo package to keep improving listing photos. You can still open history and saved edits.`
-              : `${remainingPhotos} photos left. You can still access your history and saved edits, but you need more photos to run new edits.`}
+            {remainingPhotos} photos left. You can still access your history and saved edits, but you
+            need more photos to run new edits.
           </p>
         </div>
         <Link
           href="/pricing"
           className="inline-flex min-h-[40px] w-full items-center justify-center rounded-[12px] border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
         >
-          {exhaustedFreeTrial ? "Choose a plan" : "Add more photos"}
+          Add more photos
         </Link>
       </div>
     </div>
@@ -1332,13 +1321,11 @@ export function CarPhotoUpload({
   createOnly = false,
   remainingPhotos = 0,
   canGenerate = true,
-  exhaustedFreeTrial = false,
   hasPaidEntitlement = false,
 }: {
   createOnly?: boolean;
   remainingPhotos?: number;
   canGenerate?: boolean;
-  exhaustedFreeTrial?: boolean;
   hasPaidEntitlement?: boolean;
 } = {}) {
   const router = useRouter();
@@ -3292,7 +3279,7 @@ export function CarPhotoUpload({
         setError(
           hasPaidEntitlement
             ? `Limit is ${maxPhotosInSet} photos per set.`
-            : "Free trial includes 1 photo. Choose a plan to edit more."
+            : "Buy a package to edit more photos."
         );
         return;
       }
@@ -3300,7 +3287,7 @@ export function CarPhotoUpload({
       if (toAdd.length > slotsLeft) {
         setError(
           !hasPaidEntitlement
-            ? "Free trial includes 1 photo. Choose a plan to edit more."
+            ? "Buy a package to edit more photos."
             : slotsLeft === maxPhotosInSet
               ? `You can upload up to ${maxPhotosInSet} photos. You selected ${toAdd.length}.`
               : `Only ${slotsLeft} more photo${slotsLeft === 1 ? "" : "s"} fit in this set (max ${maxPhotosInSet}). You selected ${toAdd.length}.`
@@ -3997,7 +3984,7 @@ export function CarPhotoUpload({
         )}
 
         {view === "home" ? (
-          <HomeDashboard exhaustedFreeTrial={exhaustedFreeTrial} />
+          <HomeDashboard />
         ) : view === "edition" && createOnly && photos.length === 0 ? (
           <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-6 px-4 py-12">
             <p className="text-sm text-muted-foreground text-center max-w-xs">
@@ -4183,10 +4170,7 @@ export function CarPhotoUpload({
               </div>
               <div className="flex-shrink-0 p-4 border-t border-border bg-background md:hidden">
                   {!canGenerate && (
-                    <OutOfPhotosNotice
-                      remainingPhotos={remainingPhotos}
-                      exhaustedFreeTrial={exhaustedFreeTrial}
-                    />
+                    <OutOfPhotosNotice remainingPhotos={remainingPhotos} />
                   )}
                 <DeferredStepMake
                     photoCount={photos.length}
@@ -4322,10 +4306,7 @@ export function CarPhotoUpload({
                   <div className="shrink-0 border-t border-border px-4 py-4">
                     {!canGenerate && (
                       <div className="mb-4">
-                        <OutOfPhotosNotice
-                          remainingPhotos={remainingPhotos}
-                          exhaustedFreeTrial={exhaustedFreeTrial}
-                        />
+                        <OutOfPhotosNotice remainingPhotos={remainingPhotos} />
                       </div>
                     )}
                     <DeferredStepMake

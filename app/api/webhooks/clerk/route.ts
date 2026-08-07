@@ -10,7 +10,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ received: true });
     }
 
-    // Bootstrap Supabase user + free trial credit early (idempotent).
+    // Bootstrap Supabase user early (idempotent).
     // Affiliate intro email is sent only after a plan purchase — not on signup.
     try {
       await getOrCreateUser(evt.data.id);

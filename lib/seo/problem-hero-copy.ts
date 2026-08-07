@@ -37,7 +37,7 @@ export const HOME_HERO = {
   subtitle:
     "Automotive photo editor for sellers, marketplaces, and dealers — not wallpapers.",
   description:
-    "Messy backgrounds and flat lighting make good cars look forgettable. Shoturo fixes both on your upload. Try 1 photo free.",
+    "Messy backgrounds and flat lighting make good cars look forgettable. Shoturo fixes both on your upload. Plans from $29.99.",
 };
 
 /** Post-hero tool discovery — PhotoRoom /tools category pattern for car photography. */
@@ -120,7 +120,7 @@ export const HOME_SECTIONS = {
     kicker: "Pricing",
     title: "Plans that match how many cars you edit",
     description:
-      "Try 1 photo free on signup, then one-time credit packs from $29.99 (~$0.86/edit on Casual host). No subscription. Credits cover Turo, private sales, marketplaces, indie lots, flippers, dealership desks, and studio delivery.",
+      "One-time credit packs from $29.99 (~$0.86/edit on Casual host). No subscription. Credits cover Turo, private sales, marketplaces, indie lots, flippers, dealership desks, and studio delivery.",
   },
   compare: {
     kicker: "Compare",
@@ -141,7 +141,7 @@ export const HUB_HERO_COPY = {
     kicker: "Platforms",
     title: "Buyers judge your first photo in seconds on every platform",
     description:
-      "Turo search, Marketplace feeds, and classified grids show your first photo before anyone reads the details. Try 1 photo free, then publish where you sell.",
+      "Turo search, Marketplace feeds, and classified grids show your first photo before anyone reads the details. Buy credits, then publish where you sell.",
   },
   useCases: {
     kicker: "Use cases",
@@ -177,7 +177,7 @@ export const STATIC_PAGE_HERO = {
   product: {
     title: "Your listing still looks rushed with the photos you have",
     description:
-      "Shoturo is an AI photo editor for car listings. Fix messy backgrounds and flat lighting on the photo you already have—no photographer required. Try 1 photo free.",
+      "Shoturo is an AI photo editor for car listings. Fix messy backgrounds and flat lighting on the photo you already have—no photographer required.",
   },
   productSteps: {
     kicker: "What you get",
@@ -186,7 +186,7 @@ export const STATIC_PAGE_HERO = {
   pricing: {
     title: "Plans that match how many cars you edit",
     description:
-      "Try 1 photo free on signup, then one-time credit packs from $29.99 (~$0.86/edit on Casual host). No subscription. Credits cover Turo, private sales, marketplaces, indie lots, flippers, dealership desks, and studio delivery.",
+      "One-time credit packs from $29.99 (~$0.86/edit on Casual host). No subscription. Credits cover Turo, private sales, marketplaces, indie lots, flippers, dealership desks, and studio delivery.",
   },
   faq: {
     kicker: "FAQs",
@@ -329,7 +329,7 @@ const PLATFORM_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     kicker: "Turo hosts",
     title: "Turo photos: cleaner backgrounds and light on real uploads",
     description:
-      "Refresh Turo listing photos when capture is solid but the driveway or flat light costs the click. Try 1 photo free — capture rules in our Turo guide.",
+      "Refresh Turo listing photos when capture is solid but the driveway or flat light costs the click. Capture rules in our Turo guide.",
     overviewTitle: "Turo photos: when to refresh uploads vs reshoot",
     examplesTitle: "Where Turo hosts improve listing photos first",
   },
@@ -337,7 +337,7 @@ const PLATFORM_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     kicker: "Marketplace sellers",
     title: "Facebook Marketplace car photos that get the tap",
     description:
-      "Feed buyers decide from the first car photo. Clean driveway clutter and flat light before you drop the price. Try 1 photo free.",
+      "Feed buyers decide from the first car photo. Clean driveway clutter and flat light before you drop the price. Plans from $29.99.",
     overviewTitle: "Why the first Marketplace car photo decides the conversation",
     examplesTitle: "Car listings that lose in the feed before price matters",
   },
@@ -345,7 +345,7 @@ const PLATFORM_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     kicker: "Car sellers",
     title: "CarGurus listing photos that hold up side by side",
     description:
-      "Shoppers compare many cars fast. A weak thumbnail puts you behind cleaner listings. Fix scene and light on the photo you have—try 1 free.",
+      "Shoppers compare many cars fast. A weak thumbnail puts you behind cleaner listings. Fix scene and light on the photo you have.",
     overviewTitle: "Why presentation gaps hurt on CarGurus",
     examplesTitle: "Photos that fall behind similar listings",
   },
@@ -353,7 +353,7 @@ const PLATFORM_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     kicker: "Listings",
     title: "Autotrader listing photos that win the thumbnail",
     description:
-      "Autotrader search rewards a clear first image. Remove lot clutter and fix flat lighting so your car holds up next to others. Try 1 photo free.",
+      "Autotrader search rewards a clear first image. Remove lot clutter and fix flat lighting so your car holds up next to others. Plans from $29.99.",
     overviewTitle: "Why Autotrader rewards cleaner first images",
     examplesTitle: "Thumbnails that lose the side-by-side comparison",
   },
@@ -361,7 +361,7 @@ const PLATFORM_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     kicker: "Private sellers",
     title: "Craigslist car photos that earn the first reply",
     description:
-      "Craigslist buyers decide from the hero shot. Clean the driveway and brighten dark phone photos before you post. Try 1 photo free.",
+      "Craigslist buyers decide from the hero shot. Clean the driveway and brighten dark phone photos before you post. Plans from $29.99.",
     overviewTitle: "Why Craigslist car listings live or die on the hero shot",
     examplesTitle: "Photos that trigger skepticism before the first reply",
   },
@@ -369,7 +369,7 @@ const PLATFORM_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     kicker: "eBay Motors",
     title: "eBay car listing pictures remote buyers can trust",
     description:
-      "On eBay Motors, buyers only have your photos. Remove background noise and fix flat lighting without a reshoot. Try 1 photo free.",
+      "On eBay Motors, buyers only have your photos. Remove background noise and fix flat lighting without a reshoot. Plans from $29.99.",
     overviewTitle: "Why eBay Motors listings need extra visual trust",
     examplesTitle: "Photos that fail buyers who only have pixels to judge",
   },
@@ -377,7 +377,7 @@ const PLATFORM_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     kicker: "Amazon auto",
     title: "Amazon listing photos for auto inventory",
     description:
-      "Unify backgrounds and lighting so auto listings look consistent in search. Try 1 photo free—no card required.",
+      "Unify backgrounds and lighting so auto listings look consistent in search.",
     overviewTitle: "Why Amazon-style auto listings lose sales on weak presentation",
     examplesTitle: "Product shots that look off-brand next to competitors",
   },
@@ -385,7 +385,7 @@ const PLATFORM_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
     kicker: "Shopify stores",
     title: "Shopify vehicle photos that convert in the grid",
     description:
-      "Match backgrounds and lighting so vehicle inventory looks consistent at first glance. Try 1 photo free.",
+      "Match backgrounds and lighting so vehicle inventory looks consistent at first glance. Plans from $29.99.",
     overviewTitle: "Why visual consistency matters on Shopify vehicle pages",
     examplesTitle: "Store photos that undermine trust at first glance",
   },

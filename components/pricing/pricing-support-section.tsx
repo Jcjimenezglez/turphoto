@@ -18,9 +18,9 @@ export function PricingSupportSection() {
               Not sure which credit pack fits your listings?
             </h2>
             <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-              Start with 1 free photo on signup. If you are refreshing a Turo gallery, selling one
-              car online, or cleaning up a small lot batch, we can help you pick the right one-time
-              plan—no subscription and no auto-renew.
+              Whether you are refreshing a Turo gallery, selling one car online, or cleaning up a
+              small lot batch, we can help you pick the right one-time plan—no subscription and no
+              auto-renew.
             </p>
           </div>
           <div className="rounded-2xl border border-black/[0.08] bg-card p-6 md:p-8">
@@ -50,11 +50,9 @@ export function PricingSupportSection() {
               </Link>
             </div>
             <div className="mt-6 border-t border-black/[0.06] pt-6">
-              <p className="text-sm text-muted-foreground">
-                Ready to test the workflow first?
-              </p>
+              <p className="text-sm text-muted-foreground">Ready to start editing?</p>
               <div className="mt-3">
-                <MarketingCtaLink emphasis="home" label="Try 1 photo free" />
+                <MarketingCtaLink emphasis="home" label="View pricing" />
               </div>
             </div>
           </div>
