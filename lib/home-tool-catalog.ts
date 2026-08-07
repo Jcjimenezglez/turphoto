@@ -1,4 +1,5 @@
 import { KEEP_BACKGROUND_ID, KEEP_LIGHTING_ID } from "@/lib/create-options";
+import { buildColorBackgroundId } from "@/lib/background-modes";
 import { getLocationCatalogEntry, type LocationSelectionMeta } from "@/lib/location-catalog";
 import { getToolPreviewImage } from "@/lib/seo/page-visuals";
 
@@ -122,7 +123,22 @@ const TOOL_EDIT_SELECTIONS: Partial<Record<HomeToolSlug, HomeToolEditSelection>>
   "background-remover": keepSameSelection(),
   "add-background": sceneSelection(),
   "customize-background": sceneSelection(),
-  "change-background-color": sceneSelection(),
+  "change-background-color": {
+    background: buildColorBackgroundId("#F5F5F5"),
+    lighting: KEEP_LIGHTING_ID,
+    locationSelectionMeta: {
+      countrySlug: null,
+      citySlug: null,
+      groupSlug: "color",
+      tagSlugs: ["color", "#f5f5f5"],
+      query: null,
+      sort: null,
+      usedSearch: false,
+      usedFilters: false,
+      usedSort: false,
+      selectionSource: "manual",
+    },
+  },
   "white-background": studioSelection("studio"),
   "black-background": studioSelection("studio_black"),
   "virtual-car-photo-studio": studioSelection("studio"),
@@ -175,7 +191,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Swap weak lot colors for a cleaner palette.",
     category: "background",
     filters: ["all", "background"],
-    enabled: false,
+    enabled: true,
   },
   {
     slug: "blur-background",

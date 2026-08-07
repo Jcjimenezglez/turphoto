@@ -585,6 +585,7 @@ import {
 } from "@/lib/create-options";
 import {
   getEditSelectionIncompleteReason,
+  isColorBackgroundId,
   isEditSelectionComplete,
   isStudioBackgroundId,
   isTransparentBackgroundId,
@@ -3032,7 +3033,10 @@ export function CarPhotoUpload({
             width: photo.width,
             height: photo.height,
             warnings: photo.warnings ?? [],
-            instantShadows: isStudioBackgroundId(resolvedBackground) ? instantShadows : false,
+            instantShadows:
+              isStudioBackgroundId(resolvedBackground) || isColorBackgroundId(resolvedBackground)
+                ? instantShadows
+                : false,
           },
         }),
       });
@@ -3172,9 +3176,11 @@ export function CarPhotoUpload({
               width: photo.width,
               height: photo.height,
               warnings: photo.warnings ?? [],
-              instantShadows: isStudioBackgroundId(resolveBackgroundForPhoto(photo, resolvedAnalysis))
-                ? instantShadows
-                : false,
+              instantShadows:
+                isStudioBackgroundId(resolveBackgroundForPhoto(photo, resolvedAnalysis)) ||
+                isColorBackgroundId(resolveBackgroundForPhoto(photo, resolvedAnalysis))
+                  ? instantShadows
+                  : false,
             },
           };
         })
@@ -4192,6 +4198,7 @@ export function CarPhotoUpload({
                       selected={background}
                       onSelect={handleBackgroundSelect}
                       enableBlackStudio
+                      enableColorBackground
                     />
                     <DeferredEnhancePickerTrigger
                       selected={activeEnhanceMode}
@@ -4205,7 +4212,7 @@ export function CarPhotoUpload({
                         onSelect={handleLightingSelect}
                       />
                     ) : null}
-                    {isStudioBackgroundId(background) ? (
+                    {isStudioBackgroundId(background) || isColorBackgroundId(background) ? (
                       <label className="flex items-center gap-3 p-[12px] min-h-[48px] touch-manipulation">
                         <input
                           type="checkbox"
@@ -4345,6 +4352,7 @@ export function CarPhotoUpload({
                           selected={background}
                           onSelect={handleBackgroundSelect}
                           enableBlackStudio
+                          enableColorBackground
                           className="rounded-none px-4 py-4"
                         />
                         <DeferredEnhancePickerTrigger
@@ -4361,7 +4369,7 @@ export function CarPhotoUpload({
                             className="rounded-none px-4 py-4"
                           />
                         ) : null}
-                        {isStudioBackgroundId(background) ? (
+                        {isStudioBackgroundId(background) || isColorBackgroundId(background) ? (
                           <label className="flex items-center gap-3 rounded-none px-4 py-4 min-h-[48px] touch-manipulation">
                             <input
                               type="checkbox"
