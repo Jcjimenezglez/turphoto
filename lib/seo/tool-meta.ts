@@ -1,7 +1,7 @@
 import { PAGE_PRIMARY_KEYWORDS } from "@/lib/seo/keyword-map";
 
 /** Bump when tool landing copy, meta, or examples change materially (sitemap lastmod). */
-export const TOOL_PAGES_LAST_UPDATED = "2026-08-05";
+export const TOOL_PAGES_LAST_UPDATED = "2026-08-07";
 
 /**
  * SERP titles: lead with the p0 PhotoRoom primary (PAGE_PRIMARY_KEYWORDS), not car-qualified long-tail.
