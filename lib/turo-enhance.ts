@@ -4,6 +4,7 @@
  */
 
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
+import { getEnhanceModePromptInstruction } from "@/lib/enhance-modes";
 import { getTeslaTrimPromptLock } from "@/lib/tesla-model-reference-library";
 import { formatTeslaPaintLabel } from "@/lib/tesla-paint-codes";
 import {
@@ -287,6 +288,7 @@ type SimpleEnhancePromptOptions = {
   retryInstructions?: string[];
   lowInputQuality?: boolean;
   instantShadows?: boolean;
+  enhanceMode?: "photo-enhancer" | "image-brightener" | "car-photo-beautifier" | null;
 };
 
 function getObservedFactValue(
@@ -1895,7 +1897,8 @@ export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
       options.background.startsWith("color:"))
       ? " Add a soft, natural ground contact shadow under the tires so the car sits believably on the studio floor—no floating cutout, no hard drop-shadow sticker."
       : "";
-  const body = `${displayLock ? `${contract}${displayLock}` : contract}${shadowLock}`;
+  const enhanceLock = getEnhanceModePromptInstruction(options.enhanceMode);
+  const body = `${displayLock ? `${contract}${displayLock}` : contract}${shadowLock}${enhanceLock}`;
   return withSceneTypeHardLock(body);
 }
 

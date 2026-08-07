@@ -361,6 +361,8 @@ export type InputPhotoMeta = {
   warnings?: string[];
   /** When true on studio backgrounds, prompt asks for a natural ground contact shadow. */
   instantShadows?: boolean;
+  /** Optional Keep-same polish mode; does not replace lighting selection. */
+  enhanceMode?: "photo-enhancer" | "image-brightener" | "car-photo-beautifier" | null;
 };
 
 export type InputQualityAssessment = {

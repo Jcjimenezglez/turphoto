@@ -60,7 +60,7 @@ export function EnhancePickerTrigger({
   const pickerContent = (
     <div className="flex flex-1 flex-col gap-4 text-left">
       <p className="text-sm text-muted-foreground">
-        Optional in-place polish. Choosing a mode sets Background to Keep same and applies a lighting preset.
+        Optional polish on top of Keep same. Does not change your Lighting choice.
       </p>
       <div className="grid grid-cols-1 gap-3">
         {modes.map((mode) => (

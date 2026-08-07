@@ -175,8 +175,8 @@ const TOOL_EDIT_SELECTIONS: Partial<Record<HomeToolSlug, HomeToolEditSelection>>
   "virtual-car-photo-studio": studioSelection("studio"),
   "instant-shadows": studioSelection("studio"),
   "photo-enhancer": keepSameSelection(),
-  "image-brightener": keepSameSelection("golden_hour"),
-  "car-photo-beautifier": keepSameSelection(DEFAULT_LIGHTING_ID),
+  "image-brightener": keepSameSelection(),
+  "car-photo-beautifier": keepSameSelection(),
   "edit-with-ai": sceneSelection(),
   "batch-mode": sceneSelection(),
 };
