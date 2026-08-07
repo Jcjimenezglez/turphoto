@@ -583,6 +583,7 @@ import {
   TURO_BACKGROUND_OPTIONS,
   TURO_LIGHTING_OPTIONS,
 } from "@/lib/create-options";
+import { getResizePreset, type ResizePresetId } from "@/lib/resize-presets";
 import {
   getEditSelectionIncompleteReason,
   isColorBackgroundId,
@@ -3913,13 +3914,18 @@ export function CarPhotoUpload({
     }
   };
 
-  const downloadAll = async () => {
+  const downloadAll = async (resizePresetId: ResizePresetId = "turo") => {
     const enhanced = photos.filter((p) => p.enhanced);
     if (!enhanced.length) return;
     setDownloading(true);
     setError(null);
     const exportAsPng = isTransparentBackgroundId(background);
     const extension = exportAsPng ? "png" : "jpg";
+    const preset = getResizePreset(resizePresetId);
+    const resizePayload =
+      preset.width && preset.height
+        ? { width: preset.width, height: preset.height, fit: preset.fit }
+        : {};
     try {
       const archiveBaseName = sanitizeDownloadName(displayTitle, "Shoturo Export");
       if (enhanced.length > 1) {
@@ -3929,6 +3935,7 @@ export function CarPhotoUpload({
           body: JSON.stringify({
             archiveName: `${archiveBaseName}.zip`,
             format: exportAsPng ? "png" : "jpeg",
+            ...resizePayload,
             images: photos
               .map((photo, index) => ({ photo, index }))
               .filter(({ photo }) => photo.enhanced)
@@ -3967,6 +3974,7 @@ export function CarPhotoUpload({
             imageUrl: url,
             fileName,
             format: exportAsPng ? "png" : "jpeg",
+            ...resizePayload,
           }),
         });
         if (!res.ok) {

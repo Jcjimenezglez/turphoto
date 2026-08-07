@@ -317,7 +317,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Edit multiple angles in one session.",
     category: "export",
     filters: ["all", "export"],
-    enabled: false,
+    enabled: true,
     featured: true,
     quickAction: true,
   },
@@ -327,7 +327,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Export Turo and marketplace dimensions.",
     category: "export",
     filters: ["all", "export"],
-    enabled: false,
+    enabled: true,
   },
   {
     slug: "bulk-resize-images",
@@ -335,7 +335,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Resize a full gallery to one spec.",
     category: "export",
     filters: ["all", "export"],
-    enabled: false,
+    enabled: true,
   },
 ];
 

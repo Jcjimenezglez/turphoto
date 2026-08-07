@@ -8,6 +8,7 @@ import { getResultsScreenPreviewUrl } from "@/lib/photo-display-url";
 import { getContainedImageRect } from "@/lib/contained-image-rect";
 import { ContainedMediaFrame } from "@/components/contained-media-frame";
 import { MobileAdaptivePhotoStage } from "@/components/mobile-adaptive-photo-stage";
+import { RESIZE_PRESETS, type ResizePresetId } from "@/lib/resize-presets";
 import { cn } from "@/lib/utils";
 
 type UploadedPhoto = {
@@ -575,7 +576,7 @@ export function ResultsSection({
   processingStartTime: number | null;
   error?: string | null;
   onStop: () => void;
-  onDownload: () => void;
+  onDownload: (resizePresetId?: ResizePresetId) => void;
   downloading: boolean;
   locationLabel: string;
   lightingLabel: string;
@@ -589,6 +590,7 @@ export function ResultsSection({
   const [elapsedMs, setElapsedMs] = useState(0);
   const [benefitIndex, setBenefitIndex] = useState(0);
   const [carouselIndex, setCarouselIndex] = useState(0);
+  const [resizePresetId, setResizePresetId] = useState<ResizePresetId>("turo");
   const enhancedPhotos = photos
     .map((p, i) => ({ ...p, index: i }))
     .filter((p) => p.enhanced);
@@ -871,24 +873,46 @@ export function ResultsSection({
             </div>
             <div className="flex shrink-0 flex-col gap-4 border-t border-border bg-background p-4">
               {!hideDownloadButton && (
-                <button
-                  type="button"
-                  onClick={onDownload}
-                  disabled={downloading || enhancedPhotos.length === 0}
-                  className={cn(
-                    "inline-flex min-h-[64px] w-full touch-manipulation items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold",
-                    "bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-                  )}
-                >
-                  {downloading ? (
-                    "Preparing…"
-                  ) : (
-                    <>
-                      <Download className="h-5 w-5" />
-                      Download
-                    </>
-                  )}
-                </button>
+                <>
+                  <div className="space-y-2">
+                    <label htmlFor="resize-preset-mobile" className="text-sm font-semibold text-foreground">
+                      Bulk resize
+                    </label>
+                    <select
+                      id="resize-preset-mobile"
+                      value={resizePresetId}
+                      onChange={(event) => setResizePresetId(event.target.value as ResizePresetId)}
+                      className="h-11 w-full rounded-[12px] border border-border bg-background px-3 text-sm"
+                    >
+                      {RESIZE_PRESETS.map((preset) => (
+                        <option key={preset.id} value={preset.id}>
+                          {preset.label}
+                        </option>
+                      ))}
+                    </select>
+                    <p className="text-xs text-muted-foreground">
+                      {RESIZE_PRESETS.find((preset) => preset.id === resizePresetId)?.description}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onDownload(resizePresetId)}
+                    disabled={downloading || enhancedPhotos.length === 0}
+                    className={cn(
+                      "inline-flex min-h-[64px] w-full touch-manipulation items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold",
+                      "bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                    )}
+                  >
+                    {downloading ? (
+                      "Preparing…"
+                    ) : (
+                      <>
+                        <Download className="h-5 w-5" />
+                        Download
+                      </>
+                    )}
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -966,10 +990,30 @@ export function ResultsSection({
               </div>
             </div>
             {!hideDownloadButton && (
-              <div className="shrink-0 border-t border-border px-4 py-4">
+              <div className="shrink-0 space-y-3 border-t border-border px-4 py-4">
+                <div className="space-y-2">
+                  <label htmlFor="resize-preset-desktop" className="text-sm font-semibold text-foreground">
+                    Bulk resize
+                  </label>
+                  <select
+                    id="resize-preset-desktop"
+                    value={resizePresetId}
+                    onChange={(event) => setResizePresetId(event.target.value as ResizePresetId)}
+                    className="h-11 w-full rounded-[12px] border border-border bg-background px-3 text-sm"
+                  >
+                    {RESIZE_PRESETS.map((preset) => (
+                      <option key={preset.id} value={preset.id}>
+                        {preset.label}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-xs text-muted-foreground">
+                    {RESIZE_PRESETS.find((preset) => preset.id === resizePresetId)?.description}
+                  </p>
+                </div>
                 <button
                   type="button"
-                  onClick={onDownload}
+                  onClick={() => onDownload(resizePresetId)}
                   disabled={downloading || enhancedPhotos.length === 0}
                   className={cn(
                     "inline-flex min-h-[64px] w-full touch-manipulation items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold",
