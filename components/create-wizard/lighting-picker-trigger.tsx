@@ -15,7 +15,7 @@ export function LightingPickerTrigger({
   className,
 }: {
   options: LightingOption[];
-  selected: string;
+  selected: string | null;
   onSelect: (id: string) => void;
   className?: string;
 }) {
@@ -39,7 +39,7 @@ export function LightingPickerTrigger({
   };
 
   const selectedOption = options.find((o) => o.id === selected);
-  const label = selectedOption?.label ?? "Lighting";
+  const label = selectedOption?.label ?? (selected ? "Lighting" : "Choose");
 
   const handleSelect = (id: string) => {
     onSelect(id);

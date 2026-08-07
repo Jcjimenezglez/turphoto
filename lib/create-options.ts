@@ -153,7 +153,7 @@ const TURO_CURATED_SOUTH_FLORIDA_ENTRY_IDS = new Set([
 ]);
 
 function shouldIncludeTuroPickerLocation(entry: (typeof LOCATION_CATALOG)[number]) {
-  if (LOCATION_PROMPTS[entry.id] == null || entry.id === "studio") return false;
+  if (LOCATION_PROMPTS[entry.id] == null || entry.id === "studio" || entry.id === "studio_black") return false;
   if (entry.id === KEEP_BACKGROUND_ID) return true;
 
   if (!entry.citySlug || !TURO_PHASE1_CITY_SLUGS.has(entry.citySlug)) return false;

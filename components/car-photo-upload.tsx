@@ -245,6 +245,12 @@ type LastEditSelection = {
   locationSelectionMeta: LocationSelectionMeta;
 };
 
+type InitialEditSelection = {
+  background: string | null;
+  lighting: string | null;
+  locationSelectionMeta: LocationSelectionMeta;
+};
+
 type ToolApiErrorPayload = {
   error?: string;
   code?: string;
@@ -300,31 +306,12 @@ function getLastEditSelection(): LastEditSelection | null {
 }
 
 /** When there is no saved `shoturo-last-edit-selection` (typical first visit after signup). */
-const DEFAULT_CREATE_LOCATION_ID = "brickell";
-const DEFAULT_CREATE_LIGHTING_ID = "daytime";
-
-function createDefaultNewUserLocationSelectionMeta(): LocationSelectionMeta {
-  const entry = getLocationCatalogEntry(DEFAULT_CREATE_LOCATION_ID);
-  return {
-    countrySlug: entry?.countrySlug ?? "usa",
-    citySlug: entry?.citySlug ?? "miami",
-    groupSlug: entry?.groupSlug ?? null,
-    tagSlugs: entry?.tags ? [...entry.tags] : [],
-    query: null,
-    sort: null,
-    usedSearch: false,
-    usedFilters: false,
-    usedSort: false,
-    selectionSource: "manual",
-  };
-}
-
-function getInitialCreateEditSelection(): LastEditSelection {
+function getInitialCreateEditSelection(): InitialEditSelection {
   return (
     getLastEditSelection() ?? {
-      background: DEFAULT_CREATE_LOCATION_ID,
-      lighting: DEFAULT_CREATE_LIGHTING_ID,
-      locationSelectionMeta: createDefaultNewUserLocationSelectionMeta(),
+      background: null,
+      lighting: null,
+      locationSelectionMeta: createDefaultLocationSelectionMeta("manual"),
     }
   );
 }
@@ -335,6 +322,18 @@ function saveLastEditSelection(selection: LastEditSelection) {
   } catch {
     // ignore localStorage full/disabled
   }
+}
+
+function maybeSaveLastEditSelection(
+  background: string | null,
+  lighting: string | null,
+  locationSelectionMeta: LocationSelectionMeta
+) {
+  if (!isEditSelectionComplete(background, lighting) || !background) return;
+  const lightingToSave =
+    lighting ?? (isTransparentBackgroundId(background) ? KEEP_LIGHTING_ID : null);
+  if (!lightingToSave) return;
+  saveLastEditSelection({ background, lighting: lightingToSave, locationSelectionMeta });
 }
 const TURO_SHOTS = [
   "front_3_4",
@@ -584,6 +583,11 @@ import {
   TURO_BACKGROUND_OPTIONS,
   TURO_LIGHTING_OPTIONS,
 } from "@/lib/create-options";
+import {
+  getEditSelectionIncompleteReason,
+  isEditSelectionComplete,
+  isTransparentBackgroundId,
+} from "@/lib/background-modes";
 import { HomeDashboard } from "@/components/home-dashboard";
 import {
   getHomeWorkflowSelection,
@@ -1797,32 +1801,25 @@ export function CarPhotoUpload({
     return scene.locked;
   }, [buildResolvedSessionScene]);
   const resolveBackgroundForPhoto = useCallback(
-    (_photo: UploadedPhoto, _analysis?: PhotoAnalysis | null) => background,
+    (_photo: UploadedPhoto, _analysis?: PhotoAnalysis | null) => background ?? KEEP_BACKGROUND_ID,
     [background]
   );
   const resolveLightingForPhoto = useCallback(
-    (_photo: UploadedPhoto, _analysis?: PhotoAnalysis | null) => lighting,
-    [lighting]
+    (_photo: UploadedPhoto, _analysis?: PhotoAnalysis | null) =>
+      lighting ?? (isTransparentBackgroundId(background) ? KEEP_LIGHTING_ID : KEEP_LIGHTING_ID),
+    [background, lighting]
   );
   const handleBackgroundSelect = useCallback((id: string, meta?: LocationSelectionMeta) => {
     const nextMeta = meta ?? createDefaultLocationSelectionMeta("manual");
     setBackground(id);
     setLocationSelectionMeta(nextMeta);
-    saveLastEditSelection({
-      background: id,
-      locationSelectionMeta: nextMeta,
-      lighting,
-    });
+    maybeSaveLastEditSelection(id, lighting, nextMeta);
   }, [lighting]);
 
   const handleLightingSelect = useCallback(
     (id: string) => {
       setLighting(id);
-      saveLastEditSelection({
-        background,
-        locationSelectionMeta,
-        lighting: id,
-      });
+      maybeSaveLastEditSelection(background, id, locationSelectionMeta);
     },
     [background, locationSelectionMeta]
   );
@@ -2685,9 +2682,12 @@ export function CarPhotoUpload({
           original_urls: items.map((photo) => photo.url),
           enhanced_urls: items.filter((photo) => photo.enhanced).map((photo) => photo.enhanced!),
           background_preset: background,
-          background_country_slug: background === KEEP_BACKGROUND_ID ? null : locationSelectionMeta.countrySlug,
-          background_city_slug: background === KEEP_BACKGROUND_ID ? null : locationSelectionMeta.citySlug,
-          background_group_slug: background === KEEP_BACKGROUND_ID ? null : locationSelectionMeta.groupSlug,
+          background_country_slug:
+            !background || background === KEEP_BACKGROUND_ID ? null : locationSelectionMeta.countrySlug,
+          background_city_slug:
+            !background || background === KEEP_BACKGROUND_ID ? null : locationSelectionMeta.citySlug,
+          background_group_slug:
+            !background || background === KEEP_BACKGROUND_ID ? null : locationSelectionMeta.groupSlug,
           background_selection_source: locationSelectionMeta.selectionSource,
           background_selection_context: {
             query: locationSelectionMeta.query,
@@ -2901,15 +2901,20 @@ export function CarPhotoUpload({
   const allDone = photos.length > 0 && remainingToProcess === 0;
   const pendingAnalysisReason = getPendingAnalysisReason(photos, currentCarTitle);
   const maxPhotosInSet = hasPaidEntitlement ? MAX_PHOTOS : 1;
+  const editSelectionIncompleteReason = getEditSelectionIncompleteReason(background, lighting);
   // Keep Improve disabled when out of credits, but never show the old "out of photos" line above the button.
   const generationDisabledReason = !canGenerate
     ? "out_of_photos"
-    : pendingAnalysisReason;
+    : editSelectionIncompleteReason
+      ? editSelectionIncompleteReason
+      : pendingAnalysisReason;
   const generationDisabledReasonDisplay = !canGenerate
     ? ""
-    : detectingCar && !currentCarTitle
-      ? ""
-      : generationDisabledReason;
+    : editSelectionIncompleteReason
+      ? editSelectionIncompleteReason
+      : detectingCar && !currentCarTitle
+        ? ""
+        : generationDisabledReason;
   const carAnalyzingOverlayLabel = useMemo(() => {
     if (!detectingCar || photos.length === 0) return "Identifying your photos...0%";
     const base = photos.length === 1 ? "Identifying your car" : "Identifying your photos";
@@ -4160,11 +4165,13 @@ export function CarPhotoUpload({
                       selected={background}
                       onSelect={handleBackgroundSelect}
                     />
-                    <DeferredLightingPickerTrigger
-                      options={TURO_LIGHTING_OPTIONS}
-                      selected={lighting}
-                      onSelect={handleLightingSelect}
-                    />
+                    {!isTransparentBackgroundId(background) ? (
+                      <DeferredLightingPickerTrigger
+                        options={TURO_LIGHTING_OPTIONS}
+                        selected={lighting}
+                        onSelect={handleLightingSelect}
+                      />
+                    ) : null}
                   </div>
                 </div>
               </div>
@@ -4295,12 +4302,14 @@ export function CarPhotoUpload({
                           onSelect={handleBackgroundSelect}
                           className="rounded-none px-4 py-4"
                         />
-                        <DeferredLightingPickerTrigger
-                          options={TURO_LIGHTING_OPTIONS}
-                          selected={lighting}
-                          onSelect={handleLightingSelect}
-                          className="rounded-none px-4 py-4"
-                        />
+                        {!isTransparentBackgroundId(background) ? (
+                          <DeferredLightingPickerTrigger
+                            options={TURO_LIGHTING_OPTIONS}
+                            selected={lighting}
+                            onSelect={handleLightingSelect}
+                            className="rounded-none px-4 py-4"
+                          />
+                        ) : null}
                       </div>
                     </div>
                   <div className="shrink-0 border-t border-border px-4 py-4">

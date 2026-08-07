@@ -1,0 +1,72 @@
+import { KEEP_BACKGROUND_ID } from "@/lib/create-options";
+
+export const STUDIO_LOCATION_ID = "studio";
+export const STUDIO_BLACK_LOCATION_ID = "studio_black";
+export const TRANSPARENT_BACKGROUND_ID = "transparent";
+export const COLOR_BACKGROUND_PREFIX = "color:";
+
+export type BackgroundCategory = "keep" | "studio" | "locations" | "color" | "transparent";
+
+export function isColorBackgroundId(id: string | null | undefined): id is `color:${string}` {
+  return typeof id === "string" && id.startsWith(COLOR_BACKGROUND_PREFIX);
+}
+
+export function parseColorBackgroundHex(id: string | null | undefined): string | null {
+  if (!isColorBackgroundId(id)) return null;
+  const hex = id.slice(COLOR_BACKGROUND_PREFIX.length).trim();
+  return /^#[0-9A-Fa-f]{6}$/.test(hex) ? hex.toUpperCase() : null;
+}
+
+export function buildColorBackgroundId(hex: string): string {
+  const normalized = hex.startsWith("#") ? hex.toUpperCase() : `#${hex.toUpperCase()}`;
+  return `${COLOR_BACKGROUND_PREFIX}${normalized}`;
+}
+
+export function isStudioBackgroundId(id: string | null | undefined): boolean {
+  return id === STUDIO_LOCATION_ID || id === STUDIO_BLACK_LOCATION_ID;
+}
+
+export function isTransparentBackgroundId(id: string | null | undefined): boolean {
+  return id === TRANSPARENT_BACKGROUND_ID;
+}
+
+export function resolveBackgroundCategory(selected: string | null | undefined): BackgroundCategory {
+  if (!selected) return "locations";
+  if (selected === KEEP_BACKGROUND_ID) return "keep";
+  if (isStudioBackgroundId(selected)) return "studio";
+  if (isTransparentBackgroundId(selected)) return "transparent";
+  if (isColorBackgroundId(selected)) return "color";
+  return "locations";
+}
+
+export function getColorBackgroundPrompt(hex: string): string {
+  return `Professional seamless solid ${hex} studio background, clean automotive product shot, even lighting, no gradients except subtle floor contact shadow.`;
+}
+
+export function getStudioBlackPrompt(): string {
+  return "Professional studio pure black seamless background, premium high-contrast automotive product shot, soft rim light, natural ground contact shadow.";
+}
+
+/** Lighting is required for generative enhance modes; PNG cutout skips lighting. */
+export function backgroundRequiresLighting(background: string | null | undefined): boolean {
+  if (!background) return true;
+  return !isTransparentBackgroundId(background);
+}
+
+export function isEditSelectionComplete(
+  background: string | null | undefined,
+  lighting: string | null | undefined
+): boolean {
+  if (!background) return false;
+  if (!backgroundRequiresLighting(background)) return true;
+  return Boolean(lighting);
+}
+
+export function getEditSelectionIncompleteReason(
+  background: string | null | undefined,
+  lighting: string | null | undefined
+): string | null {
+  if (!background) return "Pick a background to continue";
+  if (backgroundRequiresLighting(background) && !lighting) return "Pick lighting to continue";
+  return null;
+}

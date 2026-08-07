@@ -9,7 +9,7 @@ export function StepLighting({
   onSelect,
 }: {
   options: LightingOption[];
-  selected: string;
+  selected: string | null;
   onSelect: (id: string) => void;
 }) {
   return (

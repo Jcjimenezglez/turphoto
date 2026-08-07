@@ -630,7 +630,7 @@ const SYSTEM_LOCATION_SEEDS: LocationSeed[] = [
   },
   {
     id: "studio",
-    label: "Studio",
+    label: "White studio",
     description: "White clean",
     prompt: "Professional studio white background, clean automotive product shot.",
     emoji: "⬜",
@@ -645,7 +645,28 @@ const SYSTEM_LOCATION_SEEDS: LocationSeed[] = [
     groupName: "Studio",
     tags: ["studio"],
     featured: true,
-    searchTerms: buildSearchTerms("Studio", "White clean", "Studio", ["studio"], ["indoor", "white seamless"]),
+    searchTerms: buildSearchTerms("White studio", "White clean", "Studio", ["studio"], ["indoor", "white seamless"]),
+    status: "active",
+  },
+  {
+    id: "studio_black",
+    label: "Black studio",
+    description: "Black premium",
+    prompt:
+      "Professional studio pure black seamless background, premium high-contrast automotive product shot, soft rim light, natural ground contact shadow.",
+    emoji: "⬛",
+    gradient: "from-neutral-800 to-neutral-950",
+    countrySlug: DEFAULT_COUNTRY.slug,
+    countryName: DEFAULT_COUNTRY.name,
+    stateSlug: DEFAULT_STATE.slug,
+    stateName: DEFAULT_STATE.name,
+    citySlug: DEFAULT_CITY.slug,
+    cityName: DEFAULT_CITY.name,
+    groupSlug: "studio",
+    groupName: "Studio",
+    tags: ["studio"],
+    featured: true,
+    searchTerms: buildSearchTerms("Black studio", "Black premium", "Studio", ["studio"], ["indoor", "black seamless", "black"]),
     status: "active",
   },
 ];
@@ -972,6 +993,11 @@ export function getLocationLabel(id: string | null | undefined) {
 
 export function getLocationBreadcrumbLabel(id: string | null | undefined) {
   if (!id || id === AUTO_LOCATION_ID) return "Keep same";
+  if (id === "transparent") return "Transparent PNG";
+  if (typeof id === "string" && id.startsWith("color:")) {
+    const hex = id.slice("color:".length);
+    return hex ? `Color ${hex.toUpperCase()}` : "Custom color";
+  }
   const custom = parseCustomLocationId(id);
   if (custom) return `${custom.countryName} / ${custom.cityName}`;
   const entry = getLocationCatalogEntry(id);
@@ -1026,7 +1052,10 @@ export function getResolvedLocationDisplayLabel(
 }
 
 export function isSelectableLocationId(id: string | null | undefined) {
-  return Boolean(id && id !== AUTO_LOCATION_ID && (LOCATION_CATALOG_BY_ID.has(id) || isCustomLocationId(id)));
+  if (!id || id === AUTO_LOCATION_ID) return false;
+  if (id === "transparent") return true;
+  if (id.startsWith("color:") && /^color:#[0-9A-Fa-f]{6}$/.test(id)) return true;
+  return LOCATION_CATALOG_BY_ID.has(id) || isCustomLocationId(id);
 }
 
 export function getLocationSlug(id: string) {

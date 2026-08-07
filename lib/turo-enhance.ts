@@ -67,12 +67,19 @@ export function normalizeLightingPresetId(lightingId: string | null | undefined)
 }
 
 function resolveBackgroundPrompt(backgroundId: string) {
+  if (backgroundId.startsWith("color:")) {
+    const hex = backgroundId.slice("color:".length).trim().toUpperCase();
+    if (/^#[0-9A-F]{6}$/.test(hex)) {
+      return `Professional seamless solid ${hex} studio background, clean automotive product shot, even lighting, subtle natural ground contact shadow.`;
+    }
+  }
   return buildCustomLocationPrompt(backgroundId) ?? BACKGROUNDS[backgroundId] ?? BACKGROUNDS.miami_beach;
 }
 
 function humanizePromptToken(value: string) {
   return value
     .replace(/^custom_city:/, "")
+    .replace(/^color:/, "color ")
     .replaceAll("_", " ")
     .replaceAll("-", " ")
     .replace(/\s+/g, " ")
@@ -85,6 +92,11 @@ export function resolvePromptLocationLabelText(
   options?: { backgroundLabel?: string | null }
 ) {
   if (backgroundId === KEEP_SAME_BACKGROUND_ID) return "the original uploaded location";
+  if (backgroundId === "transparent") return "a transparent cutout with no background";
+  if (backgroundId.startsWith("color:")) {
+    const hex = backgroundId.slice("color:".length).trim().toUpperCase();
+    return hex ? `a solid ${hex} studio background` : "a solid color studio background";
+  }
   const resolvedLabel = options?.backgroundLabel?.trim() || getLocationLabel(backgroundId);
   if (!resolvedLabel) return "the chosen location";
   return resolvedLabel === backgroundId ? humanizePromptToken(backgroundId) : resolvedLabel;
