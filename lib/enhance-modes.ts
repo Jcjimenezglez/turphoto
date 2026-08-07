@@ -1,5 +1,9 @@
-import { KEEP_BACKGROUND_ID, KEEP_LIGHTING_ID } from "@/lib/create-options";
 import type { LocationSelectionMeta } from "@/lib/location-catalog";
+
+// Keep literal IDs here — do not import from create-options.
+// create-options → turo-enhance → enhance-modes would form a TDZ cycle at build time.
+const KEEP_SAME_BACKGROUND = "keep_same";
+const KEEP_SAME_LIGHTING = "keep_same";
 
 export type EnhanceModeId = "photo-enhancer" | "image-brightener" | "car-photo-beautifier";
 
@@ -17,24 +21,24 @@ export const ENHANCE_MODES: EnhanceModeDefinition[] = [
     id: "photo-enhancer",
     label: "Photo enhancer",
     description: "Fix flat light and dull contrast in place.",
-    background: KEEP_BACKGROUND_ID,
-    lighting: KEEP_LIGHTING_ID,
+    background: KEEP_SAME_BACKGROUND,
+    lighting: KEEP_SAME_LIGHTING,
     enabled: true,
   },
   {
     id: "image-brightener",
     label: "Image brightener",
     description: "Lift dark driveway and garage shots.",
-    background: KEEP_BACKGROUND_ID,
-    lighting: KEEP_LIGHTING_ID,
+    background: KEEP_SAME_BACKGROUND,
+    lighting: KEEP_SAME_LIGHTING,
     enabled: true,
   },
   {
     id: "car-photo-beautifier",
     label: "Car photo beautifier",
     description: "Polish scene, light, and clarity in one pass.",
-    background: KEEP_BACKGROUND_ID,
-    lighting: KEEP_LIGHTING_ID,
+    background: KEEP_SAME_BACKGROUND,
+    lighting: KEEP_SAME_LIGHTING,
     enabled: true,
   },
 ];
@@ -63,7 +67,7 @@ export function resolveEnhanceModeFromSelection(
   background: string | null | undefined,
   lighting: string | null | undefined
 ): EnhanceModeId | null {
-  if (background !== KEEP_BACKGROUND_ID || !lighting) return null;
+  if (background !== KEEP_SAME_BACKGROUND || !lighting) return null;
   const match = ENHANCE_MODES.find(
     (mode) => mode.enabled && mode.background === background && mode.lighting === lighting
   );
