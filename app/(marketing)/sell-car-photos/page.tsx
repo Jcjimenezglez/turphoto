@@ -15,7 +15,7 @@ export default function SellCarPhotosPage() {
     <SolutionMarketingPage
       page={SELL_CAR_PHOTOS_PAGE}
       breadcrumbParent={{ label: "Sell online", href: "/sell-car-photos" }}
-      options={{ showRelatedSolutions: false }}
+      options={{ showRelatedSolutions: false, appPreset: "sell" }}
     />
   );
 }

@@ -9,6 +9,7 @@ import { SolutionFaqSection } from "@/components/marketing-seo/solution-faq-sect
 import { LandingFeatureStory } from "@/components/landing/landing-feature-story";
 import { MarketingProductStage } from "@/components/landing/marketing-product-stage";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import type { AppWorkflowPreset } from "@/lib/marketing-app-links";
 import { MARKETING_NAV_ICONS } from "@/components/marketing-nav-icons";
 import { RelatedLinksBlock } from "@/components/marketing-seo/related-links-block";
 import { SolutionPageHero } from "@/components/marketing-seo/solution-page-hero";
@@ -42,9 +43,12 @@ export type SolutionMarketingPageOptions = {
   showPainPoints?: boolean;
   showOverviewIntro?: boolean;
   showBenefitRows?: boolean;
+  appPreset?: AppWorkflowPreset;
 };
 
-const DEFAULT_SOLUTION_OPTIONS: Required<SolutionMarketingPageOptions> = {
+const DEFAULT_SOLUTION_OPTIONS: Required<
+  Omit<SolutionMarketingPageOptions, "appPreset">
+> = {
   showRelatedSolutions: true,
   showStoryCards: true,
   showScaleSection: true,
@@ -266,10 +270,12 @@ function SolutionWorkflowCards({
   steps,
   title,
   description,
+  appPreset,
 }: {
   steps: ReturnType<typeof resolveSolutionSteps>;
   title?: string;
   description?: string;
+  appPreset?: AppWorkflowPreset;
 }) {
   return (
     <section id="how-it-works" className="w-full py-16 md:py-24">
@@ -315,7 +321,7 @@ function SolutionWorkflowCards({
           ))}
         </div>
         <div className="mt-10 flex justify-center">
-          <MarketingCtaLink emphasis="home" />
+          <MarketingCtaLink emphasis="home" appPreset={appPreset} />
         </div>
       </div>
     </section>
@@ -326,10 +332,12 @@ function SolutionScaleSection({
   title,
   body,
   galleryImages,
+  appPreset,
 }: {
   title: string;
   body: string[];
   galleryImages: string[];
+  appPreset?: AppWorkflowPreset;
 }) {
   const images = galleryImages.slice(0, 9);
   if (!images.length) return null;
@@ -354,7 +362,7 @@ function SolutionScaleSection({
               </p>
             ))}
             <div className="mt-8">
-              <MarketingCtaLink emphasis="home" />
+              <MarketingCtaLink emphasis="home" appPreset={appPreset} />
             </div>
           </div>
           <div className="grid grid-cols-3 gap-2 md:gap-3">
@@ -704,6 +712,7 @@ export function SolutionMarketingPage({
         title={page.title}
         description={page.description}
         heroImages={heroImages}
+        appPreset={resolvedOptions.appPreset}
       />
       {afterHero}
       {resolvedOptions.showPainPoints ? (
@@ -723,6 +732,7 @@ export function SolutionMarketingPage({
           steps={steps}
           title={page.stepsTitle}
           description={page.stepsDescription}
+          appPreset={resolvedOptions.appPreset}
         />
       ) : null}
       {resolvedOptions.showScaleSection && galleryImages.length > 0 ? (
@@ -730,6 +740,7 @@ export function SolutionMarketingPage({
           title="Bulk listing photo editing at scale"
           body={page.overviewBody}
           galleryImages={galleryImages}
+          appPreset={resolvedOptions.appPreset}
         />
       ) : null}
       <SolutionStatsBand facts={facts} />
@@ -764,7 +775,7 @@ export function SolutionMarketingPage({
         path={page.path}
         lastUpdated={page.lastUpdated}
       />
-      <MarketingCtaBand />
+      <MarketingCtaBand appPreset={resolvedOptions.appPreset} />
     </div>
   );
 }

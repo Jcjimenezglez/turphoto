@@ -4,6 +4,10 @@ import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import { ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/lib/button-variants";
+import {
+  buildAppEntryHref,
+  type AppWorkflowPreset,
+} from "@/lib/marketing-app-links";
 import { cn } from "@/lib/utils";
 
 /** Centers a primary `MarketingCtaLink` at intrinsic (content) width — shared by home hero and Start Creating. */
@@ -41,6 +45,7 @@ type MarketingCtaLinkProps = {
   size?: "sm" | "default" | "lg" | "icon";
   variant?: "default" | "outline" | "ghost";
   showArrow?: boolean;
+  appPreset?: AppWorkflowPreset;
   onClick?: React.MouseEventHandler<HTMLAnchorElement>;
 };
 
@@ -53,14 +58,17 @@ export function MarketingCtaLink({
   size = "lg",
   variant = "default",
   showArrow: showArrowProp,
+  appPreset,
   onClick,
 }: MarketingCtaLinkProps) {
   const { isSignedIn } = useAuth();
   const resolvedHref =
     href ??
-    (isSignedIn
-      ? MARKETING_PRIMARY_CTA_HREF_SIGNED_IN
-      : MARKETING_PRIMARY_CTA_HREF_SIGNED_OUT);
+    (appPreset
+      ? buildAppEntryHref(appPreset, Boolean(isSignedIn))
+      : isSignedIn
+        ? MARKETING_PRIMARY_CTA_HREF_SIGNED_IN
+        : MARKETING_PRIMARY_CTA_HREF_SIGNED_OUT);
 
   const headerNavApplies = emphasis === "header" && size === "sm";
   const heroApplies = emphasis === "hero" && size !== "sm" && size !== "icon";

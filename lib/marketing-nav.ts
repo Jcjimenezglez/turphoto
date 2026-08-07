@@ -41,6 +41,7 @@ export type MarketingNavItem = {
   description?: string;
   href: string;
   icon?: MarketingNavIcon;
+  comingSoon?: boolean;
 };
 
 export type MarketingNavCta = {
@@ -95,7 +96,7 @@ export const MARKETING_NAV_GROUPS: MarketingNavGroup[] = [
     label: "Product",
     columns: [
       {
-        title: "Create",
+        title: "Available now",
         items: [
           {
             label: "Background remover",
@@ -104,22 +105,22 @@ export const MARKETING_NAV_GROUPS: MarketingNavGroup[] = [
             icon: "eraser",
           },
           {
-            label: "Virtual studio",
-            description: "Consistent listing look without a reshoot",
-            href: "/tools/virtual-car-photo-studio",
-            icon: "studio",
-          },
-          {
-            label: "White background",
+            label: "White studio",
             description: "Marketplace-ready clean cutouts",
             href: "/tools/white-background",
             icon: "image",
           },
           {
-            label: "Instant shadows",
-            description: "Natural ground shadows under the car",
-            href: "/tools/instant-shadows",
-            icon: "shadow",
+            label: "Photo enhancer",
+            description: "Fix flat lighting for stronger thumbnails",
+            href: "/tools/photo-enhancer",
+            icon: "sparkles",
+          },
+          {
+            label: "Batch session",
+            description: "Edit a full car gallery in one upload",
+            href: "/batch",
+            icon: "batch",
           },
           {
             label: "Background library",
@@ -129,77 +130,55 @@ export const MARKETING_NAV_GROUPS: MarketingNavGroup[] = [
           },
         ],
         cta: {
-          label: "Background editing",
-          description: "Remove, replace, and customize listing scenes",
-          href: "/tools/category/background-editing",
+          label: "Product overview",
+          description: "How the editor works end to end",
+          href: "/product",
         },
       },
       {
-        title: "Edit",
+        title: "Coming soon",
         items: [
           {
-            label: "Photo enhancer",
-            description: "Fix flat lighting for stronger thumbnails",
-            href: "/tools/photo-enhancer",
-            icon: "sparkles",
+            label: "Virtual studio",
+            description: "Consistent listing look without a reshoot",
+            href: "/tools/virtual-car-photo-studio",
+            icon: "studio",
+            comingSoon: true,
+          },
+          {
+            label: "Instant shadows",
+            description: "Natural ground shadows under the car",
+            href: "/tools/instant-shadows",
+            icon: "shadow",
+            comingSoon: true,
           },
           {
             label: "Image brightener",
             description: "Lift dark driveway and lot shots",
             href: "/tools/image-brightener",
             icon: "sun",
+            comingSoon: true,
           },
           {
             label: "Customize background",
             description: "Swap scenes for the look you need",
             href: "/tools/customize-background",
             icon: "wand",
+            comingSoon: true,
           },
           {
             label: "Image resizer",
             description: "Crop and size for each platform",
             href: "/tools/image-resizer",
             icon: "crop",
+            comingSoon: true,
           },
           {
             label: "Edit with AI",
             description: "Guided cleanup on photos you already shot",
             href: "/tools/edit-with-ai",
             icon: "wand",
-          },
-        ],
-        cta: {
-          label: "Photo enhancement",
-          description: "Brighten, beautify, and polish real uploads",
-          href: "/tools/category/photo-enhancement",
-        },
-      },
-      {
-        title: "Scale",
-        items: [
-          {
-            label: "Batch editor",
-            description: "Edit a full car gallery in one upload",
-            href: "/batch",
-            icon: "batch",
-          },
-          {
-            label: "Batch editing",
-            description: "Fleet and inventory gallery workflows",
-            href: "/tools/category/batch-editing",
-            icon: "grid",
-          },
-          {
-            label: "Resize & export",
-            description: "Platform-ready dimensions and bulk exports",
-            href: "/tools/category/resize-export",
-            icon: "resize",
-          },
-          {
-            label: "Product overview",
-            description: "How the editor works end to end",
-            href: "/product",
-            icon: "product",
+            comingSoon: true,
           },
         ],
         cta: {

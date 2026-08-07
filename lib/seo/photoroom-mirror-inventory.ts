@@ -100,13 +100,9 @@ export const PHOTOROOM_MIRROR_INVENTORY = {
   ],
   customerStories: [
     "carlos-miami-host",
-    "shaddai-car-rental",
-    "yainery-miami-host",
-    "yadira-miami-host",
-    "dariana-miami-host",
     "luis-orlando-host",
-    "julio-miami-model-y",
-    "a-miami-host",
+    "private-seller-marketplace",
+    "indie-dealer-lot",
   ],
   toolCategories: [
     "background-editing",

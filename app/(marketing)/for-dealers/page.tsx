@@ -15,7 +15,7 @@ export default function ForDealersPage() {
     <SolutionMarketingPage
       page={FOR_DEALERS_PAGE}
       breadcrumbParent={{ label: "Dealers", href: "/for-dealers" }}
-      options={{ showRelatedSolutions: false }}
+      options={{ showRelatedSolutions: false, appPreset: "dealer" }}
     />
   );
 }

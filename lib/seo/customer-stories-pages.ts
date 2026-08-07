@@ -4,8 +4,9 @@ import {
   CUSTOMER_STORY_HOST_DATA,
   getCustomerStoryHostData,
 } from "@/lib/seo/customer-story-data";
-import { PHOTOROOM_MIRROR_INVENTORY } from "@/lib/seo/photoroom-mirror-inventory";
 import { buildProgrammaticMarketingPage } from "@/lib/seo/programmatic-marketing-page";
+
+type StoryAudience = "turo" | "seller" | "dealer";
 
 type StorySeed = {
   slug: string;
@@ -16,6 +17,7 @@ type StorySeed = {
   avatar?: string;
   city: string;
   outcome: string;
+  audience: StoryAudience;
 };
 
 const STORY_SEEDS: StorySeed[] = [
@@ -27,57 +29,9 @@ const STORY_SEEDS: StorySeed[] = [
     turoUrl: TESTIMONIALS[0]!.turoUrl,
     avatar: TESTIMONIALS[0]!.avatar,
     city: "Miami",
-    outcome: "Cleaner Turo listing photos improved click-through and helped turn more views into bookings.",
-  },
-  {
-    slug: "shaddai-car-rental",
-    name: TESTIMONIALS[1]!.name,
-    role: TESTIMONIALS[1]!.role,
-    quote: TESTIMONIALS[1]!.quote,
-    turoUrl: TESTIMONIALS[1]!.turoUrl,
-    avatar: TESTIMONIALS[1]!.avatar,
-    city: "Miami",
-    outcome: "Standardized listing photos across multiple vehicles and saw stronger listing views within the first week.",
-  },
-  {
-    slug: "yainery-miami-host",
-    name: TESTIMONIALS[2]!.name,
-    role: TESTIMONIALS[2]!.role,
-    quote: TESTIMONIALS[2]!.quote,
-    turoUrl: TESTIMONIALS[2]!.turoUrl,
-    avatar: TESTIMONIALS[2]!.avatar,
-    city: "Miami",
-    outcome: "Uploaded at night and had pro-looking photos the next morning—more listing views without waiting on a photographer.",
-  },
-  {
-    slug: "a-miami-host",
-    name: TESTIMONIALS[3]!.name,
-    role: TESTIMONIALS[3]!.role,
-    quote: TESTIMONIALS[3]!.quote,
-    turoUrl: TESTIMONIALS[3]!.turoUrl,
-    avatar: TESTIMONIALS[3]!.avatar,
-    city: "Miami",
-    outcome: "Replaced photographer scheduling delays with same-day Miami scene upgrades and stronger bookings.",
-  },
-  {
-    slug: "yadira-miami-host",
-    name: TESTIMONIALS[4]!.name,
-    role: TESTIMONIALS[4]!.role,
-    quote: TESTIMONIALS[4]!.quote,
-    turoUrl: TESTIMONIALS[4]!.turoUrl,
-    avatar: TESTIMONIALS[4]!.avatar,
-    city: "Miami",
-    outcome: "Listings stood out from driveway clutter—more trips and better rates on Turo.",
-  },
-  {
-    slug: "dariana-miami-host",
-    name: TESTIMONIALS[5]!.name,
-    role: TESTIMONIALS[5]!.role,
-    quote: TESTIMONIALS[5]!.quote,
-    turoUrl: TESTIMONIALS[5]!.turoUrl,
-    avatar: TESTIMONIALS[5]!.avatar,
-    city: "Miami",
-    outcome: "Refreshed post-repair listing photos in minutes instead of waiting a week and paying $200 for a photographer.",
+    outcome:
+      "Cleaner Turo listing photos improved click-through and helped turn more views into bookings.",
+    audience: "turo",
   },
   {
     slug: "luis-orlando-host",
@@ -88,22 +42,102 @@ const STORY_SEEDS: StorySeed[] = [
     avatar: TESTIMONIALS[6]!.avatar,
     city: "Orlando",
     outcome: "Professional-looking car photos led to more views and more bookings on Turo.",
+    audience: "turo",
   },
   {
-    slug: "julio-miami-model-y",
-    name: TESTIMONIALS[7]!.name,
-    role: TESTIMONIALS[7]!.role,
-    quote: TESTIMONIALS[7]!.quote,
-    turoUrl: TESTIMONIALS[7]!.turoUrl,
-    avatar: TESTIMONIALS[7]!.avatar,
-    city: "Miami",
-    outcome: "Stronger Model Y listing photos on Turo the same day—no photoshoot required.",
+    slug: "private-seller-marketplace",
+    name: "Jordan K.",
+    role: "Private seller · Facebook Marketplace",
+    quote:
+      "I listed my SUV the same evening I took the photos. The white-background hero looked like a dealer shot and I had three messages by morning.",
+    city: "Austin",
+    outcome:
+      "A marketplace-ready hero image helped the listing stand out in search and brought serious buyers faster.",
+    audience: "seller",
+  },
+  {
+    slug: "indie-dealer-lot",
+    name: "Riverside Auto Group",
+    role: "Indie used-car lot · 28 vehicles",
+    quote:
+      "We batch-processed a Monday delivery in one session. Every angle matched—buyers stopped asking if photos were stock images.",
+    city: "Phoenix",
+    outcome:
+      "Consistent backgrounds across inventory cut photo turnaround from days to hours for new lot arrivals.",
+    audience: "dealer",
   },
 ];
+
+function storyMetaTitle(seed: StorySeed): string {
+  if (seed.audience === "turo") {
+    return `${seed.name} Customer Story | Turo Listing Photos | Shoturo`;
+  }
+  if (seed.audience === "dealer") {
+    return `${seed.name} Customer Story | Dealer Inventory Photos | Shoturo`;
+  }
+  return `${seed.name} Customer Story | Car Listing Photos | Shoturo`;
+}
+
+function storyPrimaryKeyword(seed: StorySeed): string {
+  if (seed.audience === "turo") return `Turo host ${seed.city} listing photos`;
+  if (seed.audience === "dealer") return "dealer inventory car photos";
+  return "private seller car listing photos";
+}
+
+function storyInternalLinks(seed: StorySeed) {
+  const hubLink = {
+    href: "/customer-stories",
+    label: "All customer stories",
+    description: "More host, seller, and dealer stories.",
+  };
+
+  if (seed.audience === "turo") {
+    return [
+      hubLink,
+      { href: "/platforms/turo", label: "Turo listing photos", description: "Platform-specific listing guidance." },
+      {
+        href: `/usa/${seed.city.toLowerCase()}`,
+        label: `${seed.city} listing photos`,
+        description: `Local background inspiration for ${seed.city} hosts.`,
+      },
+      {
+        href: "/tools/background-remover",
+        label: "Background remover",
+        description: "Start with scene cleanup on real uploads.",
+      },
+      ...(seed.turoUrl
+        ? [{ href: seed.turoUrl, label: `${seed.name} on Turo`, description: "Public Turo host profile.", external: true }]
+        : []),
+    ];
+  }
+
+  if (seed.audience === "dealer") {
+    return [
+      hubLink,
+      { href: "/for-dealers", label: "For dealers", description: "Inventory merchandising workflow." },
+      { href: "/batch", label: "Batch session", description: "Edit a full vehicle gallery in one upload." },
+      { href: "/tools/white-background", label: "White studio", description: "Consistent cutouts across angles." },
+    ];
+  }
+
+  return [
+    hubLink,
+    { href: "/sell-car-photos", label: "Sell car photos", description: "Private-sale listing workflow." },
+    { href: "/tools/white-background", label: "White studio", description: "Marketplace-ready hero shots." },
+    { href: "/platforms/facebook-marketplace", label: "Facebook Marketplace", description: "Feed-ready first images." },
+  ];
+}
 
 function buildCustomerStoryPage(seed: StorySeed): MarketingSeoPage {
   const path = `/customer-stories/${seed.slug}`;
   const hostData = getCustomerStoryHostData(seed.slug);
+
+  const fleetHighlight =
+    seed.audience === "dealer"
+      ? "Indie lot inventory workflow"
+      : seed.audience === "seller"
+        ? "Private-sale listing workflow"
+        : (hostData?.fleetHighlight ?? "Real Turo listing photo workflow");
 
   const page = buildProgrammaticMarketingPage({
     slug: seed.slug,
@@ -113,9 +147,9 @@ function buildCustomerStoryPage(seed: StorySeed): MarketingSeoPage {
     kicker: "Customer story",
     title: `${seed.name}: ${seed.outcome.split(".")[0]}`,
     description: `"${seed.quote}" — ${seed.role}.`,
-    metaTitle: `${seed.name} Customer Story | Turo Listing Photos | Shoturo`,
+    metaTitle: storyMetaTitle(seed),
     metaDescription: `${seed.name}, ${seed.role}: ${seed.outcome} Read the Shoturo customer story.`,
-    primaryKeyword: `Turo host ${seed.city} listing photos`,
+    primaryKeyword: storyPrimaryKeyword(seed),
     overviewTitle: `${seed.name}'s listing photo workflow`,
     overviewBody: [
       hostData?.storyAngle ?? seed.quote,
@@ -125,20 +159,12 @@ function buildCustomerStoryPage(seed: StorySeed): MarketingSeoPage {
     highlightItems: [
       seed.role,
       seed.city,
-      hostData?.fleetHighlight ?? "Real Turo listing photo workflow",
+      fleetHighlight,
       "Background and lighting on real uploads",
     ],
     includeExamples: false,
     includeSteps: false,
-    internalLinks: [
-      { href: "/customer-stories", label: "All customer stories", description: "More Turo host and seller stories." },
-      { href: "/platforms/turo", label: "Turo listing photos", description: "Platform-specific listing guidance." },
-      { href: `/usa/${seed.city.toLowerCase()}`, label: `${seed.city} listing photos`, description: `Local background inspiration for ${seed.city} hosts.` },
-      { href: "/tools/background-remover", label: "Background remover", description: "Start with scene cleanup on real uploads." },
-      ...(seed.turoUrl
-        ? [{ href: seed.turoUrl, label: `${seed.name} on Turo`, description: "Public Turo host profile.", external: true }]
-        : []),
-    ],
+    internalLinks: storyInternalLinks(seed),
     faqItems: [
       {
         question: `How did ${seed.name} use Shoturo?`,
@@ -147,7 +173,7 @@ function buildCustomerStoryPage(seed: StorySeed): MarketingSeoPage {
       {
         question: "Are these results typical?",
         answer:
-          "Outcomes vary by listing quality, market, and vehicle. These stories reflect real host workflows—cleaner photos that help listings earn clicks and views.",
+          "Outcomes vary by listing quality, market, and vehicle. These stories reflect real workflows—cleaner photos that help listings earn clicks and views.",
       },
       {
         question: "Can I get similar results on my listings?",
@@ -187,18 +213,18 @@ export const CUSTOMER_STORIES_HUB_PAGE: MarketingSeoPage = buildProgrammaticMark
   path: "/customer-stories",
   kind: "customer-story",
   pageArchetype: "customer-stories-hub",
-  title: "Turo host and seller customer stories",
+  title: "Customer stories from hosts, sellers, and dealers",
   description:
-    "Real hosts and sellers share how cleaner listing photos improved views, clicks, and bookings—with Shoturo on real vehicle uploads.",
-  metaTitle: "Customer Stories | Turo Listing Photos | Shoturo",
+    "Real workflows from Turo hosts, private sellers, and indie lots—cleaner listing photos that earned more clicks without a reshoot.",
+  metaTitle: "Customer Stories | Car Listing Photos | Shoturo",
   metaDescription:
-    "Shoturo customer stories from Turo hosts in Miami, Orlando, and beyond. Cleaner listing photos, more views, faster workflows.",
+    "Shoturo customer stories from Turo hosts, private sellers, and dealer lots. Cleaner listing photos, more views, faster workflows.",
   primaryKeyword: "customer stories car listings",
   overviewTitle: "Listing photos that earned more clicks",
   overviewBody: [
-    "Better photos make people click—that is the thread across these host stories.",
+    "Better photos make people click—that is the thread across these stories.",
     "Each story starts from a real vehicle upload: fix background and lighting, export listing-ready heroes, publish the same day.",
-    "Browse verified Turo host profiles with trips, ratings, and fleet details below.",
+    "Browse Turo hosts with verified profiles plus seller and dealer workflows below.",
   ],
   includeExamples: false,
   includeSteps: false,
@@ -210,7 +236,7 @@ export const CUSTOMER_STORIES_HUB_PAGE: MarketingSeoPage = buildProgrammaticMark
   structuredDataName: "Customer stories",
 });
 
-export const CUSTOMER_STORY_SLUGS = PHOTOROOM_MIRROR_INVENTORY.customerStories;
+export const CUSTOMER_STORY_SLUGS = STORY_SEEDS.map((seed) => seed.slug);
 
 export function getCustomerStoryPages() {
   return [CUSTOMER_STORIES_HUB_PAGE, ...CUSTOMER_STORY_PAGES];

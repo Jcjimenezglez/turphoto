@@ -38,6 +38,30 @@ function MobileItemLink({
   onNavigate: () => void;
   showIcon?: boolean;
 }) {
+  if (item.comingSoon) {
+    return (
+      <div
+        className="flex items-start gap-3.5 py-3 text-left opacity-70"
+        aria-disabled="true"
+      >
+        {showIcon ? <MobileNavIcon icon={item.icon} /> : null}
+        <span className="flex min-w-0 flex-col gap-0.5 pt-0.5">
+          <span className="flex flex-wrap items-center gap-2 text-[17px] font-medium leading-snug text-foreground">
+            {item.label}
+            <span className="rounded-full bg-[#F6F5F2] px-2 py-0.5 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+              Coming soon
+            </span>
+          </span>
+          {item.description ? (
+            <span className="text-sm leading-snug text-muted-foreground">
+              {item.description}
+            </span>
+          ) : null}
+        </span>
+      </div>
+    );
+  }
+
   return (
     <Link
       href={item.href}

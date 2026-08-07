@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import type { AppWorkflowPreset } from "@/lib/marketing-app-links";
 import { LandingProofStrip } from "@/components/landing/landing-proof-strip";
 import { MARKETING_SHELL } from "@/lib/marketing-section";
 import { buttonVariants } from "@/lib/button-variants";
@@ -11,6 +12,7 @@ type SolutionPageHeroProps = {
   title: string;
   description: string;
   heroImages: string[];
+  appPreset?: AppWorkflowPreset;
 };
 
 export function SolutionPageHero({
@@ -18,6 +20,7 @@ export function SolutionPageHero({
   title,
   description,
   heroImages,
+  appPreset,
 }: SolutionPageHeroProps) {
   const collage = heroImages.slice(0, 3);
 
@@ -36,7 +39,7 @@ export function SolutionPageHero({
               {description}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <MarketingCtaLink emphasis="home" />
+              <MarketingCtaLink emphasis="home" appPreset={appPreset} />
               <Link
                 href="/pricing"
                 className={cn(

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
+import type { AppWorkflowPreset } from "@/lib/marketing-app-links";
 import { HOME_HERO } from "@/lib/seo/problem-hero-copy";
 import { MARKETING_SHELL } from "@/lib/marketing-section";
 import { buttonVariants } from "@/lib/button-variants";
@@ -10,6 +11,7 @@ type MarketingCtaBandProps = {
   description?: string;
   secondaryHref?: string;
   secondaryLabel?: string;
+  appPreset?: AppWorkflowPreset;
 };
 
 export function MarketingCtaBand({
@@ -17,6 +19,7 @@ export function MarketingCtaBand({
   description = HOME_HERO.description,
   secondaryHref = "/product",
   secondaryLabel = "See how it works",
+  appPreset,
 }: MarketingCtaBandProps) {
   return (
     <section className="w-full bg-gradient-to-b from-[#2d1f4e] via-[#1a1230] to-[#0f0a18] py-16 md:py-24">
@@ -31,6 +34,7 @@ export function MarketingCtaBand({
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <MarketingCtaLink
               emphasis="home"
+              appPreset={appPreset}
               className="bg-lime-300 text-foreground hover:bg-lime-200"
             />
             <Link

@@ -47,6 +47,37 @@ function MegaMenuItem({
   onNavigate: (href: string) => void;
   compact?: boolean;
 }) {
+  if (item.comingSoon) {
+    return (
+      <div
+        className="items-start gap-3 rounded-xl px-2.5 py-2.5 opacity-70"
+        aria-disabled="true"
+      >
+        <div className="flex gap-3">
+          {!compact ? <NavItemIcon icon={item.icon} /> : null}
+          <span className="flex min-w-0 flex-col gap-0.5 text-left">
+            <span
+              className={cn(
+                "flex items-center gap-2 font-medium text-foreground",
+                compact ? "text-[15px]" : "text-sm"
+              )}
+            >
+              {item.label}
+              <span className="rounded-full bg-[#F6F5F2] px-2 py-0.5 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                Coming soon
+              </span>
+            </span>
+            {!compact && item.description ? (
+              <span className="text-xs leading-snug font-normal text-muted-foreground">
+                {item.description}
+              </span>
+            ) : null}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <DropdownMenuItem
       className="cursor-pointer items-start gap-3 rounded-xl px-2.5 py-2.5 focus:bg-[#F6F5F2]"

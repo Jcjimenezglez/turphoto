@@ -5,21 +5,45 @@ type Props = {
     checkout_session_id?: string;
     checkout_price_id?: string;
     checkout_custom_credits?: string;
+    preset?: string;
+    redirect_url?: string;
   }>;
 };
 
-export default async function SignUpPage({ searchParams }: Props) {
-  const params = await searchParams;
+function resolveSignUpRedirectUrl(params: {
+  checkout_session_id?: string;
+  checkout_price_id?: string;
+  checkout_custom_credits?: string;
+  preset?: string;
+  redirect_url?: string;
+}): string {
   const sessionId = params.checkout_session_id?.trim();
   const checkoutPriceId = params.checkout_price_id?.trim();
   const checkoutCustomCredits = params.checkout_custom_credits?.trim();
-  const redirectUrl = sessionId
-    ? `/checkout/success?session_id=${encodeURIComponent(sessionId)}`
-    : checkoutPriceId
-      ? `/checkout/start?price_id=${encodeURIComponent(checkoutPriceId)}`
-      : checkoutCustomCredits
-        ? `/checkout/start?custom_credits=${encodeURIComponent(checkoutCustomCredits)}`
-        : "/home";
+  const redirectUrlParam = params.redirect_url?.trim();
+  const preset = params.preset?.trim();
+
+  if (sessionId) {
+    return `/checkout/success?session_id=${encodeURIComponent(sessionId)}`;
+  }
+  if (checkoutPriceId) {
+    return `/checkout/start?price_id=${encodeURIComponent(checkoutPriceId)}`;
+  }
+  if (checkoutCustomCredits) {
+    return `/checkout/start?custom_credits=${encodeURIComponent(checkoutCustomCredits)}`;
+  }
+  if (redirectUrlParam?.startsWith("/")) {
+    return redirectUrlParam;
+  }
+  if (preset) {
+    return `/home?preset=${encodeURIComponent(preset)}`;
+  }
+  return "/home";
+}
+
+export default async function SignUpPage({ searchParams }: Props) {
+  const params = await searchParams;
+  const redirectUrl = resolveSignUpRedirectUrl(params);
 
   return (
     <main className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center p-4" id="main-content">
