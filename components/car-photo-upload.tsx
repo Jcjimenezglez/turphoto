@@ -305,15 +305,13 @@ function getLastEditSelection(): LastEditSelection | null {
   }
 }
 
-/** When there is no saved `shoturo-last-edit-selection` (typical first visit after signup). */
+/** Fresh edit sessions start with no Background / Lighting selection. */
 function getInitialCreateEditSelection(): InitialEditSelection {
-  return (
-    getLastEditSelection() ?? {
-      background: null,
-      lighting: null,
-      locationSelectionMeta: createDefaultLocationSelectionMeta("manual"),
-    }
-  );
+  return {
+    background: null,
+    lighting: null,
+    locationSelectionMeta: createDefaultLocationSelectionMeta("manual"),
+  };
 }
 
 function saveLastEditSelection(selection: LastEditSelection) {
@@ -594,7 +592,6 @@ import {
 import {
   buildEnhanceKeepSameMeta,
   getEnhanceMode,
-  resolveEnhanceModeFromSelection,
   type EnhanceModeId,
 } from "@/lib/enhance-modes";
 import { HomeDashboard } from "@/components/home-dashboard";
@@ -1363,7 +1360,8 @@ export function CarPhotoUpload({
     initialEditSelection.locationSelectionMeta
   );
   const [lighting, setLighting] = useState(initialEditSelection.lighting);
-  const [instantShadows, setInstantShadows] = useState(true);
+  const [enhanceMode, setEnhanceMode] = useState<EnhanceModeId | null>(null);
+  const [instantShadows, setInstantShadows] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [rotatingIndexes, setRotatingIndexes] = useState<Set<number>>(() => new Set());
   const rotatingIndexesRef = useRef<Set<number>>(new Set());
@@ -1432,6 +1430,8 @@ export function CarPhotoUpload({
     setBackground(initial.background);
     setLocationSelectionMeta(initial.locationSelectionMeta);
     setLighting(initial.lighting);
+    setEnhanceMode(null);
+    setInstantShadows(false);
     setUploading(false);
     setRotatingIndexes(new Set());
     rotatingIndexesRef.current.clear();
@@ -1609,6 +1609,7 @@ export function CarPhotoUpload({
         setBackground(
           set.background_preset === "auto" ? KEEP_BACKGROUND_ID : (set.background_preset ?? KEEP_BACKGROUND_ID)
         );
+        setEnhanceMode(null);
         setLocationSelectionMeta({
           ...createDefaultLocationSelectionMeta(
             set.background_selection_source === "manual" || set.background_selection_source === "auto"
@@ -1829,12 +1830,18 @@ export function CarPhotoUpload({
     const nextMeta = meta ?? createDefaultLocationSelectionMeta("manual");
     setBackground(id);
     setLocationSelectionMeta(nextMeta);
+    // Enhance = in-place polish only. Leaving Keep same clears the Enhance choice.
+    if (id !== KEEP_BACKGROUND_ID) {
+      setEnhanceMode(null);
+    }
     maybeSaveLastEditSelection(id, lighting, nextMeta);
   }, [lighting]);
 
   const handleLightingSelect = useCallback(
     (id: string) => {
       setLighting(id);
+      // Manual lighting edits leave Enhance — otherwise Brightener looks "selected" from Golden alone.
+      setEnhanceMode(null);
       maybeSaveLastEditSelection(background, id, locationSelectionMeta);
     },
     [background, locationSelectionMeta]
@@ -1844,16 +1851,17 @@ export function CarPhotoUpload({
     const mode = getEnhanceMode(id);
     if (!mode) return;
     const nextMeta = buildEnhanceKeepSameMeta();
+    // Enhance always means polish in place (Keep same). Lighting follows the chosen enhance preset.
+    setEnhanceMode(id);
     setBackground(mode.background);
     setLighting(mode.lighting);
     setLocationSelectionMeta(nextMeta);
     maybeSaveLastEditSelection(mode.background, mode.lighting, nextMeta);
   }, []);
 
-  const activeEnhanceMode = resolveEnhanceModeFromSelection(background, lighting);
-
   const applyHomeWorkflowSelection = useCallback((slug: HomeWorkflowSlug) => {
     const selection = getHomeWorkflowSelection(slug);
+    setEnhanceMode(null);
     setBackground(selection.background);
     setLighting(selection.lighting);
     setLocationSelectionMeta(selection.locationSelectionMeta);
@@ -1863,6 +1871,11 @@ export function CarPhotoUpload({
   const applyHomeToolSelection = useCallback((slug: HomeToolSlug) => {
     const selection = getHomeToolEditSelection(slug);
     if (!selection) return;
+    const matchedEnhance =
+      slug === "photo-enhancer" || slug === "image-brightener" || slug === "car-photo-beautifier"
+        ? (slug as EnhanceModeId)
+        : null;
+    setEnhanceMode(matchedEnhance);
     setBackground(selection.background);
     setLighting(selection.lighting);
     setLocationSelectionMeta(selection.locationSelectionMeta);
@@ -4227,8 +4240,8 @@ export function CarPhotoUpload({
                     );
                   })()}
                 </div>
-                <div className="border-t border-border px-4 pt-4 pb-4">
-                  <div className="flex flex-col gap-2">
+                <div className="border-t border-border px-4 pt-5 pb-4">
+                  <div className="flex flex-col gap-1">
                     <DeferredLocationPickerTrigger
                       options={TURO_BACKGROUND_OPTIONS}
                       selected={background}
@@ -4238,7 +4251,7 @@ export function CarPhotoUpload({
                       enableTransparentBackground
                     />
                     <DeferredEnhancePickerTrigger
-                      selected={activeEnhanceMode}
+                      selected={enhanceMode}
                       onSelect={handleEnhanceModeSelect}
                       enabledModeIds={["photo-enhancer", "image-brightener", "car-photo-beautifier"]}
                     />
@@ -4383,7 +4396,7 @@ export function CarPhotoUpload({
 
                   <aside className="flex w-[340px] shrink-0 flex-col overflow-hidden border-l border-border bg-background">
                     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                      <div className="flex flex-col">
+                      <div className="flex flex-col gap-1 pt-5">
                         <DeferredLocationPickerTrigger
                           options={TURO_BACKGROUND_OPTIONS}
                           selected={background}
@@ -4394,7 +4407,7 @@ export function CarPhotoUpload({
                           className="rounded-none px-4 py-4"
                         />
                         <DeferredEnhancePickerTrigger
-                          selected={activeEnhanceMode}
+                          selected={enhanceMode}
                           onSelect={handleEnhanceModeSelect}
                           enabledModeIds={["photo-enhancer", "image-brightener", "car-photo-beautifier"]}
                           className="rounded-none px-4 py-4"

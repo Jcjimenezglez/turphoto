@@ -60,7 +60,7 @@ export function EnhancePickerTrigger({
   const pickerContent = (
     <div className="flex flex-1 flex-col gap-4 text-left">
       <p className="text-sm text-muted-foreground">
-        Enhance the photo in place without swapping the scene.
+        Optional in-place polish. Choosing a mode sets Background to Keep same and applies a lighting preset.
       </p>
       <div className="grid grid-cols-1 gap-3">
         {modes.map((mode) => (
