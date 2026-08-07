@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { ImageIcon, Plus } from "lucide-react";
-import { HomeExamplesShowcase } from "@/components/home-examples-showcase";
 import { LazyMount } from "@/components/lazy-mount";
 import { getHistoryListThumbnailUrl } from "@/lib/photo-display-url";
 import { getPhotoSetOriginalSignatureFromRow } from "@/lib/photo-set-dedupe";
@@ -126,14 +125,14 @@ export function HistoryListView() {
             <p className="text-sm text-foreground">Loading...</p>
           </div>
         ) : (sets ?? []).length === 0 ? (
-          <div className="px-4 py-6 sm:px-6">
-            <div className="mb-6 text-center">
-              <p className="text-sm font-medium text-foreground">No improved photos yet</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Upload a car photo with <Plus className="mx-0.5 inline h-3.5 w-3.5 align-text-bottom" aria-hidden /> — your edits will show up here for 7 days.
-              </p>
-            </div>
-            <HomeExamplesShowcase showUploadHint={false} />
+          <div className="flex flex-col items-center justify-center gap-3 px-4 py-16 min-h-[240px] text-center">
+            <ImageIcon className="h-12 w-12 text-muted-foreground" aria-hidden />
+            <p className="text-sm font-medium text-foreground">No improved photos yet</p>
+            <p className="max-w-xs text-xs text-muted-foreground">
+              Upload a car photo with{" "}
+              <Plus className="mx-0.5 inline h-3.5 w-3.5 align-text-bottom" aria-hidden /> — your
+              edits will show up here for {HISTORY_RETENTION_DAYS} days.
+            </p>
           </div>
         ) : (
           <div className="px-4 py-4 sm:px-6">
