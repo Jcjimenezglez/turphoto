@@ -78,8 +78,8 @@ function buildSceneSelectionMeta(locationId: string): LocationSelectionMeta {
   };
 }
 
-function buildStudioSelectionMeta(): LocationSelectionMeta {
-  const entry = getLocationCatalogEntry("studio");
+function buildStudioSelectionMeta(locationId: string = "studio"): LocationSelectionMeta {
+  const entry = getLocationCatalogEntry(locationId);
   return {
     countrySlug: entry?.countrySlug ?? "usa",
     citySlug: entry?.citySlug ?? "miami",
@@ -110,11 +110,11 @@ function keepSameSelection(lighting: string = KEEP_LIGHTING_ID): HomeToolEditSel
   };
 }
 
-function studioSelection(): HomeToolEditSelection {
+function studioSelection(locationId: string = "studio"): HomeToolEditSelection {
   return {
-    background: "studio",
+    background: locationId,
     lighting: KEEP_LIGHTING_ID,
-    locationSelectionMeta: buildStudioSelectionMeta(),
+    locationSelectionMeta: buildStudioSelectionMeta(locationId),
   };
 }
 
@@ -123,9 +123,10 @@ const TOOL_EDIT_SELECTIONS: Partial<Record<HomeToolSlug, HomeToolEditSelection>>
   "add-background": sceneSelection(),
   "customize-background": sceneSelection(),
   "change-background-color": sceneSelection(),
-  "white-background": studioSelection(),
-  "virtual-car-photo-studio": studioSelection(),
-  "instant-shadows": studioSelection(),
+  "white-background": studioSelection("studio"),
+  "black-background": studioSelection("studio_black"),
+  "virtual-car-photo-studio": studioSelection("studio"),
+  "instant-shadows": studioSelection("studio"),
   "photo-enhancer": keepSameSelection(),
   "image-brightener": keepSameSelection("golden_hour"),
   "car-photo-beautifier": keepSameSelection(DEFAULT_LIGHTING_ID),
@@ -204,11 +205,11 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
   },
   {
     slug: "black-background",
-    label: "Black background",
-    description: "Premium high-contrast studio heroes.",
+    label: "Black studio",
+    description: "Premium high-contrast black studio heroes.",
     category: "studio",
     filters: ["all", "studio"],
-    enabled: false,
+    enabled: true,
   },
   {
     slug: "virtual-car-photo-studio",

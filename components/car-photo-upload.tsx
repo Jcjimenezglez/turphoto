@@ -4183,6 +4183,7 @@ export function CarPhotoUpload({
                       options={TURO_BACKGROUND_OPTIONS}
                       selected={background}
                       onSelect={handleBackgroundSelect}
+                      enableBlackStudio
                     />
                     <DeferredEnhancePickerTrigger
                       selected={activeEnhanceMode}
@@ -4324,6 +4325,7 @@ export function CarPhotoUpload({
                           options={TURO_BACKGROUND_OPTIONS}
                           selected={background}
                           onSelect={handleBackgroundSelect}
+                          enableBlackStudio
                           className="rounded-none px-4 py-4"
                         />
                         <DeferredEnhancePickerTrigger
