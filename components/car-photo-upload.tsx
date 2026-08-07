@@ -604,6 +604,11 @@ import {
   type HomeWorkflowSlug,
 } from "@/lib/home-workflow-catalog";
 import {
+  getHomeToolEditSelection,
+  parseHomeToolSlug,
+  type HomeToolSlug,
+} from "@/lib/home-tool-catalog";
+import {
   DeferredLightingPickerTrigger,
   DeferredLocationPickerTrigger,
   DeferredEnhancePickerTrigger,
@@ -1855,17 +1860,33 @@ export function CarPhotoUpload({
     saveLastEditSelection(selection);
   }, []);
 
+  const applyHomeToolSelection = useCallback((slug: HomeToolSlug) => {
+    const selection = getHomeToolEditSelection(slug);
+    if (!selection) return;
+    setBackground(selection.background);
+    setLighting(selection.lighting);
+    setLocationSelectionMeta(selection.locationSelectionMeta);
+    saveLastEditSelection(selection);
+  }, []);
+
   const searchParams = useSearchParams();
   const presetAppliedRef = useRef(false);
   useEffect(() => {
     if (presetAppliedRef.current) return;
+    const toolRaw = searchParams.get("tool");
+    const toolSlug = parseHomeToolSlug(toolRaw);
+    if (toolSlug) {
+      presetAppliedRef.current = true;
+      applyHomeToolSelection(toolSlug);
+      return;
+    }
     const raw = searchParams.get("preset");
     if (!raw) return;
     const slug = parseHomeWorkflowPreset(raw);
     if (!slug) return;
     presetAppliedRef.current = true;
     applyHomeWorkflowSelection(slug);
-  }, [searchParams, applyHomeWorkflowSelection]);
+  }, [searchParams, applyHomeWorkflowSelection, applyHomeToolSelection]);
 
   const openManualIdentityPrompt = useCallback(
     (

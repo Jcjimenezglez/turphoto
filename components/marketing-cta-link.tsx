@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/lib/button-variants";
 import {
   buildAppEntryHref,
+  buildToolAppEntryHref,
   type AppWorkflowPreset,
 } from "@/lib/marketing-app-links";
 import { cn } from "@/lib/utils";
@@ -46,6 +47,7 @@ type MarketingCtaLinkProps = {
   variant?: "default" | "outline" | "ghost";
   showArrow?: boolean;
   appPreset?: AppWorkflowPreset;
+  appTool?: string;
   onClick?: React.MouseEventHandler<HTMLAnchorElement>;
 };
 
@@ -59,16 +61,19 @@ export function MarketingCtaLink({
   variant = "default",
   showArrow: showArrowProp,
   appPreset,
+  appTool,
   onClick,
 }: MarketingCtaLinkProps) {
   const { isSignedIn } = useAuth();
   const resolvedHref =
     href ??
-    (appPreset
-      ? buildAppEntryHref(appPreset, Boolean(isSignedIn))
-      : isSignedIn
-        ? MARKETING_PRIMARY_CTA_HREF_SIGNED_IN
-        : MARKETING_PRIMARY_CTA_HREF_SIGNED_OUT);
+    (appTool
+      ? buildToolAppEntryHref(appTool, Boolean(isSignedIn))
+      : appPreset
+        ? buildAppEntryHref(appPreset, Boolean(isSignedIn))
+        : isSignedIn
+          ? MARKETING_PRIMARY_CTA_HREF_SIGNED_IN
+          : MARKETING_PRIMARY_CTA_HREF_SIGNED_OUT);
 
   const headerNavApplies = emphasis === "header" && size === "sm";
   const heroApplies = emphasis === "hero" && size !== "sm" && size !== "icon";

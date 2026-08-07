@@ -19,9 +19,10 @@ type ToolPageHeroProps = {
   title: string;
   description: string;
   examples: SeoExample[];
+  toolSlug?: string;
 };
 
-export function ToolPageHero({ title, description, examples }: ToolPageHeroProps) {
+export function ToolPageHero({ title, description, examples, toolSlug }: ToolPageHeroProps) {
   const sampleExamples = examples.filter((e) => e.beforeImage).slice(0, 4);
 
   return (
@@ -77,6 +78,7 @@ export function ToolPageHero({ title, description, examples }: ToolPageHeroProps
                 emphasis="home"
                 label="Start from a photo"
                 ariaLabel={MARKETING_PRIMARY_CTA_ARIA_LABEL}
+                appTool={toolSlug}
               />
             </div>
             <p className="mt-3 text-sm text-muted-foreground">

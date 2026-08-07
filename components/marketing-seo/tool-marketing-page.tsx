@@ -502,7 +502,12 @@ export function ToolMarketingPage({ page }: Props) {
         <JsonLd key={index} data={item} />
       ))}
 
-      <ToolPageHero title={page.title} description={page.description} examples={examples} />
+      <ToolPageHero
+        title={page.title}
+        description={page.description}
+        examples={examples}
+        toolSlug={page.slug}
+      />
       <ToolBenefitRows blocks={outcomeBlocks} examples={examples} />
       <ToolStatsBand facts={facts} />
       <ToolStepsSection

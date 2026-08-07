@@ -6,6 +6,7 @@ type Props = {
     checkout_price_id?: string;
     checkout_custom_credits?: string;
     preset?: string;
+    tool?: string;
     redirect_url?: string;
   }>;
 };
@@ -15,6 +16,7 @@ function resolveSignUpRedirectUrl(params: {
   checkout_price_id?: string;
   checkout_custom_credits?: string;
   preset?: string;
+  tool?: string;
   redirect_url?: string;
 }): string {
   const sessionId = params.checkout_session_id?.trim();
@@ -22,6 +24,7 @@ function resolveSignUpRedirectUrl(params: {
   const checkoutCustomCredits = params.checkout_custom_credits?.trim();
   const redirectUrlParam = params.redirect_url?.trim();
   const preset = params.preset?.trim();
+  const tool = params.tool?.trim();
 
   if (sessionId) {
     return `/checkout/success?session_id=${encodeURIComponent(sessionId)}`;
@@ -34,6 +37,9 @@ function resolveSignUpRedirectUrl(params: {
   }
   if (redirectUrlParam?.startsWith("/")) {
     return redirectUrlParam;
+  }
+  if (tool) {
+    return `/home?tool=${encodeURIComponent(tool)}`;
   }
   if (preset) {
     return `/home?preset=${encodeURIComponent(preset)}`;

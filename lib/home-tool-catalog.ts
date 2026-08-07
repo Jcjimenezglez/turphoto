@@ -203,7 +203,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Place the car in a listing-ready scene.",
     category: "background",
     filters: ["all", "background"],
-    enabled: false,
+    enabled: true,
     featured: true,
     quickAction: true,
   },
@@ -213,7 +213,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Pick scenes that match your brand.",
     category: "background",
     filters: ["all", "background"],
-    enabled: false,
+    enabled: true,
     quickAction: true,
   },
   {
@@ -264,7 +264,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Consistent gallery scenes across angles.",
     category: "studio",
     filters: ["all", "studio"],
-    enabled: false,
+    enabled: true,
   },
   {
     slug: "instant-shadows",
@@ -308,7 +308,7 @@ const TOOL_DEFINITIONS: Omit<HomeToolDefinition, "image" | "imageAlt">[] = [
     description: "Background and lighting in one flow.",
     category: "enhance",
     filters: ["all", "enhance"],
-    enabled: false,
+    enabled: true,
     quickAction: true,
   },
   {
@@ -377,6 +377,17 @@ export const HOME_TOOL_SECTIONS: { id: HomeToolCategory; title: string; subtitle
 
 export function getHomeToolEditSelection(slug: HomeToolSlug): HomeToolEditSelection | null {
   return TOOL_EDIT_SELECTIONS[slug] ?? null;
+}
+
+export function parseHomeToolSlug(value: string | null | undefined): HomeToolSlug | null {
+  if (!value) return null;
+  const normalized = value.trim().toLowerCase();
+  const match = HOME_TOOL_CATALOG.find((tool) => tool.slug === normalized);
+  return match?.slug ?? null;
+}
+
+export function buildHomeToolHref(slug: HomeToolSlug): string {
+  return `/home?tool=${encodeURIComponent(slug)}`;
 }
 
 export function getHomeToolsByFilter(filter: HomeToolFilter): HomeToolDefinition[] {
