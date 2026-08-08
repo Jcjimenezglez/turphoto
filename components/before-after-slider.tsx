@@ -17,6 +17,8 @@ export type BeforeAfterSliderProps = {
   quality?: number;
   /** Homepage polish only — defaults preserve tool/SEO templates. */
   variant?: "default" | "home";
+  /** Cover fills the frame; contain shows the full photo (tool results). */
+  imageFit?: "cover" | "contain";
 };
 
 /**
@@ -35,8 +37,10 @@ export function BeforeAfterSlider({
   unoptimized = false,
   quality = 90,
   variant = "default",
+  imageFit = "cover",
 }: BeforeAfterSliderProps) {
   const isHome = variant === "home";
+  const objectClass = imageFit === "contain" ? "object-contain" : "object-cover";
   const [position, setPosition] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
   const beforeClipRef = useRef<HTMLDivElement>(null);
@@ -125,7 +129,11 @@ export function BeforeAfterSlider({
   return (
     <div
       ref={containerRef}
-      className={cn("relative h-full w-full min-w-0 overflow-hidden rounded-none", className)}
+      className={cn(
+        "relative h-full w-full min-w-0 overflow-hidden rounded-none",
+        imageFit === "contain" && "bg-muted/30",
+        className
+      )}
       onPointerDown={handlePointerDown}
     >
       <div
@@ -139,7 +147,7 @@ export function BeforeAfterSlider({
           fill
           sizes={sizes}
           unoptimized={unoptimized}
-          className="object-cover object-center"
+          className={cn(objectClass, "object-center")}
           loading={priority ? undefined : imageLoading}
           preload={priority}
           fetchPriority={priority ? "high" : "auto"}
@@ -158,7 +166,7 @@ export function BeforeAfterSlider({
           fill
           sizes={sizes}
           unoptimized={unoptimized}
-          className="object-cover object-center"
+          className={cn(objectClass, "object-center")}
           loading={imageLoading}
           fetchPriority={priority ? "high" : "auto"}
           quality={quality}

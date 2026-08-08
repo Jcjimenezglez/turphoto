@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useMemo, useState } from "react";
-import { ImageIcon, LayoutGrid, MapPin, Palette, Search, Sparkles } from "lucide-react";
+import { ImageIcon, LayoutGrid, MapPin, Palette, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { KEEP_BACKGROUND_ID } from "@/lib/create-options";
 import type { LocationPickerOption } from "@/lib/create-options";
@@ -501,9 +501,9 @@ function getCityDisplayLabel(city: CityOption) {
 }
 
 const CATEGORIES: { id: BackgroundCategory; label: string; icon: typeof MapPin }[] = [
-  { id: "keep", label: "Original", icon: ImageIcon },
-  { id: "studio", label: "Studio", icon: LayoutGrid },
   { id: "locations", label: "Locations", icon: MapPin },
+  { id: "studio", label: "Studio", icon: LayoutGrid },
+  { id: "keep", label: "In place", icon: ImageIcon },
 ];
 
 export function StepBackground({
@@ -521,7 +521,6 @@ export function StepBackground({
   enableColorBackground?: boolean;
   enableTransparentBackground?: boolean;
 }) {
-  const [query, setQuery] = useState("");
   const [activeCityKey, setActiveCityKey] = useState<string | null>(null);
   const [customHex, setCustomHex] = useState(() => parseColorBackgroundHex(selected) ?? "#F5F5F5");
   const [category, setCategory] = useState<BackgroundCategory>(() => resolveBackgroundCategory(selected));
@@ -564,9 +563,7 @@ export function StepBackground({
         ? `${selectedOption.countrySlug}:${selectedOption.citySlug}`
         : "";
 
-  const cityResults = useMemo(() => {
-    return query.trim() ? cities.filter((city) => matchesCitySearch(city, query)) : cities;
-  }, [cities, query]);
+  const cityResults = cities;
 
   const groupedCityResults = useMemo(() => {
     const groups = new Map<string, CityOption[]>();
@@ -605,18 +602,11 @@ export function StepBackground({
     if (activeCity) {
       return base
         .filter((option) => option.citySlug === activeCity.slug && option.countrySlug === activeCity.countrySlug)
-        .filter((option) => matchesSearch(option, query))
         .sort(sortLocations);
     }
 
-    if (query.trim()) {
-      return base.filter((option) => matchesSearch(option, query)).sort(sortLocations).slice(0, 12);
-    }
-
     return [];
-  }, [activeCity, locationOptions, query]);
-
-  const usedFilters = Boolean(query.trim()) || Boolean(activeCity);
+  }, [activeCity, locationOptions]);
 
   const applyColor = (hex: string) => {
     const normalized = hex.startsWith("#") ? hex.toUpperCase() : `#${hex.toUpperCase()}`;
@@ -691,39 +681,51 @@ export function StepBackground({
                 />
               );
             })}
-          </div>
-          {enableColorBackground ? (
-            <>
-              <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
-                {COLOR_SWATCHES.filter(
+            {enableColorBackground
+              ? COLOR_SWATCHES.filter(
                   (swatch) => swatch.hex !== "#FFFFFF" && swatch.hex !== "#1A1A1A"
                 ).map((swatch) => (
-                  <button
+                  <ModeCard
                     key={swatch.hex}
-                    type="button"
-                    title={swatch.label}
+                    selected={selectedColorHex === swatch.hex}
                     onClick={() => applyColor(swatch.hex)}
-                    className={cn(
-                      "h-11 rounded-[12px] border-2 transition-all",
-                      selectedColorHex === swatch.hex
-                        ? "border-foreground ring-2 ring-foreground/20"
-                        : "border-border hover:border-foreground/40"
-                    )}
-                    style={{ backgroundColor: swatch.hex }}
-                    aria-label={swatch.label}
+                    title={swatch.label}
+                    description={`Solid ${swatch.label.toLowerCase()} studio background.`}
+                    swatch={swatch.hex}
                   />
-                ))}
-              </div>
-              <div className="flex items-center gap-3">
-                <label className="text-sm font-medium text-foreground" htmlFor="custom-bg-color">
-                  Custom
-                </label>
+                ))
+              : null}
+          </div>
+          {enableColorBackground ? (
+            <div
+              className={cn(
+                "rounded-[16px] border-2 p-4 transition-all",
+                isColorBackgroundId(selected) &&
+                  selectedColorHex === customHex &&
+                  /^#[0-9A-F]{6}$/.test(customHex)
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-border bg-muted/30 text-foreground"
+              )}
+            >
+              <p className="text-sm font-semibold leading-tight">Custom color</p>
+              <p
+                className={cn(
+                  "mt-1 text-xs",
+                  isColorBackgroundId(selected) && selectedColorHex === customHex
+                    ? "text-background/80"
+                    : "text-muted-foreground"
+                )}
+              >
+                Pick any hex for a seamless studio backdrop.
+              </p>
+              <div className="mt-3 flex items-center gap-3">
                 <input
                   id="custom-bg-color"
                   type="color"
                   value={customHex}
                   onChange={(event) => applyColor(event.target.value)}
                   className="h-11 w-14 cursor-pointer rounded-[10px] border border-border bg-background p-1"
+                  aria-label="Custom background color"
                 />
                 <Input
                   value={customHex}
@@ -739,7 +741,7 @@ export function StepBackground({
                   aria-label="Custom background hex color"
                 />
               </div>
-            </>
+            </div>
           ) : (
             <ModeCard
               selected={false}
@@ -756,25 +758,9 @@ export function StepBackground({
       {category === "locations" ? (
         <>
           <section className="min-w-0 space-y-3">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder="Search country, state, city, or place"
-                aria-label="Search locations"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                className="h-11 rounded-[14px] bg-background pl-9 pr-4"
-              />
-            </div>
-          </section>
-
-          <section className="min-w-0 space-y-3">
             <div>
               <h3 className="text-sm font-semibold text-foreground">Pick a city</h3>
-              <p className="text-xs text-muted-foreground">
-                {query.trim() ? "Matching cities" : "Open the dropdown and pick one"}
-              </p>
+              <p className="text-xs text-muted-foreground">Open the dropdown and pick one</p>
             </div>
 
             {cities.length > 0 ? (
@@ -798,21 +784,17 @@ export function StepBackground({
                 </SelectContent>
               </Select>
             ) : (
-              <p className="text-sm text-muted-foreground">No cities match that search.</p>
+              <p className="text-sm text-muted-foreground">No cities available.</p>
             )}
           </section>
 
           <section className="min-w-0 space-y-3">
             <div className="min-w-0">
               <h3 className="text-sm font-semibold text-foreground">
-                {activeCity ? `Pick a place in ${activeCity.name}` : query.trim() ? "Matching places" : "Pick a place"}
+                {activeCity ? `Pick a place in ${activeCity.name}` : "Pick a place"}
               </h3>
               <p className="text-xs text-muted-foreground">
-                {activeCity
-                  ? "Tap the one you want."
-                  : query.trim()
-                    ? "Pick the best match."
-                    : "Start with a city above."}
+                {activeCity ? "Tap the one you want." : "Start with a city above."}
               </p>
             </div>
 
@@ -823,15 +805,15 @@ export function StepBackground({
                     key={option.id}
                     option={option}
                     selected={selected}
-                    query={query}
-                    usedFilters={usedFilters}
+                    query=""
+                    usedFilters={Boolean(activeCity)}
                     onSelect={onSelect}
                   />
                 ))}
               </div>
             ) : (
               <p className="text-sm text-muted-foreground">
-                {query.trim() ? "No places match that search." : "No places available for that city."}
+                {activeCity ? "No places available for that city." : "Pick a city to see places."}
               </p>
             )}
           </section>

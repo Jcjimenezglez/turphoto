@@ -284,9 +284,11 @@ function DesktopStage({
 function ResultsMediaFrame({
   children,
   fitSrc,
+  maxHeightRatio,
 }: {
   children: React.ReactNode;
   fitSrc?: string;
+  maxHeightRatio?: number;
 }) {
   const isDesktop = useDesktopResultsMedia();
 
@@ -299,7 +301,11 @@ function ResultsMediaFrame({
   }
 
   if (fitSrc) {
-    return <MobileAdaptivePhotoStage src={fitSrc}>{children}</MobileAdaptivePhotoStage>;
+    return (
+      <MobileAdaptivePhotoStage src={fitSrc} maxHeightRatio={maxHeightRatio}>
+        {children}
+      </MobileAdaptivePhotoStage>
+    );
   }
 
   return (
@@ -534,7 +540,7 @@ function DesktopCompareViewer({
           <img
             src={afterSrc}
             alt={afterLabel}
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            className="absolute inset-0 h-full w-full object-contain object-center"
             loading={imageLoading}
             fetchPriority={imageLoading === "eager" ? "high" : "low"}
             decoding="async"
@@ -549,7 +555,7 @@ function DesktopCompareViewer({
           <img
             src={beforeSrc}
             alt={beforeLabel}
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            className="absolute inset-0 h-full w-full object-contain object-center"
             loading={imageLoading}
             fetchPriority={imageLoading === "eager" ? "high" : "low"}
             decoding="async"
@@ -1135,9 +1141,12 @@ function ResultPhotoView({
   }, [originalDisplaySrc]);
 
   return (
-    <ResultsMediaFrame fitSrc={isOriginal ? originalDisplaySrc : enhancedDisplaySrc}>
+    <ResultsMediaFrame
+      fitSrc={isOriginal ? originalDisplaySrc : enhancedDisplaySrc}
+      maxHeightRatio={viewMode === "comparison" ? 0.72 : undefined}
+    >
       {viewMode === "comparison" ? (
-        <div className="relative h-full w-full min-h-[min(50vh,420px)] md:min-h-0">
+        <div className="relative h-full w-full md:min-h-0">
           {isDesktop ? (
             <DesktopCompareViewer
               beforeSrc={originalDisplaySrc}
@@ -1155,6 +1164,7 @@ function ResultPhotoView({
                 afterLabel="After"
                 className="h-full w-full"
                 imageLoading={imageLoading}
+                imageFit="contain"
                 unoptimized
               />
             </div>
