@@ -47,9 +47,11 @@ export function getStudioBlackPrompt(): string {
   return "Professional studio pure black seamless background, premium high-contrast automotive product shot, soft rim light, natural ground contact shadow.";
 }
 
-/** Lighting is always a primary choice once a background is picked (including transparent PNG). */
+/** Lighting applies to generative edits. Transparent PNG is cutout-only (no relight). */
 export function backgroundRequiresLighting(background: string | null | undefined): boolean {
-  return Boolean(background);
+  if (!background) return false;
+  if (isTransparentBackgroundId(background)) return false;
+  return true;
 }
 
 export function isEditSelectionComplete(

@@ -328,8 +328,10 @@ function maybeSaveLastEditSelection(
   locationSelectionMeta: LocationSelectionMeta
 ) {
   if (!isEditSelectionComplete(background, lighting) || !background) return;
-  const lightingToSave =
-    lighting ?? (isTransparentBackgroundId(background) ? KEEP_LIGHTING_ID : null);
+  // Transparent PNG does not use lighting; persist a keep placeholder for the stored shape.
+  const lightingToSave = isTransparentBackgroundId(background)
+    ? KEEP_LIGHTING_ID
+    : lighting;
   if (!lightingToSave) return;
   saveLastEditSelection({ background, lighting: lightingToSave, locationSelectionMeta });
 }
@@ -1830,7 +1832,12 @@ export function CarPhotoUpload({
     if (id !== KEEP_BACKGROUND_ID) {
       setEnhanceMode(null);
     }
-    maybeSaveLastEditSelection(id, lighting, nextMeta);
+    // Transparent PNG is cutout-only — lighting is not applied, so clear any prior pick.
+    const nextLighting = isTransparentBackgroundId(id) ? null : lighting;
+    if (isTransparentBackgroundId(id)) {
+      setLighting(null);
+    }
+    maybeSaveLastEditSelection(id, nextLighting, nextMeta);
   }, [lighting]);
 
   const handleLightingSelect = useCallback(
@@ -1864,8 +1871,11 @@ export function CarPhotoUpload({
         : null;
     setEnhanceMode(matchedEnhance);
     setBackground(selection.background);
-    // Deep links set a starting lighting only when the tool is not a secondary enhance polish.
-    if (!matchedEnhance) {
+    // Deep links set a starting lighting only when the tool is not a secondary enhance polish
+    // and not a transparent cutout (lighting is unused there).
+    if (isTransparentBackgroundId(selection.background)) {
+      setLighting(null);
+    } else if (!matchedEnhance) {
       setLighting(selection.lighting);
     } else if (!lighting) {
       setLighting(KEEP_LIGHTING_ID);
@@ -1873,7 +1883,11 @@ export function CarPhotoUpload({
     setLocationSelectionMeta(selection.locationSelectionMeta);
     saveLastEditSelection({
       background: selection.background,
-      lighting: matchedEnhance ? lighting ?? KEEP_LIGHTING_ID : selection.lighting,
+      lighting: matchedEnhance
+        ? lighting ?? KEEP_LIGHTING_ID
+        : isTransparentBackgroundId(selection.background)
+          ? KEEP_LIGHTING_ID
+          : selection.lighting,
       locationSelectionMeta: selection.locationSelectionMeta,
     });
   }, [lighting]);
@@ -4256,9 +4270,14 @@ export function CarPhotoUpload({
                     />
                     <DeferredLightingPickerTrigger
                       options={TURO_LIGHTING_OPTIONS}
-                      selected={lighting}
+                      selected={isTransparentBackgroundId(background) ? null : lighting}
                       onSelect={handleLightingSelect}
-                      disabled={!background}
+                      disabled={!background || isTransparentBackgroundId(background)}
+                      disabledHint={
+                        isTransparentBackgroundId(background)
+                          ? "Not used for transparent PNG"
+                          : "Choose background first"
+                      }
                     />
                     <DeferredEnhancePickerTrigger
                       selected={enhanceMode}
@@ -4401,9 +4420,14 @@ export function CarPhotoUpload({
                         />
                         <DeferredLightingPickerTrigger
                           options={TURO_LIGHTING_OPTIONS}
-                          selected={lighting}
+                          selected={isTransparentBackgroundId(background) ? null : lighting}
                           onSelect={handleLightingSelect}
-                          disabled={!background}
+                          disabled={!background || isTransparentBackgroundId(background)}
+                          disabledHint={
+                            isTransparentBackgroundId(background)
+                              ? "Not used for transparent PNG"
+                              : "Choose background first"
+                          }
                           className="rounded-none px-4 py-4"
                         />
                         <DeferredEnhancePickerTrigger

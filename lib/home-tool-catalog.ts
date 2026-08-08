@@ -122,7 +122,7 @@ function studioSelection(locationId: string = "studio"): HomeToolEditSelection {
 const TOOL_EDIT_SELECTIONS: Partial<Record<HomeToolSlug, HomeToolEditSelection>> = {
   "background-remover": {
     background: TRANSPARENT_BACKGROUND_ID,
-    lighting: KEEP_LIGHTING_ID,
+    lighting: KEEP_LIGHTING_ID, // unused for cutout; Improve unlocks without a lighting pick
     locationSelectionMeta: {
       countrySlug: null,
       citySlug: null,
