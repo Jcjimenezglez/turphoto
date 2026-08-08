@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 export function StepPickerTrigger({
   stepNumber,
+  eyebrow,
   title,
   value,
   icon: Icon,
@@ -13,7 +14,9 @@ export function StepPickerTrigger({
   className,
   disabled = false,
 }: {
-  stepNumber: number;
+  stepNumber?: number;
+  /** Replaces "Step N" when set (e.g. Optional). */
+  eyebrow?: string;
   title: string;
   value: string;
   icon: LucideIcon;
@@ -21,6 +24,8 @@ export function StepPickerTrigger({
   className?: string;
   disabled?: boolean;
 }) {
+  const topLabel = eyebrow ?? (stepNumber != null ? `Step ${stepNumber}` : null);
+
   return (
     <button
       type="button"
@@ -38,7 +43,9 @@ export function StepPickerTrigger({
     >
       <Icon className="h-6 w-6 shrink-0 text-muted-foreground" />
       <div className="flex-1 min-w-0">
-        <span className="block text-xs font-medium text-muted-foreground">Step {stepNumber}</span>
+        {topLabel ? (
+          <span className="block text-xs font-medium text-muted-foreground">{topLabel}</span>
+        ) : null}
         <span className="block text-sm font-semibold text-foreground">{title}</span>
         <span
           className={cn(

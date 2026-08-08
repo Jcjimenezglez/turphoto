@@ -105,7 +105,7 @@ export function EnhancePickerTrigger({
   return (
     <>
       <StepPickerTrigger
-        stepNumber={3}
+        eyebrow="Optional"
         title="Enhance"
         value={value}
         icon={Sparkles}
