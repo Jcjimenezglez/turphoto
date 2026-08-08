@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Images, ChevronRight, ChevronLeft } from "lucide-react";
+import { Images, ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { StepBackground } from "./step-background";
+import { StepPickerTrigger } from "./step-picker-trigger";
 import { useMediaQuery } from "@/lib/use-media-query";
 import type { LocationPickerOption } from "@/lib/create-options";
 import { KEEP_BACKGROUND_ID } from "@/lib/create-options";
@@ -19,10 +20,10 @@ import { getLocationDisplayPath, type LocationSelectionMeta } from "@/lib/locati
 
 function getBackgroundSummaryLabel(selected: string | null, options: LocationPickerOption[]): string {
   if (!selected) return "Choose";
-  if (selected === KEEP_BACKGROUND_ID) return "Keep same";
+  if (selected === KEEP_BACKGROUND_ID) return "Keep same background";
   if (selected === STUDIO_LOCATION_ID) return "White studio";
   if (selected === STUDIO_BLACK_LOCATION_ID) return "Black studio";
-  if (isTransparentBackgroundId(selected)) return "Transparent PNG";
+  if (isTransparentBackgroundId(selected)) return "No background PNG";
   if (isColorBackgroundId(selected)) {
     return parseColorBackgroundHex(selected) ?? "Custom color";
   }
@@ -71,7 +72,7 @@ export function LocationPickerTrigger({
     }
   };
 
-  const label = getBackgroundSummaryLabel(selected, options);
+  const value = getBackgroundSummaryLabel(selected, options);
 
   const handleSelect = (id: string, meta?: LocationSelectionMeta) => {
     onSelect(id, meta);
@@ -104,21 +105,14 @@ export function LocationPickerTrigger({
 
   return (
     <>
-      <button
-        type="button"
+      <StepPickerTrigger
+        stepNumber={1}
+        title="Background"
+        value={value}
+        icon={Images}
         onClick={() => setOpen(true)}
-        className={cn(
-          "flex items-center gap-3 p-[12px] text-left transition-colors min-h-[48px] touch-manipulation w-full sm:w-auto text-foreground hover:bg-muted/50 rounded-[12px]",
-          className
-        )}
-      >
-        <Images className="h-6 w-6 shrink-0 text-muted-foreground" />
-        <div className="flex-1 min-w-0">
-          <span className="block text-sm font-semibold text-foreground">Step 1. Background</span>
-          <span className="block text-sm font-normal text-foreground truncate">{label}</span>
-        </div>
-        <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
-      </button>
+        className={className}
+      />
 
       {isDesktop ? (
         <Dialog open={open} onOpenChange={setOpen}>

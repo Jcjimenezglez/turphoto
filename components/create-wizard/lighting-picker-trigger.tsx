@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Sun, ChevronRight, ChevronLeft } from "lucide-react";
+import { Sun, ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { StepLighting } from "./step-lighting";
+import { StepPickerTrigger } from "./step-picker-trigger";
 import { useMediaQuery } from "@/lib/use-media-query";
 import type { LightingOption } from "@/lib/create-options";
 
@@ -43,7 +44,7 @@ export function LightingPickerTrigger({
   };
 
   const selectedOption = options.find((o) => o.id === selected);
-  const label = disabled
+  const value = disabled
     ? disabledHint
     : selectedOption?.label ?? (selected ? "Lighting" : "Choose");
 
@@ -82,29 +83,15 @@ export function LightingPickerTrigger({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => {
-          if (disabled) return;
-          setOpen(true);
-        }}
+      <StepPickerTrigger
+        stepNumber={2}
+        title="Lighting"
+        value={value}
+        icon={Sun}
+        onClick={() => setOpen(true)}
         disabled={disabled}
-        aria-disabled={disabled}
-        className={cn(
-          "flex items-center gap-3 p-[12px] text-left transition-colors min-h-[48px] touch-manipulation w-full sm:w-auto text-foreground hover:bg-muted/50 rounded-[12px]",
-          disabled && "cursor-not-allowed opacity-50 hover:bg-transparent",
-          className
-        )}
-      >
-        <Sun className="h-6 w-6 shrink-0 text-muted-foreground" />
-        <div className="flex-1 min-w-0">
-          <span className="block text-sm font-semibold text-foreground">
-            Step 2. Lighting
-          </span>
-          <span className="block text-sm font-normal text-foreground truncate">{label}</span>
-        </div>
-        <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
-      </button>
+        className={className}
+      />
 
       {isDesktop ? (
         <Dialog open={open} onOpenChange={setOpen}>

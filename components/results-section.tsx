@@ -337,6 +337,9 @@ function DesktopCompareViewer({
   const [position, setPosition] = useState(50);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const [imageSize, setImageSize] = useState<{ width: number; height: number } | null>(null);
+  const [beforeReady, setBeforeReady] = useState(false);
+  const [afterReady, setAfterReady] = useState(false);
+  const imagesReady = beforeReady && afterReady;
 
   useEffect(() => {
     const el = stageRef.current;
@@ -352,27 +355,55 @@ function DesktopCompareViewer({
   }, []);
 
   useEffect(() => {
+    setBeforeReady(false);
+    setAfterReady(false);
+
+    let cancelled = false;
+
+    const loadImage = (
+      src: string,
+      onReady: () => void,
+      onDimensions?: (width: number, height: number) => void
+    ) => {
+      const img = new window.Image();
+      const markReady = () => {
+        if (cancelled) return;
+        onReady();
+        if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+          onDimensions?.(img.naturalWidth, img.naturalHeight);
+        }
+      };
+      img.onload = markReady;
+      img.onerror = markReady;
+      img.src = src;
+      if (img.complete) markReady();
+    };
+
+    loadImage(beforeSrc, () => setBeforeReady(true));
+    loadImage(afterSrc, () => setAfterReady(true), (width, height) => {
+      const next = { width, height };
+      compareNaturalSizeCache.set(afterSrc, next);
+      setImageSize(next);
+    });
+
     const cached = compareNaturalSizeCache.get(afterSrc);
     if (cached) {
       setImageSize(cached);
     }
 
-    const img = new window.Image();
-    const apply = () => {
-      if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-        const next = { width: img.naturalWidth, height: img.naturalHeight };
-        compareNaturalSizeCache.set(afterSrc, next);
-        setImageSize(next);
-      }
+    return () => {
+      cancelled = true;
     };
-    img.onload = apply;
-    img.src = afterSrc;
-    if (img.complete) apply();
-  }, [afterSrc]);
+  }, [afterSrc, beforeSrc]);
 
   const box =
     imageSize && stageSize.width > 0 && stageSize.height > 0
       ? getContainedImageRect(stageSize.width, stageSize.height, imageSize.width, imageSize.height)
+      : null;
+
+  const fallbackBox =
+    stageSize.width > 0 && stageSize.height > 0
+      ? getContainedImageRect(stageSize.width, stageSize.height, 3, 2)
       : null;
 
   const applyVisualPosition = useCallback((x: number) => {
@@ -479,21 +510,26 @@ function DesktopCompareViewer({
         style={
           box
             ? { width: box.width, height: box.height }
-            : { width: "100%", height: "100%" }
+            : fallbackBox
+              ? { width: fallbackBox.width, height: fallbackBox.height }
+              : { width: "100%", height: "100%", minHeight: 280 }
         }
-        onPointerDown={handlePointerDown}
+        onPointerDown={imagesReady ? handlePointerDown : undefined}
         role="slider"
         aria-label={`Compare before and after: ${Math.round(position)}%`}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(position)}
-        tabIndex={0}
-        onKeyDown={handleKeyDown}
+        tabIndex={imagesReady ? 0 : -1}
+        onKeyDown={imagesReady ? handleKeyDown : undefined}
       >
+        {!imagesReady ? (
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-muted/40" aria-hidden />
+        ) : null}
         <div
           ref={afterClipRef}
           className="absolute inset-0 will-change-[clip-path]"
-          style={{ clipPath: `inset(0 0 0 ${position}%)` }}
+          style={{ clipPath: `inset(0 0 0 ${position}%)`, opacity: imagesReady ? 1 : 0 }}
         >
           <img
             src={afterSrc}
@@ -508,7 +544,7 @@ function DesktopCompareViewer({
         <div
           ref={beforeClipRef}
           className="absolute inset-0 will-change-[clip-path]"
-          style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
+          style={{ clipPath: `inset(0 ${100 - position}% 0 0)`, opacity: imagesReady ? 1 : 0 }}
         >
           <img
             src={beforeSrc}
@@ -526,26 +562,27 @@ function DesktopCompareViewer({
           style={{
             left: `${position}%`,
             transform: "translateX(-0.5px)",
+            opacity: imagesReady ? 1 : 0,
           }}
         />
         <div
           ref={handleRef}
           className="absolute top-1/2 z-20 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 shadow-lg backdrop-blur will-change-[left]"
-          style={{ left: `${position}%` }}
+          style={{ left: `${position}%`, opacity: imagesReady ? 1 : 0 }}
         >
           <img src="/icon.png" alt="" className="h-5 w-5 object-contain" aria-hidden />
         </div>
         <span
           ref={labelBeforeRef}
           className="absolute left-3 top-3 z-20 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white transition-opacity"
-          style={{ opacity: position > 12 ? 1 : 0 }}
+          style={{ opacity: imagesReady && position > 12 ? 1 : 0 }}
         >
           {beforeLabel}
         </span>
         <span
           ref={labelAfterRef}
           className="absolute right-3 top-3 z-20 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white transition-opacity"
-          style={{ opacity: position < 88 ? 1 : 0 }}
+          style={{ opacity: imagesReady && position < 88 ? 1 : 0 }}
         >
           {afterLabel}
         </span>
@@ -1050,6 +1087,7 @@ function ResultPhotoView({
   eager?: boolean;
 }) {
   const [enhancedLoaded, setEnhancedLoaded] = useState(false);
+  const [originalLoaded, setOriginalLoaded] = useState(false);
   const isDesktop = useDesktopResultsMedia();
   const isOriginal = viewMode === "original";
   const imageLoading = eager ? "eager" : "lazy";
@@ -1058,6 +1096,7 @@ function ResultPhotoView({
   const previewQuality = 100;
   const originalDisplaySrc = getDisplayImageSrc(photo.url, previewWidth, previewQuality);
   const enhancedDisplaySrc = getDisplayImageSrc(photo.enhanced, previewWidth, previewQuality);
+  const compareReady = originalLoaded && enhancedLoaded;
 
   useEffect(() => {
     let cancelled = false;
@@ -1070,7 +1109,6 @@ function ResultPhotoView({
     img.onload = markLoaded;
     img.onerror = markLoaded;
     img.src = enhancedDisplaySrc;
-    // Cached images can be complete before onload is assigned.
     if (img.complete) markLoaded();
 
     return () => {
@@ -1078,10 +1116,28 @@ function ResultPhotoView({
     };
   }, [enhancedDisplaySrc]);
 
+  useEffect(() => {
+    let cancelled = false;
+    setOriginalLoaded(false);
+
+    const img = new window.Image();
+    const markLoaded = () => {
+      if (!cancelled) setOriginalLoaded(true);
+    };
+    img.onload = markLoaded;
+    img.onerror = markLoaded;
+    img.src = originalDisplaySrc;
+    if (img.complete) markLoaded();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [originalDisplaySrc]);
+
   return (
     <ResultsMediaFrame fitSrc={isOriginal ? originalDisplaySrc : enhancedDisplaySrc}>
       {viewMode === "comparison" ? (
-        <>
+        <div className="relative h-full w-full min-h-[min(50vh,420px)] md:min-h-0">
           {isDesktop ? (
             <DesktopCompareViewer
               beforeSrc={originalDisplaySrc}
@@ -1103,7 +1159,15 @@ function ResultPhotoView({
               />
             </div>
           )}
-        </>
+          {!compareReady ? (
+            <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-2 bg-muted/70">
+              <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
+              <p className="text-sm text-muted-foreground">
+                {isLoading ? "Finishing the last details…" : "Loading preview…"}
+              </p>
+            </div>
+          ) : null}
+        </div>
       ) : isOriginal ? (
         <ContainedMediaFrame
           src={originalDisplaySrc}

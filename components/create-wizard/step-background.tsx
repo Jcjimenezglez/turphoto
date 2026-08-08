@@ -501,11 +501,9 @@ function getCityDisplayLabel(city: CityOption) {
 }
 
 const CATEGORIES: { id: BackgroundCategory; label: string; icon: typeof MapPin }[] = [
-  { id: "keep", label: "Keep same", icon: ImageIcon },
+  { id: "keep", label: "Original", icon: ImageIcon },
   { id: "studio", label: "Studio", icon: LayoutGrid },
   { id: "locations", label: "Locations", icon: MapPin },
-  { id: "color", label: "Color", icon: Palette },
-  { id: "transparent", label: "No background", icon: Sparkles },
 ];
 
 export function StepBackground({
@@ -630,7 +628,7 @@ export function StepBackground({
   return (
     <div className="flex w-full min-w-0 max-w-full flex-1 flex-col gap-5 overflow-x-hidden text-left">
       <p className="text-sm text-muted-foreground">
-        Choose keep same, studio, a real location, a solid color, or a transparent PNG cutout.
+        Keep the scene, swap to studio colors, pick a real location, or export a transparent cutout.
       </p>
 
       <div className="flex min-w-0 flex-wrap gap-2">
@@ -654,11 +652,24 @@ export function StepBackground({
             description="Clean up the photo in place without swapping the scene."
             icon={ImageIcon}
           />
+          <ModeCard
+            selected={selected === TRANSPARENT_BACKGROUND_ID}
+            onClick={
+              enableTransparentBackground
+                ? () => onSelect(TRANSPARENT_BACKGROUND_ID, buildTransparentSelectionMeta())
+                : undefined
+            }
+            title="No background PNG"
+            description="Remove the background and export a cutout with alpha."
+            icon={Sparkles}
+            disabled={!enableTransparentBackground}
+            badge={enableTransparentBackground ? undefined : "Coming soon"}
+          />
         </section>
       ) : null}
 
       {category === "studio" ? (
-        <section className="min-w-0 space-y-3">
+        <section className="min-w-0 space-y-4">
           <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
             {STUDIO_OPTIONS.map((option) => {
               const enabled = option.id !== STUDIO_BLACK_LOCATION_ID || enableBlackStudio;
@@ -681,24 +692,12 @@ export function StepBackground({
               );
             })}
           </div>
-        </section>
-      ) : null}
-
-      {category === "color" ? (
-        <section className="min-w-0 space-y-4">
-          {!enableColorBackground ? (
-            <ModeCard
-              selected={false}
-              title="Change background color"
-              description="Solid color studio backgrounds for brand-consistent listings."
-              icon={Palette}
-              disabled
-              badge="Coming soon"
-            />
-          ) : (
+          {enableColorBackground ? (
             <>
               <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
-                {COLOR_SWATCHES.map((swatch) => (
+                {COLOR_SWATCHES.filter(
+                  (swatch) => swatch.hex !== "#FFFFFF" && swatch.hex !== "#1A1A1A"
+                ).map((swatch) => (
                   <button
                     key={swatch.hex}
                     type="button"
@@ -741,25 +740,16 @@ export function StepBackground({
                 />
               </div>
             </>
+          ) : (
+            <ModeCard
+              selected={false}
+              title="Custom studio colors"
+              description="Solid color backgrounds for brand-consistent listings."
+              icon={Palette}
+              disabled
+              badge="Coming soon"
+            />
           )}
-        </section>
-      ) : null}
-
-      {category === "transparent" ? (
-        <section className="min-w-0 space-y-3">
-          <ModeCard
-            selected={selected === TRANSPARENT_BACKGROUND_ID}
-            onClick={
-              enableTransparentBackground
-                ? () => onSelect(TRANSPARENT_BACKGROUND_ID, buildTransparentSelectionMeta())
-                : undefined
-            }
-            title="Transparent PNG"
-            description="Remove the background and export a cutout with alpha."
-            icon={Sparkles}
-            disabled={!enableTransparentBackground}
-            badge={enableTransparentBackground ? undefined : "Coming soon"}
-          />
         </section>
       ) : null}
 

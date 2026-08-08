@@ -5,7 +5,7 @@ export const STUDIO_BLACK_LOCATION_ID = "studio_black";
 export const TRANSPARENT_BACKGROUND_ID = "transparent";
 export const COLOR_BACKGROUND_PREFIX = "color:";
 
-export type BackgroundCategory = "keep" | "studio" | "locations" | "color" | "transparent";
+export type BackgroundCategory = "keep" | "studio" | "locations";
 
 export function isColorBackgroundId(id: string | null | undefined): id is `color:${string}` {
   return typeof id === "string" && id.startsWith(COLOR_BACKGROUND_PREFIX);
@@ -32,10 +32,8 @@ export function isTransparentBackgroundId(id: string | null | undefined): boolea
 
 export function resolveBackgroundCategory(selected: string | null | undefined): BackgroundCategory {
   if (!selected) return "locations";
-  if (selected === KEEP_BACKGROUND_ID) return "keep";
-  if (isStudioBackgroundId(selected)) return "studio";
-  if (isTransparentBackgroundId(selected)) return "transparent";
-  if (isColorBackgroundId(selected)) return "color";
+  if (selected === KEEP_BACKGROUND_ID || isTransparentBackgroundId(selected)) return "keep";
+  if (isStudioBackgroundId(selected) || isColorBackgroundId(selected)) return "studio";
   return "locations";
 }
 
