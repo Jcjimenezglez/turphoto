@@ -21,7 +21,7 @@ export const RESIZE_PRESETS: ResizePreset[] = [
   {
     id: "turo",
     label: "Turo (5000×3354)",
-    description: "Cover-crop to Turo hero dimensions.",
+    description: "Cover-crop to 5000×3354 listing hero size.",
     width: 5000,
     height: 3354,
     fit: "cover",

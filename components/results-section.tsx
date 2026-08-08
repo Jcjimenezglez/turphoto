@@ -27,14 +27,14 @@ type UploadedPhoto = {
 };
 
 const LOADING_BENEFITS = [
-  "4K resolution for Turo-quality listings",
-  "Meets Turo photo guidelines automatically",
+  "4K resolution for listing-quality photos",
+  "Meets common marketplace photo guidelines",
   "More bookings with professional car photos",
   "Location and lighting chosen for your car",
   "Lighting optimized for each shot",
   "Professional backgrounds that match your vehicle",
   "Consistent style across all photos",
-  "Turo-ready export in one click",
+  "Listing-ready export in one click",
   "Preserving logos, badges, and custom details",
   "Optimizing reflections and material appearance",
 ];
@@ -918,13 +918,11 @@ export function ResultsSection({
               {!hideDownloadButton && (
                 <>
                   <div className="space-y-2">
-                    <label htmlFor="resize-preset-mobile" className="text-sm font-semibold text-foreground">
-                      Bulk resize
-                    </label>
                     <select
                       id="resize-preset-mobile"
                       value={resizePresetId}
                       onChange={(event) => setResizePresetId(event.target.value as ResizePresetId)}
+                      aria-label="Download size preset"
                       className="h-11 w-full rounded-[12px] border border-border bg-background px-3 text-sm"
                     >
                       {RESIZE_PRESETS.map((preset) => (
@@ -1035,13 +1033,11 @@ export function ResultsSection({
             {!hideDownloadButton && (
               <div className="shrink-0 space-y-3 border-t border-border px-4 py-4">
                 <div className="space-y-2">
-                  <label htmlFor="resize-preset-desktop" className="text-sm font-semibold text-foreground">
-                    Bulk resize
-                  </label>
                   <select
                     id="resize-preset-desktop"
                     value={resizePresetId}
                     onChange={(event) => setResizePresetId(event.target.value as ResizePresetId)}
+                    aria-label="Download size preset"
                     className="h-11 w-full rounded-[12px] border border-border bg-background px-3 text-sm"
                   >
                     {RESIZE_PRESETS.map((preset) => (
