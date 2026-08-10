@@ -106,7 +106,6 @@ export function LocationPickerTrigger({
   return (
     <>
       <StepPickerTrigger
-        stepNumber={1}
         title="Background"
         value={value}
         icon={Images}

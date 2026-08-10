@@ -7,6 +7,9 @@ const KEEP_SAME_LIGHTING = "keep_same";
 
 export type EnhanceModeId = "photo-enhancer" | "image-brightener" | "car-photo-beautifier";
 
+/** Default polish when Background is Keep same (Enhance picker hidden in UI). */
+export const DEFAULT_ENHANCE_MODE: EnhanceModeId = "photo-enhancer";
+
 export type EnhanceModeDefinition = {
   id: EnhanceModeId;
   label: string;

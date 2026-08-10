@@ -904,7 +904,7 @@ export function ResultsSection({
                 </div>
                 <div className="flex flex-col gap-1.5 border-t border-border px-4 py-3">
                   <p className="text-sm text-foreground">
-                    <span className="font-semibold">Location:</span>{" "}
+                    <span className="font-semibold">Background:</span>{" "}
                     <span className="font-normal text-foreground/90">{locationLabel}</span>
                   </p>
                   <p className="text-sm text-foreground">
@@ -1021,7 +1021,7 @@ export function ResultsSection({
                   ))}
                 </div>
                 <p className="mt-4 text-sm text-foreground">
-                  <span className="font-semibold">Location:</span>{" "}
+                  <span className="font-semibold">Background:</span>{" "}
                   <span className="font-normal text-foreground/90">{locationLabel}</span>
                 </p>
                 <p className="text-sm text-foreground">

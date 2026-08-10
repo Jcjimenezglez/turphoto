@@ -84,7 +84,6 @@ export function LightingPickerTrigger({
   return (
     <>
       <StepPickerTrigger
-        stepNumber={2}
         title="Lighting"
         value={value}
         icon={Sun}

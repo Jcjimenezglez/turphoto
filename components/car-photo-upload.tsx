@@ -305,11 +305,13 @@ function getLastEditSelection(): LastEditSelection | null {
   }
 }
 
-/** Fresh edit sessions start with no Background / Lighting selection. */
+/** Fresh sessions default to Keep same so Improve is ready without picking steps first. */
 function getInitialCreateEditSelection(): InitialEditSelection {
+  const last = getLastEditSelection();
+  if (last) return last;
   return {
-    background: null,
-    lighting: null,
+    background: KEEP_BACKGROUND_ID,
+    lighting: KEEP_LIGHTING_ID,
     locationSelectionMeta: createDefaultLocationSelectionMeta("manual"),
   };
 }
@@ -592,6 +594,7 @@ import {
   isTransparentBackgroundId,
 } from "@/lib/background-modes";
 import {
+  DEFAULT_ENHANCE_MODE,
   type EnhanceModeId,
 } from "@/lib/enhance-modes";
 import { HomeDashboard } from "@/components/home-dashboard";
@@ -608,7 +611,6 @@ import {
 import {
   DeferredLightingPickerTrigger,
   DeferredLocationPickerTrigger,
-  DeferredEnhancePickerTrigger,
   DeferredStepMake,
 } from "@/components/deferred-edit-controls";
 import { DeferredResultsSection } from "@/components/deferred-results-section";
@@ -1360,7 +1362,7 @@ export function CarPhotoUpload({
     initialEditSelection.locationSelectionMeta
   );
   const [lighting, setLighting] = useState(initialEditSelection.lighting);
-  const [enhanceMode, setEnhanceMode] = useState<EnhanceModeId | null>(null);
+  const [enhanceMode, setEnhanceMode] = useState<EnhanceModeId | null>(DEFAULT_ENHANCE_MODE);
   const [uploading, setUploading] = useState(false);
   const [rotatingIndexes, setRotatingIndexes] = useState<Set<number>>(() => new Set());
   const rotatingIndexesRef = useRef<Set<number>>(new Set());
@@ -1429,7 +1431,7 @@ export function CarPhotoUpload({
     setBackground(initial.background);
     setLocationSelectionMeta(initial.locationSelectionMeta);
     setLighting(initial.lighting);
-    setEnhanceMode(null);
+    setEnhanceMode(DEFAULT_ENHANCE_MODE);
     setUploading(false);
     setRotatingIndexes(new Set());
     rotatingIndexesRef.current.clear();
@@ -1604,10 +1606,12 @@ export function CarPhotoUpload({
         canonicalAnchorUrlsRef.current = new Set(
           hydratedPhotos.filter((p) => !p.uploading).map((p) => p.url)
         );
-        setBackground(
-          set.background_preset === "auto" ? KEEP_BACKGROUND_ID : (set.background_preset ?? KEEP_BACKGROUND_ID)
+        const hydratedBackground =
+          set.background_preset === "auto" ? KEEP_BACKGROUND_ID : (set.background_preset ?? KEEP_BACKGROUND_ID);
+        setBackground(hydratedBackground);
+        setEnhanceMode(
+          hydratedBackground === KEEP_BACKGROUND_ID ? DEFAULT_ENHANCE_MODE : null
         );
-        setEnhanceMode(null);
         setLocationSelectionMeta({
           ...createDefaultLocationSelectionMeta(
             set.background_selection_source === "manual" || set.background_selection_source === "auto"
@@ -1828,9 +1832,11 @@ export function CarPhotoUpload({
     const nextMeta = meta ?? createDefaultLocationSelectionMeta("manual");
     setBackground(id);
     setLocationSelectionMeta(nextMeta);
-    // Enhance = in-place polish only. Leaving Keep same clears the Enhance choice.
+    // Enhance polish only applies with Keep same background (picker hidden; default Photo enhancer).
     if (id !== KEEP_BACKGROUND_ID) {
       setEnhanceMode(null);
+    } else {
+      setEnhanceMode(DEFAULT_ENHANCE_MODE);
     }
     // Transparent PNG is cutout-only — lighting is not applied, so clear any prior pick.
     const nextLighting = isTransparentBackgroundId(id) ? null : lighting;
@@ -1848,14 +1854,11 @@ export function CarPhotoUpload({
     [background, locationSelectionMeta]
   );
 
-  const handleEnhanceModeSelect = useCallback((id: EnhanceModeId) => {
-    // Secondary only: never mutates Background or Lighting.
-    setEnhanceMode(id);
-  }, []);
-
   const applyHomeWorkflowSelection = useCallback((slug: HomeWorkflowSlug) => {
     const selection = getHomeWorkflowSelection(slug);
-    setEnhanceMode(null);
+    setEnhanceMode(
+      selection.background === KEEP_BACKGROUND_ID ? DEFAULT_ENHANCE_MODE : null
+    );
     setBackground(selection.background);
     setLighting(selection.lighting);
     setLocationSelectionMeta(selection.locationSelectionMeta);
@@ -3082,7 +3085,9 @@ export function CarPhotoUpload({
             instantShadows:
               isStudioBackgroundId(resolvedBackground) || isColorBackgroundId(resolvedBackground),
             enhanceMode:
-              resolvedBackground === KEEP_BACKGROUND_ID ? enhanceMode : null,
+              resolvedBackground === KEEP_BACKGROUND_ID
+                ? enhanceMode ?? DEFAULT_ENHANCE_MODE
+                : null,
           },
         }),
       });
@@ -3229,7 +3234,7 @@ export function CarPhotoUpload({
                 isColorBackgroundId(resolveBackgroundForPhoto(photo, resolvedAnalysis)),
               enhanceMode:
                 resolveBackgroundForPhoto(photo, resolvedAnalysis) === KEEP_BACKGROUND_ID
-                  ? enhanceMode
+                  ? enhanceMode ?? DEFAULT_ENHANCE_MODE
                   : null,
             },
           };
@@ -4282,12 +4287,6 @@ export function CarPhotoUpload({
                           : "Choose background first"
                       }
                     />
-                    <DeferredEnhancePickerTrigger
-                      selected={enhanceMode}
-                      onSelect={handleEnhanceModeSelect}
-                      enabledModeIds={["photo-enhancer", "image-brightener", "car-photo-beautifier"]}
-                      disabled={background !== KEEP_BACKGROUND_ID}
-                    />
                   </div>
                 </div>
               </div>
@@ -4431,13 +4430,6 @@ export function CarPhotoUpload({
                               ? "Not used for transparent PNG"
                               : "Choose background first"
                           }
-                          className="rounded-none px-4 py-4"
-                        />
-                        <DeferredEnhancePickerTrigger
-                          selected={enhanceMode}
-                          onSelect={handleEnhanceModeSelect}
-                          enabledModeIds={["photo-enhancer", "image-brightener", "car-photo-beautifier"]}
-                          disabled={background !== KEEP_BACKGROUND_ID}
                           className="rounded-none px-4 py-4"
                         />
                       </div>
