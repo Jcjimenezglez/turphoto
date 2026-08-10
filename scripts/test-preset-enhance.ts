@@ -36,6 +36,8 @@ assert.ok(canadaPrompt.length < 1000, `prompt too long: ${canadaPrompt.length}`)
 assert.match(canadaPrompt, /Keep this exact vehicle and framing/i);
 assert.match(canadaPrompt, new RegExp(`Change the location/background to ${canadaEntry.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
 assert.match(canadaPrompt, /Adjust lighting to Daytime|Adjust lighting to Day/i);
+assert.match(canadaPrompt, /Relight the vehicle so paint, glass, and shadows match/i);
+assert.match(canadaPrompt, /exact camera angle, crop, and perspective/i);
 assert.doesNotMatch(canadaPrompt, /TASK:|Peace Tower|gothic revival|scenic|EXTERIOR_ENV_SWAP|Background:\s*/i);
 assert.doesNotMatch(canadaPrompt, /Structural lock|APPLY LOCATION THROUGH EXISTING OPENING/i);
 
@@ -101,7 +103,7 @@ assert.equal(
   true
 );
 
-// --- Analysis detached from enhance gates ---
+// --- Backend batch gate: dashboard/cockpit force Keep same; trunk still gets location ---
 const trunk = normalizePhotoAnalysis({
   photoType: "trunk",
   shotType: "trunk",
@@ -115,7 +117,7 @@ const dashboard = normalizePhotoAnalysis({
   viewAngle: "interior",
 });
 assert.equal(shouldForceKeepSameEnhanceBackground(trunk), false);
-assert.equal(shouldForceKeepSameEnhanceBackground(dashboard), false);
+assert.equal(shouldForceKeepSameEnhanceBackground(dashboard), true);
 
 const trunkPrompt = buildPresetEnhancePrompt({
   background: canadaId,
@@ -123,15 +125,15 @@ const trunkPrompt = buildPresetEnhancePrompt({
   locationLabel: canadaEntry.label,
 });
 assert.match(trunkPrompt, /Change the location\/background/);
+assert.match(trunkPrompt, /Relight the vehicle/i);
 assert.doesNotMatch(trunkPrompt, /Peace Tower|INTERIOR LIGHTING \+ CLEANUP ONLY|Structural lock/i);
 
+// Prompt builder itself still accepts a location; submitEnhanceJob forces keep_same upstream.
 const dashPrompt = buildPresetEnhancePrompt({
-  background: canadaId,
-  lighting: "dawn",
-  locationLabel: canadaEntry.label,
+  background: "none",
+  lighting: "keep_same",
 });
-assert.match(dashPrompt, /Change the location\/background/);
-assert.match(dashPrompt, /Adjust lighting to Dawn/i);
-assert.doesNotMatch(dashPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
+assert.match(dashPrompt, /Improve photo quality only; keep the same location/i);
+assert.match(dashPrompt, /Keep the same lighting/i);
 
 console.log("ok: preset enhance regressions passed");

@@ -1,5 +1,5 @@
 /**
- * Trunk / dashboard: same short preset path; no force keep_same; no scenic essays.
+ * Trunk keeps location; dashboard/cockpit forced Keep same on backend for batch safety.
  */
 import assert from "node:assert/strict";
 import {
@@ -30,7 +30,11 @@ const dashboard = normalizePhotoAnalysis({
 });
 
 assert.equal(shouldForceKeepSameEnhanceBackground(fragileTrunk, { lowInputQuality: true }), false);
-assert.equal(shouldForceKeepSameEnhanceBackground(dashboard, { lowInputQuality: true }), false);
+assert.equal(
+  shouldForceKeepSameEnhanceBackground(dashboard, { lowInputQuality: true }),
+  true,
+  "dashboard/cockpit must force Keep same even if batch Background is Brickell"
+);
 assert.equal(
   shouldAttachLocationSoftReference({
     softReferenceImage: "/locations/ottawa-preview.png",
@@ -39,9 +43,6 @@ assert.equal(
   true
 );
 
-const ottawaEssay =
-  "Ottawa Parliament Buildings waterfront with Peace Tower, Ottawa River, gothic revival skyline at soft dawn light";
-
 const trunkPrompt = buildPresetEnhancePrompt({
   background: "ottawa_parliament_waterfront",
   lighting: "daytime",
@@ -49,16 +50,14 @@ const trunkPrompt = buildPresetEnhancePrompt({
   backgroundLabel: "Ottawa Parliament waterfront",
 });
 assert.match(trunkPrompt, /Ottawa Parliament waterfront/);
+assert.match(trunkPrompt, /Relight the vehicle/i);
 assert.doesNotMatch(trunkPrompt, /Peace Tower|gothic revival|Ottawa River|Structural lock/i);
-assert.ok(!trunkPrompt.includes(ottawaEssay));
 
 const dashboardPrompt = buildPresetEnhancePrompt({
-  background: "ottawa_parliament_waterfront",
-  lighting: "dawn",
-  locationLabel: "Ottawa Parliament waterfront",
+  background: "none",
+  lighting: "keep_same",
 });
-assert.match(dashboardPrompt, /Change the location\/background/);
-assert.match(dashboardPrompt, /Adjust lighting to Dawn/i);
-assert.doesNotMatch(dashboardPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY|Peace Tower/i);
+assert.match(dashboardPrompt, /Improve photo quality only/);
+assert.doesNotMatch(dashboardPrompt, /Change the location|Peace Tower/i);
 
 console.log("ok: trunk/interior preset regressions passed");

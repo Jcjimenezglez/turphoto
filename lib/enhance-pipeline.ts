@@ -17,6 +17,7 @@ import {
   getLearningFeedbackSummary,
   mergePhotoWithCanonicalAnalysis,
   deriveEnhanceFrameKind,
+  shouldForceKeepSameEnhanceBackground,
   normalizePhotoAnalysis,
   type InputQualityAssessment,
   normalizePhotoQa,
@@ -91,13 +92,22 @@ const SIMPLE_ENHANCE_FLOW_ENABLED = true;
 
 /**
  * Resolve which location id reaches the prompt.
- * Preset-only path: honor the user's Background selection (no analysis force-keep).
+ * Exterior/trunk/through-glass honor the user pick; cockpit macros force Keep same.
  */
 function resolveEffectiveEnhanceBackground(
   requestedBackground: string | undefined,
-  _analysis: PhotoAnalysis | null,
-  _options?: { lowInputQuality?: boolean }
+  analysis: PhotoAnalysis | null,
+  options?: { lowInputQuality?: boolean }
 ): string {
+  const policy = getTeslaEditPolicy(analysis);
+  if (
+    !policy.allowBackgroundSwap ||
+    shouldForceKeepSameEnhanceBackground(analysis, {
+      lowInputQuality: options?.lowInputQuality === true,
+    })
+  ) {
+    return KEEP_SAME_BACKGROUND_ID;
+  }
   return normalizeEnhanceBackgroundId(requestedBackground ?? "miami_beach");
 }
 
@@ -1282,11 +1292,19 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
   const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
 
-  // Presets only — never force keep_same from analysis taxonomy.
-  const editBackground = normalizeEnhanceBackgroundId(params.background ?? "miami_beach");
-  const editLighting = normalizeLightingPresetId(
-    params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
-  );
+  // Batch-safe: honor user location for exteriors/trunk/through-glass, but force Keep same
+  // on cockpit/detail shots so one shared Background doesn't warp steering-wheel macros.
+  const forceKeepSameBackground =
+    !policy.allowBackgroundSwap ||
+    shouldForceKeepSameEnhanceBackground(mergedAnalysis, { lowInputQuality });
+  const editBackground = forceKeepSameBackground
+    ? KEEP_SAME_BACKGROUND_ID
+    : normalizeEnhanceBackgroundId(params.background ?? "miami_beach");
+  const editLighting = forceKeepSameBackground
+    ? "keep_same"
+    : normalizeLightingPresetId(
+        params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
+      );
   const keepSameBackground = editBackground === KEEP_SAME_BACKGROUND_ID;
 
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
@@ -1332,7 +1350,9 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     referenceImageCount: referenceImageUrls.length,
     background: editBackground,
     requestedBackground: params.background ?? null,
+    forcedKeepSameBackground: forceKeepSameBackground,
     lighting: editLighting,
+    requestedLighting: params.lighting ?? null,
     photoType: mergedAnalysis?.photoType ?? null,
     inputWidth: sourceSize.width,
     inputHeight: sourceSize.height,

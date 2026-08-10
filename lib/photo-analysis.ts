@@ -1544,18 +1544,20 @@ export function isInteriorLightingOnlyEnhance(analysis: PhotoAnalysis): boolean 
 }
 
 /**
- * Fail-closed gate: do not send catalog location to interior cleanup-only routes.
- * Dashboard / constrained ambient must stay lighting+cleanup (no outdoor swap).
- *
- * Trunk openings intentionally still receive the user's picked location — safety comes
- * from the trunk prompt (silhouette/structure locks + no scenic essay), not from
- * silently ignoring the location selection.
+ * Fail-closed gate for batch-safe enhance: when the user picks one location for many
+ * photos, force Keep same on shots that cannot survive a catalog swap (steering/dashboard
+ * macros, constrained cabin). Trunk openings and through-glass cabin overviews still
+ * receive the picked location.
  */
 export function shouldForceKeepSameEnhanceBackground(
-  _analysis: PhotoAnalysis | null | undefined,
+  analysis: PhotoAnalysis | null | undefined,
   _options?: { lowInputQuality?: boolean }
 ): boolean {
-  // Preset enhance honors user Background selection; analysis no longer forces keep_same.
+  if (!analysis) return false;
+  if (isInteriorLightingOnlyEnhance(analysis)) return true;
+  if (deriveEnhanceFrameKind(analysis) === "interior_lighting_cleanup") return true;
+  // Cockpit / steering / cluster close-ups in a batch with a shared location
+  if (analysis.photoType === "dashboard") return true;
   return false;
 }
 

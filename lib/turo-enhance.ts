@@ -1905,6 +1905,14 @@ export function buildPresetEnhancePrompt(options: {
       ? "Keep the same lighting."
       : `Adjust lighting to ${lightingLabel}.`,
   ];
+  if (!keepSameBackground) {
+    parts.push(
+      "Relight the vehicle so paint, glass, and shadows match the new scene—do not leave the original daylight on the car."
+    );
+    parts.push(
+      "Keep the exact camera angle, crop, and perspective from the upload—do not warp, stretch, or restage."
+    );
+  }
   const polish = getEnhanceModePromptInstruction(options.enhanceMode).trim();
   if (polish) parts.push(polish);
   parts.push("Do not invent a different car. Do not swap exterior↔interior framing.");
