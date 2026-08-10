@@ -57,6 +57,10 @@ export function getFinalQaBlockReason(options: {
 }) {
   const { qa, analysis } = options;
   if (qa.artifactFlags.includes("qa_skipped_timeout_guard")) return null;
+  // Infrastructure / parse failures must not fail-closed as identity drift.
+  if (qa.artifactFlags.includes("qa_error") || /QA unavailable/i.test(qa.reason ?? "")) {
+    return null;
+  }
   if (qa.hardBlockReasons.includes("generation_mismatch")) {
     return "Final QA guard rejected the edit because a generation-sensitive part drifted toward the wrong year or refresh family.";
   }
@@ -2112,7 +2116,7 @@ export async function runPhotoQa(options: {
           `Reply with valid JSON only. Be strict about preserving the uploaded car and every visible distinguishing cue. The current edit policy is ${policy.mode} and strict QA is ${policy.requireStrictQa ? "enabled" : "disabled"}. If the background is excellent but the car drifted, score the vehicle low and choose retry or fail. If the requested lighting was not achieved, score lightingMatchScore low.${options.background === "none" ? " When requested background is Keep same, accept selective cleanup of distracting background elements if the image still clearly reads as the same location and same view. Do not punish the edit for removing a secondary parked car or similar clutter. Do punish clear background relocation, widened scene, major layout changes, or a different scene interpretation." : ""} If same-session reference images are provided and the output contradicts them on the same car's identity cues, score the vehicle low and include session_reference_drift or a more specific same-session drift flag. If an anchor image is provided and the output looks like a different location identity, a different established batch scene, or noticeably warmer/cooler than the anchor, score sceneConsistencyScore low and include scene_anchor_drift, location_identity_drift, warmer_than_anchor, cooler_than_anchor, lighting_temperature_drift, or color_temperature_drift in artifactFlags. If a front logo, badge, or emblem is not clearly visible in the original upload, treat any newly added front logo/emblem in the edit as invented drift rather than an improvement. ${isModelYJuniper(mergedAnalysis) ? "For a refreshed Model Y / Juniper, fail or retry if the output loses the continuous light-bar look, loses the split headlight arrangement with the main lamps lower in the fascia, regresses to the legacy Model Y front, drifts into a Model 3 Highland-style front, adds legacy upper lamp pods, removes the lower main lamps, breaks the light bar, changes the hood-to-bumper shutline, changes the center nose volume, loses the subtle fascia crease, erases or misplaces the sensor circle, or closes a clearly open front door. Use juniper_light_bar_removed, juniper_split_headlights_lost, juniper_legacy_front_regression, juniper_model3_highland_drift, legacy_upper_lamp_pods_added, lower_main_lamps_missing, front_light_bar_broken, front_fascia_topology_crop_drift, sensor_circle_drift, horizontal_fascia_crease_drift, side_profile_front_signature_drift, front_corner_identity_drift, front_passenger_door_closed_from_open, or front_driver_door_closed_from_open when relevant. " : ""}${isModel3Highland(mergedAnalysis) ? "For a Model 3 Highland, fail or retry if the output regresses to a pre-Highland front or interior/control layout. Use highland_front_regression, highland_interior_regression, highland_became_model_s, or highland_stalk_drift when relevant. " : ""}${isModelSFamily(mergedAnalysis) ? "For a Model S, fail or retry if the output shrinks into Model 3-like proportions or a generic Tesla front. Use model_s_became_model_3, model_s_generic_tesla_front, or model_s_proportion_drift when relevant. " : ""}${isModelXFamily(mergedAnalysis) ? "For a Model X, fail or retry if the output becomes Model Y-like or loses its taller greenhouse/windshield proportions. Use model_x_became_model_y, model_x_glasshouse_drift, or model_x_proportion_drift when relevant. " : ""}${isCybertruckFamily(mergedAnalysis) ? "For a Cybertruck, fail or retry if the output rounds the body, loses the stainless-steel character, loses the front light bar, or turns into a generic pickup. Use cybertruck_softened_body, cybertruck_stainless_drift, cybertruck_lightbar_drift, or cybertruck_generic_pickup_drift when relevant. " : ""}If the output changes the viewing angle, flips left-right orientation, changes which way the front points, changes stance or geometry, interprets reflected light as a permanent vehicle graphic, keeps reflections from the old location, warms the image too yellow or amber, globally warms neutral surfaces like white paint, white walls, chrome, silver trim, pavement, or concrete into creamy/golden/orange tones, warms the body tone into bronze/copper/gold/champagne, makes the finish look stainless when the upload did not, changes or cleans up the original finish, reduces reflections too much, materially shifts the paint shade, alters front-end trim incorrectly, drifts away from same-session front-corner identity or interior layout anchors, crops the vehicle more tightly, lets the background overpower the subject, changes/removes visible badges, logos, or emblems, invents people, removes a visible rear screen, invents steering-column stalks on a refreshed Tesla, adds legacy upper lamp pods to a Juniper front, removes the lower main lamps from a Juniper front, breaks the Juniper light bar, or changes the open/closed state of the hood, frunk, trunk, liftgate, or doors, choose retry or fail and include the artifact in artifactFlags. Prefer artifact flags yellow_cast_too_strong, amber_cast, warm_white_balance_drift, neutral_surface_warmed, or white_paint_warmed for these unrealistic Turo color-grade failures. All numeric scores must be decimals from 0 to 1.`,
         model: VISION_MODEL,
         temperature: 0,
-        max_tokens: 320,
+        max_tokens: 4096,
       },
       headers: getFalRequestHeaders(),
     });
@@ -2123,24 +2127,29 @@ export async function runPhotoQa(options: {
       mergedAnalysis
     );
   } catch (err) {
-    return withHeuristicPartFeedback(normalizePhotoQa({
-      sameVehicleScore: 0.45,
-      sameModelScore: 0.45,
-      sameColorScore: 0.5,
-      sameCustomizationScore: 0.5,
-      customizationDiffs: ["QA unavailable"],
-      backgroundMatchScore: 0.5,
-      lightingMatchScore: 0.5,
-      sceneConsistencyScore: 1,
-      artifactFlags: ["qa_error"],
-      partScores: {},
-      partFailures: [],
-      hardBlockReasons: ["generation_mismatch"],
-      decision: "retry",
-      reason:
-        err instanceof Error
-          ? `QA unavailable after generation: ${err.message}`
-          : "QA unavailable after generation",
-    }), mergedAnalysis);
+    // Fail open: the edit already completed. A truncated/unavailable QA response must not
+    // wipe the user's photo as if generation-sensitive identity drifted.
+    return withHeuristicPartFeedback(
+      normalizePhotoQa({
+        sameVehicleScore: 1,
+        sameModelScore: 1,
+        sameColorScore: 1,
+        sameCustomizationScore: 1,
+        customizationDiffs: [],
+        backgroundMatchScore: 1,
+        lightingMatchScore: 1,
+        sceneConsistencyScore: 1,
+        artifactFlags: ["qa_error"],
+        partScores: {},
+        partFailures: [],
+        hardBlockReasons: [],
+        decision: "pass_with_warning",
+        reason:
+          err instanceof Error
+            ? `QA unavailable after generation: ${err.message}`
+            : "QA unavailable after generation",
+      }),
+      mergedAnalysis
+    );
   }
 }

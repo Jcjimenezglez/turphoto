@@ -764,7 +764,7 @@ export function ResultsSection({
               footer={
                 <div className="flex flex-col items-center gap-2">
                   <p className="text-xs tabular-nums text-muted-foreground">
-                    {enhancedPhotos.length === 0 ? 0 : activeCarouselIndex + 1} / {photos.length}
+                    {enhancedPhotos.length === 0 ? 0 : activeCarouselIndex + 1} / {enhancedPhotos.length}
                   </p>
                 </div>
               }
@@ -843,7 +843,7 @@ export function ResultsSection({
                   />
                   <div className="flex items-center justify-center px-4 py-3">
                     <p className="text-xs tabular-nums text-muted-foreground">
-                      1 / {photos.length}
+                      1 / {enhancedPhotos.length}
                     </p>
                   </div>
                 </div>
@@ -873,7 +873,7 @@ export function ResultsSection({
                           />
                           <div className="flex items-center justify-center px-4 py-3">
                             <p className="text-xs tabular-nums text-muted-foreground">
-                              {listIndex + 1} / {photos.length}
+                              {listIndex + 1} / {enhancedPhotos.length}
                             </p>
                           </div>
                         </div>

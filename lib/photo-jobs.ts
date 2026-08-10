@@ -168,7 +168,19 @@ function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : String(error);
 }
 
-function shouldHideRejectedOutput(analysis: ReturnType<typeof normalizePhotoAnalysis>, retryClass: RetryDriftClass | null) {
+function shouldHideRejectedOutput(
+  analysis: ReturnType<typeof normalizePhotoAnalysis>,
+  retryClass: RetryDriftClass | null,
+  options?: { qa?: ReturnType<typeof normalizePhotoQa> | null; error?: string | null }
+) {
+  // Never hide outputs when QA infrastructure failed — that was wiping completed fal results.
+  if (
+    options?.qa?.artifactFlags?.includes("qa_error") ||
+    /QA unavailable/i.test(options?.error ?? "") ||
+    /QA unavailable/i.test(options?.qa?.reason ?? "")
+  ) {
+    return false;
+  }
   if (!analysis)
     return (
       retryClass === "crop_drift" ||
@@ -745,7 +757,10 @@ async function advanceJob(job: PhotoJobRow) {
       });
 
       if (!bestValidation.accepted) {
-        const hideRejectedOutput = shouldHideRejectedOutput(normalizedAnalysis, bestValidation.retryClass);
+        const hideRejectedOutput = shouldHideRejectedOutput(normalizedAnalysis, bestValidation.retryClass, {
+          qa: bestValidation.qa,
+          error: bestValidation.error,
+        });
         if (hideRejectedOutput) {
           await updatePhotoJob(job.id, {
             provider_status: "COMPLETED",
