@@ -33,7 +33,27 @@ assert.equal(shouldForceKeepSameEnhanceBackground(fragileTrunk, { lowInputQualit
 assert.equal(
   shouldForceKeepSameEnhanceBackground(dashboard, { lowInputQuality: true }),
   true,
-  "dashboard/cockpit must force Keep same even if batch Background is Brickell"
+  "dashboard_closeup macros must force Keep same even if batch Background is Brickell"
+);
+
+const dashThroughGlass = normalizePhotoAnalysis({
+  photoType: "dashboard",
+  shotType: "dashboard_mid_backseat",
+  cropState: "unknown",
+  make: "Jeep",
+  model: "wrangler",
+  sceneAndEditability: {
+    photoType: "dashboard",
+    shotType: "dashboard_mid_backseat",
+    sceneDomain: "interior_cabin",
+    glassExposure: "moderate",
+    framingClass: "cabin_wide",
+  },
+});
+assert.equal(
+  shouldForceKeepSameEnhanceBackground(dashThroughGlass),
+  false,
+  "dashboard_mid_backseat with windshield glass must keep batch location"
 );
 assert.equal(
   shouldAttachLocationSoftReference({

@@ -933,12 +933,9 @@ function isInteriorLikelyMacro(
     "photoType" | "shotType" | "cropState" | "cameraProfile" | "vehiclePose" | "observedFacts" | "sceneAndEditability"
   >
 ): boolean {
-  if (analysis.photoType === "dashboard") return true;
-  if (analysis.photoType !== "interior") return false;
-  if (analysis.shotType === "dashboard_closeup") return true;
-
   // Cabin overviews with a through-glass vista are not macros — they need glass env swap.
   // Exception: tight_crop "front_seats" is often a console/cupholder tunnel mislabel with no glass.
+  // photoType=dashboard alone is NOT a macro: dashboard_mid_backseat often shows windshield.
   if (
     analysis.shotType === "view_from_front_door" ||
     analysis.shotType === "front_seats" ||
@@ -948,6 +945,11 @@ function isInteriorLikelyMacro(
     if (analysis.cropState === "tight_crop") return true;
     return false;
   }
+
+  if (analysis.photoType === "dashboard") return true;
+  if (analysis.photoType !== "interior") return false;
+  if (analysis.shotType === "dashboard_closeup") return true;
+
   const framing = analysis.sceneAndEditability?.framingClass;
   if (framing === "cabin_wide") return false;
 
@@ -1423,7 +1425,17 @@ export function hasStrongThroughGlassEvidence(analysis: PhotoAnalysis): boolean 
 
   if (crop === "tight_crop") return false;
   if (framing === "control_macro" || framing === "dashboard_detail") return false;
-  if (domain === "interior_macro" || domain === "ambiguous" || analysis.photoType === "dashboard") {
+  if (domain === "interior_macro" || domain === "ambiguous") return false;
+  // photoType "dashboard" alone is NOT enough to reject — cabin overviews like
+  // dashboard_mid_backseat often show a real windshield vista (Brickell/night swaps).
+  // Only reject true cockpit macros mislabeled as dashboard without overview shot/glass.
+  if (
+    analysis.photoType === "dashboard" &&
+    shot !== "dashboard_mid_backseat" &&
+    shot !== "view_from_front_door" &&
+    shot !== "front_seats" &&
+    framing !== "cabin_wide"
+  ) {
     return false;
   }
   if (glass !== "moderate" && glass !== "large") return false;
@@ -1544,20 +1556,27 @@ export function isInteriorLightingOnlyEnhance(analysis: PhotoAnalysis): boolean 
 }
 
 /**
- * Fail-closed gate for batch-safe enhance: when the user picks one location for many
- * photos, force Keep same on shots that cannot survive a catalog swap (steering/dashboard
- * macros, constrained cabin). Trunk openings and through-glass cabin overviews still
- * receive the picked location.
+ * Fail-closed gate for batch-safe enhance: force Keep same only on true cockpit macros
+ * (tight steering/cluster/screen). Cabin overviews with real glass (dashboard_mid_backseat,
+ * cabin_wide + moderate/large glass) still receive the user's picked location.
  */
 export function shouldForceKeepSameEnhanceBackground(
   analysis: PhotoAnalysis | null | undefined,
   _options?: { lowInputQuality?: boolean }
 ): boolean {
   if (!analysis) return false;
+  // Through-glass cabin overviews must keep the batch location (policy was wrong to block these).
+  if (hasStrongThroughGlassEvidence(analysis)) return false;
+  if (deriveEditStrategy(analysis) === "INTERIOR_GLASS_ENV_SWAP") return false;
+
   if (isInteriorLightingOnlyEnhance(analysis)) return true;
   if (deriveEnhanceFrameKind(analysis) === "interior_lighting_cleanup") return true;
-  // Cockpit / steering / cluster close-ups in a batch with a shared location
-  if (analysis.photoType === "dashboard") return true;
+
+  // True close-ups only — not every photoType=dashboard
+  if (analysis.shotType === "dashboard_closeup") return true;
+  const framing = analysis.sceneAndEditability?.framingClass;
+  if (framing === "control_macro" || framing === "dashboard_detail") return true;
+  if (analysis.cropState === "tight_crop" && analysis.photoType === "dashboard") return true;
   return false;
 }
 

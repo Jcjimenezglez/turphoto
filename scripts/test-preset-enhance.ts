@@ -119,7 +119,34 @@ const dashboard = normalizePhotoAnalysis({
   viewAngle: "interior",
 });
 assert.equal(shouldForceKeepSameEnhanceBackground(trunk), false);
-assert.equal(shouldForceKeepSameEnhanceBackground(dashboard), true);
+assert.equal(
+  shouldForceKeepSameEnhanceBackground(dashboard),
+  true,
+  "tight dashboard_closeup macros still force Keep same"
+);
+
+// Through-glass dashboard overview (steering + windshield) must ALLOW location — policy bug.
+const dashThroughGlass = normalizePhotoAnalysis({
+  photoType: "dashboard",
+  shotType: "dashboard_mid_backseat",
+  cropState: "unknown",
+  sceneAndEditability: {
+    photoType: "dashboard",
+    shotType: "dashboard_mid_backseat",
+    sceneDomain: "interior_cabin",
+    glassExposure: "moderate",
+    framingClass: "cabin_wide",
+  },
+});
+assert.equal(shouldForceKeepSameEnhanceBackground(dashThroughGlass), false);
+assert.match(
+  buildPresetEnhancePrompt({
+    background: canadaId,
+    lighting: "night",
+    locationLabel: canadaEntry.label,
+  }),
+  /Change the location\/background/
+);
 
 const trunkPrompt = buildPresetEnhancePrompt({
   background: canadaId,
