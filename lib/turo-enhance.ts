@@ -1647,6 +1647,7 @@ function buildInteriorMacroSceneEditContractInstruction(options: {
     "TASK: INTERIOR CLEANUP + OPTIONAL AMBIENT ONLY.",
     "Keep this EXACT cabin/detail crop — same framing, materials, controls, and screen UI." + fragileNote,
     "Improve clarity and lighting gently. Do not reframe or widen.",
+    "Never remove, crop away, or hallucinate away dash, steering wheel, seats, door panels, or console structure to show more scenery.",
     `If a location is requested (${options.locationLabelText}), use it only as subtle ambient color / faint reflections — never paste a new background or invent windows. Do NOT place the interior outdoors.`,
     `Location flavor (subtle, non-dominant): ${options.locationSceneText}`,
     `Gently bias ambient mood toward ${lighting.mood}; do not invent studio rim light or cinematic HDR.`,
@@ -1665,28 +1666,33 @@ function buildTrunkSceneEditContractInstruction(options: {
   hasBackgroundReference?: boolean;
 }) {
   const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
-  const hasBackgroundReference = options.hasBackgroundReference === true && !keepSameBackground;
   const lighting = getLightingPresetDescriptor(options.lighting);
-  const taskLine = keepSameBackground
-    ? "keep the original scene beyond the trunk opening and only adjust ambient color response"
-    : hasBackgroundReference
-      ? `replace the environment visible beyond the trunk or liftgate opening with ${options.locationLabelText} (use image 2 as the location reference when provided)`
-      : `replace the environment visible beyond the trunk or liftgate opening with ${options.locationLabelText}`;
 
-  const framingLine = `Using the uploaded trunk photo as the absolute reference for camera angle and composition, ${taskLine}. Preserve the trunk opening geometry, cargo floor, inner trim, and liftgate exactly as uploaded. Do not reframe into an exterior hero shot of the whole car.`;
+  // Never dump the full catalog scenic essay into trunk prompts — that made gpt-image-2
+  // expand Ottawa/parliament vistas and erase hatch struts / side walls to "show more scene".
+  const placeHint = options.locationLabelText.trim() || "the requested location";
 
-  const subjectLine = keepSameBackground
-    ? ""
-    : "Subject lock: preserve all trunk/cargo-area surfaces, hinges, trim, and inner lighting from the upload. Replace only the world visible outside the opening.";
+  if (keepSameBackground) {
+    return [
+      "TASK: TRUNK OPENING CLEANUP ONLY.",
+      "Keep this EXACT trunk/cargo framing from the upload — same hatch/liftgate state, opening silhouette, cargo floor, side walls, seatbacks, struts, and camera angle.",
+      "Do not replace or invent outdoor scenery beyond the opening. Only refine clarity and mild ambient consistency.",
+      "Structural lock (critical): keep both gas-strut rods, hatch inner panel, latch hardware, wheel-arch liners, and any storage cubbies. Never erase car body to show more outside world.",
+      `Lighting: keep highlights on inner trim and cargo surfaces consistent with the upload (${options.lightingText}).`,
+      "Output: one photorealistic image, same aspect ratio as the upload. No text, no watermarks, no UI.",
+    ].join("\n");
+  }
 
-  const lightingBlock = `Lighting: keep highlights on inner trim and cargo surfaces consistent with the upload. The exterior scene beyond the opening should read as ${lighting.mood}: ${lighting.environment} White balance: ${lighting.whiteBalance}`;
-
-  const parts: string[] = [framingLine];
-  if (subjectLine) parts.push("", subjectLine);
-  parts.push("", lightingBlock);
-  if (!keepSameBackground) parts.push("", `Background: ${options.locationSceneText}`);
-  parts.push("", "Output: one photorealistic image, same aspect ratio as the upload. No text, no watermarks, no UI.");
-  return parts.join("\n");
+  return [
+    "TASK: TRUNK OPENING — REPLACE ONLY EXISTING OUTDOOR PIXELS.",
+    `Using the uploaded trunk photo as absolute composition truth, retint/replace ONLY the outdoor world pixels that already appear through the hatch opening so they read as ${placeHint}.`,
+    "Opening silhouette lock (critical): the fraction of the frame occupied by car body vs outdoor vista must stay the same as the upload. Do not widen the opening, do not crop away hatch sides, and do not push scenery deeper into the cargo area.",
+    "Structural lock (critical): keep every interior structural element from the upload — both gas-strut rods, hatch/liftgate inner panel and latch hardware, cargo-area side walls, wheel-arch inner liners, rear seatbacks, headrests, carpet, and any storage cubbies or trim. Never erase, crop away, or hallucinate open space where body panels, struts, or trim existed.",
+    "Subject lock: preserve all trunk/cargo-area surfaces, hinges, trim, and inner lighting from the upload. Do not reframe into an exterior hero shot of the whole car.",
+    `Lighting: keep highlights on inner trim and cargo surfaces consistent with the upload. Outdoor pixels beyond the opening may take a mild ${lighting.mood} mood (${lighting.environment}). White balance: ${lighting.whiteBalance}`,
+    `Place identity (short): ${placeHint}. Do not invent landmarks, skylines, or extra vista area that were not already visible through the opening.`,
+    "Output: one photorealistic image, same aspect ratio as the upload. No text, no watermarks, no UI.",
+  ].join("\n");
 }
 
 /** LCD/cluster pixels must not receive catalog scenery as fake reflections or replacements. */

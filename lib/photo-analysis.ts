@@ -1543,6 +1543,39 @@ export function isInteriorLightingOnlyEnhance(analysis: PhotoAnalysis): boolean 
   return false;
 }
 
+/**
+ * Fail-closed gate: do not send catalog location / scenic essays to the model.
+ * Fragile trunks + interior cleanup routes were inventing scenery and erasing car structure
+ * (e.g. hatch struts / side walls) when Ottawa-style location text reached the prompt.
+ */
+export function shouldForceKeepSameEnhanceBackground(
+  analysis: PhotoAnalysis | null | undefined,
+  options?: { lowInputQuality?: boolean }
+): boolean {
+  if (!analysis) return false;
+  if (isInteriorLightingOnlyEnhance(analysis)) return true;
+  if (deriveEnhanceFrameKind(analysis) === "interior_lighting_cleanup") return true;
+
+  const strategy = deriveEditStrategy(analysis);
+  if (strategy === "TRUNK_OPENING" || analysis.photoType === "trunk") {
+    // Trunk openings are geometrically fragile. Location swap only when the opening is
+    // clearly readable — otherwise keep the upload scene (cleanup/lighting only).
+    if (options?.lowInputQuality) return true;
+    if (
+      analysis.cropState === "partial_cutoff" ||
+      analysis.cropState === "occluded" ||
+      analysis.cropState === "tight_crop"
+    ) {
+      return true;
+    }
+    if (analysis.editabilityScore < 0.78) return true;
+    if (analysis.identityConfidence < 0.62) return true;
+    return false;
+  }
+
+  return false;
+}
+
 /** True when enhance may swap catalog location only through real window glass. */
 export function isInteriorThroughGlassEnhance(analysis: PhotoAnalysis): boolean {
   return deriveEditStrategy(analysis) === "INTERIOR_GLASS_ENV_SWAP";

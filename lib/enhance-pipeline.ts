@@ -18,9 +18,12 @@ import {
   getPreferredTeslaTrimId,
   getLearningFeedbackSummary,
   mergePhotoWithCanonicalAnalysis,
+  deriveEditStrategy,
   deriveEnhanceFrameKind,
   isInteriorLightingOnlyEnhance,
+  shouldForceKeepSameEnhanceBackground,
   normalizePhotoAnalysis,
+  type InputQualityAssessment,
   normalizePhotoQa,
   normalizeSceneAnchor,
   withPaintReferenceHex,
@@ -116,20 +119,20 @@ const SIMPLE_ENHANCE_FLOW_ENABLED = true;
 
 /**
  * Resolve which location id reaches the prompt.
- * Lighting-only / no-glass interiors keep the upload scene.
+ * Lighting-only / no-glass interiors / fragile trunks keep the upload scene.
  * Through-glass interiors may receive the requested catalog location (applied only through glass).
  */
 function resolveEffectiveEnhanceBackground(
   requestedBackground: string | undefined,
-  analysis: PhotoAnalysis | null
+  analysis: PhotoAnalysis | null,
+  options?: { lowInputQuality?: boolean }
 ): string {
   const policy = getTeslaEditPolicy(analysis);
-  if (analysis != null && isInteriorLightingOnlyEnhance(analysis)) {
-    return KEEP_SAME_BACKGROUND_ID;
-  }
-  const isInteriorLightingCleanupFrame =
-    analysis != null && deriveEnhanceFrameKind(analysis) === "interior_lighting_cleanup";
-  if (isInteriorLightingCleanupFrame) {
+  if (
+    shouldForceKeepSameEnhanceBackground(analysis, {
+      lowInputQuality: options?.lowInputQuality === true,
+    })
+  ) {
     return KEEP_SAME_BACKGROUND_ID;
   }
   if (!policy.allowBackgroundSwap) {
@@ -932,11 +935,33 @@ function selectReferenceImageUrlsForModel(
 
 function shouldUseSimpleEnhanceFlow(options?: {
   retryMode?: boolean;
+  analysis?: PhotoAnalysis | null;
+  inputQuality?: InputQualityAssessment | null;
 }) {
-  void options;
   if (!SIMPLE_ENHANCE_FLOW_ENABLED) return false;
-  // One generation, no post-hoc QA retry/fail stack. Quality is enforced by
-  // fail-closed editStrategy + prompts before fal runs.
+  if (options?.retryMode) return false;
+
+  const analysis = options?.analysis ?? null;
+  const inputQuality = options?.inputQuality ?? null;
+  const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
+
+  if (!analysis) return false;
+
+  const strategy = deriveEditStrategy(analysis);
+  const frameKind = deriveEnhanceFrameKind(analysis);
+  const fragilityScore = deriveEditFragilityScore(analysis, { lowInputQuality });
+
+  // Simple flow is only for confident exterior listing swaps. Trunk, interior, dashboard,
+  // and fragile/low-quality uploads need full QA + retry (see jalabi trunk geometry loss).
+  if (strategy !== "EXTERIOR_ENV_SWAP" || frameKind !== "exterior_listing") return false;
+  if (analysis.photoType === "trunk" || analysis.photoType === "dashboard" || analysis.photoType === "interior" || analysis.photoType === "seats") {
+    return false;
+  }
+  if (isInteriorLightingOnlyEnhance(analysis)) return false;
+  if (lowInputQuality) return false;
+  if (fragilityScore >= 0.55) return false;
+  if (analysis.cropState === "partial_cutoff" || analysis.cropState === "occluded") return false;
+
   return true;
 }
 
@@ -1326,20 +1351,31 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const parsedCanonicalAnalysis = params.canonicalAnalysis
     ? normalizePhotoAnalysis(params.canonicalAnalysis)
     : null;
+  const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
+  const inputQualityForRouting = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
+  const lowInputQuality = isLowInputQualityForGeneration(inputQualityForRouting);
   const useSimpleEnhanceFlow = shouldUseSimpleEnhanceFlow({
     retryMode: params.retryMode ?? false,
+    analysis: mergedAnalysis,
+    inputQuality: inputQualityForRouting,
   });
-  const mergedAnalysis = useSimpleEnhanceFlow
-    ? parsedAnalysis
-    : mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
   const parsedSceneAnchor = useSimpleEnhanceFlow ? null : normalizeSceneAnchor(params.sceneAnchor);
   const policy = getTeslaEditPolicy(mergedAnalysis);
-  const editBackground = resolveEffectiveEnhanceBackground(params.background, mergedAnalysis);
+  const editBackground = resolveEffectiveEnhanceBackground(params.background, mergedAnalysis, {
+    lowInputQuality,
+  });
+  const forceKeepSameLighting =
+    editBackground === KEEP_SAME_BACKGROUND_ID &&
+    mergedAnalysis != null &&
+    (isInteriorLightingOnlyEnhance(mergedAnalysis) ||
+      deriveEnhanceFrameKind(mergedAnalysis) === "trunk_opening" ||
+      deriveEditStrategy(mergedAnalysis) === "TRUNK_OPENING");
   const editLighting = normalizeLightingPresetId(
-    params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
+    forceKeepSameLighting
+      ? "keep_same"
+      : params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
   );
-  const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
-  const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
+  const inputQuality = inputQualityForRouting;
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
   const locationSoftReferenceImage = getLocationSoftReferenceImage(catalogEntry);
   const useSoftBackgroundReference = shouldUseSoftBackgroundReference({
@@ -1954,8 +1990,17 @@ export async function validateEnhancedPhoto(params: {
     ? normalizePhotoAnalysis(params.canonicalAnalysis)
     : null;
   const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
-  if (shouldUseSimpleEnhanceFlow()) {
-    const effectiveBackground = resolveEffectiveEnhanceBackground(params.background, mergedAnalysis);
+  const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
+  const lowInputQualityForGate = isLowInputQualityForGeneration(inputQuality);
+  if (
+    shouldUseSimpleEnhanceFlow({
+      analysis: mergedAnalysis,
+      inputQuality,
+    })
+  ) {
+    const effectiveBackground = resolveEffectiveEnhanceBackground(params.background, mergedAnalysis, {
+      lowInputQuality: lowInputQualityForGate,
+    });
     return buildSimpleQaValidationResult({
       analysis: mergedAnalysis,
       background: effectiveBackground,
@@ -1967,12 +2012,13 @@ export async function validateEnhancedPhoto(params: {
     mergedAnalysis?.photoType === "exterior" ? await sampleVehicleBodyColorHex(params.originalUrl) : null;
   const enrichedAnalysis = withPaintReferenceHex(mergedAnalysis, paintReferenceHex);
   const policy = getTeslaEditPolicy(enrichedAnalysis);
-  const effectiveBackground = resolveEffectiveEnhanceBackground(params.background, enrichedAnalysis);
-  const inputQuality = deriveInputQualityAssessment(enrichedAnalysis, params.inputMeta);
+  const effectiveBackground = resolveEffectiveEnhanceBackground(params.background, enrichedAnalysis, {
+    lowInputQuality: lowInputQualityForGate,
+  });
   const normalizedLighting = normalizeLightingPresetId(
     params.lighting ?? (effectiveBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
   );
-  const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
+  const lowInputQuality = lowInputQualityForGate;
   const qa = await runPhotoQa({
     originalUrl: params.originalUrl,
     enhancedUrl: params.enhancedUrl,
@@ -2089,9 +2135,19 @@ export async function generateAndRankEnhanceCandidates(params: {
   const policy = getTeslaEditPolicy(enrichedAnalysis);
   const inputQuality = deriveInputQualityAssessment(enrichedAnalysis, params.inputMeta);
   const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
-  const editBackground = resolveEffectiveEnhanceBackground(params.background, enrichedAnalysis);
+  const editBackground = resolveEffectiveEnhanceBackground(params.background, enrichedAnalysis, {
+    lowInputQuality,
+  });
+  const forceKeepSameLighting =
+    editBackground === KEEP_SAME_BACKGROUND_ID &&
+    enrichedAnalysis != null &&
+    (isInteriorLightingOnlyEnhance(enrichedAnalysis) ||
+      deriveEnhanceFrameKind(enrichedAnalysis) === "trunk_opening" ||
+      deriveEditStrategy(enrichedAnalysis) === "TRUNK_OPENING");
   const editLighting = normalizeLightingPresetId(
-    params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
+    forceKeepSameLighting
+      ? "keep_same"
+      : params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
   );
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
   const locationLabelText = resolvePromptLocationLabelText(editBackground, {

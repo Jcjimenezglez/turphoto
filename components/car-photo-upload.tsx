@@ -3061,6 +3061,7 @@ export function CarPhotoUpload({
   const submitEnhanceJob = useCallback(
     async (photo: UploadedPhoto) => {
       const resolvedAnalysis = resolvePhotoAnalysis(photo);
+      const perPhotoAnalysis = applyUserConfirmedIdentityToAnalysis(photo.analysis, photo.manualIdentity);
       const resolvedBackground = resolveBackgroundForPhoto(photo, resolvedAnalysis);
       const resolvedLighting = resolveLightingForPhoto(photo, resolvedAnalysis);
       const res = await fetch("/api/enhance", {
@@ -3071,7 +3072,7 @@ export function CarPhotoUpload({
           imageUrl: photo.url,
           background: resolvedBackground,
           lighting: resolvedLighting,
-          analysis: resolvedAnalysis,
+          analysis: perPhotoAnalysis,
           canonicalAnalysis: canonicalBatchAnalysis,
           sceneAnchor: buildSceneAnchorPayload(photo),
           inputMeta: {
@@ -3208,13 +3209,15 @@ export function CarPhotoUpload({
           const photo = photosRef.current[index];
           if (!photo) return null;
           const resolvedAnalysis = resolvePhotoAnalysis(photo);
+          const perPhotoAnalysis = applyUserConfirmedIdentityToAnalysis(photo.analysis, photo.manualIdentity);
           return {
             photoIndex: index,
             shotId: getEffectiveShotId(photo),
             originalUrl: photo.url,
             background: resolveBackgroundForPhoto(photo, resolvedAnalysis),
             lighting: resolveLightingForPhoto(photo, resolvedAnalysis),
-            analysis: resolvedAnalysis,
+            // Per-photo vision only — canonical batch identity is passed separately for server merge.
+            analysis: perPhotoAnalysis,
             canonicalAnalysis: canonicalBatchAnalysis,
             sceneAnchor: buildSceneAnchorPayload(photo),
             inputMeta: {
