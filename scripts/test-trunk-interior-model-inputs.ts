@@ -1,12 +1,13 @@
 /**
- * Regression: fragile trunk/interior must not receive catalog location essays.
- * Jalabi trunk (#019fe8e7) erased hatch struts after Ottawa scene text hit the model.
+ * Regression: trunks keep user's location; never dump catalog scenic essays.
+ * Dashboard/interior cleanup still force keep-same.
  */
 import assert from "node:assert/strict";
 import {
   normalizePhotoAnalysis,
   shouldForceKeepSameEnhanceBackground,
 } from "../lib/photo-analysis";
+import { shouldAttachLocationSoftReference } from "../lib/location-soft-reference";
 import { buildSimpleEnhancePrompt } from "../lib/turo-enhance";
 
 const fragileTrunk = normalizePhotoAnalysis({
@@ -63,34 +64,44 @@ const dashboard = normalizePhotoAnalysis({
 
 assert.equal(
   shouldForceKeepSameEnhanceBackground(fragileTrunk, { lowInputQuality: true }),
-  true,
-  "fragile trunk must keep same background"
+  false,
+  "trunk must still receive the user's picked location"
 );
 assert.equal(
   shouldForceKeepSameEnhanceBackground(dashboard, { lowInputQuality: true }),
   true,
   "dashboard must keep same background"
 );
+assert.equal(
+  shouldAttachLocationSoftReference({
+    softReferenceImage: "/locations/ottawa-preview.png",
+    analysis: fragileTrunk,
+  }),
+  true,
+  "trunk may use location soft reference for place identity through the opening"
+);
 
 const ottawaEssay =
   "Ottawa Parliament Buildings waterfront with Peace Tower, Ottawa River, gothic revival skyline at soft dawn light";
 
 const trunkPrompt = buildSimpleEnhancePrompt({
-  background: "none",
-  lighting: "keep_same",
+  background: "ottawa_parliament_waterfront",
+  lighting: "daytime",
   analysis: fragileTrunk,
   backgroundLabel: "Ottawa Parliament waterfront",
   backgroundPrompt: ottawaEssay,
   locationLabelText: "Ottawa Parliament waterfront",
   locationSceneText: ottawaEssay,
-  lightingText: "keep same lighting",
+  lightingText: "daytime",
+  hasBackgroundReference: true,
 });
 
-assert.match(trunkPrompt, /TRUNK OPENING CLEANUP ONLY|Structural lock/i);
+assert.match(trunkPrompt, /APPLY LOCATION THROUGH EXISTING OPENING|Structural lock/i);
+assert.match(trunkPrompt, /Ottawa Parliament waterfront/);
 assert.doesNotMatch(
   trunkPrompt,
   /Peace Tower|gothic revival|Ottawa River|Background:\s*Ottawa/i,
-  "fragile trunk keep-same prompt must not include catalog scenic essay"
+  "trunk location prompt must not include catalog scenic essay"
 );
 
 const dashboardPrompt = buildSimpleEnhancePrompt({
@@ -110,57 +121,5 @@ assert.doesNotMatch(
   /Peace Tower|gothic revival|replace the environment|Background:\s*Ottawa/i,
   "dashboard cleanup prompt must not include catalog scenic essay"
 );
-
-// Stable trunk may mention a short place label, but never the full scenic essay.
-const stableTrunk = normalizePhotoAnalysis({
-  photoType: "trunk",
-  shotType: "trunk",
-  cropState: "full_vehicle",
-  viewAngle: "interior",
-  make: "Jeep",
-  model: "cherokee",
-  color: "white",
-  issues: [],
-  riskFlags: [],
-  customFeatures: [],
-  identityConfidence: 0.9,
-  editabilityScore: 0.9,
-  sceneAndEditability: {
-    photoType: "trunk",
-    shotType: "trunk",
-    cropState: "full_vehicle",
-    sceneDomain: "trunk",
-    glassExposure: "large",
-    framingClass: "unknown",
-    issues: [],
-    riskFlags: [],
-    editabilityScore: 0.9,
-  },
-});
-
-assert.equal(
-  shouldForceKeepSameEnhanceBackground(stableTrunk, { lowInputQuality: false }),
-  false,
-  "stable high-quality trunk may allow location through opening"
-);
-
-const stableTrunkPrompt = buildSimpleEnhancePrompt({
-  background: "ottawa_parliament_waterfront",
-  lighting: "dawn",
-  analysis: stableTrunk,
-  backgroundLabel: "Ottawa Parliament waterfront",
-  backgroundPrompt: ottawaEssay,
-  locationLabelText: "Ottawa Parliament waterfront",
-  locationSceneText: ottawaEssay,
-  lightingText: "dawn",
-});
-
-assert.match(stableTrunkPrompt, /Opening silhouette lock|Structural lock/i);
-assert.doesNotMatch(
-  stableTrunkPrompt,
-  /Peace Tower|gothic revival|Ottawa River/i,
-  "even allowed trunk swaps must not dump the full scenic essay"
-);
-assert.match(stableTrunkPrompt, /Ottawa Parliament waterfront/);
 
 console.log("test-trunk-interior-model-inputs: ok");

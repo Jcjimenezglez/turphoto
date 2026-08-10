@@ -119,8 +119,8 @@ const SIMPLE_ENHANCE_FLOW_ENABLED = true;
 
 /**
  * Resolve which location id reaches the prompt.
- * Lighting-only / no-glass interiors / fragile trunks keep the upload scene.
- * Through-glass interiors may receive the requested catalog location (applied only through glass).
+ * Lighting-only / no-glass interiors keep the upload scene.
+ * Trunk openings and through-glass interiors may receive the requested catalog location.
  */
 function resolveEffectiveEnhanceBackground(
   requestedBackground: string | undefined,
@@ -1367,9 +1367,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const forceKeepSameLighting =
     editBackground === KEEP_SAME_BACKGROUND_ID &&
     mergedAnalysis != null &&
-    (isInteriorLightingOnlyEnhance(mergedAnalysis) ||
-      deriveEnhanceFrameKind(mergedAnalysis) === "trunk_opening" ||
-      deriveEditStrategy(mergedAnalysis) === "TRUNK_OPENING");
+    isInteriorLightingOnlyEnhance(mergedAnalysis);
   const editLighting = normalizeLightingPresetId(
     forceKeepSameLighting
       ? "keep_same"
@@ -2141,9 +2139,7 @@ export async function generateAndRankEnhanceCandidates(params: {
   const forceKeepSameLighting =
     editBackground === KEEP_SAME_BACKGROUND_ID &&
     enrichedAnalysis != null &&
-    (isInteriorLightingOnlyEnhance(enrichedAnalysis) ||
-      deriveEnhanceFrameKind(enrichedAnalysis) === "trunk_opening" ||
-      deriveEditStrategy(enrichedAnalysis) === "TRUNK_OPENING");
+    isInteriorLightingOnlyEnhance(enrichedAnalysis);
   const editLighting = normalizeLightingPresetId(
     forceKeepSameLighting
       ? "keep_same"

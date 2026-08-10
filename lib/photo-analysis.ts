@@ -1544,35 +1544,20 @@ export function isInteriorLightingOnlyEnhance(analysis: PhotoAnalysis): boolean 
 }
 
 /**
- * Fail-closed gate: do not send catalog location / scenic essays to the model.
- * Fragile trunks + interior cleanup routes were inventing scenery and erasing car structure
- * (e.g. hatch struts / side walls) when Ottawa-style location text reached the prompt.
+ * Fail-closed gate: do not send catalog location to interior cleanup-only routes.
+ * Dashboard / constrained ambient must stay lighting+cleanup (no outdoor swap).
+ *
+ * Trunk openings intentionally still receive the user's picked location — safety comes
+ * from the trunk prompt (silhouette/structure locks + no scenic essay), not from
+ * silently ignoring the location selection.
  */
 export function shouldForceKeepSameEnhanceBackground(
   analysis: PhotoAnalysis | null | undefined,
-  options?: { lowInputQuality?: boolean }
+  _options?: { lowInputQuality?: boolean }
 ): boolean {
   if (!analysis) return false;
   if (isInteriorLightingOnlyEnhance(analysis)) return true;
   if (deriveEnhanceFrameKind(analysis) === "interior_lighting_cleanup") return true;
-
-  const strategy = deriveEditStrategy(analysis);
-  if (strategy === "TRUNK_OPENING" || analysis.photoType === "trunk") {
-    // Trunk openings are geometrically fragile. Location swap only when the opening is
-    // clearly readable — otherwise keep the upload scene (cleanup/lighting only).
-    if (options?.lowInputQuality) return true;
-    if (
-      analysis.cropState === "partial_cutoff" ||
-      analysis.cropState === "occluded" ||
-      analysis.cropState === "tight_crop"
-    ) {
-      return true;
-    }
-    if (analysis.editabilityScore < 0.78) return true;
-    if (analysis.identityConfidence < 0.62) return true;
-    return false;
-  }
-
   return false;
 }
 
