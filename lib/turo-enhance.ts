@@ -1915,7 +1915,14 @@ export function buildPresetEnhancePrompt(options: {
   }
   const polish = getEnhanceModePromptInstruction(options.enhanceMode).trim();
   if (polish) parts.push(polish);
-  parts.push("Do not invent a different car. Do not swap exterior↔interior framing.");
+  // Identity lock must NOT freeze upload lighting — models often treat "same car" as same illumination.
+  if (keepSameBackground) {
+    parts.push("Do not invent a different car. Do not swap exterior↔interior framing.");
+  } else {
+    parts.push(
+      "Keep the same make, model, color, and body shape—but updating light, shadows, and reflections on the car to match the new scene is required, not inventing a different car. Do not swap exterior↔interior framing."
+    );
+  }
   return parts.join(" ");
 }
 

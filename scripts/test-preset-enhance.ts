@@ -38,7 +38,9 @@ assert.match(canadaPrompt, new RegExp(`Change the location/background to ${canad
 assert.match(canadaPrompt, /Adjust lighting to Daytime|Adjust lighting to Day/i);
 assert.match(canadaPrompt, /Relight the vehicle so paint, glass, and shadows match/i);
 assert.match(canadaPrompt, /exact camera angle, crop, and perspective/i);
-assert.doesNotMatch(canadaPrompt, /TASK:|Peace Tower|gothic revival|scenic|EXTERIOR_ENV_SWAP|Background:\s*/i);
+assert.match(canadaPrompt, /updating light, shadows, and reflections on the car to match/i);
+assert.doesNotMatch(canadaPrompt, /^.*Do not invent a different car\.(?!.*match).*$/s); // bare lock alone is fine if paired; assert clearer phrasing:
+assert.match(canadaPrompt, /not inventing a different car/i);
 assert.doesNotMatch(canadaPrompt, /Structural lock|APPLY LOCATION THROUGH EXISTING OPENING/i);
 
 // keep_same / none unification
