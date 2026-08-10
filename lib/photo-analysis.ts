@@ -1552,12 +1552,10 @@ export function isInteriorLightingOnlyEnhance(analysis: PhotoAnalysis): boolean 
  * silently ignoring the location selection.
  */
 export function shouldForceKeepSameEnhanceBackground(
-  analysis: PhotoAnalysis | null | undefined,
+  _analysis: PhotoAnalysis | null | undefined,
   _options?: { lowInputQuality?: boolean }
 ): boolean {
-  if (!analysis) return false;
-  if (isInteriorLightingOnlyEnhance(analysis)) return true;
-  if (deriveEnhanceFrameKind(analysis) === "interior_lighting_cleanup") return true;
+  // Preset enhance honors user Background selection; analysis no longer forces keep_same.
   return false;
 }
 

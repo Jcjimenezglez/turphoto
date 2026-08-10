@@ -49,6 +49,8 @@ const HARD_VISION_MODEL =
   process.env.ANALYSIS_VISION_MODEL_HARD?.trim() || "google/gemini-3-flash-preview";
 const ENABLE_ANALYSIS_ESCALATED_PASS = process.env.ENABLE_ANALYSIS_ESCALATED_PASS === "true";
 const ENABLE_TESLA_TRIM_REFINEMENT = process.env.ENABLE_TESLA_TRIM_REFINEMENT === "true";
+/** Composition repair loops retired — vision is UI-only (title/identity), not enhance routing. */
+const ENABLE_COMPOSITION_REPAIR = process.env.ENABLE_COMPOSITION_REPAIR === "true";
 const ANALYSIS_VISION_MAX_TOKENS = Number(process.env.ANALYSIS_VISION_MAX_TOKENS ?? 650);
 const ANALYSIS_VISION_QUICK_MAX_TOKENS = Number(process.env.ANALYSIS_VISION_QUICK_MAX_TOKENS ?? 140);
 const ANALYSIS_TRIM_REFINEMENT_MAX_TOKENS = Number(process.env.ANALYSIS_TRIM_REFINEMENT_MAX_TOKENS ?? 120);
@@ -695,7 +697,7 @@ async function analyzeImageOnce(
     repairedFraming = normalized.sceneAndEditability?.framingClass ?? null;
   };
 
-  if (!quickMode && shouldAlwaysRunCompositionPass(normalized)) {
+  if (ENABLE_COMPOSITION_REPAIR && !quickMode && shouldAlwaysRunCompositionPass(normalized)) {
     try {
       await runCompositionPass();
       // One HARD retry if still confidently inconsistent after merge/overrides.

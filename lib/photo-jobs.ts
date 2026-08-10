@@ -7,7 +7,6 @@ import {
   isTerminalQueueStatus,
   isTransientProviderError,
   submitEnhanceJob,
-  validateEnhancedPhoto,
   type SubmittedEnhanceRouting,
 } from "@/lib/enhance-pipeline";
 import {
@@ -728,154 +727,29 @@ async function advanceJob(job: PhotoJobRow) {
         return;
       }
 
-      const primaryValidation = await validateEnhancedPhoto({
-        originalUrl: job.original_url,
-        enhancedUrl,
-        analysis: job.analysis,
-        canonicalAnalysis: job.canonical_analysis,
-        sceneAnchor: job.scene_anchor,
-        background: job.background ?? undefined,
-        lighting: job.lighting ?? undefined,
-        inputMeta: job.input_meta ?? undefined,
-      });
-      const rankedCandidates = [
-        {
-          url: enhancedUrl,
-          promptVariantId: "queued_primary",
-          validation: primaryValidation,
-        },
-      ].sort((a, b) => b.validation.ranking.total - a.validation.ranking.total);
-      const bestCandidate = rankedCandidates[0];
-      const bestValidation = bestCandidate.validation;
-      const normalizedAnalysis = normalizePhotoAnalysis(job.analysis);
-      const nextPolicy = mergeJobPolicy(job.policy, {
-        retryMode: false,
-        retryClass: bestValidation.retryClass,
-        retryInstructions: bestValidation.retryInstructions,
-        qaRejectedOutput: !bestValidation.accepted,
-        qaRejectedReason: !bestValidation.accepted ? bestValidation.error : null,
-      });
-
-      if (!bestValidation.accepted) {
-        const hideRejectedOutput = shouldHideRejectedOutput(normalizedAnalysis, bestValidation.retryClass, {
-          qa: bestValidation.qa,
-          error: bestValidation.error,
-        });
-        if (hideRejectedOutput) {
-          await updatePhotoJob(job.id, {
-            provider_status: "COMPLETED",
-            status: "failed",
-            enhanced_url: null,
-            qa: bestValidation.qa,
-            output_quality: {
-              ...bestValidation.outputQuality,
-              ranking: bestValidation.ranking,
-              qaRejected: true,
-              qaRejectedReason: bestValidation.error,
-              candidateDiagnostics: rankedCandidates.map((candidate) => ({
-                promptVariantId: candidate.promptVariantId,
-                accepted: candidate.validation.accepted,
-                retryClass: candidate.validation.retryClass,
-                rankScore: candidate.validation.ranking.total,
-                subscores: candidate.validation.ranking.subscores,
-                betterThanInput: candidate.validation.betterThanInput,
-              })),
-            },
-            better_than_input: bestValidation.betterThanInput,
-            error: bestValidation.error,
-            completed_at: now,
-            updated_at: now,
-            policy: nextPolicy,
-          });
-          logPhotoJobEvent("advance_failed_qa_rejected_output", {
-            jobId: job.id,
-            photoSetId: job.photo_set_id,
-            userId: job.user_id,
-            photoIndex: job.photo_index,
-            requestId: job.request_id,
-            error: bestValidation.error,
-            feedbackCodes: bestValidation.feedbackSummary.topCodes,
-            retryClass: bestValidation.retryClass,
-            rankScore: bestValidation.ranking.total,
-            selectedPromptVariant: bestCandidate.promptVariantId,
-          });
-          return;
-        }
-        await updatePhotoJob(job.id, {
-          provider_status: "COMPLETED",
-          status: "done",
-          enhanced_url: bestCandidate.url,
-          qa: bestValidation.qa,
-          output_quality: {
-            ...bestValidation.outputQuality,
-            ranking: bestValidation.ranking,
-            qaRejected: true,
-            qaRejectedReason: bestValidation.error,
-            candidateDiagnostics: rankedCandidates.map((candidate) => ({
-              promptVariantId: candidate.promptVariantId,
-              accepted: candidate.validation.accepted,
-              retryClass: candidate.validation.retryClass,
-              rankScore: candidate.validation.ranking.total,
-              subscores: candidate.validation.ranking.subscores,
-              betterThanInput: candidate.validation.betterThanInput,
-            })),
-          },
-          better_than_input: bestValidation.betterThanInput,
-          error: null,
-          completed_at: now,
-          updated_at: now,
-          policy: nextPolicy,
-        });
-        logPhotoJobEvent("advance_done_with_hidden_qa_warning", {
-          jobId: job.id,
-          photoSetId: job.photo_set_id,
-          userId: job.user_id,
-          photoIndex: job.photo_index,
-          requestId: job.request_id,
-          error: bestValidation.error,
-          feedbackCodes: bestValidation.feedbackSummary.topCodes,
-          retryClass: bestValidation.retryClass,
-          rankScore: bestValidation.ranking.total,
-          selectedPromptVariant: bestCandidate.promptVariantId,
-        });
-        return;
-      }
-
+      // Preset enhance path: accept fal COMPLETED output — no vision QA, never hide results.
       await updatePhotoJob(job.id, {
         provider_status: "COMPLETED",
         status: "done",
-        enhanced_url: bestCandidate.url,
-        qa: bestValidation.qa,
-        output_quality: {
-          ...bestValidation.outputQuality,
-          ranking: bestValidation.ranking,
-          candidateDiagnostics: rankedCandidates.map((candidate) => ({
-            promptVariantId: candidate.promptVariantId,
-            accepted: candidate.validation.accepted,
-            retryClass: candidate.validation.retryClass,
-            rankScore: candidate.validation.ranking.total,
-            subscores: candidate.validation.ranking.subscores,
-            betterThanInput: candidate.validation.betterThanInput,
-          })),
-        },
-        better_than_input: bestValidation.betterThanInput,
+        enhanced_url: enhancedUrl,
+        better_than_input: true,
         error: null,
         completed_at: now,
         updated_at: now,
-        policy: nextPolicy,
+        policy: mergeJobPolicy(job.policy, {
+          retryMode: false,
+          qaRejectedOutput: false,
+          qaRejectedReason: null,
+        }),
       });
-      logPhotoJobEvent("advance_done", {
+      await syncPhotoSetFromJobs(job.photo_set_id, job.user_id);
+      logPhotoJobEvent("advance_done_preset", {
         jobId: job.id,
         photoSetId: job.photo_set_id,
         userId: job.user_id,
         photoIndex: job.photo_index,
         requestId: job.request_id,
-        betterThanInput: bestValidation.betterThanInput,
-        error: null,
-        feedbackCodes: bestValidation.feedbackSummary.topCodes,
-        retryClass: bestValidation.retryClass,
-        rankScore: bestValidation.ranking.total,
-        selectedPromptVariant: bestCandidate.promptVariantId,
+        betterThanInput: true,
       });
       return;
     }

@@ -5,7 +5,6 @@ import {
   normalizePhotoAnalysis,
   type PhotoAnalysis,
 } from "../lib/photo-analysis";
-import { buildSimpleEnhancePrompt } from "../lib/turo-enhance";
 
 function minimalAnalysis(partial: Partial<PhotoAnalysis> & Pick<PhotoAnalysis, "photoType">): PhotoAnalysis {
   return normalizePhotoAnalysis({
@@ -93,18 +92,6 @@ assert.equal(backSeatsWithWindow.editStrategy, "INTERIOR_GLASS_ENV_SWAP");
 assert.equal(backSeatsWithWindow.enhanceFrameKind, "interior_through_glass");
 assert.ok(["moderate", "large"].includes(backSeatsWithWindow.sceneAndEditability?.glassExposure ?? ""));
 assert.equal(backSeatsWithWindow.sceneAndEditability?.framingClass, "cabin_wide");
-const backSeatsPrompt = buildSimpleEnhancePrompt({
-  background: "brickell",
-  lighting: "dawn",
-  analysis: backSeatsWithWindow,
-  locationLabelText: "Brickell, Miami, Florida",
-  locationSceneText: "Brickell skyline and streets.",
-});
-assert.match(backSeatsPrompt, /THROUGH-GLASS BACKGROUND \+ CABIN CLEANUP ONLY/i);
-assert.match(backSeatsPrompt, /SAME CABIN ABOVE ALL ELSE/i);
-assert.match(backSeatsPrompt, /Brickell/i);
-assert.doesNotMatch(backSeatsPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
-
 const trunk = minimalAnalysis({ photoType: "trunk", cropState: "full_vehicle" });
 assert.equal(trunk.editStrategy, "TRUNK_OPENING");
 
@@ -136,21 +123,6 @@ assert.equal(obliqueDriverTilted.editStrategy, "INTERIOR_GLASS_ENV_SWAP");
 assert.equal(obliqueDriverTilted.enhanceFrameKind, "interior_through_glass");
 assert.ok(!obliqueDriverTilted.riskFlags.includes("interior_composition_fragile"));
 
-const tiltedGlassSwapPrompt = buildSimpleEnhancePrompt({
-  background: "brickell",
-  lighting: "daytime",
-  analysis: obliqueDriverTilted,
-  locationLabelText: "Brickell, Miami, Florida",
-  locationSceneText:
-    "Brickell, Miami, Florida. Modern glass high-rises, clean streets, palm trees, blue sky with soft clouds.",
-});
-assert.match(tiltedGlassSwapPrompt, /THROUGH-GLASS BACKGROUND \+ CABIN CLEANUP ONLY/i);
-assert.match(tiltedGlassSwapPrompt, /replace ONLY the real-world scenery visible through/i);
-assert.match(tiltedGlassSwapPrompt, /SAME CABIN ABOVE ALL ELSE/i);
-assert.match(tiltedGlassSwapPrompt, /Horizon \/ camera-roll lock/i);
-assert.match(tiltedGlassSwapPrompt, /slight camera roll \/ tilted horizon/i);
-assert.doesNotMatch(tiltedGlassSwapPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
-
 // Fisheye / macro interiors still force lighting cleanup (unsafe for glass swap).
 const fisheyeMacroInterior = minimalAnalysis({
   photoType: "interior",
@@ -178,17 +150,6 @@ const fisheyeMacroInterior = minimalAnalysis({
 assert.equal(fisheyeMacroInterior.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
 assert.equal(fisheyeMacroInterior.enhanceFrameKind, "interior_lighting_cleanup");
 assert.ok(fisheyeMacroInterior.riskFlags.includes("interior_composition_fragile"));
-
-const fragileInteriorCleanupPrompt = buildSimpleEnhancePrompt({
-  background: "brickell",
-  lighting: "daytime",
-  analysis: fisheyeMacroInterior,
-  locationLabelText: "Brickell, Miami, Florida",
-  locationSceneText:
-    "Brickell, Miami, Florida. Modern glass high-rises, clean streets, palm trees, blue sky with soft clouds.",
-});
-assert.match(fragileInteriorCleanupPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
-assert.doesNotMatch(fragileInteriorCleanupPrompt, /replace ONLY the real-world scenery visible through/i);
 
 // Vision mis-tags interior cockpit macro as exterior; observables should recover interior strategy.
 const mislabeledCockpit = normalizePhotoAnalysis({
@@ -259,16 +220,6 @@ assert.equal(unknownWheelCrest.photoType, "dashboard");
 assert.equal(unknownWheelCrest.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
 assert.equal(unknownWheelCrest.enhanceFrameKind, "interior_lighting_cleanup");
 assert.ok(unknownWheelCrest.issues.includes("reclassified_interior_from_exterior_vision"));
-const unknownWheelPrompt = buildSimpleEnhancePrompt({
-  background: "brickell",
-  lighting: "sunset",
-  analysis: unknownWheelCrest,
-  locationLabelText: "Brickell, Miami, Florida",
-  locationSceneText: "Brickell skyline.",
-});
-assert.match(unknownWheelPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
-assert.doesNotMatch(unknownWheelPrompt, /BACKGROUND REPLACEMENT|THROUGH-GLASS|Brickell/i);
-
 const realExterior = normalizePhotoAnalysis({
   make: "Cadillac",
   model: "unknown",
@@ -424,80 +375,7 @@ const steeringWheelCloseup = normalizePhotoAnalysis({
 });
 assert.equal(steeringWheelCloseup.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
 assert.equal(steeringWheelCloseup.enhanceFrameKind, "interior_lighting_cleanup");
-const steeringWheelPrompt = buildSimpleEnhancePrompt({
-  background: "bill_baggs",
-  lighting: "sunset",
-  analysis: steeringWheelCloseup,
-  locationLabelText: "Bill Baggs Cape Florida State Park",
-  locationSceneText: "Lighthouse, palms, beach, coastal road.",
-});
-assert.match(steeringWheelPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
-assert.doesNotMatch(steeringWheelPrompt, /lighthouse|Bill Baggs|THROUGH-GLASS/i);
-
-const interiorLocationPrompt = buildSimpleEnhancePrompt({
-  background: "brickell",
-  lighting: "daytime",
-  analysis: betweenSeatCupHolder,
-  locationLabelText: "Brickell, Miami, Florida",
-  locationSceneText:
-    "Brickell, Miami, Florida. Modern glass high-rises, clean streets, palm trees, blue sky with soft clouds.",
-});
 // No usable through-glass vista: ignore catalog location; cleanup + lighting only.
-assert.match(interiorLocationPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
-assert.match(interiorLocationPrompt, /No location swap/i);
-assert.doesNotMatch(interiorLocationPrompt, /Brickell, Miami, Florida/i);
-assert.doesNotMatch(interiorLocationPrompt, /OPTIONAL AMBIENT ONLY/i);
-assert.doesNotMatch(interiorLocationPrompt, /replace ONLY the real-world scenery visible through/i);
-
-const noAnalysisLocationPrompt = buildSimpleEnhancePrompt({
-  background: "bill_baggs",
-  lighting: "sunset",
-  analysis: null,
-  locationLabelText: "Bill Baggs Cape Florida State Park",
-  locationSceneText:
-    "Bill Baggs Cape Florida State Park in Key Biscayne, Miami, Florida. Lighthouse, palms, beach, coastal road.",
-});
-assert.match(noAnalysisLocationPrompt, /BACKGROUND REPLACEMENT \+ RELIGHT ONLY/i);
-assert.match(noAnalysisLocationPrompt, /REALISM LOCKS/i);
-assert.match(noAnalysisLocationPrompt, /Bill Baggs Cape Florida State Park/i);
-assert.match(noAnalysisLocationPrompt, /real unfiltered phone listing photo/i);
-assert.doesNotMatch(noAnalysisLocationPrompt, /do not place the interior outdoors/i);
-assert.doesNotMatch(noAnalysisLocationPrompt, /First determine whether the uploaded image is an exterior/i);
-assert.ok(noAnalysisLocationPrompt.split(/\s+/).length < 480);
-assert.match(noAnalysisLocationPrompt, /COMPOSITION LOCK \(critical\): The uploaded image defines the scene type/i);
-assert.match(noAnalysisLocationPrompt, /Never swap exterior↔interior/i);
-
-const exteriorRelightPrompt = buildSimpleEnhancePrompt({
-  background: "brickell",
-  lighting: "daytime",
-  analysis: exterior,
-  locationLabelText: "Brickell, Miami, Florida",
-  locationSceneText:
-    "Brickell, Miami, Florida. Modern glass high-rises, clean streets, palm trees, blue sky with soft clouds.",
-  lightingText: "neutral daytime lighting with realistic white balance",
-});
-assert.match(exteriorRelightPrompt, /BACKGROUND REPLACEMENT \+ RELIGHT ONLY/i);
-assert.match(exteriorRelightPrompt, /REALISM LOCKS/i);
-assert.match(exteriorRelightPrompt, /matching ground shadow/i);
-assert.match(exteriorRelightPrompt, /reflections of the new surroundings/i);
-assert.match(exteriorRelightPrompt, /phone-photo gloss/i);
-assert.match(exteriorRelightPrompt, /Do not invent headlights-on/i);
-assert.doesNotMatch(exteriorRelightPrompt, /do not place the interior outdoors/i);
-assert.doesNotMatch(exteriorRelightPrompt, /Exterior relight mandate/i);
-assert.ok(exteriorRelightPrompt.split(/\s+/).length < 480);
-assert.match(exteriorRelightPrompt, /COMPOSITION LOCK \(critical\): The uploaded image defines the scene type/i);
-assert.match(fragileInteriorCleanupPrompt, /COMPOSITION LOCK \(critical\): The uploaded image defines the scene type/i);
-assert.match(fragileInteriorCleanupPrompt, /never invent a full-vehicle exterior hero/i);
-
-const blueHourExteriorPrompt = buildSimpleEnhancePrompt({
-  background: "brickell",
-  lighting: "blue_hour",
-  analysis: exterior,
-  locationLabelText: "Marina blue hour",
-  locationSceneText: "Upscale marina at soft blue hour, boats and water reflections, cool twilight sky.",
-});
-assert.match(blueHourExteriorPrompt, /dim with the ambient light/i);
-assert.match(blueHourExteriorPrompt, /REALISM LOCKS/i);
 
 // Production failure (fesalazar12): mixed exterior+interior batch. Canonical was dashboard /
 // interior_macro and merge stamped that sceneDomain onto a clear side-profile exterior,
@@ -652,16 +530,6 @@ const consoleCupholderMislabeledAsFrontSeats = normalizePhotoAnalysis({
 assert.equal(consoleCupholderMislabeledAsFrontSeats.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
 assert.equal(consoleCupholderMislabeledAsFrontSeats.enhanceFrameKind, "interior_lighting_cleanup");
 assert.equal(consoleCupholderMislabeledAsFrontSeats.sceneAndEditability?.glassExposure, "none");
-const consoleCleanupPrompt = buildSimpleEnhancePrompt({
-  background: "rickenbacker_causeway",
-  lighting: "daytime",
-  analysis: consoleCupholderMislabeledAsFrontSeats,
-  locationLabelText: "Rickenbacker Causeway",
-  locationSceneText: "Rickenbacker bridge, bay, Miami skyline, palms.",
-});
-assert.match(consoleCleanupPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
-assert.doesNotMatch(consoleCleanupPrompt, /THROUGH-GLASS|Rickenbacker|skyline/i);
-
 // Fail-closed: front_seats + glass=moderate without visibility/depth evidence must NOT
 // through-glass (labels alone invented Miami windshield heroes from cabin macros).
 const frontSeatsLabelOnlyNoVista = normalizePhotoAnalysis({

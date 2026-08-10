@@ -10,7 +10,6 @@ import {
   type CompositionInconsistencyReason,
 } from "../lib/vision-scene-editability";
 import { normalizePhotoAnalysis, type PhotoAnalysis } from "../lib/photo-analysis";
-import { buildSimpleEnhancePrompt } from "../lib/turo-enhance";
 
 assert.equal(isCabinOverviewShotType("back_seats_from_front_side"), true);
 assert.equal(isCabinOverviewShotType("dashboard_closeup"), false);
@@ -100,17 +99,6 @@ assert.ok(["moderate", "large"].includes(backSeatsMerged.sceneAndEditability?.gl
 assert.equal(backSeatsMerged.sceneAndEditability?.framingClass, "cabin_wide");
 assert.equal(backSeatsMerged.sceneAndEditability?.sceneDomain, "interior_cabin");
 
-const backSeatsPrompt = buildSimpleEnhancePrompt({
-  background: "brickell",
-  lighting: "dawn",
-  analysis: backSeatsMerged,
-  locationLabelText: "Brickell, Miami, Florida",
-  locationSceneText: "Brickell skyline.",
-});
-assert.match(backSeatsPrompt, /THROUGH-GLASS BACKGROUND \+ CABIN CLEANUP ONLY/i);
-assert.match(backSeatsPrompt, /Brickell/i);
-assert.doesNotMatch(backSeatsPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
-
 const overridden = applyCompositionConsistencyOverrides(rawWrongCabin);
 assert.equal(overridden.editStrategy, "INTERIOR_GLASS_ENV_SWAP");
 assert.ok(overridden.issues.includes("composition_inconsistency_unresolved"));
@@ -161,14 +149,6 @@ const wheelMacro = normalizePhotoAnalysis({
 });
 assert.equal(wheelMacro.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
 assert.equal(isCompositionInconsistent(wheelMacro), false);
-const wheelPrompt = buildSimpleEnhancePrompt({
-  background: "brickell",
-  lighting: "sunset",
-  analysis: wheelMacro,
-});
-assert.match(wheelPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
-assert.doesNotMatch(wheelPrompt, /THROUGH-GLASS|Brickell/i);
-
 const exterior = normalizePhotoAnalysis({
   photoType: "exterior",
   shotType: "front_3_4",

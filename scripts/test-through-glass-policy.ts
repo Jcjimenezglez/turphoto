@@ -6,7 +6,6 @@ import {
   normalizePhotoAnalysis,
   type PhotoAnalysis,
 } from "../lib/photo-analysis";
-import { buildSimpleEnhancePrompt } from "../lib/turo-enhance";
 import { getDetailCloseupType } from "../lib/vehicle-detail-closeup";
 
 function minimalAnalysis(partial: Partial<PhotoAnalysis> & Pick<PhotoAnalysis, "photoType">): PhotoAnalysis {
@@ -65,32 +64,7 @@ assert.equal(policy.allowBackgroundSwap, true);
 assert.equal(policy.mode, "background_replace");
 assert.match(policy.reason, /Through-glass interior/i);
 
-const throughGlassPrompt = buildSimpleEnhancePrompt({
-  background: "brickell",
-  lighting: "sunrise",
-  analysis: backSeats,
-  locationLabelText: "Brickell, Miami, Florida",
-  locationSceneText: "Brickell skyline and streets.",
-});
-assert.match(throughGlassPrompt, /THROUGH-GLASS BACKGROUND \+ CABIN CLEANUP ONLY/i);
-assert.match(throughGlassPrompt, /SAME CABIN ABOVE ALL ELSE/i);
-assert.match(throughGlassPrompt, /Brickell, Miami, Florida/i);
-assert.match(throughGlassPrompt, /replace ONLY the real-world scenery visible through/i);
-assert.match(throughGlassPrompt, /remove people|clean visible dirt/i);
-assert.match(throughGlassPrompt, /Emitting-display lock/i);
-assert.doesNotMatch(throughGlassPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
 assert.equal(shouldAttachInteriorGlassMask(backSeats), false);
-
-const throughGlassWithRef = buildSimpleEnhancePrompt({
-  background: "brickell",
-  lighting: "sunrise",
-  analysis: backSeats,
-  locationLabelText: "Brickell, Miami, Florida",
-  locationSceneText: "Brickell skyline and streets.",
-  hasBackgroundReference: true,
-});
-assert.match(throughGlassWithRef, /Pick-location preview/i);
-assert.match(throughGlassWithRef, /not a generic Miami street/i);
 
 // Windshield-forward cabin also gets through-glass location.
 const windshieldCabin = minimalAnalysis({
@@ -108,17 +82,6 @@ const windshieldCabin = minimalAnalysis({
 });
 assert.equal(isInteriorLightingOnlyEnhance(windshieldCabin), false);
 assert.equal(getTeslaEditPolicy(windshieldCabin).allowBackgroundSwap, true);
-const windshieldPrompt = buildSimpleEnhancePrompt({
-  background: "design_district",
-  lighting: "sunset",
-  analysis: windshieldCabin,
-  locationLabelText: "Design District",
-  locationSceneText: "Murals and palms.",
-});
-assert.match(windshieldPrompt, /THROUGH-GLASS BACKGROUND \+ CABIN CLEANUP ONLY/i);
-assert.match(windshieldPrompt, /Design District/i);
-assert.doesNotMatch(windshieldPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
-
 // True dash/screen close-up still blocks location swap.
 const dashCloseup = minimalAnalysis({
   photoType: "dashboard",
@@ -136,14 +99,4 @@ const dashCloseup = minimalAnalysis({
 assert.equal(getDetailCloseupType(dashCloseup), "screen");
 assert.equal(isInteriorLightingOnlyEnhance(dashCloseup), true);
 assert.equal(getTeslaEditPolicy(dashCloseup).allowBackgroundSwap, false);
-const dashPrompt = buildSimpleEnhancePrompt({
-  background: "brickell",
-  lighting: "daytime",
-  analysis: dashCloseup,
-  locationLabelText: "Brickell, Miami, Florida",
-  locationSceneText: "Brickell skyline.",
-});
-assert.match(dashPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
-assert.doesNotMatch(dashPrompt, /Brickell|THROUGH-GLASS/i);
-
 console.log("through-glass cabin-locked policy tests passed");

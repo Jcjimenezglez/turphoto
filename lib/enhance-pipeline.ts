@@ -2,12 +2,10 @@ import "server-only";
 
 import { fal } from "@fal-ai/client";
 import {
-  buildEnhancePrompt,
-  buildSimpleEnhancePrompt,
+  buildPresetEnhancePrompt,
+  normalizeEnhanceBackgroundId,
   normalizeLightingPresetId,
-  resolvePromptLightingText,
   resolvePromptLocationLabelText,
-  resolvePromptLocationSceneText,
 } from "@/lib/turo-enhance";
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
 import {
@@ -18,48 +16,26 @@ import {
   getPreferredTeslaTrimId,
   getLearningFeedbackSummary,
   mergePhotoWithCanonicalAnalysis,
-  deriveEditStrategy,
   deriveEnhanceFrameKind,
-  isInteriorLightingOnlyEnhance,
-  shouldForceKeepSameEnhanceBackground,
   normalizePhotoAnalysis,
   type InputQualityAssessment,
   normalizePhotoQa,
-  normalizeSceneAnchor,
-  withPaintReferenceHex,
   type PhotoAnalysis,
   type InputPhotoMeta,
   type PhotoQa,
 } from "@/lib/photo-analysis";
 import { getDetailCloseupType } from "@/lib/vehicle-detail-closeup";
 import {
-  buildRetryInstructions,
-  deriveOutputQualityAssessment,
-  getFinalQaBlockReason,
-  getImprovementBlock,
-  runPhotoQa,
   scoreQaCandidate,
   type QaCandidateScore,
   type OutputQualityAssessment,
 } from "@/lib/output-qa";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { configureFalServer } from "@/lib/fal-server";
-import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
-import {
-  imageUrlToExteriorIdentityDetailCropDataUrl,
-  imageUrlToFrontFasciaTopologyCropDataUrl,
-  imageUrlToFrontIdentityCropDataUrl,
-  getTeslaTrimExteriorIdentityDetailCropDataUrls,
-  getTeslaTrimFrontFasciaTopologyCropDataUrls,
-  getTeslaTrimFrontIdentityCropDataUrls,
-  getTeslaTrimReferenceDataUrls,
-  sampleVehicleBodyColorHex,
-} from "@/lib/vision-utils";
 import { getLocationSoftReferenceImage, LOCATION_CATALOG_BY_ID, type LocationFilter, type LocationSceneFingerprint } from "@/lib/location-catalog";
 import { shouldAttachLocationSoftReference } from "@/lib/location-soft-reference";
 import { getSessionReferenceContextFromSceneAnchor } from "@/lib/session-360-references";
 import {
-  classifyRetryDrift,
   deriveAuthorityParts,
   deriveEditFragilityScore,
   getGenerationRoutingDecision,
@@ -73,10 +49,6 @@ import {
   resolveEnhanceImageSize,
   type EnhancePixelSize,
 } from "@/lib/enhance-image-size";
-import {
-  buildInteriorGlassEditMaskPng,
-  shouldAttachInteriorGlassMask,
-} from "@/lib/interior-glass-mask";
 import sharp from "sharp";
 
 export type EnhanceModelId = "openai/gpt-image-2/edit";
@@ -119,26 +91,14 @@ const SIMPLE_ENHANCE_FLOW_ENABLED = true;
 
 /**
  * Resolve which location id reaches the prompt.
- * Lighting-only / no-glass interiors keep the upload scene.
- * Trunk openings and through-glass interiors may receive the requested catalog location.
+ * Preset-only path: honor the user's Background selection (no analysis force-keep).
  */
 function resolveEffectiveEnhanceBackground(
   requestedBackground: string | undefined,
-  analysis: PhotoAnalysis | null,
-  options?: { lowInputQuality?: boolean }
+  _analysis: PhotoAnalysis | null,
+  _options?: { lowInputQuality?: boolean }
 ): string {
-  const policy = getTeslaEditPolicy(analysis);
-  if (
-    shouldForceKeepSameEnhanceBackground(analysis, {
-      lowInputQuality: options?.lowInputQuality === true,
-    })
-  ) {
-    return KEEP_SAME_BACKGROUND_ID;
-  }
-  if (!policy.allowBackgroundSwap) {
-    return KEEP_SAME_BACKGROUND_ID;
-  }
-  return requestedBackground ?? "miami_beach";
+  return normalizeEnhanceBackgroundId(requestedBackground ?? "miami_beach");
 }
 
 export type SubmitEnhanceParams = {
@@ -771,8 +731,12 @@ async function uploadLocationSoftReferenceImage(imagePath: string): Promise<stri
 function shouldUseSoftBackgroundReference(options: {
   softReferenceImage?: string;
   analysis?: PhotoAnalysis | null;
+  keepSameBackground?: boolean;
 }) {
-  return shouldAttachLocationSoftReference(options);
+  return shouldAttachLocationSoftReference({
+    softReferenceImage: options.softReferenceImage,
+    keepSameBackground: options.keepSameBackground,
+  });
 }
 
 function shouldUseTeslaTrimReference(options: {
@@ -873,25 +837,9 @@ async function resolveOptionalInteriorGlassMaskUrl(options: {
   imageSize: EnhancePixelSize;
   keepSameBackground: boolean;
 }): Promise<string | null> {
-  if (options.keepSameBackground) return null;
-  if (!shouldAttachInteriorGlassMask(options.analysis)) return null;
-  try {
-    const maskPng = await buildInteriorGlassEditMaskPng({
-      width: options.imageSize.width,
-      height: options.imageSize.height,
-      analysis: options.analysis,
-    });
-    configureFalServer();
-    return fal.storage.upload(new Blob([new Uint8Array(maskPng)], { type: "image/png" }), {
-      lifecycle: getFalMediaLifecycle(),
-    });
-  } catch (error) {
-    console.warn("[enhance-submit]", {
-      event: "interior_glass_mask_failed",
-      error: error instanceof Error ? error.message : String(error),
-    });
-    return null;
-  }
+  // Glass masks retired from preset enhance path.
+  void options;
+  return null;
 }
 
 function buildEnhanceModelInput(
@@ -938,31 +886,9 @@ function shouldUseSimpleEnhanceFlow(options?: {
   analysis?: PhotoAnalysis | null;
   inputQuality?: InputQualityAssessment | null;
 }) {
-  if (!SIMPLE_ENHANCE_FLOW_ENABLED) return false;
-  if (options?.retryMode) return false;
-
-  const analysis = options?.analysis ?? null;
-  const inputQuality = options?.inputQuality ?? null;
-  const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
-
-  if (!analysis) return false;
-
-  const strategy = deriveEditStrategy(analysis);
-  const frameKind = deriveEnhanceFrameKind(analysis);
-  const fragilityScore = deriveEditFragilityScore(analysis, { lowInputQuality });
-
-  // Simple flow is only for confident exterior listing swaps. Trunk, interior, dashboard,
-  // and fragile/low-quality uploads need full QA + retry (see jalabi trunk geometry loss).
-  if (strategy !== "EXTERIOR_ENV_SWAP" || frameKind !== "exterior_listing") return false;
-  if (analysis.photoType === "trunk" || analysis.photoType === "dashboard" || analysis.photoType === "interior" || analysis.photoType === "seats") {
-    return false;
-  }
-  if (isInteriorLightingOnlyEnhance(analysis)) return false;
-  if (lowInputQuality) return false;
-  if (fragilityScore >= 0.55) return false;
-  if (analysis.cropState === "partial_cutoff" || analysis.cropState === "occluded") return false;
-
-  return true;
+  // Dual simple/full flow retired — preset path is the only enhance path.
+  void options;
+  return SIMPLE_ENHANCE_FLOW_ENABLED;
 }
 
 function buildSimpleQaValidationResult(options: {
@@ -1352,33 +1278,22 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     ? normalizePhotoAnalysis(params.canonicalAnalysis)
     : null;
   const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
-  const inputQualityForRouting = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
-  const lowInputQuality = isLowInputQualityForGeneration(inputQualityForRouting);
-  const useSimpleEnhanceFlow = shouldUseSimpleEnhanceFlow({
-    retryMode: params.retryMode ?? false,
-    analysis: mergedAnalysis,
-    inputQuality: inputQualityForRouting,
-  });
-  const parsedSceneAnchor = useSimpleEnhanceFlow ? null : normalizeSceneAnchor(params.sceneAnchor);
   const policy = getTeslaEditPolicy(mergedAnalysis);
-  const editBackground = resolveEffectiveEnhanceBackground(params.background, mergedAnalysis, {
-    lowInputQuality,
-  });
-  const forceKeepSameLighting =
-    editBackground === KEEP_SAME_BACKGROUND_ID &&
-    mergedAnalysis != null &&
-    isInteriorLightingOnlyEnhance(mergedAnalysis);
+  const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
+  const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
+
+  // Presets only — never force keep_same from analysis taxonomy.
+  const editBackground = normalizeEnhanceBackgroundId(params.background ?? "miami_beach");
   const editLighting = normalizeLightingPresetId(
-    forceKeepSameLighting
-      ? "keep_same"
-      : params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
+    params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
   );
-  const inputQuality = inputQualityForRouting;
+  const keepSameBackground = editBackground === KEEP_SAME_BACKGROUND_ID;
+
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
   const locationSoftReferenceImage = getLocationSoftReferenceImage(catalogEntry);
-  const useSoftBackgroundReference = shouldUseSoftBackgroundReference({
+  const useSoftBackgroundReference = shouldAttachLocationSoftReference({
     softReferenceImage: locationSoftReferenceImage,
-    analysis: mergedAnalysis,
+    keepSameBackground,
   });
   let locationReferenceImageUrls: string[] = [];
   if (useSoftBackgroundReference && locationSoftReferenceImage) {
@@ -1393,397 +1308,42 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       });
     }
   }
-  const locationLabelText = resolvePromptLocationLabelText(editBackground, {
-    backgroundLabel: catalogEntry?.label ?? null,
-  });
-  const locationSceneText = resolvePromptLocationSceneText(editBackground, {
-    backgroundPrompt: catalogEntry?.prompt ?? null,
-    backgroundLabel: catalogEntry?.label ?? null,
-  });
-  const lightingText = resolvePromptLightingText(editLighting);
-  const isInteriorLightingCleanupFrame =
-    mergedAnalysis != null && deriveEnhanceFrameKind(mergedAnalysis) === "interior_lighting_cleanup";
-  const effectiveLocationReferenceImageUrlsForSubmit = isInteriorLightingCleanupFrame
-    ? []
-    : locationReferenceImageUrls;
-  if (useSimpleEnhanceFlow) {
-    const { source: sourceSize, requested: requestedImageSize } = await resolveSourcePixelSize(
-      params.imageUrl,
-      params.inputMeta
-    );
-    const falImageUrl = await uploadEnhanceWorkingImage(params.imageUrl, requestedImageSize);
-    const maskUrl = await resolveOptionalInteriorGlassMaskUrl({
-      analysis: mergedAnalysis,
-      imageSize: requestedImageSize,
-      keepSameBackground: editBackground === KEEP_SAME_BACKGROUND_ID,
-    });
-    const prompt = buildSimpleEnhancePrompt({
-      background: editBackground,
-      lighting: editLighting,
-      analysis: mergedAnalysis,
-      backgroundLabel: catalogEntry?.label ?? editBackground,
-      backgroundPrompt: catalogEntry?.prompt ?? null,
-      locationLabelText,
-      locationSceneText,
-      lightingText,
-      hasBackgroundReference:
-        !isInteriorLightingCleanupFrame && locationReferenceImageUrls.length > 0,
-      instantShadows: params.inputMeta?.instantShadows === true,
-      enhanceMode: params.inputMeta?.enhanceMode ?? null,
-      sessionReferenceContext: getSessionReferenceContextFromSceneAnchor(params.sceneAnchor),
-      retryMode: params.retryMode ?? false,
-      retryInstructions: params.retryInstructions ?? [],
-      lowInputQuality,
-    });
-    const referenceImageUrls = effectiveLocationReferenceImageUrlsForSubmit;
-    logEnhanceSubmitEvent("submit_prepared_simple", {
-      model: MODEL,
-      promptLength: prompt.length,
-      referenceImageCount: referenceImageUrls.length,
-      background: editBackground,
-      requestedBackground: params.background ?? null,
-      photoType: mergedAnalysis?.photoType ?? null,
-      viewAngle: mergedAnalysis?.viewAngle ?? null,
-      shotType: mergedAnalysis?.shotType ?? null,
-      cropState: mergedAnalysis?.cropState ?? null,
-      sceneDomain: mergedAnalysis?.sceneAndEditability?.sceneDomain ?? null,
-      glassExposure: mergedAnalysis?.sceneAndEditability?.glassExposure ?? null,
-      enhanceFrameKind: mergedAnalysis ? deriveEnhanceFrameKind(mergedAnalysis) : null,
-      isInteriorLightingCleanupFrame,
-      inputWidth: sourceSize.width,
-      inputHeight: sourceSize.height,
-      requestedImageSize,
-      hasInteriorGlassMask: Boolean(maskUrl),
-    });
-    const job = await withTimeout(
-      fal.queue.submit(MODEL, {
-        input: buildEnhanceModelInput(MODEL, falImageUrl, prompt, referenceImageUrls, {
-          imageSize: requestedImageSize,
-          maskUrl,
-        }),
-        headers: getFalRequestHeaders({ includeMediaLifecycle: true }),
-      }),
-      PROVIDER_SUBMIT_TIMEOUT_MS,
-      "Provider submit timed out"
-    );
-    const requestId = getRequestId(job);
-    if (!requestId) {
-      throw new Error(GENERIC_GENERATION_ERROR);
-    }
-    return {
-      requestId,
-      status: getQueueStatus(job),
-      policy: {
-        ...policy,
-        adaptiveRouting: {
-          ...getGenerationRoutingDecision({
-            analysis: mergedAnalysis,
-            lowInputQuality,
-            retryMode: params.retryMode ?? false,
-            requireStrictQa: policy.requireStrictQa,
-            allowBackgroundSwap: editBackground !== KEEP_SAME_BACKGROUND_ID,
-            baseModel: MODEL,
-            hardModel: HARD_MODEL,
-          }),
-          model: MODEL,
-        },
-        authorityParts: deriveAuthorityParts(mergedAnalysis),
-        editFragilityScore: deriveEditFragilityScore(mergedAnalysis, { lowInputQuality }),
-        simpleEnhanceFlow: true,
-      },
-      inputQuality,
-      previewResolution: requestedImageSize,
-    };
-  }
-  const routing = getGenerationRoutingDecision({
-    analysis: mergedAnalysis,
-    lowInputQuality,
-    retryMode: params.retryMode ?? false,
-    requireStrictQa: policy.requireStrictQa,
-    allowBackgroundSwap: policy.allowBackgroundSwap && editBackground !== KEEP_SAME_BACKGROUND_ID,
-    baseModel: MODEL,
-    hardModel: HARD_MODEL,
-  });
-  const sessionIdentityReferenceUrls = getSessionIdentityReferenceUrls(
-    params.sceneAnchor,
-    mergedAnalysis,
-    routing.sessionReferenceLimit
-  );
-  const lockedTeslaTrimId = getPreferredTeslaTrimId({
-    model: mergedAnalysis?.model,
-    resolvedIdentity: mergedAnalysis?.resolvedIdentity,
-    identityHypotheses: mergedAnalysis?.identityHypotheses,
-    rawTrimLabel: mergedAnalysis?.rawIdentitySuggestions?.trimSuggestion,
-  });
-  const detailCloseupType = getDetailCloseupType(mergedAnalysis);
-  const suppressBroadHeroReferences =
-    (mergedAnalysis?.photoType === "exterior" && Boolean(detailCloseupType)) ||
-    isInteriorLightingCleanupFrame;
-  const sideProfileModelY =
-    isModelYJuniperLockedTrim(lockedTeslaTrimId) &&
-    isExteriorSideProfileShot(mergedAnalysis) &&
-    !suppressBroadHeroReferences;
-  const frontVisibleModelY =
-    isModelYJuniperLockedTrim(lockedTeslaTrimId) &&
-    isExteriorFrontVisibleShot(mergedAnalysis) &&
-    !suppressBroadHeroReferences;
-  const preferFrontLighting =
-    sideProfileModelY || (lowInputQuality && mergedAnalysis?.brandFamily === "tesla" && mergedAnalysis?.photoType === "exterior");
-  const forceModelYBaseRwdSixPack = shouldForceModelYBaseRwdSixPack(lockedTeslaTrimId, mergedAnalysis);
-  const forceModelYBaseRwdIdentityMode = shouldForceModelYBaseRwdIdentityMode(lockedTeslaTrimId, mergedAnalysis);
-  const useModelYBaseRwdFrontIdentityCrops = shouldUseModelYBaseRwdFrontIdentityCrops(lockedTeslaTrimId, mergedAnalysis);
-  const sensitiveIdentityDetailType = getSensitiveIdentityDetailType(mergedAnalysis);
-  const trimRefLimit =
-    forceModelYBaseRwdIdentityMode
-      ? 3
-      : forceModelYBaseRwdSixPack
-      ? 3
-      : frontVisibleModelY
-      ? Math.max(3, routing.trimReferenceLimit)
-      : sideProfileModelY && lowInputQuality
-      ? Math.max(4, routing.trimReferenceLimit)
-      : sideProfileModelY || (lowInputQuality && mergedAnalysis?.brandFamily === "tesla")
-        ? Math.max(3, routing.trimReferenceLimit)
-        : routing.trimReferenceLimit;
-  const detailTrimRefLimit = sensitiveIdentityDetailType ? Math.max(2, routing.trimReferenceLimit) : 0;
 
   const { source: sourceSize, requested: requestedImageSize } = await resolveSourcePixelSize(
     params.imageUrl,
     params.inputMeta
   );
   const falImageUrl = await uploadEnhanceWorkingImage(params.imageUrl, requestedImageSize);
-  const maskUrl = await resolveOptionalInteriorGlassMaskUrl({
-    analysis: mergedAnalysis,
-    imageSize: requestedImageSize,
-    keepSameBackground: editBackground === KEEP_SAME_BACKGROUND_ID,
+  const locationLabelText = resolvePromptLocationLabelText(editBackground, {
+    backgroundLabel: catalogEntry?.label ?? null,
   });
-  const paintReferenceHex =
-    mergedAnalysis?.photoType === "exterior" ? await sampleVehicleBodyColorHex(params.imageUrl) : null;
-  const paintReferenceHint = getPaintReferenceHint(paintReferenceHex);
-  const useModelYBaseRwdWhiteGeometryAnchors = shouldUseModelYBaseRwdWhiteGeometryAnchors(
-    lockedTeslaTrimId,
-    mergedAnalysis,
-    paintReferenceHint
-  );
-  const useModelYBaseRwdDarkFrontOnlyGeometryLock = shouldUseModelYBaseRwdDarkFrontOnlyGeometryLock(
-    lockedTeslaTrimId,
-    mergedAnalysis,
-    paintReferenceHint
-  );
-  const shouldAttachTeslaTrimReferences = shouldUseTeslaTrimReference({
-    analysis: mergedAnalysis,
-    fragileVehicleMode: policy.fragileVehicleMode,
-    retryMode: params.retryMode ?? false,
-    lowInputQuality,
-  });
-  const teslaTrimReferenceUrls = shouldAttachTeslaTrimReferences && !suppressBroadHeroReferences
-    ? await getTeslaTrimReferenceDataUrls(lockedTeslaTrimId, {
-        limit: useModelYBaseRwdDarkFrontOnlyGeometryLock ? 2 : trimRefLimit,
-        viewAngle: useModelYBaseRwdDarkFrontOnlyGeometryLock ? "side" : mergedAnalysis?.viewAngle,
-        preferFrontLightingAnchors: useModelYBaseRwdDarkFrontOnlyGeometryLock ? false : preferFrontLighting,
-        preferFrontGeometryAnchors: useModelYBaseRwdDarkFrontOnlyGeometryLock ? false : frontVisibleModelY,
-        preferredColorHint: paintReferenceHint,
-      })
-    : [];
-  const teslaWhiteShapeReferenceUrls = useModelYBaseRwdWhiteGeometryAnchors && !suppressBroadHeroReferences
-    ? await getTeslaTrimReferenceDataUrls(lockedTeslaTrimId, {
-        limit: useModelYBaseRwdDarkFrontOnlyGeometryLock ? 1 : 2,
-        viewAngle: mergedAnalysis?.viewAngle,
-        preferFrontGeometryAnchors: true,
-        preferredColorHint: "light",
-        preferredColorways: ["Pearl White Multi-Coat"],
-      })
-    : [];
-  const originalFrontIdentityCropReferenceUrls = useModelYBaseRwdFrontIdentityCrops && !suppressBroadHeroReferences
-    ? [
-        await imageUrlToFrontIdentityCropDataUrl(params.imageUrl, {
-          facingDirection: mergedAnalysis?.facingDirection,
-          viewAngle: mergedAnalysis?.viewAngle,
-        }),
-      ]
-    : [];
-  const teslaFrontIdentityCropReferenceUrls =
-    useModelYBaseRwdFrontIdentityCrops && !useModelYBaseRwdDarkFrontOnlyGeometryLock && !suppressBroadHeroReferences
-    ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
-        limit: 2,
-        viewAngle: mergedAnalysis?.viewAngle,
-        preferredColorHint: paintReferenceHint,
-      })
-    : [];
-  const originalFrontFasciaTopologyCropReferenceUrls = useModelYBaseRwdDarkFrontOnlyGeometryLock && !suppressBroadHeroReferences
-    ? [
-        await imageUrlToFrontFasciaTopologyCropDataUrl(params.imageUrl, {
-          facingDirection: mergedAnalysis?.facingDirection,
-          viewAngle: mergedAnalysis?.viewAngle,
-        }),
-      ]
-    : [];
-  const teslaWhiteFrontIdentityCropReferenceUrls = useModelYBaseRwdWhiteGeometryAnchors && !suppressBroadHeroReferences
-    ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
-        limit: useModelYBaseRwdDarkFrontOnlyGeometryLock ? 2 : 1,
-        viewAngle: mergedAnalysis?.viewAngle,
-        preferredColorHint: "light",
-        preferredColorways: ["Pearl White Multi-Coat"],
-      })
-    : [];
-  const teslaWhiteFrontFasciaTopologyCropReferenceUrls = useModelYBaseRwdDarkFrontOnlyGeometryLock && !suppressBroadHeroReferences
-    ? await getTeslaTrimFrontFasciaTopologyCropDataUrls(lockedTeslaTrimId, {
-        limit: 2,
-        viewAngle: mergedAnalysis?.viewAngle,
-        preferredColorHint: "light",
-        preferredColorways: ["Pearl White Multi-Coat"],
-      })
-    : [];
-  const originalSensitiveIdentityDetailCropReferenceUrls = sensitiveIdentityDetailType
-    ? [
-        await imageUrlToExteriorIdentityDetailCropDataUrl(params.imageUrl, {
-          detailType: sensitiveIdentityDetailType,
-          facingDirection: mergedAnalysis?.facingDirection,
-          viewAngle: mergedAnalysis?.viewAngle,
-          shotType: mergedAnalysis?.shotType,
-          photoType: mergedAnalysis?.photoType,
-        }),
-      ]
-    : [];
-  const teslaSensitiveIdentityDetailCropReferenceUrls =
-    sensitiveIdentityDetailType && lockedTeslaTrimId
-      ? await getTeslaTrimExteriorIdentityDetailCropDataUrls(lockedTeslaTrimId, {
-          detailType: sensitiveIdentityDetailType,
-          limit: detailTrimRefLimit,
-          viewAngle: mergedAnalysis?.viewAngle,
-          shotType: mergedAnalysis?.shotType,
-          photoType: mergedAnalysis?.photoType,
-          preferredColorHint: paintReferenceHint,
-        })
-      : [];
-  const effectiveLocationReferenceImageUrls =
-    isInteriorLightingCleanupFrame || forceModelYBaseRwdIdentityMode
-      ? []
-      : locationReferenceImageUrls;
-  const authorityReferenceCandidates = isInteriorLightingCleanupFrame
-    ? []
-    : [
-        ...originalSensitiveIdentityDetailCropReferenceUrls,
-        ...originalFrontIdentityCropReferenceUrls,
-        ...originalFrontFasciaTopologyCropReferenceUrls,
-        ...teslaSensitiveIdentityDetailCropReferenceUrls,
-        ...teslaFrontIdentityCropReferenceUrls,
-        ...teslaWhiteFrontIdentityCropReferenceUrls,
-        ...teslaWhiteFrontFasciaTopologyCropReferenceUrls,
-        ...teslaWhiteShapeReferenceUrls,
-        ...teslaTrimReferenceUrls,
-        ...sessionIdentityReferenceUrls,
-      ];
-  const enrichedAnalysis = withPaintReferenceHex(mergedAnalysis, paintReferenceHex);
-  const promptCore = buildEnhancePrompt({
+  const prompt = buildPresetEnhancePrompt({
     background: editBackground,
     lighting: editLighting,
-    analysis: enrichedAnalysis,
-    sceneAnchor: parsedSceneAnchor,
-    sessionReferenceContext: getSessionReferenceContextFromSceneAnchor(params.sceneAnchor),
-    paintReferenceHex,
-    retryMode: params.retryMode ?? false,
-    retryInstructions: params.retryInstructions ?? [],
-    locationLabelText,
-    locationSceneText,
-    lightingText,
-    lowInputQuality,
+    enhanceMode: params.inputMeta?.enhanceMode ?? null,
+    locationLabel: locationLabelText,
+    backgroundLabel: catalogEntry?.label ?? null,
   });
-  const prompt = isInteriorLightingCleanupFrame
-    ? promptCore
-    : [
-        promptCore,
-        routing.authorityParts.length
-          ? ` Authority parts for reranking and retries: ${routing.authorityParts.join(", ")}.`
-          : "",
-        buildTeslaOfficialTrimReferenceGuardrailInstruction({
-          analysis: mergedAnalysis,
-          trimReferenceCount: teslaTrimReferenceUrls.length,
-          lowInputQuality,
-        }),
-        buildModelYBaseRwdWhiteGeometryInstruction({
-          analysis: enrichedAnalysis,
-          whiteReferenceCount:
-            teslaWhiteShapeReferenceUrls.length + teslaWhiteFrontIdentityCropReferenceUrls.length,
-          frontOnlyGeometryLock: useModelYBaseRwdDarkFrontOnlyGeometryLock,
-          topologyReferenceCount:
-            originalFrontFasciaTopologyCropReferenceUrls.length +
-            teslaWhiteFrontFasciaTopologyCropReferenceUrls.length,
-        }),
-        buildSensitiveIdentityDetailReferenceInstruction({
-          analysis: mergedAnalysis,
-          detailType: sensitiveIdentityDetailType,
-          originalCropCount: originalSensitiveIdentityDetailCropReferenceUrls.length,
-          trimCropCount: teslaSensitiveIdentityDetailCropReferenceUrls.length,
-        }),
-        useSoftBackgroundReference
-          ? buildSoftLocationReferenceInstruction(
-              catalogEntry?.softReferenceStrength ?? "soft",
-              getSoftReferenceEnvironmentProfile(catalogEntry)
-            )
-          : "",
-        useSoftBackgroundReference &&
-        mergedAnalysis?.photoType === "exterior" &&
-        mergedAnalysis?.cropState === "full_vehicle"
-          ? buildSoftRefFullExteriorEnvironmentLockInstruction()
-          : "",
-        buildLocationSceneFingerprintInstruction(catalogEntry?.sceneFingerprint, mergedAnalysis),
-        catalogEntry?.editorialContext
-          ? buildLocationGuidanceInstruction(mergedAnalysis, policy.fragileVehicleMode)
-          : "",
-      ]
-        .filter(Boolean)
-        .join(" ");
-  const effectiveModel = MODEL;
-  const referenceImageUrls = selectReferenceImageUrlsForModel(effectiveModel, [
-    ...authorityReferenceCandidates,
-    ...effectiveLocationReferenceImageUrls,
-  ]);
-  logEnhanceSubmitEvent("submit_prepared", {
-    model: effectiveModel,
+  const referenceImageUrls = locationReferenceImageUrls;
+
+  logEnhanceSubmitEvent("submit_prepared_preset", {
+    model: MODEL,
     promptLength: prompt.length,
     referenceImageCount: referenceImageUrls.length,
-    imageSize: requestedImageSize,
-    quality: ENHANCE_QUALITY,
-    sessionReferenceCount: sessionIdentityReferenceUrls.length,
-    originalSensitiveDetailCropCount: originalSensitiveIdentityDetailCropReferenceUrls.length,
-    originalFrontIdentityCropCount: originalFrontIdentityCropReferenceUrls.length,
-    originalFrontTopologyCropCount: originalFrontFasciaTopologyCropReferenceUrls.length,
-    trimSensitiveDetailCropCount: teslaSensitiveIdentityDetailCropReferenceUrls.length,
-    trimFrontIdentityCropCount: teslaFrontIdentityCropReferenceUrls.length,
-    whiteFrontIdentityCropCount: teslaWhiteFrontIdentityCropReferenceUrls.length,
-    whiteFrontTopologyCropCount: teslaWhiteFrontFasciaTopologyCropReferenceUrls.length,
-    whiteShapeReferenceCount: teslaWhiteShapeReferenceUrls.length,
-    trimReferenceCount: teslaTrimReferenceUrls.length,
-    locationReferenceCount: effectiveLocationReferenceImageUrls.length,
-    detailType: sensitiveIdentityDetailType,
-    shotType: mergedAnalysis?.shotType ?? null,
-    viewAngle: mergedAnalysis?.viewAngle ?? null,
-    cropState: mergedAnalysis?.cropState ?? null,
-    photoType: mergedAnalysis?.photoType ?? null,
-    sceneDomain: mergedAnalysis?.sceneAndEditability?.sceneDomain ?? null,
-    glassExposure: mergedAnalysis?.sceneAndEditability?.glassExposure ?? null,
-    enhanceFrameKind: mergedAnalysis ? deriveEnhanceFrameKind(mergedAnalysis) : null,
-    isInteriorLightingCleanupFrame,
     background: editBackground,
     requestedBackground: params.background ?? null,
-    heroReferencesSuppressed: suppressBroadHeroReferences,
-    authorityReferenceCount: authorityReferenceCandidates.length,
-    lowInputQuality,
+    lighting: editLighting,
+    photoType: mergedAnalysis?.photoType ?? null,
     inputWidth: sourceSize.width,
     inputHeight: sourceSize.height,
     requestedImageSize,
-    hasInteriorGlassMask: Boolean(maskUrl),
   });
+
   const job = await withTimeout(
-    fal.queue.submit(effectiveModel, {
-      input: buildEnhanceModelInput(
-        effectiveModel,
-        falImageUrl,
-        prompt,
-        referenceImageUrls,
-        { imageSize: requestedImageSize, maskUrl }
-      ),
+    fal.queue.submit(MODEL, {
+      input: buildEnhanceModelInput(MODEL, falImageUrl, prompt, referenceImageUrls, {
+        imageSize: requestedImageSize,
+      }),
       headers: getFalRequestHeaders({ includeMediaLifecycle: true }),
     }),
     PROVIDER_SUBMIT_TIMEOUT_MS,
@@ -1794,41 +1354,33 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     throw new Error(GENERIC_GENERATION_ERROR);
   }
 
-  logEnhanceSubmitEvent("submit_succeeded", {
-    model: effectiveModel,
-    requestId,
-    providerStatus: getQueueStatus(job),
-    promptLength: prompt.length,
-    referenceImageCount: referenceImageUrls.length,
-    imageSize: requestedImageSize,
-    quality: ENHANCE_QUALITY,
-    detailType: sensitiveIdentityDetailType,
-    shotType: mergedAnalysis?.shotType ?? null,
-    viewAngle: mergedAnalysis?.viewAngle ?? null,
-    cropState: mergedAnalysis?.cropState ?? null,
-    heroReferencesSuppressed: suppressBroadHeroReferences,
-    inputWidth: sourceSize.width,
-    inputHeight: sourceSize.height,
-    requestedImageSize,
-    hasInteriorGlassMask: Boolean(maskUrl),
-  });
-
   return {
     requestId,
     status: getQueueStatus(job),
     policy: {
       ...policy,
       adaptiveRouting: {
-        ...routing,
-        model: effectiveModel,
+        ...getGenerationRoutingDecision({
+          analysis: mergedAnalysis,
+          lowInputQuality,
+          retryMode: params.retryMode ?? false,
+          requireStrictQa: false,
+          allowBackgroundSwap: !keepSameBackground,
+          baseModel: MODEL,
+          hardModel: HARD_MODEL,
+        }),
+        model: MODEL,
       },
       authorityParts: deriveAuthorityParts(mergedAnalysis),
       editFragilityScore: deriveEditFragilityScore(mergedAnalysis, { lowInputQuality }),
+      simpleEnhanceFlow: true,
+      presetEnhanceFlow: true,
     },
     inputQuality,
     previewResolution: requestedImageSize,
   };
 }
+
 
 export async function getEnhanceJobStatus(params: {
   requestId: string;
@@ -1983,131 +1535,24 @@ export async function validateEnhancedPhoto(params: {
   lighting?: string;
   inputMeta?: InputPhotoMeta;
 }): Promise<QaValidationResult> {
+  // Vision QA retired from hot path — always accept completed enhance outputs.
+  void params.originalUrl;
+  void params.enhancedUrl;
+  void params.sceneAnchor;
   const parsedAnalysis = params.analysis ? normalizePhotoAnalysis(params.analysis) : null;
   const parsedCanonicalAnalysis = params.canonicalAnalysis
     ? normalizePhotoAnalysis(params.canonicalAnalysis)
     : null;
   const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
-  const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
-  const lowInputQualityForGate = isLowInputQualityForGeneration(inputQuality);
-  if (
-    shouldUseSimpleEnhanceFlow({
-      analysis: mergedAnalysis,
-      inputQuality,
-    })
-  ) {
-    const effectiveBackground = resolveEffectiveEnhanceBackground(params.background, mergedAnalysis, {
-      lowInputQuality: lowInputQualityForGate,
-    });
-    return buildSimpleQaValidationResult({
-      analysis: mergedAnalysis,
-      background: effectiveBackground,
-      lighting: params.lighting,
-      inputMeta: params.inputMeta,
-    });
-  }
-  const paintReferenceHex =
-    mergedAnalysis?.photoType === "exterior" ? await sampleVehicleBodyColorHex(params.originalUrl) : null;
-  const enrichedAnalysis = withPaintReferenceHex(mergedAnalysis, paintReferenceHex);
-  const policy = getTeslaEditPolicy(enrichedAnalysis);
-  const effectiveBackground = resolveEffectiveEnhanceBackground(params.background, enrichedAnalysis, {
-    lowInputQuality: lowInputQualityForGate,
-  });
-  const normalizedLighting = normalizeLightingPresetId(
-    params.lighting ?? (effectiveBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
-  );
-  const lowInputQuality = lowInputQualityForGate;
-  const qa = await runPhotoQa({
-    originalUrl: params.originalUrl,
-    enhancedUrl: params.enhancedUrl,
-    analysis: enrichedAnalysis,
-    canonicalAnalysis: null,
+  const effectiveBackground = resolveEffectiveEnhanceBackground(params.background, mergedAnalysis);
+  return buildSimpleQaValidationResult({
+    analysis: mergedAnalysis,
     background: effectiveBackground,
-    lighting: normalizedLighting,
-    sceneAnchor: params.sceneAnchor,
-    lowInputQuality,
+    lighting: params.lighting,
+    inputMeta: params.inputMeta,
   });
-  const outputQuality = deriveOutputQualityAssessment({
-    qa,
-    requestedBackground: effectiveBackground,
-    requestedLighting: normalizedLighting,
-    allowBackgroundSwap: policy.allowBackgroundSwap,
-  });
-  const betterThanInput = outputQuality.score > inputQuality.score;
-  const finalQaBlockReason = getFinalQaBlockReason({ qa, analysis: enrichedAnalysis });
-  const feedbackSummary = getLearningFeedbackSummary({
-    analysis: enrichedAnalysis,
-    qa,
-  });
-  const retryInstructions = buildRetryInstructions({
-    analysis: enrichedAnalysis,
-    qa,
-    finalQaBlockReason,
-  });
-  const cueTuningHints = getTeslaCueTuningHints({
-    modelFamily: enrichedAnalysis?.model,
-    feedbackCodes: feedbackSummary.topCodes,
-  });
-  const retryClass = classifyRetryDrift({
-    analysis: enrichedAnalysis,
-    qa,
-    finalQaBlockReason,
-  });
-  const ranking = scoreQaCandidate({
-    qa,
-    outputQuality,
-    betterThanInput,
-    analysis: enrichedAnalysis,
-  });
-
-  if (qa.decision === "fail" || qa.decision === "retry" || Boolean(finalQaBlockReason)) {
-    return {
-      accepted: false,
-      error: `${qa.reason}${finalQaBlockReason ? ` ${finalQaBlockReason}` : ""}`.trim(),
-      qa,
-      outputQuality,
-      betterThanInput,
-      feedbackSummary,
-      retryInstructions,
-      cueTuningHints,
-      retryClass,
-      ranking,
-    };
-  }
-
-  const improvementBlock = getImprovementBlock({
-    inputScore: inputQuality.score,
-    outputScore: outputQuality.score,
-    inputIsStrong: inputQuality.isStrong,
-    skipComparison: qa.artifactFlags.includes("qa_error"),
-  });
-  if (improvementBlock) {
-    return {
-      accepted: false,
-      error: improvementBlock,
-      qa,
-      outputQuality,
-      betterThanInput: false,
-      feedbackSummary,
-      retryInstructions,
-      cueTuningHints,
-      retryClass,
-      ranking,
-    };
-  }
-
-  return {
-    accepted: true,
-    qa,
-    outputQuality,
-    betterThanInput,
-    feedbackSummary,
-    retryInstructions,
-    cueTuningHints,
-    retryClass,
-    ranking,
-  };
 }
+
 
 export async function generateAndRankEnhanceCandidates(params: {
   imageUrl: string;
@@ -2122,266 +1567,9 @@ export async function generateAndRankEnhanceCandidates(params: {
   model: AdaptiveEnhanceModelId;
   candidateCount: number;
 }): Promise<Array<BlockingEnhanceCandidate & { validation: QaValidationResult }>> {
-  const parsedAnalysis = params.analysis ? normalizePhotoAnalysis(params.analysis) : null;
-  const parsedCanonicalAnalysis = params.canonicalAnalysis
-    ? normalizePhotoAnalysis(params.canonicalAnalysis)
-    : null;
-  const mergedAnalysis = mergePhotoWithCanonicalAnalysis(parsedAnalysis, parsedCanonicalAnalysis);
-  const paintReferenceHex =
-    mergedAnalysis?.photoType === "exterior" ? await sampleVehicleBodyColorHex(params.imageUrl) : null;
-  const enrichedAnalysis = withPaintReferenceHex(mergedAnalysis, paintReferenceHex);
-  const policy = getTeslaEditPolicy(enrichedAnalysis);
-  const inputQuality = deriveInputQualityAssessment(enrichedAnalysis, params.inputMeta);
-  const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
-  const editBackground = resolveEffectiveEnhanceBackground(params.background, enrichedAnalysis, {
-    lowInputQuality,
-  });
-  const forceKeepSameLighting =
-    editBackground === KEEP_SAME_BACKGROUND_ID &&
-    enrichedAnalysis != null &&
-    isInteriorLightingOnlyEnhance(enrichedAnalysis);
-  const editLighting = normalizeLightingPresetId(
-    forceKeepSameLighting
-      ? "keep_same"
-      : params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
-  );
-  const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
-  const locationLabelText = resolvePromptLocationLabelText(editBackground, {
-    backgroundLabel: catalogEntry?.label ?? null,
-  });
-  const locationSceneText = resolvePromptLocationSceneText(editBackground, {
-    backgroundPrompt: catalogEntry?.prompt ?? null,
-    backgroundLabel: catalogEntry?.label ?? null,
-  });
-  const lightingText = resolvePromptLightingText(editLighting);
-  const routing = getGenerationRoutingDecision({
-    analysis: enrichedAnalysis,
-    lowInputQuality,
-    retryMode: params.retryMode ?? false,
-    requireStrictQa: policy.requireStrictQa,
-    allowBackgroundSwap: policy.allowBackgroundSwap && editBackground !== KEEP_SAME_BACKGROUND_ID,
-    baseModel: params.model,
-    hardModel: params.model,
-  });
-  const sessionIdentityReferenceUrls = getSessionIdentityReferenceUrls(
-    params.sceneAnchor,
-    enrichedAnalysis,
-    routing.sessionReferenceLimit
-  );
-  const lockedTeslaTrimId = getPreferredTeslaTrimId({
-    model: enrichedAnalysis?.model,
-    resolvedIdentity: enrichedAnalysis?.resolvedIdentity,
-    identityHypotheses: enrichedAnalysis?.identityHypotheses,
-    rawTrimLabel: enrichedAnalysis?.rawIdentitySuggestions?.trimSuggestion,
-  });
-  const detailCloseupType = getDetailCloseupType(enrichedAnalysis);
-  const isInteriorLightingCleanupFrame =
-    enrichedAnalysis != null && deriveEnhanceFrameKind(enrichedAnalysis) === "interior_lighting_cleanup";
-  const suppressBroadHeroReferences =
-    (enrichedAnalysis?.photoType === "exterior" && Boolean(detailCloseupType)) ||
-    isInteriorLightingCleanupFrame;
-  const sideProfileModelY =
-    isModelYJuniperLockedTrim(lockedTeslaTrimId) &&
-    isExteriorSideProfileShot(enrichedAnalysis) &&
-    !suppressBroadHeroReferences;
-  const frontVisibleModelY =
-    isModelYJuniperLockedTrim(lockedTeslaTrimId) &&
-    isExteriorFrontVisibleShot(enrichedAnalysis) &&
-    !suppressBroadHeroReferences;
-  const forceModelYBaseRwdSixPack = shouldForceModelYBaseRwdSixPack(lockedTeslaTrimId, enrichedAnalysis);
-  const forceModelYBaseRwdIdentityMode = shouldForceModelYBaseRwdIdentityMode(lockedTeslaTrimId, enrichedAnalysis);
-  const useModelYBaseRwdFrontIdentityCrops = shouldUseModelYBaseRwdFrontIdentityCrops(lockedTeslaTrimId, enrichedAnalysis);
-  const sensitiveIdentityDetailType = getSensitiveIdentityDetailType(enrichedAnalysis);
-  const paintReferenceHint = getPaintReferenceHint(paintReferenceHex);
-  const useModelYBaseRwdWhiteGeometryAnchors = shouldUseModelYBaseRwdWhiteGeometryAnchors(
-    lockedTeslaTrimId,
-    enrichedAnalysis,
-    paintReferenceHint
-  );
-  const useModelYBaseRwdDarkFrontOnlyGeometryLock = shouldUseModelYBaseRwdDarkFrontOnlyGeometryLock(
-    lockedTeslaTrimId,
-    enrichedAnalysis,
-    paintReferenceHint
-  );
-  const shouldAttachTeslaTrimReferences = shouldUseTeslaTrimReference({
-    analysis: enrichedAnalysis,
-    fragileVehicleMode: policy.fragileVehicleMode,
-    retryMode: params.retryMode ?? false,
-    lowInputQuality,
-  });
-  const teslaTrimReferenceUrls = shouldAttachTeslaTrimReferences && !suppressBroadHeroReferences
-    ? await getTeslaTrimReferenceDataUrls(lockedTeslaTrimId, {
-        limit:
-          useModelYBaseRwdDarkFrontOnlyGeometryLock
-            ? 2
-            : forceModelYBaseRwdIdentityMode
-            ? 3
-            : forceModelYBaseRwdSixPack
-            ? 3
-            : frontVisibleModelY
-            ? Math.max(3, routing.trimReferenceLimit)
-            : sideProfileModelY && lowInputQuality
-            ? Math.max(4, routing.trimReferenceLimit)
-            : sideProfileModelY
-              ? Math.max(3, routing.trimReferenceLimit)
-              : routing.trimReferenceLimit,
-        viewAngle: useModelYBaseRwdDarkFrontOnlyGeometryLock ? "side" : enrichedAnalysis?.viewAngle,
-        preferFrontLightingAnchors:
-          useModelYBaseRwdDarkFrontOnlyGeometryLock
-            ? false
-            : sideProfileModelY ||
-          (lowInputQuality && enrichedAnalysis?.brandFamily === "tesla" && enrichedAnalysis?.photoType === "exterior"),
-        preferFrontGeometryAnchors: useModelYBaseRwdDarkFrontOnlyGeometryLock ? false : frontVisibleModelY,
-        preferredColorHint: paintReferenceHint,
-      })
-    : [];
-  const teslaWhiteShapeReferenceUrls = useModelYBaseRwdWhiteGeometryAnchors && !suppressBroadHeroReferences
-    ? await getTeslaTrimReferenceDataUrls(lockedTeslaTrimId, {
-        limit: useModelYBaseRwdDarkFrontOnlyGeometryLock ? 1 : 2,
-        viewAngle: enrichedAnalysis?.viewAngle,
-        preferFrontGeometryAnchors: true,
-        preferredColorHint: "light",
-        preferredColorways: ["Pearl White Multi-Coat"],
-      })
-    : [];
-  const originalFrontIdentityCropReferenceUrls = useModelYBaseRwdFrontIdentityCrops && !suppressBroadHeroReferences
-    ? [
-        await imageUrlToFrontIdentityCropDataUrl(params.imageUrl, {
-          facingDirection: enrichedAnalysis?.facingDirection,
-          viewAngle: enrichedAnalysis?.viewAngle,
-        }),
-      ]
-    : [];
-  const teslaFrontIdentityCropReferenceUrls =
-    useModelYBaseRwdFrontIdentityCrops && !useModelYBaseRwdDarkFrontOnlyGeometryLock && !suppressBroadHeroReferences
-    ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
-        limit: 2,
-        viewAngle: enrichedAnalysis?.viewAngle,
-        preferredColorHint: paintReferenceHint,
-      })
-    : [];
-  const originalFrontFasciaTopologyCropReferenceUrls = useModelYBaseRwdDarkFrontOnlyGeometryLock && !suppressBroadHeroReferences
-    ? [
-        await imageUrlToFrontFasciaTopologyCropDataUrl(params.imageUrl, {
-          facingDirection: enrichedAnalysis?.facingDirection,
-          viewAngle: enrichedAnalysis?.viewAngle,
-        }),
-      ]
-    : [];
-  const teslaWhiteFrontIdentityCropReferenceUrls = useModelYBaseRwdWhiteGeometryAnchors && !suppressBroadHeroReferences
-    ? await getTeslaTrimFrontIdentityCropDataUrls(lockedTeslaTrimId, {
-        limit: useModelYBaseRwdDarkFrontOnlyGeometryLock ? 2 : 1,
-        viewAngle: enrichedAnalysis?.viewAngle,
-        preferredColorHint: "light",
-        preferredColorways: ["Pearl White Multi-Coat"],
-      })
-    : [];
-  const teslaWhiteFrontFasciaTopologyCropReferenceUrls = useModelYBaseRwdDarkFrontOnlyGeometryLock && !suppressBroadHeroReferences
-    ? await getTeslaTrimFrontFasciaTopologyCropDataUrls(lockedTeslaTrimId, {
-        limit: 2,
-        viewAngle: enrichedAnalysis?.viewAngle,
-        preferredColorHint: "light",
-        preferredColorways: ["Pearl White Multi-Coat"],
-      })
-    : [];
-  const originalSensitiveIdentityDetailCropReferenceUrls = sensitiveIdentityDetailType
-    ? [
-        await imageUrlToExteriorIdentityDetailCropDataUrl(params.imageUrl, {
-          detailType: sensitiveIdentityDetailType,
-          facingDirection: enrichedAnalysis?.facingDirection,
-          viewAngle: enrichedAnalysis?.viewAngle,
-          shotType: enrichedAnalysis?.shotType,
-          photoType: enrichedAnalysis?.photoType,
-        }),
-      ]
-    : [];
-  const teslaSensitiveIdentityDetailCropReferenceUrls =
-    sensitiveIdentityDetailType && lockedTeslaTrimId
-      ? await getTeslaTrimExteriorIdentityDetailCropDataUrls(lockedTeslaTrimId, {
-          detailType: sensitiveIdentityDetailType,
-          limit: Math.max(2, routing.trimReferenceLimit),
-          viewAngle: enrichedAnalysis?.viewAngle,
-          shotType: enrichedAnalysis?.shotType,
-          photoType: enrichedAnalysis?.photoType,
-          preferredColorHint: paintReferenceHint,
-        })
-      : [];
-  const prompt = buildEnhancePrompt({
-    background: editBackground,
-    lighting: editLighting,
-    analysis: enrichedAnalysis,
-    sceneAnchor: normalizeSceneAnchor(params.sceneAnchor),
-    sessionReferenceContext: getSessionReferenceContextFromSceneAnchor(params.sceneAnchor),
-    paintReferenceHex,
-    retryMode: params.retryMode ?? false,
-    retryInstructions: params.retryInstructions ?? [],
-    locationLabelText,
-    locationSceneText,
-    lightingText,
-    lowInputQuality,
-  });
-
-  const promptVariants = buildCandidatePromptVariants({
-    prompt,
-    analysis: enrichedAnalysis,
-    shotContractId: routing.shotContractId,
-    count: Math.max(params.candidateCount, routing.candidateCount),
-    retryClass: null,
-  });
-
-  const { requested: requestedImageSize } = await resolveSourcePixelSize(params.imageUrl, params.inputMeta);
-  const workingImageUrl = await uploadEnhanceWorkingImage(params.imageUrl, requestedImageSize);
-  const maskUrl = await resolveOptionalInteriorGlassMaskUrl({
-    analysis: enrichedAnalysis,
-    imageSize: requestedImageSize,
-    keepSameBackground: editBackground === KEEP_SAME_BACKGROUND_ID,
-  });
-
-  const candidates = await Promise.all(
-    promptVariants.map(async (variant) => {
-      const effectiveModel = MODEL;
-      const authorityReferenceCandidates = isInteriorLightingCleanupFrame
-        ? []
-        : [
-            ...originalSensitiveIdentityDetailCropReferenceUrls,
-            ...originalFrontIdentityCropReferenceUrls,
-            ...originalFrontFasciaTopologyCropReferenceUrls,
-            ...teslaWhiteFrontIdentityCropReferenceUrls,
-            ...teslaWhiteFrontFasciaTopologyCropReferenceUrls,
-            ...teslaWhiteShapeReferenceUrls,
-            ...teslaSensitiveIdentityDetailCropReferenceUrls,
-            ...teslaFrontIdentityCropReferenceUrls,
-            ...teslaTrimReferenceUrls,
-            ...sessionIdentityReferenceUrls,
-          ];
-      const referenceImageUrls = selectReferenceImageUrlsForModel(effectiveModel, authorityReferenceCandidates);
-      const url = await runBlockingEnhanceCandidate({
-        imageUrl: workingImageUrl,
-        prompt: variant.prompt,
-        model: effectiveModel,
-        referenceImageUrls,
-        imageSize: requestedImageSize,
-        maskUrl,
-      });
-      const validation = await validateEnhancedPhoto({
-        originalUrl: params.imageUrl,
-        enhancedUrl: url,
-        analysis: enrichedAnalysis,
-        canonicalAnalysis: null,
-        sceneAnchor: params.sceneAnchor,
-        background: editBackground,
-        lighting: editLighting,
-        inputMeta: params.inputMeta,
-      });
-      return {
-        url,
-        promptVariantId: variant.id,
-        validation,
-      };
-    })
-  );
-
-  return candidates.sort((a, b) => b.validation.ranking.total - a.validation.ranking.total);
+  // Candidate ranking / Tesla crop packs retired. Hot path uses submitEnhanceJob presets only.
+  void params;
+  return [];
 }
 
 export function getGenericEnhanceError(error: unknown) {

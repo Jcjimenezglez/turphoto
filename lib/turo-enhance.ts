@@ -4,7 +4,10 @@
  */
 
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
-import { getEnhanceModePromptInstruction } from "@/lib/enhance-modes";
+import {
+  getEnhanceModePromptInstruction,
+  type EnhanceModeId,
+} from "@/lib/enhance-modes";
 import { getTeslaTrimPromptLock } from "@/lib/tesla-model-reference-library";
 import { formatTeslaPaintLabel } from "@/lib/tesla-paint-codes";
 import {
@@ -1867,51 +1870,68 @@ function shouldUseInteriorCleanupOnlyPrompt(options: {
   return isInteriorLightingOnlyEnhance(options.analysis);
 }
 
-export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
-  if (options.analysis && shouldUseInteriorCleanupOnlyPrompt(options)) {
-    return withSceneTypeHardLock(
-      buildInteriorLightingCleanupOnlyPrompt({
-        analysis: options.analysis,
-        lighting: options.lighting,
-        lightingText: options.lightingText ?? resolvePromptLightingText(options.lighting),
-        sessionReferenceContext: options.sessionReferenceContext ?? null,
-        retryMode: options.retryMode,
-        retryInstructions: options.retryInstructions,
-        lowInputQuality: options.lowInputQuality,
-      })
-    );
-  }
-  const locationLabelText =
-    options.locationLabelText ??
-    resolvePromptLocationLabelText(options.background, { backgroundLabel: options.backgroundLabel });
-  const locationSceneText =
-    options.locationSceneText ??
-    resolvePromptLocationSceneText(options.background, {
-      backgroundPrompt: options.backgroundPrompt,
-      backgroundLabel: options.backgroundLabel,
+/**
+ * Preset-only enhance prompt (~200–800 chars). Driven solely by Background + Lighting + Enhance.
+ * Intentionally ignores analysis/strategy/taxonomy — short prompts outperform mega contracts.
+ */
+export function buildPresetEnhancePrompt(options: {
+  background: string;
+  lighting?: string | null;
+  enhanceMode?: EnhanceModeId | null;
+  locationLabel?: string | null;
+  lightingLabel?: string | null;
+  backgroundLabel?: string | null;
+}): string {
+  const backgroundId = normalizeEnhanceBackgroundId(options.background);
+  const keepSameBackground =
+    backgroundId === KEEP_SAME_BACKGROUND_ID || backgroundId === "keep_same";
+  const lightingId = normalizeLightingPresetId(options.lighting);
+  const keepSameLighting = lightingId === "keep_same";
+  const locationLabel =
+    options.locationLabel?.trim() ||
+    resolvePromptLocationLabelText(backgroundId, {
+      backgroundLabel: options.backgroundLabel ?? options.locationLabel,
     });
-  const lightingText = options.lightingText ?? resolvePromptLightingText(options.lighting);
+  const lightingLabel =
+    options.lightingLabel?.trim() ||
+    (keepSameLighting ? "the original lighting" : humanizePromptToken(lightingId));
 
-  const contract = buildSceneEditContractInstruction({
+  const parts = [
+    "Keep this exact vehicle and framing from the upload.",
+    keepSameBackground
+      ? "Improve photo quality only; keep the same location."
+      : `Change the location/background to ${locationLabel}.`,
+    keepSameLighting
+      ? "Keep the same lighting."
+      : `Adjust lighting to ${lightingLabel}.`,
+  ];
+  const polish = getEnhanceModePromptInstruction(options.enhanceMode).trim();
+  if (polish) parts.push(polish);
+  parts.push("Do not invent a different car. Do not swap exterior↔interior framing.");
+  return parts.join(" ");
+}
+
+/** Accept both legacy `none` and UI `keep_same` as keep-same background. */
+export function normalizeEnhanceBackgroundId(backgroundId: string | null | undefined): string {
+  if (!backgroundId || backgroundId === "keep_same" || backgroundId === "none") {
+    return KEEP_SAME_BACKGROUND_ID;
+  }
+  return backgroundId;
+}
+
+export function isKeepSameEnhanceBackground(backgroundId: string | null | undefined): boolean {
+  return normalizeEnhanceBackgroundId(backgroundId) === KEEP_SAME_BACKGROUND_ID;
+}
+
+/** @deprecated Prefer buildPresetEnhancePrompt — mega contracts removed from hot path. */
+export function buildSimpleEnhancePrompt(options: SimpleEnhancePromptOptions) {
+  return buildPresetEnhancePrompt({
     background: options.background,
     lighting: options.lighting,
-    analysis: options.analysis,
-    locationLabelText,
-    locationSceneText,
-    lightingText,
-    hasBackgroundReference: options.hasBackgroundReference,
+    enhanceMode: options.enhanceMode,
+    locationLabel: options.locationLabelText,
+    backgroundLabel: options.backgroundLabel,
   });
-  const displayLock = buildEmittingDisplayLockInstruction(options.analysis);
-  const shadowLock =
-    options.instantShadows &&
-    (options.background === "studio" ||
-      options.background === "studio_black" ||
-      options.background.startsWith("color:"))
-      ? " Add a soft, natural ground contact shadow under the tires so the car sits believably on the studio floor—no floating cutout, no hard drop-shadow sticker."
-      : "";
-  const enhanceLock = getEnhanceModePromptInstruction(options.enhanceMode);
-  const body = `${displayLock ? `${contract}${displayLock}` : contract}${shadowLock}${enhanceLock}`;
-  return withSceneTypeHardLock(body);
 }
 
 export function buildEnhancePrompt(options: {
@@ -1929,165 +1949,23 @@ export function buildEnhancePrompt(options: {
   lightingText?: string | null;
   /** When true, strengthen trim refs and framing locks (weak upload lighting / resolution). */
   lowInputQuality?: boolean;
+  enhanceMode?: EnhanceModeId | null;
 }): string {
-  if (options.analysis && shouldUseInteriorCleanupOnlyPrompt(options)) {
-    return withSceneTypeHardLock(
-      buildInteriorLightingCleanupOnlyPrompt({
-        analysis: options.analysis,
-        lighting: options.lighting,
-        lightingText: options.lightingText ?? resolvePromptLightingText(options.lighting),
-        retryMode: options.retryMode,
-        retryInstructions: options.retryInstructions,
-        lowInputQuality: options.lowInputQuality,
-        sessionReferenceContext: options.sessionReferenceContext ?? null,
-      })
-    );
-  }
-  const policy = getTeslaEditPolicy(options.analysis);
-  const keepSameBackground = options.background === KEEP_SAME_BACKGROUND_ID;
-  const enhanceFrameKind = options.analysis ? deriveEnhanceFrameKind(options.analysis) : null;
-  const car = getSafeCarLabel(options.analysis);
-  const preserveSummary = buildPreserveSummary(options.analysis);
-  const vehicleFingerprintInstruction = buildVehicleFingerprintInstruction(options.analysis);
-  const uploadAuthorityInstruction = buildUploadAuthorityInstruction(options.analysis);
-  const preserve = car
-    ? `TASK: ${keepSameBackground || !policy.allowBackgroundSwap ? "LIGHT CLEANUP" : "BACKGROUND REPLACEMENT + FULL RELIGHT"} ONLY. The car in this photo is a ${car}. Keep this EXACT vehicle—do NOT replace it with a Lucid, Mercedes, BMW, or any other car.${keepSameBackground || !policy.allowBackgroundSwap ? "" : " The vehicle must be relit to match the new environment — same sun direction, matching ground shadow, and reflections of the new scene — so it looks genuinely photographed there, never composited."}`
-    : keepSameBackground
-      ? "TASK: LIGHT CLEANUP ONLY. Keep the uploaded vehicle, the same location identity, and the same base lighting. Improve the photo quality and remove distractions without reinterpreting the scene."
-      : TURO_PRESERVE;
-  const locationLabelText =
-    options.locationLabelText ?? resolvePromptLocationLabelText(options.background);
-  const locationSceneText =
-    options.locationSceneText ?? resolvePromptLocationSceneText(options.background);
-  const requestedLighting = normalizeLightingPresetId(options.lighting);
-  const lightingKey = requestedLighting ?? "keep_same";
-  const lighting =
-    lightingKey === "keep_same" && !keepSameBackground
-      ? LIGHTING_KEEP_SAME_ON_BACKGROUND_SWAP
-      : LIGHTING[lightingKey] ?? LIGHTING.keep_same;
-  const styleBase = STYLES[options.style ?? "turo"] ?? STYLES.turo;
-  const style =
-    lightingKey === "sunset"
-      ? "Clean, realistic automotive photo. For sunset / late-day light, natural warm sun, sky gradient, and sunlit foliage are correct—keep them directional and photographic. Avoid only heavy global orange or yellow paste that kills neutral detail in shadows and paint."
-      : lightingKey === "keep_same" && !keepSameBackground
-        ? "Clean, realistic automotive listing photo. The car must look photographed in this environment: paint, glass, and chrome must pick up natural color and reflections from the new sky, foliage, water, and pavement. Match the scene's illumination on the body—never a sterile studio-white cutout pasted onto the background."
-        : styleBase;
-  const lightingText = options.lightingText ?? resolvePromptLightingText(options.lighting);
-  const detailType = getDetailCloseupType(options.analysis);
-  const editStrategyForPrompt = resolveEditStrategyForPrompt(options.analysis);
-  const interiorAmbientLocationCue =
-    enhanceFrameKind === "interior_lighting_cleanup" &&
-    !keepSameBackground &&
-    detailType !== "screen";
-  const fullVehicleBackgroundSwap =
-    !keepSameBackground &&
-    !detailType &&
-    editStrategyForPrompt === "EXTERIOR_ENV_SWAP" &&
-    options.analysis?.photoType === "exterior" &&
-    options.analysis?.cropState === "full_vehicle";
-  const backgroundSupportInstruction = buildBackgroundSupportInstruction(options.analysis);
-  const sceneEditContractInstruction =
-    keepSameBackground || policy.allowBackgroundSwap || interiorAmbientLocationCue
-      ? buildSceneEditContractInstruction({
-          background: options.background,
-          lighting: options.lighting,
-          analysis: options.analysis,
-          locationLabelText,
-          locationSceneText,
-          lightingText,
-        })
-      : "";
-  const scopedBackgroundSwapInstruction = buildScopedBackgroundSwapInstruction({
-    keepSameBackground,
-    analysis: options.analysis,
-    backgroundPrompt: locationSceneText,
+  // Mega prompt stack retired — presets only (Background + Lighting + Enhance).
+  void options.style;
+  void options.analysis;
+  void options.sceneAnchor;
+  void options.sessionReferenceContext;
+  void options.paintReferenceHex;
+  void options.retryMode;
+  void options.retryInstructions;
+  void options.locationSceneText;
+  void options.lightingText;
+  void options.lowInputQuality;
+  return buildPresetEnhancePrompt({
+    background: options.background,
+    lighting: options.lighting,
+    enhanceMode: options.enhanceMode,
+    locationLabel: options.locationLabelText,
   });
-  const keepSameLightingInstruction =
-    lightingKey === "keep_same"
-      ? keepSameBackground
-        ? " Lighting lock: preserve the uploaded photo's original white balance, warmth-versus-coolness, shadow direction, and highlight character. Do not grade the image warmer, more golden, more sunset-like, or more yellow than the upload, even if other session shots were warmer."
-        : " Lighting continuity (Keep same + new location): preserve a similar overall time-of-day and exposure level to the upload, but FULLY RELIGHT the vehicle for the new background. Rebuild light direction, ground-contact shadow, speculars, and environmental reflections on paint and glass (sky, trees, buildings, water, pavement bounce). The car's brightness and local color must match the surroundings—never leave sterile white/studio lighting from the upload that makes the car look composited."
-      : "";
-  const interiorCleanupPolicy = !policy.allowBackgroundSwap
-    ? "Keep everything visible inside the vehicle. Only improve lighting, white balance, contrast, sharpness, and subtle cleanup. Ignore every catalog or preset location the user may have chosen—none of them apply when there is no outdoor scene to swap. Do not invent skylines, roads, water, or full exterior car views; do not paste any location scenery onto interior plastics, fabric, armrests, storage bins, or seats."
-    : "";
-  const policyInstruction = keepSameBackground
-    ? [sceneEditContractInstruction, interiorCleanupPolicy].filter(Boolean).join("\n\n")
-    : interiorAmbientLocationCue
-    ? sceneEditContractInstruction
-    : !policy.allowBackgroundSwap
-    ? interiorCleanupPolicy
-    : scopedBackgroundSwapInstruction
-    ? `${sceneEditContractInstruction} ${scopedBackgroundSwapInstruction}`
-    : policy.allowBackgroundSwap && policy.fragileVehicleMode
-    ? `${sceneEditContractInstruction} Generate a conservative version of this requested location around the uploaded vehicle. Keep the environment believable and location-similar, but weaken the scene edit rather than changing the car.`
-    : sceneEditContractInstruction ||
-      "Keep the existing background. Only improve lighting, color, sharpness, and cleanup. Do not replace the environment.";
-  const customizations = preserveSummary.length
-    ? ` Preserve these visible details exactly: ${preserveSummary.join(", ")}.`
-    : "";
-  const interiorColorInstruction = options.analysis?.interiorColor
-    ? ` Keep the interior color exactly as uploaded: ${options.analysis.interiorColor}.`
-    : "";
-  const basePrompt = detailType
-    ? "Professional automotive retouching for an existing close-up. Preserve the exact original crop, camera distance, field of view, subject placement, and negative-space balance. Do not center the vehicle, do not widen the scene, do not turn the detail into a full-car hero shot, and do not reveal bodywork or scenery that was outside the uploaded frame. Keep realistic white balance, sharp focus, and natural camera response."
-    : TURO_BASE_PROMPT;
-  const finishInstruction = buildVisualPreservationInstruction(options.analysis, options.paintReferenceHex);
-  const riskInstruction = buildRiskInstruction(options.analysis, policy.requireStrictQa, options.retryMode);
-  const expertPartLockInstruction = buildExpertPartLockInstruction(options.analysis);
-  const generationContractInstruction = buildGenerationContractInstruction(options.analysis);
-  const shotFamilyContractInstruction = buildShotFamilyContractInstruction(options.analysis);
-  const compositionPriorityInstruction = buildCompositionPriorityInstruction(options.analysis);
-  const compositionLockInstruction = buildCompositionLockInstruction(options.analysis);
-  const strictFramingLockInstruction = buildStrictFramingLockInstruction({
-    analysis: options.analysis,
-    lowInputQuality: options.lowInputQuality,
-  });
-  const sceneAnchorInstruction = buildSceneAnchorInstruction(
-    options.sceneAnchor,
-    options.analysis,
-    options.lighting
-  );
-  const sessionReferenceInstruction = buildSessionReferenceInstruction(
-    options.sessionReferenceContext,
-    options.analysis
-  );
-  const photoTypeInstruction =
-    detailType
-      ? " The uploaded image is a detail-led close-up. Preserve the exact local subject scale, local seams, visible cutoffs, and close camera distance from the upload."
-      : options.analysis?.photoType && options.analysis.photoType !== "unknown"
-      ? ` The uploaded image is a ${options.analysis.photoType} photo from a ${options.analysis.viewAngle.replaceAll("_", " ")} view.`
-      : "";
-  const shotTypeInstruction =
-    detailType || fullVehicleBackgroundSwap
-      ? ""
-      : options.analysis?.shotType && options.analysis.shotType !== "unknown"
-      ? ` Keep the same framing intent as this shot type: ${options.analysis.shotType.replaceAll("_", " ")}.`
-      : "";
-  const localCropLockInstruction = detailType
-    ? " Preserve the exact local crop from the upload. Never reveal more of the vehicle, wheel arch, doors, bumpers, glass, or background than the source image already showed."
-    : "";
-  const viewAngleInstruction = buildViewAngleLockInstruction(options.analysis);
-  const facingInstruction = buildFacingDirectionLock(options.analysis);
-  const shouldUseStrictPrompt = policy.requireStrictQa || policy.preservationRisk !== "low";
-  const strictIdentityInstruction = shouldUseStrictPrompt
-    ? " Additional identity guardrail: preserve the exact body shape, stance, lights, wheels, trim, glass, badges, logos, emblems, accessories, paint or wrap finish, sheen, texture, and all visible customizations. Preserve the vehicle's exact pose and orientation as uploaded—whether front 3/4, rear 3/4, side, or rear; do not mirror or flip. Keep small brand marks readable and in the same location. If uncertain, make fewer changes. If preserving the requested scene would drift the vehicle, keep the vehicle and weaken the scene edit."
-    : "";
-  const correctionPriorities =
-    options.retryInstructions?.length
-      ? ` Correction priorities: ${options.retryInstructions.map((item) => `${item}`).join(" ")}`
-      : "";
-  const forcedModelYBaseRwdInstruction = buildForcedModelYBaseRwdInstruction(options.analysis);
-  const fullVehicleSwapOverride = fullVehicleBackgroundSwap
-    ? " Preserve the car's general pose, size, and view angle, but do not treat the uploaded floor, pavement pattern, curb geometry, horizon line, or exact background composition as locked. Rebuild the ground and surroundings naturally for the requested background and lighting."
-    : "";
-  const interiorShotTypeLock =
-    editStrategyForPrompt === "INTERIOR_GLASS_ENV_SWAP" || editStrategyForPrompt === "INTERIOR_CONSTRAINED_AMBIENT"
-      ? " Shot-type lock: this job is an interior/cabin edit—the output must remain an interior/cabin view of the same vehicle. Never produce a full-vehicle exterior hero, three-quarter exterior listing shot, or any composition that replaces the cabin with an outdoor car portrait."
-      : "";
-  const endReminder = car ? ` Reminder: the vehicle is a ${car}. Keep it unchanged.` : "";
-  const emittingDisplayLockInstruction = buildEmittingDisplayLockInstruction(options.analysis);
-  return withSceneTypeHardLock(
-    `${vehicleFingerprintInstruction} ${preserve} ${uploadAuthorityInstruction} ${backgroundSupportInstruction} ${SAME_CAR_PRIORITY} ${basePrompt} ${lighting} ${keepSameLightingInstruction} ${policyInstruction}${sceneAnchorInstruction}${sessionReferenceInstruction}${forcedModelYBaseRwdInstruction} ${style}${photoTypeInstruction}${shotTypeInstruction}${localCropLockInstruction}${viewAngleInstruction}${facingInstruction}${customizations}${interiorColorInstruction}${finishInstruction}${expertPartLockInstruction}${generationContractInstruction}${shotFamilyContractInstruction}${compositionPriorityInstruction}${compositionLockInstruction}${strictFramingLockInstruction}${emittingDisplayLockInstruction}${interiorShotTypeLock}${fullVehicleSwapOverride}${riskInstruction}${strictIdentityInstruction}${correctionPriorities}${endReminder}`
-  );
 }

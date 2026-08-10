@@ -1,6 +1,5 @@
 /**
- * Regression: trunks keep user's location; never dump catalog scenic essays.
- * Dashboard/interior cleanup still force keep-same.
+ * Trunk / dashboard: same short preset path; no force keep_same; no scenic essays.
  */
 import assert from "node:assert/strict";
 import {
@@ -8,7 +7,7 @@ import {
   shouldForceKeepSameEnhanceBackground,
 } from "../lib/photo-analysis";
 import { shouldAttachLocationSoftReference } from "../lib/location-soft-reference";
-import { buildSimpleEnhancePrompt } from "../lib/turo-enhance";
+import { buildPresetEnhancePrompt } from "../lib/turo-enhance";
 
 const fragileTrunk = normalizePhotoAnalysis({
   photoType: "trunk",
@@ -18,22 +17,6 @@ const fragileTrunk = normalizePhotoAnalysis({
   make: "Jeep",
   model: "cherokee",
   color: "white",
-  issues: [],
-  riskFlags: [],
-  customFeatures: [],
-  identityConfidence: 0.5,
-  editabilityScore: 0.7,
-  sceneAndEditability: {
-    photoType: "trunk",
-    shotType: "trunk",
-    cropState: "partial_cutoff",
-    sceneDomain: "trunk",
-    glassExposure: "large",
-    framingClass: "unknown",
-    issues: [],
-    riskFlags: [],
-    editabilityScore: 0.7,
-  },
 });
 
 const dashboard = normalizePhotoAnalysis({
@@ -44,82 +27,38 @@ const dashboard = normalizePhotoAnalysis({
   make: "Jeep",
   model: "cherokee",
   color: "white",
-  issues: ["reclassified_interior_from_exterior_vision"],
-  riskFlags: ["interior_composition_fragile"],
-  customFeatures: [],
-  identityConfidence: 0.5,
-  editabilityScore: 0.7,
-  sceneAndEditability: {
-    photoType: "dashboard",
-    shotType: "dashboard_closeup",
-    cropState: "partial_cutoff",
-    sceneDomain: "interior_macro",
-    glassExposure: "large",
-    framingClass: "dashboard_detail",
-    issues: ["reclassified_interior_from_exterior_vision"],
-    riskFlags: ["interior_composition_fragile"],
-    editabilityScore: 0.7,
-  },
 });
 
-assert.equal(
-  shouldForceKeepSameEnhanceBackground(fragileTrunk, { lowInputQuality: true }),
-  false,
-  "trunk must still receive the user's picked location"
-);
-assert.equal(
-  shouldForceKeepSameEnhanceBackground(dashboard, { lowInputQuality: true }),
-  true,
-  "dashboard must keep same background"
-);
+assert.equal(shouldForceKeepSameEnhanceBackground(fragileTrunk, { lowInputQuality: true }), false);
+assert.equal(shouldForceKeepSameEnhanceBackground(dashboard, { lowInputQuality: true }), false);
 assert.equal(
   shouldAttachLocationSoftReference({
     softReferenceImage: "/locations/ottawa-preview.png",
     analysis: fragileTrunk,
   }),
-  true,
-  "trunk may use location soft reference for place identity through the opening"
+  true
 );
 
 const ottawaEssay =
   "Ottawa Parliament Buildings waterfront with Peace Tower, Ottawa River, gothic revival skyline at soft dawn light";
 
-const trunkPrompt = buildSimpleEnhancePrompt({
+const trunkPrompt = buildPresetEnhancePrompt({
   background: "ottawa_parliament_waterfront",
   lighting: "daytime",
-  analysis: fragileTrunk,
+  locationLabel: "Ottawa Parliament waterfront",
   backgroundLabel: "Ottawa Parliament waterfront",
-  backgroundPrompt: ottawaEssay,
-  locationLabelText: "Ottawa Parliament waterfront",
-  locationSceneText: ottawaEssay,
-  lightingText: "daytime",
-  hasBackgroundReference: true,
 });
-
-assert.match(trunkPrompt, /APPLY LOCATION THROUGH EXISTING OPENING|Structural lock/i);
 assert.match(trunkPrompt, /Ottawa Parliament waterfront/);
-assert.doesNotMatch(
-  trunkPrompt,
-  /Peace Tower|gothic revival|Ottawa River|Background:\s*Ottawa/i,
-  "trunk location prompt must not include catalog scenic essay"
-);
+assert.doesNotMatch(trunkPrompt, /Peace Tower|gothic revival|Ottawa River|Structural lock/i);
+assert.ok(!trunkPrompt.includes(ottawaEssay));
 
-const dashboardPrompt = buildSimpleEnhancePrompt({
+const dashboardPrompt = buildPresetEnhancePrompt({
   background: "ottawa_parliament_waterfront",
   lighting: "dawn",
-  analysis: dashboard,
-  backgroundLabel: "Ottawa Parliament waterfront",
-  backgroundPrompt: ottawaEssay,
-  locationLabelText: "Ottawa Parliament waterfront",
-  locationSceneText: ottawaEssay,
-  lightingText: "dawn",
+  locationLabel: "Ottawa Parliament waterfront",
 });
+assert.match(dashboardPrompt, /Change the location\/background/);
+assert.match(dashboardPrompt, /Adjust lighting to Dawn/i);
+assert.doesNotMatch(dashboardPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY|Peace Tower/i);
 
-assert.match(dashboardPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
-assert.doesNotMatch(
-  dashboardPrompt,
-  /Peace Tower|gothic revival|replace the environment|Background:\s*Ottawa/i,
-  "dashboard cleanup prompt must not include catalog scenic essay"
-);
-
-console.log("test-trunk-interior-model-inputs: ok");
+console.log("ok: trunk/interior preset regressions passed");

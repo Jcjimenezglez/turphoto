@@ -1,0 +1,137 @@
+/**
+ * Preset enhance pipeline regressions:
+ * - Short Background + Lighting + Enhance prompts only
+ * - Soft-ref when catalog preview exists and background ≠ keep_same
+ * - No scenic essays / strategy TASK blocks
+ * - Analysis no longer forces keep_same
+ */
+import assert from "node:assert/strict";
+import { getLocationSoftReferenceImage, LOCATION_CATALOG_BY_ID } from "../lib/location-catalog";
+import { shouldAttachLocationSoftReference } from "../lib/location-soft-reference";
+import {
+  normalizePhotoAnalysis,
+  shouldForceKeepSameEnhanceBackground,
+} from "../lib/photo-analysis";
+import {
+  buildPresetEnhancePrompt,
+  buildSimpleEnhancePrompt,
+  buildEnhancePrompt,
+  isKeepSameEnhanceBackground,
+  normalizeEnhanceBackgroundId,
+} from "../lib/turo-enhance";
+
+const canada = LOCATION_CATALOG_BY_ID.get("canada") ?? LOCATION_CATALOG_BY_ID.get("ottawa_parliament_waterfront");
+const canadaId = LOCATION_CATALOG_BY_ID.has("canada") ? "canada" : "ottawa_parliament_waterfront";
+const canadaEntry = LOCATION_CATALOG_BY_ID.get(canadaId);
+assert.ok(canadaEntry, `expected catalog entry for ${canadaId}`);
+
+// --- Prompt: exterior Canada (manual "Cambia el location a Canada" quality) ---
+const canadaPrompt = buildPresetEnhancePrompt({
+  background: canadaId,
+  lighting: "daytime",
+  locationLabel: canadaEntry.label,
+  backgroundLabel: canadaEntry.label,
+});
+assert.ok(canadaPrompt.length < 1000, `prompt too long: ${canadaPrompt.length}`);
+assert.match(canadaPrompt, /Keep this exact vehicle and framing/i);
+assert.match(canadaPrompt, new RegExp(`Change the location/background to ${canadaEntry.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+assert.match(canadaPrompt, /Adjust lighting to Daytime|Adjust lighting to Day/i);
+assert.doesNotMatch(canadaPrompt, /TASK:|Peace Tower|gothic revival|scenic|EXTERIOR_ENV_SWAP|Background:\s*/i);
+assert.doesNotMatch(canadaPrompt, /Structural lock|APPLY LOCATION THROUGH EXISTING OPENING/i);
+
+// keep_same / none unification
+assert.equal(normalizeEnhanceBackgroundId("keep_same"), "none");
+assert.equal(normalizeEnhanceBackgroundId("none"), "none");
+assert.equal(isKeepSameEnhanceBackground("keep_same"), true);
+assert.equal(isKeepSameEnhanceBackground(canadaId), false);
+
+const polishPrompt = buildPresetEnhancePrompt({
+  background: "keep_same",
+  lighting: "keep_same",
+  enhanceMode: "photo-enhancer",
+});
+assert.match(polishPrompt, /Improve photo quality only; keep the same location/i);
+assert.match(polishPrompt, /Keep the same lighting/i);
+assert.match(polishPrompt, /clarity|contrast|thumbnail/i);
+
+// Deprecated wrappers must also emit short preset prompts
+const wrapped = buildSimpleEnhancePrompt({
+  background: canadaId,
+  lighting: "sunset",
+  analysis: normalizePhotoAnalysis({ photoType: "exterior" }),
+  backgroundLabel: canadaEntry.label,
+  locationLabelText: canadaEntry.label,
+  locationSceneText: "Peace Tower gothic revival Ottawa River essay that must not appear",
+  lightingText: "sunset",
+  hasBackgroundReference: true,
+});
+assert.ok(wrapped.length < 1000);
+assert.doesNotMatch(wrapped, /Peace Tower|gothic revival/);
+assert.equal(buildEnhancePrompt({ background: canadaId, lighting: "daytime", locationLabelText: canadaEntry.label }).length < 1000, true);
+
+// --- Soft-ref: optional when preview exists; never on keep_same ---
+const softRef = getLocationSoftReferenceImage(canadaEntry);
+assert.equal(
+  shouldAttachLocationSoftReference({
+    softReferenceImage: softRef,
+    keepSameBackground: false,
+  }),
+  Boolean(softRef)
+);
+assert.equal(
+  shouldAttachLocationSoftReference({
+    softReferenceImage: softRef ?? "/locations/any-preview.png",
+    keepSameBackground: true,
+  }),
+  false
+);
+assert.equal(
+  shouldAttachLocationSoftReference({
+    softReferenceImage: null,
+    keepSameBackground: false,
+  }),
+  false
+);
+// Analysis no longer gates soft-ref
+assert.equal(
+  shouldAttachLocationSoftReference({
+    softReferenceImage: "/locations/ottawa-preview.png",
+    analysis: normalizePhotoAnalysis({ photoType: "dashboard" }),
+  }),
+  true
+);
+
+// --- Analysis detached from enhance gates ---
+const trunk = normalizePhotoAnalysis({
+  photoType: "trunk",
+  shotType: "trunk",
+  cropState: "partial_cutoff",
+  viewAngle: "interior",
+});
+const dashboard = normalizePhotoAnalysis({
+  photoType: "dashboard",
+  shotType: "dashboard_closeup",
+  cropState: "partial_cutoff",
+  viewAngle: "interior",
+});
+assert.equal(shouldForceKeepSameEnhanceBackground(trunk), false);
+assert.equal(shouldForceKeepSameEnhanceBackground(dashboard), false);
+
+const trunkPrompt = buildPresetEnhancePrompt({
+  background: canadaId,
+  lighting: "daytime",
+  locationLabel: canadaEntry.label,
+});
+assert.match(trunkPrompt, /Change the location\/background/);
+assert.doesNotMatch(trunkPrompt, /Peace Tower|INTERIOR LIGHTING \+ CLEANUP ONLY|Structural lock/i);
+
+const dashPrompt = buildPresetEnhancePrompt({
+  background: canadaId,
+  lighting: "dawn",
+  locationLabel: canadaEntry.label,
+});
+assert.match(dashPrompt, /Change the location\/background/);
+assert.match(dashPrompt, /Adjust lighting to Dawn/i);
+assert.doesNotMatch(dashPrompt, /INTERIOR LIGHTING \+ CLEANUP ONLY/i);
+
+console.log("ok: preset enhance regressions passed");
