@@ -14,7 +14,7 @@ import {
 import { isRedirectedBlogSlug } from "@/lib/seo/guide-pages";
 import { resolveBlogExamples } from "@/lib/seo/blog-visuals";
 
-export const BLOG_PAGES_LAST_UPDATED = "2026-07-30";
+export const BLOG_PAGES_LAST_UPDATED = "2026-08-13";
 
 function articleSchema(title: string, path: string) {
  const base = getSiteUrl();
@@ -842,12 +842,12 @@ const BLOG_PAGES: MarketingSeoPage[] = [
  slug: "autofox-alternative-for-turo-hosts",
  path: "/blog/autofox-alternative-for-turo-hosts",
  kicker: "Turo hosts",
- title: "Alternatives to Autofox for Turo hosts",
+ title: "Autofox alternative for Turo hosts",
  description:
- "Alternatives to Autofox for most Turo hosts are not another dealer merchandising stack—they are pay-as-you-go editors on real photos you already captured. Compare Autofox, Shoturo, MotorCut, and PhotoRoom for one-car workflows.",
- metaTitle: "Alternatives to Autofox for Turo Hosts (2026) | Shoturo",
+ "Autofox alternative for Turo hosts: pay-as-you-go editors on real photos you already captured—not another dealer merchandising stack.",
+ metaTitle: "Autofox Alternative for Turo Hosts | Shoturo",
  metaDescription:
- "Alternatives to Autofox for Turo listing photos and hosts with one or two cars. Compare pay-as-you-go real-photo editing vs dealer merchandising stacks.",
+ "Autofox alternative for Turo listing photos and hosts with one or two cars. Compare pay-as-you-go real-photo editing vs dealer merchandising stacks.",
  overviewTitle: "Alternatives to Autofox for one-car Turo hosts",
  overviewBody: [
  "If you searched for an Autofox alternative or alternatives to Autofox, you are usually comparing dealer inventory merchandising against tools built for one listing refresh at a time. Autofox is commonly positioned for automotive retail pipelines—batch uploads, studio output, and recurring inventory volume.",
@@ -950,10 +950,10 @@ const BLOG_PAGES: MarketingSeoPage[] = [
  slug: "alternative-to-motorcut-for-car-listings",
  path: "/blog/alternative-to-motorcut-for-car-listings",
  kicker: "Car sellers",
- title: "Alternative to MotorCut for car listings",
+ title: "MotorCut alternative for car listings",
  description:
- "The best MotorCut alternative for most private sellers and Turo hosts is pay-as-you-go editing on real photos—not another subscription you barely use. Compare MotorCut, Shoturo, CarBG, and PhotoRoom for one-car workflows.",
- metaTitle: "Alternative to MotorCut for Car Listings (2026) | Shoturo",
+ "MotorCut alternative for private sellers and Turo hosts: pay-as-you-go editing on real photos—not another subscription you barely use.",
+ metaTitle: "MotorCut Alternative for Car Listings | Shoturo",
  metaDescription:
  "Alternative to MotorCut for car listing photos—and alternatives to MotorCut for Turo hosts and private sellers. Compare pay-as-you-go real-photo editing vs automotive listing tools.",
  overviewTitle: "Alternatives to MotorCut for one-car listings",
@@ -1010,13 +1010,13 @@ const BLOG_PAGES: MarketingSeoPage[] = [
  description: "Clean up real vehicle photos before you publish.",
  },
  {
- href: "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026",
+ href: "/blog/best-ai-photo-editor-for-car-photos-2026",
  label: "Best AI photo editor for car listings",
  description: "Broader 2026 roundup when you are comparing more than two tools.",
  },
 ...getTuroClusterInternalLinks({
  includePillarFirst: true,
- excludeHrefs: ["/blog/best-ai-car-photo-editor-for-vehicle-listings-2026"],
+ excludeHrefs: ["/blog/best-ai-photo-editor-for-car-photos-2026"],
  }),
  ],
  faqItems: [
@@ -1063,12 +1063,12 @@ const BLOG_PAGES: MarketingSeoPage[] = [
  slug: "spyne-and-car-studio-alternatives-for-sellers",
  path: "/blog/spyne-and-car-studio-alternatives-for-sellers",
  kicker: "Car sellers",
- title: "Best Spyne alternatives for car sellers",
+ title: "Spyne AI alternatives for car sellers",
  description:
- "Best Spyne alternatives and Car Studio AI alternatives for private sellers and Turo hosts: pay-as-you-go editing on real photos when dealer merchandising stacks are more than you need.",
- metaTitle: "Best Spyne Alternatives for Car Sellers (2026) | Shoturo",
+ "Spyne AI alternatives and Car Studio AI alternatives for private sellers and Turo hosts: pay-as-you-go editing on real photos when dealer merchandising stacks are more than you need.",
+ metaTitle: "Spyne AI Alternatives for Car Sellers | Shoturo",
  metaDescription:
- "Best Spyne alternatives for car sellers and Turo hosts. Compare pay-as-you-go real-photo editing vs dealer automotive imaging platforms like Spyne and Car Studio AI.",
+ "Spyne AI alternatives for car sellers and Turo hosts. Compare pay-as-you-go real-photo editing vs dealer automotive imaging platforms like Spyne and Car Studio AI.",
  overviewTitle: "Best Spyne alternatives for private sellers and hosts",
  overviewBody: [
  "If you searched for alternatives to Car Studio AI, Spyne alternatives, or the best alternative to Spyne for automotive photography, you are usually comparing dealer merchandising platforms against tools built for one listing refresh at a time.",
@@ -1123,7 +1123,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
  description: "Related dealer-stack comparison for host-scale workflows.",
  },
  {
- href: "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026",
+ href: "/blog/best-ai-photo-editor-for-car-photos-2026",
  label: "Best AI photo editor for car listings",
  description: "Broader 2026 roundup when you are comparing more than two tools.",
  },
@@ -1232,19 +1232,19 @@ const BLOG_PAGES: MarketingSeoPage[] = [
  description: "Credit packs for your next listing gallery refresh.",
  },
  {
- href: "/blog/remove-background-from-car-photo-guide",
+ href: "/blog/car-background-removal-for-listings",
  label: "Remove background from car photo guide",
  description: "Step-by-step workflow for one hero or a full gallery.",
  },
  {
- href: "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026",
+ href: "/blog/best-ai-photo-editor-for-car-photos-2026",
  label: "Best AI editor for car listings",
  description: "Compare tools when background removal is one part of a gallery refresh.",
  },
 ...getTuroClusterInternalLinks({
  includePillarFirst: true,
  includeCompareAlternatives: true,
- excludeHrefs: ["/blog/remove-background-from-car-photo-guide"],
+ excludeHrefs: ["/blog/car-background-removal-for-listings"],
  }),
  ],
  faqItems: [
@@ -1515,10 +1515,10 @@ const BLOG_PAGES: MarketingSeoPage[] = [
  slug: "photoroom-alternative-for-car-listings",
  path: "/blog/photoroom-alternative-for-car-listings",
  kicker: "Car sellers",
- title: "What is the best PhotoRoom alternative for car listings?",
+ title: "PhotoRoom alternative for car listings",
  description:
  "PhotoRoom alternative for car listings: pay-as-you-go automotive editing on real uploads vs subscription cutouts—when PhotoRoom fits and when a car-listing editor wins.",
- metaTitle: "PhotoRoom Alternative for Car Listings (2026) | Shoturo",
+ metaTitle: "PhotoRoom Alternative for Car Listings | Shoturo",
  metaDescription:
  "PhotoRoom alternative for car listings and car photos. Compare pay-as-you-go real-photo editing vs PhotoRoom subscriptions for Turo, Marketplace, and private sales.",
  overviewTitle: "The best PhotoRoom alternative depends on how many cars you edit per month",
@@ -1564,7 +1564,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
  description: "Automotive background workflow PhotoRoom users often compare.",
  },
  {
- href: "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026",
+ href: "/blog/best-ai-photo-editor-for-car-photos-2026",
  label: "Best AI editor for car listings",
  description: "Broader 2026 roundup when you are comparing more than two tools.",
  },
@@ -1760,7 +1760,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
  description: "Product overview for refreshing real Turo listing photos.",
  },
  {
- href: "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026",
+ href: "/blog/best-ai-photo-editor-for-car-photos-2026",
  label: "Best AI editor for car listings (general)",
  description: "Broader comparison across Turo, Marketplace, and resale workflows.",
  },
@@ -1833,13 +1833,13 @@ const BLOG_PAGES: MarketingSeoPage[] = [
  slug: "best-ai-photo-editor-for-car-photos-2026",
  path: "/blog/best-ai-photo-editor-for-car-photos-2026",
  kicker: "Editorial guide",
- title: "Best AI photo editor in 2026 for car photos",
+ title: "Automotive photo editor in 2026 for car photos",
  description:
- "A 2026 buyer's guide to AI photo editors for car photos—real uploads, background cleanup, lighting, and listing-ready output for Turo, marketplaces, and private sales.",
- metaTitle: "Best AI Photo Editor in 2026 for Car Photos | Shoturo",
+ "Automotive photo editor buyer's guide for real vehicle uploads—background cleanup, lighting, and listing-ready output for Turo, marketplaces, and private sales.",
+ metaTitle: "Automotive Photo Editor for Car Photos (2026) | Shoturo",
  metaDescription:
- "Best AI photo editor in 2026 for car photos: compare Shoturo, PhotoRoom, MotorCut, Autofox, Spyne, and more for real vehicle uploads and pay-as-you-go listing edits.",
- overviewTitle: "Car photos need a different 2026 shortlist than portrait or social editors",
+ "Automotive photo editor for car photos in 2026: compare Shoturo, PhotoRoom, MotorCut, Autofox, and Spyne for real vehicle uploads and pay-as-you-go listing edits.",
+ overviewTitle: "An automotive photo editor is a different job than a portrait app",
  overviewBody: [
  "Most 2026 roundups rank AI photo editors for portraits, products, or general creativity. Car photos are a narrower job: keep the real vehicle believable, clean up the scene and light, and make the hero readable at phone thumbnail size on Turo, Facebook Marketplace, Autotrader, or a private-sale listing.",
  "The best AI photo editor in 2026 for car photos is usually not the broadest creative suite. It is the one that starts from your upload, improves background and lighting together, and still looks like the car you are selling or renting.",
@@ -1872,7 +1872,7 @@ const BLOG_PAGES: MarketingSeoPage[] = [
  internalLinksTitle: "Related guides",
  internalLinks: [
  {
- href: "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026",
+ href: "/blog/best-ai-photo-editor-for-car-photos-2026",
  label: "Best AI editor for car listings",
  description: "Deeper guide on listing trust, workflows, and conversion signals.",
  },
@@ -1930,9 +1930,9 @@ const BLOG_PAGES: MarketingSeoPage[] = [
  },
  ],
  structuredData: [
- articleSchema("Best AI photo editor in 2026 for car photos", "/blog/best-ai-photo-editor-for-car-photos-2026"),
+ articleSchema("Automotive photo editor in 2026 for car photos", "/blog/best-ai-photo-editor-for-car-photos-2026"),
  ],
- lastUpdated: "2026-06-29",
+ lastUpdated: "2026-08-13",
  },
  {
  slug: "turo-damage-claim-90-plan-lessons",
@@ -2043,6 +2043,158 @@ const BLOG_PAGES: MarketingSeoPage[] = [
  ),
  ],
  lastUpdated: "2026-07-02",
+ },
+ {
+ slug: "tips-for-selling-a-car-on-facebook-marketplace",
+ path: "/blog/tips-for-selling-a-car-on-facebook-marketplace",
+ kicker: "Marketplace sellers",
+ title: "Tips for selling a car on Facebook Marketplace (photos first)",
+ description:
+ "Tips for selling a car on Facebook Marketplace that actually move messages: hero photo, gallery order, lighting, and what not to fake—before price and description.",
+ metaTitle: "Tips for Selling a Car on Facebook Marketplace | Shoturo",
+ metaDescription:
+ "Tips for selling a car on Facebook Marketplace: first-image rules, photo count, lighting, and a listing-ready gallery—without turning this into a how-to-sell-your-title guide.",
+ overviewTitle: "Marketplace buyers decide from the photo before they read the price",
+ overviewBody: [
+ "Tips for selling a car on Facebook Marketplace usually get buried in scams, titles, and meetup advice. The part that Shoturo can actually help: the first image and the gallery that make a local buyer tap through.",
+ "Keep title, VIN, and payment advice on official Marketplace help. This article is the photo spine—hero, background, light, and angle order—then a link to the edit workflow if the photos you already took are usable.",
+ "If the car is sharp but the driveway, sky, or exposure is the problem, clean presentation on the real upload. If the hero is cropped or blurry, reshoot first.",
+ ],
+ highlightItems: [
+ "Hero image beats a clever description",
+ "Same real car across every angle",
+ "Edit only after capture is usable",
+ "Do not invent a studio the buyer will not see in person",
+ ],
+ examplesKicker: "Marketplace feed",
+ examplesTitle: "What local buyers notice in the first frame",
+ examples: [
+ {
+ title: "Driveway clutter vs readable hero",
+ description: "Same car—the feed shows the vehicle, not trash cans and a fence.",
+ beforeImage: "/demo/before.webp",
+ afterImage: "/demo/after.webp",
+ alt: "Facebook Marketplace car listing hero before and after cleanup",
+ },
+ ],
+ internalLinksTitle: "Edit workflow and Marketplace page",
+ internalLinks: [
+ {
+ href: "/blog/edit-car-photos-for-facebook-marketplace",
+ label: "How to edit car photos for Facebook Marketplace",
+ description: "Step-by-step edit order once the photos exist.",
+ },
+ {
+ href: "/platforms/facebook-marketplace",
+ label: "Facebook Marketplace car photos",
+ description: "Product workflow for Marketplace listings.",
+ },
+ {
+ href: "/tools/photo-enhancer",
+ label: "Car photo enhancer",
+ description: "Lighting cleanup on a real upload.",
+ },
+ ],
+ faqItems: [
+ {
+ question: "What photo tips matter most for selling a car on Facebook Marketplace?",
+ answer:
+ "Lead with a readable three-quarter hero, keep the real car consistent across 8–12 photos, shoot in open shade or overcast light, and only then clean background and exposure. Price and safety still matter—this page is the photo layer.",
+ },
+ {
+ question: "How many photos should I post on Facebook Marketplace?",
+ answer:
+ "Enough to cover front, rear, both sides, interior, dash, and one honest defect shot. A tight 10-photo set beats 20 similar driveway crops.",
+ },
+ {
+ question: "Should I use a fake studio background to sell faster?",
+ answer:
+ "No. Local buyers inspect the car in person. A cleaner real scene is fine; a background that invents a location you do not have hurts trust.",
+ },
+ ],
+ structuredData: [
+ articleSchema(
+ "Tips for selling a car on Facebook Marketplace (photos first)",
+ "/blog/tips-for-selling-a-car-on-facebook-marketplace"
+ ),
+ ],
+ lastUpdated: "2026-08-13",
+ },
+ {
+ slug: "how-to-enhance-car-listing-photos",
+ path: "/blog/how-to-enhance-car-listing-photos",
+ kicker: "How-to guide",
+ title: "How to enhance car listing photos (without faking the car)",
+ description:
+ "Car image enhancer workflow for listings: fix dark, flat driveway photos—background and lighting on the real upload—not a generic AI photo enhancer.",
+ metaTitle: "How to Enhance Car Listing Photos | Shoturo",
+ metaDescription:
+ "Enhance car listing photos when the capture is usable but dark or flat. A car image enhancer for real uploads—background and light together—not a generic upscaler.",
+ overviewTitle: "Enhance listing photos only after the car is already in focus",
+ overviewBody: [
+ "A car image enhancer for listings is not the same job as a generic photo enhancer. You are trying to make the actual vehicle easier to read at thumbnail size—paint, shape, and condition—without generating a different car.",
+ "If the photo is blurry, clipped, or the wrong angle, enhancement will not save it. If the car is sharp and the problem is a dark driveway, flat overcast, or a messy scene, improve background and lighting on that upload.",
+ "Shoturo starts from your file. Credits are pay-as-you-go. Use that when you would otherwise reshoot in better light and cannot.",
+ ],
+ highlightItems: [
+ "Enhance after capture, not instead of it",
+ "Fix light and scene together",
+ "Keep the real vehicle as ground truth",
+ "Skip generic upscalers for listing trust",
+ ],
+ examplesKicker: "Listing enhancement",
+ examplesTitle: "Dark or flat photos vs listing-ready presentation",
+ examples: [
+ {
+ title: "Flat driveway light",
+ description: "Same real vehicle—balanced exposure so paint reads on a phone.",
+ beforeImage: "/demo/before.webp",
+ afterImage: "/demo/after.webp",
+ alt: "Car listing photo enhanced for lighting and background",
+ },
+ ],
+ internalLinksTitle: "Tools and related guides",
+ internalLinks: [
+ {
+ href: "/tools/photo-enhancer",
+ label: "Automotive photo enhancer",
+ description: "Lighting and clarity on a real car upload.",
+ },
+ {
+ href: "/blog/car-background-removal-for-listings",
+ label: "Car background removal for listings",
+ description: "When the scene is the problem, not only the exposure.",
+ },
+ {
+ href: "/blog/best-ai-photo-editor-for-car-photos-2026",
+ label: "Automotive photo editor roundup",
+ description: "If you are still choosing a tool, not fixing one photo.",
+ },
+ ],
+ faqItems: [
+ {
+ question: "What is a car image enhancer for listings?",
+ answer:
+ "A workflow that improves a real vehicle photo—usually lighting and background—so the listing thumbnail is readable. It is not a generic AI upscaler trained on selfies.",
+ },
+ {
+ question: "Can I enhance a blurry car photo?",
+ answer:
+ "Not usefully for a sale. Reshoot. Enhancement helps when focus and framing are already solid.",
+ },
+ {
+ question: "Is an AI car photo editor the same as enhancing listing photos?",
+ answer:
+ "Related. An automotive photo editor is the tool category. Enhancing listing photos is the job: keep this car, fix this scene and light. Shoturo is built for that job on pay-as-you-go credits.",
+ },
+ ],
+ structuredData: [
+ articleSchema(
+ "How to enhance car listing photos (without faking the car)",
+ "/blog/how-to-enhance-car-listing-photos"
+ ),
+ ],
+ lastUpdated: "2026-08-13",
  },
 ];
 

@@ -1793,6 +1793,70 @@ const BLOG_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
       ],
     },
   ],
+  "tips-for-selling-a-car-on-facebook-marketplace": [
+    {
+      type: "steps",
+      title: "Photo order that gets messages",
+      items: [
+        {
+          title: "Hero first",
+          body: "Front three-quarter, full car in frame, crop buffer around bumpers. That is the Marketplace thumbnail.",
+        },
+        {
+          title: "Then the walk-around",
+          body: "Driver side, passenger side, rear three-quarter, interior, dash. Stop repeating the same driveway crop.",
+        },
+        {
+          title: "One honest defect",
+          body: "A dent or scratch photo saves the meetup. Hiding it in shadows is not a photo tip—it is a trust problem.",
+        },
+        {
+          title: "Edit last",
+          body: "If capture is solid, clean background and light on the real files. See the Marketplace edit guide for that step.",
+        },
+      ],
+    },
+    {
+      type: "prose",
+      title: "What this article is not",
+      paragraphs: [
+        "It is not how to transfer a title, avoid scams, or price against KBB. Those searches are larger and they are not Shoturo’s job.",
+        "If you already have photos and need the edit sequence, use the Facebook Marketplace editing article instead of duplicating it here.",
+      ],
+    },
+  ],
+  "how-to-enhance-car-listing-photos": [
+    {
+      type: "steps",
+      title: "When to enhance vs reshoot",
+      items: [
+        {
+          title: "Check focus and crop",
+          body: "If the car is soft or clipped, reshoot. Enhancement cannot invent a bumper Turo or Marketplace will crop off.",
+        },
+        {
+          title: "Name the actual problem",
+          body: "Dark paint, flat overcast, or a busy driveway. Those are presentation problems on a real upload.",
+        },
+        {
+          title: "Fix scene and light together",
+          body: "A brighter car on a still-messy driveway still looks cheap. Background and lighting belong in one pass.",
+        },
+        {
+          title: "Keep the same vehicle",
+          body: "If the output changes badges, body lines, or color, you are generating, not enhancing. Discard it.",
+        },
+      ],
+    },
+    {
+      type: "prose",
+      title: "Why generic photo enhancers fail listings",
+      paragraphs: [
+        "Tools ranked for “photo enhancer” or “image enhancer” optimize faces, noise, and social crops. Listing buyers inspect paint and wheels.",
+        "Use an automotive workflow that starts from your file. Shoturo’s enhancer is that job: real car, cleaner presentation, pay-as-you-go credits.",
+      ],
+    },
+  ],
 };
 
 export function getBlogArticleSections(slug: string): ArticleSection[] {

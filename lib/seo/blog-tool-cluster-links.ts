@@ -82,6 +82,8 @@ const BLOG_TOOL_CLUSTER_PATHS: Record<string, string[]> = {
   "turo-photos-more-bookings-less-editing": ["/tools/photo-enhancer"],
   "car-background-removal-for-listings": ["/tools/white-background"],
   "edit-car-photos-for-facebook-marketplace": ["/tools/image-brightener"],
+  "tips-for-selling-a-car-on-facebook-marketplace": ["/tools/image-brightener"],
+  "how-to-enhance-car-listing-photos": ["/tools/photo-enhancer"],
   "remove-background-from-car-photo-guide": ["/tools/white-background"],
   "photoroom-alternative-for-car-listings": [
     "/tools/edit-with-ai",

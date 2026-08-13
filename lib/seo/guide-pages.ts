@@ -5,7 +5,7 @@ import { PAGE_PRIMARY_KEYWORDS } from "@/lib/seo/keyword-map";
 import { getHubExamples } from "@/lib/seo/page-visuals";
 import { getSiteUrl } from "@/lib/site-url";
 
-export const GUIDE_PAGES_LAST_UPDATED = "2026-08-07";
+export const GUIDE_PAGES_LAST_UPDATED = "2026-08-13";
 
 const REDIRECTED_BLOG_SLUGS = new Set([
  "turo-listing-photo-checklist-for-hosts",
@@ -17,6 +17,10 @@ const REDIRECTED_BLOG_SLUGS = new Set([
  "best-ai-photo-editing-software-for-turo-hosts-2026",
  "turo-damage-claim-90-plan-lessons",
  "how-to-remove-backgrounds-from-car-photos-for-turo-and-marketplace",
+ "remove-background-from-car-photo-guide",
+ "car-photo-background-changer-guide",
+ "best-ai-car-photo-editor-for-vehicle-listings-2026",
+ "car-photo-editor-pricing-private-seller-vs-dealership",
 ]);
 
 function articleSchema(title: string, path: string) {
@@ -144,15 +148,15 @@ const GUIDE_PAGES_RAW: MarketingSeoPage[] = [
  slug: "edit-car-photos-without-photoshop",
  path: "/guides/edit-car-photos-without-photoshop",
  kicker: "Guide",
- title: "Edit car photos without Photoshop",
+ title: "Car Photoshop: edit listing photos without learning layers",
  description:
- "Car Photoshop skills are not required for listing photos. Change backgrounds and lighting on real uploads in minutes.",
- metaTitle: "Edit Car Photos Without Photoshop | Shoturo",
+ "Car Photoshop searches usually mean you want listing-ready stills without compositing. Change backgrounds and lighting on real uploads in minutes.",
+ metaTitle: "Car Photoshop Alternative for Listing Photos | Shoturo",
  metaDescription:
- "Car photoshop alternative for listings. Replace backgrounds and fix light without layers or masking — ",
- overviewTitle: "Listings need speed, not layer masks",
+ "Car Photoshop for listings without layers or masking. Replace backgrounds and fix light on real car uploads—pay per photo, not an Adobe subscription.",
+ overviewTitle: "Most car Photoshop jobs are listing edits, not compositing",
  overviewBody: [
- "Car Photoshop searches often mean sellers want professional results without learning compositing.",
+ "People searching car Photoshop usually want professional listing photos without learning compositing.",
  "Shoturo is built for that job: upload, pick a scene, improve light, download. The same car stays in frame.",
  "Use Photoshop when you need pixel-level retouching. Use Shoturo when you need listing-ready stills today.",
  ],
@@ -170,22 +174,22 @@ const GUIDE_PAGES_RAW: MarketingSeoPage[] = [
  "For background and lighting on listing photos, often yes. For brand compositing, damage retouching, or ad layouts, keep a desktop editor.",
  },
  ],
- structuredData: [articleSchema("Edit car photos without Photoshop", "/guides/edit-car-photos-without-photoshop")],
+ structuredData: [articleSchema("Car Photoshop: edit listing photos without learning layers", "/guides/edit-car-photos-without-photoshop")],
  lastUpdated: GUIDE_PAGES_LAST_UPDATED,
  },
  {
  slug: "turo-photos",
  path: "/guides/turo-photos",
  kicker: "Turo hosts",
- title: "Turo photos: capture rules and when to edit",
+ title: "Turo photos and Turo photo guide for hosts",
  description:
  "Turo photos for hosts — official angles, hero crop, and when background cleanup helps after you have a solid capture.",
  metaTitle: "Turo Photos Guide for Hosts | Shoturo",
  metaDescription:
- "Turo photos guide for hosts. Listing angles, crop-safe heroes, and editing backgrounds on real uploads when capture is already solid.",
- overviewTitle: "Capture first, presentation second",
+ "Turo photo guide for hosts: listing angles, crop-safe heroes, and editing Turo photos on real uploads when capture is already solid.",
+ overviewTitle: "Turo photos: capture first, presentation second",
  overviewBody: [
- "Turo guests decide from the search thumbnail. Follow Turo's angle list and leave crop buffer on the hero before spending credits on edits.",
+ "This Turo photo guide starts where guests decide: the search thumbnail. Follow Turo's angle list and leave crop buffer on the hero before spending credits on edits.",
  "Editing helps when the car is sharp but the driveway, fence, or flat light costs the click.",
  "Shoturo is one tool in the stack — pricing, availability, and reviews still drive bookings.",
  ],
@@ -203,7 +207,7 @@ const GUIDE_PAGES_RAW: MarketingSeoPage[] = [
  "They help click-through when guests compare similar cars. They do not replace competitive pricing or strong reviews.",
  },
  ],
- structuredData: [articleSchema("Turo photos guide", "/guides/turo-photos")],
+ structuredData: [articleSchema("Turo photos and Turo photo guide for hosts", "/guides/turo-photos")],
  lastUpdated: GUIDE_PAGES_LAST_UPDATED,
  },
 ];

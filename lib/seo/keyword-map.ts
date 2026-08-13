@@ -97,17 +97,15 @@ export const PAGE_PRIMARY_KEYWORDS: Record<string, string> = {
   "/guides/edit-car-photos-without-photoshop": "car photoshop",
   "/guides/turo-photos": "turo photo guide",
   "/blog/car-background-removal-for-listings": "car background removal",
-  "/blog/photoroom-alternative-for-car-listings": "photoroom alternative car listings",
-  "/blog/best-ai-photo-editor-for-car-photos-2026": "best car photo editor",
+  "/blog/photoroom-alternative-for-car-listings": "photoroom alternative for car listings",
+  "/blog/best-ai-photo-editor-for-car-photos-2026": "best automotive photo editing software",
   "/blog/edit-car-photos-for-facebook-marketplace": "edit car photos facebook marketplace",
-  "/blog/remove-background-from-car-photo-guide": "remove background from car photo",
-  "/blog/car-photo-background-changer-guide": "car photo background changer",
-  "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026": "best vehicle listing photo editor",
-  "/blog/car-photo-editor-pricing-private-seller-vs-dealership": "listing photo editing pricing",
   "/blog/shoturo-vs-spyne-private-seller-vs-dealership": "shoturo vs spyne",
   "/blog/autofox-alternative-for-turo-hosts": "autofox alternative",
   "/blog/alternative-to-motorcut-for-car-listings": "motorcut alternative",
-  "/blog/spyne-and-car-studio-alternatives-for-sellers": "spyne car studio alternatives",
+  "/blog/spyne-and-car-studio-alternatives-for-sellers": "best spyne alternatives",
+  "/blog/tips-for-selling-a-car-on-facebook-marketplace": "tips for selling a car on facebook marketplace",
+  "/blog/how-to-enhance-car-listing-photos": "car image enhancer",
   "/pricing": "car photo editing pricing",
   "/faq": "automotive photo editor faq",
   "/testimonials": "shoturo reviews",
@@ -678,20 +676,21 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "listing-core",
   }),
 
-  entry("turo photos", "/guides/turo-photos", "problem", "p1", {
+  entry("turo photo guide", "/guides/turo-photos", "problem", "p1", {
     cluster: "platform-turo",
     isPrimary: true,
   }),
+  entry("turo photos", "/guides/turo-photos", "problem", "p1", { cluster: "platform-turo" }),
   entry("turo photography guide", "/guides/turo-photos", "problem", "p1", { cluster: "platform-turo" }),
   entry("turo host photo tips", "/guides/turo-photos", "problem", "p1", { cluster: "platform-turo" }),
   entry("turo photo requirements", "/guides/turo-photos", "problem", "p1", { cluster: "platform-turo" }),
 
   // —— Blog ——
-  entry("car background", "/blog/car-background-removal-for-listings", "problem", "p1", {
+  entry("car background removal", "/blog/car-background-removal-for-listings", "problem", "p1", {
     cluster: "tool-background",
     isPrimary: true,
   }),
-  entry("car background removal", "/blog/car-background-removal-for-listings", "problem", "p1", {
+  entry("car background", "/blog/car-background-removal-for-listings", "problem", "p1", {
     cluster: "tool-background",
   }),
   entry("remove car background for listings", "/blog/car-background-removal-for-listings", "problem", "p1", {
@@ -701,11 +700,11 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "tool-background",
   }),
 
-  entry("photoroom alternative", "/blog/photoroom-alternative-for-car-listings", "comparison", "p1", {
+  entry("photoroom alternative for car listings", "/blog/photoroom-alternative-for-car-listings", "comparison", "p1", {
     cluster: "comparison",
     isPrimary: true,
   }),
-  entry("photoroom alternative for car listings", "/blog/photoroom-alternative-for-car-listings", "comparison", "p1", {
+  entry("photoroom alternative listing", "/blog/photoroom-alternative-for-car-listings", "comparison", "p1", {
     cluster: "comparison",
   }),
   entry("photoroom car listing photos", "/blog/photoroom-alternative-for-car-listings", "comparison", "p2", {
@@ -716,26 +715,19 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "comparison",
   }),
 
-  entry("automotive photo editor", "/blog/best-ai-photo-editor-for-car-photos-2026", "solution", "p1", {
+  entry("best automotive photo editing software", "/blog/best-ai-photo-editor-for-car-photos-2026", "solution", "p1", {
     cluster: "listing-core",
     isPrimary: true,
   }),
-  entry("best ai photo editor for car photos", "/blog/best-ai-photo-editor-for-car-photos-2026", "solution", "p1", {
-    cluster: "listing-core",
-  }),
-  entry("ai car photo editor 2026", "/blog/best-ai-photo-editor-for-car-photos-2026", "solution", "p2", {
-    cluster: "listing-core",
-    notes: "DEPRECATED primary pattern; support only.",
-  }),
-  entry("best automotive photo editing software", "/blog/best-ai-photo-editor-for-car-photos-2026", "solution", "p1", {
+  entry("automotive photo editor roundup", "/blog/best-ai-photo-editor-for-car-photos-2026", "solution", "p1", {
     cluster: "listing-core",
   }),
 
-  entry("facebook marketplace sell car", "/blog/edit-car-photos-for-facebook-marketplace", "problem", "p1", {
+  entry("edit car photos facebook marketplace", "/blog/edit-car-photos-for-facebook-marketplace", "problem", "p1", {
     cluster: "platform-marketplace",
     isPrimary: true,
   }),
-  entry("how to edit car photos for facebook marketplace", "/blog/edit-car-photos-for-facebook-marketplace", "problem", "p1", {
+  entry("facebook marketplace sell car", "/blog/edit-car-photos-for-facebook-marketplace", "problem", "p1", {
     cluster: "platform-marketplace",
   }),
   entry("facebook marketplace car photo editor", "/blog/edit-car-photos-for-facebook-marketplace", "problem", "p1", {
@@ -745,65 +737,30 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "platform-marketplace",
   }),
 
-  entry("car photo background", "/blog/remove-background-from-car-photo-guide", "problem", "p1", {
-    cluster: "tool-background",
-    isPrimary: true,
-  }),
-  entry("remove background from car photo", "/blog/remove-background-from-car-photo-guide", "problem", "p1", {
+  entry("remove background from car photo", "/blog/car-background-removal-for-listings", "problem", "p1", {
     cluster: "tool-background",
   }),
-  entry("cheapest way to remove car photo background", "/blog/remove-background-from-car-photo-guide", "problem", "p2", {
+  entry("cheapest way to remove car photo background", "/blog/car-background-removal-for-listings", "problem", "p2", {
     cluster: "affordability",
   }),
-  entry("car background remover guide", "/blog/remove-background-from-car-photo-guide", "problem", "p1", {
+  entry("car background remover guide", "/blog/car-background-removal-for-listings", "problem", "p1", {
+    cluster: "tool-background",
+  }),
+  entry("car background changer", "/blog/car-background-removal-for-listings", "problem", "p1", {
+    cluster: "tool-background",
+  }),
+  entry("car photo background changer", "/blog/car-background-removal-for-listings", "problem", "p1", {
     cluster: "tool-background",
   }),
 
-  entry("car background changer", "/blog/car-photo-background-changer-guide", "problem", "p1", {
-    cluster: "tool-background",
-    isPrimary: true,
+  entry("best car photo editor for listings", "/blog/best-ai-photo-editor-for-car-photos-2026", "solution", "p1", {
+    cluster: "listing-core",
   }),
-  entry("car photo background changer", "/blog/car-photo-background-changer-guide", "problem", "p1", {
-    cluster: "tool-background",
-  }),
-  entry("change car photo background guide", "/blog/car-photo-background-changer-guide", "problem", "p1", {
-    cluster: "tool-background",
-  }),
-  entry("car background replacement guide", "/blog/car-photo-background-changer-guide", "problem", "p1", {
-    cluster: "tool-background",
+  entry("best car photo editor", "/blog/best-ai-photo-editor-for-car-photos-2026", "solution", "p1", {
+    cluster: "listing-core",
   }),
 
-  entry("car photo editor", "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026", "solution", "p1", {
-    cluster: "listing-core",
-    isPrimary: true,
-  }),
-  entry("best car photo editor for listings", "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026", "solution", "p1", {
-    cluster: "listing-core",
-  }),
-  entry("vehicle listing photo editor", "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026", "solution", "p2", {
-    cluster: "listing-core",
-    notes: "DEPRECATED primary pattern; support only.",
-  }),
-  entry("ai photo editor car listings", "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026", "solution", "p2", {
-    cluster: "listing-core",
-    notes: "DEPRECATED primary pattern; support only.",
-  }),
-
-  entry("car photo editing", "/blog/car-photo-editor-pricing-private-seller-vs-dealership", "solution", "p1", {
-    cluster: "affordability",
-    isPrimary: true,
-  }),
-  entry("car photo editor pricing", "/blog/car-photo-editor-pricing-private-seller-vs-dealership", "solution", "p1", {
-    cluster: "affordability",
-  }),
-  entry("dealership vs private seller photo editing cost", "/blog/car-photo-editor-pricing-private-seller-vs-dealership", "solution", "p1", {
-    cluster: "affordability",
-  }),
-  entry("affordable car photo editing", "/blog/car-photo-editor-pricing-private-seller-vs-dealership", "solution", "p1", {
-    cluster: "affordability",
-  }),
-
-  entry("spyne ai", "/blog/shoturo-vs-spyne-private-seller-vs-dealership", "comparison", "p1", {
+  entry("spyne vs shoturo workflow", "/blog/shoturo-vs-spyne-private-seller-vs-dealership", "comparison", "p1", {
     cluster: "comparison",
     isPrimary: true,
   }),
@@ -817,11 +774,11 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "comparison",
   }),
 
-  entry("autofox", "/blog/autofox-alternative-for-turo-hosts", "comparison", "p1", {
+  entry("autofox alternative", "/blog/autofox-alternative-for-turo-hosts", "comparison", "p1", {
     cluster: "comparison",
     isPrimary: true,
   }),
-  entry("autofox alternative for turo", "/blog/autofox-alternative-for-turo-hosts", "comparison", "p1", {
+  entry("autofox", "/blog/autofox-alternative-for-turo-hosts", "comparison", "p1", {
     cluster: "comparison",
   }),
   entry("alternatives to autofox", "/blog/autofox-alternative-for-turo-hosts", "comparison", "p1", {
@@ -831,11 +788,11 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "platform-turo",
   }),
 
-  entry("motorcut", "/blog/alternative-to-motorcut-for-car-listings", "comparison", "p1", {
+  entry("motorcut alternative", "/blog/alternative-to-motorcut-for-car-listings", "comparison", "p1", {
     cluster: "comparison",
     isPrimary: true,
   }),
-  entry("alternative to motorcut", "/blog/alternative-to-motorcut-for-car-listings", "comparison", "p1", {
+  entry("motorcut", "/blog/alternative-to-motorcut-for-car-listings", "comparison", "p1", {
     cluster: "comparison",
   }),
   entry("motorcut alternative private sellers", "/blog/alternative-to-motorcut-for-car-listings", "comparison", "p1", {
@@ -845,14 +802,30 @@ export const SEO_KEYWORD_MAP: KeywordTarget[] = [
     cluster: "comparison",
   }),
 
-  entry("spyne ai", "/blog/spyne-and-car-studio-alternatives-for-sellers", "comparison", "p1", {
+  entry("tips for selling a car on facebook marketplace", "/blog/tips-for-selling-a-car-on-facebook-marketplace", "problem", "p1", {
+    cluster: "platform-marketplace",
+    isPrimary: true,
+  }),
+  entry("marketplace car listing photo tips", "/blog/tips-for-selling-a-car-on-facebook-marketplace", "problem", "p1", {
+    cluster: "platform-marketplace",
+  }),
+
+  entry("car image enhancer", "/blog/how-to-enhance-car-listing-photos", "problem", "p1", {
+    cluster: "tool-enhance",
+    isPrimary: true,
+  }),
+  entry("enhance car listing photos", "/blog/how-to-enhance-car-listing-photos", "problem", "p1", {
+    cluster: "tool-enhance",
+  }),
+
+  entry("best spyne alternatives", "/blog/spyne-and-car-studio-alternatives-for-sellers", "comparison", "p1", {
     cluster: "comparison",
     isPrimary: true,
   }),
-  entry("car studio ai alternative", "/blog/spyne-and-car-studio-alternatives-for-sellers", "comparison", "p1", {
+  entry("spyne ai seller alternative", "/blog/spyne-and-car-studio-alternatives-for-sellers", "comparison", "p1", {
     cluster: "comparison",
   }),
-  entry("best spyne alternatives", "/blog/spyne-and-car-studio-alternatives-for-sellers", "comparison", "p1", {
+  entry("car studio ai alternative", "/blog/spyne-and-car-studio-alternatives-for-sellers", "comparison", "p1", {
     cluster: "comparison",
   }),
   entry("spyne and car studio alternatives", "/blog/spyne-and-car-studio-alternatives-for-sellers", "comparison", "p1", {

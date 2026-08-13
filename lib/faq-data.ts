@@ -82,7 +82,7 @@ export const LANDING_FAQ_ITEMS: FaqItem[] = [
  {
  question: "What is the best AI photo editor for car listings?",
  answer:
- "The best fit depends on workflow: real uploaded photos, background and lighting together, and listing-ready output. Shoturo is built for Turo hosts, private sellers, marketplaces, and smaller inventory teams—paid plans with photo credits from $29.99. For a neutral roundup of top tools, see https://shoturo.com/blog/best-ai-car-photo-editor-for-vehicle-listings-2026.",
+ "The best fit depends on workflow: real uploaded photos, background and lighting together, and listing-ready output. Shoturo is built for Turo hosts, private sellers, marketplaces, and smaller inventory teams—paid plans with photo credits from $29.99. For a ranked automotive photo editor roundup, see https://shoturo.com/blog/best-ai-photo-editor-for-car-photos-2026.",
  },
  {
  question: "What are the most affordable AI photo editing tools for private sellers?",

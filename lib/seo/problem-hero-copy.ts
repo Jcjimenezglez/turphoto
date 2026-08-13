@@ -500,10 +500,10 @@ const BLOG_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
   },
   "best-ai-photo-editor-for-car-photos-2026": {
     kicker: "Editorial guide",
-    title: "Which AI photo editor in 2026 actually fits car photos?",
+    title: "Automotive photo editor: which tool actually fits car photos in 2026?",
     description:
-      "A 2026 ranked guide for real vehicle uploads—background cleanup, lighting, and listing-ready output—not portrait apps or generic creative suites.",
-    overviewTitle: "Car photos need a different 2026 shortlist than portrait or social editors",
+      "Automotive photo editor shortlist for real vehicle uploads—background cleanup, lighting, and listing-ready output—not portrait apps or generic creative suites.",
+    overviewTitle: "An automotive photo editor is a different job than a portrait or social editor",
   },
   "shoturo-vs-spyne-private-seller-vs-dealership": {
     kicker: "Editorial guide",
@@ -570,24 +570,24 @@ const BLOG_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
   },
   "autofox-alternative-for-turo-hosts": {
     kicker: "Turo hosts",
-    title: "What is the best Autofox alternative for Turo hosts?",
+    title: "Autofox alternative for Turo hosts and one-car listings",
     description:
-      "The best Autofox alternative for most Turo hosts is pay-as-you-go editing on real photos, not another dealer merchandising stack. Compare Shoturo, MotorCut, and PhotoRoom for one-car workflows.",
-    overviewTitle: "What is the best Autofox alternative for Turo hosts?",
+      "Autofox alternative for Turo hosts: pay-as-you-go editing on real photos, not another dealer merchandising stack. Compare Shoturo, MotorCut, and PhotoRoom.",
+    overviewTitle: "Autofox alternative when you list one or two cars, not a rooftop",
   },
   "alternative-to-motorcut-for-car-listings": {
     kicker: "Car sellers",
-    title: "What is the best alternative to MotorCut for car listings?",
+    title: "MotorCut alternative for car listings and private sellers",
     description:
-      "The best MotorCut alternative for most private sellers and Turo hosts is pay-as-you-go editing on real photos, not another subscription you barely use.",
-    overviewTitle: "What is the best alternative to MotorCut for car listings?",
+      "MotorCut alternative for car listing photos: pay-as-you-go editing on real uploads when you do not need a high-volume automotive subscription.",
+    overviewTitle: "MotorCut alternative for one-car listings",
   },
   "spyne-and-car-studio-alternatives-for-sellers": {
     kicker: "Car sellers",
-    title: "What are the best Spyne and Car Studio AI alternatives?",
+    title: "Spyne AI alternatives for car sellers (not dealer stacks)",
     description:
-      "Alternatives to Car Studio AI and Spyne for private sellers and Turo hosts when dealer merchandising stacks are more than you need.",
-    overviewTitle: "What are the best alternatives to Car Studio AI and Spyne?",
+      "Spyne AI alternatives for private sellers and Turo hosts when dealer merchandising platforms are more than you need.",
+    overviewTitle: "Spyne AI vs pay-as-you-go listing editors",
   },
   "best-ai-photo-editing-software-for-turo-hosts-2026": {
     kicker: "Turo hosts",
@@ -598,9 +598,9 @@ const BLOG_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
   },
   "car-background-removal-for-listings": {
     kicker: "How-to guide",
-    title: "Car background removal for listings: when cutouts are not enough",
+    title: "Car background removal for listings (remove or replace the scene)",
     description:
-      "Car background removal for Turo and Marketplace listings—automotive cutouts, scene replacement, relighting, and when to use a car background remover vs reshoot.",
+      "Car background removal for Turo and Marketplace: automotive cutouts, background changer workflow, relighting, and when a car background remover beats a reshoot.",
     overviewTitle: "Car background removal starts from a listing photo, not a blank canvas",
   },
   "edit-car-photos-for-facebook-marketplace": {
@@ -619,10 +619,24 @@ const BLOG_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
   },
   "photoroom-alternative-for-car-listings": {
     kicker: "Car sellers",
-    title: "What is the best PhotoRoom alternative for car listings?",
+    title: "PhotoRoom alternative for car listings",
     description:
-      "PhotoRoom alternative for car listings: pay-as-you-go automotive editing on real uploads vs subscription cutouts for Turo and Marketplace galleries.",
-    overviewTitle: "The best PhotoRoom alternative depends on how many cars you edit per month",
+      "PhotoRoom alternative for car listings: pay-as-you-go automotive editing on real uploads vs a cutout subscription for Turo and Marketplace galleries.",
+    overviewTitle: "PhotoRoom alternative when you edit cars, not product catalogs",
+  },
+  "tips-for-selling-a-car-on-facebook-marketplace": {
+    kicker: "Marketplace sellers",
+    title: "Tips for selling a car on Facebook Marketplace (photos first)",
+    description:
+      "Photo-first tips for selling a car on Facebook Marketplace: hero, gallery order, and lighting—not title or meetup advice.",
+    overviewTitle: "Marketplace buyers decide from the photo before they read the price",
+  },
+  "how-to-enhance-car-listing-photos": {
+    kicker: "How-to guide",
+    title: "How to enhance car listing photos (without faking the car)",
+    description:
+      "Car image enhancer for listings: fix dark or flat driveway photos on the real upload—background and lighting together.",
+    overviewTitle: "Enhance listing photos only after the car is already in focus",
   },
   "car-photo-background-changer-guide": {
     kicker: "How-to guide",

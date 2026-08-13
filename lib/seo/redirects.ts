@@ -138,6 +138,26 @@ export const SEO_REDIRECTS: SeoRedirect[] = [
     destination: "/guides/turo-photos",
     permanent: true,
   },
+  {
+    source: "/blog/remove-background-from-car-photo-guide",
+    destination: "/blog/car-background-removal-for-listings",
+    permanent: true,
+  },
+  {
+    source: "/blog/car-photo-background-changer-guide",
+    destination: "/blog/car-background-removal-for-listings",
+    permanent: true,
+  },
+  {
+    source: "/blog/best-ai-car-photo-editor-for-vehicle-listings-2026",
+    destination: "/blog/best-ai-photo-editor-for-car-photos-2026",
+    permanent: true,
+  },
+  {
+    source: "/blog/car-photo-editor-pricing-private-seller-vs-dealership",
+    destination: "/pricing",
+    permanent: true,
+  },
 
   // Pruned customer stories → hub
   { source: "/customer-stories/shaddai-car-rental", destination: "/customer-stories", permanent: true },
