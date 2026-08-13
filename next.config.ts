@@ -61,6 +61,10 @@ const nextConfig: NextConfig = {
     return [
       { source: "/sitemap.xml", destination: "/sitemap" },
       { source: "/robots.txt", destination: "/robots" },
+      {
+        source: "/f821881f758d1efb23a51d4957a958de.txt",
+        destination: "/indexnow-verify",
+      },
     ];
   },
   experimental: {
