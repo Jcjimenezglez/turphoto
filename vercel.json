@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/affiliate-payouts",
       "schedule": "0 12 * * *"
+    },
+    {
+      "path": "/api/cron/indexnow",
+      "schedule": "15 6 * * *"
     }
   ]
 }
