@@ -612,6 +612,7 @@ import {
   DeferredLightingPickerTrigger,
   DeferredLocationPickerTrigger,
   DeferredStepMake,
+  DeferredEnhanceCleanupToggle,
 } from "@/components/deferred-edit-controls";
 import { DeferredResultsSection } from "@/components/deferred-results-section";
 import { ContainedMediaFrame } from "@/components/contained-media-frame";
@@ -1832,12 +1833,6 @@ export function CarPhotoUpload({
     const nextMeta = meta ?? createDefaultLocationSelectionMeta("manual");
     setBackground(id);
     setLocationSelectionMeta(nextMeta);
-    // Enhance polish only applies with Keep same background (picker hidden; default Photo enhancer).
-    if (id !== KEEP_BACKGROUND_ID) {
-      setEnhanceMode(null);
-    } else {
-      setEnhanceMode(DEFAULT_ENHANCE_MODE);
-    }
     // Transparent PNG is cutout-only — lighting is not applied, so clear any prior pick.
     const nextLighting = isTransparentBackgroundId(id) ? null : lighting;
     if (isTransparentBackgroundId(id)) {
@@ -3084,10 +3079,7 @@ export function CarPhotoUpload({
             warnings: photo.warnings ?? [],
             instantShadows:
               isStudioBackgroundId(resolvedBackground) || isColorBackgroundId(resolvedBackground),
-            enhanceMode:
-              resolvedBackground === KEEP_BACKGROUND_ID
-                ? enhanceMode ?? DEFAULT_ENHANCE_MODE
-                : null,
+            enhanceMode,
           },
         }),
       });
@@ -3232,10 +3224,7 @@ export function CarPhotoUpload({
               instantShadows:
                 isStudioBackgroundId(resolveBackgroundForPhoto(photo, resolvedAnalysis)) ||
                 isColorBackgroundId(resolveBackgroundForPhoto(photo, resolvedAnalysis)),
-              enhanceMode:
-                resolveBackgroundForPhoto(photo, resolvedAnalysis) === KEEP_BACKGROUND_ID
-                  ? enhanceMode ?? DEFAULT_ENHANCE_MODE
-                  : null,
+              enhanceMode,
             },
           };
         })
@@ -4287,6 +4276,10 @@ export function CarPhotoUpload({
                           : "Choose background first"
                       }
                     />
+                    <DeferredEnhanceCleanupToggle
+                      enabled={enhanceMode != null}
+                      onChange={(on) => setEnhanceMode(on ? DEFAULT_ENHANCE_MODE : null)}
+                    />
                   </div>
                 </div>
               </div>
@@ -4430,6 +4423,11 @@ export function CarPhotoUpload({
                               ? "Not used for transparent PNG"
                               : "Choose background first"
                           }
+                          className="rounded-none px-4 py-4"
+                        />
+                        <DeferredEnhanceCleanupToggle
+                          enabled={enhanceMode != null}
+                          onChange={(on) => setEnhanceMode(on ? DEFAULT_ENHANCE_MODE : null)}
                           className="rounded-none px-4 py-4"
                         />
                       </div>

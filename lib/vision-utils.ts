@@ -536,8 +536,8 @@ export async function sampleVehicleBodyColorHexFromBuffer(buffer: Buffer): Promi
         const alpha = data[index + 3] ?? 255;
         if (alpha < 180) continue;
         const { saturation, lightness } = rgbToHsl(r, g, b);
-        if (lightness < 0.06 || lightness > 0.96) continue;
-        if (saturation < 0.06 && lightness > 0.82) continue;
+        // Keep near-white body paint (pearl / multi-coat). Only drop hot speculars.
+        if (lightness < 0.06 || lightness > 0.97) continue;
 
         const distanceX = Math.abs(x / Math.max(1, info.width - 1) - 0.5);
         const distanceY = Math.abs(y / Math.max(1, info.height - 1) - 0.5);

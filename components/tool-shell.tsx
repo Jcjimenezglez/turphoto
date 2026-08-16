@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { useToolHeader, type ToolHeaderState } from "@/contexts/tool-header-context";
 import { useAddPhotos } from "@/contexts/add-photos-context";
 import { BottomNav } from "@/components/bottom-nav";
-import { AffiliateProgramBanner } from "@/components/affiliate-program-banner";
 import { cn } from "@/lib/utils";
 
 export function ToolShell({ children }: { children: React.ReactNode }) {
@@ -23,8 +22,6 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
     headerState.type === "edition" ||
     headerState.type === "loading" ||
     headerState.type === "results";
-
-  const showAffiliateBanner = pathname === "/home" && !showTopBar;
 
   return (
     <div className="flex h-dvh sm:h-screen flex-col bg-background">
@@ -95,7 +92,6 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
 
       {/* Main content area */}
       <div className="flex flex-1 flex-col min-h-0 min-w-0 overflow-hidden relative">
-        {showAffiliateBanner ? <AffiliateProgramBanner /> : null}
         {/* Desktop: top bar when in loading only (edition and results Close in image area) */}
         {showTopBar && headerState.type === "loading" && (
           <header className="hidden md:flex h-14 shrink-0 items-center justify-between px-4 w-full bg-background border-b border-border">

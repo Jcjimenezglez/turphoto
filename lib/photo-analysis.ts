@@ -1,3 +1,4 @@
+import { refineDetectedBodyColor } from "@/lib/body-color";
 import {
   getTeslaPaintRiskFlags,
   resolveTeslaPaint,
@@ -4055,18 +4056,28 @@ export function withPaintReferenceHex(
   paintReferenceHex: string | null | undefined
 ) {
   if (!analysis) return analysis ?? null;
-  const normalizedPaintReferenceHex = normalizeHexColor(paintReferenceHex);
-  if (normalizedPaintReferenceHex === analysis.paintReferenceHex) return analysis;
+  const normalizedPaintReferenceHex = normalizeHexColor(paintReferenceHex) ?? analysis.paintReferenceHex;
+  const refinedDetectedColor = refineDetectedBodyColor(
+    analysis.detectedColor ?? analysis.color,
+    normalizedPaintReferenceHex
+  );
+  if (
+    normalizedPaintReferenceHex === analysis.paintReferenceHex &&
+    refinedDetectedColor === (analysis.detectedColor ?? analysis.color)
+  ) {
+    return analysis;
+  }
   const { color, teslaPaint, riskFlags } = buildTeslaPaintState({
     make: analysis.make,
     model: analysis.model,
     yearGuess: analysis.yearGuess,
-    detectedColor: analysis.detectedColor ?? analysis.color,
+    detectedColor: refinedDetectedColor,
     paintReferenceHex: normalizedPaintReferenceHex,
     riskFlags: analysis.riskFlags,
   });
   const nextAnalysis = {
     ...analysis,
+    detectedColor: refinedDetectedColor,
     color,
     paintReferenceHex: normalizedPaintReferenceHex,
     teslaPaint,

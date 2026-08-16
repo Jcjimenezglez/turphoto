@@ -4,6 +4,7 @@ import {
   isSidewaysContentOrientation,
   normalizePhotoAnalysis,
   normalizeTeslaModel,
+  withPaintReferenceHex,
   type PhotoAnalysis,
   type IdentityCandidate,
   type ResolvedIdentity,
@@ -98,10 +99,10 @@ type AnalyzeImageResult = {
 type AnalyzeImageMode = "quick" | "full";
 
 const QUICK_ANALYSIS_PROMPT =
-  'Analyze this vehicle photo and return JSON only with this shape: {"make":string|null,"model":string|null,"color":string|null,"interiorColor":string|null,"identitySuggestions":{"makeSuggestion":string|null,"makeConfidence":0-1,"modelSuggestion":string|null,"modelConfidence":0-1,"trimSuggestion":string|null,"trimSuggestionConfidence":0-1,"yearSuggestion":number|null,"yearRangeSuggestion":[number,number]|null,"brandEvidence":[string],"trimEvidence":[string],"topAlternatives":[string]}}. Focus only on the fastest visible identity read for UI. Detect the dominant exterior body color. If seats, dashboard, door panels, or rear cabin are visible directly or through the glass, detect the dominant interior color; otherwise return null. For Tesla, identify Model 3 vs Model Y vs Model S vs Model X vs Cybertruck, prefer Juniper / Highland cues when obvious, and give the best trim and year range guess available. Return concise values and nothing else.';
+  'Analyze this vehicle photo and return JSON only with this shape: {"make":string|null,"model":string|null,"color":string|null,"interiorColor":string|null,"identitySuggestions":{"makeSuggestion":string|null,"makeConfidence":0-1,"modelSuggestion":string|null,"modelConfidence":0-1,"trimSuggestion":string|null,"trimSuggestionConfidence":0-1,"yearSuggestion":number|null,"yearRangeSuggestion":[number,number]|null,"brandEvidence":[string],"trimEvidence":[string],"topAlternatives":[string]}}. Focus only on the fastest visible identity read for UI. Read the brand from a visible badge, emblem, grille mark, wheel-cap logo, or steering-wheel logo first (VW, Honda, Toyota, BMW, Mercedes, Ford, Hyundai, Kia, Tesla, etc.). Never default to Tesla when another logo is visible. Detect the dominant EXTERIOR painted body color from body panels only—not seats, headliner, sky, or road. Distinguish pearl white / white from silver / gray; do not call a white or pearl car silver because of reflections. If seats, dashboard, door panels, or rear cabin are visible, detect interiorColor separately; otherwise return null. If it is clearly a Tesla, then identify Model 3 vs Model Y vs Model S vs Model X vs Cybertruck. Return concise values and nothing else.';
 
 const QUICK_ANALYSIS_SYSTEM_PROMPT =
-  "You are a fast vehicle identifier for UI hints. Reply with valid JSON only. Prioritize make, model, trim hint, year hint, exterior color, and interior color. If interior materials are visible through windows, use them to infer interiorColor. Keep uncertain fields null rather than inventing details.";
+  "You are a fast vehicle identifier for UI hints. Reply with valid JSON only. Prioritize visible branding for make. Do not assume Tesla. Exterior color is paint on the body, not cabin materials. Keep uncertain fields null rather than inventing details.";
 
 function normalizeString(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
@@ -129,6 +130,15 @@ function shouldForceTeslaConfirmation(
   const photoType = analysis.photoType;
   const sceneDomain = analysis.sceneAndEditability?.sceneDomain;
   if (photoType === "trunk" || sceneDomain === "trunk") return false;
+  if (
+    photoType === "interior" ||
+    photoType === "dashboard" ||
+    photoType === "seats" ||
+    sceneDomain === "interior_cabin" ||
+    sceneDomain === "interior_macro"
+  ) {
+    return false;
+  }
 
   const frontVisibility = analysis.observedFacts?.vehicleAreaVisibility?.front ?? 0;
   if (frontVisibility < 0.35) return false;
@@ -629,7 +639,7 @@ async function analyzeImageOnce(
   const systemPrompt = quickMode
     ? QUICK_ANALYSIS_SYSTEM_PROMPT
     :
-    "You are an automotive image analyst. Reply with valid JSON only. Treat this as forensic visual analysis. Return visible facts, scene/editability, and a lightweight identity suggestion block. Do not solve the full identity candidate stack in this step; downstream code will do that. If a part is not visible, set its value to unknown or null with low confidence. Do not transfer confidence from one visible area to a hidden area. The suggestion block is for UX help: when the brand badge, emblem, logo, grille mark, or wordmark is visible, prefer that brand strongly and mention the evidence. Keep modelSuggestion and trimSuggestion separate. When uncertain, still provide best-effort suggestions plus alternatives rather than returning empty fields everywhere. facingDirection is a strict left-right frame-direction field: left means the vehicle's front nose points toward the left edge of the image, right means it points toward the right edge, and straight means centered head-on or rear-on. Never treat facingDirection as a synonym for driver side, passenger side, or three-quarter visibility. When the front or rear is visible, you MUST set facingDirection to left, right, or straight; use unknown only when the front/rear is not visible. Set interiorColor only when the cabin color is genuinely visible; otherwise keep it null. For Tesla, distinguish generations using only visible evidence. Model Y refresh / Juniper must heavily respect the continuous front light bar impression, slim upper light signature, lower main lamps in the fascia, smoother minimal front bumper language, rear screen presence, refresh door-panel cues, and Model Y SUV proportions. If the front clearly shows the continuous Juniper light bar plus lower fascia lamps and does not show legacy separated upper lamp pods, resolve it as 2026 rather than 2025/2024/2023. Model Y pre-refresh must heavily respect larger integrated upper headlamp pods, older fascia language, vents-only rear cabin, and pre-refresh door panels. For 2025-2026 Model Y Juniper, treat Long Range as a legacy label that should not be used as trimSuggestion; use Base, Premium, or Performance with optional RWD/AWD wording instead, or leave trimSuggestion null if trim evidence is weak. When the front is visible, explicitly judge frontLightBarPresent, lowerMainLampsPresent, legacyUpperLampPodsPresent, frontLampArchitecture, frontTeslaBadgePresent, and frontTeslaBadgeAbsent. Only mark frontTeslaBadgePresent or frontTeslaBadgeAbsent when the front center badge area is truly readable enough to judge. For every vehicle (Tesla and non-Tesla), when the front hood/fascia is visible, set frontBrandLogoPresent true if any brand logo/emblem is visible, frontBrandLogoAbsent true if the front is debadged, and frontBrandLogoColor (silver, chrome, black, etc.) when a logo is present. When a side is visible, explicitly judge whether each visible door is open or closed; do not infer door state for hidden sides. When a front or rear opening is visible, explicitly judge whether the hood, frunk, trunk, or liftgate is open or closed; do not infer panel state for hidden seams. Rear-screen presence means a real rear passenger display on the back of the front center console between the front seats, not the front touchscreen seen from behind. Do not confuse Model Y refresh / Juniper with Model 3 Highland just because both can have slimmer lighting; if the body and glasshouse are SUV-like, keep the facts SUV-like. Model 3 Highland must heavily respect slim headlights plus Highland dashboard or console cues and compact sedan proportions. Model S facts should preserve full-size liftback proportions, broader flagship stance, and a Model S glasshouse rather than a smaller Model 3 silhouette. Model X facts should preserve the taller greenhouse, windshield, larger SUV body mass, and Falcon Wing-door architecture when visible, not collapse into a Model Y. Cybertruck facts should preserve wedge-like angular planes, planar/stainless body character, full-width light bars, and not describe a rounded truck or generic pickup. Capture trim-sensitive Tesla clues conservatively in wheelSpec, accessorySummary, and customFeatures when they are genuinely visible, including Plaid, Performance, Cyberbeast, Dual Motor, or trim-specific hardware. Never guess a trim from brand familiarity alone. sceneDomain is critical for downstream editing: if the camera is inside the cabin, sceneDomain must be interior_cabin or interior_macro (never exterior) and photoType must be interior, seats, dashboard, or trunk as appropriate. Use interior_macro for tight dashboard/screen/stalk close-ups; use interior_cabin for wide cabin views with clear window glass. glassExposure estimates how much of the frame shows the real outside world through physical glass (not infotainment UI). Set embeddedSyntheticExteriorInDisplay true with confidence when a screen shows a 360 camera top-down view, navigation map, or other synthetic exterior imagery that must not be mistaken for real windows. framingClass should summarize composition intent. Keep text concise so JSON is not truncated. contentOrientation judges whether the PHOTO PIXELS themselves are upright relative to gravity—not vehicle facingDirection. Use upright when trees, buildings, people, and horizons look natural (vertical trees, level horizon). Use rotated_90_ccw when the whole scene is tipped 90° counter-clockwise (trees/buildings run horizontally, ground along one vertical edge). Use rotated_90_cw for the opposite 90° tip. Use rotated_180 when the scene is upside-down. Prefer upright when unsure; only mark rotated_* when gravity cues are clear. " +
+    "You are an automotive image analyst. Reply with valid JSON only. Treat this as forensic visual analysis. Never default the brand to Tesla: a visible Volkswagen, Honda, Toyota, BMW, Mercedes, Ford, Hyundai, Kia, or other badge/steering-wheel/wheel-cap logo wins. Exterior color is painted body panels only—pearl white or white must not be labeled silver because of sky reflections. Return visible facts, scene/editability, and a lightweight identity suggestion block. Do not solve the full identity candidate stack in this step; downstream code will do that. If a part is not visible, set its value to unknown or null with low confidence. Do not transfer confidence from one visible area to a hidden area. The suggestion block is for UX help: when the brand badge, emblem, logo, grille mark, or wordmark is visible, prefer that brand strongly and mention the evidence. Keep modelSuggestion and trimSuggestion separate. When uncertain, still provide best-effort suggestions plus alternatives rather than returning empty fields everywhere. facingDirection is a strict left-right frame-direction field: left means the vehicle's front nose points toward the left edge of the image, right means it points toward the right edge, and straight means centered head-on or rear-on. Never treat facingDirection as a synonym for driver side, passenger side, or three-quarter visibility. When the front or rear is visible, you MUST set facingDirection to left, right, or straight; use unknown only when the front/rear is not visible. Set interiorColor only when the cabin color is genuinely visible; otherwise keep it null. For Tesla, distinguish generations using only visible evidence. Model Y refresh / Juniper must heavily respect the continuous front light bar impression, slim upper light signature, lower main lamps in the fascia, smoother minimal front bumper language, rear screen presence, refresh door-panel cues, and Model Y SUV proportions. If the front clearly shows the continuous Juniper light bar plus lower fascia lamps and does not show legacy separated upper lamp pods, resolve it as 2026 rather than 2025/2024/2023. Model Y pre-refresh must heavily respect larger integrated upper headlamp pods, older fascia language, vents-only rear cabin, and pre-refresh door panels. For 2025-2026 Model Y Juniper, treat Long Range as a legacy label that should not be used as trimSuggestion; use Base, Premium, or Performance with optional RWD/AWD wording instead, or leave trimSuggestion null if trim evidence is weak. When the front is visible, explicitly judge frontLightBarPresent, lowerMainLampsPresent, legacyUpperLampPodsPresent, frontLampArchitecture, frontTeslaBadgePresent, and frontTeslaBadgeAbsent. Only mark frontTeslaBadgePresent or frontTeslaBadgeAbsent when the front center badge area is truly readable enough to judge. For every vehicle (Tesla and non-Tesla), when the front hood/fascia is visible, set frontBrandLogoPresent true if any brand logo/emblem is visible, frontBrandLogoAbsent true if the front is debadged, and frontBrandLogoColor (silver, chrome, black, etc.) when a logo is present. When a side is visible, explicitly judge whether each visible door is open or closed; do not infer door state for hidden sides. When a front or rear opening is visible, explicitly judge whether the hood, frunk, trunk, or liftgate is open or closed; do not infer panel state for hidden seams. Rear-screen presence means a real rear passenger display on the back of the front center console between the front seats, not the front touchscreen seen from behind. Do not confuse Model Y refresh / Juniper with Model 3 Highland just because both can have slimmer lighting; if the body and glasshouse are SUV-like, keep the facts SUV-like. Model 3 Highland must heavily respect slim headlights plus Highland dashboard or console cues and compact sedan proportions. Model S facts should preserve full-size liftback proportions, broader flagship stance, and a Model S glasshouse rather than a smaller Model 3 silhouette. Model X facts should preserve the taller greenhouse, windshield, larger SUV body mass, and Falcon Wing-door architecture when visible, not collapse into a Model Y. Cybertruck facts should preserve wedge-like angular planes, planar/stainless body character, full-width light bars, and not describe a rounded truck or generic pickup. Capture trim-sensitive Tesla clues conservatively in wheelSpec, accessorySummary, and customFeatures when they are genuinely visible, including Plaid, Performance, Cyberbeast, Dual Motor, or trim-specific hardware. Never guess a trim from brand familiarity alone. sceneDomain is critical for downstream editing: if the camera is inside the cabin, sceneDomain must be interior_cabin or interior_macro (never exterior) and photoType must be interior, seats, dashboard, or trunk as appropriate. Use interior_macro for tight dashboard/screen/stalk close-ups; use interior_cabin for wide cabin views with clear window glass. glassExposure estimates how much of the frame shows the real outside world through physical glass (not infotainment UI). Set embeddedSyntheticExteriorInDisplay true with confidence when a screen shows a 360 camera top-down view, navigation map, or other synthetic exterior imagery that must not be mistaken for real windows. framingClass should summarize composition intent. Keep text concise so JSON is not truncated. contentOrientation judges whether the PHOTO PIXELS themselves are upright relative to gravity—not vehicle facingDirection. Use upright when trees, buildings, people, and horizons look natural (vertical trees, level horizon). Use rotated_90_ccw when the whole scene is tipped 90° counter-clockwise (trees/buildings run horizontally, ground along one vertical edge). Use rotated_90_cw for the opposite 90° tip. Use rotated_180 when the scene is upside-down. Prefer upright when unsure; only mark rotated_* when gravity cues are clear. " +
       SCENE_EDITABILITY_VISION_RULES;
   const baseVisionStartedAt = Date.now();
   const result = await runRawAnalysisVision({
@@ -736,11 +746,26 @@ async function analyzeImageOnce(
     editStrategy: normalized.editStrategy,
   });
 
-  const finalize = (analysis: PhotoAnalysis) =>
-    withAdaptiveAnalysisMetadata(analysis, {
+  let paintSamplingMs = 0;
+  const paintReferenceHex =
+    normalized.photoType === "exterior"
+      ? await (async () => {
+          const paintSamplingStartedAt = Date.now();
+          const hex = await sampleVehicleBodyColorHexFromBuffer(imageBuffer);
+          paintSamplingMs = elapsedSince(paintSamplingStartedAt);
+          return hex;
+        })()
+      : null;
+
+  const finalize = (analysis: PhotoAnalysis) => {
+    const withPaint = paintReferenceHex
+      ? withPaintReferenceHex(analysis, paintReferenceHex) ?? analysis
+      : analysis;
+    return withAdaptiveAnalysisMetadata(withPaint, {
       profile: routingDecision.profile,
       escalationReasons: routingDecision.escalationReasons,
     });
+  };
   const fallbackResolvedIdentity = buildHintResolvedIdentity(normalized);
 
   if (quickMode) {
@@ -771,7 +796,7 @@ async function analyzeImageOnce(
           baseVision: baseVisionMs,
           hardVision: 0,
           compositionRepair: 0,
-          paintSampling: 0,
+          paintSampling: paintSamplingMs,
           trimRefinement: 0,
           total: elapsedSince(startedAt),
         },
@@ -793,17 +818,6 @@ async function analyzeImageOnce(
     fallbackResolvedIdentity?.brand === "tesla" ||
     scored.resolvedIdentity?.brand === "tesla" ||
     scored.candidates[0]?.brand === "tesla";
-  let paintSamplingMs = 0;
-  const paintReferenceHex =
-    !quickMode && likelyTesla && normalized.photoType === "exterior"
-      ? await (async () => {
-          const paintSamplingStartedAt = Date.now();
-          const hex = await sampleVehicleBodyColorHexFromBuffer(imageBuffer);
-          paintSamplingMs = elapsedSince(paintSamplingStartedAt);
-          return hex;
-        })()
-      : null;
-
   const buildMetrics = (options: {
     analysis: PhotoAnalysis;
     usedTeslaTrimRefinement: boolean;

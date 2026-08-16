@@ -57,6 +57,14 @@ const polishPrompt = buildPresetEnhancePrompt({
 assert.match(polishPrompt, /Improve photo quality only; keep the same location/i);
 assert.match(polishPrompt, /Keep the same lighting/i);
 assert.match(polishPrompt, /clarity|contrast|thumbnail/i);
+assert.match(polishPrompt, /dirt|photographer|reflections/i);
+
+const noCleanupPrompt = buildPresetEnhancePrompt({
+  background: "keep_same",
+  lighting: "keep_same",
+  enhanceMode: null,
+});
+assert.doesNotMatch(noCleanupPrompt, /dirt|photographer/i);
 
 // Deprecated wrappers must also emit short preset prompts
 const wrapped = buildSimpleEnhancePrompt({

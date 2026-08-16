@@ -46,16 +46,19 @@ export const ENHANCE_MODES: EnhanceModeDefinition[] = [
   },
 ];
 
+const CLEANUP_INSTRUCTION =
+  " Cleanup: remove dirt, dust, water spots, fingerprints, hanging air fresheners, and the photographer or bystanders—including their reflections in glass, windshields, and side mirrors. Do not change the car, body color, or license plates.";
+
 export function getEnhanceModePromptInstruction(
   id: EnhanceModeId | null | undefined
 ): string {
   switch (id) {
     case "photo-enhancer":
-      return " Secondary polish: improve clarity, local contrast, and thumbnail punch without changing the scene or inventing new lighting direction.";
+      return ` Secondary polish: improve clarity, local contrast, and thumbnail punch without changing the scene or inventing new lighting direction.${CLEANUP_INSTRUCTION}`;
     case "image-brightener":
-      return " Secondary polish: lift underexposed areas and open dark shadows so the car reads clearly, without blowing highlights or changing the background.";
+      return ` Secondary polish: lift underexposed areas and open dark shadows so the car reads clearly, without blowing highlights or changing the background.${CLEANUP_INSTRUCTION}`;
     case "car-photo-beautifier":
-      return " Secondary polish: clean presentation—subtle clarity, even exposure, and listing-ready finish while preserving the exact car and scene.";
+      return ` Secondary polish: clean presentation—subtle clarity, even exposure, and listing-ready finish while preserving the exact car and scene.${CLEANUP_INSTRUCTION}`;
     default:
       return "";
   }
