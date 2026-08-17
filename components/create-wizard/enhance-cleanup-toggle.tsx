@@ -34,7 +34,7 @@ export function EnhanceCleanupToggle({
       <div className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-foreground">Enhance</span>
         <span className="block truncate whitespace-nowrap text-sm text-muted-foreground">
-          {enabled ? "Cleans dirt & people" : "Off"}
+          {enabled ? "On" : "Off"}
         </span>
       </div>
       <span
