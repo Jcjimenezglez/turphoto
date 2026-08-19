@@ -13,1219 +13,648 @@ PROSPECTS = ROOT / "data" / "shoturo-prospects-100.csv"
 OUT_CSV = ROOT / "data" / "shoturo-prospect-emails-100.csv"
 OUT_JSON = ROOT / "data" / "shoturo-prospect-emails-100.json"
 SIGN = "Julio\nShoturo\nhttps://shoturo.com"
+CARLOS = "https://turo.com/us/en/host/27374628"
 
-# Each body is written for one company. Do not offer free work, trials, or credits.
+# Problem first, then how Shoturo solves that problem. No pricing, trials, or call talk.
 EMAILS: dict[int, tuple[str, str]] = {
     1: (
-        "Amped's Turo galleries still look like the lot",
-        """Hi — I run Shoturo. I was looking at Amped / Turo Miami Rentals because you actually operate like a host business, not a one-car side hustle.
+        "When Amped cars come off a trip at MIA",
+        f"""When an Amped car comes back through MIA, the photo that goes on Turo is usually the one someone took between returns: wet pavement, another car in frame, garage light. Guests decide from that thumbnail before they read a word about the car.
 
-When cars rotate through MIA, the photos that go live are usually the ones someone took between returns: wet pavement, other inventory in frame, that yellow garage light. Guests bounce before they read the description.
+Shoturo keeps the real vehicle and replaces the lot, so the listing looks like the car you actually hand over, not the parking level you photographed it on.
 
-Shoturo takes a real photo of the car and puts it on a clean background with listing lighting. Paid credits, no subscription. I am not asking you to reshoot the fleet.
-
-If you have one car whose Turo photos you already hate, would you rather keep posting those or spend a few minutes replacing them?""",
+Carlos runs 15 cars in Miami and keeps the feed looking like one operation, not 15 different lots: {CARLOS}""",
     ),
     2: (
-        "BluStreet Miami listings vs the actual cars",
-        """Hi BluStreet —
+        "BluStreet cars vs the warehouse behind them",
+        """BluStreet's inventory is the kind of fleet people already want. The photo in front of the warehouse tells a different story: cones, other units, that gray South Florida sky. The car loses the first look.
 
-Your Miami inventory is the kind of fleet people screenshot. The photos on the site do not always match that.
+Shoturo takes the photo you already have, keeps that car, and puts it in a scene that matches what BluStreet is selling.
 
-I built Shoturo for operators who cannot wait on a photographer every time a car comes off a trip. Upload the phone photo, keep the car, change the scene.
-
-No free pack, no demo call theater. If a BluStreet listing is underperforming because the first three photos look like a warehouse, that is the job.
-
-Worth running one car through it, on your dime?""",
+The mismatch is the whole problem. The edit is how you close it.""",
     ),
     3: (
-        "Rizz Rentals photos between trips",
-        """Hi Rizz team,
+        "Rizz listings the week a wrap or plate changes",
+        f"""Rizz turns weekend cars. The week a wrap comes off or a plate changes, the live photos are already wrong, and nobody has time for a full shoot before the next booking window.
 
-Rizz is clearly in the exotic-for-the-weekend business. That means listings get stale the week you swap a wrap or a plate.
+Shoturo is how that listing gets a current photo of the actual car without waiting on a Saturday session.
 
-Shoturo is a paid editor for those in-between photos. Not a marketplace, not a photographer. You keep the real car; we fix the driveway.
-
-If you already have a shooter you like, ignore this. If you have been posting iPhone shots of a Huracan next to a dumpster, I would look at shoturo.com before the next listing refresh.""",
+Same gap Carlos hits with a 15-car Miami feed: {CARLOS}""",
     ),
     4: (
-        "Forza Miami: the car is fine, the parking lot is not",
-        """Hi Forza,
+        "Forza's cars are the product. The lot is not",
+        """People judge Forza on the first thumbnail. If that frame is whoever parked next to the Huracan at noon, they are judging the lot, not the car.
 
-Exotic rentals in Miami live and die on the first thumbnail. Forza's cars are the product; the lot behind them is not.
-
-Shoturo is built for that gap. Real vehicle, new background, listing-ready file. You buy credits when you need them.
-
-I am not going to pretend I sat in your showroom. I am saying if Forza's site photos were shot wherever the car happened to be parked, you already know which ones.
-
-If that is a weekly headache, the tool is shoturo.com.""",
+Shoturo keeps Forza's vehicle in the photo and drops the parking lot, so the thumbnail matches the car you are actually renting.""",
     ),
     5: (
-        "Miami Exotic Autos VIP photos that look VIP",
-        """Hi —
+        "Which Miami Exotic Autos car looks cheapest",
+        f"""On a VIP fleet site, one car always looks cheaper than the rest. Usually it is not the MSRP. It is the photo with cones, a neighboring car, and flat light.
 
-Miami Exotic Autos sells a VIP story. A lot of VIP sites still use photos with cones, other cars, and that gray South Florida sky.
+Shoturo takes that real car and gives it the same kind of scene the rest of the fleet should have, so VIP@ is not explaining the photo.
 
-Shoturo is a paid car-photo editor for listings. Keep the vehicle, drop the mess. No monthly plan.
-
-If VIP@ is the inbox that actually handles the fleet, you already know which car on the site looks cheapest because of the photo, not the MSRP.
-
-Would you pay to fix that one gallery, or is photography already handled in-house?""",
+Carlos's 15-car Miami Turo feed is what consistent listing photos look like at that scale: {CARLOS}""",
     ),
     6: (
-        "Royal Rent A Car vs the Hertz-looking hero shot",
-        """Hi reservations team,
+        "Royal at MIA still has to win the first photo",
+        """Royal has been at MIA a long time. Guests still bounce if the first image looks like a counter lot from another decade, even when the car in the stall is fine.
 
-Royal has been around MIA long enough that the brand should not look like a counter photo from 2014.
-
-Shoturo is for operators who need the car to look bookable without hiring a studio for every refresh. Paid credits only.
-
-If Royal's site still leads with a lot shot, guests assume airport-counter energy even when the car is better than that.
-
-If someone on your side owns the website photos, they can decide in ten minutes whether Shoturo is useful. Link is shoturo.com.""",
+Shoturo turns the photo taken on the property into a listing image of that same car, so the site does not argue with the brand.""",
     ),
     7: (
-        "Miami One: airport cars that do not look like airport cars",
-        """Hi Miami One,
+        "Miami One photos that look like Economy parking",
+        """Airport cars get photographed in Economy parking because that is where they live. Guests then assume airport-counter energy before they see the actual unit.
 
-Airport rentals have a photo problem: everything looks like it was taken in Economy parking.
-
-Shoturo keeps the actual car and replaces the background so a listing or a landing page does not scream "lot C." You pay per finished edit. No subscription.
-
-If Miami One's site is only a booking form, this may not matter. If you post cars anywhere public (Turo, Instagram, a fleet page), it does.
-
-Who owns those photos on your side?""",
+Shoturo keeps Miami One's car and takes the garage out of the story, so a listing or a fleet page is about the vehicle, not level 4.""",
     ),
     8: (
-        "Cars at MIA that should not look like garage level 4",
-        """Hi,
+        "The least photogenic real estate at MIA",
+        """Car Rental Airport sits in light that was never meant for a listing: fluorescent concrete, other bumpers, painted columns. That is honest. It is also what guests see first.
 
-Car Rental Airport LLC sits in the least photogenic real estate in Miami. That is not a knock. The light in those garages is what it is.
-
-Shoturo is a paid tool: upload the real car, get a listing photo that is not fluorescent concrete.
-
-I would not use it for insurance photos. I would use it for anything a guest sees before they put down a deposit.
-
-If you publish fleet pictures at all, shoturo.com is the short version.""",
+Shoturo uses the real car from that photo and builds a listing frame that is not the garage.""",
     ),
     9: (
-        "Embassy Rent-A-Car site photos",
-        """Hi Embassy support,
+        "Embassy listings competing with obsessed Turo galleries",
+        """Embassy is a real rental company. The galleries you compete with are often Turo hosts who treat the first five photos like the whole product. A site hero that looks like the office lot loses that comparison immediately.
 
-Embassy is a real rental company, not a three-car Instagram page. The photos still have to compete with Turo hosts who obsess over galleries.
-
-Shoturo is paid software for turning a phone photo of the actual car into something you can put on a site. No trial pack attached to this email.
-
-If your web photos are already shot by a studio, you do not need us. If they are "the car in front of the office," you might.
-
-shoturo.com — Julio""",
+Shoturo takes Embassy's actual car and makes a listing photo that can sit next to those galleries.""",
     ),
     10: (
-        "Supreme Rent A Car listings that look cheap on purpose",
-        """Hi Supreme,
+        "Supreme's name vs a washed-out lot shot",
+        """Supreme's name sets a bar. A washed-out photo in front of the office does the opposite in one second. Guests feel the mismatch even if they cannot name it.
 
-Supreme's name does the opposite of a washed-out lot photo. Guests notice the mismatch in about a second.
-
-I built Shoturo so small and mid-size rental shops can refresh listing photos without waiting on a photographer. Credits, not a subscription.
-
-Not offering a complimentary anything. If Supreme already pays someone to shoot every car, delete this.
-
-If you have been listing cars with the office door in the background, look at shoturo.com before the next site update.""",
+Shoturo keeps the car you photographed and changes the scene so the thumbnail and the name are telling the same story.""",
     ),
     11: (
-        "Amani Miami: the cars are the brand",
-        """Hi Amani,
+        "Amani and the chain-link fence",
+        f"""Amani's fleet is the marketing. A listing photo with a fence, a neighboring unit, or a storage lot is arguing with that. The car is fine. The frame is not.
 
-Amani's fleet is the marketing. When a listing photo has a chain-link fence, you are arguing with yourself.
+Shoturo keeps Amani's vehicle and removes the frame that is doing the damage.
 
-Shoturo edits real car photos for listings: background, light, the driveway problem. You pay when you use it.
-
-I am not pitching a rebrand. I am pitching not publishing the worst photo of a good car.
-
-If Amani already has a photographer on retainer, this is noise. If photos are whoever is on shift with an iPhone, it is not.""",
+A Miami host with 15 cars on Turo has the same job: one feed, not 15 different lots. {CARLOS}""",
     ),
     12: (
-        "Miami Lusso photos that match the name",
-        """Hi,
+        "Lusso in a Brickell garage",
+        """Lusso and a photo between two SUVs in a Brickell garage do not belong in the same listing. Guests then email to ask if it is the actual car.
 
-"Lusso" and a photo taken between two SUVs in a Brickell garage do not belong in the same listing.
-
-Shoturo is a paid editor for car listing photos. Real car stays. Scene changes.
-
-If rent@miamilusso.com is where bookings come in, you have seen guests ask "is this the actual car?" because the photos look like a different operation.
-
-Would you rather keep answering that, or replace the gallery on the next refresh? shoturo.com""",
+Shoturo keeps that car in the file and changes the garage so the listing is not asking that question for you.""",
     ),
     13: (
-        "Exotic Car Rentals Miami thumbnail problem",
-        """Hi,
+        "Miami exotic sites that share the same noon lot",
+        """A lot of Miami exotic pages could swap logos and you would not notice. Front 3/4, parking lot, harsh noon. The cars are different. The photos are not.
 
-A lot of Miami exotic sites could be the same WordPress theme. The cars are not the same. The photos often are: front 3/4, parking lot, harsh noon sun.
-
-Shoturo is for getting a usable listing image from the photo you already have. Paid credits. No monthly.
-
-If Exotic Car Rentals Miami already shoots at golden hour on purpose, you will not care. If the site was last updated whenever a new car landed, you might.
-
-shoturo.com if that sounds familiar.""",
+Shoturo takes the Exotic Car Rentals Miami photo you already shot and gives that specific car a scene that is not the shared lot language.""",
     ),
     14: (
-        "Rent & Paradise vs the actual driveway",
-        """Hi Rent & Paradise,
+        "Rent & Paradise promises a setting. The lot does not",
+        f"""The name promises a place. Most of the photos still deliver a storage lot. Guests came for the setting and got concrete.
 
-The name promises a setting. Most Miami rental photos deliver a storage lot.
+Shoturo keeps the real car and puts it in a listing scene that matches what Rent & Paradise is selling.
 
-Shoturo keeps the vehicle and changes the background so a listing does not look like it was shot behind the shop. You buy credits; there is no "free first car" in this note.
-
-If your bookings already come from Instagram and the photos there are tight, ignore me.
-
-If Turo or the website still has cars sitting on stained concrete, that is the product gap.""",
+Carlos's Miami feed is a useful look at a fleet that reads as one place: {CARLOS}""",
     ),
     15: (
-        "Lux Rentals Miami, LLC photos",
-        """Hi,
+        "A new Lux car sitting until someone can shoot it",
+        """Lux Rentals Miami adds cars faster than it adds photoshoots. A unit sits unpublished, or it goes live with a warehouse photo, because Saturday is the only time someone can shoot.
 
-I am emailing the Lux Rentals Miami inbox because the site is a fleet business, not a hobby host.
-
-When LLCs list exotics, the weak point is usually not insurance. It is the first photo looking like the car is still at the warehouse.
-
-Shoturo is paid. Upload a real photo, get a listing version. I will not send a coupon.
-
-If you have one car you cannot show properly until the next shoot, that is the use case. shoturo.com""",
+Shoturo uses the intake photo of that actual car and turns it into a listing image, so the car does not wait on a camera day.""",
     ),
     16: (
-        "mph club cars should not share a parking stripe with a Civic",
-        """Hi mph club,
+        "mph club photos that include the Civic in the next stall",
+        """mph club is selling the club. A photo that includes a Civic in the next stall sells the parking structure. Guests feel that in the thumbnail.
 
-mph club's whole pitch is the club, not the asphalt. Site photos that include neighboring cars undercut that in one glance.
-
-Shoturo is a listing-photo editor for the actual vehicle. Credits, no subscription, nothing complimentary in this email.
-
-If your production already looks like a magazine, you are fine. If ops photos leak onto the booking page, they should not.
-
-Someone on the mph side owns those files. They can decide in a look at shoturo.com.""",
+Shoturo keeps the mph car and drops everything that is not the car, so the listing matches the pitch.""",
     ),
     17: (
-        "iRent photos that do not look like a lot app",
-        """Hi iRent,
+        "iRent looking like every other Miami rental site",
+        """iRent is easy to confuse with a dozen other Miami shops until the photos are specific. If the first image is a generic lot, the site never gets to be iRent.
 
-iRent is easy to confuse with a dozen other Miami rental sites until the photos are specific.
-
-Shoturo is for making the car in the photo look like the car you actually hand over, without the lot clutter. Paid per edit.
-
-I am not asking for a partnership deck. If iRent publishes cars online, the question is whether those files help or hurt the click.
-
-If they hurt, the tool is at shoturo.com.""",
+Shoturo takes the car you have and builds a listing photo that is about that unit, not the shared Miami-lot look.""",
     ),
     18: (
-        "Flo Car Rental: JRivera probably already knows which photos are bad",
-        """Hi Flo team,
+        "The Flo car that never photographs well",
+        f"""Someone at Flo already knows which cars photograph well and which ones only exist as a return photo: wet ground, another Flo car behind them, gray sky. Those are the listings that sit.
 
-Flo is small enough that someone on the desk has strong opinions about which cars photograph well. Those opinions are usually right.
+Shoturo keeps that harder car in the frame and gives it a scene that does not waste the unit.
 
-Shoturo exists for the cars that do not: gray primer sky, wet ground, another Flo car in the back.
-
-Paid credits. No trial. If you already shoot everything on a rooftop, this is a miss.
-
-If you have been delaying a listing because the only photo is from the last return at night, look at shoturo.com.""",
+Same fleet-scale problem as a 15-car Miami Turo host: {CARLOS}""",
     ),
     19: (
-        "Miami Exotic Rentals LLC gallery refresh",
-        """Hi,
+        "The Gmail inbox where new Miami exotics land without photos",
+        """At a Miami LLC exotic shop, the Gmail is where new cars arrive before the photos do. The listing stays down, or it goes up with a ladder in the shot, because the shoot is next week.
 
-LLC exotic shops in Miami tend to add cars faster than they add photoshoots. The Gmail inbox is usually where that chaos lands.
-
-Shoturo is a paid editor so a new car can go live without waiting for a Saturday shoot. Real car, cleaner scene.
-
-I will not send unused credits. If the current galleries already convert, leave them.
-
-If a car sat unlisted because the only picture has a ladder in it, that is the job.""",
+Shoturo takes the photo that already exists of that car and makes a listing out of it, so the inbox is not also a photo delay.""",
     ),
     20: (
-        "Miami VIP Exotics: Beach in the name, lot in the photo",
-        """Hi,
+        "VIP Exotics with Beach in the name and a warehouse in the photo",
+        """The Beach inbox is selling a location. A lot of the photos still look inland and fluorescent. Guests booked a beach story and got a warehouse.
 
-Miami VIP Exotics / the Beach inbox is selling a location. A lot of the photos still look inland and fluorescent.
-
-Shoturo replaces the background on a real car photo so a listing can look like South Beach without faking the vehicle. You pay for the edits you keep.
-
-If you already shoot on Ocean Drive, you do not need this.
-
-If the cars live in a warehouse and only visit the beach in copy, the photos should not advertise the warehouse.""",
+Shoturo keeps the real VIP car and changes the scene so the listing and the name agree.""",
     ),
     21: (
-        "Unique Exotics Miami should not look like every other unique",
-        """Hi Unique Exotics,
+        "Unique Exotics using the same gray sky as the shop two streets over",
+        """Every shop claims unique. The photos are what actually separate you, and most Palm Beach / Miami feeds share the same gray sky and white wall.
 
-Palm Beach / Miami exotics all claim unique. The photos are what actually differentiate, and most do not.
-
-Shoturo is paid listing-photo software. Keep the car, lose the clutter.
-
-I am not pitching a brand campaign. I am pitching not using the same gray sky and white wall as the shop two streets over.
-
-If Unique already has a photographer you trust, stay there. If listings go up from whoever is at the office, shoturo.com.""",
+Shoturo keeps Unique's car and gives it a listing scene that is not the shared wall.""",
     ),
     22: (
-        "OZ-Miami Luxury: 800-number brand, iPhone lot photos",
-        """Hi OZ,
+        "OZ's 800 number vs photos between deliveries",
+        """An 800 number plus luxury sets a bar. Photos taken between deliveries, in the same place you store keys, do not meet it. Guests hear the number and see the lot.
 
-An 800 number plus "luxury" sets a bar. Photos taken between deliveries do not meet it.
-
-Shoturo is a credit-based editor for car listings. No subscription. No free bundle in this email.
-
-If OZ's site photos were done by a studio, you can stop reading. If they were done in the same place you store keys, you already know.
-
-shoturo.com if you want the car to look like the phone number sounds.""",
+Shoturo uses the real OZ car from that photo and builds a listing image that can stand next to the phone number.""",
     ),
     23: (
-        "305 Rent A Car / MIA Auto photos",
-        """Hi,
+        "305 Rent A Car photographed where the cars park",
+        """Local MIA shops photograph cars where they park them. Honest. Guests still pick the competitor whose thumbnail is not the fence.
 
-305rentacar / MIA Auto is a local operation. Local operations usually photograph cars where they park them.
-
-That is honest. It is also why guests pick the competitor with the cleaner thumbnail.
-
-Shoturo is paid. It does not invent a car. It stops the parking lot from being the subject.
-
-If you do not put cars on Turo or a public fleet page, skip this. If you do, look at shoturo.com before the next upload.""",
+Shoturo keeps the 305 / MIA Auto car and takes the parking spot out of the subject, so the public page is about the unit.""",
     ),
     24: (
-        "MEX Rent-A-Car Aventura: las fotos del lote",
-        """Hola equipo MEX,
+        "MEX Aventura: el carro bien, el estacionamiento no",
+        f"""En Aventura las fotos salen del estacionamiento entre entregas. El carro es el que van a entregar. El fondo es el lote. El huesped decide en el thumbnail.
 
-Les escribo por las fotos de la sucursal de Aventura, no por un paquete de marketing.
+Shoturo deja el carro real de MEX y cambia el fondo para que el anuncio no sea el estacionamiento.
 
-Shoturo es un editor de fotos de autos para anuncios: se queda el carro real, se cambia el fondo y la luz. Se pagan creditos. No hay prueba gratis en este correo.
-
-Si ya disparan las unidades en estudio, ignoren esto. Si las fotos salen del estacionamiento entre entregas, vale la pena mirar shoturo.com.
-
-Julio""",
+Un host en Miami con 15 autos en Turo tiene el mismo problema de feed: {CARLOS}""",
     ),
     25: (
-        "Colusa / COLRAC site photos",
-        """Hi COLRAC support,
+        "Colusa photos taken between customers",
+        """A Fort Lauderdale desk photographs cars between customers. That is when there is time. It is also the worst light and the most clutter.
 
-Colusa's Fort Lauderdale shop is a working rental desk. Working desks take photos between customers.
-
-Shoturo is for turning those photos into something you can put on colrac.com without the lot winning the frame. Paid credits, no subscription.
-
-If support@ is the wrong inbox for website assets, forward it to whoever owns the pictures.
-
-I am not attaching a rate card. The product is at shoturo.com.""",
+Shoturo keeps the Colusa car from that photo and turns it into a listing image for colrac.com that is not the frontage of the shop.""",
     ),
     26: (
-        "United Rent a Car Miami customer-care photos",
-        """Hi customer care,
+        "United Miami looking like a Marketplace post",
+        """United has to look like a company. A hero image shot next to the fence reads like a Facebook Marketplace post, and guests treat it that way.
 
-United's Miami site has to look like a company, not a Facebook Marketplace post. A lot of independent MIA shops blur that line in the hero image.
-
-Shoturo edits real car photos for listings and websites. You pay per finished image.
-
-If United already has a photo vendor, this is not a replacement for wrap shots or damage reports.
-
-If the public fleet images were taken next to the fence, they are costing you clicks. shoturo.com""",
+Shoturo takes United's actual car and makes a public photo that belongs on a rental site, not a curb listing.""",
     ),
     27: (
-        "HDC Rent A Car: the 800 line vs the thumbnail",
-        """Hi HDC,
+        "HDC's toll-free line and a thumbnail with cones",
+        """Toll-free number, local lot. Guests reconcile those two things with the first photo. Cones in the thumbnail win.
 
-Toll-free number, local lot. Guests reconcile those two things with the first photo.
-
-Shoturo is a paid car-photo editor. Real vehicle, listing background. No monthly fee, and I am not giving away edits.
-
-If HDC does not publish individual cars, you can ignore this.
-
-If you do, and those files still show traffic cones, that is the whole email. shoturo.com""",
+Shoturo keeps the HDC car and removes the lot from the story so the photo can keep up with the phone line.""",
     ),
     28: (
-        "Boutique Cars Miami should look boutique",
-        """Hi,
+        "Boutique Cars with three other rentals in the background",
+        """Boutique is a specific promise. Three other rentals in the background breaks it. The car might be the right car. The photo says row.
 
-Boutique Cars Miami is a specific promise. A photo with three other rentals in the background breaks it.
-
-Shoturo is built for listing photos of the actual car. Credits when you need them. Nothing free here.
-
-If the boutique part is already in the photography, you are set. If the photography is "pull it out of the row and shoot," it is not boutique yet.
-
-shoturo.com — Julio""",
+Shoturo keeps Boutique Cars Miami's vehicle and drops the row, so the listing matches the name.""",
     ),
     29: (
-        "Miami Life Cars / MLC photos",
-        """Hi MLC,
+        "Miami Life Cars with trash cans in the lifestyle shot",
+        """MLC is selling a lifestyle. Lifestyle dies when the photo is a side street with trash cans. Guests came for the life and got the alley.
 
-Miami Life Cars is selling a lifestyle. Lifestyle dies when the photo is a side street with trash cans.
-
-Shoturo keeps the car you own and changes the scene for listing use. Paid, no subscription.
-
-I will not ask for a Zoom. If someone at MLC already hates a gallery, they can run that car through shoturo.com and decide.
-
-If every photo is already locked and on-brand, delete this.""",
+Shoturo keeps the MLC car and changes the scene so the listing is the lifestyle you already wrote in the copy.""",
     ),
     30: (
-        "Rushing Rentals: Florida host photos between bookings",
-        """Hi Rushing,
+        "Rushing: a new Florida car and yesterday's return photo",
+        f"""Rushing turns cars. A new unit, or a car that came back last night, goes live with the return photo because the photographer is not on the calendar until later.
 
-Rushing looks like a host operation that actually turns cars, which means photos go stale every time a car comes back dirty or a new one joins.
+Shoturo uses that real car photo and makes a Turo-ready listing image so the car does not sit, and the gallery is not yesterday's dirt.
 
-Shoturo is a paid editor for Turo-style listing photos. Not a replacement for a real shoot on a hero car. Useful the week you cannot get a photographer.
-
-No free credits in this email. If Rushing already reshoots every unit, you will not need it.
-
-If you have listed a car with yesterday's return photo, you already know the problem.""",
+Carlos does this across 15 Miami cars: {CARLOS}""",
     ),
     31: (
-        "NexGen Luxe listings",
-        """Hi NexGen,
+        "NexGen Luxe copy, 2018 lot photos",
+        """NexGen Luxe reads like a future fleet. A lot of Miami "luxe" sites still show 2018 Craigslist light: dirty concrete, mixed inventory, no night between cars.
 
-NexGen Luxe sounds like a future-fleet brand. The photos on a lot of Miami "luxe" sites still look like 2018 Craigslist.
-
-Shoturo is paid software for car listing photos. Upload the real car.
-
-If info@ is only a form dump, someone still decides what goes on the site.
-
-I am not offering a complimentary test. If a NexGen car is live with a bad first image, that is the conversation. shoturo.com""",
+Shoturo keeps NexGen's actual car and gives the listing a scene that matches the name on the site.""",
     ),
     32: (
-        "Sunset Exotics Miami: name vs the parking lot",
-        """Hi,
+        "Sunset Exotics without a sunset in the file",
+        """Sunset Exotics implies a time of day most shops never wait for. The files are usually midday lot. Guests feel the name lying.
 
-Sunset Exotics is a strong name. It implies a time of day most operators do not wait for.
-
-Shoturo will not give you a real sunset on demand in a magical way I will oversell. It will take the actual car and get it off the stained concrete for a listing.
-
-Paid credits. No gift.
-
-If you already shoot at the causeway at 6:30, you do not need us. If the Gmail inbox is full of "can you send better pics," you might.""",
+Shoturo cannot wait for 6:30 with you. It can take the real Sunset car and get it off the stained concrete so the listing is not the lot.""",
     ),
     33: (
-        "Kristin / Lou La Vie listing photos",
-        """Hi Kristin,
+        "Kristin: Lou La Vie is not a generic shop. The lot photo is",
+        """Lou La Vie is not a generic Miami exotic shop. A generic lot photo is a worse mismatch here than it is for the shops that are generic. The car deserves the brand. The parking stripe does not.
 
-Lou La Vie is not a generic Miami exotic shop, which is why a generic lot photo is a worse mismatch than it is for the shops that are generic.
-
-Shoturo is a paid editor for real car photos used in listings. I am emailing you because your name is on the public contact, not because I scraped a staff directory.
-
-No free work. If Lou La Vie already produces its own imagery, say so and I will stop.
-
-If a car is sitting unpublished because the only files are from intake, shoturo.com is built for that gap.""",
+Shoturo keeps Lou La Vie's vehicle and changes the stripe so the listing looks like the company Kristin is already running.""",
     ),
     34: (
-        "Miami Exotic Cars info@ photos",
-        """Hi,
+        "People search Miami Exotic Cars, then judge the thumbnail",
+        """People search the name, then they judge the thumbnail. If that file is the last place the car was parked, the search was wasted.
 
-Miami Exotic Cars is a name people search. Searchers then judge the thumbnail.
-
-Shoturo is for operators who need listing photos of the real car without a full production. Credits, not a subscription. Nothing complimentary attached.
-
-If your current site photography already looks like a lookbook, you are done.
-
-If it looks like the last place the car was parked, that is the gap.""",
+Shoturo takes the Miami Exotic Cars photo you have of that unit and turns it into a listing image that can hold the search.""",
     ),
     35: (
-        "AGEMBRAND support: the cars vs the website files",
-        """Hi AGEMBRAND support,
+        "AGEMBRAND ops uploads beating the brand folder",
+        """AGEMBRAND reads like a label. Labels break when ops uploads beat the brand folder and a working photo goes on the site. Support already knows which images make you wince.
 
-AGEMBRAND reads like a label, not a rental desk. Labels usually have a photo problem when ops uploads beat the brand folder.
-
-Shoturo is a paid listing-photo editor. Keep the vehicle, change the scene.
-
-I am not looking for a collab post. If support handles site content, you already know which images you wince at.
-
-Those are the ones to run through shoturo.com, on your own credits.""",
+Shoturo keeps the real AGEMBRAND car from that ops file and makes a listing image that can live next to the brand.""",
     ),
     36: (
-        "I95 Exotics: highway name, warehouse photos",
-        """Hi I95 Exotics,
+        "I95 Exotics: highway name, warehouse photo",
+        """I95 is a Florida logistics name. Guests still want the car to look like a weekend, not a shoulder or a warehouse. The photo from pickup does the second thing.
 
-I95 is a Florida logistics name. Guests still want the car to look like a weekend, not a shoulder.
-
-Shoturo takes a real photo and makes a listing image that is not the warehouse. You pay for edits. I am not sending a starter pack.
-
-If I95 already shoots every car the day it arrives, skip this.
-
-If cars go live with whatever was on the phone from pickup, look at shoturo.com.""",
+Shoturo keeps the I95 car and builds a listing scene that is the weekend, not the warehouse.""",
     ),
     37: (
-        "Eddy — Archie's Rentals MIA photos",
-        """Eddy,
+        "Eddy: the Archie's car sitting on a garage shot",
+        f"""Eddy, you are close to the cars. That also means the photo is whatever happened between returns. A car sits, or it goes live with the garage, because you do not want that file on Turo.
 
-Archie's is a named shop, which usually means you are close to the cars and the photos. That is good until the photos are whatever happened between returns.
+Shoturo keeps Archie's actual car and cleans the scene so the listing can go up without waiting on a full shoot.
 
-Shoturo is paid. It keeps the actual car and cleans the scene for Turo / site listings.
-
-I am not offering you a free run. If you already have a photographer you like in Miami, keep them for the cars that matter.
-
-If a car is sitting because you do not want to post the garage shot, that is the tool: shoturo.com
-
-Julio""",
+Carlos's 15-car Miami feed is the same job at a slightly larger scale: {CARLOS}""",
     ),
     38: (
-        "WS Auto Rental Miami site images",
-        """Hi WS Auto,
+        "WS Auto looking like every other NW Miami lot",
+        """WS Auto is easy to scroll past if the first image looks like every other NW Miami lot. You already know the photo you hesitate to crop.
 
-WS Auto Rental is easy to scroll past if the first image looks like every other NW Miami lot.
-
-Shoturo is a credit-based editor for car photos you already have. No subscription, no freebie.
-
-If info@ does not own the website, forward this to whoever uploads the cars.
-
-If you do own it, you already know the photo you hesitate to crop. That is the one.""",
+Shoturo keeps that WS car and changes the lot so the site has a reason to stop the scroll.""",
     ),
     39: (
-        "Jason — Rovou galleries",
-        """Jason,
+        "Jason: a Rovou car live with a photo you would not send a client",
+        """Jason, Rovou is a name people remember. A photo you would not send a client still going live makes the site feel like a holding page.
 
-Rovou is a name people remember. The photos have to keep up or the site feels like a holding page.
-
-Shoturo is a paid editor for listing photos of the real car. I am writing you because Jason@rovou.com is public, not because I have a clever sequence.
-
-No complimentary credits. If Rovou already invests in production, stay there.
-
-If a car is live with a photo you would not send a client, shoturo.com is the faster fix than waiting on a full shoot.""",
+Shoturo takes that real Rovou car and makes the listing image you would actually send, without waiting on a full production day.""",
     ),
     40: (
-        "Alpha Exotics: the Gmail inbox and the listings",
-        """Hi Alpha,
+        "Alpha Exotics: the listing that loses the first image",
+        """Alpha's Gmail is the photo inbox. The shops that win the click usually win the first image. A driveway file on a good car is how Alpha loses a click it already paid to get.
 
-Alpha Exotics Rental is the kind of shop where the Gmail inbox is also the photo inbox.
-
-Shoturo is for getting a car listed without waiting for a weekend shooter. Real car, listing scene. You pay.
-
-I will not pretend Alpha is the only Miami exotic shop. I will say the shops that win the click usually win the first image.
-
-If that is already you, ignore this. If not, shoturo.com.""",
+Shoturo keeps Alpha's car and turns that driveway file into a listing photo.""",
     ),
     41: (
-        "VIP Miami Auto photos that look VIP",
-        """Hi,
+        "VIP Miami Auto and the we-needed-it-live-today shot",
+        """VIP Miami Auto has a Gmail that gets "we needed it live today." The photo that goes up is the driveway. Guests then ask if the car is as clean as the listing, and half the time the answer is about the photo.
 
-VIP Miami Auto's Gmail is public. The photos on a lot of "VIP" shops are not.
-
-Shoturo is paid listing-photo software. It does not replace a photographer for a campaign. It replaces the "we needed it live today" driveway shot.
-
-No trial buried in a P.S.
-
-If VIP already shoots cars properly, you will not need it. If guests have asked whether the car is as clean as the listing, that is a photo problem as often as a detailing problem.""",
+Shoturo keeps the real VIP car and replaces the driveway so the listing is not creating that question.""",
     ),
     42: (
-        "Drive Autohouse inventory photos",
-        """Hi Drive Autohouse,
+        "Drive Autohouse photos doing sales and rental at once",
+        """Autohouse photos do double duty, sales and rental, and get neglected on both. A VIN sits on the site with the intake three-quarter from the day it arrived.
 
-Autohouse usually means sales plus rental, which means photos do double duty and get neglected on both.
-
-Shoturo is a paid editor for the actual vehicle. Listing background, not a studio fantasy of a car you do not have.
-
-If Drive already has a process for every VIN, skip this.
-
-If cars sit on the site with the same three-quarter shot from intake day, look at shoturo.com.""",
+Shoturo keeps Drive Autohouse's actual car and makes a listing image from that intake file, so the public photo is not still day-one in the stall.""",
     ),
     43: (
-        "Liv Exotic Rentals contact photos",
-        """Hi Liv,
+        "Liv Exotic: the listing you would not send a friend",
+        """Liv is small enough that the photos are the brand. There is a listing you would not send a friend. That listing is still live.
 
-Liv Exotic Rentals is a small enough name that the photos are the brand whether you planned that or not.
-
-Shoturo: real car photo in, listing photo out. Credits. No subscription. No gift.
-
-If contact@ is a black hole, sorry. If a human reads it, you know which listing you would not send to a friend.
-
-That listing is the test. shoturo.com""",
+Shoturo keeps Liv's car and changes the scene so the public photo is one you would actually send.""",
     ),
     44: (
-        "Apex Exotics 561 photos",
-        """Hi Apex,
+        "Apex 561: mailboxes and neighboring driveways",
+        """South Florida 561 lots are residential. Public photos pick up mailboxes and the neighbor's driveway. Guests notice. The car did not need that.
 
-South Florida Apex / 561 is a different market than Miami Beach shops. More residential lots, worse backgrounds.
-
-Shoturo is paid software for turning those photos into listings. I am not attaching a discount.
-
-If Apex already shoots at a park on purpose, you are fine.
-
-If the public photos still include mailboxes and neighboring driveways, guests notice. shoturo.com""",
+Shoturo keeps the Apex car and drops the driveway, so the listing is the unit, not the street.""",
     ),
     45: (
-        "Flex Exotics: the two email problem, and the photos",
-        """Hi Flex,
+        "Flex grew faster than the photos",
+        """Flex's public emails shifted as the shop grew. Photos lag the same way: new cars, old lot files, a thumbnail fighting every shop that obsesses over galleries.
 
-Your site has had more than one email on it, which usually means the operation grew faster than the paperwork. Photos often lag the same way.
-
-Shoturo is a paid editor for car listing photos. Real vehicle, cleaner scene.
-
-I am not here to sort the domain. I am here because Flex cars still have to win a thumbnail against shops that obsess over galleries.
-
-If you already obsess, ignore me. If not, shoturo.com.""",
+Shoturo keeps the Flex car you already photographed and turns it into a listing image that can fight those galleries.""",
     ),
     46: (
-        "Velocity LA: FAQ is tight, photos have to be",
-        """Hi Velocity,
+        "Velocity already asks for license files. The car photos should match",
+        f"""Velocity makes people email license and insurance to info@. The bar for files is high. Public car photos with another customer's bumper in them do not match that bar. LA guests compare you to every Beverly Hills thumbnail.
 
-I read the Velocity Exotic FAQs. You already make people email license and insurance to info@. The bar for "send us files" is high. The bar for public car photos should match.
+Shoturo keeps Velocity's car and removes the lot, so the site is as careful as the intake.
 
-Shoturo is a paid listing-photo editor. Keep the real car. Change the lot.
-
-Los Angeles guests compare you to every Beverly Hills thumbnail. A photo with another customer’s car in it loses that comparison immediately.
-
-No free edits. If Velocity already produces clean fleet images, you will not need this. If ops photos leak onto the site, you will.""",
+A Miami host running 15 Turo cars has the same consistency problem: {CARLOS}""",
     ),
     47: (
-        "777 Exotics: one brand, two cities, same lot problem",
-        """Hi 777,
+        "777 in LA and Vegas, photos from wherever the car was that afternoon",
+        """777 runs two cities. Photos get taken wherever the car is that afternoon, then reused. Vegas looks like a warehouse. LA looks like a different company. Guests feel the split.
 
-777 running LA and Las Vegas is a coordination problem. Photos get taken wherever the car is that afternoon, then reused on both sites.
-
-Shoturo is paid. It lets you publish the same real car in a listing-ready scene without flying a photographer between Robertson and Highland.
-
-I am not offering a two-city bundle. If 777 already has a production person, stay with them.
-
-If Vegas photos look like a warehouse and LA photos look like a different company, that is the gap. shoturo.com""",
+Shoturo keeps the real 777 car and gives both sites a listing scene, so Robertson and Highland are not fighting each other in the grid.""",
     ),
     48: (
-        "DT Exotics LV: Strip cars, industrial photos",
-        """Hi DT Exotics,
+        "DT Exotics selling the Strip with an industrial-park photo",
+        """DT Exotics sells the Strip. A lot of the photography is still the park off the 15. Bachelor-party traffic books off the photo. The warehouse is doing the selling.
 
-Las Vegas exotic shops sell the Strip. A lot of the photography is still the industrial park off the 15.
-
-Shoturo keeps the actual car and changes the background for listing use. Credits, no subscription, nothing free in this email.
-
-If DT already shoots cars on Las Vegas Blvd, you do not need us.
-
-If bachelor-party traffic is booking off photos that look like a warehouse, those photos are leaving money on the table.""",
+Shoturo keeps DT's actual car and puts the listing in a scene that matches the Strip pitch.""",
     ),
     49: (
-        "VSSR: 24/7 desk, leftover photos",
-        """Hi VSSR,
+        "VSSR cars moving at 2am. Site photos from last year",
+        """A 24/7 Vegas desk moves cars at 2am. The site photos do not. Peak weekend traffic is looking at a file from the last time someone had daylight.
 
-A 24/7 exotic desk in Vegas means cars move at 2am. The photos on the site do not.
-
-Shoturo is for refreshing a listing from the photo you can actually get, not the photo you wish you scheduled. Paid per edit.
-
-I will not pretend VSSR is a Turo host. You still show cars online.
-
-If those files were shot once and never touched, look at shoturo.com before the next peak weekend.""",
+Shoturo takes the photo VSSR can actually get of that car and makes a listing image, so the site can move as fast as the desk.""",
     ),
     50: (
-        "LVC Exotics Gmail and the fleet page",
-        """Hi LVC,
+        "LVC: the photo you hesitated to attach to a quote",
+        """lvcexotics@gmail.com gets "can you send pics" at the worst time. The file you have is the parking-lot original. You hesitate, then send it anyway.
 
-lvcexotics@gmail.com is a working inbox. Working inboxes get "can you send pics" at the worst time.
-
-Shoturo is a paid editor so the pics you send are not the parking-lot originals. Real car stays in the frame.
-
-No complimentary pack. If LVC already has a shooter on call, keep them.
-
-If you have sent a guest a photo you were embarrassed by, you already know why I am writing.""",
+Shoturo keeps the LVC car in that file and turns it into the picture you meant to send.""",
     ),
     51: (
-        "Gotham Dream Cars: 20 years, some photos still look like intake",
-        """Hi Gotham,
+        "Gotham adding a car from a Teaneck delivery photo",
+        f"""Gotham has twenty years. A hero car still goes on the site with a Teaneck parking stripe when it was added from a delivery photo. The brand is not that stripe.
 
-Gotham Dream Cars has been doing this long enough that the brand should not share a visual language with a new Instagram rental page.
+Shoturo keeps Gotham's actual car and takes the stripe out, so the fleet page matches the name on the door.
 
-Shoturo is paid listing-photo software. It will not replace a Dream Car Tour film. It will stop a hero car from going on the site with a Teaneck parking stripe as the setting.
-
-No trial attached. If Gotham’s production is already in-house and tight, this is a miss.
-
-If a car was added to the fleet page from a delivery photo, that is the miss on your side.""",
+A 15-car Miami Turo host has the same "feed vs lot" problem: {CARLOS}""",
     ),
     52: (
-        "AAXOTICS: NY/NJ/CT delivery, one photo language",
-        """Hi AAXOTICS,
+        "AAXOTICS: a Montauk photo and a lot photo in the same grid",
+        """You deliver NY, NJ, CT, the Hamptons. Cars sit in different places. The website still needs one standard. A Montauk delivery photo next to a lot photo looks like two companies.
 
-You sell delivery across NY, NJ, CT, the Hamptons. The cars are in different places. The website still needs one standard of photo.
-
-Shoturo is a paid editor for the real car so a Montauk delivery photo and a Teaneck lot photo do not look like two companies.
-
-I am not offering a regional deal. If AAXOTICS already shoots a catalog, ignore this.
-
-If ops photos become listing photos because the car is on the East End this week, look at shoturo.com.""",
+Shoturo keeps the AAXOTICS car from whichever photo you have and builds a listing image that can live in one grid.""",
     ),
     53: (
-        "Modus NYC: chauffeur brand, rental photos",
-        """Hi Modus,
+        "Modus mixing Sprinter energy and Huracan energy",
+        """Modus sits between chauffeur and exotic. The photography often leans hotel curb even when the product that week is a supercar. The grid feels mixed. Guests feel it.
 
-Modus sits in that NYC mix of chauffeur and exotic rental. The photography often leans chauffeur (black car, hotel curb) even when the product is a supercar.
-
-Shoturo is for listing photos of the actual vehicle in a scene that matches what you are selling that week. Credits, no subscription.
-
-Nothing free. If Modus already has a photographer on the books, stay there.
-
-If the site mixes Sprinter energy with Huracan energy in the same grid, guests feel it.""",
+Shoturo keeps the actual Modus car and puts it in a listing scene that matches what you are selling that week.""",
     ),
     54: (
-        "Royal International Orlando: MCO delivery, hotel-lot photos",
-        """Hi Royal International,
+        "Royal International: a Ferrari photographed at the porte-cochere",
+        f"""You deliver to MCO and the parks. Handoffs happen in Terminal parking and hotel drives. If that photo goes on the site, the Ferrari is advertising the porte-cochere.
 
-You deliver to MCO and the parks. Those handoffs happen in the least photogenic places in Orlando.
+Shoturo keeps Royal International's car and takes the terminal out of the listing.
 
-Shoturo is a paid editor so the listing does not look like Terminal B parking. The car in the photo is still yours.
-
-rental@ is a serious inbox, so I will not waste it on a "quick gift." If Royal already produces catalog images, you are fine.
-
-If a Ferrari went live with a photo from the hotel porte-cochere, you already know the problem. shoturo.com""",
+Carlos's Miami Turo feed is a look at a fleet that does not let the lot win: {CARLOS}""",
     ),
     55: (
-        "Axel Luxury Chicago: cars, jets, and leftover car photos",
-        """Hi Axel,
+        "Axel's car grid next to jets and yachts",
+        """Axel sells cars, jets, yachts. The car photos have to hold up next to the other two. A Urus on a West Loop garage wall does not.
 
-Axel sells cars, jets, yachts. The car photos have to hold up next to the other two, and they often do not.
-
-Shoturo is listing-photo software for the actual car. Paid credits. No subscription.
-
-I am not pitching aviation. If the exotic grid on axelluxury.com was shot properly, ignore this.
-
-If a Urus is sitting on the site with a West Loop garage wall behind it, that image is losing to every other Chicago exotic shop.""",
+Shoturo keeps Axel's car and changes the garage so the exotic grid can sit next to the rest of the brand.""",
     ),
     56: (
-        "CHI Exotic Performance: the Gmail grid",
-        """Hi CHI Exotic,
+        "CHI Exotic's daily-rate grid with a Marketplace C8 thumbnail",
+        """CHI Exotic lists daily rates in a simple grid. That only works if the thumbnail does not look like a Facebook Marketplace C8. A tight team skips the shoot when the calendar fills. The grid still goes live.
 
-Your site lists daily rates in a simple grid. That only works if the thumbnail does not look like a Facebook Marketplace C8.
-
-Shoturo is paid. Real car, listing scene.
-
-chiexoticperformance@gmail.com suggests a tight team. Tight teams skip photoshoots when the calendar fills.
-
-If that has happened, shoturo.com is the fix for the next car, not a rebrand.""",
+Shoturo keeps that Chicago car and turns the file you have into a listing thumbnail the rate can sit under.""",
     ),
     57: (
-        "Royal Exotics Houston sales photos",
-        """Hi sales,
+        "Houston exotic shops competing with Dallas on the first image",
+        """Houston shops compete with Dallas on Instagram whether they want to or not. The photos are the fight. A car going out on lot lights is already behind.
 
-Houston exotic shops compete with Dallas shops on Instagram whether they want to or not. The photos are the fight.
-
-Shoturo is a paid editor for listing images of the real vehicle. No monthly, no free pack in this email.
-
-If Royal Exotics already shoots catalog-style, sales@ does not need this.
-
-If a car is being sold off a photo from the lot lights, that is a listing problem. shoturo.com""",
+Shoturo keeps Royal Exotics' actual vehicle and makes a listing image that can enter that fight.""",
     ),
     58: (
-        "Pacific Luxe: Santa Monica boutique, not a lot photo",
-        """Hi Pacific Luxe,
+        "Pacific Luxe reads boutique. A shared-driveway Porsche does not",
+        f"""The Santa Monica contact page is boutique, text first, not a call center. A Porsche photographed in a shared driveway undoes that in one file.
 
-The contact page is clear: boutique fleet, Santa Monica, text first. That positioning dies if the Porsche photos look like a shared driveway.
+Shoturo keeps Pacific Luxe's car and drops the driveway, so the listing matches the way you already talk on the site.
 
-Shoturo is paid listing-photo software for the car you actually have. I am not offering a complimentary edit to "see if we like each other."
-
-If Pacific Luxe already photographs every car the way the site reads, you are good.
-
-If a car went live from a phone photo after a Malibu drop, you know. shoturo.com""",
+Same consistency job as a 15-car Miami host: {CARLOS}""",
     ),
     59: (
-        "MTB Exotics Dallas: showroom hours, website photos",
-        """Hi MTB,
+        "MTB photographing cars when there is time, which is the worst light",
+        """MTB is a real shop on Carpenter Fwy. Real shops photograph cars when there is time: frontage road, hard sun, other inventory. A listing then underperforms and people look at the rate first.
 
-You put the Carpenter Fwy address and the hours on the contact page. That is a real shop. Real shops photograph cars in the worst light because that is when they have time.
-
-Shoturo is a paid editor for those files. Keep the car, change the scene.
-
-No free credits. If MTB already walks cars outside for photos, you may still want a cleaner background than the frontage road.
-
-If a listing is underperforming, look at the first image before you look at the rate. shoturo.com""",
+Shoturo keeps the MTB car from that file and builds a listing photo, so the first look is the car, not the frontage.""",
     ),
     60: (
-        "Roma Exotics Dallas bookings",
-        """Hi Roma,
+        "Roma quotes at 9pm with a fluorescent Urus",
+        """bookings@ gets "got any pics of the Urus?" at 9pm. The file is fluorescent showroom. You send it because that is what exists.
 
-bookings@romaexoticrentals.com is the inbox that gets "got any pics of the Urus?" at 9pm.
-
-Shoturo is for answering with a listing-quality image of the real car instead of a fluorescent showroom shot. You pay for the edits.
-
-I will not send a sample pack. If Roma already has a content person, keep them.
-
-If you have ever hesitated before attaching a photo to a quote, that hesitation is the product.""",
+Shoturo keeps Roma's Urus in that file and turns it into a listing-quality image, so the quote is not carrying the ceiling lights.""",
     ),
     61: (
-        "Apex Scottsdale: reservations photos",
-        """Hi Apex,
+        "Apex Scottsdale shooting at noon because the car is free then",
+        """Phoenix light is either perfect or brutal. The car is free at noon, so that is the photo. Reservations then send guests a return shot from a garage.
 
-Scottsdale / Phoenix light is either perfect or brutal. A lot of exotic shops shoot at noon anyway because the car is free then.
-
-Shoturo is a paid listing editor for the real vehicle when the photo you have is the wrong hour. Credits, no subscription.
-
-Nothing complimentary. If Apex already waits for better light, you may not need this.
-
-If reservations@ is sending guests photos from the last return in a garage, those photos are doing the selling. They should be better.""",
+Shoturo keeps Apex's real car and builds a listing image from the file you have, so noon and the garage are not doing the selling.""",
     ),
     62: (
-        "Vertex Exotics sales images",
-        """Hi Vertex sales,
+        "Vertex sending the same three lot photos with every quote",
+        """sales@ attaches the same three photos to every quote. If those files include other inventory, you are selling the lot.
 
-sales@vertexexotics.com is a commercial inbox. Commercial inboxes usually attach the same three photos to every quote.
-
-Shoturo is paid software to make those three photos look like listings instead of lot surveillance.
-
-I am not offering a demo hour. If Vertex already has a photographer, stay there.
-
-If the files you send still include other inventory, you are selling the lot, not the car. shoturo.com""",
+Shoturo keeps the Vertex car in those three files and turns them into listing photos, so the quote is about the unit.""",
     ),
     63: (
-        "Elite Exotics Tampa Gmail listings",
-        """Hi Elite Tampa,
+        "Elite Tampa: a car on the site with shop lights, before bachelor weekend",
+        """Tampa inventory turns for events. A car hits the site with shop lights because the shoot missed the window. Bachelor weekend still comes.
 
-Tampa exotic inventory turns for events and weekends. Photos lag.
-
-Shoturo is a paid editor for Turo-style and site listings of the actual car. No free credits, no "founder rate."
-
-If Elite already shoots every car on Bayshore, you are fine.
-
-If a car hit the site with a photo from the shop lights, look at shoturo.com before the next bachelor weekend.""",
+Shoturo keeps Elite's car from that shop file and makes a listing photo that can go up before the weekend, not after.""",
     ),
     64: (
-        "Seattle Exotic Rentals: Renton light, listing photos",
-        """Hi Seattle Exotic,
+        "Seattle Exotic listing in Renton gray against LA thumbnails",
+        f"""Renton light is gray more days than not. Guests still compare you to LA shops. Waiting for a clear day means waiting. Listing anyway means a wet industrial park in the thumbnail.
 
-Renton / Seattle light is gray more days than not. That is the photo. Guests still compare you to LA shops.
+Shoturo keeps the Seattle Exotic car and builds a listing scene that is not the park, so the gray day is not the whole story.
 
-Shoturo is paid listing-photo software. Real car, scene that is not a wet industrial park.
-
-contact@ is public, so this is not a mystery sequence. I am not giving away edits.
-
-If you already wait for a clear day, you will wait a lot. If you list anyway, the tool is shoturo.com.""",
+A Miami host with 15 cars has the same "feed vs wherever the car was" problem: {CARLOS}""",
     ),
     65: (
-        "SD Exotic: cars and yachts, car photos last",
-        """Hi SD Exotic,
+        "SD Exotic: yacht photos win. Car photos get the leftover time",
+        """You sell cars and yachts. The yacht photos usually win. The car photos get leftover time. A Lambo on a marina parking stripe is the leftover.
 
-You sell cars and yachts. The yacht photos usually win. The car photos get whatever time is left.
-
-Shoturo is a paid editor for the car side: keep the vehicle, fix the lot. No subscription.
-
-I will not pitch the yacht business. If the San Diego car grid already looks finished, ignore this.
-
-If a Lambo is on the site with a marina parking stripe, that image is doing the brand a disservice.""",
+Shoturo keeps SD Exotic's car and fixes the lot so the car grid can keep up with the yachts.""",
     ),
     66: (
-        "Rent Exotics La Jolla: Torrey Pines address, lot photos",
-        """Hi Rent Exotics,
+        "La Jolla on the address. Any San Diego industrial court in the photo",
+        """Torrey Pines is a location people pay for. A photo that looks like any San Diego industrial court wastes it. Quotes go out with a phone photo from the last return.
 
-La Jolla / Torrey Pines is a location people pay for. A photo that looks like any San Diego industrial court wastes it.
-
-Shoturo is paid. Listing photo from the real car. Nothing free.
-
-If rent@ already sends catalog images, you do not need this.
-
-If quotes go out with a phone photo from the last return, that is the file to stop using. shoturo.com""",
+Shoturo keeps Rent Exotics' car and changes the court, so the listing can use the location you already paid to be in.""",
     ),
     67: (
-        "Pablo — Shoturo is not a Turo shoot replacement",
-        """Pablo,
+        "Pablo: the host who adds a car Wednesday when you are in another city",
+        f"""You shoot Turo cars in Tampa, Miami, and Phoenix. A host adds a car Wednesday. You are in another city. They publish a driveway photo. That listing then sits next to the cars you already shot for them.
 
-I am emailing staff@turophotographer.com because you already shoot Turo cars in Tampa, Miami, and Phoenix. I am not asking you to stop.
+Shoturo is what that host uses on the driveway file: the real car stays, the driveway goes, the feed does not fight your work.
 
-Hosts add a car on a Wednesday and want it live Thursday. You are booked. They post a driveway photo. That listing then competes with the work you did on their other cars.
-
-Shoturo is a paid editor for that ugly gap. It is not a $175 on-site session and I will not pretend it is.
-
-If hosts already wait for you, good. If they keep asking you to "just fix the background" on files you did not shoot, that is a different job — and it is paid on our side, not a free sample.
-
-shoturo.com
-
-Julio""",
+Carlos in Miami runs 15 cars and has to refresh without a shoot on every unit: {CARLOS}""",
     ),
     68: (
-        "Kenneth — Turo photographer note, not a poach",
-        """Kenneth,
+        "Kenneth: hosts who hit publish with the garage still in the frame",
+        """You are on Turo's photographer list. The failure mode is not your shoot. It is the host who cannot book you this week and still hits publish with the garage in the frame. That listing competes with the cars you already photographed.
 
-You are listed on Turo's host photographer page. I am not trying to take those jobs.
-
-I built Shoturo for the week a host cannot book you: new car, bad light, they still hit publish. Paid credits. No free pack.
-
-If you already tell hosts to wait, keep doing that. If they send you iPhone shots asking you to "make it look like your work" for nothing, that is unpaid editing.
-
-I would rather they buy the tool than dump that on you. If that is a non-issue in your city, ignore this.
-
-Julio, Shoturo""",
+Shoturo is how that host gets the garage out of a real car photo so the live gallery is not the garage.""",
     ),
     69: (
-        "Cyrus — between Turo shoots",
-        """Cyrus,
+        "Cyrus: leftover listings that make the whole category look sloppy",
+        """Hosts in your area already have your email. The ones who will not wait still go live. Those leftover listings make every car in the search look sloppy, including the ones you shot.
 
-Your Turo photographer listing uses picsilated@gmail.com, so this is going to the address hosts already have.
-
-Shoturo is paid software for listing photos when there is no shoot on the calendar. It keeps the real car. It is not a substitute for you.
-
-I am not offering free anything, including a "partner rate."
-
-If hosts in your area already wait for you, you will not care. If they publish junk between sessions and then blame "photos" when the car does not book, that junk is the problem I am building for.""",
+Shoturo takes their real car and replaces the leftover driveway so the search result next to your work is not the leftover.""",
     ),
     70: (
-        "Chris — mac.com and Turo hosts who will not wait",
-        """Chris,
+        "Chris: a Mac.com inbox and a host who will list tonight",
+        """Hosts who email a Mac.com address usually care about files. The ones who still list tonight do not wait. They have a driveway photo and a live listing by morning.
 
-chrisdegail@mac.com is on Turo's photographer list. Hosts who email a Mac.com address are usually the ones who still care about files.
-
-Shoturo is for the hosts who do not wait: they have a driveway photo and a listing that needs to go live. They pay for credits. I am not giving them a trial via this email either.
-
-If that undercuts your shoot, say so. My view is the driveway listing already undercuts you.
-
-If you want to see what the tool does to a file you did not shoot, the site is shoturo.com. Paid.""",
+Shoturo is the edit on that driveway file. The car stays theirs. The driveway does not make it to Turo.""",
     ),
     71: (
-        "Ed Koziarski — Turo list, listing software",
-        """Ed,
+        "Ed: the iPhone shot they already listed",
+        """Hosts send iPhone shots after the car is already live. The problem is not getting them to book you next time. The problem is the file that is already the listing.
 
-edmkoz@gmail.com is on the Turo photographer directory. Short note.
-
-Hosts will keep publishing bad photos when they cannot book you. Shoturo is a paid editor for that. It is not a photographer.
-
-No complimentary credits, no affiliate pitch unless you ask.
-
-If you already refuse to retouch host iPhone photos, good. Point them at a tool or keep refusing. I built the tool.""",
+Shoturo keeps that real car and turns the iPhone shot into a listing image so the live gallery is not the iPhone shot.""",
     ),
     72: (
-        "Shawn Silver — Turo hosts and midweek cars",
-        """Shawn,
+        "Shawn: Saturday is booked. The new car is already in the driveway",
+        """Midweek inventory: host adds a car, you are Saturday, the listing still goes up. The driveway is now the product.
 
-You are on Turo's photographer page. Midweek inventory is the failure mode: host adds a car, you are booked Saturday, listing goes up with a garage shot.
-
-Shoturo is paid. Real car, listing scene.
-
-I will not offer you a free seat. If you want hosts to stop competing with your work using junk photos, they need something in between "book Shawn" and "publish the driveway."
-
-That is all this is. shoturo.com""",
+Shoturo is the step between "book Shawn" and "publish the driveway." Same car. Driveway gone.""",
     ),
     73: (
-        "Yasar — onceawanatime, Turo listings",
-        """Yasar,
+        "Yasar: the folder of please-fix-this-I-already-listed-it",
+        """If you have a folder of "please fix this, I already listed it," that folder is the problem. The car is live. The photo is the driveway. They want you to rescue a file you did not shoot.
 
-Your Turo photographer contact is public. I am using it once.
-
-Shoturo is a paid listing-photo editor for hosts who will not wait for a shoot. I do not want your calendar. I want those hosts to stop going live with a wet driveway.
-
-No free credits. If you already handle every car in your city, this is irrelevant.
-
-If you have a folder of "please fix this, I already listed it," that folder is the product.""",
+Shoturo is the rescue on that file: real car, listing scene, so the live page is not waiting on unpaid retouching.""",
     ),
     74: (
-        "Bernice — bjaking@me.com, Turo photographer",
-        """Bernice,
+        "Bernice: hosts who treat photography as optional until the car does not book",
+        """Your Turo hosts who treat photography as a real line item will keep booking you. The ones who treat it as optional still publish. Their thumbnail then sits in the same search as your work, and they blame "photos" when it does not book.
 
-You are listed as a Turo photographer. I am not hiring, and I am not asking you to reshoot on spec.
-
-Shoturo is paid software for hosts who publish between sessions. The car stays real. The scene gets usable.
-
-Nothing complimentary in this email.
-
-If your hosts already treat photography as a real line item, they will keep booking you. The ones who do not are already hurting both of you with bad thumbnails.""",
+Shoturo is what those hosts use on the optional photo so the thumbnail is not the reason.""",
     ),
     75: (
-        "Chase Hoffman — Turo directory",
-        """Chase,
+        "Chase: the cheap version already exists. It is the phone photo",
+        """The cheap version of a Turo gallery already exists. They publish the phone photo. That listing is live next to yours.
 
-c.n.hoffman@gmail.com is on Turo's photographer list. Direct note.
-
-I built Shoturo so a host can pay to turn a phone photo into a listing image when they cannot book a photographer. Credits. No subscription. No freebie.
-
-If that sounds like it cheapens the work, the cheap version already exists: they publish the phone photo.
-
-If you have a view on whether hosts should even do that, I will read a reply. Otherwise shoturo.com is the product.""",
+Shoturo is the other path for that same phone photo: keep the car, lose the driveway, so the live gallery is not the phone photo.""",
     ),
     76: (
-        "Ed Serecky — Turo photographer",
-        """Ed,
+        "Ed Serecky: they will not wait. The listing still goes up",
+        """You can tell hosts to wait. The ones who will not wait still list. The garage photo is what Turo shows.
 
-ed.serecky@gmail.com showed up on Turo's host photographer page. That is the only reason you are getting this.
-
-Shoturo is a paid editor, not a photography service. Hosts use it when they refuse to wait.
-
-I am not offering a joint webinar or free credits.
-
-If you already tell hosts "wait until we can shoot," keep telling them. The ones who do not wait are the ones I built this for.""",
+Shoturo is the edit on the photo they were going to use anyway, so waiting or not, the garage is not the listing.""",
     ),
     77: (
-        "Erik — Texas Turo photographer inbox",
-        """Erik,
+        "Erik: Texas trucks photographed in the worst suburban light",
+        """Texas hosts add trucks and SUVs constantly and photograph them in the worst suburban light. Then they ask you to swap a background on a file from their driveway.
 
-erikmarroquintx@gmail.com reads like a Texas Turo photographer inbox, which matches the directory listing.
-
-Texas hosts add trucks and SUVs constantly. They also photograph them in the worst suburban light.
-
-Shoturo is paid listing-photo software for that. Not a replacement for you.
-
-No trial attached. If Texas hosts already book you for every unit, you will not need to think about this.
-
-If they send you "can you just swap the background" on a file from their driveway, that is unpaid work I would rather they pay a tool for.""",
+Shoturo is that background job on their real truck, so the listing is not suburban noon, and you are not the emergency editor.""",
     ),
     78: (
-        "Raymond — RS Photography LLC / Turo",
-        """Raymond,
+        "Raymond: iPhone photos hitting the LLC inbox at night",
+        """RS Photography is a studio inbox. Turo hosts still forward iPhone photos at night. The car is already the listing. They want the studio to save it.
 
-rsauceda@rsphotographyllc.com is a business domain on Turo's photographer list, so I am treating this as a studio inbox.
-
-Shoturo is paid software hosts use between shoots. I am not asking RS Photography to white-label it.
-
-No complimentary package.
-
-If your Turo clients already stay in their lane (you shoot, they list), good. If they forward you iPhone photos at night, that is the gap.""",
+Shoturo is the save on that iPhone file: same car, listing scene, so night forwards are not the studio's problem.""",
     ),
     79: (
-        "Antoni — Outlook address on Turo's list",
-        """Antoni,
+        "Antoni: they need a reason not to publish the garage shot",
+        """Hosts who only want professional files still need something for the night they list anyway. Right now that something is the garage shot.
 
-antonimdabrowski@outlook.com is on the Turo photographer directory.
-
-Shoturo is a paid editor for listing photos of a real car when there is no shoot. I will not dress that up.
-
-Nothing free. If you want hosts to only use professional files, they need a reason not to publish the garage shot.
-
-I built one. shoturo.com""",
+Shoturo is the something: the real car, not the garage, so "professional files only" does not lose to a 9pm publish.""",
     ),
     80: (
-        "Tom Rueby — Turo photographer",
-        """Tom,
+        "Tom: the driveway listing is what sits next to your shoot",
+        """The driveway listing is what actually sits next to your Turo work. It does not look like your shoot. It looks like a driveway. Guests still compare.
 
-whatthepuck@gmail.com is a memorable Turo photographer contact. Short version:
-
-Hosts will list cars with bad photos. Shoturo is paid software for making those photos listing-shaped without booking you. It will not look like your shoot. It will look better than the driveway.
-
-I am not giving away credits.
-
-If that is a threat to your work, I doubt it. The driveway listing is the threat.""",
+Shoturo takes that driveway file and keeps the car, so the neighbor listing is not a driveway.""",
     ),
     81: (
-        "Guido — Turo photographer directory",
-        """Guido,
+        "Guido: leftover listings next to booked calendars",
+        """If you already have more Turo work than you want, the leftover listings still go live. They make the category look sloppy.
 
-budaniguido@gmail.com is on Turo's photographer page.
-
-Shoturo is for hosts who publish anyway. Paid credits. No subscription. No free sample hiding in a P.S.
-
-If you already have more Turo work than you want, you can ignore a product built for the leftover listings.
-
-If those leftover listings make the whole category look sloppy, that is why I am building it.""",
+Shoturo is for those leftover real cars: listing scene instead of leftover driveway, so the category next to your booked work is not the leftover.""",
     ),
     82: (
-        "Carlos — Miami Turo photographer",
-        """Carlos,
+        "Carlos Ramos: Miami hosts and parking-garage light",
+        f"""Miami hosts add cars constantly and photograph them in parking garages. The good hosts wait for you. The rest are live on Turo with concrete and fluorescent lights, in the same city your listings are in.
 
-miamifever@gmail.com plus the Turo photographer list is a Miami inbox. Miami hosts add cars constantly and photograph them in parking garages.
+Shoturo takes the garage file of their real car and gets the concrete out, so Miami search is not all garage.
 
-Shoturo is paid listing-photo software for that garage photo. It is not a Brickell shoot.
-
-I will not offer free edits to "try it."
-
-If your hosts already wait for you, they are the good ones. The rest are live on Turo with concrete and fluorescent lights. That is the set I am after.""",
+A 15-car Miami host dealing with that at fleet scale: {CARLOS}""",
     ),
     83: (
-        "Brook Harris Photography / Turo",
-        """Brook,
+        "Brook: they list first and shoot later. Week one is already live",
+        """Hosts who list first and shoot later give Turo a week of the wrong gallery. Week one is when people click.
 
-brookharrisphotography@gmail.com is on Turo's photographer directory.
-
-Shoturo is a paid tool hosts use when they cannot book Brook Harris Photography. I am saying the name on purpose so this does not read like a mail merge.
-
-No free credits. I am not asking you to promote it.
-
-If hosts already treat your shoot as required, nothing changes. If they list first and shoot later, the first week of photos is what I am targeting.""",
+Shoturo is the week-one gallery from the photo they already have of the car, so "shoot later" is not "look like a driveway until Brook arrives." """,
     ),
     84: (
-        "Jimin — Turo photographer",
-        """Jimin,
+        "Jimin: noon in a driveway vs a photographer who cares about shutter speed",
+        """A host who shoots at noon in a driveway will never match someone who cares about shutter speed. They still publish. That noon photo is the listing.
 
-shutterspeedjz@gmail.com is on Turo's host photographer page.
-
-Shoturo is paid software: real car, listing scene, credits. It will not match a photographer who cares about shutter speed. It will beat a host who shoots at noon in a driveway.
-
-Nothing complimentary.
-
-If you want hosts to only use your files, they still need a stopgap that is not "publish the driveway." That stopgap is the product.""",
+Shoturo keeps their real car and gets noon-driveway out of the listing, so your work is not sitting next to noon-driveway.""",
     ),
     85: (
-        "John Baldwin — hello@johnybaldwin.com",
-        """John,
+        "John: they publish, underperform, then call the studio",
+        """hello@johnybaldwin.com gets the call after the listing underperforms. The underperformance started with the photos they already posted.
 
-hello@johnybaldwin.com is a proper studio contact on Turo's photographer list.
-
-Shoturo is not a studio. It is a paid listing editor for hosts who will list a car tonight.
-
-I am not offering a partnership or free work.
-
-If your Turo clients already come to you before they publish, you are fine. If they publish, underperform, then call you, the underperformance started with the photos they already posted.""",
+Shoturo is those first photos: the real car, a listing scene, so the studio call is not a rescue of a live garage gallery.""",
     ),
     86: (
-        "Pablo (personal) — same note, different inbox",
-        """Pablo,
+        "Pablo (yahoo): three cities, a host listing in the one you are not in",
+        """Tampa, Miami, Phoenix. A host lists in the city you are not in this week. They still have a car. They still have a phone photo.
 
-pfrobles@yahoo.com is on Turo's photographer directory in addition to the turophotographer.com inbox. Sending this once here so it is not only on staff@.
-
-You cover Tampa, Miami, Phoenix. Hosts in those cities add cars when you are in another city.
-
-Shoturo is paid software for the listing they will publish anyway. It is not your $175 session.
-
-No free credits. If you want them to wait, tell them to wait. The ones who will not wait are going to post something. I would rather it not be a garage.""",
+Shoturo is that phone photo turned into a listing of the real car, so the city you are not in does not go live as a garage.""",
     ),
     87: (
-        "Evan — Turo photographer",
-        """Evan,
+        "Evan: photography as optional until the car does not book",
+        """Hosts who treat photography as optional still list. They treat it as required after the car does not book. The optional photo is already the listing.
 
-ekrammephotos@gmail.com is listed for Turo hosts.
-
-Shoturo is a paid editor for listing photos between shoots. Real car. No subscription.
-
-I will not send a free test image.
-
-If your hosts already treat photography as non-negotiable, this email is wasted. If they treat it as optional until the car does not book, they are the user.""",
+Shoturo is the optional photo done as a listing of the real car, so "optional" is not a garage thumbnail.""",
     ),
     88: (
-        "Tomas Patlan — Turo directory",
-        """Tomas,
+        "Tomas: you told them not to use that photo. They used it",
+        """You have told a host not to use a photo. They used it anyway. That file is Turo now.
 
-patlantomas@gmail.com is on the Turo photographer page.
-
-Shoturo is paid listing-photo software for hosts who publish without you. I am not asking for a shoutout.
-
-No complimentary anything.
-
-If you have told a host "do not use that photo" and they used it anyway, that is the behavior I am building around.""",
+Shoturo is what that file becomes: same car, not the photo you told them to kill, so "don't use that" has somewhere to go besides the live listing.""",
     ),
     89: (
-        "Dave — Legacy Images / Turo",
-        """Dave,
+        "Dave: hosts who will not book Legacy Images this week",
+        """Some hosts will not book Legacy Images this week and will still list the car. They exist. Their garage photo is what Turo shows next to a studio gallery.
 
-dave@legacyimagesphotography.com is a studio domain on Turo's photographer list.
-
-Legacy Images is the wrong place to pitch "AI will replace your shoot." I am not pitching that.
-
-Shoturo is paid software for hosts who will not book Legacy Images this week but will still list the car. The car in the file is real.
-
-Nothing free. If that user is not someone you want existing, I still think they exist. shoturo.com""",
+Shoturo keeps their real car and builds a listing from that file, so the unbooked week is not a garage week.""",
     ),
     90: (
-        "Jahshua — Turo photographer",
-        """Jahshua,
+        "Jahshua: can you make this iPhone photo work",
+        """iPhone photos with "can you make this work" are editing labor on a car you did not shoot, often already live.
 
-jahshuaphotography@icloud.com is on Turo's photographer directory.
-
-Shoturo is a paid editor. Hosts use it when they cannot get a photographer on the calendar. I am not giving iCloud a trial code.
-
-If you already have more Turo work than you want, skip this.
-
-If hosts keep sending iPhone photos with "can you make this work," that is editing labor. Charge them or send them to a tool. I built the tool.""",
+Shoturo is that labor on their file: real car, listing scene, so the iCloud inbox is not the emergency retouch desk.""",
     ),
     91: (
-        "Jed — jedsmedia, Turo hosts",
-        """Jed,
+        "Jed: rescue a listing with files you did not make",
+        """Turo hosts pay you to shoot. They also ask you to rescue a listing with files you did not make. That rescue is a different job.
 
-jedsmedia@gmail.com is on Turo's photographer list.
-
-Shoturo is paid listing-photo software. It is closer to a media workflow than to a photoshoot, which is why I am writing a media inbox.
-
-No free credits. No "we'd love to collab."
-
-If Turo hosts already pay you to shoot, keep that. If they also ask you to rescue a listing with files you did not make, that rescue is a product now. shoturo.com""",
+Shoturo is the rescue job: their real car, listing scene, from the files they already have.""",
     ),
     92: (
-        "Sid — vnksm.photo, Turo",
-        """Sid,
+        "Sid: two photos from a parking garage, already the gallery",
+        """Some hosts list a car with two photos from a parking garage. Those two photos are the market. Your full gallery sits next to them.
 
-vnksm.photo@gmail.com is on the Turo photographer directory.
-
-Shoturo is a paid editor for the listing a host will publish without a shoot. Real car, different scene.
-
-Nothing complimentary.
-
-If your Turo work is already the full gallery, you do not need this in your life. If hosts list a car with two photos from a parking garage, those two photos are the market.""",
+Shoturo takes those two real-car files and gets the garage out, so the two-photo listing is not a garage listing.""",
     ),
     93: (
-        "Katie Fisher Photography / Turo hosts",
-        """Katie,
+        "Katie: they list first. That first gallery is what people click",
+        """Hosts who list first give Turo a first gallery that is not Katie Fisher Photography. People click that first gallery.
 
-katiefisherphotography@gmail.com is listed for Turo hosts.
-
-Shoturo is paid software for hosts who skip a photographer and still list. I will not call it "just as good as Katie Fisher Photography." It is not.
-
-It is better than the driveway. They pay. I am not giving a free round.
-
-If your hosts already book you first, nothing to do. If they list first, that first gallery is what I am after.""",
+Shoturo is the first gallery from the car they already photographed, so listing first is not driveway first.""",
     ),
     94: (
-        "Timothy Wong — tkwongdesigns, Turo",
-        """Timothy,
+        "Timothy: production is not on the calendar. The listing is",
+        """tkwongdesigns reads like production. Turo hosts still treat production as optional. Their live listings are the problem. The car is on the calendar. Design is not.
 
-tkwongdesigns@gmail.com sits on Turo's photographer page, which reads more design than "weekend shooter."
-
-Shoturo is a paid listing editor. Hosts use it when design is not on the calendar.
-
-No free credits. I am not asking you to add it to a services page.
-
-If Turo hosts already treat you as production, good. If they treat production as optional, their live listings are the problem.""",
+Shoturo is the listing from the photo they have of that car, so optional production is not a live driveway.""",
     ),
     95: (
-        "Ryan Bula — Turo photographer",
-        """Ryan,
+        "Ryan: a garage photo that teaches the next host photography is optional",
+        """A host who goes live with a garage photo teaches the next host that photography is optional. That listing sits in the same search as yours.
 
-bula.ryan@gmail.com is on Turo's photographer directory.
-
-Shoturo is paid. Listing photos from a real car when the host will not wait. No subscription.
-
-I will not offer a free batch.
-
-If you want a one-line version: I would rather a host pay a tool than go live with a garage photo that makes the next host think photography is optional.""",
+Shoturo takes that garage file of their real car and gets the garage out, so the lesson in search is not "optional." """,
     ),
     96: (
-        "Amanda — amandamariephoto, Turo list",
-        """Amanda,
+        "Amanda: three photos from the apartment garage, listed last night",
+        """The host who listed last night with three photos from the apartment garage is already on Turo. They are not waiting for amandamariephoto.
 
-amanda@amandamariephoto.com is a studio address on Turo's photographer list.
-
-Shoturo is not a photography studio. It is a paid editor for hosts who list anyway.
-
-Nothing free, including "a few test images for the portfolio."
-
-If your Turo clients already wait for a session, they are not the user. The user is the host who listed last night with three photos from the apartment garage.""",
+Shoturo is those three photos of the real car, garage gone, so last night's listing is not the apartment.""",
     ),
     97: (
-        "Jeremy Townsend — Turo photographer",
-        """Jeremy,
+        "Jeremy: they will publish without you. The photos should not look like a crime scene",
+        """Hosts will publish without you. The photos they use should not look like a crime scene in a driveway. Right now they often do, next to your work.
 
-thejeremytownsend@gmail.com is on Turo's photographer page.
-
-Shoturo is paid listing-photo software. I am not asking you to change how you shoot.
-
-I am saying hosts will publish without you. The photos they use should not look like a crime scene in a driveway.
-
-No complimentary credits. If that host is not your problem, fair. They are still on Turo next to your work.""",
+Shoturo keeps their car and takes the crime-scene driveway out of the listing.""",
     ),
     98: (
-        "Jessica Shaw Photo / Turo",
-        """Jessica,
+        "Jessica: week one of list-first is already the product",
+        """If they list first, week one is the product. Week one is also when they did not have Jessica Shaw Photo yet.
 
-jessicashawphoto@gmail.com is listed for Turo hosts.
-
-Shoturo is a paid editor for listing photos between shoots. I will not claim it replaces Jessica Shaw Photo.
-
-I will claim a host with a garage photo is already replacing you with something worse.
-
-No trial attached. If your hosts book you before they list, you can ignore the product. If they list first, that first week is the product.""",
+Shoturo is week one from the real car they already have in camera, so list-first is not garage-first.""",
     ),
     99: (
-        "Mohammad / SNK Works — Turo photographer",
-        """Mohammad,
+        "SNK: leftover listings still live in the market you already own",
+        """If SNK already owns Turo photography in the market, leftover listings are still live. Those leftovers are what search shows next to SNK work.
 
-info@snkworks.com is on Turo's photographer directory, so this is going to a company inbox.
-
-Shoturo is paid software hosts use when they cannot book a photographer. Real car, listing scene. Credits, no subscription.
-
-I am not offering SNK a free seat or a white-label deal in this email.
-
-If SNK already owns the Turo photography in your market, the leftover listings are still live. Those leftovers are what I am building for. shoturo.com""",
+Shoturo is the leftover real car with a listing scene, so the market you own is not also the leftover driveway.""",
     ),
     100: (
-        "Rod Erickson — Turo photographer",
-        """Rod,
+        "Rod: they are going to post something. Right now it is a garage wall",
+        """Hosts who will not wait are going to post something. Right now that something is a garage wall. That wall is on Turo next to the cars you shot.
 
-rod.m.erickson@gmail.com is on Turo's host photographer page.
-
-Shoturo is a paid editor for hosts who will list a car without a shoot. That is the whole pitch.
-
-No free credits, no calendar invite, no PDF.
-
-If you already tell hosts to wait, keep telling them. The ones who will not wait are going to post something. I built the paid something that is not a garage wall.""",
+Shoturo is the something that is still their real car, without the wall.""",
     ),
 }
 
-OFFER_FREE = re.compile(
-    r"(get a free|enjoy a free|try (it )?free|free trial|on the house|no cost to you)",
+SELL = re.compile(
+    r"paid credits|no subscription|on your dime|demo call|hop on a|would you pay|buy credits|complimentary|I am not offering|no free|ignore this if|founder rate|trial pack|starter pack|white-label",
     re.I,
 )
 SLOP = re.compile(
@@ -1247,11 +676,12 @@ def main() -> None:
     for i in range(1, 101):
         subj, body = EMAILS[i]
         body = body.strip() + "\n\n" + SIGN
-        if OFFER_FREE.search(subj) or OFFER_FREE.search(body):
-            raise SystemExit(f"free-offer language in id={i}: {OFFER_FREE.search(subj) or OFFER_FREE.search(body)}")
+        if "Shoturo" not in body and "Shoturo" not in subj:
+            raise SystemExit(f"missing Shoturo id={i}")
+        if SELL.search(subj) or SELL.search(body):
+            raise SystemExit(f"sell-voice in id={i}: {SELL.search(subj) or SELL.search(body)}")
         if SLOP.search(subj) or SLOP.search(body):
             raise SystemExit(f"slop phrase in id={i}: {SLOP.search(subj) or SLOP.search(body)}")
-        # Allow 'free' only inside 'free then' etc - already banned
         p = prospects[i]
         rows.append(
             {
@@ -1269,10 +699,13 @@ def main() -> None:
 
     if len(set(subjects)) != 100:
         raise SystemExit("duplicate subjects")
-    # first 80 chars of body should be unique enough
-    heads = [b[:90] for b in bodies]
+    heads = [b[:80] for b in bodies]
     if len(set(heads)) != 100:
         raise SystemExit("duplicate body openings")
+
+    carlos_ids = [r["id"] for r in rows if "27374628" in r["body"]]
+    if not (12 <= len(carlos_ids) <= 22):
+        raise SystemExit(f"unexpected Carlos mention count={len(carlos_ids)} ids={carlos_ids}")
 
     with OUT_CSV.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
@@ -1280,6 +713,7 @@ def main() -> None:
         w.writerows(rows)
     OUT_JSON.write_text(json.dumps(rows, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {len(rows)} emails -> {OUT_CSV.relative_to(ROOT)}")
+    print(f"Carlos example in {len(carlos_ids)} emails: {carlos_ids}")
 
 
 if __name__ == "__main__":

@@ -27,7 +27,7 @@ Lista de outreach B2B para Shoturo: flotas Turo / alquiler exótico y fotógrafo
 3. Respetar CAN-SPAM: identidad, dirección física, unsubscribe. No comprar/scrapear inboxes privados.
 4. No mezclar esta lista con emails personales de huéspedes Turo (no públicos).
 
-Emails ya redactados (sin oferta gratis): [`data/shoturo-prospect-emails-100.csv`](shoturo-prospect-emails-100.csv) y [`docs/shoturo-prospect-emails-100.md`](../docs/shoturo-prospect-emails-100.md).
+Emails redactados: [`data/shoturo-prospect-emails-100.csv`](../data/shoturo-prospect-emails-100.csv) y [`docs/shoturo-prospect-emails-100.md`](shoturo-prospect-emails-100.md).
 
 ## Relación con listas previas
 
