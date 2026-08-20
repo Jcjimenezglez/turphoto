@@ -1,6 +1,6 @@
 /**
  * First-touch marketing attribution (URLs, UTMs, gclid).
- * Used client-side for capture and server-side for validation / Mixpanel.
+ * Used client-side for capture and Datadog RUM context.
  */
 
 export type AcquisitionChannel =
@@ -191,4 +191,4 @@ export function inferAcquisitionChannel(
 
 export const ATTRIBUTION_STORAGE_KEY = "shoturo_first_touch_v1" as const;
 export const ATTRIBUTION_SYNCED_USER_KEY =
-  "shoturo_mp_attribution_synced_user" as const;
+  "shoturo_dd_attribution_synced_user" as const;

@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { buttonVariants } from "@/lib/button-variants";
+import { trackPurchase } from "@/lib/datadog-product";
 
 export function CheckoutSuccessClient({
   sessionId,
@@ -11,6 +13,13 @@ export function CheckoutSuccessClient({
   sessionId: string;
   affiliateOpen?: boolean;
 }) {
+  const tracked = useRef(false);
+  useEffect(() => {
+    if (tracked.current) return;
+    tracked.current = true;
+    trackPurchase({ sessionId });
+  }, [sessionId]);
+
   return (
     <main className="min-h-[calc(100vh-4rem)] px-4 py-16 md:px-8 md:py-24">
       <div className="mx-auto max-w-2xl rounded-2xl border border-border bg-card p-8 text-center shadow-sm md:p-12">

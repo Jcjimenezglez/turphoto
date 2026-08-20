@@ -52,6 +52,12 @@ cp .env.example .env.local
 - Do not set `FAL_ENHANCE_MODEL_HARD`
 - If those deprecated variables exist in Vercel, remove them with `vercel env rm`
 
+### Datadog RUM
+- Dashboard: https://app.datadoghq.com → Digital Experience → RUM → application `shoturo` (React)
+- Public **Application ID** and **Client Token** are in `lib/datadog-rum-config.ts` (or override with `NEXT_PUBLIC_DATADOG_APPLICATION_ID` / `NEXT_PUBLIC_DATADOG_CLIENT_TOKEN`)
+- Site: `datadoghq.com` (US1). Cursor plugin domain: `mcp.datadoghq.com`
+- Product actions: `signed_in`, `begin_checkout`, `purchase` (plus first-touch UTMs as RUM global context)
+
 ## 2. Supabase migration
 
 In Supabase SQL Editor, run the contents of `supabase/migrations/001_initial_schema.sql`.

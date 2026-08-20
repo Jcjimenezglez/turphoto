@@ -5,22 +5,34 @@ import {
   ATTRIBUTION_STORAGE_KEY,
   ATTRIBUTION_SYNCED_USER_KEY,
 } from "@/lib/attribution";
+import { parseStoredFirstTouch } from "@/lib/attribution-parse";
+import { applyFirstTouchContext, trackSignedIn } from "@/lib/datadog-product";
+import { initDatadogRum } from "@/lib/datadog-rum-init";
 
 type StatusResponse = { clerkUserId: string | null };
 
 /**
- * After the user has a Clerk session, send first-touch data to Mixpanel once
- * per user (per device), without requiring ClerkProvider in the React tree.
+ * Sends first-touch UTMs into Datadog RUM, and records signed_in once per user on this device.
  */
-export function AttributionMixpanelSync() {
+export function AttributionDatadogSync() {
   const running = useRef(false);
 
   useEffect(() => {
     if (running.current) return;
     running.current = true;
+    initDatadogRum();
 
     (async () => {
       try {
+        let snapshot = null as ReturnType<typeof parseStoredFirstTouch>;
+        try {
+          const raw = localStorage.getItem(ATTRIBUTION_STORAGE_KEY);
+          snapshot = parseStoredFirstTouch(raw ? JSON.parse(raw) : null);
+        } catch {
+          snapshot = null;
+        }
+        applyFirstTouchContext(snapshot);
+
         const statusRes = await fetch("/api/analytics/attribution-status", {
           credentials: "include",
         });
@@ -32,24 +44,8 @@ export function AttributionMixpanelSync() {
           return;
         }
 
-        let firstTouch: unknown = null;
-        try {
-          const raw = localStorage.getItem(ATTRIBUTION_STORAGE_KEY);
-          firstTouch = raw ? JSON.parse(raw) : null;
-        } catch {
-          firstTouch = null;
-        }
-
-        const postRes = await fetch("/api/analytics/attribution", {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ firstTouch }),
-        });
-
-        if (postRes.ok) {
-          localStorage.setItem(ATTRIBUTION_SYNCED_USER_KEY, clerkUserId);
-        }
+        trackSignedIn({ clerkUserId, snapshot });
+        localStorage.setItem(ATTRIBUTION_SYNCED_USER_KEY, clerkUserId);
       } catch {
         // ignore network / storage errors
       }

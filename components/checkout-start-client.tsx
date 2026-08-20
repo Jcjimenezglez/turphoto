@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { trackBeginCheckout } from "@/lib/datadog-product";
 
 type AnalyticsWindow = Window & {
   gtag?: (...args: unknown[]) => void;
@@ -28,6 +29,7 @@ export function CheckoutStartClient({
     const startCheckout = async () => {
       try {
         const analyticsWindow = window as AnalyticsWindow;
+        trackBeginCheckout({ priceId });
         analyticsWindow.gtag?.("event", "begin_checkout", {
           currency: "USD",
           items: [
