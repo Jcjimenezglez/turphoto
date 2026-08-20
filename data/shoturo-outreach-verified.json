@@ -3,22 +3,9 @@
   "from": "Julio Jimenez <julio@shoturo.com>",
   "per_day": 10,
   "filter": "Remaining after 2026-08-20 send: keep only addresses verified on official site or prior CSV verified. Unverified consumer mailboxes and unpublished emails cancelled in Resend.",
-  "kept_count": 42,
-  "dropped_count": 48,
-  "pending_recreate": [
-    {
-      "id": "99",
-      "name": "Mohammad Siddiqui",
-      "email": "info@snkworks.com",
-      "subject": "Mohammad, other listings in SNK's market",
-      "batch_day": 10,
-      "scheduled_local_et": "2026-08-29T08:01:00-04:00",
-      "scheduled_at_utc": "2026-08-29T12:01:00.000Z",
-      "resend_id": null,
-      "error": "cancelled_old_key_quota_block_recreate",
-      "verify_reason": "found_on_own_domain"
-    }
-  ],
+  "kept_count": 41,
+  "dropped_count": 49,
+  "pending_recreate": [],
   "results": [
     {
       "id": "11",
@@ -511,21 +498,14 @@
       "resend_id": "fc81b30c-33e8-4a6c-875d-1cabc6d201fc",
       "error": null,
       "verify_reason": "found_on_own_domain"
-    },
-    {
-      "id": "99",
-      "name": "Mohammad Siddiqui",
-      "email": "info@snkworks.com",
-      "subject": "Mohammad, other listings in SNK's market",
-      "batch_day": 10,
-      "scheduled_local_et": "2026-08-29T08:01:00-04:00",
-      "scheduled_at_utc": "2026-08-29T12:01:00.000Z",
-      "resend_id": null,
-      "error": "cancelled_old_key_quota_block_recreate",
-      "verify_reason": "found_on_own_domain"
     }
   ],
   "dropped": [
+    {
+      "email": "info@snkworks.com",
+      "name": "Mohammad Siddiqui",
+      "reason": "skipped_by_request old_resend_canceled"
+    },
     {
       "email": "info@exoticcarrentalsmiami.com",
       "name": "Exotic Car Rentals Miami",

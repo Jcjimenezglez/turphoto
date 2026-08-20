@@ -12,8 +12,8 @@ const data = JSON.parse(
 
 assert.equal(data.kept_count, data.results.length);
 assert.equal(data.dropped_count, data.dropped.length);
-assert.equal(data.kept_count, 42);
-assert.equal(data.dropped_count, 48);
+assert.equal(data.kept_count, 41);
+assert.equal(data.dropped_count, 49);
 assert.equal(data.kept_count + data.dropped_count, 90);
 
 const bounced = [
@@ -30,7 +30,12 @@ for (const email of bounced) {
 }
 
 const pending = data.results.filter((r) => !r.resend_id);
-assert.equal(pending.length, 1);
-assert.equal(pending[0]?.email.toLowerCase(), "info@snkworks.com");
+assert.equal(pending.length, 0);
+assert.ok(
+  data.dropped.some((d) => d.email.toLowerCase() === "info@snkworks.com")
+);
+assert.ok(
+  !data.results.some((r) => r.email.toLowerCase() === "info@snkworks.com")
+);
 
 console.log("test-outreach-verified: ok");
