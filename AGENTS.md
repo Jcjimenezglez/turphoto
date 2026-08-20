@@ -39,7 +39,7 @@ The marketing/landing pages render without any API keys. The authenticated tool 
 - **Stripe** — `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, plus price ID env vars
 - **fal.ai** — `FAL_KEY` (image analysis and enhancement)
 
-Optional: `RESEND_API_KEY`. Product analytics: Datadog RUM (`NEXT_PUBLIC_DATADOG_APPLICATION_ID`, `NEXT_PUBLIC_DATADOG_CLIENT_TOKEN`; defaults in `lib/datadog-rum-config.ts`).
+Optional: `RESEND_API_KEY`. Product analytics: Datadog RUM (`NEXT_PUBLIC_DATADOG_APPLICATION_ID`, `NEXT_PUBLIC_DATADOG_CLIENT_TOKEN`; defaults in `lib/datadog-rum-config.ts`). Funnel actions live in `lib/datadog-product.ts`.
 
 ### Deployment
 

@@ -32,6 +32,11 @@ export function applyFirstTouchContext(snapshot: FirstTouchAttribution | null): 
   }
 }
 
+function addRumAction(name: string, context: Record<string, unknown> = {}): void {
+  if (typeof window === "undefined") return;
+  datadogRum.addAction(name, context);
+}
+
 export function trackSignedIn(params: {
   clerkUserId: string;
   snapshot: FirstTouchAttribution | null;
@@ -39,15 +44,53 @@ export function trackSignedIn(params: {
   if (typeof window === "undefined") return;
   datadogRum.setUser({ id: params.clerkUserId });
   applyFirstTouchContext(params.snapshot);
-  datadogRum.addAction("signed_in", contextFromFirstTouch(params.snapshot));
+  addRumAction("signed_in", contextFromFirstTouch(params.snapshot));
 }
 
 export function trackBeginCheckout(params: { priceId: string }): void {
-  if (typeof window === "undefined") return;
-  datadogRum.addAction("begin_checkout", { price_id: params.priceId });
+  addRumAction("begin_checkout", { price_id: params.priceId });
 }
 
 export function trackPurchase(params: { sessionId: string }): void {
-  if (typeof window === "undefined") return;
-  datadogRum.addAction("purchase", { stripe_session_id: params.sessionId });
+  addRumAction("purchase", { stripe_session_id: params.sessionId });
+}
+
+export function trackUploadStarted(params: { photo_count: number }): void {
+  addRumAction("upload_started", params);
+}
+
+export function trackUploadSucceeded(params: { photo_count: number }): void {
+  addRumAction("upload_succeeded", params);
+}
+
+export function trackUploadFailed(params: { photo_count: number; reason?: string }): void {
+  addRumAction("upload_failed", params);
+}
+
+export function trackEnhanceStarted(params: {
+  photo_count: number;
+  background?: string | null;
+  lighting?: string | null;
+  enhance_mode?: string | null;
+}): void {
+  addRumAction("enhance_started", params);
+}
+
+export function trackEnhanceSucceeded(params: { photo_count: number }): void {
+  addRumAction("enhance_succeeded", params);
+}
+
+export function trackEnhanceFailed(params: { photo_count: number; reason?: string }): void {
+  addRumAction("enhance_failed", params);
+}
+
+export function trackResultDownloaded(params: {
+  photo_count: number;
+  resize_preset?: string;
+}): void {
+  addRumAction("result_downloaded", params);
+}
+
+export function trackCreditsBlocked(params: { remaining_photos: number }): void {
+  addRumAction("credits_blocked", params);
 }

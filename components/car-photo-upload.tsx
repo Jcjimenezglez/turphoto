@@ -557,6 +557,10 @@ function DesktopEditorPhotoFrame({
 }
 
 function OutOfPhotosNotice({ remainingPhotos }: { remainingPhotos: number }) {
+  useEffect(() => {
+    trackCreditsBlocked({ remaining_photos: remainingPhotos });
+  }, [remainingPhotos]);
+
   return (
     <div className="rounded-[16px] border border-border bg-muted/40 p-4">
       <div className="flex flex-col gap-3">
@@ -618,6 +622,16 @@ import { DeferredResultsSection } from "@/components/deferred-results-section";
 import { ContainedMediaFrame } from "@/components/contained-media-frame";
 import { MobileAdaptivePhotoStage } from "@/components/mobile-adaptive-photo-stage";
 import { toUserFacingJobError } from "@/lib/user-facing-job-error";
+import {
+  trackCreditsBlocked,
+  trackEnhanceFailed,
+  trackEnhanceStarted,
+  trackEnhanceSucceeded,
+  trackResultDownloaded,
+  trackUploadFailed,
+  trackUploadStarted,
+  trackUploadSucceeded,
+} from "@/lib/datadog-product";
 
 type UploadedPhoto = {
   url: string;
@@ -2578,6 +2592,7 @@ export function CarPhotoUpload({
       }
       setError(null);
       setUploading(true);
+      trackUploadStarted({ photo_count: 1 });
 
       const oldPhoto = photosRef.current[index];
       const placeholder: UploadedPhoto = {
@@ -2594,6 +2609,7 @@ export function CarPhotoUpload({
       try {
         const [uploadedUrl] = await uploadFilesViaApi([file]);
         if (!uploadedUrl) throw new Error("Upload failed");
+        trackUploadSucceeded({ photo_count: 1 });
 
         if (placeholder.url.startsWith("blob:")) URL.revokeObjectURL(placeholder.url);
 
@@ -2646,6 +2662,10 @@ export function CarPhotoUpload({
       } catch (e) {
         if (placeholder.url.startsWith("blob:")) URL.revokeObjectURL(placeholder.url);
         updatePhotoAt(index, () => oldPhoto);
+        trackUploadFailed({
+          photo_count: 1,
+          reason: e instanceof Error ? e.message.slice(0, 120) : "replace_failed",
+        });
         setError(getUserFacingGenerationError(e, "Replace failed"));
       } finally {
         setUploading(false);
@@ -3157,8 +3177,27 @@ export function CarPhotoUpload({
         throw buildToolApiError(res, data, "Failed to refresh edit jobs.");
       }
 
-      const nextPhotos = applyPersistedJobsToPhotos(photosRef.current, data.jobs);
+      const previousPhotos = photosRef.current;
+      const nextPhotos = applyPersistedJobsToPhotos(previousPhotos, data.jobs);
       replacePhotos(nextPhotos);
+
+      if (reason !== "restore_resume") {
+        const newlyEnhanced = nextPhotos.filter(
+          (photo, index) => Boolean(photo.enhanced) && !previousPhotos[index]?.enhanced
+        ).length;
+        if (newlyEnhanced > 0) {
+          trackEnhanceSucceeded({ photo_count: newlyEnhanced });
+        }
+        const newlyFailed = nextPhotos.filter(
+          (photo, index) => Boolean(photo.error) && !previousPhotos[index]?.error
+        ).length;
+        if (newlyFailed > 0) {
+          trackEnhanceFailed({
+            photo_count: newlyFailed,
+            reason: nextPhotos.find((photo) => photo.error)?.error?.slice(0, 120),
+          });
+        }
+      }
 
       const nextProcessingIndices = nextPhotos
         .map((photo, index) => ({ photo, index }))
@@ -3252,6 +3291,12 @@ export function CarPhotoUpload({
         photoSetId,
         photoIndexes: payload.map((job) => job.photoIndex),
         totalJobs: payload.length,
+      });
+      trackEnhanceStarted({
+        photo_count: payload.length,
+        background: payload[0]?.background ?? null,
+        lighting: payload[0]?.lighting ?? null,
+        enhance_mode: enhanceMode,
       });
 
       const res = await fetch("/api/photo-jobs", {
@@ -3385,6 +3430,7 @@ export function CarPhotoUpload({
 
       const filesToUpload = toAdd;
       const countBeforeAdd = currentCount;
+      trackUploadStarted({ photo_count: filesToUpload.length });
 
       // Optimistic: show photos immediately with local blob URLs
       const placeholderPhotos: UploadedPhoto[] = filesToUpload.map((file, i) => {
@@ -3431,6 +3477,7 @@ export function CarPhotoUpload({
           if (p.url.startsWith("blob:")) URL.revokeObjectURL(p.url);
         });
         setUploading(false);
+        trackUploadSucceeded({ photo_count: allUrls.length });
 
         if (allUrls.length > 0) {
           void (async () => {
@@ -3508,6 +3555,10 @@ export function CarPhotoUpload({
       } catch (e) {
         placeholderPhotos.forEach((p) => {
           if (p.url.startsWith("blob:")) URL.revokeObjectURL(p.url);
+        });
+        trackUploadFailed({
+          photo_count: filesToUpload.length,
+          reason: e instanceof Error ? e.message.slice(0, 120) : "upload_failed",
         });
         const successfulFromBatch = photosRef.current
           .slice(countBeforeAdd, countBeforeAdd + filesToUpload.length)
@@ -3818,6 +3869,10 @@ export function CarPhotoUpload({
       await enqueueServerPhotoJobs([i]);
     } catch (enqueueError) {
       serverManagedQueueRef.current = false;
+      trackEnhanceFailed({
+        photo_count: 1,
+        reason: enqueueError instanceof Error ? enqueueError.message.slice(0, 120) : "enqueue_failed",
+      });
       const userMessage = getUserFacingGenerationError(
         enqueueError,
         `Photo ${i + 1} could not be processed. Try again.`
@@ -3833,6 +3888,7 @@ export function CarPhotoUpload({
   const processAll = async () => {
     if (!photos.length) return;
     if (!canGenerate) {
+      trackCreditsBlocked({ remaining_photos: remainingPhotos });
       setError("You are out of photos. Add more from pricing to continue.");
       return;
     }
@@ -3894,6 +3950,10 @@ export function CarPhotoUpload({
       await enqueueServerPhotoJobs(toProcess.map((t) => t.index));
     } catch (enqueueError) {
       serverManagedQueueRef.current = false;
+      trackEnhanceFailed({
+        photo_count: toProcess.length,
+        reason: enqueueError instanceof Error ? enqueueError.message.slice(0, 120) : "enqueue_failed",
+      });
       const userMessage = getUserFacingGenerationError(
         enqueueError,
         "Could not start processing. Try again."
@@ -4005,6 +4065,10 @@ export function CarPhotoUpload({
         a.download = `${archiveBaseName}.zip`;
         a.click();
         URL.revokeObjectURL(a.href);
+        trackResultDownloaded({
+          photo_count: enhanced.length,
+          resize_preset: resizePresetId,
+        });
         return;
       }
 
@@ -4041,6 +4105,10 @@ export function CarPhotoUpload({
         a.click();
         URL.revokeObjectURL(a.href);
       }
+      trackResultDownloaded({
+        photo_count: enhanced.length,
+        resize_preset: resizePresetId,
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Download failed");
     } finally {
