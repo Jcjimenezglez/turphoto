@@ -1,0 +1,770 @@
+{
+  "timezone": "America/New_York",
+  "from": "Julio Jimenez <julio@shoturo.com>",
+  "per_day": 10,
+  "filter": "Remaining after 2026-08-20 send: keep only addresses verified on official site or prior CSV verified. Unverified consumer mailboxes and unpublished emails cancelled in Resend.",
+  "kept_count": 42,
+  "dropped_count": 48,
+  "pending_recreate": [
+    {
+      "id": "99",
+      "name": "Mohammad Siddiqui",
+      "email": "info@snkworks.com",
+      "subject": "Mohammad, other listings in SNK's market",
+      "batch_day": 10,
+      "scheduled_local_et": "2026-08-29T08:01:00-04:00",
+      "scheduled_at_utc": "2026-08-29T12:01:00.000Z",
+      "resend_id": null,
+      "error": "cancelled_old_key_quota_block_recreate",
+      "verify_reason": "found_on_own_domain"
+    }
+  ],
+  "results": [
+    {
+      "id": "11",
+      "name": "Amani Miami",
+      "email": "info@amanimiami.com",
+      "subject": "Amani photos",
+      "batch_day": 2,
+      "scheduled_local_et": "2026-08-21T07:45:00-04:00",
+      "scheduled_at_utc": "2026-08-21T11:45:00.000Z",
+      "resend_id": "7fe225de-a945-46b1-8bdf-48f22b79b957",
+      "error": null,
+      "verify_reason": "csv_verified site=amanimiami.com"
+    },
+    {
+      "id": "12",
+      "name": "Miami Lusso",
+      "email": "rent@miamilusso.com",
+      "subject": "Miami Lusso photos",
+      "batch_day": 2,
+      "scheduled_local_et": "2026-08-21T07:47:00-04:00",
+      "scheduled_at_utc": "2026-08-21T11:47:00.000Z",
+      "resend_id": "77cb2664-aebd-410d-9373-cb8c076df231",
+      "error": null,
+      "verify_reason": "csv_verified site=miamilusso.com"
+    },
+    {
+      "id": "14",
+      "name": "Rent & Paradise",
+      "email": "info@rentandparadise.com",
+      "subject": "Rent & Paradise photos",
+      "batch_day": 2,
+      "scheduled_local_et": "2026-08-21T07:51:00-04:00",
+      "scheduled_at_utc": "2026-08-21T11:51:00.000Z",
+      "resend_id": "a767b0f5-03cf-45f6-869a-a84a6f80aa5a",
+      "error": null,
+      "verify_reason": "csv_verified site=rentandparadise.com"
+    },
+    {
+      "id": "18",
+      "name": "Flo Car Rental",
+      "email": "Info@flocarrental.com",
+      "subject": "Flo photos after a return",
+      "batch_day": 2,
+      "scheduled_local_et": "2026-08-21T07:59:00-04:00",
+      "scheduled_at_utc": "2026-08-21T11:59:00.000Z",
+      "resend_id": "f48704a9-fe81-441c-8209-1e65dabb80ff",
+      "error": null,
+      "verify_reason": "csv_verified site=flocarrental.com"
+    },
+    {
+      "id": "19",
+      "name": "Miami Exotic Rentals LLC",
+      "email": "miamiexoticcarrentalllc@gmail.com",
+      "subject": "Car ready before the photos",
+      "batch_day": 2,
+      "scheduled_local_et": "2026-08-21T08:01:00-04:00",
+      "scheduled_at_utc": "2026-08-21T12:01:00.000Z",
+      "resend_id": "452ef6b9-3ea0-4e02-b823-7eebfc6369fe",
+      "error": null,
+      "verify_reason": "csv_verified site=miamiexoticrentalsllc.com"
+    },
+    {
+      "id": "20",
+      "name": "Miami VIP Exotics",
+      "email": "miamibeachexoticrentalcars@gmail.com",
+      "subject": "Miami VIP Exotics photos",
+      "batch_day": 2,
+      "scheduled_local_et": "2026-08-21T08:03:00-04:00",
+      "scheduled_at_utc": "2026-08-21T12:03:00.000Z",
+      "resend_id": "2c999adc-d001-4777-849e-d199e3a0ca2f",
+      "error": null,
+      "verify_reason": "csv_verified site=miamiexoticsvip.com"
+    },
+    {
+      "id": "21",
+      "name": "Unique Exotics Miami",
+      "email": "contact@uniquexoticsmiami.com",
+      "subject": "Unique Exotics photos",
+      "batch_day": 3,
+      "scheduled_local_et": "2026-08-22T07:45:00-04:00",
+      "scheduled_at_utc": "2026-08-22T11:45:00.000Z",
+      "resend_id": "646801c2-0ee3-4f6e-9ec7-1ef5a8a9654d",
+      "error": null,
+      "verify_reason": "csv_verified site=uniquexoticsmiami.com"
+    },
+    {
+      "id": "22",
+      "name": "OZ-Miami Luxury",
+      "email": "Ozmiamiluxury@gmail.com",
+      "subject": "OZ-Miami photos",
+      "batch_day": 3,
+      "scheduled_local_et": "2026-08-22T07:47:00-04:00",
+      "scheduled_at_utc": "2026-08-22T11:47:00.000Z",
+      "resend_id": "0730eb04-228d-4afb-8ec9-76c3ca1fc367",
+      "error": null,
+      "verify_reason": "csv_verified site=oz-miamiluxury.com"
+    },
+    {
+      "id": "23",
+      "name": "MIA Auto Rental",
+      "email": "MIAAUTORENTALLLC@gmail.com",
+      "subject": "305 Rent A Car photos",
+      "batch_day": 3,
+      "scheduled_local_et": "2026-08-22T07:49:00-04:00",
+      "scheduled_at_utc": "2026-08-22T11:49:00.000Z",
+      "resend_id": "c4695c31-1dce-4934-bf36-1d22856f2814",
+      "error": null,
+      "verify_reason": "csv_verified site=305rentacar.com"
+    },
+    {
+      "id": "24",
+      "name": "MEX Rent-A-Car Aventura",
+      "email": "reservaciones@mexrentacar.com",
+      "subject": "Fotos de MEX en Aventura",
+      "batch_day": 3,
+      "scheduled_local_et": "2026-08-22T07:51:00-04:00",
+      "scheduled_at_utc": "2026-08-22T11:51:00.000Z",
+      "resend_id": "ade3e8e6-9df9-4d11-8bf3-59abec8fec77",
+      "error": null,
+      "verify_reason": "csv_verified site=mexrentacar.com"
+    },
+    {
+      "id": "26",
+      "name": "United Rent a Car Miami",
+      "email": "customercare@united-rent-a-car.com",
+      "subject": "United Miami website photos",
+      "batch_day": 3,
+      "scheduled_local_et": "2026-08-22T07:55:00-04:00",
+      "scheduled_at_utc": "2026-08-22T11:55:00.000Z",
+      "resend_id": "adc0ee18-f41e-42f1-ac61-225b2dfb0ce9",
+      "error": null,
+      "verify_reason": "csv_verified site=united-rent-a-car.com"
+    },
+    {
+      "id": "27",
+      "name": "HDC Rent A Car",
+      "email": "info@hdcrentacar.com",
+      "subject": "HDC photos",
+      "batch_day": 3,
+      "scheduled_local_et": "2026-08-22T07:57:00-04:00",
+      "scheduled_at_utc": "2026-08-22T11:57:00.000Z",
+      "resend_id": "632aa521-72ef-4f78-b8fc-231e99e1a921",
+      "error": null,
+      "verify_reason": "csv_verified site=hdcrentacar.com"
+    },
+    {
+      "id": "28",
+      "name": "Boutique Cars Miami",
+      "email": "info@BoutiqueCarsMiami.com",
+      "subject": "Boutique Cars photos",
+      "batch_day": 3,
+      "scheduled_local_et": "2026-08-22T07:59:00-04:00",
+      "scheduled_at_utc": "2026-08-22T11:59:00.000Z",
+      "resend_id": "13a86662-7a8c-4363-b54c-68e37dc10dba",
+      "error": null,
+      "verify_reason": "csv_verified site=boutiquecarsmiami.com"
+    },
+    {
+      "id": "29",
+      "name": "Miami Life Cars",
+      "email": "info@mlcrentcars.com",
+      "subject": "Miami Life Cars photos",
+      "batch_day": 3,
+      "scheduled_local_et": "2026-08-22T08:01:00-04:00",
+      "scheduled_at_utc": "2026-08-22T12:01:00.000Z",
+      "resend_id": "c0290964-70e0-4915-a53f-00865b7e72e9",
+      "error": null,
+      "verify_reason": "csv_verified site=miamilifecars.com"
+    },
+    {
+      "id": "30",
+      "name": "Rushing Rentals",
+      "email": "info@rushingrentals.co",
+      "subject": "Rushing photos after a return",
+      "batch_day": 3,
+      "scheduled_local_et": "2026-08-22T08:03:00-04:00",
+      "scheduled_at_utc": "2026-08-22T12:03:00.000Z",
+      "resend_id": "63ad9a29-a810-4072-8e2c-030b923df6f2",
+      "error": null,
+      "verify_reason": "csv_verified site=rushingrentals.co"
+    },
+    {
+      "id": "34",
+      "name": "Miami Exotic Cars",
+      "email": "info@miamiexoticcars.com",
+      "subject": "Miami Exotic Cars photos",
+      "batch_day": 4,
+      "scheduled_local_et": "2026-08-23T07:51:00-04:00",
+      "scheduled_at_utc": "2026-08-23T11:51:00.000Z",
+      "resend_id": "65c8d046-036e-4eec-a1e3-4d4f557c399a",
+      "error": null,
+      "verify_reason": "csv_verified site=miamiexoticcars.com"
+    },
+    {
+      "id": "35",
+      "name": "AGEMBRAND",
+      "email": "Support@AGEMBRAND.COM",
+      "subject": "AGEMBRAND photos",
+      "batch_day": 4,
+      "scheduled_local_et": "2026-08-23T07:53:00-04:00",
+      "scheduled_at_utc": "2026-08-23T11:53:00.000Z",
+      "resend_id": "f9e08d90-83d7-4d13-a6f0-894066f30698",
+      "error": null,
+      "verify_reason": "csv_verified site=agembrand.com"
+    },
+    {
+      "id": "37",
+      "name": "Archie's Rentals MIA",
+      "email": "Eddy@archiesrentalsmia.com",
+      "subject": "Eddy, Archie's listing photos",
+      "batch_day": 4,
+      "scheduled_local_et": "2026-08-23T07:57:00-04:00",
+      "scheduled_at_utc": "2026-08-23T11:57:00.000Z",
+      "resend_id": "dbdd33e7-9dd4-45b0-b8a2-60e203005a6a",
+      "error": null,
+      "verify_reason": "csv_verified site=archiesrentalsmia.com"
+    },
+    {
+      "id": "39",
+      "name": "Rovou Luxury & Exotic Rentals",
+      "email": "Jason@rovou.com",
+      "subject": "Jason, Rovou photos",
+      "batch_day": 4,
+      "scheduled_local_et": "2026-08-23T08:01:00-04:00",
+      "scheduled_at_utc": "2026-08-23T12:01:00.000Z",
+      "resend_id": "209ee9fd-e58b-45a5-9ad8-bd2a95bd3494",
+      "error": null,
+      "verify_reason": "csv_verified site=rovou.com"
+    },
+    {
+      "id": "40",
+      "name": "Alpha Exotics Rental",
+      "email": "alphaproexotics@gmail.com",
+      "subject": "Alpha Exotics photos",
+      "batch_day": 4,
+      "scheduled_local_et": "2026-08-23T08:03:00-04:00",
+      "scheduled_at_utc": "2026-08-23T12:03:00.000Z",
+      "resend_id": "84aeda40-7db3-4b90-a5f7-4334471f7adb",
+      "error": null,
+      "verify_reason": "csv_verified site=alphaexoticsrental.com"
+    },
+    {
+      "id": "41",
+      "name": "VIP Miami Auto",
+      "email": "vipmiamiauto@gmail.com",
+      "subject": "VIP Miami Auto photos",
+      "batch_day": 5,
+      "scheduled_local_et": "2026-08-24T07:45:00-04:00",
+      "scheduled_at_utc": "2026-08-24T11:45:00.000Z",
+      "resend_id": "cd58b1a5-efc1-47f2-b0c6-6bbca8f013dc",
+      "error": null,
+      "verify_reason": "csv_verified site=vipmiamiauto.com"
+    },
+    {
+      "id": "42",
+      "name": "Drive Autohouse",
+      "email": "info@driveautohouse.com",
+      "subject": "Drive Autohouse photos",
+      "batch_day": 5,
+      "scheduled_local_et": "2026-08-24T07:47:00-04:00",
+      "scheduled_at_utc": "2026-08-24T11:47:00.000Z",
+      "resend_id": "0d1cc962-1acb-475f-b35f-0400c4b738f1",
+      "error": null,
+      "verify_reason": "found_on_site"
+    },
+    {
+      "id": "43",
+      "name": "Liv Exotic Rentals",
+      "email": "contact@livexoticrentals.com",
+      "subject": "Liv Exotic photos",
+      "batch_day": 5,
+      "scheduled_local_et": "2026-08-24T07:49:00-04:00",
+      "scheduled_at_utc": "2026-08-24T11:49:00.000Z",
+      "resend_id": "fe1ed3a8-4df6-4d2f-9064-873fa69699a9",
+      "error": null,
+      "verify_reason": "found_on_site"
+    },
+    {
+      "id": "44",
+      "name": "Apex Exotics",
+      "email": "apexexoticsllp@gmail.com",
+      "subject": "Apex Exotics photos",
+      "batch_day": 5,
+      "scheduled_local_et": "2026-08-24T07:51:00-04:00",
+      "scheduled_at_utc": "2026-08-24T11:51:00.000Z",
+      "resend_id": "010ef0cc-dc1a-482d-81eb-5ba43af00f43",
+      "error": null,
+      "verify_reason": "found_on_site"
+    },
+    {
+      "id": "46",
+      "name": "Velocity Exotic Car Rentals",
+      "email": "info@velocityexoticcars.com",
+      "subject": "Velocity listing photos",
+      "batch_day": 5,
+      "scheduled_local_et": "2026-08-24T07:55:00-04:00",
+      "scheduled_at_utc": "2026-08-24T11:55:00.000Z",
+      "resend_id": "56399faf-5a04-49b8-88a4-aacb82800b93",
+      "error": null,
+      "verify_reason": "found_on_own_domain"
+    },
+    {
+      "id": "47",
+      "name": "777 Exotics",
+      "email": "info@777exotics.com",
+      "subject": "777 photos in LA and Vegas",
+      "batch_day": 5,
+      "scheduled_local_et": "2026-08-24T07:57:00-04:00",
+      "scheduled_at_utc": "2026-08-24T11:57:00.000Z",
+      "resend_id": "ae96fe53-6989-467e-9e91-c9a21c450ba7",
+      "error": null,
+      "verify_reason": "found_on_own_domain"
+    },
+    {
+      "id": "48",
+      "name": "DT Exotics Las Vegas",
+      "email": "contact@dtexoticslv.com",
+      "subject": "DT Exotics photos",
+      "batch_day": 5,
+      "scheduled_local_et": "2026-08-24T07:59:00-04:00",
+      "scheduled_at_utc": "2026-08-24T11:59:00.000Z",
+      "resend_id": "abaf3311-bff2-4446-a553-80d53e41d2a4",
+      "error": null,
+      "verify_reason": "found_on_own_domain"
+    },
+    {
+      "id": "51",
+      "name": "Gotham Dream Cars",
+      "email": "info@gothamdreamcars.com",
+      "subject": "Gotham fleet photos",
+      "batch_day": 6,
+      "scheduled_local_et": "2026-08-25T07:45:00-04:00",
+      "scheduled_at_utc": "2026-08-25T11:45:00.000Z",
+      "resend_id": "35c4d68e-ddba-40ab-90ff-e6a7269a7d62",
+      "error": null,
+      "verify_reason": "found_on_own_domain"
+    },
+    {
+      "id": "52",
+      "name": "AAXOTICS",
+      "email": "info@aaxotics.com",
+      "subject": "AAXOTICS photos from different places",
+      "batch_day": 6,
+      "scheduled_local_et": "2026-08-25T07:47:00-04:00",
+      "scheduled_at_utc": "2026-08-25T11:47:00.000Z",
+      "resend_id": "d34f1353-d84c-43fa-91f1-464a1270f159",
+      "error": null,
+      "verify_reason": "found_on_own_domain"
+    },
+    {
+      "id": "53",
+      "name": "Modus Luxury Services",
+      "email": "info@modusnyc.com",
+      "subject": "Modus photos",
+      "batch_day": 6,
+      "scheduled_local_et": "2026-08-25T07:49:00-04:00",
+      "scheduled_at_utc": "2026-08-25T11:49:00.000Z",
+      "resend_id": "7bbb9cdd-4c7b-47c0-bdc7-5c3444d7702a",
+      "error": null,
+      "verify_reason": "found_on_own_domain"
+    },
+    {
+      "id": "54",
+      "name": "Royal International Cars",
+      "email": "rental@royalinternationalcars.com",
+      "subject": "Royal International photos at MCO",
+      "batch_day": 6,
+      "scheduled_local_et": "2026-08-25T07:51:00-04:00",
+      "scheduled_at_utc": "2026-08-25T11:51:00.000Z",
+      "resend_id": "46dcf06b-96d0-4b8c-9ee4-9f98153721a6",
+      "error": null,
+      "verify_reason": "found_on_own_domain"
+    },
+    {
+      "id": "55",
+      "name": "Axel Luxury",
+      "email": "info@axelluxury.com",
+      "subject": "Axel car photos",
+      "batch_day": 6,
+      "scheduled_local_et": "2026-08-25T07:53:00-04:00",
+      "scheduled_at_utc": "2026-08-25T11:53:00.000Z",
+      "resend_id": "78a72c40-145e-41bf-9a5b-74f71924bbcc",
+      "error": null,
+      "verify_reason": "found_on_own_domain"
+    },
+    {
+      "id": "57",
+      "name": "Royal Exotics USA",
+      "email": "sales@royalexoticsusa.com",
+      "subject": "Royal Exotics Houston photos",
+      "batch_day": 6,
+      "scheduled_local_et": "2026-08-25T07:57:00-04:00",
+      "scheduled_at_utc": "2026-08-25T11:57:00.000Z",
+      "resend_id": "29ae7619-b0c7-4268-b086-cf9ab3093502",
+      "error": null,
+      "verify_reason": "found_on_own_domain"
+    },
+    {
+      "id": "58",
+      "name": "Pacific Luxe Rentals",
+      "email": "bookings@pacificluxrentals.com",
+      "subject": "Pacific Luxe photos",
+      "batch_day": 6,
+      "scheduled_local_et": "2026-08-25T07:59:00-04:00",
+      "scheduled_at_utc": "2026-08-25T11:59:00.000Z",
+      "resend_id": "00c41571-096d-4c1f-a290-bd153e474e3f",
+      "error": null,
+      "verify_reason": "found_on_own_domain"
+    },
+    {
+      "id": "59",
+      "name": "MTB Exotics",
+      "email": "info@mtbexotics.com",
+      "subject": "MTB photos",
+      "batch_day": 6,
+      "scheduled_local_et": "2026-08-25T08:01:00-04:00",
+      "scheduled_at_utc": "2026-08-25T12:01:00.000Z",
+      "resend_id": "517e4a20-1799-4025-9673-4a84df1aea55",
+      "error": null,
+      "verify_reason": "found_on_own_domain"
+    },
+    {
+      "id": "61",
+      "name": "Apex Exotic Rentals",
+      "email": "reservations@apexexoticrentals.com",
+      "subject": "Apex Scottsdale photos",
+      "batch_day": 7,
+      "scheduled_local_et": "2026-08-26T07:45:00-04:00",
+      "scheduled_at_utc": "2026-08-26T11:45:00.000Z",
+      "resend_id": "9574512b-2300-4420-aa2c-e0efbadace8f",
+      "error": null,
+      "verify_reason": "found_on_own_domain"
+    },
+    {
+      "id": "62",
+      "name": "Vertex Exotics",
+      "email": "sales@vertexexotics.com",
+      "subject": "Vertex quote photos",
+      "batch_day": 7,
+      "scheduled_local_et": "2026-08-26T07:47:00-04:00",
+      "scheduled_at_utc": "2026-08-26T11:47:00.000Z",
+      "resend_id": "48502ba0-f90b-4b05-bb74-111109507faf",
+      "error": null,
+      "verify_reason": "found_on_own_domain"
+    },
+    {
+      "id": "64",
+      "name": "Seattle Exotic Rentals",
+      "email": "contact@seattleexoticrentals.com",
+      "subject": "Seattle Exotic photos",
+      "batch_day": 7,
+      "scheduled_local_et": "2026-08-26T07:51:00-04:00",
+      "scheduled_at_utc": "2026-08-26T11:51:00.000Z",
+      "resend_id": "e1b7989f-709c-4d4a-bd08-be93aaf39f2d",
+      "error": null,
+      "verify_reason": "found_on_own_domain"
+    },
+    {
+      "id": "66",
+      "name": "Rent Exotics San Diego",
+      "email": "rent@rentxotic.com",
+      "subject": "Rent Exotics photos",
+      "batch_day": 7,
+      "scheduled_local_et": "2026-08-26T07:55:00-04:00",
+      "scheduled_at_utc": "2026-08-26T11:55:00.000Z",
+      "resend_id": "da8080d1-ba5f-461b-b4ea-00b80452d683",
+      "error": null,
+      "verify_reason": "found_on_own_domain"
+    },
+    {
+      "id": "67",
+      "name": "Turo Photographer (Pablo Robles)",
+      "email": "staff@turophotographer.com",
+      "subject": "Pablo, hosts who list when you're in another city",
+      "batch_day": 7,
+      "scheduled_local_et": "2026-08-26T07:57:00-04:00",
+      "scheduled_at_utc": "2026-08-26T11:57:00.000Z",
+      "resend_id": "08aa2cba-6bc8-451e-9b41-baae73304ff0",
+      "error": null,
+      "verify_reason": "found_on_own_domain"
+    },
+    {
+      "id": "78",
+      "name": "Raymond Sauceda",
+      "email": "rsauceda@rsphotographyllc.com",
+      "subject": "Raymond, iPhone photos to the studio",
+      "batch_day": 8,
+      "scheduled_local_et": "2026-08-27T07:59:00-04:00",
+      "scheduled_at_utc": "2026-08-27T11:59:00.000Z",
+      "resend_id": "fc81b30c-33e8-4a6c-875d-1cabc6d201fc",
+      "error": null,
+      "verify_reason": "found_on_own_domain"
+    },
+    {
+      "id": "99",
+      "name": "Mohammad Siddiqui",
+      "email": "info@snkworks.com",
+      "subject": "Mohammad, other listings in SNK's market",
+      "batch_day": 10,
+      "scheduled_local_et": "2026-08-29T08:01:00-04:00",
+      "scheduled_at_utc": "2026-08-29T12:01:00.000Z",
+      "resend_id": null,
+      "error": "cancelled_old_key_quota_block_recreate",
+      "verify_reason": "found_on_own_domain"
+    }
+  ],
+  "dropped": [
+    {
+      "email": "info@exoticcarrentalsmiami.com",
+      "name": "Exotic Car Rentals Miami",
+      "reason": "csv_partial_not_on_site Email no visible fetch=ok"
+    },
+    {
+      "email": "LUXRENTALSMIAMILLC@gmail.com",
+      "name": "Lux Rentals Miami",
+      "reason": "csv_corrected_not_on_site Sitio NO muestra el 305 que tenias antes fetch=ok"
+    },
+    {
+      "email": "info@mphclub.com",
+      "name": "mph club",
+      "reason": "csv_partial_not_on_site Email Cloudflare-obfuscated fetch=__ERR__HTTPError"
+    },
+    {
+      "email": "info@irentcarrental.com",
+      "name": "iRent Car Rental",
+      "reason": "csv_partial_not_on_site Email Cloudflare-obfuscated fetch=ok"
+    },
+    {
+      "email": "support@colrac.com",
+      "name": "Colusa Rent A Car",
+      "reason": "csv_partial_not_on_site Email no en homepage fetch=ok"
+    },
+    {
+      "email": "info@nexgenluxe.com",
+      "name": "NexGen Luxe",
+      "reason": "csv_partial_not_on_site Email obfuscated fetch=ok"
+    },
+    {
+      "email": "sunsetexoticsmiami@gmail.com",
+      "name": "Sunset Exotics Miami",
+      "reason": "csv_corrected_not_on_site Phone descubierto; email corregido a gmail fetch=ok"
+    },
+    {
+      "email": "kristin.royal@loulavie.com",
+      "name": "Lou La Vie",
+      "reason": "csv_partial_not_on_site Datos no visibles en sitio fetch=ok"
+    },
+    {
+      "email": "info@i95exotics.com",
+      "name": "I95 Exotics",
+      "reason": "csv_corrected_not_on_site Phones descubiertos; dominio plural correcto fetch=__ERR__URLError"
+    },
+    {
+      "email": "info@wsautorental.com",
+      "name": "WS Auto Rental",
+      "reason": "csv_partial_not_on_site Email Cloudflare-obfuscated fetch=ok"
+    },
+    {
+      "email": "flexexoticrentals@gmail.com",
+      "name": "Flex Exotics Rental",
+      "reason": "csv_inconsistent mailto del sitio apunta a info@flexexoticrental.com (inconsistencia)"
+    },
+    {
+      "email": "vssrvegas@gmail.com",
+      "name": "VSSR Exotic Car Rentals",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "lvcexotics@gmail.com",
+      "name": "LVC Exotic Car Rentals",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "chiexoticperformance@gmail.com",
+      "name": "CHI Exotic Performance",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "bookings@romaexoticrentals.com",
+      "name": "Roma Exotics",
+      "reason": "no_mx"
+    },
+    {
+      "email": "eliteexoticstampa@gmail.com",
+      "name": "Elite Exotics Tampa",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "info@sdexoticrentals.com",
+      "name": "SD Exotic Rentals",
+      "reason": "own_domain_email_not_on_site mx=True fetch=ok"
+    },
+    {
+      "email": "kenj65000@gmail.com",
+      "name": "Kenneth Johnathan",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "picsilated@gmail.com",
+      "name": "Cyrus Ndolo",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "chrisdegail@mac.com",
+      "name": "Chris de Gail",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "edmkoz@gmail.com",
+      "name": "Ed Koziarski",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "tshawn.silver@gmail.com",
+      "name": "Shawn Silver",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "onceawanatime@gmail.com",
+      "name": "Yasar Awan",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "bjaking@me.com",
+      "name": "Bernice Alvarez King",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "c.n.hoffman@gmail.com",
+      "name": "Chase Hoffman",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "ed.serecky@gmail.com",
+      "name": "Ed Serecky",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "erikmarroquintx@gmail.com",
+      "name": "Erik Marroquin",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "antonimdabrowski@outlook.com",
+      "name": "Antoni Dabrowski",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "whatthepuck@gmail.com",
+      "name": "Tom Rueby",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "budaniguido@gmail.com",
+      "name": "Guido Budani",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "miamifever@gmail.com",
+      "name": "Carlos Ramos",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "brookharrisphotography@gmail.com",
+      "name": "Brook Harris",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "shutterspeedjz@gmail.com",
+      "name": "Jimin Zheng",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "hello@johnybaldwin.com",
+      "name": "John Baldwin",
+      "reason": "own_domain_email_not_on_site mx=True fetch=__ERR__URLError"
+    },
+    {
+      "email": "pfrobles@yahoo.com",
+      "name": "Pablo Robles",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "ekrammephotos@gmail.com",
+      "name": "Evan Taylor-Kramme",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "patlantomas@gmail.com",
+      "name": "Tomas Patlan",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "dave@legacyimagesphotography.com",
+      "name": "David Crowther",
+      "reason": "own_domain_email_not_on_site mx=True fetch=ok"
+    },
+    {
+      "email": "jahshuaphotography@icloud.com",
+      "name": "Jahshua Grover",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "jedsmedia@gmail.com",
+      "name": "Jed Soriano",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "vnksm.photo@gmail.com",
+      "name": "Sid Vnksm",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "katiefisherphotography@gmail.com",
+      "name": "Katie Fisher",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "tkwongdesigns@gmail.com",
+      "name": "Timothy Wong",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "bula.ryan@gmail.com",
+      "name": "Ryan Bula",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "amanda@amandamariephoto.com",
+      "name": "Amanda Paszkiewicz",
+      "reason": "own_domain_email_not_on_site mx=True fetch=__ERR__URLError"
+    },
+    {
+      "email": "thejeremytownsend@gmail.com",
+      "name": "Jeremy Townsend",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "jessicashawphoto@gmail.com",
+      "name": "Jessica Shaw",
+      "reason": "consumer_mailbox_unverified"
+    },
+    {
+      "email": "rod.m.erickson@gmail.com",
+      "name": "Rod Erickson",
+      "reason": "consumer_mailbox_unverified"
+    }
+  ]
+}
