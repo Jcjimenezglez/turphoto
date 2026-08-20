@@ -45,6 +45,8 @@ Optional: `RESEND_API_KEY`. Product analytics: Datadog RUM (`NEXT_PUBLIC_DATADOG
 
 Vercel auto-deploys on push to `main`. Do not run `vercel --prod` after pushing — see `.cursor/rules/deploy.mdc`.
 
+**Always merge to `main` for production.** When work is done, push/merge onto `main`. Do not leave finished work only on a preview branch.
+
 ### Middleware
 
 The file `proxy.ts` at the repo root acts as Next.js middleware (Clerk auth + referral cookie capture). Matched routes: `/`, `/admin`, `/billing`, `/checkout`, `/home`, `/history`, `/sign-in`, `/sign-up`, `/api`, `/trpc`.
