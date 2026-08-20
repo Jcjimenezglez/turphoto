@@ -1,11 +1,9 @@
-# 100 emails customizados
+# 100 emails
 
-**Para leerlos como correos:** [`docs/shoturo-prospect-emails-100-messages.md`](shoturo-prospect-emails-100-messages.md)
+**Para leerlos como se envían:** [`shoturo-prospect-emails-100-messages.md`](shoturo-prospect-emails-100-messages.md)
 
-CSV para importar: [`data/shoturo-prospect-emails-100.csv`](../data/shoturo-prospect-emails-100.csv)
+CSV: [`data/shoturo-prospect-emails-100.csv`](../data/shoturo-prospect-emails-100.csv)
 
-Cada mail: saludo, el problema concreto de ellos, Shoturo en una o dos frases, firma Julio. Sin precio, trial ni calls.
-
-Carlos (https://turo.com/us/en/host/27374628) solo en 16 mails de flota/Turo. MEX (#24) en espanol.
+Lenguaje simple. Problema real de su negocio (fotos de lote/shop, o host que lista sin shoot). Sin inventar conos ni detalles que no vimos.
 
 Regenerar: `python3 scripts/build_prospect_emails.py`

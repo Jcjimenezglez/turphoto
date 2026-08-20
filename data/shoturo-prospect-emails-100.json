@@ -5,8 +5,8 @@
     "email": "booking@ampedautorentals.com",
     "segment": "turo_fleet",
     "metro": "Miami",
-    "subject": "The Amped photo between returns",
-    "body": "Hi —\n\nOn Amped cars, the Turo photo that actually goes live is often the one from between returns at MIA. Wet ground, another unit in the back, garage light. That thumbnail is the listing.\n\nShoturo is built for that file: same car, background that is not the parking level.\n\nA Miami host with 15 cars keeps his Turo feed looking like one fleet even when units rotate. Useful look: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Amped listing photos between trips",
+    "body": "Hi,\n\nAmped puts cars on Turo. When a car comes back, the photos on the listing are often just whatever you took where it was parked. People click that photo first.\n\nShoturo takes that photo of the real car and gives it a clean background, so the listing is the car, not the parking spot.\n\nHere's a Miami host with 15 cars on Turo: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 2,
@@ -14,8 +14,8 @@
     "email": "contactmiami@blustreetauto.com",
     "segment": "turo_fleet",
     "metro": "Miami",
-    "subject": "BluStreet's cars vs that warehouse wall",
-    "body": "Hi BluStreet —\n\nYour cars are the reason people search you. A few of the public photos still have the warehouse in them — cones, other units, that flat Miami sky — and the first look goes to the wall, not the car.\n\nIf you have a phone photo of the actual car, Shoturo can put that same car in a scene that matches the fleet you are renting.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "BluStreet listing photos",
+    "body": "Hi BluStreet,\n\nPeople pick BluStreet from the photos. Those photos are usually taken at the shop, because that's where the cars are.\n\nIf you have a regular photo of the car, Shoturo can clean up the background so the listing shows the car, not the shop.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 3,
@@ -23,8 +23,8 @@
     "email": "info@rizzrentals.com",
     "segment": "turo_fleet",
     "metro": "Miami",
-    "subject": "Rizz, the week the wrap comes off",
-    "body": "Hi Rizz —\n\nWeekend cars move. The week a wrap or a plate changes, Turo is still showing last week's photos, and there is no shoot on the calendar before the next window.\n\nShoturo is for updating the live listing from a photo of the car as it sits now.\n\nThis Miami host does that across 15 cars: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Rizz photos when a car changes",
+    "body": "Hi Rizz,\n\nYou turn cars a lot. When something changes, Turo can still show the old photos until someone has time to reshoot.\n\nShoturo lets you update the listing from a photo of the car as it is now.\n\nMiami host with 15 cars doing that: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 4,
@@ -32,8 +32,8 @@
     "email": "info@forzaexoticrentals.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "Forza thumbnails that include the next stall",
-    "body": "Hi Forza —\n\nIf the first photo of a Forza car includes whoever parked next to it, people are looking at the lot. The car is already the product. The stall is not.\n\nShoturo takes the Forza photo you already have and gets the stall out of the thumbnail.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Forza photos on the site",
+    "body": "Hi Forza,\n\nPeople book Forza from the first photo. That photo is usually taken next to the other cars, because that's how a shop works.\n\nShoturo takes your photo of that Forza car and cleans the background so the first photo is the car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 5,
@@ -41,8 +41,8 @@
     "email": "VIP@MiamiExoticAutos.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "The one Miami Exotic Autos car that looks off",
-    "body": "Hi —\n\nOn a VIP fleet page, one car always looks like the cheap one. Usually the car is fine. The photo has cones, a neighbor, and no light.\n\nShoturo is how that one file catches up to the rest of the fleet, without waiting to reshoot everything.\n\nCarlos in Miami runs 15 Turo cars and the feed stays even: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Miami Exotic Autos photos",
+    "body": "Hi,\n\nOn a fleet site, some cars look worse than others just because of the photo, not the car.\n\nShoturo uses the photo you already have of that car and cleans the background so it matches the rest.\n\nCarlos in Miami has 15 cars on Turo: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 6,
@@ -50,8 +50,8 @@
     "email": "reservations@royalrentacar.com",
     "segment": "car_rental",
     "metro": "Miami",
-    "subject": "Royal's first image at MIA",
-    "body": "Hi —\n\nRoyal has been at the airport a long time. The first image still has to do the work. If it reads like the counter lot, guests never get to the car in the stall.\n\nA photo you already took of that car is enough for Shoturo to make a listing image that is about the car.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Royal photos at MIA",
+    "body": "Hi,\n\nRoyal is at the airport. The cars get photographed there. Airport lots don't look great on a website.\n\nShoturo takes a photo of the real Royal car and puts a cleaner background on it for the listing.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 7,
@@ -59,8 +59,8 @@
     "email": "contact@miamionerentacar.com",
     "segment": "car_rental",
     "metro": "Miami",
-    "subject": "Miami One in Economy parking light",
-    "body": "Hi Miami One —\n\nAirport cars live in Economy parking, so that is where they get photographed. Guests then clock \"airport counter\" before they clock the unit.\n\nShoturo is for that photo: the Miami One car stays, the garage does not have to.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Miami One airport photos",
+    "body": "Hi Miami One,\n\nYour cars live at the airport, so the photos look like the airport. That's normal. It's also what people see before they book.\n\nShoturo takes that same photo of the Miami One car and cleans the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 8,
@@ -68,8 +68,8 @@
     "email": "contact@carsrentalairport.com",
     "segment": "car_rental",
     "metro": "Miami",
-    "subject": "Fluorescent concrete at Car Rental Airport",
-    "body": "Hi —\n\nThe garage at MIA is the workplace. It is also terrible listing light: paint, columns, other bumpers. Guests see that first.\n\nIf you have a straight photo of the car, Shoturo can turn it into a listing frame that is not the garage.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Car photos from the MIA garage",
+    "body": "Hi,\n\nIf the cars sit in the garage at MIA, the photos will look like a garage. That's what guests see.\n\nShoturo starts from a normal photo of the car and gives the listing a cleaner background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 9,
@@ -77,8 +77,8 @@
     "email": "support@embassyrentacar.com",
     "segment": "car_rental",
     "metro": "Miami",
-    "subject": "Embassy next to Turo galleries",
-    "body": "Hi Embassy —\n\nTuro hosts treat the first five photos like the product. An Embassy hero that still looks like the office lot loses that comparison before anyone reads the rate.\n\nShoturo is the step from the lot photo you have to a listing photo of that same Embassy car.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Embassy website photos",
+    "body": "Hi Embassy,\n\nA lot of people looking at rentals now compare you with Turo listings, where the photos are a big deal.\n\nIf you have a photo of an Embassy car, Shoturo can make a cleaner listing photo from it.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 10,
@@ -86,8 +86,8 @@
     "email": "info@supremerentacar.com",
     "segment": "car_rental",
     "metro": "Miami",
-    "subject": "Supreme's name and the office-lot shot",
-    "body": "Hi Supreme —\n\nThe name does a lot of work. A bright, empty lot in front of the office undoes it in a second.\n\nShoturo starts from the Supreme car in that photo and gives the listing a background that does not fight the name.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Supreme listing photos",
+    "body": "Hi Supreme,\n\nThe cars are fine. Shop photos on a website often make them look smaller than they are.\n\nShoturo takes your photo of the Supreme car and cleans the background for the listing.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 11,
@@ -95,8 +95,8 @@
     "email": "info@amanimiami.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "Amani, minus the fence",
-    "body": "Hi Amani —\n\nThe fleet is the brand. A fence or a neighboring unit in the listing photo pulls the eye off the car you actually want booked.\n\nYou can use the Amani photo you already shot. Shoturo takes the fence out of the story.\n\nMiami host, 15 cars, feed stays consistent: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Amani photos",
+    "body": "Hi Amani,\n\nAmani is the cars. If the listing photo was taken in the lot, people look at the lot.\n\nShoturo uses your photo of the Amani car and cleans that background.\n\nMiami host, 15 cars on Turo: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 12,
@@ -104,8 +104,8 @@
     "email": "rent@miamilusso.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "A Lusso car in a Brickell garage",
-    "body": "Hi —\n\nA Lusso listing that was shot between two SUVs in a Brickell garage makes people ask if it is the real car. It is. The garage is the problem.\n\nShoturo uses that car in the file and gets the garage out of the listing.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Miami Lusso photos",
+    "body": "Hi,\n\nLusso cars get photographed where they park. On a listing, that can look like a garage, and people wonder if it's the same car.\n\nShoturo takes that photo of the real Lusso car and cleans the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 13,
@@ -113,8 +113,8 @@
     "email": "info@exoticcarrentalsmiami.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "Miami exotic photos that all look like the same noon",
-    "body": "Hi —\n\nA lot of Miami exotic pages share one look: front three-quarter, parking lot, noon. Your cars are not the same. The photos often are.\n\nIf you send Shoturo the photo of that specific car, the listing can stop looking like the shop two doors down.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Exotic Car Rentals Miami photos",
+    "body": "Hi,\n\nA lot of Miami exotic shops use the same kind of shop photo. The cars are different. The pictures often aren't.\n\nIf you send Shoturo a photo of that specific car, the listing can look like that car, not a generic lot.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 14,
@@ -122,8 +122,8 @@
     "email": "info@rentandparadise.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "Rent & Paradise in the copy, storage lot in the photo",
-    "body": "Hi —\n\nThe name is a place. A few of the photos still look like storage. People came for the setting and landed on concrete.\n\nShoturo is the background on the real Rent & Paradise car, so the listing can match the name.\n\nExample of a Miami fleet whose Turo photos hold together: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Rent & Paradise photos",
+    "body": "Hi,\n\nThe name is about a nice place. The photos are often just where the car was parked that day.\n\nShoturo takes the real Rent & Paradise car from your photo and puts a cleaner scene behind it.\n\nMiami Turo host with 15 cars: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 15,
@@ -131,8 +131,8 @@
     "email": "LUXRENTALSMIAMILLC@gmail.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "Lux cars waiting on a Saturday shoot",
-    "body": "Hi —\n\nNew cars at Lux sit, or they go live from the warehouse, because the only shoot is Saturday.\n\nThe intake photo of that car is enough. Shoturo turns it into a listing image so the unit does not wait on a camera day.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Lux Rentals, new car, no new photos yet",
+    "body": "Hi,\n\nWhen Lux adds a car, it either waits for a shoot or goes up with a quick shop photo.\n\nIf you have any photo of that car, Shoturo can turn it into a listing photo so it doesn't have to wait.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 16,
@@ -140,8 +140,8 @@
     "email": "info@mphclub.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "mph club, without the Civic in the next stall",
-    "body": "Hi —\n\nmph club is the club. A Civic in the next stall in the listing photo is the parking structure.\n\nA clean photo of the mph car is enough. Shoturo drops everything that is not that car.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "mph club photos",
+    "body": "Hi,\n\nmph club is the cars. Listing photos taken in the parking area show the parking area.\n\nA regular photo of the mph car is enough. Shoturo cleans the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 17,
@@ -149,8 +149,8 @@
     "email": "info@irentcarrental.com",
     "segment": "car_rental",
     "metro": "Miami",
-    "subject": "Making an iRent listing look like iRent",
-    "body": "Hi iRent —\n\nMiami has a dozen shops that look identical until the photos get specific. A generic lot as the first image never gets to be iRent.\n\nShoturo starts from the iRent car you photographed and builds the listing around that unit.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "iRent photos",
+    "body": "Hi iRent,\n\nThere are a lot of rental sites in Miami. If the first photo looks like a generic lot, people don't remember it's iRent.\n\nShoturo takes your photo of the iRent car and cleans the background so the listing is that car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 18,
@@ -158,8 +158,8 @@
     "email": "Info@flocarrental.com",
     "segment": "car_rental",
     "metro": "Miami",
-    "subject": "The Flo car that only exists as a return photo",
-    "body": "Hi Flo —\n\nSomeone on the desk already knows the car that never photographs well. It lives as a return shot: wet ground, another Flo car behind it.\n\nThat file is still the real car. Shoturo is how it becomes a listing instead of a return.\n\n15-car Miami Turo feed for reference: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Flo photos after a return",
+    "body": "Hi Flo,\n\nSome cars only have the photo from the last return. That's the real car. It just isn't a great listing photo.\n\nShoturo can use that return photo and clean the background.\n\nMiami host with 15 cars: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 19,
@@ -167,8 +167,8 @@
     "email": "miamiexoticcarrentalllc@gmail.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "When the Gmail has the car and not the photos yet",
-    "body": "Hi —\n\nAt a Miami exotic LLC, the inbox gets the new car before anyone has photos. The listing waits, or it goes up with a ladder in the shot.\n\nIf there is any photo of that car on a phone, Shoturo can make the listing from it.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "New car in the inbox, no listing photos yet",
+    "body": "Hi,\n\nSometimes the car is ready before the photos are. The listing waits, or it goes up with a rushed shot.\n\nIf there's a photo of that car on a phone, Shoturo can make the listing from it.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 20,
@@ -176,8 +176,8 @@
     "email": "miamibeachexoticrentalcars@gmail.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "Beach in the name, warehouse in the frame",
-    "body": "Hi —\n\nThe Beach inbox is selling a place. Some of the photos still look like a warehouse. That is a confusing first five seconds.\n\nShoturo uses the real VIP car from that file and changes the place in the frame.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Miami VIP Exotics photos",
+    "body": "Hi,\n\nThe site is selling Miami / the beach. The photos are often taken where you store the cars.\n\nShoturo takes your photo of the real car and cleans the background for the listing.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 21,
@@ -185,8 +185,8 @@
     "email": "contact@uniquexoticsmiami.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "Unique Exotics, not the shared white wall",
-    "body": "Hi Unique —\n\nThe word unique does not show up in a gray sky and a white wall. That wall is on half the shops near you.\n\nYour car, in your photo, with Shoturo on the background, is how the listing stops sharing that wall.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Unique Exotics photos",
+    "body": "Hi Unique,\n\nA lot of shops around you use the same kind of lot photo. Hard to look unique that way.\n\nYour photo of the Unique car, with Shoturo on the background, is a simple fix.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 22,
@@ -194,8 +194,8 @@
     "email": "Ozmiamiluxury@gmail.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "OZ photos taken where the keys live",
-    "body": "Hi OZ —\n\nThe 800 number sounds like a company. Photos taken between deliveries, where the keys live, look like a lot.\n\nThe OZ car in that photo is still the car. Shoturo is the listing version of it.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "OZ-Miami photos",
+    "body": "Hi OZ,\n\nOZ photographs cars between jobs, where the cars actually sit. Fine for ops. Weak on a website.\n\nShoturo takes that OZ photo and makes a cleaner listing photo of the same car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 23,
@@ -203,8 +203,8 @@
     "email": "MIAAUTORENTALLLC@gmail.com",
     "segment": "car_rental",
     "metro": "Miami",
-    "subject": "305 Rent A Car, off the fence",
-    "body": "Hi —\n\nYou photograph cars where they park. Makes sense. The fence still wins the thumbnail against shops that already cleaned that up.\n\nA straight 305 / MIA Auto photo of the car is what Shoturo needs. The fence does not have to come with it.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "305 Rent A Car photos",
+    "body": "Hi,\n\nYou shoot the cars where they park. Makes sense. Other shops already clean those photos up before they post.\n\nShoturo can do that with a normal 305 / MIA Auto photo of the car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 24,
@@ -212,8 +212,8 @@
     "email": "reservaciones@mexrentacar.com",
     "segment": "car_rental",
     "metro": "Miami",
-    "subject": "MEX Aventura: el thumbnail del estacionamiento",
-    "body": "Hola —\n\nEn Aventura el carro se foto entre entregas. El huesped no ve el turno. Ve el thumbnail del lote.\n\nCon esa misma foto, Shoturo deja el carro de MEX y saca el estacionamiento del anuncio.\n\nUn host en Miami con 15 autos en Turo: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Fotos de MEX en Aventura",
+    "body": "Hola,\n\nEn Aventura las fotos salen del lugar donde entregan el carro. El cliente ve eso primero.\n\nCon esa misma foto, Shoturo deja el carro de MEX y limpia el fondo del anuncio.\n\nUn host en Miami con 15 autos en Turo: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 25,
@@ -221,8 +221,8 @@
     "email": "support@colrac.com",
     "segment": "car_rental",
     "metro": "Fort Lauderdale",
-    "subject": "Colusa shots between customers",
-    "body": "Hi COLRAC —\n\nThe Fort Lauderdale desk shoots cars between customers. That is the only window. It is also clutter and bad light.\n\nThe Colusa car in that picture can still be the listing. Shoturo is how colrac.com gets the car without the shop frontage.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Colusa photos",
+    "body": "Hi COLRAC,\n\nAt a busy desk, photos happen between customers. That's the photo that ends up on the site.\n\nShoturo can take that Colusa photo of the car and clean the background for colrac.com.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 26,
@@ -230,8 +230,8 @@
     "email": "customercare@united-rent-a-car.com",
     "segment": "car_rental",
     "metro": "Miami",
-    "subject": "United Miami's hero image",
-    "body": "Hi —\n\nA hero shot next to the fence makes United look like a curb listing, even when the operation is a company.\n\nIf you have a photo of the United car, Shoturo can make the public image about that car.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "United Miami website photos",
+    "body": "Hi,\n\nIf the main photo on the site is a quick lot shot, United looks smaller than it is.\n\nA photo of the United car is enough. Shoturo cleans the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 27,
@@ -239,8 +239,8 @@
     "email": "info@hdcrentacar.com",
     "segment": "car_rental",
     "metro": "Miami",
-    "subject": "HDC, without the cones in the thumbnail",
-    "body": "Hi HDC —\n\nPeople match the 800 number to the first photo. Cones in the thumbnail win that match.\n\nShoturo starts from the HDC car you already photographed and leaves the cones off the listing.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "HDC photos",
+    "body": "Hi HDC,\n\nPeople look at the first photo, then they call. A messy lot photo doesn't help that call.\n\nShoturo starts from your HDC photo of the car and cleans the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 28,
@@ -248,8 +248,8 @@
     "email": "info@BoutiqueCarsMiami.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "Boutique Cars, not the row",
-    "body": "Hi —\n\nBoutique is the promise. Three other rentals in the background make it a row.\n\nOne photo of the Boutique Cars Miami vehicle is enough. Shoturo takes the row out.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Boutique Cars photos",
+    "body": "Hi,\n\nBoutique means one car at a time. Shop photos with other cars in the back don't feel like that.\n\nOne photo of the Boutique Cars Miami car is enough. Shoturo cleans the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 29,
@@ -257,8 +257,8 @@
     "email": "info@mlcrentcars.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "MLC lifestyle, minus the alley",
-    "body": "Hi MLC —\n\nThe copy is lifestyle. A side street with trash cans is the photo. Those two things should not share a listing.\n\nShoturo uses the Miami Life Cars photo of the actual car and changes the street.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Miami Life Cars photos",
+    "body": "Hi MLC,\n\nThe site talks about a lifestyle. The photos are often just the street or the lot where the car was.\n\nShoturo takes your Miami Life Cars photo and cleans the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 30,
@@ -266,8 +266,8 @@
     "email": "info@rushingrentals.co",
     "segment": "turo_fleet",
     "metro": "Florida",
-    "subject": "Rushing going live off last night's return",
-    "body": "Hi Rushing —\n\nFlorida host ops mean a car comes back at night and still needs to be live in the morning. Last night's return photo is what Turo gets.\n\nThat photo is the real car. Shoturo is the listing version of it.\n\nCarlos does this across 15 Miami cars: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Rushing photos after a return",
+    "body": "Hi Rushing,\n\nIf a car comes back at night and has to be live in the morning, Turo gets the return photo.\n\nThat's the real car. Shoturo can turn it into a cleaner listing photo.\n\nCarlos does this with 15 cars in Miami: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 31,
@@ -275,8 +275,8 @@
     "email": "info@nexgenluxe.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "NexGen Luxe on the site, lot light in the files",
-    "body": "Hi NexGen —\n\nThe name is NexGen Luxe. Some of the files still look like a mixed lot: concrete, two cars, no space.\n\nThe NexGen car in the photo can be the listing. Shoturo is the space around it.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "NexGen Luxe photos",
+    "body": "Hi NexGen,\n\nThe name is NexGen Luxe. Shop photos can make the cars look like any other lot.\n\nShoturo takes your photo of the NexGen car and cleans the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 32,
@@ -284,8 +284,8 @@
     "email": "sunsetexoticsmiami@gmail.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "Sunset Exotics, midday files",
-    "body": "Hi —\n\nThe name is sunset. Most shops shoot at noon on the lot anyway. Guests feel the gap even if they do not name it.\n\nYou do not have to wait until 6:30. A midday photo of the real Sunset car is enough for Shoturo to get it off the stained concrete.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Sunset Exotics photos",
+    "body": "Hi,\n\nMost shops shoot cars in the lot during the day. That's the photo guests get.\n\nYou don't need a perfect time of day. A normal photo of the Sunset car is enough for Shoturo to clean the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 33,
@@ -293,8 +293,8 @@
     "email": "kristin.royal@loulavie.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "Kristin — Lou La Vie vs a parking stripe",
-    "body": "Hi Kristin —\n\nLou La Vie is not a generic Miami shop. A parking stripe in the listing photo is, and it shows more here than it would at a generic shop.\n\nThe Lou La Vie car in your file is the listing. Shoturo is how the stripe leaves.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Kristin, Lou La Vie photos",
+    "body": "Hi Kristin,\n\nLou La Vie is a specific shop. A generic lot photo doesn't match that.\n\nIf you have a photo of the Lou La Vie car, Shoturo can clean the background for the listing.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 34,
@@ -302,8 +302,8 @@
     "email": "info@miamiexoticcars.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "After someone googles Miami Exotic Cars",
-    "body": "Hi —\n\nPeople google the name, then they look at the first picture. If that picture is wherever the car was parked, the search did not help.\n\nThe Miami Exotic Cars photo you have of that unit is the start. Shoturo is the listing they should have seen.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Miami Exotic Cars photos",
+    "body": "Hi,\n\nPeople google Miami Exotic Cars, then they look at the first picture. If that picture is a quick parking shot, that's all they remember.\n\nShoturo takes your photo of that car and cleans the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 35,
@@ -311,8 +311,8 @@
     "email": "Support@AGEMBRAND.COM",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "AGEMBRAND files that came from ops",
-    "body": "Hi —\n\nAGEMBRAND looks like a label. Then an ops photo hits the site and you can tell. Support already knows which ones.\n\nThat ops photo still has the real car. Shoturo is the version that can sit with the label.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "AGEMBRAND photos",
+    "body": "Hi,\n\nAGEMBRAND looks like a brand. Then a quick ops photo goes on the site.\n\nThat photo still has the real car. Shoturo can clean the background so it fits the rest.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 36,
@@ -320,8 +320,8 @@
     "email": "info@i95exotics.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "I95 Exotics off the warehouse floor",
-    "body": "Hi I95 —\n\nThe name is a highway. Guests still want a weekend. Pickup photos look like a warehouse.\n\nThe I95 car in the pickup photo is enough. Shoturo is the weekend version of that listing.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "I95 Exotics photos",
+    "body": "Hi I95,\n\nPickup photos are for getting the car out. They're not great listing photos.\n\nShoturo can use that I95 photo of the real car and clean the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 37,
@@ -329,8 +329,8 @@
     "email": "Eddy@archiesrentalsmia.com",
     "segment": "turo_fleet",
     "metro": "Miami",
-    "subject": "Eddy — the Archie's garage shot",
-    "body": "Eddy —\n\nYou see the cars every day, so the photo is whatever happened between returns. You either sit on the listing or you post the garage.\n\nIf the car is in the frame, Shoturo can make the Turo photo without the garage.\n\nMiami host, 15 cars, same rotation problem: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Eddy, Archie's listing photos",
+    "body": "Eddy,\n\nYou see the cars every day, so the Turo photo is often just the last shot you took. Either the listing waits, or that shot goes up.\n\nIf the car is in the photo, Shoturo can make a cleaner Turo photo.\n\nMiami host with 15 cars: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 38,
@@ -338,8 +338,8 @@
     "email": "info@wsautorental.com",
     "segment": "car_rental",
     "metro": "Miami",
-    "subject": "WS Auto on a NW Miami lot that looks like every other one",
-    "body": "Hi WS —\n\nThe first photo is easy to scroll past if it looks like every other lot in NW Miami. You know the crop you never quite like.\n\nThat crop still has the WS car. Shoturo is how the lot stops being the subject.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "WS Auto photos",
+    "body": "Hi WS,\n\nA lot of shops in that part of Miami use the same kind of lot photo. Easy to scroll past.\n\nIf you have a photo of the WS car, Shoturo can clean the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 39,
@@ -347,8 +347,8 @@
     "email": "Jason@rovou.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "Jason — a Rovou photo you would not send",
-    "body": "Jason —\n\nRovou is a name people remember. A photo you would not send a client, still live, makes the site feel unfinished.\n\nIf that file is the real Rovou car, Shoturo can make the image you would send.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Jason, Rovou photos",
+    "body": "Jason,\n\nIf a Rovou photo isn't one you'd send a client, and it's still on the site, the site feels unfinished.\n\nIf it's the real car, Shoturo can make a cleaner version of that photo.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 40,
@@ -356,8 +356,8 @@
     "email": "alphaproexotics@gmail.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "Alpha's first image",
-    "body": "Hi Alpha —\n\nThe Gmail is where photos land. The click is won or lost on the first image. A driveway file on a good car is a lost click.\n\nShoturo is that driveway file as a listing of the Alpha car.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Alpha Exotics photos",
+    "body": "Hi Alpha,\n\nPhotos land in Gmail. The first photo is what people click. A rushed shot of a good car still loses the click.\n\nShoturo can take that Alpha photo and clean the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 41,
@@ -365,8 +365,8 @@
     "email": "vipmiamiauto@gmail.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "VIP Miami Auto, the today-shot",
-    "body": "Hi —\n\n\"Need it live today\" produces a driveway photo. Then guests ask if the car is as clean as the listing, and you are arguing with the photo.\n\nThe car in that today-shot is real. Shoturo is how the driveway leaves before they ask.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "VIP Miami Auto photos",
+    "body": "Hi,\n\nWhen you need a car live today, the photo is whatever you can take right now. Then people ask if the car looks like the listing.\n\nShoturo uses that same photo of the real car and cleans the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 42,
@@ -374,8 +374,8 @@
     "email": "info@driveautohouse.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "Drive Autohouse intake photos still on the site",
-    "body": "Hi Drive Autohouse —\n\nSales and rental share photos, so intake day sticks. A VIN is still showing the three-quarter from the stall it arrived in.\n\nThat stall photo is the real car. Shoturo is the listing that is not still day one.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Drive Autohouse photos",
+    "body": "Hi Drive Autohouse,\n\nSales and rental share photos, so the first photo of a car often stays up for a long time.\n\nShoturo can take that photo of the Drive Autohouse car and clean the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 43,
@@ -383,8 +383,8 @@
     "email": "contact@livexoticrentals.com",
     "segment": "exotic_rental",
     "metro": "Miami",
-    "subject": "Liv: the listing you skip when you share the site",
-    "body": "Hi Liv —\n\nThe photos are the brand. There is probably one listing you skip when you send the site to someone.\n\nIf that listing still has the Liv car in it, Shoturo can make the photo you would actually share.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Liv Exotic photos",
+    "body": "Hi Liv,\n\nOn a small site, the photos are the whole brand. If one listing looks worse, people notice.\n\nIf that listing still has the Liv car in the photo, Shoturo can clean the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 44,
@@ -392,8 +392,8 @@
     "email": "apexexoticsllp@gmail.com",
     "segment": "exotic_rental",
     "metro": "South Florida",
-    "subject": "Apex 561 and the neighbor's mailbox",
-    "body": "Hi Apex —\n\n561 lots sit on residential streets. Listings pick up mailboxes. Guests clock it.\n\nThe Apex car is in those photos. Shoturo is how the street drops off the listing.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Apex Exotics photos",
+    "body": "Hi Apex,\n\nIn South Florida a lot of cars get photographed on a regular street or lot. That's what ends up on the listing.\n\nShoturo takes your Apex photo of the car and cleans the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 45,
@@ -401,8 +401,8 @@
     "email": "flexexoticrentals@gmail.com",
     "segment": "exotic_rental",
     "metro": "South Florida",
-    "subject": "Flex cars, older lot files",
-    "body": "Hi Flex —\n\nThe shop grew. Some of the public photos did not. New cars, old lot files, a thumbnail against shops that refresh constantly.\n\nA current photo of the Flex car is all Shoturo needs to make the listing current.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Flex Exotics photos",
+    "body": "Hi Flex,\n\nThe shop grew. Some photos on the site are still old lot shots.\n\nA current photo of the Flex car is enough. Shoturo cleans the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 46,
@@ -410,8 +410,8 @@
     "email": "info@velocityexoticcars.com",
     "segment": "exotic_rental",
     "metro": "Los Angeles",
-    "subject": "Velocity's intake is careful. A few fleet photos are not",
-    "body": "Hi Velocity —\n\nYou already make people send license and insurance to info@. Then a public photo shows someone else's bumper. LA compares you to every tight thumbnail in the city.\n\nThe Velocity car in that photo can be the listing. Shoturo takes the bumper out.\n\nHow a 15-car Miami host keeps Turo consistent: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Velocity listing photos",
+    "body": "Hi Velocity,\n\nYou're careful with licenses and insurance. Listing photos are often still just shop photos, and in LA people compare those first.\n\nShoturo takes your photo of the Velocity car and cleans the background.\n\nMiami host with 15 cars on Turo: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 47,
@@ -419,8 +419,8 @@
     "email": "info@777exotics.com",
     "segment": "exotic_rental",
     "metro": "Los Angeles / Las Vegas",
-    "subject": "777 photos from whichever city the car was in",
-    "body": "Hi 777 —\n\nLA and Vegas. The photo is wherever the car was that afternoon. The two sites start to look like two companies.\n\nOne photo of the 777 car, run through Shoturo, gives both places a listing that is the car, not the warehouse or the curb it happened to be on.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "777 photos in LA and Vegas",
+    "body": "Hi 777,\n\nYou have LA and Vegas. Photos get taken in whichever city the car is in, so the two sites can look different.\n\nOne photo of the 777 car, through Shoturo, is a cleaner listing for both.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 48,
@@ -428,8 +428,8 @@
     "email": "contact@dtexoticslv.com",
     "segment": "exotic_rental",
     "metro": "Las Vegas",
-    "subject": "DT Exotics: Strip in the pitch, industrial park in the file",
-    "body": "Hi DT —\n\nYou are selling the Strip. A lot of files still look like the park off the 15. That is what bachelor-party traffic sees first.\n\nThe DT car is in the file. Shoturo is the listing that matches the pitch.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "DT Exotics photos",
+    "body": "Hi DT,\n\nYou rent cars in Las Vegas. The photos are usually taken where you keep the cars, not where people imagine driving.\n\nShoturo takes your DT photo of the real car and cleans the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 49,
@@ -437,8 +437,8 @@
     "email": "vssrvegas@gmail.com",
     "segment": "exotic_rental",
     "metro": "Las Vegas",
-    "subject": "VSSR at 2am vs the photos on the site",
-    "body": "Hi VSSR —\n\nThe desk moves at 2am. The site photos do not. Weekend traffic is looking at the last time someone had daylight.\n\nWhatever photo you can get of that VSSR car is enough. Shoturo makes the listing from it.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "VSSR photos",
+    "body": "Hi VSSR,\n\nThe desk runs late. The website photos don't always keep up.\n\nWhatever photo you can get of that VSSR car, Shoturo can turn into a cleaner listing photo.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 50,
@@ -446,8 +446,8 @@
     "email": "lvcexotics@gmail.com",
     "segment": "exotic_rental",
     "metro": "Las Vegas",
-    "subject": "LVC, the pic you almost did not send",
-    "body": "Hi LVC —\n\nSomeone asks for pics at a bad time. You have the parking-lot original. You send it.\n\nThat original is the LVC car. Shoturo is the pic you meant to have.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "LVC photos people ask for",
+    "body": "Hi LVC,\n\nSomeone asks for pics. You send what you have, usually a parking-lot shot.\n\nThat's the LVC car. Shoturo can clean the background so the pic is easier to send.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 51,
@@ -455,8 +455,8 @@
     "email": "info@gothamdreamcars.com",
     "segment": "exotic_rental",
     "metro": "New York / NJ",
-    "subject": "Gotham, a delivery photo on the fleet page",
-    "body": "Hi Gotham —\n\nA car hits the fleet page from a delivery photo. Teaneck stripe, twenty years of brand. Those two things should not share a hero.\n\nThe Gotham car is in the delivery shot. Shoturo is the fleet-page version.\n\nMiami, 15 Turo cars, same \"lot vs feed\" issue: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Gotham fleet photos",
+    "body": "Hi Gotham,\n\nWhen a car is added, the first photo on the site is often a delivery or lot shot.\n\nThat's the real Gotham car. Shoturo can make a cleaner fleet photo from it.\n\nMiami host, 15 Turo cars: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 52,
@@ -464,8 +464,8 @@
     "email": "info@aaxotics.com",
     "segment": "exotic_rental",
     "metro": "New York / NJ / CT",
-    "subject": "AAXOTICS photos from Montauk and from the lot, same grid",
-    "body": "Hi AAXOTICS —\n\nCars sit in the Hamptons one week and on a lot the next. The site still has to look like one company.\n\nWhichever photo you have of the AAXOTICS car, Shoturo can make a listing image that belongs in one grid.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "AAXOTICS photos from different places",
+    "body": "Hi AAXOTICS,\n\nCars sit in different places depending on the week. The website still has to look like one company.\n\nWhatever photo you have of the AAXOTICS car, Shoturo can clean the background so it fits the rest.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 53,
@@ -473,8 +473,8 @@
     "email": "info@modusnyc.com",
     "segment": "exotic_rental",
     "metro": "New York",
-    "subject": "Modus: the supercar week with the hotel-curb photo",
-    "body": "Hi Modus —\n\nSome weeks the product is a supercar and the photo still looks like chauffeur curb. The grid feels mixed.\n\nThe Modus car in that photo is the listing. Shoturo is the scene that matches the week.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Modus photos",
+    "body": "Hi Modus,\n\nSome weeks the car is a supercar and the photo still looks like a regular pickup photo.\n\nShoturo takes that Modus photo of the real car and cleans the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 54,
@@ -482,8 +482,8 @@
     "email": "rental@royalinternationalcars.com",
     "segment": "exotic_rental",
     "metro": "Orlando",
-    "subject": "Royal International at the porte-cochere",
-    "body": "Hi —\n\nYou deliver to MCO. The handy photo is the hotel drive. If that file goes on the site, the Ferrari is advertising the porte-cochere.\n\nThe Royal International car is in the photo. Shoturo is the listing without the drive.\n\nA Miami Turo fleet that does not let the lot win: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Royal International photos at MCO",
+    "body": "Hi,\n\nYou drop cars at the airport and hotels. The easy photo is from the drop-off. That's what can end up on the site.\n\nShoturo takes that Royal International photo of the car and cleans the background.\n\nMiami Turo host with 15 cars: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 55,
@@ -491,8 +491,8 @@
     "email": "info@axelluxury.com",
     "segment": "exotic_rental",
     "metro": "Chicago",
-    "subject": "Axel's cars next to the jets",
-    "body": "Hi Axel —\n\nJets and yachts make the car photos work harder. A Urus on a garage wall in the West Loop does not keep up.\n\nThe Axel car in that garage file is enough. Shoturo is the listing that can sit next to the rest of the brand.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Axel car photos",
+    "body": "Hi Axel,\n\nYou also do jets and yachts. The car photos have to hold up next to that.\n\nA regular photo of the Axel car is enough. Shoturo cleans the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 56,
@@ -500,8 +500,8 @@
     "email": "chiexoticperformance@gmail.com",
     "segment": "exotic_rental",
     "metro": "Chicago",
-    "subject": "CHI Exotic's rate grid",
-    "body": "Hi CHI Exotic —\n\nDaily rates in a grid only work if the thumbnail is not a Marketplace C8. When the week fills up, the shoot gets skipped and the grid still goes live.\n\nThe CHI car on your phone is the thumbnail. Shoturo is how it looks like it belongs under that rate.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "CHI Exotic photos next to the prices",
+    "body": "Hi CHI Exotic,\n\nYou show prices next to photos. If the photo is a quick phone shot, the price looks worse too.\n\nShoturo can take the CHI car photo on your phone and clean the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 57,
@@ -509,8 +509,8 @@
     "email": "sales@royalexoticsusa.com",
     "segment": "exotic_rental",
     "metro": "Houston",
-    "subject": "Royal Exotics Houston, first image",
-    "body": "Hi —\n\nHouston and Dallas compare photos whether anyone asked them to. Lot lights on a hero car are already behind.\n\nThe Royal Exotics car in that lot file is the listing. Shoturo is the first image that can enter the comparison.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Royal Exotics Houston photos",
+    "body": "Hi,\n\nPeople compare Houston and Dallas shops by the photos. A lot shot doesn't help.\n\nShoturo takes your Royal Exotics photo of the car and cleans the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 58,
@@ -518,8 +518,8 @@
     "email": "bookings@pacificluxrentals.com",
     "segment": "turo_fleet",
     "metro": "Los Angeles",
-    "subject": "Pacific Luxe, not a shared driveway",
-    "body": "Hi —\n\nThe Santa Monica page already sounds like a small fleet. A Porsche in a shared driveway does not.\n\nThe Pacific Luxe car in that driveway photo is what Shoturo needs. The driveway is not.\n\nSame \"keep the feed consistent\" job: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Pacific Luxe photos",
+    "body": "Hi,\n\nPacific Luxe is a small fleet. Shop or driveway photos don't match that.\n\nA photo of the Pacific Luxe car is enough. Shoturo cleans the background.\n\nMiami host with 15 Turo cars: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 59,
@@ -527,8 +527,8 @@
     "email": "info@mtbexotics.com",
     "segment": "exotic_rental",
     "metro": "Dallas",
-    "subject": "MTB photos from when there was time",
-    "body": "Hi MTB —\n\nCarpenter Fwy, real hours, real shop. Photos happen when there is a gap: sun, frontage, other cars. Then a listing is quiet and everyone looks at the rate.\n\nThe MTB car is in those gap photos. Shoturo is the listing where the car is the first thing.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "MTB photos",
+    "body": "Hi MTB,\n\nYou're a real shop. Photos happen when there's a gap in the day. That's the photo that goes public.\n\nShoturo can take that MTB photo of the car and clean the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 60,
@@ -536,8 +536,8 @@
     "email": "bookings@romaexoticrentals.com",
     "segment": "exotic_rental",
     "metro": "Dallas",
-    "subject": "Roma at 9pm, pics of the Urus",
-    "body": "Hi Roma —\n\nSomeone wants pics of the Urus at 9pm. You have fluorescent showroom. You send it.\n\nThat is still Roma's Urus. Shoturo is the image without the ceiling.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Roma photos for a quote",
+    "body": "Hi Roma,\n\nSomeone wants pics of a car. You send what you have from the shop.\n\nThat's Roma's car. Shoturo can clean the background on that photo.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 61,
@@ -545,8 +545,8 @@
     "email": "reservations@apexexoticrentals.com",
     "segment": "exotic_rental",
     "metro": "Phoenix / Scottsdale",
-    "subject": "Apex Scottsdale at noon, because that is when the car is free",
-    "body": "Hi Apex —\n\nThe car is free at noon, so that is the photo. Later, reservations send a garage return. Both files are the real car. Neither is a listing.\n\nShoturo is either file as a listing of the Apex car.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Apex Scottsdale photos",
+    "body": "Hi Apex,\n\nYou photograph cars when they're free, often in the middle of the day or after a return.\n\nBoth are the real Apex car. Shoturo can clean the background for the listing.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 62,
@@ -554,8 +554,8 @@
     "email": "sales@vertexexotics.com",
     "segment": "exotic_rental",
     "metro": "Los Angeles",
-    "subject": "Vertex quotes with other inventory in the shot",
-    "body": "Hi Vertex —\n\nThe three photos on every quote are a habit. If other inventory is in them, the quote is the lot.\n\nThose files still have the Vertex car. Shoturo is the quote photos of that car.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Vertex quote photos",
+    "body": "Hi Vertex,\n\nThe same few photos go out with quotes. If other cars are in the shot, you're sending the lot.\n\nShoturo can clean those Vertex photos so the quote is that car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 63,
@@ -563,8 +563,8 @@
     "email": "eliteexoticstampa@gmail.com",
     "segment": "exotic_rental",
     "metro": "Tampa",
-    "subject": "Elite Tampa before the weekend",
-    "body": "Hi Elite —\n\nA car has to be on the site before bachelor weekend. The only file is shop lights. The weekend does not move.\n\nThe Elite car is in the shop file. Shoturo is the listing that can go up now.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Elite Tampa photos",
+    "body": "Hi Elite,\n\nA car has to go on the site before the weekend. The photo you have is whatever you took at the shop.\n\nThat's the Elite car. Shoturo can clean the background so it can go up now.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 64,
@@ -572,8 +572,8 @@
     "email": "contact@seattleexoticrentals.com",
     "segment": "exotic_rental",
     "metro": "Seattle",
-    "subject": "Seattle Exotic on a gray Renton day",
-    "body": "Hi —\n\nRenton is gray most weeks. Guests still look at LA thumbnails. You either wait or you list a wet park.\n\nYou do not have to wait. A photo of the Seattle Exotic car, plus Shoturo, is a listing that is not the park.\n\nMiami host keeping a 15-car Turo feed together: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Seattle Exotic photos",
+    "body": "Hi,\n\nSeattle light isn't LA. You still post cars. The photos are often just where the car sits that day.\n\nA photo of the Seattle Exotic car plus Shoturo is a cleaner listing.\n\nMiami host with 15 Turo cars: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 65,
@@ -581,8 +581,8 @@
     "email": "info@sdexoticrentals.com",
     "segment": "exotic_rental",
     "metro": "San Diego",
-    "subject": "SD Exotic cars after the yacht photos are done",
-    "body": "Hi SD Exotic —\n\nYacht photos get the time. Car photos get what is left. A Lambo on a marina stripe is what is left.\n\nThe SD Exotic car is in that leftover file. Shoturo is the car listing that can keep up.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "SD Exotic car photos",
+    "body": "Hi SD Exotic,\n\nYou also do yachts. Car photos can get less time.\n\nIf you have a photo of the SD Exotic car, Shoturo can clean the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 66,
@@ -590,8 +590,8 @@
     "email": "rent@rentxotic.com",
     "segment": "exotic_rental",
     "metro": "San Diego",
-    "subject": "La Jolla on the card, industrial court in the photo",
-    "body": "Hi —\n\nTorrey Pines is on the address. The photo is sometimes any San Diego court. Quotes go out with the last return.\n\nThe Rent Exotics car in that return photo is the listing. Shoturo is how the court leaves.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Rent Exotics photos",
+    "body": "Hi,\n\nYou're in La Jolla. The photos are still often a quick shot from the last return.\n\nThat's the Rent Exotics car. Shoturo can clean the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 67,
@@ -599,8 +599,8 @@
     "email": "staff@turophotographer.com",
     "segment": "automotive_photographer",
     "metro": "Tampa / Miami / Phoenix",
-    "subject": "Pablo — Wednesday, another city, a driveway listing",
-    "body": "Pablo —\n\nYou shoot Tampa, Miami, Phoenix. A host adds a car on a Wednesday. You are not in that city. They publish the driveway. That listing sits next to cars you already shot for them.\n\nShoturo is what they can do with that driveway file: their car, not the driveway.\n\nCarlos in Miami refreshes a 15-car Turo feed the same way when a shoot is not on the calendar: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Pablo, hosts who list when you're in another city",
+    "body": "Pablo,\n\nYou shoot in Tampa, Miami, and Phoenix. A host adds a car when you're in another city. They still list it, usually with a phone photo from the driveway.\n\nShoturo is for that photo: their real car, cleaner background.\n\nA Miami host with 15 cars on Turo: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 68,
@@ -608,8 +608,8 @@
     "email": "kenj65000@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Kenneth — the listing that went live without you",
-    "body": "Kenneth —\n\nThe problem is not your shoot. It is the host who listed this week with the garage still in the frame, in the same search as the cars you already photographed.\n\nShoturo is that host's garage photo, turned into a listing of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Kenneth, hosts who list without a shoot",
+    "body": "Kenneth,\n\nYou're a Turo photographer. Some hosts still list a car this week without booking you. That listing sits next to the cars you already shot.\n\nShoturo is for their phone photo of the real car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 69,
@@ -617,8 +617,8 @@
     "email": "picsilated@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Cyrus — leftover listings in your search results",
-    "body": "Cyrus —\n\nHosts already have your email. The ones who list anyway put leftover driveway photos into the same search as your work.\n\nShoturo is those leftover files: their car, not the leftover driveway.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Cyrus, leftover Turo listings",
+    "body": "Cyrus,\n\nHosts have your email. Some still list without a shoot. Those listings show up in the same search as your work.\n\nShoturo is for those leftover phone photos of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 70,
@@ -626,8 +626,8 @@
     "email": "chrisdegail@mac.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Chris — they will list tonight",
-    "body": "Chris —\n\nSome hosts still care about files. Some of those hosts will still list tonight. All they have is a driveway photo.\n\nShoturo is tonight's photo as a listing of that car, so Turo does not get the driveway.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Chris, hosts who list tonight",
+    "body": "Chris,\n\nSome hosts will list tonight with whatever photo they have.\n\nShoturo is for that photo of their car, so Turo isn't just the driveway.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 71,
@@ -635,8 +635,8 @@
     "email": "edmkoz@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Ed — the iPhone gallery that is already live",
-    "body": "Ed —\n\nThey send an iPhone shot after the car is already live. Next week's shoot does not fix this week's gallery.\n\nShoturo is this week's iPhone file: their car, listing background.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Ed, iPhone photos already on Turo",
+    "body": "Ed,\n\nThey send an iPhone shot after the car is already live. Next week's shoot doesn't fix this week's listing.\n\nShoturo is for this week's photo of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 72,
@@ -644,8 +644,8 @@
     "email": "tshawn.silver@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Shawn — Saturday is booked, the car is already here",
-    "body": "Shawn —\n\nHost adds a car. You are Saturday. They still need it live. The driveway becomes the product.\n\nShoturo is the photo from that driveway, as a listing, until Saturday exists.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Shawn, you're booked Saturday",
+    "body": "Shawn,\n\nA host adds a car. You're booked Saturday. They still need it live.\n\nShoturo is for the photo they have now, until they can shoot with you.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 73,
@@ -653,8 +653,8 @@
     "email": "onceawanatime@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Yasar — please fix this, I already listed it",
-    "body": "Yasar —\n\n\"Please fix this, I already listed it\" is a live driveway, not a shoot. They want a rescue on a file you did not make.\n\nShoturo is that rescue on their car photo.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Yasar, please fix this, I already listed it",
+    "body": "Yasar,\n\n\"Please fix this, I already listed it\" means the car is live with a bad photo. They want a rescue on a file you didn't shoot.\n\nShoturo is for that photo of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 74,
@@ -662,8 +662,8 @@
     "email": "bjaking@me.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Bernice — the host who publishes anyway",
-    "body": "Bernice —\n\nHosts who book you will keep booking you. Hosts who publish anyway still show up in the same search, then blame \"photos\" when it does not book.\n\nShoturo is the photo they were going to publish: their car, not the optional garage shot.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Bernice, hosts who publish anyway",
+    "body": "Bernice,\n\nHosts who book you will keep booking you. Hosts who publish anyway still show up in the same search.\n\nShoturo is for the photo they were going to publish.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 75,
@@ -671,8 +671,8 @@
     "email": "c.n.hoffman@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Chase — the phone photo is already the other listing",
-    "body": "Chase —\n\nThe other listing in search is often just the phone photo, live. That is what sits next to your work.\n\nShoturo is that phone photo as a listing of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Chase, the other listing is a phone photo",
+    "body": "Chase,\n\nThe other listing next to yours is often just a phone photo, live.\n\nShoturo is for that phone photo of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 76,
@@ -680,8 +680,8 @@
     "email": "ed.serecky@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Ed Serecky — they list whether they wait or not",
-    "body": "Ed —\n\nSome hosts wait. Some list. The ones who list still put a garage on Turo.\n\nShoturo is the garage photo they already have, as a listing of the car.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Ed Serecky, they list anyway",
+    "body": "Ed,\n\nSome hosts wait for you. Some list anyway.\n\nShoturo is for the photo the second group already has.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 77,
@@ -689,8 +689,8 @@
     "email": "erikmarroquintx@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Erik — Texas trucks at suburban noon",
-    "body": "Erik —\n\nTexas hosts add trucks constantly and shoot them at suburban noon. Then they ask you to fix a driveway file.\n\nShoturo is that driveway file: their truck, not suburban noon.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Erik, Texas hosts and driveway photos",
+    "body": "Erik,\n\nTexas hosts add cars a lot and often shoot them in the driveway, then ask you to fix it.\n\nShoturo is for that driveway photo of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 78,
@@ -698,8 +698,8 @@
     "email": "rsauceda@rsphotographyllc.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Raymond — iPhone photos at night to the LLC inbox",
-    "body": "Raymond —\n\nThe studio inbox still gets iPhone photos at night, car already live.\n\nShoturo is those iPhone files as listings of their car, so night forwards are not a retouch job.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Raymond, iPhone photos to the studio inbox",
+    "body": "Raymond,\n\nThe studio inbox still gets iPhone photos at night, car already live.\n\nShoturo is for those photos of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 79,
@@ -707,8 +707,8 @@
     "email": "antonimdabrowski@outlook.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Antoni — 9pm publish",
-    "body": "Antoni —\n\nA host who wants only pro files will still publish at 9pm if the car has to be live. Right now 9pm is the garage.\n\nShoturo is 9pm: their car, from the photo on their phone.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Antoni, they need it live tonight",
+    "body": "Antoni,\n\nIf the car has to be live tonight, they publish the photo they have.\n\nShoturo is for that photo of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 80,
@@ -716,8 +716,8 @@
     "email": "whatthepuck@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Tom — the driveway next to your shoot",
-    "body": "Tom —\n\nSearch puts a driveway listing next to a car you actually shot. Guests still tap both.\n\nIf they have a photo of that car on their phone, Shoturo can make the listing from it so the driveway is not what sits next to your work.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Tom, driveway listings next to your shoot",
+    "body": "Tom,\n\nSearch puts a quick driveway listing next to a car you actually shot.\n\nIf they have a photo of their car, Shoturo can clean it up so that listing isn't just the driveway.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 81,
@@ -725,8 +725,8 @@
     "email": "budaniguido@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Guido — leftovers while you are booked",
-    "body": "Guido —\n\nWhen you are booked, leftover hosts still list. Those leftovers make the whole row in search look messy.\n\nShoturo is a leftover host's car photo, not leftover driveway.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Guido, leftovers while you're booked",
+    "body": "Guido,\n\nWhen you're booked, other hosts still list. Those listings sit in the same search.\n\nShoturo is for their phone photo of the car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 82,
@@ -734,8 +734,8 @@
     "email": "miamifever@gmail.com",
     "segment": "automotive_photographer",
     "metro": "Miami",
-    "subject": "Carlos — Miami garage light in the same city you shoot",
-    "body": "Carlos —\n\nMiami hosts photograph cars in garages and go live. Your listings are in that same city.\n\nShoturo is the garage file: their car, concrete gone.\n\nA 15-car Miami host dealing with that at fleet scale: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Carlos Ramos, Miami hosts listing from a garage",
+    "body": "Carlos,\n\nMiami hosts often photograph cars in a garage and go live. You shoot in that same city.\n\nShoturo is for that garage photo of their car.\n\nA Miami host with 15 cars: https://turo.com/us/en/host/27374628\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 83,
@@ -743,8 +743,8 @@
     "email": "brookharrisphotography@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Brook — week one, before you get there",
-    "body": "Brook —\n\nList first, shoot later means week one is the wrong gallery. Week one is also when people click.\n\nShoturo is week one from the photo they already have of the car.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Brook, week one before the shoot",
+    "body": "Brook,\n\nIf they list first and shoot later, week one is the phone photos. That's when people click.\n\nShoturo is for those photos of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 84,
@@ -752,8 +752,8 @@
     "email": "shutterspeedjz@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Jimin — noon driveway next to your files",
-    "body": "Jimin —\n\nA noon driveway will never look like your work. It still goes live next to your work.\n\nShoturo is that noon photo as a listing of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Jimin, noon driveway photos",
+    "body": "Jimin,\n\nA quick noon photo in the driveway still goes live next to your work.\n\nShoturo is for that photo of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 85,
@@ -761,8 +761,8 @@
     "email": "hello@johnybaldwin.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "John — the call after the listing is already quiet",
-    "body": "John —\n\nThe studio call often comes after the listing is quiet. The quiet started with the photos they already posted.\n\nShoturo is those first photos: their car, from the files they had on day one.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "John, after the listing is already up",
+    "body": "John,\n\nSometimes the studio only hears after the listing is already up with weak photos.\n\nShoturo is for those first photos of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 86,
@@ -770,8 +770,8 @@
     "email": "pfrobles@yahoo.com",
     "segment": "automotive_photographer",
     "metro": "Tampa / Miami / Phoenix",
-    "subject": "Pablo — the city you are not in this week",
-    "body": "Pablo —\n\nTampa, Miami, Phoenix. They list in the city you are not in. They have a phone photo.\n\nShoturo is that phone photo as a listing of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Pablo, the city you're not in",
+    "body": "Pablo,\n\nTampa, Miami, Phoenix. They list in the city you're not in this week. They have a phone photo.\n\nShoturo is for that photo of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 87,
@@ -779,8 +779,8 @@
     "email": "ekrammephotos@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Evan — optional until it does not book",
-    "body": "Evan —\n\nPhotography is optional until the car does not book. By then the optional photo is the listing.\n\nShoturo is the optional photo: their car, not the garage thumbnail.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Evan, they skip photos until it doesn't book",
+    "body": "Evan,\n\nSome hosts skip a shoot, list anyway, then worry about photos when it doesn't book. By then the listing is already those photos.\n\nShoturo is for that photo of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 88,
@@ -788,8 +788,8 @@
     "email": "patlantomas@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Tomas — they used the photo you told them not to",
-    "body": "Tomas —\n\nYou told them not to use a photo. They used it. It is Turo now.\n\nShoturo is a listing from a photo of the car that is not the one you killed.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Tomas, they used the photo anyway",
+    "body": "Tomas,\n\nYou told them not to use a photo. They used it. It's on Turo.\n\nShoturo can make a listing from another photo of the same car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 89,
@@ -797,8 +797,8 @@
     "email": "dave@legacyimagesphotography.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Dave — they will list this week without Legacy Images",
-    "body": "Dave —\n\nSome hosts will not book this week and will still list. Their garage sits next to a studio gallery.\n\nShoturo is that week's photo of their car, as a listing.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Dave, they list this week without a shoot",
+    "body": "Dave,\n\nSome hosts won't book this week and will still list.\n\nShoturo is for the photo they have of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 90,
@@ -806,8 +806,8 @@
     "email": "jahshuaphotography@icloud.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Jahshua — can you make this iPhone photo work",
-    "body": "Jahshua —\n\n\"Can you make this work\" on an iPhone photo is a live listing you did not shoot.\n\nShoturo is that iPhone photo as a listing of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Jahshua, can you make this iPhone photo work",
+    "body": "Jahshua,\n\n\"Can you make this work\" on an iPhone photo is usually a live listing you didn't shoot.\n\nShoturo is for that iPhone photo of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 91,
@@ -815,8 +815,8 @@
     "email": "jedsmedia@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Jed — rescue files you did not make",
-    "body": "Jed —\n\nShooting is one job. Rescuing a listing with files you did not make is another, and it usually lands after the car is already live.\n\nShoturo is that rescue: their car, from the files they already have.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Jed, files you didn't shoot",
+    "body": "Jed,\n\nShooting is one job. Fixing a live listing with files you didn't make is another.\n\nShoturo is for those files of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 92,
@@ -824,8 +824,8 @@
     "email": "vnksm.photo@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Sid — two garage photos, already the gallery",
-    "body": "Sid —\n\nTwo photos from a parking garage are sometimes the whole Turo gallery. That gallery still shows up next to a full shoot.\n\nShoturo can take those two photos of their car and get the garage out, so the short gallery is not a garage gallery.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Sid, two photos, already the gallery",
+    "body": "Sid,\n\nSometimes the whole Turo gallery is two phone photos. That still shows up next to a real shoot.\n\nShoturo can clean those photos of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 93,
@@ -833,8 +833,8 @@
     "email": "katiefisherphotography@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Katie — the first gallery, before you",
-    "body": "Katie —\n\nList first means the first gallery is not yours. That is the gallery people click, and it is live for days.\n\nIf they already photographed the car, Shoturo can make that first gallery from those files.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Katie, the first gallery",
+    "body": "Katie,\n\nIf they list before they book you, the first gallery isn't yours. That's the one people click.\n\nShoturo is for the photos they already have of the car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 94,
@@ -842,8 +842,8 @@
     "email": "tkwongdesigns@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Timothy — the listing is on the calendar. Production is not",
-    "body": "Timothy —\n\nThe car has to be live. Production is not booked. Live becomes a driveway, and that driveway is what Turo shows until someone can shoot.\n\nShoturo is the live listing from the photo they have of that car, so production being late is not a driveway week.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Timothy, live before production",
+    "body": "Timothy,\n\nThe car has to be live. A shoot isn't booked yet. Live becomes a quick phone photo.\n\nShoturo is for that photo of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 95,
@@ -851,8 +851,8 @@
     "email": "bula.ryan@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Ryan — a garage listing that makes photography look optional",
-    "body": "Ryan —\n\nA garage listing in search makes the next host think photography is optional. It sits next to yours.\n\nShoturo is that garage file as a listing of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Ryan, garage listings in search",
+    "body": "Ryan,\n\nA garage listing in search sits next to yours.\n\nShoturo is for that photo of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 96,
@@ -860,8 +860,8 @@
     "email": "amanda@amandamariephoto.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Amanda — listed last night from the apartment garage",
-    "body": "Amanda —\n\nThey listed last night with three photos from the apartment garage. They are not waiting on a session.\n\nThose three photos still have the car. Shoturo is how the garage leaves before morning traffic hits the listing.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Amanda, listed last night",
+    "body": "Amanda,\n\nThey listed last night with phone photos. They're not waiting on a session.\n\nThose photos still have the car. Shoturo can clean the background.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 97,
@@ -869,8 +869,8 @@
     "email": "thejeremytownsend@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Jeremy — they will publish. The driveway should not look like a crime scene",
-    "body": "Jeremy —\n\nThey will publish without you. A driveway that looks like a crime scene is what Turo shows next to your work.\n\nShoturo is their car from that driveway photo, without the crime scene.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Jeremy, they will publish anyway",
+    "body": "Jeremy,\n\nThey will publish without you. Right now that's usually a driveway photo next to your work.\n\nShoturo is for that photo of their car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 98,
@@ -878,8 +878,8 @@
     "email": "jessicashawphoto@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Jessica — week one is already the product",
-    "body": "Jessica —\n\nIf they list first, week one is the product, and you are not in week one yet.\n\nShoturo is week one from the car they already have in camera.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Jessica, week one",
+    "body": "Jessica,\n\nIf they list first, week one isn't your shoot yet. Week one is still what people see.\n\nShoturo is for the photos they already have of the car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 99,
@@ -887,8 +887,8 @@
     "email": "info@snkworks.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Mohammad — leftovers in a market SNK already shoots",
-    "body": "Mohammad —\n\nIf SNK already shoots the market, leftover listings are still in search next to that work. Hosts who could not get on the calendar still went live.\n\nA photo of their car is enough for Shoturo to make that leftover listing, so search is not leftover driveway.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Mohammad, leftovers in SNK's market",
+    "body": "Mohammad,\n\nIf SNK already shoots the market, other hosts still list without a shoot. Those listings sit next to SNK work.\n\nShoturo is for their photo of the car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   },
   {
     "id": 100,
@@ -896,7 +896,7 @@
     "email": "rod.m.erickson@gmail.com",
     "segment": "automotive_photographer",
     "metro": "US",
-    "subject": "Rod — they are going to post. Right now it is a wall",
-    "body": "Rod —\n\nHosts who will not wait are going to post. Right now a lot of that is a garage wall, next to cars you shot.\n\nShoturo is their car, from the photo they have, without the wall.\n\nJulio\nShoturo\nhttps://shoturo.com"
+    "subject": "Rod, they are going to post",
+    "body": "Rod,\n\nHosts who won't wait are going to post. Right now that's often a garage photo next to cars you shot.\n\nShoturo is for their photo of the real car.\n\nJulio\nShoturo\nhttps://shoturo.com"
   }
 ]
