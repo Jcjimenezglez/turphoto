@@ -12,13 +12,13 @@ const schedule = JSON.parse(
 
 assert.equal(schedule.per_day, 10);
 assert.equal(schedule.results.length, 100);
-assert.equal(schedule.first_batch_local, "2026-08-20T07:00:00-04:00");
-assert.equal(schedule.results[0].scheduled_local_et, "2026-08-20T07:00:00-04:00");
-assert.equal(schedule.results[0].scheduled_at_utc, "2026-08-20T11:00:00.000Z");
-assert.equal(schedule.results[9].scheduled_local_et, "2026-08-20T07:18:00-04:00");
-assert.equal(schedule.results[10].scheduled_local_et, "2026-08-21T07:00:00-04:00");
-assert.equal(schedule.results[99].scheduled_local_et, "2026-08-29T07:18:00-04:00");
-assert.equal(schedule.results[99].scheduled_at_utc, "2026-08-29T11:18:00.000Z");
+assert.equal(schedule.first_batch_local, "2026-08-20T07:45:00-04:00");
+assert.equal(schedule.results[0].scheduled_local_et, "2026-08-20T07:45:00-04:00");
+assert.equal(schedule.results[0].scheduled_at_utc, "2026-08-20T11:45:00.000Z");
+assert.equal(schedule.results[9].scheduled_local_et, "2026-08-20T08:03:00-04:00");
+assert.equal(schedule.results[10].scheduled_local_et, "2026-08-21T07:45:00-04:00");
+assert.equal(schedule.results[99].scheduled_local_et, "2026-08-29T08:03:00-04:00");
+assert.equal(schedule.results[99].scheduled_at_utc, "2026-08-29T12:03:00.000Z");
 assert.match(schedule.last_batch_note, /2026-08-29/);
 
 const days = new Set(schedule.results.map((r) => r.scheduled_local_et.slice(0, 10)));
