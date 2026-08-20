@@ -16,6 +16,8 @@ Shoturo uses that photo of the real car and gives it a cleaner background.
 
 A Miami host with 15 cars on Turo: https://turo.com/us/en/host/27374628
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -32,6 +34,8 @@ Hi BluStreet,
 A lot of BluStreet photos are taken at the shop, which is where the cars actually are. That's also the first photo people see.
 
 Shoturo is that same photo of the car, with a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -52,6 +56,8 @@ Shoturo lets you update the listing from a photo of the car as it is now.
 
 A Miami host with 15 cars: https://turo.com/us/en/host/27374628
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -68,6 +74,8 @@ Hi Forza,
 People usually pick a Forza car from the first photo. That photo is often taken next to the rest of the fleet, which is how a shop works.
 
 Shoturo can take that photo of the Forza car and give it a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -88,6 +96,8 @@ Shoturo uses the photo you already have of that car and gives it a cleaner backg
 
 Carlos in Miami has 15 cars on Turo: https://turo.com/us/en/host/27374628
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -104,6 +114,8 @@ Hi,
 Royal is at the airport, so the cars get photographed there. Airport lots are a tough setting for a website photo.
 
 Shoturo takes a regular photo of the Royal car and gives it a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -122,6 +134,8 @@ Your cars live at the airport, so the photos look like the airport. That's norma
 
 Shoturo takes that Miami One photo of the car and gives it a cleaner background.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -138,6 +152,8 @@ Hi,
 If the cars sit in the garage at MIA, the photos will look like a garage. Guests see that first.
 
 Shoturo starts from a regular photo of the car and gives the listing a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -156,6 +172,8 @@ A lot of people comparing rentals now look at Turo listings too, where photos do
 
 If you have a photo of an Embassy car, Shoturo can make a cleaner listing photo from it.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -172,6 +190,8 @@ Hi Supreme,
 Shop photos on a website don't always show the car as well as it actually looks.
 
 Shoturo takes your photo of the Supreme car and gives it a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -192,6 +212,8 @@ Shoturo uses your photo of the Amani car and gives it a cleaner background.
 
 A Miami host with 15 cars on Turo: https://turo.com/us/en/host/27374628
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -209,6 +231,8 @@ Lusso cars get photographed where they park. On a listing, that can look more li
 
 Shoturo takes that photo of the real Lusso car and gives it a cleaner background.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -225,6 +249,8 @@ Hi,
 A lot of Miami exotic shops use similar shop photos. The cars are different. The pictures often look alike.
 
 If you send Shoturo a photo of that specific car, the listing can look more like that car.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -245,6 +271,8 @@ Shoturo takes the real Rent & Paradise car from your photo and gives it a cleane
 
 A Miami host with 15 cars on Turo: https://turo.com/us/en/host/27374628
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -261,6 +289,8 @@ Hi,
 When Lux adds a car, it sometimes waits for a shoot, or it goes up with a quick shop photo.
 
 If you have a photo of that car, Shoturo can turn it into a listing photo.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -279,6 +309,8 @@ mph club is the cars. Photos taken in the parking area show the parking area too
 
 A regular photo of the mph car is enough. Shoturo gives it a cleaner background.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -295,6 +327,8 @@ Hi iRent,
 There are a lot of rental sites in Miami. The first photo is often how people tell them apart.
 
 Shoturo takes your photo of the iRent car and gives it a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -315,6 +349,8 @@ Shoturo can use that return photo and give it a cleaner background.
 
 A Miami host with 15 cars: https://turo.com/us/en/host/27374628
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -331,6 +367,8 @@ Hi,
 Sometimes the car is ready before the photos are. The listing waits, or a quick shot goes up.
 
 If there's a photo of that car on a phone, Shoturo can make the listing from it.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -349,6 +387,8 @@ The site is selling Miami. The photos are often taken where the cars are stored.
 
 Shoturo takes your photo of the real car and gives it a cleaner background.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -365,6 +405,8 @@ Hi Unique,
 A lot of shops nearby use similar lot photos, so it's hard for a listing to stand out.
 
 Your photo of the Unique car, with Shoturo on the background, is a simple way to do that.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -383,6 +425,8 @@ OZ photographs cars between jobs, where they actually sit. That works for operat
 
 Shoturo takes that OZ photo and makes a cleaner listing photo of the same car.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -399,6 +443,8 @@ Hi,
 You photograph cars where they park, which makes sense. A cleaner background can still help the listing.
 
 Shoturo can do that with a normal 305 / MIA Auto photo of the car.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -419,6 +465,8 @@ Con esa misma foto, Shoturo deja el carro de MEX y pone un fondo más limpio.
 
 Un host en Miami con 15 autos en Turo: https://turo.com/us/en/host/27374628
 
+Si quieres probarlo con una foto, el link está abajo.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -435,6 +483,8 @@ Hi COLRAC,
 At a busy desk, photos happen between customers. That's often the photo that goes on the site.
 
 Shoturo can take that Colusa photo of the car and give it a cleaner background for colrac.com.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -453,6 +503,8 @@ The main photo on the site is how a lot of people judge United. A quick lot shot
 
 A photo of the United car is enough. Shoturo gives it a cleaner background.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -469,6 +521,8 @@ Hi HDC,
 People look at the first photo, then they call.
 
 Shoturo starts from your HDC photo of the car and gives it a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -487,6 +541,8 @@ Boutique is one car at a time. Shop photos with other cars in the back can get i
 
 One photo of the Boutique Cars Miami car is enough. Shoturo gives it a cleaner background.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -503,6 +559,8 @@ Hi MLC,
 The site talks about a lifestyle. The photos are often taken on the street or lot where the car was.
 
 Shoturo takes your Miami Life Cars photo and gives it a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -523,6 +581,8 @@ That's the real car. Shoturo can turn it into a cleaner listing photo.
 
 Carlos does this with 15 cars in Miami: https://turo.com/us/en/host/27374628
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -539,6 +599,8 @@ Hi NexGen,
 The name is NexGen Luxe. Shop photos can make the cars look like any other lot.
 
 Shoturo takes your photo of the NexGen car and gives it a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -557,6 +619,8 @@ Most shops photograph cars in the lot during the day. That's the photo guests ge
 
 A normal photo of the Sunset car is enough. Shoturo gives it a cleaner background.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -573,6 +637,8 @@ Hi Kristin,
 Lou La Vie is a specific shop. A generic lot photo doesn't really match that.
 
 If you have a photo of the Lou La Vie car, Shoturo can give it a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -591,6 +657,8 @@ People search Miami Exotic Cars, then they look at the first picture. If that pi
 
 Shoturo takes your photo of that car and gives it a cleaner background.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -608,6 +676,8 @@ AGEMBRAND looks like a brand. Then a quick ops photo sometimes goes on the site.
 
 That photo still has the real car. Shoturo can give it a cleaner background.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -624,6 +694,8 @@ Hi I95,
 Pickup photos are for getting the car out. They aren't always the best listing photos.
 
 Shoturo can use that I95 photo of the real car and give it a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -644,6 +716,8 @@ If the car is in the photo, Shoturo can make a cleaner Turo photo.
 
 A Miami host with 15 cars: https://turo.com/us/en/host/27374628
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -660,6 +734,8 @@ Hi WS,
 A lot of shops in that part of Miami use similar lot photos, so it's easy to scroll past.
 
 If you have a photo of the WS car, Shoturo can give it a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -678,6 +754,8 @@ If a Rovou photo isn't one you'd send a client, and it's still on the site, the 
 
 If it's the real car, Shoturo can make a cleaner version of that photo.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -694,6 +772,8 @@ Hi Alpha,
 Photos land in Gmail. The first photo is what people click.
 
 Shoturo can take that Alpha photo and give it a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -712,6 +792,8 @@ When a car needs to go live today, the photo is often the one you can take in th
 
 Shoturo uses that same photo of the real car and gives it a cleaner background.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -728,6 +810,8 @@ Hi Drive Autohouse,
 Sales and rental share photos, so the first photo of a car can stay up for a long time.
 
 Shoturo can take that photo of the Drive Autohouse car and give it a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -746,6 +830,8 @@ On a small site, the photos are most of the brand. If one listing looks off, peo
 
 If that listing still has the Liv car in the photo, Shoturo can give it a cleaner background.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -763,6 +849,8 @@ In South Florida a lot of cars get photographed on a regular street or lot. That
 
 Shoturo takes your Apex photo of the car and gives it a cleaner background.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -779,6 +867,8 @@ Hi Flex,
 The shop grew. Some photos on the site are still older lot shots.
 
 A current photo of the Flex car is enough. Shoturo gives it a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -799,6 +889,8 @@ Shoturo takes your photo of the Velocity car and gives it a cleaner background.
 
 A Miami host with 15 cars on Turo: https://turo.com/us/en/host/27374628
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -815,6 +907,8 @@ Hi 777,
 You have LA and Vegas. Photos get taken in whichever city the car is in, so the two sites can look a little different.
 
 One photo of the 777 car, through Shoturo, can give both a cleaner listing.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -833,6 +927,8 @@ You rent cars in Las Vegas. The photos are usually taken where you keep the cars
 
 Shoturo takes your DT photo of the real car and gives it a cleaner background.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -850,6 +946,8 @@ The desk runs late. The website photos don't always keep up.
 
 The photo you can get of that VSSR car is enough. Shoturo can turn it into a cleaner listing photo.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -866,6 +964,8 @@ Hi LVC,
 Someone asks for pics. You send what you have, usually a parking-lot shot.
 
 That's the LVC car. Shoturo can give that pic a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -886,6 +986,8 @@ Shoturo can make a cleaner fleet photo from that shot.
 
 A Miami host with 15 Turo cars: https://turo.com/us/en/host/27374628
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -903,6 +1005,8 @@ Cars sit in different places depending on the week. The website still needs to l
 
 Whichever photo you have of the AAXOTICS car, Shoturo can give it a cleaner background.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -919,6 +1023,8 @@ Hi Modus,
 Some weeks the car is a supercar and the photo still looks like a regular pickup photo.
 
 Shoturo takes that Modus photo of the real car and gives it a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -939,6 +1045,8 @@ Shoturo takes that Royal International photo of the car and gives it a cleaner b
 
 A Miami host with 15 Turo cars: https://turo.com/us/en/host/27374628
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -955,6 +1063,8 @@ Hi Axel,
 You also do jets and yachts. The car photos have to hold up next to that.
 
 A regular photo of the Axel car is enough. Shoturo gives it a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -973,6 +1083,8 @@ You show prices next to photos. A quick phone shot next to the rate doesn't alwa
 
 Shoturo can take the CHI car photo on your phone and give it a cleaner background.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -989,6 +1101,8 @@ Hi,
 People compare Houston and Dallas shops by the photos. A lot shot is a hard place to start.
 
 Shoturo takes your Royal Exotics photo of the car and gives it a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -1009,6 +1123,8 @@ A photo of the Pacific Luxe car is enough. Shoturo gives it a cleaner background
 
 A Miami host with 15 Turo cars: https://turo.com/us/en/host/27374628
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1025,6 +1141,8 @@ Hi MTB,
 You're a real shop. Photos happen when there's a gap in the day. That's often the photo that goes public.
 
 Shoturo can take that MTB photo of the car and give it a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -1043,6 +1161,8 @@ Someone wants pics of a car. You send what you have from the shop.
 
 That's Roma's car. Shoturo can give that photo a cleaner background.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1059,6 +1179,8 @@ Hi Apex,
 You photograph cars when they're available, often midday or after a return.
 
 Both are the real Apex car. Shoturo can give either file a cleaner background for the listing.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -1077,6 +1199,8 @@ The same few photos go out with quotes. If other cars are in them, the quote sho
 
 Shoturo can clean those Vertex photos so the quote is more about that car.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1093,6 +1217,8 @@ Hi Elite,
 A car has to go on the site before the weekend. The photo you have is often the one from the shop.
 
 That's the Elite car. Shoturo can give it a cleaner background so it can go up now.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -1113,6 +1239,8 @@ A photo of the Seattle Exotic car plus Shoturo is a cleaner listing.
 
 A Miami host with 15 Turo cars: https://turo.com/us/en/host/27374628
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1130,6 +1258,8 @@ You also do yachts. Car photos can get less time in the week.
 
 If you have a photo of the SD Exotic car, Shoturo can give it a cleaner background.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1146,6 +1276,8 @@ Hi,
 You're in La Jolla. The photos are still often a quick shot from the last return.
 
 That's the Rent Exotics car. Shoturo can give it a cleaner background.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -1166,6 +1298,8 @@ Shoturo is for that photo: their real car, cleaner background.
 
 A Miami host with 15 cars on Turo: https://turo.com/us/en/host/27374628
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1182,6 +1316,8 @@ Hi Kenneth,
 You're a Turo photographer. Some hosts still list a car this week without a shoot. That listing sits next to the cars you already photographed.
 
 Shoturo is for their phone photo of the real car.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -1200,6 +1336,8 @@ Hosts have your email. Some still list without a shoot. Those listings show up i
 
 Shoturo is for those phone photos of their car.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1216,6 +1354,8 @@ Hi Chris,
 Some hosts will list tonight with the photo they have.
 
 Shoturo is for that photo of their car.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -1234,6 +1374,8 @@ They send an iPhone shot after the car is already live. Next week's shoot doesn'
 
 Shoturo is for this week's photo of their car.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1250,6 +1392,8 @@ Hi Shawn,
 A host adds a car. You're booked Saturday. They still need it live.
 
 Shoturo is for the photo they have now, until they can shoot with you.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -1268,6 +1412,8 @@ Hi Yasar,
 
 Shoturo is for that photo of their car.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1284,6 +1430,8 @@ Hi Bernice,
 Hosts who book you will keep booking you. Hosts who publish anyway still show up in the same search.
 
 Shoturo is for the photo they were going to publish.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -1302,6 +1450,8 @@ The other listing next to yours is often a phone photo, already live.
 
 Shoturo is for that phone photo of their car.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1318,6 +1468,8 @@ Hi Ed,
 Some hosts wait for you. Some list anyway.
 
 Shoturo is for the photo the second group already has.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -1336,6 +1488,8 @@ Texas hosts add cars often and sometimes shoot them in the driveway, then ask yo
 
 Shoturo is for that driveway photo of their car.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1352,6 +1506,8 @@ Hi Raymond,
 The studio inbox still gets iPhone photos at night, car already live.
 
 Shoturo is for those photos of their car.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -1370,6 +1526,8 @@ If the car has to be live tonight, they publish the photo they have.
 
 Shoturo is for that photo of their car.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1387,6 +1545,8 @@ Search can put a driveway listing next to a car you actually shot. Guests tap bo
 
 If they have a photo of their car, Shoturo can give it a cleaner background.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1403,6 +1563,8 @@ Hi Guido,
 When you're booked, other hosts still list. Those listings sit in the same search.
 
 Shoturo is for their phone photo of the car.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -1423,6 +1585,8 @@ Shoturo is for that garage photo of their car.
 
 A Miami host with 15 cars: https://turo.com/us/en/host/27374628
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1439,6 +1603,8 @@ Hi Brook,
 If they list first and shoot later, week one is the phone photos. That's when people click.
 
 Shoturo is for those photos of their car.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -1457,6 +1623,8 @@ A quick driveway photo can still go live next to your work.
 
 Shoturo is for that photo of their car.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1473,6 +1641,8 @@ Hi John,
 Sometimes the studio only hears after the listing is already up.
 
 Shoturo is for those first photos of their car.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -1491,6 +1661,8 @@ Tampa, Miami, Phoenix. They list in the city you're not in this week. They have 
 
 Shoturo is for that photo of their car.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1507,6 +1679,8 @@ Hi Evan,
 Some hosts list first and worry about photos later. By then those photos are the listing.
 
 Shoturo is for that photo of their car.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -1525,6 +1699,8 @@ You asked them not to use a photo. They used it. It's on Turo.
 
 Shoturo can make a listing from another photo of the same car.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1541,6 +1717,8 @@ Hi Dave,
 Some hosts won't book this week and will still list.
 
 Shoturo is for the photo they have of their car.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -1559,6 +1737,8 @@ Hi Jahshua,
 
 Shoturo is for that iPhone photo of their car.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1575,6 +1755,8 @@ Hi Jed,
 Shooting is one job. Helping with a live listing from files you didn't make is another.
 
 Shoturo is for those files of their car.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -1593,6 +1775,8 @@ Sometimes the whole Turo gallery is two phone photos. That still shows up next t
 
 Shoturo can give those photos of their car a cleaner background.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1609,6 +1793,8 @@ Hi Katie,
 If they list before they book you, the first gallery isn't yours. That's the one people click.
 
 Shoturo is for the photos they already have of the car.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -1627,6 +1813,8 @@ The car has to be live. A shoot isn't booked yet. Live becomes a phone photo.
 
 Shoturo is for that photo of their car.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1643,6 +1831,8 @@ Hi Ryan,
 A garage listing in search sits next to yours.
 
 Shoturo is for that photo of their car.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -1661,6 +1851,8 @@ They listed last night with phone photos. They're not waiting on a session.
 
 Those photos still have the car. Shoturo can give them a cleaner background.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1677,6 +1869,8 @@ Hi Jeremy,
 They will publish without you. Right now that's often a driveway photo next to your work.
 
 Shoturo is for that photo of their car.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo
@@ -1695,6 +1889,8 @@ If they list first, week one isn't your shoot yet. Week one is still what people
 
 Shoturo is for the photos they already have of the car.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1712,6 +1908,8 @@ If SNK already shoots the market, other hosts still list without a shoot. Those 
 
 Shoturo is for their photo of the car.
 
+If you want to try it on one photo, the link is below.
+
 Julio
 Shoturo
 https://shoturo.com
@@ -1728,6 +1926,8 @@ Hi Rod,
 Hosts who can't wait are going to post. Right now that's often a garage photo next to cars you shot.
 
 Shoturo is for their photo of the real car.
+
+If you want to try it on one photo, the link is below.
 
 Julio
 Shoturo

@@ -14,6 +14,8 @@ OUT_CSV = ROOT / "data" / "shoturo-prospect-emails-100.csv"
 OUT_JSON = ROOT / "data" / "shoturo-prospect-emails-100.json"
 OUT_MD = ROOT / "docs" / "shoturo-prospect-emails-100-messages.md"
 SIGN = "Julio\nShoturo\nhttps://shoturo.com"
+CTA = "If you want to try it on one photo, the link is below."
+CTA_ES = "Si quieres probarlo con una foto, el link está abajo."
 CARLOS = "https://turo.com/us/en/host/27374628"
 
 EMAILS: dict[int, tuple[str, str]] = {
@@ -887,9 +889,12 @@ def main() -> None:
     openings = []
     for i in range(1, 101):
         subj, body = EMAILS[i]
-        body = body.strip() + "\n\n" + SIGN
+        cta = CTA_ES if i == 24 else CTA
+        body = body.strip() + "\n\n" + cta + "\n\n" + SIGN
         if not re.match(r"^(Hi|Hello|Hola)\b", body):
             raise SystemExit(f"missing greeting id={i}")
+        if cta not in body:
+            raise SystemExit(f"missing CTA id={i}")
         if not body.rstrip().endswith("https://shoturo.com"):
             raise SystemExit(f"missing sign-off id={i}")
         if "Shoturo" not in body:
