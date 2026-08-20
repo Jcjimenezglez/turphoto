@@ -5,14 +5,20 @@ Un bloque por contacto: para, asunto, mensaje.
 ## 1. Amped Auto / Turo Miami Rentals
 
 **Para:** booking@ampedautorentals.com  
-**Asunto:** Amped photos after the trip
+**Asunto:** Amped photos after a trip
 
 ```
-Amped cars go back on Turo with whatever photo got taken after the last trip. That's the thing people click.
+Hi,
 
-Shoturo is that same car, less parking lot.
+When an Amped car comes back from a trip, the Turo photos are often the ones taken right then. Those are the photos people click first.
 
-There's a Miami host running 15 cars this way: https://turo.com/us/en/host/27374628
+Shoturo uses that photo of the real car and gives it a cleaner background.
+
+A Miami host with 15 cars on Turo: https://turo.com/us/en/host/27374628
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 2. BluStreet Miami
@@ -21,22 +27,34 @@ There's a Miami host running 15 cars this way: https://turo.com/us/en/host/27374
 **Asunto:** BluStreet photos at the shop
 
 ```
-BluStreet photos get taken at the shop because that's where the cars sit. Feels obvious. It's also the first thing people see.
+Hi BluStreet,
 
-Shoturo is just that photo with the shop out of it.
+A lot of BluStreet photos are taken at the shop, which is where the cars actually are. That's also the first photo people see.
+
+Shoturo is that same photo of the car, with a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 3. Rizz Rentals
 
 **Para:** info@rizzrentals.com  
-**Asunto:** Rizz photos after a car changes
+**Asunto:** Rizz photos when a car changes
 
 ```
-Rizz turns cars fast. Turo can still be showing last week's photos for a bit. I've seen that a lot.
+Hi Rizz,
 
-Shoturo is a photo of the car as it is now.
+You turn cars often. Sometimes Turo still shows the previous photos until there's time to reshoot.
 
-Miami, 15 cars: https://turo.com/us/en/host/27374628
+Shoturo lets you update the listing from a photo of the car as it is now.
+
+A Miami host with 15 cars: https://turo.com/us/en/host/27374628
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 4. Forza Exotic Rentals
@@ -45,33 +63,51 @@ Miami, 15 cars: https://turo.com/us/en/host/27374628
 **Asunto:** Forza's first photo
 
 ```
-People pick a Forza car from the first photo. That photo is usually taken next to the rest of the shop. Hard not to.
+Hi Forza,
 
-Shoturo is that Forza car without the rest of the shop.
+People usually pick a Forza car from the first photo. That photo is often taken next to the rest of the fleet, which is how a shop works.
+
+Shoturo can take that photo of the Forza car and give it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 5. Miami Exotic Autos
 
 **Para:** VIP@MiamiExoticAutos.com  
-**Asunto:** One Miami Exotic Autos photo looking off
+**Asunto:** Miami Exotic Autos fleet photos
 
 ```
-On a fleet page one car always looks worse. Usually it's the photo, not the car. Feels unfair and it happens anyway.
+Hi,
 
-Shoturo is that photo of the real car, cleaned up enough to sit with the others.
+On a fleet page, one car can look different from the others just because of the photo.
 
-Carlos in Miami, 15 Turo cars: https://turo.com/us/en/host/27374628
+Shoturo uses the photo you already have of that car and gives it a cleaner background so it sits more evenly with the rest.
+
+Carlos in Miami has 15 cars on Turo: https://turo.com/us/en/host/27374628
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 6. Royal Rent A Car
 
 **Para:** reservations@royalrentacar.com  
-**Asunto:** Royal photos at the airport
+**Asunto:** Royal photos at MIA
 
 ```
-Royal is at MIA. The cars get photographed there. Airport lots are just not a great look on a site.
+Hi,
 
-Shoturo is a regular photo of the Royal car with less lot in it.
+Royal is at the airport, so the cars get photographed there. Airport lots are a tough setting for a website photo.
+
+Shoturo takes a regular photo of the Royal car and gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 7. Miami One Rent A Car
@@ -80,77 +116,119 @@ Shoturo is a regular photo of the Royal car with less lot in it.
 **Asunto:** Miami One airport photos
 
 ```
-Miami One cars live at the airport so the photos look like the airport. That's the job. It's also what people see first.
+Hi Miami One,
 
-Shoturo is that Miami One photo with the airport taken down a notch.
+Your cars live at the airport, so the photos look like the airport. That's normal, and it's also what people see first.
+
+Shoturo takes that Miami One photo of the car and gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 8. Car Rental Airport LLC
 
 **Para:** contact@carsrentalairport.com  
-**Asunto:** MIA garage photos
+**Asunto:** Photos from the MIA garage
 
 ```
-If the cars sit in a garage at MIA, the photos look like a garage. Not a mystery.
+Hi,
 
-Shoturo is a straight photo of the car, less garage.
+If the cars sit in the garage at MIA, the photos will look like a garage. Guests see that first.
+
+Shoturo starts from a regular photo of the car and gives the listing a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 9. Embassy Rent-A-Car
 
 **Para:** support@embassyrentacar.com  
-**Asunto:** Embassy photos vs Turo
+**Asunto:** Embassy photos
 
 ```
-People looking at rentals now bounce between company sites and Turo. The photos on Turo are doing a lot of work.
+Hi Embassy,
 
-An Embassy photo of the actual car is enough. Shoturo is the cleaner version of it.
+A lot of people comparing rentals now look at Turo listings too, where photos do a lot of the work.
+
+If you have a photo of an Embassy car, Shoturo can make a cleaner listing photo from it.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 10. Supreme Rent A Car
 
 **Para:** info@supremerentacar.com  
-**Asunto:** Supreme shop photos
+**Asunto:** Supreme photos
 
 ```
-Supreme cars are fine. Shop photos on a website just make them look smaller than they are. I've thought this looking at a lot of Miami sites.
+Hi Supreme,
 
-Shoturo is that Supreme photo with less shop.
+Shop photos on a website don't always show the car as well as it actually looks.
+
+Shoturo takes your photo of the Supreme car and gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 11. Amani Miami
 
 **Para:** info@amanimiami.com  
-**Asunto:** Amani lot photos
+**Asunto:** Amani photos
 
 ```
-Amani is the cars. Lot photos make people look at the lot. Simple as that.
+Hi Amani,
 
-Shoturo is the Amani photo you already have, less lot.
+Amani is the cars. If the listing photo was taken in the lot, people see the lot first.
 
-15 cars on Turo in Miami: https://turo.com/us/en/host/27374628
+Shoturo uses your photo of the Amani car and gives it a cleaner background.
+
+A Miami host with 15 cars on Turo: https://turo.com/us/en/host/27374628
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 12. Miami Lusso
 
 **Para:** rent@miamilusso.com  
-**Asunto:** Lusso parking photos
+**Asunto:** Miami Lusso photos
 
 ```
-Lusso cars get photographed where they park. On a listing that can look like a garage and people hesitate for a second.
+Hi,
 
-Shoturo is that Lusso photo, less garage.
+Lusso cars get photographed where they park. On a listing, that can look more like a garage than the car itself.
+
+Shoturo takes that photo of the real Lusso car and gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 13. Exotic Car Rentals Miami
 
 **Para:** info@exoticcarrentalsmiami.com  
-**Asunto:** Miami exotic shop photos all looking the same
+**Asunto:** Exotic Car Rentals Miami photos
 
 ```
-A lot of Miami exotic shops use the same kind of shop photo. The cars aren't the same. The pictures often are.
+Hi,
 
-Shoturo is a photo of that specific car, less generic lot.
+A lot of Miami exotic shops use similar shop photos. The cars are different. The pictures often look alike.
+
+If you send Shoturo a photo of that specific car, the listing can look more like that car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 14. Rent & Paradise
@@ -159,544 +237,832 @@ Shoturo is a photo of that specific car, less generic lot.
 **Asunto:** Rent & Paradise photos
 
 ```
-The name is a place. The photos are usually just where the car was that day. That gap is kind of the whole thing.
+Hi,
 
-Shoturo is the real Rent & Paradise car from your photo, less storage lot.
+The name is about a setting. The photos are often taken where the car was parked that day.
 
-Miami host, 15 Turo cars: https://turo.com/us/en/host/27374628
+Shoturo takes the real Rent & Paradise car from your photo and gives it a cleaner background.
+
+A Miami host with 15 cars on Turo: https://turo.com/us/en/host/27374628
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 15. Lux Rentals Miami
 
 **Para:** LUXRENTALSMIAMILLC@gmail.com  
-**Asunto:** Lux, new car, old-looking photos
+**Asunto:** Lux, new car photos
 
 ```
-When Lux adds a car it either waits or goes up with a quick shot. Neither is great.
+Hi,
 
-If there's a photo of that car, Shoturo is the listing version of it.
+When Lux adds a car, it sometimes waits for a shoot, or it goes up with a quick shop photo.
+
+If you have a photo of that car, Shoturo can turn it into a listing photo.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 16. mph club
 
 **Para:** info@mphclub.com  
-**Asunto:** mph club parking photos
+**Asunto:** mph club photos
 
 ```
-mph club is the cars. Photos taken in the parking area show the parking area. Kind of circular.
+Hi,
 
-Shoturo is a normal mph photo with less parking area.
+mph club is the cars. Photos taken in the parking area show the parking area too.
+
+A regular photo of the mph car is enough. Shoturo gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 17. iRent Car Rental
 
 **Para:** info@irentcarrental.com  
-**Asunto:** iRent looking like every other lot
+**Asunto:** iRent photos
 
 ```
-Miami has a lot of rental sites. If the first photo looks like a generic lot, nobody remembers it's iRent.
+Hi iRent,
 
-Shoturo is your iRent photo of the car, less generic lot.
+There are a lot of rental sites in Miami. The first photo is often how people tell them apart.
+
+Shoturo takes your photo of the iRent car and gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 18. Flo Car Rental
 
 **Para:** Info@flocarrental.com  
-**Asunto:** Flo return photos
+**Asunto:** Flo photos after a return
 
 ```
-Some Flo cars only have the photo from the last return. That's the car. It's just a lousy listing photo.
+Hi Flo,
 
-Shoturo is that return photo, less return.
+Some cars mainly have the photo from the last return. That's the real car. It just isn't always the strongest listing photo.
 
-15 cars in Miami: https://turo.com/us/en/host/27374628
+Shoturo can use that return photo and give it a cleaner background.
+
+A Miami host with 15 cars: https://turo.com/us/en/host/27374628
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 19. Miami Exotic Rentals LLC
 
 **Para:** miamiexoticcarrentalllc@gmail.com  
-**Asunto:** Car ready, photos not
+**Asunto:** Car ready before the photos
 
 ```
-Sometimes the car is ready and the photos aren't. The listing waits or a rushed shot goes up.
+Hi,
 
-If there's a phone photo of that car, Shoturo is enough to put it up.
+Sometimes the car is ready before the photos are. The listing waits, or a quick shot goes up.
+
+If there's a photo of that car on a phone, Shoturo can make the listing from it.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 20. Miami VIP Exotics
 
 **Para:** miamibeachexoticrentalcars@gmail.com  
-**Asunto:** VIP Exotics storage photos
+**Asunto:** Miami VIP Exotics photos
 
 ```
-The site is Miami. The photos are often where the cars are stored. Those are two different pictures.
+Hi,
 
-Shoturo is your photo of the real car, less storage.
+The site is selling Miami. The photos are often taken where the cars are stored.
+
+Shoturo takes your photo of the real car and gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 21. Unique Exotics Miami
 
 **Para:** contact@uniquexoticsmiami.com  
-**Asunto:** Unique Exotics lot photos
+**Asunto:** Unique Exotics photos
 
 ```
-A lot of shops near Unique use the same lot photo language. Hard to look like Unique that way.
+Hi Unique,
 
-Shoturo is your photo of the Unique car, less shared lot.
+A lot of shops nearby use similar lot photos, so it's hard for a listing to stand out.
+
+Your photo of the Unique car, with Shoturo on the background, is a simple way to do that.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 22. OZ-Miami Luxury
 
 **Para:** Ozmiamiluxury@gmail.com  
-**Asunto:** OZ photos between jobs
+**Asunto:** OZ-Miami photos
 
 ```
-OZ photographs cars between jobs, where they actually sit. Fine for running the shop. Soft on a website.
+Hi OZ,
 
-Shoturo is that OZ photo, less shop.
+OZ photographs cars between jobs, where they actually sit. That works for operations. It's a bit harder on a website.
+
+Shoturo takes that OZ photo and makes a cleaner listing photo of the same car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 23. MIA Auto Rental
 
 **Para:** MIAAUTORENTALLLC@gmail.com  
-**Asunto:** 305 Rent A Car parking photos
+**Asunto:** 305 Rent A Car photos
 
 ```
-You shoot cars where they park. Makes sense. Other shops already tidy those photos up before they post.
+Hi,
 
-Shoturo is a normal 305 photo of the car, tidied up.
+You photograph cars where they park, which makes sense. A cleaner background can still help the listing.
+
+Shoturo can do that with a normal 305 / MIA Auto photo of the car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 24. MEX Rent-A-Car Aventura
 
 **Para:** reservaciones@mexrentacar.com  
-**Asunto:** Fotos MEX Aventura
+**Asunto:** Fotos de MEX en Aventura
 
 ```
-En Aventura las fotos salen de donde entregan el carro. El cliente ve eso primero. No hay misterio.
+Hola,
 
-Shoturo es esa misma foto del carro de MEX, con menos lote.
+En Aventura las fotos salen del lugar donde entregan el carro. El cliente ve eso primero.
 
-Un host en Miami con 15 autos: https://turo.com/us/en/host/27374628
+Con esa misma foto, Shoturo deja el carro de MEX y pone un fondo más limpio.
+
+Un host en Miami con 15 autos en Turo: https://turo.com/us/en/host/27374628
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 25. Colusa Rent A Car
 
 **Para:** support@colrac.com  
-**Asunto:** Colusa photos between customers
+**Asunto:** Colusa photos
 
 ```
-At a busy desk the photo happens between customers. That's the one that lands on the site.
+Hi COLRAC,
 
-Shoturo is that Colusa photo of the car, less shop front.
+At a busy desk, photos happen between customers. That's often the photo that goes on the site.
+
+Shoturo can take that Colusa photo of the car and give it a cleaner background for colrac.com.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 26. United Rent a Car Miami
 
 **Para:** customercare@united-rent-a-car.com  
-**Asunto:** United Miami lot photo
+**Asunto:** United Miami website photos
 
 ```
-If the main photo is a quick lot shot, United looks smaller than it is. Happens to a lot of Miami shops.
+Hi,
 
-Shoturo is a United photo of the car, less lot.
+The main photo on the site is how a lot of people judge United. A quick lot shot doesn't always show the operation well.
+
+A photo of the United car is enough. Shoturo gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 27. HDC Rent A Car
 
 **Para:** info@hdcrentacar.com  
-**Asunto:** HDC first photo
+**Asunto:** HDC photos
 
 ```
-People look at the first photo, then they call. A messy lot photo doesn't help that call. Pretty straightforward.
+Hi HDC,
 
-Shoturo is the HDC photo of the car, less mess.
+People look at the first photo, then they call.
+
+Shoturo starts from your HDC photo of the car and gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 28. Boutique Cars Miami
 
 **Para:** info@BoutiqueCarsMiami.com  
-**Asunto:** Boutique Cars with other cars in the shot
+**Asunto:** Boutique Cars photos
 
 ```
-Boutique is one car. Shop photos with other cars in the back don't feel like that.
+Hi,
 
-Shoturo is a photo of the Boutique Cars Miami car, less row.
+Boutique is one car at a time. Shop photos with other cars in the back can get in the way of that.
+
+One photo of the Boutique Cars Miami car is enough. Shoturo gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 29. Miami Life Cars
 
 **Para:** info@mlcrentcars.com  
-**Asunto:** MLC photos vs the copy
+**Asunto:** Miami Life Cars photos
 
 ```
-The site talks lifestyle. The photos are often just where the car was parked. That mismatch is quiet and it still shows.
+Hi MLC,
 
-Shoturo is the Miami Life Cars photo, less street.
+The site talks about a lifestyle. The photos are often taken on the street or lot where the car was.
+
+Shoturo takes your Miami Life Cars photo and gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 30. Rushing Rentals
 
 **Para:** info@rushingrentals.co  
-**Asunto:** Rushing photos overnight
+**Asunto:** Rushing photos after a return
 
 ```
-Car comes back at night, has to be live in the morning. Turo gets the return photo. That's the real car. It's just tired-looking.
+Hi Rushing,
 
-Shoturo is that photo, less return.
+If a car comes back at night and needs to be live in the morning, Turo often gets the return photo.
 
-Carlos, 15 cars in Miami: https://turo.com/us/en/host/27374628
+That's the real car. Shoturo can turn it into a cleaner listing photo.
+
+Carlos does this with 15 cars in Miami: https://turo.com/us/en/host/27374628
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 31. NexGen Luxe
 
 **Para:** info@nexgenluxe.com  
-**Asunto:** NexGen Luxe shop photos
+**Asunto:** NexGen Luxe photos
 
 ```
-The name is NexGen Luxe. Shop photos can make it look like any other lot. Kind of a shame.
+Hi NexGen,
 
-Shoturo is your NexGen photo of the car, less lot.
+The name is NexGen Luxe. Shop photos can make the cars look like any other lot.
+
+Shoturo takes your photo of the NexGen car and gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 32. Sunset Exotics Miami
 
 **Para:** sunsetexoticsmiami@gmail.com  
-**Asunto:** Sunset Exotics daytime lot photos
+**Asunto:** Sunset Exotics photos
 
 ```
-Most shops shoot in the lot during the day. That's the photo guests get. Nobody's waiting for magic hour.
+Hi,
 
-A normal Sunset photo is enough. Shoturo is less lot.
+Most shops photograph cars in the lot during the day. That's the photo guests get.
+
+A normal photo of the Sunset car is enough. Shoturo gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 33. Lou La Vie
 
 **Para:** kristin.royal@loulavie.com  
-**Asunto:** Lou La Vie lot photos
+**Asunto:** Kristin, Lou La Vie photos
 
 ```
-Lou La Vie isn't a generic shop. A generic lot photo sits weird on that site.
+Hi Kristin,
 
-A photo of the Lou La Vie car is enough. Shoturo is less lot.
+Lou La Vie is a specific shop. A generic lot photo doesn't really match that.
+
+If you have a photo of the Lou La Vie car, Shoturo can give it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 34. Miami Exotic Cars
 
 **Para:** info@miamiexoticcars.com  
-**Asunto:** Googling Miami Exotic Cars
+**Asunto:** Miami Exotic Cars photos
 
 ```
-People google Miami Exotic Cars and then look at the first picture. If that's a parking shot, that's the memory.
+Hi,
 
-Shoturo is your photo of that car, less parking.
+People search Miami Exotic Cars, then they look at the first picture. If that picture is a parking shot, that's what they remember.
+
+Shoturo takes your photo of that car and gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 35. AGEMBRAND
 
 **Para:** Support@AGEMBRAND.COM  
-**Asunto:** AGEMBRAND ops photos
+**Asunto:** AGEMBRAND photos
 
 ```
-AGEMBRAND looks like a brand, then a quick ops photo goes up. You can tell. The car is still real.
+Hi,
 
-Shoturo is that ops photo, less ops.
+AGEMBRAND looks like a brand. Then a quick ops photo sometimes goes on the site.
+
+That photo still has the real car. Shoturo can give it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 36. I95 Exotics
 
 **Para:** info@i95exotics.com  
-**Asunto:** I95 pickup photos
+**Asunto:** I95 Exotics photos
 
 ```
-Pickup photos are for getting the car out the door. They're not listing photos, and they still end up as listing photos.
+Hi I95,
 
-Shoturo is that I95 photo of the real car, less pickup.
+Pickup photos are for getting the car out. They aren't always the best listing photos.
+
+Shoturo can use that I95 photo of the real car and give it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 37. Archie's Rentals MIA
 
 **Para:** Eddy@archiesrentalsmia.com  
-**Asunto:** Archie's last shot of the car
+**Asunto:** Eddy, Archie's listing photos
 
 ```
-Eddy sees the cars every day so the Turo photo is often the last shot he took. Either it waits or that shot goes up.
+Hi Eddy,
 
-If the car is in the frame, Shoturo is a cleaner Turo photo.
+You see the cars every day, so the Turo photo is often the last one you took. Either the listing waits, or that shot goes up.
 
-15 cars in Miami: https://turo.com/us/en/host/27374628
+If the car is in the photo, Shoturo can make a cleaner Turo photo.
+
+A Miami host with 15 cars: https://turo.com/us/en/host/27374628
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 38. WS Auto Rental
 
 **Para:** info@wsautorental.com  
-**Asunto:** WS Auto lot photos
+**Asunto:** WS Auto photos
 
 ```
-A lot of shops in that part of Miami use the same lot photo. Easy to scroll past. Not a knock. It's just crowded.
+Hi WS,
 
-Shoturo is a WS photo of the car, less lot.
+A lot of shops in that part of Miami use similar lot photos, so it's easy to scroll past.
+
+If you have a photo of the WS car, Shoturo can give it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 39. Rovou Luxury & Exotic Rentals
 
 **Para:** Jason@rovou.com  
-**Asunto:** A Rovou photo you wouldn't send
+**Asunto:** Jason, Rovou photos
 
 ```
-If a Rovou photo isn't one you'd send, and it's still live, the site feels half-done. I've felt that looking at a lot of these sites.
+Hi Jason,
 
-If it's the real car, Shoturo is a cleaner version of that file.
+If a Rovou photo isn't one you'd send a client, and it's still on the site, the site can feel unfinished.
+
+If it's the real car, Shoturo can make a cleaner version of that photo.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 40. Alpha Exotics Rental
 
 **Para:** alphaproexotics@gmail.com  
-**Asunto:** Alpha photos in Gmail
+**Asunto:** Alpha Exotics photos
 
 ```
-Photos land in Gmail. The first one is the click. A rushed shot of a good Alpha car still loses.
+Hi Alpha,
 
-Shoturo is that photo, less rush.
+Photos land in Gmail. The first photo is what people click.
+
+Shoturo can take that Alpha photo and give it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 41. VIP Miami Auto
 
 **Para:** vipmiamiauto@gmail.com  
-**Asunto:** VIP Miami Auto, needed it today
+**Asunto:** VIP Miami Auto photos
 
 ```
-Need it live today means whatever photo you can take right now. Then people ask if the car matches. Feels backwards.
+Hi,
 
-Shoturo is that same photo of the real car, less "right now."
+When a car needs to go live today, the photo is often the one you can take in the moment. Then people compare the car to the listing.
+
+Shoturo uses that same photo of the real car and gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 42. Drive Autohouse
 
 **Para:** info@driveautohouse.com  
-**Asunto:** Drive Autohouse first photo sticking around
+**Asunto:** Drive Autohouse photos
 
 ```
-Sales and rental share photos so the first shot of a car can sit there for months. Nobody meant for that. It happens.
+Hi Drive Autohouse,
 
-Shoturo is that Drive Autohouse photo, less day-one stall.
+Sales and rental share photos, so the first photo of a car can stay up for a long time.
+
+Shoturo can take that photo of the Drive Autohouse car and give it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 43. Liv Exotic Rentals
 
 **Para:** contact@livexoticrentals.com  
-**Asunto:** Liv's weaker listing
+**Asunto:** Liv Exotic photos
 
 ```
-On a small site one weaker listing shows. You know which one.
+Hi Liv,
 
-If the Liv car is in the photo, Shoturo is that photo, less weak.
+On a small site, the photos are most of the brand. If one listing looks off, people notice.
+
+If that listing still has the Liv car in the photo, Shoturo can give it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 44. Apex Exotics
 
 **Para:** apexexoticsllp@gmail.com  
-**Asunto:** Apex photos on a regular street
+**Asunto:** Apex Exotics photos
 
 ```
-South Florida cars get photographed on a regular street because that's where they are. Then that's the listing.
+Hi Apex,
 
-Shoturo is the Apex photo of the car, less street.
+In South Florida a lot of cars get photographed on a regular street or lot. That's what ends up on the listing.
+
+Shoturo takes your Apex photo of the car and gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 45. Flex Exotics Rental
 
 **Para:** flexexoticrentals@gmail.com  
-**Asunto:** Flex photos that didn't grow with the shop
+**Asunto:** Flex Exotics photos
 
 ```
-The shop grew. Some photos didn't. New cars, old lot shots. Pretty common.
+Hi Flex,
 
-A current Flex photo is enough. Shoturo is less old lot.
+The shop grew. Some photos on the site are still older lot shots.
+
+A current photo of the Flex car is enough. Shoturo gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 46. Velocity Exotic Car Rentals
 
 **Para:** info@velocityexoticcars.com  
-**Asunto:** Velocity photos vs how careful intake is
+**Asunto:** Velocity listing photos
 
 ```
-Velocity is careful with licenses. Listing photos are still often shop photos. In LA people compare those first. Feels like two different standards.
+Hi Velocity,
 
-Shoturo is the Velocity photo of the car, less shop.
+You're careful with licenses and insurance. Listing photos are still often shop photos, and in LA people compare those first.
 
-Miami, 15 Turo cars: https://turo.com/us/en/host/27374628
+Shoturo takes your photo of the Velocity car and gives it a cleaner background.
+
+A Miami host with 15 cars on Turo: https://turo.com/us/en/host/27374628
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 47. 777 Exotics
 
 **Para:** info@777exotics.com  
-**Asunto:** 777 in two cities
+**Asunto:** 777 photos in LA and Vegas
 
 ```
-777 has LA and Vegas. Photos get taken wherever the car is that week so the two sites drift. Makes sense operationally. Looks messy publicly.
+Hi 777,
 
-One 777 photo through Shoturo is less drift.
+You have LA and Vegas. Photos get taken in whichever city the car is in, so the two sites can look a little different.
+
+One photo of the 777 car, through Shoturo, can give both a cleaner listing.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 48. DT Exotics Las Vegas
 
 **Para:** contact@dtexoticslv.com  
-**Asunto:** DT Exotics storage photos
+**Asunto:** DT Exotics photos
 
 ```
-DT rents in Vegas. Photos are usually where the cars are kept, not where people picture driving. That's just logistics.
+Hi DT,
 
-Shoturo is the DT photo of the real car, less storage.
+You rent cars in Las Vegas. The photos are usually taken where you keep the cars.
+
+Shoturo takes your DT photo of the real car and gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 49. VSSR Exotic Car Rentals
 
 **Para:** vssrvegas@gmail.com  
-**Asunto:** VSSR photos lagging the desk
+**Asunto:** VSSR photos
 
 ```
-The desk runs late. The site photos don't always keep up. Weekend people are looking at an old file.
+Hi VSSR,
 
-Whatever photo you can get of that VSSR car, Shoturo is the cleaner listing version.
+The desk runs late. The website photos don't always keep up.
+
+The photo you can get of that VSSR car is enough. Shoturo can turn it into a cleaner listing photo.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 50. LVC Exotic Car Rentals
 
 **Para:** lvcexotics@gmail.com  
-**Asunto:** LVC sending whatever pic you have
+**Asunto:** LVC photos
 
 ```
-Someone asks for pics. You send the parking-lot shot because that's what exists.
+Hi LVC,
 
-That's the LVC car. Shoturo is that pic, less parking lot.
+Someone asks for pics. You send what you have, usually a parking-lot shot.
+
+That's the LVC car. Shoturo can give that pic a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 51. Gotham Dream Cars
 
 **Para:** info@gothamdreamcars.com  
-**Asunto:** Gotham delivery photos on the fleet page
+**Asunto:** Gotham fleet photos
 
 ```
-A car hits the Gotham fleet page from a delivery shot. Real car. Not a fleet-page photo.
+Hi Gotham,
 
-Shoturo is that delivery shot, less delivery.
+When a car is added, the first photo on the site is often a delivery or lot shot. It's the real car.
 
-Miami host, 15 Turo cars: https://turo.com/us/en/host/27374628
+Shoturo can make a cleaner fleet photo from that shot.
+
+A Miami host with 15 Turo cars: https://turo.com/us/en/host/27374628
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 52. AAXOTICS
 
 **Para:** info@aaxotics.com  
-**Asunto:** AAXOTICS cars in different places
+**Asunto:** AAXOTICS photos from different places
 
 ```
-Cars sit in different places depending on the week. The site still has to look like one company. That's the awkward part.
+Hi AAXOTICS,
 
-Whatever AAXOTICS photo you have, Shoturo is less "wherever it was."
+Cars sit in different places depending on the week. The website still needs to look like one company.
+
+Whichever photo you have of the AAXOTICS car, Shoturo can give it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 53. Modus Luxury Services
 
 **Para:** info@modusnyc.com  
-**Asunto:** Modus pickup photos on a supercar week
+**Asunto:** Modus photos
 
 ```
-Some weeks the car is a supercar and the photo still looks like a regular pickup. The grid feels mixed. Not on purpose.
+Hi Modus,
 
-Shoturo is that Modus photo of the real car, less pickup.
+Some weeks the car is a supercar and the photo still looks like a regular pickup photo.
+
+Shoturo takes that Modus photo of the real car and gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 54. Royal International Cars
 
 **Para:** rental@royalinternationalcars.com  
-**Asunto:** Royal International drop-off photos
+**Asunto:** Royal International photos at MCO
 
 ```
-You drop cars at MCO. The easy photo is the drop-off. That's what can land on the site.
+Hi,
 
-Shoturo is that Royal International photo of the car, less drop-off.
+You drop cars at the airport and hotels. The easy photo is from the drop-off. That's what can end up on the site.
 
-Miami, 15 Turo cars: https://turo.com/us/en/host/27374628
+Shoturo takes that Royal International photo of the car and gives it a cleaner background.
+
+A Miami host with 15 Turo cars: https://turo.com/us/en/host/27374628
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 55. Axel Luxury
 
 **Para:** info@axelluxury.com  
-**Asunto:** Axel car photos next to the rest
+**Asunto:** Axel car photos
 
 ```
-Axel also does jets and yachts. The car photos have to sit next to that. A regular shop photo doesn't.
+Hi Axel,
 
-Shoturo is an Axel photo of the car, less shop.
+You also do jets and yachts. The car photos have to hold up next to that.
+
+A regular photo of the Axel car is enough. Shoturo gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 56. CHI Exotic Performance
 
 **Para:** chiexoticperformance@gmail.com  
-**Asunto:** CHI Exotic photos next to the rate
+**Asunto:** CHI Exotic photos next to the prices
 
 ```
-CHI shows a rate next to a photo. If the photo is a quick phone shot, the rate looks worse too. Kind of bundled.
+Hi CHI Exotic,
 
-Shoturo is the CHI photo on your phone, less phone-shot.
+You show prices next to photos. A quick phone shot next to the rate doesn't always help.
+
+Shoturo can take the CHI car photo on your phone and give it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 57. Royal Exotics USA
 
 **Para:** sales@royalexoticsusa.com  
-**Asunto:** Houston photos vs Dallas
+**Asunto:** Royal Exotics Houston photos
 
 ```
-People compare Houston and Dallas shops by the photos whether anyone asked them to. A lot shot is already behind.
+Hi,
 
-Shoturo is a Royal Exotics photo of the car, less lot.
+People compare Houston and Dallas shops by the photos. A lot shot is a hard place to start.
+
+Shoturo takes your Royal Exotics photo of the car and gives it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 58. Pacific Luxe Rentals
 
 **Para:** bookings@pacificluxrentals.com  
-**Asunto:** Pacific Luxe shop photos
+**Asunto:** Pacific Luxe photos
 
 ```
-Pacific Luxe is a small fleet. Shop photos don't really match that.
+Hi,
 
-A photo of the Pacific Luxe car is enough. Shoturo is less shop.
+Pacific Luxe is a small fleet. Shop or driveway photos don't really match that.
 
-Miami, 15 Turo cars: https://turo.com/us/en/host/27374628
+A photo of the Pacific Luxe car is enough. Shoturo gives it a cleaner background.
+
+A Miami host with 15 Turo cars: https://turo.com/us/en/host/27374628
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 59. MTB Exotics
 
 **Para:** info@mtbexotics.com  
-**Asunto:** MTB photos in a gap in the day
+**Asunto:** MTB photos
 
 ```
-MTB is a real shop. Photos happen in a gap. That's the public photo. Nobody scheduled a set.
+Hi MTB,
 
-Shoturo is that MTB photo of the car, less gap.
+You're a real shop. Photos happen when there's a gap in the day. That's often the photo that goes public.
+
+Shoturo can take that MTB photo of the car and give it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 60. Roma Exotics
 
 **Para:** bookings@romaexoticrentals.com  
-**Asunto:** Roma sending shop pics
+**Asunto:** Roma photos for a quote
 
 ```
-Someone wants pics of a car. You send the shop file. That's Roma's car. It's just a shop file.
+Hi Roma,
 
-Shoturo is that photo, less shop.
+Someone wants pics of a car. You send what you have from the shop.
+
+That's Roma's car. Shoturo can give that photo a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 61. Apex Exotic Rentals
 
 **Para:** reservations@apexexoticrentals.com  
-**Asunto:** Apex photos when the car is free
+**Asunto:** Apex Scottsdale photos
 
 ```
-You photograph cars when they're free. Midday, or after a return. Both are the real Apex car. Neither is a great listing photo.
+Hi Apex,
 
-Shoturo is either file, less "when we had a minute."
+You photograph cars when they're available, often midday or after a return.
+
+Both are the real Apex car. Shoturo can give either file a cleaner background for the listing.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 62. Vertex Exotics
@@ -705,431 +1071,665 @@ Shoturo is either file, less "when we had a minute."
 **Asunto:** Vertex quote photos
 
 ```
-The same few photos go out with quotes. If other cars are in them, you're sending the lot. Easy habit.
+Hi Vertex,
 
-Shoturo is those Vertex photos, less other cars.
+The same few photos go out with quotes. If other cars are in them, the quote shows the lot too.
+
+Shoturo can clean those Vertex photos so the quote is more about that car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 63. Elite Exotics Tampa
 
 **Para:** eliteexoticstampa@gmail.com  
-**Asunto:** Elite Tampa, photo from the shop
+**Asunto:** Elite Tampa photos
 
 ```
-A car has to go up before the weekend. The photo is whatever you took at the shop. Weekend doesn't wait.
+Hi Elite,
 
-That's the Elite car. Shoturo is that shop photo, less shop.
+A car has to go on the site before the weekend. The photo you have is often the one from the shop.
+
+That's the Elite car. Shoturo can give it a cleaner background so it can go up now.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 64. Seattle Exotic Rentals
 
 **Para:** contact@seattleexoticrentals.com  
-**Asunto:** Seattle photos, not LA light
+**Asunto:** Seattle Exotic photos
 
 ```
-Seattle isn't LA light. You still post cars. The photos are often just where the car sits that day.
+Hi,
 
-Shoturo is a Seattle Exotic photo of the car, less that day.
+Seattle light isn't LA. You still post cars. The photos are often just where the car sits that day.
 
-Miami host, 15 Turo cars: https://turo.com/us/en/host/27374628
+A photo of the Seattle Exotic car plus Shoturo is a cleaner listing.
+
+A Miami host with 15 Turo cars: https://turo.com/us/en/host/27374628
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 65. SD Exotic Rentals
 
 **Para:** info@sdexoticrentals.com  
-**Asunto:** SD Exotic car photos getting less time
+**Asunto:** SD Exotic car photos
 
 ```
-SD Exotic also does yachts. Car photos can get less time. Not a complaint. It's just how the week goes.
+Hi SD Exotic,
 
-A photo of the SD Exotic car is enough. Shoturo is less leftover.
+You also do yachts. Car photos can get less time in the week.
+
+If you have a photo of the SD Exotic car, Shoturo can give it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 66. Rent Exotics San Diego
 
 **Para:** rent@rentxotic.com  
-**Asunto:** Rent Exotics return photos
+**Asunto:** Rent Exotics photos
 
 ```
-La Jolla on the address. The photo is often the last return. Two different stories.
+Hi,
 
-That's the Rent Exotics car. Shoturo is that return photo, less return.
+You're in La Jolla. The photos are still often a quick shot from the last return.
+
+That's the Rent Exotics car. Shoturo can give it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 67. Turo Photographer (Pablo Robles)
 
 **Para:** staff@turophotographer.com  
-**Asunto:** Hosts listing while Pablo is in another city
+**Asunto:** Pablo, hosts who list when you're in another city
 
 ```
-Pablo shoots Tampa, Miami, Phoenix. A host adds a car when he's in another city and lists it anyway, usually a phone photo.
+Hi Pablo,
 
-Shoturo is that phone photo of their real car.
+You shoot in Tampa, Miami, and Phoenix. A host adds a car when you're in another city. They still list it, usually with a phone photo.
 
-Miami host, 15 Turo cars: https://turo.com/us/en/host/27374628
+Shoturo is for that photo: their real car, cleaner background.
+
+A Miami host with 15 cars on Turo: https://turo.com/us/en/host/27374628
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 68. Kenneth Johnathan
 
 **Para:** kenj65000@gmail.com  
-**Asunto:** Hosts listing without Kenneth
+**Asunto:** Kenneth, hosts who list without a shoot
 
 ```
-Kenneth's a Turo photographer. Some hosts still list this week without him. That listing sits next to cars he already shot.
+Hi Kenneth,
 
-Shoturo is their phone photo of the real car.
+You're a Turo photographer. Some hosts still list a car this week without a shoot. That listing sits next to the cars you already photographed.
+
+Shoturo is for their phone photo of the real car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 69. Cyrus Ndolo
 
 **Para:** picsilated@gmail.com  
-**Asunto:** Leftover listings next to Cyrus's work
+**Asunto:** Cyrus, listings without a shoot
 
 ```
-Hosts have Cyrus's email. Some still list without a shoot. Those show up in the same search as his work. A little messy for everyone.
+Hi Cyrus,
 
-Shoturo is those leftover phone photos.
+Hosts have your email. Some still list without a shoot. Those listings show up in the same search as your work.
+
+Shoturo is for those phone photos of their car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 70. Chris de Gail
 
 **Para:** chrisdegail@mac.com  
-**Asunto:** Hosts listing tonight
+**Asunto:** Chris, hosts who list tonight
 
 ```
-Some hosts are going to list tonight with whatever photo they have. That's just how it goes.
+Hi Chris,
 
-Shoturo is that photo of their car.
+Some hosts will list tonight with the photo they have.
+
+Shoturo is for that photo of their car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 71. Ed Koziarski
 
 **Para:** edmkoz@gmail.com  
-**Asunto:** iPhone photos already live
+**Asunto:** Ed, iPhone photos already on Turo
 
 ```
-They send Ed an iPhone shot after the car is already live. Next week's shoot doesn't fix this week.
+Hi Ed,
 
-Shoturo is this week's photo of their car.
+They send an iPhone shot after the car is already live. Next week's shoot doesn't change this week's listing.
+
+Shoturo is for this week's photo of their car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 72. Shawn Silver
 
 **Para:** tshawn.silver@gmail.com  
-**Asunto:** Shawn booked Saturday, car here now
+**Asunto:** Shawn, you're booked Saturday
 
 ```
-Host adds a car. Shawn's Saturday. They still need it live. The in-between is a phone photo.
+Hi Shawn,
 
-Shoturo is the photo they have now.
+A host adds a car. You're booked Saturday. They still need it live.
+
+Shoturo is for the photo they have now, until they can shoot with you.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 73. Yasar Awan
 
 **Para:** onceawanatime@gmail.com  
-**Asunto:** Already listed it
+**Asunto:** Yasar, I already listed it
 
 ```
-"Please fix this, I already listed it" means it's live with a bad photo. They want a rescue on a file Yasar didn't shoot.
+Hi Yasar,
 
-Shoturo is that photo of their car.
+"Please fix this, I already listed it" means the car is live with a photo they aren't happy with. They want help on a file you didn't shoot.
+
+Shoturo is for that photo of their car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 74. Bernice Alvarez King
 
 **Para:** bjaking@me.com  
-**Asunto:** Hosts who publish anyway
+**Asunto:** Bernice, hosts who publish anyway
 
 ```
-Hosts who book Bernice will keep booking her. Hosts who publish anyway still show up in the same search. Both exist.
+Hi Bernice,
 
-Shoturo is the photo the second group was going to post.
+Hosts who book you will keep booking you. Hosts who publish anyway still show up in the same search.
+
+Shoturo is for the photo they were going to publish.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 75. Chase Hoffman
 
 **Para:** c.n.hoffman@gmail.com  
-**Asunto:** The other listing is a phone photo
+**Asunto:** Chase, the other listing is a phone photo
 
 ```
-The listing next to Chase's work is often just a phone photo, live. That's the comparison, like it or not.
+Hi Chase,
 
-Shoturo is that phone photo of their car.
+The other listing next to yours is often a phone photo, already live.
+
+Shoturo is for that phone photo of their car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 76. Ed Serecky
 
 **Para:** ed.serecky@gmail.com  
-**Asunto:** Some wait, some list
+**Asunto:** Ed Serecky, they list anyway
 
 ```
-Some of Ed's hosts wait. Some list anyway.
+Hi Ed,
 
-Shoturo is the photo the second group already has.
+Some hosts wait for you. Some list anyway.
+
+Shoturo is for the photo the second group already has.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 77. Erik Marroquin
 
 **Para:** erikmarroquintx@gmail.com  
-**Asunto:** Texas driveway photos
+**Asunto:** Erik, Texas hosts and driveway photos
 
 ```
-Texas hosts add cars a lot and often shoot in the driveway, then ask Erik to fix it. That's a whole genre.
+Hi Erik,
 
-Shoturo is that driveway photo of their car.
+Texas hosts add cars often and sometimes shoot them in the driveway, then ask you to help.
+
+Shoturo is for that driveway photo of their car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 78. Raymond Sauceda
 
 **Para:** rsauceda@rsphotographyllc.com  
-**Asunto:** Night iPhone photos to the studio
+**Asunto:** Raymond, iPhone photos to the studio
 
 ```
-Raymond's studio inbox still gets iPhone photos at night, car already live. Nobody planned that workflow. It's the workflow.
+Hi Raymond,
 
-Shoturo is those photos of their car.
+The studio inbox still gets iPhone photos at night, car already live.
+
+Shoturo is for those photos of their car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 79. Antoni Dabrowski
 
 **Para:** antonimdabrowski@outlook.com  
-**Asunto:** Has to be live tonight
+**Asunto:** Antoni, they need it live tonight
 
 ```
-If the car has to be live tonight, Antoni's hosts publish the photo they have. Tonight wins.
+Hi Antoni,
 
-Shoturo is that photo of their car.
+If the car has to be live tonight, they publish the photo they have.
+
+Shoturo is for that photo of their car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 80. Tom Rueby
 
 **Para:** whatthepuck@gmail.com  
-**Asunto:** Driveway listing next to Tom's shoot
+**Asunto:** Tom, driveway listings next to your shoot
 
 ```
-Search puts a driveway listing next to a car Tom actually shot. People tap both.
+Hi Tom,
 
-If they have a photo of their car, Shoturo is that photo, less driveway.
+Search can put a driveway listing next to a car you actually shot. Guests tap both.
+
+If they have a photo of their car, Shoturo can give it a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 81. Guido Budani
 
 **Para:** budaniguido@gmail.com  
-**Asunto:** Leftovers while Guido is booked
+**Asunto:** Guido, other hosts while you're booked
 
 ```
-When Guido's booked, other hosts still list. Those sit in the same search. The calendar doesn't pause the market.
+Hi Guido,
 
-Shoturo is their phone photo of the car.
+When you're booked, other hosts still list. Those listings sit in the same search.
+
+Shoturo is for their phone photo of the car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 82. Carlos Ramos
 
 **Para:** miamifever@gmail.com  
-**Asunto:** Miami garage listings next to Carlos Ramos
+**Asunto:** Carlos Ramos, Miami hosts listing from a garage
 
 ```
-Miami hosts photograph cars in a garage and go live. Carlos Ramos shoots in that same city. Same search.
+Hi Carlos,
 
-Shoturo is that garage photo of their car.
+Miami hosts often photograph cars in a garage and go live. You shoot in that same city.
 
-15-car Miami host: https://turo.com/us/en/host/27374628
+Shoturo is for that garage photo of their car.
+
+A Miami host with 15 cars: https://turo.com/us/en/host/27374628
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 83. Brook Harris
 
 **Para:** brookharrisphotography@gmail.com  
-**Asunto:** Week one before Brook's shoot
+**Asunto:** Brook, week one before the shoot
 
 ```
-List first, shoot later means week one is the phone photos. That's when people click. Bit of a timing problem.
+Hi Brook,
 
-Shoturo is those photos of their car.
+If they list first and shoot later, week one is the phone photos. That's when people click.
+
+Shoturo is for those photos of their car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 84. Jimin Zheng
 
 **Para:** shutterspeedjz@gmail.com  
-**Asunto:** Noon driveway next to Jimin's files
+**Asunto:** Jimin, driveway photos next to your files
 
 ```
-A quick noon driveway photo still goes live next to Jimin's work. It never looks like his work. It still sits there.
+Hi Jimin,
 
-Shoturo is that photo of their car.
+A quick driveway photo can still go live next to your work.
+
+Shoturo is for that photo of their car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 85. John Baldwin
 
 **Para:** hello@johnybaldwin.com  
-**Asunto:** John hears after it's already up
+**Asunto:** John, after the listing is already up
 
 ```
-Sometimes John only hears after the listing is already up with weak photos. The damage is the first week.
+Hi John,
 
-Shoturo is those first photos of their car.
+Sometimes the studio only hears after the listing is already up.
+
+Shoturo is for those first photos of their car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 86. Pablo Robles
 
 **Para:** pfrobles@yahoo.com  
-**Asunto:** Pablo not in that city this week
+**Asunto:** Pablo, the city you're not in
 
 ```
-Tampa, Miami, Phoenix. They list in the city Pablo isn't in. They have a phone photo. That's the whole situation.
+Hi Pablo,
 
-Shoturo is that photo of their car.
+Tampa, Miami, Phoenix. They list in the city you're not in this week. They have a phone photo.
+
+Shoturo is for that photo of their car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 87. Evan Taylor-Kramme
 
 **Para:** ekrammephotos@gmail.com  
-**Asunto:** They skip the shoot until it doesn't book
+**Asunto:** Evan, they list first
 
 ```
-Some of Evan's hosts skip a shoot, list anyway, then worry when it doesn't book. By then those photos are the listing.
+Hi Evan,
 
-Shoturo is that photo of their car.
+Some hosts list first and worry about photos later. By then those photos are the listing.
+
+Shoturo is for that photo of their car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 88. Tomas Patlan
 
 **Para:** patlantomas@gmail.com  
-**Asunto:** They used the photo Tomas killed
+**Asunto:** Tomas, they used a photo you asked them not to
 
 ```
-Tomas told them not to use a photo. They used it. It's on Turo. People do that.
+Hi Tomas,
 
-Shoturo can use another photo of the same car.
+You asked them not to use a photo. They used it. It's on Turo.
+
+Shoturo can make a listing from another photo of the same car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 89. David Crowther
 
 **Para:** dave@legacyimagesphotography.com  
-**Asunto:** Listing this week without Dave
+**Asunto:** Dave, they list this week without a shoot
 
 ```
-Some hosts won't book Dave this week and will still list. The week doesn't wait for the studio.
+Hi Dave,
 
-Shoturo is the photo they have of their car.
+Some hosts won't book this week and will still list.
+
+Shoturo is for the photo they have of their car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 90. Jahshua Grover
 
 **Para:** jahshuaphotography@icloud.com  
-**Asunto:** Make this iPhone photo work
+**Asunto:** Jahshua, can you make this iPhone photo work
 
 ```
-"Can you make this work" on an iPhone photo is usually a live listing Jahshua didn't shoot.
+Hi Jahshua,
 
-Shoturo is that iPhone photo of their car.
+"Can you make this work" on an iPhone photo is usually a live listing you didn't shoot.
+
+Shoturo is for that iPhone photo of their car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 91. Jed Soriano
 
 **Para:** jedsmedia@gmail.com  
-**Asunto:** Files Jed didn't shoot
+**Asunto:** Jed, files you didn't shoot
 
 ```
-Shooting is one job. Fixing a live listing with files Jed didn't make is another. They get mixed.
+Hi Jed,
 
-Shoturo is those files of their car.
+Shooting is one job. Helping with a live listing from files you didn't make is another.
+
+Shoturo is for those files of their car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 92. Sid Vnksm
 
 **Para:** vnksm.photo@gmail.com  
-**Asunto:** Two phone photos as the whole gallery
+**Asunto:** Sid, two photos as the gallery
 
 ```
-Sometimes Sid's search neighbors are two phone photos. That's the whole gallery. It still shows up next to a real shoot.
+Hi Sid,
 
-Shoturo is those two photos of their car.
+Sometimes the whole Turo gallery is two phone photos. That still shows up next to a full shoot.
+
+Shoturo can give those photos of their car a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 93. Katie Fisher
 
 **Para:** katiefisherphotography@gmail.com  
-**Asunto:** First gallery isn't Katie's
+**Asunto:** Katie, the first gallery
 
 ```
-If they list before they book Katie, the first gallery isn't hers. That's the one people click. Feels backwards and it's common.
+Hi Katie,
 
-Shoturo is the photos they already have of the car.
+If they list before they book you, the first gallery isn't yours. That's the one people click.
+
+Shoturo is for the photos they already have of the car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 94. Timothy Wong
 
 **Para:** tkwongdesigns@gmail.com  
-**Asunto:** Live before Timothy's production
+**Asunto:** Timothy, live before production
 
 ```
-The car has to be live. Timothy isn't booked yet. Live becomes a phone photo.
+Hi Timothy,
 
-Shoturo is that photo of their car.
+The car has to be live. A shoot isn't booked yet. Live becomes a phone photo.
+
+Shoturo is for that photo of their car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 95. Ryan Bula
 
 **Para:** bula.ryan@gmail.com  
-**Asunto:** Garage listing next to Ryan
+**Asunto:** Ryan, garage listings in search
 
 ```
-A garage listing in search sits next to Ryan's work. That's the row people scroll.
+Hi Ryan,
 
-Shoturo is that photo of their car.
+A garage listing in search sits next to yours.
+
+Shoturo is for that photo of their car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 96. Amanda Paszkiewicz
 
 **Para:** amanda@amandamariephoto.com  
-**Asunto:** Listed last night
+**Asunto:** Amanda, listed last night
 
 ```
-They listed last night with phone photos. They're not waiting on Amanda. Morning traffic still hits it.
+Hi Amanda,
 
-Those photos have the car. Shoturo is less garage.
+They listed last night with phone photos. They're not waiting on a session.
+
+Those photos still have the car. Shoturo can give them a cleaner background.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 97. Jeremy Townsend
 
 **Para:** thejeremytownsend@gmail.com  
-**Asunto:** They'll publish without Jeremy
+**Asunto:** Jeremy, they will publish anyway
 
 ```
-They'll publish without Jeremy. Right now that's usually a driveway photo next to his work.
+Hi Jeremy,
 
-Shoturo is that photo of their car.
+They will publish without you. Right now that's often a driveway photo next to your work.
+
+Shoturo is for that photo of their car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 98. Jessica Shaw
 
 **Para:** jessicashawphoto@gmail.com  
-**Asunto:** Jessica isn't in week one yet
+**Asunto:** Jessica, week one
 
 ```
-If they list first, week one isn't Jessica's shoot yet. Week one is still what people see.
+Hi Jessica,
 
-Shoturo is the photos they already have of the car.
+If they list first, week one isn't your shoot yet. Week one is still what people see.
+
+Shoturo is for the photos they already have of the car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 99. Mohammad Siddiqui
 
 **Para:** info@snkworks.com  
-**Asunto:** Leftovers next to SNK
+**Asunto:** Mohammad, other listings in SNK's market
 
 ```
-If SNK already shoots the market, other hosts still list without a shoot. Those sit next to SNK work.
+Hi Mohammad,
 
-Shoturo is their photo of the car.
+If SNK already shoots the market, other hosts still list without a shoot. Those listings sit next to SNK work.
+
+Shoturo is for their photo of the car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```
 
 ## 100. Rod Erickson
 
 **Para:** rod.m.erickson@gmail.com  
-**Asunto:** They're going to post anyway
+**Asunto:** Rod, they are going to post
 
 ```
-Hosts who won't wait are going to post. Right now that's often a garage photo next to cars Rod already shot.
+Hi Rod,
 
-Shoturo is their photo of the real car.
+Hosts who can't wait are going to post. Right now that's often a garage photo next to cars you shot.
+
+Shoturo is for their photo of the real car.
+
+Julio
+Shoturo
+https://shoturo.com
 ```

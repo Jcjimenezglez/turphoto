@@ -13,656 +13,852 @@ PROSPECTS = ROOT / "data" / "shoturo-prospects-100.csv"
 OUT_CSV = ROOT / "data" / "shoturo-prospect-emails-100.csv"
 OUT_JSON = ROOT / "data" / "shoturo-prospect-emails-100.json"
 OUT_MD = ROOT / "docs" / "shoturo-prospect-emails-100-messages.md"
+SIGN = "Julio\nShoturo\nhttps://shoturo.com"
 CARLOS = "https://turo.com/us/en/host/27374628"
 
 EMAILS: dict[int, tuple[str, str]] = {
     1: (
-        "Amped photos after the trip",
-        f"""Amped cars go back on Turo with whatever photo got taken after the last trip. That's the thing people click.
+        "Amped photos after a trip",
+        f"""Hi,
 
-Shoturo is that same car, less parking lot.
+When an Amped car comes back from a trip, the Turo photos are often the ones taken right then. Those are the photos people click first.
 
-There's a Miami host running 15 cars this way: {CARLOS}""",
+Shoturo uses that photo of the real car and gives it a cleaner background.
+
+A Miami host with 15 cars on Turo: {CARLOS}""",
     ),
     2: (
         "BluStreet photos at the shop",
-        """BluStreet photos get taken at the shop because that's where the cars sit. Feels obvious. It's also the first thing people see.
+        """Hi BluStreet,
 
-Shoturo is just that photo with the shop out of it.""",
+A lot of BluStreet photos are taken at the shop, which is where the cars actually are. That's also the first photo people see.
+
+Shoturo is that same photo of the car, with a cleaner background.""",
     ),
     3: (
-        "Rizz photos after a car changes",
-        f"""Rizz turns cars fast. Turo can still be showing last week's photos for a bit. I've seen that a lot.
+        "Rizz photos when a car changes",
+        f"""Hi Rizz,
 
-Shoturo is a photo of the car as it is now.
+You turn cars often. Sometimes Turo still shows the previous photos until there's time to reshoot.
 
-Miami, 15 cars: {CARLOS}""",
+Shoturo lets you update the listing from a photo of the car as it is now.
+
+A Miami host with 15 cars: {CARLOS}""",
     ),
     4: (
         "Forza's first photo",
-        """People pick a Forza car from the first photo. That photo is usually taken next to the rest of the shop. Hard not to.
+        """Hi Forza,
 
-Shoturo is that Forza car without the rest of the shop.""",
+People usually pick a Forza car from the first photo. That photo is often taken next to the rest of the fleet, which is how a shop works.
+
+Shoturo can take that photo of the Forza car and give it a cleaner background.""",
     ),
     5: (
-        "One Miami Exotic Autos photo looking off",
-        f"""On a fleet page one car always looks worse. Usually it's the photo, not the car. Feels unfair and it happens anyway.
+        "Miami Exotic Autos fleet photos",
+        f"""Hi,
 
-Shoturo is that photo of the real car, cleaned up enough to sit with the others.
+On a fleet page, one car can look different from the others just because of the photo.
 
-Carlos in Miami, 15 Turo cars: {CARLOS}""",
+Shoturo uses the photo you already have of that car and gives it a cleaner background so it sits more evenly with the rest.
+
+Carlos in Miami has 15 cars on Turo: {CARLOS}""",
     ),
     6: (
-        "Royal photos at the airport",
-        """Royal is at MIA. The cars get photographed there. Airport lots are just not a great look on a site.
+        "Royal photos at MIA",
+        """Hi,
 
-Shoturo is a regular photo of the Royal car with less lot in it.""",
+Royal is at the airport, so the cars get photographed there. Airport lots are a tough setting for a website photo.
+
+Shoturo takes a regular photo of the Royal car and gives it a cleaner background.""",
     ),
     7: (
         "Miami One airport photos",
-        """Miami One cars live at the airport so the photos look like the airport. That's the job. It's also what people see first.
+        """Hi Miami One,
 
-Shoturo is that Miami One photo with the airport taken down a notch.""",
+Your cars live at the airport, so the photos look like the airport. That's normal, and it's also what people see first.
+
+Shoturo takes that Miami One photo of the car and gives it a cleaner background.""",
     ),
     8: (
-        "MIA garage photos",
-        """If the cars sit in a garage at MIA, the photos look like a garage. Not a mystery.
+        "Photos from the MIA garage",
+        """Hi,
 
-Shoturo is a straight photo of the car, less garage.""",
+If the cars sit in the garage at MIA, the photos will look like a garage. Guests see that first.
+
+Shoturo starts from a regular photo of the car and gives the listing a cleaner background.""",
     ),
     9: (
-        "Embassy photos vs Turo",
-        """People looking at rentals now bounce between company sites and Turo. The photos on Turo are doing a lot of work.
+        "Embassy photos",
+        """Hi Embassy,
 
-An Embassy photo of the actual car is enough. Shoturo is the cleaner version of it.""",
+A lot of people comparing rentals now look at Turo listings too, where photos do a lot of the work.
+
+If you have a photo of an Embassy car, Shoturo can make a cleaner listing photo from it.""",
     ),
     10: (
-        "Supreme shop photos",
-        """Supreme cars are fine. Shop photos on a website just make them look smaller than they are. I've thought this looking at a lot of Miami sites.
+        "Supreme photos",
+        """Hi Supreme,
 
-Shoturo is that Supreme photo with less shop.""",
+Shop photos on a website don't always show the car as well as it actually looks.
+
+Shoturo takes your photo of the Supreme car and gives it a cleaner background.""",
     ),
     11: (
-        "Amani lot photos",
-        f"""Amani is the cars. Lot photos make people look at the lot. Simple as that.
+        "Amani photos",
+        f"""Hi Amani,
 
-Shoturo is the Amani photo you already have, less lot.
+Amani is the cars. If the listing photo was taken in the lot, people see the lot first.
 
-15 cars on Turo in Miami: {CARLOS}""",
+Shoturo uses your photo of the Amani car and gives it a cleaner background.
+
+A Miami host with 15 cars on Turo: {CARLOS}""",
     ),
     12: (
-        "Lusso parking photos",
-        """Lusso cars get photographed where they park. On a listing that can look like a garage and people hesitate for a second.
+        "Miami Lusso photos",
+        """Hi,
 
-Shoturo is that Lusso photo, less garage.""",
+Lusso cars get photographed where they park. On a listing, that can look more like a garage than the car itself.
+
+Shoturo takes that photo of the real Lusso car and gives it a cleaner background.""",
     ),
     13: (
-        "Miami exotic shop photos all looking the same",
-        """A lot of Miami exotic shops use the same kind of shop photo. The cars aren't the same. The pictures often are.
+        "Exotic Car Rentals Miami photos",
+        """Hi,
 
-Shoturo is a photo of that specific car, less generic lot.""",
+A lot of Miami exotic shops use similar shop photos. The cars are different. The pictures often look alike.
+
+If you send Shoturo a photo of that specific car, the listing can look more like that car.""",
     ),
     14: (
         "Rent & Paradise photos",
-        f"""The name is a place. The photos are usually just where the car was that day. That gap is kind of the whole thing.
+        f"""Hi,
 
-Shoturo is the real Rent & Paradise car from your photo, less storage lot.
+The name is about a setting. The photos are often taken where the car was parked that day.
 
-Miami host, 15 Turo cars: {CARLOS}""",
+Shoturo takes the real Rent & Paradise car from your photo and gives it a cleaner background.
+
+A Miami host with 15 cars on Turo: {CARLOS}""",
     ),
     15: (
-        "Lux, new car, old-looking photos",
-        """When Lux adds a car it either waits or goes up with a quick shot. Neither is great.
+        "Lux, new car photos",
+        """Hi,
 
-If there's a photo of that car, Shoturo is the listing version of it.""",
+When Lux adds a car, it sometimes waits for a shoot, or it goes up with a quick shop photo.
+
+If you have a photo of that car, Shoturo can turn it into a listing photo.""",
     ),
     16: (
-        "mph club parking photos",
-        """mph club is the cars. Photos taken in the parking area show the parking area. Kind of circular.
+        "mph club photos",
+        """Hi,
 
-Shoturo is a normal mph photo with less parking area.""",
+mph club is the cars. Photos taken in the parking area show the parking area too.
+
+A regular photo of the mph car is enough. Shoturo gives it a cleaner background.""",
     ),
     17: (
-        "iRent looking like every other lot",
-        """Miami has a lot of rental sites. If the first photo looks like a generic lot, nobody remembers it's iRent.
+        "iRent photos",
+        """Hi iRent,
 
-Shoturo is your iRent photo of the car, less generic lot.""",
+There are a lot of rental sites in Miami. The first photo is often how people tell them apart.
+
+Shoturo takes your photo of the iRent car and gives it a cleaner background.""",
     ),
     18: (
-        "Flo return photos",
-        f"""Some Flo cars only have the photo from the last return. That's the car. It's just a lousy listing photo.
+        "Flo photos after a return",
+        f"""Hi Flo,
 
-Shoturo is that return photo, less return.
+Some cars mainly have the photo from the last return. That's the real car. It just isn't always the strongest listing photo.
 
-15 cars in Miami: {CARLOS}""",
+Shoturo can use that return photo and give it a cleaner background.
+
+A Miami host with 15 cars: {CARLOS}""",
     ),
     19: (
-        "Car ready, photos not",
-        """Sometimes the car is ready and the photos aren't. The listing waits or a rushed shot goes up.
+        "Car ready before the photos",
+        """Hi,
 
-If there's a phone photo of that car, Shoturo is enough to put it up.""",
+Sometimes the car is ready before the photos are. The listing waits, or a quick shot goes up.
+
+If there's a photo of that car on a phone, Shoturo can make the listing from it.""",
     ),
     20: (
-        "VIP Exotics storage photos",
-        """The site is Miami. The photos are often where the cars are stored. Those are two different pictures.
+        "Miami VIP Exotics photos",
+        """Hi,
 
-Shoturo is your photo of the real car, less storage.""",
+The site is selling Miami. The photos are often taken where the cars are stored.
+
+Shoturo takes your photo of the real car and gives it a cleaner background.""",
     ),
     21: (
-        "Unique Exotics lot photos",
-        """A lot of shops near Unique use the same lot photo language. Hard to look like Unique that way.
+        "Unique Exotics photos",
+        """Hi Unique,
 
-Shoturo is your photo of the Unique car, less shared lot.""",
+A lot of shops nearby use similar lot photos, so it's hard for a listing to stand out.
+
+Your photo of the Unique car, with Shoturo on the background, is a simple way to do that.""",
     ),
     22: (
-        "OZ photos between jobs",
-        """OZ photographs cars between jobs, where they actually sit. Fine for running the shop. Soft on a website.
+        "OZ-Miami photos",
+        """Hi OZ,
 
-Shoturo is that OZ photo, less shop.""",
+OZ photographs cars between jobs, where they actually sit. That works for operations. It's a bit harder on a website.
+
+Shoturo takes that OZ photo and makes a cleaner listing photo of the same car.""",
     ),
     23: (
-        "305 Rent A Car parking photos",
-        """You shoot cars where they park. Makes sense. Other shops already tidy those photos up before they post.
+        "305 Rent A Car photos",
+        """Hi,
 
-Shoturo is a normal 305 photo of the car, tidied up.""",
+You photograph cars where they park, which makes sense. A cleaner background can still help the listing.
+
+Shoturo can do that with a normal 305 / MIA Auto photo of the car.""",
     ),
     24: (
-        "Fotos MEX Aventura",
-        f"""En Aventura las fotos salen de donde entregan el carro. El cliente ve eso primero. No hay misterio.
+        "Fotos de MEX en Aventura",
+        f"""Hola,
 
-Shoturo es esa misma foto del carro de MEX, con menos lote.
+En Aventura las fotos salen del lugar donde entregan el carro. El cliente ve eso primero.
 
-Un host en Miami con 15 autos: {CARLOS}""",
+Con esa misma foto, Shoturo deja el carro de MEX y pone un fondo más limpio.
+
+Un host en Miami con 15 autos en Turo: {CARLOS}""",
     ),
     25: (
-        "Colusa photos between customers",
-        """At a busy desk the photo happens between customers. That's the one that lands on the site.
+        "Colusa photos",
+        """Hi COLRAC,
 
-Shoturo is that Colusa photo of the car, less shop front.""",
+At a busy desk, photos happen between customers. That's often the photo that goes on the site.
+
+Shoturo can take that Colusa photo of the car and give it a cleaner background for colrac.com.""",
     ),
     26: (
-        "United Miami lot photo",
-        """If the main photo is a quick lot shot, United looks smaller than it is. Happens to a lot of Miami shops.
+        "United Miami website photos",
+        """Hi,
 
-Shoturo is a United photo of the car, less lot.""",
+The main photo on the site is how a lot of people judge United. A quick lot shot doesn't always show the operation well.
+
+A photo of the United car is enough. Shoturo gives it a cleaner background.""",
     ),
     27: (
-        "HDC first photo",
-        """People look at the first photo, then they call. A messy lot photo doesn't help that call. Pretty straightforward.
+        "HDC photos",
+        """Hi HDC,
 
-Shoturo is the HDC photo of the car, less mess.""",
+People look at the first photo, then they call.
+
+Shoturo starts from your HDC photo of the car and gives it a cleaner background.""",
     ),
     28: (
-        "Boutique Cars with other cars in the shot",
-        """Boutique is one car. Shop photos with other cars in the back don't feel like that.
+        "Boutique Cars photos",
+        """Hi,
 
-Shoturo is a photo of the Boutique Cars Miami car, less row.""",
+Boutique is one car at a time. Shop photos with other cars in the back can get in the way of that.
+
+One photo of the Boutique Cars Miami car is enough. Shoturo gives it a cleaner background.""",
     ),
     29: (
-        "MLC photos vs the copy",
-        """The site talks lifestyle. The photos are often just where the car was parked. That mismatch is quiet and it still shows.
+        "Miami Life Cars photos",
+        """Hi MLC,
 
-Shoturo is the Miami Life Cars photo, less street.""",
+The site talks about a lifestyle. The photos are often taken on the street or lot where the car was.
+
+Shoturo takes your Miami Life Cars photo and gives it a cleaner background.""",
     ),
     30: (
-        "Rushing photos overnight",
-        f"""Car comes back at night, has to be live in the morning. Turo gets the return photo. That's the real car. It's just tired-looking.
+        "Rushing photos after a return",
+        f"""Hi Rushing,
 
-Shoturo is that photo, less return.
+If a car comes back at night and needs to be live in the morning, Turo often gets the return photo.
 
-Carlos, 15 cars in Miami: {CARLOS}""",
+That's the real car. Shoturo can turn it into a cleaner listing photo.
+
+Carlos does this with 15 cars in Miami: {CARLOS}""",
     ),
     31: (
-        "NexGen Luxe shop photos",
-        """The name is NexGen Luxe. Shop photos can make it look like any other lot. Kind of a shame.
+        "NexGen Luxe photos",
+        """Hi NexGen,
 
-Shoturo is your NexGen photo of the car, less lot.""",
+The name is NexGen Luxe. Shop photos can make the cars look like any other lot.
+
+Shoturo takes your photo of the NexGen car and gives it a cleaner background.""",
     ),
     32: (
-        "Sunset Exotics daytime lot photos",
-        """Most shops shoot in the lot during the day. That's the photo guests get. Nobody's waiting for magic hour.
+        "Sunset Exotics photos",
+        """Hi,
 
-A normal Sunset photo is enough. Shoturo is less lot.""",
+Most shops photograph cars in the lot during the day. That's the photo guests get.
+
+A normal photo of the Sunset car is enough. Shoturo gives it a cleaner background.""",
     ),
     33: (
-        "Lou La Vie lot photos",
-        """Lou La Vie isn't a generic shop. A generic lot photo sits weird on that site.
+        "Kristin, Lou La Vie photos",
+        """Hi Kristin,
 
-A photo of the Lou La Vie car is enough. Shoturo is less lot.""",
+Lou La Vie is a specific shop. A generic lot photo doesn't really match that.
+
+If you have a photo of the Lou La Vie car, Shoturo can give it a cleaner background.""",
     ),
     34: (
-        "Googling Miami Exotic Cars",
-        """People google Miami Exotic Cars and then look at the first picture. If that's a parking shot, that's the memory.
+        "Miami Exotic Cars photos",
+        """Hi,
 
-Shoturo is your photo of that car, less parking.""",
+People search Miami Exotic Cars, then they look at the first picture. If that picture is a parking shot, that's what they remember.
+
+Shoturo takes your photo of that car and gives it a cleaner background.""",
     ),
     35: (
-        "AGEMBRAND ops photos",
-        """AGEMBRAND looks like a brand, then a quick ops photo goes up. You can tell. The car is still real.
+        "AGEMBRAND photos",
+        """Hi,
 
-Shoturo is that ops photo, less ops.""",
+AGEMBRAND looks like a brand. Then a quick ops photo sometimes goes on the site.
+
+That photo still has the real car. Shoturo can give it a cleaner background.""",
     ),
     36: (
-        "I95 pickup photos",
-        """Pickup photos are for getting the car out the door. They're not listing photos, and they still end up as listing photos.
+        "I95 Exotics photos",
+        """Hi I95,
 
-Shoturo is that I95 photo of the real car, less pickup.""",
+Pickup photos are for getting the car out. They aren't always the best listing photos.
+
+Shoturo can use that I95 photo of the real car and give it a cleaner background.""",
     ),
     37: (
-        "Archie's last shot of the car",
-        f"""Eddy sees the cars every day so the Turo photo is often the last shot he took. Either it waits or that shot goes up.
+        "Eddy, Archie's listing photos",
+        f"""Hi Eddy,
 
-If the car is in the frame, Shoturo is a cleaner Turo photo.
+You see the cars every day, so the Turo photo is often the last one you took. Either the listing waits, or that shot goes up.
 
-15 cars in Miami: {CARLOS}""",
+If the car is in the photo, Shoturo can make a cleaner Turo photo.
+
+A Miami host with 15 cars: {CARLOS}""",
     ),
     38: (
-        "WS Auto lot photos",
-        """A lot of shops in that part of Miami use the same lot photo. Easy to scroll past. Not a knock. It's just crowded.
+        "WS Auto photos",
+        """Hi WS,
 
-Shoturo is a WS photo of the car, less lot.""",
+A lot of shops in that part of Miami use similar lot photos, so it's easy to scroll past.
+
+If you have a photo of the WS car, Shoturo can give it a cleaner background.""",
     ),
     39: (
-        "A Rovou photo you wouldn't send",
-        """If a Rovou photo isn't one you'd send, and it's still live, the site feels half-done. I've felt that looking at a lot of these sites.
+        "Jason, Rovou photos",
+        """Hi Jason,
 
-If it's the real car, Shoturo is a cleaner version of that file.""",
+If a Rovou photo isn't one you'd send a client, and it's still on the site, the site can feel unfinished.
+
+If it's the real car, Shoturo can make a cleaner version of that photo.""",
     ),
     40: (
-        "Alpha photos in Gmail",
-        """Photos land in Gmail. The first one is the click. A rushed shot of a good Alpha car still loses.
+        "Alpha Exotics photos",
+        """Hi Alpha,
 
-Shoturo is that photo, less rush.""",
+Photos land in Gmail. The first photo is what people click.
+
+Shoturo can take that Alpha photo and give it a cleaner background.""",
     ),
     41: (
-        "VIP Miami Auto, needed it today",
-        """Need it live today means whatever photo you can take right now. Then people ask if the car matches. Feels backwards.
+        "VIP Miami Auto photos",
+        """Hi,
 
-Shoturo is that same photo of the real car, less "right now." """,
+When a car needs to go live today, the photo is often the one you can take in the moment. Then people compare the car to the listing.
+
+Shoturo uses that same photo of the real car and gives it a cleaner background.""",
     ),
     42: (
-        "Drive Autohouse first photo sticking around",
-        """Sales and rental share photos so the first shot of a car can sit there for months. Nobody meant for that. It happens.
+        "Drive Autohouse photos",
+        """Hi Drive Autohouse,
 
-Shoturo is that Drive Autohouse photo, less day-one stall.""",
+Sales and rental share photos, so the first photo of a car can stay up for a long time.
+
+Shoturo can take that photo of the Drive Autohouse car and give it a cleaner background.""",
     ),
     43: (
-        "Liv's weaker listing",
-        """On a small site one weaker listing shows. You know which one.
+        "Liv Exotic photos",
+        """Hi Liv,
 
-If the Liv car is in the photo, Shoturo is that photo, less weak.""",
+On a small site, the photos are most of the brand. If one listing looks off, people notice.
+
+If that listing still has the Liv car in the photo, Shoturo can give it a cleaner background.""",
     ),
     44: (
-        "Apex photos on a regular street",
-        """South Florida cars get photographed on a regular street because that's where they are. Then that's the listing.
+        "Apex Exotics photos",
+        """Hi Apex,
 
-Shoturo is the Apex photo of the car, less street.""",
+In South Florida a lot of cars get photographed on a regular street or lot. That's what ends up on the listing.
+
+Shoturo takes your Apex photo of the car and gives it a cleaner background.""",
     ),
     45: (
-        "Flex photos that didn't grow with the shop",
-        """The shop grew. Some photos didn't. New cars, old lot shots. Pretty common.
+        "Flex Exotics photos",
+        """Hi Flex,
 
-A current Flex photo is enough. Shoturo is less old lot.""",
+The shop grew. Some photos on the site are still older lot shots.
+
+A current photo of the Flex car is enough. Shoturo gives it a cleaner background.""",
     ),
     46: (
-        "Velocity photos vs how careful intake is",
-        f"""Velocity is careful with licenses. Listing photos are still often shop photos. In LA people compare those first. Feels like two different standards.
+        "Velocity listing photos",
+        f"""Hi Velocity,
 
-Shoturo is the Velocity photo of the car, less shop.
+You're careful with licenses and insurance. Listing photos are still often shop photos, and in LA people compare those first.
 
-Miami, 15 Turo cars: {CARLOS}""",
+Shoturo takes your photo of the Velocity car and gives it a cleaner background.
+
+A Miami host with 15 cars on Turo: {CARLOS}""",
     ),
     47: (
-        "777 in two cities",
-        """777 has LA and Vegas. Photos get taken wherever the car is that week so the two sites drift. Makes sense operationally. Looks messy publicly.
+        "777 photos in LA and Vegas",
+        """Hi 777,
 
-One 777 photo through Shoturo is less drift.""",
+You have LA and Vegas. Photos get taken in whichever city the car is in, so the two sites can look a little different.
+
+One photo of the 777 car, through Shoturo, can give both a cleaner listing.""",
     ),
     48: (
-        "DT Exotics storage photos",
-        """DT rents in Vegas. Photos are usually where the cars are kept, not where people picture driving. That's just logistics.
+        "DT Exotics photos",
+        """Hi DT,
 
-Shoturo is the DT photo of the real car, less storage.""",
+You rent cars in Las Vegas. The photos are usually taken where you keep the cars.
+
+Shoturo takes your DT photo of the real car and gives it a cleaner background.""",
     ),
     49: (
-        "VSSR photos lagging the desk",
-        """The desk runs late. The site photos don't always keep up. Weekend people are looking at an old file.
+        "VSSR photos",
+        """Hi VSSR,
 
-Whatever photo you can get of that VSSR car, Shoturo is the cleaner listing version.""",
+The desk runs late. The website photos don't always keep up.
+
+The photo you can get of that VSSR car is enough. Shoturo can turn it into a cleaner listing photo.""",
     ),
     50: (
-        "LVC sending whatever pic you have",
-        """Someone asks for pics. You send the parking-lot shot because that's what exists.
+        "LVC photos",
+        """Hi LVC,
 
-That's the LVC car. Shoturo is that pic, less parking lot.""",
+Someone asks for pics. You send what you have, usually a parking-lot shot.
+
+That's the LVC car. Shoturo can give that pic a cleaner background.""",
     ),
     51: (
-        "Gotham delivery photos on the fleet page",
-        f"""A car hits the Gotham fleet page from a delivery shot. Real car. Not a fleet-page photo.
+        "Gotham fleet photos",
+        f"""Hi Gotham,
 
-Shoturo is that delivery shot, less delivery.
+When a car is added, the first photo on the site is often a delivery or lot shot. It's the real car.
 
-Miami host, 15 Turo cars: {CARLOS}""",
+Shoturo can make a cleaner fleet photo from that shot.
+
+A Miami host with 15 Turo cars: {CARLOS}""",
     ),
     52: (
-        "AAXOTICS cars in different places",
-        """Cars sit in different places depending on the week. The site still has to look like one company. That's the awkward part.
+        "AAXOTICS photos from different places",
+        """Hi AAXOTICS,
 
-Whatever AAXOTICS photo you have, Shoturo is less "wherever it was." """,
+Cars sit in different places depending on the week. The website still needs to look like one company.
+
+Whichever photo you have of the AAXOTICS car, Shoturo can give it a cleaner background.""",
     ),
     53: (
-        "Modus pickup photos on a supercar week",
-        """Some weeks the car is a supercar and the photo still looks like a regular pickup. The grid feels mixed. Not on purpose.
+        "Modus photos",
+        """Hi Modus,
 
-Shoturo is that Modus photo of the real car, less pickup.""",
+Some weeks the car is a supercar and the photo still looks like a regular pickup photo.
+
+Shoturo takes that Modus photo of the real car and gives it a cleaner background.""",
     ),
     54: (
-        "Royal International drop-off photos",
-        f"""You drop cars at MCO. The easy photo is the drop-off. That's what can land on the site.
+        "Royal International photos at MCO",
+        f"""Hi,
 
-Shoturo is that Royal International photo of the car, less drop-off.
+You drop cars at the airport and hotels. The easy photo is from the drop-off. That's what can end up on the site.
 
-Miami, 15 Turo cars: {CARLOS}""",
+Shoturo takes that Royal International photo of the car and gives it a cleaner background.
+
+A Miami host with 15 Turo cars: {CARLOS}""",
     ),
     55: (
-        "Axel car photos next to the rest",
-        """Axel also does jets and yachts. The car photos have to sit next to that. A regular shop photo doesn't.
+        "Axel car photos",
+        """Hi Axel,
 
-Shoturo is an Axel photo of the car, less shop.""",
+You also do jets and yachts. The car photos have to hold up next to that.
+
+A regular photo of the Axel car is enough. Shoturo gives it a cleaner background.""",
     ),
     56: (
-        "CHI Exotic photos next to the rate",
-        """CHI shows a rate next to a photo. If the photo is a quick phone shot, the rate looks worse too. Kind of bundled.
+        "CHI Exotic photos next to the prices",
+        """Hi CHI Exotic,
 
-Shoturo is the CHI photo on your phone, less phone-shot.""",
+You show prices next to photos. A quick phone shot next to the rate doesn't always help.
+
+Shoturo can take the CHI car photo on your phone and give it a cleaner background.""",
     ),
     57: (
-        "Houston photos vs Dallas",
-        """People compare Houston and Dallas shops by the photos whether anyone asked them to. A lot shot is already behind.
+        "Royal Exotics Houston photos",
+        """Hi,
 
-Shoturo is a Royal Exotics photo of the car, less lot.""",
+People compare Houston and Dallas shops by the photos. A lot shot is a hard place to start.
+
+Shoturo takes your Royal Exotics photo of the car and gives it a cleaner background.""",
     ),
     58: (
-        "Pacific Luxe shop photos",
-        f"""Pacific Luxe is a small fleet. Shop photos don't really match that.
+        "Pacific Luxe photos",
+        f"""Hi,
 
-A photo of the Pacific Luxe car is enough. Shoturo is less shop.
+Pacific Luxe is a small fleet. Shop or driveway photos don't really match that.
 
-Miami, 15 Turo cars: {CARLOS}""",
+A photo of the Pacific Luxe car is enough. Shoturo gives it a cleaner background.
+
+A Miami host with 15 Turo cars: {CARLOS}""",
     ),
     59: (
-        "MTB photos in a gap in the day",
-        """MTB is a real shop. Photos happen in a gap. That's the public photo. Nobody scheduled a set.
+        "MTB photos",
+        """Hi MTB,
 
-Shoturo is that MTB photo of the car, less gap.""",
+You're a real shop. Photos happen when there's a gap in the day. That's often the photo that goes public.
+
+Shoturo can take that MTB photo of the car and give it a cleaner background.""",
     ),
     60: (
-        "Roma sending shop pics",
-        """Someone wants pics of a car. You send the shop file. That's Roma's car. It's just a shop file.
+        "Roma photos for a quote",
+        """Hi Roma,
 
-Shoturo is that photo, less shop.""",
+Someone wants pics of a car. You send what you have from the shop.
+
+That's Roma's car. Shoturo can give that photo a cleaner background.""",
     ),
     61: (
-        "Apex photos when the car is free",
-        """You photograph cars when they're free. Midday, or after a return. Both are the real Apex car. Neither is a great listing photo.
+        "Apex Scottsdale photos",
+        """Hi Apex,
 
-Shoturo is either file, less "when we had a minute." """,
+You photograph cars when they're available, often midday or after a return.
+
+Both are the real Apex car. Shoturo can give either file a cleaner background for the listing.""",
     ),
     62: (
         "Vertex quote photos",
-        """The same few photos go out with quotes. If other cars are in them, you're sending the lot. Easy habit.
+        """Hi Vertex,
 
-Shoturo is those Vertex photos, less other cars.""",
+The same few photos go out with quotes. If other cars are in them, the quote shows the lot too.
+
+Shoturo can clean those Vertex photos so the quote is more about that car.""",
     ),
     63: (
-        "Elite Tampa, photo from the shop",
-        """A car has to go up before the weekend. The photo is whatever you took at the shop. Weekend doesn't wait.
+        "Elite Tampa photos",
+        """Hi Elite,
 
-That's the Elite car. Shoturo is that shop photo, less shop.""",
+A car has to go on the site before the weekend. The photo you have is often the one from the shop.
+
+That's the Elite car. Shoturo can give it a cleaner background so it can go up now.""",
     ),
     64: (
-        "Seattle photos, not LA light",
-        f"""Seattle isn't LA light. You still post cars. The photos are often just where the car sits that day.
+        "Seattle Exotic photos",
+        f"""Hi,
 
-Shoturo is a Seattle Exotic photo of the car, less that day.
+Seattle light isn't LA. You still post cars. The photos are often just where the car sits that day.
 
-Miami host, 15 Turo cars: {CARLOS}""",
+A photo of the Seattle Exotic car plus Shoturo is a cleaner listing.
+
+A Miami host with 15 Turo cars: {CARLOS}""",
     ),
     65: (
-        "SD Exotic car photos getting less time",
-        """SD Exotic also does yachts. Car photos can get less time. Not a complaint. It's just how the week goes.
+        "SD Exotic car photos",
+        """Hi SD Exotic,
 
-A photo of the SD Exotic car is enough. Shoturo is less leftover.""",
+You also do yachts. Car photos can get less time in the week.
+
+If you have a photo of the SD Exotic car, Shoturo can give it a cleaner background.""",
     ),
     66: (
-        "Rent Exotics return photos",
-        """La Jolla on the address. The photo is often the last return. Two different stories.
+        "Rent Exotics photos",
+        """Hi,
 
-That's the Rent Exotics car. Shoturo is that return photo, less return.""",
+You're in La Jolla. The photos are still often a quick shot from the last return.
+
+That's the Rent Exotics car. Shoturo can give it a cleaner background.""",
     ),
     67: (
-        "Hosts listing while Pablo is in another city",
-        f"""Pablo shoots Tampa, Miami, Phoenix. A host adds a car when he's in another city and lists it anyway, usually a phone photo.
+        "Pablo, hosts who list when you're in another city",
+        f"""Hi Pablo,
 
-Shoturo is that phone photo of their real car.
+You shoot in Tampa, Miami, and Phoenix. A host adds a car when you're in another city. They still list it, usually with a phone photo.
 
-Miami host, 15 Turo cars: {CARLOS}""",
+Shoturo is for that photo: their real car, cleaner background.
+
+A Miami host with 15 cars on Turo: {CARLOS}""",
     ),
     68: (
-        "Hosts listing without Kenneth",
-        """Kenneth's a Turo photographer. Some hosts still list this week without him. That listing sits next to cars he already shot.
+        "Kenneth, hosts who list without a shoot",
+        """Hi Kenneth,
 
-Shoturo is their phone photo of the real car.""",
+You're a Turo photographer. Some hosts still list a car this week without a shoot. That listing sits next to the cars you already photographed.
+
+Shoturo is for their phone photo of the real car.""",
     ),
     69: (
-        "Leftover listings next to Cyrus's work",
-        """Hosts have Cyrus's email. Some still list without a shoot. Those show up in the same search as his work. A little messy for everyone.
+        "Cyrus, listings without a shoot",
+        """Hi Cyrus,
 
-Shoturo is those leftover phone photos.""",
+Hosts have your email. Some still list without a shoot. Those listings show up in the same search as your work.
+
+Shoturo is for those phone photos of their car.""",
     ),
     70: (
-        "Hosts listing tonight",
-        """Some hosts are going to list tonight with whatever photo they have. That's just how it goes.
+        "Chris, hosts who list tonight",
+        """Hi Chris,
 
-Shoturo is that photo of their car.""",
+Some hosts will list tonight with the photo they have.
+
+Shoturo is for that photo of their car.""",
     ),
     71: (
-        "iPhone photos already live",
-        """They send Ed an iPhone shot after the car is already live. Next week's shoot doesn't fix this week.
+        "Ed, iPhone photos already on Turo",
+        """Hi Ed,
 
-Shoturo is this week's photo of their car.""",
+They send an iPhone shot after the car is already live. Next week's shoot doesn't change this week's listing.
+
+Shoturo is for this week's photo of their car.""",
     ),
     72: (
-        "Shawn booked Saturday, car here now",
-        """Host adds a car. Shawn's Saturday. They still need it live. The in-between is a phone photo.
+        "Shawn, you're booked Saturday",
+        """Hi Shawn,
 
-Shoturo is the photo they have now.""",
+A host adds a car. You're booked Saturday. They still need it live.
+
+Shoturo is for the photo they have now, until they can shoot with you.""",
     ),
     73: (
-        "Already listed it",
-        """"Please fix this, I already listed it" means it's live with a bad photo. They want a rescue on a file Yasar didn't shoot.
+        "Yasar, I already listed it",
+        """Hi Yasar,
 
-Shoturo is that photo of their car.""",
+"Please fix this, I already listed it" means the car is live with a photo they aren't happy with. They want help on a file you didn't shoot.
+
+Shoturo is for that photo of their car.""",
     ),
     74: (
-        "Hosts who publish anyway",
-        """Hosts who book Bernice will keep booking her. Hosts who publish anyway still show up in the same search. Both exist.
+        "Bernice, hosts who publish anyway",
+        """Hi Bernice,
 
-Shoturo is the photo the second group was going to post.""",
+Hosts who book you will keep booking you. Hosts who publish anyway still show up in the same search.
+
+Shoturo is for the photo they were going to publish.""",
     ),
     75: (
-        "The other listing is a phone photo",
-        """The listing next to Chase's work is often just a phone photo, live. That's the comparison, like it or not.
+        "Chase, the other listing is a phone photo",
+        """Hi Chase,
 
-Shoturo is that phone photo of their car.""",
+The other listing next to yours is often a phone photo, already live.
+
+Shoturo is for that phone photo of their car.""",
     ),
     76: (
-        "Some wait, some list",
-        """Some of Ed's hosts wait. Some list anyway.
+        "Ed Serecky, they list anyway",
+        """Hi Ed,
 
-Shoturo is the photo the second group already has.""",
+Some hosts wait for you. Some list anyway.
+
+Shoturo is for the photo the second group already has.""",
     ),
     77: (
-        "Texas driveway photos",
-        """Texas hosts add cars a lot and often shoot in the driveway, then ask Erik to fix it. That's a whole genre.
+        "Erik, Texas hosts and driveway photos",
+        """Hi Erik,
 
-Shoturo is that driveway photo of their car.""",
+Texas hosts add cars often and sometimes shoot them in the driveway, then ask you to help.
+
+Shoturo is for that driveway photo of their car.""",
     ),
     78: (
-        "Night iPhone photos to the studio",
-        """Raymond's studio inbox still gets iPhone photos at night, car already live. Nobody planned that workflow. It's the workflow.
+        "Raymond, iPhone photos to the studio",
+        """Hi Raymond,
 
-Shoturo is those photos of their car.""",
+The studio inbox still gets iPhone photos at night, car already live.
+
+Shoturo is for those photos of their car.""",
     ),
     79: (
-        "Has to be live tonight",
-        """If the car has to be live tonight, Antoni's hosts publish the photo they have. Tonight wins.
+        "Antoni, they need it live tonight",
+        """Hi Antoni,
 
-Shoturo is that photo of their car.""",
+If the car has to be live tonight, they publish the photo they have.
+
+Shoturo is for that photo of their car.""",
     ),
     80: (
-        "Driveway listing next to Tom's shoot",
-        """Search puts a driveway listing next to a car Tom actually shot. People tap both.
+        "Tom, driveway listings next to your shoot",
+        """Hi Tom,
 
-If they have a photo of their car, Shoturo is that photo, less driveway.""",
+Search can put a driveway listing next to a car you actually shot. Guests tap both.
+
+If they have a photo of their car, Shoturo can give it a cleaner background.""",
     ),
     81: (
-        "Leftovers while Guido is booked",
-        """When Guido's booked, other hosts still list. Those sit in the same search. The calendar doesn't pause the market.
+        "Guido, other hosts while you're booked",
+        """Hi Guido,
 
-Shoturo is their phone photo of the car.""",
+When you're booked, other hosts still list. Those listings sit in the same search.
+
+Shoturo is for their phone photo of the car.""",
     ),
     82: (
-        "Miami garage listings next to Carlos Ramos",
-        f"""Miami hosts photograph cars in a garage and go live. Carlos Ramos shoots in that same city. Same search.
+        "Carlos Ramos, Miami hosts listing from a garage",
+        f"""Hi Carlos,
 
-Shoturo is that garage photo of their car.
+Miami hosts often photograph cars in a garage and go live. You shoot in that same city.
 
-15-car Miami host: {CARLOS}""",
+Shoturo is for that garage photo of their car.
+
+A Miami host with 15 cars: {CARLOS}""",
     ),
     83: (
-        "Week one before Brook's shoot",
-        """List first, shoot later means week one is the phone photos. That's when people click. Bit of a timing problem.
+        "Brook, week one before the shoot",
+        """Hi Brook,
 
-Shoturo is those photos of their car.""",
+If they list first and shoot later, week one is the phone photos. That's when people click.
+
+Shoturo is for those photos of their car.""",
     ),
     84: (
-        "Noon driveway next to Jimin's files",
-        """A quick noon driveway photo still goes live next to Jimin's work. It never looks like his work. It still sits there.
+        "Jimin, driveway photos next to your files",
+        """Hi Jimin,
 
-Shoturo is that photo of their car.""",
+A quick driveway photo can still go live next to your work.
+
+Shoturo is for that photo of their car.""",
     ),
     85: (
-        "John hears after it's already up",
-        """Sometimes John only hears after the listing is already up with weak photos. The damage is the first week.
+        "John, after the listing is already up",
+        """Hi John,
 
-Shoturo is those first photos of their car.""",
+Sometimes the studio only hears after the listing is already up.
+
+Shoturo is for those first photos of their car.""",
     ),
     86: (
-        "Pablo not in that city this week",
-        """Tampa, Miami, Phoenix. They list in the city Pablo isn't in. They have a phone photo. That's the whole situation.
+        "Pablo, the city you're not in",
+        """Hi Pablo,
 
-Shoturo is that photo of their car.""",
+Tampa, Miami, Phoenix. They list in the city you're not in this week. They have a phone photo.
+
+Shoturo is for that photo of their car.""",
     ),
     87: (
-        "They skip the shoot until it doesn't book",
-        """Some of Evan's hosts skip a shoot, list anyway, then worry when it doesn't book. By then those photos are the listing.
+        "Evan, they list first",
+        """Hi Evan,
 
-Shoturo is that photo of their car.""",
+Some hosts list first and worry about photos later. By then those photos are the listing.
+
+Shoturo is for that photo of their car.""",
     ),
     88: (
-        "They used the photo Tomas killed",
-        """Tomas told them not to use a photo. They used it. It's on Turo. People do that.
+        "Tomas, they used a photo you asked them not to",
+        """Hi Tomas,
 
-Shoturo can use another photo of the same car.""",
+You asked them not to use a photo. They used it. It's on Turo.
+
+Shoturo can make a listing from another photo of the same car.""",
     ),
     89: (
-        "Listing this week without Dave",
-        """Some hosts won't book Dave this week and will still list. The week doesn't wait for the studio.
+        "Dave, they list this week without a shoot",
+        """Hi Dave,
 
-Shoturo is the photo they have of their car.""",
+Some hosts won't book this week and will still list.
+
+Shoturo is for the photo they have of their car.""",
     ),
     90: (
-        "Make this iPhone photo work",
-        """"Can you make this work" on an iPhone photo is usually a live listing Jahshua didn't shoot.
+        "Jahshua, can you make this iPhone photo work",
+        """Hi Jahshua,
 
-Shoturo is that iPhone photo of their car.""",
+"Can you make this work" on an iPhone photo is usually a live listing you didn't shoot.
+
+Shoturo is for that iPhone photo of their car.""",
     ),
     91: (
-        "Files Jed didn't shoot",
-        """Shooting is one job. Fixing a live listing with files Jed didn't make is another. They get mixed.
+        "Jed, files you didn't shoot",
+        """Hi Jed,
 
-Shoturo is those files of their car.""",
+Shooting is one job. Helping with a live listing from files you didn't make is another.
+
+Shoturo is for those files of their car.""",
     ),
     92: (
-        "Two phone photos as the whole gallery",
-        """Sometimes Sid's search neighbors are two phone photos. That's the whole gallery. It still shows up next to a real shoot.
+        "Sid, two photos as the gallery",
+        """Hi Sid,
 
-Shoturo is those two photos of their car.""",
+Sometimes the whole Turo gallery is two phone photos. That still shows up next to a full shoot.
+
+Shoturo can give those photos of their car a cleaner background.""",
     ),
     93: (
-        "First gallery isn't Katie's",
-        """If they list before they book Katie, the first gallery isn't hers. That's the one people click. Feels backwards and it's common.
+        "Katie, the first gallery",
+        """Hi Katie,
 
-Shoturo is the photos they already have of the car.""",
+If they list before they book you, the first gallery isn't yours. That's the one people click.
+
+Shoturo is for the photos they already have of the car.""",
     ),
     94: (
-        "Live before Timothy's production",
-        """The car has to be live. Timothy isn't booked yet. Live becomes a phone photo.
+        "Timothy, live before production",
+        """Hi Timothy,
 
-Shoturo is that photo of their car.""",
+The car has to be live. A shoot isn't booked yet. Live becomes a phone photo.
+
+Shoturo is for that photo of their car.""",
     ),
     95: (
-        "Garage listing next to Ryan",
-        """A garage listing in search sits next to Ryan's work. That's the row people scroll.
+        "Ryan, garage listings in search",
+        """Hi Ryan,
 
-Shoturo is that photo of their car.""",
+A garage listing in search sits next to yours.
+
+Shoturo is for that photo of their car.""",
     ),
     96: (
-        "Listed last night",
-        """They listed last night with phone photos. They're not waiting on Amanda. Morning traffic still hits it.
+        "Amanda, listed last night",
+        """Hi Amanda,
 
-Those photos have the car. Shoturo is less garage.""",
+They listed last night with phone photos. They're not waiting on a session.
+
+Those photos still have the car. Shoturo can give them a cleaner background.""",
     ),
     97: (
-        "They'll publish without Jeremy",
-        """They'll publish without Jeremy. Right now that's usually a driveway photo next to his work.
+        "Jeremy, they will publish anyway",
+        """Hi Jeremy,
 
-Shoturo is that photo of their car.""",
+They will publish without you. Right now that's often a driveway photo next to your work.
+
+Shoturo is for that photo of their car.""",
     ),
     98: (
-        "Jessica isn't in week one yet",
-        """If they list first, week one isn't Jessica's shoot yet. Week one is still what people see.
+        "Jessica, week one",
+        """Hi Jessica,
 
-Shoturo is the photos they already have of the car.""",
+If they list first, week one isn't your shoot yet. Week one is still what people see.
+
+Shoturo is for the photos they already have of the car.""",
     ),
     99: (
-        "Leftovers next to SNK",
-        """If SNK already shoots the market, other hosts still list without a shoot. Those sit next to SNK work.
+        "Mohammad, other listings in SNK's market",
+        """Hi Mohammad,
 
-Shoturo is their photo of the car.""",
+If SNK already shoots the market, other hosts still list without a shoot. Those listings sit next to SNK work.
+
+Shoturo is for their photo of the car.""",
     ),
     100: (
-        "They're going to post anyway",
-        """Hosts who won't wait are going to post. Right now that's often a garage photo next to cars Rod already shot.
+        "Rod, they are going to post",
+        """Hi Rod,
 
-Shoturo is their photo of the real car.""",
+Hosts who can't wait are going to post. Right now that's often a garage photo next to cars you shot.
+
+Shoturo is for their photo of the real car.""",
     ),
 }
 
+RUDE = re.compile(
+    r"\b(whatever photo|feels obvious|lousy|kind of a shame|looks smaller|nobody remembers|half-done|tired-looking|unfair)\b",
+    re.I,
+)
 INVENTED = re.compile(
     r"\b(cones?|dumpster|civic|trash cans?|mailbox|porte-cochere|crime scene|bachelor|teaneck|west loop)\b",
     re.I,
 )
-SELL = re.compile(
-    r"paid credits|no subscription|on your dime|demo call|hop on a|would you pay|buy credits|complimentary|I am not offering|no free|founder rate|cleans the background so",
-    re.I,
-)
-SLOP = re.compile(
-    r"hope this (email )?finds you|I('d| would) love to|game-?chang|unlock your|leverage |circling back|just following up|as an AI|delve |elevate your|we're excited|synergy|cutting-edge|circle back",
-    re.I,
-)
-GREETING = re.compile(r"^(Hi|Hey|Hello|Hola)\b", re.I | re.M)
 
 
 def write_readable_md(rows: list[dict]) -> None:
@@ -688,23 +884,21 @@ def main() -> None:
 
     rows = []
     subjects = []
-    bodies = []
+    openings = []
     for i in range(1, 101):
         subj, body = EMAILS[i]
-        body = body.strip()
-        if GREETING.search(body):
-            raise SystemExit(f"greeting id={i}")
-        if re.search(r"^Julio\s*$", body, re.M) or "https://shoturo.com" == body.splitlines()[-1]:
-            raise SystemExit(f"sign-off id={i}")
+        body = body.strip() + "\n\n" + SIGN
+        if not re.match(r"^(Hi|Hello|Hola)\b", body):
+            raise SystemExit(f"missing greeting id={i}")
+        if not body.rstrip().endswith("https://shoturo.com"):
+            raise SystemExit(f"missing sign-off id={i}")
         if "Shoturo" not in body:
             raise SystemExit(f"missing Shoturo id={i}")
         blob = subj + "\n" + body
+        if RUDE.search(blob):
+            raise SystemExit(f"rude phrasing id={i}: {RUDE.search(blob)}")
         if INVENTED.search(blob):
-            raise SystemExit(f"invented detail id={i}: {INVENTED.search(blob)}")
-        if SELL.search(blob):
-            raise SystemExit(f"sell-voice id={i}")
-        if SLOP.search(blob):
-            raise SystemExit(f"slop id={i}")
+            raise SystemExit(f"invented detail id={i}")
         p = prospects[i]
         rows.append(
             {
@@ -718,16 +912,14 @@ def main() -> None:
             }
         )
         subjects.append(subj.strip().lower())
-        bodies.append(re.sub(r"\s+", " ", body).lower())
+        openings.append(re.sub(r"\s+", " ", body).lower()[:60])
 
     if len(set(subjects)) != 100:
         raise SystemExit("duplicate subjects")
-    heads = [b[:50] for b in bodies]
-    if len(set(heads)) != 100:
-        raise SystemExit("duplicate body openings")
+    if len(set(openings)) != 100:
+        raise SystemExit("duplicate openings")
 
-    carlos_ids = [r["id"] for r in rows if "27374628" in r["body"]]
-    print(f"wrote {len(rows)} Carlos={carlos_ids}")
+    print(f"wrote {len(rows)}")
     with OUT_CSV.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader()
