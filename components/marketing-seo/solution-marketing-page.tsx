@@ -775,7 +775,11 @@ export function SolutionMarketingPage({
         path={page.path}
         lastUpdated={page.lastUpdated}
       />
-      <MarketingCtaBand appPreset={resolvedOptions.appPreset} />
+      <MarketingCtaBand
+        appPreset={resolvedOptions.appPreset}
+        title={page.ctaTitle}
+        description={page.ctaDescription}
+      />
     </div>
   );
 }

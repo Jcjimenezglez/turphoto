@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MARKETING_SHELL_NARROW } from "@/lib/marketing-section";
 import {
   TURO_CAPTURE_TIPS,
+  TURO_LISTING_PHOTO_ANGLE_STEPS,
   TURO_LISTING_PHOTO_UPLOAD_STEPS,
   TURO_PHOTO_BEST_PRACTICES,
   TURO_PROHIBITED_LISTING_PHOTOS,
@@ -108,6 +109,50 @@ export function TuroPhotoGuideSections() {
       </SectionShell>
 
       <SectionShell
+        id="suggested-angles"
+        title="Suggested listing photos (from Turo's guide)"
+        description="Turo asks hosts to walk around the vehicle and take at least 10 photos from the angles shown in their listing photos article. The frames below follow that list, with crop-buffer notes on every exterior."
+      >
+        <div className="grid gap-8">
+          {TURO_LISTING_PHOTO_ANGLE_STEPS.map((angle, index) => (
+            <article
+              key={angle.title}
+              className="overflow-hidden rounded-2xl border border-black/[0.06] bg-background"
+            >
+              <div className="border-b border-black/[0.06] p-6">
+                <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                  Angle {index + 1} of {TURO_LISTING_PHOTO_ANGLE_STEPS.length}
+                </p>
+                <h3 className="mt-2 text-lg font-semibold text-foreground">{angle.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  {angle.description}
+                </p>
+                {angle.bullets?.length ? (
+                  <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+                    {angle.bullets.map((bullet) => (
+                      <li key={bullet} className="flex gap-2">
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-foreground" aria-hidden />
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+              <div className="relative aspect-[16/10] bg-muted/20">
+                <Image
+                  src={angle.image}
+                  alt={angle.alt}
+                  fill
+                  className="object-cover"
+                  sizes="(min-width: 768px) 720px, 100vw"
+                />
+              </div>
+            </article>
+          ))}
+        </div>
+      </SectionShell>
+
+      <SectionShell
         id="six-tips"
         title="Six capture tips that match Turo's photography page"
         description="Turo's marketing photography page groups advice into six practical tips. Below is the same intent, with reference frames from Turo's official angle list (shown on our car, not Turo stock art)."
@@ -191,9 +236,11 @@ export function TuroPhotoGuideSections() {
           ))}
         </ul>
         <p className="mt-6 text-sm text-muted-foreground">
-          Turo permits covering license plate information in listing photos. Shoturo is for
-          presentation cleanup on photos that still accurately show your actual vehicle—not for
-          stock imagery, synthetic cars, or misleading edits.
+          Turo permits covering license plate information in listing photos. Turo may restrict
+          listings that use AI-generated or AI-altered images. Shoturo does not make those photos
+          allowed on Turo. If you still want presentation cleanup, follow Turo&apos;s current rules
+          and only upload images that accurately show your actual vehicle. Marketplace and
+          private-sale photos of the same car are not Turo uploads.
         </p>
       </SectionShell>
 

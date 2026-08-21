@@ -99,6 +99,9 @@ export type MarketingSeoPage = {
  lastUpdated?: string;
  ogImage?: string;
  indexable?: boolean;
+ /** Footer CTA band. Omit to keep the shared marketing default. */
+ ctaTitle?: string;
+ ctaDescription?: string;
  outcomeBlocks?: { title: string; body: string }[];
  hostProfile?: HostProfileData;
  hostName?: string;

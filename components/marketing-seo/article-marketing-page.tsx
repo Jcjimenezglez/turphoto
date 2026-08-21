@@ -23,7 +23,6 @@ export function ArticleMarketingPage({
   children,
 }: Props) {
   const hasSteps = (page.stepItems?.length ?? 0) > 0;
-  const hasExamples = page.examples.length > 0;
 
   return (
     <SolutionMarketingPage
@@ -32,7 +31,6 @@ export function ArticleMarketingPage({
       options={{
         ...ARTICLE_PAGE_OPTIONS,
         showWorkflowSteps: hasSteps,
-        showScaleSection: hasExamples,
       }}
       afterHero={
         <>
