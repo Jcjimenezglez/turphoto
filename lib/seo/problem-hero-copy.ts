@@ -327,11 +327,11 @@ const TOOL_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
 const PLATFORM_PROBLEM_BY_SLUG: Record<string, ProblemHeroFields> = {
   turo: {
     kicker: "Turo hosts",
-    title: "Turo photos: cleaner backgrounds and light on real uploads",
+    title: "Turo listing photos: when to edit, reshoot, or leave",
     description:
-      "Refresh Turo listing photos when capture is solid but the driveway or flat light costs the click. Capture rules in our Turo guide.",
-    overviewTitle: "Turo photos: when to refresh uploads vs reshoot",
-    examplesTitle: "Where Turo hosts improve listing photos first",
+      "Turo's Help Center is the source of truth. This page is the host workflow: recapture, leave a complete gallery, or treat presentation cleanup as a separate choice. Capture angles live in the Turo photos guide. Credit packs start at $29.99 — no free trial.",
+    overviewTitle: "Decide what to do with each Turo listing photo",
+    examplesTitle: "Where presentation is the problem — and where it is not",
   },
   "facebook-marketplace": {
     kicker: "Marketplace sellers",

@@ -43,6 +43,9 @@ export type SolutionMarketingPageOptions = {
   showPainPoints?: boolean;
   showOverviewIntro?: boolean;
   showBenefitRows?: boolean;
+  showExamples?: boolean;
+  showHighlights?: boolean;
+  showStatsBand?: boolean;
   appPreset?: AppWorkflowPreset;
 };
 
@@ -57,6 +60,9 @@ const DEFAULT_SOLUTION_OPTIONS: Required<
   showPainPoints: true,
   showOverviewIntro: true,
   showBenefitRows: true,
+  showExamples: true,
+  showHighlights: true,
+  showStatsBand: true,
 };
 
 export const LEAN_CONTENT_PAGE_OPTIONS: SolutionMarketingPageOptions = {
@@ -79,6 +85,21 @@ export const ARTICLE_PAGE_OPTIONS: SolutionMarketingPageOptions = {
   showPainPoints: false,
   showOverviewIntro: false,
   showBenefitRows: false,
+};
+
+/** Turo platforms page: unique workflow body lives in TuroPlatformDeepDive. */
+export const TURO_PLATFORM_PAGE_OPTIONS: SolutionMarketingPageOptions = {
+  showRelatedSolutions: false,
+  showStoryCards: false,
+  showScaleSection: false,
+  showWorkflowSteps: false,
+  showToolsBento: false,
+  showPainPoints: false,
+  showOverviewIntro: false,
+  showBenefitRows: false,
+  showExamples: false,
+  showHighlights: false,
+  showStatsBand: false,
 };
 
 type Props = {
@@ -743,13 +764,17 @@ export function SolutionMarketingPage({
           appPreset={resolvedOptions.appPreset}
         />
       ) : null}
-      <SolutionStatsBand facts={facts} />
-      <SolutionExamplesGallery
-        examples={examples}
-        title={page.examplesTitle || "Before and after on real listing photos"}
-        kicker={page.examplesKicker}
-      />
-      <SolutionHighlightsBand items={page.highlightItems} />
+      {resolvedOptions.showStatsBand ? <SolutionStatsBand facts={facts} /> : null}
+      {resolvedOptions.showExamples ? (
+        <SolutionExamplesGallery
+          examples={examples}
+          title={page.examplesTitle || "Before and after on real listing photos"}
+          kicker={page.examplesKicker}
+        />
+      ) : null}
+      {resolvedOptions.showHighlights ? (
+        <SolutionHighlightsBand items={page.highlightItems} />
+      ) : null}
       {resolvedOptions.showRelatedSolutions ? (
         <SolutionRelatedGrid currentPath={page.path} />
       ) : null}

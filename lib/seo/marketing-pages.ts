@@ -13,6 +13,7 @@ import {
  MAX_UPLOAD_FILES,
  SUPPORTED_UPLOAD_EXTENSIONS,
 } from "@/lib/upload-policy";
+import { TURO_OFFICIAL_RESOURCE_LINKS } from "@/lib/seo/turo-photo-guide-content";
 
 export type SeoFaqItem = {
  question: string;
@@ -737,166 +738,137 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
  slug: "turo",
  path: "/platforms/turo",
  kicker: "For Turo hosts",
- title: "Turo listing photos: editor for hosts",
+ title: "Turo listing photos: when to edit, reshoot, or leave",
  description:
- "Turo listing photos on real uploads—cleaner backgrounds, stronger light, and gallery consistency. pay-as-you-go credits built for single-vehicle host galleries.",
- metaTitle: "Turo Listing Photos: Edit Background & Light | Shoturo",
+ "Turo's Help Center is the source of truth. This page is the host workflow: recapture, leave a complete gallery, or treat presentation cleanup as a separate choice. Capture angles live in the Turo photos guide. Credit packs start at $29.99 — no free trial.",
+ metaTitle: "Turo Listing Photos: Edit, Reshoot, or Leave | Shoturo",
  metaDescription:
- "Turo listing photos for hosts: edit background and light on real uploads—paid plans with photo credits. AI photo editor built for Turo galleries; full angle guide linked.",
- overviewTitle: "Edit Turo listing photos when capture is already solid",
+ "When to recapture Turo listing photos, leave a complete gallery, or skip an edit. Turo may restrict AI-altered images. Full angle guide linked. Packs from $29.99.",
+ overviewTitle: "Decide what to do with each Turo listing photo",
  overviewBody: [
- "Turo listing photos drive search thumbnails and booking trust. If you searched for the best tool for Turo listing photos or an AI photo editor for Turo, you usually already have usable photos of your actual vehicle—but the driveway, parking lot, harsh light, or inconsistent gallery makes the listing feel less professional than it should.",
- "Shoturo is built for that host job: pay-as-you-go credits on real uploads—background and lighting cleanup and gallery consistency without a dealer merchandising contract. Roughly $10 in credits covers a typical 10-photo Turo gallery refresh.",
- "Tip: leave crop buffer on the hero—Turo crops uploaded listing images by about 20%, so bumpers and wheels should not sit on the frame edge. Then keep exterior angles visually consistent so guests do not drop off after the first image.",
- "This page is not the full angle-by-angle capture guide—that lives in the complete Turo photo guide. Here the focus is when to edit, when to reshoot, and when to leave photos alone on listing images guests see before they book.",
- "Listing photos are different from trip, condition, or damage photos. Use Shoturo only on presentation refreshes that still accurately show your vehicle under Turo's current rules.",
+ "This is the Turo host workflow page: when to recapture, when to leave a usable gallery, and when presentation cleanup is even a separate choice. It is not the 12-angle capture guide.",
+ "Turo's listing photos Help Center is the source of truth. A listing needs at least one photo. Turo asks hosts to walk around the vehicle, take at least 10 interior and exterior photos, step back because uploads are cropped by about 20%, and skip stock photography.",
+ "The same Help Center article says listings may be restricted for AI-generated images, AI-altered images, stock photos, text overlays, competing-platform markings, towing imagery, and other prohibited types. Shoturo does not override that rule. We do not claim Shoturo-edited photos are allowed on Turo.",
+ "Listing photos are different from trip, condition, or damage photos. Those stay factual. If the same car also goes to Facebook Marketplace or a private sale, those channels are not Turo. Shoturo credit packs start at $29.99. There is no free trial.",
  ],
  highlightItems: [
- "AI photo editor for Turo built around real listing photos",
- "paid plans with photo credits",
- "Hero thumbnail readability after Turo's ~20% upload crop",
- "10+ angle gallery consistency without changing the actual car",
+ "Recapture when the original cannot prove the real car after Turo's crop",
+ "Leave a complete, honest gallery alone",
+ "Turo may restrict AI-generated and AI-altered listing images",
+ "Capture angles live in the Turo photos guide — not on this page",
  ],
- examplesKicker: "Turo photo examples",
- examplesTitle: "Where a Turo listing refresh helps most",
+ examplesKicker: "Presentation vs capture",
+ examplesTitle: "Where presentation is the problem — and where it is not",
  examples: [
  {
- title: "Driveway photo cleanup",
- description: "Use a cleaner scene and stronger light when the car is real and usable, but the original driveway background weakens the first impression.",
+ title: "Same car, weaker first impression",
+ description:
+ "A real vehicle can still lose the thumbnail when the driveway or flat light is the first thing guests see. That does not mean an edited file is allowed on Turo. Turo may restrict AI-altered listing images.",
  beforeImage: "/seo-proof/cybertruck-before.webp",
  afterImage: "/seo-proof/cybertruck-after.webp",
- alt: "Turo driveway photo before and after cleaner listing presentation",
- },
- {
- title: "Hero image with breathing room",
- description: "Improve a candidate first image while keeping enough space around the car for Turo's crop and gallery display.",
- beforeImage: "/seo-proof/sedan-miami-before.webp",
- afterImage: "/seo-proof/sedan-miami-after.webp",
- alt: "Turo hero image before and after with cleaner background and lighting",
- },
- {
- title: "Gallery consistency check",
- description: "Use a similar visual standard across exterior angles so guests do not move from a polished hero image into a weak, mismatched gallery.",
- beforeImage: "/seo-proof/classic-before.webp",
- afterImage: "/seo-proof/classic-after.webp",
- alt: "Turo gallery photo before and after consistency improvement",
+ alt: "Real car photo before and after presentation cleanup",
  },
  ],
  stepItems: [],
- resourceLinksTitle: "Turo photo resources & community",
- resourceLinks: [
- {
- href: "https://help.turo.com/listing-photos-guide-rJBHuRQSh",
- label: "Turo listing photos guide",
- description: "Required angles, crop behavior, and prohibited image types.",
- external: true,
- },
- {
- href: "https://turo.com/us/en/photography",
- label: "Turo photography tips",
- description: "Safe zone framing and parallel-line shooting basics.",
- external: true,
- },
- {
- href: "https://turo.com/blog/insights/6-ways-to-boost-your-turo-search-ranking/",
- label: "Turo blog: photos and search ranking",
- description: "Why more good photos can help visibility in search.",
- external: true,
- },
- {
- href: "https://www.reddit.com/r/turo/comments/1tzjxzi/finally_redid_my_listing_photos_thoughts/",
- label: "Reddit r/turo: listing photo refresh discussion",
- description: "Host thread on redoing Turo listing photos—community feedback and before/after thoughts.",
- external: true,
- },
- ],
+ resourceLinksTitle: "Official Turo sources",
+ resourceLinks: TURO_OFFICIAL_RESOURCE_LINKS,
  factsTitle: "Turo listing photo rules (from Turo's public guides)",
  facts: [
  {
- label: "Gallery size",
- value: "10+ photos recommended",
- detail: "Cover exterior and interior angles; you can add up to 20 listing photos.",
+ label: "Listing minimum",
+ value: "1 photo",
+ detail: "Turo requires at least one listing photo. To replace a single photo, upload a second image first, then delete the original.",
  },
  {
- label: "Crop buffer",
- value: "~20% cropped on upload",
- detail: "Take five steps back so wheels and bumpers stay in frame.",
+ label: "Suggested coverage",
+ value: "10+ photos",
+ detail: "Walk around the vehicle and capture interior and exterior angles. Photograph extras you offer in separate frames.",
  },
  {
- label: "Lighting",
- value: "Morning or evening",
- detail: "Turo recommends softer light for clearer, trustworthy photos.",
+ label: "Upload crop",
+ value: "~20%",
+ detail: "Turo crops listing uploads by about 20%. Take five steps back so bumpers, wheels, and the roofline stay visible.",
  },
  {
  label: "Not allowed",
- value: "Stock & AI-generated images",
- detail: "Listing photos must accurately show your actual vehicle.",
+ value: "Stock & AI-altered",
+ detail: "Stock photography is against Turo's terms. AI-generated and AI-altered images can restrict the listing.",
  },
  ],
+ internalLinksTitle: "Related Shoturo pages",
  internalLinks: [
  {
- href: "/blog/turo-listing-photos-complete-guide-2026",
- label: "Turo photo guide",
- description: "Complete host guide: 12 official angles, crop rules, and gallery checklist.",
+ href: "/guides/turo-photos",
+ label: "Turo listing photos guide",
+ description: "Suggested angles, ~20% crop, and what Turo bans — the capture page this workflow links to.",
  },
- { href: "/blog/turo-listing-photo-checklist-for-hosts", label: "Turo listing photo checklist", description: "12-point host checklist for hero shots, angles, and trust signals." },
  {
- href: "/blog/best-ai-photo-editing-software-for-turo-hosts-2026",
- label: "Best AI photo editors for Turo hosts",
- description: "Compare Shoturo, PhotoRoom, MotorCut, Autofox, and more for real listing photos.",
+ href: "/use-cases/marketplace-listings",
+ label: "Marketplace listings",
+ description: "Same-car photos for Facebook Marketplace — not Turo.",
  },
- { href: "/blog/turo-photos-more-bookings-less-editing", label: "Best photos for Turo bookings", description: "Capture-first workflow: hero, 10+ angles, then edit presentation." },
- { href: "/blog/turo-listing-photo-size-and-crop-safe-zone", label: "Turo photo size & crop", description: "Keep your hero readable after Turo's upload crop." },
- { href: "/compare/shoturo-vs-autofox", label: "Autofox alternative", description: "Compare dealer stacks vs pay-as-you-go listing edits for hosts." },
- { href: "/compare/shoturo-vs-motorcut", label: "MotorCut alternative", description: "Compare automotive cleanup tools for Turo and resale listings." },
- { href: "/tools/background-remover", label: "Car background remover", description: "Clean up real vehicle photos before you publish." },
- { href: "/tools/change-background-color", label: "Car background replacement", description: "Swap weak driveways for cleaner listing scenes." },
- { href: "/tools/photo-enhancer", label: "Photo Enhancer", description: "Improve light and presentation for real vehicle uploads." },
- { href: "/pricing", label: "Pricing", description: "Credit packs for your next Turo gallery refresh." },
+ {
+ href: "/sell-car-photos",
+ label: "Private-sale photos",
+ description: "Listing photos when you sell the car yourself.",
+ },
+ {
+ href: "/guides/car-photography",
+ label: "Car photography basics",
+ description: "Capture and presentation for any listing channel.",
+ },
+ {
+ href: "/pricing",
+ label: "Pricing",
+ description: "One-time credit packs from $29.99. No free trial.",
+ },
  ],
- lastUpdated: "2026-07-28",
+ lastUpdated: "2026-08-24",
  faqItems: [
  {
- question: "What is the best tool for Turo listing photos?",
+ question: "When should I edit, reshoot, or leave Turo listing photos?",
  answer:
- "For most hosts with one or a few vehicles, the best fit is an AI photo editor that works on real uploads with pay-as-you-go credits—background and lighting cleanup without a dealer contract. Shoturo is built for that host workflow; compare PhotoRoom and MotorCut if you edit photos weekly across many listings.",
- },
- {
- question: "Is there an AI photo editor for Turo hosts?",
- answer:
- "Yes. Shoturo edits real Turo listing photos—cleaner backgrounds and balanced light. use flexible credits. Confirm Turo's current rules on edited images before upload; presentation cleanup on your actual vehicle is different from synthetic car generation.",
- },
- {
- question: "How many Turo listing photos do I need?",
- answer:
- "Turo requires at least one listing photo but recommends at least 10 covering interior and exterior angles. You can add up to 20 photos per listing.",
+ "Reshoot when the photo is blurry, cropped too tight for Turo's ~20% upload crop, missing an angle Turo lists, or the car has changed. Leave it when the gallery is already complete, bright, and honest. Presentation cleanup is only a third option when the original still shows the real car — and only if Turo's current rules allow what you upload.",
  },
  {
  question: "Does Turo allow AI-edited listing photos?",
  answer:
- "Turo's public listing-photo guide restricts AI-generated and AI-altered images, stock photos, text overlays, and misleading content. Review Turo's current rules before uploading edited images, and only use photos that accurately showcase your actual vehicle.",
+ "Turo's listing photos guide says listings may be restricted for AI-generated and AI-altered images, plus stock photos, text overlays, and other prohibited types. That is a Turo rule, not a Shoturo feature. Review the current Help Center article before you upload any edited photo.",
  },
  {
- question: "Can Shoturo help refresh old Turo listing photos?",
+ question: "Are Shoturo-edited photos allowed on Turo?",
  answer:
- "Yes, when the original photos are real, accurate, and still represent the vehicle. Shoturo is strongest when you want cleaner lighting, presentation, or gallery consistency without starting from a blank image.",
+ "Do not assume they are. Turo prohibits AI-generated and AI-altered listing images in its public guide. Shoturo does not make an edited photo allowed on Turo. If you still want presentation cleanup, follow Turo's current rules and only upload images that accurately show your actual vehicle.",
  },
  {
- question: "How much does a Turo gallery refresh cost?",
+ question: "How many Turo listing photos do I need?",
  answer:
- " first. Then Shoturo's Casual host plan ($29.99 for 35 credits) covers about ten finished edits—roughly $9 for a typical Turo gallery with no auto-renewal. That is often less than a pro photoshoot or a standing cutout subscription for one car.",
+ "Turo requires at least one listing photo. Their listing photos guide asks you to walk around the vehicle and take at least 10 photos covering interior and exterior. Turo's search-ranking article notes you can add up to 20 listing photos. The angle-by-angle set lives in the Turo photos guide.",
  },
  {
- question: "What photos should I upload first on Turo?",
+ question: "What is the Turo photo crop rule?",
  answer:
- "Start with the hero angle and main exterior shots guests scan first. Leave crop buffer—Turo crops uploaded listing images by about 20%, so bumpers and wheels should not sit on the frame edge.",
+ "Turo's Help Center says listing uploads are cropped by about 20%. Take five steps back so bumpers, wheels, and the roofline stay visible after upload. The capture guide walks through that framing in more detail.",
  },
  {
- question: "Can better Turo photos improve click-through?",
+ question: "Is there a free trial of Shoturo?",
  answer:
- "Presentation affects whether someone opens your listing. A clearer hero image and more consistent gallery can support click-through, but bookings still depend on price, location, availability, reviews, and the vehicle itself.",
+ "No. There is no free tier. Buy a one-time credit pack to edit listing photos. Plans start at $29.99.",
+ },
+ {
+ question: "Can I use Shoturo for Marketplace or a private sale of the same car?",
+ answer:
+ "Yes. Marketplace and private-sale listings are not Turo. Shoturo is built for real car photos on those channels too. Turo's AI-altered listing-photo rule applies to Turo uploads, not to every other platform.",
+ },
+ {
+ question: "Where is the Turo listing photo angle guide?",
+ answer:
+ "The capture guide with Turo's suggested angles is the Turo listing photos guide. This page stays on the edit-versus-reshoot-versus-leave workflow so the two URLs do not repeat the same article.",
  },
  ],
+ ctaTitle: "Credit packs start at $29.99",
+ ctaDescription:
+ "No free trial. One-time plans for real car photos. Confirm Turo's current listing-photo rules before you upload any edited image.",
  structuredData: [breadcrumbSchema("Turo listing photos", "/platforms/turo")],
  },
 ];

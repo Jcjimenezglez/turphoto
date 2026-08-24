@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SolutionMarketingPage } from "@/components/marketing-seo/solution-marketing-page";
+import {
+  SolutionMarketingPage,
+  TURO_PLATFORM_PAGE_OPTIONS,
+} from "@/components/marketing-seo/solution-marketing-page";
 import { TuroPlatformDeepDive } from "@/components/marketing-seo/turo-platform-deep-dive";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import {
@@ -41,8 +44,8 @@ export default async function PlatformPage({ params }: Props) {
     <SolutionMarketingPage
       page={page}
       breadcrumbParent={{ label: "Platforms", href: "/platforms" }}
-    >
-      {isTuroPage ? <TuroPlatformDeepDive /> : null}
-    </SolutionMarketingPage>
+      afterHero={isTuroPage ? <TuroPlatformDeepDive /> : undefined}
+      options={isTuroPage ? TURO_PLATFORM_PAGE_OPTIONS : undefined}
+    />
   );
 }
