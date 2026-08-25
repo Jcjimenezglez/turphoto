@@ -62,6 +62,12 @@ export function Footer() {
                 Pricing
               </Link>
               <Link
+                href="/about"
+                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
+                About
+              </Link>
+              <Link
                 href="/faq"
                 className="text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
