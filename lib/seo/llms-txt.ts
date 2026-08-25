@@ -31,6 +31,7 @@ export function buildLlmsTxtBody(baseUrl: string): string {
  entry(`${base}/pricing`, "Pricing", "One-time photo credit packs — not a subscription."),
  entry(`${base}/product`, "Product", "Upload → background → light → download workflow."),
  entry(`${base}/faq`, "FAQs", "Background, lighting, pricing, and listing-photo questions."),
+ entry(`${base}/about`, "About", "Founder Julio Jimenez — why Shoturo exists, and who it is for."),
  entry(`${base}/compare`, "Compare", "Shoturo vs PhotoRoom, Spyne, Autofox, MotorCut, and more."),
  entry(`${base}/tools`, "Edit car photos", "Tools hub — white background, batch editor, background remover."),
  entry(`${base}/platforms`, "Platforms", "Facebook Marketplace, Craigslist, Autotrader, CarGurus, Turo."),

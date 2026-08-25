@@ -290,6 +290,7 @@ export const MARKETING_NAV_GROUPS: MarketingNavGroup[] = [
           { label: "Glossary", href: "/glossary" },
           { label: "Customer stories", href: "/customer-stories" },
           { label: "Testimonials", href: "/testimonials" },
+          { label: "About", href: "/about" },
         ],
       },
       {
