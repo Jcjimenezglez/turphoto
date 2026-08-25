@@ -15,7 +15,7 @@ type MarketingCtaBandProps = {
 };
 
 export function MarketingCtaBand({
- title = "Try one photo free, then pick a plan",
+ title = "Start with the $29.99 pack",
  description = HOME_HERO.description,
  secondaryHref = "/product",
  secondaryLabel = "See how it works",

@@ -10,7 +10,7 @@ export function LandingCta() {
  <div className="mx-auto max-w-xl text-center">
  <p className={MARKETING_SECTION.eyebrow}>Start editing</p>
  <h2 className={`${MARKETING_SECTION.title} mx-auto`}>
- Try one photo free, then pick a plan
+ Start with the $29.99 pack
  </h2>
  <p className={`${MARKETING_SECTION.body} mx-auto`}>{HOME_HERO.description}</p>
  <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">

@@ -62,7 +62,7 @@ export function buildPhotoEnhancerPage(): MarketingSeoPage {
  "Flat lot light and dull contrast make good cars look forgettable in Turo and Marketplace search. Buyers never open the listing to see your price or trim.",
  "A car image enhancer built for listings lifts exposure and clarity on the photo you already have—without generating a synthetic vehicle.",
  "Hosts refreshing a fleet need consistency: the same light direction across exterior angles so the gallery feels intentional, not shot on different days.",
- " on signup; then plans from $29.99 include credits for gallery edits across Turo, classifieds, and private-sale posts.",
+ "Plans from $29.99 include credits for gallery edits across Turo, classifieds, and private-sale posts.",
  ],
  highlightItems: [
  "Exposure and clarity tuned for automotive paint and glass",

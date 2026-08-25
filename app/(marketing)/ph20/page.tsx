@@ -32,7 +32,7 @@ export default function Ph20PerkPage() {
  href="/sign-up"
  className="inline-flex h-11 items-center justify-center rounded-md border border-black/10 bg-white px-5 text-sm font-medium text-foreground transition-colors hover:bg-black/[0.03]"
  >
- Sign up free
+ Sign up
  </Link>
  </div>
  }
@@ -51,7 +51,7 @@ export default function Ph20PerkPage() {
 
  <ol className="list-decimal space-y-3 pl-5 text-foreground">
  <li>
- Create an account (or sign in) — with no card if you have not already.
+ Create an account (or sign in), then buy a credit pack.
  </li>
  <li>
  Open{" "}
