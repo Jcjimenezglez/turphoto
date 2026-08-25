@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { reconcileCheckoutPurchase, recordCheckoutPurchaseFromWebhook } from "@/lib/checkout-fulfillment";
 import { voidAffiliateCommissionForCharge } from "@/lib/affiliate-commissions";
 import { syncConnectAccountStatus } from "@/lib/stripe-connect";
+import { analytics } from "@/lib/heycatch-server";
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
 
@@ -36,6 +37,27 @@ export async function POST(req: Request) {
         if ((session.payment_status === "paid" || session.payment_status === "no_payment_required") && session.mode === "payment") {
           const record = await recordCheckoutPurchaseFromWebhook(session);
           const reconcileResult = await reconcileCheckoutPurchase(session.id, record.initiatedClerkUserId);
+          const clerkUserId =
+            reconcileResult.claimedClerkUserId ?? record.claimedClerkUserId ?? record.initiatedClerkUserId;
+          if (clerkUserId) {
+            const email = record.claimedEmail ?? record.checkoutEmail ?? session.customer_details?.email ?? undefined;
+            const name = session.customer_details?.name ?? undefined;
+            const plan = record.planKey ?? undefined;
+            await analytics.setIdentity(clerkUserId, { email, name, plan });
+            await analytics.trackEvent(
+              "credit_pack_purchased",
+              {
+                purchase_type: record.purchaseType,
+                pack: record.planKey,
+                price_id: record.priceId,
+                credits: record.creditsGranted,
+                amount_total: session.amount_total,
+                currency: session.currency,
+                stripe_session_id: session.id,
+              },
+              { userId: clerkUserId }
+            );
+          }
 
           if (reconcileResult.status !== "claimed" && reconcileResult.status !== "already_claimed") {
             console.warn("Checkout purchase still pending after webhook reconciliation:", {

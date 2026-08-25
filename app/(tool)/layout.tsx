@@ -6,6 +6,7 @@ import { AffiliateQueryAutoOpen } from "@/components/affiliate-query-auto-open";
 import { AddPhotosProvider } from "@/contexts/add-photos-context";
 import { AffiliateModalProvider } from "@/contexts/affiliate-modal-context";
 import { ToolHeaderProvider } from "@/contexts/tool-header-context";
+import { HeyCatchIdentity } from "@/components/heycatch-identity";
 
 export default function ToolLayout({
   children,
@@ -14,6 +15,7 @@ export default function ToolLayout({
 }) {
   return (
     <ClerkProvider signInForceRedirectUrl="/home" signUpForceRedirectUrl="/home">
+      <HeyCatchIdentity />
       <AddPhotosProvider>
         <ToolHeaderProvider>
           <AffiliateModalProvider>

@@ -1,4 +1,5 @@
 import { ClerkProvider } from "@clerk/nextjs";
+import { HeyCatchIdentity } from "@/components/heycatch-identity";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
@@ -8,6 +9,7 @@ import { cn } from "@/lib/utils";
 export default function NotFound() {
   return (
     <ClerkProvider>
+      <HeyCatchIdentity />
       <Header />
       <main id="main-content" className="min-h-[calc(100vh-3.5rem)] pt-16" role="main">
         <div className="mx-auto flex min-h-[50vh] max-w-lg flex-col items-center justify-center px-4 py-20 text-center md:px-8">
