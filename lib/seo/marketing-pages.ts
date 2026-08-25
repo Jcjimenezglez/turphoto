@@ -207,7 +207,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
  { href: "/tools/background-remover", label: "Background Remover", description: "Start by cleaning up messy vehicle scenes." },
  { href: "/tools/photo-enhancer", label: "Photo Enhancer", description: "Improve lighting before publishing to your storefront." },
  { href: "/use-cases/sell-car-online", label: "Sell a car online", description: "Core car-selling listing workflow." },
- { href: "/pricing", label: "Pricing", description: "One-time credit packs after your free photo." },
+ { href: "/pricing", label: "Pricing", description: "One-time credit packs from $29.99." },
  ],
  lastUpdated: "2026-07-28",
  faqItems: [
@@ -278,7 +278,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
  { href: "/tools/background-remover", label: "Background Remover", description: "Useful when your main problem is a distracting scene." },
  { href: "/tools/change-background-color", label: "Background Changer", description: "Replace weak scenes with cleaner listing-ready environments." },
  { href: "/use-cases/sell-car-online", label: "Sell a car online", description: "Core car-photo use case that fits Shoturo best today." },
- { href: "/pricing", label: "Pricing", description: "One-time credit packs after your free photo." },
+ { href: "/pricing", label: "Pricing", description: "One-time credit packs from $29.99." },
  ],
  lastUpdated: "2026-07-28",
  faqItems: [
@@ -349,7 +349,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
  { href: "/tools/background-remover", label: "Car background remover", description: "Isolate the vehicle from a distracting garage or lot." },
  { href: "/tools/photo-enhancer", label: "Photo Enhancer", description: "Improve light and clarity before you publish." },
  { href: "/use-cases/marketplace-listings", label: "Marketplace listings", description: "Cross-platform car listing photo workflow." },
- { href: "/pricing", label: "Pricing", description: "One-time credit packs after your free photo." },
+ { href: "/pricing", label: "Pricing", description: "One-time credit packs from $29.99." },
  ],
  lastUpdated: "2026-07-28",
  faqItems: [
@@ -422,7 +422,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
  { href: "/use-cases/marketplace-listings", label: "Marketplace use case", description: "Cross-platform car listing photo workflow." },
  { href: "/platforms/craigslist-cars", label: "Craigslist car photos", description: "Same local-sale workflow for another channel." },
  { href: "/platforms/cars-com", label: "Cars.com listing photos", description: "Classified listing photos for another buyer channel." },
- { href: "/pricing", label: "Pricing", description: "One-time credit packs after your free photo." },
+ { href: "/pricing", label: "Pricing", description: "One-time credit packs from $29.99." },
  ],
  lastUpdated: "2026-07-29",
  faqItems: [
@@ -494,7 +494,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
  { href: "/platforms/autotrader", label: "Autotrader listing photos", description: "Same classified workflow on another channel." },
  { href: "/platforms/facebook-marketplace", label: "Marketplace car photos", description: "Local-sale companion channel." },
  { href: "/use-cases/sell-car-online", label: "Sell a car online", description: "Private-sale listing photo hub." },
- { href: "/pricing", label: "Pricing", description: "One-time credit packs after your free photo." },
+ { href: "/pricing", label: "Pricing", description: "One-time credit packs from $29.99." },
  ],
  lastUpdated: "2026-07-29",
  faqItems: [
@@ -565,7 +565,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
  { href: "/tools/virtual-car-photo-studio", label: "Virtual car photo studio", description: "Studio-style presentation from real uploads." },
  { href: "/use-cases/sell-car-online", label: "Sell a car online", description: "Core private-sale listing workflow." },
  { href: "/platforms/autotrader", label: "Autotrader listing photos", description: "Similar classified thumbnail workflow." },
- { href: "/pricing", label: "Pricing", description: "One-time credit packs after your free photo." },
+ { href: "/pricing", label: "Pricing", description: "One-time credit packs from $29.99." },
  ],
  lastUpdated: "2026-07-28",
  faqItems: [
@@ -636,7 +636,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
  { href: "/tools/background-remover", label: "Background Remover", description: "Start by cleaning up distracting lot scenes." },
  { href: "/use-cases/dealer-inventory-photos", label: "Dealer inventory photos", description: "Inventory-scale listing workflow." },
  { href: "/platforms/cargurus", label: "CarGurus listings", description: "Similar classified listing photo workflow." },
- { href: "/pricing", label: "Pricing", description: "One-time credit packs after your free photo." },
+ { href: "/pricing", label: "Pricing", description: "One-time credit packs from $29.99." },
  ],
  lastUpdated: "2026-07-28",
  faqItems: [
@@ -707,7 +707,7 @@ const PLATFORM_PAGES: MarketingSeoPage[] = [
  { href: "/use-cases/sell-car-online", label: "Sell a car online", description: "Private-sale listing photo workflow." },
  { href: "/tools/background-remover", label: "Car background removal", description: "Remove weak driveways and lots." },
  { href: "/platforms/facebook-marketplace", label: "Facebook Marketplace", description: "Another local listing channel." },
- { href: "/pricing", label: "Pricing", description: "One-time credit packs after your free photo." },
+ { href: "/pricing", label: "Pricing", description: "One-time credit packs from $29.99." },
  ],
  lastUpdated: "2026-07-28",
  faqItems: [

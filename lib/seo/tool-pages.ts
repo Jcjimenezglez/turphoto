@@ -449,7 +449,7 @@ function buildLeanToolPage(seed: ToolSeed): MarketingSeoPage {
  },
  {
  question: "Can I try Shoturo before buying credits?",
- answer: "Yes. Sign up for choose a plan from $29.99 with photo credits.",
+ answer: "No. Buy a one-time credit pack to edit listing photos. Plans start at $29.99.",
  },
  {
  question: "Who is this workflow best for?",

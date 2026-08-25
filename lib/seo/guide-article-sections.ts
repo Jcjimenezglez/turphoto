@@ -45,7 +45,7 @@ const GUIDE_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
       paragraphs: [
         "Most listing edits are scene and light — not pixel-level retouching. Shoturo handles background replacement and lighting on real uploads without masking.",
         "Keep Photoshop for brand compositing or damage retouching. Use listing-focused tools when you need publishable stills today.",
-        "Try one photo free, then pay per finished edit when you refresh a full gallery.",
+        "Start with the $29.99 pack, then use credits per finished edit when you refresh a full gallery.",
       ],
     },
   ],

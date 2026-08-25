@@ -29,9 +29,9 @@ const FALLBACK_EXAMPLE: SeoExample = {
 
 export const DEFAULT_SOLUTION_FACTS: SeoFact[] = [
   {
-    label: "Free trial",
-    value: "1 photo on signup",
-    detail: "Test the workflow on a real listing photo before you buy credits.",
+    label: "Starts with",
+    value: "$29.99 pack",
+    detail: "Buy a one-time credit pack to edit listing photos. There is no free trial.",
   },
   {
     label: "Plans from",
