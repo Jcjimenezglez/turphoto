@@ -82,6 +82,8 @@ export async function POST(req: Request) {
         const result = await getEnhanceJobStatus({
           requestId: providerRequestId,
           userId: access.userId,
+          clerkUserId: access.clerkUserId,
+          request: req,
         });
         return NextResponse.json({ ...result, traceId });
       } catch (error) {

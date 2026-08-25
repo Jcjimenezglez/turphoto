@@ -51,11 +51,18 @@ const nextConfig: NextConfig = {
     "*": [...MARKETING_ASSET_TRACE_EXCLUDES],
   },
   async redirects() {
-    return SEO_REDIRECTS.map(({ source, destination, permanent }) => ({
-      source,
-      destination,
-      permanent,
-    }));
+    return [
+      {
+        source: "/:l([a-z0-9])",
+        destination: "/?utm_source=heycatch&utm_campaign=:l",
+        permanent: false,
+      },
+      ...SEO_REDIRECTS.map(({ source, destination, permanent }) => ({
+        source,
+        destination,
+        permanent,
+      })),
+    ];
   },
   async rewrites() {
     return [

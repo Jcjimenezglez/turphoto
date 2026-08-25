@@ -32,6 +32,7 @@ import {
   type OutputQualityAssessment,
 } from "@/lib/output-qa";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { analytics } from "@/lib/heycatch-server";
 import { configureFalServer } from "@/lib/fal-server";
 import { getLocationSoftReferenceImage, LOCATION_CATALOG_BY_ID, type LocationFilter, type LocationSceneFingerprint } from "@/lib/location-catalog";
 import { shouldAttachLocationSoftReference } from "@/lib/location-soft-reference";
@@ -254,6 +255,8 @@ async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: s
 export async function chargeCompletedEnhance(params: {
   userId: string;
   requestId: string;
+  clerkUserId?: string | null;
+  request?: Request;
 }) {
   const supabase = createAdminClient();
 
@@ -273,7 +276,7 @@ export async function chargeCompletedEnhance(params: {
 
   const { data: user, error: userError } = await supabase
     .from("users")
-    .select("credits")
+    .select("credits, clerk_user_id")
     .eq("id", params.userId)
     .single();
 
@@ -306,6 +309,15 @@ export async function chargeCompletedEnhance(params: {
   if (updateError || !updatedUser) {
     await supabase.from("enhance_charges").delete().eq("request_id", params.requestId);
     throw new Error("Your photo balance changed while this image was finishing. Please try again.");
+  }
+
+  const clerkUserId = params.clerkUserId ?? user.clerk_user_id;
+  if (clerkUserId) {
+    await analytics.trackEvent(
+      "edit_completed",
+      { credits_consumed: 1 },
+      params.request ? { userId: clerkUserId, request: params.request } : { userId: clerkUserId }
+    );
   }
 }
 
@@ -1405,6 +1417,8 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
 export async function getEnhanceJobStatus(params: {
   requestId: string;
   userId: string;
+  clerkUserId?: string | null;
+  request?: Request;
   model?: AdaptiveEnhanceModelId | string | null;
 }): Promise<EnhanceStatusResult> {
   configureFalServer();
@@ -1536,6 +1550,8 @@ export async function getEnhanceJobStatus(params: {
   await chargeCompletedEnhance({
     userId: params.userId,
     requestId: params.requestId,
+    clerkUserId: params.clerkUserId,
+    request: params.request,
   });
 
   return {
