@@ -364,6 +364,11 @@ export type InputPhotoMeta = {
   instantShadows?: boolean;
   /** Optional Keep-same polish mode; does not replace lighting selection. */
   enhanceMode?: "photo-enhancer" | "image-brightener" | "car-photo-beautifier" | null;
+  /**
+   * Image to send to the model. When set, original_url stays the uploaded
+   * identity/shot reference and is not shown as a Before/After picker.
+   */
+  sourceImageUrl?: string | null;
 };
 
 export type InputQualityAssessment = {

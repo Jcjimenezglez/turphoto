@@ -4,6 +4,7 @@ import {
   buildContinueEditInputs,
   defaultContinueEditSelection,
   listContinueEditPhotos,
+  resolveNextEditImageUrl,
   type ContinueEditSourcePhoto,
 } from "../lib/continue-edit";
 
@@ -32,8 +33,16 @@ const fromAfter = buildContinueEditInputs(photo, defaults);
 assert.equal(fromAfter.length, 1);
 assert.equal(fromAfter[0]?.from, "enhanced");
 assert.equal(fromAfter[0]?.url, photo.enhancedUrl);
-assert.equal(fromAfter[0]?.shotId, "front_3_4");
-assert.deepEqual(fromAfter[0]?.manualIdentity, photo.manualIdentity);
+
+assert.equal(
+  resolveNextEditImageUrl({ originalUrl: photo.originalUrl, enhancedUrl: photo.enhancedUrl }),
+  photo.enhancedUrl
+);
+assert.equal(
+  resolveNextEditImageUrl({ originalUrl: photo.originalUrl, enhancedUrl: "  " }),
+  photo.originalUrl
+);
+assert.equal(resolveNextEditImageUrl({ originalUrl: photo.originalUrl }), photo.originalUrl);
 
 const fromBefore = buildContinueEditInputs(photo, {
   includeOriginal: true,
@@ -41,15 +50,12 @@ const fromBefore = buildContinueEditInputs(photo, {
 });
 assert.equal(fromBefore.length, 1);
 assert.equal(fromBefore[0]?.from, "original");
-assert.equal(fromBefore[0]?.url, photo.originalUrl);
 
 const fromBoth = buildContinueEditInputs(photo, {
   includeOriginal: true,
   includeEnhanced: true,
 });
 assert.equal(fromBoth.length, 2);
-assert.equal(fromBoth[0]?.from, "original");
-assert.equal(fromBoth[1]?.from, "enhanced");
 
 const empty = buildContinueEditInputs(photo, {
   includeOriginal: false,

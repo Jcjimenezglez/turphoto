@@ -618,7 +618,7 @@ import {
   DeferredStepMake,
   DeferredEnhanceCleanupToggle,
 } from "@/components/deferred-edit-controls";
-import type { ContinueEditInput } from "@/lib/continue-edit";
+import { resolveNextEditImageUrl, type ContinueEditInput } from "@/lib/continue-edit";
 import { DeferredResultsSection } from "@/components/deferred-results-section";
 import { ContainedMediaFrame } from "@/components/contained-media-frame";
 import { MobileAdaptivePhotoStage } from "@/components/mobile-adaptive-photo-stage";
@@ -713,6 +713,7 @@ type PersistedPhotoEntry = {
   feedback_summary?: unknown;
   cue_tuning_hints?: string[] | null;
   retry_instructions?: string[] | null;
+  inputs?: { background?: string | null; lighting?: string | null } | null;
   set_context?: {
     canonical_analysis?: unknown;
     scene_anchor?: unknown;
@@ -1357,11 +1358,13 @@ export function CarPhotoUpload({
   remainingPhotos = 0,
   canGenerate = true,
   hasPaidEntitlement = false,
+  resumeSetId = null,
 }: {
   createOnly?: boolean;
   remainingPhotos?: number;
   canGenerate?: boolean;
   hasPaidEntitlement?: boolean;
+  resumeSetId?: string | null;
 } = {}) {
   const router = useRouter();
   const { user } = useUser();
@@ -1369,7 +1372,8 @@ export function CarPhotoUpload({
   const toolHeader = useToolHeader();
   const initialEditSelection = useMemo(() => getInitialCreateEditSelection(), []);
   const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
-  const [view, setView] = useState<CreateView>(createOnly ? "edition" : "home");
+  const [view, setView] = useState<CreateView>(resumeSetId ? "loading" : createOnly ? "edition" : "home");
+  const [resumeLoading, setResumeLoading] = useState(Boolean(resumeSetId));
   const [detectingCar, setDetectingCar] = useState(false);
   const detectingCarInFlightRef = useRef(0);
   const detectingCarEpochRef = useRef(0);
@@ -1422,7 +1426,7 @@ export function CarPhotoUpload({
   const [processingIndices, setProcessingIndices] = useState<number[]>([]);
   const [processingStartTime, setProcessingStartTime] = useState<number | null>(null);
   const [resolvedSessionSceneState, setResolvedSessionSceneState] = useState<ResolvedSessionScene | null>(null);
-  const viewRef = useRef<CreateView>(createOnly ? "edition" : "home");
+  const viewRef = useRef<CreateView>(resumeSetId ? "loading" : createOnly ? "edition" : "home");
   const dismissedIdentityPromptUrlsRef = useRef(new Set<string>());
   const canonicalAnchorUrlsRef = useRef<Set<string>>(new Set());
 
@@ -1507,6 +1511,7 @@ export function CarPhotoUpload({
   useEffect(() => {
     if (didHydrateActiveCreateSessionRef.current) return;
     if (handledPendingSelectionRef.current) return;
+    if (resumeSetId) return;
     if (addPhotos?.peekPendingSelection()?.files.length) return;
     if (addPhotos?.peekPendingContinueEdit()?.length) return;
 
@@ -1700,7 +1705,119 @@ export function CarPhotoUpload({
     return () => {
       cancelled = true;
     };
-  }, [addPhotos]);
+  }, [addPhotos, resumeSetId]);
+
+  useEffect(() => {
+    if (!resumeSetId) return;
+    let cancelled = false;
+
+    const resumeHistorySet = async () => {
+      handledPendingSelectionRef.current = true;
+      addPhotos?.setDraftOrigin("history");
+      addPhotos?.setDraftStage("results");
+      logCreateFlowEvent("resume_set_requested", { resumeSetId });
+      try {
+        const res = await fetch(`/api/photo-sets/${resumeSetId}`, { cache: "no-store" });
+        if (!res.ok) {
+          setError("Could not load this session.");
+          return;
+        }
+        const data = (await res.json()) as { set?: PersistedPhotoSet; jobs?: PersistedPhotoJob[] };
+        const set = data.set;
+        if (!set || cancelled) return;
+
+        const entries = set.photos_json ?? [];
+        const restoredPhotos: UploadedPhoto[] = set.original_urls.map((originalUrl, index) => {
+          const entry = entries[index];
+          const enhancedUrl = entry?.enhanced_url ?? set.enhanced_urls?.[index] ?? undefined;
+          return {
+            url: entry?.original_url ?? originalUrl,
+            enhanced: enhancedUrl,
+            pending: false,
+            queued: false,
+            qaPending: false,
+            shotId: entry?.shot_id ?? TURO_SHOTS[Math.min(index, TURO_SHOTS.length - 1)],
+            width: entry?.width ?? undefined,
+            height: entry?.height ?? undefined,
+            warnings: entry?.warnings ?? undefined,
+            analysis: entry?.analysis ? normalizePhotoAnalysis(entry.analysis) : undefined,
+            qa: entry?.qa ? normalizePhotoQa(entry.qa) : undefined,
+            inputQuality: entry?.input_quality ?? undefined,
+            outputQuality: entry?.output_quality ?? undefined,
+            policy: entry?.policy ?? undefined,
+            betterThanInput:
+              typeof entry?.better_than_input === "boolean" ? entry.better_than_input : undefined,
+            falRequestId: entry?.fal_request_id ?? undefined,
+            falStatus: entry?.fal_status ?? undefined,
+            error: toUserFacingJobError(entry?.error) ?? undefined,
+            manualIdentity:
+              entry?.manual_identity?.make && entry?.manual_identity?.model
+                ? {
+                    make: entry.manual_identity.make,
+                    model: entry.manual_identity.model,
+                    year: entry.manual_identity.year ?? null,
+                    color: entry.manual_identity.color ?? null,
+                    interiorColor: entry.manual_identity.interiorColor ?? null,
+                  }
+                : undefined,
+          };
+        });
+
+        const hydratedPhotos = applyPersistedJobsToPhotos(restoredPhotos, data.jobs);
+        if (cancelled) return;
+
+        activeSetIdRef.current = set.id;
+        serverManagedQueueRef.current = Array.isArray(data.jobs) && data.jobs.length > 0;
+        photosRef.current = hydratedPhotos;
+        setPhotos(hydratedPhotos);
+        canonicalAnchorUrlsRef.current = new Set(
+          hydratedPhotos.filter((p) => !p.uploading).map((p) => p.url)
+        );
+        const hydratedBackground =
+          set.background_preset === "auto" ? KEEP_BACKGROUND_ID : (set.background_preset ?? KEEP_BACKGROUND_ID);
+        setBackground(hydratedBackground);
+        setEnhanceMode(hydratedBackground === KEEP_BACKGROUND_ID ? DEFAULT_ENHANCE_MODE : null);
+        setLocationSelectionMeta({
+          ...createDefaultLocationSelectionMeta(
+            set.background_selection_source === "manual" || set.background_selection_source === "auto"
+              ? set.background_selection_source
+              : "manual"
+          ),
+          countrySlug: set.background_country_slug ?? "usa",
+          citySlug: set.background_city_slug ?? null,
+          groupSlug: set.background_group_slug ?? null,
+          tagSlugs: set.background_selection_context?.tagSlugs ?? [],
+          query: set.background_selection_context?.query ?? null,
+          sort: set.background_selection_context?.sort ?? null,
+          usedSearch: Boolean(set.background_selection_context?.usedSearch),
+          usedFilters: Boolean(set.background_selection_context?.usedFilters),
+          usedSort: Boolean(set.background_selection_context?.usedSort),
+        });
+        const firstLighting =
+          entries.find((entry) => entry?.inputs?.lighting)?.inputs?.lighting ??
+          entries.find((entry) => entry?.set_context?.resolved_scene?.lighting)?.set_context
+            ?.resolved_scene?.lighting;
+        if (typeof firstLighting === "string" && firstLighting.trim()) {
+          setLighting(firstLighting);
+        }
+        if (set.title) setCustomSessionTitle(set.title);
+        const hasEnhanced = hydratedPhotos.some((photo) => photo.enhanced);
+        const hasProcessing = hydratedPhotos.some((photo) => photo.pending || photo.queued);
+        setProcessing(hasProcessing);
+        setView(hasEnhanced ? "results" : hasProcessing ? "loading" : "edition");
+        didHydrateActiveCreateSessionRef.current = true;
+      } catch {
+        if (!cancelled) setError("Could not load this session.");
+      } finally {
+        if (!cancelled) setResumeLoading(false);
+      }
+    };
+
+    void resumeHistorySet();
+    return () => {
+      cancelled = true;
+    };
+  }, [addPhotos, resumeSetId]);
 
   useEffect(() => {
     photosRef.current = photos;
@@ -1775,10 +1892,10 @@ export function CarPhotoUpload({
 
   // If upload fails and no photos remain, fall back to the gallery view.
   useEffect(() => {
-    if (!createOnly && photos.length === 0 && view !== "home" && addPhotos?.draftStage === "idle") {
+    if (!createOnly && !resumeSetId && photos.length === 0 && view !== "home" && addPhotos?.draftStage === "idle") {
       setView("home");
     }
-  }, [addPhotos?.draftStage, createOnly, photos.length, view]);
+  }, [addPhotos?.draftStage, createOnly, photos.length, resumeSetId, view]);
 
   const primaryAnalysis = useMemo(
     () =>
@@ -2320,6 +2437,10 @@ export function CarPhotoUpload({
     const setState = toolHeader?.setHeaderState;
     if (!setState) return;
     const handleClose = () => {
+      if (resumeSetId) {
+        router.push("/history");
+        return;
+      }
       setStoredActiveCreateSetId(null);
       setCustomSessionTitle(null);
       canonicalAnchorUrlsRef.current.clear();
@@ -2378,7 +2499,7 @@ export function CarPhotoUpload({
     }
     setState({ type: "default" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- toolHeader causes render loop if in deps
-  }, [addPhotos, displayTitle, view, photos, photos.length, uploading, detectingCar, currentCarTitle, openEditTitle, handleShare, router]);
+  }, [addPhotos, displayTitle, view, photos, photos.length, uploading, detectingCar, currentCarTitle, openEditTitle, handleShare, resumeSetId, router]);
 
   const filePrefix = useMemo(() => {
     const first = (user?.firstName ?? "").trim();
@@ -3365,7 +3486,7 @@ export function CarPhotoUpload({
   );
 
   const enqueueServerPhotoJobs = useCallback(
-    async (indices: number[]) => {
+    async (indices: number[], options?: { fromGenerated?: boolean }) => {
       const photoSetId = await ensureActivePhotoSetId(photosRef.current);
       if (!photoSetId || indices.length === 0) return;
 
@@ -3375,6 +3496,9 @@ export function CarPhotoUpload({
           if (!photo) return null;
           const resolvedAnalysis = resolvePhotoAnalysis(photo);
           const perPhotoAnalysis = applyUserConfirmedIdentityToAnalysis(photo.analysis, photo.manualIdentity);
+          const sourceImageUrl = options?.fromGenerated
+            ? resolveNextEditImageUrl({ originalUrl: photo.url, enhancedUrl: photo.enhanced })
+            : undefined;
           return {
             photoIndex: index,
             shotId: getEffectiveShotId(photo),
@@ -3393,6 +3517,7 @@ export function CarPhotoUpload({
                 isStudioBackgroundId(resolveBackgroundForPhoto(photo, resolvedAnalysis)) ||
                 isColorBackgroundId(resolveBackgroundForPhoto(photo, resolvedAnalysis)),
               enhanceMode,
+              ...(sourceImageUrl && sourceImageUrl !== photo.url ? { sourceImageUrl } : {}),
             },
           };
         })
@@ -3710,6 +3835,7 @@ export function CarPhotoUpload({
   );
 
   useEffect(() => {
+    if (resumeSetId) return;
     if (handledPendingSelectionRef.current) return;
     if (!addPhotos?.peekPendingContinueEdit()?.length) return;
 
@@ -3717,7 +3843,7 @@ export function CarPhotoUpload({
     didHydrateActiveCreateSessionRef.current = true;
     const inputs = addPhotos.consumePendingContinueEdit();
     if (inputs?.length) applyContinueEditInputsRef.current(inputs);
-  }, [addPhotos]);
+  }, [addPhotos, resumeSetId]);
 
   useEffect(() => {
     if (handledPendingSelectionRef.current) return;
@@ -4025,7 +4151,7 @@ export function CarPhotoUpload({
     }
   };
 
-  const processAll = async () => {
+  const processAll = async (options?: { fromGenerated?: boolean }) => {
     if (!photos.length) return;
     if (!canGenerate) {
       trackCreditsBlocked({ remaining_photos: remainingPhotos });
@@ -4033,10 +4159,18 @@ export function CarPhotoUpload({
       return;
     }
 
+    const fromGenerated = options?.fromGenerated === true;
     processingSessionRef.current += 1;
     setError(null);
     serverManagedQueueRef.current = true;
-    const toProcess = getPhotosToProcess(photosRef.current);
+    const toProcess = fromGenerated
+      ? photosRef.current
+          .map((photo, index) => ({ photo, index }))
+          .filter(
+            ({ photo }) =>
+              Boolean(photo.enhanced?.trim()) && !photo.pending && !photo.queued && !photo.qaPending
+          )
+      : getPhotosToProcess(photosRef.current);
     if (!toProcess.length) {
       serverManagedQueueRef.current = photosRef.current.some(
         (photo) => photo.pending || photo.queued || photo.qaPending
@@ -4053,10 +4187,22 @@ export function CarPhotoUpload({
       return;
     }
 
+    if (fromGenerated) {
+      trackContinueEditStarted({
+        photo_count: toProcess.length,
+        sources: toProcess.map(() => "enhanced" as const),
+      });
+      logCreateFlowEvent("continue_edit_started", {
+        photoCount: toProcess.length,
+        sources: toProcess.map(() => "enhanced"),
+        inPlace: true,
+      });
+    }
+
     setProcessingIndices(toProcess.map((t) => t.index));
     setProcessingStartTime(Date.now());
     setProcessing(true);
-    setView("loading");
+    setView(fromGenerated || viewRef.current === "results" ? "results" : "loading");
     sceneAnchorRef.current = null;
     setResolvedSessionScene({
       background,
@@ -4087,7 +4233,10 @@ export function CarPhotoUpload({
     await ensureActivePhotoSetId(queuedSet);
     await queuePhotoSetPersist(queuedSet);
     try {
-      await enqueueServerPhotoJobs(toProcess.map((t) => t.index));
+      await enqueueServerPhotoJobs(
+        toProcess.map((t) => t.index),
+        { fromGenerated }
+      );
     } catch (enqueueError) {
       serverManagedQueueRef.current = false;
       trackEnhanceFailed({
@@ -4099,7 +4248,7 @@ export function CarPhotoUpload({
         "Could not start processing. Try again."
       );
       setError(userMessage);
-      setView("edition");
+      setView(fromGenerated || viewRef.current === "results" ? "results" : "edition");
       const clearedSetId = activeSetIdRef.current;
       const cleared = clearProcessingUiState(photosRef.current);
       replacePhotos(cleared);
@@ -4293,7 +4442,11 @@ export function CarPhotoUpload({
           </p>
         )}
 
-        {view === "home" ? (
+        {resumeLoading ? (
+          <div className="flex flex-1 items-center justify-center">
+            <div className="h-10 w-10 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+          </div>
+        ) : view === "home" && !resumeSetId ? (
           <HomeDashboard />
         ) : view === "edition" && createOnly && photos.length === 0 ? (
           <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-6 px-4 py-12">
@@ -4689,7 +4842,58 @@ export function CarPhotoUpload({
                 }
                 onShare={handleShare}
                 title={displayTitle}
-                onContinueEdit={applyContinueEditInputs}
+                editControls={
+                  <div className="flex flex-col gap-1">
+                    <DeferredLocationPickerTrigger
+                      options={TURO_BACKGROUND_OPTIONS}
+                      selected={background}
+                      onSelect={handleBackgroundSelect}
+                      enableBlackStudio
+                      enableColorBackground
+                      enableTransparentBackground
+                      className="rounded-none px-4 py-4"
+                    />
+                    <DeferredLightingPickerTrigger
+                      options={TURO_LIGHTING_OPTIONS}
+                      selected={isTransparentBackgroundId(background) ? null : lighting}
+                      onSelect={handleLightingSelect}
+                      disabled={!background || isTransparentBackgroundId(background)}
+                      disabledHint={
+                        isTransparentBackgroundId(background)
+                          ? "Not used for transparent PNG"
+                          : "Choose background first"
+                      }
+                      className="rounded-none px-4 py-4"
+                    />
+                    <DeferredEnhanceCleanupToggle
+                      enabled={enhanceMode != null}
+                      onChange={(on) => setEnhanceMode(on ? DEFAULT_ENHANCE_MODE : null)}
+                      className="rounded-none px-4 py-4"
+                    />
+                  </div>
+                }
+                editFooter={
+                  <div>
+                    {!canGenerate && (
+                      <div className="mb-4">
+                        <OutOfPhotosNotice remainingPhotos={remainingPhotos} />
+                      </div>
+                    )}
+                    <DeferredStepMake
+                      photoCount={photos.filter((photo) => Boolean(photo.enhanced)).length || photos.length}
+                      onMakePro={() => void processAll({ fromGenerated: true })}
+                      onViewResults={undefined}
+                      processing={processing}
+                      uploading={uploading}
+                      disabledReason={generationDisabledReason}
+                      disabledReasonDisplay={generationDisabledReasonDisplay}
+                      allDone={false}
+                      hasAnyEnhanced={false}
+                      fullWidth
+                      primaryActionLabel={detectingCar && !currentCarTitle ? "Analyzing..." : "Improve"}
+                    />
+                  </div>
+                }
                 onClose={
                   (() => {
                     const s = toolHeader?.headerState;

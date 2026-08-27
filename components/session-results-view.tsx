@@ -6,14 +6,12 @@ import { useUser } from "@clerk/nextjs";
 import { ResultsSection } from "@/components/results-section";
 import { useToolHeader } from "@/contexts/tool-header-context";
 import { ShareModal } from "@/components/share-modal";
-import { useAddPhotos } from "@/contexts/add-photos-context";
 import {
   getLightingDisplayLabel,
 } from "@/lib/create-options";
 import { getResolvedLocationDisplayLabel } from "@/lib/location-catalog";
 import { getPreferredSetTitle } from "@/lib/photo-set-title";
 import { getTuroExportShotName } from "@/lib/turo-shots";
-import type { ContinueEditInput } from "@/lib/continue-edit";
 
 const TURO_SHOT_IDS = [
   "front_3_4", "rear_3_4", "front", "passengerside", "rear", "driverside",
@@ -111,7 +109,6 @@ function sanitizeDownloadName(value: string | undefined, fallback: string) {
 export function SessionResultsView({ set }: { set: PhotoSet }) {
   const router = useRouter();
   const { user } = useUser();
-  const addPhotos = useAddPhotos();
   const toolHeader = useToolHeader();
   const [downloading, setDownloading] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
@@ -240,15 +237,6 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
     }
   }, [archiveBaseName, filePrefix, photos, set.photos_json]);
 
-  const handleContinueEdit = useCallback(
-    (inputs: ContinueEditInput[]) => {
-      if (!inputs.length) return;
-      addPhotos?.queueContinueEdit(inputs, "history");
-      router.push("/home");
-    },
-    [addPhotos, router]
-  );
-
   useEffect(() => {
     const setState = toolHeader?.setHeaderState;
     if (!setState) return;
@@ -292,7 +280,6 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
           lightingLabel={lightingLabel}
           onShare={() => setShareModalOpen(true)}
           title={displayTitle}
-          onContinueEdit={handleContinueEdit}
           onClose={() => router.push("/history")}
         />
       </div>

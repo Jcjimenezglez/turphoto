@@ -167,6 +167,15 @@ function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : String(error);
 }
 
+function getJobSourceImageUrl(job: PhotoJobRow): string {
+  const meta = job.input_meta;
+  if (isPlainObject(meta) && typeof meta.sourceImageUrl === "string") {
+    const source = meta.sourceImageUrl.trim();
+    if (source) return source;
+  }
+  return job.original_url;
+}
+
 function shouldHideRejectedOutput(
   analysis: ReturnType<typeof normalizePhotoAnalysis>,
   retryClass: RetryDriftClass | null,
@@ -604,7 +613,7 @@ async function submitQueuedJob(job: PhotoJobRow) {
 
   try {
     const submitted = await submitEnhanceJob({
-      imageUrl: job.original_url,
+      imageUrl: getJobSourceImageUrl(job),
       background: job.background ?? undefined,
       lighting: job.lighting ?? undefined,
       analysis: job.analysis,

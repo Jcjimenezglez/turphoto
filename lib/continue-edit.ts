@@ -35,6 +35,14 @@ export function defaultContinueEditSelection(): ContinueEditSelection {
   return { includeOriginal: false, includeEnhanced: true };
 }
 
+/** Next-edit pixels: generated result, falling back to the upload. */
+export function resolveNextEditImageUrl(photo: {
+  originalUrl?: string | null;
+  enhancedUrl?: string | null;
+}): string {
+  return trimUrl(photo.enhancedUrl) || trimUrl(photo.originalUrl);
+}
+
 function trimUrl(value: string | null | undefined) {
   return typeof value === "string" ? value.trim() : "";
 }
