@@ -10,7 +10,8 @@ export const TESTIMONIALS = [
       "Better photos make people click. Shoturo helped CAR-GA Management refresh our Turo listings with cleaner, more premium images, improving click-through and helping turn more views into bookings.",
     name: "Carlos",
     role: "Turo host · CAR-GA Management LLC, Miami",
-    turoUrl: "https://turo.com/us/en/host/27374628",
+    turoUrl:
+      "https://turo.com/us/en/suv-rental/united-states/miramar-fl/chevrolet/suburban/3237939",
     avatar: "/testimonials/carlos.png",
   },
   {
@@ -26,7 +27,8 @@ export const TESTIMONIALS = [
       "I used to wait days for a photographer. Now I upload at night and wake up with pro photos. My listings get more views.",
     name: "Yainery",
     role: "Turo host, Miami",
-    turoUrl: "https://turo.com/us/en/host/16664600",
+    turoUrl:
+      "https://turo.com/us/en/suv-rental/united-states/miami-fl/tesla/model-y/3704869",
     avatar: "/testimonials/yainery.png",
   },
   {
@@ -42,7 +44,8 @@ export const TESTIMONIALS = [
       "My car photos used to look like everyone else's—driveway, parking lot. Now they stand out. More trips, better rates.",
     name: "Yadira",
     role: "Turo host, Miami",
-    turoUrl: "https://turo.com/us/en/host/50790548",
+    turoUrl:
+      "https://turo.com/us/en/suv-rental/united-states/miami-fl/tesla/model-y/3331085",
     avatar: "/testimonials/yadira.png",
   },
   {
@@ -58,7 +61,8 @@ export const TESTIMONIALS = [
       "Quick and easy. My car photos look professional now. More views, more bookings.",
     name: "Luis",
     role: "Turo host, Orlando",
-    turoUrl: "https://turo.com/us/en/host/16636994",
+    turoUrl:
+      "https://turo.com/us/en/suv-rental/united-states/orlando-fl/kia/sorento/3324466",
     avatar: "/testimonials/luis.png",
   },
   {

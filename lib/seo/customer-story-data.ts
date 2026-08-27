@@ -26,16 +26,12 @@ export const CUSTOMER_STORY_HOST_DATA: Record<string, CustomerStoryHostData> = {
     turoProfileImage: "/customer-stories/turo-profiles/carlos-miami-host.png",
     listingImages: [
       {
-        src: "/customer-stories/listings/carlos-miami-host/lexus-nx.jpg",
-        alt: "Lexus NX from Carlos / CAR-GA Management LLC Turo listings in Miami",
-      },
-      {
-        src: "/customer-stories/listings/carlos-miami-host/nissan-sentra.jpg",
-        alt: "Nissan Sentra from Carlos / CAR-GA Management LLC Turo listings in Miami",
-      },
-      {
         src: "/customer-stories/listings/carlos-miami-host/chevrolet-suburban.jpg",
-        alt: "Chevrolet Suburban from Carlos / CAR-GA Management LLC Turo listings in Miami",
+        alt: "Chevrolet Suburban listed by Carlos in Miramar, Florida on Turo",
+      },
+      {
+        src: "/customer-stories/listings/carlos-miami-host/chevrolet-suburban-listing.jpg",
+        alt: "Carlos's Chevrolet Suburban as guests see it on the Turo listing",
       },
     ],
     turoStats: { trips: 829, rating: 5.0, yearsHosting: 4, fleetSize: 15 },
@@ -86,16 +82,12 @@ export const CUSTOMER_STORY_HOST_DATA: Record<string, CustomerStoryHostData> = {
     turoProfileImage: "/customer-stories/turo-profiles/yainery-miami-host.png",
     listingImages: [
       {
-        src: "/customer-stories/listings/yainery-miami-host/tesla-model-y-1.jpg",
-        alt: "Tesla Model Y from Yainery's Turo host page in Miami",
+        src: "/customer-stories/listings/yainery-miami-host/tesla-model-y-3704869.jpg",
+        alt: "Tesla Model Y listed by Yainery in Miami on Turo",
       },
       {
-        src: "/customer-stories/listings/yainery-miami-host/tesla-model-y-2.jpg",
-        alt: "Tesla Model Y listing photo from Yainery's Turo page",
-      },
-      {
-        src: "/customer-stories/listings/yainery-miami-host/tesla-model-y-3.jpg",
-        alt: "Tesla Model Y on Yainery's public Turo listings",
+        src: "/customer-stories/listings/yainery-miami-host/tesla-model-y-listing.jpg",
+        alt: "Yainery's Tesla Model Y as guests see it on the Turo listing",
       },
     ],
     turoStats: { trips: 135, rating: 5.0, yearsHosting: 1, fleetSize: 7 },
@@ -114,16 +106,12 @@ export const CUSTOMER_STORY_HOST_DATA: Record<string, CustomerStoryHostData> = {
     turoProfileImage: "/customer-stories/turo-profiles/yadira-miami-host.png",
     listingImages: [
       {
-        src: "/customer-stories/listings/yadira-miami-host/tesla-model-y-1.jpg",
-        alt: "Tesla Model Y from Yadira's Turo host page in Miami",
+        src: "/customer-stories/listings/yadira-miami-host/tesla-model-y-3331085.jpg",
+        alt: "Tesla Model Y listed by Yadira in Miami on Turo",
       },
       {
-        src: "/customer-stories/listings/yadira-miami-host/tesla-model-y-2.jpg",
-        alt: "Tesla Model Y listing photo from Yadira's Turo page",
-      },
-      {
-        src: "/customer-stories/listings/yadira-miami-host/tesla-model-3.jpg",
-        alt: "Tesla Model 3 from Yadira's Turo host page in Miami",
+        src: "/customer-stories/listings/yadira-miami-host/tesla-model-y-listing.jpg",
+        alt: "Yadira's Tesla Model Y as guests see it on the Turo listing",
       },
     ],
     turoStats: { trips: 413, rating: 5.0, yearsHosting: 1, fleetSize: 9 },
@@ -174,16 +162,12 @@ export const CUSTOMER_STORY_HOST_DATA: Record<string, CustomerStoryHostData> = {
     turoProfileImage: "/customer-stories/turo-profiles/luis-orlando-host.png",
     listingImages: [
       {
-        src: "/customer-stories/listings/luis-orlando-host/tesla-model-y.jpg",
-        alt: "Tesla Model Y from Luis's Turo host page in Orlando",
-      },
-      {
         src: "/customer-stories/listings/luis-orlando-host/kia-sorento.jpg",
-        alt: "Kia Sorento from Luis's Turo host page in Orlando",
+        alt: "Kia Sorento listed by Luis in Orlando on Turo",
       },
       {
-        src: "/customer-stories/listings/luis-orlando-host/mercedes-glc.jpg",
-        alt: "Mercedes-Benz GLC from Luis's Turo host page in Orlando",
+        src: "/customer-stories/listings/luis-orlando-host/kia-sorento-listing.jpg",
+        alt: "Luis's Kia Sorento as guests see it on the Turo listing",
       },
     ],
     turoStats: { trips: 397, rating: 5.0, yearsHosting: 6, fleetSize: 9 },

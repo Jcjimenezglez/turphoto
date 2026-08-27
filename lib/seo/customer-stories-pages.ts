@@ -139,7 +139,14 @@ function storyInternalLinks(seed: StorySeed) {
  description: "Start with scene cleanup on real uploads.",
  },
 ...(seed.turoUrl
- ? [{ href: seed.turoUrl, label: `${seed.name} on Turo`, description: "Public Turo host profile.", external: true }]
+ ? [{
+ href: seed.turoUrl,
+ label: `${seed.name} on Turo`,
+ description: seed.turoUrl.includes("/host/")
+ ? "Public Turo host profile."
+ : "Public Turo listing — the same vehicle guests see on this story.",
+ external: true,
+ }]
  : []),
  ];
  }
