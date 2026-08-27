@@ -30,6 +30,7 @@
     "test:referrals": "tsx scripts/test-referrals.ts",
     "test:customer-stories": "tsx scripts/test-customer-stories.ts",
     "test:edit-strategy": "tsx scripts/test-edit-strategy.ts",
+    "test:continue-edit": "tsx scripts/test-continue-edit.ts",
     "test:preset-enhance": "tsx scripts/test-preset-enhance.ts",
     "deploy": "git push origin main",
     "stripe:setup": "node scripts/setup-stripe-and-vercel.mjs",

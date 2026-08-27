@@ -91,6 +91,13 @@ export function trackResultDownloaded(params: {
   addRumAction("result_downloaded", params);
 }
 
+export function trackContinueEditStarted(params: {
+  photo_count: number;
+  sources: Array<"original" | "enhanced">;
+}): void {
+  addRumAction("continue_edit_started", params);
+}
+
 export function trackCreditsBlocked(params: { remaining_photos: number }): void {
   addRumAction("credits_blocked", params);
 }

@@ -618,12 +618,14 @@ import {
   DeferredStepMake,
   DeferredEnhanceCleanupToggle,
 } from "@/components/deferred-edit-controls";
+import type { ContinueEditInput } from "@/lib/continue-edit";
 import { DeferredResultsSection } from "@/components/deferred-results-section";
 import { ContainedMediaFrame } from "@/components/contained-media-frame";
 import { MobileAdaptivePhotoStage } from "@/components/mobile-adaptive-photo-stage";
 import { toUserFacingJobError } from "@/lib/user-facing-job-error";
 import {
   trackCreditsBlocked,
+  trackContinueEditStarted,
   trackEnhanceFailed,
   trackEnhanceStarted,
   trackEnhanceSucceeded,
@@ -1416,6 +1418,7 @@ export function CarPhotoUpload({
   const resolvedSessionSceneRef = useRef<ResolvedSessionScene | null>(null);
   const didHydrateActiveCreateSessionRef = useRef(false);
   const handledPendingSelectionRef = useRef(false);
+  const applyContinueEditInputsRef = useRef<(inputs: ContinueEditInput[]) => void>(() => {});
   const [processingIndices, setProcessingIndices] = useState<number[]>([]);
   const [processingStartTime, setProcessingStartTime] = useState<number | null>(null);
   const [resolvedSessionSceneState, setResolvedSessionSceneState] = useState<ResolvedSessionScene | null>(null);
@@ -1505,6 +1508,7 @@ export function CarPhotoUpload({
     if (didHydrateActiveCreateSessionRef.current) return;
     if (handledPendingSelectionRef.current) return;
     if (addPhotos?.peekPendingSelection()?.files.length) return;
+    if (addPhotos?.peekPendingContinueEdit()?.length) return;
 
     let cancelled = false;
 
@@ -1548,7 +1552,8 @@ export function CarPhotoUpload({
           cancelled ||
           latestStoredSetId !== storedSetId ||
           alreadyWorkingOnAnotherSet ||
-          alreadyHasLiveDraft
+          alreadyHasLiveDraft ||
+          handledPendingSelectionRef.current
         ) {
           logCreateFlowEvent("restore_skipped_live_state", {
             storedSetId,
@@ -2881,6 +2886,116 @@ export function CarPhotoUpload({
     [persistExistingPhotoSetState]
   );
 
+  const applyContinueEditInputs = useCallback(
+    (inputs: ContinueEditInput[]) => {
+      const nextInputs = inputs.filter((input) => typeof input.url === "string" && input.url.trim().length > 0);
+      if (!nextInputs.length) return;
+
+      const previousItems = photosRef.current;
+      const previousSetId = activeSetIdRef.current;
+      if (previousSetId && previousItems.some((photo) => Boolean(photo.enhanced))) {
+        void persistExistingPhotoSetState(previousSetId, previousItems);
+      }
+
+      processingSessionRef.current += 1;
+      detectingCarEpochRef.current += 1;
+      detectingCarInFlightRef.current = 0;
+      activeSetIdRef.current = null;
+      creatingSetPromiseRef.current = null;
+      serverManagedQueueRef.current = false;
+      pollingRequestIdsRef.current.clear();
+      qaRunningRef.current.clear();
+      sceneAnchorRef.current = null;
+      resolvedSessionSceneRef.current = null;
+      dismissedIdentityPromptUrlsRef.current.clear();
+      setStoredActiveCreateSetId(null);
+      setDetectingCar(false);
+      setProcessing(false);
+      setProcessingIndices([]);
+      setProcessingStartTime(null);
+      setResolvedSessionSceneState(null);
+      setError(null);
+      setManualIdentityPrompt(null);
+      setCompareIndex(null);
+      setCarouselIndex(0);
+      setSelectedPhotoIndex(null);
+      setCustomSessionTitle(null);
+
+      const nextPhotos: UploadedPhoto[] = nextInputs.map((input, index) => {
+        let analysis: PhotoAnalysis | undefined;
+        if (input.analysis) {
+          try {
+            analysis = normalizePhotoAnalysis(input.analysis);
+          } catch {
+            analysis = undefined;
+          }
+        }
+        const manual = input.manualIdentity;
+        return {
+          url: input.url.trim(),
+          shotId: input.shotId?.trim() || TURO_SHOTS[Math.min(index, TURO_SHOTS.length - 1)],
+          width: input.width,
+          height: input.height,
+          warnings: [],
+          analysis,
+          manualIdentity:
+            manual?.make && manual?.model
+              ? {
+                  make: manual.make,
+                  model: manual.model,
+                  year: manual.year ?? null,
+                  color: manual.color ?? null,
+                  interiorColor: manual.interiorColor ?? null,
+                }
+              : undefined,
+        };
+      });
+
+      photosRef.current = nextPhotos;
+      setPhotos(nextPhotos);
+      canonicalAnchorUrlsRef.current = new Set(nextPhotos.map((photo) => photo.url));
+      addPhotos?.setDraftOrigin(addPhotos.draftOrigin === "history" ? "history" : "home");
+      addPhotos?.setDraftStage("editing");
+      setView("edition");
+      trackContinueEditStarted({
+        photo_count: nextPhotos.length,
+        sources: nextInputs.map((input) => input.from),
+      });
+      logCreateFlowEvent("continue_edit_started", {
+        photoCount: nextPhotos.length,
+        sources: nextInputs.map((input) => input.from),
+      });
+
+      const missingAnalysis = nextPhotos.filter((photo) => !photo.analysis);
+      if (!missingAnalysis.length) return;
+
+      const detectingEpoch = beginDetectingCar();
+      void (async () => {
+        try {
+          await Promise.allSettled(
+            missingAnalysis.map((photo) =>
+              runPhotoAnalysisPipeline(photo.url, {
+                width: photo.width,
+                height: photo.height,
+                warnings: photo.warnings,
+              })
+            )
+          );
+        } finally {
+          endDetectingCar(detectingEpoch);
+        }
+      })();
+    },
+    [
+      addPhotos,
+      beginDetectingCar,
+      endDetectingCar,
+      persistExistingPhotoSetState,
+      runPhotoAnalysisPipeline,
+    ]
+  );
+  applyContinueEditInputsRef.current = applyContinueEditInputs;
+
   const ensureActivePhotoSetId = useCallback(
     async (items: UploadedPhoto[]) => {
       if (activeSetIdRef.current) return activeSetIdRef.current;
@@ -3582,6 +3697,17 @@ export function CarPhotoUpload({
 
   useEffect(() => {
     if (handledPendingSelectionRef.current) return;
+    if (!addPhotos?.peekPendingContinueEdit()?.length) return;
+
+    handledPendingSelectionRef.current = true;
+    didHydrateActiveCreateSessionRef.current = true;
+    const inputs = addPhotos.consumePendingContinueEdit();
+    if (inputs?.length) applyContinueEditInputsRef.current(inputs);
+  }, [addPhotos]);
+
+  useEffect(() => {
+    if (handledPendingSelectionRef.current) return;
+    if (addPhotos?.peekPendingContinueEdit()?.length) return;
     const selection = addPhotos?.consumePendingSelection();
     if (!selection?.files.length) return;
 
@@ -4549,6 +4675,7 @@ export function CarPhotoUpload({
                 }
                 onShare={handleShare}
                 title={displayTitle}
+                onContinueEdit={applyContinueEditInputs}
                 onClose={
                   (() => {
                     const s = toolHeader?.headerState;
