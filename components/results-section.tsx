@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Loader2, Download, Square, Share, ChevronLeft, ChevronRight, X, Pencil, Warehouse } from "lucide-react";
+import { Loader2, Download, Square, Share, ChevronLeft, ChevronRight, X, Warehouse } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { LazyMount } from "@/components/lazy-mount";
 import { getResultsScreenPreviewUrl } from "@/lib/photo-display-url";
@@ -10,16 +10,8 @@ import { ContainedMediaFrame } from "@/components/contained-media-frame";
 import { MobileAdaptivePhotoStage } from "@/components/mobile-adaptive-photo-stage";
 import { RESIZE_PRESETS, type ResizePresetId } from "@/lib/resize-presets";
 import { cn } from "@/lib/utils";
-import { ContinueEditSheet } from "@/components/continue-edit-sheet";
 import { SaveToGarageSheet } from "@/components/save-to-garage-sheet";
-import {
-  buildContinueEditInputs,
-  defaultContinueEditSelection,
-  listContinueEditPhotos,
-  shouldSkipContinueEditPicker,
-  type ContinueEditInput,
-  type ContinueEditManualIdentity,
-} from "@/lib/continue-edit";
+import { type ContinueEditManualIdentity } from "@/lib/continue-edit";
 
 type UploadedPhoto = {
   url: string;
@@ -206,80 +198,43 @@ function ResultsHeaderIconButton({
   );
 }
 
-function KeepEditingButton({
-  onClick,
-  variant = "outline",
+function ResultsWorkspaceTabs({
+  value,
+  onChange,
 }: {
-  onClick: () => void;
-  variant?: "outline" | "primary";
+  value: "edit" | "results";
+  onChange: (value: "edit" | "results") => void;
 }) {
-  const isPrimary = variant === "primary";
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "inline-flex w-full touch-manipulation items-center justify-center gap-3 rounded-[12px] px-8 text-base font-semibold",
-        isPrimary
-          ? "min-h-[64px] bg-primary py-5 text-primary-foreground transition-opacity hover:opacity-90"
-          : "min-h-[64px] border border-border bg-background py-5 text-foreground transition-colors hover:bg-muted"
-      )}
-    >
-      <Pencil className="h-5 w-5" />
-      Keep editing
-    </button>
+    <div className="flex w-full items-center justify-center gap-1 rounded-[12px] border border-border p-1">
+      {(["edit", "results"] as const).map((tab) => (
+        <button
+          key={tab}
+          type="button"
+          onClick={() => onChange(tab)}
+          className={cn(
+            "flex-1 rounded-[10px] px-2 py-2.5 text-center text-sm font-medium transition-colors",
+            value === tab ? "bg-foreground text-background" : "text-foreground hover:bg-muted"
+          )}
+        >
+          {tab === "edit" ? "Edit" : "Results"}
+        </button>
+      ))}
+    </div>
   );
 }
 
-function SaveToGarageButton({
-  onClick,
-  compact = false,
-}: {
-  onClick: () => void;
-  compact?: boolean;
-}) {
+function SaveToGarageButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
       className={cn(
-        "inline-flex w-full touch-manipulation items-center justify-center rounded-[12px] border border-border bg-background font-semibold text-foreground transition-colors hover:bg-muted",
-        compact ? "min-h-12 gap-2 px-3 py-3 text-sm" : "min-h-[64px] gap-3 px-8 py-5 text-base"
+        "inline-flex min-h-[64px] w-full touch-manipulation items-center justify-center gap-3 rounded-[12px] border border-border bg-background px-8 py-5 text-base font-semibold text-foreground transition-colors hover:bg-muted"
       )}
     >
-      <Warehouse className={compact ? "h-4 w-4" : "h-5 w-5"} />
+      <Warehouse className="h-5 w-5" />
       Save to Garage
-    </button>
-  );
-}
-
-function SecondaryDownloadButton({
-  onClick,
-  downloading,
-  disabled,
-}: {
-  onClick: () => void;
-  downloading: boolean;
-  disabled: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className={cn(
-        "inline-flex min-h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-[12px] border border-border bg-background px-3 py-3 text-sm font-semibold text-foreground",
-        "transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
-      )}
-    >
-      {downloading ? (
-        "Preparing…"
-      ) : (
-        <>
-          <Download className="h-4 w-4" />
-          Download
-        </>
-      )}
     </button>
   );
 }
@@ -705,7 +660,8 @@ export function ResultsSection({
   onShare,
   onClose,
   title,
-  onContinueEdit,
+  editControls,
+  editFooter,
 }: {
   photos: UploadedPhoto[];
   processingIndices: number[];
@@ -721,15 +677,16 @@ export function ResultsSection({
   onShare?: () => void;
   onClose?: () => void;
   title?: string | null;
-  onContinueEdit?: (inputs: ContinueEditInput[]) => void;
+  editControls?: React.ReactNode;
+  editFooter?: React.ReactNode;
 }) {
   const [viewMode, setViewMode] = useState<"comparison" | "original" | "enhanced">("comparison");
+  const [workspaceTab, setWorkspaceTab] = useState<"edit" | "results">("results");
   const [timeProgress, setTimeProgress] = useState(0);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [benefitIndex, setBenefitIndex] = useState(0);
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [resizePresetId, setResizePresetId] = useState<ResizePresetId>("turo");
-  const [continueOpen, setContinueOpen] = useState(false);
   const [garageOpen, setGarageOpen] = useState(false);
   const enhancedPhotos = photos
     .map((p, i) => ({ ...p, index: i }))
@@ -747,35 +704,9 @@ export function ResultsSection({
   const totalProcessing = Math.max(doneCount + remainingCount, 1);
   const isLoading = processing && doneCount + remainingCount > 0;
   const loadingStatus = getProcessingStatusSummary(photos);
-  const continuePhotos = listContinueEditPhotos(
-    enhancedPhotos.map((photo) => ({
-      url: photo.url,
-      enhanced: photo.enhanced,
-      shotId: photo.shotId,
-      analysis: photo.analysisPayload ?? photo.analysis,
-      manualIdentity: photo.manualIdentity,
-      width: photo.width,
-      height: photo.height,
-    }))
-  );
-  const canContinue = Boolean(onContinueEdit) && !isLoading && continuePhotos.length > 0;
   const canSaveToGarage = !hideDownloadButton && !isLoading && enhancedPhotos.length > 0;
-  const skipContinuePicker = shouldSkipContinueEditPicker(continuePhotos);
-
-  const startDefaultContinueEdit = useCallback(() => {
-    if (!onContinueEdit) return;
-    const photo = continuePhotos[0];
-    const inputs = buildContinueEditInputs(photo, defaultContinueEditSelection());
-    if (inputs.length) onContinueEdit(inputs);
-  }, [continuePhotos, onContinueEdit]);
-
-  const handleKeepEditing = useCallback(() => {
-    if (skipContinuePicker) {
-      startDefaultContinueEdit();
-      return;
-    }
-    setContinueOpen(true);
-  }, [skipContinuePicker, startDefaultContinueEdit]);
+  const showEditWorkspace = Boolean(editControls || editFooter);
+  const photoViewMode = showEditWorkspace && workspaceTab === "edit" ? "enhanced" : viewMode;
 
   useEffect(() => {
     if (!isLoading || processingStartTime == null) {
@@ -806,6 +737,10 @@ export function ResultsSection({
     }, 5500);
     return () => clearInterval(id);
   }, [isLoading]);
+
+  useEffect(() => {
+    if (processing) setWorkspaceTab("results");
+  }, [processing]);
 
   const progressPercent = isLoading ? Math.round(timeProgress) : 100;
   const showDelayedMessage =
@@ -897,14 +832,14 @@ export function ResultsSection({
             >
               {activeEnhancedPhoto ? (
                 <ResultPhotoView
-                  key={viewMode}
+                  key={photoViewMode}
                   photo={{
                     url: activeEnhancedPhoto.url,
                     enhanced: activeEnhancedPhoto.enhanced!,
                     index: activeEnhancedPhoto.index,
                     analysis: activeEnhancedPhoto.analysis,
                   }}
-                  viewMode={viewMode}
+                  viewMode={photoViewMode}
                   isLoading={isLoading}
                   eager
                 />
@@ -957,13 +892,13 @@ export function ResultsSection({
               {enhancedPhotos.length === 1 ? (
                 <div className="w-full min-w-0 bg-background">
                   <ResultPhotoView
-                    key={`${enhancedPhotos[0]!.index}-${viewMode}`}
+                    key={`${enhancedPhotos[0]!.index}-${photoViewMode}`}
                     photo={{
                       url: enhancedPhotos[0]!.url,
                       enhanced: enhancedPhotos[0]!.enhanced!,
                       index: enhancedPhotos[0]!.index,
                     }}
-                    viewMode={viewMode}
+                    viewMode={photoViewMode}
                     isLoading={isLoading}
                     eager
                   />
@@ -991,9 +926,9 @@ export function ResultsSection({
                       >
                         <div className="w-full min-w-0 bg-background">
                           <ResultPhotoView
-                            key={`${p.index}-${viewMode}`}
+                            key={`${p.index}-${photoViewMode}`}
                             photo={{ url: p.url, enhanced: p.enhanced!, index: p.index, analysis: p.analysis }}
-                            viewMode={viewMode}
+                            viewMode={photoViewMode}
                             isLoading={isLoading}
                             eager={listIndex === 0}
                           />
@@ -1009,95 +944,95 @@ export function ResultsSection({
                 </div>
               )}
               <div className="flex shrink-0 flex-col border-t border-border bg-background">
-                <div className="p-4">
-                  <div className="flex w-full items-center justify-center gap-1 rounded-[12px] border border-border p-1">
-                    {(["original", "comparison", "enhanced"] as const).map((mode) => (
-                      <button
-                        key={mode}
-                        type="button"
-                        onClick={() => setViewMode(mode)}
-                        className={cn(
-                          "flex-1 rounded-[10px] px-2 py-2.5 text-center text-sm font-medium transition-colors",
-                          viewMode === mode
-                            ? "bg-foreground text-background"
-                            : "text-foreground hover:bg-muted"
-                        )}
-                      >
-                        {mode === "comparison" ? "Compare" : mode === "original" ? "Before" : "After"}
-                      </button>
-                    ))}
+                {showEditWorkspace ? (
+                  <div className="p-4">
+                    <ResultsWorkspaceTabs value={workspaceTab} onChange={setWorkspaceTab} />
                   </div>
-                </div>
-                <div className="flex flex-col gap-1.5 border-t border-border px-4 py-3">
-                  <p className="text-sm text-foreground">
-                    <span className="font-semibold">Background:</span>{" "}
-                    <span className="font-normal text-foreground/90">{locationLabel}</span>
-                  </p>
-                  <p className="text-sm text-foreground">
-                    <span className="font-semibold">Light:</span>{" "}
-                    <span className="font-normal text-foreground/90">{lightingLabel}</span>
-                  </p>
-                </div>
-              </div>
-            </div>
-            {(canContinue || canSaveToGarage || !hideDownloadButton) ? (
-            <div className="flex shrink-0 flex-col gap-3 border-t border-border bg-background p-4">
-              {(canSaveToGarage || !hideDownloadButton) ? (
-                <div className="flex flex-col gap-2">
-                  {!hideDownloadButton ? (
-                    <div className="space-y-1">
-                      <select
-                        id="resize-preset-mobile"
-                        value={resizePresetId}
-                        onChange={(event) => setResizePresetId(event.target.value as ResizePresetId)}
-                        aria-label="Download size preset"
-                        className="h-10 w-full rounded-[12px] border border-border bg-background px-3 text-sm"
-                      >
-                        {RESIZE_PRESETS.map((preset) => (
-                          <option key={preset.id} value={preset.id}>
-                            {preset.label}
-                          </option>
+                ) : null}
+                {showEditWorkspace && workspaceTab === "edit" ? (
+                  <div className="border-t border-border px-4 pb-4 pt-1">{editControls}</div>
+                ) : (
+                  <>
+                    <div className="p-4">
+                      <div className="flex w-full items-center justify-center gap-1 rounded-[12px] border border-border p-1">
+                        {(["original", "comparison", "enhanced"] as const).map((mode) => (
+                          <button
+                            key={mode}
+                            type="button"
+                            onClick={() => setViewMode(mode)}
+                            className={cn(
+                              "flex-1 rounded-[10px] px-2 py-2.5 text-center text-sm font-medium transition-colors",
+                              viewMode === mode
+                                ? "bg-foreground text-background"
+                                : "text-foreground hover:bg-muted"
+                            )}
+                          >
+                            {mode === "comparison" ? "Compare" : mode === "original" ? "Before" : "After"}
+                          </button>
                         ))}
-                      </select>
-                      <p className="text-xs text-muted-foreground">
-                        {RESIZE_PRESETS.find((preset) => preset.id === resizePresetId)?.description}
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-1.5 border-t border-border px-4 py-3">
+                      <p className="text-sm text-foreground">
+                        <span className="font-semibold">Background:</span>{" "}
+                        <span className="font-normal text-foreground/90">{locationLabel}</span>
+                      </p>
+                      <p className="text-sm text-foreground">
+                        <span className="font-semibold">Light:</span>{" "}
+                        <span className="font-normal text-foreground/90">{lightingLabel}</span>
                       </p>
                     </div>
-                  ) : null}
-                  {canSaveToGarage && !hideDownloadButton ? (
-                    <div className="grid grid-cols-2 gap-2">
-                      <SaveToGarageButton compact onClick={() => setGarageOpen(true)} />
-                      <SecondaryDownloadButton
-                        onClick={() => onDownload(resizePresetId)}
-                        downloading={downloading}
-                        disabled={downloading || enhancedPhotos.length === 0}
-                      />
-                    </div>
-                  ) : canSaveToGarage ? (
-                    <SaveToGarageButton compact onClick={() => setGarageOpen(true)} />
-                  ) : (
-                    <SecondaryDownloadButton
-                      onClick={() => onDownload(resizePresetId)}
-                      downloading={downloading}
-                      disabled={downloading || enhancedPhotos.length === 0}
-                    />
-                  )}
-                </div>
+                  </>
+                )}
+              </div>
+            </div>
+            {showEditWorkspace && workspaceTab === "edit" ? (
+              <div className="shrink-0 border-t border-border bg-background p-4">{editFooter}</div>
+            ) : (canSaveToGarage || !hideDownloadButton) ? (
+            <div className="flex shrink-0 flex-col gap-4 border-t border-border bg-background p-4">
+              {canSaveToGarage ? (
+                <SaveToGarageButton onClick={() => setGarageOpen(true)} />
               ) : null}
-              {canContinue ? (
-                <div className="flex flex-col gap-2">
-                  {skipContinuePicker ? (
-                    <button
-                      type="button"
-                      onClick={() => setContinueOpen(true)}
-                      className="self-center text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              {!hideDownloadButton && (
+                <>
+                  <div className="space-y-2">
+                    <select
+                      id="resize-preset-mobile"
+                      value={resizePresetId}
+                      onChange={(event) => setResizePresetId(event.target.value as ResizePresetId)}
+                      aria-label="Download size preset"
+                      className="h-11 w-full rounded-[12px] border border-border bg-background px-3 text-sm"
                     >
-                      Use original or both
-                    </button>
-                  ) : null}
-                  <KeepEditingButton variant="primary" onClick={handleKeepEditing} />
-                </div>
-              ) : null}
+                      {RESIZE_PRESETS.map((preset) => (
+                        <option key={preset.id} value={preset.id}>
+                          {preset.label}
+                        </option>
+                      ))}
+                    </select>
+                    <p className="text-xs text-muted-foreground">
+                      {RESIZE_PRESETS.find((preset) => preset.id === resizePresetId)?.description}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onDownload(resizePresetId)}
+                    disabled={downloading || enhancedPhotos.length === 0}
+                    className={cn(
+                      "inline-flex min-h-[64px] w-full touch-manipulation items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold",
+                      "bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                    )}
+                  >
+                    {downloading ? (
+                      "Preparing…"
+                    ) : (
+                      <>
+                        <Download className="h-5 w-5" />
+                        Download
+                      </>
+                    )}
+                  </button>
+                </>
+              )}
             </div>
             ) : null}
           </div>
@@ -1146,6 +1081,16 @@ export function ResultsSection({
                   </div>
                 </div>
               )}
+              {showEditWorkspace ? (
+                <div className="shrink-0 border-b border-border px-4 py-4">
+                  <ResultsWorkspaceTabs value={workspaceTab} onChange={setWorkspaceTab} />
+                </div>
+              ) : null}
+              {showEditWorkspace && workspaceTab === "edit" ? (
+                <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+                  <div className="flex flex-col gap-1 pt-2">{editControls}</div>
+                </div>
+              ) : (
               <div className="px-4 py-4">
                 <div className="flex w-full items-center justify-center gap-1 rounded-[12px] border border-border p-1">
                   {(["original", "comparison", "enhanced"] as const).map((mode) => (
@@ -1173,12 +1118,12 @@ export function ResultsSection({
                   <span className="font-normal text-foreground/90">{lightingLabel}</span>
                 </p>
               </div>
+              )}
             </div>
-            {(!hideDownloadButton || canContinue || canSaveToGarage) ? (
+            {showEditWorkspace && workspaceTab === "edit" ? (
+              <div className="shrink-0 border-t border-border px-4 py-4">{editFooter}</div>
+            ) : (!hideDownloadButton || canSaveToGarage) ? (
               <div className="shrink-0 space-y-3 border-t border-border px-4 py-4">
-                {canContinue ? (
-                  <KeepEditingButton onClick={() => setContinueOpen(true)} />
-                ) : null}
                 {canSaveToGarage ? (
                   <SaveToGarageButton onClick={() => setGarageOpen(true)} />
                 ) : null}
@@ -1227,15 +1172,6 @@ export function ResultsSection({
           </aside>
         </div>
       )}
-      {onContinueEdit ? (
-        <ContinueEditSheet
-          open={continueOpen}
-          onOpenChange={setContinueOpen}
-          photos={continuePhotos}
-          defaultPhotoIndex={activeCarouselIndex}
-          onConfirm={onContinueEdit}
-        />
-      ) : null}
       {canSaveToGarage ? (
         <SaveToGarageSheet
           open={garageOpen}
