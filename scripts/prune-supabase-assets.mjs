@@ -120,6 +120,8 @@ async function main() {
 
   const toDeleteObjects = storageObjects
     .filter((item) => {
+      const path = typeof item.path === "string" ? item.path.replace(/^\/+/, "") : "";
+      if (path === "garage" || path.startsWith("garage/")) return false;
       const dateSegment = getPathDateSegment(item.path);
       if (dateSegment && dateSegment < cutoffDate) return true;
       if (!dateSegment && !activePaths.has(item.path)) return true;

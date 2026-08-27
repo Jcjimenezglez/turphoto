@@ -2963,7 +2963,11 @@ export function CarPhotoUpload({
       photosRef.current = nextPhotos;
       setPhotos(nextPhotos);
       canonicalAnchorUrlsRef.current = new Set(nextPhotos.map((photo) => photo.url));
-      addPhotos?.setDraftOrigin(addPhotos.draftOrigin === "history" ? "history" : "home");
+      addPhotos?.setDraftOrigin(
+        addPhotos.draftOrigin === "history" || addPhotos.draftOrigin === "garage"
+          ? addPhotos.draftOrigin
+          : "home"
+      );
       addPhotos?.setDraftStage("editing");
       setView("edition");
       trackContinueEditStarted({

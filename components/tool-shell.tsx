@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { UserMenu } from "@/components/user-menu";
 import { CreditsBadge } from "@/components/credits-badge";
-import { X, ChevronLeft, Share, Plus, Pencil, History, Home } from "lucide-react";
+import { X, ChevronLeft, Share, Plus, Pencil, History, Home, Warehouse } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToolHeader, type ToolHeaderState } from "@/contexts/tool-header-context";
 import { useAddPhotos } from "@/contexts/add-photos-context";
@@ -63,6 +63,20 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
             >
               <Home className="h-5 w-5 shrink-0" strokeWidth={pathname === "/home" ? 2.5 : 2} />
               <span className={cn("text-[10px] truncate w-full text-center", pathname === "/home" ? "font-semibold" : "font-medium")}>Home</span>
+            </Link>
+            <Link
+              href="/garage"
+              className={cn(
+                "flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-xl transition-colors min-w-0 w-full",
+                pathname?.startsWith("/garage")
+                  ? "text-foreground"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              )}
+              aria-label="Garage"
+              title="Garage"
+            >
+              <Warehouse className="h-5 w-5 shrink-0" strokeWidth={pathname?.startsWith("/garage") ? 2.5 : 2} />
+              <span className={cn("text-[10px] truncate w-full text-center", pathname?.startsWith("/garage") ? "font-semibold" : "font-medium")}>Garage</span>
             </Link>
             <Link
               href="/history"

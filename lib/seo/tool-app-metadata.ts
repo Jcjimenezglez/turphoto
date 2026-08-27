@@ -16,3 +16,11 @@ export const TOOL_HISTORY_PAGE_METADATA = buildPageMetadata({
   path: "/history",
   indexable: false,
 });
+
+export const TOOL_GARAGE_PAGE_METADATA = buildPageMetadata({
+  title: "Garage | Automotive Photo Editor | Shoturo",
+  description:
+    "Cars you keep in Shoturo. Saved listing photos stay with the car and are not deleted with 7-day History.",
+  path: "/garage",
+  indexable: false,
+});

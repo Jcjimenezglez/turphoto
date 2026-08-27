@@ -98,6 +98,13 @@ export function trackContinueEditStarted(params: {
   addRumAction("continue_edit_started", params);
 }
 
+export function trackGarageSaved(params: {
+  photo_count: number;
+  new_car: boolean;
+}): void {
+  addRumAction("garage_saved", params);
+}
+
 export function trackCreditsBlocked(params: { remaining_photos: number }): void {
   addRumAction("credits_blocked", params);
 }
