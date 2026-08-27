@@ -40,7 +40,11 @@ export default async function CanadaCityPage({ params }: Props) {
 
   return (
     <LocationSeoPageTemplate
-      kicker={`${city.countryName} city hub`}
+      kicker={
+        city.slug === "montreal" && city.countrySlug === "canada"
+          ? "Montreal listing photos"
+          : `${city.countryName} city hub`
+      }
       title={city.title}
       description={city.heroDescription}
       breadcrumbItems={[
