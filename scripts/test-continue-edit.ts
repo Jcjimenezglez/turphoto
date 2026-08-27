@@ -4,6 +4,7 @@ import {
   buildContinueEditInputs,
   defaultContinueEditSelection,
   listContinueEditPhotos,
+  shouldSkipContinueEditPicker,
   type ContinueEditSourcePhoto,
 } from "../lib/continue-edit";
 
@@ -62,5 +63,13 @@ const duplicateUrl = buildContinueEditInputs(
   { includeOriginal: true, includeEnhanced: true }
 );
 assert.equal(duplicateUrl.length, 1);
+
+assert.equal(shouldSkipContinueEditPicker([photo]), true);
+assert.equal(shouldSkipContinueEditPicker([photo, photo]), false);
+assert.equal(shouldSkipContinueEditPicker([]), false);
+
+const skippedDefault = buildContinueEditInputs(photo, defaultContinueEditSelection());
+assert.equal(skippedDefault.length, 1);
+assert.equal(skippedDefault[0]?.from, "enhanced");
 
 console.log("ok - continue-edit selection helpers");

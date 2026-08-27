@@ -35,6 +35,11 @@ export function defaultContinueEditSelection(): ContinueEditSelection {
   return { includeOriginal: false, includeEnhanced: true };
 }
 
+/** One generated photo: continue from After without a Before/After picker. */
+export function shouldSkipContinueEditPicker(photos: ContinueEditSourcePhoto[]): boolean {
+  return photos.length === 1;
+}
+
 function trimUrl(value: string | null | undefined) {
   return typeof value === "string" ? value.trim() : "";
 }

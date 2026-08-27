@@ -13,7 +13,10 @@ import { cn } from "@/lib/utils";
 import { ContinueEditSheet } from "@/components/continue-edit-sheet";
 import { SaveToGarageSheet } from "@/components/save-to-garage-sheet";
 import {
+  buildContinueEditInputs,
+  defaultContinueEditSelection,
   listContinueEditPhotos,
+  shouldSkipContinueEditPicker,
   type ContinueEditInput,
   type ContinueEditManualIdentity,
 } from "@/lib/continue-edit";
@@ -203,14 +206,23 @@ function ResultsHeaderIconButton({
   );
 }
 
-function KeepEditingButton({ onClick }: { onClick: () => void }) {
+function KeepEditingButton({
+  onClick,
+  variant = "outline",
+}: {
+  onClick: () => void;
+  variant?: "outline" | "primary";
+}) {
+  const isPrimary = variant === "primary";
   return (
     <button
       type="button"
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-[64px] w-full touch-manipulation items-center justify-center gap-3 rounded-[12px] border border-border bg-background px-8 py-5 text-base font-semibold text-foreground",
-        "transition-colors hover:bg-muted"
+        "inline-flex w-full touch-manipulation items-center justify-center gap-3 rounded-[12px] px-8 text-base font-semibold",
+        isPrimary
+          ? "min-h-[64px] bg-primary py-5 text-primary-foreground transition-opacity hover:opacity-90"
+          : "min-h-[64px] border border-border bg-background py-5 text-foreground transition-colors hover:bg-muted"
       )}
     >
       <Pencil className="h-5 w-5" />
@@ -219,18 +231,55 @@ function KeepEditingButton({ onClick }: { onClick: () => void }) {
   );
 }
 
-function SaveToGarageButton({ onClick }: { onClick: () => void }) {
+function SaveToGarageButton({
+  onClick,
+  compact = false,
+}: {
+  onClick: () => void;
+  compact?: boolean;
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-[64px] w-full touch-manipulation items-center justify-center gap-3 rounded-[12px] border border-border bg-background px-8 py-5 text-base font-semibold text-foreground",
-        "transition-colors hover:bg-muted"
+        "inline-flex w-full touch-manipulation items-center justify-center rounded-[12px] border border-border bg-background font-semibold text-foreground transition-colors hover:bg-muted",
+        compact ? "min-h-12 gap-2 px-3 py-3 text-sm" : "min-h-[64px] gap-3 px-8 py-5 text-base"
       )}
     >
-      <Warehouse className="h-5 w-5" />
+      <Warehouse className={compact ? "h-4 w-4" : "h-5 w-5"} />
       Save to Garage
+    </button>
+  );
+}
+
+function SecondaryDownloadButton({
+  onClick,
+  downloading,
+  disabled,
+}: {
+  onClick: () => void;
+  downloading: boolean;
+  disabled: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={cn(
+        "inline-flex min-h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-[12px] border border-border bg-background px-3 py-3 text-sm font-semibold text-foreground",
+        "transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+      )}
+    >
+      {downloading ? (
+        "Preparing…"
+      ) : (
+        <>
+          <Download className="h-4 w-4" />
+          Download
+        </>
+      )}
     </button>
   );
 }
@@ -711,6 +760,22 @@ export function ResultsSection({
   );
   const canContinue = Boolean(onContinueEdit) && !isLoading && continuePhotos.length > 0;
   const canSaveToGarage = !hideDownloadButton && !isLoading && enhancedPhotos.length > 0;
+  const skipContinuePicker = shouldSkipContinueEditPicker(continuePhotos);
+
+  const startDefaultContinueEdit = useCallback(() => {
+    if (!onContinueEdit) return;
+    const photo = continuePhotos[0];
+    const inputs = buildContinueEditInputs(photo, defaultContinueEditSelection());
+    if (inputs.length) onContinueEdit(inputs);
+  }, [continuePhotos, onContinueEdit]);
+
+  const handleKeepEditing = useCallback(() => {
+    if (skipContinuePicker) {
+      startDefaultContinueEdit();
+      return;
+    }
+    setContinueOpen(true);
+  }, [skipContinuePicker, startDefaultContinueEdit]);
 
   useEffect(() => {
     if (!isLoading || processingStartTime == null) {
@@ -976,53 +1041,63 @@ export function ResultsSection({
               </div>
             </div>
             {(canContinue || canSaveToGarage || !hideDownloadButton) ? (
-            <div className="flex shrink-0 flex-col gap-4 border-t border-border bg-background p-4">
+            <div className="flex shrink-0 flex-col gap-3 border-t border-border bg-background p-4">
+              {(canSaveToGarage || !hideDownloadButton) ? (
+                <div className="flex flex-col gap-2">
+                  {!hideDownloadButton ? (
+                    <div className="space-y-1">
+                      <select
+                        id="resize-preset-mobile"
+                        value={resizePresetId}
+                        onChange={(event) => setResizePresetId(event.target.value as ResizePresetId)}
+                        aria-label="Download size preset"
+                        className="h-10 w-full rounded-[12px] border border-border bg-background px-3 text-sm"
+                      >
+                        {RESIZE_PRESETS.map((preset) => (
+                          <option key={preset.id} value={preset.id}>
+                            {preset.label}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="text-xs text-muted-foreground">
+                        {RESIZE_PRESETS.find((preset) => preset.id === resizePresetId)?.description}
+                      </p>
+                    </div>
+                  ) : null}
+                  {canSaveToGarage && !hideDownloadButton ? (
+                    <div className="grid grid-cols-2 gap-2">
+                      <SaveToGarageButton compact onClick={() => setGarageOpen(true)} />
+                      <SecondaryDownloadButton
+                        onClick={() => onDownload(resizePresetId)}
+                        downloading={downloading}
+                        disabled={downloading || enhancedPhotos.length === 0}
+                      />
+                    </div>
+                  ) : canSaveToGarage ? (
+                    <SaveToGarageButton compact onClick={() => setGarageOpen(true)} />
+                  ) : (
+                    <SecondaryDownloadButton
+                      onClick={() => onDownload(resizePresetId)}
+                      downloading={downloading}
+                      disabled={downloading || enhancedPhotos.length === 0}
+                    />
+                  )}
+                </div>
+              ) : null}
               {canContinue ? (
-                <KeepEditingButton onClick={() => setContinueOpen(true)} />
-              ) : null}
-              {canSaveToGarage ? (
-                <SaveToGarageButton onClick={() => setGarageOpen(true)} />
-              ) : null}
-              {!hideDownloadButton && (
-                <>
-                  <div className="space-y-2">
-                    <select
-                      id="resize-preset-mobile"
-                      value={resizePresetId}
-                      onChange={(event) => setResizePresetId(event.target.value as ResizePresetId)}
-                      aria-label="Download size preset"
-                      className="h-11 w-full rounded-[12px] border border-border bg-background px-3 text-sm"
+                <div className="flex flex-col gap-2">
+                  {skipContinuePicker ? (
+                    <button
+                      type="button"
+                      onClick={() => setContinueOpen(true)}
+                      className="self-center text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                     >
-                      {RESIZE_PRESETS.map((preset) => (
-                        <option key={preset.id} value={preset.id}>
-                          {preset.label}
-                        </option>
-                      ))}
-                    </select>
-                    <p className="text-xs text-muted-foreground">
-                      {RESIZE_PRESETS.find((preset) => preset.id === resizePresetId)?.description}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onDownload(resizePresetId)}
-                    disabled={downloading || enhancedPhotos.length === 0}
-                    className={cn(
-                      "inline-flex min-h-[64px] w-full touch-manipulation items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold",
-                      "bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-                    )}
-                  >
-                    {downloading ? (
-                      "Preparing…"
-                    ) : (
-                      <>
-                        <Download className="h-5 w-5" />
-                        Download
-                      </>
-                    )}
-                  </button>
-                </>
-              )}
+                      Use original or both
+                    </button>
+                  ) : null}
+                  <KeepEditingButton variant="primary" onClick={handleKeepEditing} />
+                </div>
+              ) : null}
             </div>
             ) : null}
           </div>
