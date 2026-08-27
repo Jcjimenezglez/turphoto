@@ -31,6 +31,7 @@
     "test:customer-stories": "tsx scripts/test-customer-stories.ts",
     "test:edit-strategy": "tsx scripts/test-edit-strategy.ts",
     "test:continue-edit": "tsx scripts/test-continue-edit.ts",
+    "test:resize-presets": "tsx scripts/test-resize-presets.ts",
     "test:garage": "tsx scripts/test-garage.ts",
     "test:preset-enhance": "tsx scripts/test-preset-enhance.ts",
     "deploy": "git push origin main",

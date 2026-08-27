@@ -369,6 +369,8 @@ export type InputPhotoMeta = {
    * identity/shot reference and is not shown as a Before/After picker.
    */
   sourceImageUrl?: string | null;
+  /** Home canvas size (`RESIZE_PRESETS` id). Generate/edit at this aspect; download matches. */
+  resizePresetId?: string | null;
 };
 
 export type InputQualityAssessment = {

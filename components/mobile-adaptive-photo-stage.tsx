@@ -16,6 +16,7 @@ export function MobileAdaptivePhotoStage({
   maxHeightRatio = 0.65,
   maxHeightPx = 560,
   fallbackHeightPx = 220,
+  canvasSize = null,
 }: {
   src: string;
   children: ReactNode;
@@ -24,6 +25,8 @@ export function MobileAdaptivePhotoStage({
   maxHeightRatio?: number;
   maxHeightPx?: number;
   fallbackHeightPx?: number;
+  /** When set, stage uses this canvas aspect instead of the photo's native ratio. */
+  canvasSize?: { width: number; height: number } | null;
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -81,10 +84,16 @@ export function MobileAdaptivePhotoStage({
   );
 
   const height = useMemo(() => {
-    if (!natural || width <= 0) return Math.min(fallbackHeightPx, maxH);
-    const ideal = width * (natural.height / natural.width);
+    const ratio =
+      canvasSize && canvasSize.width > 0 && canvasSize.height > 0
+        ? canvasSize.height / canvasSize.width
+        : natural
+          ? natural.height / natural.width
+          : null;
+    if (!ratio || width <= 0) return Math.min(fallbackHeightPx, maxH);
+    const ideal = width * ratio;
     return Math.min(ideal, maxH);
-  }, [fallbackHeightPx, maxH, natural, width]);
+  }, [canvasSize, fallbackHeightPx, maxH, natural, width]);
 
   return (
     <div

@@ -662,6 +662,7 @@ export function ResultsSection({
   title,
   editControls,
   editFooter,
+  defaultResizePresetId = "turo",
 }: {
   photos: UploadedPhoto[];
   processingIndices: number[];
@@ -679,6 +680,7 @@ export function ResultsSection({
   title?: string | null;
   editControls?: React.ReactNode;
   editFooter?: React.ReactNode;
+  defaultResizePresetId?: ResizePresetId;
 }) {
   const [viewMode, setViewMode] = useState<"comparison" | "original" | "enhanced">("comparison");
   const [workspaceTab, setWorkspaceTab] = useState<"edit" | "results">("results");
@@ -686,7 +688,7 @@ export function ResultsSection({
   const [elapsedMs, setElapsedMs] = useState(0);
   const [benefitIndex, setBenefitIndex] = useState(0);
   const [carouselIndex, setCarouselIndex] = useState(0);
-  const [resizePresetId, setResizePresetId] = useState<ResizePresetId>("turo");
+  const [resizePresetId, setResizePresetId] = useState<ResizePresetId>(defaultResizePresetId);
   const [garageOpen, setGarageOpen] = useState(false);
   const enhancedPhotos = photos
     .map((p, i) => ({ ...p, index: i }))
@@ -707,6 +709,10 @@ export function ResultsSection({
   const canSaveToGarage = !hideDownloadButton && !isLoading && enhancedPhotos.length > 0;
   const showEditWorkspace = Boolean(editControls || editFooter);
   const photoViewMode = showEditWorkspace && workspaceTab === "edit" ? "enhanced" : viewMode;
+
+  useEffect(() => {
+    setResizePresetId(defaultResizePresetId);
+  }, [defaultResizePresetId]);
 
   useEffect(() => {
     if (!isLoading || processingStartTime == null) {

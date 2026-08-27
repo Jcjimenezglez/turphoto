@@ -55,3 +55,37 @@ export const RESIZE_PRESETS: ResizePreset[] = [
 export function getResizePreset(id: ResizePresetId | string | null | undefined) {
   return RESIZE_PRESETS.find((preset) => preset.id === id) ?? RESIZE_PRESETS[0]!;
 }
+
+/** Home start tiles — listing canvas sizes, not car-angle presets. */
+export const HOME_CANVAS_PRESET_IDS = ["turo", "marketplace", "square", "instagram"] as const;
+
+export type HomeCanvasPresetId = (typeof HOME_CANVAS_PRESET_IDS)[number];
+
+export const PRIMARY_HOME_CANVAS_PRESET_IDS: HomeCanvasPresetId[] = ["turo", "marketplace"];
+
+export function isHomeCanvasPresetId(id: string | null | undefined): id is HomeCanvasPresetId {
+  return HOME_CANVAS_PRESET_IDS.some((presetId) => presetId === id);
+}
+
+export function parseHomeCanvasPresetId(value: string | null | undefined): HomeCanvasPresetId | null {
+  if (!value) return null;
+  const normalized = value.trim().toLowerCase();
+  return isHomeCanvasPresetId(normalized) ? normalized : null;
+}
+
+export function getHomeCanvasPresets() {
+  return HOME_CANVAS_PRESET_IDS.map((id) => getResizePreset(id));
+}
+
+export function getHomeCanvasTileLabel(preset: ResizePreset) {
+  if (preset.id === "turo") return "Turo";
+  if (preset.id === "marketplace") return "Marketplace";
+  if (preset.id === "square") return "Square";
+  if (preset.id === "instagram") return "Instagram";
+  return preset.label;
+}
+
+export function formatResizePresetDimensions(preset: ResizePreset) {
+  if (!preset.width || !preset.height) return null;
+  return `${preset.width}×${preset.height}`;
+}

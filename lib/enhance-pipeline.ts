@@ -48,8 +48,9 @@ import {
 import { getFalMediaLifecycle, getFalRequestHeaders } from "@/lib/fal-lifecycle";
 import {
   ENHANCE_MAX_LONG_EDGE,
-  resolveEnhanceImageSize,
+  resolveEnhanceWorkingCopy,
   type EnhancePixelSize,
+  type EnhanceWorkingFit,
 } from "@/lib/enhance-image-size";
 import sharp from "sharp";
 
@@ -800,7 +801,7 @@ function shouldUseTeslaTrimReference(options: {
 async function resolveSourcePixelSize(
   imageUrl: string,
   inputMeta?: InputPhotoMeta | null
-): Promise<{ source: EnhancePixelSize; requested: EnhancePixelSize }> {
+): Promise<{ source: EnhancePixelSize; requested: EnhancePixelSize; fit: EnhanceWorkingFit }> {
   const metaW = typeof inputMeta?.width === "number" && inputMeta.width > 0 ? inputMeta.width : null;
   const metaH = typeof inputMeta?.height === "number" && inputMeta.height > 0 ? inputMeta.height : null;
   let sourceWidth = metaW;
@@ -825,7 +826,8 @@ async function resolveSourcePixelSize(
     width: sourceWidth && sourceWidth > 0 ? sourceWidth : 1536,
     height: sourceHeight && sourceHeight > 0 ? sourceHeight : 1024,
   };
-  return { source, requested: resolveEnhanceImageSize(source.width, source.height) };
+  const working = resolveEnhanceWorkingCopy(source.width, source.height, inputMeta?.resizePresetId);
+  return { source, requested: working.size, fit: working.fit };
 }
 
 /**
@@ -835,7 +837,8 @@ async function resolveSourcePixelSize(
  */
 async function uploadEnhanceWorkingImage(
   imageUrl: string,
-  target: EnhancePixelSize
+  target: EnhancePixelSize,
+  fit: EnhanceWorkingFit = "fill"
 ): Promise<string> {
   configureFalServer();
   const res = await fetch(imageUrl, {
@@ -846,7 +849,10 @@ async function uploadEnhanceWorkingImage(
   const buffer = Buffer.from(await res.arrayBuffer());
   const png = await sharp(buffer)
     .rotate()
-    .resize(target.width, target.height, { fit: "fill" })
+    .resize(target.width, target.height, {
+      fit,
+      ...(fit === "fill" ? {} : { position: "centre" }),
+    })
     .png()
     .toBuffer();
   return fal.storage.upload(new Blob([new Uint8Array(png)], { type: "image/png" }), {
@@ -1339,11 +1345,11 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     }
   }
 
-  const { source: sourceSize, requested: requestedImageSize } = await resolveSourcePixelSize(
+  const { source: sourceSize, requested: requestedImageSize, fit: workingFit } = await resolveSourcePixelSize(
     params.imageUrl,
     params.inputMeta
   );
-  const falImageUrl = await uploadEnhanceWorkingImage(params.imageUrl, requestedImageSize);
+  const falImageUrl = await uploadEnhanceWorkingImage(params.imageUrl, requestedImageSize, workingFit);
   const locationLabelText = resolvePromptLocationLabelText(editBackground, {
     backgroundLabel: catalogEntry?.label ?? null,
   });

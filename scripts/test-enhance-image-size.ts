@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { resolveEnhanceImageSize } from "../lib/enhance-image-size";
+import { resolveEnhanceImageSize, resolveEnhanceWorkingCopy } from "../lib/enhance-image-size";
 
 const phone = resolveEnhanceImageSize(4032, 3024);
 assert.equal(phone.width % 16, 0);
@@ -20,4 +20,12 @@ assert.ok(Math.max(landscape.width, landscape.height) >= 1248 || landscape.width
 const tiny = resolveEnhanceImageSize(640, 480);
 assert.ok(tiny.width * tiny.height >= 655_360);
 
-console.log("enhance-image-size tests passed", { phone, landscape, tiny });
+const turoCanvas = resolveEnhanceWorkingCopy(4032, 3024, "turo");
+assert.equal(turoCanvas.fit, "cover");
+assert.ok(Math.abs(turoCanvas.size.width / turoCanvas.size.height - 5000 / 3354) < 0.02);
+
+const marketplaceCanvas = resolveEnhanceWorkingCopy(640, 480, "marketplace");
+assert.equal(marketplaceCanvas.size.width, 1600);
+assert.equal(marketplaceCanvas.size.height, 1200);
+
+console.log("enhance-image-size tests passed", { phone, landscape, tiny, turoCanvas, marketplaceCanvas });
