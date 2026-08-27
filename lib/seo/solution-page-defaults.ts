@@ -74,6 +74,9 @@ export function resolveSolutionExamples(page: MarketingSeoPage): SeoExample[] {
 }
 
 export function resolveSolutionHeroImages(page: MarketingSeoPage): string[] {
+  const listingHero = page.hostProfile?.listingImages?.map((image) => image.src) ?? [];
+  if (listingHero.length > 0) return listingHero.slice(0, 4);
+
   const fromExamples = resolveSolutionExamples(page)
     .flatMap((example) => [example.afterImage, example.beforeImage])
     .filter((src): src is string => Boolean(src));

@@ -158,12 +158,4 @@ export const SEO_REDIRECTS: SeoRedirect[] = [
     destination: "/pricing",
     permanent: true,
   },
-
-  // Pruned customer stories → hub
-  { source: "/customer-stories/shaddai-car-rental", destination: "/customer-stories", permanent: true },
-  { source: "/customer-stories/yainery-miami-host", destination: "/customer-stories", permanent: true },
-  { source: "/customer-stories/a-miami-host", destination: "/customer-stories", permanent: true },
-  { source: "/customer-stories/yadira-miami-host", destination: "/customer-stories", permanent: true },
-  { source: "/customer-stories/dariana-miami-host", destination: "/customer-stories", permanent: true },
-  { source: "/customer-stories/julio-miami-model-y", destination: "/customer-stories", permanent: true },
 ];

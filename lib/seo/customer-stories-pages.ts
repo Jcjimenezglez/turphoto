@@ -2,6 +2,7 @@ import type { MarketingSeoPage } from "@/lib/seo/marketing-pages";
 import { TESTIMONIALS } from "@/lib/landing-testimonials";
 import {
  CUSTOMER_STORY_HOST_DATA,
+ TESTIMONIAL_STORY_SLUGS,
  getCustomerStoryHostData,
 } from "@/lib/seo/customer-story-data";
 import { buildProgrammaticMarketingPage } from "@/lib/seo/programmatic-marketing-page";
@@ -20,30 +21,62 @@ type StorySeed = {
  audience: StoryAudience;
 };
 
-const STORY_SEEDS: StorySeed[] = [
- {
- slug: "carlos-miami-host",
- name: TESTIMONIALS[0]!.name,
- role: TESTIMONIALS[0]!.role,
- quote: TESTIMONIALS[0]!.quote,
- turoUrl: TESTIMONIALS[0]!.turoUrl,
- avatar: TESTIMONIALS[0]!.avatar,
+const TURO_STORY_OUTCOMES: Record<string, { city: string; outcome: string }> = {
+ "carlos-miami-host": {
  city: "Miami",
  outcome:
  "Cleaner Turo listing photos improved click-through and helped turn more views into bookings.",
- audience: "turo",
  },
- {
- slug: "luis-orlando-host",
- name: TESTIMONIALS[6]!.name,
- role: TESTIMONIALS[6]!.role,
- quote: TESTIMONIALS[6]!.quote,
- turoUrl: TESTIMONIALS[6]!.turoUrl,
- avatar: TESTIMONIALS[6]!.avatar,
+ "shaddai-car-rental": {
+ city: "Miami",
+ outcome:
+ "Standardized listing photos across the fleet and saw stronger listing views within the first week.",
+ },
+ "yainery-miami-host": {
+ city: "Miami",
+ outcome: "Same-day pro photos after night uploads helped listings get more views.",
+ },
+ "a-miami-host": {
+ city: "Miami",
+ outcome: "Upload, pick Miami, done — bookings are up without photographer scheduling.",
+ },
+ "yadira-miami-host": {
+ city: "Miami",
+ outcome: "Listing photos now stand out instead of looking like everyone else's driveway shots.",
+ },
+ "dariana-miami-host": {
+ city: "Miami",
+ outcome: "Post-repair listing photos in ten minutes instead of a $200 photographer wait.",
+ },
+ "luis-orlando-host": {
  city: "Orlando",
  outcome: "Professional-looking car photos led to more views and more bookings on Turo.",
- audience: "turo",
  },
+ "julio-miami-model-y": {
+ city: "Miami",
+ outcome: "Clean, pro-looking Model Y listing shots the same day—no photoshoot.",
+ },
+};
+
+const STORY_SEEDS: StorySeed[] = [
+ ...TESTIMONIALS.map((testimonial) => {
+ const slug = TESTIMONIAL_STORY_SLUGS[testimonial.name];
+ const meta = slug ? TURO_STORY_OUTCOMES[slug] : undefined;
+ if (!slug || !meta) {
+ throw new Error(`Missing Turo story seed for ${testimonial.name}`);
+ }
+ return {
+ slug,
+ name: testimonial.name,
+ role: testimonial.role,
+ quote: testimonial.quote,
+ turoUrl: testimonial.turoUrl,
+ avatar: testimonial.avatar,
+ city: meta.city,
+ outcome: meta.outcome,
+ audience: "turo" as const,
+ };
+ }),
  {
  slug: "private-seller-marketplace",
  name: "Jordan K.",
@@ -196,6 +229,7 @@ function buildCustomerStoryPage(seed: StorySeed): MarketingSeoPage {
 ...enriched,
  hostProfile: {
  turoProfileImage: hostData.turoProfileImage,
+ listingImages: hostData.listingImages,
  turoStats: hostData.turoStats,
  allStarHost: hostData.allStarHost,
  fleetHighlight: hostData.fleetHighlight,

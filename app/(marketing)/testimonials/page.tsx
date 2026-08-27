@@ -8,6 +8,7 @@ import { MarketingCtaBand } from "@/components/marketing-seo/marketing-cta-band"
 import { SolutionFaqSection } from "@/components/marketing-seo/solution-faq-section";
 import { MarketingCtaLink } from "@/components/marketing-cta-link";
 import { HostProfileMiniStats } from "@/components/marketing-seo/host-profile-proof";
+import { TuroCtaButton } from "@/components/marketing-seo/turo-cta-button";
 import { JsonLd } from "@/components/json-ld";
 import {
   CUSTOMER_STORY_HOST_DATA,
@@ -115,6 +116,18 @@ export default function TestimonialsPage() {
                   key={i}
                   className="rounded-2xl border border-black/[0.06] bg-background p-6 md:p-8"
                 >
+                  {hostData?.listingImages?.[0] ? (
+                    <div className="mb-5 overflow-hidden rounded-xl border border-black/[0.06]">
+                      <Image
+                        src={hostData.listingImages[0].src}
+                        alt={hostData.listingImages[0].alt}
+                        width={1024}
+                        height={546}
+                        className="h-auto w-full object-cover"
+                        sizes="(min-width: 768px) 40vw, 100vw"
+                      />
+                    </div>
+                  ) : null}
                   <Quote className="h-8 w-8 text-muted-foreground/40 mb-4" />
                   <p className="italic text-foreground leading-relaxed">
                     &ldquo;{t.quote}&rdquo;
@@ -131,18 +144,23 @@ export default function TestimonialsPage() {
                       height={48}
                       className="h-12 w-12 rounded-full object-cover"
                     />
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <cite className="not-italic">
-                        <Link
-                          href={t.turoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-semibold text-foreground hover:underline"
-                        >
-                          {t.name}
-                        </Link>
+                        {storySlug ? (
+                          <Link
+                            href={`/customer-stories/${storySlug}`}
+                            className="font-semibold text-foreground hover:underline"
+                          >
+                            {t.name}
+                          </Link>
+                        ) : (
+                          <span className="font-semibold text-foreground">{t.name}</span>
+                        )}
                       </cite>
                       <span className="text-muted-foreground"> — {t.role}</span>
+                      <div className="mt-4">
+                        <TuroCtaButton name={t.name} href={t.turoUrl} />
+                      </div>
                       {hostData ? (
                         <HostProfileMiniStats
                           hostProfile={{

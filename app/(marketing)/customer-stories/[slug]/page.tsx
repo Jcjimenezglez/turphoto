@@ -46,15 +46,25 @@ export default async function CustomerStoryPage({ params }: Props) {
         ...LEAN_CONTENT_PAGE_OPTIONS,
         showStoryCards: false,
         showPainPoints: false,
+        showBenefitRows: false,
+        showExamples: false,
+        showStatsBand: false,
       }}
-    >
-      {page.hostProfile && page.hostName ? (
-        <HostProfileProof
-          hostProfile={page.hostProfile}
-          hostName={page.hostName}
-          turoUrl={page.turoUrl}
-        />
-      ) : null}
-    </SolutionMarketingPage>
+      afterHero={
+        page.hostProfile && page.hostName ? (
+          <HostProfileProof
+            hostProfile={page.hostProfile}
+            hostName={page.hostName}
+            turoUrl={page.turoUrl}
+          />
+        ) : page.turoUrl && page.hostName ? (
+          <HostProfileProof
+            hostProfile={{}}
+            hostName={page.hostName}
+            turoUrl={page.turoUrl}
+          />
+        ) : null
+      }
+    />
   );
 }
