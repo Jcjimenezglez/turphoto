@@ -35,6 +35,7 @@ export const SEO_REDIRECTS: SeoRedirect[] = [
   { source: "/usa/turo-photo-checklist", destination: "/platforms/turo", permanent: true },
   { source: "/usa/turo-photo-locations", destination: "/use-cases/sell-car-online", permanent: true },
   { source: "/usa/turo-photo-lighting", destination: "/background-library/golden-hour", permanent: true },
+  { source: "/montreal", destination: "/canada/montreal", permanent: true },
   { source: "/usa/lighting/:lighting", destination: "/background-library/:lighting", permanent: true },
   { source: "/lighting/:lighting", destination: "/background-library/:lighting", permanent: true },
   { source: "/lighting/day", destination: "/background-library/overcast-backgrounds", permanent: true },
