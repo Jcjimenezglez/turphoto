@@ -2891,6 +2891,15 @@ export function CarPhotoUpload({
       const nextInputs = inputs.filter((input) => typeof input.url === "string" && input.url.trim().length > 0);
       if (!nextInputs.length) return;
 
+      const photoCap = hasPaidEntitlement ? MAX_PHOTOS : 1;
+      const cappedInputs =
+        nextInputs.length > photoCap
+          ? [
+              ...nextInputs.filter((input) => input.from === "enhanced"),
+              ...nextInputs.filter((input) => input.from !== "enhanced"),
+            ].slice(0, photoCap)
+          : nextInputs;
+
       const previousItems = photosRef.current;
       const previousSetId = activeSetIdRef.current;
       if (previousSetId && previousItems.some((photo) => Boolean(photo.enhanced))) {
@@ -2921,7 +2930,7 @@ export function CarPhotoUpload({
       setSelectedPhotoIndex(null);
       setCustomSessionTitle(null);
 
-      const nextPhotos: UploadedPhoto[] = nextInputs.map((input, index) => {
+      const nextPhotos: UploadedPhoto[] = cappedInputs.map((input, index) => {
         let analysis: PhotoAnalysis | undefined;
         if (input.analysis) {
           try {
@@ -2959,11 +2968,11 @@ export function CarPhotoUpload({
       setView("edition");
       trackContinueEditStarted({
         photo_count: nextPhotos.length,
-        sources: nextInputs.map((input) => input.from),
+        sources: cappedInputs.map((input) => input.from),
       });
       logCreateFlowEvent("continue_edit_started", {
         photoCount: nextPhotos.length,
-        sources: nextInputs.map((input) => input.from),
+        sources: cappedInputs.map((input) => input.from),
       });
 
       const missingAnalysis = nextPhotos.filter((photo) => !photo.analysis);
@@ -2990,6 +2999,7 @@ export function CarPhotoUpload({
       addPhotos,
       beginDetectingCar,
       endDetectingCar,
+      hasPaidEntitlement,
       persistExistingPhotoSetState,
       runPhotoAnalysisPipeline,
     ]
