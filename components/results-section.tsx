@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Loader2, Download, Square, Share, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Loader2, Download, Square, Share, ChevronLeft, ChevronRight, X, Pencil } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { LazyMount } from "@/components/lazy-mount";
 import { getResultsScreenPreviewUrl } from "@/lib/photo-display-url";
@@ -10,6 +10,12 @@ import { ContainedMediaFrame } from "@/components/contained-media-frame";
 import { MobileAdaptivePhotoStage } from "@/components/mobile-adaptive-photo-stage";
 import { RESIZE_PRESETS, type ResizePresetId } from "@/lib/resize-presets";
 import { cn } from "@/lib/utils";
+import { ContinueEditSheet } from "@/components/continue-edit-sheet";
+import {
+  listContinueEditPhotos,
+  type ContinueEditInput,
+  type ContinueEditManualIdentity,
+} from "@/lib/continue-edit";
 
 type UploadedPhoto = {
   url: string;
@@ -19,11 +25,16 @@ type UploadedPhoto = {
   qaPending?: boolean;
   falStatus?: string;
   falRequestId?: string;
+  shotId?: string;
+  width?: number;
+  height?: number;
   analysis?: {
     viewAngle?: string;
     shotType?: string;
     photoType?: string;
   } | null;
+  analysisPayload?: unknown;
+  manualIdentity?: ContinueEditManualIdentity | null;
 };
 
 const LOADING_BENEFITS = [
@@ -187,6 +198,22 @@ function ResultsHeaderIconButton({
       >
         {label}
       </span>
+    </button>
+  );
+}
+
+function KeepEditingButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "inline-flex min-h-[64px] w-full touch-manipulation items-center justify-center gap-3 rounded-[12px] border border-border bg-background px-8 py-5 text-base font-semibold text-foreground",
+        "transition-colors hover:bg-muted"
+      )}
+    >
+      <Pencil className="h-5 w-5" />
+      Keep editing
     </button>
   );
 }
@@ -612,6 +639,7 @@ export function ResultsSection({
   onShare,
   onClose,
   title,
+  onContinueEdit,
 }: {
   photos: UploadedPhoto[];
   processingIndices: number[];
@@ -627,6 +655,7 @@ export function ResultsSection({
   onShare?: () => void;
   onClose?: () => void;
   title?: string | null;
+  onContinueEdit?: (inputs: ContinueEditInput[]) => void;
 }) {
   const [viewMode, setViewMode] = useState<"comparison" | "original" | "enhanced">("comparison");
   const [timeProgress, setTimeProgress] = useState(0);
@@ -634,6 +663,7 @@ export function ResultsSection({
   const [benefitIndex, setBenefitIndex] = useState(0);
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [resizePresetId, setResizePresetId] = useState<ResizePresetId>("turo");
+  const [continueOpen, setContinueOpen] = useState(false);
   const enhancedPhotos = photos
     .map((p, i) => ({ ...p, index: i }))
     .filter((p) => p.enhanced);
@@ -650,6 +680,18 @@ export function ResultsSection({
   const totalProcessing = Math.max(doneCount + remainingCount, 1);
   const isLoading = processing && doneCount + remainingCount > 0;
   const loadingStatus = getProcessingStatusSummary(photos);
+  const continuePhotos = listContinueEditPhotos(
+    enhancedPhotos.map((photo) => ({
+      url: photo.url,
+      enhanced: photo.enhanced,
+      shotId: photo.shotId,
+      analysis: photo.analysisPayload ?? photo.analysis,
+      manualIdentity: photo.manualIdentity,
+      width: photo.width,
+      height: photo.height,
+    }))
+  );
+  const canContinue = Boolean(onContinueEdit) && !isLoading && continuePhotos.length > 0;
 
   useEffect(() => {
     if (!isLoading || processingStartTime == null) {
@@ -914,7 +956,11 @@ export function ResultsSection({
                 </div>
               </div>
             </div>
+            {(canContinue || !hideDownloadButton) ? (
             <div className="flex shrink-0 flex-col gap-4 border-t border-border bg-background p-4">
+              {canContinue ? (
+                <KeepEditingButton onClick={() => setContinueOpen(true)} />
+              ) : null}
               {!hideDownloadButton && (
                 <>
                   <div className="space-y-2">
@@ -956,6 +1002,7 @@ export function ResultsSection({
                 </>
               )}
             </div>
+            ) : null}
           </div>
 
           {/* Desktop sidebar */}
@@ -1030,49 +1077,65 @@ export function ResultsSection({
                 </p>
               </div>
             </div>
-            {!hideDownloadButton && (
+            {(!hideDownloadButton || canContinue) ? (
               <div className="shrink-0 space-y-3 border-t border-border px-4 py-4">
-                <div className="space-y-2">
-                  <select
-                    id="resize-preset-desktop"
-                    value={resizePresetId}
-                    onChange={(event) => setResizePresetId(event.target.value as ResizePresetId)}
-                    aria-label="Download size preset"
-                    className="h-11 w-full rounded-[12px] border border-border bg-background px-3 text-sm"
-                  >
-                    {RESIZE_PRESETS.map((preset) => (
-                      <option key={preset.id} value={preset.id}>
-                        {preset.label}
-                      </option>
-                    ))}
-                  </select>
-                  <p className="text-xs text-muted-foreground">
-                    {RESIZE_PRESETS.find((preset) => preset.id === resizePresetId)?.description}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onDownload(resizePresetId)}
-                  disabled={downloading || enhancedPhotos.length === 0}
-                  className={cn(
-                    "inline-flex min-h-[64px] w-full touch-manipulation items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold",
-                    "bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-                  )}
-                >
-                  {downloading ? (
-                    "Preparing…"
-                  ) : (
-                    <>
-                      <Download className="h-5 w-5" />
-                      Download
-                    </>
-                  )}
-                </button>
+                {canContinue ? (
+                  <KeepEditingButton onClick={() => setContinueOpen(true)} />
+                ) : null}
+                {!hideDownloadButton && (
+                  <>
+                    <div className="space-y-2">
+                      <select
+                        id="resize-preset-desktop"
+                        value={resizePresetId}
+                        onChange={(event) => setResizePresetId(event.target.value as ResizePresetId)}
+                        aria-label="Download size preset"
+                        className="h-11 w-full rounded-[12px] border border-border bg-background px-3 text-sm"
+                      >
+                        {RESIZE_PRESETS.map((preset) => (
+                          <option key={preset.id} value={preset.id}>
+                            {preset.label}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="text-xs text-muted-foreground">
+                        {RESIZE_PRESETS.find((preset) => preset.id === resizePresetId)?.description}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onDownload(resizePresetId)}
+                      disabled={downloading || enhancedPhotos.length === 0}
+                      className={cn(
+                        "inline-flex min-h-[64px] w-full touch-manipulation items-center justify-center gap-3 rounded-[12px] px-8 py-5 text-base font-semibold",
+                        "bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                      )}
+                    >
+                      {downloading ? (
+                        "Preparing…"
+                      ) : (
+                        <>
+                          <Download className="h-5 w-5" />
+                          Download
+                        </>
+                      )}
+                    </button>
+                  </>
+                )}
               </div>
-            )}
+            ) : null}
           </aside>
         </div>
       )}
+      {onContinueEdit ? (
+        <ContinueEditSheet
+          open={continueOpen}
+          onOpenChange={setContinueOpen}
+          photos={continuePhotos}
+          defaultPhotoIndex={activeCarouselIndex}
+          onConfirm={onContinueEdit}
+        />
+      ) : null}
     </section>
   );
 }

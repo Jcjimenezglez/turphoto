@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import type { ContinueEditInput } from "@/lib/continue-edit";
 
 type AddPhotosTrigger = (() => void) | null;
 type FileHandler = ((files: File[]) => void) | null;
@@ -18,6 +19,7 @@ type PendingSelection = { files: File[]; origin: DraftOrigin } | null;
 
 // Keep selected files alive even if the provider remounts during route changes.
 let pendingSelectionStore: PendingSelection = null;
+let pendingContinueEditStore: ContinueEditInput[] | null = null;
 let draftOriginStore: DraftOrigin = "unknown";
 let draftStageStore: DraftStage = "idle";
 
@@ -32,6 +34,9 @@ const AddPhotosContext = createContext<{
   clearDraft: () => void;
   peekPendingSelection: () => PendingSelection;
   consumePendingSelection: () => PendingSelection;
+  queueContinueEdit: (inputs: ContinueEditInput[], origin?: DraftOrigin) => void;
+  peekPendingContinueEdit: () => ContinueEditInput[] | null;
+  consumePendingContinueEdit: () => ContinueEditInput[] | null;
   handleFilesSelected: (files: File[], origin?: DraftOrigin) => boolean;
 } | null>(null);
 
@@ -39,6 +44,7 @@ export function AddPhotosProvider({ children }: { children: ReactNode }) {
   const triggerRef = useRef<AddPhotosTrigger>(null);
   const fileHandlerRef = useRef<FileHandler>(null);
   const pendingSelectionRef = useRef<PendingSelection>(pendingSelectionStore);
+  const pendingContinueEditRef = useRef<ContinueEditInput[] | null>(pendingContinueEditStore);
   const [draftOrigin, setDraftOriginState] = useState<DraftOrigin>(draftOriginStore);
   const [draftStage, setDraftStageState] = useState<DraftStage>(draftStageStore);
 
@@ -67,6 +73,8 @@ export function AddPhotosProvider({ children }: { children: ReactNode }) {
   const clearDraft = useCallback(() => {
     pendingSelectionRef.current = null;
     pendingSelectionStore = null;
+    pendingContinueEditRef.current = null;
+    pendingContinueEditStore = null;
     draftOriginStore = "unknown";
     draftStageStore = "idle";
     setDraftOriginState("unknown");
@@ -82,6 +90,25 @@ export function AddPhotosProvider({ children }: { children: ReactNode }) {
     pendingSelectionRef.current = null;
     pendingSelectionStore = null;
     return selection;
+  }, []);
+
+  const queueContinueEdit = useCallback((inputs: ContinueEditInput[], origin: DraftOrigin = "unknown") => {
+    const next = inputs.filter((input) => typeof input.url === "string" && input.url.trim().length > 0);
+    pendingContinueEditRef.current = next.length ? next : null;
+    pendingContinueEditStore = pendingContinueEditRef.current;
+    setDraftOrigin(origin);
+    setDraftStage("editing");
+  }, [setDraftOrigin, setDraftStage]);
+
+  const peekPendingContinueEdit = useCallback(() => {
+    return pendingContinueEditRef.current ?? pendingContinueEditStore;
+  }, []);
+
+  const consumePendingContinueEdit = useCallback(() => {
+    const pending = pendingContinueEditRef.current ?? pendingContinueEditStore;
+    pendingContinueEditRef.current = null;
+    pendingContinueEditStore = null;
+    return pending;
   }, []);
 
   const handleFilesSelected = useCallback((files: File[], origin: DraftOrigin = "unknown") => {
@@ -109,6 +136,9 @@ export function AddPhotosProvider({ children }: { children: ReactNode }) {
       clearDraft,
       peekPendingSelection,
       consumePendingSelection,
+      queueContinueEdit,
+      peekPendingContinueEdit,
+      consumePendingContinueEdit,
       handleFilesSelected,
     }),
     [
@@ -122,6 +152,9 @@ export function AddPhotosProvider({ children }: { children: ReactNode }) {
       clearDraft,
       peekPendingSelection,
       consumePendingSelection,
+      queueContinueEdit,
+      peekPendingContinueEdit,
+      consumePendingContinueEdit,
       handleFilesSelected,
     ]
   );
