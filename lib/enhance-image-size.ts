@@ -4,6 +4,8 @@
  * total pixels in [655_360, 8_294_400], aspect ≤ 3:1.
  */
 
+import { getResizePreset } from "@/lib/resize-presets";
+
 export type EnhancePixelSize = { width: number; height: number };
 
 const MIN_TOTAL_PIXELS = 655_360;
@@ -82,4 +84,29 @@ export function resolveEnhanceImageSize(sourceWidth: number, sourceHeight: numbe
   }
 
   return { width: Math.max(16, width), height: Math.max(16, height) };
+}
+
+export type EnhanceWorkingFit = "fill" | "cover" | "contain" | "inside";
+
+/**
+ * Generate at a Home canvas preset when one is chosen; otherwise match the upload.
+ * Listing sizes larger than fal's long-edge cap (Turo 5000×3354) are scaled down
+ * with the same snap/clamp rules, then download crops back to the preset.
+ */
+export function resolveEnhanceWorkingCopy(
+  sourceWidth: number,
+  sourceHeight: number,
+  resizePresetId?: string | null
+): { size: EnhancePixelSize; fit: EnhanceWorkingFit } {
+  const preset = getResizePreset(resizePresetId);
+  if (preset.width && preset.height) {
+    return {
+      size: resolveEnhanceImageSize(preset.width, preset.height),
+      fit: preset.fit,
+    };
+  }
+  return {
+    size: resolveEnhanceImageSize(sourceWidth, sourceHeight),
+    fit: "fill",
+  };
 }
