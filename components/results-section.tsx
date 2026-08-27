@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Loader2, Download, Square, Share, ChevronLeft, ChevronRight, X, Pencil } from "lucide-react";
+import { Loader2, Download, Square, Share, ChevronLeft, ChevronRight, X, Pencil, Warehouse } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { LazyMount } from "@/components/lazy-mount";
 import { getResultsScreenPreviewUrl } from "@/lib/photo-display-url";
@@ -11,6 +11,7 @@ import { MobileAdaptivePhotoStage } from "@/components/mobile-adaptive-photo-sta
 import { RESIZE_PRESETS, type ResizePresetId } from "@/lib/resize-presets";
 import { cn } from "@/lib/utils";
 import { ContinueEditSheet } from "@/components/continue-edit-sheet";
+import { SaveToGarageSheet } from "@/components/save-to-garage-sheet";
 import {
   listContinueEditPhotos,
   type ContinueEditInput,
@@ -214,6 +215,22 @@ function KeepEditingButton({ onClick }: { onClick: () => void }) {
     >
       <Pencil className="h-5 w-5" />
       Keep editing
+    </button>
+  );
+}
+
+function SaveToGarageButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "inline-flex min-h-[64px] w-full touch-manipulation items-center justify-center gap-3 rounded-[12px] border border-border bg-background px-8 py-5 text-base font-semibold text-foreground",
+        "transition-colors hover:bg-muted"
+      )}
+    >
+      <Warehouse className="h-5 w-5" />
+      Save to Garage
     </button>
   );
 }
@@ -664,6 +681,7 @@ export function ResultsSection({
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [resizePresetId, setResizePresetId] = useState<ResizePresetId>("turo");
   const [continueOpen, setContinueOpen] = useState(false);
+  const [garageOpen, setGarageOpen] = useState(false);
   const enhancedPhotos = photos
     .map((p, i) => ({ ...p, index: i }))
     .filter((p) => p.enhanced);
@@ -692,6 +710,7 @@ export function ResultsSection({
     }))
   );
   const canContinue = Boolean(onContinueEdit) && !isLoading && continuePhotos.length > 0;
+  const canSaveToGarage = !hideDownloadButton && !isLoading && enhancedPhotos.length > 0;
 
   useEffect(() => {
     if (!isLoading || processingStartTime == null) {
@@ -956,10 +975,13 @@ export function ResultsSection({
                 </div>
               </div>
             </div>
-            {(canContinue || !hideDownloadButton) ? (
+            {(canContinue || canSaveToGarage || !hideDownloadButton) ? (
             <div className="flex shrink-0 flex-col gap-4 border-t border-border bg-background p-4">
               {canContinue ? (
                 <KeepEditingButton onClick={() => setContinueOpen(true)} />
+              ) : null}
+              {canSaveToGarage ? (
+                <SaveToGarageButton onClick={() => setGarageOpen(true)} />
               ) : null}
               {!hideDownloadButton && (
                 <>
@@ -1077,10 +1099,13 @@ export function ResultsSection({
                 </p>
               </div>
             </div>
-            {(!hideDownloadButton || canContinue) ? (
+            {(!hideDownloadButton || canContinue || canSaveToGarage) ? (
               <div className="shrink-0 space-y-3 border-t border-border px-4 py-4">
                 {canContinue ? (
                   <KeepEditingButton onClick={() => setContinueOpen(true)} />
+                ) : null}
+                {canSaveToGarage ? (
+                  <SaveToGarageButton onClick={() => setGarageOpen(true)} />
                 ) : null}
                 {!hideDownloadButton && (
                   <>
@@ -1134,6 +1159,21 @@ export function ResultsSection({
           photos={continuePhotos}
           defaultPhotoIndex={activeCarouselIndex}
           onConfirm={onContinueEdit}
+        />
+      ) : null}
+      {canSaveToGarage ? (
+        <SaveToGarageSheet
+          open={garageOpen}
+          onOpenChange={setGarageOpen}
+          photos={enhancedPhotos.map((photo) => ({
+            url: photo.url,
+            enhanced: photo.enhanced,
+            shotId: photo.shotId,
+            analysis: photo.analysisPayload ?? photo.analysis,
+            analysisPayload: photo.analysisPayload ?? photo.analysis,
+            manualIdentity: photo.manualIdentity,
+          }))}
+          defaultPhotoIndex={activeCarouselIndex}
         />
       ) : null}
     </section>

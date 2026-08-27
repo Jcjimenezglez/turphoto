@@ -1,0 +1,177 @@
+export const GARAGE_STORAGE_PREFIX = "garage/";
+export const GARAGE_MAX_CARS = 50;
+export const GARAGE_MAX_PHOTOS_PER_CAR = 24;
+export const GARAGE_LISTING_URL_MAX_LENGTH = 2048;
+
+export type GarageIdentity = {
+  title: string;
+  make: string | null;
+  model: string | null;
+  year: number | null;
+};
+
+export type GarageSavePhotoInput = {
+  originalUrl?: string | null;
+  enhancedUrl?: string | null;
+  shotId?: string | null;
+  analysis?: unknown;
+  width?: number | null;
+  height?: number | null;
+};
+
+function trimText(value: string | null | undefined) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+export function isGarageStoragePath(path: string | null | undefined): boolean {
+  if (typeof path !== "string") return false;
+  const normalized = path.replace(/^\/+/, "");
+  return normalized === "garage" || normalized.startsWith(GARAGE_STORAGE_PREFIX);
+}
+
+export function garageStoragePrefixForUser(userId: string) {
+  return `${GARAGE_STORAGE_PREFIX}${userId}/`;
+}
+
+export function garageIdentityKey(make?: string | null, model?: string | null): string | null {
+  const m = trimText(make).toLowerCase();
+  const d = trimText(model).toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ");
+  if (!m || !d) return null;
+  return `${m}|${d}`;
+}
+
+export function normalizeListingUrl(value: string | null | undefined): string | null {
+  const trimmed = trimText(value);
+  if (!trimmed) return null;
+
+  const candidates = /^https?:\/\//i.test(trimmed) ? [trimmed] : [`https://${trimmed}`];
+  for (const candidate of candidates) {
+    try {
+      const url = new URL(candidate);
+      if (url.protocol !== "http:" && url.protocol !== "https:") continue;
+      if (!url.hostname.includes(".")) continue;
+      if (url.href.length > GARAGE_LISTING_URL_MAX_LENGTH) return null;
+      return url.href;
+    } catch {
+      // try next
+    }
+  }
+  return null;
+}
+
+function readString(record: Record<string, unknown>, keys: string[]) {
+  for (const key of keys) {
+    const value = record[key];
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return null;
+}
+
+function readYear(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value) && value >= 1980 && value <= 2035) {
+    return Math.round(value);
+  }
+  if (typeof value === "string" && /^\d{4}$/.test(value.trim())) {
+    const year = Number(value.trim());
+    if (year >= 1980 && year <= 2035) return year;
+  }
+  return null;
+}
+
+function identityFromUnknown(value: unknown): GarageIdentity | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  const nested =
+    record.manual_identity && typeof record.manual_identity === "object"
+      ? (record.manual_identity as Record<string, unknown>)
+      : record.manualIdentity && typeof record.manualIdentity === "object"
+        ? (record.manualIdentity as Record<string, unknown>)
+        : record.analysis && typeof record.analysis === "object"
+          ? (record.analysis as Record<string, unknown>)
+          : record.set_context &&
+              typeof record.set_context === "object" &&
+              (record.set_context as { canonical_analysis?: unknown }).canonical_analysis &&
+              typeof (record.set_context as { canonical_analysis?: unknown }).canonical_analysis === "object"
+            ? ((record.set_context as { canonical_analysis: Record<string, unknown> }).canonical_analysis)
+            : record;
+
+  const make = readString(nested, ["make"]);
+  const model = readString(nested, ["model", "modelLabel"]);
+  const year =
+    readYear(nested.year) ??
+    readYear(nested.yearGuess) ??
+    readYear(nested.exactYear);
+  const title =
+    readString(nested, ["carLabel", "title"]) ??
+    [make, model?.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()), year ? String(year) : null]
+      .filter(Boolean)
+      .join(" ");
+
+  if (!make && !model && !title) return null;
+  return {
+    title: title || "Untitled car",
+    make,
+    model,
+    year,
+  };
+}
+
+export function garageIdentityFromPhotos(
+  photos: Array<{
+    manualIdentity?: {
+      make?: string | null;
+      model?: string | null;
+      year?: number | null;
+    } | null;
+    analysis?: unknown;
+    analysisPayload?: unknown;
+  }>
+): GarageIdentity {
+  for (const photo of photos) {
+    const fromManual = identityFromUnknown(photo.manualIdentity);
+    if (fromManual?.make && fromManual.model) {
+      return fromManual;
+    }
+  }
+  for (const photo of photos) {
+    const fromPayload = identityFromUnknown(photo.analysisPayload) ?? identityFromUnknown(photo.analysis);
+    if (fromPayload?.make && fromPayload.model) {
+      return fromPayload;
+    }
+  }
+  return {
+    title: "Untitled car",
+    make: null,
+    model: null,
+    year: null,
+  };
+}
+
+export function garagePhotosToSave(
+  photos: GarageSavePhotoInput[],
+  options: { keepOriginal: boolean; keepEnhanced: boolean }
+): GarageSavePhotoInput[] {
+  if (!options.keepOriginal && !options.keepEnhanced) return [];
+  const next: GarageSavePhotoInput[] = [];
+  for (const photo of photos) {
+    const originalUrl = options.keepOriginal ? trimText(photo.originalUrl) : "";
+    const enhancedUrl = options.keepEnhanced ? trimText(photo.enhancedUrl) : "";
+    if (!originalUrl && !enhancedUrl) continue;
+    next.push({
+      ...photo,
+      originalUrl: originalUrl || null,
+      enhancedUrl: enhancedUrl || null,
+    });
+  }
+  return next;
+}
+
+export function matchGarageCarId(
+  cars: Array<{ id: string; make?: string | null; model?: string | null }>,
+  identity: GarageIdentity
+): string | null {
+  const key = garageIdentityKey(identity.make, identity.model);
+  if (!key) return null;
+  const match = cars.find((car) => garageIdentityKey(car.make, car.model) === key);
+  return match?.id ?? null;
+}

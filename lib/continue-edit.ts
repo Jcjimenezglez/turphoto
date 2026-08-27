@@ -39,6 +39,36 @@ function trimUrl(value: string | null | undefined) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+export function listContinueEditPhotosFromGarage(
+  photos: Array<{
+    originalUrl?: string | null;
+    enhancedUrl?: string | null;
+    shotId?: string | null;
+    analysis?: unknown;
+    manualIdentity?: ContinueEditManualIdentity | null;
+    width?: number | null;
+    height?: number | null;
+  }>
+): ContinueEditSourcePhoto[] {
+  return listContinueEditPhotos(
+    photos.map((photo) => {
+      const originalUrl = trimUrl(photo.originalUrl);
+      const enhancedUrl = trimUrl(photo.enhancedUrl);
+      const url = originalUrl || enhancedUrl;
+      const enhanced = enhancedUrl || originalUrl;
+      return {
+        url,
+        enhanced,
+        shotId: photo.shotId,
+        analysis: photo.analysis,
+        manualIdentity: photo.manualIdentity,
+        width: photo.width,
+        height: photo.height,
+      };
+    })
+  );
+}
+
 export function listContinueEditPhotos(
   photos: Array<{
     url?: string | null;

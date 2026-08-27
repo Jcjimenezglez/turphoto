@@ -1,0 +1,381 @@
+import "server-only";
+
+import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  GARAGE_MAX_CARS,
+  GARAGE_MAX_PHOTOS_PER_CAR,
+  GARAGE_STORAGE_PREFIX,
+  type GarageIdentity,
+  type GarageSavePhotoInput,
+} from "@/lib/garage";
+
+const PHOTOS_BUCKET = "photos";
+const MAX_COPY_BYTES = 10 * 1024 * 1024;
+const COPY_TIMEOUT_MS = 30_000;
+
+export type GarageCarRow = {
+  id: string;
+  user_id: string;
+  title: string;
+  make: string | null;
+  model: string | null;
+  year: number | null;
+  listing_url: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type GaragePhotoRow = {
+  id: string;
+  car_id: string;
+  user_id: string;
+  original_url: string | null;
+  enhanced_url: string | null;
+  original_path: string | null;
+  enhanced_path: string | null;
+  source_original_url: string | null;
+  source_enhanced_url: string | null;
+  shot_id: string | null;
+  analysis: unknown;
+  sort_index: number;
+  created_at: string;
+};
+
+function extensionForContentType(contentType: string) {
+  if (contentType.includes("png")) return "png";
+  if (contentType.includes("webp")) return "webp";
+  if (contentType.includes("avif")) return "avif";
+  return "jpg";
+}
+
+async function fetchImageBytes(url: string) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), COPY_TIMEOUT_MS);
+  try {
+    const response = await fetch(url, {
+      signal: controller.signal,
+      headers: { Accept: "image/*,*/*" },
+    });
+    if (!response.ok) {
+      throw new Error(`Could not copy photo (${response.status})`);
+    }
+    const contentType = (response.headers.get("content-type") || "image/jpeg").split(";")[0]!.trim();
+    const buffer = Buffer.from(await response.arrayBuffer());
+    if (!buffer.length) throw new Error("Could not copy photo (empty file)");
+    if (buffer.length > MAX_COPY_BYTES) {
+      throw new Error("Photo is too large to keep in Garage (max 10 MB)");
+    }
+    return { buffer, contentType };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function copyUrlToGarage(options: {
+  userId: string;
+  carId: string;
+  photoId: string;
+  kind: "original" | "enhanced";
+  sourceUrl: string;
+}) {
+  const { buffer, contentType } = await fetchImageBytes(options.sourceUrl);
+  const ext = extensionForContentType(contentType);
+  const path = `${GARAGE_STORAGE_PREFIX}${options.userId}/${options.carId}/${options.photoId}-${options.kind}.${ext}`;
+  const supabase = createAdminClient();
+  const { error } = await supabase.storage.from(PHOTOS_BUCKET).upload(path, buffer, {
+    contentType,
+    upsert: false,
+  });
+  if (error && !/already exists/i.test(error.message)) {
+    throw new Error(error.message || "Failed to store Garage photo");
+  }
+  const { data } = supabase.storage.from(PHOTOS_BUCKET).getPublicUrl(path);
+  return { path, publicUrl: data.publicUrl };
+}
+
+export async function listGarageCars(userId: string) {
+  const supabase = createAdminClient();
+  const { data: cars, error } = await supabase
+    .from("garage_cars")
+    .select("id, title, make, model, year, listing_url, created_at, updated_at")
+    .eq("user_id", userId)
+    .order("updated_at", { ascending: false })
+    .limit(GARAGE_MAX_CARS);
+
+  if (error) throw new Error(error.message || "Failed to load Garage");
+
+  const carIds = (cars ?? []).map((car) => car.id);
+  if (!carIds.length) return [];
+
+  const { data: photos, error: photosError } = await supabase
+    .from("garage_photos")
+    .select("id, car_id, original_url, enhanced_url, sort_index, created_at")
+    .eq("user_id", userId)
+    .in("car_id", carIds)
+    .order("sort_index", { ascending: true });
+
+  if (photosError) throw new Error(photosError.message || "Failed to load Garage photos");
+
+  const photosByCar = new Map<string, Array<{ coverUrl: string | null }>>();
+  for (const photo of photos ?? []) {
+    const list = photosByCar.get(photo.car_id) ?? [];
+    list.push({
+      coverUrl: photo.enhanced_url || photo.original_url || null,
+    });
+    photosByCar.set(photo.car_id, list);
+  }
+
+  return (cars ?? []).map((car) => {
+    const carPhotos = photosByCar.get(car.id) ?? [];
+    return {
+      ...car,
+      photoCount: carPhotos.length,
+      coverUrl: carPhotos[0]?.coverUrl ?? null,
+    };
+  });
+}
+
+export async function getGarageCar(userId: string, carId: string) {
+  const supabase = createAdminClient();
+  const { data: car, error } = await supabase
+    .from("garage_cars")
+    .select("id, title, make, model, year, listing_url, created_at, updated_at")
+    .eq("user_id", userId)
+    .eq("id", carId)
+    .maybeSingle();
+
+  if (error) throw new Error(error.message || "Failed to load car");
+  if (!car) return null;
+
+  const { data: photos, error: photosError } = await supabase
+    .from("garage_photos")
+    .select(
+      "id, car_id, original_url, enhanced_url, original_path, enhanced_path, source_original_url, source_enhanced_url, shot_id, analysis, sort_index, created_at"
+    )
+    .eq("user_id", userId)
+    .eq("car_id", carId)
+    .order("sort_index", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  if (photosError) throw new Error(photosError.message || "Failed to load car photos");
+
+  return { car, photos: (photos ?? []) as GaragePhotoRow[] };
+}
+
+export async function updateGarageCar(
+  userId: string,
+  carId: string,
+  patch: { title?: string; listingUrl?: string | null }
+) {
+  const supabase = createAdminClient();
+  const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
+  if (typeof patch.title === "string" && patch.title.trim()) {
+    updates.title = patch.title.trim().slice(0, 120);
+  }
+  if (patch.listingUrl !== undefined) {
+    updates.listing_url = patch.listingUrl;
+  }
+
+  const { data, error } = await supabase
+    .from("garage_cars")
+    .update(updates)
+    .eq("id", carId)
+    .eq("user_id", userId)
+    .select("id, title, make, model, year, listing_url, created_at, updated_at")
+    .maybeSingle();
+
+  if (error) throw new Error(error.message || "Failed to update car");
+  return data as GarageCarRow | null;
+}
+
+export async function deleteGarageCar(userId: string, carId: string) {
+  const supabase = createAdminClient();
+  const { data: photos, error: photosError } = await supabase
+    .from("garage_photos")
+    .select("original_path, enhanced_path")
+    .eq("user_id", userId)
+    .eq("car_id", carId);
+
+  if (photosError) throw new Error(photosError.message || "Failed to load car photos");
+
+  const paths = (photos ?? [])
+    .flatMap((photo) => [photo.original_path, photo.enhanced_path])
+    .filter((path): path is string => typeof path === "string" && path.startsWith(GARAGE_STORAGE_PREFIX));
+
+  if (paths.length) {
+    const { error: removeError } = await supabase.storage.from(PHOTOS_BUCKET).remove(paths);
+    if (removeError) throw new Error(removeError.message || "Failed to remove Garage photos");
+  }
+
+  const { error } = await supabase.from("garage_cars").delete().eq("id", carId).eq("user_id", userId);
+  if (error) throw new Error(error.message || "Failed to delete car");
+}
+
+export async function savePhotosToGarage(options: {
+  userId: string;
+  carId?: string | null;
+  identity: GarageIdentity;
+  listingUrl?: string | null;
+  photos: GarageSavePhotoInput[];
+}) {
+  const supabase = createAdminClient();
+  const photos = options.photos.filter(
+    (photo) =>
+      (typeof photo.originalUrl === "string" && photo.originalUrl.trim()) ||
+      (typeof photo.enhancedUrl === "string" && photo.enhancedUrl.trim())
+  );
+  if (!photos.length) {
+    throw new Error("Pick at least one photo to keep");
+  }
+  if (photos.length > GARAGE_MAX_PHOTOS_PER_CAR) {
+    throw new Error(`Garage can keep up to ${GARAGE_MAX_PHOTOS_PER_CAR} photos per car`);
+  }
+
+  let carId = options.carId?.trim() || "";
+  if (carId) {
+    const { data: existing, error } = await supabase
+      .from("garage_cars")
+      .select("id")
+      .eq("id", carId)
+      .eq("user_id", options.userId)
+      .maybeSingle();
+    if (error) throw new Error(error.message || "Failed to load car");
+    if (!existing) throw new Error("Car not found");
+  } else {
+    const { count, error: countError } = await supabase
+      .from("garage_cars")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", options.userId);
+    if (countError) throw new Error(countError.message || "Failed to load Garage");
+    if ((count ?? 0) >= GARAGE_MAX_CARS) {
+      throw new Error(`Garage can hold up to ${GARAGE_MAX_CARS} cars`);
+    }
+
+    const { data: created, error } = await supabase
+      .from("garage_cars")
+      .insert({
+        user_id: options.userId,
+        title: options.identity.title.slice(0, 120) || "Untitled car",
+        make: options.identity.make,
+        model: options.identity.model,
+        year: options.identity.year,
+        listing_url: options.listingUrl ?? null,
+      })
+      .select("id")
+      .single();
+    if (error || !created) throw new Error(error?.message || "Failed to create car");
+    carId = created.id;
+  }
+
+  const { count: photoCount, error: photoCountError } = await supabase
+    .from("garage_photos")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", options.userId)
+    .eq("car_id", carId);
+  if (photoCountError) throw new Error(photoCountError.message || "Failed to load car photos");
+
+  const { data: existingPhotos, error: existingError } = await supabase
+    .from("garage_photos")
+    .select("id, source_original_url, source_enhanced_url, sort_index")
+    .eq("user_id", options.userId)
+    .eq("car_id", carId);
+  if (existingError) throw new Error(existingError.message || "Failed to load car photos");
+
+  const existingEnhanced = new Set(
+    (existingPhotos ?? [])
+      .map((row) => row.source_enhanced_url)
+      .filter((url): url is string => typeof url === "string" && url.length > 0)
+  );
+  const existingOriginal = new Set(
+    (existingPhotos ?? [])
+      .map((row) => row.source_original_url)
+      .filter((url): url is string => typeof url === "string" && url.length > 0)
+  );
+
+  const nextSort =
+    (existingPhotos ?? []).reduce((max, row) => Math.max(max, row.sort_index ?? 0), -1) + 1;
+
+  const toInsert = photos.filter((photo) => {
+    const enhanced = photo.enhancedUrl?.trim() || "";
+    const original = photo.originalUrl?.trim() || "";
+    if (enhanced && existingEnhanced.has(enhanced)) return false;
+    if (!enhanced && original && existingOriginal.has(original)) return false;
+    return true;
+  });
+
+  if ((photoCount ?? 0) + toInsert.length > GARAGE_MAX_PHOTOS_PER_CAR) {
+    throw new Error(`Garage can keep up to ${GARAGE_MAX_PHOTOS_PER_CAR} photos per car`);
+  }
+
+  const inserted: GaragePhotoRow[] = [];
+  for (const [index, photo] of toInsert.entries()) {
+    const photoId = crypto.randomUUID();
+    const sourceOriginal = photo.originalUrl?.trim() || null;
+    const sourceEnhanced = photo.enhancedUrl?.trim() || null;
+    let originalUrl: string | null = null;
+    let originalPath: string | null = null;
+    let enhancedUrl: string | null = null;
+    let enhancedPath: string | null = null;
+
+    if (sourceOriginal) {
+      const copied = await copyUrlToGarage({
+        userId: options.userId,
+        carId,
+        photoId,
+        kind: "original",
+        sourceUrl: sourceOriginal,
+      });
+      originalUrl = copied.publicUrl;
+      originalPath = copied.path;
+    }
+    if (sourceEnhanced) {
+      const copied = await copyUrlToGarage({
+        userId: options.userId,
+        carId,
+        photoId,
+        kind: "enhanced",
+        sourceUrl: sourceEnhanced,
+      });
+      enhancedUrl = copied.publicUrl;
+      enhancedPath = copied.path;
+    }
+
+    const { data: row, error } = await supabase
+      .from("garage_photos")
+      .insert({
+        id: photoId,
+        car_id: carId,
+        user_id: options.userId,
+        original_url: originalUrl,
+        enhanced_url: enhancedUrl,
+        original_path: originalPath,
+        enhanced_path: enhancedPath,
+        source_original_url: sourceOriginal,
+        source_enhanced_url: sourceEnhanced,
+        shot_id: photo.shotId ?? null,
+        analysis: photo.analysis ?? null,
+        sort_index: nextSort + index,
+      })
+      .select(
+        "id, car_id, user_id, original_url, enhanced_url, original_path, enhanced_path, source_original_url, source_enhanced_url, shot_id, analysis, sort_index, created_at"
+      )
+      .single();
+
+    if (error) throw new Error(error.message || "Failed to save photo to Garage");
+    inserted.push(row as GaragePhotoRow);
+  }
+
+  await supabase
+    .from("garage_cars")
+    .update({ updated_at: new Date().toISOString() })
+    .eq("id", carId)
+    .eq("user_id", options.userId);
+
+  const detail = await getGarageCar(options.userId, carId);
+  return {
+    car: detail?.car ?? null,
+    photos: detail?.photos ?? [],
+    addedCount: inserted.length,
+    skippedCount: photos.length - inserted.length,
+  };
+}

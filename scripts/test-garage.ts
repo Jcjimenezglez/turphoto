@@ -1,0 +1,97 @@
+#!/usr/bin/env tsx
+import assert from "node:assert/strict";
+import {
+  buildContinueEditInputs,
+  defaultContinueEditSelection,
+  listContinueEditPhotosFromGarage,
+} from "../lib/continue-edit";
+import {
+  GARAGE_STORAGE_PREFIX,
+  garageIdentityFromPhotos,
+  garageIdentityKey,
+  garagePhotosToSave,
+  isGarageStoragePath,
+  matchGarageCarId,
+  normalizeListingUrl,
+} from "../lib/garage";
+
+assert.equal(isGarageStoragePath("garage/user/car/photo-enhanced.jpg"), true);
+assert.equal(isGarageStoragePath("/garage/user/car/a.jpg"), true);
+assert.equal(isGarageStoragePath("garage"), true);
+assert.equal(isGarageStoragePath(`${GARAGE_STORAGE_PREFIX}abc`), true);
+assert.equal(isGarageStoragePath("user-id/2026-01-01/photo.jpg"), false);
+assert.equal(isGarageStoragePath("photos/user/photo.jpg"), false);
+
+assert.equal(normalizeListingUrl(""), null);
+assert.equal(normalizeListingUrl("not a url"), null);
+assert.equal(normalizeListingUrl("javascript:alert(1)"), null);
+assert.equal(
+  normalizeListingUrl("turo.com/us/en/car/tesla"),
+  "https://turo.com/us/en/car/tesla"
+);
+assert.equal(
+  normalizeListingUrl("https://www.facebook.com/marketplace/item/1"),
+  "https://www.facebook.com/marketplace/item/1"
+);
+
+assert.equal(garageIdentityKey("Tesla", "model_y"), "tesla|model y");
+assert.equal(garageIdentityKey("Tesla", "Model Y"), "tesla|model y");
+assert.equal(garageIdentityKey(null, "Model Y"), null);
+
+const identity = garageIdentityFromPhotos([
+  {
+    manualIdentity: { make: "Tesla", model: "Model Y", year: 2023 },
+    analysis: { make: "Tesla", model: "model_y", yearGuess: 2022 },
+  },
+]);
+assert.equal(identity.make, "Tesla");
+assert.equal(identity.model, "Model Y");
+assert.equal(identity.year, 2023);
+assert.match(identity.title, /Tesla/i);
+
+const matched = matchGarageCarId(
+  [
+    { id: "car-a", make: "Honda", model: "Civic" },
+    { id: "car-b", make: "Tesla", model: "model_y" },
+  ],
+  identity
+);
+assert.equal(matched, "car-b");
+
+const saved = garagePhotosToSave(
+  [
+    {
+      originalUrl: "https://cdn.example/original.jpg",
+      enhancedUrl: "https://cdn.example/enhanced.jpg",
+    },
+    { originalUrl: "https://cdn.example/skip.jpg" },
+  ],
+  { keepOriginal: false, keepEnhanced: true }
+);
+assert.equal(saved.length, 1);
+assert.equal(saved[0]?.enhancedUrl, "https://cdn.example/enhanced.jpg");
+assert.equal(saved[0]?.originalUrl, null);
+
+const none = garagePhotosToSave(
+  [{ originalUrl: "https://cdn.example/original.jpg", enhancedUrl: "https://cdn.example/enhanced.jpg" }],
+  { keepOriginal: false, keepEnhanced: false }
+);
+assert.equal(none.length, 0);
+
+const garageContinue = listContinueEditPhotosFromGarage([
+  {
+    originalUrl: null,
+    enhancedUrl: "https://cdn.example/kept-after.jpg",
+    shotId: "front_3_4",
+  },
+]);
+assert.equal(garageContinue.length, 1);
+assert.equal(garageContinue[0]?.enhancedUrl, "https://cdn.example/kept-after.jpg");
+assert.equal(garageContinue[0]?.originalUrl, "https://cdn.example/kept-after.jpg");
+
+const fromAfter = buildContinueEditInputs(garageContinue[0], defaultContinueEditSelection());
+assert.equal(fromAfter.length, 1);
+assert.equal(fromAfter[0]?.from, "enhanced");
+assert.equal(fromAfter[0]?.url, "https://cdn.example/kept-after.jpg");
+
+console.log("ok - garage helpers and retention skip");

@@ -1,6 +1,7 @@
 "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isGarageStoragePath } from "@/lib/garage";
 import { getSupabasePhotoObjectPathFromUrl } from "@/lib/supabase-photo-url";
 
 export const PHOTO_RETENTION_DAYS = 7;
@@ -14,6 +15,9 @@ export const PHOTO_RETENTION_DAYS = 7;
  * Set `SKIP_PHOTO_STORAGE_SWEEP=true` to skip Storage list/remove while still deleting
  * expired `photo_jobs` / `photo_sets` rows (avoids Storage API egress if you no longer
  * write originals to this bucket).
+ *
+ * Garage assets live under `garage/{userId}/` and are never swept here. History jobs
+ * still expire; cars saved to Garage do not.
  */
 
 type PhotoSetRow = {
@@ -105,6 +109,7 @@ export async function cleanupExpiredUserPhotoAssets(userId: string, retentionDay
     const storageObjects = await listStorageObjectsRecursive(userId);
     const expiredStoragePaths = storageObjects
       .filter((item) => {
+        if (isGarageStoragePath(item.path)) return false;
         if (activePaths.has(item.path)) return false;
         if (expiredPaths.has(item.path)) return true;
         return Boolean(item.created_at && item.created_at < cutoffIso);

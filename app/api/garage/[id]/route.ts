@@ -1,0 +1,105 @@
+import { NextResponse } from "next/server";
+import { normalizeListingUrl } from "@/lib/garage";
+import { deleteGarageCar, getGarageCar, updateGarageCar } from "@/lib/garage-persist";
+import { requireToolApiAccess } from "@/lib/tool-access";
+import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
+
+export async function GET(
+  _req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const requestId = createToolRequestId("api_garage_car");
+  try {
+    const access = await requireToolApiAccess();
+    if (access instanceof NextResponse) return access;
+    const { id } = await params;
+    logToolEvent("api/garage/[id]:get", "request_started", {
+      requestId,
+      userId: access.userId,
+      carId: id,
+    });
+    const detail = await getGarageCar(access.userId, id);
+    if (!detail) {
+      return NextResponse.json({ error: "Car not found", requestId }, { status: 404 });
+    }
+    return NextResponse.json({ ...detail, requestId });
+  } catch (err) {
+    return toolErrorResponse({
+      scope: "api/garage/[id]:get",
+      requestId,
+      error: err,
+      fallbackMessage: "Failed to load car",
+    });
+  }
+}
+
+export async function PATCH(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const requestId = createToolRequestId("api_garage_car_patch");
+  try {
+    const access = await requireToolApiAccess();
+    if (access instanceof NextResponse) return access;
+    const { id } = await params;
+    const body = (await req.json().catch(() => null)) as {
+      title?: unknown;
+      listingUrl?: unknown;
+    } | null;
+
+    const patch: { title?: string; listingUrl?: string | null } = {};
+    if (typeof body?.title === "string") patch.title = body.title;
+    if (body && "listingUrl" in body) {
+      if (body.listingUrl === null || body.listingUrl === "") {
+        patch.listingUrl = null;
+      } else if (typeof body.listingUrl === "string") {
+        const listingUrl = normalizeListingUrl(body.listingUrl);
+        if (!listingUrl) {
+          return NextResponse.json(
+            { error: "Enter a valid listing URL, or leave it blank.", requestId },
+            { status: 400 }
+          );
+        }
+        patch.listingUrl = listingUrl;
+      }
+    }
+
+    const car = await updateGarageCar(access.userId, id, patch);
+    if (!car) {
+      return NextResponse.json({ error: "Car not found", requestId }, { status: 404 });
+    }
+    return NextResponse.json({ car, requestId });
+  } catch (err) {
+    return toolErrorResponse({
+      scope: "api/garage/[id]:patch",
+      requestId,
+      error: err,
+      fallbackMessage: "Failed to update car",
+    });
+  }
+}
+
+export async function DELETE(
+  _req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const requestId = createToolRequestId("api_garage_car_delete");
+  try {
+    const access = await requireToolApiAccess();
+    if (access instanceof NextResponse) return access;
+    const { id } = await params;
+    const existing = await getGarageCar(access.userId, id);
+    if (!existing) {
+      return NextResponse.json({ error: "Car not found", requestId }, { status: 404 });
+    }
+    await deleteGarageCar(access.userId, id);
+    return NextResponse.json({ ok: true, requestId });
+  } catch (err) {
+    return toolErrorResponse({
+      scope: "api/garage/[id]:delete",
+      requestId,
+      error: err,
+      fallbackMessage: "Failed to delete car",
+    });
+  }
+}

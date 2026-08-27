@@ -13,7 +13,7 @@ import type { ContinueEditInput } from "@/lib/continue-edit";
 
 type AddPhotosTrigger = (() => void) | null;
 type FileHandler = ((files: File[]) => void) | null;
-export type DraftOrigin = "home" | "history" | "unknown";
+export type DraftOrigin = "home" | "history" | "garage" | "unknown";
 export type DraftStage = "idle" | "editing" | "uploading" | "processing" | "results";
 type PendingSelection = { files: File[]; origin: DraftOrigin } | null;
 

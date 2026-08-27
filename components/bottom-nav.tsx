@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Plus, History, Home } from "lucide-react";
+import { Plus, History, Home, Warehouse } from "lucide-react";
 import { useAddPhotos } from "@/contexts/add-photos-context";
 import { useToolHeader } from "@/contexts/tool-header-context";
 import { cn } from "@/lib/utils";
@@ -38,6 +38,18 @@ export function BottomNav() {
       >
         <Home className="h-6 w-6" strokeWidth={pathname === "/home" ? 2.5 : 2} />
         <span className={cn("text-[10px]", pathname === "/home" ? "font-semibold" : "font-medium")}>Home</span>
+      </Link>
+
+      <Link
+        href="/garage"
+        className={cn(
+          "flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[48px] rounded-[12px] touch-manipulation transition-colors hover:bg-muted/50 text-foreground",
+          pathname?.startsWith("/garage") && "bg-muted/30"
+        )}
+        aria-label="Garage"
+      >
+        <Warehouse className="h-6 w-6" strokeWidth={pathname?.startsWith("/garage") ? 2.5 : 2} />
+        <span className={cn("text-[10px]", pathname?.startsWith("/garage") ? "font-semibold" : "font-medium")}>Garage</span>
       </Link>
 
       <button
