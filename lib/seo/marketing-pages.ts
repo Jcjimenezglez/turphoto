@@ -52,8 +52,14 @@ export type MarketingStep = {
  bullets?: string[];
 };
 
+export type HostListingImage = {
+ src: string;
+ alt: string;
+};
+
 export type HostProfileData = {
  turoProfileImage?: string;
+ listingImages?: HostListingImage[];
  turoStats?: {
  trips: number;
  rating: number;

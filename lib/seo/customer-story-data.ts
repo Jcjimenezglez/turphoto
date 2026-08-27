@@ -1,6 +1,12 @@
+export type CustomerStoryListingImage = {
+  src: string;
+  alt: string;
+};
+
 export type CustomerStoryHostData = {
   slug: string;
   turoProfileImage: string;
+  listingImages: CustomerStoryListingImage[];
   turoStats?: {
     trips: number;
     rating: number;
@@ -18,6 +24,20 @@ export const CUSTOMER_STORY_HOST_DATA: Record<string, CustomerStoryHostData> = {
   "carlos-miami-host": {
     slug: "carlos-miami-host",
     turoProfileImage: "/customer-stories/turo-profiles/carlos-miami-host.png",
+    listingImages: [
+      {
+        src: "/customer-stories/listings/carlos-miami-host/lexus-nx.jpg",
+        alt: "Lexus NX from Carlos / CAR-GA Management LLC Turo listings in Miami",
+      },
+      {
+        src: "/customer-stories/listings/carlos-miami-host/nissan-sentra.jpg",
+        alt: "Nissan Sentra from Carlos / CAR-GA Management LLC Turo listings in Miami",
+      },
+      {
+        src: "/customer-stories/listings/carlos-miami-host/chevrolet-suburban.jpg",
+        alt: "Chevrolet Suburban from Carlos / CAR-GA Management LLC Turo listings in Miami",
+      },
+    ],
     turoStats: { trips: 829, rating: 5.0, yearsHosting: 4, fleetSize: 15 },
     allStarHost: true,
     fleetHighlight: "15-vehicle fleet under CAR-GA Management LLC",
@@ -32,6 +52,24 @@ export const CUSTOMER_STORY_HOST_DATA: Record<string, CustomerStoryHostData> = {
   "shaddai-car-rental": {
     slug: "shaddai-car-rental",
     turoProfileImage: "/customer-stories/turo-profiles/shaddai-car-rental.png",
+    listingImages: [
+      {
+        src: "/customer-stories/listings/shaddai-car-rental/chevrolet-equinox.jpg",
+        alt: "Chevrolet Equinox on Shaddai Car Rental's Turo host page",
+      },
+      {
+        src: "/customer-stories/listings/shaddai-car-rental/jeep-grand-cherokee.jpg",
+        alt: "Jeep Grand Cherokee L on Shaddai Car Rental's Turo host page",
+      },
+      {
+        src: "/customer-stories/listings/shaddai-car-rental/honda-cr-v.jpg",
+        alt: "Honda CR-V on Shaddai Car Rental's Turo host page",
+      },
+      {
+        src: "/customer-stories/listings/shaddai-car-rental/volkswagen-tiguan.jpg",
+        alt: "Volkswagen Tiguan on Shaddai Car Rental's Turo host page",
+      },
+    ],
     turoStats: { trips: 281, rating: 5.0, yearsHosting: 5, fleetSize: 16 },
     allStarHost: true,
     fleetHighlight: "16 SUVs and crossovers (Equinox, CR-V, Tiguan, Grand Cherokee)",
@@ -46,6 +84,20 @@ export const CUSTOMER_STORY_HOST_DATA: Record<string, CustomerStoryHostData> = {
   "yainery-miami-host": {
     slug: "yainery-miami-host",
     turoProfileImage: "/customer-stories/turo-profiles/yainery-miami-host.png",
+    listingImages: [
+      {
+        src: "/customer-stories/listings/yainery-miami-host/tesla-model-y-1.jpg",
+        alt: "Tesla Model Y from Yainery's Turo host page in Miami",
+      },
+      {
+        src: "/customer-stories/listings/yainery-miami-host/tesla-model-y-2.jpg",
+        alt: "Tesla Model Y listing photo from Yainery's Turo page",
+      },
+      {
+        src: "/customer-stories/listings/yainery-miami-host/tesla-model-y-3.jpg",
+        alt: "Tesla Model Y on Yainery's public Turo listings",
+      },
+    ],
     turoStats: { trips: 135, rating: 5.0, yearsHosting: 1, fleetSize: 7 },
     allStarHost: true,
     fleetHighlight: "7 vehicles including Tesla Model Y and Ram 1500",
@@ -60,6 +112,20 @@ export const CUSTOMER_STORY_HOST_DATA: Record<string, CustomerStoryHostData> = {
   "yadira-miami-host": {
     slug: "yadira-miami-host",
     turoProfileImage: "/customer-stories/turo-profiles/yadira-miami-host.png",
+    listingImages: [
+      {
+        src: "/customer-stories/listings/yadira-miami-host/tesla-model-y-1.jpg",
+        alt: "Tesla Model Y from Yadira's Turo host page in Miami",
+      },
+      {
+        src: "/customer-stories/listings/yadira-miami-host/tesla-model-y-2.jpg",
+        alt: "Tesla Model Y listing photo from Yadira's Turo page",
+      },
+      {
+        src: "/customer-stories/listings/yadira-miami-host/tesla-model-3.jpg",
+        alt: "Tesla Model 3 from Yadira's Turo host page in Miami",
+      },
+    ],
     turoStats: { trips: 413, rating: 5.0, yearsHosting: 1, fleetSize: 9 },
     allStarHost: true,
     fleetHighlight: "9 vehicles—mostly Tesla Model Y in saturated Miami search",
@@ -74,6 +140,20 @@ export const CUSTOMER_STORY_HOST_DATA: Record<string, CustomerStoryHostData> = {
   "dariana-miami-host": {
     slug: "dariana-miami-host",
     turoProfileImage: "/customer-stories/turo-profiles/dariana-miami-host.png",
+    listingImages: [
+      {
+        src: "/customer-stories/listings/dariana-miami-host/tesla-model-y-1.jpg",
+        alt: "Tesla Model Y from Dariana's Turo host page in Miami",
+      },
+      {
+        src: "/customer-stories/listings/dariana-miami-host/tesla-model-y-2.jpg",
+        alt: "Tesla Model Y listing photo from Dariana's Turo page",
+      },
+      {
+        src: "/customer-stories/listings/dariana-miami-host/tesla-model-y-3.jpg",
+        alt: "Tesla Model Y on Dariana's public Turo listings",
+      },
+    ],
     turoStats: { trips: 78, rating: 5.0, yearsHosting: 1, fleetSize: 3 },
     allStarHost: true,
     fleetHighlight: "3 Tesla Model Y listings (white, black, blue)",
@@ -92,6 +172,20 @@ export const CUSTOMER_STORY_HOST_DATA: Record<string, CustomerStoryHostData> = {
   "luis-orlando-host": {
     slug: "luis-orlando-host",
     turoProfileImage: "/customer-stories/turo-profiles/luis-orlando-host.png",
+    listingImages: [
+      {
+        src: "/customer-stories/listings/luis-orlando-host/tesla-model-y.jpg",
+        alt: "Tesla Model Y from Luis's Turo host page in Orlando",
+      },
+      {
+        src: "/customer-stories/listings/luis-orlando-host/kia-sorento.jpg",
+        alt: "Kia Sorento from Luis's Turo host page in Orlando",
+      },
+      {
+        src: "/customer-stories/listings/luis-orlando-host/mercedes-glc.jpg",
+        alt: "Mercedes-Benz GLC from Luis's Turo host page in Orlando",
+      },
+    ],
     turoStats: { trips: 397, rating: 5.0, yearsHosting: 6, fleetSize: 9 },
     allStarHost: true,
     fleetHighlight: "9-vehicle Orlando fleet (Tesla, Kia, Mercedes mix)",
@@ -106,6 +200,20 @@ export const CUSTOMER_STORY_HOST_DATA: Record<string, CustomerStoryHostData> = {
   "a-miami-host": {
     slug: "a-miami-host",
     turoProfileImage: "/customer-stories/turo-profiles/a-miami-host.png",
+    listingImages: [
+      {
+        src: "/customer-stories/listings/a-miami-host/tesla-model-y.jpg",
+        alt: "Tesla Model Y from this Miami host's Turo page",
+      },
+      {
+        src: "/customer-stories/listings/a-miami-host/tesla-model-y-2.jpg",
+        alt: "Tesla Model Y listing photo from this Miami host's Turo page",
+      },
+      {
+        src: "/customer-stories/listings/a-miami-host/ram-1500.jpg",
+        alt: "Ram 1500 from this Miami host's Turo page",
+      },
+    ],
     workflowChanges: [
       "Replaced photographer cancel/reschedule cycles with same-night uploads and exports.",
       "Picked Miami-appropriate scenes that feel local without driveway clutter.",
@@ -117,6 +225,20 @@ export const CUSTOMER_STORY_HOST_DATA: Record<string, CustomerStoryHostData> = {
   "julio-miami-model-y": {
     slug: "julio-miami-model-y",
     turoProfileImage: "/customer-stories/turo-profiles/julio-miami-model-y.png",
+    listingImages: [
+      {
+        src: "/customer-stories/listings/julio-miami-model-y/tesla-model-y-1.jpg",
+        alt: "Tesla Model Y listing photo from Julio's Turo page in Miami",
+      },
+      {
+        src: "/customer-stories/listings/julio-miami-model-y/tesla-model-y-2.jpg",
+        alt: "Tesla Model Y on Julio's public Turo listing in Miami",
+      },
+      {
+        src: "/customer-stories/listings/julio-miami-model-y/tesla-model-y-3.jpg",
+        alt: "Tesla Model Y gallery photo from Julio's Turo listing",
+      },
+    ],
     workflowChanges: [
       "Strengthened a single Model Y hero for Turo search without booking a photoshoot.",
       "Cleaned background and lighting on the real upload the same day.",

@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ExternalLink, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import type { HostProfileData } from "@/lib/seo/marketing-pages";
 import { MARKETING_SHELL_WIDE } from "@/lib/marketing-section";
+import { TuroCtaButton } from "@/components/marketing-seo/turo-cta-button";
 
 type Props = {
   hostProfile: HostProfileData;
@@ -12,6 +13,7 @@ type Props = {
 
 export function HostProfileProof({ hostProfile, hostName, turoUrl }: Props) {
   const stats = hostProfile.turoStats;
+  const listingImages = hostProfile.listingImages ?? [];
 
   return (
     <section className="w-full py-16 md:py-20">
@@ -28,7 +30,37 @@ export function HostProfileProof({ hostProfile, hostName, turoUrl }: Props) {
               {hostProfile.fleetHighlight}
             </p>
           ) : null}
+          {turoUrl ? (
+            <div className="mt-5">
+              <TuroCtaButton name={hostName} href={turoUrl} size="lg" />
+            </div>
+          ) : null}
         </div>
+
+        {listingImages.length > 0 ? (
+          <div className="mb-10">
+            <p className="mb-4 text-sm font-medium text-foreground">
+              Cars guests see on their Turo page
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {listingImages.map((image) => (
+                <div
+                  key={image.src}
+                  className="overflow-hidden rounded-xl border border-black/[0.08] bg-card"
+                >
+                  <Image
+                    src={image.src}
+                    alt={image.alt}
+                    width={1024}
+                    height={546}
+                    className="h-auto w-full object-cover"
+                    sizes="(min-width: 1024px) 32vw, (min-width: 640px) 50vw, 100vw"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           {hostProfile.turoProfileImage ? (
@@ -87,15 +119,7 @@ export function HostProfileProof({ hostProfile, hostName, turoUrl }: Props) {
             ) : null}
 
             {turoUrl ? (
-              <a
-                href={turoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-sm font-medium text-foreground underline-offset-4 hover:underline"
-              >
-                View {hostName} on Turo
-                <ExternalLink className="h-4 w-4" aria-hidden />
-              </a>
+              <TuroCtaButton name={hostName} href={turoUrl} />
             ) : null}
           </div>
         </div>

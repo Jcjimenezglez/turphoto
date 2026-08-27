@@ -28,6 +28,7 @@
     "seo:scaffold-article": "tsx scripts/scaffold-blog-article.ts",
     "seo:baseline": "node -e \"require('node:fs').createReadStream('docs/seo-baseline-checklist.md').pipe(process.stdout)\"",
     "test:referrals": "tsx scripts/test-referrals.ts",
+    "test:customer-stories": "tsx scripts/test-customer-stories.ts",
     "test:edit-strategy": "tsx scripts/test-edit-strategy.ts",
     "test:preset-enhance": "tsx scripts/test-preset-enhance.ts",
     "deploy": "git push origin main",
