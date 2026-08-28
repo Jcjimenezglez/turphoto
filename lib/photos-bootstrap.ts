@@ -5,10 +5,9 @@ import { listHistoryPhotoSets } from "@/lib/history-photo-sets";
 import type { PhotosInitialData } from "@/lib/photos-initial";
 import { photosTabFetchPlan, type PhotosTab } from "@/lib/photos-tab-fetch";
 import { toPublicApiError } from "@/lib/public-api-error";
-import type { ToolAccess } from "@/lib/tool-access";
 
 export async function loadPhotosBootstrap(
-  access: ToolAccess,
+  access: { userId: string; plan: string | null },
   tab: PhotosTab,
   folderId: string | null
 ): Promise<PhotosInitialData> {

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { listPhotoJobsForClient } from "@/lib/photo-jobs";
 import { deleteRemovedPhotoObjects } from "@/lib/supabase-photo-retention";
 import { removeHistoryPhoto } from "@/lib/history-photo-delete";
+import { loadPhotoSetWithJobs } from "@/lib/photo-set-load";
 import { requireToolApiAccess } from "@/lib/tool-access";
 import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
 import { isTransientSupabaseEdgeError, sleepMs } from "@/lib/public-api-error";
@@ -77,65 +77,23 @@ export async function GET(
     if (access instanceof NextResponse) return access;
 
     const { id } = await params;
-    const supabase = createAdminClient();
     logToolEvent("api/photo-sets/[id]:get", "request_started", {
       requestId,
       userId: access.userId,
       photoSetId: id,
     });
 
-    // Hydrate is read-only. Advancing fal jobs belongs to /api/photo-jobs polling,
-    // not every session open. Load jobs in parallel with the set row.
-    const jobsPromise = listPhotoJobsForClient(id, access.userId);
-
-    let set: Record<string, unknown> | null = null;
-    let error: { message?: string; details?: string } | null = null;
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      const result = await supabase
-        .from("photo_sets")
-        .select("id, title, original_urls, enhanced_urls, background_preset, background_country_slug, background_city_slug, background_group_slug, background_selection_source, background_selection_context, photos_json, status, created_at")
-        .eq("id", id)
-        .eq("user_id", access.userId)
-        .single();
-      set = (result.data ?? null) as Record<string, unknown> | null;
-      error = result.error;
-      if (!error) break;
-      if (error && isMissingLocationContextColumn(error)) {
-        const { data: legacySet, error: legacyError } = await supabase
-          .from("photo_sets")
-          .select("id, title, original_urls, enhanced_urls, background_preset, photos_json, status, created_at")
-          .eq("id", id)
-          .eq("user_id", access.userId)
-          .single();
-
-        if (!legacyError && legacySet) {
-          const jobs = await jobsPromise;
-          return NextResponse.json({ set: legacySet, jobs, requestId });
-        }
-        error = legacyError;
-      }
-      if (!isTransientSupabaseEdgeError(error) || attempt === 2) break;
-      await sleepMs(300 * (attempt + 1));
-    }
-
-    if (error && isTransientSupabaseEdgeError(error)) {
+    const loaded = await loadPhotoSetWithJobs(access.userId, id);
+    if (!loaded.ok) {
       return NextResponse.json(
         {
-          error: "Your database took too long to respond. Try again in a moment.",
-          code: "supabase_timeout",
-          source: "supabase",
-          requestId,
+          error: loaded.error,
+          ...(loaded.code ? { code: loaded.code, source: "supabase", requestId } : {}),
         },
-        { status: 503 }
+        { status: loaded.status }
       );
     }
-
-    if (error || !set) {
-      return NextResponse.json({ error: "Not found" }, { status: 404 });
-    }
-
-    const jobs = await jobsPromise;
-    return NextResponse.json({ set, jobs, requestId });
+    return NextResponse.json({ set: loaded.set, jobs: loaded.jobs, requestId });
   } catch (err) {
     return toolErrorResponse({
       scope: "api/photo-sets/[id]:get",

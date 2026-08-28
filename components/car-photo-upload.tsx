@@ -190,6 +190,13 @@ import {
 } from "@/lib/photo-analysis";
 import { normalizeTeslaTrimId } from "@/lib/tesla-model-reference-library";
 import { normalizeOriginalUrlKey } from "@/lib/photo-set-dedupe";
+import {
+  ACTIVE_CREATE_SET_COOKIE,
+  shouldFetchPhotoSetRestore,
+  shouldFetchPhotoSetResume,
+  writeActiveCreateSetCookie,
+  type PhotoSetResumeSeed,
+} from "@/lib/photo-set-resume";
 import { getTuroExportShotName } from "@/lib/turo-shots";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
 import { getTeslaEditPolicy, type EditPolicy } from "@/lib/brand-policies";
@@ -229,7 +236,7 @@ const GENERIC_GENERATION_ERROR =
   "We couldn't process this photo right now. Please try again.";
 const GENERIC_INPUT_ERROR =
   "We couldn't process this photo. Try a different image or try again.";
-const ACTIVE_CREATE_SET_ID_KEY = "shoturo-active-create-set-id";
+const ACTIVE_CREATE_SET_ID_KEY = ACTIVE_CREATE_SET_COOKIE;
 const LAST_EDIT_SELECTION_KEY = "shoturo-last-edit-selection";
 const QUEUED_JOB_WATCHDOG_MS = 4000;
 const ACTIVE_PERSISTED_JOB_STATUSES = new Set([
@@ -849,6 +856,7 @@ function setStoredActiveCreateSetId(id: string | null) {
   } catch {
     // ignore localStorage issues
   }
+  writeActiveCreateSetCookie(id);
 }
 
 function isPersistedJobActive(status?: string | null) {
@@ -1364,12 +1372,14 @@ export function CarPhotoUpload({
   canGenerate = true,
   hasPaidEntitlement = false,
   resumeSetId = null,
+  initialResume = null,
 }: {
   createOnly?: boolean;
   remainingPhotos?: number;
   canGenerate?: boolean;
   hasPaidEntitlement?: boolean;
   resumeSetId?: string | null;
+  initialResume?: PhotoSetResumeSeed | null;
 } = {}) {
   const router = useRouter();
   const { user } = useUser();
@@ -1439,6 +1449,8 @@ export function CarPhotoUpload({
   const canonicalAnchorUrlsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
+    if (resumeSetId) return;
+    if (initialResume?.set?.id) return;
     photosRef.current = [];
     canonicalAnchorUrlsRef.current.clear();
     activeSetIdRef.current = null;
@@ -1526,26 +1538,33 @@ export function CarPhotoUpload({
     let cancelled = false;
 
     const restoreActiveCreateSession = async () => {
-      const storedSetId = getStoredActiveCreateSetId();
+      const storedSetId = getStoredActiveCreateSetId() ?? (initialResume?.set?.id as string | undefined) ?? null;
       if (!storedSetId) {
         didHydrateActiveCreateSessionRef.current = true;
         return;
       }
 
-      logCreateFlowEvent("restore_requested", { storedSetId });
+      logCreateFlowEvent("restore_requested", { storedSetId, seeded: !shouldFetchPhotoSetRestore(storedSetId, initialResume) });
 
       try {
-        const res = await fetch(`/api/photo-sets/${storedSetId}`, { cache: "no-store" });
-        if (!res.ok) {
-          logCreateFlowEvent("restore_cleared_missing_set", {
-            storedSetId,
-            reason: "photo_set_fetch_failed",
-          });
-          setStoredActiveCreateSetId(null);
-          return;
+        let data: { set?: PersistedPhotoSet; jobs?: PersistedPhotoJob[] };
+        if (!shouldFetchPhotoSetRestore(storedSetId, initialResume) && initialResume?.set) {
+          data = {
+            set: initialResume.set as PersistedPhotoSet,
+            jobs: (initialResume.jobs as PersistedPhotoJob[] | undefined) ?? [],
+          };
+        } else {
+          const res = await fetch(`/api/photo-sets/${storedSetId}`, { cache: "no-store" });
+          if (!res.ok) {
+            logCreateFlowEvent("restore_cleared_missing_set", {
+              storedSetId,
+              reason: "photo_set_fetch_failed",
+            });
+            setStoredActiveCreateSetId(null);
+            return;
+          }
+          data = (await res.json()) as { set?: PersistedPhotoSet; jobs?: PersistedPhotoJob[] };
         }
-
-        const data = (await res.json()) as { set?: PersistedPhotoSet; jobs?: PersistedPhotoJob[] };
         const set = data.set;
         if (!set) {
           logCreateFlowEvent("restore_cleared_missing_set", {
@@ -1694,6 +1713,7 @@ export function CarPhotoUpload({
         const hasProcessing = hydratedPhotos.some((photo) => photo.pending || photo.queued);
         setProcessing(hasProcessing);
         setView(hasEnhanced ? "results" : hasProcessing ? "loading" : "edition");
+        setStoredActiveCreateSetId(storedSetId);
         logCreateFlowEvent("restore_resumed", {
           storedSetId,
           hasEnhanced,
@@ -1724,14 +1744,29 @@ export function CarPhotoUpload({
     const resumeHistorySet = async () => {
       handledPendingSelectionRef.current = true;
       addPhotosRef.current?.setDraftOrigin("history");
-      logCreateFlowEvent("resume_set_requested", { resumeSetId });
+      logCreateFlowEvent("resume_set_requested", {
+        resumeSetId,
+        seeded: !shouldFetchPhotoSetResume(resumeSetId, initialResume),
+      });
       try {
-        const res = await fetch(`/api/photo-sets/${resumeSetId}`, { cache: "no-store" });
-        if (!res.ok) {
-          setError("Could not load this session.");
+        let data: { set?: PersistedPhotoSet; jobs?: PersistedPhotoJob[] };
+        if (typeof initialResume?.error === "string" && initialResume.error.trim() && !initialResume.set) {
+          setError(initialResume.error);
           return;
         }
-        const data = (await res.json()) as { set?: PersistedPhotoSet; jobs?: PersistedPhotoJob[] };
+        if (!shouldFetchPhotoSetResume(resumeSetId, initialResume) && initialResume?.set) {
+          data = {
+            set: initialResume.set as PersistedPhotoSet,
+            jobs: (initialResume.jobs as PersistedPhotoJob[] | undefined) ?? [],
+          };
+        } else {
+          const res = await fetch(`/api/photo-sets/${resumeSetId}`, { cache: "no-store" });
+          if (!res.ok) {
+            setError("Could not load this session.");
+            return;
+          }
+          data = (await res.json()) as { set?: PersistedPhotoSet; jobs?: PersistedPhotoJob[] };
+        }
         const set = data.set;
         if (!set || cancelled) return;
 

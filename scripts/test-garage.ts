@@ -107,6 +107,11 @@ import { photosTabFetchPlan } from "../lib/photos-tab-fetch";
 import { getHistoryListThumbnailUrl } from "../lib/photo-display-url";
 import { isGaragePublicPhotoUrl } from "../lib/supabase-photo-url";
 import { toPublicApiError } from "../lib/public-api-error";
+import {
+  isPhotoSetId,
+  shouldFetchPhotoSetRestore,
+  shouldFetchPhotoSetResume,
+} from "../lib/photo-set-resume";
 
 const casual = garageQuotaForPlan("casualHost");
 assert.equal(casual.planName, "Casual host");
@@ -288,6 +293,32 @@ assert.equal(
   "column garage_cars.cover_photo_id does not exist"
 );
 assert.equal(toPublicApiError("", "Could not load Garage"), "Could not load Garage");
+
+assert.equal(isPhotoSetId("e841600c-58eb-4ed1-848d-885c01c01786"), true);
+assert.equal(isPhotoSetId("not-a-set"), false);
+assert.equal(
+  shouldFetchPhotoSetResume("e841600c-58eb-4ed1-848d-885c01c01786", {
+    set: { id: "e841600c-58eb-4ed1-848d-885c01c01786" },
+  }),
+  false
+);
+assert.equal(
+  shouldFetchPhotoSetResume("e841600c-58eb-4ed1-848d-885c01c01786", null),
+  true
+);
+assert.equal(
+  shouldFetchPhotoSetResume("e841600c-58eb-4ed1-848d-885c01c01786", {
+    error: "Could not load this session.",
+  }),
+  false
+);
+assert.equal(
+  shouldFetchPhotoSetRestore("e841600c-58eb-4ed1-848d-885c01c01786", {
+    set: { id: "e841600c-58eb-4ed1-848d-885c01c01786" },
+  }),
+  false
+);
+assert.equal(shouldFetchPhotoSetRestore(null, { set: { id: "e841600c-58eb-4ed1-848d-885c01c01786" } }), false);
 
 console.log("ok - garage quota, history flatten, photos nav");
 

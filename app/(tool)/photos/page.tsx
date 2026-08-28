@@ -27,18 +27,37 @@ type PhotosPageProps = {
   searchParams: Promise<{ tab?: string; folder?: string }>;
 };
 
+async function PhotosBootstrapped({
+  userId,
+  plan,
+  tab,
+  folderId,
+}: {
+  userId: string;
+  plan: string | null;
+  tab: "garage" | "history";
+  folderId: string | null;
+}) {
+  const initial = await loadPhotosBootstrap({ userId, plan }, tab, folderId);
+  return <PhotosScreen initial={initial} />;
+}
+
 export default async function PhotosPage({ searchParams }: PhotosPageProps) {
   const access = await requireToolPageAccess();
   const params = await searchParams;
   const tab = params.tab === "history" ? "history" : "garage";
   const folderId =
     typeof params.folder === "string" && params.folder.trim() ? params.folder.trim() : null;
-  const initial = await loadPhotosBootstrap(access, tab, folderId);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <Suspense fallback={<PhotosFallback />}>
-        <PhotosScreen initial={initial} />
+        <PhotosBootstrapped
+          userId={access.userId}
+          plan={access.plan}
+          tab={tab}
+          folderId={folderId}
+        />
       </Suspense>
     </div>
   );
