@@ -21,6 +21,7 @@ import {
   HISTORY_RETENTION_DAYS,
   type HistoryPhoto,
 } from "@/lib/history-photos";
+import { photosTabFetchPlan } from "@/lib/photos-tab-fetch";
 import {
   trackContinueEditStarted,
   trackGarageCoverSet,
@@ -183,13 +184,11 @@ export function PhotosScreen() {
   }, []);
 
   useEffect(() => {
-    if (folderId) return;
+    const plan = photosTabFetchPlan(tab, folderId);
+    if (plan.folder) return;
     const timeoutId = window.setTimeout(() => {
-      if (tab === "history") {
-        void fetchHistory();
-        return;
-      }
-      void fetchGarage();
+      if (plan.history) void fetchHistory();
+      if (plan.garage) void fetchGarage();
     }, 0);
     return () => window.clearTimeout(timeoutId);
   }, [tab, folderId, fetchGarage, fetchHistory]);

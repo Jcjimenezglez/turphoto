@@ -102,6 +102,7 @@ import { formatGarageQuotaLine, garageQuotaForPlan } from "../lib/garage-quota";
 import { flattenHistoryPhotos, parseHistoryPhotoId } from "../lib/history-photos";
 import { photoJobNeedsAdvance, photoJobsNeedAdvance } from "../lib/photo-job-status";
 import { isPhotosSectionPath } from "../lib/photos-nav";
+import { photosTabFetchPlan } from "../lib/photos-tab-fetch";
 import { getHistoryListThumbnailUrl } from "../lib/photo-display-url";
 import { isGaragePublicPhotoUrl } from "../lib/supabase-photo-url";
 import { toPublicApiError } from "../lib/public-api-error";
@@ -178,6 +179,22 @@ assert.equal(isPhotosSectionPath("/photos?tab=history"), true);
 assert.equal(isPhotosSectionPath("/history/abc"), true);
 assert.equal(isPhotosSectionPath("/garage/abc"), true);
 assert.equal(isPhotosSectionPath("/home"), false);
+
+assert.deepEqual(photosTabFetchPlan("garage", null), {
+  garage: true,
+  history: false,
+  folder: false,
+});
+assert.deepEqual(photosTabFetchPlan("history", null), {
+  garage: false,
+  history: true,
+  folder: false,
+});
+assert.deepEqual(photosTabFetchPlan("garage", "car-1"), {
+  garage: false,
+  history: false,
+  folder: true,
+});
 
 const coverPhotos = [
   { id: "p1", coverUrl: "https://cdn.example/first.jpg" },
