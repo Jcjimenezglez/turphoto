@@ -81,9 +81,16 @@ export async function removeHistoryPhoto(options: {
     updateError = result.error;
     if (!updateError) break;
     if (isMissingListSummaryColumn(updateError)) {
-      delete pending.list_thumb_enhanced_url;
-      delete pending.enhanced_count;
-      delete pending.last_activity_at;
+      const {
+        list_thumb_enhanced_url: _lt,
+        enhanced_count: _ec,
+        last_activity_at: _la,
+        ...rest
+      } = pending;
+      void _lt;
+      void _ec;
+      void _la;
+      pending = rest;
       continue;
     }
     if (isMissingPhotosJsonColumn(updateError) && "photos_json" in pending) {
