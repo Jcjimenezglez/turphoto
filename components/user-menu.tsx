@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useClerk, useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import {
@@ -13,19 +13,45 @@ import {
 import { useAffiliateModal } from "@/contexts/affiliate-modal-context";
 import { cn } from "@/lib/utils";
 import { CONTACT_EMAIL } from "@/lib/site-url";
-import { fetchToolMe } from "@/lib/tool-me-client";
+import { fetchToolMe, hydrateToolMe, type ToolMeUser } from "@/lib/tool-me-client";
 
-export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
+export function UserMenu({
+  avatarClassName,
+  initialUser,
+}: {
+  avatarClassName?: string;
+  initialUser?: ToolMeUser | null;
+}) {
   const { user, isLoaded } = useUser();
   const { openUserProfile, signOut } = useClerk();
   const router = useRouter();
   const affiliateModal = useAffiliateModal();
-  const [credits, setCredits] = useState<number | null>(null);
+  const [credits, setCredits] = useState<number | null>(
+    typeof initialUser?.credits === "number" ? initialUser.credits : null
+  );
   const [affiliateEligible, setAffiliateEligible] = useState(false);
-  const [hasPaidEntitlement, setHasPaidEntitlement] = useState(false);
+  const [hasPaidEntitlement, setHasPaidEntitlement] = useState(
+    Boolean(initialUser?.hasPaidEntitlement)
+  );
+  const skipInitialFetchRef = useRef(typeof initialUser?.credits === "number");
+
+  useEffect(() => {
+    if (typeof initialUser?.credits !== "number") return;
+    hydrateToolMe({
+      user: {
+        credits: initialUser.credits,
+        hasAccess: initialUser.hasAccess,
+        hasPaidEntitlement: initialUser.hasPaidEntitlement,
+      },
+    });
+  }, [initialUser]);
 
   useEffect(() => {
     if (!isLoaded || !user) return;
+    if (skipInitialFetchRef.current) {
+      skipInitialFetchRef.current = false;
+      return;
+    }
     let cancelled = false;
     fetchToolMe()
       .then((data) => {

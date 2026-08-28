@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import {
   GARAGE_MAX_PHOTOS_PER_CAR,
   GARAGE_STORAGE_PREFIX,
-  resolveGarageCoverUrl,
+  garageCoverPhotoIds,
   type GarageIdentity,
   type GarageSavePhotoInput,
 } from "@/lib/garage";
@@ -186,12 +186,15 @@ async function selectGarageCars(userId: string): Promise<GarageCarListRow[]> {
   throw new Error(lastError?.message || "Failed to load Garage");
 }
 
-type GaragePhotoListRow = {
+type GaragePhotoIdRow = {
   id: string;
   car_id: string;
+};
+
+type GaragePhotoCoverRow = {
+  id: string;
   original_url: string | null;
   enhanced_url: string | null;
-  sort_index: number;
 };
 
 export async function listGarageCars(userId: string) {
@@ -201,43 +204,65 @@ export async function listGarageCars(userId: string) {
 
   const supabase = createAdminClient();
   let lastError: { message?: string } | null = null;
-  let photos: GaragePhotoListRow[] | undefined;
+  let photoIds: GaragePhotoIdRow[] | undefined;
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const result = await supabase
       .from("garage_photos")
-      .select("id, car_id, original_url, enhanced_url, sort_index")
+      .select("id, car_id")
       .eq("user_id", userId)
       .in("car_id", carIds)
       .order("sort_index", { ascending: true });
     if (!result.error) {
-      photos = (result.data ?? []) as GaragePhotoListRow[];
+      photoIds = (result.data ?? []) as GaragePhotoIdRow[];
       break;
     }
     lastError = result.error;
     if (!isTransientSupabaseEdgeError(result.error) || attempt === 2) break;
     await sleepMs(300 * (attempt + 1));
   }
-  if (!photos) throw new Error(lastError?.message || "Failed to load Garage photos");
+  if (!photoIds) throw new Error(lastError?.message || "Failed to load Garage photos");
 
-  const photosByCar = new Map<string, Array<{ id: string; coverUrl: string | null }>>();
-  for (const photo of photos) {
-    const list = photosByCar.get(photo.car_id) ?? [];
-    list.push({
-      id: photo.id,
-      coverUrl: photo.enhanced_url || photo.original_url || null,
-    });
-    photosByCar.set(photo.car_id, list);
+  const idsByCar = new Map<string, string[]>();
+  for (const photo of photoIds) {
+    const list = idsByCar.get(photo.car_id) ?? [];
+    list.push(photo.id);
+    idsByCar.set(photo.car_id, list);
+  }
+
+  const coverIds = garageCoverPhotoIds(cars, photoIds);
+  const coverById = new Map<string, string | null>();
+  if (coverIds.length) {
+    let coverRows: GaragePhotoCoverRow[] | undefined;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const result = await supabase
+        .from("garage_photos")
+        .select("id, original_url, enhanced_url")
+        .eq("user_id", userId)
+        .in("id", coverIds);
+      if (!result.error) {
+        coverRows = (result.data ?? []) as GaragePhotoCoverRow[];
+        break;
+      }
+      lastError = result.error;
+      if (!isTransientSupabaseEdgeError(result.error) || attempt === 2) break;
+      await sleepMs(300 * (attempt + 1));
+    }
+    if (!coverRows) throw new Error(lastError?.message || "Failed to load Garage covers");
+    for (const photo of coverRows) {
+      coverById.set(photo.id, photo.enhanced_url || photo.original_url || null);
+    }
   }
 
   return (cars ?? []).map((car) => {
-    const carPhotos = photosByCar.get(car.id) ?? [];
+    const ids = idsByCar.get(car.id) ?? [];
+    const preferredCoverId =
+      typeof car.cover_photo_id === "string" && ids.includes(car.cover_photo_id)
+        ? car.cover_photo_id
+        : ids[0];
     return {
       ...car,
-      photoCount: carPhotos.length,
-      coverUrl: resolveGarageCoverUrl(
-        carPhotos,
-        typeof car.cover_photo_id === "string" ? car.cover_photo_id : null
-      ),
+      photoCount: ids.length,
+      coverUrl: preferredCoverId ? coverById.get(preferredCoverId) ?? null : null,
     };
   });
 }

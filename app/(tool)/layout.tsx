@@ -7,6 +7,7 @@ import { AddPhotosProvider } from "@/contexts/add-photos-context";
 import { AffiliateModalProvider } from "@/contexts/affiliate-modal-context";
 import { ToolHeaderProvider } from "@/contexts/tool-header-context";
 import { HeyCatchIdentity } from "@/components/heycatch-identity";
+import { ServerCreditsBadge, ServerUserMenu } from "./tool-account-chips";
 
 export default function ToolLayout({
   children,
@@ -23,7 +24,30 @@ export default function ToolLayout({
               <AffiliateQueryAutoOpen />
             </Suspense>
             <AddPhotosTrigger />
-            <ToolShell>{children}</ToolShell>
+            <ToolShell
+              mobileCredits={
+                <Suspense fallback={null}>
+                  <ServerCreditsBadge className="rounded-full border-brand/35 bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand" />
+                </Suspense>
+              }
+              mobileMenu={
+                <Suspense fallback={null}>
+                  <ServerUserMenu avatarClassName="h-9 w-9" />
+                </Suspense>
+              }
+              desktopCredits={
+                <Suspense fallback={null}>
+                  <ServerCreditsBadge />
+                </Suspense>
+              }
+              desktopMenu={
+                <Suspense fallback={null}>
+                  <ServerUserMenu avatarClassName="h-9 w-9" />
+                </Suspense>
+              }
+            >
+              {children}
+            </ToolShell>
           </AffiliateModalProvider>
         </ToolHeaderProvider>
       </AddPhotosProvider>

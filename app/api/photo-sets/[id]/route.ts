@@ -85,7 +85,8 @@ export async function GET(
     });
 
     // Hydrate is read-only. Advancing fal jobs belongs to /api/photo-jobs polling,
-    // not every session open.
+    // not every session open. Load jobs in parallel with the set row.
+    const jobsPromise = listPhotoJobsForClient(id, access.userId);
 
     let set: Record<string, unknown> | null = null;
     let error: { message?: string; details?: string } | null = null;
@@ -108,7 +109,7 @@ export async function GET(
           .single();
 
         if (!legacyError && legacySet) {
-          const jobs = await listPhotoJobsForClient(id, access.userId);
+          const jobs = await jobsPromise;
           return NextResponse.json({ set: legacySet, jobs, requestId });
         }
         error = legacyError;
@@ -133,8 +134,7 @@ export async function GET(
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
-    const jobs = await listPhotoJobsForClient(id, access.userId);
-
+    const jobs = await jobsPromise;
     return NextResponse.json({ set, jobs, requestId });
   } catch (err) {
     return toolErrorResponse({

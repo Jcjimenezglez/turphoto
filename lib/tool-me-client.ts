@@ -1,15 +1,21 @@
-type ToolMeResponse = {
-  user?: {
-    credits?: number;
-    hasAccess?: boolean;
-    hasPaidEntitlement?: boolean;
-  } | null;
+export type ToolMeUser = {
+  credits?: number;
+  hasAccess?: boolean;
+  hasPaidEntitlement?: boolean;
+};
+
+export type ToolMeResponse = {
+  user?: ToolMeUser | null;
 };
 
 let inflight: Promise<ToolMeResponse> | null = null;
 let cached: { at: number; data: ToolMeResponse } | null = null;
 
 const TOOL_ME_TTL_MS = 15_000;
+
+export function hydrateToolMe(data: ToolMeResponse) {
+  cached = { at: Date.now(), data };
+}
 
 export function fetchToolMe(options?: { force?: boolean }): Promise<ToolMeResponse> {
   const force = Boolean(options?.force);

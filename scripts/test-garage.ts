@@ -10,6 +10,7 @@ import {
   garageIdentityFromPhotos,
   garageIdentityKey,
   garagePhotosToSave,
+  garageCoverPhotoIds,
   historyPhotoResultsPath,
   isGarageStoragePath,
   matchGarageCarId,
@@ -204,6 +205,20 @@ assert.equal(resolveGarageCoverUrl(coverPhotos, null), "https://cdn.example/firs
 assert.equal(resolveGarageCoverUrl(coverPhotos, "p2"), "https://cdn.example/second.jpg");
 assert.equal(resolveGarageCoverUrl(coverPhotos, "missing"), "https://cdn.example/first.jpg");
 assert.equal(resolveGarageCoverUrl([], "p1"), null);
+assert.deepEqual(
+  garageCoverPhotoIds(
+    [
+      { id: "car-a", cover_photo_id: "p2" },
+      { id: "car-b", cover_photo_id: null },
+    ],
+    [
+      { id: "p1", car_id: "car-a" },
+      { id: "p2", car_id: "car-a" },
+      { id: "p3", car_id: "car-b" },
+    ]
+  ),
+  ["p2", "p3"]
+);
 assert.equal(historyPhotoResultsPath("set-new"), "/history/set-new");
 
 const garageCover =

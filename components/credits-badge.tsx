@@ -16,22 +16,42 @@ import {
 import { Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BuyMorePhotosForm } from "@/components/buy-more-photos-form";
-import { fetchToolMe } from "@/lib/tool-me-client";
+import { fetchToolMe, hydrateToolMe, type ToolMeUser } from "@/lib/tool-me-client";
 
 type CreditsBadgeProps = {
   className?: string;
+  initialUser?: ToolMeUser | null;
 };
 
-export function CreditsBadge({ className }: CreditsBadgeProps) {
+export function CreditsBadge({ className, initialUser }: CreditsBadgeProps) {
   const { isLoaded, isSignedIn } = useUser();
-  const [credits, setCredits] = useState<number | null>(null);
-  const [hasAccess, setHasAccess] = useState(false);
+  const [credits, setCredits] = useState<number | null>(
+    typeof initialUser?.credits === "number" ? initialUser.credits : null
+  );
+  const [hasAccess, setHasAccess] = useState(Boolean(initialUser?.hasAccess));
   const [modalOpen, setModalOpen] = useState(false);
-  const hasLoadedMeRef = useRef(false);
+  const hasLoadedMeRef = useRef(typeof initialUser?.credits === "number");
+  const skipInitialFetchRef = useRef(typeof initialUser?.credits === "number");
+
+  useEffect(() => {
+    if (typeof initialUser?.credits !== "number") return;
+    hydrateToolMe({
+      user: {
+        credits: initialUser.credits,
+        hasAccess: initialUser.hasAccess,
+        hasPaidEntitlement: initialUser.hasPaidEntitlement,
+      },
+    });
+  }, [initialUser]);
 
   useEffect(() => {
     if (!isLoaded || !isSignedIn) return;
     if (modalOpen) return;
+    if (skipInitialFetchRef.current) {
+      skipInitialFetchRef.current = false;
+      hasLoadedMeRef.current = true;
+      return;
+    }
     let cancelled = false;
     fetchToolMe({ force: hasLoadedMeRef.current })
       .then((data) => {

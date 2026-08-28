@@ -194,6 +194,34 @@ export function resolveGarageCoverUrl(
   return photos[0]?.coverUrl ?? null;
 }
 
+/** Photo ids needed to render Garage folder cards — one cover per car, not every URL. */
+export function garageCoverPhotoIds(
+  cars: Array<{ id: string; cover_photo_id?: string | null }>,
+  photos: Array<{ id: string; car_id: string }>
+): string[] {
+  const idsByCar = new Map<string, string[]>();
+  for (const photo of photos) {
+    const list = idsByCar.get(photo.car_id) ?? [];
+    list.push(photo.id);
+    idsByCar.set(photo.car_id, list);
+  }
+
+  const coverIds: string[] = [];
+  const seen = new Set<string>();
+  for (const car of cars) {
+    const ids = idsByCar.get(car.id) ?? [];
+    const preferred =
+      typeof car.cover_photo_id === "string" && ids.includes(car.cover_photo_id)
+        ? car.cover_photo_id
+        : ids[0];
+    if (preferred && !seen.has(preferred)) {
+      seen.add(preferred);
+      coverIds.push(preferred);
+    }
+  }
+  return coverIds;
+}
+
 export function historyPhotoResultsPath(setId: string) {
   return `/history/${setId}`;
 }

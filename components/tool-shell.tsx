@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,7 +14,19 @@ import { BottomNav } from "@/components/bottom-nav";
 import { isPhotosSectionPath } from "@/lib/photos-nav";
 import { cn } from "@/lib/utils";
 
-export function ToolShell({ children }: { children: React.ReactNode }) {
+export function ToolShell({
+  children,
+  mobileCredits,
+  mobileMenu,
+  desktopCredits,
+  desktopMenu,
+}: {
+  children: ReactNode;
+  mobileCredits?: ReactNode;
+  mobileMenu?: ReactNode;
+  desktopCredits?: ReactNode;
+  desktopMenu?: ReactNode;
+}) {
   const pathname = usePathname();
   const toolHeader = useToolHeader();
   const addPhotos = useAddPhotos();
@@ -32,7 +45,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
         {showTopBar ? (
           <MobileTopBar headerState={headerState as Exclude<ToolHeaderState, { type: "default" }>} />
         ) : (
-          <MobileDefaultHeader />
+          <MobileDefaultHeader mobileCredits={mobileCredits} mobileMenu={mobileMenu} />
         )}
       </header>
 
@@ -81,12 +94,12 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
             </Link>
           </nav>
           <div className="mt-auto pt-4 border-t border-border w-full flex justify-center">
-            <UserMenu avatarClassName="h-9 w-9" />
+            {desktopMenu ?? <UserMenu avatarClassName="h-9 w-9" />}
           </div>
         </div>
       </aside>
         <div className="hidden md:block absolute top-4 right-4 z-10">
-          <CreditsBadge />
+          {desktopCredits ?? <CreditsBadge />}
         </div>
         </>
         )}
@@ -185,15 +198,23 @@ function MobileTopBar({ headerState }: { headerState: Exclude<ToolHeaderState, {
   );
 }
 
-function MobileDefaultHeader() {
+function MobileDefaultHeader({
+  mobileCredits,
+  mobileMenu,
+}: {
+  mobileCredits?: ReactNode;
+  mobileMenu?: ReactNode;
+}) {
   return (
     <div className="flex w-full items-center gap-2">
       <Link href="/" className="flex shrink-0 items-center" aria-label="Shoturo">
         <Image src="/logotipo.png?v=3" alt="Shoturo" width={110} height={35} className="h-[35px] w-[110px] object-contain object-left" />
       </Link>
       <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
-        <CreditsBadge className="rounded-full border-brand/35 bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand" />
-        <UserMenu avatarClassName="h-9 w-9" />
+        {mobileCredits ?? (
+          <CreditsBadge className="rounded-full border-brand/35 bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand" />
+        )}
+        {mobileMenu ?? <UserMenu avatarClassName="h-9 w-9" />}
       </div>
     </div>
   );
