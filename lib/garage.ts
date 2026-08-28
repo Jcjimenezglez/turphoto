@@ -228,6 +228,21 @@ export function garageCarIdsNeedingCoverFallback(
     .map((car) => car.id);
 }
 
+/** Persist first-photo covers so the next Garage list skips the photo-id fallback query. */
+export function garageCoversToPersist(
+  cars: Array<{ id: string; cover_photo_id?: string | null }>,
+  resolvedCoverByCarId: Map<string, string>
+): Array<{ carId: string; coverPhotoId: string }> {
+  const out: Array<{ carId: string; coverPhotoId: string }> = [];
+  for (const car of cars) {
+    const current = typeof car.cover_photo_id === "string" ? car.cover_photo_id.trim() : "";
+    const resolved = resolvedCoverByCarId.get(car.id)?.trim() ?? "";
+    if (!resolved || current === resolved || current) continue;
+    out.push({ carId: car.id, coverPhotoId: resolved });
+  }
+  return out;
+}
+
 /** Photo ids needed to render Garage folder cards — one cover per car, not every URL. */
 export function garageCoverPhotoIds(
   cars: Array<{ id: string; cover_photo_id?: string | null }>,

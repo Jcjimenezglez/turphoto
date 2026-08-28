@@ -16,6 +16,7 @@ import {
   garageKnownCoverPhotoIds,
   garageMissingCoverPhotoIds,
   garageCarIdsNeedingCoverFallback,
+  garageCoversToPersist,
   historyPhotoResultsPath,
   isGarageStoragePath,
   matchGarageCarId,
@@ -109,7 +110,7 @@ import { flattenHistoryPhotos, parseHistoryPhotoId } from "../lib/history-photos
 import { photoJobNeedsAdvance, photoJobsNeedAdvance } from "../lib/photo-job-status";
 import { isPhotosSectionPath } from "../lib/photos-nav";
 import { photosTabFetchPlan, photosTabNeedsClientFetch } from "../lib/photos-tab-fetch";
-import { shouldMountHomeEditor } from "../lib/home-editor-gate";
+import { idleHomeFallbackKind, shouldMountHomeEditor } from "../lib/home-editor-gate";
 import { getHistoryListThumbnailUrl } from "../lib/photo-display-url";
 import { isGaragePublicPhotoUrl } from "../lib/supabase-photo-url";
 import { toPublicApiError } from "../lib/public-api-error";
@@ -312,6 +313,28 @@ assert.deepEqual(
   ),
   []
 );
+assert.deepEqual(
+  garageCoversToPersist(
+    [
+      { id: "car-a", cover_photo_id: null },
+      { id: "car-b", cover_photo_id: "p3" },
+      { id: "car-c", cover_photo_id: "" },
+    ],
+    new Map([
+      ["car-a", "p1"],
+      ["car-b", "p9"],
+      ["car-c", "p4"],
+    ])
+  ),
+  [
+    { carId: "car-a", coverPhotoId: "p1" },
+    { carId: "car-c", coverPhotoId: "p4" },
+  ]
+);
+assert.deepEqual(
+  garageCoversToPersist([{ id: "car-a", cover_photo_id: "p2" }], new Map([["car-a", "p2"]])),
+  []
+);
 {
   const listed = [
     { id: "car-a", cover_photo_id: "p2" },
@@ -427,6 +450,8 @@ assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", h
 assert.equal(shouldMountHomeEditor({ hasResumeSeed: true, draftStage: "idle", hasStoredActiveSet: false }), true);
 assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "editing", hasStoredActiveSet: false }), true);
 assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", hasStoredActiveSet: true }), true);
+assert.equal(idleHomeFallbackKind(false), "examples");
+assert.equal(idleHomeFallbackKind(true), "skeleton");
 
 {
   const src = (rel: string) => readFileSync(resolve(rel), "utf8");
@@ -446,7 +471,11 @@ assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", h
   const homeDefault = homePage.slice(homePage.indexOf("export default"));
   assert.match(homeDefault, /<Suspense/);
   assert.doesNotMatch(homeDefault, /requireToolPageAccess/);
+  assert.match(homeDefault, /idleHomeFallbackKind/);
+  assert.match(homeDefault, /<HomeDashboard/);
   assert.match(homePage, /idleSlot=\{hasSeed \? null : <HomeDashboard \/>\}/);
+  assert.match(src("app/(tool)/home/loading.tsx"), /idleHomeFallbackKind/);
+  assert.match(src("app/(tool)/home/loading.tsx"), /<HomeDashboard/);
 
   const photosPage = src("app/(tool)/photos/page.tsx");
   const photosDefault = photosPage.slice(photosPage.indexOf("export default"));
@@ -467,6 +496,9 @@ assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", h
   const garagePersist = src("lib/garage-persist.ts");
   assert.match(garagePersist, /Promise\.all\(\[\s*selectGaragePhotoCarIds/);
   assert.match(garagePersist, /garageCarIdsNeedingCoverFallback/);
+  assert.match(garagePersist, /garageCoversToPersist/);
+  assert.match(garagePersist, /persistResolvedGarageCovers/);
+  assert.match(garagePersist, /carPatch\.cover_photo_id = firstPhotoId/);
   assert.match(garagePersist, /Promise\.all\(\[carQuery, photosQuery\]\)/);
   assert.match(src("components/photos-screen.tsx"), /const EAGER_ITEMS = 4/);
   assert.match(src("components/photos-screen.tsx"), /photosTabNeedsClientFetch/);

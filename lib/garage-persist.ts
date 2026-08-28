@@ -1,5 +1,6 @@
 import "server-only";
 
+import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   GARAGE_MAX_PHOTOS_PER_CAR,
@@ -8,6 +9,7 @@ import {
   garageKnownCoverPhotoIds,
   garageMissingCoverPhotoIds,
   garageCarIdsNeedingCoverFallback,
+  garageCoversToPersist,
   type GarageIdentity,
   type GarageSavePhotoInput,
 } from "@/lib/garage";
@@ -305,18 +307,53 @@ export async function listGarageCars(userId: string) {
     }
   }
 
-  return (cars ?? []).map((car) => {
+  const resolvedCoverByCarId = new Map<string, string>();
+  const listed = (cars ?? []).map((car) => {
     const ids = idsByCar.get(car.id) ?? [];
     const preferredCoverId =
       typeof car.cover_photo_id === "string" && (coverById.has(car.cover_photo_id) || ids.includes(car.cover_photo_id))
         ? car.cover_photo_id
         : ids[0];
+    if (preferredCoverId) resolvedCoverByCarId.set(car.id, preferredCoverId);
     return {
       ...car,
       photoCount: countByCar.get(car.id) ?? ids.length,
       coverUrl: preferredCoverId ? coverById.get(preferredCoverId) ?? null : null,
     };
   });
+
+  persistResolvedGarageCovers(userId, garageCoversToPersist(cars, resolvedCoverByCarId));
+  return listed;
+}
+
+function persistResolvedGarageCovers(
+  userId: string,
+  assignments: Array<{ carId: string; coverPhotoId: string }>
+) {
+  if (!assignments.length) return;
+  const run = async () => {
+    const supabase = createAdminClient();
+    await Promise.all(
+      assignments.map((row) =>
+        supabase
+          .from("garage_cars")
+          .update({ cover_photo_id: row.coverPhotoId })
+          .eq("id", row.carId)
+          .eq("user_id", userId)
+      )
+    );
+  };
+  try {
+    after(() => {
+      void run().catch((error) => {
+        console.error("persistResolvedGarageCovers failed:", error);
+      });
+    });
+  } catch {
+    void run().catch((error) => {
+      console.error("persistResolvedGarageCovers failed:", error);
+    });
+  }
 }
 
 export type GarageListCar = {
@@ -491,15 +528,20 @@ export async function savePhotosToGarage(options: {
   }
 
   let carId = options.carId?.trim() || "";
+  let existingCoverPhotoId: string | null = null;
   if (carId) {
     const { data: existing, error } = await supabase
       .from("garage_cars")
-      .select("id")
+      .select("id, cover_photo_id")
       .eq("id", carId)
       .eq("user_id", options.userId)
       .maybeSingle();
     if (error) throw new Error(error.message || "Failed to load car");
     if (!existing) throw new Error("Car not found");
+    existingCoverPhotoId =
+      typeof existing.cover_photo_id === "string" && existing.cover_photo_id.trim()
+        ? existing.cover_photo_id.trim()
+        : null;
   } else {
     if (totalPhotos + photos.length > quota.maxPhotos) {
       throw new Error(garagePhotoQuotaError(quota));
@@ -626,11 +668,17 @@ export async function savePhotosToGarage(options: {
     inserted.push(row as GaragePhotoRow);
   }
 
-  await supabase
-    .from("garage_cars")
-    .update({ updated_at: new Date().toISOString() })
-    .eq("id", carId)
-    .eq("user_id", options.userId);
+  const firstPhotoId =
+    inserted[0]?.id ??
+    (existingPhotos ?? [])
+      .slice()
+      .sort((a, b) => (a.sort_index ?? 0) - (b.sort_index ?? 0))[0]?.id ??
+    null;
+  const carPatch: Record<string, unknown> = { updated_at: new Date().toISOString() };
+  if (!existingCoverPhotoId && firstPhotoId) {
+    carPatch.cover_photo_id = firstPhotoId;
+  }
+  await supabase.from("garage_cars").update(carPatch).eq("id", carId).eq("user_id", options.userId);
 
   const detail = await getGarageCar(options.userId, carId);
   return {

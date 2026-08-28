@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { HomeDashboard } from "@/components/home-dashboard";
 import { HomeDashboardSkeleton } from "@/components/home-examples-gallery-skeleton";
 import { HomeToolEntry } from "@/components/home-tool-entry";
+import { idleHomeFallbackKind } from "@/lib/home-editor-gate";
 import { loadPhotoSetWithJobs } from "@/lib/photo-set-load";
 import {
   ACTIVE_CREATE_SET_COOKIE,
@@ -42,10 +43,15 @@ async function HomeLoaded() {
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const cookieStore = await cookies();
+  const storedId = cookieStore.get(ACTIVE_CREATE_SET_COOKIE)?.value;
+  const fallbackKind = idleHomeFallbackKind(isPhotoSetId(storedId));
+  const fallback = fallbackKind === "examples" ? <HomeDashboard /> : <HomeDashboardSkeleton />;
+
   return (
     <div className="flex flex-1 flex-col min-h-0 overflow-hidden">
-      <Suspense fallback={<HomeDashboardSkeleton />}>
+      <Suspense fallback={fallback}>
         <HomeLoaded />
       </Suspense>
     </div>

@@ -4,6 +4,11 @@ export type HomeEditorGateInput = {
   hasStoredActiveSet: boolean;
 };
 
+/** Paint examples immediately while access loads, unless a resume cookie is already set. */
+export function idleHomeFallbackKind(hasResumeCookie: boolean): "examples" | "skeleton" {
+  return hasResumeCookie ? "skeleton" : "examples";
+}
+
 /** Idle Home should not download the editor until a session actually starts. */
 export function shouldMountHomeEditor({
   hasResumeSeed,
