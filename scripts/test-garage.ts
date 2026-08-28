@@ -1,5 +1,7 @@
 #!/usr/bin/env tsx
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import {
   buildContinueEditInputs,
   defaultContinueEditSelection,
@@ -325,6 +327,43 @@ assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", h
 assert.equal(shouldMountHomeEditor({ hasResumeSeed: true, draftStage: "idle", hasStoredActiveSet: false }), true);
 assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "editing", hasStoredActiveSet: false }), true);
 assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", hasStoredActiveSet: true }), true);
+
+{
+  const src = (rel: string) => readFileSync(resolve(rel), "utf8");
+  const homeEntry = src("components/home-tool-entry.tsx");
+  assert.equal(homeEntry.includes("@/components/home-dashboard"), false);
+  assert.equal(homeEntry.includes("@/components/car-photo-upload\""), false);
+  assert.match(homeEntry, /CarPhotoUploadLazy/);
+  assert.match(homeEntry, /idleSlot/);
+  assert.match(homeEntry, /addPhotos\?\.draftStage \?\? "idle"/);
+
+  const lazyEditor = src("components/car-photo-upload-lazy.tsx");
+  assert.match(lazyEditor, /ssr:\s*false/);
+  assert.match(lazyEditor, /webpackPrefetch:\s*false/);
+  assert.match(lazyEditor, /webpackPreload:\s*false/);
+
+  const homePage = src("app/(tool)/home/page.tsx");
+  const homeDefault = homePage.slice(homePage.indexOf("export default"));
+  assert.match(homeDefault, /<Suspense/);
+  assert.doesNotMatch(homeDefault, /requireToolPageAccess/);
+  assert.match(homePage, /idleSlot=\{hasSeed \? null : <HomeDashboard \/>\}/);
+
+  const photosPage = src("app/(tool)/photos/page.tsx");
+  const photosDefault = photosPage.slice(photosPage.indexOf("export default"));
+  assert.match(photosDefault, /<Suspense/);
+  assert.doesNotMatch(photosDefault, /requireToolPageAccess/);
+  assert.match(photosPage, /Promise\.all\(\[requireToolPageAccess\(\), searchParams\]\)/);
+
+  const historyDetail = src("app/(tool)/history/[id]/page.tsx");
+  const historyDefault = historyDetail.slice(historyDetail.indexOf("export default"));
+  assert.match(historyDefault, /<Suspense/);
+  assert.doesNotMatch(historyDefault, /requireToolPageAccess/);
+  assert.match(historyDetail, /CarPhotoUploadLazy/);
+
+  const creditsBadge = src("components/credits-badge.tsx");
+  assert.match(creditsBadge, /BuyMorePhotosDialog/);
+  assert.doesNotMatch(creditsBadge, /from "@\/components\/buy-more-photos-form"/);
+}
 
 console.log("ok - garage quota, history flatten, photos nav");
 

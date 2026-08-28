@@ -1,35 +1,30 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
-import { HomeDashboard } from "@/components/home-dashboard";
-import { HomeDashboardSkeleton } from "@/components/home-examples-gallery-skeleton";
+import { useEffect, useState, type ReactNode } from "react";
+import { CarPhotoUploadLazy } from "@/components/car-photo-upload-lazy";
 import { useAddPhotos } from "@/contexts/add-photos-context";
 import { ACTIVE_CREATE_SET_COOKIE } from "@/lib/photo-set-resume";
 import type { PhotoSetResumeSeed } from "@/lib/photo-set-resume";
 import { shouldMountHomeEditor } from "@/lib/home-editor-gate";
-
-const CarPhotoUpload = dynamic(
-  () => import("@/components/car-photo-upload").then((mod) => ({ default: mod.CarPhotoUpload })),
-  { loading: () => <HomeDashboardSkeleton /> }
-);
 
 export function HomeToolEntry({
   remainingPhotos,
   canGenerate,
   hasPaidEntitlement,
   initialResume,
+  idleSlot,
 }: {
   remainingPhotos: number;
   canGenerate: boolean;
   hasPaidEntitlement: boolean;
   initialResume?: PhotoSetResumeSeed | null;
+  idleSlot: ReactNode;
 }) {
   const addPhotos = useAddPhotos();
   const [showEditor, setShowEditor] = useState(() =>
     shouldMountHomeEditor({
       hasResumeSeed: Boolean(initialResume?.set),
-      draftStage: "idle",
+      draftStage: addPhotos?.draftStage ?? "idle",
       hasStoredActiveSet: false,
     })
   );
@@ -53,11 +48,11 @@ export function HomeToolEntry({
   }, [addPhotos?.draftStage, initialResume]);
 
   if (!showEditor) {
-    return <HomeDashboard />;
+    return idleSlot;
   }
 
   return (
-    <CarPhotoUpload
+    <CarPhotoUploadLazy
       remainingPhotos={remainingPhotos}
       canGenerate={canGenerate}
       hasPaidEntitlement={hasPaidEntitlement}

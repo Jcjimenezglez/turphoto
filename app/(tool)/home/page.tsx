@@ -1,5 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { HomeDashboard } from "@/components/home-dashboard";
+import { HomeDashboardSkeleton } from "@/components/home-examples-gallery-skeleton";
 import { HomeToolEntry } from "@/components/home-tool-entry";
 import { loadPhotoSetWithJobs } from "@/lib/photo-set-load";
 import {
@@ -21,19 +24,30 @@ async function loadHomeResumeSeed(
   return { set: loaded.set, jobs: loaded.jobs };
 }
 
-export default async function HomePage() {
+async function HomeLoaded() {
   const [access, cookieStore] = await Promise.all([requireToolPageAccess(), cookies()]);
   const storedId = cookieStore.get(ACTIVE_CREATE_SET_COOKIE)?.value;
   const initialResume =
     isPhotoSetId(storedId) ? await loadHomeResumeSeed(access.userId, storedId.trim()) : null;
+  const hasSeed = Boolean(initialResume?.set);
+
+  return (
+    <HomeToolEntry
+      remainingPhotos={access.credits}
+      canGenerate={access.canGenerate}
+      hasPaidEntitlement={access.hasPaidEntitlement}
+      initialResume={initialResume}
+      idleSlot={hasSeed ? null : <HomeDashboard />}
+    />
+  );
+}
+
+export default function HomePage() {
   return (
     <div className="flex flex-1 flex-col min-h-0 overflow-hidden">
-      <HomeToolEntry
-        remainingPhotos={access.credits}
-        canGenerate={access.canGenerate}
-        hasPaidEntitlement={access.hasPaidEntitlement}
-        initialResume={initialResume}
-      />
+      <Suspense fallback={<HomeDashboardSkeleton />}>
+        <HomeLoaded />
+      </Suspense>
     </div>
   );
 }

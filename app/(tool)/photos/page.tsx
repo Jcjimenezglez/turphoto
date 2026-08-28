@@ -14,9 +14,16 @@ function PhotosFallback() {
         <div className="h-11" />
         <div className="h-11" />
       </div>
-      <div className="grid grid-cols-2 gap-3 px-4 pt-6">
+      <div className="px-4 pt-3">
+        <div className="h-3 w-48 animate-pulse rounded bg-muted/50" />
+      </div>
+      <div className="grid grid-cols-2 gap-3 px-4 pt-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="aspect-[4/3] animate-pulse rounded-2xl bg-muted/70" />
+          <div key={i} className="flex flex-col gap-1.5">
+            <div className="aspect-[4/3] animate-pulse rounded-2xl bg-muted/70" />
+            <div className="h-3.5 w-2/3 animate-pulse rounded bg-muted/70" />
+            <div className="h-3 w-1/3 animate-pulse rounded bg-muted/50" />
+          </div>
         ))}
       </div>
     </div>
@@ -27,37 +34,20 @@ type PhotosPageProps = {
   searchParams: Promise<{ tab?: string; folder?: string }>;
 };
 
-async function PhotosBootstrapped({
-  userId,
-  plan,
-  tab,
-  folderId,
-}: {
-  userId: string;
-  plan: string | null;
-  tab: "garage" | "history";
-  folderId: string | null;
-}) {
-  const initial = await loadPhotosBootstrap({ userId, plan }, tab, folderId);
-  return <PhotosScreen initial={initial} />;
-}
-
-export default async function PhotosPage({ searchParams }: PhotosPageProps) {
-  const access = await requireToolPageAccess();
-  const params = await searchParams;
+async function PhotosWithAccess({ searchParams }: PhotosPageProps) {
+  const [access, params] = await Promise.all([requireToolPageAccess(), searchParams]);
   const tab = params.tab === "history" ? "history" : "garage";
   const folderId =
     typeof params.folder === "string" && params.folder.trim() ? params.folder.trim() : null;
+  const initial = await loadPhotosBootstrap({ userId: access.userId, plan: access.plan }, tab, folderId);
+  return <PhotosScreen initial={initial} />;
+}
 
+export default function PhotosPage({ searchParams }: PhotosPageProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <Suspense fallback={<PhotosFallback />}>
-        <PhotosBootstrapped
-          userId={access.userId}
-          plan={access.plan}
-          tab={tab}
-          folderId={folderId}
-        />
+        <PhotosWithAccess searchParams={searchParams} />
       </Suspense>
     </div>
   );
