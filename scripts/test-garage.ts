@@ -17,6 +17,7 @@ import {
   garageMissingCoverPhotoIds,
   garageCarIdsNeedingCoverFallback,
   garageCoversToPersist,
+  garageListCanCountFromPhotoIds,
   historyPhotoResultsPath,
   isGarageStoragePath,
   matchGarageCarId,
@@ -335,6 +336,21 @@ assert.deepEqual(
   garageCoversToPersist([{ id: "car-a", cover_photo_id: "p2" }], new Map([["car-a", "p2"]])),
   []
 );
+assert.equal(
+  garageListCanCountFromPhotoIds([
+    { cover_photo_id: null },
+    { cover_photo_id: "" },
+  ]),
+  true
+);
+assert.equal(
+  garageListCanCountFromPhotoIds([
+    { cover_photo_id: null },
+    { cover_photo_id: "p2" },
+  ]),
+  false
+);
+assert.equal(garageListCanCountFromPhotoIds([]), false);
 {
   const listed = [
     { id: "car-a", cover_photo_id: "p2" },
@@ -497,6 +513,7 @@ assert.equal(idleHomeFallbackKind(true), "skeleton");
   assert.match(garagePersist, /Promise\.all\(\[\s*selectGaragePhotoCarIds/);
   assert.match(garagePersist, /garageCarIdsNeedingCoverFallback/);
   assert.match(garagePersist, /garageCoversToPersist/);
+  assert.match(garagePersist, /garageListCanCountFromPhotoIds/);
   assert.match(garagePersist, /persistResolvedGarageCovers/);
   assert.match(garagePersist, /carPatch\.cover_photo_id = firstPhotoId/);
   assert.match(garagePersist, /Promise\.all\(\[carQuery, photosQuery\]\)/);

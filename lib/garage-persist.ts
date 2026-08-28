@@ -10,6 +10,7 @@ import {
   garageMissingCoverPhotoIds,
   garageCarIdsNeedingCoverFallback,
   garageCoversToPersist,
+  garageListCanCountFromPhotoIds,
   type GarageIdentity,
   type GarageSavePhotoInput,
 } from "@/lib/garage";
@@ -269,10 +270,26 @@ export async function listGarageCars(userId: string) {
   if (!carIds.length) return [];
 
   const knownCoverIds = garageKnownCoverPhotoIds(cars);
-  const [photoCarIds, knownCoverRows] = await Promise.all([
-    selectGaragePhotoCarIds(userId, carIds),
-    selectGarageCoverRows(userId, knownCoverIds),
-  ]);
+  let photoCarIds: string[] = [];
+  let knownCoverRows: GaragePhotoCoverRow[] = [];
+  let fallbackPhotoIds: GaragePhotoIdRow[] = [];
+
+  if (garageListCanCountFromPhotoIds(cars)) {
+    fallbackPhotoIds = await selectGaragePhotoIds(userId, carIds);
+    photoCarIds = fallbackPhotoIds.map((row) => row.car_id);
+  } else {
+    [photoCarIds, knownCoverRows] = await Promise.all([
+      selectGaragePhotoCarIds(userId, carIds),
+      selectGarageCoverRows(userId, knownCoverIds),
+    ]);
+    const fallbackCarIds = garageCarIdsNeedingCoverFallback(
+      cars,
+      knownCoverRows.map((row) => row.id)
+    );
+    fallbackPhotoIds = fallbackCarIds.length
+      ? await selectGaragePhotoIds(userId, fallbackCarIds)
+      : [];
+  }
 
   const countByCar = new Map<string, number>();
   for (const carId of photoCarIds) {
@@ -283,11 +300,6 @@ export async function listGarageCars(userId: string) {
   for (const photo of knownCoverRows) {
     coverById.set(photo.id, coverUrlFromRow(photo));
   }
-
-  const fallbackCarIds = garageCarIdsNeedingCoverFallback(cars, coverById.keys());
-  const fallbackPhotoIds = fallbackCarIds.length
-    ? await selectGaragePhotoIds(userId, fallbackCarIds)
-    : [];
 
   const idsByCar = new Map<string, string[]>();
   for (const photo of fallbackPhotoIds) {

@@ -228,6 +228,13 @@ export function garageCarIdsNeedingCoverFallback(
     .map((car) => car.id);
 }
 
+/** When no folder has a stored cover, one photo-id query can count and resolve covers. */
+export function garageListCanCountFromPhotoIds(
+  cars: Array<{ cover_photo_id?: string | null }>
+): boolean {
+  return cars.length > 0 && garageKnownCoverPhotoIds(cars).length === 0;
+}
+
 /** Persist first-photo covers so the next Garage list skips the photo-id fallback query. */
 export function garageCoversToPersist(
   cars: Array<{ id: string; cover_photo_id?: string | null }>,
