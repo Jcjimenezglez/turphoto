@@ -54,7 +54,7 @@ export function HistoryPhotoSheet({
         <button
           type="button"
           onClick={onClose}
-          className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] text-base font-medium text-foreground hover:bg-muted/60"
+          className="relative z-10 flex min-h-[48px] w-full items-center justify-center rounded-[12px] text-base font-medium text-foreground hover:bg-muted/60"
         >
           Cancel
         </button>

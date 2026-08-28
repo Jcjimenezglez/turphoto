@@ -41,7 +41,7 @@ export function PhotosSheetFrame({
 
   return createPortal(
     <div
-      className={cn("fixed inset-0 pointer-events-none", zClassName)}
+      className={cn("fixed inset-0 flex flex-col justify-end", zClassName)}
       role="dialog"
       aria-modal="true"
       aria-label={labelledBy ? undefined : label}
@@ -49,16 +49,18 @@ export function PhotosSheetFrame({
     >
       <button
         type="button"
-        className="pointer-events-auto absolute inset-0 z-0 bg-black/40"
+        className="min-h-0 min-w-0 flex-1 cursor-default bg-black/40"
         aria-label="Dismiss"
         onClick={onClose}
       />
       <div
         className={cn(
-          "pointer-events-auto absolute inset-x-0 bottom-0 z-10 rounded-t-[20px] bg-background shadow-lg",
+          "relative z-10 shrink-0 rounded-t-[20px] bg-background shadow-lg",
           "pb-[max(0.75rem,env(safe-area-inset-bottom))]",
           panelClassName
         )}
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
       >
         <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-muted-foreground/30" aria-hidden />
         {children}
