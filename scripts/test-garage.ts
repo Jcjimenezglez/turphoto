@@ -516,12 +516,15 @@ assert.equal(idleHomeFallbackKind(true), "skeleton");
   assert.match(garagePersist, /garageListCanCountFromPhotoIds/);
   assert.match(garagePersist, /persistResolvedGarageCovers/);
   assert.match(garagePersist, /carPatch\.cover_photo_id = firstPhotoId/);
+  assert.match(garagePersist, /getGarageCar\(options\.userId, carId, \{ fields: "grid" \}\)/);
   assert.match(garagePersist, /Promise\.all\(\[carQuery, photosQuery\]\)/);
   assert.match(src("components/photos-screen.tsx"), /const EAGER_ITEMS = 4/);
   assert.match(src("components/photos-screen.tsx"), /photosTabNeedsClientFetch/);
 
   assert.doesNotMatch(src("instrumentation-client.ts"), /@heycatch\/sdk/);
   assert.doesNotMatch(src("components/heycatch-identity.tsx"), /from ["']@heycatch\/sdk["']/);
+  assert.doesNotMatch(src("components/heycatch-identity.tsx"), /from ["']@\/lib\/heycatch-browser["']/);
+  assert.match(src("components/heycatch-identity.tsx"), /webpackPrefetch:\s*false/);
   assert.match(src("lib/heycatch-browser.ts"), /webpackPrefetch:\s*false/);
   assert.match(src("lib/heycatch-browser.ts"), /webpackPreload:\s*false/);
   assert.match(src("lib/photo-display-url.ts"), /HISTORY_GRID_THUMB_WIDTH = 480/);

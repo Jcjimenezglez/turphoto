@@ -692,7 +692,7 @@ export async function savePhotosToGarage(options: {
   }
   await supabase.from("garage_cars").update(carPatch).eq("id", carId).eq("user_id", options.userId);
 
-  const detail = await getGarageCar(options.userId, carId);
+  const detail = await getGarageCar(options.userId, carId, { fields: "grid" });
   return {
     car: detail?.car ?? null,
     photos: detail?.photos ?? [],

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { useUser } from "@clerk/nextjs";
-import { loadHeyCatchAnalytics } from "@/lib/heycatch-browser";
 
 const SIGNUP_TRACKED_PREFIX = "heycatch_signup_completed:";
 
@@ -25,7 +24,10 @@ export function HeyCatchIdentity() {
     let cancelled = false;
 
     const cancelIdle = whenBrowserIdle(() => {
-      void loadHeyCatchAnalytics()
+      void import(
+        /* webpackPrefetch: false, webpackPreload: false */ "@/lib/heycatch-browser"
+      )
+        .then(({ loadHeyCatchAnalytics }) => loadHeyCatchAnalytics())
         .then((analytics) => {
           if (cancelled) return;
 
