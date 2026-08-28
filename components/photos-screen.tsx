@@ -99,6 +99,7 @@ export function PhotosScreen() {
 
   const [sets, setSets] = useState<HistorySet[] | null>(() => getCachedHistory());
   const [historyLoading, setHistoryLoading] = useState(() => !getCachedHistory()?.length);
+  const [historyError, setHistoryError] = useState<string | null>(null);
 
   const [folderTitle, setFolderTitle] = useState<string | null>(null);
   const [folderPhotos, setFolderPhotos] = useState<
@@ -148,12 +149,14 @@ export function PhotosScreen() {
   }, []);
 
   const fetchHistory = useCallback(async () => {
-    const res = await fetch(`/api/photo-sets?days=${HISTORY_RETENTION_DAYS}`);
+    setHistoryError(null);
+    const res = await fetch(`/api/photo-sets?days=${HISTORY_RETENTION_DAYS}`, { cache: "no-store" });
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
+      setHistoryError(toPublicApiError(data.error, "Could not load History"));
       setHistoryLoading(false);
       return;
     }
-    const data = await res.json();
     const list = (data.sets ?? []) as HistorySet[];
     setSets(list);
     setCachedHistory(list);
@@ -583,6 +586,16 @@ export function PhotosScreen() {
           )
         ) : historyLoading && !historyPhotos.length ? (
           <GridSkeleton />
+        ) : historyError && !historyPhotos.length ? (
+          <EmptyState
+            title="Could not load History"
+            body={historyError}
+            actionLabel="Try again"
+            onAction={() => {
+              setHistoryLoading(true);
+              void fetchHistory();
+            }}
+          />
         ) : historyPhotos.length === 0 ? (
           <EmptyState
             title="No improved photos yet"
@@ -675,12 +688,31 @@ export function PhotosScreen() {
   );
 }
 
-function EmptyState({ title, body }: { title: string; body: string }) {
+function EmptyState({
+  title,
+  body,
+  actionLabel,
+  onAction,
+}: {
+  title: string;
+  body: string;
+  actionLabel?: string;
+  onAction?: () => void;
+}) {
   return (
     <div className="flex min-h-[240px] flex-col items-center justify-center gap-2 px-6 py-16 text-center">
       <Images className="h-10 w-10 text-muted-foreground" aria-hidden />
       <p className="text-sm font-medium text-foreground">{title}</p>
       <p className="max-w-xs text-xs text-muted-foreground">{body}</p>
+      {actionLabel && onAction ? (
+        <button
+          type="button"
+          onClick={onAction}
+          className="mt-2 min-h-[40px] rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground"
+        >
+          {actionLabel}
+        </button>
+      ) : null}
     </div>
   );
 }

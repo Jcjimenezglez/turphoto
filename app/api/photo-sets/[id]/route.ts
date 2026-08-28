@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { listPhotoJobsForClient, syncPhotoJobsForSet } from "@/lib/photo-jobs";
+import { listPhotoJobsForClient } from "@/lib/photo-jobs";
 import { deleteRemovedPhotoObjects } from "@/lib/supabase-photo-retention";
 import { removeHistoryPhoto } from "@/lib/history-photo-delete";
 import { requireToolApiAccess } from "@/lib/tool-access";
@@ -84,16 +84,8 @@ export async function GET(
       photoSetId: id,
     });
 
-    try {
-      await syncPhotoJobsForSet(id, access.userId);
-    } catch (syncErr) {
-      const message = syncErr instanceof Error ? syncErr.message : "";
-      if (!isTransientSupabaseEdgeError({ message })) throw syncErr;
-      logToolEvent("api/photo-sets/[id]:get", "sync_skipped_transient", {
-        requestId,
-        photoSetId: id,
-      });
-    }
+    // Hydrate is read-only. Advancing fal jobs belongs to /api/photo-jobs polling,
+    // not every session open.
 
     let set: Record<string, unknown> | null = null;
     let error: { message?: string; details?: string } | null = null;
