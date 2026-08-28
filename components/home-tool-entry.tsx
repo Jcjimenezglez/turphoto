@@ -2,10 +2,17 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { CarPhotoUploadLazy } from "@/components/car-photo-upload-lazy";
+import { HomeDashboardSkeleton } from "@/components/home-examples-gallery-skeleton";
 import { useAddPhotos } from "@/contexts/add-photos-context";
-import { ACTIVE_CREATE_SET_COOKIE } from "@/lib/photo-set-resume";
-import type { PhotoSetResumeSeed } from "@/lib/photo-set-resume";
 import { shouldMountHomeEditor } from "@/lib/home-editor-gate";
+import { ACTIVE_CREATE_SET_COOKIE, type PhotoSetResumeSeed } from "@/lib/photo-set-resume";
+import { fetchToolMe } from "@/lib/tool-me-client";
+
+type EditorAccess = {
+  remainingPhotos: number;
+  canGenerate: boolean;
+  hasPaidEntitlement: boolean;
+};
 
 export function HomeToolEntry({
   remainingPhotos,
@@ -14,9 +21,9 @@ export function HomeToolEntry({
   initialResume,
   idleSlot,
 }: {
-  remainingPhotos: number;
-  canGenerate: boolean;
-  hasPaidEntitlement: boolean;
+  remainingPhotos?: number;
+  canGenerate?: boolean;
+  hasPaidEntitlement?: boolean;
   initialResume?: PhotoSetResumeSeed | null;
   idleSlot: ReactNode;
 }) {
@@ -27,6 +34,15 @@ export function HomeToolEntry({
       draftStage: addPhotos?.draftStage ?? "idle",
       hasStoredActiveSet: false,
     })
+  );
+  const [access, setAccess] = useState<EditorAccess | null>(() =>
+    typeof remainingPhotos === "number"
+      ? {
+          remainingPhotos,
+          canGenerate: Boolean(canGenerate),
+          hasPaidEntitlement: Boolean(hasPaidEntitlement),
+        }
+      : null
   );
 
   useEffect(() => {
@@ -47,15 +63,41 @@ export function HomeToolEntry({
     }
   }, [addPhotos?.draftStage, initialResume]);
 
+  useEffect(() => {
+    if (!showEditor || access) return;
+    let cancelled = false;
+    fetchToolMe()
+      .then((data) => {
+        if (cancelled) return;
+        const credits = data.user?.credits ?? 0;
+        setAccess({
+          remainingPhotos: credits,
+          canGenerate: credits > 0,
+          hasPaidEntitlement: Boolean(data.user?.hasPaidEntitlement),
+        });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setAccess({ remainingPhotos: 0, canGenerate: false, hasPaidEntitlement: false });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [showEditor, access]);
+
   if (!showEditor) {
     return idleSlot;
+  }
+  if (!access) {
+    return <HomeDashboardSkeleton />;
   }
 
   return (
     <CarPhotoUploadLazy
-      remainingPhotos={remainingPhotos}
-      canGenerate={canGenerate}
-      hasPaidEntitlement={hasPaidEntitlement}
+      remainingPhotos={access.remainingPhotos}
+      canGenerate={access.canGenerate}
+      hasPaidEntitlement={access.hasPaidEntitlement}
       initialResume={initialResume}
     />
   );

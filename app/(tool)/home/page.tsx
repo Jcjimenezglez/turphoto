@@ -14,19 +14,34 @@ import { requireToolPageAccess } from "@/lib/tool-access";
 
 export const metadata: Metadata = TOOL_HOME_PAGE_METADATA;
 
+async function HomeAccessGate() {
+  await requireToolPageAccess();
+  return null;
+}
+
 async function HomeLoaded() {
   const [{ userId: clerkUserId }, cookieStore] = await Promise.all([auth(), cookies()]);
   if (!clerkUserId) redirect("/sign-in");
   const storedId = cookieStore.get(ACTIVE_CREATE_SET_COOKIE)?.value;
   const resumeId = isPhotoSetId(storedId) ? storedId.trim() : null;
+
+  if (!resumeId) {
+    return (
+      <>
+        <Suspense fallback={null}>
+          <HomeAccessGate />
+        </Suspense>
+        <HomeToolEntry idleSlot={<HomeDashboard />} />
+      </>
+    );
+  }
+
   const [access, clerkLoaded] = await Promise.all([
     requireToolPageAccess(),
-    resumeId ? loadPhotoSetWithJobsForClerk(clerkUserId, resumeId).catch(() => null) : null,
+    loadPhotoSetWithJobsForClerk(clerkUserId, resumeId).catch(() => null),
   ]);
-  const loaded =
-    clerkLoaded ?? (resumeId ? await loadPhotoSetWithJobs(access.userId, resumeId) : null);
+  const loaded = clerkLoaded ?? (await loadPhotoSetWithJobs(access.userId, resumeId));
   const initialResume = loaded?.ok ? { set: loaded.set, jobs: loaded.jobs } : null;
-  const hasSeed = Boolean(initialResume);
 
   return (
     <HomeToolEntry
@@ -34,7 +49,7 @@ async function HomeLoaded() {
       canGenerate={access.canGenerate}
       hasPaidEntitlement={access.hasPaidEntitlement}
       initialResume={initialResume}
-      idleSlot={hasSeed ? null : <HomeDashboard />}
+      idleSlot={null}
     />
   );
 }

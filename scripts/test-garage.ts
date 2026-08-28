@@ -562,9 +562,13 @@ assert.equal(idleHomeFallbackKind(true), "skeleton");
   assert.doesNotMatch(homeDefault, /requireToolPageAccess/);
   assert.match(homeDefault, /idleHomeFallbackKind/);
   assert.match(homeDefault, /<HomeDashboard/);
-  assert.match(homePage, /idleSlot=\{hasSeed \? null : <HomeDashboard \/>\}/);
+  assert.match(homePage, /if \(!resumeId\)/);
+  assert.match(homePage, /<HomeToolEntry idleSlot=\{<HomeDashboard \/>\} \/>/);
+  assert.match(homePage, /<HomeAccessGate/);
+  assert.match(homePage, /loadPhotoSetWithJobsForClerk/);
   assert.match(src("app/(tool)/home/loading.tsx"), /idleHomeFallbackKind/);
   assert.match(src("app/(tool)/home/loading.tsx"), /<HomeDashboard/);
+  assert.match(homeEntry, /fetchToolMe/);
 
   const photosPage = src("app/(tool)/photos/page.tsx");
   const photosDefault = photosPage.slice(photosPage.indexOf("export default"));
