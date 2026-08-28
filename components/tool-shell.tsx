@@ -5,11 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { UserMenu } from "@/components/user-menu";
 import { CreditsBadge } from "@/components/credits-badge";
-import { X, ChevronLeft, Share, Plus, Pencil, History, Home, Warehouse } from "lucide-react";
+import { X, ChevronLeft, Share, Plus, Pencil, Home, Images } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToolHeader, type ToolHeaderState } from "@/contexts/tool-header-context";
 import { useAddPhotos } from "@/contexts/add-photos-context";
 import { BottomNav } from "@/components/bottom-nav";
+import { isPhotosSectionPath } from "@/lib/photos-nav";
 import { cn } from "@/lib/utils";
 
 export function ToolShell({ children }: { children: React.ReactNode }) {
@@ -65,32 +66,18 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
               <span className={cn("text-[10px] truncate w-full text-center", pathname === "/home" ? "font-semibold" : "font-medium")}>Home</span>
             </Link>
             <Link
-              href="/garage"
+              href="/photos"
               className={cn(
                 "flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-xl transition-colors min-w-0 w-full",
-                pathname?.startsWith("/garage")
-                  ? "text-foreground"
+                isPhotosSectionPath(pathname)
+                  ? "text-brand"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               )}
-              aria-label="Garage"
-              title="Garage"
+              aria-label="Photos"
+              title="Photos"
             >
-              <Warehouse className="h-5 w-5 shrink-0" strokeWidth={pathname?.startsWith("/garage") ? 2.5 : 2} />
-              <span className={cn("text-[10px] truncate w-full text-center", pathname?.startsWith("/garage") ? "font-semibold" : "font-medium")}>Garage</span>
-            </Link>
-            <Link
-              href="/history"
-              className={cn(
-                "flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-xl transition-colors min-w-0 w-full",
-                pathname?.startsWith("/history")
-                  ? "text-foreground"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
-              )}
-              aria-label="History"
-              title="History"
-            >
-              <History className="h-5 w-5 shrink-0" strokeWidth={pathname?.startsWith("/history") ? 2.5 : 2} />
-              <span className={cn("text-[10px] truncate w-full text-center", pathname?.startsWith("/history") ? "font-semibold" : "font-medium")}>History</span>
+              <Images className="h-5 w-5 shrink-0" strokeWidth={isPhotosSectionPath(pathname) ? 2.5 : 2} />
+              <span className={cn("text-[10px] truncate w-full text-center", isPhotosSectionPath(pathname) ? "font-semibold" : "font-medium")}>Photos</span>
             </Link>
           </nav>
           <div className="mt-auto pt-4 border-t border-border w-full flex justify-center">
@@ -200,15 +187,14 @@ function MobileTopBar({ headerState }: { headerState: Exclude<ToolHeaderState, {
 
 function MobileDefaultHeader() {
   return (
-    <>
-      <Link href="/" className="flex shrink-0 items-center" aria-label="Shoturo">
+    <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2">
+      <Link href="/" className="flex shrink-0 items-center justify-self-start" aria-label="Shoturo">
         <Image src="/logotipo.png?v=3" alt="Shoturo" width={110} height={35} className="h-[35px] w-[110px] object-contain object-left" />
       </Link>
-      <div className="flex-1" />
-      <div className="flex items-center gap-4 shrink-0">
-        <CreditsBadge />
+      <CreditsBadge className="rounded-full border-brand/35 bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand" />
+      <div className="flex justify-self-end">
         <UserMenu avatarClassName="h-9 w-9" />
       </div>
-    </>
+    </div>
   );
 }

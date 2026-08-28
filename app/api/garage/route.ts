@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireToolApiAccess } from "@/lib/tool-access";
 import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
-import { listGarageCars } from "@/lib/garage-persist";
+import { listGarageCars, getGarageQuotaState } from "@/lib/garage-persist";
 
 export async function GET() {
   const requestId = createToolRequestId("api_garage");
@@ -13,7 +13,16 @@ export async function GET() {
       userId: access.userId,
     });
     const cars = await listGarageCars(access.userId);
-    return NextResponse.json({ cars, requestId });
+    const { quota, carCount, photoCount } = await getGarageQuotaState(access.userId);
+    return NextResponse.json({
+      cars,
+      quota: {
+        ...quota,
+        carCount,
+        photoCount,
+      },
+      requestId,
+    });
   } catch (err) {
     return toolErrorResponse({
       scope: "api/garage",

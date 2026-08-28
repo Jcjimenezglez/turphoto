@@ -542,30 +542,15 @@ function DesktopEditorStage({
 function DesktopEditorPhotoFrame({
   children,
   footer,
-  canvasSize,
 }: {
   children: React.ReactNode;
   footer?: React.ReactNode;
-  canvasSize?: { width: number; height: number } | null;
 }) {
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
       <div className="relative min-h-0 flex-1">
         <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
-          {canvasSize ? (
-            <div
-              className="relative max-h-full max-w-full overflow-hidden"
-              style={{
-                aspectRatio: `${canvasSize.width} / ${canvasSize.height}`,
-                height: "100%",
-                width: "auto",
-              }}
-            >
-              {children}
-            </div>
-          ) : (
-            children
-          )}
+          {children}
         </div>
       </div>
       {footer ? <div className="flex shrink-0 justify-center py-4">{footer}</div> : null}
@@ -608,7 +593,6 @@ import {
 } from "@/lib/create-options";
 import {
   getResizePreset,
-  type HomeCanvasPresetId,
   type ResizePresetId,
 } from "@/lib/resize-presets";
 import {
@@ -1405,8 +1389,6 @@ export function CarPhotoUpload({
   );
   const [lighting, setLighting] = useState(initialEditSelection.lighting);
   const [enhanceMode, setEnhanceMode] = useState<EnhanceModeId | null>(DEFAULT_ENHANCE_MODE);
-  const [canvasPresetId, setCanvasPresetId] = useState<HomeCanvasPresetId | null>(null);
-  const canvasPresetIdRef = useRef<HomeCanvasPresetId | null>(null);
   const [uploading, setUploading] = useState(false);
   const [rotatingIndexes, setRotatingIndexes] = useState<Set<number>>(() => new Set());
   const rotatingIndexesRef = useRef<Set<number>>(new Set());
@@ -1454,10 +1436,6 @@ export function CarPhotoUpload({
   const canonicalAnchorUrlsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    canvasPresetIdRef.current = canvasPresetId;
-  }, [canvasPresetId]);
-
-  useEffect(() => {
     photosRef.current = [];
     canonicalAnchorUrlsRef.current.clear();
     activeSetIdRef.current = null;
@@ -1481,8 +1459,6 @@ export function CarPhotoUpload({
     setLocationSelectionMeta(initial.locationSelectionMeta);
     setLighting(initial.lighting);
     setEnhanceMode(DEFAULT_ENHANCE_MODE);
-    setCanvasPresetId(null);
-    canvasPresetIdRef.current = null;
     setUploading(false);
     setRotatingIndexes(new Set());
     rotatingIndexesRef.current.clear();
@@ -2074,22 +2050,6 @@ export function CarPhotoUpload({
     applyHomeWorkflowSelection(slug);
   }, [searchParams, applyHomeWorkflowSelection, applyHomeToolSelection]);
 
-  const handleSelectHomeCanvas = useCallback(
-    (id: HomeCanvasPresetId) => {
-      setCanvasPresetId(id);
-      canvasPresetIdRef.current = id;
-      addPhotos?.invokeAddPhotos();
-    },
-    [addPhotos]
-  );
-
-  const canvasSize = useMemo(() => {
-    if (!canvasPresetId) return null;
-    const preset = getResizePreset(canvasPresetId);
-    if (!preset.width || !preset.height) return null;
-    return { width: preset.width, height: preset.height };
-  }, [canvasPresetId]);
-
   const openManualIdentityPrompt = useCallback(
     (
       photoUrl: string | null,
@@ -2483,7 +2443,7 @@ export function CarPhotoUpload({
     if (!setState) return;
     const handleClose = () => {
       if (resumeSetId) {
-        router.push("/history");
+        router.push("/photos?tab=history");
         return;
       }
       setStoredActiveCreateSetId(null);
@@ -2491,11 +2451,9 @@ export function CarPhotoUpload({
       canonicalAnchorUrlsRef.current.clear();
       addPhotos?.clearDraft();
       setPhotos([]);
-      setCanvasPresetId(null);
-      canvasPresetIdRef.current = null;
       setView("home");
-      if (addPhotos?.draftOrigin === "history") {
-        router.push("/history");
+      if (addPhotos?.draftOrigin === "history" || addPhotos?.draftOrigin === "garage") {
+        router.push("/photos?tab=history");
         return;
       }
       router.push("/home");
@@ -3397,7 +3355,6 @@ export function CarPhotoUpload({
             instantShadows:
               isStudioBackgroundId(resolvedBackground) || isColorBackgroundId(resolvedBackground),
             enhanceMode,
-            ...(canvasPresetIdRef.current ? { resizePresetId: canvasPresetIdRef.current } : {}),
           },
         }),
       });
@@ -3566,8 +3523,7 @@ export function CarPhotoUpload({
                 isColorBackgroundId(resolveBackgroundForPhoto(photo, resolvedAnalysis)),
               enhanceMode,
               ...(sourceImageUrl && sourceImageUrl !== photo.url ? { sourceImageUrl } : {}),
-              ...(canvasPresetIdRef.current ? { resizePresetId: canvasPresetIdRef.current } : {}),
-            },
+              },
           };
         })
         .filter(Boolean) as Array<{
@@ -3665,7 +3621,6 @@ export function CarPhotoUpload({
             width: photo.width,
             height: photo.height,
             warnings: photo.warnings ?? [],
-            ...(canvasPresetIdRef.current ? { resizePresetId: canvasPresetIdRef.current } : {}),
           },
         }),
       });
@@ -4364,7 +4319,7 @@ export function CarPhotoUpload({
     }
   };
 
-  const downloadAll = async (resizePresetId: ResizePresetId = canvasPresetIdRef.current ?? "turo") => {
+  const downloadAll = async (resizePresetId: ResizePresetId = "turo") => {
     const enhanced = photos.filter((p) => p.enhanced);
     if (!enhanced.length) return;
     setDownloading(true);
@@ -4499,14 +4454,7 @@ export function CarPhotoUpload({
             <div className="h-10 w-10 animate-spin rounded-full border-2 border-primary border-t-transparent" />
           </div>
         ) : view === "home" && !resumeSetId ? (
-          <HomeDashboard
-            selectedCanvasId={canvasPresetId}
-            onSelectCanvas={handleSelectHomeCanvas}
-            onClearCanvas={() => {
-              setCanvasPresetId(null);
-              canvasPresetIdRef.current = null;
-            }}
-          />
+          <HomeDashboard />
         ) : view === "edition" && createOnly && photos.length === 0 ? (
           <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-6 px-4 py-12">
             <p className="text-sm text-muted-foreground text-center max-w-xs">
@@ -4552,7 +4500,7 @@ export function CarPhotoUpload({
                       const photo = photos[0]!;
                       return (
                         <>
-                          <MobileAdaptivePhotoStage src={photo.url} canvasSize={canvasSize}>
+                          <MobileAdaptivePhotoStage src={photo.url}>
                             <ContainedMediaFrame
                               src={photo.url}
                               alt="Car photo"
@@ -4606,7 +4554,7 @@ export function CarPhotoUpload({
 
                     return (
                       <>
-                        <MobileAdaptivePhotoStage src={activePhoto.url} canvasSize={canvasSize}>
+                        <MobileAdaptivePhotoStage src={activePhoto.url}>
                           <div
                             ref={carouselRef}
                             onScroll={updateCarouselIndex}
@@ -4747,7 +4695,6 @@ export function CarPhotoUpload({
                       </div>
                     ) : (
                       <DesktopEditorPhotoFrame
-                        canvasSize={canvasSize}
                         footer={
                           <div className="flex items-center justify-center gap-2">
                             <p className="text-xs tabular-nums text-muted-foreground">
@@ -4894,7 +4841,7 @@ export function CarPhotoUpload({
                 onStop={stopProcessing}
                 onDownload={downloadAll}
                 downloading={downloading}
-                defaultResizePresetId={canvasPresetId ?? "turo"}
+                defaultResizePresetId="turo"
                 locationLabel={getResolvedLocationDisplayLabel(background, resolvedSessionBackground)}
                 lightingLabel={
                   resolvedSessionLighting
@@ -4903,58 +4850,6 @@ export function CarPhotoUpload({
                 }
                 onShare={handleShare}
                 title={displayTitle}
-                editControls={
-                  <div className="flex flex-col gap-1">
-                    <DeferredLocationPickerTrigger
-                      options={TURO_BACKGROUND_OPTIONS}
-                      selected={background}
-                      onSelect={handleBackgroundSelect}
-                      enableBlackStudio
-                      enableColorBackground
-                      enableTransparentBackground
-                      className="rounded-none px-4 py-4"
-                    />
-                    <DeferredLightingPickerTrigger
-                      options={TURO_LIGHTING_OPTIONS}
-                      selected={isTransparentBackgroundId(background) ? null : lighting}
-                      onSelect={handleLightingSelect}
-                      disabled={!background || isTransparentBackgroundId(background)}
-                      disabledHint={
-                        isTransparentBackgroundId(background)
-                          ? "Not used for transparent PNG"
-                          : "Choose background first"
-                      }
-                      className="rounded-none px-4 py-4"
-                    />
-                    <DeferredEnhanceCleanupToggle
-                      enabled={enhanceMode != null}
-                      onChange={(on) => setEnhanceMode(on ? DEFAULT_ENHANCE_MODE : null)}
-                      className="rounded-none px-4 py-4"
-                    />
-                  </div>
-                }
-                editFooter={
-                  <div>
-                    {!canGenerate && (
-                      <div className="mb-4">
-                        <OutOfPhotosNotice remainingPhotos={remainingPhotos} />
-                      </div>
-                    )}
-                    <DeferredStepMake
-                      photoCount={photos.filter((photo) => Boolean(photo.enhanced)).length || photos.length}
-                      onMakePro={() => void processAll({ fromGenerated: true })}
-                      onViewResults={undefined}
-                      processing={processing}
-                      uploading={uploading}
-                      disabledReason={generationDisabledReason}
-                      disabledReasonDisplay={generationDisabledReasonDisplay}
-                      allDone={false}
-                      hasAnyEnhanced={false}
-                      fullWidth
-                      primaryActionLabel={detectingCar && !currentCarTitle ? "Analyzing..." : "Improve"}
-                    />
-                  </div>
-                }
                 onClose={
                   (() => {
                     const s = toolHeader?.headerState;

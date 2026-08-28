@@ -105,6 +105,18 @@ export function trackGarageSaved(params: {
   addRumAction("garage_saved", params);
 }
 
+export function trackPhotosTabViewed(params: { tab: "garage" | "history" }): void {
+  addRumAction("photos_tab_viewed", params);
+}
+
+export function trackHistoryPhotoMoved(params: { photo_count: number; new_car: boolean }): void {
+  addRumAction("history_photo_moved", params);
+}
+
+export function trackHistoryPhotoDeleted(params: { photo_count: number }): void {
+  addRumAction("history_photo_deleted", params);
+}
+
 export function trackCreditsBlocked(params: { remaining_photos: number }): void {
   addRumAction("credits_blocked", params);
 }
