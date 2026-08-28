@@ -23,6 +23,15 @@ export function photosTabFetchPlan(
   return { garage: true, history: false, folder: false };
 }
 
+/** Default Garage tab can start from Clerk id while account access is still loading. */
+export function photosGarageCanOverlapAccess(
+  tab: PhotosTab,
+  folderId: string | null | undefined
+): boolean {
+  const plan = photosTabFetchPlan(tab, folderId);
+  return plan.garage && !plan.folder && !plan.history;
+}
+
 /** After RSC/cache hydrate, tab switches must not refetch lists already in memory. */
 export function photosTabNeedsClientFetch(input: {
   tab: PhotosTab;

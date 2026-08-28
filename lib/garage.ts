@@ -260,6 +260,7 @@ export type GarageListRpcRow = {
   resolved_cover_photo_id: string | null;
   photo_count: number;
   cover_url: string | null;
+  user_id?: string | null;
 };
 
 export function isMissingGarageListRpc(error: {
@@ -270,6 +271,7 @@ export function isMissingGarageListRpc(error: {
   const message = `${error?.code ?? ""} ${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
   return (
     message.includes("list_garage_cars_for_user") ||
+    message.includes("list_garage_cars_for_clerk_user") ||
     message.includes("pgrst202") ||
     message.includes("42883")
   );

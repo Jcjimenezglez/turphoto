@@ -113,7 +113,7 @@ import { formatGarageQuotaLine, garageQuotaForPlan } from "../lib/garage-quota";
 import { flattenHistoryPhotos, parseHistoryPhotoId } from "../lib/history-photos";
 import { photoJobNeedsAdvance, photoJobsNeedAdvance } from "../lib/photo-job-status";
 import { isPhotosSectionPath } from "../lib/photos-nav";
-import { photosTabFetchPlan, photosTabNeedsClientFetch } from "../lib/photos-tab-fetch";
+import { photosGarageCanOverlapAccess, photosTabFetchPlan, photosTabNeedsClientFetch } from "../lib/photos-tab-fetch";
 import { idleHomeFallbackKind, shouldMountHomeEditor } from "../lib/home-editor-gate";
 import { getHistoryListThumbnailUrl } from "../lib/photo-display-url";
 import { isGaragePublicPhotoUrl } from "../lib/supabase-photo-url";
@@ -212,6 +212,9 @@ assert.deepEqual(photosTabFetchPlan("garage", "car-1"), {
   history: false,
   folder: true,
 });
+assert.equal(photosGarageCanOverlapAccess("garage", null), true);
+assert.equal(photosGarageCanOverlapAccess("history", null), false);
+assert.equal(photosGarageCanOverlapAccess("garage", "car-1"), false);
 assert.deepEqual(
   photosTabNeedsClientFetch({
     tab: "garage",
@@ -559,7 +562,10 @@ assert.equal(idleHomeFallbackKind(true), "skeleton");
   const photosDefault = photosPage.slice(photosPage.indexOf("export default"));
   assert.match(photosDefault, /<Suspense/);
   assert.doesNotMatch(photosDefault, /requireToolPageAccess/);
-  assert.match(photosPage, /Promise\.all\(\[requireToolPageAccess\(\), searchParams\]\)/);
+  assert.match(photosPage, /Promise\.all\(\[auth\(\), searchParams\]\)/);
+  assert.match(photosPage, /photosGarageCanOverlapAccess/);
+  assert.match(photosPage, /loadPhotosGarageOverlapped/);
+  assert.match(src("lib/photos-bootstrap.ts"), /Promise\.all\(\[\s*requireToolPageAccess\(\),\s*listGarageCarsForClerkUser/);
 
   const historyDetail = src("app/(tool)/history/[id]/page.tsx");
   const historyDefault = historyDetail.slice(historyDetail.indexOf("export default"));
@@ -573,6 +579,8 @@ assert.equal(idleHomeFallbackKind(true), "skeleton");
 
   const garagePersist = src("lib/garage-persist.ts");
   assert.match(garagePersist, /list_garage_cars_for_user/);
+  assert.match(garagePersist, /list_garage_cars_for_clerk_user/);
+  assert.match(garagePersist, /listGarageCarsViaClerkRpc/);
   assert.match(garagePersist, /listGarageCarsViaRpc/);
   assert.match(garagePersist, /isMissingGarageListRpc/);
   assert.match(garagePersist, /Promise\.all\(\[\s*selectGaragePhotoCarIds/);

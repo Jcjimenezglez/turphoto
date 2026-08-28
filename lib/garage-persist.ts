@@ -268,6 +268,31 @@ async function selectGarageCoverRows(userId: string, coverIds: string[]): Promis
   throw new Error(lastError?.message || "Failed to load Garage covers");
 }
 
+async function listGarageCarsViaClerkRpc(clerkUserId: string): Promise<GarageListCar[] | null> {
+  const supabase = createAdminClient();
+  let lastError: { message?: string; details?: string; code?: string } | null = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const result = await supabase.rpc("list_garage_cars_for_clerk_user", {
+      p_clerk_user_id: clerkUserId,
+    });
+    if (!result.error) {
+      const rows = (result.data ?? []) as GarageListRpcRow[];
+      const ownerId = rows.find((row) => typeof row.user_id === "string" && row.user_id)?.user_id;
+      if (ownerId) persistResolvedGarageCovers(ownerId, garageListRpcCoversToPersist(rows));
+      return mapGarageListRpcRows(rows);
+    }
+    lastError = result.error;
+    if (isMissingGarageListRpc(result.error)) return null;
+    if (!isTransientSupabaseEdgeError(result.error) || attempt === 2) break;
+    await sleepMs(300 * (attempt + 1));
+  }
+  throw new Error(lastError?.message || "Failed to load Garage");
+}
+
+export async function listGarageCarsForClerkUser(clerkUserId: string): Promise<GarageListCar[] | null> {
+  return listGarageCarsViaClerkRpc(clerkUserId);
+}
+
 async function listGarageCarsViaRpc(userId: string): Promise<GarageListCar[] | null> {
   const supabase = createAdminClient();
   let lastError: { message?: string; details?: string; code?: string } | null = null;
@@ -403,8 +428,7 @@ export type GarageListCar = {
   photoCount: number;
 };
 
-export async function getGarageListPayload(userId: string, plan: string | null) {
-  const cars = await listGarageCars(userId);
+async function garageListPayloadFromCars(userId: string, cars: GarageListCar[], plan: string | null) {
   const photoCount = cars.reduce((sum, car) => sum + (car.photoCount ?? 0), 0);
   const { quota, carCount } = await getGarageQuotaState(
     userId,
@@ -430,6 +454,18 @@ export async function getGarageListPayload(userId: string, plan: string | null) 
       photoCount,
     },
   };
+}
+
+export async function getGarageListPayload(userId: string, plan: string | null) {
+  return garageListPayloadFromCars(userId, await listGarageCars(userId), plan);
+}
+
+export async function garageListPayloadForCars(
+  userId: string,
+  cars: GarageListCar[],
+  plan: string | null
+) {
+  return garageListPayloadFromCars(userId, cars, plan);
 }
 
 export async function getGarageCar(
