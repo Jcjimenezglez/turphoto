@@ -19,7 +19,8 @@ export type PhotosInitialQuota = {
 export type PhotosInitialHistorySet = {
   id: string;
   title: string | null;
-  enhanced_urls: string[] | null;
+  enhanced_photos?: Array<{ index: number; url: string }>;
+  enhanced_urls?: string[] | null;
   created_at: string;
 };
 

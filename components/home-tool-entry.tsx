@@ -6,7 +6,7 @@ import { HomeDashboardSkeleton } from "@/components/home-examples-gallery-skelet
 import { useAddPhotos } from "@/contexts/add-photos-context";
 import { shouldMountHomeEditor } from "@/lib/home-editor-gate";
 import { ACTIVE_CREATE_SET_COOKIE, type PhotoSetResumeSeed } from "@/lib/photo-set-resume";
-import { fetchToolMe } from "@/lib/tool-me-client";
+import { fetchToolMe, getCachedToolMe } from "@/lib/tool-me-client";
 
 type EditorAccess = {
   remainingPhotos: number;
@@ -35,15 +35,22 @@ export function HomeToolEntry({
       hasStoredActiveSet: false,
     })
   );
-  const [access, setAccess] = useState<EditorAccess | null>(() =>
-    typeof remainingPhotos === "number"
-      ? {
-          remainingPhotos,
-          canGenerate: Boolean(canGenerate),
-          hasPaidEntitlement: Boolean(hasPaidEntitlement),
-        }
-      : null
-  );
+  const [access, setAccess] = useState<EditorAccess | null>(() => {
+    if (typeof remainingPhotos === "number") {
+      return {
+        remainingPhotos,
+        canGenerate: Boolean(canGenerate),
+        hasPaidEntitlement: Boolean(hasPaidEntitlement),
+      };
+    }
+    const cached = getCachedToolMe()?.user;
+    if (typeof cached?.credits !== "number") return null;
+    return {
+      remainingPhotos: cached.credits,
+      canGenerate: cached.credits > 0,
+      hasPaidEntitlement: Boolean(cached.hasPaidEntitlement),
+    };
+  });
 
   useEffect(() => {
     let hasStoredActiveSet = false;

@@ -90,7 +90,8 @@ type HistorySet = {
   id: string;
   title: string | null;
   original_urls?: string[] | null;
-  enhanced_urls: string[] | null;
+  enhanced_urls?: string[] | null;
+  enhanced_photos?: Array<{ index: number; url: string }>;
   created_at: string;
 };
 

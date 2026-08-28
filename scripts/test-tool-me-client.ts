@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 import assert from "node:assert/strict";
-import { fetchToolMe, clearToolMeCache, hydrateToolMe } from "../lib/tool-me-client";
+import { fetchToolMe, clearToolMeCache, getCachedToolMe, hydrateToolMe } from "../lib/tool-me-client";
 
 async function main() {
   let fetchCalls = 0;
@@ -29,6 +29,7 @@ async function main() {
     assert.equal(fetchCalls, 2, "force refresh bypasses the TTL cache");
 
     hydrateToolMe({ user: { credits: 9, hasAccess: true, hasPaidEntitlement: true } });
+    assert.equal(getCachedToolMe()?.user?.credits, 9);
     const seeded = await fetchToolMe();
     assert.equal(fetchCalls, 2, "hydrateToolMe seeds the cache without another /api/me");
     assert.equal(seeded.user?.credits, 9);

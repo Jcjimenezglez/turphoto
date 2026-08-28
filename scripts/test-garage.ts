@@ -110,7 +110,12 @@ assert.equal(fromAfter[0]?.url, "https://cdn.example/kept-after.jpg");
 console.log("ok - garage helpers and retention skip");
 
 import { formatGarageQuotaLine, garageQuotaForPlan } from "../lib/garage-quota";
-import { flattenHistoryPhotos, parseHistoryPhotoId } from "../lib/history-photos";
+import {
+  compactEnhancedPhotos,
+  flattenHistoryPhotos,
+  historyListPayloadBytes,
+  parseHistoryPhotoId,
+} from "../lib/history-photos";
 import { photoJobNeedsAdvance, photoJobsNeedAdvance } from "../lib/photo-job-status";
 import { isPhotosSectionPath } from "../lib/photos-nav";
 import {
@@ -188,6 +193,48 @@ const enhancedOnly = flattenHistoryPhotos([
 assert.equal(enhancedOnly.length, 2);
 assert.equal(enhancedOnly[0]?.originalUrl, "https://cdn.example/e2.jpg");
 assert.equal(enhancedOnly[0]?.enhancedUrl, "https://cdn.example/e2.jpg");
+
+const compactSlots = compactEnhancedPhotos(["https://cdn.example/e1.jpg", "", "https://cdn.example/e3.jpg"]);
+assert.deepEqual(compactSlots, [
+  { index: 0, url: "https://cdn.example/e1.jpg" },
+  { index: 2, url: "https://cdn.example/e3.jpg" },
+]);
+const compactPhotos = flattenHistoryPhotos([
+  {
+    id: "set-compact",
+    title: "Sparse slots",
+    created_at: "2026-08-28T12:00:00.000Z",
+    enhanced_photos: compactSlots,
+  },
+]);
+assert.equal(compactPhotos.length, 2);
+assert.equal(compactPhotos[0]?.index, 2);
+assert.equal(compactPhotos[1]?.index, 0);
+const fatHistory = [
+  {
+    id: "set-fat",
+    title: "Fat",
+    enhanced_photos: compactEnhancedPhotos(["https://cdn.example/a-e.jpg", "", "https://cdn.example/c-e.jpg"]),
+    created_at: "2026-08-28T12:00:00.000Z",
+  },
+];
+assert.equal(fatHistory[0]?.enhanced_photos.length, 2);
+assert.ok(
+  historyListPayloadBytes(fatHistory) <
+    new TextEncoder().encode(
+      JSON.stringify({
+        sets: [
+          {
+            id: "set-fat",
+            title: "Fat",
+            original_urls: ["https://cdn.example/a.jpg", "https://cdn.example/b.jpg", "https://cdn.example/c.jpg"],
+            enhanced_urls: ["https://cdn.example/a-e.jpg", "", "https://cdn.example/c-e.jpg"],
+            created_at: "2026-08-28T12:00:00.000Z",
+          },
+        ],
+      })
+    ).length
+);
 
 assert.equal(photoJobNeedsAdvance("done"), false);
 assert.equal(photoJobNeedsAdvance("failed"), false);
@@ -617,6 +664,13 @@ assert.equal(idleHomeFallbackKind(true), "skeleton");
   assert.match(src("app/api/garage/[id]/route.ts"), /getGarageCarForClerkUser/);
   assert.match(src("app/api/photo-jobs/route.ts"), /listPhotoJobsForClientForClerk/);
   assert.match(src("supabase/migrations/019_clerk_keyed_tool_reads.sql"), /list_history_photo_sets_for_clerk_user/);
+  assert.match(src("app/api/photo-sets/route.ts"), /after\(\(\) =>/);
+  assert.match(src("app/api/upload/route.ts"), /mapPool\(normalizedFiles, 3/);
+  assert.match(src("components/car-photo-upload.tsx"), /formData.append\("files", file, file.name\)/);
+  assert.match(src("components/car-photo-upload.tsx"), /if \(hadSet\) await queuePhotoSetPersist/);
+  assert.match(src("lib/history-photo-sets.ts"), /enhanced_photos/);
+  assert.match(src("lib/history-photos.ts"), /compactEnhancedPhotos/);
+  assert.match(src("components/home-tool-entry.tsx"), /getCachedToolMe/);
   assert.match(garagePersist, /Promise\.all\(\[\s*selectGaragePhotoCarIds/);
   assert.match(garagePersist, /garageCarIdsNeedingCoverFallback/);
   assert.match(garagePersist, /garageCoversToPersist/);

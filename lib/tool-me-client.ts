@@ -17,6 +17,11 @@ export function hydrateToolMe(data: ToolMeResponse) {
   cached = { at: Date.now(), data };
 }
 
+export function getCachedToolMe(): ToolMeResponse | null {
+  if (!cached || Date.now() - cached.at >= TOOL_ME_TTL_MS) return null;
+  return cached.data;
+}
+
 export function fetchToolMe(options?: { force?: boolean }): Promise<ToolMeResponse> {
   const force = Boolean(options?.force);
   if (!force && cached && Date.now() - cached.at < TOOL_ME_TTL_MS) {

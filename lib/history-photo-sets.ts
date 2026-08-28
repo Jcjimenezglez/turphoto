@@ -2,6 +2,7 @@ import "server-only";
 
 import { isMissingClerkToolRpc } from "@/lib/garage";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { compactEnhancedPhotos } from "@/lib/history-photos";
 import { getPhotoSetOriginalSignatureFromRow } from "@/lib/photo-set-dedupe";
 import { isTransientSupabaseEdgeError, sleepMs } from "@/lib/public-api-error";
 
@@ -10,7 +11,7 @@ export const HISTORY_LIST_RETENTION_DAYS = 7;
 export type HistoryListSet = {
   id: string;
   title: string | null;
-  enhanced_urls: string[] | null;
+  enhanced_photos: Array<{ index: number; url: string }>;
   created_at: string;
 };
 
@@ -112,14 +113,10 @@ export function toHistoryListSets(
     (set) => ({
       id: set.id as string,
       title: set.title ?? null,
-      enhanced_urls: set.enhanced_urls ?? null,
+      enhanced_photos: compactEnhancedPhotos(set.enhanced_urls),
       created_at: set.created_at ?? "",
     })
   );
-}
-
-export function historyListPayloadBytes(sets: HistoryListSet[]) {
-  return new TextEncoder().encode(JSON.stringify({ sets })).length;
 }
 
 export async function listHistoryPhotoSets(
