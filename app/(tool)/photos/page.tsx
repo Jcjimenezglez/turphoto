@@ -3,10 +3,8 @@ import type { Metadata } from "next";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { PhotosScreen } from "@/components/photos-screen";
-import { loadPhotosBootstrap, loadPhotosGarageOverlapped } from "@/lib/photos-bootstrap";
-import { photosGarageCanOverlapAccess } from "@/lib/photos-tab-fetch";
+import { loadPhotosOverlapped } from "@/lib/photos-bootstrap";
 import { TOOL_PHOTOS_PAGE_METADATA } from "@/lib/seo/tool-app-metadata";
-import { requireToolPageAccess } from "@/lib/tool-access";
 
 export const metadata: Metadata = TOOL_PHOTOS_PAGE_METADATA;
 
@@ -44,14 +42,7 @@ async function PhotosWithAccess({ searchParams }: PhotosPageProps) {
   const tab = params.tab === "history" ? "history" : "garage";
   const folderId =
     typeof params.folder === "string" && params.folder.trim() ? params.folder.trim() : null;
-
-  if (photosGarageCanOverlapAccess(tab, folderId)) {
-    const { initial } = await loadPhotosGarageOverlapped(clerkUserId);
-    return <PhotosScreen initial={initial} />;
-  }
-
-  const access = await requireToolPageAccess();
-  const initial = await loadPhotosBootstrap({ userId: access.userId, plan: access.plan }, tab, folderId);
+  const { initial } = await loadPhotosOverlapped(clerkUserId, tab, folderId);
   return <PhotosScreen initial={initial} />;
 }
 

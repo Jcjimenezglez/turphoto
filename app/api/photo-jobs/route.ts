@@ -2,14 +2,16 @@ import { NextResponse } from "next/server";
 import { fal } from "@fal-ai/client";
 import { configureFalServer } from "@/lib/fal-server";
 import { requireToolApiAccess } from "@/lib/tool-access";
+import { photoJobsNeedAdvance } from "@/lib/photo-job-status";
 import {
   cancelPhotoJobsForSet,
   enqueuePhotoJobs,
   listPhotoJobsForClient,
-  photoSetHasInFlightJobs,
+  listPhotoJobsForClientForClerk,
   syncPhotoJobsForSet,
   type StartPhotoJobInput,
 } from "@/lib/photo-jobs";
+import { loadToolApiWithClerkRead } from "@/lib/tool-overlapped-read";
 import { type InputPhotoMeta } from "@/lib/photo-analysis";
 import { MODEL } from "@/lib/enhance-pipeline";
 import { createToolRequestId, toolErrorResponse } from "@/lib/tool-observability";
@@ -46,15 +48,20 @@ function logPhotoJobsApiEvent(event: string, details: Record<string, unknown>) {
 export async function GET(req: Request) {
   const requestId = createToolRequestId("api_photo_jobs");
   try {
-    const access = await requireToolApiAccess();
-    if (access instanceof NextResponse) return access;
-
     const { searchParams } = new URL(req.url);
     const photoSetId = searchParams.get("photo_set_id")?.trim();
     const reason = searchParams.get("reason")?.trim() || null;
     if (!photoSetId) {
       return NextResponse.json({ error: "photo_set_id required" }, { status: 400 });
     }
+
+    const result = await loadToolApiWithClerkRead((clerkUserId) =>
+      reason === "active_poll"
+        ? listPhotoJobsForClientForClerk(clerkUserId, photoSetId)
+        : Promise.resolve(null)
+    );
+    if (result instanceof NextResponse) return result;
+    const { access, data: clerkJobs } = result;
 
     logPhotoJobsApiEvent("get_jobs_requested", {
       requestId,
@@ -66,9 +73,8 @@ export async function GET(req: Request) {
     // Idle active_poll ticks only need current job rows. Full sync talks to fal
     // and rewrites photos_json — keep that for enqueue/resume and in-flight jobs.
     if (reason === "active_poll") {
-      const inFlight = await photoSetHasInFlightJobs(photoSetId, access.userId);
-      if (!inFlight) {
-        const listed = await listPhotoJobsForClient(photoSetId, access.userId);
+      const listed = clerkJobs ?? (await listPhotoJobsForClient(photoSetId, access.userId));
+      if (!photoJobsNeedAdvance(listed)) {
         logPhotoJobsApiEvent("get_jobs_idle_skip_sync", {
           requestId,
           photoSetId,

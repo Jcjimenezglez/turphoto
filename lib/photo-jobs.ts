@@ -27,6 +27,7 @@ import {
   buildTeslaFailureCorpusEntry,
 } from "@/lib/tesla-failure-corpus";
 import { normalizeOriginalUrlKey } from "@/lib/photo-set-dedupe";
+import { isMissingClerkToolRpc } from "@/lib/garage";
 import { isTransientSupabaseEdgeError, sleepMs } from "@/lib/public-api-error";
 import { photoJobsNeedAdvance } from "@/lib/photo-job-status";
 
@@ -336,6 +337,25 @@ async function listPhotoJobsFull(photoSetId: string, userId: string): Promise<Ph
 export async function listPhotoJobsForClient(photoSetId: string, userId: string): Promise<PhotoJobClientRow[]> {
   const rows = await listPhotoJobsWithSelect(photoSetId, userId, PHOTO_JOB_SELECT_CLIENT);
   return rows as unknown as PhotoJobClientRow[];
+}
+
+export async function listPhotoJobsForClientForClerk(
+  clerkUserId: string,
+  photoSetId: string
+): Promise<PhotoJobClientRow[] | null> {
+  const supabase = createAdminClient();
+  const result = await supabase.rpc("list_photo_jobs_client_for_clerk_user", {
+    p_clerk_user_id: clerkUserId,
+    p_photo_set_id: photoSetId,
+  });
+  if (isMissingClerkToolRpc(result.error)) return null;
+  if (result.error) {
+    if (isTransientSupabaseEdgeError(result.error)) {
+      throw new Error("Your database took too long to respond. Try again in a moment.");
+    }
+    throw new Error(result.error.message || "Failed to load photo jobs");
+  }
+  return (result.data ?? []) as PhotoJobClientRow[];
 }
 
 /** Status-only check used by idle job polls to skip fal sync + photos_json writes. */

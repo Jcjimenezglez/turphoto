@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { normalizeListingUrl } from "@/lib/garage";
-import { deleteGarageCar, getGarageCar, updateGarageCar } from "@/lib/garage-persist";
+import { deleteGarageCar, getGarageCar, getGarageCarForClerkUser, updateGarageCar } from "@/lib/garage-persist";
 import { requireToolApiAccess } from "@/lib/tool-access";
+import { loadToolApiWithClerkRead } from "@/lib/tool-overlapped-read";
 import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
 
 export async function GET(
@@ -10,14 +11,23 @@ export async function GET(
 ) {
   const requestId = createToolRequestId("api_garage_car");
   try {
-    const access = await requireToolApiAccess();
-    if (access instanceof NextResponse) return access;
     const { id } = await params;
+    const result = await loadToolApiWithClerkRead((clerkUserId) =>
+      getGarageCarForClerkUser(clerkUserId, id)
+    );
+    if (result instanceof NextResponse) return result;
+    const { access, data: clerkDetail } = result;
     logToolEvent("api/garage/[id]:get", "request_started", {
       requestId,
       userId: access.userId,
       carId: id,
     });
+    if (clerkDetail) {
+      if (!clerkDetail.car) {
+        return NextResponse.json({ error: "Car not found", requestId }, { status: 404 });
+      }
+      return NextResponse.json({ car: clerkDetail.car, photos: clerkDetail.photos, requestId });
+    }
     const detail = await getGarageCar(access.userId, id, { fields: "grid" });
     if (!detail) {
       return NextResponse.json({ error: "Car not found", requestId }, { status: 404 });

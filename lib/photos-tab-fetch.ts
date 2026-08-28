@@ -32,6 +32,15 @@ export function photosGarageCanOverlapAccess(
   return plan.garage && !plan.folder && !plan.history;
 }
 
+/** History tab and folder views can also start from Clerk id beside access. */
+export function photosDataCanOverlapAccess(
+  tab: PhotosTab,
+  folderId: string | null | undefined
+): boolean {
+  const plan = photosTabFetchPlan(tab, folderId);
+  return plan.garage || plan.history || plan.folder;
+}
+
 /** After RSC/cache hydrate, tab switches must not refetch lists already in memory. */
 export function photosTabNeedsClientFetch(input: {
   tab: PhotosTab;

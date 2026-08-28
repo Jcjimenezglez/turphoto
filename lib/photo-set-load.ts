@@ -1,6 +1,11 @@
 import "server-only";
 
-import { listPhotoJobsForClient, type PhotoJobClientRow } from "@/lib/photo-jobs";
+import { isMissingClerkToolRpc } from "@/lib/garage";
+import {
+  listPhotoJobsForClient,
+  listPhotoJobsForClientForClerk,
+  type PhotoJobClientRow,
+} from "@/lib/photo-jobs";
 import { isTransientSupabaseEdgeError, sleepMs } from "@/lib/public-api-error";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -81,4 +86,42 @@ export async function loadPhotoSetWithJobs(
 
   const jobs = await jobsPromise;
   return { ok: true, set, jobs };
+}
+
+export async function loadPhotoSetWithJobsForClerk(
+  clerkUserId: string,
+  photoSetId: string
+): Promise<LoadPhotoSetResult | null> {
+  const supabase = createAdminClient();
+  const [setResult, jobs] = await Promise.all([
+    supabase.rpc("load_photo_set_for_clerk_user", {
+      p_clerk_user_id: clerkUserId,
+      p_photo_set_id: photoSetId,
+    }),
+    listPhotoJobsForClientForClerk(clerkUserId, photoSetId),
+  ]);
+
+  if (isMissingClerkToolRpc(setResult.error) || jobs === null) {
+    return null;
+  }
+  if (setResult.error && isTransientSupabaseEdgeError(setResult.error)) {
+    return {
+      ok: false,
+      status: 503,
+      error: "Your database took too long to respond. Try again in a moment.",
+      code: "supabase_timeout",
+    };
+  }
+  if (setResult.error) {
+    return { ok: false, status: 404, error: "Not found" };
+  }
+
+  const rows = (setResult.data ?? []) as Record<string, unknown>[];
+  const set = rows[0] ?? null;
+  if (!set) return { ok: false, status: 404, error: "Not found" };
+  return {
+    ok: true,
+    set,
+    jobs,
+  };
 }

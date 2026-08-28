@@ -1,18 +1,24 @@
 import { Suspense } from "react";
+import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { CarPhotoUploadLazy } from "@/components/car-photo-upload-lazy";
 import { HomeDashboardSkeleton } from "@/components/home-examples-gallery-skeleton";
-import { loadPhotoSetWithJobs } from "@/lib/photo-set-load";
+import { loadPhotoSetWithJobs, loadPhotoSetWithJobsForClerk } from "@/lib/photo-set-load";
 import type { PhotoSetResumeSeed } from "@/lib/photo-set-resume";
 import { requireToolPageAccess } from "@/lib/tool-access";
 
 type Props = { params: Promise<{ id: string }> };
 
 async function PhotoSetDetailLoaded({ params }: Props) {
-  const [access, { id }] = await Promise.all([requireToolPageAccess(), params]);
+  const [{ userId: clerkUserId }, { id }] = await Promise.all([auth(), params]);
+  if (!clerkUserId) redirect("/sign-in");
   if (!id) redirect("/photos?tab=history");
 
-  const loaded = await loadPhotoSetWithJobs(access.userId, id);
+  const [access, clerkLoaded] = await Promise.all([
+    requireToolPageAccess(),
+    loadPhotoSetWithJobsForClerk(clerkUserId, id).catch(() => null),
+  ]);
+  const loaded = clerkLoaded ?? (await loadPhotoSetWithJobs(access.userId, id));
   const initialResume: PhotoSetResumeSeed = loaded.ok
     ? { set: loaded.set, jobs: loaded.jobs }
     : { error: loaded.status === 503 ? loaded.error : "Could not load this session." };

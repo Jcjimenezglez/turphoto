@@ -1,21 +1,26 @@
 import { NextResponse } from "next/server";
-import { requireToolApiAccess } from "@/lib/tool-access";
 import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
-import { getGarageListPayload } from "@/lib/garage-persist";
+import { garageListPayloadForCars, getGarageListPayload, listGarageCarsForClerkUser } from "@/lib/garage-persist";
+import { loadToolApiWithClerkRead } from "@/lib/tool-overlapped-read";
 
 export async function GET() {
   const requestId = createToolRequestId("api_garage");
   try {
-    const access = await requireToolApiAccess();
-    if (access instanceof NextResponse) return access;
+    const result = await loadToolApiWithClerkRead((clerkUserId) =>
+      listGarageCarsForClerkUser(clerkUserId)
+    );
+    if (result instanceof NextResponse) return result;
+    const { access, data: cars } = result;
     logToolEvent("api/garage:get", "request_started", {
       requestId,
       userId: access.userId,
     });
-    const { cars, quota } = await getGarageListPayload(access.userId, access.plan);
+    const payload = cars
+      ? await garageListPayloadForCars(access.userId, cars, access.plan)
+      : await getGarageListPayload(access.userId, access.plan);
     return NextResponse.json({
-      cars,
-      quota,
+      cars: payload.cars,
+      quota: payload.quota,
       requestId,
     });
   } catch (err) {

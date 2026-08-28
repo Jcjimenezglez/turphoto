@@ -2,7 +2,12 @@ import { NextResponse } from "next/server";
 import { cleanupExpiredUserPhotoAssets } from "@/lib/supabase-photo-retention";
 import { requireToolApiAccess } from "@/lib/tool-access";
 import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
-import { listHistoryPhotoSets, HISTORY_LIST_RETENTION_DAYS } from "@/lib/history-photo-sets";
+import {
+  listHistoryPhotoSets,
+  listHistoryPhotoSetsForClerk,
+  HISTORY_LIST_RETENTION_DAYS,
+} from "@/lib/history-photo-sets";
+import { loadToolApiWithClerkRead } from "@/lib/tool-overlapped-read";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isTransientSupabaseEdgeError, sleepMs } from "@/lib/public-api-error";
 
@@ -34,18 +39,20 @@ function isMissingLocationContextColumn(error: { message?: string; details?: str
 export async function GET(req: Request) {
   const requestId = createToolRequestId("api_photo_sets");
   try {
-    const access = await requireToolApiAccess();
-    if (access instanceof NextResponse) return access;
-
     const { searchParams } = new URL(req.url);
     const days = parseInt(searchParams.get("days") ?? String(HISTORY_LIST_RETENTION_DAYS), 10);
+    const result = await loadToolApiWithClerkRead((clerkUserId) =>
+      listHistoryPhotoSetsForClerk(clerkUserId, days)
+    );
+    if (result instanceof NextResponse) return result;
+    const { access, data: clerkSets } = result;
     logToolEvent("api/photo-sets:get", "request_started", {
       requestId,
       userId: access.userId,
       days,
     });
 
-    const sets = await listHistoryPhotoSets(access.userId, days);
+    const sets = clerkSets ?? (await listHistoryPhotoSets(access.userId, days));
     return NextResponse.json({ sets, requestId });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Internal error";

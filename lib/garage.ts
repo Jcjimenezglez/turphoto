@@ -263,7 +263,7 @@ export type GarageListRpcRow = {
   user_id?: string | null;
 };
 
-export function isMissingGarageListRpc(error: {
+export function isMissingClerkToolRpc(error: {
   message?: string;
   details?: string;
   code?: string;
@@ -272,9 +272,21 @@ export function isMissingGarageListRpc(error: {
   return (
     message.includes("list_garage_cars_for_user") ||
     message.includes("list_garage_cars_for_clerk_user") ||
+    message.includes("list_history_photo_sets_for_clerk_user") ||
+    message.includes("load_photo_set_for_clerk_user") ||
+    message.includes("list_photo_jobs_client_for_clerk_user") ||
+    message.includes("get_garage_folder_for_clerk_user") ||
     message.includes("pgrst202") ||
     message.includes("42883")
   );
+}
+
+export function isMissingGarageListRpc(error: {
+  message?: string;
+  details?: string;
+  code?: string;
+} | null) {
+  return isMissingClerkToolRpc(error);
 }
 
 export function mapGarageListRpcRows(

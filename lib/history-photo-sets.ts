@@ -1,5 +1,6 @@
 import "server-only";
 
+import { isMissingClerkToolRpc } from "@/lib/garage";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getPhotoSetOriginalSignatureFromRow } from "@/lib/photo-set-dedupe";
 import { isTransientSupabaseEdgeError, sleepMs } from "@/lib/public-api-error";
@@ -196,4 +197,38 @@ export async function listHistoryPhotoSets(
       created_at?: string;
     }>
   );
+}
+
+export async function listHistoryPhotoSetsForClerk(
+  clerkUserId: string,
+  days = HISTORY_LIST_RETENTION_DAYS
+): Promise<HistoryListSet[] | null> {
+  const supabase = createAdminClient();
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - Math.min(Math.max(days, 1), 30));
+  let lastError: { message?: string; details?: string; code?: string } | null = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const result = await supabase.rpc("list_history_photo_sets_for_clerk_user", {
+      p_clerk_user_id: clerkUserId,
+      p_cutoff: cutoff.toISOString(),
+    });
+    if (!result.error) {
+      return toHistoryListSets(
+        (result.data ?? []) as Array<{
+          id?: string;
+          title?: string | null;
+          original_urls?: string[] | null;
+          enhanced_urls?: string[] | null;
+          list_thumb_enhanced_url?: string | null;
+          enhanced_count?: number | null;
+          created_at?: string;
+        }>
+      );
+    }
+    lastError = result.error;
+    if (isMissingClerkToolRpc(result.error)) return null;
+    if (!isTransientSupabaseEdgeError(result.error) || attempt === 2) break;
+    await sleepMs(300 * (attempt + 1));
+  }
+  throw new Error(lastError?.message || "Failed to load sessions");
 }

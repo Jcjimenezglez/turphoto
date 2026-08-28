@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { deleteRemovedPhotoObjects } from "@/lib/supabase-photo-retention";
 import { removeHistoryPhoto } from "@/lib/history-photo-delete";
-import { loadPhotoSetWithJobs } from "@/lib/photo-set-load";
+import { loadPhotoSetWithJobs, loadPhotoSetWithJobsForClerk } from "@/lib/photo-set-load";
 import { requireToolApiAccess } from "@/lib/tool-access";
+import { loadToolApiWithClerkRead } from "@/lib/tool-overlapped-read";
 import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
 import { isTransientSupabaseEdgeError, sleepMs } from "@/lib/public-api-error";
 
@@ -73,17 +74,19 @@ export async function GET(
 ) {
   const requestId = createToolRequestId("api_photo_set");
   try {
-    const access = await requireToolApiAccess();
-    if (access instanceof NextResponse) return access;
-
     const { id } = await params;
+    const result = await loadToolApiWithClerkRead((clerkUserId) =>
+      loadPhotoSetWithJobsForClerk(clerkUserId, id)
+    );
+    if (result instanceof NextResponse) return result;
+    const { access, data: clerkLoaded } = result;
     logToolEvent("api/photo-sets/[id]:get", "request_started", {
       requestId,
       userId: access.userId,
       photoSetId: id,
     });
 
-    const loaded = await loadPhotoSetWithJobs(access.userId, id);
+    const loaded = clerkLoaded ?? (await loadPhotoSetWithJobs(access.userId, id));
     if (!loaded.ok) {
       return NextResponse.json(
         {

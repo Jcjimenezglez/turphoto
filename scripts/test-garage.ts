@@ -113,7 +113,12 @@ import { formatGarageQuotaLine, garageQuotaForPlan } from "../lib/garage-quota";
 import { flattenHistoryPhotos, parseHistoryPhotoId } from "../lib/history-photos";
 import { photoJobNeedsAdvance, photoJobsNeedAdvance } from "../lib/photo-job-status";
 import { isPhotosSectionPath } from "../lib/photos-nav";
-import { photosGarageCanOverlapAccess, photosTabFetchPlan, photosTabNeedsClientFetch } from "../lib/photos-tab-fetch";
+import {
+  photosDataCanOverlapAccess,
+  photosGarageCanOverlapAccess,
+  photosTabFetchPlan,
+  photosTabNeedsClientFetch,
+} from "../lib/photos-tab-fetch";
 import { idleHomeFallbackKind, shouldMountHomeEditor } from "../lib/home-editor-gate";
 import { getHistoryListThumbnailUrl } from "../lib/photo-display-url";
 import { isGaragePublicPhotoUrl } from "../lib/supabase-photo-url";
@@ -215,6 +220,9 @@ assert.deepEqual(photosTabFetchPlan("garage", "car-1"), {
 assert.equal(photosGarageCanOverlapAccess("garage", null), true);
 assert.equal(photosGarageCanOverlapAccess("history", null), false);
 assert.equal(photosGarageCanOverlapAccess("garage", "car-1"), false);
+assert.equal(photosDataCanOverlapAccess("garage", null), true);
+assert.equal(photosDataCanOverlapAccess("history", null), true);
+assert.equal(photosDataCanOverlapAccess("garage", "car-1"), true);
 assert.deepEqual(
   photosTabNeedsClientFetch({
     tab: "garage",
@@ -563,15 +571,22 @@ assert.equal(idleHomeFallbackKind(true), "skeleton");
   assert.match(photosDefault, /<Suspense/);
   assert.doesNotMatch(photosDefault, /requireToolPageAccess/);
   assert.match(photosPage, /Promise\.all\(\[auth\(\), searchParams\]\)/);
-  assert.match(photosPage, /photosGarageCanOverlapAccess/);
-  assert.match(photosPage, /loadPhotosGarageOverlapped/);
-  assert.match(src("lib/photos-bootstrap.ts"), /Promise\.all\(\[\s*requireToolPageAccess\(\),\s*listGarageCarsForClerkUser/);
+  assert.match(photosPage, /loadPhotosOverlapped/);
+  assert.match(src("lib/photos-bootstrap.ts"), /listGarageCarsForClerkUser/);
+  assert.match(src("lib/photos-bootstrap.ts"), /listHistoryPhotoSetsForClerk/);
+  assert.match(src("lib/photos-bootstrap.ts"), /getGarageCarForClerkUser/);
+  assert.match(src("lib/photos-bootstrap.ts"), /loadPhotosOverlapped/);
 
   const historyDetail = src("app/(tool)/history/[id]/page.tsx");
   const historyDefault = historyDetail.slice(historyDetail.indexOf("export default"));
   assert.match(historyDefault, /<Suspense/);
   assert.doesNotMatch(historyDefault, /requireToolPageAccess/);
   assert.match(historyDetail, /CarPhotoUploadLazy/);
+  assert.match(historyDetail, /loadPhotoSetWithJobsForClerk/);
+  assert.match(historyDetail, /Promise\.all/);
+
+  assert.match(homePage, /loadPhotoSetWithJobsForClerk/);
+  assert.match(homePage, /Promise\.all/);
 
   const creditsBadge = src("components/credits-badge.tsx");
   assert.match(creditsBadge, /BuyMorePhotosDialog/);
@@ -580,9 +595,24 @@ assert.equal(idleHomeFallbackKind(true), "skeleton");
   const garagePersist = src("lib/garage-persist.ts");
   assert.match(garagePersist, /list_garage_cars_for_user/);
   assert.match(garagePersist, /list_garage_cars_for_clerk_user/);
+  assert.match(garagePersist, /get_garage_folder_for_clerk_user/);
+  assert.match(garagePersist, /getGarageCarForClerkUser/);
   assert.match(garagePersist, /listGarageCarsViaClerkRpc/);
   assert.match(garagePersist, /listGarageCarsViaRpc/);
   assert.match(garagePersist, /isMissingGarageListRpc/);
+  assert.match(src("lib/garage.ts"), /list_history_photo_sets_for_clerk_user/);
+  assert.match(src("lib/garage.ts"), /load_photo_set_for_clerk_user/);
+  assert.match(src("lib/garage.ts"), /list_photo_jobs_client_for_clerk_user/);
+  assert.match(src("lib/history-photo-sets.ts"), /list_history_photo_sets_for_clerk_user/);
+  assert.match(src("lib/photo-set-load.ts"), /load_photo_set_for_clerk_user/);
+  assert.match(src("lib/photo-jobs.ts"), /list_photo_jobs_client_for_clerk_user/);
+  assert.match(src("lib/tool-overlapped-read.ts"), /requireToolApiAccess/);
+  assert.match(src("app/api/garage/route.ts"), /loadToolApiWithClerkRead/);
+  assert.match(src("app/api/photo-sets/route.ts"), /listHistoryPhotoSetsForClerk/);
+  assert.match(src("app/api/photo-sets/[id]/route.ts"), /loadPhotoSetWithJobsForClerk/);
+  assert.match(src("app/api/garage/[id]/route.ts"), /getGarageCarForClerkUser/);
+  assert.match(src("app/api/photo-jobs/route.ts"), /listPhotoJobsForClientForClerk/);
+  assert.match(src("supabase/migrations/019_clerk_keyed_tool_reads.sql"), /list_history_photo_sets_for_clerk_user/);
   assert.match(garagePersist, /Promise\.all\(\[\s*selectGaragePhotoCarIds/);
   assert.match(garagePersist, /garageCarIdsNeedingCoverFallback/);
   assert.match(garagePersist, /garageCoversToPersist/);

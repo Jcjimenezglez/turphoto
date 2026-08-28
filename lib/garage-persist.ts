@@ -12,6 +12,7 @@ import {
   garageCoversToPersist,
   garageListCanCountFromPhotoIds,
   garageListRpcCoversToPersist,
+  isMissingClerkToolRpc,
   isMissingGarageListRpc,
   mapGarageListRpcRows,
   type GarageIdentity,
@@ -505,6 +506,41 @@ export async function getGarageCar(
   if (!carResult.data) return null;
   if (photosResult.error) throw new Error(photosResult.error.message || "Failed to load car photos");
   return { car: carResult.data, photos: (photosResult.data ?? []) as GaragePhotoRow[] };
+}
+
+export async function getGarageCarForClerkUser(
+  clerkUserId: string,
+  carId: string
+): Promise<{
+  car: { id: string; title: string | null; cover_photo_id: string | null } | null;
+  photos: Array<{ id: string; original_url: string | null; enhanced_url: string | null }>;
+} | null> {
+  const supabase = createAdminClient();
+  const result = await supabase.rpc("get_garage_folder_for_clerk_user", {
+    p_clerk_user_id: clerkUserId,
+    p_car_id: carId,
+  });
+  if (result.error) {
+    if (isMissingClerkToolRpc(result.error)) return null;
+    throw new Error(result.error.message || "Failed to load car");
+  }
+  const payload = result.data as {
+    car?: { id?: string; title?: string | null; cover_photo_id?: string | null } | null;
+    photos?: Array<{ id?: string; original_url?: string | null; enhanced_url?: string | null }>;
+  } | null;
+  if (!payload?.car?.id) return { car: null, photos: [] };
+  return {
+    car: {
+      id: payload.car.id,
+      title: payload.car.title ?? null,
+      cover_photo_id: payload.car.cover_photo_id ?? null,
+    },
+    photos: (payload.photos ?? []).flatMap((photo) =>
+      typeof photo.id === "string"
+        ? [{ id: photo.id, original_url: photo.original_url ?? null, enhanced_url: photo.enhanced_url ?? null }]
+        : []
+    ),
+  };
 }
 
 export async function updateGarageCar(
