@@ -125,33 +125,30 @@ async function uploadFilesViaApi(files: File[]): Promise<string[]> {
     throw new Error(`"${tooLargeForServer.name}" is too large to upload. Try a smaller photo.`);
   }
 
-  const uploadedUrls: string[] = [];
+  const formData = new FormData();
   for (const file of preparedFiles) {
-    const formData = new FormData();
     formData.append("files", file, file.name);
-
-    const res = await fetch("/api/upload", {
-      method: "POST",
-      body: formData,
-    });
-    if (!res.ok) {
-      const data = (await res.json().catch(() => ({}))) as ToolApiErrorPayload;
-      const error = new Error(data.error || "Upload failed") as ToolApiError;
-      error.status = res.status;
-      error.code = data.code;
-      error.source = data.source;
-      error.requestId = data.requestId;
-      throw error;
-    }
-
-    const { uploads } = (await res.json()) as { uploads?: PreparedUpload[] };
-    if (!uploads?.length) {
-      throw new Error("No photos were added. Try JPG or PNG.");
-    }
-    uploadedUrls.push(...uploads.map((upload) => upload.publicUrl));
   }
 
-  return uploadedUrls;
+  const res = await fetch("/api/upload", {
+    method: "POST",
+    body: formData,
+  });
+  if (!res.ok) {
+    const data = (await res.json().catch(() => ({}))) as ToolApiErrorPayload;
+    const error = new Error(data.error || "Upload failed") as ToolApiError;
+    error.status = res.status;
+    error.code = data.code;
+    error.source = data.source;
+    error.requestId = data.requestId;
+    throw error;
+  }
+
+  const { uploads } = (await res.json()) as { uploads?: PreparedUpload[] };
+  if (!uploads?.length) {
+    throw new Error("No photos were added. Try JPG or PNG.");
+  }
+  return uploads.map((upload) => upload.publicUrl);
 }
 import {
   Loader2,
@@ -4183,8 +4180,9 @@ export function CarPhotoUpload({
       falStatus: undefined,
       error: undefined,
     }));
+    const hadSet = Boolean(activeSetIdRef.current);
     await ensureActivePhotoSetId(queuedPhotos);
-    await queuePhotoSetPersist(queuedPhotos);
+    if (hadSet) await queuePhotoSetPersist(queuedPhotos);
     try {
       await enqueueServerPhotoJobs([i]);
     } catch (enqueueError) {
@@ -4284,8 +4282,9 @@ export function CarPhotoUpload({
           : photo
       )
     );
+    const hadSet = Boolean(activeSetIdRef.current);
     await ensureActivePhotoSetId(queuedSet);
-    await queuePhotoSetPersist(queuedSet);
+    if (hadSet) await queuePhotoSetPersist(queuedSet);
     try {
       await enqueueServerPhotoJobs(
         toProcess.map((t) => t.index),

@@ -108,6 +108,20 @@ function isValidImage(file: File) {
   return Boolean(file.type?.startsWith("image/")) || IMAGE_EXTS.has(ext);
 }
 
+async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  const workers = Array.from({ length: Math.min(Math.max(limit, 1), items.length) }, async () => {
+    while (next < items.length) {
+      const index = next;
+      next += 1;
+      results[index] = await fn(items[index] as T);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
 export async function POST(req: Request) {
   const requestId = createToolRequestId("api_upload");
   try {
@@ -150,15 +164,13 @@ export async function POST(req: Request) {
       fileNames: normalizedFiles.map((file) => file.name),
     });
 
-    const uploads: Array<{ publicUrl: string }> = [];
-
-    for (const file of normalizedFiles) {
+    const uploads = await mapPool(normalizedFiles, 3, async (file) => {
       try {
-        uploads.push({
+        return {
           publicUrl: await fal.storage.upload(file, {
             lifecycle: getFalMediaLifecycle(),
           }),
-        });
+        };
       } catch (error) {
         console.error("[upload-api] fal_upload_failed", {
           requestId,
@@ -183,7 +195,7 @@ export async function POST(req: Request) {
         });
         throw error;
       }
-    }
+    });
 
     if (!uploads.length) {
       console.warn("[upload-api] no_valid_uploads", {

@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { cleanupExpiredUserPhotoAssets } from "@/lib/supabase-photo-retention";
 import { requireToolApiAccess } from "@/lib/tool-access";
 import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
@@ -206,9 +206,15 @@ export async function POST(req: Request) {
     }
 
     try {
-      await cleanupExpiredUserPhotoAssets(access.userId);
-    } catch (cleanupError) {
-      console.error("Photo retention cleanup error:", cleanupError);
+      after(() => {
+        void cleanupExpiredUserPhotoAssets(access.userId).catch((cleanupError) => {
+          console.error("Photo retention cleanup error:", cleanupError);
+        });
+      });
+    } catch {
+      void cleanupExpiredUserPhotoAssets(access.userId).catch((cleanupError) => {
+        console.error("Photo retention cleanup error:", cleanupError);
+      });
     }
 
     return NextResponse.json({ set: data, requestId });
