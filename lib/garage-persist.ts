@@ -11,7 +11,11 @@ import {
   garageCarIdsNeedingCoverFallback,
   garageCoversToPersist,
   garageListCanCountFromPhotoIds,
+  garageListRpcCoversToPersist,
+  isMissingGarageListRpc,
+  mapGarageListRpcRows,
   type GarageIdentity,
+  type GarageListRpcRow,
   type GarageSavePhotoInput,
 } from "@/lib/garage";
 import {
@@ -264,7 +268,28 @@ async function selectGarageCoverRows(userId: string, coverIds: string[]): Promis
   throw new Error(lastError?.message || "Failed to load Garage covers");
 }
 
+async function listGarageCarsViaRpc(userId: string): Promise<GarageListCar[] | null> {
+  const supabase = createAdminClient();
+  let lastError: { message?: string; details?: string; code?: string } | null = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const result = await supabase.rpc("list_garage_cars_for_user", { p_user_id: userId });
+    if (!result.error) {
+      const rows = (result.data ?? []) as GarageListRpcRow[];
+      persistResolvedGarageCovers(userId, garageListRpcCoversToPersist(rows));
+      return mapGarageListRpcRows(rows);
+    }
+    lastError = result.error;
+    if (isMissingGarageListRpc(result.error)) return null;
+    if (!isTransientSupabaseEdgeError(result.error) || attempt === 2) break;
+    await sleepMs(300 * (attempt + 1));
+  }
+  throw new Error(lastError?.message || "Failed to load Garage");
+}
+
 export async function listGarageCars(userId: string) {
+  const fromRpc = await listGarageCarsViaRpc(userId);
+  if (fromRpc !== null) return fromRpc;
+
   const cars = await selectGarageCars(userId);
   const carIds = cars.map((car) => car.id);
   if (!carIds.length) return [];

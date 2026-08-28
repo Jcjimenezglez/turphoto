@@ -1,12 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, Images, MoreHorizontal } from "lucide-react";
-import { FolderActionsSheet } from "@/components/folder-actions-sheet";
-import { HistoryPhotoSheet } from "@/components/history-photo-sheet";
-import { PhotosMoveToSheet, type MoveToFolderItem } from "@/components/photos-move-to-sheet";
-import { SetCoverSheet } from "@/components/set-cover-sheet";
+import type { MoveToFolderItem } from "@/components/photos-move-to-sheet";
 import { LazyMount } from "@/components/lazy-mount";
 import { useAddPhotos } from "@/contexts/add-photos-context";
 import {
@@ -40,6 +38,35 @@ const HISTORY_CACHE_KEY = "shoturo-history-list";
 const HISTORY_CACHE_MAX_AGE_MS = 2 * 60 * 1000;
 /** First row on a 2-col phone / 4-col desktop. Extra cards lazy-load via IntersectionObserver. */
 const EAGER_ITEMS = 4;
+
+const HistoryPhotoSheet = dynamic(
+  () =>
+    import(
+      /* webpackPrefetch: false, webpackPreload: false */ "@/components/history-photo-sheet"
+    ).then((mod) => ({ default: mod.HistoryPhotoSheet })),
+  { ssr: false }
+);
+const FolderActionsSheet = dynamic(
+  () =>
+    import(
+      /* webpackPrefetch: false, webpackPreload: false */ "@/components/folder-actions-sheet"
+    ).then((mod) => ({ default: mod.FolderActionsSheet })),
+  { ssr: false }
+);
+const SetCoverSheet = dynamic(
+  () =>
+    import(
+      /* webpackPrefetch: false, webpackPreload: false */ "@/components/set-cover-sheet"
+    ).then((mod) => ({ default: mod.SetCoverSheet })),
+  { ssr: false }
+);
+const PhotosMoveToSheet = dynamic(
+  () =>
+    import(
+      /* webpackPrefetch: false, webpackPreload: false */ "@/components/photos-move-to-sheet"
+    ).then((mod) => ({ default: mod.PhotosMoveToSheet })),
+  { ssr: false }
+);
 
 type GarageCarListItem = {
   id: string;
@@ -708,44 +735,52 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
         <p className="shrink-0 px-4 pb-2 text-center text-xs text-destructive">{actionError}</p>
       ) : null}
 
-      <HistoryPhotoSheet
-        open={Boolean(activePhoto) && !moveOpen}
-        onClose={() => setActivePhoto(null)}
-        onMove={() => void openMove()}
-        onEdit={handleEdit}
-        onDelete={() => void handleDelete()}
-        deleting={deleting}
-      />
-      <FolderActionsSheet
-        open={folderSheetOpen}
-        currentTitle={folderTitle || ""}
-        onClose={() => setFolderSheetOpen(false)}
-        onRename={(title) => void handleRenameFolder(title)}
-        onDelete={() => void handleDeleteFolder()}
-        deleting={deletingFolder}
-        renaming={renamingFolder}
-      />
-      <SetCoverSheet
-        open={Boolean(coverTargetId)}
-        isCover={Boolean(coverTargetId) && coverTargetId === effectiveCoverId}
-        onClose={() => setCoverTargetId(null)}
-        onSetCover={() => void handleSetCover()}
-        saving={savingCover}
-      />
-      <PhotosMoveToSheet
-        open={moveOpen}
-        folders={folders}
-        selectedId={selectedFolderId}
-        onSelect={setSelectedFolderId}
-        onMove={() => void handleMove()}
-        onClose={() => setMoveOpen(false)}
-        moving={moving}
-        emptyHint={
-          activePhoto?.title
-            ? `Moving this photo will create a folder named ${activePhoto.title}.`
-            : null
-        }
-      />
+      {activePhoto && !moveOpen ? (
+        <HistoryPhotoSheet
+          open
+          onClose={() => setActivePhoto(null)}
+          onMove={() => void openMove()}
+          onEdit={handleEdit}
+          onDelete={() => void handleDelete()}
+          deleting={deleting}
+        />
+      ) : null}
+      {folderSheetOpen ? (
+        <FolderActionsSheet
+          open
+          currentTitle={folderTitle || ""}
+          onClose={() => setFolderSheetOpen(false)}
+          onRename={(title) => void handleRenameFolder(title)}
+          onDelete={() => void handleDeleteFolder()}
+          deleting={deletingFolder}
+          renaming={renamingFolder}
+        />
+      ) : null}
+      {coverTargetId ? (
+        <SetCoverSheet
+          open
+          isCover={coverTargetId === effectiveCoverId}
+          onClose={() => setCoverTargetId(null)}
+          onSetCover={() => void handleSetCover()}
+          saving={savingCover}
+        />
+      ) : null}
+      {moveOpen ? (
+        <PhotosMoveToSheet
+          open
+          folders={folders}
+          selectedId={selectedFolderId}
+          onSelect={setSelectedFolderId}
+          onMove={() => void handleMove()}
+          onClose={() => setMoveOpen(false)}
+          moving={moving}
+          emptyHint={
+            activePhoto?.title
+              ? `Moving this photo will create a folder named ${activePhoto.title}.`
+              : null
+          }
+        />
+      ) : null}
     </div>
   );
 }

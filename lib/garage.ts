@@ -250,6 +250,66 @@ export function garageCoversToPersist(
   return out;
 }
 
+export type GarageListRpcRow = {
+  id: string;
+  title: string;
+  make: string | null;
+  model: string | null;
+  year: number | null;
+  cover_photo_id: string | null;
+  resolved_cover_photo_id: string | null;
+  photo_count: number;
+  cover_url: string | null;
+};
+
+export function isMissingGarageListRpc(error: {
+  message?: string;
+  details?: string;
+  code?: string;
+} | null) {
+  const message = `${error?.code ?? ""} ${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
+  return (
+    message.includes("list_garage_cars_for_user") ||
+    message.includes("pgrst202") ||
+    message.includes("42883")
+  );
+}
+
+export function mapGarageListRpcRows(
+  rows: GarageListRpcRow[]
+): Array<{
+  id: string;
+  title: string;
+  make: string | null;
+  model: string | null;
+  year: number | null;
+  coverUrl: string | null;
+  photoCount: number;
+}> {
+  return rows.map((row) => ({
+    id: row.id,
+    title: row.title,
+    make: row.make,
+    model: row.model,
+    year: row.year,
+    coverUrl: typeof row.cover_url === "string" && row.cover_url.trim() ? row.cover_url : null,
+    photoCount: Number(row.photo_count) || 0,
+  }));
+}
+
+export function garageListRpcCoversToPersist(
+  rows: GarageListRpcRow[]
+): Array<{ carId: string; coverPhotoId: string }> {
+  return garageCoversToPersist(
+    rows.map((row) => ({ id: row.id, cover_photo_id: row.cover_photo_id })),
+    new Map(
+      rows
+        .filter((row) => typeof row.resolved_cover_photo_id === "string" && row.resolved_cover_photo_id)
+        .map((row) => [row.id, row.resolved_cover_photo_id as string])
+    )
+  );
+}
+
 /** Photo ids needed to render Garage folder cards — one cover per car, not every URL. */
 export function garageCoverPhotoIds(
   cars: Array<{ id: string; cover_photo_id?: string | null }>,

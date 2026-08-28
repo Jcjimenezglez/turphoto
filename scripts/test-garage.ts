@@ -18,6 +18,9 @@ import {
   garageCarIdsNeedingCoverFallback,
   garageCoversToPersist,
   garageListCanCountFromPhotoIds,
+  garageListRpcCoversToPersist,
+  isMissingGarageListRpc,
+  mapGarageListRpcRows,
   historyPhotoResultsPath,
   isGarageStoragePath,
   matchGarageCarId,
@@ -351,6 +354,65 @@ assert.equal(
   false
 );
 assert.equal(garageListCanCountFromPhotoIds([]), false);
+assert.equal(
+  isMissingGarageListRpc({ code: "PGRST202", message: "Could not find the function" }),
+  true
+);
+assert.equal(isMissingGarageListRpc({ message: "function list_garage_cars_for_user does not exist" }), true);
+assert.equal(isMissingGarageListRpc({ message: "Failed to load Garage" }), false);
+assert.deepEqual(
+  mapGarageListRpcRows([
+    {
+      id: "car-a",
+      title: "Tesla",
+      make: "Tesla",
+      model: "Model Y",
+      year: 2023,
+      cover_photo_id: null,
+      resolved_cover_photo_id: "p1",
+      photo_count: 12,
+      cover_url: "https://cdn.example/cover.jpg",
+    },
+  ]),
+  [
+    {
+      id: "car-a",
+      title: "Tesla",
+      make: "Tesla",
+      model: "Model Y",
+      year: 2023,
+      coverUrl: "https://cdn.example/cover.jpg",
+      photoCount: 12,
+    },
+  ]
+);
+assert.deepEqual(
+  garageListRpcCoversToPersist([
+    {
+      id: "car-a",
+      title: "Tesla",
+      make: "Tesla",
+      model: "Model Y",
+      year: 2023,
+      cover_photo_id: null,
+      resolved_cover_photo_id: "p1",
+      photo_count: 12,
+      cover_url: "https://cdn.example/cover.jpg",
+    },
+    {
+      id: "car-b",
+      title: "Civic",
+      make: "Honda",
+      model: "Civic",
+      year: 2020,
+      cover_photo_id: "p3",
+      resolved_cover_photo_id: "p3",
+      photo_count: 4,
+      cover_url: "https://cdn.example/civic.jpg",
+    },
+  ]),
+  [{ carId: "car-a", coverPhotoId: "p1" }]
+);
 {
   const listed = [
     { id: "car-a", cover_photo_id: "p2" },
@@ -510,6 +572,9 @@ assert.equal(idleHomeFallbackKind(true), "skeleton");
   assert.doesNotMatch(creditsBadge, /from "@\/components\/buy-more-photos-form"/);
 
   const garagePersist = src("lib/garage-persist.ts");
+  assert.match(garagePersist, /list_garage_cars_for_user/);
+  assert.match(garagePersist, /listGarageCarsViaRpc/);
+  assert.match(garagePersist, /isMissingGarageListRpc/);
   assert.match(garagePersist, /Promise\.all\(\[\s*selectGaragePhotoCarIds/);
   assert.match(garagePersist, /garageCarIdsNeedingCoverFallback/);
   assert.match(garagePersist, /garageCoversToPersist/);
@@ -518,8 +583,17 @@ assert.equal(idleHomeFallbackKind(true), "skeleton");
   assert.match(garagePersist, /carPatch\.cover_photo_id = firstPhotoId/);
   assert.match(garagePersist, /getGarageCar\(options\.userId, carId, \{ fields: "grid" \}\)/);
   assert.match(garagePersist, /Promise\.all\(\[carQuery, photosQuery\]\)/);
-  assert.match(src("components/photos-screen.tsx"), /const EAGER_ITEMS = 4/);
-  assert.match(src("components/photos-screen.tsx"), /photosTabNeedsClientFetch/);
+  const photosScreen = src("components/photos-screen.tsx");
+  assert.match(photosScreen, /const EAGER_ITEMS = 4/);
+  assert.match(photosScreen, /photosTabNeedsClientFetch/);
+  assert.match(photosScreen, /webpackPrefetch:\s*false/);
+  assert.doesNotMatch(photosScreen, /from ["']@\/components\/history-photo-sheet["']/);
+  assert.doesNotMatch(photosScreen, /from ["']@\/components\/folder-actions-sheet["']/);
+  assert.doesNotMatch(photosScreen, /from ["']@\/components\/set-cover-sheet["']/);
+  assert.match(photosScreen, /\{activePhoto && !moveOpen \?/);
+  assert.match(photosScreen, /\{folderSheetOpen \?/);
+  assert.match(photosScreen, /\{coverTargetId \?/);
+  assert.match(photosScreen, /\{moveOpen \?/);
 
   assert.doesNotMatch(src("instrumentation-client.ts"), /@heycatch\/sdk/);
   assert.doesNotMatch(src("components/heycatch-identity.tsx"), /from ["']@heycatch\/sdk["']/);
