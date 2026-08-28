@@ -53,7 +53,7 @@ export function HomeExamplesGallery() {
           <GalleryCell
             key={url}
             url={url}
-            priority={index < 3}
+            priority={index < 2}
             sizes={index === 0 ? "100vw" : "(max-width: 640px) 50vw"}
             className={cn(index === 0 ? "col-span-2 aspect-[16/10]" : "aspect-[4/3]")}
           />
@@ -67,7 +67,7 @@ export function HomeExamplesGallery() {
             <GalleryCell
               key={url}
               url={url}
-              priority={index < 4}
+              priority={index < 2}
               sizes="(min-width: 1024px) 25vw, 33vw"
               className={HOME_GALLERY_DESKTOP_SLOT_CLASS[slot]}
             />

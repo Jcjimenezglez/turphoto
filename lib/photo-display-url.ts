@@ -1,7 +1,7 @@
 import { buildSupabasePhotoTransformUrl, isGaragePublicPhotoUrl } from "@/lib/supabase-photo-url";
 
-/** History grid cards (~200–280px CSS wide × 2 DPR); keep under ~900px cap for CDN/worker limits. */
-const HISTORY_GRID_THUMB_WIDTH = 640;
+/** History/Garage cards (~200–280px CSS × 2 DPR). 480 covers Retina without a 640 Sharp worker. */
+const HISTORY_GRID_THUMB_WIDTH = 480;
 const HISTORY_GRID_THUMB_QUALITY = 82;
 
 function remoteThumbUrl(url: string, width: number, quality: number) {

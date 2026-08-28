@@ -2,9 +2,19 @@
 
 import { useEffect, useRef } from "react";
 import { useUser } from "@clerk/nextjs";
-import { analytics } from "@heycatch/sdk";
+import { loadHeyCatchAnalytics } from "@/lib/heycatch-browser";
 
 const SIGNUP_TRACKED_PREFIX = "heycatch_signup_completed:";
+
+function whenBrowserIdle(run: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  if (typeof window.requestIdleCallback === "function") {
+    const id = window.requestIdleCallback(run, { timeout: 2000 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const timer = window.setTimeout(run, 1);
+  return () => window.clearTimeout(timer);
+}
 
 export function HeyCatchIdentity() {
   const { isLoaded, isSignedIn, user } = useUser();
@@ -12,34 +22,54 @@ export function HeyCatchIdentity() {
 
   useEffect(() => {
     if (!isLoaded) return;
+    let cancelled = false;
 
-    if (!isSignedIn || !user) {
-      if (identifiedId.current) {
-        analytics.resetIdentity();
-        identifiedId.current = null;
-      }
-      return;
-    }
+    const cancelIdle = whenBrowserIdle(() => {
+      void loadHeyCatchAnalytics()
+        .then((analytics) => {
+          if (cancelled) return;
 
-    const email = user.primaryEmailAddress?.emailAddress;
-    const name = user.fullName ?? user.firstName ?? undefined;
-    const signupDate = user.createdAt ? new Date(user.createdAt).toISOString() : undefined;
+          if (!isSignedIn || !user) {
+            if (identifiedId.current) {
+              analytics.resetIdentity();
+              identifiedId.current = null;
+            }
+            return;
+          }
 
-    analytics.setIdentity(user.id, { email, name }, signupDate ? { signup_date: signupDate } : undefined);
-    identifiedId.current = user.id;
+          const email = user.primaryEmailAddress?.emailAddress;
+          const name = user.fullName ?? user.firstName ?? undefined;
+          const signupDate = user.createdAt ? new Date(user.createdAt).toISOString() : undefined;
 
-    if (!user.createdAt) return;
-    const createdRecently = Date.now() - new Date(user.createdAt).getTime() < 30 * 60 * 1000;
-    if (!createdRecently) return;
+          analytics.setIdentity(
+            user.id,
+            { email, name },
+            signupDate ? { signup_date: signupDate } : undefined
+          );
+          identifiedId.current = user.id;
 
-    try {
-      const key = `${SIGNUP_TRACKED_PREFIX}${user.id}`;
-      if (sessionStorage.getItem(key)) return;
-      analytics.trackEvent("signup_completed");
-      sessionStorage.setItem(key, "1");
-    } catch {
-      analytics.trackEvent("signup_completed");
-    }
+          if (!user.createdAt) return;
+          const createdRecently = Date.now() - new Date(user.createdAt).getTime() < 30 * 60 * 1000;
+          if (!createdRecently) return;
+
+          try {
+            const key = `${SIGNUP_TRACKED_PREFIX}${user.id}`;
+            if (sessionStorage.getItem(key)) return;
+            analytics.trackEvent("signup_completed");
+            sessionStorage.setItem(key, "1");
+          } catch {
+            analytics.trackEvent("signup_completed");
+          }
+        })
+        .catch(() => {
+          // Analytics must not block the tool.
+        });
+    });
+
+    return () => {
+      cancelled = true;
+      cancelIdle();
+    };
   }, [isLoaded, isSignedIn, user]);
 
   return null;

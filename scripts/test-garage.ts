@@ -357,12 +357,12 @@ const garageCover =
 assert.equal(isGaragePublicPhotoUrl(garageCover), true);
 assert.equal(
   getHistoryListThumbnailUrl(garageCover),
-  `/api/thumb?url=${encodeURIComponent(garageCover)}&w=640&q=72`
+  `/api/thumb?url=${encodeURIComponent(garageCover)}&w=480&q=72`
 );
 const falHistory = "https://v3b.fal.media/files/b/abc/photo.png";
 assert.equal(
   getHistoryListThumbnailUrl(falHistory),
-  `/api/thumb?url=${encodeURIComponent(falHistory)}&w=640&q=72`
+  `/api/thumb?url=${encodeURIComponent(falHistory)}&w=480&q=72`
 );
 
 assert.equal(
@@ -447,6 +447,13 @@ assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", h
   assert.match(garagePersist, /Promise\.all\(\[carQuery, photosQuery\]\)/);
   assert.match(src("components/photos-screen.tsx"), /const EAGER_ITEMS = 4/);
   assert.match(src("components/photos-screen.tsx"), /photosTabNeedsClientFetch/);
+
+  assert.doesNotMatch(src("instrumentation-client.ts"), /@heycatch\/sdk/);
+  assert.doesNotMatch(src("components/heycatch-identity.tsx"), /from ["']@heycatch\/sdk["']/);
+  assert.match(src("lib/heycatch-browser.ts"), /webpackPrefetch:\s*false/);
+  assert.match(src("lib/heycatch-browser.ts"), /webpackPreload:\s*false/);
+  assert.match(src("lib/photo-display-url.ts"), /HISTORY_GRID_THUMB_WIDTH = 480/);
+  assert.match(src("components/home-examples-gallery.tsx"), /priority=\{index < 2\}/);
 }
 
 console.log("ok - garage quota, history flatten, photos nav");
