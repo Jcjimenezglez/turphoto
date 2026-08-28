@@ -1374,6 +1374,8 @@ export function CarPhotoUpload({
   const router = useRouter();
   const { user } = useUser();
   const addPhotos = useAddPhotos();
+  const addPhotosRef = useRef(addPhotos);
+  addPhotosRef.current = addPhotos;
   const toolHeader = useToolHeader();
   const initialEditSelection = useMemo(() => getInitialCreateEditSelection(), []);
   const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
@@ -1517,8 +1519,8 @@ export function CarPhotoUpload({
     if (didHydrateActiveCreateSessionRef.current) return;
     if (handledPendingSelectionRef.current) return;
     if (resumeSetId) return;
-    if (addPhotos?.peekPendingSelection()?.files.length) return;
-    if (addPhotos?.peekPendingContinueEdit()?.length) return;
+    if (addPhotosRef.current?.peekPendingSelection()?.files.length) return;
+    if (addPhotosRef.current?.peekPendingContinueEdit()?.length) return;
 
     let cancelled = false;
 
@@ -1663,7 +1665,7 @@ export function CarPhotoUpload({
         setCustomSessionTitle(
           trimmedPersistedTitle && trimmedPersistedTitle !== derivedAutoTitle ? trimmedPersistedTitle : null
         );
-        addPhotos?.setDraftOrigin("home");
+        addPhotosRef.current?.setDraftOrigin("home");
         sceneAnchorRef.current = normalizeSceneAnchor(
           entries.find((entry) => entry?.set_context?.scene_anchor)?.set_context?.scene_anchor
         );
@@ -1710,16 +1712,17 @@ export function CarPhotoUpload({
     return () => {
       cancelled = true;
     };
-  }, [addPhotos, resumeSetId]);
+  }, [resumeSetId]);
 
+  // Resume once per set id. Do not depend on `addPhotos`: that object changes
+  // whenever draftStage changes, which used to refetch this session forever.
   useEffect(() => {
     if (!resumeSetId) return;
     let cancelled = false;
 
     const resumeHistorySet = async () => {
       handledPendingSelectionRef.current = true;
-      addPhotos?.setDraftOrigin("history");
-      addPhotos?.setDraftStage("results");
+      addPhotosRef.current?.setDraftOrigin("history");
       logCreateFlowEvent("resume_set_requested", { resumeSetId });
       try {
         const res = await fetch(`/api/photo-sets/${resumeSetId}`, { cache: "no-store" });
@@ -1810,6 +1813,9 @@ export function CarPhotoUpload({
         const hasProcessing = hydratedPhotos.some((photo) => photo.pending || photo.queued);
         setProcessing(hasProcessing);
         setView(hasEnhanced ? "results" : hasProcessing ? "loading" : "edition");
+        addPhotosRef.current?.setDraftStage(
+          hasProcessing ? "processing" : hasEnhanced ? "results" : "editing"
+        );
         didHydrateActiveCreateSessionRef.current = true;
       } catch {
         if (!cancelled) setError("Could not load this session.");
@@ -1822,7 +1828,7 @@ export function CarPhotoUpload({
     return () => {
       cancelled = true;
     };
-  }, [addPhotos, resumeSetId]);
+  }, [resumeSetId]);
 
   useEffect(() => {
     photosRef.current = photos;
@@ -1843,6 +1849,7 @@ export function CarPhotoUpload({
 
   useEffect(() => {
     if (!addPhotos) return;
+    if (resumeLoading) return;
 
     const nextStage =
       processing ? "processing" :
@@ -1854,7 +1861,7 @@ export function CarPhotoUpload({
     if (addPhotos.draftStage !== nextStage) {
       addPhotos.setDraftStage(nextStage);
     }
-  }, [addPhotos, photos.length, processing, uploading, view]);
+  }, [addPhotos, photos.length, processing, resumeLoading, uploading, view]);
 
   // Hide Change/Remove when clicking/tapping anywhere except those buttons
   useEffect(() => {
@@ -3844,27 +3851,27 @@ export function CarPhotoUpload({
   useEffect(() => {
     if (resumeSetId) return;
     if (handledPendingSelectionRef.current) return;
-    if (!addPhotos?.peekPendingContinueEdit()?.length) return;
+    if (!addPhotosRef.current?.peekPendingContinueEdit()?.length) return;
 
     handledPendingSelectionRef.current = true;
     didHydrateActiveCreateSessionRef.current = true;
-    const inputs = addPhotos.consumePendingContinueEdit();
+    const inputs = addPhotosRef.current.consumePendingContinueEdit();
     if (inputs?.length) applyContinueEditInputsRef.current(inputs);
-  }, [addPhotos, resumeSetId]);
+  }, [addPhotos?.draftStage, resumeSetId]);
 
   useEffect(() => {
     if (handledPendingSelectionRef.current) return;
-    if (addPhotos?.peekPendingContinueEdit()?.length) return;
-    const selection = addPhotos?.consumePendingSelection();
+    if (addPhotosRef.current?.peekPendingContinueEdit()?.length) return;
+    const selection = addPhotosRef.current?.consumePendingSelection();
     if (!selection?.files.length) return;
 
     handledPendingSelectionRef.current = true;
     didHydrateActiveCreateSessionRef.current = true;
-    addPhotos?.setDraftOrigin(selection.origin);
-    addPhotos?.setDraftStage("editing");
+    addPhotosRef.current?.setDraftOrigin(selection.origin);
+    addPhotosRef.current?.setDraftStage("editing");
     setView("edition");
     void handleDrop(createFileList(selection.files));
-  }, [addPhotos, handleDrop]);
+  }, [addPhotos?.draftStage, handleDrop]);
 
   useEffect(() => {
     if (!addPhotos) return;
@@ -3873,7 +3880,7 @@ export function CarPhotoUpload({
     };
     addPhotos.registerFileHandler(handler);
     return () => addPhotos.registerFileHandler(null);
-  }, [addPhotos, handleDrop]);
+  }, [addPhotos?.registerFileHandler, handleDrop]);
 
   const maybeSetSceneAnchor = useCallback(
     (photo: UploadedPhoto, enhancedUrl: string, qa?: PhotoQa) => {

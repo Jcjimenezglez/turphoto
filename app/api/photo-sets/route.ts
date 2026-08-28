@@ -9,7 +9,12 @@ import { isTransientSupabaseEdgeError, sleepMs } from "@/lib/public-api-error";
 function getEnhancedCount(set: {
   enhanced_urls?: unknown;
   photos_json?: unknown;
+  enhanced_count?: unknown;
+  list_thumb_enhanced_url?: unknown;
 }) {
+  if (typeof set.enhanced_count === "number" && set.enhanced_count > 0) {
+    return set.enhanced_count;
+  }
   if (Array.isArray(set.photos_json)) {
     const fromJson = set.photos_json.filter((entry) => {
       if (!entry || typeof entry !== "object") return false;
@@ -17,6 +22,9 @@ function getEnhancedCount(set: {
       return typeof enhancedUrl === "string" && enhancedUrl.trim().length > 0;
     }).length;
     if (fromJson > 0) return fromJson;
+  }
+  if (typeof set.list_thumb_enhanced_url === "string" && set.list_thumb_enhanced_url.trim()) {
+    return 1;
   }
   if (!Array.isArray(set.enhanced_urls)) return 0;
   return set.enhanced_urls.filter((url) => typeof url === "string" && url.trim().length > 0).length;
