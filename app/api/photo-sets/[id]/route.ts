@@ -5,6 +5,7 @@ import { deleteRemovedPhotoObjects } from "@/lib/supabase-photo-retention";
 import { removeHistoryPhoto } from "@/lib/history-photo-delete";
 import { requireToolApiAccess } from "@/lib/tool-access";
 import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
+import { isTransientSupabaseEdgeError, sleepMs } from "@/lib/public-api-error";
 
 function isMissingPhotosJsonColumn(error: { message?: string; details?: string } | null) {
   const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
@@ -29,21 +30,6 @@ function isMissingListSummaryColumn(error: { message?: string; details?: string 
     message.includes("enhanced_count") ||
     message.includes("last_activity_at")
   );
-}
-
-function isTransientSupabaseEdgeError(error: { message?: string; details?: string } | null) {
-  const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
-  return (
-    message.includes("520") ||
-    message.includes("522") ||
-    message.includes("524") ||
-    message.includes("web server is returning an unknown error") ||
-    message.includes("cloudflare")
-  );
-}
-
-function sleep(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 const LEGACY_LOCATION_CONTEXT_KEYS = [
@@ -98,27 +84,55 @@ export async function GET(
       photoSetId: id,
     });
 
-    await syncPhotoJobsForSet(id, access.userId);
+    try {
+      await syncPhotoJobsForSet(id, access.userId);
+    } catch (syncErr) {
+      const message = syncErr instanceof Error ? syncErr.message : "";
+      if (!isTransientSupabaseEdgeError({ message })) throw syncErr;
+      logToolEvent("api/photo-sets/[id]:get", "sync_skipped_transient", {
+        requestId,
+        photoSetId: id,
+      });
+    }
 
-    const { data: set, error } = await supabase
-      .from("photo_sets")
-      .select("id, title, original_urls, enhanced_urls, background_preset, background_country_slug, background_city_slug, background_group_slug, background_selection_source, background_selection_context, photos_json, status, created_at")
-      .eq("id", id)
-      .eq("user_id", access.userId)
-      .single();
-
-    if (error && isMissingLocationContextColumn(error)) {
-      const { data: legacySet, error: legacyError } = await supabase
+    let set: Record<string, unknown> | null = null;
+    let error: { message?: string; details?: string } | null = null;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      ({ data: set, error } = await supabase
         .from("photo_sets")
-        .select("id, title, original_urls, enhanced_urls, background_preset, photos_json, status, created_at")
+        .select("id, title, original_urls, enhanced_urls, background_preset, background_country_slug, background_city_slug, background_group_slug, background_selection_source, background_selection_context, photos_json, status, created_at")
         .eq("id", id)
         .eq("user_id", access.userId)
-        .single();
+        .single());
+      if (!error) break;
+      if (error && isMissingLocationContextColumn(error)) {
+        const { data: legacySet, error: legacyError } = await supabase
+          .from("photo_sets")
+          .select("id, title, original_urls, enhanced_urls, background_preset, photos_json, status, created_at")
+          .eq("id", id)
+          .eq("user_id", access.userId)
+          .single();
 
-      if (!legacyError && legacySet) {
-        const jobs = await listPhotoJobsForClient(id, access.userId);
-        return NextResponse.json({ set: legacySet, jobs, requestId });
+        if (!legacyError && legacySet) {
+          const jobs = await listPhotoJobsForClient(id, access.userId);
+          return NextResponse.json({ set: legacySet, jobs, requestId });
+        }
+        error = legacyError;
       }
+      if (!isTransientSupabaseEdgeError(error) || attempt === 2) break;
+      await sleepMs(300 * (attempt + 1));
+    }
+
+    if (error && isTransientSupabaseEdgeError(error)) {
+      return NextResponse.json(
+        {
+          error: "Your database took too long to respond. Try again in a moment.",
+          code: "supabase_timeout",
+          source: "supabase",
+          requestId,
+        },
+        { status: 503 }
+      );
     }
 
     if (error || !set) {
@@ -276,7 +290,7 @@ export async function PATCH(
         if (!error) break;
       }
       if (!isTransientSupabaseEdgeError(error) || attempt === 2) break;
-      await sleep(300 * (attempt + 1));
+      await sleepMs(300 * (attempt + 1));
     }
 
     if (error) {

@@ -27,6 +27,7 @@ import {
   buildTeslaFailureCorpusEntry,
 } from "@/lib/tesla-failure-corpus";
 import { normalizeOriginalUrlKey } from "@/lib/photo-set-dedupe";
+import { isTransientSupabaseEdgeError, sleepMs } from "@/lib/public-api-error";
 
 export type PhotoJobStatus =
   | "queued"
@@ -309,18 +310,20 @@ async function getPhotoSetPhotosJsonOnly(photoSetId: string, userId: string) {
 
 async function listPhotoJobsWithSelect(photoSetId: string, userId: string, select: string) {
   const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from("photo_jobs")
-    .select(select)
-    .eq("photo_set_id", photoSetId)
-    .eq("user_id", userId)
-    .order("photo_index", { ascending: true });
-
-  if (error) {
-    throw new Error(error.message || "Failed to load photo jobs");
+  let lastError: { message?: string } | null = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const { data, error } = await supabase
+      .from("photo_jobs")
+      .select(select)
+      .eq("photo_set_id", photoSetId)
+      .eq("user_id", userId)
+      .order("photo_index", { ascending: true });
+    if (!error) return data ?? [];
+    lastError = error;
+    if (!isTransientSupabaseEdgeError(error) || attempt === 2) break;
+    await sleepMs(300 * (attempt + 1));
   }
-
-  return data ?? [];
+  throw new Error(lastError?.message || "Failed to load photo jobs");
 }
 
 async function listPhotoJobsFull(photoSetId: string, userId: string): Promise<PhotoJobRow[]> {

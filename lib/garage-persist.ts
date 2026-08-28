@@ -14,6 +14,7 @@ import {
   garageQuotaForPlan,
   type GarageQuota,
 } from "@/lib/garage-quota";
+import { isTransientSupabaseEdgeError, sleepMs } from "@/lib/public-api-error";
 
 const PHOTOS_BUCKET = "photos";
 const MAX_COPY_BYTES = 10 * 1024 * 1024;
@@ -126,34 +127,78 @@ async function countGarageCars(userId: string) {
   return count ?? 0;
 }
 
-export async function getGarageQuotaState(userId: string) {
+export async function getGarageQuotaState(
+  userId: string,
+  listed?: { carCount: number; photoCount: number }
+) {
   const quota = await getUserGarageQuota(userId);
+  if (listed) {
+    return { quota, carCount: listed.carCount, photoCount: listed.photoCount };
+  }
   const [carCount, photoCount] = await Promise.all([countGarageCars(userId), countGaragePhotos(userId)]);
   return { quota, carCount, photoCount };
 }
 
-export async function listGarageCars(userId: string) {
+async function selectGarageCars(userId: string) {
   const supabase = createAdminClient();
-  const { data: cars, error } = await supabase
-    .from("garage_cars")
-    .select("id, title, make, model, year, listing_url, cover_photo_id, created_at, updated_at")
-    .eq("user_id", userId)
-    .order("updated_at", { ascending: false })
-    .limit(50);
+  const fullSelect =
+    "id, title, make, model, year, listing_url, cover_photo_id, created_at, updated_at";
+  const legacySelect = "id, title, make, model, year, listing_url, created_at, updated_at";
+  let lastError: { message?: string; details?: string } | null = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    let { data, error } = await supabase
+      .from("garage_cars")
+      .select(fullSelect)
+      .eq("user_id", userId)
+      .order("updated_at", { ascending: false })
+      .limit(50);
+    if (error && /cover_photo_id/i.test(`${error.message} ${error.details ?? ""}`)) {
+      ({ data, error } = await supabase
+        .from("garage_cars")
+        .select(legacySelect)
+        .eq("user_id", userId)
+        .order("updated_at", { ascending: false })
+        .limit(50));
+    }
+    if (!error) return data ?? [];
+    lastError = error;
+    if (!isTransientSupabaseEdgeError(error) || attempt === 2) break;
+    await sleepMs(300 * (attempt + 1));
+  }
+  throw new Error(lastError?.message || "Failed to load Garage");
+}
 
-  if (error) throw new Error(error.message || "Failed to load Garage");
-
-  const carIds = (cars ?? []).map((car) => car.id);
+export async function listGarageCars(userId: string) {
+  const cars = await selectGarageCars(userId);
+  const carIds = cars.map((car) => car.id);
   if (!carIds.length) return [];
 
-  const { data: photos, error: photosError } = await supabase
-    .from("garage_photos")
-    .select("id, car_id, original_url, enhanced_url, sort_index, created_at")
-    .eq("user_id", userId)
-    .in("car_id", carIds)
-    .order("sort_index", { ascending: true });
-
-  if (photosError) throw new Error(photosError.message || "Failed to load Garage photos");
+  const supabase = createAdminClient();
+  let lastError: { message?: string } | null = null;
+  let photos: Array<{
+    id: string;
+    car_id: string;
+    original_url: string | null;
+    enhanced_url: string | null;
+    sort_index: number;
+    created_at: string;
+  }> | null = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const result = await supabase
+      .from("garage_photos")
+      .select("id, car_id, original_url, enhanced_url, sort_index, created_at")
+      .eq("user_id", userId)
+      .in("car_id", carIds)
+      .order("sort_index", { ascending: true });
+    if (!result.error) {
+      photos = result.data as typeof photos;
+      break;
+    }
+    lastError = result.error;
+    if (!isTransientSupabaseEdgeError(result.error) || attempt === 2) break;
+    await sleepMs(300 * (attempt + 1));
+  }
+  if (!photos) throw new Error(lastError?.message || "Failed to load Garage photos");
 
   const photosByCar = new Map<string, Array<{ id: string; coverUrl: string | null }>>();
   for (const photo of photos ?? []) {
@@ -170,7 +215,10 @@ export async function listGarageCars(userId: string) {
     return {
       ...car,
       photoCount: carPhotos.length,
-      coverUrl: resolveGarageCoverUrl(carPhotos, car.cover_photo_id),
+      coverUrl: resolveGarageCoverUrl(
+        carPhotos,
+        typeof car.cover_photo_id === "string" ? car.cover_photo_id : null
+      ),
     };
   });
 }

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { NextResponse } from "next/server";
+import { toPublicApiError } from "@/lib/public-api-error";
 
 export type ToolFailureSource =
   | "auth"
@@ -46,8 +47,9 @@ export function createToolRequestId(scope = "tool") {
 }
 
 export function classifyToolFailure(error: unknown, fallbackMessage = "Internal error"): ToolFailureShape {
-  const message = normalizeToolMessage(error) || fallbackMessage;
-  const normalized = message.toLowerCase();
+  const raw = normalizeToolMessage(error) || fallbackMessage;
+  const message = toPublicApiError(raw, fallbackMessage);
+  const normalized = `${raw} ${message}`.toLowerCase();
 
   if (
     normalized.includes("unauthorized") ||

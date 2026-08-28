@@ -4,6 +4,7 @@ import { auth, clerkClient } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import { hasToolEntitlement } from "@/lib/billing";
+import { isTransientSupabaseEdgeError, sleepMs, toPublicApiError } from "@/lib/public-api-error";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getOrCreateUser } from "@/lib/supabase/user";
 import { createToolRequestId } from "@/lib/tool-observability";
@@ -145,9 +146,24 @@ async function loadToolAccessForClerkUser(clerkUserId: string): Promise<ToolAcce
   };
 }
 
+async function loadToolAccessForClerkUserWithRetry(clerkUserId: string): Promise<ToolAccess> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      return await loadToolAccessForClerkUser(clerkUserId);
+    } catch (err) {
+      lastError = err;
+      const message = err instanceof Error ? err.message : String(err);
+      if (!isTransientSupabaseEdgeError({ message }) || attempt === 2) throw err;
+      await sleepMs(300 * (attempt + 1));
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("Failed to load user access");
+}
+
 export async function getToolAccessForClerkUser(clerkUserId: string): Promise<ToolAccess> {
   return withTimeout(
-    loadToolAccessForClerkUser(clerkUserId),
+    loadToolAccessForClerkUserWithRetry(clerkUserId),
     TOOL_ACCESS_LOOKUP_TIMEOUT_MS,
     "Account data took too long to load. Your database may be slow or over quota—try again in a moment."
   );
@@ -191,8 +207,12 @@ export async function requireToolApiAccess() {
     }
     return access;
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to load account";
-    const isTimeout = /took too long|timeout/i.test(message);
+    const raw = err instanceof Error ? err.message : "Failed to load account";
+    const message = toPublicApiError(
+      raw,
+      "Account data took too long to load. Your database may be slow or over quota—try again in a moment."
+    );
+    const isTimeout = /took too long|timeout|522|524|520/i.test(`${raw} ${message}`);
     console.error("requireToolApiAccess failed:", err);
     return NextResponse.json(
       {
