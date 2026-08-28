@@ -117,6 +117,18 @@ export function trackHistoryPhotoDeleted(params: { photo_count: number }): void 
   addRumAction("history_photo_deleted", params);
 }
 
+export function trackGarageFolderRenamed(): void {
+  addRumAction("garage_folder_renamed");
+}
+
+export function trackGarageFolderDeleted(params: { photo_count: number }): void {
+  addRumAction("garage_folder_deleted", params);
+}
+
+export function trackGarageCoverSet(): void {
+  addRumAction("garage_cover_set");
+}
+
 export function trackCreditsBlocked(params: { remaining_photos: number }): void {
   addRumAction("credits_blocked", params);
 }

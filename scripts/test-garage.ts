@@ -10,9 +10,11 @@ import {
   garageIdentityFromPhotos,
   garageIdentityKey,
   garagePhotosToSave,
+  historyPhotoResultsPath,
   isGarageStoragePath,
   matchGarageCarId,
   normalizeListingUrl,
+  resolveGarageCoverUrl,
 } from "../lib/garage";
 
 assert.equal(isGarageStoragePath("garage/user/car/photo-enhanced.jpg"), true);
@@ -99,6 +101,8 @@ console.log("ok - garage helpers and retention skip");
 import { formatGarageQuotaLine, garageQuotaForPlan } from "../lib/garage-quota";
 import { flattenHistoryPhotos, parseHistoryPhotoId } from "../lib/history-photos";
 import { isPhotosSectionPath } from "../lib/photos-nav";
+import { getHistoryListThumbnailUrl } from "../lib/photo-display-url";
+import { isGaragePublicPhotoUrl } from "../lib/supabase-photo-url";
 
 const casual = garageQuotaForPlan("casualHost");
 assert.equal(casual.planName, "Casual host");
@@ -153,6 +157,29 @@ assert.equal(isPhotosSectionPath("/photos?tab=history"), true);
 assert.equal(isPhotosSectionPath("/history/abc"), true);
 assert.equal(isPhotosSectionPath("/garage/abc"), true);
 assert.equal(isPhotosSectionPath("/home"), false);
+
+const coverPhotos = [
+  { id: "p1", coverUrl: "https://cdn.example/first.jpg" },
+  { id: "p2", coverUrl: "https://cdn.example/second.jpg" },
+];
+assert.equal(resolveGarageCoverUrl(coverPhotos, null), "https://cdn.example/first.jpg");
+assert.equal(resolveGarageCoverUrl(coverPhotos, "p2"), "https://cdn.example/second.jpg");
+assert.equal(resolveGarageCoverUrl(coverPhotos, "missing"), "https://cdn.example/first.jpg");
+assert.equal(resolveGarageCoverUrl([], "p1"), null);
+assert.equal(historyPhotoResultsPath("set-new"), "/history/set-new");
+
+const garageCover =
+  "https://example.supabase.co/storage/v1/object/public/photos/garage/user/car/photo-enhanced.png";
+assert.equal(isGaragePublicPhotoUrl(garageCover), true);
+assert.equal(
+  getHistoryListThumbnailUrl(garageCover),
+  `/api/thumb?url=${encodeURIComponent(garageCover)}&w=640&q=72`
+);
+const falHistory = "https://v3b.fal.media/files/b/abc/photo.png";
+assert.equal(
+  getHistoryListThumbnailUrl(falHistory),
+  `/api/thumb?url=${encodeURIComponent(falHistory)}&w=640&q=72`
+);
 
 console.log("ok - garage quota, history flatten, photos nav");
 

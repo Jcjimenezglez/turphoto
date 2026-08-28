@@ -35,7 +35,7 @@ export function BottomNav() {
         href="/home"
         className={cn(
           "flex min-h-[48px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-[12px] touch-manipulation",
-          homeActive ? "text-foreground" : "text-muted-foreground"
+          homeActive ? "text-brand" : "text-muted-foreground"
         )}
         aria-label="Home"
         aria-current={homeActive ? "page" : undefined}

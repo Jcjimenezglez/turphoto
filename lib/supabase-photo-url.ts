@@ -20,6 +20,12 @@ export function getSupabasePhotoObjectPathFromUrl(value: string | null | undefin
   }
 }
 
+/** Garage copies live under `photos/garage/...`. Image Transform 403s on that prefix. */
+export function isGaragePublicPhotoUrl(value: string | null | undefined): boolean {
+  const path = getSupabasePhotoObjectPathFromUrl(value);
+  return Boolean(path && (path === "garage" || path.startsWith("garage/")));
+}
+
 export function buildSupabasePhotoTransformUrl(
   value: string | null | undefined,
   options?: {

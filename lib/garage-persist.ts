@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import {
   GARAGE_MAX_PHOTOS_PER_CAR,
   GARAGE_STORAGE_PREFIX,
+  resolveGarageCoverUrl,
   type GarageIdentity,
   type GarageSavePhotoInput,
 } from "@/lib/garage";
@@ -26,6 +27,7 @@ export type GarageCarRow = {
   model: string | null;
   year: number | null;
   listing_url: string | null;
+  cover_photo_id: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -134,7 +136,7 @@ export async function listGarageCars(userId: string) {
   const supabase = createAdminClient();
   const { data: cars, error } = await supabase
     .from("garage_cars")
-    .select("id, title, make, model, year, listing_url, created_at, updated_at")
+    .select("id, title, make, model, year, listing_url, cover_photo_id, created_at, updated_at")
     .eq("user_id", userId)
     .order("updated_at", { ascending: false })
     .limit(50);
@@ -153,10 +155,11 @@ export async function listGarageCars(userId: string) {
 
   if (photosError) throw new Error(photosError.message || "Failed to load Garage photos");
 
-  const photosByCar = new Map<string, Array<{ coverUrl: string | null }>>();
+  const photosByCar = new Map<string, Array<{ id: string; coverUrl: string | null }>>();
   for (const photo of photos ?? []) {
     const list = photosByCar.get(photo.car_id) ?? [];
     list.push({
+      id: photo.id,
       coverUrl: photo.enhanced_url || photo.original_url || null,
     });
     photosByCar.set(photo.car_id, list);
@@ -167,7 +170,7 @@ export async function listGarageCars(userId: string) {
     return {
       ...car,
       photoCount: carPhotos.length,
-      coverUrl: carPhotos[0]?.coverUrl ?? null,
+      coverUrl: resolveGarageCoverUrl(carPhotos, car.cover_photo_id),
     };
   });
 }
@@ -176,7 +179,7 @@ export async function getGarageCar(userId: string, carId: string) {
   const supabase = createAdminClient();
   const { data: car, error } = await supabase
     .from("garage_cars")
-    .select("id, title, make, model, year, listing_url, created_at, updated_at")
+    .select("id, title, make, model, year, listing_url, cover_photo_id, created_at, updated_at")
     .eq("user_id", userId)
     .eq("id", carId)
     .maybeSingle();
@@ -202,7 +205,7 @@ export async function getGarageCar(userId: string, carId: string) {
 export async function updateGarageCar(
   userId: string,
   carId: string,
-  patch: { title?: string; listingUrl?: string | null }
+  patch: { title?: string; listingUrl?: string | null; coverPhotoId?: string | null }
 ) {
   const supabase = createAdminClient();
   const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
@@ -212,13 +215,29 @@ export async function updateGarageCar(
   if (patch.listingUrl !== undefined) {
     updates.listing_url = patch.listingUrl;
   }
+  if (patch.coverPhotoId !== undefined) {
+    if (patch.coverPhotoId === null) {
+      updates.cover_photo_id = null;
+    } else {
+      const { data: photo, error: photoError } = await supabase
+        .from("garage_photos")
+        .select("id")
+        .eq("id", patch.coverPhotoId)
+        .eq("car_id", carId)
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (photoError) throw new Error(photoError.message || "Failed to load cover photo");
+      if (!photo) throw new Error("Cover photo must belong to this folder");
+      updates.cover_photo_id = photo.id;
+    }
+  }
 
   const { data, error } = await supabase
     .from("garage_cars")
     .update(updates)
     .eq("id", carId)
     .eq("user_id", userId)
-    .select("id, title, make, model, year, listing_url, created_at, updated_at")
+    .select("id, title, make, model, year, listing_url, cover_photo_id, created_at, updated_at")
     .maybeSingle();
 
   if (error) throw new Error(error.message || "Failed to update car");
@@ -243,6 +262,12 @@ export async function deleteGarageCar(userId: string, carId: string) {
     const { error: removeError } = await supabase.storage.from(PHOTOS_BUCKET).remove(paths);
     if (removeError) throw new Error(removeError.message || "Failed to remove Garage photos");
   }
+
+  await supabase
+    .from("garage_cars")
+    .update({ cover_photo_id: null })
+    .eq("id", carId)
+    .eq("user_id", userId);
 
   const { error } = await supabase.from("garage_cars").delete().eq("id", carId).eq("user_id", userId);
   if (error) throw new Error(error.message || "Failed to delete car");

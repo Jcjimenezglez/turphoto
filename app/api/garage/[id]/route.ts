@@ -45,10 +45,20 @@ export async function PATCH(
     const body = (await req.json().catch(() => null)) as {
       title?: unknown;
       listingUrl?: unknown;
+      coverPhotoId?: unknown;
     } | null;
 
-    const patch: { title?: string; listingUrl?: string | null } = {};
+    const patch: { title?: string; listingUrl?: string | null; coverPhotoId?: string | null } = {};
     if (typeof body?.title === "string") patch.title = body.title;
+    if (body && "coverPhotoId" in body) {
+      if (body.coverPhotoId === null || body.coverPhotoId === "") {
+        patch.coverPhotoId = null;
+      } else if (typeof body.coverPhotoId === "string") {
+        patch.coverPhotoId = body.coverPhotoId;
+      } else {
+        return NextResponse.json({ error: "Cover photo is invalid.", requestId }, { status: 400 });
+      }
+    }
     if (body && "listingUrl" in body) {
       if (body.listingUrl === null || body.listingUrl === "") {
         patch.listingUrl = null;

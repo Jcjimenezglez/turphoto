@@ -187,12 +187,12 @@ function MobileTopBar({ headerState }: { headerState: Exclude<ToolHeaderState, {
 
 function MobileDefaultHeader() {
   return (
-    <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2">
-      <Link href="/" className="flex shrink-0 items-center justify-self-start" aria-label="Shoturo">
+    <div className="flex w-full items-center gap-2">
+      <Link href="/" className="flex shrink-0 items-center" aria-label="Shoturo">
         <Image src="/logotipo.png?v=3" alt="Shoturo" width={110} height={35} className="h-[35px] w-[110px] object-contain object-left" />
       </Link>
-      <CreditsBadge className="rounded-full border-brand/35 bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand" />
-      <div className="flex justify-self-end">
+      <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+        <CreditsBadge className="rounded-full border-brand/35 bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand" />
         <UserMenu avatarClassName="h-9 w-9" />
       </div>
     </div>

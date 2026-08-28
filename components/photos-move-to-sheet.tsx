@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { PhotosSheetFrame } from "@/components/photos-sheet-frame";
 import { getHistoryListThumbnailUrl } from "@/lib/photo-display-url";
 import { cn } from "@/lib/utils";
 
@@ -30,20 +31,16 @@ export function PhotosMoveToSheet({
   moving?: boolean;
   emptyHint?: string | null;
 }) {
-  if (!open) return null;
-
   const canMove = folders.length === 0 || Boolean(selectedId);
 
   return (
-    <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-labelledby="move-to-title">
-      <button
-        type="button"
-        className="absolute inset-0 bg-black/40"
-        aria-label="Dismiss"
-        onClick={onClose}
-      />
-      <div className="absolute inset-x-0 bottom-0 max-h-[86dvh] overflow-y-auto rounded-t-[20px] bg-background pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lg">
-        <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-muted-foreground/30" aria-hidden />
+    <PhotosSheetFrame
+      open={open}
+      onClose={onClose}
+      labelledBy="move-to-title"
+      zClassName="z-[90]"
+      panelClassName="max-h-[86dvh] overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))]"
+    >
         <h2 id="move-to-title" className="px-5 pb-2 pt-4 text-lg font-semibold text-foreground">
           Move to
         </h2>
@@ -102,7 +99,6 @@ export function PhotosMoveToSheet({
             Cancel
           </button>
         </div>
-      </div>
-    </div>
+    </PhotosSheetFrame>
   );
 }
