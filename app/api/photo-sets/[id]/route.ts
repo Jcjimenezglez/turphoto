@@ -98,12 +98,14 @@ export async function GET(
     let set: Record<string, unknown> | null = null;
     let error: { message?: string; details?: string } | null = null;
     for (let attempt = 0; attempt < 3; attempt += 1) {
-      ({ data: set, error } = await supabase
+      const result = await supabase
         .from("photo_sets")
         .select("id, title, original_urls, enhanced_urls, background_preset, background_country_slug, background_city_slug, background_group_slug, background_selection_source, background_selection_context, photos_json, status, created_at")
         .eq("id", id)
         .eq("user_id", access.userId)
-        .single());
+        .single();
+      set = (result.data ?? null) as Record<string, unknown> | null;
+      error = result.error;
       if (!error) break;
       if (error && isMissingLocationContextColumn(error)) {
         const { data: legacySet, error: legacyError } = await supabase

@@ -139,34 +139,59 @@ export async function getGarageQuotaState(
   return { quota, carCount, photoCount };
 }
 
-async function selectGarageCars(userId: string) {
+type GarageCarListRow = {
+  id: string;
+  title: string;
+  make: string | null;
+  model: string | null;
+  year: number | null;
+  listing_url: string | null;
+  cover_photo_id?: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+async function selectGarageCars(userId: string): Promise<GarageCarListRow[]> {
   const supabase = createAdminClient();
   const fullSelect =
     "id, title, make, model, year, listing_url, cover_photo_id, created_at, updated_at";
   const legacySelect = "id, title, make, model, year, listing_url, created_at, updated_at";
   let lastError: { message?: string; details?: string } | null = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    let { data, error } = await supabase
+    const full = await supabase
       .from("garage_cars")
       .select(fullSelect)
       .eq("user_id", userId)
       .order("updated_at", { ascending: false })
       .limit(50);
+    let rows = (full.data ?? null) as GarageCarListRow[] | null;
+    let error = full.error;
     if (error && /cover_photo_id/i.test(`${error.message} ${error.details ?? ""}`)) {
-      ({ data, error } = await supabase
+      const legacy = await supabase
         .from("garage_cars")
         .select(legacySelect)
         .eq("user_id", userId)
         .order("updated_at", { ascending: false })
-        .limit(50));
+        .limit(50);
+      rows = (legacy.data ?? null) as GarageCarListRow[] | null;
+      error = legacy.error;
     }
-    if (!error) return data ?? [];
+    if (!error) return rows ?? [];
     lastError = error;
     if (!isTransientSupabaseEdgeError(error) || attempt === 2) break;
     await sleepMs(300 * (attempt + 1));
   }
   throw new Error(lastError?.message || "Failed to load Garage");
 }
+
+type GaragePhotoListRow = {
+  id: string;
+  car_id: string;
+  original_url: string | null;
+  enhanced_url: string | null;
+  sort_index: number;
+  created_at: string;
+};
 
 export async function listGarageCars(userId: string) {
   const cars = await selectGarageCars(userId);
@@ -175,14 +200,7 @@ export async function listGarageCars(userId: string) {
 
   const supabase = createAdminClient();
   let lastError: { message?: string } | null = null;
-  let photos: Array<{
-    id: string;
-    car_id: string;
-    original_url: string | null;
-    enhanced_url: string | null;
-    sort_index: number;
-    created_at: string;
-  }> | null = null;
+  let photos: GaragePhotoListRow[] | undefined;
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const result = await supabase
       .from("garage_photos")
@@ -191,7 +209,7 @@ export async function listGarageCars(userId: string) {
       .in("car_id", carIds)
       .order("sort_index", { ascending: true });
     if (!result.error) {
-      photos = result.data as typeof photos;
+      photos = (result.data ?? []) as GaragePhotoListRow[];
       break;
     }
     lastError = result.error;
@@ -201,7 +219,7 @@ export async function listGarageCars(userId: string) {
   if (!photos) throw new Error(lastError?.message || "Failed to load Garage photos");
 
   const photosByCar = new Map<string, Array<{ id: string; coverUrl: string | null }>>();
-  for (const photo of photos ?? []) {
+  for (const photo of photos) {
     const list = photosByCar.get(photo.car_id) ?? [];
     list.push({
       id: photo.id,
