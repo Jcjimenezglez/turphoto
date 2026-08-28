@@ -267,6 +267,45 @@ export async function listGarageCars(userId: string) {
   });
 }
 
+export type GarageListCar = {
+  id: string;
+  title: string;
+  make: string | null;
+  model: string | null;
+  year: number | null;
+  coverUrl: string | null;
+  photoCount: number;
+};
+
+export async function getGarageListPayload(userId: string, plan: string | null) {
+  const cars = await listGarageCars(userId);
+  const photoCount = cars.reduce((sum, car) => sum + (car.photoCount ?? 0), 0);
+  const { quota, carCount } = await getGarageQuotaState(
+    userId,
+    {
+      carCount: cars.length,
+      photoCount,
+    },
+    plan
+  );
+  return {
+    cars: cars.map((car) => ({
+      id: car.id,
+      title: car.title,
+      make: car.make,
+      model: car.model,
+      year: car.year,
+      coverUrl: car.coverUrl,
+      photoCount: car.photoCount,
+    })) as GarageListCar[],
+    quota: {
+      ...quota,
+      carCount,
+      photoCount,
+    },
+  };
+}
+
 export async function getGarageCar(
   userId: string,
   carId: string,

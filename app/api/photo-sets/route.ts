@@ -1,73 +1,10 @@
 import { NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { cleanupExpiredUserPhotoAssets } from "@/lib/supabase-photo-retention";
 import { requireToolApiAccess } from "@/lib/tool-access";
 import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
-import { getPhotoSetOriginalSignatureFromRow } from "@/lib/photo-set-dedupe";
+import { listHistoryPhotoSets, HISTORY_LIST_RETENTION_DAYS } from "@/lib/history-photo-sets";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { isTransientSupabaseEdgeError, sleepMs } from "@/lib/public-api-error";
-
-function getEnhancedCount(set: {
-  enhanced_urls?: unknown;
-  photos_json?: unknown;
-  enhanced_count?: unknown;
-  list_thumb_enhanced_url?: unknown;
-}) {
-  if (typeof set.enhanced_count === "number" && set.enhanced_count > 0) {
-    return set.enhanced_count;
-  }
-  if (Array.isArray(set.photos_json)) {
-    const fromJson = set.photos_json.filter((entry) => {
-      if (!entry || typeof entry !== "object") return false;
-      const enhancedUrl = (entry as { enhanced_url?: unknown }).enhanced_url;
-      return typeof enhancedUrl === "string" && enhancedUrl.trim().length > 0;
-    }).length;
-    if (fromJson > 0) return fromJson;
-  }
-  if (typeof set.list_thumb_enhanced_url === "string" && set.list_thumb_enhanced_url.trim()) {
-    return 1;
-  }
-  if (!Array.isArray(set.enhanced_urls)) return 0;
-  return set.enhanced_urls.filter((url) => typeof url === "string" && url.trim().length > 0).length;
-}
-
-function dedupeSetsById<T extends { id?: unknown }>(sets: T[]) {
-  const seen = new Set<string>();
-  return sets.filter((set) => {
-    const id = typeof set.id === "string" ? set.id : "";
-    if (!id || seen.has(id)) return false;
-    seen.add(id);
-    return true;
-  });
-}
-
-function dedupeSetsByOriginals<
-  T extends {
-    id?: unknown;
-    created_at?: unknown;
-    original_urls?: unknown;
-    photos_json?: unknown;
-  },
->(sets: T[]) {
-  const byOriginals = new Map<string, T>();
-  for (const set of sets) {
-    const signature = getPhotoSetOriginalSignatureFromRow(set);
-    if (!signature) {
-      const fallbackId = typeof set.id === "string" ? `id:${set.id}` : "";
-      if (fallbackId && !byOriginals.has(fallbackId)) byOriginals.set(fallbackId, set);
-      continue;
-    }
-
-    const existing = byOriginals.get(signature);
-    const createdAt = typeof set.created_at === "string" ? Date.parse(set.created_at) : 0;
-    const existingCreatedAt =
-      existing && typeof existing.created_at === "string" ? Date.parse(existing.created_at) : 0;
-    if (!existing || createdAt >= existingCreatedAt) {
-      byOriginals.set(signature, set);
-    }
-  }
-
-  return [...byOriginals.values()];
-}
 
 function isMissingPhotosJsonColumn(error: { message?: string; details?: string } | null) {
   const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
@@ -94,77 +31,28 @@ function isMissingLocationContextColumn(error: { message?: string; details?: str
   );
 }
 
-const HISTORY_RETENTION_DAYS = 7;
-
 export async function GET(req: Request) {
   const requestId = createToolRequestId("api_photo_sets");
   try {
     const access = await requireToolApiAccess();
     if (access instanceof NextResponse) return access;
-    const supabase = createAdminClient();
 
     const { searchParams } = new URL(req.url);
-    const days = parseInt(searchParams.get("days") ?? String(HISTORY_RETENTION_DAYS), 10);
-    const cutoff = new Date();
-    cutoff.setDate(cutoff.getDate() - Math.min(Math.max(days, 1), 30));
+    const days = parseInt(searchParams.get("days") ?? String(HISTORY_LIST_RETENTION_DAYS), 10);
     logToolEvent("api/photo-sets:get", "request_started", {
       requestId,
       userId: access.userId,
       days,
     });
 
-    let data: Record<string, unknown>[] | null = null;
-    let error: { message?: string; details?: string } | null = null;
-
-    const listSelectWithSummary =
-      "id, title, original_urls, enhanced_urls, created_at, list_thumb_enhanced_url, enhanced_count";
-    const listSelectNoSummary = "id, title, original_urls, enhanced_urls, created_at";
-
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      ({ data, error } = await supabase
-        .from("photo_sets")
-        .select(listSelectWithSummary)
-        .eq("user_id", access.userId)
-        .gte("created_at", cutoff.toISOString())
-        .order("created_at", { ascending: false })
-        .limit(50));
-      if (!error || !isTransientSupabaseEdgeError(error) || attempt === 2) break;
-      await sleepMs(300 * (attempt + 1));
-    }
-
-    if (error && isMissingListSummaryColumn(error)) {
-      ({ data, error } = await supabase
-        .from("photo_sets")
-        .select(listSelectNoSummary)
-        .eq("user_id", access.userId)
-        .gte("created_at", cutoff.toISOString())
-        .order("created_at", { ascending: false })
-        .limit(50));
-    }
-
-    if (error && isMissingLocationContextColumn(error)) {
-      ({ data, error } = await supabase
-        .from("photo_sets")
-        .select("id, title, original_urls, enhanced_urls, created_at, list_thumb_enhanced_url, enhanced_count")
-        .eq("user_id", access.userId)
-        .gte("created_at", cutoff.toISOString())
-        .order("created_at", { ascending: false })
-        .limit(50));
-      if (error && isMissingListSummaryColumn(error)) {
-        ({ data, error } = await supabase
-          .from("photo_sets")
-          .select("id, title, original_urls, enhanced_urls, created_at")
-          .eq("user_id", access.userId)
-          .gte("created_at", cutoff.toISOString())
-          .order("created_at", { ascending: false })
-          .limit(50));
-      }
-    }
-
-    if (error && isTransientSupabaseEdgeError(error)) {
+    const sets = await listHistoryPhotoSets(access.userId, days);
+    return NextResponse.json({ sets, requestId });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Internal error";
+    if (/took too long/i.test(message)) {
       return NextResponse.json(
         {
-          error: "Your database took too long to respond. Try again in a moment.",
+          error: message,
           code: "supabase_timeout",
           source: "supabase",
           requestId,
@@ -172,31 +60,6 @@ export async function GET(req: Request) {
         { status: 503 }
       );
     }
-
-    if (error) {
-      console.error("Photo sets fetch error:", error);
-      return NextResponse.json({ error: "Failed to load sessions" }, { status: 500 });
-    }
-
-    const raw = (data ?? []) as Array<{
-      id?: string;
-      title?: string | null;
-      original_urls?: string[] | null;
-      enhanced_urls?: string[] | null;
-      list_thumb_enhanced_url?: string | null;
-      enhanced_count?: number | null;
-      created_at?: string;
-    }>;
-    const sets = dedupeSetsById(
-      dedupeSetsByOriginals(raw.filter((set) => getEnhancedCount(set) > 0))
-    ).map((set) => ({
-      id: set.id,
-      title: set.title ?? null,
-      enhanced_urls: set.enhanced_urls ?? null,
-      created_at: set.created_at,
-    }));
-    return NextResponse.json({ sets, requestId });
-  } catch (err) {
     return toolErrorResponse({
       scope: "api/photo-sets:get",
       requestId,

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { PhotosScreen } from "@/components/photos-screen";
+import { loadPhotosBootstrap } from "@/lib/photos-bootstrap";
 import { TOOL_PHOTOS_PAGE_METADATA } from "@/lib/seo/tool-app-metadata";
 import { requireToolPageAccess } from "@/lib/tool-access";
 
@@ -22,12 +23,22 @@ function PhotosFallback() {
   );
 }
 
-export default async function PhotosPage() {
-  await requireToolPageAccess();
+type PhotosPageProps = {
+  searchParams: Promise<{ tab?: string; folder?: string }>;
+};
+
+export default async function PhotosPage({ searchParams }: PhotosPageProps) {
+  const access = await requireToolPageAccess();
+  const params = await searchParams;
+  const tab = params.tab === "history" ? "history" : "garage";
+  const folderId =
+    typeof params.folder === "string" && params.folder.trim() ? params.folder.trim() : null;
+  const initial = await loadPhotosBootstrap(access, tab, folderId);
+
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <Suspense fallback={<PhotosFallback />}>
-        <PhotosScreen />
+        <PhotosScreen initial={initial} />
       </Suspense>
     </div>
   );

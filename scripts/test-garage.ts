@@ -219,6 +219,51 @@ assert.deepEqual(
   ),
   ["p2", "p3"]
 );
+
+const bulkyGaragePhotos = Array.from({ length: 200 }, (_, index) => ({
+  id: `p${index}`,
+  car_id: `c${index % 10}`,
+  original_url: `https://cdn.example/${"o".repeat(160)}-${index}.jpg`,
+  enhanced_url: `https://cdn.example/${"e".repeat(160)}-${index}.jpg`,
+}));
+const garageCars = Array.from({ length: 10 }, (_, index) => ({
+  id: `c${index}`,
+  cover_photo_id: null as string | null,
+}));
+const coverOnlyIds = garageCoverPhotoIds(garageCars, bulkyGaragePhotos);
+const fullGarageJsonBytes = JSON.stringify(bulkyGaragePhotos).length;
+const slimGarageJsonBytes = JSON.stringify({
+  ids: bulkyGaragePhotos.map(({ id, car_id }) => ({ id, car_id })),
+  covers: bulkyGaragePhotos.filter((photo) => coverOnlyIds.includes(photo.id)),
+}).length;
+assert.equal(coverOnlyIds.length, 10);
+assert.ok(
+  slimGarageJsonBytes * 3 < fullGarageJsonBytes,
+  `Garage cover payload ${slimGarageJsonBytes} should be far smaller than ${fullGarageJsonBytes}`
+);
+
+const fullHistoryJson = JSON.stringify({
+  sets: [
+    {
+      id: "set-1",
+      title: "Car",
+      original_urls: ["https://cdn.example/original-aaaaaaaaaaaaaaaa.jpg"],
+      enhanced_urls: ["https://cdn.example/enhanced-bbbbbbbbbbbbbbbb.jpg"],
+      created_at: "2026-08-28T12:00:00.000Z",
+    },
+  ],
+});
+const slimHistoryJson = JSON.stringify({
+  sets: [
+    {
+      id: "set-1",
+      title: "Car",
+      enhanced_urls: ["https://cdn.example/enhanced-bbbbbbbbbbbbbbbb.jpg"],
+      created_at: "2026-08-28T12:00:00.000Z",
+    },
+  ],
+});
+assert.ok(slimHistoryJson.length < fullHistoryJson.length);
 assert.equal(historyPhotoResultsPath("set-new"), "/history/set-new");
 
 const garageCover =

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, Images, MoreHorizontal } from "lucide-react";
 import { FolderActionsSheet } from "@/components/folder-actions-sheet";
@@ -22,6 +22,7 @@ import {
   type HistoryPhoto,
 } from "@/lib/history-photos";
 import { photosTabFetchPlan } from "@/lib/photos-tab-fetch";
+import type { PhotosInitialData } from "@/lib/photos-initial";
 import {
   trackContinueEditStarted,
   trackGarageCoverSet,
@@ -86,28 +87,51 @@ function setCachedHistory(sets: HistorySet[]) {
   }
 }
 
-export function PhotosScreen() {
+export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const addPhotos = useAddPhotos();
   const tab = searchParams.get("tab") === "history" ? "history" : "garage";
   const folderId = searchParams.get("folder");
 
-  const [cars, setCars] = useState<GarageCarListItem[] | null>(null);
-  const [quota, setQuota] = useState<GarageQuotaPayload | null>(null);
-  const [garageLoading, setGarageLoading] = useState(true);
-  const [garageError, setGarageError] = useState<string | null>(null);
+  const [cars, setCars] = useState<GarageCarListItem[] | null>(
+    initial?.kind === "garage" ? initial.cars : null
+  );
+  const [quota, setQuota] = useState<GarageQuotaPayload | null>(
+    initial?.kind === "garage" ? initial.quota : null
+  );
+  const [garageLoading, setGarageLoading] = useState(initial?.kind !== "garage");
+  const [garageError, setGarageError] = useState<string | null>(
+    initial?.kind === "garage" ? initial.error ?? null : null
+  );
 
-  const [sets, setSets] = useState<HistorySet[] | null>(() => getCachedHistory());
-  const [historyLoading, setHistoryLoading] = useState(() => !getCachedHistory()?.length);
-  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [sets, setSets] = useState<HistorySet[] | null>(() =>
+    initial?.kind === "history" ? initial.sets : getCachedHistory()
+  );
+  const [historyLoading, setHistoryLoading] = useState(() => {
+    if (initial?.kind === "history") return false;
+    return !getCachedHistory()?.length;
+  });
+  const [historyError, setHistoryError] = useState<string | null>(
+    initial?.kind === "history" ? initial.error ?? null : null
+  );
 
-  const [folderTitle, setFolderTitle] = useState<string | null>(null);
+  const [folderTitle, setFolderTitle] = useState<string | null>(
+    initial?.kind === "folder" ? initial.title : null
+  );
   const [folderPhotos, setFolderPhotos] = useState<
     Array<{ id: string; original_url: string | null; enhanced_url: string | null }>
-  >([]);
-  const [folderCoverPhotoId, setFolderCoverPhotoId] = useState<string | null>(null);
-  const [folderLoading, setFolderLoading] = useState(Boolean(folderId));
+  >(initial?.kind === "folder" ? initial.photos : []);
+  const [folderCoverPhotoId, setFolderCoverPhotoId] = useState<string | null>(
+    initial?.kind === "folder" ? initial.coverPhotoId : null
+  );
+  const [folderLoading, setFolderLoading] = useState(
+    Boolean(folderId) && initial?.kind !== "folder"
+  );
+
+  const skipGarageFetchRef = useRef(initial?.kind === "garage");
+  const skipHistoryFetchRef = useRef(initial?.kind === "history");
+  const skipFolderIdRef = useRef(initial?.kind === "folder" ? initial.folderId : null);
 
   const [activePhoto, setActivePhoto] = useState<HistoryPhoto | null>(null);
   const [moveOpen, setMoveOpen] = useState(false);
@@ -184,8 +208,22 @@ export function PhotosScreen() {
   }, []);
 
   useEffect(() => {
+    if (initial?.kind === "history" && initial.sets.length) {
+      setCachedHistory(initial.sets);
+    }
+  }, [initial]);
+
+  useEffect(() => {
     const plan = photosTabFetchPlan(tab, folderId);
     if (plan.folder) return;
+    if (plan.history && skipHistoryFetchRef.current) {
+      skipHistoryFetchRef.current = false;
+      return;
+    }
+    if (plan.garage && skipGarageFetchRef.current) {
+      skipGarageFetchRef.current = false;
+      return;
+    }
     const timeoutId = window.setTimeout(() => {
       if (plan.history) void fetchHistory();
       if (plan.garage) void fetchGarage();
@@ -205,6 +243,11 @@ export function PhotosScreen() {
       setFolderSheetOpen(false);
       setCoverTargetId(null);
       setFolderLoading(false);
+      skipFolderIdRef.current = null;
+      return;
+    }
+    if (skipFolderIdRef.current === folderId) {
+      skipFolderIdRef.current = null;
       return;
     }
     void fetchFolder(folderId);
