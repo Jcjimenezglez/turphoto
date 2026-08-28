@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { listPhotoJobsForClient, syncPhotoJobsForSet } from "@/lib/photo-jobs";
 import { deleteRemovedPhotoObjects } from "@/lib/supabase-photo-retention";
+import { removeHistoryPhoto } from "@/lib/history-photo-delete";
 import { requireToolApiAccess } from "@/lib/tool-access";
 import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
 
@@ -306,6 +307,53 @@ export async function PATCH(
       requestId,
       error: err,
       fallbackMessage: "Internal error",
+    });
+  }
+}
+
+export async function DELETE(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const requestId = createToolRequestId("api_photo_set_delete_photo");
+  try {
+    const access = await requireToolApiAccess();
+    if (access instanceof NextResponse) return access;
+
+    const { id } = await params;
+    const { searchParams } = new URL(req.url);
+    const photoIndex = Number(searchParams.get("index"));
+    if (!Number.isInteger(photoIndex) || photoIndex < 0) {
+      return NextResponse.json(
+        { error: "Photo index required", requestId },
+        { status: 400 }
+      );
+    }
+
+    logToolEvent("api/photo-sets/[id]:delete-photo", "request_started", {
+      requestId,
+      userId: access.userId,
+      photoSetId: id,
+      photoIndex,
+    });
+
+    await removeHistoryPhoto({
+      userId: access.userId,
+      setId: id,
+      photoIndex,
+    });
+
+    return NextResponse.json({ ok: true, requestId });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "";
+    if (/not found/i.test(message)) {
+      return NextResponse.json({ error: "Photo not found", requestId }, { status: 404 });
+    }
+    return toolErrorResponse({
+      scope: "api/photo-sets/[id]:delete-photo",
+      requestId,
+      error: err,
+      fallbackMessage: "Failed to delete photo",
     });
   }
 }

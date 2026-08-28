@@ -2,12 +2,17 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
-  GARAGE_MAX_CARS,
   GARAGE_MAX_PHOTOS_PER_CAR,
   GARAGE_STORAGE_PREFIX,
   type GarageIdentity,
   type GarageSavePhotoInput,
 } from "@/lib/garage";
+import {
+  garageCarQuotaError,
+  garagePhotoQuotaError,
+  garageQuotaForPlan,
+  type GarageQuota,
+} from "@/lib/garage-quota";
 
 const PHOTOS_BUCKET = "photos";
 const MAX_COPY_BYTES = 10 * 1024 * 1024;
@@ -93,6 +98,38 @@ async function copyUrlToGarage(options: {
   return { path, publicUrl: data.publicUrl };
 }
 
+async function getUserGarageQuota(userId: string): Promise<GarageQuota> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase.from("users").select("plan").eq("id", userId).maybeSingle();
+  if (error) throw new Error(error.message || "Failed to load plan");
+  return garageQuotaForPlan(typeof data?.plan === "string" ? data.plan : null);
+}
+
+async function countGaragePhotos(userId: string, carId?: string) {
+  const supabase = createAdminClient();
+  let query = supabase.from("garage_photos").select("id", { count: "exact", head: true }).eq("user_id", userId);
+  if (carId) query = query.eq("car_id", carId);
+  const { count, error } = await query;
+  if (error) throw new Error(error.message || "Failed to load Garage photos");
+  return count ?? 0;
+}
+
+async function countGarageCars(userId: string) {
+  const supabase = createAdminClient();
+  const { count, error } = await supabase
+    .from("garage_cars")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId);
+  if (error) throw new Error(error.message || "Failed to load Garage");
+  return count ?? 0;
+}
+
+export async function getGarageQuotaState(userId: string) {
+  const quota = await getUserGarageQuota(userId);
+  const [carCount, photoCount] = await Promise.all([countGarageCars(userId), countGaragePhotos(userId)]);
+  return { quota, carCount, photoCount };
+}
+
 export async function listGarageCars(userId: string) {
   const supabase = createAdminClient();
   const { data: cars, error } = await supabase
@@ -100,7 +137,7 @@ export async function listGarageCars(userId: string) {
     .select("id, title, make, model, year, listing_url, created_at, updated_at")
     .eq("user_id", userId)
     .order("updated_at", { ascending: false })
-    .limit(GARAGE_MAX_CARS);
+    .limit(50);
 
   if (error) throw new Error(error.message || "Failed to load Garage");
 
@@ -227,6 +264,8 @@ export async function savePhotosToGarage(options: {
   if (!photos.length) {
     throw new Error("Pick at least one photo to keep");
   }
+  const quota = await getUserGarageQuota(options.userId);
+  const totalPhotos = await countGaragePhotos(options.userId);
   if (photos.length > GARAGE_MAX_PHOTOS_PER_CAR) {
     throw new Error(`Garage can keep up to ${GARAGE_MAX_PHOTOS_PER_CAR} photos per car`);
   }
@@ -242,13 +281,12 @@ export async function savePhotosToGarage(options: {
     if (error) throw new Error(error.message || "Failed to load car");
     if (!existing) throw new Error("Car not found");
   } else {
-    const { count, error: countError } = await supabase
-      .from("garage_cars")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", options.userId);
-    if (countError) throw new Error(countError.message || "Failed to load Garage");
-    if ((count ?? 0) >= GARAGE_MAX_CARS) {
-      throw new Error(`Garage can hold up to ${GARAGE_MAX_CARS} cars`);
+    if (totalPhotos + photos.length > quota.maxPhotos) {
+      throw new Error(garagePhotoQuotaError(quota));
+    }
+    const carCount = await countGarageCars(options.userId);
+    if (carCount >= quota.maxCars) {
+      throw new Error(garageCarQuotaError(quota));
     }
 
     const { data: created, error } = await supabase
@@ -305,6 +343,9 @@ export async function savePhotosToGarage(options: {
 
   if ((photoCount ?? 0) + toInsert.length > GARAGE_MAX_PHOTOS_PER_CAR) {
     throw new Error(`Garage can keep up to ${GARAGE_MAX_PHOTOS_PER_CAR} photos per car`);
+  }
+  if (totalPhotos + toInsert.length > quota.maxPhotos) {
+    throw new Error(garagePhotoQuotaError(quota));
   }
 
   const inserted: GaragePhotoRow[] = [];

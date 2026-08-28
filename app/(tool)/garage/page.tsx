@@ -1,15 +1,7 @@
-import type { Metadata } from "next";
-import { GarageListView } from "@/components/garage-list-view";
-import { TOOL_GARAGE_PAGE_METADATA } from "@/lib/seo/tool-app-metadata";
+import { redirect } from "next/navigation";
 import { requireToolPageAccess } from "@/lib/tool-access";
 
-export const metadata: Metadata = TOOL_GARAGE_PAGE_METADATA;
-
-export default async function GaragePage() {
+export default async function GarageRedirectPage() {
   await requireToolPageAccess();
-  return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <GarageListView />
-    </div>
-  );
+  redirect("/photos");
 }

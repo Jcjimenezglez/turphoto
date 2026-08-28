@@ -1,6 +1,7 @@
 export const GARAGE_STORAGE_PREFIX = "garage/";
 export const GARAGE_MAX_CARS = 50;
-export const GARAGE_MAX_PHOTOS_PER_CAR = 24;
+/** Absolute per-car ceiling; plan quota (see garage-quota) is the real cap. */
+export const GARAGE_MAX_PHOTOS_PER_CAR = 600;
 export const GARAGE_LISTING_URL_MAX_LENGTH = 2048;
 
 export type GarageIdentity = {

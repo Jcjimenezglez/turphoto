@@ -45,16 +45,6 @@ export function HomeDashboardSkeleton() {
   return (
     <div className="flex flex-1 min-h-0 flex-col overflow-y-auto scrollbar-hide">
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-5 pb-24 md:px-8 md:py-8 md:pb-8">
-        <section className="mb-8 w-full md:mb-10">
-          <div className="mx-auto max-w-2xl text-center">
-            <div className="mx-auto h-7 w-48 max-w-full rounded-lg bg-muted animate-pulse md:h-8" aria-hidden />
-            <div className="mx-auto mt-3 h-4 w-full max-w-md rounded bg-muted/60 animate-pulse" aria-hidden />
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
-            <div className="min-h-[88px] rounded-2xl bg-muted/60 animate-pulse" aria-hidden />
-            <div className="min-h-[88px] rounded-2xl bg-muted/60 animate-pulse" aria-hidden />
-          </div>
-        </section>
         <section className="w-full">
           <div className="mx-auto max-w-2xl text-center">
             <div

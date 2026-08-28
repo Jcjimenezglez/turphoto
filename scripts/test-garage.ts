@@ -95,3 +95,64 @@ assert.equal(fromAfter[0]?.from, "enhanced");
 assert.equal(fromAfter[0]?.url, "https://cdn.example/kept-after.jpg");
 
 console.log("ok - garage helpers and retention skip");
+
+import { formatGarageQuotaLine, garageQuotaForPlan } from "../lib/garage-quota";
+import { flattenHistoryPhotos, parseHistoryPhotoId } from "../lib/history-photos";
+import { isPhotosSectionPath } from "../lib/photos-nav";
+
+const casual = garageQuotaForPlan("casualHost");
+assert.equal(casual.planName, "Casual host");
+assert.equal(casual.maxPhotos, 35);
+assert.equal(
+  formatGarageQuotaLine({
+    carCount: 3,
+    photoCount: 12,
+    maxPhotos: 35,
+    planName: "Casual host",
+  }),
+  "3 cars • 12 of 35 photos • Casual host"
+);
+assert.equal(garageQuotaForPlan("not-a-plan").planKey, "casualHost");
+assert.equal(garageQuotaForPlan("Semi-pro").planName, "Semi-pro");
+assert.equal(garageQuotaForPlan("semiPro").maxPhotos, 100);
+
+const photos = flattenHistoryPhotos([
+  {
+    id: "set-new",
+    title: "2019 Toyota Camry",
+    created_at: "2026-08-28T12:00:00.000Z",
+    original_urls: ["https://cdn.example/a.jpg", "https://cdn.example/b.jpg"],
+    enhanced_urls: ["https://cdn.example/a-e.jpg", "https://cdn.example/b-e.jpg"],
+  },
+  {
+    id: "set-old",
+    title: "Tesla Model Y",
+    created_at: "2026-08-27T12:00:00.000Z",
+    original_urls: ["https://cdn.example/c.jpg"],
+    enhanced_urls: ["https://cdn.example/c-e.jpg"],
+  },
+]);
+assert.equal(photos.length, 3);
+assert.equal(photos[0]?.displayUrl, "https://cdn.example/b-e.jpg");
+assert.equal(photos[1]?.displayUrl, "https://cdn.example/a-e.jpg");
+assert.equal(photos[2]?.setId, "set-old");
+assert.deepEqual(parseHistoryPhotoId(photos[0]!.id), { setId: "set-new", index: 1 });
+
+const skipped = flattenHistoryPhotos([
+  {
+    id: "set-empty",
+    created_at: "2026-08-28T12:00:00.000Z",
+    original_urls: ["https://cdn.example/x.jpg"],
+    enhanced_urls: [""],
+  },
+]);
+assert.equal(skipped.length, 0);
+
+assert.equal(isPhotosSectionPath("/photos"), true);
+assert.equal(isPhotosSectionPath("/photos?tab=history"), true);
+assert.equal(isPhotosSectionPath("/history/abc"), true);
+assert.equal(isPhotosSectionPath("/garage/abc"), true);
+assert.equal(isPhotosSectionPath("/home"), false);
+
+console.log("ok - garage quota, history flatten, photos nav");
+

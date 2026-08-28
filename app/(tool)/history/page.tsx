@@ -1,15 +1,7 @@
-import type { Metadata } from "next";
-import { HistoryListView } from "@/components/history-list-view";
-import { TOOL_HISTORY_PAGE_METADATA } from "@/lib/seo/tool-app-metadata";
+import { redirect } from "next/navigation";
 import { requireToolPageAccess } from "@/lib/tool-access";
 
-export const metadata: Metadata = TOOL_HISTORY_PAGE_METADATA;
-
-export default async function HistoryPage() {
+export default async function HistoryRedirectPage() {
   await requireToolPageAccess();
-  return (
-    <div className="flex flex-1 flex-col min-h-0 overflow-hidden">
-      <HistoryListView />
-    </div>
-  );
+  redirect("/photos?tab=history");
 }

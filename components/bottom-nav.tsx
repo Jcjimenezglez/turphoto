@@ -2,15 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Plus, History, Home, Warehouse } from "lucide-react";
+import { Plus, Home, Images } from "lucide-react";
 import { useAddPhotos } from "@/contexts/add-photos-context";
 import { useToolHeader } from "@/contexts/tool-header-context";
+import { isPhotosSectionPath } from "@/lib/photos-nav";
 import { cn } from "@/lib/utils";
 
 export function BottomNav() {
   const pathname = usePathname();
   const addPhotos = useAddPhotos();
   const toolHeader = useToolHeader();
+  const photosActive = isPhotosSectionPath(pathname);
+  const homeActive = pathname === "/home";
 
   const hideNav =
     toolHeader?.headerState?.type === "edition" ||
@@ -25,52 +28,42 @@ export function BottomNav() {
 
   return (
     <nav
-      className="relative z-50 flex shrink-0 md:hidden items-center justify-around h-16 px-4 pb-[env(safe-area-inset-bottom)] bg-background border-t border-border"
+      className="relative z-50 flex h-16 shrink-0 items-center justify-around border-t border-border bg-background px-4 pb-[env(safe-area-inset-bottom)] md:hidden"
       aria-label="Main navigation"
     >
       <Link
         href="/home"
         className={cn(
-          "flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[48px] rounded-[12px] touch-manipulation transition-colors hover:bg-muted/50 text-foreground",
-          pathname === "/home" && "bg-muted/30"
+          "flex min-h-[48px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-[12px] touch-manipulation",
+          homeActive ? "text-foreground" : "text-muted-foreground"
         )}
         aria-label="Home"
+        aria-current={homeActive ? "page" : undefined}
       >
-        <Home className="h-6 w-6" strokeWidth={pathname === "/home" ? 2.5 : 2} />
-        <span className={cn("text-[10px]", pathname === "/home" ? "font-semibold" : "font-medium")}>Home</span>
-      </Link>
-
-      <Link
-        href="/garage"
-        className={cn(
-          "flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[48px] rounded-[12px] touch-manipulation transition-colors hover:bg-muted/50 text-foreground",
-          pathname?.startsWith("/garage") && "bg-muted/30"
-        )}
-        aria-label="Garage"
-      >
-        <Warehouse className="h-6 w-6" strokeWidth={pathname?.startsWith("/garage") ? 2.5 : 2} />
-        <span className={cn("text-[10px]", pathname?.startsWith("/garage") ? "font-semibold" : "font-medium")}>Garage</span>
+        <Home className="h-6 w-6" strokeWidth={homeActive ? 2.5 : 2} />
+        <span className={cn("text-[10px]", homeActive ? "font-semibold" : "font-medium")}>Home</span>
       </Link>
 
       <button
         type="button"
         onClick={handleAddPhoto}
-        className="flex items-center justify-center min-w-[56px] min-h-[56px] -mt-4 rounded-[100px] touch-manipulation bg-primary text-primary-foreground hover:opacity-90 transition-opacity shadow-lg"
+        className="flex min-h-[56px] min-w-[56px] -mt-4 items-center justify-center rounded-full bg-foreground text-background shadow-lg touch-manipulation"
         aria-label="Add Photo"
       >
         <Plus className="h-7 w-7" />
       </button>
 
       <Link
-        href="/history"
+        href="/photos"
         className={cn(
-          "flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[48px] rounded-[12px] touch-manipulation transition-colors hover:bg-muted/50 text-foreground",
-          pathname?.startsWith("/history") && "bg-muted/30"
+          "flex min-h-[48px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-[12px] touch-manipulation",
+          photosActive ? "text-brand" : "text-muted-foreground"
         )}
-        aria-label="History"
+        aria-label="Photos"
+        aria-current={photosActive ? "page" : undefined}
       >
-        <History className="h-6 w-6" strokeWidth={pathname?.startsWith("/history") ? 2.5 : 2} />
-        <span className={cn("text-[10px]", pathname?.startsWith("/history") ? "font-semibold" : "font-medium")}>History</span>
+        <Images className="h-6 w-6" strokeWidth={photosActive ? 2.5 : 2} />
+        <span className={cn("text-[10px]", photosActive ? "font-semibold" : "font-medium")}>Photos</span>
       </Link>
     </nav>
   );
