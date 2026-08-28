@@ -33,6 +33,10 @@ export function AttributionDatadogSync() {
         }
         applyFirstTouchContext(snapshot);
 
+        if (localStorage.getItem(ATTRIBUTION_SYNCED_USER_KEY)) {
+          return;
+        }
+
         const statusRes = await fetch("/api/analytics/attribution-status", {
           credentials: "include",
         });

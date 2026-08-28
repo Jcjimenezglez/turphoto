@@ -104,6 +104,7 @@ import { flattenHistoryPhotos, parseHistoryPhotoId } from "../lib/history-photos
 import { photoJobNeedsAdvance, photoJobsNeedAdvance } from "../lib/photo-job-status";
 import { isPhotosSectionPath } from "../lib/photos-nav";
 import { photosTabFetchPlan } from "../lib/photos-tab-fetch";
+import { shouldMountHomeEditor } from "../lib/home-editor-gate";
 import { getHistoryListThumbnailUrl } from "../lib/photo-display-url";
 import { isGaragePublicPhotoUrl } from "../lib/supabase-photo-url";
 import { toPublicApiError } from "../lib/public-api-error";
@@ -319,6 +320,11 @@ assert.equal(
   false
 );
 assert.equal(shouldFetchPhotoSetRestore(null, { set: { id: "e841600c-58eb-4ed1-848d-885c01c01786" } }), false);
+
+assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", hasStoredActiveSet: false }), false);
+assert.equal(shouldMountHomeEditor({ hasResumeSeed: true, draftStage: "idle", hasStoredActiveSet: false }), true);
+assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "editing", hasStoredActiveSet: false }), true);
+assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", hasStoredActiveSet: true }), true);
 
 console.log("ok - garage quota, history flatten, photos nav");
 

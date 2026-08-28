@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import dynamic from "next/dynamic";
-import { HomeDashboardSkeleton } from "@/components/home-examples-gallery-skeleton";
+import { HomeToolEntry } from "@/components/home-tool-entry";
 import { loadPhotoSetWithJobs } from "@/lib/photo-set-load";
 import {
   ACTIVE_CREATE_SET_COOKIE,
@@ -10,11 +9,6 @@ import {
 } from "@/lib/photo-set-resume";
 import { TOOL_HOME_PAGE_METADATA } from "@/lib/seo/tool-app-metadata";
 import { requireToolPageAccess } from "@/lib/tool-access";
-
-const CarPhotoUpload = dynamic(
-  () => import("@/components/car-photo-upload").then((mod) => ({ default: mod.CarPhotoUpload })),
-  { loading: () => <HomeDashboardSkeleton /> }
-);
 
 export const metadata: Metadata = TOOL_HOME_PAGE_METADATA;
 
@@ -34,7 +28,7 @@ export default async function HomePage() {
     isPhotoSetId(storedId) ? await loadHomeResumeSeed(access.userId, storedId.trim()) : null;
   return (
     <div className="flex flex-1 flex-col min-h-0 overflow-hidden">
-      <CarPhotoUpload
+      <HomeToolEntry
         remainingPhotos={access.credits}
         canGenerate={access.canGenerate}
         hasPaidEntitlement={access.hasPaidEntitlement}
