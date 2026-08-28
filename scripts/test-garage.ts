@@ -101,6 +101,8 @@ console.log("ok - garage helpers and retention skip");
 import { formatGarageQuotaLine, garageQuotaForPlan } from "../lib/garage-quota";
 import { flattenHistoryPhotos, parseHistoryPhotoId } from "../lib/history-photos";
 import { isPhotosSectionPath } from "../lib/photos-nav";
+import { getHistoryListThumbnailUrl } from "../lib/photo-display-url";
+import { isGaragePublicPhotoUrl } from "../lib/supabase-photo-url";
 
 const casual = garageQuotaForPlan("casualHost");
 assert.equal(casual.planName, "Casual host");
@@ -165,6 +167,19 @@ assert.equal(resolveGarageCoverUrl(coverPhotos, "p2"), "https://cdn.example/seco
 assert.equal(resolveGarageCoverUrl(coverPhotos, "missing"), "https://cdn.example/first.jpg");
 assert.equal(resolveGarageCoverUrl([], "p1"), null);
 assert.equal(historyPhotoResultsPath("set-new"), "/history/set-new");
+
+const garageCover =
+  "https://example.supabase.co/storage/v1/object/public/photos/garage/user/car/photo-enhanced.png";
+assert.equal(isGaragePublicPhotoUrl(garageCover), true);
+assert.equal(
+  getHistoryListThumbnailUrl(garageCover),
+  `/api/thumb?url=${encodeURIComponent(garageCover)}&w=640&q=72`
+);
+const falHistory = "https://v3b.fal.media/files/b/abc/photo.png";
+assert.equal(
+  getHistoryListThumbnailUrl(falHistory),
+  `/api/thumb?url=${encodeURIComponent(falHistory)}&w=640&q=72`
+);
 
 console.log("ok - garage quota, history flatten, photos nav");
 

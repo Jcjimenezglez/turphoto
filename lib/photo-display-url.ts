@@ -1,22 +1,31 @@
-import { buildSupabasePhotoTransformUrl } from "@/lib/supabase-photo-url";
+import { buildSupabasePhotoTransformUrl, isGaragePublicPhotoUrl } from "@/lib/supabase-photo-url";
 
 /** History grid cards (~200–280px CSS wide × 2 DPR); keep under ~900px cap for CDN/worker limits. */
 const HISTORY_GRID_THUMB_WIDTH = 640;
 const HISTORY_GRID_THUMB_QUALITY = 82;
 
+function remoteThumbUrl(url: string, width: number, quality: number) {
+  return `/api/thumb?url=${encodeURIComponent(url)}&w=${width}&q=${quality}`;
+}
+
 /**
- * History grid thumbnails. Supabase Image Transform; remote (e.g. fal.media) uses `/api/thumb`.
+ * History / Photos grid thumbnails.
+ * fal.media and Garage (`photos/garage/...`) use `/api/thumb` — Supabase Image Transform 403s on garage.
+ * Other Supabase public photos still use Image Transform.
  */
 export function getHistoryListThumbnailUrl(url: string | null | undefined): string {
   if (!url?.trim()) return "";
   const trimmed = url.trim();
+  if (isGaragePublicPhotoUrl(trimmed)) {
+    return remoteThumbUrl(trimmed, HISTORY_GRID_THUMB_WIDTH, 72);
+  }
   const supa = buildSupabasePhotoTransformUrl(trimmed, {
     width: HISTORY_GRID_THUMB_WIDTH,
     quality: HISTORY_GRID_THUMB_QUALITY,
   });
   if (supa) return supa;
   if (/^https?:\/\//i.test(trimmed)) {
-    return `/api/thumb?url=${encodeURIComponent(trimmed)}&w=${HISTORY_GRID_THUMB_WIDTH}&q=72`;
+    return remoteThumbUrl(trimmed, HISTORY_GRID_THUMB_WIDTH, 72);
   }
   return trimmed;
 }
