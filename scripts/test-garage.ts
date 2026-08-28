@@ -15,6 +15,7 @@ import {
   garageCoverPhotoIds,
   garageKnownCoverPhotoIds,
   garageMissingCoverPhotoIds,
+  garageCarIdsNeedingCoverFallback,
   historyPhotoResultsPath,
   isGarageStoragePath,
   matchGarageCarId,
@@ -290,6 +291,27 @@ assert.deepEqual(
   garageMissingCoverPhotoIds(["p2", "p3"], ["p2", "p3"]),
   []
 );
+assert.deepEqual(
+  garageCarIdsNeedingCoverFallback(
+    [
+      { id: "car-a", cover_photo_id: "p2" },
+      { id: "car-b", cover_photo_id: null },
+      { id: "car-c", cover_photo_id: "p9" },
+    ],
+    ["p2"]
+  ),
+  ["car-b", "car-c"]
+);
+assert.deepEqual(
+  garageCarIdsNeedingCoverFallback(
+    [
+      { id: "car-a", cover_photo_id: "p2" },
+      { id: "car-b", cover_photo_id: "p3" },
+    ],
+    ["p2", "p3"]
+  ),
+  []
+);
 {
   const listed = [
     { id: "car-a", cover_photo_id: "p2" },
@@ -443,7 +465,8 @@ assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", h
   assert.doesNotMatch(creditsBadge, /from "@\/components\/buy-more-photos-form"/);
 
   const garagePersist = src("lib/garage-persist.ts");
-  assert.match(garagePersist, /Promise\.all\(\[\s*selectGaragePhotoIds/);
+  assert.match(garagePersist, /Promise\.all\(\[\s*selectGaragePhotoCarIds/);
+  assert.match(garagePersist, /garageCarIdsNeedingCoverFallback/);
   assert.match(garagePersist, /Promise\.all\(\[carQuery, photosQuery\]\)/);
   assert.match(src("components/photos-screen.tsx"), /const EAGER_ITEMS = 4/);
   assert.match(src("components/photos-screen.tsx"), /photosTabNeedsClientFetch/);
@@ -454,6 +477,12 @@ assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", h
   assert.match(src("lib/heycatch-browser.ts"), /webpackPreload:\s*false/);
   assert.match(src("lib/photo-display-url.ts"), /HISTORY_GRID_THUMB_WIDTH = 480/);
   assert.match(src("components/home-examples-gallery.tsx"), /priority=\{index < 2\}/);
+  assert.doesNotMatch(src("components/home-dashboard.tsx"), /^["']use client["']/m);
+  assert.doesNotMatch(src("components/home-examples-gallery.tsx"), /^["']use client["']/m);
+  assert.doesNotMatch(src("components/home-examples-showcase.tsx"), /^["']use client["']/m);
+  assert.match(src("components/home-dashboard-client.tsx"), /["']use client["']/);
+  assert.match(src("components/car-photo-upload.tsx"), /HomeDashboardClient/);
+  assert.doesNotMatch(src("components/car-photo-upload.tsx"), /from ["']@\/components\/home-dashboard["']/);
 }
 
 console.log("ok - garage quota, history flatten, photos nav");

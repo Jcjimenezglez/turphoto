@@ -7,6 +7,7 @@ import {
   garageCoverPhotoIds,
   garageKnownCoverPhotoIds,
   garageMissingCoverPhotoIds,
+  garageCarIdsNeedingCoverFallback,
   type GarageIdentity,
   type GarageSavePhotoInput,
 } from "@/lib/garage";
@@ -203,7 +204,28 @@ function coverUrlFromRow(photo: GaragePhotoCoverRow): string | null {
   return photo.enhanced_url || photo.original_url || null;
 }
 
+async function selectGaragePhotoCarIds(userId: string, carIds: string[]): Promise<string[]> {
+  if (!carIds.length) return [];
+  const supabase = createAdminClient();
+  let lastError: { message?: string } | null = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const result = await supabase
+      .from("garage_photos")
+      .select("car_id")
+      .eq("user_id", userId)
+      .in("car_id", carIds);
+    if (!result.error) {
+      return ((result.data ?? []) as Array<{ car_id: string }>).map((row) => row.car_id);
+    }
+    lastError = result.error;
+    if (!isTransientSupabaseEdgeError(result.error) || attempt === 2) break;
+    await sleepMs(300 * (attempt + 1));
+  }
+  throw new Error(lastError?.message || "Failed to load Garage photo counts");
+}
+
 async function selectGaragePhotoIds(userId: string, carIds: string[]): Promise<GaragePhotoIdRow[]> {
+  if (!carIds.length) return [];
   const supabase = createAdminClient();
   let lastError: { message?: string } | null = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -245,16 +267,14 @@ export async function listGarageCars(userId: string) {
   if (!carIds.length) return [];
 
   const knownCoverIds = garageKnownCoverPhotoIds(cars);
-  const [photoIds, knownCoverRows] = await Promise.all([
-    selectGaragePhotoIds(userId, carIds),
+  const [photoCarIds, knownCoverRows] = await Promise.all([
+    selectGaragePhotoCarIds(userId, carIds),
     selectGarageCoverRows(userId, knownCoverIds),
   ]);
 
-  const idsByCar = new Map<string, string[]>();
-  for (const photo of photoIds) {
-    const list = idsByCar.get(photo.car_id) ?? [];
-    list.push(photo.id);
-    idsByCar.set(photo.car_id, list);
+  const countByCar = new Map<string, number>();
+  for (const carId of photoCarIds) {
+    countByCar.set(carId, (countByCar.get(carId) ?? 0) + 1);
   }
 
   const coverById = new Map<string, string | null>();
@@ -262,7 +282,22 @@ export async function listGarageCars(userId: string) {
     coverById.set(photo.id, coverUrlFromRow(photo));
   }
 
-  const missingCoverIds = garageMissingCoverPhotoIds(garageCoverPhotoIds(cars, photoIds), coverById.keys());
+  const fallbackCarIds = garageCarIdsNeedingCoverFallback(cars, coverById.keys());
+  const fallbackPhotoIds = fallbackCarIds.length
+    ? await selectGaragePhotoIds(userId, fallbackCarIds)
+    : [];
+
+  const idsByCar = new Map<string, string[]>();
+  for (const photo of fallbackPhotoIds) {
+    const list = idsByCar.get(photo.car_id) ?? [];
+    list.push(photo.id);
+    idsByCar.set(photo.car_id, list);
+  }
+
+  const missingCoverIds = garageMissingCoverPhotoIds(
+    garageCoverPhotoIds(cars, fallbackPhotoIds),
+    coverById.keys()
+  );
   if (missingCoverIds.length) {
     const extraCoverRows = await selectGarageCoverRows(userId, missingCoverIds);
     for (const photo of extraCoverRows) {
@@ -273,12 +308,12 @@ export async function listGarageCars(userId: string) {
   return (cars ?? []).map((car) => {
     const ids = idsByCar.get(car.id) ?? [];
     const preferredCoverId =
-      typeof car.cover_photo_id === "string" && ids.includes(car.cover_photo_id)
+      typeof car.cover_photo_id === "string" && (coverById.has(car.cover_photo_id) || ids.includes(car.cover_photo_id))
         ? car.cover_photo_id
         : ids[0];
     return {
       ...car,
-      photoCount: ids.length,
+      photoCount: countByCar.get(car.id) ?? ids.length,
       coverUrl: preferredCoverId ? coverById.get(preferredCoverId) ?? null : null,
     };
   });

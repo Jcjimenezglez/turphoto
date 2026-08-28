@@ -613,7 +613,7 @@ import {
   DEFAULT_ENHANCE_MODE,
   type EnhanceModeId,
 } from "@/lib/enhance-modes";
-import { HomeDashboard } from "@/components/home-dashboard";
+import { HomeDashboardClient } from "@/components/home-dashboard-client";
 import {
   getHomeWorkflowSelection,
   parseHomeWorkflowPreset,
@@ -4501,7 +4501,7 @@ export function CarPhotoUpload({
             <div className="h-10 w-10 animate-spin rounded-full border-2 border-primary border-t-transparent" />
           </div>
         ) : view === "home" && !resumeSetId ? (
-          <HomeDashboard />
+          <HomeDashboardClient />
         ) : view === "edition" && createOnly && photos.length === 0 ? (
           <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-6 px-4 py-12">
             <p className="text-sm text-muted-foreground text-center max-w-xs">

@@ -214,6 +214,20 @@ export function garageMissingCoverPhotoIds(neededIds: string[], loadedIds: Itera
   return neededIds.filter((id) => !have.has(id));
 }
 
+/** Folders whose cover URL is not already loaded — only those need photo-id rows. */
+export function garageCarIdsNeedingCoverFallback(
+  cars: Array<{ id: string; cover_photo_id?: string | null }>,
+  loadedCoverIds: Iterable<string>
+): string[] {
+  const have = new Set(loadedCoverIds);
+  return cars
+    .filter((car) => {
+      const id = typeof car.cover_photo_id === "string" ? car.cover_photo_id.trim() : "";
+      return !id || !have.has(id);
+    })
+    .map((car) => car.id);
+}
+
 /** Photo ids needed to render Garage folder cards — one cover per car, not every URL. */
 export function garageCoverPhotoIds(
   cars: Array<{ id: string; cover_photo_id?: string | null }>,

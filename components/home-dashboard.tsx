@@ -1,5 +1,3 @@
-"use client";
-
 import { HomeExamplesShowcase } from "@/components/home-examples-showcase";
 
 /** Home showcases examples only — recent edits live on Photos → History. */

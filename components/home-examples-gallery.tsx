@@ -1,5 +1,3 @@
-"use client";
-
 import Image from "next/image";
 import { HOME_GALLERY_IMAGES } from "@/lib/home-gallery-images";
 import {

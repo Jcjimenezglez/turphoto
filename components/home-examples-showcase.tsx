@@ -1,5 +1,3 @@
-"use client";
-
 import { Plus } from "lucide-react";
 import { HomeExamplesGallery } from "@/components/home-examples-gallery";
 
