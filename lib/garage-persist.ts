@@ -329,41 +329,37 @@ export async function getGarageCar(
   options?: { fields?: "grid" | "full" }
 ) {
   const supabase = createAdminClient();
-  const { data: car, error } = await supabase
+  const carQuery = supabase
     .from("garage_cars")
     .select("id, title, make, model, year, listing_url, cover_photo_id, created_at, updated_at")
     .eq("user_id", userId)
     .eq("id", carId)
     .maybeSingle();
 
-  if (error) throw new Error(error.message || "Failed to load car");
-  if (!car) return null;
+  const photosQuery =
+    options?.fields === "grid"
+      ? supabase
+          .from("garage_photos")
+          .select("id, car_id, original_url, enhanced_url, sort_index, created_at")
+          .eq("user_id", userId)
+          .eq("car_id", carId)
+          .order("sort_index", { ascending: true })
+          .order("created_at", { ascending: true })
+      : supabase
+          .from("garage_photos")
+          .select(
+            "id, car_id, original_url, enhanced_url, original_path, enhanced_path, source_original_url, source_enhanced_url, shot_id, analysis, sort_index, created_at"
+          )
+          .eq("user_id", userId)
+          .eq("car_id", carId)
+          .order("sort_index", { ascending: true })
+          .order("created_at", { ascending: true });
 
-  if (options?.fields === "grid") {
-    const { data: photos, error: photosError } = await supabase
-      .from("garage_photos")
-      .select("id, car_id, original_url, enhanced_url, sort_index, created_at")
-      .eq("user_id", userId)
-      .eq("car_id", carId)
-      .order("sort_index", { ascending: true })
-      .order("created_at", { ascending: true });
-    if (photosError) throw new Error(photosError.message || "Failed to load car photos");
-    return { car, photos: (photos ?? []) as GaragePhotoRow[] };
-  }
-
-  const { data: photos, error: photosError } = await supabase
-    .from("garage_photos")
-    .select(
-      "id, car_id, original_url, enhanced_url, original_path, enhanced_path, source_original_url, source_enhanced_url, shot_id, analysis, sort_index, created_at"
-    )
-    .eq("user_id", userId)
-    .eq("car_id", carId)
-    .order("sort_index", { ascending: true })
-    .order("created_at", { ascending: true });
-
-  if (photosError) throw new Error(photosError.message || "Failed to load car photos");
-
-  return { car, photos: (photos ?? []) as GaragePhotoRow[] };
+  const [carResult, photosResult] = await Promise.all([carQuery, photosQuery]);
+  if (carResult.error) throw new Error(carResult.error.message || "Failed to load car");
+  if (!carResult.data) return null;
+  if (photosResult.error) throw new Error(photosResult.error.message || "Failed to load car photos");
+  return { car: carResult.data, photos: (photosResult.data ?? []) as GaragePhotoRow[] };
 }
 
 export async function updateGarageCar(

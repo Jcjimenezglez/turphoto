@@ -21,7 +21,7 @@ import {
   HISTORY_RETENTION_DAYS,
   type HistoryPhoto,
 } from "@/lib/history-photos";
-import { photosTabFetchPlan } from "@/lib/photos-tab-fetch";
+import { photosTabFetchPlan, photosTabNeedsClientFetch } from "@/lib/photos-tab-fetch";
 import type { PhotosInitialData } from "@/lib/photos-initial";
 import {
   trackContinueEditStarted,
@@ -133,6 +133,7 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
   const skipGarageFetchRef = useRef(initial?.kind === "garage");
   const skipHistoryFetchRef = useRef(initial?.kind === "history");
   const skipFolderIdRef = useRef(initial?.kind === "folder" ? initial.folderId : null);
+  const loadedFolderIdRef = useRef(initial?.kind === "folder" ? initial.folderId : null);
 
   const [activePhoto, setActivePhoto] = useState<HistoryPhoto | null>(null);
   const [moveOpen, setMoveOpen] = useState(false);
@@ -197,6 +198,7 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
       setFolderTitle(null);
       setFolderPhotos([]);
       setFolderCoverPhotoId(null);
+      loadedFolderIdRef.current = null;
       setFolderLoading(false);
       return;
     }
@@ -205,6 +207,7 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
     setFolderCoverPhotoId(
       typeof data.car?.cover_photo_id === "string" ? data.car.cover_photo_id : null
     );
+    loadedFolderIdRef.current = id;
     setFolderLoading(false);
   }, []);
 
@@ -217,17 +220,22 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
   useEffect(() => {
     const plan = photosTabFetchPlan(tab, folderId);
     if (plan.folder) return;
-    if (plan.history && skipHistoryFetchRef.current) {
-      skipHistoryFetchRef.current = false;
-      return;
-    }
-    if (plan.garage && skipGarageFetchRef.current) {
-      skipGarageFetchRef.current = false;
-      return;
-    }
+    const skipGarage = skipGarageFetchRef.current;
+    const skipHistory = skipHistoryFetchRef.current;
+    if (skipGarage) skipGarageFetchRef.current = false;
+    if (skipHistory) skipHistoryFetchRef.current = false;
+    const needs = photosTabNeedsClientFetch({
+      tab,
+      folderId,
+      skipGarage,
+      skipHistory,
+      garageLoaded: cars !== null,
+      historyLoaded: sets !== null,
+    });
+    if (!needs.garage && !needs.history) return;
     const timeoutId = window.setTimeout(() => {
-      if (plan.history) void fetchHistory();
-      if (plan.garage) void fetchGarage();
+      if (needs.history) void fetchHistory();
+      if (needs.garage) void fetchGarage();
     }, 0);
     return () => window.clearTimeout(timeoutId);
   }, [tab, folderId, fetchGarage, fetchHistory]);
@@ -238,9 +246,6 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
 
   useEffect(() => {
     if (!folderId) {
-      setFolderTitle(null);
-      setFolderPhotos([]);
-      setFolderCoverPhotoId(null);
       setFolderSheetOpen(false);
       setCoverTargetId(null);
       setFolderLoading(false);
@@ -249,8 +254,10 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
     }
     if (skipFolderIdRef.current === folderId) {
       skipFolderIdRef.current = null;
+      loadedFolderIdRef.current = folderId;
       return;
     }
+    if (loadedFolderIdRef.current === folderId) return;
     void fetchFolder(folderId);
   }, [folderId, fetchFolder]);
 
@@ -448,6 +455,10 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
       if (!res.ok) throw new Error(data.error || "Could not delete folder");
       trackGarageFolderDeleted({ photo_count: folderPhotos.length });
       setFolderSheetOpen(false);
+      loadedFolderIdRef.current = null;
+      setFolderPhotos([]);
+      setFolderTitle(null);
+      setFolderCoverPhotoId(null);
       setCars((current) => (current ?? []).filter((car) => car.id !== folderId));
       closeFolder();
       await fetchGarage();

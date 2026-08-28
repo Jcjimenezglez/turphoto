@@ -22,3 +22,19 @@ export function photosTabFetchPlan(
   }
   return { garage: true, history: false, folder: false };
 }
+
+/** After RSC/cache hydrate, tab switches must not refetch lists already in memory. */
+export function photosTabNeedsClientFetch(input: {
+  tab: PhotosTab;
+  folderId: string | null | undefined;
+  skipGarage: boolean;
+  skipHistory: boolean;
+  garageLoaded: boolean;
+  historyLoaded: boolean;
+}): { garage: boolean; history: boolean } {
+  const plan = photosTabFetchPlan(input.tab, input.folderId);
+  return {
+    garage: plan.garage && !input.skipGarage && !input.garageLoaded,
+    history: plan.history && !input.skipHistory && !input.historyLoaded,
+  };
+}

@@ -107,7 +107,7 @@ import { formatGarageQuotaLine, garageQuotaForPlan } from "../lib/garage-quota";
 import { flattenHistoryPhotos, parseHistoryPhotoId } from "../lib/history-photos";
 import { photoJobNeedsAdvance, photoJobsNeedAdvance } from "../lib/photo-job-status";
 import { isPhotosSectionPath } from "../lib/photos-nav";
-import { photosTabFetchPlan } from "../lib/photos-tab-fetch";
+import { photosTabFetchPlan, photosTabNeedsClientFetch } from "../lib/photos-tab-fetch";
 import { shouldMountHomeEditor } from "../lib/home-editor-gate";
 import { getHistoryListThumbnailUrl } from "../lib/photo-display-url";
 import { isGaragePublicPhotoUrl } from "../lib/supabase-photo-url";
@@ -206,6 +206,50 @@ assert.deepEqual(photosTabFetchPlan("garage", "car-1"), {
   history: false,
   folder: true,
 });
+assert.deepEqual(
+  photosTabNeedsClientFetch({
+    tab: "garage",
+    folderId: null,
+    skipGarage: true,
+    skipHistory: false,
+    garageLoaded: true,
+    historyLoaded: false,
+  }),
+  { garage: false, history: false }
+);
+assert.deepEqual(
+  photosTabNeedsClientFetch({
+    tab: "history",
+    folderId: null,
+    skipGarage: false,
+    skipHistory: false,
+    garageLoaded: true,
+    historyLoaded: true,
+  }),
+  { garage: false, history: false }
+);
+assert.deepEqual(
+  photosTabNeedsClientFetch({
+    tab: "history",
+    folderId: null,
+    skipGarage: false,
+    skipHistory: false,
+    garageLoaded: true,
+    historyLoaded: false,
+  }),
+  { garage: false, history: true }
+);
+assert.deepEqual(
+  photosTabNeedsClientFetch({
+    tab: "garage",
+    folderId: "car-1",
+    skipGarage: false,
+    skipHistory: false,
+    garageLoaded: false,
+    historyLoaded: false,
+  }),
+  { garage: false, history: false }
+);
 
 const coverPhotos = [
   { id: "p1", coverUrl: "https://cdn.example/first.jpg" },
@@ -400,7 +444,9 @@ assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", h
 
   const garagePersist = src("lib/garage-persist.ts");
   assert.match(garagePersist, /Promise\.all\(\[\s*selectGaragePhotoIds/);
+  assert.match(garagePersist, /Promise\.all\(\[carQuery, photosQuery\]\)/);
   assert.match(src("components/photos-screen.tsx"), /const EAGER_ITEMS = 4/);
+  assert.match(src("components/photos-screen.tsx"), /photosTabNeedsClientFetch/);
 }
 
 console.log("ok - garage quota, history flatten, photos nav");
