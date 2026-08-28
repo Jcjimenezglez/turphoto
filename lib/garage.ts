@@ -176,3 +176,24 @@ export function matchGarageCarId(
   const match = cars.find((car) => garageIdentityKey(car.make, car.model) === key);
   return match?.id ?? null;
 }
+
+export type GarageCoverPhoto = {
+  id: string;
+  coverUrl: string | null;
+};
+
+/** Cover is the first photo unless the host picked another that still exists. */
+export function resolveGarageCoverUrl(
+  photos: GarageCoverPhoto[],
+  coverPhotoId?: string | null
+): string | null {
+  if (coverPhotoId) {
+    const picked = photos.find((photo) => photo.id === coverPhotoId);
+    if (picked?.coverUrl) return picked.coverUrl;
+  }
+  return photos[0]?.coverUrl ?? null;
+}
+
+export function historyPhotoResultsPath(setId: string) {
+  return `/history/${setId}`;
+}

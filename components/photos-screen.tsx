@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, Images, MoreHorizontal } from "lucide-react";
+import { FolderActionsSheet } from "@/components/folder-actions-sheet";
 import { HistoryPhotoSheet } from "@/components/history-photo-sheet";
 import { PhotosMoveToSheet, type MoveToFolderItem } from "@/components/photos-move-to-sheet";
+import { SetCoverSheet } from "@/components/set-cover-sheet";
 import { LazyMount } from "@/components/lazy-mount";
 import { useAddPhotos } from "@/contexts/add-photos-context";
 import {
@@ -12,7 +14,7 @@ import {
   defaultContinueEditSelection,
   listContinueEditPhotosFromGarage,
 } from "@/lib/continue-edit";
-import { garageIdentityFromPhotos } from "@/lib/garage";
+import { garageIdentityFromPhotos, historyPhotoResultsPath } from "@/lib/garage";
 import { formatGarageQuotaLine } from "@/lib/garage-quota";
 import {
   flattenHistoryPhotos,
@@ -21,6 +23,9 @@ import {
 } from "@/lib/history-photos";
 import {
   trackContinueEditStarted,
+  trackGarageCoverSet,
+  trackGarageFolderDeleted,
+  trackGarageFolderRenamed,
   trackHistoryPhotoDeleted,
   trackHistoryPhotoMoved,
   trackPhotosTabViewed,
@@ -98,6 +103,7 @@ export function PhotosScreen() {
   const [folderPhotos, setFolderPhotos] = useState<
     Array<{ id: string; original_url: string | null; enhanced_url: string | null }>
   >([]);
+  const [folderCoverPhotoId, setFolderCoverPhotoId] = useState<string | null>(null);
   const [folderLoading, setFolderLoading] = useState(Boolean(folderId));
 
   const [activePhoto, setActivePhoto] = useState<HistoryPhoto | null>(null);
@@ -106,6 +112,11 @@ export function PhotosScreen() {
   const [moving, setMoving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [folderSheetOpen, setFolderSheetOpen] = useState(false);
+  const [renamingFolder, setRenamingFolder] = useState(false);
+  const [deletingFolder, setDeletingFolder] = useState(false);
+  const [coverTargetId, setCoverTargetId] = useState<string | null>(null);
+  const [savingCover, setSavingCover] = useState(false);
 
   const historyPhotos = useMemo(() => flattenHistoryPhotos(sets ?? []), [sets]);
 
@@ -155,11 +166,15 @@ export function PhotosScreen() {
     if (!res.ok) {
       setFolderTitle(null);
       setFolderPhotos([]);
+      setFolderCoverPhotoId(null);
       setFolderLoading(false);
       return;
     }
     setFolderTitle(data.car?.title ?? "Untitled car");
     setFolderPhotos(data.photos ?? []);
+    setFolderCoverPhotoId(
+      typeof data.car?.cover_photo_id === "string" ? data.car.cover_photo_id : null
+    );
     setFolderLoading(false);
   }, []);
 
@@ -179,6 +194,9 @@ export function PhotosScreen() {
     if (!folderId) {
       setFolderTitle(null);
       setFolderPhotos([]);
+      setFolderCoverPhotoId(null);
+      setFolderSheetOpen(false);
+      setCoverTargetId(null);
       setFolderLoading(false);
       return;
     }
@@ -334,6 +352,84 @@ export function PhotosScreen() {
     }
   }, [activePhoto, fetchGarage, moving, selectedFolderId]);
 
+  const effectiveCoverId = folderCoverPhotoId || folderPhotos[0]?.id || null;
+
+  const handleRenameFolder = useCallback(
+    async (title: string) => {
+      if (!folderId || renamingFolder) return;
+      setRenamingFolder(true);
+      setActionError(null);
+      try {
+        const res = await fetch(`/api/garage/${encodeURIComponent(folderId)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Could not rename folder");
+        const nextTitle = typeof data.car?.title === "string" ? data.car.title : title;
+        setFolderTitle(nextTitle);
+        setCars((current) =>
+          (current ?? []).map((car) => (car.id === folderId ? { ...car, title: nextTitle } : car))
+        );
+        trackGarageFolderRenamed();
+        setFolderSheetOpen(false);
+      } catch (err) {
+        setActionError(err instanceof Error ? err.message : "Could not rename folder");
+      } finally {
+        setRenamingFolder(false);
+      }
+    },
+    [folderId, renamingFolder]
+  );
+
+  const handleDeleteFolder = useCallback(async () => {
+    if (!folderId || deletingFolder) return;
+    setDeletingFolder(true);
+    setActionError(null);
+    try {
+      const res = await fetch(`/api/garage/${encodeURIComponent(folderId)}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not delete folder");
+      trackGarageFolderDeleted({ photo_count: folderPhotos.length });
+      setFolderSheetOpen(false);
+      setCars((current) => (current ?? []).filter((car) => car.id !== folderId));
+      closeFolder();
+      await fetchGarage();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Could not delete folder");
+    } finally {
+      setDeletingFolder(false);
+    }
+  }, [closeFolder, deletingFolder, fetchGarage, folderId, folderPhotos.length]);
+
+  const handleSetCover = useCallback(async () => {
+    if (!folderId || !coverTargetId || savingCover) return;
+    setSavingCover(true);
+    setActionError(null);
+    try {
+      const res = await fetch(`/api/garage/${encodeURIComponent(folderId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ coverPhotoId: coverTargetId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not set cover");
+      setFolderCoverPhotoId(coverTargetId);
+      const coverPhoto = folderPhotos.find((photo) => photo.id === coverTargetId);
+      const coverUrl = coverPhoto?.enhanced_url || coverPhoto?.original_url || null;
+      setCars((current) =>
+        (current ?? []).map((car) => (car.id === folderId ? { ...car, coverUrl } : car))
+      );
+      trackGarageCoverSet();
+      setCoverTargetId(null);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Could not set cover");
+    } finally {
+      setSavingCover(false);
+    }
+  }, [coverTargetId, folderId, folderPhotos, savingCover]);
+
   const folders: MoveToFolderItem[] = (cars ?? []).map((car) => ({
     id: car.id,
     title: car.title,
@@ -393,7 +489,18 @@ export function PhotosScreen() {
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
-          <h1 className="truncate text-base font-semibold">{folderTitle || "Folder"}</h1>
+          <h1 className="min-w-0 flex-1 truncate text-base font-semibold">{folderTitle || "Folder"}</h1>
+          <button
+            type="button"
+            onClick={() => {
+              setActionError(null);
+              setFolderSheetOpen(true);
+            }}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-foreground"
+            aria-label="Folder actions"
+          >
+            <MoreHorizontal className="h-5 w-5" />
+          </button>
         </div>
       ) : null}
 
@@ -412,6 +519,10 @@ export function PhotosScreen() {
                 id: photo.id,
                 url: photo.enhanced_url || photo.original_url || "",
               }))}
+              onOverflow={(id) => {
+                setActionError(null);
+                setCoverTargetId(id);
+              }}
             />
           )
         ) : tab === "garage" ? (
@@ -481,7 +592,6 @@ export function PhotosScreen() {
             <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
               {historyPhotos.map((photo, i) => {
                 const thumb = getHistoryListThumbnailUrl(photo.displayUrl);
-                const selected = activePhoto?.id === photo.id;
                 return (
                   <LazyMount
                     key={photo.id}
@@ -489,29 +599,27 @@ export function PhotosScreen() {
                     rootMargin="500px"
                     fallback={<div className="aspect-[4/3] animate-pulse rounded-2xl bg-muted/70" />}
                   >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActionError(null);
-                        setActivePhoto(photo);
-                      }}
-                      className={cn(
-                        "relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-muted",
-                        selected && "ring-2 ring-foreground ring-offset-2 ring-offset-background"
-                      )}
-                    >
-                      <img
-                        src={thumb || photo.displayUrl}
-                        alt=""
-                        className="h-full w-full object-cover"
-                        loading={i < EAGER_ITEMS ? "eager" : "lazy"}
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onClick={() => router.push(historyPhotoResultsPath(photo.setId))}
+                        className="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-muted"
+                      >
+                        <img
+                          src={thumb || photo.displayUrl}
+                          alt=""
+                          className="h-full w-full object-cover"
+                          loading={i < EAGER_ITEMS ? "eager" : "lazy"}
+                        />
+                      </button>
+                      <OverflowButton
+                        label="Photo actions"
+                        onClick={() => {
+                          setActionError(null);
+                          setActivePhoto(photo);
+                        }}
                       />
-                      {selected ? (
-                        <span className="absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-foreground shadow">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </span>
-                      ) : null}
-                    </button>
+                    </div>
                   </LazyMount>
                 );
               })}
@@ -531,6 +639,22 @@ export function PhotosScreen() {
         onEdit={handleEdit}
         onDelete={() => void handleDelete()}
         deleting={deleting}
+      />
+      <FolderActionsSheet
+        open={folderSheetOpen}
+        currentTitle={folderTitle || ""}
+        onClose={() => setFolderSheetOpen(false)}
+        onRename={(title) => void handleRenameFolder(title)}
+        onDelete={() => void handleDeleteFolder()}
+        deleting={deletingFolder}
+        renaming={renamingFolder}
+      />
+      <SetCoverSheet
+        open={Boolean(coverTargetId)}
+        isCover={Boolean(coverTargetId) && coverTargetId === effectiveCoverId}
+        onClose={() => setCoverTargetId(null)}
+        onSetCover={() => void handleSetCover()}
+        saving={savingCover}
       />
       <PhotosMoveToSheet
         open={moveOpen}
@@ -590,7 +714,26 @@ function GridSkeleton() {
   );
 }
 
-function PhotoOnlyGrid({ items }: { items: Array<{ id: string; url: string }> }) {
+function OverflowButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      className="absolute right-2 top-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-foreground shadow"
+    >
+      <MoreHorizontal className="h-4 w-4" />
+    </button>
+  );
+}
+
+function PhotoOnlyGrid({
+  items,
+  onOverflow,
+}: {
+  items: Array<{ id: string; url: string }>;
+  onOverflow: (id: string) => void;
+}) {
   return (
     <div className="px-4 pb-8 pt-3">
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
@@ -603,7 +746,7 @@ function PhotoOnlyGrid({ items }: { items: Array<{ id: string; url: string }> })
               rootMargin="500px"
               fallback={<div className="aspect-[4/3] animate-pulse rounded-2xl bg-muted/70" />}
             >
-              <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
                 {thumb ? (
                   <img
                     src={thumb}
@@ -612,6 +755,7 @@ function PhotoOnlyGrid({ items }: { items: Array<{ id: string; url: string }> })
                     loading={i < EAGER_ITEMS ? "eager" : "lazy"}
                   />
                 ) : null}
+                <OverflowButton label="Set cover" onClick={() => onOverflow(item.id)} />
               </div>
             </LazyMount>
           );

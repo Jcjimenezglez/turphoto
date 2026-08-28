@@ -10,9 +10,11 @@ import {
   garageIdentityFromPhotos,
   garageIdentityKey,
   garagePhotosToSave,
+  historyPhotoResultsPath,
   isGarageStoragePath,
   matchGarageCarId,
   normalizeListingUrl,
+  resolveGarageCoverUrl,
 } from "../lib/garage";
 
 assert.equal(isGarageStoragePath("garage/user/car/photo-enhanced.jpg"), true);
@@ -153,6 +155,16 @@ assert.equal(isPhotosSectionPath("/photos?tab=history"), true);
 assert.equal(isPhotosSectionPath("/history/abc"), true);
 assert.equal(isPhotosSectionPath("/garage/abc"), true);
 assert.equal(isPhotosSectionPath("/home"), false);
+
+const coverPhotos = [
+  { id: "p1", coverUrl: "https://cdn.example/first.jpg" },
+  { id: "p2", coverUrl: "https://cdn.example/second.jpg" },
+];
+assert.equal(resolveGarageCoverUrl(coverPhotos, null), "https://cdn.example/first.jpg");
+assert.equal(resolveGarageCoverUrl(coverPhotos, "p2"), "https://cdn.example/second.jpg");
+assert.equal(resolveGarageCoverUrl(coverPhotos, "missing"), "https://cdn.example/first.jpg");
+assert.equal(resolveGarageCoverUrl([], "p1"), null);
+assert.equal(historyPhotoResultsPath("set-new"), "/history/set-new");
 
 console.log("ok - garage quota, history flatten, photos nav");
 
