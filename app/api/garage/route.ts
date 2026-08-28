@@ -13,7 +13,11 @@ export async function GET() {
       userId: access.userId,
     });
     const cars = await listGarageCars(access.userId);
-    const { quota, carCount, photoCount } = await getGarageQuotaState(access.userId);
+    const photoCount = cars.reduce((sum, car) => sum + (car.photoCount ?? 0), 0);
+    const { quota, carCount } = await getGarageQuotaState(access.userId, {
+      carCount: cars.length,
+      photoCount,
+    });
     return NextResponse.json({
       cars,
       quota: {

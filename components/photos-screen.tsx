@@ -31,6 +31,7 @@ import {
   trackPhotosTabViewed,
 } from "@/lib/datadog-product";
 import { getHistoryListThumbnailUrl } from "@/lib/photo-display-url";
+import { toPublicApiError } from "@/lib/public-api-error";
 import { cn } from "@/lib/utils";
 
 const HISTORY_CACHE_KEY = "shoturo-history-list";
@@ -134,7 +135,7 @@ export function PhotosScreen() {
     const res = await fetch("/api/garage", { cache: "no-store" });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      setGarageError(data.error || "Could not load Garage");
+      setGarageError(toPublicApiError(data.error, "Could not load Garage"));
       setGarageLoading(false);
       return [] as GarageCarListItem[];
     }

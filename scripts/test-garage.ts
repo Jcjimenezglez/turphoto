@@ -103,6 +103,7 @@ import { flattenHistoryPhotos, parseHistoryPhotoId } from "../lib/history-photos
 import { isPhotosSectionPath } from "../lib/photos-nav";
 import { getHistoryListThumbnailUrl } from "../lib/photo-display-url";
 import { isGaragePublicPhotoUrl } from "../lib/supabase-photo-url";
+import { toPublicApiError } from "../lib/public-api-error";
 
 const casual = garageQuotaForPlan("casualHost");
 assert.equal(casual.planName, "Casual host");
@@ -180,6 +181,16 @@ assert.equal(
   getHistoryListThumbnailUrl(falHistory),
   `/api/thumb?url=${encodeURIComponent(falHistory)}&w=640&q=72`
 );
+
+assert.equal(
+  toPublicApiError("<html><title>522</title></html>", "Could not load Garage"),
+  "Your database took too long to respond. Try again in a moment."
+);
+assert.equal(
+  toPublicApiError("column garage_cars.cover_photo_id does not exist", "Could not load Garage"),
+  "column garage_cars.cover_photo_id does not exist"
+);
+assert.equal(toPublicApiError("", "Could not load Garage"), "Could not load Garage");
 
 console.log("ok - garage quota, history flatten, photos nav");
 

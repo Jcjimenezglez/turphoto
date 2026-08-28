@@ -4,6 +4,7 @@ import { cleanupExpiredUserPhotoAssets } from "@/lib/supabase-photo-retention";
 import { requireToolApiAccess } from "@/lib/tool-access";
 import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
 import { getPhotoSetOriginalSignatureFromRow } from "@/lib/photo-set-dedupe";
+import { isTransientSupabaseEdgeError, sleepMs } from "@/lib/public-api-error";
 
 function getEnhancedCount(set: {
   enhanced_urls?: unknown;
@@ -85,21 +86,6 @@ function isMissingLocationContextColumn(error: { message?: string; details?: str
   );
 }
 
-function isTransientSupabaseEdgeError(error: { message?: string; details?: string } | null) {
-  const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
-  return (
-    message.includes("520") ||
-    message.includes("522") ||
-    message.includes("524") ||
-    message.includes("web server is returning an unknown error") ||
-    message.includes("cloudflare")
-  );
-}
-
-function sleep(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 const HISTORY_RETENTION_DAYS = 7;
 
 export async function GET(req: Request) {
@@ -126,13 +112,17 @@ export async function GET(req: Request) {
       "id, title, original_urls, enhanced_urls, created_at, list_thumb_enhanced_url, enhanced_count";
     const listSelectNoSummary = "id, title, original_urls, enhanced_urls, created_at";
 
-    ({ data, error } = await supabase
-      .from("photo_sets")
-      .select(listSelectWithSummary)
-      .eq("user_id", access.userId)
-      .gte("created_at", cutoff.toISOString())
-      .order("created_at", { ascending: false })
-      .limit(50));
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      ({ data, error } = await supabase
+        .from("photo_sets")
+        .select(listSelectWithSummary)
+        .eq("user_id", access.userId)
+        .gte("created_at", cutoff.toISOString())
+        .order("created_at", { ascending: false })
+        .limit(50));
+      if (!error || !isTransientSupabaseEdgeError(error) || attempt === 2) break;
+      await sleepMs(300 * (attempt + 1));
+    }
 
     if (error && isMissingListSummaryColumn(error)) {
       ({ data, error } = await supabase
@@ -161,6 +151,18 @@ export async function GET(req: Request) {
           .order("created_at", { ascending: false })
           .limit(50));
       }
+    }
+
+    if (error && isTransientSupabaseEdgeError(error)) {
+      return NextResponse.json(
+        {
+          error: "Your database took too long to respond. Try again in a moment.",
+          code: "supabase_timeout",
+          source: "supabase",
+          requestId,
+        },
+        { status: 503 }
+      );
     }
 
     if (error) {
@@ -312,7 +314,7 @@ export async function POST(req: Request) {
         if (!error) break;
       }
       if (!isTransientSupabaseEdgeError(error) || attempt === 2) break;
-      await sleep(300 * (attempt + 1));
+      await sleepMs(300 * (attempt + 1));
     }
 
     if (error) {
