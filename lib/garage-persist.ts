@@ -5,6 +5,8 @@ import {
   GARAGE_MAX_PHOTOS_PER_CAR,
   GARAGE_STORAGE_PREFIX,
   garageCoverPhotoIds,
+  garageKnownCoverPhotoIds,
+  garageMissingCoverPhotoIds,
   type GarageIdentity,
   type GarageSavePhotoInput,
 } from "@/lib/garage";
@@ -197,14 +199,13 @@ type GaragePhotoCoverRow = {
   enhanced_url: string | null;
 };
 
-export async function listGarageCars(userId: string) {
-  const cars = await selectGarageCars(userId);
-  const carIds = cars.map((car) => car.id);
-  if (!carIds.length) return [];
+function coverUrlFromRow(photo: GaragePhotoCoverRow): string | null {
+  return photo.enhanced_url || photo.original_url || null;
+}
 
+async function selectGaragePhotoIds(userId: string, carIds: string[]): Promise<GaragePhotoIdRow[]> {
   const supabase = createAdminClient();
   let lastError: { message?: string } | null = null;
-  let photoIds: GaragePhotoIdRow[] | undefined;
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const result = await supabase
       .from("garage_photos")
@@ -212,15 +213,42 @@ export async function listGarageCars(userId: string) {
       .eq("user_id", userId)
       .in("car_id", carIds)
       .order("sort_index", { ascending: true });
-    if (!result.error) {
-      photoIds = (result.data ?? []) as GaragePhotoIdRow[];
-      break;
-    }
+    if (!result.error) return (result.data ?? []) as GaragePhotoIdRow[];
     lastError = result.error;
     if (!isTransientSupabaseEdgeError(result.error) || attempt === 2) break;
     await sleepMs(300 * (attempt + 1));
   }
-  if (!photoIds) throw new Error(lastError?.message || "Failed to load Garage photos");
+  throw new Error(lastError?.message || "Failed to load Garage photos");
+}
+
+async function selectGarageCoverRows(userId: string, coverIds: string[]): Promise<GaragePhotoCoverRow[]> {
+  if (!coverIds.length) return [];
+  const supabase = createAdminClient();
+  let lastError: { message?: string } | null = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const result = await supabase
+      .from("garage_photos")
+      .select("id, original_url, enhanced_url")
+      .eq("user_id", userId)
+      .in("id", coverIds);
+    if (!result.error) return (result.data ?? []) as GaragePhotoCoverRow[];
+    lastError = result.error;
+    if (!isTransientSupabaseEdgeError(result.error) || attempt === 2) break;
+    await sleepMs(300 * (attempt + 1));
+  }
+  throw new Error(lastError?.message || "Failed to load Garage covers");
+}
+
+export async function listGarageCars(userId: string) {
+  const cars = await selectGarageCars(userId);
+  const carIds = cars.map((car) => car.id);
+  if (!carIds.length) return [];
+
+  const knownCoverIds = garageKnownCoverPhotoIds(cars);
+  const [photoIds, knownCoverRows] = await Promise.all([
+    selectGaragePhotoIds(userId, carIds),
+    selectGarageCoverRows(userId, knownCoverIds),
+  ]);
 
   const idsByCar = new Map<string, string[]>();
   for (const photo of photoIds) {
@@ -229,27 +257,16 @@ export async function listGarageCars(userId: string) {
     idsByCar.set(photo.car_id, list);
   }
 
-  const coverIds = garageCoverPhotoIds(cars, photoIds);
   const coverById = new Map<string, string | null>();
-  if (coverIds.length) {
-    let coverRows: GaragePhotoCoverRow[] | undefined;
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      const result = await supabase
-        .from("garage_photos")
-        .select("id, original_url, enhanced_url")
-        .eq("user_id", userId)
-        .in("id", coverIds);
-      if (!result.error) {
-        coverRows = (result.data ?? []) as GaragePhotoCoverRow[];
-        break;
-      }
-      lastError = result.error;
-      if (!isTransientSupabaseEdgeError(result.error) || attempt === 2) break;
-      await sleepMs(300 * (attempt + 1));
-    }
-    if (!coverRows) throw new Error(lastError?.message || "Failed to load Garage covers");
-    for (const photo of coverRows) {
-      coverById.set(photo.id, photo.enhanced_url || photo.original_url || null);
+  for (const photo of knownCoverRows) {
+    coverById.set(photo.id, coverUrlFromRow(photo));
+  }
+
+  const missingCoverIds = garageMissingCoverPhotoIds(garageCoverPhotoIds(cars, photoIds), coverById.keys());
+  if (missingCoverIds.length) {
+    const extraCoverRows = await selectGarageCoverRows(userId, missingCoverIds);
+    for (const photo of extraCoverRows) {
+      coverById.set(photo.id, coverUrlFromRow(photo));
     }
   }
 

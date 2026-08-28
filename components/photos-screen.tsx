@@ -38,7 +38,8 @@ import { cn } from "@/lib/utils";
 
 const HISTORY_CACHE_KEY = "shoturo-history-list";
 const HISTORY_CACHE_MAX_AGE_MS = 2 * 60 * 1000;
-const EAGER_ITEMS = 8;
+/** First row on a 2-col phone / 4-col desktop. Extra cards lazy-load via IntersectionObserver. */
+const EAGER_ITEMS = 4;
 
 type GarageCarListItem = {
   id: string;

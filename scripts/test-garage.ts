@@ -13,6 +13,8 @@ import {
   garageIdentityKey,
   garagePhotosToSave,
   garageCoverPhotoIds,
+  garageKnownCoverPhotoIds,
+  garageMissingCoverPhotoIds,
   historyPhotoResultsPath,
   isGarageStoragePath,
   matchGarageCarId,
@@ -227,6 +229,38 @@ assert.deepEqual(
   ),
   ["p2", "p3"]
 );
+assert.deepEqual(
+  garageKnownCoverPhotoIds([
+    { cover_photo_id: "p2" },
+    { cover_photo_id: null },
+    { cover_photo_id: "p2" },
+    { cover_photo_id: "  " },
+  ]),
+  ["p2"]
+);
+assert.deepEqual(
+  garageMissingCoverPhotoIds(["p2", "p3"], ["p2"]),
+  ["p3"]
+);
+assert.deepEqual(
+  garageMissingCoverPhotoIds(["p2", "p3"], ["p2", "p3"]),
+  []
+);
+{
+  const listed = [
+    { id: "car-a", cover_photo_id: "p2" },
+    { id: "car-b", cover_photo_id: "p3" },
+  ];
+  const photos = [
+    { id: "p1", car_id: "car-a" },
+    { id: "p2", car_id: "car-a" },
+    { id: "p3", car_id: "car-b" },
+  ];
+  assert.deepEqual(
+    garageMissingCoverPhotoIds(garageCoverPhotoIds(listed, photos), garageKnownCoverPhotoIds(listed)),
+    []
+  );
+}
 
 const bulkyGaragePhotos = Array.from({ length: 200 }, (_, index) => ({
   id: `p${index}`,
@@ -363,6 +397,10 @@ assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", h
   const creditsBadge = src("components/credits-badge.tsx");
   assert.match(creditsBadge, /BuyMorePhotosDialog/);
   assert.doesNotMatch(creditsBadge, /from "@\/components\/buy-more-photos-form"/);
+
+  const garagePersist = src("lib/garage-persist.ts");
+  assert.match(garagePersist, /Promise\.all\(\[\s*selectGaragePhotoIds/);
+  assert.match(src("components/photos-screen.tsx"), /const EAGER_ITEMS = 4/);
 }
 
 console.log("ok - garage quota, history flatten, photos nav");

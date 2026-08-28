@@ -194,6 +194,26 @@ export function resolveGarageCoverUrl(
   return photos[0]?.coverUrl ?? null;
 }
 
+/** Cover ids already known from `garage_cars.cover_photo_id` — fetch those URLs in parallel with counts. */
+export function garageKnownCoverPhotoIds(
+  cars: Array<{ cover_photo_id?: string | null }>
+): string[] {
+  const ids: string[] = [];
+  const seen = new Set<string>();
+  for (const car of cars) {
+    const id = typeof car.cover_photo_id === "string" ? car.cover_photo_id.trim() : "";
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    ids.push(id);
+  }
+  return ids;
+}
+
+export function garageMissingCoverPhotoIds(neededIds: string[], loadedIds: Iterable<string>): string[] {
+  const have = new Set(loadedIds);
+  return neededIds.filter((id) => !have.has(id));
+}
+
 /** Photo ids needed to render Garage folder cards — one cover per car, not every URL. */
 export function garageCoverPhotoIds(
   cars: Array<{ id: string; cover_photo_id?: string | null }>,
