@@ -6,6 +6,7 @@ import {
   cancelPhotoJobsForSet,
   enqueuePhotoJobs,
   listPhotoJobsForClient,
+  photoSetHasInFlightJobs,
   syncPhotoJobsForSet,
   type StartPhotoJobInput,
 } from "@/lib/photo-jobs";
@@ -61,6 +62,23 @@ export async function GET(req: Request) {
       reason,
       userId: access.userId,
     });
+
+    // Idle active_poll ticks only need current job rows. Full sync talks to fal
+    // and rewrites photos_json — keep that for enqueue/resume and in-flight jobs.
+    if (reason === "active_poll") {
+      const inFlight = await photoSetHasInFlightJobs(photoSetId, access.userId);
+      if (!inFlight) {
+        const listed = await listPhotoJobsForClient(photoSetId, access.userId);
+        logPhotoJobsApiEvent("get_jobs_idle_skip_sync", {
+          requestId,
+          photoSetId,
+          userId: access.userId,
+          totalJobs: listed.length,
+        });
+        return NextResponse.json({ jobs: listed, requestId });
+      }
+    }
+
     const jobs = await syncPhotoJobsForSet(photoSetId, access.userId);
     return NextResponse.json({ jobs, requestId });
   } catch (error) {

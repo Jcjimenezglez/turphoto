@@ -28,6 +28,7 @@ import {
 } from "@/lib/tesla-failure-corpus";
 import { normalizeOriginalUrlKey } from "@/lib/photo-set-dedupe";
 import { isTransientSupabaseEdgeError, sleepMs } from "@/lib/public-api-error";
+import { photoJobsNeedAdvance } from "@/lib/photo-job-status";
 
 export type PhotoJobStatus =
   | "queued"
@@ -335,6 +336,12 @@ async function listPhotoJobsFull(photoSetId: string, userId: string): Promise<Ph
 export async function listPhotoJobsForClient(photoSetId: string, userId: string): Promise<PhotoJobClientRow[]> {
   const rows = await listPhotoJobsWithSelect(photoSetId, userId, PHOTO_JOB_SELECT_CLIENT);
   return rows as unknown as PhotoJobClientRow[];
+}
+
+/** Status-only check used by idle job polls to skip fal sync + photos_json writes. */
+export async function photoSetHasInFlightJobs(photoSetId: string, userId: string): Promise<boolean> {
+  const rows = await listPhotoJobsWithSelect(photoSetId, userId, "status");
+  return photoJobsNeedAdvance(rows as Array<{ status?: string | null }>);
 }
 
 async function updatePhotoJob(jobId: string, patch: Partial<PhotoJobRow>) {

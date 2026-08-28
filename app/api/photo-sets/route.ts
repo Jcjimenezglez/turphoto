@@ -189,7 +189,12 @@ export async function GET(req: Request) {
     }>;
     const sets = dedupeSetsById(
       dedupeSetsByOriginals(raw.filter((set) => getEnhancedCount(set) > 0))
-    );
+    ).map((set) => ({
+      id: set.id,
+      title: set.title ?? null,
+      enhanced_urls: set.enhanced_urls ?? null,
+      created_at: set.created_at,
+    }));
     return NextResponse.json({ sets, requestId });
   } catch (err) {
     return toolErrorResponse({

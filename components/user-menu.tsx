@@ -13,6 +13,7 @@ import {
 import { useAffiliateModal } from "@/contexts/affiliate-modal-context";
 import { cn } from "@/lib/utils";
 import { CONTACT_EMAIL } from "@/lib/site-url";
+import { fetchToolMe } from "@/lib/tool-me-client";
 
 export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
   const { user, isLoaded } = useUser();
@@ -26,9 +27,8 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
   useEffect(() => {
     if (!isLoaded || !user) return;
     let cancelled = false;
-    fetch("/api/me", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((data: { user?: { credits?: number; hasPaidEntitlement?: boolean } | null }) => {
+    fetchToolMe()
+      .then((data) => {
         if (!cancelled) {
           setCredits(data.user?.credits ?? null);
           setHasPaidEntitlement(Boolean(data.user?.hasPaidEntitlement));
@@ -41,19 +41,22 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
         }
       });
 
-    fetch("/api/affiliates/me", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: { eligible?: boolean } | null) => {
-        if (!cancelled) setAffiliateEligible(Boolean(data?.eligible));
-      })
-      .catch(() => {
-        if (!cancelled) setAffiliateEligible(false);
-      });
-
     return () => {
       cancelled = true;
     };
   }, [isLoaded, user]);
+
+  const loadAffiliateEligibility = () => {
+    if (affiliateEligible) return;
+    fetch("/api/affiliates/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { eligible?: boolean } | null) => {
+        setAffiliateEligible(Boolean(data?.eligible));
+      })
+      .catch(() => {
+        setAffiliateEligible(false);
+      });
+  };
 
   if (!isLoaded || !user) return null;
 
@@ -61,7 +64,7 @@ export function UserMenu({ avatarClassName }: { avatarClassName?: string }) {
   const email = user.primaryEmailAddress?.emailAddress ?? "";
 
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={(open) => { if (open) loadAffiliateEligibility(); }}>
       <DropdownMenuTrigger
         className={cn(
           "flex rounded-full ring-offset-background focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",

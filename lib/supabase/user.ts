@@ -9,7 +9,7 @@ export async function getOrCreateUser(clerkUserId: string) {
 
   const { data: existing, error: existingError } = await supabase
     .from("users")
-    .select("id")
+    .select("id, credits, plan")
     .eq("clerk_user_id", clerkUserId)
     .maybeSingle();
 
@@ -29,7 +29,7 @@ export async function getOrCreateUser(clerkUserId: string) {
       credits: 0,
       trial_granted: false,
     })
-    .select("id")
+    .select("id, credits, plan")
     .single();
 
   if (createError) {
@@ -37,7 +37,7 @@ export async function getOrCreateUser(clerkUserId: string) {
     if (createError.code === "23505") {
       const { data: raced, error: racedError } = await supabase
         .from("users")
-        .select("id")
+        .select("id, credits, plan")
         .eq("clerk_user_id", clerkUserId)
         .single();
 

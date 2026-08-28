@@ -1416,6 +1416,7 @@ export function CarPhotoUpload({
   const creatingSetPromiseRef = useRef<Promise<string> | null>(null);
   const serverManagedQueueRef = useRef(false);
   const persistQueueRef = useRef(Promise.resolve());
+  const persistLatestRef = useRef<{ items: UploadedPhoto[]; title?: string } | null>(null);
   const persistFnRef = useRef<
     (items: UploadedPhoto[], title?: string) => Promise<unknown>
   >(() => Promise.resolve());
@@ -2989,11 +2990,15 @@ export function CarPhotoUpload({
 
   const queuePhotoSetPersist = useCallback(
     (items: UploadedPhoto[], title?: string) => {
+      persistLatestRef.current = { items, title };
       persistQueueRef.current = persistQueueRef.current
         .catch(() => undefined)
         .then(async () => {
+          const next = persistLatestRef.current;
+          if (!next) return;
+          persistLatestRef.current = null;
           try {
-            await persistPhotoSet(items, title);
+            await persistPhotoSet(next.items, next.title);
           } catch (persistError) {
             console.error("Photo set sync failed:", persistError);
           }
@@ -4104,7 +4109,7 @@ export function CarPhotoUpload({
     void refresh();
     const interval = window.setInterval(() => {
       void refresh();
-    }, 2000);
+    }, 3000);
 
     return () => {
       cancelled = true;

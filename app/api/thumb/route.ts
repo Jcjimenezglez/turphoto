@@ -42,13 +42,13 @@ export async function GET(req: NextRequest) {
     const buffer = Buffer.from(await res.arrayBuffer());
     const avif = await sharp(buffer)
       .resize(maxEdge, maxEdge, { fit: "inside", withoutEnlargement: true })
-      .avif({ quality, effort: 3 })
+      .avif({ quality, effort: 2 })
       .toBuffer();
 
     return new NextResponse(new Uint8Array(avif), {
       headers: {
         "Content-Type": "image/avif",
-        "Cache-Control": "public, max-age=86400, s-maxage=86400",
+        "Cache-Control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400",
       },
     });
   } catch (err) {

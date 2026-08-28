@@ -129,9 +129,11 @@ async function countGarageCars(userId: string) {
 
 export async function getGarageQuotaState(
   userId: string,
-  listed?: { carCount: number; photoCount: number }
+  listed?: { carCount: number; photoCount: number },
+  knownPlan?: string | null
 ) {
-  const quota = await getUserGarageQuota(userId);
+  const quota =
+    knownPlan !== undefined ? garageQuotaForPlan(knownPlan) : await getUserGarageQuota(userId);
   if (listed) {
     return { quota, carCount: listed.carCount, photoCount: listed.photoCount };
   }
@@ -190,7 +192,6 @@ type GaragePhotoListRow = {
   original_url: string | null;
   enhanced_url: string | null;
   sort_index: number;
-  created_at: string;
 };
 
 export async function listGarageCars(userId: string) {
@@ -204,7 +205,7 @@ export async function listGarageCars(userId: string) {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const result = await supabase
       .from("garage_photos")
-      .select("id, car_id, original_url, enhanced_url, sort_index, created_at")
+      .select("id, car_id, original_url, enhanced_url, sort_index")
       .eq("user_id", userId)
       .in("car_id", carIds)
       .order("sort_index", { ascending: true });
@@ -241,7 +242,11 @@ export async function listGarageCars(userId: string) {
   });
 }
 
-export async function getGarageCar(userId: string, carId: string) {
+export async function getGarageCar(
+  userId: string,
+  carId: string,
+  options?: { fields?: "grid" | "full" }
+) {
   const supabase = createAdminClient();
   const { data: car, error } = await supabase
     .from("garage_cars")
@@ -252,6 +257,18 @@ export async function getGarageCar(userId: string, carId: string) {
 
   if (error) throw new Error(error.message || "Failed to load car");
   if (!car) return null;
+
+  if (options?.fields === "grid") {
+    const { data: photos, error: photosError } = await supabase
+      .from("garage_photos")
+      .select("id, car_id, original_url, enhanced_url, sort_index, created_at")
+      .eq("user_id", userId)
+      .eq("car_id", carId)
+      .order("sort_index", { ascending: true })
+      .order("created_at", { ascending: true });
+    if (photosError) throw new Error(photosError.message || "Failed to load car photos");
+    return { car, photos: (photos ?? []) as GaragePhotoRow[] };
+  }
 
   const { data: photos, error: photosError } = await supabase
     .from("garage_photos")

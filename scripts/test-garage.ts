@@ -100,6 +100,7 @@ console.log("ok - garage helpers and retention skip");
 
 import { formatGarageQuotaLine, garageQuotaForPlan } from "../lib/garage-quota";
 import { flattenHistoryPhotos, parseHistoryPhotoId } from "../lib/history-photos";
+import { photoJobNeedsAdvance, photoJobsNeedAdvance } from "../lib/photo-job-status";
 import { isPhotosSectionPath } from "../lib/photos-nav";
 import { getHistoryListThumbnailUrl } from "../lib/photo-display-url";
 import { isGaragePublicPhotoUrl } from "../lib/supabase-photo-url";
@@ -152,6 +153,25 @@ const skipped = flattenHistoryPhotos([
   },
 ]);
 assert.equal(skipped.length, 0);
+
+const enhancedOnly = flattenHistoryPhotos([
+  {
+    id: "set-enhanced-only",
+    title: "No originals in list payload",
+    created_at: "2026-08-28T12:00:00.000Z",
+    enhanced_urls: ["https://cdn.example/e1.jpg", "https://cdn.example/e2.jpg"],
+  },
+]);
+assert.equal(enhancedOnly.length, 2);
+assert.equal(enhancedOnly[0]?.originalUrl, "https://cdn.example/e2.jpg");
+assert.equal(enhancedOnly[0]?.enhancedUrl, "https://cdn.example/e2.jpg");
+
+assert.equal(photoJobNeedsAdvance("done"), false);
+assert.equal(photoJobNeedsAdvance("failed"), false);
+assert.equal(photoJobNeedsAdvance("queued"), true);
+assert.equal(photoJobNeedsAdvance("provider_pending"), true);
+assert.equal(photoJobsNeedAdvance([{ status: "done" }, { status: "failed" }]), false);
+assert.equal(photoJobsNeedAdvance([{ status: "done" }, { status: "queued" }]), true);
 
 assert.equal(isPhotosSectionPath("/photos"), true);
 assert.equal(isPhotosSectionPath("/photos?tab=history"), true);

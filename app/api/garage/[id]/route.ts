@@ -18,7 +18,7 @@ export async function GET(
       userId: access.userId,
       carId: id,
     });
-    const detail = await getGarageCar(access.userId, id);
+    const detail = await getGarageCar(access.userId, id, { fields: "grid" });
     if (!detail) {
       return NextResponse.json({ error: "Car not found", requestId }, { status: 404 });
     }
@@ -98,7 +98,7 @@ export async function DELETE(
     const access = await requireToolApiAccess();
     if (access instanceof NextResponse) return access;
     const { id } = await params;
-    const existing = await getGarageCar(access.userId, id);
+    const existing = await getGarageCar(access.userId, id, { fields: "grid" });
     if (!existing) {
       return NextResponse.json({ error: "Car not found", requestId }, { status: 404 });
     }

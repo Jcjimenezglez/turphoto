@@ -59,7 +59,7 @@ type GarageQuotaPayload = {
 type HistorySet = {
   id: string;
   title: string | null;
-  original_urls: string[];
+  original_urls?: string[] | null;
   enhanced_urls: string[] | null;
   created_at: string;
 };
@@ -183,12 +183,16 @@ export function PhotosScreen() {
   }, []);
 
   useEffect(() => {
+    if (folderId) return;
     const timeoutId = window.setTimeout(() => {
+      if (tab === "history") {
+        void fetchHistory();
+        return;
+      }
       void fetchGarage();
-      void fetchHistory();
     }, 0);
     return () => window.clearTimeout(timeoutId);
-  }, [fetchGarage, fetchHistory]);
+  }, [tab, folderId, fetchGarage, fetchHistory]);
 
   useEffect(() => {
     trackPhotosTabViewed({ tab });
@@ -318,16 +322,20 @@ export function PhotosScreen() {
         identity.title = title;
       }
 
+      const distinctOriginal =
+        activePhoto.originalUrl && activePhoto.originalUrl !== activePhoto.enhancedUrl
+          ? activePhoto.originalUrl
+          : null;
       const body: Record<string, unknown> = {
         keepEnhanced: true,
-        keepOriginal: Boolean(activePhoto.originalUrl),
+        keepOriginal: Boolean(distinctOriginal),
         title: identity.title,
         make: identity.make,
         model: identity.model,
         year: identity.year,
         photos: [
           {
-            originalUrl: activePhoto.originalUrl,
+            originalUrl: distinctOriginal,
             enhancedUrl: activePhoto.enhancedUrl,
             analysis,
           },

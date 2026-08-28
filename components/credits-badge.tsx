@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useUser } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +16,7 @@ import {
 import { Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BuyMorePhotosForm } from "@/components/buy-more-photos-form";
+import { fetchToolMe } from "@/lib/tool-me-client";
 
 type CreditsBadgeProps = {
   className?: string;
@@ -26,17 +27,18 @@ export function CreditsBadge({ className }: CreditsBadgeProps) {
   const [credits, setCredits] = useState<number | null>(null);
   const [hasAccess, setHasAccess] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const hasLoadedMeRef = useRef(false);
 
   useEffect(() => {
     if (!isLoaded || !isSignedIn) return;
+    if (modalOpen) return;
     let cancelled = false;
-    fetch("/api/me", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((data: { user?: { credits?: number; hasAccess?: boolean } | null }) => {
-        if (!cancelled) {
-          setCredits(data.user?.credits ?? null);
-          setHasAccess(Boolean(data.user?.hasAccess));
-        }
+    fetchToolMe({ force: hasLoadedMeRef.current })
+      .then((data) => {
+        if (cancelled) return;
+        hasLoadedMeRef.current = true;
+        setCredits(data.user?.credits ?? null);
+        setHasAccess(Boolean(data.user?.hasAccess));
       })
       .catch(() => {
         if (!cancelled) {

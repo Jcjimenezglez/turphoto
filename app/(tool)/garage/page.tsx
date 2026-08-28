@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
-import { requireToolPageAccess } from "@/lib/tool-access";
 
-export default async function GarageRedirectPage() {
-  await requireToolPageAccess();
+/** Fallback if the Next redirect in `next.config.ts` is skipped. */
+export default function GarageRedirectPage() {
   redirect("/photos");
 }

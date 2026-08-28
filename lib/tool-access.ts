@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
@@ -64,25 +65,14 @@ async function hasLocalDevAccessOverride(clerkUserId: string) {
 
 async function loadToolAccessForClerkUser(clerkUserId: string): Promise<ToolAccess> {
   const user = await getOrCreateUser(clerkUserId);
-  const supabase = createAdminClient();
-
-  const { data: userRecord, error: userError } = await supabase
-    .from("users")
-    .select("credits, plan")
-    .eq("id", user.id)
-    .single();
-
-  if (userError || !userRecord) {
-    console.error("Tool access user lookup error:", userError);
-    throw new Error(userError?.message || "Failed to load user access");
-  }
-
-  const credits = userRecord.credits ?? 0;
-  const hasPlan = Boolean(userRecord.plan);
+  const credits = user.credits ?? 0;
+  const plan = user.plan ?? null;
+  const hasPlan = Boolean(plan);
   const hasDirectAccess = hasPlan || credits > 0;
 
-  let hasPaidPurchase = hasPlan;
+  let hasPaidPurchase = hasPlan || credits > 0;
   if (!hasPaidPurchase) {
+    const supabase = createAdminClient();
     const [
       { data: fulfillments, error: fulfillmentError },
       { data: claimedPurchases, error: claimedPurchasesError },
@@ -124,7 +114,7 @@ async function loadToolAccessForClerkUser(clerkUserId: string): Promise<ToolAcce
       clerkUserId,
       userId: user.id,
       credits: Math.max(credits, LOCAL_DEV_ACCESS_CREDITS),
-      plan: userRecord.plan ?? "local_dev_override",
+      plan: plan ?? "local_dev_override",
       subscriptionStatus: null,
       currentPeriodEnd: null,
       canGenerate: true,
@@ -137,7 +127,7 @@ async function loadToolAccessForClerkUser(clerkUserId: string): Promise<ToolAcce
     clerkUserId,
     userId: user.id,
     credits,
-    plan: userRecord.plan ?? null,
+    plan: plan,
     subscriptionStatus: null,
     currentPeriodEnd: null,
     canGenerate,
@@ -161,13 +151,15 @@ async function loadToolAccessForClerkUserWithRetry(clerkUserId: string): Promise
   throw lastError instanceof Error ? lastError : new Error("Failed to load user access");
 }
 
-export async function getToolAccessForClerkUser(clerkUserId: string): Promise<ToolAccess> {
+export const getToolAccessForClerkUser = cache(async function getToolAccessForClerkUser(
+  clerkUserId: string
+): Promise<ToolAccess> {
   return withTimeout(
     loadToolAccessForClerkUserWithRetry(clerkUserId),
     TOOL_ACCESS_LOOKUP_TIMEOUT_MS,
     "Account data took too long to load. Your database may be slow or over quota—try again in a moment."
   );
-}
+});
 
 export async function requireToolPageAccess() {
   const { userId } = await auth();
