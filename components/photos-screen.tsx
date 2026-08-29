@@ -39,6 +39,9 @@ const HISTORY_CACHE_KEY = "shoturo-history-list";
 const HISTORY_CACHE_MAX_AGE_MS = 2 * 60 * 1000;
 /** First row on a 2-col phone / 4-col desktop. Extra cards lazy-load via IntersectionObserver. */
 const EAGER_ITEMS = 4;
+/** Same shell as Examples on /home. Four columns on desktop (ChatGPT uses five square tiles). */
+const PHOTOS_SHELL = "mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-4 md:px-6";
+const PHOTOS_GRID = "grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4";
 
 const HistoryPhotoSheet = dynamic(
   () =>
@@ -534,8 +537,9 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      <div className={PHOTOS_SHELL}>
       {!folderId ? (
-        <div className="flex shrink-0 flex-col gap-3 px-4 pt-4 md:px-6 md:pt-6">
+        <div className="flex shrink-0 flex-col gap-3 pt-4 md:pt-6">
           <ToolPageHeader className="hidden md:block" title="Photos" />
           <div className="flex items-center gap-1">
             <button
@@ -573,7 +577,7 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
       ) : null}
 
       {folderId ? (
-        <div className="flex min-h-12 shrink-0 items-center gap-1 px-2">
+        <div className="flex min-h-12 shrink-0 items-center gap-1">
           <button
             type="button"
             onClick={closeFolder}
@@ -629,8 +633,8 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
               body="Choose photos in History and move them into a folder. Kept photos are not deleted with 7-day History."
             />
           ) : (
-            <div className="px-4 pb-8 pt-3 md:px-6">
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+            <div className="pb-8 pt-3">
+              <div className={PHOTOS_GRID}>
                 {(cars ?? []).map((car, i) => {
                   const thumb = car.coverUrl ? getHistoryListThumbnailUrl(car.coverUrl) : null;
                   const photoLabel = car.photoCount === 1 ? "photo" : "photos";
@@ -691,8 +695,8 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
             body={`Upload a car photo — your edits show up here for ${HISTORY_RETENTION_DAYS} days.`}
           />
         ) : (
-          <div className="px-4 pb-8 pt-3 md:px-6">
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+          <div className="pb-8 pt-3">
+            <div className={PHOTOS_GRID}>
               {historyPhotos.map((photo, i) => {
                 const thumb = getHistoryListThumbnailUrl(photo.displayUrl);
                 return (
@@ -732,7 +736,7 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
       </div>
 
       {actionError ? (
-        <p className="shrink-0 px-4 pb-2 text-center text-xs text-destructive">{actionError}</p>
+        <p className="shrink-0 pb-2 text-center text-xs text-destructive">{actionError}</p>
       ) : null}
 
       {activePhoto && !moveOpen ? (
@@ -781,6 +785,7 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
           }
         />
       ) : null}
+      </div>
     </div>
   );
 }
@@ -826,7 +831,7 @@ function FolderCardSkeleton() {
 
 function FolderGridSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-3 px-4 pb-8 pt-3 sm:gap-4 md:px-6">
+    <div className={`${PHOTOS_GRID} pb-8 pt-3`}>
       {Array.from({ length: 4 }).map((_, i) => (
         <FolderCardSkeleton key={i} />
       ))}
@@ -836,7 +841,7 @@ function FolderGridSkeleton() {
 
 function GridSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-3 px-4 pb-8 pt-3 sm:gap-4 md:px-6">
+    <div className={`${PHOTOS_GRID} pb-8 pt-3`}>
       {Array.from({ length: 8 }).map((_, i) => (
         <div key={i} className="aspect-[4/3] animate-pulse rounded-lg bg-muted/70" />
       ))}
@@ -865,8 +870,8 @@ function PhotoOnlyGrid({
   onOverflow: (id: string) => void;
 }) {
   return (
-    <div className="px-4 pb-8 pt-3 md:px-6">
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+    <div className="pb-8 pt-3">
+      <div className={PHOTOS_GRID}>
         {items.map((item, i) => {
           const thumb = item.url ? getHistoryListThumbnailUrl(item.url) : null;
           return (
