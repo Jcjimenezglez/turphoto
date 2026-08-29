@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { fal } from "@fal-ai/client";
 import { configureFalServer } from "@/lib/fal-server";
-import { requireToolApiAccess } from "@/lib/tool-access";
 import { photoJobsNeedAdvance } from "@/lib/photo-job-status";
 import {
   cancelPhotoJobsForSet,
@@ -11,7 +10,12 @@ import {
   syncPhotoJobsForSet,
   type StartPhotoJobInput,
 } from "@/lib/photo-jobs";
-import { loadToolApiWithClerkRead } from "@/lib/tool-overlapped-read";
+import {
+  insertPhotoSetForUser,
+  schedulePhotoRetentionCleanup,
+  type PhotoSetWriteInput,
+} from "@/lib/photo-set-write";
+import { loadToolApiWithClerkRead, loadToolApiWithJson } from "@/lib/tool-overlapped-read";
 import { type InputPhotoMeta } from "@/lib/photo-analysis";
 import { MODEL } from "@/lib/enhance-pipeline";
 import { createToolRequestId, toolErrorResponse } from "@/lib/tool-observability";
@@ -20,6 +24,7 @@ type PhotoJobRequest = {
   action?: "enqueue" | "cancel";
   reason?: string;
   photoSetId?: string;
+  createSet?: PhotoSetWriteInput;
   jobs?: Array<{
     photoIndex?: number;
     shotId?: string | null;
@@ -100,11 +105,15 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const requestId = createToolRequestId("api_photo_jobs");
   try {
-    const access = await requireToolApiAccess();
-    if (access instanceof NextResponse) return access;
-
-    const body = (await req.json()) as PhotoJobRequest;
-    const photoSetId = body.photoSetId?.trim();
+    const loaded = await loadToolApiWithJson<PhotoJobRequest>(req);
+    if (loaded instanceof NextResponse) return loaded;
+    const { access, body } = loaded;
+    let photoSetId = body.photoSetId?.trim() || "";
+    if (!photoSetId && body.createSet?.original_urls?.length) {
+      const created = await insertPhotoSetForUser(access.userId, body.createSet);
+      photoSetId = created.id;
+      schedulePhotoRetentionCleanup(access.userId);
+    }
     if (!photoSetId) {
       return NextResponse.json({ error: "photoSetId required" }, { status: 400 });
     }
@@ -164,7 +173,7 @@ export async function POST(req: Request) {
       jobs: inputs,
     });
 
-    return NextResponse.json({ jobs, requestId });
+    return NextResponse.json({ jobs, photoSetId, requestId });
   } catch (error) {
     return toolErrorResponse({
       scope: "api/photo-jobs:post",

@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 import assert from "node:assert/strict";
-import { fetchToolMe, clearToolMeCache, getCachedToolMe, hydrateToolMe } from "../lib/tool-me-client";
+import { fetchToolMe, clearToolMeCache, getCachedToolMe, hydrateToolMe, seedToolMeFromUser } from "../lib/tool-me-client";
 
 async function main() {
   let fetchCalls = 0;
@@ -33,6 +33,11 @@ async function main() {
     const seeded = await fetchToolMe();
     assert.equal(fetchCalls, 2, "hydrateToolMe seeds the cache without another /api/me");
     assert.equal(seeded.user?.credits, 9);
+
+    seedToolMeFromUser({ credits: 4, hasAccess: true, hasPaidEntitlement: false });
+    assert.equal(getCachedToolMe()?.user?.credits, 4);
+    seedToolMeFromUser(null);
+    assert.equal(getCachedToolMe()?.user?.credits, 4, "null seed leaves the existing cache");
   } finally {
     clearToolMeCache();
     globalThis.fetch = originalFetch;

@@ -9,25 +9,29 @@ import {
 } from "@/lib/enhance-pipeline";
 import { configureFalServer } from "@/lib/fal-server";
 import { type InputPhotoMeta } from "@/lib/photo-analysis";
-import { requireToolApiAccess } from "@/lib/tool-access";
 import { classifyToolFailure, createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
+import { loadToolApiWithJson } from "@/lib/tool-overlapped-read";
 
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
   const traceId = createToolRequestId("api_enhance");
   try {
-    const access = await requireToolApiAccess();
-    if (access instanceof NextResponse) return access;
-
-    if (!process.env.FAL_KEY) {
-      return NextResponse.json(
-        { error: "FAL_KEY not set. Add it in your environment.", code: "fal_missing_key", source: "fal", requestId: traceId },
-        { status: 500 }
-      );
-    }
-    configureFalServer();
-
+    const loaded = await loadToolApiWithJson<{
+      action?: "submit" | "status" | "cancel";
+      imageUrl: string;
+      background?: string;
+      backgroundImageUrl?: string;
+      lighting?: string;
+      analysis?: unknown;
+      canonicalAnalysis?: unknown;
+      sceneAnchor?: unknown;
+      inputMeta?: InputPhotoMeta;
+      providerRequestId?: string;
+      requestIds?: string[];
+    }>(req);
+    if (loaded instanceof NextResponse) return loaded;
+    const { access, body } = loaded;
     const {
       action,
       imageUrl,
@@ -40,19 +44,15 @@ export async function POST(req: Request) {
       inputMeta,
       providerRequestId,
       requestIds,
-    } = (await req.json()) as {
-      action?: "submit" | "status" | "cancel";
-      imageUrl: string;
-      background?: string;
-      backgroundImageUrl?: string;
-      lighting?: string;
-      analysis?: unknown;
-      canonicalAnalysis?: unknown;
-      sceneAnchor?: unknown;
-      inputMeta?: InputPhotoMeta;
-      providerRequestId?: string;
-      requestIds?: string[];
-    };
+    } = body;
+
+    if (!process.env.FAL_KEY) {
+      return NextResponse.json(
+        { error: "FAL_KEY not set. Add it in your environment.", code: "fal_missing_key", source: "fal", requestId: traceId },
+        { status: 500 }
+      );
+    }
+    configureFalServer();
 
     logToolEvent("api/enhance", "request_started", {
       requestId: traceId,

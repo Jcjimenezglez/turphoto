@@ -17,6 +17,17 @@ export function hydrateToolMe(data: ToolMeResponse) {
   cached = { at: Date.now(), data };
 }
 
+export function seedToolMeFromUser(user?: ToolMeUser | null) {
+  if (typeof user?.credits !== "number") return;
+  hydrateToolMe({
+    user: {
+      credits: user.credits,
+      hasAccess: user.hasAccess,
+      hasPaidEntitlement: user.hasPaidEntitlement,
+    },
+  });
+}
+
 export function getCachedToolMe(): ToolMeResponse | null {
   if (!cached || Date.now() - cached.at >= TOOL_ME_TTL_MS) return null;
   return cached.data;

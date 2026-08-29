@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useUser } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { fetchToolMe, hydrateToolMe, type ToolMeUser } from "@/lib/tool-me-client";
+import { fetchToolMe, seedToolMeFromUser, type ToolMeUser } from "@/lib/tool-me-client";
 
 const BuyMorePhotosDialog = dynamic(
   () =>
@@ -30,15 +30,10 @@ export function CreditsBadge({ className, initialUser }: CreditsBadgeProps) {
   const hasLoadedMeRef = useRef(typeof initialUser?.credits === "number");
   const skipInitialFetchRef = useRef(typeof initialUser?.credits === "number");
 
+  seedToolMeFromUser(initialUser);
+
   useEffect(() => {
-    if (typeof initialUser?.credits !== "number") return;
-    hydrateToolMe({
-      user: {
-        credits: initialUser.credits,
-        hasAccess: initialUser.hasAccess,
-        hasPaidEntitlement: initialUser.hasPaidEntitlement,
-      },
-    });
+    seedToolMeFromUser(initialUser);
   }, [initialUser]);
 
   useEffect(() => {
@@ -68,8 +63,8 @@ export function CreditsBadge({ className, initialUser }: CreditsBadgeProps) {
     };
   }, [isLoaded, isSignedIn, modalOpen]);
 
-  if (!isLoaded || !isSignedIn || credits === null) return null;
-  if (!hasAccess) return null;
+  if (credits === null || !hasAccess) return null;
+  if (isLoaded && !isSignedIn) return null;
 
   return (
     <>

@@ -13,7 +13,7 @@ import {
 import { useAffiliateModal } from "@/contexts/affiliate-modal-context";
 import { cn } from "@/lib/utils";
 import { CONTACT_EMAIL } from "@/lib/site-url";
-import { fetchToolMe, hydrateToolMe, type ToolMeUser } from "@/lib/tool-me-client";
+import { fetchToolMe, seedToolMeFromUser, type ToolMeUser } from "@/lib/tool-me-client";
 
 export function UserMenu({
   avatarClassName,
@@ -35,15 +35,10 @@ export function UserMenu({
   );
   const skipInitialFetchRef = useRef(typeof initialUser?.credits === "number");
 
+  seedToolMeFromUser(initialUser);
+
   useEffect(() => {
-    if (typeof initialUser?.credits !== "number") return;
-    hydrateToolMe({
-      user: {
-        credits: initialUser.credits,
-        hasAccess: initialUser.hasAccess,
-        hasPaidEntitlement: initialUser.hasPaidEntitlement,
-      },
-    });
+    seedToolMeFromUser(initialUser);
   }, [initialUser]);
 
   useEffect(() => {
@@ -84,7 +79,20 @@ export function UserMenu({
       });
   };
 
-  if (!isLoaded || !user) return null;
+  if (!isLoaded || !user) {
+    if (typeof initialUser?.credits !== "number") return null;
+    return (
+      <div
+        className={cn(
+          "flex items-center justify-center rounded-full bg-muted text-muted-foreground text-sm font-medium",
+          avatarClassName ?? "h-9 w-9"
+        )}
+        aria-hidden
+      >
+        ?
+      </div>
+    );
+  }
 
   const name = user.fullName ?? user.firstName ?? user.emailAddresses[0]?.emailAddress ?? "Account";
   const email = user.primaryEmailAddress?.emailAddress ?? "";

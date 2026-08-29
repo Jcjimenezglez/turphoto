@@ -113,23 +113,24 @@ export async function PATCH(
 ) {
   const requestId = createToolRequestId("api_photo_set");
   try {
-    const access = await requireToolApiAccess();
+    const [access, { id }, body] = await Promise.all([
+      requireToolApiAccess(),
+      params,
+      _req.json() as Promise<{
+        title?: string;
+        original_urls?: string[];
+        enhanced_urls?: string[];
+        background_preset?: string;
+        background_country_slug?: string | null;
+        background_city_slug?: string | null;
+        background_group_slug?: string | null;
+        background_selection_source?: string | null;
+        background_selection_context?: unknown;
+        photos_json?: unknown[];
+        status?: string;
+      }>,
+    ]);
     if (access instanceof NextResponse) return access;
-
-    const { id } = await params;
-    const body = (await _req.json()) as {
-      title?: string;
-      original_urls?: string[];
-      enhanced_urls?: string[];
-      background_preset?: string;
-      background_country_slug?: string | null;
-      background_city_slug?: string | null;
-      background_group_slug?: string | null;
-      background_selection_source?: string | null;
-      background_selection_context?: unknown;
-      photos_json?: unknown[];
-      status?: string;
-    };
 
     const supabase = createAdminClient();
     logToolEvent("api/photo-sets/[id]:patch", "request_started", {
@@ -192,7 +193,7 @@ export async function PATCH(
         .update(pendingUpdates)
         .eq("id", id)
         .eq("user_id", access.userId)
-        .select()
+        .select("id")
         .single());
       if (!error) break;
       if (error && isMissingLocationContextColumn(error)) {
@@ -206,7 +207,7 @@ export async function PATCH(
           .update(pendingUpdates)
           .eq("id", id)
           .eq("user_id", access.userId)
-          .select()
+          .select("id")
           .single());
         if (!error) break;
       }
@@ -219,7 +220,7 @@ export async function PATCH(
           .update(pendingUpdates)
           .eq("id", id)
           .eq("user_id", access.userId)
-          .select()
+          .select("id")
           .single());
         if (!error) break;
       }
@@ -229,7 +230,7 @@ export async function PATCH(
           .update(pendingUpdates)
           .eq("id", id)
           .eq("user_id", access.userId)
-          .select()
+          .select("id")
           .single());
         if (!error) break;
       }
@@ -240,7 +241,7 @@ export async function PATCH(
           .update(pendingUpdates)
           .eq("id", id)
           .eq("user_id", access.userId)
-          .select()
+          .select("id")
           .single());
         if (!error) break;
       }

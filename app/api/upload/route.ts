@@ -3,7 +3,7 @@ import { fal } from "@fal-ai/client";
 import sharp from "sharp";
 import { getFalMediaLifecycle } from "@/lib/fal-lifecycle";
 import { configureFalServer } from "@/lib/fal-server";
-import { requireToolApiAccess } from "@/lib/tool-access";
+import { loadToolApiWithFormData } from "@/lib/tool-overlapped-read";
 import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
 import {
   MAX_UPLOAD_FILE_BYTES,
@@ -125,12 +125,11 @@ async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise
 export async function POST(req: Request) {
   const requestId = createToolRequestId("api_upload");
   try {
-    const access = await requireToolApiAccess();
-    if (access instanceof NextResponse) return access;
+    const loaded = await loadToolApiWithFormData(req);
+    if (loaded instanceof NextResponse) return loaded;
+    const { access, formData } = loaded;
     const { userId } = access;
     configureFalServer();
-
-    const formData = await req.formData().catch(() => null);
     const files = (formData?.getAll("files") ?? []).filter((value): value is File => value instanceof File);
 
     if (!files.length || files.length > MAX_UPLOAD_FILES) {

@@ -223,7 +223,6 @@ import {
 const TURO_MIN_PHOTOS = 12;
 const MAX_PHOTOS = 15;
 const MAX_UPLOAD_FILE_BYTES = 10 * 1024 * 1024;
-const UPLOAD_BATCH_SIZE = 5;
 const PREVIEW_WIDTH = 2500;
 const PREVIEW_HEIGHT = 1500;
 const TURO_OUT_WIDTH = 5000;
@@ -2225,34 +2224,54 @@ export function CarPhotoUpload({
     []
   );
 
-  const requestPhotoAnalysis = useCallback(async (photoUrl: string, analysisMode: "quick" | "full") => {
-    const controller = new AbortController();
-    const timeoutMs = analysisMode === "quick" ? DETECT_CAR_QUICK_TIMEOUT_MS : DETECT_CAR_FULL_TIMEOUT_MS;
-    const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      const detRes = await fetch("/api/detect-car", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ imageUrls: [photoUrl], analysisMode }),
-        signal: controller.signal,
-      });
-      if (!detRes.ok) return null;
-      const { analyses, correctedImageUrls } = (await detRes.json()) as {
-        analyses?: PhotoAnalysis[];
-        correctedImageUrls?: Array<string | null>;
-      };
-      const analysis = analyses?.[0] ?? null;
-      if (!analysis) return null;
+  const requestPhotoAnalysisBatch = useCallback(
+    async (photoUrls: string[], analysisMode: "quick" | "full") => {
+      const urls = photoUrls.filter((url) => url.trim().length > 0);
+      if (!urls.length) return [];
+      const controller = new AbortController();
+      const perPhotoMs = analysisMode === "quick" ? DETECT_CAR_QUICK_TIMEOUT_MS : DETECT_CAR_FULL_TIMEOUT_MS;
+      const timeoutMs = Math.min(
+        perPhotoMs + Math.max(0, urls.length - 1) * 10_000,
+        analysisMode === "quick" ? 90_000 : 180_000
+      );
+      const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const detRes = await fetch("/api/detect-car", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ imageUrls: urls, analysisMode }),
+          signal: controller.signal,
+        });
+        if (!detRes.ok) return urls.map((url) => ({ url, analysis: null, correctedImageUrl: null }));
+        const { analyses, correctedImageUrls } = (await detRes.json()) as {
+          analyses?: PhotoAnalysis[];
+          correctedImageUrls?: Array<string | null>;
+        };
+        return urls.map((url, index) => ({
+          url,
+          analysis: analyses?.[index] ?? null,
+          correctedImageUrl: correctedImageUrls?.[index] ?? null,
+        }));
+      } catch {
+        return urls.map((url) => ({ url, analysis: null, correctedImageUrl: null }));
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
+    },
+    []
+  );
+
+  const requestPhotoAnalysis = useCallback(
+    async (photoUrl: string, analysisMode: "quick" | "full") => {
+      const [result] = await requestPhotoAnalysisBatch([photoUrl], analysisMode);
+      if (!result?.analysis) return null;
       return {
-        analysis,
-        correctedImageUrl: correctedImageUrls?.[0] ?? null,
+        analysis: result.analysis,
+        correctedImageUrl: result.correctedImageUrl,
       };
-    } catch {
-      return null;
-    } finally {
-      window.clearTimeout(timeoutId);
-    }
-  }, []);
+    },
+    [requestPhotoAnalysisBatch]
+  );
 
   const preferStableIdentityAcrossPasses = useCallback(
     (quick: PhotoAnalysis | null, full: PhotoAnalysis): PhotoAnalysis => {
@@ -2331,6 +2350,59 @@ export function CarPhotoUpload({
       return latestAnalysis;
     },
     [applyDetectedAnalysisToPhoto, preferStableIdentityAcrossPasses, requestPhotoAnalysis]
+  );
+
+  const runPhotoAnalysisPipelineBatch = useCallback(
+    async (
+      photos: Array<{ url: string; width?: number; height?: number; warnings?: string[] }>
+    ) => {
+      if (photos.length === 0) return;
+      if (photos.length === 1) {
+        const only = photos[0];
+        if (only) await runPhotoAnalysisPipeline(only.url, only);
+        return;
+      }
+
+      const fallbackByUrl = new Map(photos.map((photo) => [photo.url, photo]));
+      let workingUrls = photos.map((photo) => photo.url);
+      const latestByOriginal = new Map<string, PhotoAnalysis | null>();
+
+      const quickResults = await requestPhotoAnalysisBatch(workingUrls, "quick");
+      workingUrls = workingUrls.map((url, index) => {
+        const result = quickResults[index];
+        const originalUrl = photos[index]?.url ?? url;
+        if (!result?.analysis) {
+          latestByOriginal.set(originalUrl, null);
+          return url;
+        }
+        latestByOriginal.set(originalUrl, result.analysis);
+        return applyDetectedAnalysisToPhoto(url, result.analysis, fallbackByUrl.get(originalUrl), {
+          correctedImageUrl: result.correctedImageUrl,
+        });
+      });
+
+      const fullResults = await requestPhotoAnalysisBatch(workingUrls, "full");
+      workingUrls.forEach((url, index) => {
+        const result = fullResults[index];
+        const originalUrl = photos[index]?.url ?? url;
+        if (!result?.analysis) return;
+        const latest = latestByOriginal.get(originalUrl) ?? null;
+        const stableFull = preferStableIdentityAcrossPasses(latest, result.analysis);
+        const mergedFullAnalysis = {
+          ...stableFull,
+          interiorColor: stableFull.interiorColor ?? latest?.interiorColor ?? null,
+        } satisfies PhotoAnalysis;
+        applyDetectedAnalysisToPhoto(url, mergedFullAnalysis, fallbackByUrl.get(originalUrl) ?? photos[index], {
+          correctedImageUrl: result.correctedImageUrl,
+        });
+      });
+    },
+    [
+      applyDetectedAnalysisToPhoto,
+      preferStableIdentityAcrossPasses,
+      requestPhotoAnalysisBatch,
+      runPhotoAnalysisPipeline,
+    ]
   );
 
   const saveManualIdentity = useCallback(() => {
@@ -3155,14 +3227,13 @@ export function CarPhotoUpload({
       const detectingEpoch = beginDetectingCar();
       void (async () => {
         try {
-          await Promise.allSettled(
-            missingAnalysis.map((photo) =>
-              runPhotoAnalysisPipeline(photo.url, {
-                width: photo.width,
-                height: photo.height,
-                warnings: photo.warnings,
-              })
-            )
+          await runPhotoAnalysisPipelineBatch(
+            missingAnalysis.map((photo) => ({
+              url: photo.url,
+              width: photo.width,
+              height: photo.height,
+              warnings: photo.warnings,
+            }))
           );
         } finally {
           endDetectingCar(detectingEpoch);
@@ -3175,7 +3246,7 @@ export function CarPhotoUpload({
       endDetectingCar,
       hasPaidEntitlement,
       persistExistingPhotoSetState,
-      runPhotoAnalysisPipeline,
+      runPhotoAnalysisPipelineBatch,
     ]
   );
   applyContinueEditInputsRef.current = applyContinueEditInputs;
@@ -3450,34 +3521,14 @@ export function CarPhotoUpload({
     return data;
   }, []);
 
-  const syncServerPhotoJobs = useCallback(
-    async (reason: "active_poll" | "post_enqueue" | "restore_resume" = "active_poll") => {
-      const photoSetId = activeSetIdRef.current;
-      if (!photoSetId) return [];
-
-      logCreateFlowEvent("sync_requested", {
-        photoSetId,
-        reason,
-      });
-      const res = await fetch(
-        `/api/photo-jobs?photo_set_id=${encodeURIComponent(photoSetId)}&reason=${encodeURIComponent(reason)}`,
-        {
-          cache: "no-store",
-        }
-      );
-      const data = await readJsonResponse<{
-        jobs?: PersistedPhotoJob[];
-        error?: string;
-        code?: string;
-        source?: string;
-        requestId?: string;
-      }>(res);
-      if (!res.ok) {
-        throw buildToolApiError(res, data, "Failed to refresh edit jobs.");
-      }
-
+  const applyIncomingPhotoJobs = useCallback(
+    (
+      jobs: PersistedPhotoJob[] | undefined,
+      reason: "active_poll" | "post_enqueue" | "restore_resume",
+      requestId?: string | null
+    ) => {
       const previousPhotos = photosRef.current;
-      const nextPhotos = applyPersistedJobsToPhotos(previousPhotos, data.jobs);
+      const nextPhotos = applyPersistedJobsToPhotos(previousPhotos, jobs);
       replacePhotos(nextPhotos);
 
       if (reason !== "restore_resume") {
@@ -3505,9 +3556,9 @@ export function CarPhotoUpload({
       const hasProcessing = nextProcessingIndices.length > 0;
       setProcessingIndices(nextProcessingIndices);
       setProcessing(hasProcessing);
-      serverManagedQueueRef.current = hasProcessing && (data.jobs?.length ?? 0) > 0;
+      serverManagedQueueRef.current = hasProcessing && (jobs?.length ?? 0) > 0;
       if (hasProcessing) {
-        const nextStartTime = getProcessingStartTimeFromJobs(data.jobs) ?? Date.now();
+        const nextStartTime = getProcessingStartTimeFromJobs(jobs) ?? Date.now();
         setProcessingStartTime((previous) => previous ?? nextStartTime);
       } else {
         setProcessingStartTime(null);
@@ -3521,23 +3572,57 @@ export function CarPhotoUpload({
       setError(shouldShowTerminalBatchError ? (terminalErrors[0] ?? null) : null);
 
       logCreateFlowEvent("sync_completed", {
-        photoSetId,
+        photoSetId: activeSetIdRef.current,
         reason,
-        requestId: data.requestId ?? null,
-        totalJobs: data.jobs?.length ?? 0,
-        activeJobs: data.jobs?.filter((job) => isPersistedJobActive(job.status)).length ?? 0,
+        requestId: requestId ?? null,
+        totalJobs: jobs?.length ?? 0,
+        activeJobs: jobs?.filter((job) => isPersistedJobActive(job.status)).length ?? 0,
         hasProcessing,
       });
 
-      return data.jobs ?? [];
+      return jobs ?? [];
     },
     [replacePhotos]
   );
 
+  const syncServerPhotoJobs = useCallback(
+    async (reason: "active_poll" | "post_enqueue" | "restore_resume" = "active_poll") => {
+      const photoSetId = activeSetIdRef.current;
+      if (!photoSetId) return [];
+
+      logCreateFlowEvent("sync_requested", {
+        photoSetId,
+        reason,
+      });
+      const res = await fetch(
+        `/api/photo-jobs?photo_set_id=${encodeURIComponent(photoSetId)}&reason=${encodeURIComponent(reason)}`,
+        {
+          cache: "no-store",
+        }
+      );
+      const data = await readJsonResponse<{
+        jobs?: PersistedPhotoJob[];
+        error?: string;
+        code?: string;
+        source?: string;
+        requestId?: string;
+      }>(res);
+      if (!res.ok) {
+        throw buildToolApiError(res, data, "Failed to refresh edit jobs.");
+      }
+
+      return applyIncomingPhotoJobs(data.jobs, reason, data.requestId);
+    },
+    [applyIncomingPhotoJobs]
+  );
+
   const enqueueServerPhotoJobs = useCallback(
     async (indices: number[], options?: { fromGenerated?: boolean }) => {
-      const photoSetId = await ensureActivePhotoSetId(photosRef.current);
-      if (!photoSetId || indices.length === 0) return;
+      if (indices.length === 0) return;
+      const existingSetId = activeSetIdRef.current;
+      const createSet = existingSetId
+        ? undefined
+        : buildPhotoSetPayload(photosRef.current, displayTitle ?? undefined).payload;
 
       const payload = indices
         .map((index) => {
@@ -3593,7 +3678,7 @@ export function CarPhotoUpload({
       if (!payload.length) return;
 
       logCreateFlowEvent("enqueue_requested", {
-        photoSetId,
+        photoSetId: existingSetId,
         photoIndexes: payload.map((job) => job.photoIndex),
         totalJobs: payload.length,
       });
@@ -3610,7 +3695,8 @@ export function CarPhotoUpload({
         body: JSON.stringify({
           action: "enqueue",
           reason: "fresh_enqueue",
-          photoSetId,
+          photoSetId: existingSetId,
+          createSet,
           jobs: payload,
         }),
       });
@@ -3619,29 +3705,43 @@ export function CarPhotoUpload({
         code?: string;
         source?: string;
         requestId?: string;
+        photoSetId?: string;
+        jobs?: PersistedPhotoJob[];
       }>(res);
       if (!res.ok) {
         throw buildToolApiError(res, data, "Failed to start edit jobs.");
       }
 
+      const nextSetId = data.photoSetId ?? existingSetId;
+      if (nextSetId) {
+        activeSetIdRef.current = nextSetId;
+        setStoredActiveCreateSetId(nextSetId);
+      }
+
       logCreateFlowEvent("enqueue_completed", {
-        photoSetId,
+        photoSetId: nextSetId,
         requestId: data.requestId ?? null,
         photoIndexes: payload.map((job) => job.photoIndex),
       });
 
+      if (data.jobs?.length) {
+        applyIncomingPhotoJobs(data.jobs, "post_enqueue", data.requestId);
+        return;
+      }
       await syncServerPhotoJobs("post_enqueue");
     },
     [
-      ensureActivePhotoSetId,
+      applyIncomingPhotoJobs,
+      buildPhotoSetPayload,
+      buildSceneAnchorPayload,
+      canonicalBatchAnalysis,
+      displayTitle,
+      enhanceMode,
       getEffectiveShotId,
       resolveBackgroundForPhoto,
       resolveLightingForPhoto,
       resolvePhotoAnalysis,
-      canonicalBatchAnalysis,
-      buildSceneAnchorPayload,
       syncServerPhotoJobs,
-      enhanceMode,
     ]
   );
 
@@ -3756,27 +3856,21 @@ export function CarPhotoUpload({
       setUploading(true);
 
       try {
-        const allUrls: string[] = [];
-
-        for (let offset = 0; offset < filesToUpload.length; offset += UPLOAD_BATCH_SIZE) {
-          const batch = filesToUpload.slice(offset, offset + UPLOAD_BATCH_SIZE);
-          const urls = await uploadFilesViaApi(batch);
-          if (!urls?.length && batch.length > 0) {
-            throw new Error("No photos were added. Try JPG or PNG.");
-          }
-          allUrls.push(...urls);
-
-          setPhotos((prev) => {
-            const updated = [...prev];
-            for (let i = 0; i < urls.length; i++) {
-              const idx = countBeforeAdd + offset + i;
-              if (updated[idx]) {
-                updated[idx] = { ...updated[idx]!, url: urls[i], uploading: false };
-              }
-            }
-            return updated;
-          });
+        const allUrls = await uploadFilesViaApi(filesToUpload);
+        if (!allUrls?.length && filesToUpload.length > 0) {
+          throw new Error("No photos were added. Try JPG or PNG.");
         }
+
+        setPhotos((prev) => {
+          const updated = [...prev];
+          for (let i = 0; i < allUrls.length; i++) {
+            const idx = countBeforeAdd + i;
+            if (updated[idx]) {
+              updated[idx] = { ...updated[idx]!, url: allUrls[i], uploading: false };
+            }
+          }
+          return updated;
+        });
 
         placeholderPhotos.forEach((p) => {
           if (p.url.startsWith("blob:")) URL.revokeObjectURL(p.url);
@@ -3837,14 +3931,13 @@ export function CarPhotoUpload({
             );
             const detectingEpoch = beginDetectingCar();
             try {
-              await Promise.allSettled(
-                toAddFiltered.map((photo) =>
-                  runPhotoAnalysisPipeline(photo.url, {
-                    width: photo.width,
-                    height: photo.height,
-                    warnings: photo.warnings,
-                  })
-                )
+              await runPhotoAnalysisPipelineBatch(
+                toAddFiltered.map((photo) => ({
+                  url: photo.url,
+                  width: photo.width,
+                  height: photo.height,
+                  warnings: photo.warnings,
+                }))
               );
             } finally {
               endDetectingCar(detectingEpoch);
@@ -3882,7 +3975,7 @@ export function CarPhotoUpload({
         setUploading(false);
       }
     },
-    [addPhotos, beginDetectingCar, endDetectingCar, hasPaidEntitlement, maxPhotosInSet, runPhotoAnalysisPipeline, uploading]
+    [addPhotos, beginDetectingCar, endDetectingCar, hasPaidEntitlement, maxPhotosInSet, runPhotoAnalysisPipelineBatch, uploading]
   );
 
   useEffect(() => {
@@ -4181,7 +4274,6 @@ export function CarPhotoUpload({
       error: undefined,
     }));
     const hadSet = Boolean(activeSetIdRef.current);
-    await ensureActivePhotoSetId(queuedPhotos);
     if (hadSet) await queuePhotoSetPersist(queuedPhotos);
     try {
       await enqueueServerPhotoJobs([i]);
@@ -4283,7 +4375,6 @@ export function CarPhotoUpload({
       )
     );
     const hadSet = Boolean(activeSetIdRef.current);
-    await ensureActivePhotoSetId(queuedSet);
     if (hadSet) await queuePhotoSetPersist(queuedSet);
     try {
       await enqueueServerPhotoJobs(

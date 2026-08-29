@@ -40,7 +40,7 @@ import {
   shouldAlwaysRunCompositionPass,
 } from "@/lib/vision-scene-editability";
 import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
-import { requireToolApiAccess } from "@/lib/tool-access";
+import { loadToolApiWithJson } from "@/lib/tool-overlapped-read";
 
 // Default: Gemini 3.1 Flash Lite (preview) — better vision ID than 2.5 Flash Lite; cheaper than 3.1 Pro.
 // Override with ANALYSIS_VISION_MODEL (e.g. google/gemini-2.5-flash for max quality/cost balance).
@@ -1166,8 +1166,14 @@ export async function POST(req: Request) {
   const requestId = createToolRequestId("api_detect_car");
   const requestStartedAt = Date.now();
   try {
-    const access = await requireToolApiAccess();
-    if (access instanceof NextResponse) return access;
+    const loaded = await loadToolApiWithJson<{
+      imageUrl?: string;
+      imageUrls?: string[];
+      analysisMode?: AnalyzeImageMode;
+    }>(req);
+    if (loaded instanceof NextResponse) return loaded;
+    const { access, body } = loaded;
+    const { imageUrl, imageUrls, analysisMode } = body;
     logToolEvent("api/detect-car", "request_started", { requestId, userId: access.userId });
 
     if (!process.env.FAL_KEY) {
@@ -1177,12 +1183,6 @@ export async function POST(req: Request) {
       );
     }
     configureFalServer();
-
-    const { imageUrl, imageUrls, analysisMode } = (await req.json()) as {
-      imageUrl?: string;
-      imageUrls?: string[];
-      analysisMode?: AnalyzeImageMode;
-    };
     const mode: AnalyzeImageMode = analysisMode === "quick" ? "quick" : "full";
     const urls = Array.isArray(imageUrls)
       ? imageUrls.filter(Boolean)

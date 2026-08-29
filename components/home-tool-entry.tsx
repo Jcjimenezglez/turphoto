@@ -72,6 +72,15 @@ export function HomeToolEntry({
 
   useEffect(() => {
     if (!showEditor || access) return;
+    const cached = getCachedToolMe()?.user;
+    if (typeof cached?.credits === "number") {
+      setAccess({
+        remainingPhotos: cached.credits,
+        canGenerate: cached.credits > 0,
+        hasPaidEntitlement: Boolean(cached.hasPaidEntitlement),
+      });
+      return;
+    }
     let cancelled = false;
     fetchToolMe()
       .then((data) => {

@@ -20,3 +20,24 @@ export async function loadToolApiWithClerkRead<T>(
   if (access instanceof NextResponse) return access;
   return { access, data };
 }
+
+/** Read JSON while account access loads so mutation APIs skip a serial hop. */
+export async function loadToolApiWithJson<T>(
+  req: Request
+): Promise<{ access: ToolAccess; body: T } | NextResponse> {
+  const [access, body] = await Promise.all([requireToolApiAccess(), req.json() as Promise<T>]);
+  if (access instanceof NextResponse) return access;
+  return { access, body };
+}
+
+/** Read multipart form data while account access loads. */
+export async function loadToolApiWithFormData(
+  req: Request
+): Promise<{ access: ToolAccess; formData: FormData | null } | NextResponse> {
+  const [access, formData] = await Promise.all([
+    requireToolApiAccess(),
+    req.formData().catch(() => null),
+  ]);
+  if (access instanceof NextResponse) return access;
+  return { access, formData };
+}
