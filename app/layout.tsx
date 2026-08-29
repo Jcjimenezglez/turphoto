@@ -5,8 +5,7 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { MarketingAnalytics } from "@/components/marketing-analytics";
 import { AttributionFirstTouch } from "@/components/attribution-first-touch";
-import { AttributionDatadogSync } from "@/components/attribution-datadog-sync";
-import { DatadogRouteTracker } from "@/components/datadog-route-tracker";
+import { DatadogRuntimeLazy } from "@/components/datadog-runtime-lazy";
 import { SkipLink } from "@/components/skip-link";
 import { TESTIMONIAL_RATING, TESTIMONIALS } from "@/lib/landing-testimonials";
 import "./globals.css";
@@ -98,9 +97,8 @@ export default function RootLayout({
  <body className="antialiased" suppressHydrationWarning>
  <Suspense fallback={null}>
  <MarketingAnalytics />
- <DatadogRouteTracker />
+ <DatadogRuntimeLazy />
  <AttributionFirstTouch />
- <AttributionDatadogSync />
  </Suspense>
  <div id="portal-root" />
  <SkipLink />

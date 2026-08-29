@@ -3251,18 +3251,6 @@ export function CarPhotoUpload({
   );
   applyContinueEditInputsRef.current = applyContinueEditInputs;
 
-  const ensureActivePhotoSetId = useCallback(
-    async (items: UploadedPhoto[]) => {
-      if (activeSetIdRef.current) return activeSetIdRef.current;
-
-      const setId = await persistPhotoSetRef.current(items, displayTitle ?? undefined);
-      activeSetIdRef.current = setId;
-      setStoredActiveCreateSetId(deriveSetStatus(items) === "processing" ? setId : null);
-      return setId;
-    },
-    [deriveSetStatus, displayTitle]
-  );
-
   const cancelFalJobs = useCallback(async (requestIds: string[], keepalive = false) => {
     if (!requestIds.length) return;
 

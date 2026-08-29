@@ -5,12 +5,10 @@ import {
   ATTRIBUTION_STORAGE_KEY,
   captureFirstTouchFromWindow,
 } from "@/lib/attribution";
-import { applyFirstTouchContext } from "@/lib/datadog-product";
-import { initDatadogRum } from "@/lib/datadog-rum-init";
-
 /**
  * Persists first landing context (UTM, gclid, referrer) once per browser.
  * Must run on public pages before sign-in so "where they came from" is not lost.
+ * Datadog context is applied later by the lazy RUM runtime.
  */
 export function AttributionFirstTouch() {
   const didRun = useRef(false);
@@ -23,8 +21,6 @@ export function AttributionFirstTouch() {
       if (localStorage.getItem(ATTRIBUTION_STORAGE_KEY)) return;
       const payload = captureFirstTouchFromWindow();
       localStorage.setItem(ATTRIBUTION_STORAGE_KEY, JSON.stringify(payload));
-      initDatadogRum();
-      applyFirstTouchContext(payload);
     } catch {
       // localStorage blocked or private mode
     }

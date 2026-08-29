@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { addReactError } from "@datadog/browser-rum-react";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -17,7 +16,11 @@ export default function ToolSegmentError({
 }) {
   useEffect(() => {
     console.error("[tool] segment error:", error);
-    addReactError(error, { componentStack: error.digest ?? "" });
+    void import(
+      /* webpackPrefetch: false, webpackPreload: false */ "@datadog/browser-rum-react"
+    ).then((mod) => {
+      mod.addReactError(error, { componentStack: error.digest ?? "" });
+    });
   }, [error]);
 
   return (

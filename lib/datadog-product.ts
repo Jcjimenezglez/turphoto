@@ -1,9 +1,9 @@
-import { datadogRum } from "@datadog/browser-rum";
 import {
   inferAcquisitionChannel,
   inferDeviceCategory,
   type FirstTouchAttribution,
 } from "@/lib/attribution";
+import { loadDatadogRum } from "@/lib/datadog-browser";
 
 function contextFromFirstTouch(snapshot: FirstTouchAttribution | null) {
   if (!snapshot) {
@@ -23,28 +23,42 @@ function contextFromFirstTouch(snapshot: FirstTouchAttribution | null) {
   };
 }
 
-export function applyFirstTouchContext(snapshot: FirstTouchAttribution | null): void {
+function withRum(run: (datadogRum: Awaited<ReturnType<typeof loadDatadogRum>>) => void): void {
   if (typeof window === "undefined") return;
+  void loadDatadogRum()
+    .then(run)
+    .catch(() => {});
+}
+
+export function applyFirstTouchContext(snapshot: FirstTouchAttribution | null): void {
   const ctx = contextFromFirstTouch(snapshot);
-  for (const [key, value] of Object.entries(ctx)) {
-    if (value == null || value === "") continue;
-    datadogRum.setGlobalContextProperty(key, value);
-  }
+  withRum((datadogRum) => {
+    for (const [key, value] of Object.entries(ctx)) {
+      if (value == null || value === "") continue;
+      datadogRum.setGlobalContextProperty(key, value);
+    }
+  });
 }
 
 function addRumAction(name: string, context: Record<string, unknown> = {}): void {
-  if (typeof window === "undefined") return;
-  datadogRum.addAction(name, context);
+  withRum((datadogRum) => {
+    datadogRum.addAction(name, context);
+  });
 }
 
 export function trackSignedIn(params: {
   clerkUserId: string;
   snapshot: FirstTouchAttribution | null;
 }): void {
-  if (typeof window === "undefined") return;
-  datadogRum.setUser({ id: params.clerkUserId });
-  applyFirstTouchContext(params.snapshot);
-  addRumAction("signed_in", contextFromFirstTouch(params.snapshot));
+  withRum((datadogRum) => {
+    datadogRum.setUser({ id: params.clerkUserId });
+    const ctx = contextFromFirstTouch(params.snapshot);
+    for (const [key, value] of Object.entries(ctx)) {
+      if (value == null || value === "") continue;
+      datadogRum.setGlobalContextProperty(key, value);
+    }
+    datadogRum.addAction("signed_in", ctx);
+  });
 }
 
 export function trackBeginCheckout(params: { priceId: string }): void {

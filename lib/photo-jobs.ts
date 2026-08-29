@@ -364,12 +364,33 @@ export async function photoSetHasInFlightJobs(photoSetId: string, userId: string
   return photoJobsNeedAdvance(rows as Array<{ status?: string | null }>);
 }
 
-async function updatePhotoJob(jobId: string, patch: Partial<PhotoJobRow>) {
+function toClientJobs(jobs: PhotoJobRow[]): PhotoJobClientRow[] {
+  return jobs.map((job) => ({
+    photo_index: job.photo_index,
+    original_url: job.original_url,
+    status: job.status,
+    request_id: job.request_id,
+    provider_status: job.provider_status,
+    enhanced_url: job.enhanced_url,
+    error: job.error,
+    qa: job.qa,
+    input_quality: job.input_quality,
+    output_quality: job.output_quality,
+    policy: job.policy,
+    better_than_input: job.better_than_input,
+    created_at: job.created_at,
+    updated_at: job.updated_at,
+    started_at: job.started_at,
+  }));
+}
+
+async function patchPhotoJob(job: PhotoJobRow, patch: Partial<PhotoJobRow>) {
   const supabase = createAdminClient();
-  const { error } = await supabase.from("photo_jobs").update(patch).eq("id", jobId);
+  const { error } = await supabase.from("photo_jobs").update(patch).eq("id", job.id);
   if (error) {
     throw new Error(error.message || "Failed to update photo job");
   }
+  Object.assign(job, patch);
 }
 
 async function claimQueuedJob(jobId: string) {
@@ -631,6 +652,9 @@ async function submitQueuedJob(job: PhotoJobRow) {
     lighting: job.lighting,
   });
   const claimed = await claimQueuedJob(job.id);
+  if (claimed) {
+    Object.assign(job, { status: "submitting" as const, error: null, updated_at: now });
+  }
   if (!claimed) {
     logPhotoJobEvent("submit_skipped_already_claimed", {
       jobId: job.id,
@@ -653,7 +677,7 @@ async function submitQueuedJob(job: PhotoJobRow) {
       userId: job.user_id,
     });
 
-    await updatePhotoJob(job.id, {
+    await patchPhotoJob(job, {
       request_id: submitted.requestId,
       provider_status: submitted.status,
       input_quality: submitted.inputQuality,
@@ -680,7 +704,7 @@ async function submitQueuedJob(job: PhotoJobRow) {
       photoIndex: job.photo_index,
       error: error instanceof Error ? error.message : String(error),
     });
-    await updatePhotoJob(job.id, {
+    await patchPhotoJob(job, {
       status: "failed",
       error: getGenericEnhanceError(error),
       updated_at: now,
@@ -708,7 +732,7 @@ async function advanceJob(job: PhotoJobRow) {
       userId: job.user_id,
       photoIndex: job.photo_index,
     });
-    await updatePhotoJob(job.id, {
+    await patchPhotoJob(job, {
       status: "failed",
       error: "We couldn't process this photo right now. Please try again.",
       updated_at: now,
@@ -734,7 +758,7 @@ async function advanceJob(job: PhotoJobRow) {
           photoIndex: job.photo_index,
           requestId: job.request_id,
         });
-        await updatePhotoJob(job.id, {
+        await patchPhotoJob(job, {
           provider_status: "COMPLETED",
           status: "failed",
           error: "The provider finished but did not return an image.",
@@ -746,7 +770,7 @@ async function advanceJob(job: PhotoJobRow) {
 
       // Transparent PNG cutouts skip generative QA — accept the Bria output directly.
       if (job.background === "transparent") {
-        await updatePhotoJob(job.id, {
+        await patchPhotoJob(job, {
           provider_status: "COMPLETED",
           status: "done",
           enhanced_url: enhancedUrl,
@@ -755,7 +779,6 @@ async function advanceJob(job: PhotoJobRow) {
           updated_at: now,
           error: null,
         });
-        await syncPhotoSetFromJobs(job.photo_set_id, job.user_id);
         logPhotoJobEvent("advance_completed_background_remove", {
           jobId: job.id,
           photoSetId: job.photo_set_id,
@@ -767,7 +790,7 @@ async function advanceJob(job: PhotoJobRow) {
       }
 
       // Preset enhance path: accept fal COMPLETED output — no vision QA, never hide results.
-      await updatePhotoJob(job.id, {
+      await patchPhotoJob(job, {
         provider_status: "COMPLETED",
         status: "done",
         enhanced_url: enhancedUrl,
@@ -781,7 +804,6 @@ async function advanceJob(job: PhotoJobRow) {
           qaRejectedReason: null,
         }),
       });
-      await syncPhotoSetFromJobs(job.photo_set_id, job.user_id);
       logPhotoJobEvent("advance_done_preset", {
         jobId: job.id,
         photoSetId: job.photo_set_id,
@@ -803,7 +825,7 @@ async function advanceJob(job: PhotoJobRow) {
         providerStatus: status.status,
         error: status.error,
       });
-      await updatePhotoJob(job.id, {
+      await patchPhotoJob(job, {
         provider_status: status.status,
         status: status.status === "CANCELLED" ? "cancelled" : "failed",
         error: status.error,
@@ -813,7 +835,7 @@ async function advanceJob(job: PhotoJobRow) {
       return;
     }
 
-    await updatePhotoJob(job.id, {
+    await patchPhotoJob(job, {
       provider_status: status.status,
       status: status.status === "RESULT_PENDING" ? "result_pending" : "provider_pending",
       updated_at: now,
@@ -848,7 +870,7 @@ async function advanceJob(job: PhotoJobRow) {
       requestId: job.request_id,
       error: errorMessage,
     });
-    await updatePhotoJob(job.id, {
+    await patchPhotoJob(job, {
       status: "failed",
       error: errorMessage || "Failed to advance this edit.",
       completed_at: now,
@@ -858,7 +880,7 @@ async function advanceJob(job: PhotoJobRow) {
 }
 
 export async function syncPhotoJobsForSet(photoSetId: string, userId: string) {
-  let jobs = await listPhotoJobsFull(photoSetId, userId);
+  const jobs = await listPhotoJobsFull(photoSetId, userId);
   logPhotoJobEvent("sync_started", {
     photoSetId,
     userId,
@@ -873,7 +895,8 @@ export async function syncPhotoJobsForSet(photoSetId: string, userId: string) {
     for (const job of recoverableJobs) {
       const nextStatus: PhotoJobStatus =
         job.provider_status === "RESULT_PENDING" ? "result_pending" : "provider_pending";
-      await updatePhotoJob(job.id, {
+      const previousError = job.error;
+      await patchPhotoJob(job, {
         status: nextStatus,
         error: null,
         completed_at: null,
@@ -886,11 +909,10 @@ export async function syncPhotoJobsForSet(photoSetId: string, userId: string) {
         photoIndex: job.photo_index,
         requestId: job.request_id,
         providerStatus: job.provider_status,
-        previousError: job.error,
+        previousError,
         recoveredStatus: nextStatus,
       });
     }
-    jobs = await listPhotoJobsFull(photoSetId, userId);
   }
 
   for (const job of jobs) {
@@ -899,7 +921,6 @@ export async function syncPhotoJobsForSet(photoSetId: string, userId: string) {
     }
   }
 
-  jobs = await listPhotoJobsFull(photoSetId, userId);
   const hasActive = jobs.some((job) => ACTIVE_JOB_STATUSES.has(job.status));
   if (!hasActive) {
     const nextQueued = jobs.find((job) => job.status === "queued");
@@ -911,7 +932,6 @@ export async function syncPhotoJobsForSet(photoSetId: string, userId: string) {
         photoIndex: nextQueued.photo_index,
       });
       await submitQueuedJob(nextQueued);
-      jobs = await listPhotoJobsFull(photoSetId, userId);
     }
   }
 
@@ -925,7 +945,7 @@ export async function syncPhotoJobsForSet(photoSetId: string, userId: string) {
     queuedJobs: jobs.filter((job) => job.status === "queued").length,
     activeJobs: jobs.filter((job) => ACTIVE_JOB_STATUSES.has(job.status)).length,
   });
-  return listPhotoJobsForClient(photoSetId, userId);
+  return toClientJobs(jobs);
 }
 
 export async function enqueuePhotoJobs(params: {

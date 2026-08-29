@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { datadogRum } from "@datadog/browser-rum";
+import { loadDatadogRum } from "@/lib/datadog-browser";
 import { initDatadogRum } from "@/lib/datadog-rum-init";
 
 /**
@@ -14,7 +14,7 @@ export function DatadogRouteTracker() {
   const isFirst = useRef(true);
 
   useEffect(() => {
-    initDatadogRum();
+    void initDatadogRum();
   }, []);
 
   useEffect(() => {
@@ -22,7 +22,11 @@ export function DatadogRouteTracker() {
       isFirst.current = false;
       return;
     }
-    datadogRum.startView({ name: pathname });
+    void loadDatadogRum()
+      .then((datadogRum) => {
+        datadogRum.startView({ name: pathname });
+      })
+      .catch(() => {});
   }, [pathname]);
 
   return null;

@@ -45,6 +45,18 @@ const PHOTO_JSON_CLIENT_KEYS = [
   "set_context",
 ] as const;
 
+const SET_CONTEXT_CLIENT_KEYS = ["scene_anchor", "resolved_scene"] as const;
+
+function slimSetContext(value: unknown): Record<string, unknown> | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const raw = value as Record<string, unknown>;
+  const next: Record<string, unknown> = {};
+  for (const key of SET_CONTEXT_CLIENT_KEYS) {
+    if (raw[key] != null) next[key] = raw[key];
+  }
+  return Object.keys(next).length ? next : undefined;
+}
+
 function slimPhotoSetForClient(set: Record<string, unknown>): Record<string, unknown> {
   const photos = Array.isArray(set.photos_json) ? set.photos_json : null;
   if (!photos) return set;
@@ -61,8 +73,13 @@ function slimPhotoSetForClient(set: Record<string, unknown>): Record<string, unk
     if (next.original_url === originalUrls[index]) delete next.original_url;
     if (next.enhanced_url === enhancedUrls[index]) delete next.enhanced_url;
     if (next.set_context) {
-      if (keptContext) delete next.set_context;
-      else keptContext = true;
+      const slimContext = keptContext ? undefined : slimSetContext(next.set_context);
+      if (slimContext) {
+        next.set_context = slimContext;
+        keptContext = true;
+      } else {
+        delete next.set_context;
+      }
     }
     return next;
   });

@@ -20,10 +20,10 @@ export function AttributionDatadogSync() {
   useEffect(() => {
     if (running.current) return;
     running.current = true;
-    initDatadogRum();
 
     (async () => {
       try {
+        await initDatadogRum();
         let snapshot = null as ReturnType<typeof parseStoredFirstTouch>;
         try {
           const raw = localStorage.getItem(ATTRIBUTION_STORAGE_KEY);
