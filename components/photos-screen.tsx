@@ -29,7 +29,7 @@ import {
   trackHistoryPhotoDeleted,
   trackHistoryPhotoMoved,
   trackPhotosTabViewed,
-} from "@/lib/datadog-product";
+} from "@/lib/datadog-product-lazy";
 import { getHistoryListThumbnailUrl } from "@/lib/photo-display-url";
 import { toPublicApiError } from "@/lib/public-api-error";
 import { cn } from "@/lib/utils";
