@@ -8,7 +8,7 @@ import {
   listGarageCarsForClerkUser,
 } from "@/lib/garage-persist";
 import { listHistoryPhotoSets, listHistoryPhotoSetsForClerk } from "@/lib/history-photo-sets";
-import type { PhotosInitialData } from "@/lib/photos-initial";
+import { toFolderGridPhotos, type PhotosInitialData } from "@/lib/photos-initial";
 import {
   photosTabFetchPlan,
   type PhotosTab,
@@ -36,7 +36,7 @@ function folderInitial(
   folderId: string,
   detail: {
     car?: { title?: string | null; cover_photo_id?: string | null } | null;
-    photos?: Array<{ id: string; original_url: string | null; enhanced_url: string | null }>;
+    photos?: Array<{ id: string; original_url: string | null; enhanced_url: string | null; url?: string }>;
   } | null,
   error?: unknown
 ): PhotosInitialData {
@@ -54,11 +54,7 @@ function folderInitial(
     kind: "folder",
     folderId,
     title: detail?.car?.title ?? null,
-    photos: (detail?.photos ?? []).map((photo) => ({
-      id: photo.id,
-      original_url: photo.original_url,
-      enhanced_url: photo.enhanced_url,
-    })),
+    photos: toFolderGridPhotos(detail?.photos ?? []),
     coverPhotoId:
       typeof detail?.car?.cover_photo_id === "string" ? detail.car.cover_photo_id : null,
   };

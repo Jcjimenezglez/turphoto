@@ -23,6 +23,52 @@ export type LoadPhotoSetResult =
   | { ok: true; set: Record<string, unknown>; jobs: PhotoJobClientRow[] }
   | { ok: false; status: 404 | 503; error: string; code?: string };
 
+const PHOTO_JSON_CLIENT_KEYS = [
+  "original_url",
+  "enhanced_url",
+  "shot_id",
+  "width",
+  "height",
+  "warnings",
+  "analysis",
+  "qa",
+  "policy",
+  "input_quality",
+  "output_quality",
+  "better_than_input",
+  "fal_request_id",
+  "fal_status",
+  "error",
+  "status",
+  "manual_identity",
+  "inputs",
+  "set_context",
+] as const;
+
+function slimPhotoSetForClient(set: Record<string, unknown>): Record<string, unknown> {
+  const photos = Array.isArray(set.photos_json) ? set.photos_json : null;
+  if (!photos) return set;
+  const originalUrls = Array.isArray(set.original_urls) ? set.original_urls : [];
+  const enhancedUrls = Array.isArray(set.enhanced_urls) ? set.enhanced_urls : [];
+  let keptContext = false;
+  const photosJson = photos.map((entry, index) => {
+    if (!entry || typeof entry !== "object") return entry;
+    const raw = entry as Record<string, unknown>;
+    const next: Record<string, unknown> = {};
+    for (const key of PHOTO_JSON_CLIENT_KEYS) {
+      if (raw[key] != null) next[key] = raw[key];
+    }
+    if (next.original_url === originalUrls[index]) delete next.original_url;
+    if (next.enhanced_url === enhancedUrls[index]) delete next.enhanced_url;
+    if (next.set_context) {
+      if (keptContext) delete next.set_context;
+      else keptContext = true;
+    }
+    return next;
+  });
+  return { ...set, photos_json: photosJson };
+}
+
 function isMissingLocationContextColumn(error: { message?: string; details?: string } | null) {
   const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
   return (
@@ -85,7 +131,7 @@ export async function loadPhotoSetWithJobs(
   }
 
   const jobs = await jobsPromise;
-  return { ok: true, set, jobs };
+  return { ok: true, set: slimPhotoSetForClient(set), jobs };
 }
 
 export async function loadPhotoSetWithJobsForClerk(
@@ -121,7 +167,7 @@ export async function loadPhotoSetWithJobsForClerk(
   if (!set) return { ok: false, status: 404, error: "Not found" };
   return {
     ok: true,
-    set,
+    set: slimPhotoSetForClient(set),
     jobs,
   };
 }

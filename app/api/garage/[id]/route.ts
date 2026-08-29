@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { normalizeListingUrl } from "@/lib/garage";
 import { deleteGarageCar, getGarageCar, getGarageCarForClerkUser, updateGarageCar } from "@/lib/garage-persist";
+import { toFolderGridPhotos } from "@/lib/photos-initial";
 import { requireToolApiAccess } from "@/lib/tool-access";
 import { loadToolApiWithClerkRead } from "@/lib/tool-overlapped-read";
 import { createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
@@ -26,13 +27,21 @@ export async function GET(
       if (!clerkDetail.car) {
         return NextResponse.json({ error: "Car not found", requestId }, { status: 404 });
       }
-      return NextResponse.json({ car: clerkDetail.car, photos: clerkDetail.photos, requestId });
+      return NextResponse.json({
+        car: clerkDetail.car,
+        photos: toFolderGridPhotos(clerkDetail.photos),
+        requestId,
+      });
     }
     const detail = await getGarageCar(access.userId, id, { fields: "grid" });
     if (!detail) {
       return NextResponse.json({ error: "Car not found", requestId }, { status: 404 });
     }
-    return NextResponse.json({ ...detail, requestId });
+    return NextResponse.json({
+      ...detail,
+      photos: toFolderGridPhotos(detail.photos),
+      requestId,
+    });
   } catch (err) {
     return toolErrorResponse({
       scope: "api/garage/[id]:get",

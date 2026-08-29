@@ -20,7 +20,7 @@ import {
   type HistoryPhoto,
 } from "@/lib/history-photos";
 import { photosTabFetchPlan, photosTabNeedsClientFetch } from "@/lib/photos-tab-fetch";
-import type { PhotosInitialData } from "@/lib/photos-initial";
+import { toFolderGridPhotos, type PhotosInitialData } from "@/lib/photos-initial";
 import {
   trackContinueEditStarted,
   trackGarageCoverSet,
@@ -148,9 +148,9 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
   const [folderTitle, setFolderTitle] = useState<string | null>(
     initial?.kind === "folder" ? initial.title : null
   );
-  const [folderPhotos, setFolderPhotos] = useState<
-    Array<{ id: string; original_url: string | null; enhanced_url: string | null }>
-  >(initial?.kind === "folder" ? initial.photos : []);
+  const [folderPhotos, setFolderPhotos] = useState<Array<{ id: string; url: string }>>(
+    initial?.kind === "folder" ? initial.photos : []
+  );
   const [folderCoverPhotoId, setFolderCoverPhotoId] = useState<string | null>(
     initial?.kind === "folder" ? initial.coverPhotoId : null
   );
@@ -231,7 +231,7 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
       return;
     }
     setFolderTitle(data.car?.title ?? "Untitled car");
-    setFolderPhotos(data.photos ?? []);
+    setFolderPhotos(toFolderGridPhotos(data.photos ?? []));
     setFolderCoverPhotoId(
       typeof data.car?.cover_photo_id === "string" ? data.car.cover_photo_id : null
     );
@@ -511,7 +511,7 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
       if (!res.ok) throw new Error(data.error || "Could not set cover");
       setFolderCoverPhotoId(coverTargetId);
       const coverPhoto = folderPhotos.find((photo) => photo.id === coverTargetId);
-      const coverUrl = coverPhoto?.enhanced_url || coverPhoto?.original_url || null;
+      const coverUrl = coverPhoto?.url || null;
       setCars((current) =>
         (current ?? []).map((car) => (car.id === folderId ? { ...car, coverUrl } : car))
       );
@@ -611,7 +611,7 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
             <PhotoOnlyGrid
               items={folderPhotos.map((photo) => ({
                 id: photo.id,
-                url: photo.enhanced_url || photo.original_url || "",
+                url: photo.url,
               }))}
               onOverflow={(id) => {
                 setActionError(null);
