@@ -5,7 +5,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clock, Home, PanelLeft, Plus, SquarePen, Warehouse, X } from "lucide-react";
+import { Clock, Home, PanelLeft, Plus, Warehouse, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -156,10 +156,10 @@ export function ToolNewButton() {
       variant="ghost"
       size="icon"
       className="size-8 shrink-0 text-foreground"
-      aria-label="New"
+      aria-label="Upload photos"
       onClick={() => addPhotos?.invokeAddPhotos?.()}
     >
-      <SquarePen className="h-4 w-4" />
+      <Plus className="h-4 w-4" />
     </Button>
   );
 }

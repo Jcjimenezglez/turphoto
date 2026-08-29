@@ -1,12 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { usePathname } from "next/navigation";
 import { X, ChevronLeft, Share, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToolHeader, type ToolHeaderState } from "@/contexts/tool-header-context";
 import { ToolNavDrawer, ToolNewButton } from "@/components/tool-nav-drawer";
-import { toolPageTitle } from "@/lib/tool-chrome";
 
 export function ToolShell({
   children,
@@ -21,7 +19,6 @@ export function ToolShell({
   desktopCredits?: ReactNode;
   desktopMenu?: ReactNode;
 }) {
-  const pathname = usePathname();
   const toolHeader = useToolHeader();
   const headerState = toolHeader?.headerState ?? { type: "default" as const };
 
@@ -37,7 +34,6 @@ export function ToolShell({
           <MobileTopBar headerState={headerState as Exclude<ToolHeaderState, { type: "default" }>} />
         ) : (
           <DefaultHeader
-            title={toolPageTitle(pathname)}
             desktopCredits={desktopCredits ?? mobileCredits}
             desktopMenu={desktopMenu ?? mobileMenu}
           />
@@ -110,20 +106,15 @@ function MobileTopBar({ headerState }: { headerState: Exclude<ToolHeaderState, {
 }
 
 function DefaultHeader({
-  title,
   desktopCredits,
   desktopMenu,
 }: {
-  title: string;
   desktopCredits?: ReactNode;
   desktopMenu?: ReactNode;
 }) {
   return (
-    <div className="flex w-full items-center gap-2">
+    <div className="flex w-full items-center justify-between gap-2">
       <ToolNavDrawer desktopCredits={desktopCredits} desktopMenu={desktopMenu} />
-      <h1 className="min-w-0 flex-1 truncate text-center text-[15px] font-medium text-foreground">
-        {title}
-      </h1>
       <ToolNewButton />
     </div>
   );
