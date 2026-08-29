@@ -1,6 +1,4 @@
 import { NextResponse } from "next/server";
-import { fal } from "@fal-ai/client";
-import { configureFalServer } from "@/lib/fal-server";
 import { photoJobsNeedAdvance } from "@/lib/photo-job-status";
 import {
   cancelPhotoJobsForSet,
@@ -17,7 +15,6 @@ import {
 } from "@/lib/photo-set-write";
 import { loadToolApiWithClerkRead, loadToolApiWithJson } from "@/lib/tool-overlapped-read";
 import { type InputPhotoMeta } from "@/lib/photo-analysis";
-import { MODEL } from "@/lib/enhance-pipeline";
 import { createToolRequestId, toolErrorResponse } from "@/lib/tool-observability";
 
 type PhotoJobRequest = {
@@ -37,14 +34,6 @@ type PhotoJobRequest = {
     inputMeta?: InputPhotoMeta | null;
   }>;
 };
-
-function getJobProviderModel(policy: unknown): string {
-  if (!policy || typeof policy !== "object") return MODEL;
-  const adaptiveRouting = (policy as { adaptiveRouting?: unknown }).adaptiveRouting;
-  if (!adaptiveRouting || typeof adaptiveRouting !== "object") return MODEL;
-  const model = (adaptiveRouting as { model?: unknown }).model;
-  return typeof model === "string" && model.trim() ? model : MODEL;
-}
 
 function logPhotoJobsApiEvent(event: string, details: Record<string, unknown>) {
   console.info("[photo-jobs-api]", { event, ...details });
@@ -119,21 +108,13 @@ export async function POST(req: Request) {
     }
 
     if (body.action === "cancel") {
-      configureFalServer();
       logPhotoJobsApiEvent("cancel_requested", {
         requestId,
         photoSetId,
         reason: body.reason ?? null,
         userId: access.userId,
       });
-      const existingJobs = await listPhotoJobsForClient(photoSetId, access.userId);
-      await Promise.allSettled(
-        existingJobs
-          .filter((job) => job.request_id)
-          .map((job) => fal.queue.cancel(getJobProviderModel(job.policy), { requestId: job.request_id as string }))
-      );
-      await cancelPhotoJobsForSet(photoSetId, access.userId);
-      const jobs = await listPhotoJobsForClient(photoSetId, access.userId);
+      const jobs = await cancelPhotoJobsForSet(photoSetId, access.userId);
       return NextResponse.json({ jobs, requestId });
     }
 

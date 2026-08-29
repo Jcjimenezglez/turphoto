@@ -1,11 +1,14 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { fal } from "@fal-ai/client";
+import { configureFalServer } from "@/lib/fal-server";
 import {
   getEnhanceJobStatus,
   getGenericEnhanceError,
   isTerminalQueueStatus,
   isTransientProviderError,
+  MODEL,
   submitEnhanceJob,
   type SubmittedEnhanceRouting,
 } from "@/lib/enhance-pipeline";
@@ -149,6 +152,11 @@ type JobRuntimePolicy = {
   retryClass?: RetryDriftClass | null;
   retryInstructions?: string[];
 };
+
+function getJobProviderModel(policy: unknown): string {
+  const model = getJobRuntimePolicy(policy).adaptiveRouting?.model;
+  return typeof model === "string" && model.trim() ? model : MODEL;
+}
 
 function getJobRuntimePolicy(value: unknown): JobRuntimePolicy {
   if (!isPlainObject(value)) return {};
@@ -1035,9 +1043,23 @@ export async function enqueuePhotoJobs(params: {
 export async function cancelPhotoJobsForSet(photoSetId: string, userId: string) {
   const supabase = createAdminClient();
   const jobs = await listPhotoJobsFull(photoSetId, userId);
-  const activeRequestIds = jobs
-    .filter((job) => (ACTIVE_JOB_STATUSES.has(job.status) || job.status === "queued") && job.request_id)
+  const cancellable = jobs.filter(
+    (job) => ACTIVE_JOB_STATUSES.has(job.status) || job.status === "queued"
+  );
+  const activeRequestIds = cancellable
+    .filter((job) => job.request_id)
     .map((job) => job.request_id as string);
+
+  if (activeRequestIds.length > 0) {
+    configureFalServer();
+    await Promise.allSettled(
+      cancellable
+        .filter((job) => job.request_id)
+        .map((job) =>
+          fal.queue.cancel(getJobProviderModel(job.policy), { requestId: job.request_id as string })
+        )
+    );
+  }
 
   const now = new Date().toISOString();
   if (activeRequestIds.length > 0) {
@@ -1074,11 +1096,25 @@ export async function cancelPhotoJobsForSet(photoSetId: string, userId: string) 
     throw new Error(error.message || "Failed to cancel queued jobs");
   }
 
-  await syncPhotoSetFromJobs(photoSetId, userId);
+  const queuedCount = jobs.filter((job) => job.status === "queued").length;
+  for (const job of jobs) {
+    const cancelQueued = job.status === "queued";
+    const cancelActive = Boolean(job.request_id) && ACTIVE_JOB_STATUSES.has(job.status);
+    if (!cancelQueued && !cancelActive) continue;
+    Object.assign(job, {
+      status: "cancelled",
+      error: "Stopped by user.",
+      completed_at: now,
+      updated_at: now,
+    });
+  }
+
+  await syncPhotoSetFromJobs(photoSetId, userId, jobs);
   logPhotoJobEvent("cancel_completed", {
     photoSetId,
     userId,
     cancelledRequestIds: activeRequestIds.length,
-    queuedJobs: jobs.filter((job) => job.status === "queued").length,
+    queuedJobs: queuedCount,
   });
+  return toClientJobs(jobs);
 }

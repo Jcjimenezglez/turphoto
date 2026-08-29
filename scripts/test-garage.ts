@@ -663,6 +663,13 @@ assert.equal(idleHomeFallbackKind(true), "skeleton");
   assert.match(src("app/api/photo-sets/[id]/route.ts"), /loadPhotoSetWithJobsForClerk/);
   assert.match(src("app/api/garage/[id]/route.ts"), /getGarageCarForClerkUser/);
   assert.match(src("app/api/photo-jobs/route.ts"), /listPhotoJobsForClientForClerk/);
+  assert.doesNotMatch(src("app/api/photo-jobs/route.ts"), /from ["']@fal-ai\/client["']/);
+  assert.doesNotMatch(
+    src("app/api/photo-jobs/route.ts"),
+    /action === "cancel"[\s\S]*listPhotoJobsForClient/
+  );
+  assert.match(src("lib/photo-jobs.ts"), /syncPhotoSetFromJobs\(photoSetId, userId, jobs\)/);
+  assert.match(src("lib/photo-jobs.ts"), /fal\.queue\.cancel/);
   assert.match(src("supabase/migrations/019_clerk_keyed_tool_reads.sql"), /list_history_photo_sets_for_clerk_user/);
   assert.match(src("supabase/migrations/020_slim_history_clerk_list.sql"), /enhanced_photos jsonb/);
   assert.doesNotMatch(src("lib/history-photo-sets.ts"), /listSelectWithSummary[\s\S]*original_urls/);
