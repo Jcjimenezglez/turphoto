@@ -9,12 +9,11 @@ export default async function BillingPage() {
 
   return (
     <div className="flex flex-1 flex-col overflow-y-auto">
-      <div className="mx-auto w-full max-w-4xl px-4 py-8 md:px-8 md:py-10">
-        <div className="mb-8 space-y-2">
-          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Billing</p>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Payments and billing</h1>
-          <p className="text-sm text-muted-foreground">
-            Review your Shoturo purchases here. Use Stripe to manage saved payment methods.
+      <div className="mx-auto w-full max-w-3xl px-4 py-5 md:px-6 md:py-6">
+        <div className="mb-6 space-y-1">
+          <h1 className="text-[15px] font-medium text-foreground">Payments</h1>
+          <p className="text-[13px] text-muted-foreground">
+            Purchase history and payment methods.
           </p>
         </div>
 
@@ -40,14 +39,14 @@ export default async function BillingPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               {history.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-border px-4 py-8 text-sm text-muted-foreground">
+                <div className="rounded-lg border border-dashed border-border px-4 py-8 text-[13px] text-muted-foreground">
                   No payments yet.
                 </div>
               ) : (
                 history.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-xl border border-border px-4 py-4 sm:px-5"
+                    className="rounded-lg border border-border px-4 py-4 sm:px-5"
                   >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="space-y-1">

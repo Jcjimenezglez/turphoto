@@ -7,29 +7,27 @@ type HomeExamplesShowcaseProps = {
 };
 
 export function HomeExamplesShowcase({
-  title = "See what Shoturo can do",
+  title = "Examples",
   showUploadHint = true,
 }: HomeExamplesShowcaseProps) {
   return (
     <section className="w-full">
-      <div className="mx-auto max-w-2xl text-center">
-        <h2 className="text-xl font-semibold tracking-tight text-foreground md:text-2xl lg:text-3xl">
-          {title}
-        </h2>
+      <div className="max-w-xl">
+        <h2 className="text-[15px] font-medium tracking-tight text-foreground">{title}</h2>
         {showUploadHint ? (
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
             <span className="md:hidden">
-              Tap <Plus className="mx-0.5 inline h-4 w-4 align-text-bottom" aria-hidden /> below
-              to upload your car photo.
+              Tap <Plus className="mx-0.5 inline h-3.5 w-3.5 align-text-bottom" aria-hidden /> New
+              to upload a car photo.
             </span>
             <span className="hidden md:inline">
-              Click <Plus className="mx-0.5 inline h-4 w-4 align-text-bottom" aria-hidden /> in the
-              sidebar to upload your car photo.
+              Use <Plus className="mx-0.5 inline h-3.5 w-3.5 align-text-bottom" aria-hidden /> New
+              in the sidebar to upload a car photo.
             </span>
           </p>
         ) : null}
       </div>
-      <div className="mt-6 w-full md:mt-8">
+      <div className="mt-4 w-full md:mt-5">
         <HomeExamplesGallery />
       </div>
     </section>

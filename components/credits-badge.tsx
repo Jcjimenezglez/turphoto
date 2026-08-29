@@ -71,11 +71,14 @@ export function CreditsBadge({ className, initialUser }: CreditsBadgeProps) {
       <Button
         variant="outline"
         size="sm"
-        className={cn("shrink-0 font-medium", className)}
+        className={cn(
+          "h-8 shrink-0 justify-start rounded-md border-0 px-2 text-[13px] font-normal text-muted-foreground shadow-none hover:bg-muted hover:text-foreground",
+          className
+        )}
         onClick={() => setModalOpen(true)}
         aria-label={`${credits} photos left. Add more.`}
       >
-        {credits} photo{credits !== 1 ? "s" : ""} left
+        {credits} left
       </Button>
       {modalOpen ? <BuyMorePhotosDialog open={modalOpen} onOpenChange={setModalOpen} /> : null}
     </>

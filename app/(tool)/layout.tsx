@@ -27,22 +27,22 @@ export default function ToolLayout({
             <ToolShell
               mobileCredits={
                 <Suspense fallback={null}>
-                  <ServerCreditsBadge className="rounded-full border-brand/35 bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand" />
+                  <ServerCreditsBadge />
                 </Suspense>
               }
               mobileMenu={
                 <Suspense fallback={null}>
-                  <ServerUserMenu avatarClassName="h-9 w-9" />
+                  <ServerUserMenu avatarClassName="h-7 w-7" />
                 </Suspense>
               }
               desktopCredits={
                 <Suspense fallback={null}>
-                  <ServerCreditsBadge />
+                  <ServerCreditsBadge className="w-full" />
                 </Suspense>
               }
               desktopMenu={
                 <Suspense fallback={null}>
-                  <ServerUserMenu avatarClassName="h-9 w-9" />
+                  <ServerUserMenu avatarClassName="h-7 w-7" />
                 </Suspense>
               }
             >

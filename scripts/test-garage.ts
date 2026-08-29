@@ -130,6 +130,7 @@ import { idleHomeFallbackKind, shouldMountHomeEditor } from "../lib/home-editor-
 import { getHistoryListThumbnailUrl } from "../lib/photo-display-url";
 import { isGaragePublicPhotoUrl } from "../lib/supabase-photo-url";
 import { toPublicApiError } from "../lib/public-api-error";
+import { toolPageTitle } from "../lib/tool-chrome";
 import {
   isPhotoSetId,
   shouldFetchPhotoSetRestore,
@@ -618,6 +619,12 @@ assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "editing"
 assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", hasStoredActiveSet: true }), true);
 assert.equal(idleHomeFallbackKind(false), "examples");
 assert.equal(idleHomeFallbackKind(true), "skeleton");
+assert.equal(toolPageTitle("/home"), "Home");
+assert.equal(toolPageTitle("/photos"), "Photos");
+assert.equal(toolPageTitle("/photos?tab=history"), "Photos");
+assert.equal(toolPageTitle("/garage/abc"), "Photos");
+assert.equal(toolPageTitle("/history/abc"), "Photos");
+assert.equal(toolPageTitle("/billing"), "Billing");
 
 {
   const src = (rel: string) => readFileSync(resolve(rel), "utf8");
@@ -733,6 +740,22 @@ assert.equal(idleHomeFallbackKind(true), "skeleton");
   assert.match(garagePersist, /getGarageCar\(options\.userId, carId, \{ fields: "grid" \}\)/);
   assert.match(garagePersist, /Promise\.all\(\[carQuery, photosQuery\]\)/);
   const photosScreen = src("components/photos-screen.tsx");
+  assert.match(photosScreen, /rounded-md px-2\.5 py-1 text-\[13px\]/);
+  assert.doesNotMatch(photosScreen, /h-\[3px\] bg-foreground/);
+  assert.doesNotMatch(photosScreen, /grid grid-cols-2">/);
+  assert.doesNotMatch(photosScreen, /rounded-2xl/);
+  assert.doesNotMatch(src("components/tool-shell.tsx"), /text-brand/);
+  assert.doesNotMatch(src("components/tool-shell.tsx"), /rounded-\[100px\]/);
+  assert.doesNotMatch(src("components/tool-shell.tsx"), /absolute top-4 right-4/);
+  assert.match(src("components/tool-shell.tsx"), /md:w-56/);
+  assert.doesNotMatch(src("components/bottom-nav.tsx"), /text-brand/);
+  assert.doesNotMatch(src("components/bottom-nav.tsx"), /-mt-4/);
+  assert.doesNotMatch(src("components/bottom-nav.tsx"), /shadow-lg/);
+  assert.doesNotMatch(src("app/(tool)/layout.tsx"), /border-brand/);
+  assert.match(src("components/home-examples-showcase.tsx"), /title = "Examples"/);
+  assert.doesNotMatch(src("components/home-examples-showcase.tsx"), /See what Shoturo can do/);
+  assert.doesNotMatch(src("app/(tool)/billing/page.tsx"), /tracking-widest/);
+  assert.doesNotMatch(src("components/credits-badge.tsx"), /photos left<\/Button>/);
   assert.doesNotMatch(photosScreen, /from ["']@\/lib\/datadog-product["']/);
   assert.match(photosScreen, /from ["']@\/lib\/datadog-product-lazy["']/);
   assert.match(src("lib/datadog-product-lazy.ts"), /webpackPrefetch:\s*false/);

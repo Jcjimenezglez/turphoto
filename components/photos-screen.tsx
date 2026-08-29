@@ -534,43 +534,39 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {!folderId ? (
-        <div className="shrink-0 border-b border-border">
-          <div className="grid grid-cols-2">
+        <div className="flex shrink-0 items-center gap-1 px-3 py-2 md:px-4">
             <button
               type="button"
               onClick={() => setTab("garage")}
               className={cn(
-                "relative min-h-[44px] text-sm font-semibold",
-                tab === "garage" ? "text-foreground" : "text-muted-foreground"
+                "rounded-md px-2.5 py-1 text-[13px]",
+                tab === "garage"
+                  ? "bg-muted font-medium text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               Garage
-              {tab === "garage" ? (
-                <span className="absolute inset-x-0 bottom-0 h-[3px] bg-foreground" />
-              ) : null}
             </button>
             <button
               type="button"
               onClick={() => setTab("history")}
               className={cn(
-                "relative min-h-[44px] text-sm font-semibold",
-                tab === "history" ? "text-foreground" : "text-muted-foreground"
+                "rounded-md px-2.5 py-1 text-[13px]",
+                tab === "history"
+                  ? "bg-muted font-medium text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               History
-              {tab === "history" ? (
-                <span className="absolute inset-x-0 bottom-0 h-[3px] bg-foreground" />
-              ) : null}
             </button>
-          </div>
         </div>
       ) : null}
 
       {tab === "garage" && !folderId && quotaLine ? (
-        <p className="shrink-0 px-4 pb-1 pt-3 text-xs text-muted-foreground">{quotaLine}</p>
+        <p className="shrink-0 px-4 pb-1 text-xs text-muted-foreground">{quotaLine}</p>
       ) : null}
       {tab === "history" && !folderId ? (
-        <p className="shrink-0 px-4 pb-1 pt-3 text-xs text-muted-foreground">Last {HISTORY_RETENTION_DAYS} days</p>
+        <p className="shrink-0 px-4 pb-1 text-xs text-muted-foreground">Last {HISTORY_RETENTION_DAYS} days</p>
       ) : null}
 
       {folderId ? (
@@ -647,7 +643,7 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
                         onClick={() => openFolder(car.id)}
                         className="flex flex-col gap-1.5 text-left"
                       >
-                        <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-muted">
+                        <div className="aspect-[4/3] w-full overflow-hidden rounded-lg bg-muted">
                           {thumb ? (
                             <img
                               src={thumb}
@@ -701,13 +697,13 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
                     key={photo.id}
                     eager={i < EAGER_ITEMS}
                     rootMargin="500px"
-                    fallback={<div className="aspect-[4/3] animate-pulse rounded-2xl bg-muted/70" />}
+                    fallback={<div className="aspect-[4/3] animate-pulse rounded-lg bg-muted/70" />}
                   >
                     <div className="relative">
                       <button
                         type="button"
                         onClick={() => router.push(historyPhotoResultsPath(photo.setId))}
-                        className="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-muted"
+                        className="aspect-[4/3] w-full overflow-hidden rounded-lg bg-muted"
                       >
                         <img
                           src={thumb || photo.displayUrl}
@@ -806,7 +802,7 @@ function EmptyState({
         <button
           type="button"
           onClick={onAction}
-          className="mt-2 min-h-[40px] rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground"
+          className="mt-2 h-8 rounded-md bg-primary px-3 text-[13px] font-medium text-primary-foreground"
         >
           {actionLabel}
         </button>
@@ -818,7 +814,7 @@ function EmptyState({
 function FolderCardSkeleton() {
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="aspect-[4/3] animate-pulse rounded-2xl bg-muted/70" />
+      <div className="aspect-[4/3] animate-pulse rounded-lg bg-muted/70" />
       <div className="h-3.5 w-2/3 animate-pulse rounded bg-muted/70" />
       <div className="h-3 w-1/3 animate-pulse rounded bg-muted/50" />
     </div>
@@ -839,7 +835,7 @@ function GridSkeleton() {
   return (
     <div className="grid grid-cols-2 gap-3 px-4 pb-8 pt-3 sm:gap-4">
       {Array.from({ length: 8 }).map((_, i) => (
-        <div key={i} className="aspect-[4/3] animate-pulse rounded-2xl bg-muted/70" />
+        <div key={i} className="aspect-[4/3] animate-pulse rounded-lg bg-muted/70" />
       ))}
     </div>
   );
@@ -851,7 +847,7 @@ function OverflowButton({ label, onClick }: { label: string; onClick: () => void
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="absolute right-2 top-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-foreground shadow"
+      className="absolute right-1.5 top-1.5 z-10 inline-flex h-7 w-7 items-center justify-center rounded-md bg-background/90 text-foreground ring-1 ring-border"
     >
       <MoreHorizontal className="h-4 w-4" />
     </button>
@@ -875,9 +871,9 @@ function PhotoOnlyGrid({
               key={item.id}
               eager={i < EAGER_ITEMS}
               rootMargin="500px"
-              fallback={<div className="aspect-[4/3] animate-pulse rounded-2xl bg-muted/70" />}
+              fallback={<div className="aspect-[4/3] animate-pulse rounded-lg bg-muted/70" />}
             >
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted">
                 {thumb ? (
                   <img
                     src={thumb}

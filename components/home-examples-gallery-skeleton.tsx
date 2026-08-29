@@ -44,19 +44,13 @@ export function HomeExamplesGallerySkeleton() {
 export function HomeDashboardSkeleton() {
   return (
     <div className="flex flex-1 min-h-0 flex-col overflow-y-auto scrollbar-hide">
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-5 pb-24 md:px-8 md:py-8 md:pb-8">
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-5 pb-20 md:px-6 md:py-6">
         <section className="w-full">
-          <div className="mx-auto max-w-2xl text-center">
-            <div
-              className="mx-auto h-8 w-56 max-w-full rounded-lg bg-muted animate-pulse md:h-9 md:w-72"
-              aria-hidden
-            />
-            <div
-              className="mx-auto mt-3 h-4 w-full max-w-md rounded bg-muted/60 animate-pulse"
-              aria-hidden
-            />
+          <div className="max-w-xl">
+            <div className="h-5 w-24 rounded-md bg-muted animate-pulse" aria-hidden />
+            <div className="mt-2 h-3.5 w-64 max-w-full rounded-md bg-muted/60 animate-pulse" aria-hidden />
           </div>
-          <div className="mt-6 w-full md:mt-8">
+          <div className="mt-4 w-full md:mt-5">
             <HomeExamplesGallerySkeleton />
           </div>
         </section>
