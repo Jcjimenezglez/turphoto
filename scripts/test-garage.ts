@@ -112,7 +112,9 @@ console.log("ok - garage helpers and retention skip");
 import { formatGarageQuotaLine, garageQuotaForPlan } from "../lib/garage-quota";
 import {
   compactEnhancedPhotos,
+  dedupeHistoryListRowsBySignature,
   flattenHistoryPhotos,
+  getHistoryListDedupeSignature,
   historyListPayloadBytes,
   parseHistoryPhotoId,
 } from "../lib/history-photos";
@@ -210,6 +212,34 @@ const compactPhotos = flattenHistoryPhotos([
 assert.equal(compactPhotos.length, 2);
 assert.equal(compactPhotos[0]?.index, 2);
 assert.equal(compactPhotos[1]?.index, 0);
+
+const clerkResumeCopy = {
+  id: "c06eff66-1111-4111-8111-111111111111",
+  title: "Session 8/28/2026",
+  created_at: "2026-08-28T20:00:00.000Z",
+  enhanced_photos: [{ index: 0, url: "https://fal.media/files/x86tcTS5xs4bbHocWAXJ3.jpg" }],
+};
+const clerkOriginalCopy = {
+  id: "aaafd401-2222-4222-8222-222222222222",
+  title: "tesla Model Y 2024 black",
+  created_at: "2026-08-28T18:00:00.000Z",
+  enhanced_photos: [{ index: 0, url: "https://fal.media/files/x86tcTS5xs4bbHocWAXJ3.jpg?expires=1" }],
+};
+assert.equal(getHistoryListDedupeSignature(clerkResumeCopy), getHistoryListDedupeSignature(clerkOriginalCopy));
+const clerkDeduped = dedupeHistoryListRowsBySignature([clerkResumeCopy, clerkOriginalCopy]);
+assert.equal(clerkDeduped.length, 1);
+assert.equal(clerkDeduped[0]?.id, clerkResumeCopy.id);
+
+const distinctClerk = dedupeHistoryListRowsBySignature([
+  clerkResumeCopy,
+  {
+    id: "b71c0a45-3333-4333-8333-333333333333",
+    title: "tesla Model 3",
+    created_at: "2026-08-28T19:00:00.000Z",
+    enhanced_photos: [{ index: 0, url: "https://fal.media/files/HU9Y64KwRWNRuCNlAzxCG.jpg" }],
+  },
+]);
+assert.equal(distinctClerk.length, 2);
 const fatHistory = [
   {
     id: "set-fat",
@@ -673,6 +703,7 @@ assert.equal(idleHomeFallbackKind(true), "skeleton");
   assert.match(src("supabase/migrations/019_clerk_keyed_tool_reads.sql"), /list_history_photo_sets_for_clerk_user/);
   assert.match(src("supabase/migrations/020_slim_history_clerk_list.sql"), /enhanced_photos jsonb/);
   assert.doesNotMatch(src("lib/history-photo-sets.ts"), /listSelectWithSummary[\s\S]*original_urls/);
+  assert.match(src("lib/history-photo-sets.ts"), /dedupeHistoryListRowsBySignature/);
   assert.match(src("lib/photo-set-write.ts"), /after\(\(\) =>/);
   assert.match(src("lib/photo-set-write.ts"), /insertPhotoSetForUser/);
   assert.match(src("lib/photo-set-write.ts"), /\.select\("id"\)/);

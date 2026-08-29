@@ -2,8 +2,7 @@ import "server-only";
 
 import { isMissingClerkToolRpc } from "@/lib/garage";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { compactEnhancedPhotos } from "@/lib/history-photos";
-import { getPhotoSetOriginalSignatureFromRow } from "@/lib/photo-set-dedupe";
+import { compactEnhancedPhotos, dedupeHistoryListRowsBySignature } from "@/lib/history-photos";
 import { isTransientSupabaseEdgeError, sleepMs } from "@/lib/public-api-error";
 
 export const HISTORY_LIST_RETENTION_DAYS = 7;
@@ -68,35 +67,6 @@ function dedupeSetsById<T extends { id?: unknown }>(sets: T[]) {
   });
 }
 
-function dedupeSetsByOriginals<
-  T extends {
-    id?: unknown;
-    created_at?: unknown;
-    original_urls?: unknown;
-    photos_json?: unknown;
-  },
->(sets: T[]) {
-  const byOriginals = new Map<string, T>();
-  for (const set of sets) {
-    const signature = getPhotoSetOriginalSignatureFromRow(set);
-    if (!signature) {
-      const fallbackId = typeof set.id === "string" ? `id:${set.id}` : "";
-      if (fallbackId && !byOriginals.has(fallbackId)) byOriginals.set(fallbackId, set);
-      continue;
-    }
-
-    const existing = byOriginals.get(signature);
-    const createdAt = typeof set.created_at === "string" ? Date.parse(set.created_at) : 0;
-    const existingCreatedAt =
-      existing && typeof existing.created_at === "string" ? Date.parse(existing.created_at) : 0;
-    if (!existing || createdAt >= existingCreatedAt) {
-      byOriginals.set(signature, set);
-    }
-  }
-
-  return [...byOriginals.values()];
-}
-
 function isMissingListSummaryColumn(error: { message?: string; details?: string } | null) {
   const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
   return (
@@ -130,9 +100,7 @@ export function toHistoryListSets(
   }>
 ): HistoryListSet[] {
   const withPhotos = raw.filter((set) => getEnhancedCount(set) > 0);
-  const deduped = withPhotos.some((set) => Array.isArray(set.original_urls) && set.original_urls.length > 0)
-    ? dedupeSetsByOriginals(withPhotos)
-    : withPhotos;
+  const deduped = dedupeHistoryListRowsBySignature(withPhotos);
   return dedupeSetsById(deduped).map((set) => ({
     id: set.id as string,
     title: set.title ?? null,

@@ -1,3 +1,8 @@
+import {
+  getPhotoSetOriginalSignatureFromRow,
+  normalizeOriginalUrlKey,
+} from "@/lib/photo-set-dedupe";
+
 export const HISTORY_RETENTION_DAYS = 7;
 
 export type HistoryPhotoSetInput = {
@@ -22,6 +27,64 @@ export type HistoryPhoto = {
 
 function trimUrl(value: string | null | undefined) {
   return typeof value === "string" ? value.trim() : "";
+}
+
+/** Collapse resume/persist copies of the same batch without shipping original_urls. */
+export function getHistoryListDedupeSignature(set: {
+  id?: unknown;
+  original_urls?: unknown;
+  photos_json?: unknown;
+  enhanced_photos?: unknown;
+  enhanced_urls?: unknown;
+}): string {
+  const fromOriginals = getPhotoSetOriginalSignatureFromRow(set);
+  if (fromOriginals) return fromOriginals;
+
+  const urls: string[] = [];
+  if (Array.isArray(set.enhanced_photos) && set.enhanced_photos.length > 0) {
+    for (const photo of set.enhanced_photos) {
+      if (!photo || typeof photo !== "object") continue;
+      const url = (photo as { url?: unknown }).url;
+      if (typeof url === "string" && url.trim()) urls.push(normalizeOriginalUrlKey(url));
+    }
+  } else {
+    for (const slot of compactEnhancedPhotos(
+      Array.isArray(set.enhanced_urls) ? (set.enhanced_urls as Array<string | null>) : []
+    )) {
+      urls.push(normalizeOriginalUrlKey(slot.url));
+    }
+  }
+
+  if (urls.length) return `e:${urls.join("||")}`;
+  return typeof set.id === "string" && set.id ? `id:${set.id}` : "";
+}
+
+/** Keep the newest History set when resume/persist created a copy of the same batch. */
+export function dedupeHistoryListRowsBySignature<
+  T extends {
+    id?: unknown;
+    created_at?: unknown;
+    original_urls?: unknown;
+    photos_json?: unknown;
+    enhanced_photos?: unknown;
+    enhanced_urls?: unknown;
+  },
+>(sets: T[]): T[] {
+  const bySignature = new Map<string, T>();
+  for (const set of sets) {
+    const signature = getHistoryListDedupeSignature(set);
+    if (!signature) continue;
+
+    const existing = bySignature.get(signature);
+    const createdAt = typeof set.created_at === "string" ? Date.parse(set.created_at) : 0;
+    const existingCreatedAt =
+      existing && typeof existing.created_at === "string" ? Date.parse(existing.created_at) : 0;
+    if (!existing || createdAt >= existingCreatedAt) {
+      bySignature.set(signature, set);
+    }
+  }
+
+  return [...bySignature.values()];
 }
 
 export function compactEnhancedPhotos(urls: Array<string | null> | null | undefined) {
