@@ -1,5 +1,5 @@
 import { ClerkProvider } from "@clerk/nextjs";
-import { HeyCatchIdentity } from "@/components/heycatch-identity";
+import { HeyCatchIdentityLazy } from "@/components/heycatch-identity-lazy";
 
 export default function AuthLayout({
   children,
@@ -8,7 +8,7 @@ export default function AuthLayout({
 }) {
   return (
     <ClerkProvider>
-      <HeyCatchIdentity />
+      <HeyCatchIdentityLazy />
       {children}
     </ClerkProvider>
   );
