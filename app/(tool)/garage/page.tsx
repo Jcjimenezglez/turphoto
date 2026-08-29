@@ -1,6 +1,9 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { PhotosSectionPage } from "../photos-section";
+import { TOOL_GARAGE_PAGE_METADATA } from "@/lib/seo/tool-app-metadata";
 
-/** Fallback if the Next redirect in `next.config.ts` is skipped. */
-export default function GarageRedirectPage() {
-  redirect("/photos");
+export const metadata: Metadata = TOOL_GARAGE_PAGE_METADATA;
+
+export default function GaragePage() {
+  return <PhotosSectionPage section="garage" />;
 }

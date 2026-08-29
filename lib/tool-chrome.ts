@@ -1,14 +1,11 @@
 export function toolPageTitle(pathname: string): string {
-  if (pathname.startsWith("/billing")) return "Billing";
-  if (pathname.startsWith("/admin")) return "Admin";
-  if (pathname.startsWith("/affiliate")) return "Affiliate";
-  if (
-    pathname.startsWith("/photos") ||
-    pathname.startsWith("/garage") ||
-    pathname.startsWith("/history")
-  ) {
-    return "Photos";
-  }
+  const path = pathname.split("?")[0] ?? pathname;
+  if (path.startsWith("/billing")) return "Billing";
+  if (path.startsWith("/admin")) return "Admin";
+  if (path.startsWith("/affiliate")) return "Affiliate";
+  if (path === "/history" || path.startsWith("/history/")) return "History";
+  if (path === "/garage" || path.startsWith("/garage/")) return "Garage";
+  if (path === "/photos" || path.startsWith("/photos/")) return "Garage";
   return "Home";
 }
 

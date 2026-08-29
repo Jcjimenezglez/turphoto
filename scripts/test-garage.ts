@@ -119,7 +119,7 @@ import {
   parseHistoryPhotoId,
 } from "../lib/history-photos";
 import { photoJobNeedsAdvance, photoJobsNeedAdvance } from "../lib/photo-job-status";
-import { isPhotosSectionPath } from "../lib/photos-nav";
+import { isGarageNavPath, isHistoryListPath, isPhotosSectionPath } from "../lib/photos-nav";
 import {
   photosDataCanOverlapAccess,
   photosGarageCanOverlapAccess,
@@ -279,6 +279,11 @@ assert.equal(isPhotosSectionPath("/photos?tab=history"), true);
 assert.equal(isPhotosSectionPath("/history/abc"), true);
 assert.equal(isPhotosSectionPath("/garage/abc"), true);
 assert.equal(isPhotosSectionPath("/home"), false);
+assert.equal(isHistoryListPath("/history"), true);
+assert.equal(isHistoryListPath("/history/abc"), false);
+assert.equal(isGarageNavPath("/garage"), true);
+assert.equal(isGarageNavPath("/garage/abc"), true);
+assert.equal(isGarageNavPath("/history"), false);
 
 assert.deepEqual(photosTabFetchPlan("garage", null), {
   garage: true,
@@ -620,10 +625,11 @@ assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", h
 assert.equal(idleHomeFallbackKind(false), "examples");
 assert.equal(idleHomeFallbackKind(true), "skeleton");
 assert.equal(toolPageTitle("/home"), "Home");
-assert.equal(toolPageTitle("/photos"), "Photos");
-assert.equal(toolPageTitle("/photos?tab=history"), "Photos");
-assert.equal(toolPageTitle("/garage/abc"), "Photos");
-assert.equal(toolPageTitle("/history/abc"), "Photos");
+assert.equal(toolPageTitle("/photos"), "Garage");
+assert.equal(toolPageTitle("/photos?tab=history"), "Garage");
+assert.equal(toolPageTitle("/garage/abc"), "Garage");
+assert.equal(toolPageTitle("/history"), "History");
+assert.equal(toolPageTitle("/history/abc"), "History");
 assert.equal(toolPageTitle("/billing"), "Billing");
 
 {
@@ -656,10 +662,18 @@ assert.equal(toolPageTitle("/billing"), "Billing");
 
   const photosPage = src("app/(tool)/photos/page.tsx");
   const photosDefault = photosPage.slice(photosPage.indexOf("export default"));
-  assert.match(photosDefault, /<Suspense/);
-  assert.doesNotMatch(photosDefault, /requireToolPageAccess/);
-  assert.match(photosPage, /Promise\.all\(\[auth\(\), searchParams\]\)/);
-  assert.match(photosPage, /loadPhotosOverlapped/);
+  assert.match(photosDefault, /redirect\("\/garage"\)/);
+  assert.match(photosPage, /redirect\("\/history"\)/);
+
+  const garagePage = src("app/(tool)/garage/page.tsx");
+  assert.match(garagePage, /PhotosSectionPage/);
+  assert.match(garagePage, /section="garage"/);
+
+  const historyList = src("app/(tool)/history/page.tsx");
+  assert.match(historyList, /PhotosSectionPage/);
+  assert.match(historyList, /section="history"/);
+
+  assert.match(src("app/(tool)/photos-section.tsx"), /loadPhotosOverlapped/);
   assert.match(src("lib/photos-bootstrap.ts"), /listGarageCarsForClerkUser/);
   assert.match(src("lib/photos-bootstrap.ts"), /listHistoryPhotoSetsForClerk/);
   assert.match(src("lib/photos-bootstrap.ts"), /getGarageCarForClerkUser/);
@@ -740,7 +754,7 @@ assert.equal(toolPageTitle("/billing"), "Billing");
   assert.match(garagePersist, /getGarageCar\(options\.userId, carId, \{ fields: "grid" \}\)/);
   assert.match(garagePersist, /Promise\.all\(\[carQuery, photosQuery\]\)/);
   const photosScreen = src("components/photos-screen.tsx");
-  assert.match(photosScreen, /rounded-md px-2\.5 py-1 text-\[13px\]/);
+  assert.match(photosScreen, /title=\{tab === "history" \? "History" : "Garage"\}/);
   assert.match(photosScreen, /max-w-6xl/);
   assert.match(photosScreen, /md:grid-cols-4/);
   assert.doesNotMatch(photosScreen, /h-\[3px\] bg-foreground/);
@@ -750,18 +764,17 @@ assert.equal(toolPageTitle("/billing"), "Billing");
   assert.doesNotMatch(src("components/tool-shell.tsx"), /text-brand/);
   assert.doesNotMatch(src("components/tool-shell.tsx"), /rounded-\[100px\]/);
   assert.doesNotMatch(src("components/tool-shell.tsx"), /absolute top-4 right-4/);
-  assert.match(src("components/tool-shell.tsx"), /md:w-56/);
-  assert.match(src("components/tool-shell.tsx"), /md:bg-sidebar/);
-  assert.match(src("components/tool-shell.tsx"), /border border-border bg-background/);
-  assert.match(src("components/tool-shell.tsx"), /variant="sidebar"/);
+  assert.match(src("components/tool-shell.tsx"), /ToolNavDrawer/);
+  assert.match(src("components/tool-nav-drawer.tsx"), /href="\/history"/);
+  assert.match(src("components/tool-nav-drawer.tsx"), /href="\/garage"/);
+  assert.doesNotMatch(src("components/tool-nav-drawer.tsx"), /href="\/photos"/);
+  assert.match(src("components/tool-nav-drawer.tsx"), /variant="sidebar"/);
   assert.match(src("app/(tool)/layout.tsx"), /ServerCreditsBadge compact/);
   assert.match(src("components/photos-screen.tsx"), /ToolPageHeader/);
   assert.match(src("components/home-examples-showcase.tsx"), /ToolPageHeader/);
   assert.match(src("app/(tool)/billing/page.tsx"), /ToolPageHeader/);
   assert.match(src("app/globals.css"), /--sidebar: #FAFAFA/);
-  assert.doesNotMatch(src("components/bottom-nav.tsx"), /text-brand/);
-  assert.doesNotMatch(src("components/bottom-nav.tsx"), /-mt-4/);
-  assert.doesNotMatch(src("components/bottom-nav.tsx"), /shadow-lg/);
+  assert.doesNotMatch(src("components/tool-nav-drawer.tsx"), /text-brand/);
   assert.doesNotMatch(src("app/(tool)/layout.tsx"), /border-brand/);
   assert.match(src("components/home-examples-showcase.tsx"), /title = "Examples"/);
   assert.doesNotMatch(src("components/home-examples-showcase.tsx"), /See what Shoturo can do/);

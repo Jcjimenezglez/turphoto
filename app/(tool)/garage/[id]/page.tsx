@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
+import { PhotosSectionPage } from "../../photos-section";
 
 type Props = { params: Promise<{ id: string }> };
 
-/** Fallback if the Next redirect in `next.config.ts` is skipped. */
-export default async function GarageCarRedirectPage({ params }: Props) {
+export default async function GarageFolderPage({ params }: Props) {
   const { id } = await params;
-  if (!id) redirect("/photos");
-  redirect(`/photos?folder=${encodeURIComponent(id)}`);
+  if (!id) redirect("/garage");
+  return <PhotosSectionPage section="garage" folderId={id} />;
 }

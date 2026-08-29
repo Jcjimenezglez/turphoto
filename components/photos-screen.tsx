@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { ChevronLeft, Images, MoreHorizontal } from "lucide-react";
 import type { MoveToFolderItem } from "@/components/photos-move-to-sheet";
 import { LazyMount } from "@/components/lazy-mount";
@@ -32,7 +32,6 @@ import {
 } from "@/lib/datadog-product-lazy";
 import { getHistoryListThumbnailUrl } from "@/lib/photo-display-url";
 import { toPublicApiError } from "@/lib/public-api-error";
-import { cn } from "@/lib/utils";
 import { ToolPageHeader } from "@/components/tool-page-header";
 
 const HISTORY_CACHE_KEY = "shoturo-history-list";
@@ -120,12 +119,19 @@ function setCachedHistory(sets: HistorySet[]) {
   }
 }
 
-export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
+export function PhotosScreen({
+  initial,
+  section,
+  folderId: folderIdProp = null,
+}: {
+  initial?: PhotosInitialData;
+  section: "garage" | "history";
+  folderId?: string | null;
+}) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const addPhotos = useAddPhotos();
-  const tab = searchParams.get("tab") === "history" ? "history" : "garage";
-  const folderId = searchParams.get("folder");
+  const tab = section;
+  const folderId = folderIdProp;
 
   const [cars, setCars] = useState<GarageCarListItem[] | null>(
     initial?.kind === "garage" ? initial.cars : null
@@ -293,24 +299,15 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
     void fetchFolder(folderId);
   }, [folderId, fetchFolder]);
 
-  const setTab = useCallback(
-    (next: "garage" | "history") => {
-      const params = new URLSearchParams();
-      if (next === "history") params.set("tab", "history");
-      router.replace(params.size ? `/photos?${params}` : "/photos");
-    },
-    [router]
-  );
-
   const openFolder = useCallback(
     (id: string) => {
-      router.push(`/photos?folder=${encodeURIComponent(id)}`);
+      router.push(`/garage/${encodeURIComponent(id)}`);
     },
     [router]
   );
 
   const closeFolder = useCallback(() => {
-    router.push("/photos");
+    router.push("/garage");
   }, [router]);
 
   const handleEdit = useCallback(() => {
@@ -540,33 +537,10 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
       <div className={PHOTOS_SHELL}>
       {!folderId ? (
         <div className="flex shrink-0 flex-col gap-3 pt-4 md:pt-6">
-          <ToolPageHeader className="hidden md:block" title="Photos" />
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setTab("garage")}
-              className={cn(
-                "rounded-md px-2.5 py-1 text-[13px]",
-                tab === "garage"
-                  ? "bg-muted font-medium text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              Garage
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab("history")}
-              className={cn(
-                "rounded-md px-2.5 py-1 text-[13px]",
-                tab === "history"
-                  ? "bg-muted font-medium text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              History
-            </button>
-          </div>
+          <ToolPageHeader
+            className="hidden md:block"
+            title={tab === "history" ? "History" : "Garage"}
+          />
           {tab === "garage" && quotaLine ? (
             <p className="text-xs text-muted-foreground">{quotaLine}</p>
           ) : null}

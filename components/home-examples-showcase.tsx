@@ -17,7 +17,7 @@ export function HomeExamplesShowcase({
         className="hidden md:block"
         title={title}
         description={
-          showUploadHint ? "Use New in the sidebar to upload a car photo." : undefined
+          showUploadHint ? "Use New in the menu to upload a car photo." : undefined
         }
       />
       {showUploadHint ? (

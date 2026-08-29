@@ -12,7 +12,7 @@ type Props = { params: Promise<{ id: string }> };
 async function PhotoSetDetailLoaded({ params }: Props) {
   const [{ userId: clerkUserId }, { id }] = await Promise.all([auth(), params]);
   if (!clerkUserId) redirect("/sign-in");
-  if (!id) redirect("/photos?tab=history");
+  if (!id) redirect("/history");
 
   const [access, clerkLoaded] = await Promise.all([
     requireToolPageAccess(),

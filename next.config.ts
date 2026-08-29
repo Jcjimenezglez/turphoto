@@ -57,21 +57,6 @@ const nextConfig: NextConfig = {
         destination: "/?utm_source=heycatch&utm_campaign=:l",
         permanent: false,
       },
-      {
-        source: "/history",
-        destination: "/photos?tab=history",
-        permanent: false,
-      },
-      {
-        source: "/garage",
-        destination: "/photos",
-        permanent: false,
-      },
-      {
-        source: "/garage/:id",
-        destination: "/photos?folder=:id",
-        permanent: false,
-      },
       ...SEO_REDIRECTS.map(({ source, destination, permanent }) => ({
         source,
         destination,

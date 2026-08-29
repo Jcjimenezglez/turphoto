@@ -2555,7 +2555,7 @@ export function CarPhotoUpload({
     if (!setState) return;
     const handleClose = () => {
       if (resumeSetId) {
-        router.push("/photos?tab=history");
+        router.push("/history");
         return;
       }
       setStoredActiveCreateSetId(null);
@@ -2565,7 +2565,7 @@ export function CarPhotoUpload({
       setPhotos([]);
       setView("home");
       if (addPhotos?.draftOrigin === "history" || addPhotos?.draftOrigin === "garage") {
-        router.push("/photos?tab=history");
+        router.push("/history");
         return;
       }
       router.push("/home");
