@@ -14,6 +14,6 @@ export function toolPageTitle(pathname: string): string {
 
 export function toolNavItemClassName(active: boolean): string {
   return active
-    ? "bg-muted font-medium text-foreground"
-    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground";
+    ? "bg-sidebar-accent font-medium text-foreground"
+    : "text-muted-foreground hover:bg-sidebar-accent/70 hover:text-foreground";
 }

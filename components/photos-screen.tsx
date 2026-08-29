@@ -33,6 +33,7 @@ import {
 import { getHistoryListThumbnailUrl } from "@/lib/photo-display-url";
 import { toPublicApiError } from "@/lib/public-api-error";
 import { cn } from "@/lib/utils";
+import { ToolPageHeader } from "@/components/tool-page-header";
 
 const HISTORY_CACHE_KEY = "shoturo-history-list";
 const HISTORY_CACHE_MAX_AGE_MS = 2 * 60 * 1000;
@@ -534,7 +535,9 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {!folderId ? (
-        <div className="flex shrink-0 items-center gap-1 px-3 py-2 md:px-4">
+        <div className="flex shrink-0 flex-col gap-3 px-4 pt-4 md:px-6 md:pt-6">
+          <ToolPageHeader className="hidden md:block" title="Photos" />
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => setTab("garage")}
@@ -559,14 +562,14 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
             >
               History
             </button>
+          </div>
+          {tab === "garage" && quotaLine ? (
+            <p className="text-xs text-muted-foreground">{quotaLine}</p>
+          ) : null}
+          {tab === "history" ? (
+            <p className="text-xs text-muted-foreground">Last {HISTORY_RETENTION_DAYS} days</p>
+          ) : null}
         </div>
-      ) : null}
-
-      {tab === "garage" && !folderId && quotaLine ? (
-        <p className="shrink-0 px-4 pb-1 text-xs text-muted-foreground">{quotaLine}</p>
-      ) : null}
-      {tab === "history" && !folderId ? (
-        <p className="shrink-0 px-4 pb-1 text-xs text-muted-foreground">Last {HISTORY_RETENTION_DAYS} days</p>
       ) : null}
 
       {folderId ? (
@@ -574,7 +577,7 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
           <button
             type="button"
             onClick={closeFolder}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-foreground"
+            className="inline-flex size-8 items-center justify-center rounded-md text-foreground hover:bg-muted"
             aria-label="Back to Garage"
           >
             <ChevronLeft className="h-5 w-5" />
@@ -586,7 +589,7 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
               setActionError(null);
               setFolderSheetOpen(true);
             }}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-foreground"
+            className="inline-flex size-8 items-center justify-center rounded-md text-foreground hover:bg-muted"
             aria-label="Folder actions"
           >
             <MoreHorizontal className="h-5 w-5" />
@@ -626,7 +629,7 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
               body="Choose photos in History and move them into a folder. Kept photos are not deleted with 7-day History."
             />
           ) : (
-            <div className="px-4 pb-8 pt-3">
+            <div className="px-4 pb-8 pt-3 md:px-6">
               <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
                 {(cars ?? []).map((car, i) => {
                   const thumb = car.coverUrl ? getHistoryListThumbnailUrl(car.coverUrl) : null;
@@ -688,7 +691,7 @@ export function PhotosScreen({ initial }: { initial?: PhotosInitialData }) {
             body={`Upload a car photo — your edits show up here for ${HISTORY_RETENTION_DAYS} days.`}
           />
         ) : (
-          <div className="px-4 pb-8 pt-3">
+          <div className="px-4 pb-8 pt-3 md:px-6">
             <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
               {historyPhotos.map((photo, i) => {
                 const thumb = getHistoryListThumbnailUrl(photo.displayUrl);
@@ -823,7 +826,7 @@ function FolderCardSkeleton() {
 
 function FolderGridSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-3 px-4 pb-8 pt-3 sm:gap-4">
+    <div className="grid grid-cols-2 gap-3 px-4 pb-8 pt-3 sm:gap-4 md:px-6">
       {Array.from({ length: 4 }).map((_, i) => (
         <FolderCardSkeleton key={i} />
       ))}
@@ -833,7 +836,7 @@ function FolderGridSkeleton() {
 
 function GridSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-3 px-4 pb-8 pt-3 sm:gap-4">
+    <div className="grid grid-cols-2 gap-3 px-4 pb-8 pt-3 sm:gap-4 md:px-6">
       {Array.from({ length: 8 }).map((_, i) => (
         <div key={i} className="aspect-[4/3] animate-pulse rounded-lg bg-muted/70" />
       ))}
@@ -862,7 +865,7 @@ function PhotoOnlyGrid({
   onOverflow: (id: string) => void;
 }) {
   return (
-    <div className="px-4 pb-8 pt-3">
+    <div className="px-4 pb-8 pt-3 md:px-6">
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
         {items.map((item, i) => {
           const thumb = item.url ? getHistoryListThumbnailUrl(item.url) : null;

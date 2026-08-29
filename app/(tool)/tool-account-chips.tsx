@@ -20,12 +20,24 @@ const loadInitialToolMe = cache(async (): Promise<ToolMeUser | null> => {
   }
 });
 
-export async function ServerCreditsBadge({ className }: { className?: string }) {
+export async function ServerCreditsBadge({
+  className,
+  compact,
+}: {
+  className?: string;
+  compact?: boolean;
+}) {
   const initialUser = await loadInitialToolMe();
-  return <CreditsBadge className={className} initialUser={initialUser} />;
+  return <CreditsBadge className={className} compact={compact} initialUser={initialUser} />;
 }
 
-export async function ServerUserMenu({ avatarClassName }: { avatarClassName?: string }) {
+export async function ServerUserMenu({
+  avatarClassName,
+  variant,
+}: {
+  avatarClassName?: string;
+  variant?: "icon" | "sidebar";
+}) {
   const initialUser = await loadInitialToolMe();
-  return <UserMenu avatarClassName={avatarClassName} initialUser={initialUser} />;
+  return <UserMenu avatarClassName={avatarClassName} variant={variant} initialUser={initialUser} />;
 }

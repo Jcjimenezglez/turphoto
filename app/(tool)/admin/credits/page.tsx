@@ -1,4 +1,5 @@
 import { AdminCreditsPanel } from "@/components/admin-credits-panel";
+import { ToolPageHeader } from "@/components/tool-page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSupportAdminPage } from "@/lib/admin-access";
 import { getSupportCreditsAudit } from "@/lib/support-credits";
@@ -18,14 +19,12 @@ export default async function AdminCreditsPage({ searchParams }: Props) {
 
   return (
     <div className="flex flex-1 flex-col overflow-y-auto">
-      <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-8 md:py-10">
-        <div className="mb-8 space-y-2">
-          <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Support</p>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Credit support dashboard</h1>
-          <p className="text-sm text-muted-foreground">
-            Audit balances, replay stuck checkout claims, and make manual credit adjustments.
-          </p>
-        </div>
+      <div className="mx-auto w-full max-w-6xl px-4 py-5 md:px-6 md:py-8">
+        <ToolPageHeader
+          className="mb-6"
+          title="Credits"
+          description="Audit balances, replay stuck checkout claims, and make manual credit adjustments."
+        />
 
         <AdminCreditsPanel query={query} audit={audit} />
 

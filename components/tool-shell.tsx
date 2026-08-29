@@ -56,7 +56,7 @@ export function ToolShell({
         </header>
 
         {!showTopBar ? (
-          <aside className="hidden md:flex md:w-56 md:shrink-0 md:flex-col md:border-r md:border-border md:bg-background">
+          <aside className="hidden md:flex md:w-56 md:shrink-0 md:flex-col md:border-r md:border-sidebar-border md:bg-sidebar">
             <div className="flex h-12 shrink-0 items-center gap-2 px-3">
               <Link href="/home" className="flex min-w-0 items-center gap-2" aria-label="Shoturo Home">
                 <Image
@@ -73,7 +73,7 @@ export function ToolShell({
               <button
                 type="button"
                 onClick={() => addPhotos?.invokeAddPhotos?.()}
-                className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md bg-primary text-[13px] font-medium text-primary-foreground hover:bg-primary/90"
+                className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-border bg-background text-[13px] font-medium text-foreground shadow-xs hover:bg-muted"
                 aria-label="Add photos"
               >
                 <Plus className="h-4 w-4" />
@@ -104,11 +104,11 @@ export function ToolShell({
                 Photos
               </Link>
             </nav>
-            <div className="mt-auto flex flex-col gap-1 border-t border-border px-2 py-3">
-              {desktopCredits ?? <CreditsBadge />}
-              <div className="flex items-center px-1 py-1">
-                {desktopMenu ?? <UserMenu avatarClassName="h-7 w-7" />}
+            <div className="mt-auto flex items-center gap-1 border-t border-sidebar-border px-2 py-2">
+              <div className="min-w-0 flex-1">
+                {desktopMenu ?? <UserMenu variant="sidebar" avatarClassName="h-6 w-6" />}
               </div>
+              {desktopCredits ?? <CreditsBadge compact />}
             </div>
           </aside>
         ) : null}
@@ -215,9 +215,9 @@ function MobileDefaultHeader({
   return (
     <div className="flex w-full items-center gap-2">
       <h1 className="min-w-0 flex-1 truncate text-[15px] font-medium text-foreground">{title}</h1>
-      <div className="flex shrink-0 items-center gap-1">
-        {mobileCredits ?? <CreditsBadge />}
-        {mobileMenu ?? <UserMenu avatarClassName="h-7 w-7" />}
+      <div className="flex shrink-0 items-center gap-1.5">
+        {mobileCredits ?? <CreditsBadge compact />}
+        {mobileMenu ?? <UserMenu avatarClassName="h-6 w-6" />}
       </div>
     </div>
   );

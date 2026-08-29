@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useClerk, useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
+import { CreditCard, LogOut, Mail, Settings } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,12 +16,42 @@ import { cn } from "@/lib/utils";
 import { CONTACT_EMAIL } from "@/lib/site-url";
 import { fetchToolMe, seedToolMeFromUser, type ToolMeUser } from "@/lib/tool-me-client";
 
+function UserAvatar({
+  name,
+  imageUrl,
+  className,
+}: {
+  name: string;
+  imageUrl?: string | null;
+  className?: string;
+}) {
+  const size = className ?? "h-6 w-6";
+  if (imageUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={imageUrl} alt="" className={cn("rounded-full object-cover", size)} />
+    );
+  }
+  return (
+    <div
+      className={cn(
+        "flex items-center justify-center rounded-full bg-muted text-[11px] font-medium text-muted-foreground",
+        size
+      )}
+    >
+      {(name?.[0] ?? "?").toUpperCase()}
+    </div>
+  );
+}
+
 export function UserMenu({
   avatarClassName,
   initialUser,
+  variant = "icon",
 }: {
   avatarClassName?: string;
   initialUser?: ToolMeUser | null;
+  variant?: "icon" | "sidebar";
 }) {
   const { user, isLoaded } = useUser();
   const { openUserProfile, signOut } = useClerk();
@@ -79,13 +110,15 @@ export function UserMenu({
       });
   };
 
+  const avatarSize = avatarClassName ?? "h-6 w-6";
+
   if (!isLoaded || !user) {
     if (typeof initialUser?.credits !== "number") return null;
     return (
       <div
         className={cn(
           "flex items-center justify-center rounded-full bg-muted text-muted-foreground text-sm font-medium",
-          avatarClassName ?? "h-9 w-9"
+          avatarSize
         )}
         aria-hidden
       >
@@ -95,57 +128,58 @@ export function UserMenu({
   }
 
   const name = user.fullName ?? user.firstName ?? user.emailAddresses[0]?.emailAddress ?? "Account";
+  const handle =
+    user.username ??
+    user.firstName ??
+    (user.primaryEmailAddress?.emailAddress?.split("@")[0] ?? name);
   const email = user.primaryEmailAddress?.emailAddress ?? "";
 
   return (
     <DropdownMenu onOpenChange={(open) => { if (open) loadAffiliateEligibility(); }}>
       <DropdownMenuTrigger
         className={cn(
-          "flex rounded-full ring-offset-background focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-          avatarClassName ?? "h-9 w-9"
+          "flex min-w-0 items-center rounded-md text-left ring-offset-background outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+          variant === "sidebar"
+            ? "w-full gap-2 px-1.5 py-1.5 hover:bg-sidebar-accent"
+            : "rounded-full"
         )}
         aria-label="User menu"
       >
-        {user.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={user.imageUrl}
-            alt={name}
-            className={cn("rounded-full object-cover", avatarClassName ?? "h-9 w-9")}
-          />
-        ) : (
-          <div
-            className={cn(
-              "flex items-center justify-center rounded-full bg-muted text-muted-foreground text-sm font-medium",
-              avatarClassName ?? "h-9 w-9"
-            )}
-          >
-            {(name?.[0] ?? "?").toUpperCase()}
-          </div>
-        )}
+        <UserAvatar name={name} imageUrl={user.imageUrl} className={avatarSize} />
+        {variant === "sidebar" ? (
+          <span className="min-w-0 flex-1 truncate text-[13px] text-foreground">{handle}</span>
+        ) : null}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-[220px]">
-        <div className="px-2 py-2 min-w-[200px]">
-          <p className="text-sm font-medium text-foreground truncate">{name}</p>
-          {email && (
-            <p className="text-xs text-muted-foreground truncate">{email}</p>
-          )}
-          {credits !== null && (
-            <p className="text-xs text-muted-foreground mt-1">
-              {credits} photos left
-            </p>
-          )}
+      <DropdownMenuContent
+        align={variant === "sidebar" ? "start" : "end"}
+        side={variant === "sidebar" ? "top" : "bottom"}
+        className="min-w-[260px] rounded-xl p-1 shadow-sm ring-1 ring-border"
+      >
+        <div className="flex items-center gap-3 px-2 py-2">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-foreground">{handle}</p>
+            {email ? <p className="truncate text-xs text-muted-foreground">{email}</p> : null}
+          </div>
+          <UserAvatar name={name} imageUrl={user.imageUrl} className="h-8 w-8" />
         </div>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => openUserProfile()}>
-          Account
+        <DropdownMenuItem className="justify-between" onClick={() => openUserProfile()}>
+          Settings
+          <Settings className="size-4 text-muted-foreground" />
         </DropdownMenuItem>
-        {hasPaidEntitlement ? (
-          <DropdownMenuItem onClick={() => router.push("/billing")}>
-            Billing
+        {credits !== null ? (
+          <DropdownMenuItem className="justify-between" onClick={() => router.push("/pricing")}>
+            Credit
+            <span className="tabular-nums text-muted-foreground">{credits.toFixed(0)}</span>
           </DropdownMenuItem>
         ) : null}
-        <DropdownMenuItem onClick={() => router.push("/pricing")}>
+        {hasPaidEntitlement ? (
+          <DropdownMenuItem className="justify-between" onClick={() => router.push("/billing")}>
+            Billing
+            <CreditCard className="size-4 text-muted-foreground" />
+          </DropdownMenuItem>
+        ) : null}
+        <DropdownMenuItem className="justify-between" onClick={() => router.push("/pricing")}>
           Pricing
         </DropdownMenuItem>
         {affiliateEligible ? (
@@ -154,18 +188,21 @@ export function UserMenu({
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuItem
+          className="justify-between"
           onClick={() => {
             window.location.href = `mailto:${CONTACT_EMAIL}`;
           }}
         >
-          Contact
+          Feedback
+          <Mail className="size-4 text-muted-foreground" />
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          variant="destructive"
+          className="justify-between"
           onClick={() => signOut({ redirectUrl: "/" })}
         >
           Sign out
+          <LogOut className="size-4 text-muted-foreground" />
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -78,11 +78,11 @@
   --chart-5: oklch(0.71 0.05 30);
   --radius: 0.5rem;
   --spacing: 0.25rem;
-  --sidebar: #FFFFFF;
+  --sidebar: #FAFAFA;
   --sidebar-foreground: #0A0A0A;
   --sidebar-primary: #0A0A0A;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #F7F7F7;
+  --sidebar-accent: #EFEFEF;
   --sidebar-accent-foreground: #0A0A0A;
   --sidebar-border: #EAEAEA;
   --sidebar-ring: #0A0A0A;

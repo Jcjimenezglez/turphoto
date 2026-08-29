@@ -1,4 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ToolPageHeader } from "@/components/tool-page-header";
 import { ManageBillingButton } from "@/components/manage-billing-button";
 import { getBillingHistoryForClerkUser } from "@/lib/billing-history";
 import { requireToolPageAccess } from "@/lib/tool-access";
@@ -9,13 +10,12 @@ export default async function BillingPage() {
 
   return (
     <div className="flex flex-1 flex-col overflow-y-auto">
-      <div className="mx-auto w-full max-w-3xl px-4 py-5 md:px-6 md:py-6">
-        <div className="mb-6 space-y-1">
-          <h1 className="text-[15px] font-medium text-foreground">Payments</h1>
-          <p className="text-[13px] text-muted-foreground">
-            Purchase history and payment methods.
-          </p>
-        </div>
+      <div className="mx-auto w-full max-w-3xl px-4 py-5 md:px-6 md:py-8">
+        <ToolPageHeader
+          className="mb-6"
+          title="Payments"
+          description="Purchase history and payment methods."
+        />
 
         <div className="grid gap-6">
           <Card>

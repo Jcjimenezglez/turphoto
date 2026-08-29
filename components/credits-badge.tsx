@@ -17,10 +17,11 @@ const BuyMorePhotosDialog = dynamic(
 
 type CreditsBadgeProps = {
   className?: string;
+  compact?: boolean;
   initialUser?: ToolMeUser | null;
 };
 
-export function CreditsBadge({ className, initialUser }: CreditsBadgeProps) {
+export function CreditsBadge({ className, compact = false, initialUser }: CreditsBadgeProps) {
   const { isLoaded, isSignedIn } = useUser();
   const [credits, setCredits] = useState<number | null>(
     typeof initialUser?.credits === "number" ? initialUser.credits : null
@@ -71,14 +72,15 @@ export function CreditsBadge({ className, initialUser }: CreditsBadgeProps) {
       <Button
         variant="outline"
         size="sm"
+        data-compact={compact ? "true" : undefined}
         className={cn(
-          "h-8 shrink-0 justify-start rounded-md border-0 px-2 text-[13px] font-normal text-muted-foreground shadow-none hover:bg-muted hover:text-foreground",
+          "h-6 shrink-0 rounded-md border-border bg-background px-1.5 text-xs font-medium tabular-nums text-foreground shadow-none hover:bg-muted",
           className
         )}
         onClick={() => setModalOpen(true)}
         aria-label={`${credits} photos left. Add more.`}
       >
-        {credits} left
+        {credits}
       </Button>
       {modalOpen ? <BuyMorePhotosDialog open={modalOpen} onOpenChange={setModalOpen} /> : null}
     </>

@@ -47,8 +47,8 @@ export function HomeDashboardSkeleton() {
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-5 pb-20 md:px-6 md:py-6">
         <section className="w-full">
           <div className="max-w-xl">
-            <div className="h-5 w-24 rounded-md bg-muted animate-pulse" aria-hidden />
-            <div className="mt-2 h-3.5 w-64 max-w-full rounded-md bg-muted/60 animate-pulse" aria-hidden />
+            <div className="hidden h-8 w-28 rounded-md bg-muted animate-pulse md:block" aria-hidden />
+            <div className="mt-2 hidden h-3.5 w-64 max-w-full rounded-md bg-muted/60 animate-pulse md:block" aria-hidden />
           </div>
           <div className="mt-4 w-full md:mt-5">
             <HomeExamplesGallerySkeleton />

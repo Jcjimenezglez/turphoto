@@ -25,7 +25,7 @@ export function BottomNav() {
 
   return (
     <nav
-      className="relative z-50 grid h-14 shrink-0 grid-cols-3 border-t border-border bg-background px-2 pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="relative z-50 grid h-12 shrink-0 grid-cols-3 border-t border-border bg-sidebar px-2 pb-[env(safe-area-inset-bottom)] md:hidden"
       aria-label="Main navigation"
     >
       <Link
