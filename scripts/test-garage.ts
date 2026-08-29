@@ -664,6 +664,8 @@ assert.equal(idleHomeFallbackKind(true), "skeleton");
   assert.match(src("app/api/garage/[id]/route.ts"), /getGarageCarForClerkUser/);
   assert.match(src("app/api/photo-jobs/route.ts"), /listPhotoJobsForClientForClerk/);
   assert.match(src("supabase/migrations/019_clerk_keyed_tool_reads.sql"), /list_history_photo_sets_for_clerk_user/);
+  assert.match(src("supabase/migrations/020_slim_history_clerk_list.sql"), /enhanced_photos jsonb/);
+  assert.doesNotMatch(src("lib/history-photo-sets.ts"), /listSelectWithSummary[\s\S]*original_urls/);
   assert.match(src("lib/photo-set-write.ts"), /after\(\(\) =>/);
   assert.match(src("lib/photo-set-write.ts"), /insertPhotoSetForUser/);
   assert.match(src("lib/photo-set-write.ts"), /\.select\("id"\)/);

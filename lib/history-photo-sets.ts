@@ -15,7 +15,23 @@ export type HistoryListSet = {
   created_at: string;
 };
 
+function asEnhancedPhotos(set: {
+  enhanced_photos?: unknown;
+  enhanced_urls?: string[] | null;
+}): Array<{ index: number; url: string }> {
+  if (Array.isArray(set.enhanced_photos) && set.enhanced_photos.length > 0) {
+    return set.enhanced_photos.flatMap((photo) => {
+      if (!photo || typeof photo !== "object") return [];
+      const url = typeof (photo as { url?: unknown }).url === "string" ? (photo as { url: string }).url.trim() : "";
+      const index = (photo as { index?: unknown }).index;
+      return url && Number.isInteger(index) ? [{ index: index as number, url }] : [];
+    });
+  }
+  return compactEnhancedPhotos(set.enhanced_urls);
+}
+
 function getEnhancedCount(set: {
+  enhanced_photos?: unknown;
   enhanced_urls?: unknown;
   photos_json?: unknown;
   enhanced_count?: unknown;
@@ -23,6 +39,9 @@ function getEnhancedCount(set: {
 }) {
   if (typeof set.enhanced_count === "number" && set.enhanced_count > 0) {
     return set.enhanced_count;
+  }
+  if (Array.isArray(set.enhanced_photos) && set.enhanced_photos.length > 0) {
+    return set.enhanced_photos.length;
   }
   if (Array.isArray(set.photos_json)) {
     const fromJson = set.photos_json.filter((entry) => {
@@ -104,19 +123,22 @@ export function toHistoryListSets(
     title?: string | null;
     original_urls?: string[] | null;
     enhanced_urls?: string[] | null;
+    enhanced_photos?: Array<{ index: number; url: string }> | null;
     list_thumb_enhanced_url?: string | null;
     enhanced_count?: number | null;
     created_at?: string;
   }>
 ): HistoryListSet[] {
-  return dedupeSetsById(dedupeSetsByOriginals(raw.filter((set) => getEnhancedCount(set) > 0))).map(
-    (set) => ({
-      id: set.id as string,
-      title: set.title ?? null,
-      enhanced_photos: compactEnhancedPhotos(set.enhanced_urls),
-      created_at: set.created_at ?? "",
-    })
-  );
+  const withPhotos = raw.filter((set) => getEnhancedCount(set) > 0);
+  const deduped = withPhotos.some((set) => Array.isArray(set.original_urls) && set.original_urls.length > 0)
+    ? dedupeSetsByOriginals(withPhotos)
+    : withPhotos;
+  return dedupeSetsById(deduped).map((set) => ({
+    id: set.id as string,
+    title: set.title ?? null,
+    enhanced_photos: asEnhancedPhotos(set),
+    created_at: set.created_at ?? "",
+  }));
 }
 
 export async function listHistoryPhotoSets(
@@ -131,8 +153,8 @@ export async function listHistoryPhotoSets(
   let error: { message?: string; details?: string } | null = null;
 
   const listSelectWithSummary =
-    "id, title, original_urls, enhanced_urls, created_at, list_thumb_enhanced_url, enhanced_count";
-  const listSelectNoSummary = "id, title, original_urls, enhanced_urls, created_at";
+    "id, title, enhanced_urls, created_at, list_thumb_enhanced_url, enhanced_count";
+  const listSelectNoSummary = "id, title, enhanced_urls, created_at";
 
   for (let attempt = 0; attempt < 3; attempt += 1) {
     ({ data, error } = await supabase
@@ -159,7 +181,7 @@ export async function listHistoryPhotoSets(
   if (error && isMissingLocationContextColumn(error)) {
     ({ data, error } = await supabase
       .from("photo_sets")
-      .select("id, title, original_urls, enhanced_urls, created_at, list_thumb_enhanced_url, enhanced_count")
+      .select("id, title, enhanced_urls, created_at, list_thumb_enhanced_url, enhanced_count")
       .eq("user_id", userId)
       .gte("created_at", cutoff.toISOString())
       .order("created_at", { ascending: false })
@@ -167,7 +189,7 @@ export async function listHistoryPhotoSets(
     if (error && isMissingListSummaryColumn(error)) {
       ({ data, error } = await supabase
         .from("photo_sets")
-        .select("id, title, original_urls, enhanced_urls, created_at")
+        .select("id, title, enhanced_urls, created_at")
         .eq("user_id", userId)
         .gte("created_at", cutoff.toISOString())
         .order("created_at", { ascending: false })
@@ -187,7 +209,6 @@ export async function listHistoryPhotoSets(
     (data ?? []) as Array<{
       id?: string;
       title?: string | null;
-      original_urls?: string[] | null;
       enhanced_urls?: string[] | null;
       list_thumb_enhanced_url?: string | null;
       enhanced_count?: number | null;
@@ -214,7 +235,7 @@ export async function listHistoryPhotoSetsForClerk(
         (result.data ?? []) as Array<{
           id?: string;
           title?: string | null;
-          original_urls?: string[] | null;
+          enhanced_photos?: Array<{ index: number; url: string }> | null;
           enhanced_urls?: string[] | null;
           list_thumb_enhanced_url?: string | null;
           enhanced_count?: number | null;
