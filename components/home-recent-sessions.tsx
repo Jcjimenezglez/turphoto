@@ -138,7 +138,7 @@ export function HomeRecentSessions() {
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-foreground md:text-lg">Recently edited</h2>
         <Link
-          href="/history"
+          href="/uploads"
           className="shrink-0 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
         >
           View all

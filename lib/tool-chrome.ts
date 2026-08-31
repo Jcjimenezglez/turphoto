@@ -5,8 +5,12 @@ export function isToolHomePath(pathname: string | null | undefined) {
 
 export function toolListHeaderTitle(pathname: string | null | undefined) {
   const path = (pathname ?? "").split("?")[0] ?? "";
-  if (path === "/history") return "History";
+  if (path === "/history" || path === "/uploads") return "Uploads";
   if (path === "/garage") return "Garage";
+  if (path === "/locations") return "Locations";
+  if (path === "/studio") return "Studio";
+  if (path === "/lighting") return "Studio Lighting";
+  if (path === "/examples") return "Examples";
   return null;
 }
 

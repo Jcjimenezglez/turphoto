@@ -134,6 +134,12 @@ import { idleHomeFallbackKind, shouldMountHomeEditor } from "../lib/home-editor-
 import { isGenericSetTitle, getPreferredSetTitle, isTransientSetTitle, isListablePhotoSetRow } from "../lib/photo-set-title";
 import { isToolHomePath, toolListHeaderTitle } from "../lib/tool-chrome";
 import {
+  HOME_STARTER_CAROUSEL_LIMIT,
+  HOME_STARTER_SECTIONS,
+  getHomeStarterCarouselCards,
+  homeStarterSectionHasMore,
+} from "../lib/home-starter-catalog";
+import {
   getFilmstripThumbnailUrl,
   getHistoryListThumbnailUrl,
   getResultsScreenPreviewUrl,
@@ -296,7 +302,9 @@ assert.equal(consumeEditReturnPath(), "/home");
 assert.equal(isPhotosSectionPath("/garage/abc"), true);
 assert.equal(isPhotosSectionPath("/home"), false);
 assert.equal(isHistoryListPath("/history"), true);
+assert.equal(isHistoryListPath("/uploads"), true);
 assert.equal(isHistoryListPath("/history/abc"), false);
+assert.equal(isPhotosSectionPath("/uploads"), true);
 assert.equal(isGarageNavPath("/garage"), true);
 assert.equal(isGarageNavPath("/garage/abc"), true);
 assert.equal(isGarageNavPath("/history"), false);
@@ -603,8 +611,13 @@ assert.deepEqual(
   ]),
   [{ url: "https://cdn.example/source-orig.jpg", enhanced: "https://cdn.example/source-enh.jpg", shotId: undefined }]
 );
-assert.equal(toolListHeaderTitle("/history"), "History");
+assert.equal(toolListHeaderTitle("/history"), "Uploads");
+assert.equal(toolListHeaderTitle("/uploads"), "Uploads");
 assert.equal(toolListHeaderTitle("/garage"), "Garage");
+assert.equal(toolListHeaderTitle("/locations"), "Locations");
+assert.equal(toolListHeaderTitle("/studio"), "Studio");
+assert.equal(toolListHeaderTitle("/lighting"), "Studio Lighting");
+assert.equal(toolListHeaderTitle("/examples"), "Examples");
 assert.equal(toolListHeaderTitle("/home"), null);
 assert.equal(isToolHomePath("/home"), true);
 assert.equal(isToolHomePath("/history"), false);
@@ -718,7 +731,7 @@ assert.equal(getPreferredSetTitle({ title: "Tesla Model 3" }), "Tesla Model 3");
   const photosPage = src("app/(tool)/photos/page.tsx");
   const photosDefault = photosPage.slice(photosPage.indexOf("export default"));
   assert.match(photosDefault, /redirect\("\/garage"\)/);
-  assert.match(photosPage, /redirect\("\/history"\)/);
+  assert.match(photosPage, /redirect\("\/uploads"\)/);
   assert.match(photosPage, /redirect\(`\/c\/\$\{encodeURIComponent\(params\.folder\.trim\(\)\)\}`\)/);
 
   const garagePage = src("app/(tool)/garage/page.tsx");
@@ -726,8 +739,12 @@ assert.equal(getPreferredSetTitle({ title: "Tesla Model 3" }), "Tesla Model 3");
   assert.match(garagePage, /section="garage"/);
 
   const historyList = src("app/(tool)/history/page.tsx");
-  assert.match(historyList, /PhotosSectionPage/);
-  assert.match(historyList, /section="history"/);
+  assert.match(historyList, /redirect\("\/uploads"\)/);
+  assert.doesNotMatch(historyList, /PhotosSectionPage/);
+
+  const uploadsList = src("app/(tool)/uploads/page.tsx");
+  assert.match(uploadsList, /PhotosSectionPage/);
+  assert.match(uploadsList, /section="history"/);
 
   assert.match(src("app/(tool)/photos-section.tsx"), /loadPhotosOverlapped/);
   assert.match(src("lib/photos-bootstrap.ts"), /listGarageCarsForClerkUser/);
@@ -748,8 +765,15 @@ assert.equal(getPreferredSetTitle({ title: "Tesla Model 3" }), "Tesla Model 3");
   assert.equal((sessionPage.match(/<CarPhotoUploadLazy/g) ?? []).length, 2);
 
   assert.match(src("proxy.ts"), /"\/c\(\.\*\)"/);
+  assert.match(src("proxy.ts"), /"\/uploads\(\.\*\)"/);
+  assert.match(src("proxy.ts"), /"\/locations"/);
   assert.match(src("components/tool-nav-drawer.tsx"), />Recents</);
   assert.doesNotMatch(src("components/tool-nav-drawer.tsx"), /href="\/history"/);
+  assert.match(src("components/tool-nav-drawer.tsx"), /href: "\/uploads"/);
+  assert.match(src("components/tool-nav-drawer.tsx"), /href: "\/locations"/);
+  assert.match(src("components/tool-nav-drawer.tsx"), /href: "\/studio"/);
+  assert.match(src("components/tool-nav-drawer.tsx"), /href: "\/lighting"/);
+  assert.match(src("components/tool-nav-drawer.tsx"), /href: "\/examples"/);
   assert.match(src("components/tool-nav-drawer.tsx"), /isGenericSetTitle/);
   assert.match(src("components/tool-shell.tsx"), /useDesktopSidebarOpen\(\)/);
   assert.match(src("components/tool-shell.tsx"), /prefetchSidebarRecents/);
@@ -760,7 +784,7 @@ assert.equal(getPreferredSetTitle({ title: "Tesla Model 3" }), "Tesla Model 3");
   assert.match(src("components/tool-nav-drawer.tsx"), /PHOTO_SETS_CHANGED_EVENT/);
   assert.match(src("components/tool-nav-drawer.tsx"), /aria-label="Reload page"/);
   assert.match(src("components/tool-nav-drawer.tsx"), /window\.location\.reload/);
-  assert.match(src("components/tool-nav-drawer.tsx"), /href="\/home"/);
+  assert.match(src("components/tool-nav-drawer.tsx"), /href: "\/home"/);
   assert.match(src("components/car-photo-upload.tsx"), /snap-x snap-mandatory/);
   assert.match(src("components/car-photo-upload.tsx"), /notifyPhotoSetsChanged/);
   assert.match(src("components/car-photo-upload.tsx"), /isTransientSetTitle/);
@@ -908,7 +932,7 @@ assert.equal(getPreferredSetTitle({ title: "Tesla Model 3" }), "Tesla Model 3");
   assert.match(garagePersist, /getGarageCar\(options\.userId, carId, \{ fields: "grid" \}\)/);
   assert.match(garagePersist, /Promise\.all\(\[carQuery, photosQuery\]\)/);
   const photosScreen = src("components/photos-screen.tsx");
-  assert.match(photosScreen, /title=\{tab === "history" \? "History" : "Garage"\}/);
+  assert.match(photosScreen, /title=\{tab === "history" \? "Uploads" : "Garage"\}/);
   assert.match(photosScreen, /max-w-6xl/);
   assert.match(photosScreen, /md:grid-cols-4/);
   assert.doesNotMatch(photosScreen, /h-\[3px\] bg-foreground/);
@@ -919,7 +943,7 @@ assert.equal(getPreferredSetTitle({ title: "Tesla Model 3" }), "Tesla Model 3");
   assert.doesNotMatch(src("components/tool-shell.tsx"), /rounded-\[100px\]/);
   assert.doesNotMatch(src("components/tool-shell.tsx"), /absolute top-4 right-4/);
   assert.match(src("components/tool-shell.tsx"), /ToolNavDrawer/);
-  assert.match(src("components/tool-nav-drawer.tsx"), /href="\/garage"/);
+  assert.match(src("components/tool-nav-drawer.tsx"), /href: "\/garage"/);
   assert.doesNotMatch(src("components/tool-nav-drawer.tsx"), /href="\/photos"/);
   assert.match(src("components/tool-nav-drawer.tsx"), /variant="sidebar"/);
   assert.match(src("app/(tool)/layout.tsx"), /ServerCreditsBadge compact/);
@@ -929,7 +953,8 @@ assert.equal(getPreferredSetTitle({ title: "Tesla Model 3" }), "Tesla Model 3");
   assert.doesNotMatch(src("components/tool-nav-drawer.tsx"), /text-brand/);
   assert.doesNotMatch(src("app/(tool)/layout.tsx"), /border-brand/);
   assert.doesNotMatch(src("components/home-dashboard.tsx"), /HomeExamplesShowcase/);
-  assert.match(src("components/home-dashboard.tsx"), /HomeExamplesGallery/);
+  assert.match(src("components/home-dashboard.tsx"), /HomeStarterBoard/);
+  assert.doesNotMatch(src("components/home-dashboard.tsx"), /HomeExamplesGallery/);
   assert.doesNotMatch(src("lib/tool-chrome.ts"), /toolPageTitle/);
   assert.match(src("components/tool-nav-drawer.tsx"), /SquarePen/);
   assert.match(src("components/tool-nav-drawer.tsx"), /aria-label="Edit photos"/);
@@ -1007,7 +1032,28 @@ assert.equal(getPreferredSetTitle({ title: "Tesla Model 3" }), "Tesla Model 3");
   assert.doesNotMatch(src("components/home-dashboard.tsx"), /from ["']@\/components\/home-examples-showcase["']/);
   assert.match(src("components/home-dashboard-client.tsx"), /["']use client["']/);
   assert.match(src("components/car-photo-upload.tsx"), /HomeDashboardClient/);
-  assert.doesNotMatch(src("components/car-photo-upload.tsx"), /from ["']@\/components\/home-dashboard["']/);
+  assert.match(src("components/home-dashboard-client.tsx"), /HomeStarterBoard/);
+  assert.match(src("components/home-starter-row.tsx"), /View more/);
+  assert.match(src("app/(tool)/locations/page.tsx"), /section="locations"/);
+  assert.match(src("app/(tool)/studio/page.tsx"), /section="studio"/);
+  assert.match(src("app/(tool)/lighting/page.tsx"), /section="lighting"/);
+  assert.match(src("app/(tool)/examples/page.tsx"), /section="examples"/);
+}
+
+assert.deepEqual(
+  HOME_STARTER_SECTIONS.map((section) => section.id),
+  ["locations", "studio", "lighting", "examples"]
+);
+assert.equal(HOME_STARTER_SECTIONS[0]?.title, "Locations");
+assert.equal(HOME_STARTER_SECTIONS[1]?.title, "Studio");
+assert.equal(HOME_STARTER_SECTIONS[1]?.cards[0]?.label, "In place");
+assert.equal(HOME_STARTER_SECTIONS[1]?.cards[0]?.background, "none");
+assert.equal(HOME_STARTER_SECTIONS[2]?.title, "Studio Lighting");
+assert.equal(HOME_STARTER_SECTIONS[3]?.title, "Examples");
+assert.ok((HOME_STARTER_SECTIONS[0]?.cards.length ?? 0) > HOME_STARTER_CAROUSEL_LIMIT);
+for (const section of HOME_STARTER_SECTIONS) {
+  assert.ok(getHomeStarterCarouselCards(section).length <= HOME_STARTER_CAROUSEL_LIMIT);
+  assert.equal(homeStarterSectionHasMore(section), section.cards.length > HOME_STARTER_CAROUSEL_LIMIT);
 }
 
 console.log("ok - garage quota, history flatten, photos nav");

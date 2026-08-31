@@ -209,7 +209,7 @@ export function PhotosScreen({
     const res = await fetch(`/api/photo-sets?days=${HISTORY_RETENTION_DAYS}`, { cache: "no-store" });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      setHistoryError(toPublicApiError(data.error, "Could not load History"));
+      setHistoryError(toPublicApiError(data.error, "Could not load Uploads"));
       setHistoryLoading(false);
       return;
     }
@@ -311,7 +311,7 @@ export function PhotosScreen({
     ]);
     const inputs = buildContinueEditInputs(sources[0], defaultContinueEditSelection());
     if (!inputs.length) return;
-    rememberEditReturnPath(tab === "garage" ? "/garage" : "/history");
+    rememberEditReturnPath(tab === "garage" ? "/garage" : "/uploads");
     addPhotos?.queueContinueEdit(inputs, "history");
     trackContinueEditStarted({
       photo_count: inputs.length,
@@ -544,7 +544,7 @@ export function PhotosScreen({
         <div className="flex shrink-0 flex-col gap-3 pt-4 md:pt-6">
           <ToolPageHeader
             className="hidden md:block"
-            title={tab === "history" ? "History" : "Garage"}
+            title={tab === "history" ? "Uploads" : "Garage"}
           />
           {tab === "history" ? (
             <p className="text-xs text-muted-foreground">Last {HISTORY_RETENTION_DAYS} days</p>
@@ -609,7 +609,7 @@ export function PhotosScreen({
           ) : folderPhotos.length === 0 ? (
             <EmptyState
               title="No photos in this folder"
-              body="Move photos here from History. History is not wiped when you keep a photo."
+              body="Move photos here from Uploads. Kept photos stay in Garage."
             />
           ) : (
             <PhotoOnlyGrid
@@ -637,7 +637,7 @@ export function PhotosScreen({
           ) : (cars ?? []).length === 0 ? (
             <EmptyState
               title="No cars in Garage yet"
-              body="Choose photos in History and move them into a folder. Kept photos are not deleted with 7-day History."
+              body="Choose photos in Uploads and move them into a folder. Uploads expire after 7 days; Garage does not."
             />
           ) : (
             <div className="pb-8 pt-3">
@@ -716,7 +716,7 @@ export function PhotosScreen({
           <GridSkeleton />
         ) : historyError && !historyPhotos.length ? (
           <EmptyState
-            title="Could not load History"
+            title="Could not load Uploads"
             body={historyError}
             actionLabel="Try again"
             onAction={() => {
@@ -726,8 +726,8 @@ export function PhotosScreen({
           />
         ) : historyPhotos.length === 0 ? (
           <EmptyState
-            title="No improved photos yet"
-            body={`Upload a car photo — your edits show up here for ${HISTORY_RETENTION_DAYS} days.`}
+            title="No uploads yet"
+            body={`Upload a car photo — it shows up here for ${HISTORY_RETENTION_DAYS} days so you can edit it again.`}
           />
         ) : (
           <div className="pb-8 pt-3">
