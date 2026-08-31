@@ -93,8 +93,8 @@ export function GarageCarResultsView({
         onStop={() => {}}
         onDownload={onDownload}
         downloading={downloading}
-        locationLabel=""
-        lightingLabel=""
+        locationLabel="—"
+        lightingLabel="—"
         title={displayTitle}
         onClose={close}
       />
