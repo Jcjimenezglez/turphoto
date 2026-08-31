@@ -51,6 +51,19 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     "*": [...MARKETING_ASSET_TRACE_EXCLUDES],
   },
+  async headers() {
+    return [
+      {
+        source: "/bimi.svg",
+        headers: [
+          { key: "Content-Type", value: "image/svg+xml; charset=utf-8" },
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Cache-Control", value: "public, max-age=86400" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       {
