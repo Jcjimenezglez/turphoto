@@ -25,6 +25,7 @@ async function SessionLoaded({ params }: Props) {
       const initialResume: PhotoSetResumeSeed = { set: loaded.set, jobs: loaded.jobs };
       return (
         <CarPhotoUploadLazy
+          createOnly
           resumeSetId={id}
           initialResume={initialResume}
           remainingPhotos={access.credits}
@@ -46,6 +47,7 @@ async function SessionLoaded({ params }: Props) {
     // Authenticated upload can land on /c/[id] before the empty draft row exists.
     return (
       <CarPhotoUploadLazy
+        createOnly
         resumeSetId={id}
         remainingPhotos={access.credits}
         canGenerate={access.canGenerate}

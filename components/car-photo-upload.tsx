@@ -796,6 +796,7 @@ function applyPersistedJobsToPhotos(photos: UploadedPhoto[], jobs: PersistedPhot
     const atIndex = jobs.filter((j) => j.photo_index === index);
     if (!atIndex.length) return photo;
 
+    if (!photo?.url) return photo;
     const slotKey = normalizeOriginalUrlKey(photo.url);
     const matching = atIndex.filter((j) => {
       const ju = (j.original_url ?? "").trim();
@@ -4657,7 +4658,7 @@ export function CarPhotoUpload({
           </div>
         ) : view === "home" && !resumeSetId ? (
           <HomeDashboardClient />
-        ) : view === "edition" && createOnly && photos.length === 0 ? (
+        ) : view === "edition" && photos.length === 0 ? (
           <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-6 px-4 py-12">
             <p className="text-sm text-muted-foreground text-center max-w-xs">
               Select photos to enhance
@@ -4689,7 +4690,14 @@ export function CarPhotoUpload({
                 <div className="w-full">
                   {(() => {
                     const activeIndex = photos.length === 1 ? 0 : carouselIndex;
-                    const activePhoto = photos[activeIndex] ?? photos[0]!;
+                    const activePhoto = photos[activeIndex] ?? photos[0];
+                    if (!activePhoto?.url) {
+                      return (
+                        <div className="flex h-[min(50vh,420px)] w-full items-center justify-center bg-muted/30">
+                          <p className="text-sm text-muted-foreground">Select photos to edit</p>
+                        </div>
+                      );
+                    }
                     const photoPager = (
                       <div className="flex items-center justify-center gap-2 px-4 py-3">
                         <p className="text-xs tabular-nums text-muted-foreground">
@@ -4881,7 +4889,14 @@ export function CarPhotoUpload({
                       >
                         {(() => {
                           const activeIndex = photos.length === 1 ? 0 : carouselIndex;
-                          const photo = photos[activeIndex] ?? photos[0]!;
+                          const photo = photos[activeIndex] ?? photos[0];
+                          if (!photo?.url) {
+                            return (
+                              <div className="flex h-full w-full items-center justify-center bg-muted/30">
+                                <p className="text-sm text-muted-foreground">Select photos to edit</p>
+                              </div>
+                            );
+                          }
                           return (
                             <ContainedMediaFrame
                               src={photo.url}
