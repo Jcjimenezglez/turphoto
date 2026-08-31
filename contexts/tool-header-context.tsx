@@ -17,10 +17,28 @@ export type ToolHeaderState =
       onAdd?: () => void;
       showAdd?: boolean;
       addDisabled?: boolean;
+      onShare?: () => void;
+      onDownload?: () => void;
+      downloadDisabled?: boolean;
       title?: string | null;
     }
-  | { type: "loading"; onStop: () => void; onClose: () => void; title?: string | null }
-  | { type: "results"; onClose: () => void; onShare?: () => void; title?: string | null };
+  | {
+      type: "loading";
+      onStop: () => void;
+      onClose: () => void;
+      onShare?: () => void;
+      onDownload?: () => void;
+      downloadDisabled?: boolean;
+      title?: string | null;
+    }
+  | {
+      type: "results";
+      onClose: () => void;
+      onShare?: () => void;
+      onDownload?: () => void;
+      downloadDisabled?: boolean;
+      title?: string | null;
+    };
 
 const ToolHeaderContext = createContext<{
   headerState: ToolHeaderState;

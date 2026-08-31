@@ -194,7 +194,8 @@ import {
   writeActiveCreateSetCookie,
   type PhotoSetResumeSeed,
 } from "@/lib/photo-set-resume";
-import { sessionPath } from "@/lib/session-url";
+import { sessionPath, sessionIdFromPath } from "@/lib/session-url";
+import { consumeEditReturnPath } from "@/lib/edit-return";
 import { getTuroExportShotName } from "@/lib/turo-shots";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
 import { getTeslaEditPolicy, type EditPolicy } from "@/lib/brand-policies";
@@ -452,20 +453,14 @@ function DesktopHeaderIconButton({
 
 function DesktopEditorStage({
   children,
-  title,
-  onBack,
-  onEditTitle,
-  editTitleDisabled,
+  toolbar,
   onPrev,
   onNext,
   showPrev,
   showNext,
 }: {
   children: React.ReactNode;
-  title?: string | null;
-  onBack?: () => void;
-  onEditTitle?: () => void;
-  editTitleDisabled?: boolean;
+  toolbar?: React.ReactNode;
   onPrev?: () => void;
   onNext?: () => void;
   showPrev?: boolean;
@@ -476,32 +471,9 @@ function DesktopEditorStage({
 
   return (
     <div className="flex h-full min-h-0 w-full flex-1 flex-col bg-[#F6F5F1]">
-      <div className="relative flex shrink-0 items-center gap-3 px-4 py-3">
-        {onBack ? (
-          <DesktopHeaderIconButton label="Home" onClick={onBack} className="w-auto px-1">
-            <ChevronLeft className="h-5 w-5" />
-          </DesktopHeaderIconButton>
-        ) : (
-          <div className="relative z-10 h-10 w-10 shrink-0" aria-hidden />
-        )}
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-16">
-          <div className="pointer-events-auto flex min-w-0 max-w-full items-center justify-center gap-1.5">
-            <p className="truncate text-sm font-medium text-foreground">{title?.trim() || "Untitled"}</p>
-            {onEditTitle ? (
-              <button
-                type="button"
-                onClick={onEditTitle}
-                disabled={editTitleDisabled}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-foreground transition-opacity hover:opacity-70 disabled:opacity-60"
-                aria-label="Edit vehicle details"
-              >
-                <Pencil className="h-4 w-4" />
-              </button>
-            ) : null}
-          </div>
-        </div>
-        <div className="relative z-10 ml-auto h-10 w-10 shrink-0" aria-hidden />
-      </div>
+      {toolbar ? (
+        <div className="flex shrink-0 justify-center px-4 pt-3">{toolbar}</div>
+      ) : null}
 
       {/* Fixed side rails keep the photo centered whether prev/next are active */}
       <div className="grid min-h-0 flex-1 grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-stretch gap-4 p-4">
@@ -627,6 +599,53 @@ import {
   DeferredStepMake,
   DeferredEnhanceCleanupToggle,
 } from "@/components/deferred-edit-controls";
+
+function EditorOptionsToolbar({
+  background,
+  lighting,
+  enhanceMode,
+  onBackgroundSelect,
+  onLightingSelect,
+  onEnhanceChange,
+}: {
+  background: string | null;
+  lighting: string | null;
+  enhanceMode: EnhanceModeId | null;
+  onBackgroundSelect: (id: string, meta?: LocationSelectionMeta) => void;
+  onLightingSelect: (id: string) => void;
+  onEnhanceChange: (mode: EnhanceModeId | null) => void;
+}) {
+  return (
+    <div className="flex max-w-full flex-wrap items-center justify-center gap-2">
+      <DeferredLocationPickerTrigger
+        variant="toolbar"
+        options={TURO_BACKGROUND_OPTIONS}
+        selected={background}
+        onSelect={onBackgroundSelect}
+        enableBlackStudio
+        enableColorBackground
+        enableTransparentBackground
+      />
+      <DeferredLightingPickerTrigger
+        variant="toolbar"
+        options={TURO_LIGHTING_OPTIONS}
+        selected={isTransparentBackgroundId(background) ? null : lighting}
+        onSelect={onLightingSelect}
+        disabled={!background || isTransparentBackgroundId(background)}
+        disabledHint={
+          isTransparentBackgroundId(background)
+            ? "Not used for transparent PNG"
+            : "Choose background first"
+        }
+      />
+      <DeferredEnhanceCleanupToggle
+        variant="toolbar"
+        enabled={enhanceMode != null}
+        onChange={(on) => onEnhanceChange(on ? DEFAULT_ENHANCE_MODE : null)}
+      />
+    </div>
+  );
+}
 import { resolveNextEditImageUrl, type ContinueEditInput } from "@/lib/continue-edit";
 import { DeferredResultsSection } from "@/components/deferred-results-section";
 import { ContainedMediaFrame } from "@/components/contained-media-frame";
@@ -2532,21 +2551,26 @@ export function CarPhotoUpload({
   }, [carouselIndex, currentCarTitle, detectingCar, openManualIdentityPrompt, resolvePhotoAnalysis]);
 
   const handleShare = useCallback(async () => {
-    const items = photosRef.current;
-    const hasEnhanced = items.some((p) => p.enhanced);
-    if (!hasEnhanced) return;
+    const persistable = photosRef.current.filter(
+      (photo) => typeof photo.url === "string" && photo.url.length > 0 && !photo.url.startsWith("blob:")
+    );
     let setId = activeSetIdRef.current;
-    if (!setId) {
+    if (!setId && persistable.length) {
       try {
-        setId = await persistPhotoSetRef.current(items, displayTitle ?? undefined);
+        setId = await persistPhotoSetRef.current(persistable, displayTitle ?? undefined);
       } catch (e) {
         console.error("Persist for share failed:", e);
-        return;
       }
     }
+    if (!setId && typeof window !== "undefined") {
+      setId = sessionIdFromPath(window.location.pathname);
+    }
+    if (!setId) {
+      setError("This session is not ready to share yet.");
+      return;
+    }
     const base = typeof window !== "undefined" ? window.location.origin : "";
-    const url = `${base}${sessionPath(setId)}`;
-    setShareUrl(url);
+    setShareUrl(`${base}${sessionPath(setId)}`);
     setShareModalOpen(true);
   }, [displayTitle]);
 
@@ -2555,8 +2579,9 @@ export function CarPhotoUpload({
     const setState = toolHeader?.setHeaderState;
     if (!setState) return;
     const handleClose = () => {
+      const returnPath = consumeEditReturnPath();
       if (resumeSetId) {
-        router.push("/home");
+        router.push(returnPath);
         return;
       }
       setStoredActiveCreateSetId(null);
@@ -2565,11 +2590,7 @@ export function CarPhotoUpload({
       addPhotos?.clearDraft();
       setPhotos([]);
       setView("home");
-      if (addPhotos?.draftOrigin === "history" || addPhotos?.draftOrigin === "garage") {
-        router.push("/history");
-        return;
-      }
-      router.push("/home");
+      router.push(returnPath);
     };
 
     if (view === "edition") {
@@ -2579,6 +2600,13 @@ export function CarPhotoUpload({
         onClose: handleClose,
         onEditTitle: openEditTitle,
         editTitleDisabled: detectingCar && !currentCarTitle,
+        onShare: () => {
+          void handleShare();
+        },
+        onDownload: () => {
+          void downloadAll();
+        },
+        downloadDisabled: downloading || !photosRef.current.some((photo) => photo.url && !photo.url.startsWith("blob:")),
       });
       return () => setState({ type: "default" });
     }
@@ -2591,6 +2619,13 @@ export function CarPhotoUpload({
           stopProcessing();
           handleClose();
         },
+        onShare: () => {
+          void handleShare();
+        },
+        onDownload: () => {
+          void downloadAll();
+        },
+        downloadDisabled: downloading || !photosRef.current.some((photo) => Boolean(photo.enhanced)),
       });
       return () => setState({ type: "default" });
     }
@@ -2605,13 +2640,17 @@ export function CarPhotoUpload({
           }
           const items = photosRef.current;
           if (items.length > 0 && items.some((p) => p.enhanced)) {
-            void persistFnRef.current(items, `Session ${new Date().toLocaleDateString()}`);
+            void persistFnRef.current(items, displayTitle ?? undefined);
           }
           handleClose();
         },
         onShare: () => {
           void handleShare();
         },
+        onDownload: () => {
+          void downloadAll();
+        },
+        downloadDisabled: downloading || !photosRef.current.some((photo) => Boolean(photo.enhanced)),
       });
       return () => setState({ type: "default" });
     }
@@ -3231,6 +3270,7 @@ export function CarPhotoUpload({
       );
       addPhotos?.setDraftStage("editing");
       setView("edition");
+      void persistFnRef.current(nextPhotos);
       trackContinueEditStarted({
         photo_count: nextPhotos.length,
         sources: cappedInputs.map((input) => input.from),
@@ -3876,6 +3916,7 @@ export function CarPhotoUpload({
               updated[idx] = { ...updated[idx]!, url: allUrls[i], uploading: false };
             }
           }
+          photosRef.current = updated;
           return updated;
         });
 
@@ -3884,6 +3925,12 @@ export function CarPhotoUpload({
         });
         setUploading(false);
         trackUploadSucceeded({ photo_count: allUrls.length });
+        const persistable = photosRef.current.filter(
+          (photo) => typeof photo.url === "string" && photo.url.length > 0 && !photo.url.startsWith("blob:")
+        );
+        if (persistable.length) {
+          void queuePhotoSetPersist(persistable);
+        }
 
         if (allUrls.length > 0) {
           void (async () => {
@@ -3982,7 +4029,7 @@ export function CarPhotoUpload({
         setUploading(false);
       }
     },
-    [addPhotos, beginDetectingCar, endDetectingCar, hasPaidEntitlement, maxPhotosInSet, runPhotoAnalysisPipelineBatch, uploading]
+    [addPhotos, beginDetectingCar, endDetectingCar, hasPaidEntitlement, maxPhotosInSet, queuePhotoSetPersist, runPhotoAnalysisPipelineBatch, uploading]
   );
 
   useEffect(() => {
@@ -4465,7 +4512,11 @@ export function CarPhotoUpload({
 
   const downloadAll = async (resizePresetId: ResizePresetId = "turo") => {
     const enhanced = photos.filter((p) => p.enhanced);
-    if (!enhanced.length) return;
+    const originals = photos.filter((p) => p.url && !p.url.startsWith("blob:"));
+    const sources = enhanced.length
+      ? enhanced.map((photo) => ({ url: photo.enhanced!, shotId: photo.shotId, enhanced: true as const }))
+      : originals.map((photo) => ({ url: photo.url, shotId: photo.shotId, enhanced: false as const }));
+    if (!sources.length) return;
     setDownloading(true);
     setError(null);
     const exportAsPng = isTransparentBackgroundId(background);
@@ -4477,7 +4528,7 @@ export function CarPhotoUpload({
         : {};
     try {
       const archiveBaseName = sanitizeDownloadName(displayTitle, "Shoturo Export");
-      if (enhanced.length > 1) {
+      if (sources.length > 1) {
         const res = await fetch("/api/export-turo", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -4485,17 +4536,14 @@ export function CarPhotoUpload({
             archiveName: `${archiveBaseName}.zip`,
             format: exportAsPng ? "png" : "jpeg",
             ...resizePayload,
-            images: photos
-              .map((photo, index) => ({ photo, index }))
-              .filter(({ photo }) => photo.enhanced)
-              .map(({ photo, index }) => {
-                const shotId = photo.shotId ?? TURO_SHOTS[Math.min(index, TURO_SHOTS.length - 1)];
-                const exportName = getTuroExportShotName(shotId);
-                return {
-                  imageUrl: photo.enhanced,
-                  fileName: `${filePrefix}_${exportName}.${extension}`,
-                };
-              }),
+            images: sources.map((source, index) => {
+              const shotId = source.shotId ?? TURO_SHOTS[Math.min(index, TURO_SHOTS.length - 1)];
+              const exportName = getTuroExportShotName(shotId);
+              return {
+                imageUrl: source.url,
+                fileName: `${filePrefix}_${exportName}.${extension}`,
+              };
+            }),
           }),
         });
         if (!res.ok) throw new Error("Failed to export ZIP");
@@ -4506,17 +4554,16 @@ export function CarPhotoUpload({
         a.click();
         URL.revokeObjectURL(a.href);
         trackResultDownloaded({
-          photo_count: enhanced.length,
+          photo_count: sources.length,
           resize_preset: resizePresetId,
         });
         return;
       }
 
-      for (let i = 0; i < photos.length; i++) {
-        const p = photos[i];
-        if (!p.enhanced) continue;
-        const url = p.enhanced || p.url;
-        const shotId = p.shotId ?? TURO_SHOTS[Math.min(i, TURO_SHOTS.length - 1)];
+      for (let i = 0; i < sources.length; i++) {
+        const source = sources[i]!;
+        const url = source.url;
+        const shotId = source.shotId ?? TURO_SHOTS[Math.min(i, TURO_SHOTS.length - 1)];
         const exportName = getTuroExportShotName(shotId);
         const fileName = `${filePrefix}_${exportName}.${extension}`;
 
@@ -4531,7 +4578,6 @@ export function CarPhotoUpload({
           }),
         });
         if (!res.ok) {
-          // Fallback: direct download if export fails
           const a = document.createElement("a");
           a.href = url;
           a.download = fileName;
@@ -4546,7 +4592,7 @@ export function CarPhotoUpload({
         URL.revokeObjectURL(a.href);
       }
       trackResultDownloaded({
-        photo_count: enhanced.length,
+        photo_count: sources.length,
         resize_preset: resizePresetId,
       });
     } catch (e) {
@@ -4618,6 +4664,16 @@ export function CarPhotoUpload({
             <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-background md:flex-row">
               {/* Mobile: single scroll area */}
               <div className="flex flex-1 min-h-0 flex-col overflow-y-auto bg-background scrollbar-hide md:hidden">
+                <div className="flex justify-center px-3 pt-3 pb-1">
+                  <EditorOptionsToolbar
+                    background={background}
+                    lighting={lighting}
+                    enhanceMode={enhanceMode}
+                    onBackgroundSelect={handleBackgroundSelect}
+                    onLightingSelect={handleLightingSelect}
+                    onEnhanceChange={setEnhanceMode}
+                  />
+                </div>
                 <div className="w-full">
                   {(() => {
                     const activeIndex = photos.length === 1 ? 0 : carouselIndex;
@@ -4767,33 +4823,6 @@ export function CarPhotoUpload({
                     );
                   })()}
                 </div>
-                <div className="border-t border-border px-4 pt-5 pb-4">
-                  <div className="flex flex-col gap-1">
-                    <DeferredLocationPickerTrigger
-                      options={TURO_BACKGROUND_OPTIONS}
-                      selected={background}
-                      onSelect={handleBackgroundSelect}
-                      enableBlackStudio
-                      enableColorBackground
-                      enableTransparentBackground
-                    />
-                    <DeferredLightingPickerTrigger
-                      options={TURO_LIGHTING_OPTIONS}
-                      selected={isTransparentBackgroundId(background) ? null : lighting}
-                      onSelect={handleLightingSelect}
-                      disabled={!background || isTransparentBackgroundId(background)}
-                      disabledHint={
-                        isTransparentBackgroundId(background)
-                          ? "Not used for transparent PNG"
-                          : "Choose background first"
-                      }
-                    />
-                    <DeferredEnhanceCleanupToggle
-                      enabled={enhanceMode != null}
-                      onChange={(on) => setEnhanceMode(on ? DEFAULT_ENHANCE_MODE : null)}
-                    />
-                  </div>
-                </div>
               </div>
               <div className="flex-shrink-0 p-4 border-t border-border bg-background md:hidden">
                   {!canGenerate && (
@@ -4817,17 +4846,16 @@ export function CarPhotoUpload({
               <div className="hidden md:flex md:min-h-0 md:min-w-0 md:flex-1 md:overflow-hidden">
                 <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
                   <DesktopEditorStage
-                    title={displayTitle}
-                    onBack={
-                      toolHeader?.headerState && "onClose" in toolHeader.headerState
-                        ? () => {
-                            const s = toolHeader?.headerState;
-                            if (s && "onClose" in s) s.onClose();
-                          }
-                        : undefined
+                    toolbar={
+                      <EditorOptionsToolbar
+                        background={background}
+                        lighting={lighting}
+                        enhanceMode={enhanceMode}
+                        onBackgroundSelect={handleBackgroundSelect}
+                        onLightingSelect={handleLightingSelect}
+                        onEnhanceChange={setEnhanceMode}
+                      />
                     }
-                    onEditTitle={openEditTitle}
-                    editTitleDisabled={detectingCar && !currentCarTitle}
                     onPrev={() => scrollCarouselTo(carouselIndex - 1)}
                     onNext={() => scrollCarouselTo(carouselIndex + 1)}
                     showPrev={photos.length > 1 && carouselIndex > 0}
@@ -4911,40 +4939,7 @@ export function CarPhotoUpload({
                       </DesktopEditorPhotoFrame>
                     )}
                   </DesktopEditorStage>
-                </div>
-
-                  <aside className="flex w-[340px] shrink-0 flex-col overflow-hidden border-l border-border bg-background">
-                    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                      <div className="flex flex-col gap-1 pt-5">
-                        <DeferredLocationPickerTrigger
-                          options={TURO_BACKGROUND_OPTIONS}
-                          selected={background}
-                          onSelect={handleBackgroundSelect}
-                          enableBlackStudio
-                          enableColorBackground
-                          enableTransparentBackground
-                          className="rounded-none px-4 py-4"
-                        />
-                        <DeferredLightingPickerTrigger
-                          options={TURO_LIGHTING_OPTIONS}
-                          selected={isTransparentBackgroundId(background) ? null : lighting}
-                          onSelect={handleLightingSelect}
-                          disabled={!background || isTransparentBackgroundId(background)}
-                          disabledHint={
-                            isTransparentBackgroundId(background)
-                              ? "Not used for transparent PNG"
-                              : "Choose background first"
-                          }
-                          className="rounded-none px-4 py-4"
-                        />
-                        <DeferredEnhanceCleanupToggle
-                          enabled={enhanceMode != null}
-                          onChange={(on) => setEnhanceMode(on ? DEFAULT_ENHANCE_MODE : null)}
-                          className="rounded-none px-4 py-4"
-                        />
-                      </div>
-                    </div>
-                  <div className="shrink-0 border-t border-border px-4 py-4">
+                  <div className="shrink-0 border-t border-border bg-background px-4 py-4">
                     {!canGenerate && (
                       <div className="mb-4">
                         <OutOfPhotosNotice remainingPhotos={remainingPhotos} />
@@ -4964,7 +4959,7 @@ export function CarPhotoUpload({
                       primaryActionLabel={detectingCar && !currentCarTitle ? "Analyzing..." : undefined}
                     />
                   </div>
-                </aside>
+                </div>
               </div>
             </div>
           </>

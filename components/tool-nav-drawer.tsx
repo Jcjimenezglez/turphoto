@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -26,31 +26,44 @@ const SIDEBAR_STORAGE_KEY = "shoturo-desktop-sidebar";
 /** Narrower than the previous 280px overlay; close to ChatGPT’s desktop rail. */
 export const TOOL_DESKTOP_SIDEBAR_WIDTH_CLASS = "w-56";
 
-export function useDesktopSidebarOpen(forceClosed = false) {
-  const [open, setOpen] = useState(!forceClosed);
-  const [storedOpen, setStoredOpen] = useState(true);
+function readStoredSidebarOpen() {
+  try {
+    const stored = localStorage.getItem(SIDEBAR_STORAGE_KEY);
+    if (stored === "0") return false;
+    if (stored === "1") return true;
+  } catch {
+    // ignore
+  }
+  return true;
+}
+
+export function useDesktopSidebarOpen(autoClose = false) {
+  const [open, setOpen] = useState(!autoClose);
+  const [hydrated, setHydrated] = useState(false);
+  const wasAutoClose = useRef(autoClose);
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(SIDEBAR_STORAGE_KEY);
-      if (stored === "0") setStoredOpen(false);
-      if (stored === "1") setStoredOpen(true);
-    } catch {
-      // ignore
-    }
+    const storedOpen = readStoredSidebarOpen();
+    setOpen(autoClose ? false : storedOpen);
+    setHydrated(true);
+    wasAutoClose.current = autoClose;
+    // First paint only: later autoClose transitions are handled below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    if (forceClosed) {
+    if (!hydrated) return;
+    if (autoClose && !wasAutoClose.current) {
       setOpen(false);
-      return;
     }
-    setOpen(storedOpen);
-  }, [forceClosed, storedOpen]);
+    if (!autoClose && wasAutoClose.current) {
+      setOpen(readStoredSidebarOpen());
+    }
+    wasAutoClose.current = autoClose;
+  }, [autoClose, hydrated]);
 
   const setDesktopSidebarOpen = (next: boolean) => {
     setOpen(next);
-    setStoredOpen(next);
     try {
       localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? "1" : "0");
     } catch {

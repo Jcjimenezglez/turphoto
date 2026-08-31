@@ -8,12 +8,51 @@ export function EnhanceCleanupToggle({
   onChange,
   className,
   disabled = false,
+  variant = "row",
 }: {
   enabled: boolean;
   onChange: (enabled: boolean) => void;
   className?: string;
   disabled?: boolean;
+  variant?: "row" | "toolbar";
 }) {
+  if (variant === "toolbar") {
+    return (
+      <button
+        type="button"
+        role="switch"
+        aria-checked={enabled}
+        disabled={disabled}
+        onClick={() => {
+          if (disabled) return;
+          onChange(!enabled);
+        }}
+        className={cn(
+          "inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-[13px] font-medium text-foreground shadow-sm transition-colors hover:bg-muted/60",
+          disabled && "cursor-not-allowed opacity-50 hover:bg-background",
+          className
+        )}
+      >
+        <Sparkles className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+        Enhance
+        <span
+          aria-hidden
+          className={cn(
+            "relative ml-0.5 inline-flex h-5 w-8 shrink-0 items-center rounded-full transition-colors",
+            enabled ? "bg-primary" : "bg-muted"
+          )}
+        >
+          <span
+            className={cn(
+              "inline-block h-4 w-4 rounded-full bg-background shadow-sm transition-transform",
+              enabled ? "translate-x-3.5" : "translate-x-0.5"
+            )}
+          />
+        </span>
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"
