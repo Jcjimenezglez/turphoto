@@ -13,7 +13,7 @@ export default async function PhotosRedirectPage({ searchParams }: PhotosPagePro
   const params = await searchParams;
   if (params.tab === "history") redirect("/history");
   if (typeof params.folder === "string" && params.folder.trim()) {
-    redirect(`/garage/${encodeURIComponent(params.folder.trim())}`);
+    redirect(`/c/${encodeURIComponent(params.folder.trim())}`);
   }
   redirect("/garage");
 }

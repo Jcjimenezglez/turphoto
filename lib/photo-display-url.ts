@@ -54,6 +54,9 @@ export function getResultsScreenPreviewUrl(
   const trimmed = url.trim();
   const width = options?.width ?? RESULTS_PREVIEW_DEFAULT_WIDTH;
   const quality = options?.quality ?? RESULTS_PREVIEW_DEFAULT_QUALITY;
+  if (isGaragePublicPhotoUrl(trimmed)) {
+    return `/api/image-preview?url=${encodeURIComponent(trimmed)}&w=${width}&q=${quality}`;
+  }
   const supa = buildSupabasePhotoTransformUrl(trimmed, { width, quality });
   if (supa) return supa;
   if (/^https?:\/\//i.test(trimmed)) {

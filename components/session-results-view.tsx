@@ -12,6 +12,7 @@ import {
 } from "@/lib/create-options";
 import { getResolvedLocationDisplayLabel } from "@/lib/location-catalog";
 import { getPreferredSetTitle } from "@/lib/photo-set-title";
+import { getResizePreset, type ResizePresetId } from "@/lib/resize-presets";
 import { getTuroExportShotName } from "@/lib/turo-shots";
 
 const TURO_SHOT_IDS = [
@@ -173,17 +174,23 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
   })();
   const archiveBaseName = sanitizeDownloadName(displayTitle, "Shoturo Export");
 
-  const onDownload = useCallback(async () => {
+  const onDownload = useCallback(async (resizePresetId?: ResizePresetId) => {
     const enhanced = photos.filter((p) => p.enhanced);
     if (!enhanced.length) return;
     setDownloading(true);
     try {
+      const preset = getResizePreset(resizePresetId ?? "turo");
+      const resizePayload =
+        preset.width && preset.height
+          ? { width: preset.width, height: preset.height, fit: preset.fit }
+          : {};
       if (enhanced.length > 1) {
         const res = await fetch("/api/export-turo", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             archiveName: `${archiveBaseName}.zip`,
+            ...resizePayload,
             images: photos
               .map((p, i) => ({ photo: p, index: i }))
               .filter(({ photo }) => photo.enhanced)
@@ -217,7 +224,7 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
         const res = await fetch("/api/export-turo", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ imageUrl: url, fileName }),
+          body: JSON.stringify({ imageUrl: url, fileName, ...resizePayload }),
         });
         if (!res.ok) {
           const a = document.createElement("a");
@@ -245,8 +252,8 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
       type: "results",
       title: displayTitle,
       onShare: () => setShareModalOpen(true),
-      onDownload: () => {
-        void onDownload();
+      onDownload: (preset) => {
+        void onDownload(preset);
       },
       downloadDisabled: downloading,
     });

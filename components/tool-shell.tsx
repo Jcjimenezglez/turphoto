@@ -1,20 +1,27 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { Share, Pencil, Download, Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipProvider } from "@/components/ui/tooltip";
 import { useToolHeader, type ToolHeaderState } from "@/contexts/tool-header-context";
 import {
+  prefetchSidebarRecents,
   ToolDesktopSidebar,
   ToolNavDrawer,
   ToolNewButton,
   ToolSidebarToggle,
   useDesktopSidebarOpen,
 } from "@/components/tool-nav-drawer";
-import { RESIZE_PRESETS, type ResizePresetId } from "@/lib/resize-presets";
+import { RESIZE_PRESETS } from "@/lib/resize-presets";
 import { toolListHeaderTitle } from "@/lib/tool-chrome";
 
 export function ToolShell({
@@ -38,9 +45,13 @@ export function ToolShell({
     headerState.type === "edition" ||
     headerState.type === "loading" ||
     headerState.type === "results";
-  const { desktopSidebarOpen, setDesktopSidebarOpen } = useDesktopSidebarOpen(showTopBar);
+  const { desktopSidebarOpen, setDesktopSidebarOpen } = useDesktopSidebarOpen();
   const credits = desktopCredits ?? mobileCredits;
   const menu = desktopMenu ?? mobileMenu;
+
+  useEffect(() => {
+    void prefetchSidebarRecents();
+  }, []);
 
   return (
     <TooltipProvider>
@@ -118,8 +129,6 @@ function SessionTopBar({
   const improveDisabled = headerState.type === "edition" && Boolean(headerState.improveDisabled);
   const improveLabel =
     headerState.type === "edition" ? headerState.improveLabel?.trim() || "Improve" : "Improve";
-  const [resizePresetId, setResizePresetId] = useState<ResizePresetId>("turo");
-
   return (
     <div className="flex w-full items-center gap-2">
       <ToolNavDrawer desktopCredits={credits} desktopMenu={menu} />
@@ -162,31 +171,28 @@ function SessionTopBar({
       ) : null}
 
       {canDownload ? (
-        <div className="flex shrink-0 items-center gap-1.5">
-          <select
-            value={resizePresetId}
-            onChange={(event) => setResizePresetId(event.target.value as ResizePresetId)}
-            aria-label="Download size"
-            className="h-8 max-w-[9.5rem] rounded-full border border-border bg-background px-2 text-[12px] text-foreground"
-          >
-            {RESIZE_PRESETS.map((preset) => (
-              <option key={preset.id} value={preset.id}>
-                {preset.label}
-              </option>
-            ))}
-          </select>
-          <Button
-            variant="default"
-            size="sm"
-            className="h-8 shrink-0 gap-1.5 rounded-full bg-foreground px-3 text-[13px] font-medium text-background hover:bg-foreground/90"
-            aria-label="Download"
+        <DropdownMenu>
+          <DropdownMenuTrigger
             disabled={downloadDisabled}
-            onClick={() => headerState.onDownload?.(resizePresetId)}
+            aria-label="Download"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-foreground px-3 text-[13px] font-medium text-background hover:bg-foreground/90 disabled:pointer-events-none disabled:opacity-50"
           >
-            <Download className="h-3.5 w-3.5" />
+            {downloadDisabled ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
             Download
-          </Button>
-        </div>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-52 rounded-xl p-1">
+            {RESIZE_PRESETS.map((preset) => (
+              <DropdownMenuItem
+                key={preset.id}
+                className="flex cursor-pointer flex-col items-start gap-0.5 rounded-lg px-2.5 py-2"
+                onClick={() => headerState.onDownload?.(preset.id)}
+              >
+                <span className="text-[13px] font-medium">{preset.label}</span>
+                <span className="text-[11px] text-muted-foreground">{preset.description}</span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       ) : null}
 
       {canImprove ? (

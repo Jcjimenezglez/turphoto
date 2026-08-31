@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { CarPhotoUploadLazy } from "@/components/car-photo-upload-lazy";
 import { HomeDashboardSkeleton } from "@/components/home-examples-gallery-skeleton";
 import { PublicResultsView } from "@/components/public-results-view";
+import { GarageCarResultsView } from "@/components/garage-car-results-view";
+import { getGarageCar, getGarageCarForClerkUser } from "@/lib/garage-persist";
 import { loadPhotoSetWithJobs, loadPhotoSetWithJobsForClerk } from "@/lib/photo-set-load";
 import type { PhotoSetResumeSeed } from "@/lib/photo-set-resume";
 import { loadPublicShareSet } from "@/lib/share-photo-set";
@@ -33,6 +35,20 @@ async function SessionLoaded({ params }: Props) {
           hasPaidEntitlement={access.hasPaidEntitlement}
         />
       );
+    }
+
+    const clerkGarage = await getGarageCarForClerkUser(clerkUserId, id).catch(() => null);
+    const garageDetail =
+      clerkGarage?.car
+        ? clerkGarage
+        : await getGarageCar(access.userId, id, { fields: "full" }).catch(() => null);
+    if (garageDetail?.car) {
+      const title =
+        ("title" in garageDetail.car &&
+          typeof garageDetail.car.title === "string" &&
+          garageDetail.car.title.trim()) ||
+        "Untitled car";
+      return <GarageCarResultsView title={title} photos={garageDetail.photos ?? []} />;
     }
 
     const shared = await loadPublicShareSet(id);

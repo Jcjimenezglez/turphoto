@@ -4967,9 +4967,6 @@ export function CarPhotoUpload({
                 onStop={stopProcessing}
                 onDownload={downloadAll}
                 downloading={downloading}
-                onAddPhotos={() => fileInputRef.current?.click()}
-                canAddPhotos={photos.length < maxPhotosInSet}
-                addPhotosDisabled={uploading}
                 defaultResizePresetId="turo"
                 locationLabel={getResolvedLocationDisplayLabel(background, resolvedSessionBackground)}
                 lightingLabel={
