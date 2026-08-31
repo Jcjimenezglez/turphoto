@@ -27,6 +27,8 @@ export function HomeStarterCard({
         rememberHomeStarterSelection(card);
         addPhotos?.invokeAddPhotos?.();
       }}
+      data-starter-card=""
+      draggable={false}
       className={cn(
         "group flex shrink-0 flex-col overflow-hidden rounded-2xl border border-black/[0.08] bg-background text-left transition-colors hover:border-black/[0.16]",
         className
@@ -37,7 +39,8 @@ export function HomeStarterCard({
           src={card.image}
           alt={card.imageAlt}
           fill
-          className="object-cover"
+          className="pointer-events-none object-cover"
+          draggable={false}
           sizes="(min-width: 1024px) 240px, (min-width: 640px) 30vw, 70vw"
           priority={priority}
         />

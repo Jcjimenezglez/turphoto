@@ -493,7 +493,7 @@ function getCityDisplayLabel(city: CityOption) {
 const CATEGORIES: { id: BackgroundCategory; label: string; icon: typeof MapPin }[] = [
   { id: "locations", label: "Locations", icon: MapPin },
   { id: "studio", label: "Studio", icon: LayoutGrid },
-  { id: "keep", label: "In place", icon: ImageIcon },
+  { id: "keep", label: "Same background", icon: ImageIcon },
 ];
 
 export function StepBackground({
@@ -628,7 +628,7 @@ export function StepBackground({
           <ModeCard
             selected={selected === KEEP_BACKGROUND_ID}
             onClick={() => onSelect(KEEP_BACKGROUND_ID, buildKeepSameSelectionMeta())}
-            title="Keep same background"
+            title="Same background"
             description="Clean up the photo in place without swapping the scene."
             icon={ImageIcon}
           />

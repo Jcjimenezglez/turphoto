@@ -34,7 +34,7 @@ export const TOOL_LOCATIONS_PAGE_METADATA = buildPageMetadata({
 
 export const TOOL_STUDIO_PAGE_METADATA = buildPageMetadata({
   title: "Studio | Automotive Photo Editor | Shoturo",
-  description: "Remove the background, keep the original scene, or switch to white, black, and solid studio colors.",
+  description: "Place the car on white, black, and solid studio colors.",
   path: "/studio",
   indexable: false,
 });

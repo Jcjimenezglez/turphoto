@@ -1,9 +1,9 @@
 /**
  * Generate /home, /studio, and /lighting starter thumbnails.
  *
- * Uses fal.ai openai/gpt-image-2/edit on the same Model Y so lighting and
- * studio colors look like real tool outputs. Solid colors also have a
- * flood-fill fallback from the existing white-studio proof.
+ * Each card uses a different car and brand. Studio colors must be generated
+ * as real studio photos with contact shadows in the same color family as the
+ * floor — never flood-fill a white cutout (that left gray halo shadows).
  *
  * Usage:
  *   npx tsx --env-file=.env.local scripts/generate-starter-previews.ts
@@ -18,10 +18,10 @@ import { STUDIO_PICKER_COLOR_SWATCHES } from "../lib/background-modes";
 
 const ROOT = process.cwd();
 const OUT_DIR = path.join(ROOT, "public/starters");
-const SOURCE_ORIGINAL = path.join(ROOT, "public/locations/model-y-waterfront-original.webp");
-const SOURCE_WHITE_STUDIO = path.join(ROOT, "public/seo-proof/sedan-miami-studio-white.webp");
-const SOURCE_BLACK_STUDIO = path.join(ROOT, "public/seo-proof/sedan-miami-studio-black.webp");
-const CAR_LABEL = "black Tesla Model Y";
+const SOURCE_KEEP_LIGHTING = path.join(ROOT, "public/locations/model-y-waterfront-original.webp");
+const SOURCE_SAME_BACKGROUND = path.join(ROOT, "public/locations/chevy-silverado-improved.webp");
+const SOURCE_WHITE_STUDIO = path.join(ROOT, "public/gallery/ju_front_3_4-26c39404-a86d-4387-b6bb-c7a50466b841.png");
+const SOURCE_BLACK_STUDIO = path.join(ROOT, "public/locations/classic-street-improved.webp");
 const TARGET_WIDTH = 1280;
 const TARGET_HEIGHT = 960;
 const WEBP_QUALITY = 86;
@@ -280,21 +280,21 @@ async function writeCutoutCheckerboard(dest: string) {
   writeFileSync(dest, png);
 }
 
-function lightingPrompt(instruction: string) {
+function lightingPrompt(carLabel: string, instruction: string) {
   return [
-    `Keep this exact ${CAR_LABEL} unchanged: paint, wheels, glass, badges, body geometry, camera angle, and composition.`,
-    "Do not replace the parking lot or waterfront location.",
+    `Keep this exact ${carLabel} unchanged: paint, wheels, glass, badges, body geometry, camera angle, and composition.`,
     instruction,
-    "Photorealistic automotive listing photo. No text, no watermark, no extra cars or people.",
+    "Photorealistic automotive listing photo. Realistic tire contact shadows that match the light. No text, no watermark, no extra cars or people.",
   ].join(" ");
 }
 
-function studioColorPrompt(hex: string, label: string) {
+function studioColorPrompt(carLabel: string, hex: string, label: string) {
   return [
-    `Remove the entire background behind this exact ${CAR_LABEL}.`,
-    `Place the same real vehicle on a clean seamless solid ${hex} (${label}) photography studio background with a soft natural ground contact shadow under the tires.`,
-    "Keep the car identical: paint, wheels, glass, geometry.",
-    "Professional e-commerce product photo. No scenery, no text.",
+    `Remove the entire background behind this exact ${carLabel}.`,
+    `Place the same real vehicle on a clean seamless solid ${hex} (${label}) photography studio cyclorama.`,
+    "CRITICAL: the car must sit on the floor with realistic tire contact shadows in a darker tint of the SAME studio color — not a gray or black oval, no halo, no cutout fringe.",
+    "Paint and glass reflections must match the studio, not the original outdoor scene.",
+    "Keep the car identical: paint, wheels, glass, geometry. Professional e-commerce product photo. No scenery, no text.",
   ].join(" ");
 }
 
@@ -308,8 +308,8 @@ async function copyCard(src: string, dest: string) {
 
 async function generateLighting(force: boolean, useFal: boolean) {
   if (shouldWrite("lighting-keep-same.webp", force)) {
-    await copyCard(SOURCE_ORIGINAL, outPath("lighting-keep-same.webp"));
-    console.log("  wrote lighting-keep-same.webp (original)");
+    await copyCard(SOURCE_KEEP_LIGHTING, outPath("lighting-keep-same.webp"));
+    console.log("  wrote lighting-keep-same.webp (Model Y original)");
   }
   for (const job of LIGHTING_JOBS) {
     if (job.id === "keep_same") continue;
@@ -318,28 +318,69 @@ async function generateLighting(force: boolean, useFal: boolean) {
       continue;
     }
     if (!useFal) {
-      console.log(`  skip ${job.file} (no FAL_KEY)`);
+      console.log(`  skip ${job.file} (no FAL_KEY; keeping committed unique-car preview)`);
       continue;
     }
     console.log(`  fal.ai lighting ${job.id}…`);
-    const buffer = await falEdit(SOURCE_ORIGINAL, lightingPrompt(job.prompt));
+    const buffer = await falEdit(SOURCE_KEEP_LIGHTING, lightingPrompt("black Tesla Model Y", job.prompt));
     await toCardWebp(buffer, outPath(job.file));
     console.log(`  wrote ${job.file}`);
   }
 }
 
+const STUDIO_COLOR_SOURCES: Record<string, { file: string; label: string }> = {
+  "Light gray": {
+    file: "public/gallery/ju_front_3_4-d7cce60d-313d-4a1e-a2bd-06494d9d490d.png",
+    label: "grey Mercedes-Benz G-Class",
+  },
+  Gray: {
+    file: "public/gallery/ju_front_3_4-09196378-9198-4b77-b466-69b539dfe67e.png",
+    label: "stainless Tesla Cybertruck",
+  },
+  Navy: {
+    file: "public/gallery/ju_front_3_4-26c39404-a86d-4387-b6bb-c7a50466b841.png",
+    label: "Ford Mustang GT",
+  },
+  Forest: {
+    file: "public/locations/use-case-hummer-trees.webp",
+    label: "bronze GMC Hummer EV",
+  },
+  Plum: {
+    file: "public/gallery/ju_rear_3_4-00cbbdf9-81bd-4f25-afd1-13446bb3d47c.png",
+    label: "cream Range Rover Sport",
+  },
+  Sand: {
+    file: "public/locations/chevy-silverado-original.webp",
+    label: "Jeep Wrangler Rubicon",
+  },
+};
+
 async function generateStudio(force: boolean, useFal: boolean) {
-  if (shouldWrite("studio-in-place.webp", force)) {
-    await copyCard(SOURCE_ORIGINAL, outPath("studio-in-place.webp"));
-    console.log("  wrote studio-in-place.webp");
+  if (shouldWrite("studio-same-background.webp", force)) {
+    await copyCard(SOURCE_SAME_BACKGROUND, outPath("studio-same-background.webp"));
+    console.log("  wrote studio-same-background.webp");
   }
-  if (shouldWrite("studio-white.webp", force)) {
-    await copyCard(SOURCE_WHITE_STUDIO, outPath("studio-white.webp"));
+  if (shouldWrite("studio-white.webp", force) && useFal) {
+    console.log("  fal.ai studio white…");
+    const buffer = await falEdit(
+      SOURCE_WHITE_STUDIO,
+      studioColorPrompt("metallic grey Porsche 911 Cabriolet", "#FFFFFF", "White")
+    );
+    await toCardWebp(buffer, outPath("studio-white.webp"));
     console.log("  wrote studio-white.webp");
+  } else if (shouldWrite("studio-white.webp", force)) {
+    console.log("  skip studio-white.webp (no FAL_KEY; keeping committed Porsche preview)");
   }
-  if (shouldWrite("studio-black.webp", force)) {
-    await copyCard(SOURCE_BLACK_STUDIO, outPath("studio-black.webp"));
+  if (shouldWrite("studio-black.webp", force) && useFal) {
+    console.log("  fal.ai studio black…");
+    const buffer = await falEdit(
+      SOURCE_BLACK_STUDIO,
+      studioColorPrompt("light blue 1957 Ford Thunderbird", "#0A0A0A", "Black")
+    );
+    await toCardWebp(buffer, outPath("studio-black.webp"));
     console.log("  wrote studio-black.webp");
+  } else if (shouldWrite("studio-black.webp", force)) {
+    console.log("  skip studio-black.webp (no FAL_KEY; keeping committed Thunderbird preview)");
   }
 
   for (const swatch of STUDIO_PICKER_COLOR_SWATCHES) {
@@ -348,19 +389,22 @@ async function generateStudio(force: boolean, useFal: boolean) {
       console.log(`  skip ${file}`);
       continue;
     }
-    if (useFal) {
+    const source = STUDIO_COLOR_SOURCES[swatch.label];
+    if (useFal && source) {
       try {
         console.log(`  fal.ai studio ${swatch.label}…`);
-        const buffer = await falEdit(SOURCE_ORIGINAL, studioColorPrompt(swatch.hex, swatch.label));
+        const buffer = await falEdit(
+          path.join(ROOT, source.file),
+          studioColorPrompt(source.label, swatch.hex, swatch.label)
+        );
         await toCardWebp(buffer, outPath(file));
         console.log(`  wrote ${file}`);
         continue;
       } catch (error) {
-        console.warn(`  fal.ai failed for ${swatch.label}, using color fallback:`, error);
+        console.warn(`  fal.ai failed for ${swatch.label}; keeping committed file:`, error);
       }
     }
-    await recolorWhiteStudio(swatch.hex, outPath(file));
-    console.log(`  wrote ${file} (color fallback from white studio)`);
+    console.log(`  skip ${file} (keep committed unique-car studio preview)`);
   }
 }
 
@@ -369,8 +413,7 @@ async function generateCutout(force: boolean) {
     console.log("  skip remove-background.webp");
     return;
   }
-  await writeCutoutCheckerboard(outPath("remove-background.webp"));
-  console.log("  wrote remove-background.webp");
+  console.log("  skip remove-background.webp (keep committed BMW checkerboard preview)");
 }
 
 async function main() {
@@ -384,7 +427,7 @@ async function main() {
       useFal = true;
       console.log("fal.ai: enabled");
     } catch {
-      console.warn("FAL_KEY missing — using existing Model Y proofs + color fallback.");
+      console.warn("FAL_KEY missing — keeping committed unique-car starter previews.");
     }
   } else {
     console.log("fallback-only: skipping fal.ai");
