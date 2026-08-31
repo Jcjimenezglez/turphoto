@@ -138,9 +138,22 @@ import {
   HOME_STARTER_SECTIONS,
   getHomeStarterCarouselCards,
   homeStarterSectionHasMore,
+  rememberHomeStarterSelection,
+  selectionFromHomeStarterCard,
 } from "../lib/home-starter-catalog";
-import { KEEP_BACKGROUND_ID, TURO_BACKGROUND_OPTIONS } from "../lib/create-options";
-import { STUDIO_PICKER_COLOR_SWATCHES, TRANSPARENT_BACKGROUND_ID } from "../lib/background-modes";
+import { KEEP_BACKGROUND_ID, KEEP_LIGHTING_ID, TURO_BACKGROUND_OPTIONS } from "../lib/create-options";
+import {
+  buildColorBackgroundId,
+  getStudioColorLabel,
+  STUDIO_PICKER_COLOR_SWATCHES,
+  TRANSPARENT_BACKGROUND_ID,
+} from "../lib/background-modes";
+import { getBackgroundSummaryLabel } from "../lib/background-summary";
+import {
+  consumePendingHomeStarterSelection,
+  getPreferredCreateEditSelection,
+  peekPendingHomeStarterSelection,
+} from "../lib/last-edit-selection";
 import { getToolExamples } from "../lib/seo/page-visuals";
 import {
   getFilmstripThumbnailUrl,
@@ -1048,6 +1061,11 @@ assert.equal(getPreferredSetTitle({ title: "Tesla Model 3" }), "Tesla Model 3");
   assert.match(src("components/home-starter-card.tsx"), /data-quick-action/);
   assert.match(src("components/home-starter-row.tsx"), /suppressClick/);
   assert.doesNotMatch(src("lib/home-starter-catalog.ts"), /if \(card\.kind === "example"\) return/);
+  assert.match(src("lib/home-starter-catalog.ts"), /card\.kind === "example"/);
+  assert.match(src("lib/home-starter-catalog.ts"), /queuePendingHomeStarterSelection/);
+  assert.match(src("components/car-photo-upload.tsx"), /getPreferredCreateEditSelection/);
+  assert.match(src("components/car-photo-upload.tsx"), /applyEmptyDraftStarterSelectionRef/);
+  assert.match(src("components/car-photo-upload.tsx"), /useLayoutEffect/);
   assert.match(src("components/before-after-slider.tsx"), /beforeAlt \?\? beforeLabel/);
   assert.match(src("lib/seo/blog-visuals.ts"), /MATCHED_BLOG_PAIRS/);
 }
@@ -1107,6 +1125,50 @@ assert.equal(
   HOME_STARTER_SECTIONS[3]?.cards.find((card) => card.id === "night")?.image,
   "/starters/lighting-night-white-bmw.webp"
 );
+
+consumePendingHomeStarterSelection();
+const sunriseCard = HOME_STARTER_SECTIONS[3]?.cards.find((card) => card.id === "dawn");
+assert.ok(sunriseCard);
+assert.equal(selectionFromHomeStarterCard(sunriseCard!).lighting, "dawn");
+assert.equal(selectionFromHomeStarterCard(sunriseCard!).background, KEEP_BACKGROUND_ID);
+rememberHomeStarterSelection(sunriseCard!);
+assert.equal(peekPendingHomeStarterSelection()?.lighting, "dawn");
+assert.equal(getPreferredCreateEditSelection().lighting, "dawn");
+
+const navyCard = HOME_STARTER_SECTIONS[2]?.cards.find((card) => card.label === "Navy");
+assert.ok(navyCard);
+assert.equal(navyCard!.background, buildColorBackgroundId("#0B1F3A"));
+assert.equal(getStudioColorLabel(navyCard!.background!), "Navy");
+assert.equal(getBackgroundSummaryLabel(navyCard!.background!), "Navy");
+rememberHomeStarterSelection(navyCard!);
+assert.equal(peekPendingHomeStarterSelection()?.background, navyCard!.background);
+assert.equal(peekPendingHomeStarterSelection()?.lighting, "dawn");
+
+const removeCard = HOME_STARTER_SECTIONS[0]?.cards[0];
+assert.equal(removeCard?.background, TRANSPARENT_BACKGROUND_ID);
+rememberHomeStarterSelection(removeCard!);
+assert.equal(peekPendingHomeStarterSelection()?.background, TRANSPARENT_BACKGROUND_ID);
+assert.equal(peekPendingHomeStarterSelection()?.lighting, KEEP_LIGHTING_ID);
+assert.equal(getBackgroundSummaryLabel(TRANSPARENT_BACKGROUND_ID), "No background PNG");
+
+const locationCard = HOME_STARTER_SECTIONS[1]?.cards[0];
+assert.ok(locationCard?.background);
+rememberHomeStarterSelection(locationCard!);
+assert.equal(peekPendingHomeStarterSelection()?.background, locationCard!.background);
+
+const exampleCard = HOME_STARTER_SECTIONS[4]?.cards[0];
+assert.equal(exampleCard?.kind, "example");
+const leftover = getPreferredCreateEditSelection();
+assert.equal(leftover.background, locationCard!.background);
+rememberHomeStarterSelection(exampleCard!);
+assert.equal(peekPendingHomeStarterSelection()?.background, KEEP_BACKGROUND_ID);
+assert.equal(peekPendingHomeStarterSelection()?.lighting, KEEP_LIGHTING_ID);
+assert.equal(
+  selectionFromHomeStarterCard(exampleCard!, leftover).background,
+  KEEP_BACKGROUND_ID
+);
+assert.equal(selectionFromHomeStarterCard(exampleCard!, leftover).lighting, KEEP_LIGHTING_ID);
+consumePendingHomeStarterSelection();
 
 console.log("ok - garage quota, history flatten, photos nav");
 

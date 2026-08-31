@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useMemo, useRef, useEffect } from "react";
+import { useState, useCallback, useMemo, useRef, useEffect, useLayoutEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
@@ -224,7 +224,10 @@ import {
   type LocationSelectionMeta,
 } from "@/lib/location-catalog";
 import {
+  consumePendingHomeStarterSelection,
+  getDefaultCreateEditSelection,
   getLastEditSelection,
+  getPreferredCreateEditSelection,
   saveLastEditSelection,
 } from "@/lib/last-edit-selection";
 
@@ -286,15 +289,16 @@ function createDefaultLocationSelectionMeta(
   };
 }
 
-/** Fresh sessions default to Keep same so Improve is ready without picking steps first. */
+/** SSR-safe defaults. Home starter picks are applied on the client in useLayoutEffect. */
 function getInitialCreateEditSelection(): InitialEditSelection {
   const last = getLastEditSelection();
   if (last) return last;
-  return {
-    background: KEEP_BACKGROUND_ID,
-    lighting: KEEP_LIGHTING_ID,
-    locationSelectionMeta: createDefaultLocationSelectionMeta("manual"),
-  };
+  return getDefaultCreateEditSelection();
+}
+
+function resumeSeedHasPhotos(initialResume: PhotoSetResumeSeed | null | undefined): boolean {
+  const urls = (initialResume?.set as { original_urls?: unknown } | null | undefined)?.original_urls;
+  return Array.isArray(urls) && urls.length > 0;
 }
 
 function maybeSaveLastEditSelection(
@@ -1446,6 +1450,23 @@ export function CarPhotoUpload({
   const viewRef = useRef<CreateView>(resumeSetId ? "loading" : createOnly ? "edition" : "home");
   const dismissedIdentityPromptUrlsRef = useRef(new Set<string>());
   const canonicalAnchorUrlsRef = useRef<Set<string>>(new Set());
+  const applyEmptyDraftStarterSelectionRef = useRef(() => {});
+  const didApplyEmptyDraftStarterRef = useRef(false);
+  applyEmptyDraftStarterSelectionRef.current = () => {
+    if (didApplyEmptyDraftStarterRef.current) return;
+    didApplyEmptyDraftStarterRef.current = true;
+    const initial = getPreferredCreateEditSelection();
+    consumePendingHomeStarterSelection();
+    setBackground(initial.background);
+    setLighting(initial.lighting);
+    setLocationSelectionMeta(initial.locationSelectionMeta);
+    setEnhanceMode(initial.background === KEEP_BACKGROUND_ID ? DEFAULT_ENHANCE_MODE : null);
+  };
+
+  useLayoutEffect(() => {
+    if (resumeSeedHasPhotos(initialResume)) return;
+    applyEmptyDraftStarterSelectionRef.current();
+  }, [initialResume]);
 
   useEffect(() => {
     if (resumeSetId) return;
@@ -1775,6 +1796,7 @@ export function CarPhotoUpload({
               Boolean(addPhotosRef.current?.peekPendingContinueEdit()?.length);
             if (pendingOnMiss) {
               activeSetIdRef.current = resumeSetId;
+              applyEmptyDraftStarterSelectionRef.current();
               setView("edition");
               didHydrateActiveCreateSessionRef.current = true;
               return;
@@ -1792,6 +1814,7 @@ export function CarPhotoUpload({
             Boolean(addPhotosRef.current?.peekPendingContinueEdit()?.length);
           if (pendingOnMiss) {
             activeSetIdRef.current = resumeSetId;
+            applyEmptyDraftStarterSelectionRef.current();
             setView("edition");
             didHydrateActiveCreateSessionRef.current = true;
             return;
@@ -1801,11 +1824,9 @@ export function CarPhotoUpload({
         }
 
         const originalUrls = Array.isArray(set.original_urls) ? set.original_urls : [];
-        const pendingAfterLoad =
-          Boolean(addPhotosRef.current?.peekPendingSelection()?.files.length) ||
-          Boolean(addPhotosRef.current?.peekPendingContinueEdit()?.length);
-        if (pendingAfterLoad && originalUrls.length === 0) {
+        if (originalUrls.length === 0) {
           activeSetIdRef.current = set.id;
+          applyEmptyDraftStarterSelectionRef.current();
           setView("edition");
           setResumeLoading(false);
           didHydrateActiveCreateSessionRef.current = true;
@@ -4045,6 +4066,7 @@ export function CarPhotoUpload({
     didHydrateActiveCreateSessionRef.current = true;
     addPhotosRef.current?.setDraftOrigin(selection.origin);
     addPhotosRef.current?.setDraftStage("editing");
+    applyEmptyDraftStarterSelectionRef.current();
     setView("edition");
     void handleDrop(createFileList(selection.files));
   }, [addPhotos?.draftStage, handleDrop, resumeLoading, resumeSetId]);

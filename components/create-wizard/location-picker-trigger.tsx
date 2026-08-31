@@ -8,33 +8,8 @@ import { StepBackground } from "./step-background";
 import { StepPickerTrigger } from "./step-picker-trigger";
 import { useMediaQuery } from "@/lib/use-media-query";
 import type { LocationPickerOption } from "@/lib/create-options";
-import { KEEP_BACKGROUND_ID } from "@/lib/create-options";
-import {
-  isColorBackgroundId,
-  isTransparentBackgroundId,
-  parseColorBackgroundHex,
-  STUDIO_BLACK_LOCATION_ID,
-  STUDIO_LOCATION_ID,
-} from "@/lib/background-modes";
-import { getLocationDisplayPath, type LocationSelectionMeta } from "@/lib/location-catalog";
-
-function getBackgroundSummaryLabel(selected: string | null, options: LocationPickerOption[]): string {
-  if (!selected) return "Choose";
-  if (selected === KEEP_BACKGROUND_ID) return "Same background";
-  if (selected === STUDIO_LOCATION_ID) return "White studio";
-  if (selected === STUDIO_BLACK_LOCATION_ID) return "Black studio";
-  if (isTransparentBackgroundId(selected)) return "No background PNG";
-  if (isColorBackgroundId(selected)) {
-    return parseColorBackgroundHex(selected) ?? "Custom color";
-  }
-  const selectedOption = options.find((o) => o.id === selected);
-  if (selectedOption) {
-    return selectedOption.kind === "spot" && selectedOption.neighborhoodName
-      ? `${selectedOption.neighborhoodName} / ${selectedOption.label}`
-      : selectedOption.label;
-  }
-  return getLocationDisplayPath(selected, { includeCountry: false });
-}
+import { getBackgroundSummaryLabel } from "@/lib/background-summary";
+import type { LocationSelectionMeta } from "@/lib/location-catalog";
 
 export function LocationPickerTrigger({
   options,

@@ -62,3 +62,36 @@ export function saveLastEditSelection(selection: LastEditSelection) {
     // ignore localStorage full/disabled
   }
 }
+
+/** Survives /home → /c/[id] client navigation; localStorage is invisible during SSR. */
+let pendingHomeStarterSelection: LastEditSelection | null = null;
+
+export function queuePendingHomeStarterSelection(selection: LastEditSelection) {
+  pendingHomeStarterSelection = selection;
+}
+
+export function peekPendingHomeStarterSelection(): LastEditSelection | null {
+  return pendingHomeStarterSelection;
+}
+
+export function consumePendingHomeStarterSelection(): LastEditSelection | null {
+  const value = pendingHomeStarterSelection;
+  pendingHomeStarterSelection = null;
+  return value;
+}
+
+export function getDefaultCreateEditSelection(): LastEditSelection {
+  return {
+    background: KEEP_BACKGROUND_ID,
+    lighting: KEEP_LIGHTING_ID,
+    locationSelectionMeta: createDefaultLastEditMeta("manual"),
+  };
+}
+
+export function getPreferredCreateEditSelection(): LastEditSelection {
+  return (
+    peekPendingHomeStarterSelection() ??
+    getLastEditSelection() ??
+    getDefaultCreateEditSelection()
+  );
+}

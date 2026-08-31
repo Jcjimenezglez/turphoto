@@ -34,6 +34,12 @@ export function parseColorBackgroundHex(id: string | null | undefined): string |
   return /^#[0-9A-Fa-f]{6}$/.test(hex) ? hex.toUpperCase() : null;
 }
 
+export function getStudioColorLabel(id: string | null | undefined): string | null {
+  const hex = parseColorBackgroundHex(id);
+  if (!hex) return null;
+  return STUDIO_COLOR_SWATCHES.find((swatch) => swatch.hex.toUpperCase() === hex)?.label ?? null;
+}
+
 export function buildColorBackgroundId(hex: string): string {
   const normalized = hex.startsWith("#") ? hex.toUpperCase() : `#${hex.toUpperCase()}`;
   return `${COLOR_BACKGROUND_PREFIX}${normalized}`;
