@@ -172,6 +172,7 @@ export function PhotosScreen({
   const [deletingFolder, setDeletingFolder] = useState(false);
   const [coverTargetId, setCoverTargetId] = useState<string | null>(null);
   const [savingCover, setSavingCover] = useState(false);
+  const [manageCarId, setManageCarId] = useState<string | null>(null);
 
   const historyPhotos = useMemo(() => flattenHistoryPhotos(sets ?? []), [sets]);
 
@@ -424,11 +425,12 @@ export function PhotosScreen({
 
   const handleRenameFolder = useCallback(
     async (title: string) => {
-      if (!folderId || renamingFolder) return;
+      const carId = folderId || manageCarId;
+      if (!carId || renamingFolder) return;
       setRenamingFolder(true);
       setActionError(null);
       try {
-        const res = await fetch(`/api/garage/${encodeURIComponent(folderId)}`, {
+        const res = await fetch(`/api/garage/${encodeURIComponent(carId)}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ title }),
@@ -438,42 +440,45 @@ export function PhotosScreen({
         const nextTitle = typeof data.car?.title === "string" ? data.car.title : title;
         setFolderTitle(nextTitle);
         setCars((current) =>
-          (current ?? []).map((car) => (car.id === folderId ? { ...car, title: nextTitle } : car))
+          (current ?? []).map((car) => (car.id === carId ? { ...car, title: nextTitle } : car))
         );
         trackGarageFolderRenamed();
         setFolderSheetOpen(false);
+        setManageCarId(null);
       } catch (err) {
         setActionError(err instanceof Error ? err.message : "Could not rename folder");
       } finally {
         setRenamingFolder(false);
       }
     },
-    [folderId, renamingFolder]
+    [folderId, manageCarId, renamingFolder]
   );
 
   const handleDeleteFolder = useCallback(async () => {
-    if (!folderId || deletingFolder) return;
+    const carId = folderId || manageCarId;
+    if (!carId || deletingFolder) return;
     setDeletingFolder(true);
     setActionError(null);
     try {
-      const res = await fetch(`/api/garage/${encodeURIComponent(folderId)}`, { method: "DELETE" });
+      const res = await fetch(`/api/garage/${encodeURIComponent(carId)}`, { method: "DELETE" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Could not delete folder");
       trackGarageFolderDeleted({ photo_count: folderPhotos.length });
       setFolderSheetOpen(false);
+      setManageCarId(null);
       loadedFolderIdRef.current = null;
       setFolderPhotos([]);
       setFolderTitle(null);
       setFolderCoverPhotoId(null);
-      setCars((current) => (current ?? []).filter((car) => car.id !== folderId));
-      closeFolder();
+      setCars((current) => (current ?? []).filter((car) => car.id !== carId));
+      if (folderId) closeFolder();
       await fetchGarage();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Could not delete folder");
     } finally {
       setDeletingFolder(false);
     }
-  }, [closeFolder, deletingFolder, fetchGarage, folderId, folderPhotos.length]);
+  }, [closeFolder, deletingFolder, fetchGarage, folderId, folderPhotos.length, manageCarId]);
 
   const handleSetCover = useCallback(async () => {
     if (!folderId || !coverTargetId || savingCover) return;
@@ -596,10 +601,11 @@ export function PhotosScreen({
                       rootMargin="500px"
                       fallback={<FolderCardSkeleton />}
                     >
+                      <div className="relative">
                       <button
                         type="button"
                         onClick={() => openFolder(car.id)}
-                        className="flex flex-col gap-1.5 text-left"
+                        className="flex w-full flex-col gap-1.5 text-left"
                       >
                         <div className="aspect-[4/3] w-full overflow-hidden rounded-lg bg-muted">
                           {thumb ? (
@@ -622,6 +628,16 @@ export function PhotosScreen({
                           {car.photoCount} {photoLabel}
                         </p>
                       </button>
+                      <OverflowButton
+                        label="Folder actions"
+                        onClick={() => {
+                          setActionError(null);
+                          setManageCarId(car.id);
+                          setFolderTitle(car.title);
+                          setFolderSheetOpen(true);
+                        }}
+                      />
+                      </div>
                     </LazyMount>
                   );
                 })}
@@ -704,7 +720,10 @@ export function PhotosScreen({
         <FolderActionsSheet
           open
           currentTitle={folderTitle || ""}
-          onClose={() => setFolderSheetOpen(false)}
+          onClose={() => {
+            setFolderSheetOpen(false);
+            setManageCarId(null);
+          }}
           onRename={(title) => void handleRenameFolder(title)}
           onDelete={() => void handleDeleteFolder()}
           deleting={deletingFolder}
