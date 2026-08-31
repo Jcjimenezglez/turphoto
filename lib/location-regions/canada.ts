@@ -94,19 +94,19 @@ export const CANADA_CITIES: CuratedLocationCity[] = [
   ]),
   city("canada", "Canada", "ontario", "Ontario", "toronto", "Toronto", [
     neighborhood("Distillery District", "distillery-district", [
-      spot("Stone Lane District", "stone-lane-district"),
+      spot("Stone Lane", "stone-lane-district"),
       spot("Parliament Street Edge", "parliament-street-edge"),
       spot("Brick Courtyard", "brick-courtyard"),
     ]),
     neighborhood("Yorkville", "yorkville", [
       spot("Bloor Luxury Row", "bloor-luxury-row"),
       spot("Hazelton Lanes", "hazelton-lanes"),
-      spot("Cumberland Street", "cumberland-street"),
+      spot("Cumberland", "cumberland-street"),
     ]),
     neighborhood("Toronto Waterfront", "toronto-waterfront", [
-      spot("Harbourfront Promenade", "harbourfront-promenade"),
+      spot("Harbourfront", "harbourfront-promenade"),
       spot("Queens Quay", "queens-quay"),
-      spot("Polson Pier View", "polson-pier-view"),
+      spot("Polson Pier", "polson-pier-view"),
     ]),
   ]),
   city("canada", "Canada", "ontario", "Ontario", "ottawa", "Ottawa", [

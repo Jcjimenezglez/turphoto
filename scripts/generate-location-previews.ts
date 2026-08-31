@@ -7,6 +7,7 @@
  *   npx tsx scripts/generate-location-previews.ts --spots-only
  *   npx tsx scripts/generate-location-previews.ts --limit 3
  *   npx tsx scripts/generate-location-previews.ts --id montreal_old_montreal
+ *   npx tsx scripts/generate-location-previews.ts --city toronto
  *   npx tsx scripts/generate-location-previews.ts --dry-run
  */
 
@@ -42,6 +43,7 @@ type CliOptions = {
   dryRun: boolean;
   limit: number | null;
   ids: Set<string> | null;
+  citySlug: string | null;
   skipExisting: boolean;
   spotsOnly: boolean;
 };
@@ -52,6 +54,7 @@ function parseArgs(): CliOptions {
   let limit: number | null = null;
   let skipExisting = true;
   let spotsOnly = false;
+  let citySlug: string | null = null;
   const ids = new Set<string>();
 
   for (let i = 0; i < args.length; i += 1) {
@@ -62,6 +65,10 @@ function parseArgs(): CliOptions {
     else if (arg === "--limit") {
       limit = Number.parseInt(args[++i] ?? "", 10);
       if (!Number.isFinite(limit) || limit < 1) throw new Error("Invalid --limit value");
+    } else if (arg === "--city") {
+      const city = args[++i];
+      if (!city) throw new Error("--city requires a city slug");
+      citySlug = city;
     } else if (arg === "--id") {
       const id = args[++i];
       if (!id) throw new Error("--id requires a catalog entry id");
@@ -73,6 +80,7 @@ function parseArgs(): CliOptions {
     dryRun,
     limit,
     ids: ids.size > 0 ? ids : null,
+    citySlug,
     skipExisting,
     spotsOnly,
   };
@@ -209,8 +217,21 @@ function shouldGenerateTarget(id: string, options: CliOptions) {
   return true;
 }
 
+function getCityCatalogEntryIds(citySlug: string) {
+  return [...LOCATION_CATALOG_BY_ID.values()]
+    .filter(
+      (entry) =>
+        entry.citySlug === citySlug && (entry.kind === "neighborhood" || entry.kind === "spot")
+    )
+    .map((entry) => entry.id);
+}
+
 function getTargets(options: CliOptions) {
-  const pickerIds = options.ids ? [...options.ids] : getPickerEntryIds();
+  const pickerIds = options.ids
+    ? [...options.ids]
+    : options.citySlug
+      ? getCityCatalogEntryIds(options.citySlug)
+      : getPickerEntryIds();
   const filtered = pickerIds.filter((id) => shouldGenerateTarget(id, options));
   return options.limit ? filtered.slice(0, options.limit) : filtered;
 }

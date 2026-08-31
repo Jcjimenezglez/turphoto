@@ -227,6 +227,8 @@ export const LOCATION_SEO_LAST_UPDATED = "2026-07-31";
 type ListingPhotosCityHub = {
   sceneNames: readonly string[];
   copyUpdated: string;
+  /** False when hubs exist in geo data / stills but are not Pick-location scenes. */
+  pickerLive?: boolean;
 };
 
 const LISTING_PHOTOS_CITY_HUBS: Record<string, ListingPhotosCityHub> = {
@@ -235,14 +237,19 @@ const LISTING_PHOTOS_CITY_HUBS: Record<string, ListingPhotosCityHub> = {
     copyUpdated: "2026-08-27",
   },
   "canada:toronto": {
-    // Toronto neighborhoods exist in geo data, but they are not in the editor picker.
-    sceneNames: [],
+    // Toronto hubs/spots are on this page with stills, but they are not Pick-location scenes.
+    sceneNames: ["Distillery District", "Yorkville", "Toronto Waterfront"],
     copyUpdated: "2026-08-31",
+    pickerLive: false,
   },
 };
 
 function getListingPhotosCityHub(city: Pick<LocationCity, "slug" | "countrySlug">) {
   return LISTING_PHOTOS_CITY_HUBS[`${city.countrySlug}:${city.slug}`] ?? null;
+}
+
+function listingHubHasPickerScenes(hub: ListingPhotosCityHub) {
+  return hub.sceneNames.length > 0 && hub.pickerLive !== false;
 }
 
 function joinSceneNames(names: readonly string[]) {
@@ -373,7 +380,7 @@ function buildCityFacts(
   const listingPhotos = getListingPhotosCityHub(city);
   const facts: SeoFact[] = listingPhotos
     ? [
-        ...(listingPhotos.sceneNames.length
+        ...(listingHubHasPickerScenes(listingPhotos)
           ? [
               {
                 label: "Scenes in the editor",
@@ -386,7 +393,20 @@ function buildCityFacts(
                 detail: `${spotCount} spots you can pick across ${joinSceneNames(listingPhotos.sceneNames)}.`,
               },
             ]
-          : []),
+          : listingPhotos.sceneNames.length
+            ? [
+                {
+                  label: "Mapped hubs",
+                  value: joinSceneNames(listingPhotos.sceneNames),
+                  detail: `${neighborhoodCount} ${city.name} neighborhoods already in the geo data.`,
+                },
+                {
+                  label: "Mapped spots",
+                  value: String(spotCount),
+                  detail: `${spotCount} spots already mapped under ${joinSceneNames(listingPhotos.sceneNames)}.`,
+                },
+              ]
+            : []),
         {
           label: "Casual host",
           value: "$29.99 / 35 credits",
@@ -503,7 +523,8 @@ function buildCityOverviewBody(
   const listingPhotos = getListingPhotosCityHub(city);
   if (listingPhotos) {
     const scenes = joinSceneNames(listingPhotos.sceneNames);
-    const weatherSentence = listingPhotos.sceneNames.length
+    const pickerLive = listingHubHasPickerScenes(listingPhotos);
+    const weatherSentence = pickerLive
       ? bestWindow
         ? `Outdoor capture in ${city.name} is usually easier in ${bestWindow}, based on Open-Meteo sunshine and rain patterns. That is when to shoot the real car — then pick a ${city.name} scene already in the editor.`
         : `Shoot the real car in usable light, then pick a ${city.name} scene already in the editor.`
@@ -513,11 +534,15 @@ function buildCityOverviewBody(
 
     return [
       "Shoturo is an AI editor for car listing photos. You send a photo of the actual car; we return a polished, enhanced image ready to publish. For sellers, marketplace listings, and dealers. Turo is one channel, not the whole page.",
-      ...(listingPhotos.sceneNames.length
+      ...(pickerLive
         ? [
             `${city.name} backgrounds already in the editor: ${scenes}. That is ${neighborhoodCount} scenes and ${spotCount} spots. Upload the real car, pick one of those scenes, and download a listing-ready still.`,
           ]
-        : []),
+        : listingPhotos.sceneNames.length
+          ? [
+              `${city.name} location stills on this page: ${scenes}. That is ${neighborhoodCount} hubs and ${spotCount} spots. Upload the real car and download a listing-ready still.`,
+            ]
+          : []),
       LISTING_PHOTOS_PACKS_SENTENCE,
       weatherSentence,
     ];
@@ -671,6 +696,14 @@ function getCityPreviewExamples(citySlug: string, countrySlug: string, limit = 6
   const pickerExamples = getLocationPickerExamplesForCity(citySlug, countrySlug, limit);
   if (pickerExamples.length > 0) return pickerExamples;
 
+  const neighborhoods = getPublicNeighborhoodPages(countrySlug, citySlug);
+  const spots = getPublicSpotPages(countrySlug, citySlug);
+  const mappedExamples = [...neighborhoods, ...spots]
+    .map(buildLocationExample)
+    .filter((example): example is SeoExample => example != null)
+    .slice(0, limit);
+  if (mappedExamples.length > 0) return mappedExamples;
+
   return getFeaturedLocationsForCity(citySlug, countrySlug)
     .map(buildLocationExample)
     .filter((example): example is SeoExample => example != null)
@@ -692,20 +725,25 @@ function getCityFaqs(
   const listingPhotos = getListingPhotosCityHub(city);
   if (listingPhotos) {
     const scenes = joinSceneNames(listingPhotos.sceneNames);
+    const pickerLive = listingHubHasPickerScenes(listingPhotos);
     const sceneCountLabel =
       listingPhotos.sceneNames.length === 3 ? "those three" : `those ${listingPhotos.sceneNames.length}`;
     return [
       {
         question: `How does Shoturo work for ${city.name} listing photos?`,
-        answer: listingPhotos.sceneNames.length
+        answer: pickerLive
           ? `Upload a photo of the actual car. Pick a ${city.name} scene already in the editor, then download a polished image ready to publish. Shoturo is an AI editor for car listing photos — not a stock-car generator.`
           : `Upload a photo of the actual car, then download a polished image ready to publish. Shoturo is an AI editor for car listing photos — not a stock-car generator.`,
       },
       {
-        question: `Which ${city.name} backgrounds can I pick?`,
-        answer: listingPhotos.sceneNames.length
+        question: pickerLive
+          ? `Which ${city.name} backgrounds can I pick?`
+          : `Which ${city.name} scenes are on this page?`,
+        answer: pickerLive
           ? `${scenes} are in the editor today — ${neighborhoodCount} scenes and ${spotCount} spots across ${sceneCountLabel}. Previews on this page match those backgrounds. We do not list extra ${city.name} landmarks that are not in the product.`
-          : `We do not list extra ${city.name} landmarks that are not in the product. Upload a photo of the actual car and download a listing-ready still.`,
+          : listingPhotos.sceneNames.length
+            ? `${scenes} — ${neighborhoodCount} hubs and ${spotCount} spots. Previews on this page match those places. We do not list extra ${city.name} landmarks.`
+            : `We do not list extra ${city.name} landmarks. Upload a photo of the actual car and download a listing-ready still.`,
       },
       {
         question: `How much does a ${city.name} listing edit cost?`,
@@ -718,7 +756,7 @@ function getCityFaqs(
       },
       {
         question: `When are the easiest months for outdoor car photos in ${city.name}?`,
-        answer: listingPhotos.sceneNames.length
+        answer: pickerLive
           ? bestWindow
             ? `The strongest current photo window is ${bestWindow}, based on recent sunshine and precipitation patterns from Open-Meteo. Shoot the real car then; pick a ${city.name} scene in the editor after.`
             : `The easiest months depend on light and rain. Shoot the real car in usable daylight, then pick a ${city.name} scene in the editor.`
@@ -981,6 +1019,7 @@ function getListingPhotosCityCopy(args: {
   neighborhoodCount: number;
   spotCount: number;
   copyUpdated: string;
+  pickerLive: boolean;
 }): Pick<
   LocationSeoCityPage,
   | "metaTitle"
@@ -997,32 +1036,37 @@ function getListingPhotosCityCopy(args: {
   | "factsTitle"
   | "lastUpdated"
 > {
-  const { cityName, sceneNames, neighborhoodCount, spotCount, copyUpdated } = args;
+  const { cityName, sceneNames, neighborhoodCount, spotCount, copyUpdated, pickerLive } = args;
   const scenes = joinSceneNames(sceneNames);
   const scenesOr = joinSceneNamesOr(sceneNames);
   const hasScenes = sceneNames.length > 0;
+  const pickerScenes = hasScenes && pickerLive;
 
   return {
     metaTitle: `${cityName} Car Listing Photos | Shoturo`,
-    metaDescription: hasScenes
+    metaDescription: pickerScenes
       ? `Upload a real car photo, pick a ${cityName} scene (${scenesOr}), and download a listing-ready image. Casual host is $29.99 for 35 credits. No free trial.`
-      : `Upload a real car photo and download a listing-ready image. Casual host is $29.99 for 35 credits. No free trial.`,
-    summary: hasScenes
+      : hasScenes
+        ? `Upload a real car photo and download a listing-ready image. ${scenes} stills on this page. Casual host is $29.99 for 35 credits. No free trial.`
+        : `Upload a real car photo and download a listing-ready image. Casual host is $29.99 for 35 credits. No free trial.`,
+    summary: pickerScenes
       ? `Shoturo is an AI editor for car listing photos. Upload the actual car, pick a ${cityName} scene already in the editor, and buy a one-time credit pack starting at $29.99 / 35 credits.`
       : `Shoturo is an AI editor for car listing photos. Upload the actual car and buy a one-time credit pack starting at $29.99 / 35 credits.`,
-    heroDescription: hasScenes
+    heroDescription: pickerScenes
       ? `Upload a photo of the actual car. Pick ${scenesOr}. Download a listing-ready still. Casual host is $29.99 for 35 credits — no free trial.`
       : `Upload a photo of the actual car. Download a listing-ready still. Casual host is $29.99 for 35 credits — no free trial.`,
     overviewTitle: `Edit the real car into a ${cityName} listing photo`,
     highlightItems: [
       "Upload a photo of the actual car — Shoturo returns a polished listing image",
-      ...(hasScenes
+      ...(pickerScenes
         ? [`${scenes} are in the editor today (${neighborhoodCount} scenes, ${spotCount} spots)`]
-        : []),
+        : hasScenes
+          ? [`${scenes} — ${neighborhoodCount} hubs and ${spotCount} spots`]
+          : []),
       "Casual host is $29.99 for 35 credits — no subscription, credits do not expire",
       "One finished edit uses one credit. No free trial.",
     ],
-    examplesTitle: hasScenes ? `${cityName} scenes already in the editor` : `${cityName} listing photos`,
+    examplesTitle: pickerScenes ? `${cityName} scenes already in the editor` : `${cityName} listing photos`,
     examplesKicker: `${cityName} listing photos`,
     internalLinksTitle: "Other Canadian listing-photo markets",
     resourceLinksTitle: "Pricing, editor, and host proof",
@@ -1037,8 +1081,12 @@ export function getLocationSeoCityPages(countrySlug: string): LocationSeoCityPag
     const neighborhoodCount = getPublicNeighborhoodPages(countrySlug, city.slug).length;
     const spotCount = getPublicSpotPages(countrySlug, city.slug).length;
     const cityFacts = getCityFacts(countrySlug, city.slug);
-    const featuredExamples = getCityPreviewExamples(city.slug, countrySlug, 6);
     const listingPhotos = getListingPhotosCityHub(city);
+    const exampleLimit =
+      listingPhotos && listingPhotos.sceneNames.length > 0 && listingPhotos.pickerLive === false
+        ? neighborhoodCount + spotCount
+        : 6;
+    const featuredExamples = getCityPreviewExamples(city.slug, countrySlug, exampleLimit);
     const siblingLinks = getSiblingCityLinks(countrySlug, city.slug);
 
     const page: LocationSeoCityPage = {
@@ -1087,6 +1135,7 @@ export function getLocationSeoCityPages(countrySlug: string): LocationSeoCityPag
             neighborhoodCount,
             spotCount,
             copyUpdated: listingPhotos.copyUpdated,
+            pickerLive: listingHubHasPickerScenes(listingPhotos),
           })
         : {}),
     };
