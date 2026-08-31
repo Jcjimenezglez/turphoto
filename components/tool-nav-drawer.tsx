@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -40,30 +40,12 @@ function readStoredSidebarOpen() {
   return true;
 }
 
-export function useDesktopSidebarOpen(autoClose = false) {
-  const [open, setOpen] = useState(!autoClose);
-  const [hydrated, setHydrated] = useState(false);
-  const wasAutoClose = useRef(autoClose);
+export function useDesktopSidebarOpen() {
+  const [open, setOpen] = useState(true);
 
   useEffect(() => {
-    const storedOpen = readStoredSidebarOpen();
-    setOpen(autoClose ? false : storedOpen);
-    setHydrated(true);
-    wasAutoClose.current = autoClose;
-    // First paint only: later autoClose transitions are handled below.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setOpen(readStoredSidebarOpen());
   }, []);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    if (autoClose && !wasAutoClose.current) {
-      setOpen(false);
-    }
-    if (!autoClose && wasAutoClose.current) {
-      setOpen(readStoredSidebarOpen());
-    }
-    wasAutoClose.current = autoClose;
-  }, [autoClose, hydrated]);
 
   const setDesktopSidebarOpen = (next: boolean) => {
     setOpen(next);
@@ -77,31 +59,82 @@ export function useDesktopSidebarOpen(autoClose = false) {
   return { desktopSidebarOpen: open, setDesktopSidebarOpen };
 }
 
+type SidebarRecentSet = { id: string; title: string | null };
+
+const RECENTS_CACHE_KEY = "shoturo-sidebar-recents-v1";
+let recentsMemory: SidebarRecentSet[] | null = null;
+let recentsInflight: Promise<SidebarRecentSet[]> | null = null;
+
+function readCachedRecents(): SidebarRecentSet[] {
+  if (recentsMemory) return recentsMemory;
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = sessionStorage.getItem(RECENTS_CACHE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    recentsMemory = parsed.flatMap((item) => {
+      if (!item || typeof item !== "object") return [];
+      const id = "id" in item && typeof item.id === "string" ? item.id : "";
+      if (!id) return [];
+      const title =
+        "title" in item && typeof item.title === "string" ? item.title : null;
+      return [{ id, title }];
+    });
+    return recentsMemory;
+  } catch {
+    return [];
+  }
+}
+
+function writeCachedRecents(sets: SidebarRecentSet[]) {
+  recentsMemory = sets;
+  try {
+    sessionStorage.setItem(RECENTS_CACHE_KEY, JSON.stringify(sets));
+  } catch {
+    // ignore
+  }
+}
+
+export function prefetchSidebarRecents() {
+  if (recentsInflight) return recentsInflight;
+  recentsInflight = fetch(`/api/photo-sets?days=${HISTORY_RETENTION_DAYS}`, { cache: "no-store" })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data: { sets?: Array<{ id: string; title?: string | null }> } | null) => {
+      const sets = Array.isArray(data?.sets)
+        ? data.sets.map((set) => ({ id: set.id, title: set.title ?? null }))
+        : readCachedRecents();
+      writeCachedRecents(sets);
+      return sets;
+    })
+    .catch(() => readCachedRecents())
+    .finally(() => {
+      recentsInflight = null;
+    });
+  return recentsInflight;
+}
+
 function SidebarRecents({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const activeId = sessionIdFromPath(pathname);
-  const [sets, setSets] = useState<Array<{ id: string; title: string | null }>>([]);
+  const [sets, setSets] = useState<SidebarRecentSet[]>(readCachedRecents);
 
   useEffect(() => {
     let cancelled = false;
-    const load = () => {
-      fetch(`/api/photo-sets?days=${HISTORY_RETENTION_DAYS}`, { cache: "no-store" })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data: { sets?: Array<{ id: string; title?: string | null }> } | null) => {
-          if (cancelled || !Array.isArray(data?.sets)) return;
-          setSets(data.sets.map((set) => ({ id: set.id, title: set.title ?? null })));
-        })
-        .catch(() => {});
+    const apply = (next: SidebarRecentSet[]) => {
+      if (!cancelled) setSets(next);
     };
-    load();
-    window.addEventListener(PHOTO_SETS_CHANGED_EVENT, load);
-    window.addEventListener("focus", load);
+    void prefetchSidebarRecents().then(apply);
+    const reload = () => {
+      recentsInflight = null;
+      void prefetchSidebarRecents().then(apply);
+    };
+    window.addEventListener(PHOTO_SETS_CHANGED_EVENT, reload);
     return () => {
       cancelled = true;
-      window.removeEventListener(PHOTO_SETS_CHANGED_EVENT, load);
-      window.removeEventListener("focus", load);
+      window.removeEventListener(PHOTO_SETS_CHANGED_EVENT, reload);
     };
-  }, [pathname]);
+  }, []);
 
   if (sets.length === 0) return null;
 

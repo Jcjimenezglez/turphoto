@@ -359,17 +359,25 @@ export function historyPhotoResultsPath(setId: string) {
 }
 
 export function garageCarResultsPath(carId: string) {
-  return `/garage/${encodeURIComponent(carId)}`;
+  return sessionPath(carId);
 }
 
 export function garagePhotosToResults(photos: Array<{
   original_url?: string | null;
   enhanced_url?: string | null;
+  source_original_url?: string | null;
+  source_enhanced_url?: string | null;
   shot_id?: string | null;
 }>) {
   return photos.flatMap((photo) => {
-    const original = (photo.original_url || photo.enhanced_url || "").trim();
-    const enhanced = (photo.enhanced_url || "").trim();
+    const original = (
+      photo.source_original_url ||
+      photo.original_url ||
+      photo.source_enhanced_url ||
+      photo.enhanced_url ||
+      ""
+    ).trim();
+    const enhanced = (photo.source_enhanced_url || photo.enhanced_url || "").trim();
     if (!original && !enhanced) return [];
     return [
       {

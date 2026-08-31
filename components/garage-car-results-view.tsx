@@ -5,11 +5,14 @@ import { useRouter } from "next/navigation";
 import { ResultsSection } from "@/components/results-section";
 import { useToolHeader } from "@/contexts/tool-header-context";
 import { garagePhotosToResults } from "@/lib/garage";
+import { getResizePreset, type ResizePresetId } from "@/lib/resize-presets";
 import { getTuroExportShotName } from "@/lib/turo-shots";
 
 type GaragePhoto = {
   original_url?: string | null;
   enhanced_url?: string | null;
+  source_original_url?: string | null;
+  source_enhanced_url?: string | null;
   shot_id?: string | null;
 };
 
@@ -27,9 +30,14 @@ export function GarageCarResultsView({
   const displayTitle = title.trim() || "Untitled";
   const close = useCallback(() => router.push("/garage"), [router]);
 
-  const onDownload = useCallback(async () => {
+  const onDownload = useCallback(async (resizePresetId?: ResizePresetId) => {
     setDownloading(true);
     try {
+      const preset = getResizePreset(resizePresetId ?? "turo");
+      const resizePayload =
+        preset.width && preset.height
+          ? { width: preset.width, height: preset.height, fit: preset.fit }
+          : {};
       for (let i = 0; i < photos.length; i++) {
         const photo = photos[i];
         const url = photo.enhanced || photo.url;
@@ -39,7 +47,7 @@ export function GarageCarResultsView({
         const res = await fetch("/api/export-turo", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ imageUrl: url, fileName }),
+          body: JSON.stringify({ imageUrl: url, fileName, ...resizePayload }),
         });
         if (!res.ok) {
           const a = document.createElement("a");
@@ -66,8 +74,8 @@ export function GarageCarResultsView({
     setState({
       type: "results",
       title: displayTitle,
-      onDownload: () => {
-        void onDownload();
+      onDownload: (preset) => {
+        void onDownload(preset);
       },
       downloadDisabled: downloading,
     });

@@ -12,6 +12,7 @@ export const SEO_REDIRECTS: SeoRedirect[] = [
   { source: "/dashboard", destination: "/home", permanent: true },
   { source: "/create", destination: "/home", permanent: true },
   { source: "/history/:id", destination: "/c/:id", permanent: true },
+  { source: "/garage/:id", destination: "/c/:id", permanent: true },
   { source: "/settings", destination: "/home", permanent: true },
   {
     source: "/compare/shoturo-vs-aragon",
