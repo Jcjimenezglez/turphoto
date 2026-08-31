@@ -191,7 +191,7 @@ export function TuroPhotoGuideSections() {
                   <div className="relative aspect-[4/3] bg-muted/20">
                     <Image
                       src={tip.beforeImage}
-                      alt={`${tip.title} — before`}
+                      alt={`${tip.title} — original photo, same vehicle and camera angle`}
                       fill
                       className="object-cover"
                       sizes="(min-width: 768px) 360px, 100vw"
@@ -203,7 +203,7 @@ export function TuroPhotoGuideSections() {
                   <div className="relative aspect-[4/3] bg-muted/20">
                     <Image
                       src={tip.afterImage}
-                      alt={`${tip.title} — after`}
+                      alt={`${tip.title} — edited result, same vehicle and camera angle`}
                       fill
                       className="object-cover"
                       sizes="(min-width: 768px) 360px, 100vw"

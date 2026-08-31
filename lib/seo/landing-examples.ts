@@ -5,6 +5,8 @@ export type LandingExample = {
   beforeSrc: string;
   afterSrc: string;
   caption: string;
+  beforeAlt: string;
+  afterAlt: string;
 };
 
 export const LANDING_EXAMPLES: LandingExample[] = [
@@ -15,6 +17,10 @@ export const LANDING_EXAMPLES: LandingExample[] = [
     afterSrc: "/locations/model-y-waterfront-improved.webp",
     caption:
       "Swap a busy residential backdrop for a cleaner waterfront scene so the car stands out in search.",
+    beforeAlt:
+      "Before: Tesla Model Y, front three-quarter view, parked on a busy residential waterfront driveway",
+    afterAlt:
+      "After: the same Tesla Model Y, same front three-quarter view, on a cleaner waterfront listing scene",
   },
   {
     id: "chevy-silverado",
@@ -23,6 +29,10 @@ export const LANDING_EXAMPLES: LandingExample[] = [
     afterSrc: "/locations/chevy-silverado-improved.webp",
     caption:
       "Same Silverado with cleaner light and a brighter coastal scene so the truck reads clearer in search.",
+    beforeAlt:
+      "Before: Chevrolet Silverado, front three-quarter view, in tree shade by the water",
+    afterAlt:
+      "After: the same Chevrolet Silverado, same front three-quarter view, with brighter coastal listing light",
   },
   {
     id: "classic-street",
@@ -31,5 +41,9 @@ export const LANDING_EXAMPLES: LandingExample[] = [
     afterSrc: "/locations/classic-street-improved.webp",
     caption:
       "Keep the same classic convertible and swap a plain residential backdrop for a listing-ready street scene.",
+    beforeAlt:
+      "Before: classic convertible, front three-quarter view, parked against a residential hedge",
+    afterAlt:
+      "After: the same classic convertible, same front three-quarter view, on a listing-ready street scene",
   },
 ];

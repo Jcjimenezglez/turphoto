@@ -223,7 +223,7 @@ export function getLocationPickerExamplesForCity(
       title: option.label,
       description: option.desc ?? option.label,
       afterImage: option.previewImage!,
-      alt: `${option.label} car photo location`,
+      alt: `${option.label} listing background in ${option.cityName ?? option.label}`,
     }));
 }
 

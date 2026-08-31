@@ -53,6 +53,8 @@ export type SeoExample = {
   beforeImage?: string;
   afterImage?: string;
   alt?: string;
+  beforeAlt?: string;
+  afterAlt?: string;
 };
 
 export type SeoFact = {
@@ -661,7 +663,7 @@ function buildLocationExample(entry: LocationCatalogEntry): SeoExample | null {
     title: entry.label,
     description: entry.description,
     afterImage: previewImage,
-    alt: `${entry.label} car photo location`,
+    alt: `${entry.label} listing background in ${entry.cityName ?? entry.label}`,
   };
 }
 
@@ -1219,7 +1221,7 @@ export function getLocationSeoSpotPage(
           title: entry.label,
           description: entry.description,
           afterImage: previewImage,
-          alt: `${entry.label} car photo location`,
+          alt: `${entry.label} listing background in ${entry.cityName ?? entry.label}`,
         },
       ];
     })(),

@@ -9,6 +9,8 @@ export type BeforeAfterSliderProps = {
   afterSrc: string;
   beforeLabel?: string;
   afterLabel?: string;
+  beforeAlt?: string;
+  afterAlt?: string;
   className?: string;
   imageLoading?: "eager" | "lazy";
   priority?: boolean;
@@ -30,6 +32,8 @@ export function BeforeAfterSlider({
   afterSrc,
   beforeLabel = "Original",
   afterLabel = "Improved",
+  beforeAlt,
+  afterAlt,
   className,
   imageLoading = "lazy",
   priority = false,
@@ -143,7 +147,7 @@ export function BeforeAfterSlider({
       >
         <Image
           src={afterSrc}
-          alt={afterLabel}
+          alt={afterAlt ?? afterLabel}
           fill
           sizes={sizes}
           unoptimized={unoptimized}
@@ -162,7 +166,7 @@ export function BeforeAfterSlider({
       >
         <Image
           src={beforeSrc}
-          alt={beforeLabel}
+          alt={beforeAlt ?? beforeLabel}
           fill
           sizes={sizes}
           unoptimized={unoptimized}

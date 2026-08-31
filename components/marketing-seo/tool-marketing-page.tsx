@@ -30,6 +30,7 @@ import {
 } from "@/lib/seo/tool-page-defaults";
 import { getSiteUrl } from "@/lib/site-url";
 import { MARKETING_SHELL, MARKETING_SHELL_WIDE } from "@/lib/marketing-section";
+import { seoExampleImageAlts } from "@/lib/seo/example-alts";
 
 type Props = {
   page: MarketingSeoPage;
@@ -73,6 +74,7 @@ function ToolBenefitRows({
         {blocks.slice(0, 4).map((block, index) => {
           const example = pairs[index] ?? pairs[pairs.length - 1];
           if (example?.beforeImage && example.afterImage) {
+            const alts = seoExampleImageAlts(example);
             return (
               <LandingFeatureStory
                 key={block.title}
@@ -81,6 +83,8 @@ function ToolBenefitRows({
                 body={block.body}
                 beforeSrc={example.beforeImage}
                 afterSrc={example.afterImage}
+                beforeAlt={alts.beforeAlt}
+                afterAlt={alts.afterAlt}
                 reverse={index % 2 === 1}
               />
             );
@@ -217,29 +221,34 @@ function ToolExamplesGallery({
           </h2>
         </div>
         <div className="grid gap-8 lg:grid-cols-2">
-          {withPairs.map((example) => (
-            <article
-              key={example.title}
-              className="overflow-hidden rounded-2xl border border-black/[0.08] bg-card"
-            >
-              <div className="border-b border-black/[0.06] p-5">
-                <h3 className="font-semibold text-foreground">{example.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {example.description}
-                </p>
-              </div>
-              <MarketingProductStage frameClassName="aspect-[3/2]">
-                <DeferredBeforeAfterSlider
-                  beforeSrc={example.beforeImage!}
-                  afterSrc={example.afterImage!}
-                  beforeLabel={beforeLabel}
-                  afterLabel={afterLabel}
-                  sizes="(min-width: 1024px) 50vw, 100vw"
-                  variant="home"
-                />
-              </MarketingProductStage>
-            </article>
-          ))}
+          {withPairs.map((example) => {
+            const alts = seoExampleImageAlts(example);
+            return (
+              <article
+                key={example.title}
+                className="overflow-hidden rounded-2xl border border-black/[0.08] bg-card"
+              >
+                <div className="border-b border-black/[0.06] p-5">
+                  <h3 className="font-semibold text-foreground">{example.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {example.description}
+                  </p>
+                </div>
+                <MarketingProductStage frameClassName="aspect-[3/2]">
+                  <DeferredBeforeAfterSlider
+                    beforeSrc={example.beforeImage!}
+                    afterSrc={example.afterImage!}
+                    beforeLabel={beforeLabel}
+                    afterLabel={afterLabel}
+                    beforeAlt={alts.beforeAlt}
+                    afterAlt={alts.afterAlt}
+                    sizes="(min-width: 1024px) 50vw, 100vw"
+                    variant="home"
+                  />
+                </MarketingProductStage>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

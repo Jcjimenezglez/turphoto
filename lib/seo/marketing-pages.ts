@@ -34,6 +34,8 @@ export type SeoExample = {
  beforeImage?: string;
  afterImage?: string;
  alt?: string;
+ beforeAlt?: string;
+ afterAlt?: string;
 };
 
 export type SeoFact = {

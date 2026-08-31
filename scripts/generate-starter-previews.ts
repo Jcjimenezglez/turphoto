@@ -60,9 +60,9 @@ const LIGHTING_JOBS = [
   },
   {
     id: "night",
-    file: "lighting-night-amg.webp",
+    file: "lighting-night-white-bmw.webp",
     prompt:
-      "Night lighting, neutral and realistic. The vehicle must stay dark with the environment — no studio fill that lifts the car brighter than the night scene.",
+      "Night lighting, neutral and realistic, on a pearl-white car so the body stays readable against the dark scene. Headlights on. Do not use a black or dark-gray vehicle.",
   },
 ] as const;
 
@@ -322,7 +322,8 @@ async function generateLighting(force: boolean, useFal: boolean) {
       continue;
     }
     console.log(`  fal.ai lighting ${job.id}…`);
-    const buffer = await falEdit(SOURCE_KEEP_LIGHTING, lightingPrompt("black Tesla Model Y", job.prompt));
+    const carLabel = job.id === "night" ? "pearl-white BMW 8 Series Gran Coupe" : "black Tesla Model Y";
+    const buffer = await falEdit(SOURCE_KEEP_LIGHTING, lightingPrompt(carLabel, job.prompt));
     await toCardWebp(buffer, outPath(job.file));
     console.log(`  wrote ${job.file}`);
   }

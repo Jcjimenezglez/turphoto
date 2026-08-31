@@ -24,7 +24,7 @@ const FALLBACK_EXAMPLE: SeoExample = {
     "Same real vehicle, cleaner background and lighting for search thumbnails.",
   beforeImage: "/seo-proof/cybertruck-before.webp",
   afterImage: "/seo-proof/cybertruck-after.webp",
-  alt: "Car listing photo before and after Shoturo",
+  alt: "Tesla Cybertruck, same camera angle: original lot photo before, cleaner listing scene after",
 };
 
 export const DEFAULT_SOLUTION_FACTS: SeoFact[] = [

@@ -32,18 +32,36 @@ const GALLERY_AFTER = {
   studioLot: "/gallery/ju_front-ed6de990-3f4b-49a5-89c5-8cb7f12c52c6.png",
 } as const;
 
+const MATCHED_BLOG_PAIRS: Array<{ before: string; after: string }> = [
+  { before: BLOG_DEMO_BEFORE, after: BLOG_DEMO_AFTER },
+  { before: BLOG_TURO_HERO_BEFORE, after: BLOG_TURO_HERO_AFTER },
+  { before: "/locations/chevy-silverado-original.webp", after: "/locations/chevy-silverado-improved.webp" },
+  { before: "/locations/model-y-waterfront-original.webp", after: "/locations/model-y-waterfront-improved.webp" },
+  { before: "/locations/classic-street-original.webp", after: "/locations/classic-street-improved.webp" },
+  { before: "/seo-proof/sedan-miami-before.webp", after: "/seo-proof/sedan-miami-after.webp" },
+  { before: "/seo-proof/cybertruck-before.webp", after: "/seo-proof/cybertruck-after.webp" },
+  { before: "/seo-proof/silverado-before.webp", after: "/seo-proof/silverado-after.webp" },
+  { before: "/seo-proof/classic-before.webp", after: "/seo-proof/classic-after.webp" },
+];
+
+let matchedBlogPairCursor = 0;
+
 function sliderExample(
   title: string,
   description: string,
-  afterImage: string,
+  _afterImage: string,
   alt: string
 ): SeoExample {
+  const pair = MATCHED_BLOG_PAIRS[matchedBlogPairCursor % MATCHED_BLOG_PAIRS.length]!;
+  matchedBlogPairCursor += 1;
   return {
     title,
     description,
-    beforeImage: BLOG_DEMO_BEFORE,
-    afterImage,
+    beforeImage: pair.before,
+    afterImage: pair.after,
     alt,
+    beforeAlt: `Before: ${alt}. Same vehicle and camera angle as the after photo.`,
+    afterAlt: `After: ${alt}. Same vehicle and camera angle as the original photo.`,
   };
 }
 

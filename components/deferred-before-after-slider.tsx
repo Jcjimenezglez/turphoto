@@ -41,7 +41,7 @@ export function DeferredBeforeAfterSlider(props: BeforeAfterSliderProps) {
         <>
           <Image
             src={props.afterSrc}
-            alt={props.afterLabel ?? "Improved"}
+            alt={props.afterAlt ?? props.afterLabel ?? "Improved"}
             fill
             sizes={props.sizes ?? "100vw"}
             className="object-cover"

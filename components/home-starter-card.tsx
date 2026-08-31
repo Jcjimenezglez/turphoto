@@ -23,11 +23,13 @@ export function HomeStarterCard({
   return (
     <button
       type="button"
+      aria-label={`Start edit with ${card.label}`}
       onClick={() => {
         rememberHomeStarterSelection(card);
         addPhotos?.invokeAddPhotos?.();
       }}
       data-starter-card=""
+      data-quick-action=""
       draggable={false}
       className={cn(
         "group flex shrink-0 flex-col overflow-hidden rounded-2xl border border-black/[0.08] bg-background text-left transition-colors hover:border-black/[0.16]",
