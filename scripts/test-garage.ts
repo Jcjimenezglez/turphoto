@@ -832,6 +832,14 @@ assert.equal(getPreferredSetTitle({ title: "Tesla Model 3" }), "Tesla Model 3");
   assert.match(src("lib/photo-set-title.ts"), /isGenericSetTitle/);
   assert.doesNotMatch(src("components/home-recent-sessions.tsx"), /Session \$\{/);
   assert.match(src("components/garage-car-results-view.tsx"), /onDownload: \(preset\) =>/);
+  assert.match(src("components/garage-car-results-view.tsx"), /onShare:/);
+  assert.match(src("components/garage-car-results-view.tsx"), /ShareModal/);
+  assert.match(src("lib/share-photo-set.ts"), /loadPublicGarageCarShare/);
+  assert.match(src("lib/share-photo-set.ts"), /export async function loadPublicShare/);
+  assert.match(src("app/(tool)/c/[id]/page.tsx"), /loadPublicShare/);
+  assert.doesNotMatch(src("app/(tool)/c/[id]/page.tsx"), /loadPublicShareSet/);
+  assert.match(src("app/(marketing)/share/[id]/page.tsx"), /loadPublicShare/);
+  assert.doesNotMatch(src("components/tool-shell.tsx"), /<Download /);
   assert.doesNotMatch(src("components/garage-car-results-view.tsx"), /onClose: close/);
   assert.match(src("components/share-modal.tsx"), /Copy this link to open the same session/);
 
@@ -956,6 +964,10 @@ assert.equal(getPreferredSetTitle({ title: "Tesla Model 3" }), "Tesla Model 3");
   assert.match(photosScreen, /\{folderSheetOpen \?/);
   assert.match(photosScreen, /\{coverTargetId \?/);
   assert.match(photosScreen, /\{moveOpen \?/);
+  assert.match(photosScreen, /GarageCardOverflow/);
+  assert.match(photosScreen, /hidden md:inline-flex/);
+  assert.match(photosScreen, /TitleRenameDialog/);
+  assert.match(photosScreen, /DropdownMenuTrigger/);
 
   assert.doesNotMatch(src("instrumentation-client.ts"), /@heycatch\/sdk/);
   assert.doesNotMatch(src("instrumentation-client.ts"), /@datadog\/browser-rum/);

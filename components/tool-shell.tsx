@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { Share, Download, Sparkles, Loader2 } from "lucide-react";
+import { Share, Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -177,7 +177,7 @@ function SessionTopBar({
             aria-label="Download"
             className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-foreground px-3 text-[13px] font-medium text-background hover:bg-foreground/90 disabled:pointer-events-none disabled:opacity-50"
           >
-            {downloadDisabled ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+            {downloadDisabled ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
             Download
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-52 rounded-xl p-1">
