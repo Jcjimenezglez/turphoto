@@ -122,6 +122,7 @@ import {
 } from "../lib/history-photos";
 import { photoJobNeedsAdvance, photoJobsNeedAdvance } from "../lib/photo-job-status";
 import { isGarageNavPath, isHistoryListPath, isPhotosSectionPath } from "../lib/photos-nav";
+import { isSessionPath, sessionIdFromPath, sessionPath } from "../lib/session-url";
 import {
   photosDataCanOverlapAccess,
   photosGarageCanOverlapAccess,
@@ -279,6 +280,12 @@ assert.equal(photoJobsNeedAdvance([{ status: "done" }, { status: "queued" }]), t
 assert.equal(isPhotosSectionPath("/photos"), true);
 assert.equal(isPhotosSectionPath("/photos?tab=history"), true);
 assert.equal(isPhotosSectionPath("/history/abc"), true);
+assert.equal(isPhotosSectionPath("/c/abc"), true);
+assert.equal(sessionPath("abc-123"), "/c/abc-123");
+assert.equal(isSessionPath("/c/abc-123"), true);
+assert.equal(isSessionPath("/home"), false);
+assert.equal(sessionIdFromPath("/c/abc-123"), "abc-123");
+assert.equal(sessionIdFromPath("/home"), null);
 assert.equal(isPhotosSectionPath("/garage/abc"), true);
 assert.equal(isPhotosSectionPath("/home"), false);
 assert.equal(isHistoryListPath("/history"), true);
@@ -569,7 +576,7 @@ const slimHistoryJson = JSON.stringify({
   ],
 });
 assert.ok(slimHistoryJson.length < fullHistoryJson.length);
-assert.equal(historyPhotoResultsPath("set-new"), "/history/set-new");
+assert.equal(historyPhotoResultsPath("set-new"), "/c/set-new");
 assert.equal(garageCarResultsPath("car-1"), "/garage/car-1");
 assert.deepEqual(
   garagePhotosToResults([
@@ -636,9 +643,9 @@ assert.equal(shouldFetchPhotoSetRestore(null, { set: { id: "e841600c-58eb-4ed1-8
 assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", hasStoredActiveSet: false }), false);
 assert.equal(shouldMountHomeEditor({ hasResumeSeed: true, draftStage: "idle", hasStoredActiveSet: false }), true);
 assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "editing", hasStoredActiveSet: false }), true);
-assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", hasStoredActiveSet: true }), true);
+assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", hasStoredActiveSet: true }), false);
 assert.equal(idleHomeFallbackKind(false), "examples");
-assert.equal(idleHomeFallbackKind(true), "skeleton");
+assert.equal(idleHomeFallbackKind(true), "examples");
 
 {
   const src = (rel: string) => readFileSync(resolve(rel), "utf8");
@@ -658,14 +665,13 @@ assert.equal(idleHomeFallbackKind(true), "skeleton");
   const homeDefault = homePage.slice(homePage.indexOf("export default"));
   assert.match(homeDefault, /<Suspense/);
   assert.doesNotMatch(homeDefault, /requireToolPageAccess/);
-  assert.match(homeDefault, /idleHomeFallbackKind/);
   assert.match(homeDefault, /<HomeDashboard/);
-  assert.match(homePage, /if \(!resumeId\)/);
   assert.match(homePage, /<HomeToolEntry idleSlot=\{<HomeDashboard \/>\} \/>/);
   assert.match(homePage, /<HomeAccessGate/);
-  assert.match(homePage, /loadPhotoSetWithJobsForClerk/);
-  assert.match(src("app/(tool)/home/loading.tsx"), /idleHomeFallbackKind/);
+  assert.doesNotMatch(homePage, /loadPhotoSetWithJobsForClerk/);
+  assert.doesNotMatch(homePage, /redirect\(`\/c\/\$\{resumeId\}`\)/);
   assert.match(src("app/(tool)/home/loading.tsx"), /<HomeDashboard/);
+  assert.doesNotMatch(src("app/(tool)/home/loading.tsx"), /idleHomeFallbackKind/);
   assert.match(homeEntry, /fetchToolMe/);
 
   const photosPage = src("app/(tool)/photos/page.tsx");
@@ -688,15 +694,21 @@ assert.equal(idleHomeFallbackKind(true), "skeleton");
   assert.match(src("lib/photos-bootstrap.ts"), /loadPhotosOverlapped/);
 
   const historyDetail = src("app/(tool)/history/[id]/page.tsx");
-  const historyDefault = historyDetail.slice(historyDetail.indexOf("export default"));
-  assert.match(historyDefault, /<Suspense/);
-  assert.doesNotMatch(historyDefault, /requireToolPageAccess/);
-  assert.match(historyDetail, /CarPhotoUploadLazy/);
-  assert.match(historyDetail, /loadPhotoSetWithJobsForClerk/);
-  assert.match(historyDetail, /Promise\.all/);
+  assert.match(historyDetail, /sessionPath/);
+  assert.match(historyDetail, /redirect/);
 
-  assert.match(homePage, /loadPhotoSetWithJobsForClerk/);
-  assert.match(homePage, /Promise\.all/);
+  const sessionPage = src("app/(tool)/c/[id]/page.tsx");
+  assert.match(sessionPage, /CarPhotoUploadLazy/);
+  assert.match(sessionPage, /PublicResultsView/);
+  assert.match(sessionPage, /loadPhotoSetWithJobsForClerk/);
+
+  assert.match(src("proxy.ts"), /"\/c\(\.\*\)"/);
+  assert.match(src("components/tool-nav-drawer.tsx"), />Recents</);
+  assert.doesNotMatch(src("components/tool-nav-drawer.tsx"), /href="\/history"/);
+  assert.match(src("components/tool-shell.tsx"), /useDesktopSidebarOpen\(showTopBar\)/);
+  assert.match(src("lib/seo/redirects.ts"), /\/history\/:id/);
+  assert.match(src("components/car-photo-upload.tsx"), /sessionPath/);
+  assert.match(src("components/add-photos-trigger.tsx"), /newSession: true/);
 
   const creditsBadge = src("components/credits-badge.tsx");
   assert.match(creditsBadge, /BuyMorePhotosDialog/);
@@ -773,7 +785,6 @@ assert.equal(idleHomeFallbackKind(true), "skeleton");
   assert.doesNotMatch(src("components/tool-shell.tsx"), /rounded-\[100px\]/);
   assert.doesNotMatch(src("components/tool-shell.tsx"), /absolute top-4 right-4/);
   assert.match(src("components/tool-shell.tsx"), /ToolNavDrawer/);
-  assert.match(src("components/tool-nav-drawer.tsx"), /href="\/history"/);
   assert.match(src("components/tool-nav-drawer.tsx"), /href="\/garage"/);
   assert.doesNotMatch(src("components/tool-nav-drawer.tsx"), /href="\/photos"/);
   assert.match(src("components/tool-nav-drawer.tsx"), /variant="sidebar"/);

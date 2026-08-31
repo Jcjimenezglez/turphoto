@@ -32,14 +32,13 @@ export function ToolShell({
   const toolHeader = useToolHeader();
   const headerState = toolHeader?.headerState ?? { type: "default" as const };
   const listTitle = toolListHeaderTitle(pathname);
-  const { desktopSidebarOpen, setDesktopSidebarOpen } = useDesktopSidebarOpen();
-  const credits = desktopCredits ?? mobileCredits;
-  const menu = desktopMenu ?? mobileMenu;
-
   const showTopBar =
     headerState.type === "edition" ||
     headerState.type === "loading" ||
     headerState.type === "results";
+  const { desktopSidebarOpen, setDesktopSidebarOpen } = useDesktopSidebarOpen(showTopBar);
+  const credits = desktopCredits ?? mobileCredits;
+  const menu = desktopMenu ?? mobileMenu;
 
   return (
     <TooltipProvider>
@@ -53,7 +52,11 @@ export function ToolShell({
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <header className="flex h-12 min-h-12 w-full shrink-0 items-center border-b border-border bg-background px-3 pt-[env(safe-area-inset-top)]">
             {showTopBar ? (
-              <MobileTopBar headerState={headerState as Exclude<ToolHeaderState, { type: "default" }>} />
+              <MobileTopBar
+                headerState={headerState as Exclude<ToolHeaderState, { type: "default" }>}
+                desktopSidebarOpen={desktopSidebarOpen}
+                onOpenSidebar={() => setDesktopSidebarOpen(true)}
+              />
             ) : (
               <div className="flex w-full items-center gap-2">
                 <ToolNavDrawer desktopCredits={credits} desktopMenu={menu} />
@@ -87,7 +90,15 @@ export function ToolShell({
   );
 }
 
-function MobileTopBar({ headerState }: { headerState: Exclude<ToolHeaderState, { type: "default" }> }) {
+function MobileTopBar({
+  headerState,
+  desktopSidebarOpen,
+  onOpenSidebar,
+}: {
+  headerState: Exclude<ToolHeaderState, { type: "default" }>;
+  desktopSidebarOpen: boolean;
+  onOpenSidebar: () => void;
+}) {
   const isResultsView = headerState.type === "results";
   const title = ("title" in headerState ? headerState.title?.trim() : null) || "Untitled";
   const canEditTitle =
@@ -97,6 +108,9 @@ function MobileTopBar({ headerState }: { headerState: Exclude<ToolHeaderState, {
 
   return (
     <div className="flex w-full items-center gap-2">
+      {!desktopSidebarOpen ? (
+        <ToolSidebarToggle className="hidden md:inline-flex" onOpen={onOpenSidebar} />
+      ) : null}
       <Tooltip label={isResultsView ? "Close" : "Back"}>
         <Button
           variant="ghost"

@@ -3,6 +3,7 @@
 import { useRef, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAddPhotos } from "@/contexts/add-photos-context";
+import { ACTIVE_CREATE_SET_COOKIE, writeActiveCreateSetCookie } from "@/lib/photo-set-resume";
 
 /**
  * Global add-photos trigger. Always mounted in the tool layout so the + button
@@ -26,9 +27,15 @@ export function AddPhotosTrigger() {
     if (!files?.length) return;
     const fileList = Array.from(files).filter((f) => f.type.startsWith("image/"));
     if (fileList.length === 0) return;
-    const origin = pathname?.startsWith("/history") ? "history" : "home";
-    const handled = addPhotos?.handleFilesSelected(fileList, origin);
-    if (!handled) router.push("/home");
+    const origin = pathname?.startsWith("/garage") ? "garage" : "home";
+    try {
+      localStorage.removeItem(ACTIVE_CREATE_SET_COOKIE);
+    } catch {
+      // ignore
+    }
+    writeActiveCreateSetCookie(null);
+    const handled = addPhotos?.handleFilesSelected(fileList, origin, { newSession: true });
+    if (!handled || pathname !== "/home") router.push("/home");
     setTimeout(() => { (e.target as HTMLInputElement).value = ""; }, 100);
   };
 

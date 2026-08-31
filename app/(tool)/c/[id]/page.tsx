@@ -1,0 +1,59 @@
+import { Suspense } from "react";
+import { auth } from "@clerk/nextjs/server";
+import { redirect } from "next/navigation";
+import { CarPhotoUploadLazy } from "@/components/car-photo-upload-lazy";
+import { HomeDashboardSkeleton } from "@/components/home-examples-gallery-skeleton";
+import { PublicResultsView } from "@/components/public-results-view";
+import { loadPhotoSetWithJobs, loadPhotoSetWithJobsForClerk } from "@/lib/photo-set-load";
+import type { PhotoSetResumeSeed } from "@/lib/photo-set-resume";
+import { loadPublicShareSet } from "@/lib/share-photo-set";
+import { requireToolPageAccess } from "@/lib/tool-access";
+
+type Props = { params: Promise<{ id: string }> };
+
+async function SessionLoaded({ params }: Props) {
+  const [{ userId: clerkUserId }, { id }] = await Promise.all([auth(), params]);
+  if (!id) redirect("/home");
+
+  if (clerkUserId) {
+    const [access, clerkLoaded] = await Promise.all([
+      requireToolPageAccess(),
+      loadPhotoSetWithJobsForClerk(clerkUserId, id).catch(() => null),
+    ]);
+    const loaded = clerkLoaded ?? (await loadPhotoSetWithJobs(access.userId, id));
+    if (loaded.ok) {
+      const initialResume: PhotoSetResumeSeed = { set: loaded.set, jobs: loaded.jobs };
+      return (
+        <CarPhotoUploadLazy
+          resumeSetId={id}
+          initialResume={initialResume}
+          remainingPhotos={access.credits}
+          canGenerate={access.canGenerate}
+          hasPaidEntitlement={access.hasPaidEntitlement}
+        />
+      );
+    }
+  }
+
+  const shared = await loadPublicShareSet(id);
+  if (shared) {
+    return (
+      <div className="flex min-h-0 w-full flex-1 flex-col">
+        <PublicResultsView set={shared} />
+      </div>
+    );
+  }
+
+  if (!clerkUserId) redirect("/sign-in");
+  redirect("/home");
+}
+
+export default function SessionPage({ params }: Props) {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <Suspense fallback={<HomeDashboardSkeleton />}>
+        <SessionLoaded params={params} />
+      </Suspense>
+    </div>
+  );
+}
