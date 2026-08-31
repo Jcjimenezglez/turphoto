@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ResultsSection } from "@/components/results-section";
+import { TitleRenameDialog } from "@/components/title-rename-dialog";
 import { useToolHeader } from "@/contexts/tool-header-context";
 import { garagePhotosToResults } from "@/lib/garage";
 import { getResizePreset, type ResizePresetId } from "@/lib/resize-presets";
@@ -17,18 +18,26 @@ type GaragePhoto = {
 };
 
 export function GarageCarResultsView({
+  carId,
   title,
   photos: garagePhotos,
 }: {
+  carId: string;
   title: string;
   photos: GaragePhoto[];
 }) {
   const router = useRouter();
   const toolHeader = useToolHeader();
   const [downloading, setDownloading] = useState(false);
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const [displayTitle, setDisplayTitle] = useState(title.trim() || "Untitled");
   const photos = useMemo(() => garagePhotosToResults(garagePhotos), [garagePhotos]);
-  const displayTitle = title.trim() || "Untitled";
   const close = useCallback(() => router.push("/garage"), [router]);
+
+  useEffect(() => {
+    setDisplayTitle(title.trim() || "Untitled");
+  }, [title]);
 
   const onDownload = useCallback(async (resizePresetId?: ResizePresetId) => {
     setDownloading(true);
@@ -68,12 +77,33 @@ export function GarageCarResultsView({
     }
   }, [displayTitle, photos]);
 
+  const saveTitle = useCallback(
+    async (nextTitle: string) => {
+      setRenaming(true);
+      try {
+        const res = await fetch(`/api/garage/${encodeURIComponent(carId)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: nextTitle }),
+        });
+        if (!res.ok) throw new Error("Could not rename");
+        setDisplayTitle(nextTitle);
+        setRenameOpen(false);
+        router.refresh();
+      } finally {
+        setRenaming(false);
+      }
+    },
+    [carId]
+  );
+
   useEffect(() => {
     const setState = toolHeader?.setHeaderState;
     if (!setState) return;
     setState({
       type: "results",
       title: displayTitle,
+      onEditTitle: () => setRenameOpen(true),
       onDownload: (preset) => {
         void onDownload(preset);
       },
@@ -108,6 +138,13 @@ export function GarageCarResultsView({
         lightingLabel="—"
         title={displayTitle}
         onClose={close}
+      />
+      <TitleRenameDialog
+        open={renameOpen}
+        title={displayTitle}
+        onOpenChange={setRenameOpen}
+        onSave={saveTitle}
+        saving={renaming}
       />
     </div>
   );

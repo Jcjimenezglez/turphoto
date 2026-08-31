@@ -4,9 +4,11 @@ import { useEffect, useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { ResultsSection } from "@/components/results-section";
+import { TitleRenameDialog } from "@/components/title-rename-dialog";
 import { useToolHeader } from "@/contexts/tool-header-context";
 import { ShareModal } from "@/components/share-modal";
 import { sessionPath } from "@/lib/session-url";
+import { notifyPhotoSetsChanged } from "@/lib/photo-set-list-events";
 import {
   getLightingDisplayLabel,
 } from "@/lib/create-options";
@@ -114,6 +116,8 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
   const toolHeader = useToolHeader();
   const [downloading, setDownloading] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [renaming, setRenaming] = useState(false);
   const preferredTitle = useMemo(() => getPreferredSetTitle(set), [set]);
   const [displayTitle, setDisplayTitle] = useState<string>(() => preferredTitle);
   const shareUrl = typeof window !== "undefined" ? `${window.location.origin}${sessionPath(set.id)}` : "";
@@ -121,6 +125,28 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
   useEffect(() => {
     setDisplayTitle(preferredTitle);
   }, [preferredTitle]);
+
+  const saveTitle = useCallback(
+    async (nextTitle: string) => {
+      setRenaming(true);
+      try {
+        const response = await fetch(`/api/photo-sets/${set.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: nextTitle }),
+        });
+        if (!response.ok) {
+          throw new Error("Could not rename");
+        }
+        setDisplayTitle(nextTitle);
+        notifyPhotoSetsChanged();
+        setRenameOpen(false);
+      } finally {
+        setRenaming(false);
+      }
+    },
+    [set.id]
+  );
 
   const photos = set.original_urls.map((url, i) => {
     const entry = set.photos_json?.[i];
@@ -251,6 +277,7 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
     setState({
       type: "results",
       title: displayTitle,
+      onEditTitle: () => setRenameOpen(true),
       onShare: () => setShareModalOpen(true),
       onDownload: (preset) => {
         void onDownload(preset);
@@ -298,6 +325,13 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
         open={shareModalOpen}
         onOpenChange={setShareModalOpen}
         shareUrl={shareUrl || null}
+      />
+      <TitleRenameDialog
+        open={renameOpen}
+        title={displayTitle}
+        onOpenChange={setRenameOpen}
+        onSave={saveTitle}
+        saving={renaming}
       />
     </>
   );
