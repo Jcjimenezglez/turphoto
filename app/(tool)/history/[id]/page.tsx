@@ -5,6 +5,6 @@ type Props = { params: Promise<{ id: string }> };
 
 export default async function LegacyHistoryDetailPage({ params }: Props) {
   const { id } = await params;
-  if (!id) redirect("/history");
+  if (!id) redirect("/uploads");
   redirect(sessionPath(id));
 }

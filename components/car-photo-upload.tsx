@@ -221,9 +221,12 @@ import { ShareModal } from "@/components/share-modal";
 import {
   getLocationCatalogEntry,
   getResolvedLocationDisplayLabel,
-  isSelectableLocationId,
   type LocationSelectionMeta,
 } from "@/lib/location-catalog";
+import {
+  getLastEditSelection,
+  saveLastEditSelection,
+} from "@/lib/last-edit-selection";
 
 const TURO_MIN_PHOTOS = 12;
 const MAX_PHOTOS = 15;
@@ -238,7 +241,6 @@ const GENERIC_GENERATION_ERROR =
 const GENERIC_INPUT_ERROR =
   "We couldn't process this photo. Try a different image or try again.";
 const ACTIVE_CREATE_SET_ID_KEY = ACTIVE_CREATE_SET_COOKIE;
-const LAST_EDIT_SELECTION_KEY = "shoturo-last-edit-selection";
 const QUEUED_JOB_WATCHDOG_MS = 4000;
 const ACTIVE_PERSISTED_JOB_STATUSES = new Set([
   "queued",
@@ -246,12 +248,6 @@ const ACTIVE_PERSISTED_JOB_STATUSES = new Set([
   "provider_pending",
   "result_pending",
 ]);
-
-type LastEditSelection = {
-  background: string;
-  lighting: string;
-  locationSelectionMeta: LocationSelectionMeta;
-};
 
 type InitialEditSelection = {
   background: string | null;
@@ -290,29 +286,6 @@ function createDefaultLocationSelectionMeta(
   };
 }
 
-function getLastEditSelection(): LastEditSelection | null {
-  try {
-    const raw = localStorage.getItem(LAST_EDIT_SELECTION_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as unknown;
-    if (!parsed || typeof parsed !== "object") return null;
-    const { background, lighting, locationSelectionMeta } = parsed as Record<string, unknown>;
-    if (typeof background !== "string" || typeof lighting !== "string") return null;
-    const validBg = background === KEEP_BACKGROUND_ID || isSelectableLocationId(background);
-    const validLight =
-      lighting === KEEP_LIGHTING_ID || TURO_LIGHTING_OPTIONS.some((o) => o.id === lighting);
-    if (!validBg || !validLight) return null;
-    const meta = locationSelectionMeta as LocationSelectionMeta | undefined;
-    return {
-      background,
-      lighting,
-      locationSelectionMeta: meta ?? createDefaultLocationSelectionMeta("manual"),
-    };
-  } catch {
-    return null;
-  }
-}
-
 /** Fresh sessions default to Keep same so Improve is ready without picking steps first. */
 function getInitialCreateEditSelection(): InitialEditSelection {
   const last = getLastEditSelection();
@@ -322,14 +295,6 @@ function getInitialCreateEditSelection(): InitialEditSelection {
     lighting: KEEP_LIGHTING_ID,
     locationSelectionMeta: createDefaultLocationSelectionMeta("manual"),
   };
-}
-
-function saveLastEditSelection(selection: LastEditSelection) {
-  try {
-    localStorage.setItem(LAST_EDIT_SELECTION_KEY, JSON.stringify(selection));
-  } catch {
-    // ignore localStorage full/disabled
-  }
 }
 
 function maybeSaveLastEditSelection(
@@ -4529,7 +4494,7 @@ export function CarPhotoUpload({
         displayTitle ?? "Untitled"
       );
       setStoredActiveCreateSetId(null);
-      router.push("/history");
+      router.push("/uploads");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to save");
     } finally {

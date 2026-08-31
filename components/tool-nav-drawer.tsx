@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, PanelLeft, SquarePen, Warehouse } from "lucide-react";
+import { GalleryHorizontal, Home, Images, LayoutGrid, MapPin, PanelLeft, SquarePen, Sun, Warehouse } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -16,7 +16,7 @@ import { CreditsBadge } from "@/components/credits-badge";
 import { UserMenu } from "@/components/user-menu";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useAddPhotos } from "@/contexts/add-photos-context";
-import { isGarageNavPath } from "@/lib/photos-nav";
+import { isGarageNavPath, isHistoryListPath } from "@/lib/photos-nav";
 import { HISTORY_RETENTION_DAYS } from "@/lib/history-photos";
 import { PHOTO_SETS_CHANGED_EVENT } from "@/lib/photo-set-list-events";
 import { isGenericSetTitle } from "@/lib/photo-set-title";
@@ -57,6 +57,21 @@ export function useDesktopSidebarOpen() {
 
   return { desktopSidebarOpen: open, setDesktopSidebarOpen };
 }
+
+const SIDEBAR_LINKS: {
+  href: string;
+  label: string;
+  icon: typeof Home;
+  isActive: (pathname: string | null) => boolean;
+}[] = [
+  { href: "/home", label: "Home", icon: Home, isActive: (path) => path === "/home" },
+  { href: "/garage", label: "Garage", icon: Warehouse, isActive: isGarageNavPath },
+  { href: "/uploads", label: "Uploads", icon: Images, isActive: isHistoryListPath },
+  { href: "/locations", label: "Locations", icon: MapPin, isActive: (path) => path === "/locations" },
+  { href: "/studio", label: "Studio", icon: LayoutGrid, isActive: (path) => path === "/studio" },
+  { href: "/lighting", label: "Lighting", icon: Sun, isActive: (path) => path === "/lighting" },
+  { href: "/examples", label: "Examples", icon: GalleryHorizontal, isActive: (path) => path === "/examples" },
+];
 
 type SidebarRecentSet = { id: string; title: string | null };
 
@@ -166,8 +181,6 @@ function SidebarRecents({ onNavigate }: { onNavigate?: () => void }) {
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const addPhotos = useAddPhotos();
-  const homeActive = pathname === "/home";
-  const garageActive = isGarageNavPath(pathname);
   const editActive = isSessionPath(pathname);
 
   const startNew = () => {
@@ -191,30 +204,25 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           <SquarePen className="h-4 w-4" />
           Edit
         </button>
-        <Link
-          href="/home"
-          onClick={onNavigate}
-          className={cn(
-            "flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] transition-colors",
-            toolNavItemClassName(homeActive)
-          )}
-          aria-current={homeActive ? "page" : undefined}
-        >
-          <Home className="h-4 w-4 shrink-0" strokeWidth={homeActive ? 2.25 : 2} />
-          Home
-        </Link>
-        <Link
-          href="/garage"
-          onClick={onNavigate}
-          className={cn(
-            "flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] transition-colors",
-            toolNavItemClassName(garageActive)
-          )}
-          aria-current={garageActive ? "page" : undefined}
-        >
-          <Warehouse className="h-4 w-4 shrink-0" strokeWidth={garageActive ? 2.25 : 2} />
-          Garage
-        </Link>
+        {SIDEBAR_LINKS.map((item) => {
+          const active = item.isActive(pathname);
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={onNavigate}
+              className={cn(
+                "flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] transition-colors",
+                toolNavItemClassName(active)
+              )}
+              aria-current={active ? "page" : undefined}
+            >
+              <Icon className="h-4 w-4 shrink-0" strokeWidth={active ? 2.25 : 2} />
+              {item.label}
+            </Link>
+          );
+        })}
       </div>
       <SidebarRecents onNavigate={onNavigate} />
     </nav>

@@ -1,40 +1,36 @@
-import {
-  HOME_GALLERY_DESKTOP_MOSAIC,
-  HOME_GALLERY_DESKTOP_SLOT_CLASS,
-  HOME_GALLERY_DISPLAY_COUNT,
-} from "@/lib/home-gallery-mosaic";
-import { cn } from "@/lib/utils";
-
-function SkeletonCell({ className }: { className?: string }) {
+function SkeletonCard() {
   return (
-    <div
-      className={cn(
-        "min-h-0 rounded-xl bg-muted/60 animate-pulse ring-1 ring-black/[0.04]",
-        className
-      )}
-      aria-hidden
-    />
+    <div className="w-[220px] shrink-0 overflow-hidden rounded-2xl border border-black/[0.08] sm:w-[240px]">
+      <div className="aspect-[4/3] bg-muted/60 animate-pulse" />
+      <div className="flex items-center gap-2 px-3 py-2.5">
+        <div className="h-3.5 flex-1 rounded bg-muted/60 animate-pulse" />
+        <div className="size-7 shrink-0 rounded-full bg-muted/60 animate-pulse" />
+      </div>
+    </div>
+  );
+}
+
+function SkeletonRow() {
+  return (
+    <section className="min-w-0">
+      <div className="mb-3 h-6 w-28 rounded bg-muted/60 animate-pulse" />
+      <div className="-mx-4 overflow-hidden px-4 md:-mx-6 md:px-6">
+        <div className="flex gap-3">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <SkeletonCard key={index} />
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
 export function HomeExamplesGallerySkeleton() {
   return (
-    <div className="w-full">
-      <div className="grid grid-cols-2 gap-2.5 sm:hidden">
-        {Array.from({ length: HOME_GALLERY_DISPLAY_COUNT }).map((_, index) => (
-          <SkeletonCell
-            key={index}
-            className={cn(index === 0 ? "col-span-2 aspect-[16/10]" : "aspect-[4/3]")}
-          />
-        ))}
-      </div>
-
-      <div className="hidden sm:grid sm:grid-cols-4 sm:auto-rows-[minmax(120px,1fr)] sm:gap-3 lg:auto-rows-[minmax(148px,1fr)]">
-        {Array.from({ length: HOME_GALLERY_DISPLAY_COUNT }).map((_, index) => {
-          const slot = HOME_GALLERY_DESKTOP_MOSAIC[index % HOME_GALLERY_DESKTOP_MOSAIC.length] ?? "default";
-          return <SkeletonCell key={index} className={HOME_GALLERY_DESKTOP_SLOT_CLASS[slot]} />;
-        })}
-      </div>
+    <div className="flex flex-col gap-8">
+      <SkeletonRow />
+      <SkeletonRow />
+      <SkeletonRow />
     </div>
   );
 }

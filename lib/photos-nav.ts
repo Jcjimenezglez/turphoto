@@ -9,7 +9,8 @@ export function isGarageNavPath(pathname: string | null | undefined) {
 }
 
 export function isHistoryListPath(pathname: string | null | undefined) {
-  return pathnameOnly(pathname) === "/history";
+  const path = pathnameOnly(pathname);
+  return path === "/history" || path === "/uploads";
 }
 
 export function isPhotosSectionPath(pathname: string | null | undefined) {
@@ -20,6 +21,8 @@ export function isPhotosSectionPath(pathname: string | null | undefined) {
     isGarageNavPath(path) ||
     path === "/history" ||
     path.startsWith("/history/") ||
+    path === "/uploads" ||
+    path.startsWith("/uploads/") ||
     path === "/c" ||
     path.startsWith("/c/")
   );

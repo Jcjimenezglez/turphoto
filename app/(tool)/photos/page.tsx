@@ -11,7 +11,7 @@ type PhotosPageProps = {
 /** Legacy Photos URL — History and Garage are separate destinations now. */
 export default async function PhotosRedirectPage({ searchParams }: PhotosPageProps) {
   const params = await searchParams;
-  if (params.tab === "history") redirect("/history");
+  if (params.tab === "history") redirect("/uploads");
   if (typeof params.folder === "string" && params.folder.trim()) {
     redirect(`/c/${encodeURIComponent(params.folder.trim())}`);
   }
