@@ -30,6 +30,14 @@ export function getHistoryListThumbnailUrl(url: string | null | undefined): stri
   return trimmed;
 }
 
+/** ChatGPT-style filmstrip thumbs: keep local blobs, otherwise reuse history thumbs. */
+export function getFilmstripThumbnailUrl(url: string | null | undefined): string {
+  if (!url?.trim()) return "";
+  const trimmed = url.trim();
+  if (trimmed.startsWith("blob:") || trimmed.startsWith("data:")) return trimmed;
+  return getHistoryListThumbnailUrl(trimmed) || trimmed;
+}
+
 /** On-screen previews should stay sharp on Retina without decoding oversized 2.5K assets everywhere. */
 const RESULTS_PREVIEW_DEFAULT_WIDTH = 1600;
 /** Max WebP quality for Results/compare — avoid preview compression looking like generation pixelation. */
