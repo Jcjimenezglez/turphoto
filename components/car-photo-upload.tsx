@@ -125,30 +125,32 @@ async function uploadFilesViaApi(files: File[]): Promise<string[]> {
     throw new Error(`"${tooLargeForServer.name}" is too large to upload. Try a smaller photo.`);
   }
 
-  const formData = new FormData();
+  // One file per request so a multi-photo batch stays under Vercel's ~4.5MB body limit.
+  const publicUrls: string[] = [];
   for (const file of preparedFiles) {
+    const formData = new FormData();
     formData.append("files", file, file.name);
-  }
+    const res = await fetch("/api/upload", {
+      method: "POST",
+      body: formData,
+    });
+    if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as ToolApiErrorPayload;
+      const error = new Error(data.error || "Upload failed") as ToolApiError;
+      error.status = res.status;
+      error.code = data.code;
+      error.source = data.source;
+      error.requestId = data.requestId;
+      throw error;
+    }
 
-  const res = await fetch("/api/upload", {
-    method: "POST",
-    body: formData,
-  });
-  if (!res.ok) {
-    const data = (await res.json().catch(() => ({}))) as ToolApiErrorPayload;
-    const error = new Error(data.error || "Upload failed") as ToolApiError;
-    error.status = res.status;
-    error.code = data.code;
-    error.source = data.source;
-    error.requestId = data.requestId;
-    throw error;
+    const { uploads } = (await res.json()) as { uploads?: PreparedUpload[] };
+    if (!uploads?.length) {
+      throw new Error("No photos were added. Try JPG or PNG.");
+    }
+    publicUrls.push(...uploads.map((upload) => upload.publicUrl));
   }
-
-  const { uploads } = (await res.json()) as { uploads?: PreparedUpload[] };
-  if (!uploads?.length) {
-    throw new Error("No photos were added. Try JPG or PNG.");
-  }
-  return uploads.map((upload) => upload.publicUrl);
+  return publicUrls;
 }
 import {
   Loader2,
@@ -514,7 +516,7 @@ function DesktopEditorStage({
           )}
         </div>
       </div>
-      {dock ? <div className="shrink-0 border-t border-border bg-background">{dock}</div> : null}
+      {dock ? <div className="shrink-0">{dock}</div> : null}
     </div>
   );
 }
@@ -1357,6 +1359,9 @@ function getUserFacingGenerationError(error: unknown, fallback?: string) {
   }
   if (message.includes("failed to read edit status")) {
     return GENERIC_GENERATION_ERROR;
+  }
+  if (typed?.status === 413 || message.includes("payload too large")) {
+    return "A photo was too large to upload. Try a smaller photo, or add fewer at a time.";
   }
   if (
     message.includes("downstream service unavailable") ||
@@ -2666,6 +2671,8 @@ export function CarPhotoUpload({
       setState({
         type: "results",
         title: headerTitle,
+        onEditTitle: openEditTitle,
+        editTitleDisabled: detectingCar && !currentCarTitle,
         onShare: () => {
           void handleShare();
         },
@@ -4047,7 +4054,9 @@ export function CarPhotoUpload({
         const totalKept = photosRef.current.filter((p) => !p.uploading).length;
         setPhotos((prev) => prev.filter((p) => !p.uploading));
         const errMsg = getUserFacingGenerationError(e, "Upload failed");
-        const isNetworkError = /failed to fetch|network error|load failed/i.test(errMsg);
+        const isNetworkError =
+          (e as ToolApiError | undefined)?.status === 413 ||
+          /failed to fetch|network error|load failed|too large/i.test(errMsg);
         setError(
           totalKept > 0 && isNetworkError && failedCount > 0
             ? `Network error. ${totalKept} photos ready. Add the remaining ${failedCount} again.`
@@ -4841,7 +4850,7 @@ export function CarPhotoUpload({
                   })()}
                 </div>
                 <PhotoFilmstrip
-                  className="shrink-0 border-t border-border pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+                  className="shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
                   items={toFilmstripItems(photos)}
                   activeIndex={Math.min(carouselIndex, Math.max(photos.length - 1, 0))}
                   onSelect={scrollCarouselTo}

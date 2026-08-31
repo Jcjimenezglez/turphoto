@@ -251,7 +251,7 @@ function DesktopStage({
           )}
         </div>
       </div>
-      {dock ? <div className="shrink-0 border-t border-border bg-background">{dock}</div> : null}
+      {dock ? <div className="shrink-0">{dock}</div> : null}
     </div>
   );
 }
@@ -798,7 +798,7 @@ export function ResultsSection({
               />
             </div>
             <PhotoFilmstrip
-              className="shrink-0 border-t border-border pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+              className="shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
               items={toFilmstripItems(setPhotos, { preferEnhanced: true })}
               activeIndex={activeCarouselIndex}
               onSelect={scrollCarouselTo}

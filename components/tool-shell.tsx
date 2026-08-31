@@ -120,8 +120,12 @@ function SessionTopBar({
 }) {
   const title = ("title" in headerState ? headerState.title?.trim() : null) || "Untitled";
   const canEditTitle =
-    headerState.type === "edition" && "onEditTitle" in headerState && Boolean(headerState.onEditTitle);
-  const editTitleDisabled = headerState.type === "edition" && Boolean(headerState.editTitleDisabled);
+    (headerState.type === "edition" || headerState.type === "results") &&
+    "onEditTitle" in headerState &&
+    Boolean(headerState.onEditTitle);
+  const editTitleDisabled =
+    (headerState.type === "edition" || headerState.type === "results") &&
+    Boolean(headerState.editTitleDisabled);
   const canShare = headerState.type === "results" && Boolean(headerState.onShare);
   const canDownload = headerState.type === "results" && Boolean(headerState.onDownload);
   const downloadDisabled = headerState.type === "results" && Boolean(headerState.downloadDisabled);
@@ -141,14 +145,18 @@ function SessionTopBar({
       <div className="flex min-w-0 flex-1 items-center justify-start gap-1">
         <p className="truncate text-left text-[13px] font-medium text-foreground">{title}</p>
         {canEditTitle ? (
-          <Tooltip label="Edit vehicle details">
+          <Tooltip label={headerState.type === "results" ? "Rename" : "Edit vehicle details"}>
             <Button
               variant="ghost"
               size="icon"
               className="size-7 shrink-0 touch-manipulation text-foreground"
-              aria-label="Edit vehicle details"
+              aria-label={headerState.type === "results" ? "Rename" : "Edit vehicle details"}
               disabled={editTitleDisabled}
-              onClick={headerState.type === "edition" ? headerState.onEditTitle : undefined}
+              onClick={
+                headerState.type === "edition" || headerState.type === "results"
+                  ? headerState.onEditTitle
+                  : undefined
+              }
             >
               <Pencil className="h-3.5 w-3.5" />
             </Button>

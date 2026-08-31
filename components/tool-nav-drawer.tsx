@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Home, PanelLeft, SquarePen, Warehouse } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,7 +20,6 @@ import { isGarageNavPath } from "@/lib/photos-nav";
 import { HISTORY_RETENTION_DAYS } from "@/lib/history-photos";
 import { PHOTO_SETS_CHANGED_EVENT } from "@/lib/photo-set-list-events";
 import { isGenericSetTitle } from "@/lib/photo-set-title";
-import { ACTIVE_CREATE_SET_COOKIE, writeActiveCreateSetCookie } from "@/lib/photo-set-resume";
 import { isSessionPath, sessionIdFromPath, sessionPath } from "@/lib/session-url";
 import { toolNavItemClassName } from "@/lib/tool-chrome";
 import { cn } from "@/lib/utils";
@@ -240,26 +239,15 @@ function SidebarFooter({
 }
 
 function SidebarBrand({ onNavigate }: { onNavigate?: () => void }) {
-  const router = useRouter();
-  const pathname = usePathname();
-
   return (
-    <Link
-      href="/home"
-      onClick={(event) => {
-        event.preventDefault();
+    <button
+      type="button"
+      onClick={() => {
         onNavigate?.();
-        try {
-          localStorage.removeItem(ACTIVE_CREATE_SET_COOKIE);
-        } catch {
-          // ignore
-        }
-        writeActiveCreateSetCookie(null);
-        if (pathname === "/home") return;
-        router.push("/home");
+        window.location.reload();
       }}
       className="flex min-w-0 items-center gap-2 px-1"
-      aria-label="Shoturo Home"
+      aria-label="Reload page"
     >
       <Image
         src="/icon.png?v=3"
@@ -268,7 +256,7 @@ function SidebarBrand({ onNavigate }: { onNavigate?: () => void }) {
         height={20}
         className="h-5 w-5 rounded-md object-contain"
       />
-    </Link>
+    </button>
   );
 }
 

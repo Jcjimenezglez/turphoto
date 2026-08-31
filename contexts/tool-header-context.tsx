@@ -28,6 +28,8 @@ export type ToolHeaderState =
       onShare?: () => void;
       onDownload?: (resizePresetId?: ResizePresetId) => void;
       downloadDisabled?: boolean;
+      onEditTitle?: () => void;
+      editTitleDisabled?: boolean;
       title?: string | null;
     };
 

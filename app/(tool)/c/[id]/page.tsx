@@ -48,7 +48,7 @@ async function SessionLoaded({ params }: Props) {
           typeof garageDetail.car.title === "string" &&
           garageDetail.car.title.trim()) ||
         "Untitled car";
-      return <GarageCarResultsView title={title} photos={garageDetail.photos ?? []} />;
+      return <GarageCarResultsView carId={garageDetail.car.id} title={title} photos={garageDetail.photos ?? []} />;
     }
 
     const shared = await loadPublicShareSet(id);

@@ -73,7 +73,7 @@ export function PhotoFilmstrip({
   if (items.length === 0 && !showAdd) return null;
 
   return (
-    <div className={cn("bg-background", className)}>
+    <div className={cn(className)}>
       <div
         ref={scrollerRef}
         className={cn(
@@ -98,7 +98,7 @@ export function PhotoFilmstrip({
                   aria-label={item.alt ?? `Photo ${index + 1}`}
                   onClick={() => onSelect(index)}
                   className={cn(
-                    "relative size-14 shrink-0 overflow-hidden rounded-[18px] bg-muted/40 transition-opacity md:size-16",
+                    "relative size-14 shrink-0 overflow-hidden rounded-[18px] transition-opacity md:size-16",
                     selected ? "opacity-100" : "opacity-45 hover:opacity-80"
                   )}
                 >
