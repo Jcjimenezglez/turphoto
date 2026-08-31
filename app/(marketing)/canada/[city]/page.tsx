@@ -41,8 +41,8 @@ export default async function CanadaCityPage({ params }: Props) {
   return (
     <LocationSeoPageTemplate
       kicker={
-        city.slug === "montreal" && city.countrySlug === "canada"
-          ? "Montreal listing photos"
+        city.countrySlug === "canada" && (city.slug === "montreal" || city.slug === "toronto")
+          ? `${city.name} listing photos`
           : `${city.countryName} city hub`
       }
       title={city.title}
