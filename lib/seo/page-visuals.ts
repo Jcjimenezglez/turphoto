@@ -398,7 +398,165 @@ function buildExample(assignment: ToolExampleAssignment): SeoExample {
   };
 }
 
+/** Tool starters and marketing pages share these regenerated listing stills. */
+const STARTER_TOOL_EXAMPLES: Record<string, SeoExample[]> = {
+  "background-remover": [
+    {
+      title: "Background remover: BMW M4 to transparent cutout",
+      description:
+        "Isolate a green BMW M4 from Art Deco street clutter onto a checkerboard cutout for ads, overlays, and marketplace layouts.",
+      beforeImage: "/gallery/ju_front_3_4-790d63e0-3d75-4d42-b4e8-3728616ce480.png",
+      afterImage: "/starters/remove-background-bmw.webp",
+      alt: "BMW M4 before and after background removal",
+    },
+    {
+      title: "Background remover: Porsche 911 to white studio",
+      description:
+        "Remove the waterfront driveway behind a Porsche 911 Cabriolet and place the same car on a clean white studio floor.",
+      beforeImage: "/gallery/ju_front_3_4-26c39404-a86d-4387-b6bb-c7a50466b841.png",
+      afterImage: "/starters/studio-white-porsche.webp",
+      alt: "Porsche 911 before and after white studio background",
+    },
+  ],
+  "transparent-background": [
+    {
+      title: "Transparent cutout: BMW M4 PNG base",
+      description:
+        "Export a checkerboard-ready BMW M4 cutout you can drop into ads, overlays, or multi-channel layouts.",
+      beforeImage: "/gallery/ju_front_3_4-790d63e0-3d75-4d42-b4e8-3728616ce480.png",
+      afterImage: "/starters/remove-background-bmw.webp",
+      alt: "BMW M4 transparent background cutout",
+    },
+    {
+      title: "Same background: Silverado kept in scene",
+      description:
+        "When you do not want a cutout, keep the original waterfront behind a Chevrolet Silverado and only clean the photo.",
+      beforeImage: "/locations/chevy-silverado-original.webp",
+      afterImage: "/starters/studio-same-background.webp",
+      alt: "Chevrolet Silverado enhanced on the same background",
+    },
+  ],
+  "white-background": [
+    {
+      title: "White studio: Porsche 911 classified hero",
+      description:
+        "Place a real Porsche 911 Cabriolet on a clean white studio cyclorama with a natural tire contact shadow.",
+      beforeImage: "/gallery/ju_front_3_4-26c39404-a86d-4387-b6bb-c7a50466b841.png",
+      afterImage: "/starters/studio-white-porsche.webp",
+      alt: "Porsche 911 on a white studio background",
+    },
+    {
+      title: "Neutral studio: G-Class on light gray",
+      description:
+        "A Mercedes-Benz G-Class on light gray studio when you want classified-clean without a stark white floor.",
+      beforeImage: "/gallery/ju_front_3_4-d7cce60d-313d-4a1e-a2bd-06494d9d490d.png",
+      afterImage: "/starters/studio-light-gray-g-class.webp",
+      alt: "Mercedes-Benz G-Class on a light gray studio background",
+    },
+  ],
+  "black-background": [
+    {
+      title: "Black studio: Thunderbird premium hero",
+      description:
+        "Frame a light-blue Ford Thunderbird on a pure black studio floor so chrome and silhouette pop in enthusiast feeds.",
+      beforeImage: "/locations/classic-street-original.webp",
+      afterImage: "/starters/studio-black-thunderbird.webp",
+      alt: "Ford Thunderbird on a black studio background",
+    },
+    {
+      title: "Gray studio: Cybertruck contrast",
+      description:
+        "A stainless Cybertruck on medium gray studio with grounded tire shadows for a quieter classified look.",
+      beforeImage: "/gallery/ju_front_3_4-09196378-9198-4b77-b466-69b539dfe67e.png",
+      afterImage: "/starters/studio-gray-cybertruck.webp",
+      alt: "Tesla Cybertruck on a gray studio background",
+    },
+  ],
+  "change-background-color": [
+    {
+      title: "Navy studio: Mustang GT",
+      description:
+        "Swap a busy scene for a solid navy studio behind a Ford Mustang GT, with contact shadows in the same color family.",
+      beforeImage: "/seo-proof/sedan-miami-before.webp",
+      afterImage: "/starters/studio-navy-mustang.webp",
+      alt: "Ford Mustang GT on a navy studio background",
+    },
+    {
+      title: "Forest studio: Hummer EV",
+      description:
+        "Place a bronze GMC Hummer EV on a forest studio cyclorama instead of a tree-tunnel street.",
+      beforeImage: "/locations/use-case-hummer-trees.webp",
+      afterImage: "/starters/studio-forest-hummer.webp",
+      alt: "GMC Hummer EV on a forest studio background",
+    },
+    {
+      title: "Plum studio: Range Rover Sport",
+      description:
+        "A cream Range Rover Sport on plum studio color for a branded fleet or luxury listing thumbnail.",
+      beforeImage: "/gallery/ju_rear_3_4-00cbbdf9-81bd-4f25-afd1-13446bb3d47c.png",
+      afterImage: "/starters/studio-plum-range-rover.webp",
+      alt: "Range Rover Sport on a plum studio background",
+    },
+    {
+      title: "Sand studio: Jeep Wrangler",
+      description:
+        "Solid sand studio behind a Jeep Wrangler Rubicon—same real vehicle, deliberate listing palette.",
+      beforeImage: "/seo-proof/silverado-before.webp",
+      afterImage: "/starters/studio-sand-jeep.webp",
+      alt: "Jeep Wrangler on a sand studio background",
+    },
+  ],
+  "virtual-car-photo-studio": [
+    {
+      title: "Virtual studio: Porsche on white",
+      description:
+        "Unify a gallery with a white-studio hero on a real Porsche 911 upload.",
+      beforeImage: "/gallery/ju_front_3_4-26c39404-a86d-4387-b6bb-c7a50466b841.png",
+      afterImage: "/starters/studio-white-porsche.webp",
+      alt: "Porsche 911 virtual white studio",
+    },
+    {
+      title: "Virtual studio: G-Class on light gray",
+      description:
+        "A Mercedes-Benz G-Class on light gray studio for a consistent inventory look without a physical bay.",
+      beforeImage: "/gallery/ju_front_3_4-d7cce60d-313d-4a1e-a2bd-06494d9d490d.png",
+      afterImage: "/starters/studio-light-gray-g-class.webp",
+      alt: "Mercedes-Benz G-Class on a light gray studio background",
+    },
+  ],
+  "instant-shadows": [
+    {
+      title: "Instant shadows: Mustang on navy",
+      description:
+        "Ground a Ford Mustang GT on navy studio with tire-contact shadows—not a floating gray oval.",
+      beforeImage: "/seo-proof/sedan-miami-before.webp",
+      afterImage: "/starters/studio-navy-mustang.webp",
+      alt: "Ford Mustang GT with natural studio contact shadows",
+    },
+    {
+      title: "Instant shadows: Jeep on sand",
+      description:
+        "A Jeep Wrangler sitting on sand studio with contact shadows in the same warm floor color.",
+      beforeImage: "/seo-proof/silverado-before.webp",
+      afterImage: "/starters/studio-sand-jeep.webp",
+      alt: "Jeep Wrangler with grounded sand studio shadows",
+    },
+  ],
+  "photo-enhancer": [
+    {
+      title: "Photo enhancer: Silverado kept in place",
+      description:
+        "Improve clarity on a Chevrolet Silverado while keeping the original waterfront — same background, cleaner listing photo.",
+      beforeImage: "/locations/chevy-silverado-original.webp",
+      afterImage: "/starters/studio-same-background.webp",
+      alt: "Chevrolet Silverado enhanced on the same background",
+    },
+  ],
+};
+
 export function getToolExamples(slug: string): SeoExample[] | undefined {
+  const starter = STARTER_TOOL_EXAMPLES[slug];
+  if (starter?.length) return starter;
   const assignments = TOOL_EXAMPLE_ASSIGNMENTS[slug];
   if (!assignments?.length) return undefined;
   return assignments.map(buildExample);

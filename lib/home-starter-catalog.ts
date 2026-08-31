@@ -29,9 +29,9 @@ import {
 
 export const HOME_STARTER_CAROUSEL_LIMIT = 10;
 
-export type HomeStarterKind = "location" | "studio" | "lighting" | "example";
+export type HomeStarterKind = "background" | "location" | "studio" | "lighting" | "example";
 
-export type HomeStarterSectionId = "locations" | "studio" | "lighting" | "examples";
+export type HomeStarterSectionId = "background" | "locations" | "studio" | "lighting" | "examples";
 
 export type HomeStarterCard = {
   id: string;
@@ -203,40 +203,62 @@ function locationCards(): HomeStarterCard[] {
 }
 
 function studioColorFile(label: string) {
-  return `/starters/studio-${label.toLowerCase().replaceAll(" ", "-")}.webp`;
+  const files: Record<string, string> = {
+    "Light gray": "/starters/studio-light-gray-g-class.webp",
+    Gray: "/starters/studio-gray-cybertruck.webp",
+    Navy: "/starters/studio-navy-mustang.webp",
+    Forest: "/starters/studio-forest-hummer.webp",
+    Plum: "/starters/studio-plum-range-rover.webp",
+    Sand: "/starters/studio-sand-jeep.webp",
+  };
+  return files[label] ?? `/starters/studio-${label.toLowerCase().replaceAll(" ", "-")}.webp`;
+}
+
+const STUDIO_COLOR_ALTS: Record<string, string> = {
+  "Light gray": "Mercedes-Benz G-Class on a light gray studio background",
+  Gray: "Tesla Cybertruck on a gray studio background",
+  Navy: "Ford Mustang GT on a navy studio background",
+  Forest: "GMC Hummer EV on a forest studio background",
+  Plum: "Range Rover Sport on a plum studio background",
+  Sand: "Jeep Wrangler on a sand studio background",
+};
+
+function backgroundCards(): HomeStarterCard[] {
+  return [
+    {
+      id: TRANSPARENT_BACKGROUND_ID,
+      label: "Remove background",
+      image: "/starters/remove-background-bmw.webp",
+      imageAlt: "Green BMW M4 cut out on a transparent checkerboard background",
+      kind: "background",
+      background: TRANSPARENT_BACKGROUND_ID,
+    },
+    {
+      id: KEEP_BACKGROUND_ID,
+      label: "Same background",
+      image: "/starters/studio-same-background.webp",
+      imageAlt: "Chevrolet Silverado enhanced in the original waterfront scene",
+      kind: "background",
+      background: KEEP_BACKGROUND_ID,
+    },
+  ];
 }
 
 function studioCards(): HomeStarterCard[] {
   return [
     {
-      id: TRANSPARENT_BACKGROUND_ID,
-      label: "Remove background",
-      image: "/starters/remove-background.webp",
-      imageAlt: "Real car cut out on a transparent background",
-      kind: "studio",
-      background: TRANSPARENT_BACKGROUND_ID,
-    },
-    {
-      id: KEEP_BACKGROUND_ID,
-      label: "In place",
-      image: "/starters/studio-in-place.webp",
-      imageAlt: "Car photo enhanced in the original location",
-      kind: "studio",
-      background: KEEP_BACKGROUND_ID,
-    },
-    {
       id: STUDIO_LOCATION_ID,
       label: "White studio",
-      image: "/starters/studio-white.webp",
-      imageAlt: "Same car on a white studio background",
+      image: "/starters/studio-white-porsche.webp",
+      imageAlt: "Porsche 911 on a white studio background",
       kind: "studio",
       background: STUDIO_LOCATION_ID,
     },
     {
       id: STUDIO_BLACK_LOCATION_ID,
       label: "Black studio",
-      image: "/starters/studio-black.webp",
-      imageAlt: "Same car on a black studio background",
+      image: "/starters/studio-black-thunderbird.webp",
+      imageAlt: "Ford Thunderbird on a black studio background",
       kind: "studio",
       background: STUDIO_BLACK_LOCATION_ID,
     },
@@ -244,7 +266,7 @@ function studioCards(): HomeStarterCard[] {
       id: buildColorBackgroundId(swatch.hex),
       label: swatch.label,
       image: studioColorFile(swatch.label),
-      imageAlt: `Same car on a ${swatch.label.toLowerCase()} studio background`,
+      imageAlt: STUDIO_COLOR_ALTS[swatch.label] ?? `${swatch.label} studio background`,
       kind: "studio" as const,
       background: buildColorBackgroundId(swatch.hex),
     })),
@@ -254,27 +276,27 @@ function studioCards(): HomeStarterCard[] {
 const LIGHTING_IMAGES: Record<string, { image: string; alt: string }> = {
   keep_same: {
     image: "/starters/lighting-keep-same.webp",
-    alt: "Same car with the original lighting kept",
+    alt: "Tesla Model Y with the original lighting kept",
   },
   dawn: {
-    image: "/starters/lighting-dawn.webp",
-    alt: "Same car with sunrise lighting",
+    image: "/starters/lighting-dawn-land-cruiser.webp",
+    alt: "Toyota Land Cruiser with sunrise lighting",
   },
   daytime: {
-    image: "/starters/lighting-daytime.webp",
-    alt: "Same car with daytime lighting",
+    image: "/starters/lighting-daytime-civic.webp",
+    alt: "Honda Civic Type R with daytime lighting",
   },
   sunset: {
-    image: "/starters/lighting-sunset.webp",
-    alt: "Same car with sunset lighting",
+    image: "/starters/lighting-sunset-corvette.webp",
+    alt: "Chevrolet Corvette with sunset lighting",
   },
   golden_hour: {
-    image: "/starters/lighting-golden-hour.webp",
-    alt: "Same car with golden hour lighting",
+    image: "/starters/lighting-golden-mclaren.webp",
+    alt: "McLaren 720S with golden hour lighting",
   },
   night: {
-    image: "/starters/lighting-night.webp",
-    alt: "Same car with night lighting",
+    image: "/starters/lighting-night-amg.webp",
+    alt: "Mercedes-AMG GT with night lighting",
   },
 };
 
@@ -312,6 +334,7 @@ function exampleCards(): HomeStarterCard[] {
 const LOCATION_GROUPS = locationGroups();
 
 export const HOME_STARTER_SECTIONS: HomeStarterSection[] = [
+  { id: "background", title: "Background", href: "/studio", cards: backgroundCards() },
   {
     id: "locations",
     title: "Locations",

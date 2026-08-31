@@ -141,6 +141,7 @@ import {
 } from "../lib/home-starter-catalog";
 import { KEEP_BACKGROUND_ID, TURO_BACKGROUND_OPTIONS } from "../lib/create-options";
 import { STUDIO_PICKER_COLOR_SWATCHES, TRANSPARENT_BACKGROUND_ID } from "../lib/background-modes";
+import { getToolExamples } from "../lib/seo/page-visuals";
 import {
   getFilmstripThumbnailUrl,
   getHistoryListThumbnailUrl,
@@ -1036,6 +1037,9 @@ assert.equal(getPreferredSetTitle({ title: "Tesla Model 3" }), "Tesla Model 3");
   assert.match(src("components/car-photo-upload.tsx"), /HomeDashboardClient/);
   assert.match(src("components/home-dashboard-client.tsx"), /HomeStarterBoard/);
   assert.match(src("components/home-starter-row.tsx"), /View more/);
+  assert.match(src("components/home-starter-row.tsx"), /overflow-x-auto/);
+  assert.match(src("components/home-starter-row.tsx"), /touch-pan-x/);
+  assert.match(src("components/home-starter-row.tsx"), /ChevronRight/);
   assert.match(src("app/(tool)/locations/page.tsx"), /section="locations"/);
   assert.match(src("app/(tool)/studio/page.tsx"), /section="studio"/);
   assert.match(src("app/(tool)/lighting/page.tsx"), /section="lighting"/);
@@ -1044,40 +1048,49 @@ assert.equal(getPreferredSetTitle({ title: "Tesla Model 3" }), "Tesla Model 3");
 
 assert.deepEqual(
   HOME_STARTER_SECTIONS.map((section) => section.id),
-  ["locations", "studio", "lighting", "examples"]
+  ["background", "locations", "studio", "lighting", "examples"]
 );
-assert.equal(HOME_STARTER_SECTIONS[0]?.title, "Locations");
-assert.equal(HOME_STARTER_SECTIONS[1]?.title, "Studio");
-assert.equal(HOME_STARTER_SECTIONS[1]?.cards[0]?.label, "Remove background");
-assert.equal(HOME_STARTER_SECTIONS[1]?.cards[0]?.background, TRANSPARENT_BACKGROUND_ID);
-assert.equal(HOME_STARTER_SECTIONS[1]?.cards[1]?.label, "In place");
-assert.equal(HOME_STARTER_SECTIONS[1]?.cards[1]?.background, KEEP_BACKGROUND_ID);
-assert.equal(HOME_STARTER_SECTIONS[2]?.title, "Lighting");
-assert.equal(HOME_STARTER_SECTIONS[3]?.title, "Examples");
-const studioLabels = HOME_STARTER_SECTIONS[1]?.cards.map((card) => card.label) ?? [];
+assert.equal(HOME_STARTER_SECTIONS[0]?.title, "Background");
+assert.equal(HOME_STARTER_SECTIONS[0]?.cards[0]?.label, "Remove background");
+assert.equal(HOME_STARTER_SECTIONS[0]?.cards[0]?.background, TRANSPARENT_BACKGROUND_ID);
+assert.equal(HOME_STARTER_SECTIONS[0]?.cards[1]?.label, "Same background");
+assert.equal(HOME_STARTER_SECTIONS[0]?.cards[1]?.background, KEEP_BACKGROUND_ID);
+assert.equal(HOME_STARTER_SECTIONS[1]?.title, "Locations");
+assert.equal(HOME_STARTER_SECTIONS[2]?.title, "Studio");
+assert.equal(HOME_STARTER_SECTIONS[3]?.title, "Lighting");
+assert.equal(HOME_STARTER_SECTIONS[4]?.title, "Examples");
+const studioLabels = HOME_STARTER_SECTIONS[2]?.cards.map((card) => card.label) ?? [];
+assert.ok(!studioLabels.includes("Remove background"));
+assert.ok(!studioLabels.includes("In place"));
+assert.ok(!studioLabels.includes("Same background"));
 for (const swatch of STUDIO_PICKER_COLOR_SWATCHES) {
   assert.ok(studioLabels.includes(swatch.label), `studio starters include ${swatch.label}`);
 }
-assert.ok((HOME_STARTER_SECTIONS[0]?.cards.length ?? 0) > HOME_STARTER_CAROUSEL_LIMIT);
+assert.ok((HOME_STARTER_SECTIONS[1]?.cards.length ?? 0) > HOME_STARTER_CAROUSEL_LIMIT);
 const locationPreviewCount = TURO_BACKGROUND_OPTIONS.filter(
   (option) => option.id !== "none" && option.previewImage
 ).length;
-assert.equal(HOME_STARTER_SECTIONS[0]?.cards.length, locationPreviewCount);
-assert.ok((HOME_STARTER_SECTIONS[0]?.groups?.length ?? 0) > 1);
-assert.ok(HOME_STARTER_SECTIONS[0]?.groups?.some((group) => group.title === "Miami"));
+assert.equal(HOME_STARTER_SECTIONS[1]?.cards.length, locationPreviewCount);
+assert.ok((HOME_STARTER_SECTIONS[1]?.groups?.length ?? 0) > 1);
+assert.ok(HOME_STARTER_SECTIONS[1]?.groups?.some((group) => group.title === "Miami"));
 assert.equal(
-  HOME_STARTER_SECTIONS[0]?.groups?.reduce((sum, group) => sum + group.cards.length, 0),
+  HOME_STARTER_SECTIONS[1]?.groups?.reduce((sum, group) => sum + group.cards.length, 0),
   locationPreviewCount
 );
-assert.ok(HOME_STARTER_SECTIONS[0]?.cards.every((card) => Boolean(card.subtitle)));
-const locationCarousel = getHomeStarterCarouselCards(HOME_STARTER_SECTIONS[0]!);
+assert.ok(HOME_STARTER_SECTIONS[1]?.cards.every((card) => Boolean(card.subtitle)));
+const locationCarousel = getHomeStarterCarouselCards(HOME_STARTER_SECTIONS[1]!);
 assert.ok(new Set(locationCarousel.map((card) => card.subtitle)).size > 1);
-const lightingImages = new Set(HOME_STARTER_SECTIONS[2]?.cards.map((card) => card.image) ?? []);
-assert.equal(lightingImages.size, HOME_STARTER_SECTIONS[2]?.cards.length);
+const lightingImages = new Set(HOME_STARTER_SECTIONS[3]?.cards.map((card) => card.image) ?? []);
+assert.equal(lightingImages.size, HOME_STARTER_SECTIONS[3]?.cards.length);
+const studioImages = new Set(HOME_STARTER_SECTIONS[2]?.cards.map((card) => card.image) ?? []);
+assert.equal(studioImages.size, HOME_STARTER_SECTIONS[2]?.cards.length);
 for (const section of HOME_STARTER_SECTIONS) {
   assert.ok(getHomeStarterCarouselCards(section).length <= HOME_STARTER_CAROUSEL_LIMIT);
   assert.equal(homeStarterSectionHasMore(section), section.cards.length > HOME_STARTER_CAROUSEL_LIMIT);
 }
+assert.equal(getToolExamples("white-background")?.[0]?.afterImage, "/starters/studio-white-porsche.webp");
+assert.equal(getToolExamples("change-background-color")?.[0]?.afterImage, "/starters/studio-navy-mustang.webp");
+assert.equal(getToolExamples("background-remover")?.[0]?.afterImage, "/starters/remove-background-bmw.webp");
 
 console.log("ok - garage quota, history flatten, photos nav");
 

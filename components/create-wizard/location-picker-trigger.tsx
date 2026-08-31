@@ -20,7 +20,7 @@ import { getLocationDisplayPath, type LocationSelectionMeta } from "@/lib/locati
 
 function getBackgroundSummaryLabel(selected: string | null, options: LocationPickerOption[]): string {
   if (!selected) return "Choose";
-  if (selected === KEEP_BACKGROUND_ID) return "Keep same background";
+  if (selected === KEEP_BACKGROUND_ID) return "Same background";
   if (selected === STUDIO_LOCATION_ID) return "White studio";
   if (selected === STUDIO_BLACK_LOCATION_ID) return "Black studio";
   if (isTransparentBackgroundId(selected)) return "No background PNG";
