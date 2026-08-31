@@ -10,6 +10,8 @@ import {
   getLastEditSelection,
   saveLastEditSelection,
   createDefaultLastEditMeta,
+  peekPendingHomeStarterSelection,
+  queuePendingHomeStarterSelection,
   type LastEditSelection,
 } from "@/lib/last-edit-selection";
 import {
@@ -380,8 +382,17 @@ export function homeStarterSectionHasMore(section: HomeStarterSection): boolean 
   return section.cards.length > HOME_STARTER_CAROUSEL_LIMIT;
 }
 
-export function rememberHomeStarterSelection(card: HomeStarterCard) {
-  const last = getLastEditSelection();
+export function selectionFromHomeStarterCard(
+  card: HomeStarterCard,
+  last: LastEditSelection | null = getLastEditSelection()
+): LastEditSelection {
+  if (card.kind === "example") {
+    return {
+      background: KEEP_BACKGROUND_ID,
+      lighting: KEEP_LIGHTING_ID,
+      locationSelectionMeta: createDefaultLastEditMeta("manual"),
+    };
+  }
   const background = card.background ?? last?.background ?? KEEP_BACKGROUND_ID;
   const lighting = isTransparentBackgroundId(background)
     ? KEEP_LIGHTING_ID
@@ -390,11 +401,12 @@ export function rememberHomeStarterSelection(card: HomeStarterCard) {
     card.background != null
       ? locationMeta(card.background)
       : last?.locationSelectionMeta ?? createDefaultLastEditMeta("manual");
+  return { background, lighting, locationSelectionMeta };
+}
 
-  const next: LastEditSelection = {
-    background,
-    lighting,
-    locationSelectionMeta,
-  };
+export function rememberHomeStarterSelection(card: HomeStarterCard) {
+  const last = peekPendingHomeStarterSelection() ?? getLastEditSelection();
+  const next = selectionFromHomeStarterCard(card, last);
   saveLastEditSelection(next);
+  queuePendingHomeStarterSelection(next);
 }
