@@ -90,11 +90,11 @@ export function ToolNavDrawer({
           <button
             type="button"
             onClick={startNew}
-            className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-border bg-background text-[13px] font-medium text-foreground shadow-xs hover:bg-muted"
-            aria-label="New"
+            className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-[13px] font-medium text-background hover:bg-foreground/90"
+            aria-label="Edit photos"
           >
             <Plus className="h-4 w-4" />
-            New
+            Edit
           </button>
         </div>
 
@@ -153,13 +153,13 @@ export function ToolNewButton() {
   return (
     <Button
       type="button"
-      variant="ghost"
-      size="icon"
-      className="size-8 shrink-0 text-foreground"
-      aria-label="Upload photos"
+      variant="default"
+      className="h-8 shrink-0 gap-1 rounded-full bg-foreground px-3 text-[13px] font-medium text-background hover:bg-foreground/90"
+      aria-label="Edit photos"
       onClick={() => addPhotos?.invokeAddPhotos?.()}
     >
       <Plus className="h-4 w-4" />
+      Edit
     </Button>
   );
 }

@@ -5,7 +5,6 @@ export function PhotosChromeSkeleton({ cards = 4 }: { cards?: number }) {
       <div className="flex shrink-0 flex-col gap-3 pt-4 md:pt-6">
         <div className="hidden h-8 w-28 animate-pulse rounded-md bg-muted/70 md:block" />
         <div className="h-3 w-40 animate-pulse rounded-md bg-muted/50" />
-        <div className="h-3 w-40 animate-pulse rounded-md bg-muted/50" />
       </div>
       <div className="grid grid-cols-2 gap-3 pt-4 sm:gap-4 md:grid-cols-4">
         {Array.from({ length: cards }).map((_, i) => (

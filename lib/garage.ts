@@ -355,3 +355,26 @@ export function garageCoverPhotoIds(
 export function historyPhotoResultsPath(setId: string) {
   return `/history/${setId}`;
 }
+
+export function garageCarResultsPath(carId: string) {
+  return `/garage/${encodeURIComponent(carId)}`;
+}
+
+export function garagePhotosToResults(photos: Array<{
+  original_url?: string | null;
+  enhanced_url?: string | null;
+  shot_id?: string | null;
+}>) {
+  return photos.flatMap((photo) => {
+    const original = (photo.original_url || photo.enhanced_url || "").trim();
+    const enhanced = (photo.enhanced_url || "").trim();
+    if (!original && !enhanced) return [];
+    return [
+      {
+        url: original || enhanced,
+        enhanced: enhanced || undefined,
+        shotId: photo.shot_id ?? undefined,
+      },
+    ];
+  });
+}

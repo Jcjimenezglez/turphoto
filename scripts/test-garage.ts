@@ -22,6 +22,8 @@ import {
   isMissingGarageListRpc,
   mapGarageListRpcRows,
   historyPhotoResultsPath,
+  garageCarResultsPath,
+  garagePhotosToResults,
   isGarageStoragePath,
   matchGarageCarId,
   normalizeListingUrl,
@@ -127,6 +129,7 @@ import {
   photosTabNeedsClientFetch,
 } from "../lib/photos-tab-fetch";
 import { idleHomeFallbackKind, shouldMountHomeEditor } from "../lib/home-editor-gate";
+import { isToolHomePath, toolListHeaderTitle } from "../lib/tool-chrome";
 import { getHistoryListThumbnailUrl } from "../lib/photo-display-url";
 import { isGaragePublicPhotoUrl } from "../lib/supabase-photo-url";
 import { toPublicApiError } from "../lib/public-api-error";
@@ -567,6 +570,19 @@ const slimHistoryJson = JSON.stringify({
 });
 assert.ok(slimHistoryJson.length < fullHistoryJson.length);
 assert.equal(historyPhotoResultsPath("set-new"), "/history/set-new");
+assert.equal(garageCarResultsPath("car-1"), "/garage/car-1");
+assert.deepEqual(
+  garagePhotosToResults([
+    { original_url: "https://cdn.example/orig.jpg", enhanced_url: "https://cdn.example/enh.jpg" },
+    { original_url: null, enhanced_url: null },
+  ]),
+  [{ url: "https://cdn.example/orig.jpg", enhanced: "https://cdn.example/enh.jpg", shotId: undefined }]
+);
+assert.equal(toolListHeaderTitle("/history"), "History");
+assert.equal(toolListHeaderTitle("/garage"), "Garage");
+assert.equal(toolListHeaderTitle("/home"), null);
+assert.equal(isToolHomePath("/home"), true);
+assert.equal(isToolHomePath("/history"), false);
 
 const garageCover =
   "https://example.supabase.co/storage/v1/object/public/photos/garage/user/car/photo-enhanced.png";
@@ -771,7 +787,12 @@ assert.equal(idleHomeFallbackKind(true), "skeleton");
   assert.match(src("components/home-dashboard.tsx"), /HomeExamplesGallery/);
   assert.doesNotMatch(src("lib/tool-chrome.ts"), /toolPageTitle/);
   assert.doesNotMatch(src("components/tool-nav-drawer.tsx"), /SquarePen/);
-  assert.match(src("components/tool-nav-drawer.tsx"), /aria-label="Upload photos"/);
+  assert.match(src("components/tool-nav-drawer.tsx"), /aria-label="Edit photos"/);
+  assert.match(src("components/tool-shell.tsx"), /logotipo\.png/);
+  assert.match(src("components/tool-shell.tsx"), /toolListHeaderTitle/);
+  assert.doesNotMatch(src("components/photos-screen.tsx"), /formatGarageQuotaLine/);
+  assert.match(src("app/(tool)/garage/[id]/page.tsx"), /GarageCarResultsView/);
+  assert.doesNotMatch(src("app/(tool)/garage/[id]/page.tsx"), /PhotosSectionPage/);
   assert.doesNotMatch(src("components/tool-shell.tsx"), /toolPageTitle/);
   assert.doesNotMatch(src("app/(tool)/billing/page.tsx"), /tracking-widest/);
   assert.doesNotMatch(src("components/credits-badge.tsx"), /photos left<\/Button>/);

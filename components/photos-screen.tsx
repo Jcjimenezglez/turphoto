@@ -12,8 +12,7 @@ import {
   defaultContinueEditSelection,
   listContinueEditPhotosFromGarage,
 } from "@/lib/continue-edit";
-import { garageIdentityFromPhotos, historyPhotoResultsPath } from "@/lib/garage";
-import { formatGarageQuotaLine } from "@/lib/garage-quota";
+import { garageCarResultsPath, garageIdentityFromPhotos, historyPhotoResultsPath } from "@/lib/garage";
 import {
   flattenHistoryPhotos,
   HISTORY_RETENTION_DAYS,
@@ -81,14 +80,6 @@ type GarageCarListItem = {
   photoCount: number;
 };
 
-type GarageQuotaPayload = {
-  planKey?: string;
-  planName?: string;
-  maxPhotos?: number;
-  carCount?: number;
-  photoCount?: number;
-};
-
 type HistorySet = {
   id: string;
   title: string | null;
@@ -135,9 +126,6 @@ export function PhotosScreen({
 
   const [cars, setCars] = useState<GarageCarListItem[] | null>(
     initial?.kind === "garage" ? initial.cars : null
-  );
-  const [quota, setQuota] = useState<GarageQuotaPayload | null>(
-    initial?.kind === "garage" ? initial.quota : null
   );
   const [garageLoading, setGarageLoading] = useState(initial?.kind !== "garage");
   const [garageError, setGarageError] = useState<string | null>(
@@ -187,16 +175,6 @@ export function PhotosScreen({
 
   const historyPhotos = useMemo(() => flattenHistoryPhotos(sets ?? []), [sets]);
 
-  const quotaLine = useMemo(() => {
-    if (!quota) return null;
-    return formatGarageQuotaLine({
-      carCount: quota.carCount ?? cars?.length ?? 0,
-      photoCount: quota.photoCount ?? 0,
-      maxPhotos: quota.maxPhotos ?? 35,
-      planName: quota.planName ?? "Casual host",
-    });
-  }, [quota, cars]);
-
   const fetchGarage = useCallback(async () => {
     const res = await fetch("/api/garage", { cache: "no-store" });
     const data = await res.json().catch(() => ({}));
@@ -207,7 +185,6 @@ export function PhotosScreen({
     }
     const nextCars = (data.cars ?? []) as GarageCarListItem[];
     setCars(nextCars);
-    setQuota(data.quota ?? null);
     setGarageError(null);
     setGarageLoading(false);
     return nextCars;
@@ -301,7 +278,7 @@ export function PhotosScreen({
 
   const openFolder = useCallback(
     (id: string) => {
-      router.push(`/garage/${encodeURIComponent(id)}`);
+      router.push(garageCarResultsPath(id));
     },
     [router]
   );
@@ -541,9 +518,6 @@ export function PhotosScreen({
             className="hidden md:block"
             title={tab === "history" ? "History" : "Garage"}
           />
-          {tab === "garage" && quotaLine ? (
-            <p className="text-xs text-muted-foreground">{quotaLine}</p>
-          ) : null}
           {tab === "history" ? (
             <p className="text-xs text-muted-foreground">Last {HISTORY_RETENTION_DAYS} days</p>
           ) : null}
@@ -590,6 +564,9 @@ export function PhotosScreen({
                 id: photo.id,
                 url: photo.url,
               }))}
+              onOpen={() => {
+                if (folderId) router.push(garageCarResultsPath(folderId));
+              }}
               onOverflow={(id) => {
                 setActionError(null);
                 setCoverTargetId(id);
@@ -838,9 +815,11 @@ function OverflowButton({ label, onClick }: { label: string; onClick: () => void
 
 function PhotoOnlyGrid({
   items,
+  onOpen,
   onOverflow,
 }: {
   items: Array<{ id: string; url: string }>;
+  onOpen: () => void;
   onOverflow: (id: string) => void;
 }) {
   return (
@@ -856,14 +835,16 @@ function PhotoOnlyGrid({
               fallback={<div className="aspect-[4/3] animate-pulse rounded-lg bg-muted/70" />}
             >
               <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted">
-                {thumb ? (
-                  <img
-                    src={thumb}
-                    alt=""
-                    className="h-full w-full object-cover"
-                    loading={i < EAGER_ITEMS ? "eager" : "lazy"}
-                  />
-                ) : null}
+                <button type="button" onClick={onOpen} className="h-full w-full">
+                  {thumb ? (
+                    <img
+                      src={thumb}
+                      alt=""
+                      className="h-full w-full object-cover"
+                      loading={i < EAGER_ITEMS ? "eager" : "lazy"}
+                    />
+                  ) : null}
+                </button>
                 <OverflowButton label="Set cover" onClick={() => onOverflow(item.id)} />
               </div>
             </LazyMount>

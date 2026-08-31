@@ -1,10 +1,13 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { X, ChevronLeft, Share, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToolHeader, type ToolHeaderState } from "@/contexts/tool-header-context";
 import { ToolNavDrawer, ToolNewButton } from "@/components/tool-nav-drawer";
+import { isToolHomePath, toolListHeaderTitle } from "@/lib/tool-chrome";
 
 export function ToolShell({
   children,
@@ -19,8 +22,11 @@ export function ToolShell({
   desktopCredits?: ReactNode;
   desktopMenu?: ReactNode;
 }) {
+  const pathname = usePathname();
   const toolHeader = useToolHeader();
   const headerState = toolHeader?.headerState ?? { type: "default" as const };
+  const listTitle = toolListHeaderTitle(pathname);
+  const showHomeLogo = isToolHomePath(pathname);
 
   const showTopBar =
     headerState.type === "edition" ||
@@ -33,11 +39,28 @@ export function ToolShell({
         {showTopBar ? (
           <MobileTopBar headerState={headerState as Exclude<ToolHeaderState, { type: "default" }>} />
         ) : (
-          <div className="flex w-full items-center justify-between gap-2">
+          <div className="flex w-full items-center gap-2">
             <ToolNavDrawer
               desktopCredits={desktopCredits ?? mobileCredits}
               desktopMenu={desktopMenu ?? mobileMenu}
             />
+            {showHomeLogo ? (
+              <Image
+                src="/logotipo.png?v=3"
+                alt="Shoturo"
+                width={110}
+                height={35}
+                className="h-8 w-auto object-contain object-left"
+                priority
+              />
+            ) : listTitle ? (
+              <h1 className="min-w-0 flex-1 truncate text-left text-[17px] font-semibold tracking-tight text-foreground md:hidden">
+                {listTitle}
+              </h1>
+            ) : (
+              <div className="min-w-0 flex-1" />
+            )}
+            {showHomeLogo ? <div className="min-w-0 flex-1" /> : null}
             <ToolNewButton />
           </div>
         )}
