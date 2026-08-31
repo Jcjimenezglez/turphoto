@@ -194,6 +194,7 @@ import {
   writeActiveCreateSetCookie,
   type PhotoSetResumeSeed,
 } from "@/lib/photo-set-resume";
+import { sessionPath } from "@/lib/session-url";
 import { getTuroExportShotName } from "@/lib/turo-shots";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
 import { getTeslaEditPolicy, type EditPolicy } from "@/lib/brand-policies";
@@ -2544,7 +2545,7 @@ export function CarPhotoUpload({
       }
     }
     const base = typeof window !== "undefined" ? window.location.origin : "";
-    const url = `${base}/share/${setId}`;
+    const url = `${base}${sessionPath(setId)}`;
     setShareUrl(url);
     setShareModalOpen(true);
   }, [displayTitle]);
@@ -2555,7 +2556,7 @@ export function CarPhotoUpload({
     if (!setState) return;
     const handleClose = () => {
       if (resumeSetId) {
-        router.push("/history");
+        router.push("/home");
         return;
       }
       setStoredActiveCreateSetId(null);
@@ -3003,10 +3004,16 @@ export function CarPhotoUpload({
   const buildPhotoSetPayload = useCallback(
     (items: UploadedPhoto[], title?: string) => {
       const nextStatus = deriveSetStatus(items);
+      const carTitle =
+        items
+          .map((photo) => getSafeCarLabel(resolvePhotoAnalysis(photo)))
+          .find((label): label is string => Boolean(label)) ??
+        getSafeCarLabel(canonicalBatchAnalysis) ??
+        null;
       return {
         nextStatus,
         payload: {
-          title: title ?? `Session ${new Date().toLocaleDateString()}`,
+          title: title?.trim() || carTitle || `Session ${new Date().toLocaleDateString()}`,
           original_urls: items.map((photo) => photo.url),
           enhanced_urls: items.filter((photo) => photo.enhanced).map((photo) => photo.enhanced!),
           background_preset: background,
@@ -3030,7 +3037,7 @@ export function CarPhotoUpload({
         },
       };
     },
-    [background, buildPhotosJson, deriveSetStatus, locationSelectionMeta]
+    [background, buildPhotosJson, canonicalBatchAnalysis, deriveSetStatus, locationSelectionMeta, resolvePhotoAnalysis]
   );
 
   const persistExistingPhotoSetState = useCallback(
@@ -3077,6 +3084,10 @@ export function CarPhotoUpload({
         if (!res.ok || !data.set?.id) throw new Error(data.error || "Failed to create session");
         activeSetIdRef.current = data.set.id;
         setStoredActiveCreateSetId(shouldTrackActiveSet ? data.set.id : null);
+        const nextPath = sessionPath(data.set.id);
+        if (typeof window !== "undefined" && window.location.pathname !== nextPath) {
+          router.replace(nextPath);
+        }
         return data.set.id;
       })();
 
@@ -3089,12 +3100,15 @@ export function CarPhotoUpload({
         }
       }
     },
-    [buildPhotoSetPayload]
+    [buildPhotoSetPayload, router]
   );
+
+  const displayTitleRef = useRef(displayTitle);
+  displayTitleRef.current = displayTitle;
 
   const queuePhotoSetPersist = useCallback(
     (items: UploadedPhoto[], title?: string) => {
-      persistLatestRef.current = { items, title };
+      persistLatestRef.current = { items, title: title ?? displayTitleRef.current ?? undefined };
       persistQueueRef.current = persistQueueRef.current
         .catch(() => undefined)
         .then(async () => {
@@ -3114,6 +3128,11 @@ export function CarPhotoUpload({
 
   persistFnRef.current = queuePhotoSetPersist;
   persistPhotoSetRef.current = persistPhotoSet;
+
+  useEffect(() => {
+    if (!displayTitle || !activeSetIdRef.current) return;
+    void queuePhotoSetPersist(photosRef.current, displayTitle);
+  }, [displayTitle, queuePhotoSetPersist]);
 
   const persistClearedPhotoSet = useCallback(
     async (photoSetId: string | null, items: UploadedPhoto[]) => {

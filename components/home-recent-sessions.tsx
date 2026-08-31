@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ImageIcon } from "lucide-react";
 import { HomeExamplesGallery } from "@/components/home-examples-gallery";
 import { getHistoryListThumbnailUrl } from "@/lib/photo-display-url";
+import { sessionPath } from "@/lib/session-url";
 
 const CACHE_KEY = "shoturo-history-list";
 const CACHE_MAX_AGE_MS = 2 * 60 * 1000;
@@ -151,7 +152,7 @@ export function HomeRecentSessions() {
         {recent.map((set) => (
           <Link
             key={set.id}
-            href={`/history/${set.id}`}
+            href={sessionPath(set.id)}
             className="group overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-foreground/20"
           >
             <div className="relative aspect-[4/3] overflow-hidden bg-muted/40">

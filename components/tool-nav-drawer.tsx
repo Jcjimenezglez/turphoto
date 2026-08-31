@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clock, Home, PanelLeft, SquarePen, Warehouse } from "lucide-react";
+import { Home, PanelLeft, SquarePen, Warehouse } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -16,7 +16,9 @@ import { CreditsBadge } from "@/components/credits-badge";
 import { UserMenu } from "@/components/user-menu";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useAddPhotos } from "@/contexts/add-photos-context";
-import { isGarageNavPath, isHistoryListPath } from "@/lib/photos-nav";
+import { isGarageNavPath } from "@/lib/photos-nav";
+import { HISTORY_RETENTION_DAYS } from "@/lib/history-photos";
+import { isSessionPath, sessionIdFromPath, sessionPath } from "@/lib/session-url";
 import { toolNavItemClassName } from "@/lib/tool-chrome";
 import { cn } from "@/lib/utils";
 
@@ -24,21 +26,31 @@ const SIDEBAR_STORAGE_KEY = "shoturo-desktop-sidebar";
 /** Narrower than the previous 280px overlay; close to ChatGPT’s desktop rail. */
 export const TOOL_DESKTOP_SIDEBAR_WIDTH_CLASS = "w-56";
 
-export function useDesktopSidebarOpen() {
-  const [open, setOpen] = useState(true);
+export function useDesktopSidebarOpen(forceClosed = false) {
+  const [open, setOpen] = useState(!forceClosed);
+  const [storedOpen, setStoredOpen] = useState(true);
 
   useEffect(() => {
     try {
       const stored = localStorage.getItem(SIDEBAR_STORAGE_KEY);
-      if (stored === "0") setOpen(false);
-      if (stored === "1") setOpen(true);
+      if (stored === "0") setStoredOpen(false);
+      if (stored === "1") setStoredOpen(true);
     } catch {
       // ignore
     }
   }, []);
 
+  useEffect(() => {
+    if (forceClosed) {
+      setOpen(false);
+      return;
+    }
+    setOpen(storedOpen);
+  }, [forceClosed, storedOpen]);
+
   const setDesktopSidebarOpen = (next: boolean) => {
     setOpen(next);
+    setStoredOpen(next);
     try {
       localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? "1" : "0");
     } catch {
@@ -49,12 +61,59 @@ export function useDesktopSidebarOpen() {
   return { desktopSidebarOpen: open, setDesktopSidebarOpen };
 }
 
+function SidebarRecents({ onNavigate }: { onNavigate?: () => void }) {
+  const pathname = usePathname();
+  const activeId = sessionIdFromPath(pathname);
+  const [sets, setSets] = useState<Array<{ id: string; title: string | null }>>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/photo-sets?days=${HISTORY_RETENTION_DAYS}`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { sets?: Array<{ id: string; title?: string | null }> } | null) => {
+        if (cancelled || !Array.isArray(data?.sets)) return;
+        setSets(data.sets.map((set) => ({ id: set.id, title: set.title ?? null })));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (sets.length === 0) return null;
+
+  return (
+    <div className="mt-3 flex min-h-0 flex-1 flex-col">
+      <p className="px-2 pb-1 text-[11px] font-medium text-muted-foreground">Recents</p>
+      <div className="min-h-0 flex-1 overflow-y-auto scrollbar-hide">
+        {sets.map((set) => {
+          const active = activeId === set.id;
+          return (
+            <Link
+              key={set.id}
+              href={sessionPath(set.id)}
+              onClick={onNavigate}
+              className={cn(
+                "block truncate rounded-lg px-2 py-1.5 text-[13px] transition-colors",
+                toolNavItemClassName(active)
+              )}
+              aria-current={active ? "page" : undefined}
+            >
+              {set.title?.trim() || "Untitled"}
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const addPhotos = useAddPhotos();
   const homeActive = pathname === "/home";
-  const historyActive = isHistoryListPath(pathname);
   const garageActive = isGarageNavPath(pathname);
+  const editActive = isSessionPath(pathname);
 
   const startNew = () => {
     onNavigate?.();
@@ -62,20 +121,21 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   };
 
   return (
-    <>
-      <div className="px-2 pb-2">
+    <nav className="flex min-h-0 flex-1 flex-col px-2" aria-label="Tool navigation">
+      <div className="flex shrink-0 flex-col gap-0.5">
         <button
           type="button"
           onClick={startNew}
-          className="inline-flex h-9 w-full items-center gap-2 rounded-lg px-2 text-[13px] font-medium text-foreground hover:bg-sidebar-accent"
+          className={cn(
+            "inline-flex h-9 w-full items-center gap-2 rounded-lg px-2 text-[13px] transition-colors",
+            toolNavItemClassName(editActive)
+          )}
           aria-label="Edit photos"
+          aria-current={editActive ? "page" : undefined}
         >
           <SquarePen className="h-4 w-4" />
           Edit
         </button>
-      </div>
-
-      <nav className="flex flex-1 flex-col gap-0.5 px-2" aria-label="Tool navigation">
         <Link
           href="/home"
           onClick={onNavigate}
@@ -89,18 +149,6 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           Home
         </Link>
         <Link
-          href="/history"
-          onClick={onNavigate}
-          className={cn(
-            "flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] transition-colors",
-            toolNavItemClassName(historyActive)
-          )}
-          aria-current={historyActive ? "page" : undefined}
-        >
-          <Clock className="h-4 w-4 shrink-0" strokeWidth={historyActive ? 2.25 : 2} />
-          History
-        </Link>
-        <Link
           href="/garage"
           onClick={onNavigate}
           className={cn(
@@ -112,8 +160,9 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           <Warehouse className="h-4 w-4 shrink-0" strokeWidth={garageActive ? 2.25 : 2} />
           Garage
         </Link>
-      </nav>
-    </>
+      </div>
+      <SidebarRecents onNavigate={onNavigate} />
+    </nav>
   );
 }
 

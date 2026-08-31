@@ -6,6 +6,7 @@ import { useUser } from "@clerk/nextjs";
 import { ResultsSection } from "@/components/results-section";
 import { useToolHeader } from "@/contexts/tool-header-context";
 import { ShareModal } from "@/components/share-modal";
+import { sessionPath } from "@/lib/session-url";
 import {
   getLightingDisplayLabel,
 } from "@/lib/create-options";
@@ -114,7 +115,7 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const preferredTitle = useMemo(() => getPreferredSetTitle(set), [set]);
   const [displayTitle, setDisplayTitle] = useState<string>(() => preferredTitle);
-  const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/share/${set.id}` : "";
+  const shareUrl = typeof window !== "undefined" ? `${window.location.origin}${sessionPath(set.id)}` : "";
 
   useEffect(() => {
     setDisplayTitle(preferredTitle);

@@ -5,7 +5,7 @@ import { CarPhotoUploadLazy } from "@/components/car-photo-upload-lazy";
 import { HomeDashboardSkeleton } from "@/components/home-examples-gallery-skeleton";
 import { useAddPhotos } from "@/contexts/add-photos-context";
 import { shouldMountHomeEditor } from "@/lib/home-editor-gate";
-import { ACTIVE_CREATE_SET_COOKIE, type PhotoSetResumeSeed } from "@/lib/photo-set-resume";
+import type { PhotoSetResumeSeed } from "@/lib/photo-set-resume";
 import { fetchToolMe, getCachedToolMe } from "@/lib/tool-me-client";
 
 type EditorAccess = {
@@ -32,7 +32,6 @@ export function HomeToolEntry({
     shouldMountHomeEditor({
       hasResumeSeed: Boolean(initialResume?.set),
       draftStage: addPhotos?.draftStage ?? "idle",
-      hasStoredActiveSet: false,
     })
   );
   const [access, setAccess] = useState<EditorAccess | null>(() => {
@@ -53,17 +52,10 @@ export function HomeToolEntry({
   });
 
   useEffect(() => {
-    let hasStoredActiveSet = false;
-    try {
-      hasStoredActiveSet = Boolean(localStorage.getItem(ACTIVE_CREATE_SET_COOKIE));
-    } catch {
-      hasStoredActiveSet = false;
-    }
     if (
       shouldMountHomeEditor({
         hasResumeSeed: Boolean(initialResume?.set),
         draftStage: addPhotos?.draftStage ?? "idle",
-        hasStoredActiveSet,
       })
     ) {
       setShowEditor(true);

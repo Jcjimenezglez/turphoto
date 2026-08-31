@@ -19,6 +19,8 @@ export function isPhotosSectionPath(pathname: string | null | undefined) {
     path.startsWith("/photos/") ||
     isGarageNavPath(path) ||
     path === "/history" ||
-    path.startsWith("/history/")
+    path.startsWith("/history/") ||
+    path === "/c" ||
+    path.startsWith("/c/")
   );
 }

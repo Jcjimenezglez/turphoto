@@ -1,3 +1,5 @@
+import { sessionPath } from "@/lib/session-url";
+
 export const GARAGE_STORAGE_PREFIX = "garage/";
 export const GARAGE_MAX_CARS = 50;
 /** Absolute per-car ceiling; plan quota (see garage-quota) is the real cap. */
@@ -353,7 +355,7 @@ export function garageCoverPhotoIds(
 }
 
 export function historyPhotoResultsPath(setId: string) {
-  return `/history/${setId}`;
+  return sessionPath(setId);
 }
 
 export function garageCarResultsPath(carId: string) {

@@ -37,7 +37,7 @@ const AddPhotosContext = createContext<{
   queueContinueEdit: (inputs: ContinueEditInput[], origin?: DraftOrigin) => void;
   peekPendingContinueEdit: () => ContinueEditInput[] | null;
   consumePendingContinueEdit: () => ContinueEditInput[] | null;
-  handleFilesSelected: (files: File[], origin?: DraftOrigin) => boolean;
+  handleFilesSelected: (files: File[], origin?: DraftOrigin, options?: { newSession?: boolean }) => boolean;
 } | null>(null);
 
 export function AddPhotosProvider({ children }: { children: ReactNode }) {
@@ -111,18 +111,21 @@ export function AddPhotosProvider({ children }: { children: ReactNode }) {
     return pending;
   }, []);
 
-  const handleFilesSelected = useCallback((files: File[], origin: DraftOrigin = "unknown") => {
-    setDraftOrigin(origin);
-    setDraftStage("editing");
-    if (fileHandlerRef.current) {
-      fileHandlerRef.current(files);
-      return true;
-    }
-    const selection = { files, origin };
-    pendingSelectionRef.current = selection;
-    pendingSelectionStore = selection;
-    return false;
-  }, [setDraftOrigin, setDraftStage]);
+  const handleFilesSelected = useCallback(
+    (files: File[], origin: DraftOrigin = "unknown", options?: { newSession?: boolean }) => {
+      setDraftOrigin(origin);
+      setDraftStage("editing");
+      if (!options?.newSession && fileHandlerRef.current) {
+        fileHandlerRef.current(files);
+        return true;
+      }
+      const selection = { files, origin };
+      pendingSelectionRef.current = selection;
+      pendingSelectionStore = selection;
+      return false;
+    },
+    [setDraftOrigin, setDraftStage]
+  );
 
   const value = useMemo(
     () => ({

@@ -60,6 +60,7 @@ export const config = {
     "/billing(.*)",
     "/checkout(.*)",
     "/home(.*)",
+    "/c(.*)",
     "/photos(.*)",
     "/garage(.*)",
     "/affiliate(.*)",
