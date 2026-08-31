@@ -131,7 +131,7 @@ import {
   photosTabNeedsClientFetch,
 } from "../lib/photos-tab-fetch";
 import { idleHomeFallbackKind, shouldMountHomeEditor } from "../lib/home-editor-gate";
-import { isGenericSetTitle, getPreferredSetTitle } from "../lib/photo-set-title";
+import { isGenericSetTitle, getPreferredSetTitle, isTransientSetTitle, isListablePhotoSetRow } from "../lib/photo-set-title";
 import { isToolHomePath, toolListHeaderTitle } from "../lib/tool-chrome";
 import { getHistoryListThumbnailUrl } from "../lib/photo-display-url";
 import { isGaragePublicPhotoUrl } from "../lib/supabase-photo-url";
@@ -654,6 +654,11 @@ assert.equal(isGenericSetTitle("Untitled"), true);
 assert.equal(isGenericSetTitle("untitled session"), true);
 assert.equal(isGenericSetTitle("Session Aug 31, 2026"), true);
 assert.equal(isGenericSetTitle("Tesla Model Y White"), false);
+assert.equal(isTransientSetTitle("Analyzing..."), true);
+assert.equal(isTransientSetTitle("Ford Thunderbird 1957 light blue"), false);
+assert.equal(isListablePhotoSetRow({ title: "Ford Thunderbird 1957 light blue" }), true);
+assert.equal(isListablePhotoSetRow({ title: "Untitled" }), false);
+assert.equal(isListablePhotoSetRow({ title: "Untitled", enhanced_count: 1 }), true);
 assert.equal(getPreferredSetTitle({ title: "Session Aug 31, 2026" }), "Untitled");
 assert.equal(getPreferredSetTitle({ title: "Tesla Model 3" }), "Tesla Model 3");
 
@@ -718,6 +723,14 @@ assert.equal(getPreferredSetTitle({ title: "Tesla Model 3" }), "Tesla Model 3");
   assert.doesNotMatch(src("components/tool-nav-drawer.tsx"), /href="\/history"/);
   assert.match(src("components/tool-nav-drawer.tsx"), /isGenericSetTitle/);
   assert.match(src("components/tool-shell.tsx"), /useDesktopSidebarOpen\(showTopBar\)/);
+  assert.match(src("components/tool-shell.tsx"), /<ToolNavDrawer desktopCredits=\{credits\}/);
+  assert.match(src("components/tool-shell.tsx"), /justify-start/);
+  assert.match(src("components/tool-nav-drawer.tsx"), /PHOTO_SETS_CHANGED_EVENT/);
+  assert.match(src("components/tool-nav-drawer.tsx"), /router.push\("\/home"\)/);
+  assert.match(src("components/car-photo-upload.tsx"), /snap-x snap-mandatory/);
+  assert.match(src("components/car-photo-upload.tsx"), /notifyPhotoSetsChanged/);
+  assert.match(src("components/car-photo-upload.tsx"), /isTransientSetTitle/);
+  assert.match(src("lib/history-photo-sets.ts"), /isListablePhotoSetRow/);
   assert.match(src("components/tool-nav-drawer.tsx"), /autoClose/);
   assert.doesNotMatch(src("components/tool-nav-drawer.tsx"), /if \(forceClosed\)/);
   assert.match(src("lib/seo/redirects.ts"), /\/history\/:id/);
