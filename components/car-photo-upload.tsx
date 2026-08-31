@@ -3904,18 +3904,7 @@ export function CarPhotoUpload({
         return;
       }
 
-      if (toAdd.length > slotsLeft) {
-        setError(
-          !hasPaidEntitlement
-            ? "Buy a package to edit more photos."
-            : slotsLeft === maxPhotosInSet
-              ? `You can upload up to ${maxPhotosInSet} photos. You selected ${toAdd.length}.`
-              : `Only ${slotsLeft} more photo${slotsLeft === 1 ? "" : "s"} fit in this set (max ${maxPhotosInSet}). You selected ${toAdd.length}.`
-        );
-        return;
-      }
-
-      const filesToUpload = toAdd;
+      const filesToUpload = toAdd.slice(0, slotsLeft);
       const countBeforeAdd = currentCount;
       trackUploadStarted({ photo_count: filesToUpload.length });
 

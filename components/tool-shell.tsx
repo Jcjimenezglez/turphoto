@@ -1,9 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { Share, Pencil, Download, Sparkles, Loader2 } from "lucide-react";
+import { Share, Download, Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -142,26 +142,18 @@ function SessionTopBar({
         <div className="hidden size-8 shrink-0 md:block" aria-hidden />
       )}
 
-      <div className="flex min-w-0 flex-1 items-center justify-start gap-1">
-        <p className="truncate text-left text-[13px] font-medium text-foreground">{title}</p>
-        {canEditTitle ? (
-          <Tooltip label={headerState.type === "results" ? "Rename" : "Edit vehicle details"}>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-7 shrink-0 touch-manipulation text-foreground"
-              aria-label={headerState.type === "results" ? "Rename" : "Edit vehicle details"}
-              disabled={editTitleDisabled}
-              onClick={
-                headerState.type === "edition" || headerState.type === "results"
-                  ? headerState.onEditTitle
-                  : undefined
-              }
-            >
-              <Pencil className="h-3.5 w-3.5" />
-            </Button>
-          </Tooltip>
-        ) : null}
+      <div className="flex min-w-0 flex-1 items-center justify-start">
+        <SessionTitle
+          title={title}
+          canEdit={canEditTitle}
+          disabled={editTitleDisabled}
+          editLabel={headerState.type === "results" ? "Rename" : "Edit vehicle details"}
+          onEdit={
+            headerState.type === "edition" || headerState.type === "results"
+              ? headerState.onEditTitle
+              : undefined
+          }
+        />
       </div>
 
       {canShare ? (
@@ -221,5 +213,69 @@ function SessionTopBar({
         </Button>
       ) : null}
     </div>
+  );
+}
+
+const TITLE_LONG_PRESS_MS = 500;
+
+function SessionTitle({
+  title,
+  canEdit,
+  disabled,
+  onEdit,
+  editLabel,
+}: {
+  title: string;
+  canEdit: boolean;
+  disabled: boolean;
+  onEdit?: () => void;
+  editLabel: string;
+}) {
+  const longPressTimerRef = useRef<number | null>(null);
+  const ignoreClickRef = useRef(false);
+
+  const clearLongPress = () => {
+    if (longPressTimerRef.current == null) return;
+    window.clearTimeout(longPressTimerRef.current);
+    longPressTimerRef.current = null;
+  };
+
+  if (!canEdit || !onEdit) {
+    return <p className="truncate text-left text-[13px] font-medium text-foreground">{title}</p>;
+  }
+
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      aria-label={editLabel}
+      title={editLabel}
+      className="min-w-0 max-w-full truncate text-left text-[13px] font-medium text-foreground underline-offset-2 select-none [-webkit-touch-callout:none] disabled:pointer-events-none disabled:opacity-50 [@media(hover:hover)]:cursor-pointer [@media(hover:hover)]:hover:underline"
+      onContextMenu={(event) => {
+        event.preventDefault();
+      }}
+      onPointerDown={(event) => {
+        if (disabled) return;
+        if (event.pointerType !== "touch" && event.pointerType !== "pen") {
+          ignoreClickRef.current = false;
+          return;
+        }
+        ignoreClickRef.current = true;
+        clearLongPress();
+        longPressTimerRef.current = window.setTimeout(() => {
+          longPressTimerRef.current = null;
+          onEdit();
+        }, TITLE_LONG_PRESS_MS);
+      }}
+      onPointerUp={clearLongPress}
+      onPointerCancel={clearLongPress}
+      onPointerLeave={clearLongPress}
+      onClick={() => {
+        if (disabled || ignoreClickRef.current) return;
+        onEdit();
+      }}
+    >
+      {title}
+    </button>
   );
 }
