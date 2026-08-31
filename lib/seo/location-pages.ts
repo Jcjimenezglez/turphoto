@@ -362,11 +362,36 @@ function buildCountryFacts(
   ];
 }
 
+function buildMappedRoadmapFacts(
+  city: LocationCity,
+  neighborhoodCount: number,
+  spotCount: number,
+  mappedHubNames: readonly string[],
+  mappedSpotNames: readonly string[]
+): SeoFact[] {
+  return [
+    {
+      label: "Mapped location hubs",
+      value: mappedHubNames.length ? joinSceneNames(mappedHubNames) : String(neighborhoodCount),
+      detail: `${neighborhoodCount} ${city.name} location hubs in the current geo roadmap. These are published map facts — not editor scenes you can pick today.`,
+    },
+    {
+      label: "Mapped spots",
+      value: String(spotCount),
+      detail: mappedSpotNames.length
+        ? `${joinSceneNames(mappedSpotNames)}. ${spotCount} deeper spots under those hubs — mapped in the roadmap, not pickable in Shoturo today.`
+        : `More specific spot-level pages already published for ${city.name}.`,
+    },
+  ];
+}
+
 function buildCityFacts(
   city: LocationCity,
   cityFacts: CityFacts | null,
   neighborhoodCount: number,
-  spotCount: number
+  spotCount: number,
+  mappedHubNames: readonly string[] = [],
+  mappedSpotNames: readonly string[] = []
 ): SeoFact[] {
   const listingPhotos = getListingPhotosCityHub(city);
   const facts: SeoFact[] = listingPhotos
@@ -384,7 +409,13 @@ function buildCityFacts(
                 detail: `${spotCount} spots you can pick across ${joinSceneNames(listingPhotos.sceneNames)}.`,
               },
             ]
-          : []),
+          : buildMappedRoadmapFacts(
+              city,
+              neighborhoodCount,
+              spotCount,
+              mappedHubNames,
+              mappedSpotNames
+            )),
         {
           label: "Casual host",
           value: "$29.99 / 35 credits",
@@ -1032,8 +1063,12 @@ function getListingPhotosCityCopy(args: {
 
 export function getLocationSeoCityPages(countrySlug: string): LocationSeoCityPage[] {
   return getPublicCityPages(countrySlug).map((city) => {
-    const neighborhoodCount = getPublicNeighborhoodPages(countrySlug, city.slug).length;
-    const spotCount = getPublicSpotPages(countrySlug, city.slug).length;
+    const neighborhoodPages = getPublicNeighborhoodPages(countrySlug, city.slug);
+    const spotPages = getPublicSpotPages(countrySlug, city.slug);
+    const neighborhoodCount = neighborhoodPages.length;
+    const spotCount = spotPages.length;
+    const mappedHubNames = neighborhoodPages.map((entry) => entry.label);
+    const mappedSpotNames = spotPages.map((entry) => entry.label);
     const cityFacts = getCityFacts(countrySlug, city.slug);
     const featuredExamples = getCityPreviewExamples(city.slug, countrySlug, 6);
     const listingPhotos = getListingPhotosCityHub(city);
@@ -1072,7 +1107,14 @@ export function getLocationSeoCityPages(countrySlug: string): LocationSeoCityPag
       resourceLinksTitle: `Official ${city.name} references`,
       resourceLinks: [],
       factsTitle: `${city.name} market snapshot`,
-      facts: buildCityFacts(city, cityFacts, neighborhoodCount, spotCount),
+      facts: buildCityFacts(
+        city,
+        cityFacts,
+        neighborhoodCount,
+        spotCount,
+        mappedHubNames,
+        mappedSpotNames
+      ),
       faqItems: getCityFaqs(city, cityFacts, neighborhoodCount, spotCount),
       structuredData: [],
       neighborhoodCount,
