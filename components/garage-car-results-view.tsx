@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ResultsSection } from "@/components/results-section";
+import { ShareModal } from "@/components/share-modal";
 import { TitleRenameDialog } from "@/components/title-rename-dialog";
 import { useToolHeader } from "@/contexts/tool-header-context";
 import { garagePhotosToResults } from "@/lib/garage";
+import { sessionPath } from "@/lib/session-url";
 import { getResizePreset, type ResizePresetId } from "@/lib/resize-presets";
 import { getTuroExportShotName } from "@/lib/turo-shots";
 
@@ -29,6 +31,7 @@ export function GarageCarResultsView({
   const router = useRouter();
   const toolHeader = useToolHeader();
   const [downloading, setDownloading] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [displayTitle, setDisplayTitle] = useState(title.trim() || "Untitled");
@@ -104,6 +107,7 @@ export function GarageCarResultsView({
       type: "results",
       title: displayTitle,
       onEditTitle: () => setRenameOpen(true),
+      onShare: () => setShareOpen(true),
       onDownload: (preset) => {
         void onDownload(preset);
       },
@@ -136,8 +140,14 @@ export function GarageCarResultsView({
         downloading={downloading}
         locationLabel="—"
         lightingLabel="—"
+        onShare={() => setShareOpen(true)}
         title={displayTitle}
         onClose={close}
+      />
+      <ShareModal
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        shareUrl={typeof window !== "undefined" ? `${window.location.origin}${sessionPath(carId)}` : null}
       />
       <TitleRenameDialog
         open={renameOpen}

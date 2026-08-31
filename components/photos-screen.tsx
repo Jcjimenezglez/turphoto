@@ -6,6 +6,13 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, Images, MoreHorizontal } from "lucide-react";
 import type { MoveToFolderItem } from "@/components/photos-move-to-sheet";
 import { LazyMount } from "@/components/lazy-mount";
+import { TitleRenameDialog } from "@/components/title-rename-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useAddPhotos } from "@/contexts/add-photos-context";
 import { createDraftPhotoSet, newPhotoSetId } from "@/lib/create-draft-session";
 import { rememberEditReturnPath } from "@/lib/edit-return";
@@ -43,6 +50,8 @@ const EAGER_ITEMS = 4;
 /** Same shell as Examples on /home. Four columns on desktop (ChatGPT uses five square tiles). */
 const PHOTOS_SHELL = "mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-4 md:px-6";
 const PHOTOS_GRID = "grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4";
+const OVERFLOW_BTN_CLASS =
+  "absolute right-1.5 top-1.5 z-10 h-7 w-7 items-center justify-center rounded-md bg-background/90 text-foreground ring-1 ring-border";
 
 const HistoryPhotoSheet = dynamic(
   () =>
@@ -176,6 +185,7 @@ export function PhotosScreen({
   const [coverTargetId, setCoverTargetId] = useState<string | null>(null);
   const [savingCover, setSavingCover] = useState(false);
   const [manageCarId, setManageCarId] = useState<string | null>(null);
+  const [renameDialogOpen, setRenameDialogOpen] = useState(false);
 
   const historyPhotos = useMemo(() => flattenHistoryPhotos(sets ?? []), [sets]);
 
@@ -432,8 +442,8 @@ export function PhotosScreen({
   const effectiveCoverId = folderCoverPhotoId || folderPhotos[0]?.id || null;
 
   const handleRenameFolder = useCallback(
-    async (title: string) => {
-      const carId = folderId || manageCarId;
+    async (title: string, carIdOverride?: string) => {
+      const carId = carIdOverride || folderId || manageCarId;
       if (!carId || renamingFolder) return;
       setRenamingFolder(true);
       setActionError(null);
@@ -453,6 +463,7 @@ export function PhotosScreen({
         trackGarageFolderRenamed();
         setFolderSheetOpen(false);
         setManageCarId(null);
+        setRenameDialogOpen(false);
       } catch (err) {
         setActionError(err instanceof Error ? err.message : "Could not rename folder");
       } finally {
@@ -462,8 +473,8 @@ export function PhotosScreen({
     [folderId, manageCarId, renamingFolder]
   );
 
-  const handleDeleteFolder = useCallback(async () => {
-    const carId = folderId || manageCarId;
+  const handleDeleteFolder = useCallback(async (carIdOverride?: string) => {
+    const carId = carIdOverride || folderId || manageCarId;
     if (!carId || deletingFolder) return;
     setDeletingFolder(true);
     setActionError(null);
@@ -488,32 +499,36 @@ export function PhotosScreen({
     }
   }, [closeFolder, deletingFolder, fetchGarage, folderId, folderPhotos.length, manageCarId]);
 
-  const handleSetCover = useCallback(async () => {
-    if (!folderId || !coverTargetId || savingCover) return;
-    setSavingCover(true);
-    setActionError(null);
-    try {
-      const res = await fetch(`/api/garage/${encodeURIComponent(folderId)}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ coverPhotoId: coverTargetId }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Could not set cover");
-      setFolderCoverPhotoId(coverTargetId);
-      const coverPhoto = folderPhotos.find((photo) => photo.id === coverTargetId);
-      const coverUrl = coverPhoto?.url || null;
-      setCars((current) =>
-        (current ?? []).map((car) => (car.id === folderId ? { ...car, coverUrl } : car))
-      );
-      trackGarageCoverSet();
-      setCoverTargetId(null);
-    } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Could not set cover");
-    } finally {
-      setSavingCover(false);
-    }
-  }, [coverTargetId, folderId, folderPhotos, savingCover]);
+  const handleSetCover = useCallback(
+    async (photoId?: string) => {
+      const targetId = photoId ?? coverTargetId;
+      if (!folderId || !targetId || savingCover) return;
+      setSavingCover(true);
+      setActionError(null);
+      try {
+        const res = await fetch(`/api/garage/${encodeURIComponent(folderId)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ coverPhotoId: targetId }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Could not set cover");
+        setFolderCoverPhotoId(targetId);
+        const coverPhoto = folderPhotos.find((photo) => photo.id === targetId);
+        const coverUrl = coverPhoto?.url || null;
+        setCars((current) =>
+          (current ?? []).map((car) => (car.id === folderId ? { ...car, coverUrl } : car))
+        );
+        trackGarageCoverSet();
+        setCoverTargetId(null);
+      } catch (err) {
+        setActionError(err instanceof Error ? err.message : "Could not set cover");
+      } finally {
+        setSavingCover(false);
+      }
+    },
+    [coverTargetId, folderId, folderPhotos, savingCover]
+  );
 
   const folders: MoveToFolderItem[] = (cars ?? []).map((car) => ({
     id: car.id,
@@ -554,11 +569,36 @@ export function PhotosScreen({
               setActionError(null);
               setFolderSheetOpen(true);
             }}
-            className="inline-flex size-8 items-center justify-center rounded-md text-foreground hover:bg-muted"
+            className="inline-flex size-8 items-center justify-center rounded-md text-foreground hover:bg-muted md:hidden"
             aria-label="Folder actions"
           >
             <MoreHorizontal className="h-5 w-5" />
           </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              aria-label="Folder actions"
+              className="hidden size-8 items-center justify-center rounded-md text-foreground hover:bg-muted md:inline-flex"
+            >
+              <MoreHorizontal className="h-5 w-5" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-36 w-auto rounded-lg p-1">
+              <DropdownMenuItem
+                onClick={() => {
+                  setActionError(null);
+                  setRenameDialogOpen(true);
+                }}
+              >
+                Rename
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                variant="destructive"
+                disabled={deletingFolder}
+                onClick={() => void handleDeleteFolder()}
+              >
+                {deletingFolder ? "Deleting…" : "Delete"}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       ) : null}
 
@@ -580,10 +620,13 @@ export function PhotosScreen({
               onOpen={() => {
                 if (folderId) router.push(garageCarResultsPath(folderId));
               }}
-              onOverflow={(id) => {
+              coverPhotoId={effectiveCoverId}
+              savingCover={savingCover}
+              onMobileOverflow={(id) => {
                 setActionError(null);
                 setCoverTargetId(id);
               }}
+              onSetCover={(id) => void handleSetCover(id)}
             />
           )
         ) : tab === "garage" ? (
@@ -636,14 +679,31 @@ export function PhotosScreen({
                           {car.photoCount} {photoLabel}
                         </p>
                       </button>
-                      <OverflowButton
+                      <GarageCardOverflow
                         label="Folder actions"
-                        onClick={() => {
+                        onMobileOpen={() => {
                           setActionError(null);
                           setManageCarId(car.id);
                           setFolderTitle(car.title);
                           setFolderSheetOpen(true);
                         }}
+                        desktopItems={[
+                          {
+                            label: "Rename",
+                            onSelect: () => {
+                              setActionError(null);
+                              setManageCarId(car.id);
+                              setFolderTitle(car.title);
+                              setRenameDialogOpen(true);
+                            },
+                          },
+                          {
+                            label: deletingFolder ? "Deleting…" : "Delete",
+                            destructive: true,
+                            disabled: deletingFolder,
+                            onSelect: () => void handleDeleteFolder(car.id),
+                          },
+                        ]}
                       />
                       </div>
                     </LazyMount>
@@ -747,6 +807,16 @@ export function PhotosScreen({
           saving={savingCover}
         />
       ) : null}
+      <TitleRenameDialog
+        open={renameDialogOpen}
+        title={folderTitle || ""}
+        onOpenChange={(open) => {
+          setRenameDialogOpen(open);
+          if (!open && !folderId) setManageCarId(null);
+        }}
+        onSave={(title) => handleRenameFolder(title)}
+        saving={renamingFolder}
+      />
       {moveOpen ? (
         <PhotosMoveToSheet
           open
@@ -833,27 +903,82 @@ function OverflowButton({ label, onClick }: { label: string; onClick: () => void
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="absolute right-1.5 top-1.5 z-10 inline-flex h-7 w-7 items-center justify-center rounded-md bg-background/90 text-foreground ring-1 ring-border"
+      className={`inline-flex ${OVERFLOW_BTN_CLASS}`}
     >
       <MoreHorizontal className="h-4 w-4" />
     </button>
   );
 }
 
+function GarageCardOverflow({
+  label,
+  onMobileOpen,
+  desktopItems,
+}: {
+  label: string;
+  onMobileOpen: () => void;
+  desktopItems: Array<{
+    label: string;
+    onSelect: () => void;
+    destructive?: boolean;
+    disabled?: boolean;
+  }>;
+}) {
+  return (
+    <>
+      <div className="md:hidden">
+        <OverflowButton label={label} onClick={onMobileOpen} />
+      </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label={label}
+          className={`hidden md:inline-flex ${OVERFLOW_BTN_CLASS}`}
+          onClick={(event) => event.stopPropagation()}
+          onPointerDown={(event) => event.stopPropagation()}
+        >
+          <MoreHorizontal className="h-4 w-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="min-w-36 w-auto rounded-lg p-1">
+          {desktopItems.map((item) => (
+            <DropdownMenuItem
+              key={item.label}
+              variant={item.destructive ? "destructive" : "default"}
+              disabled={item.disabled}
+              onClick={(event) => {
+                event.stopPropagation();
+                item.onSelect();
+              }}
+            >
+              {item.label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
+  );
+}
+
 function PhotoOnlyGrid({
   items,
   onOpen,
-  onOverflow,
+  coverPhotoId,
+  savingCover,
+  onMobileOverflow,
+  onSetCover,
 }: {
   items: Array<{ id: string; url: string }>;
   onOpen: () => void;
-  onOverflow: (id: string) => void;
+  coverPhotoId: string | null;
+  savingCover: boolean;
+  onMobileOverflow: (id: string) => void;
+  onSetCover: (id: string) => void;
 }) {
   return (
     <div className="pb-8 pt-3">
       <div className={PHOTOS_GRID}>
         {items.map((item, i) => {
           const thumb = item.url ? getHistoryListThumbnailUrl(item.url) : null;
+          const isCover = item.id === coverPhotoId;
           return (
             <LazyMount
               key={item.id}
@@ -872,7 +997,17 @@ function PhotoOnlyGrid({
                     />
                   ) : null}
                 </button>
-                <OverflowButton label="Set cover" onClick={() => onOverflow(item.id)} />
+                <GarageCardOverflow
+                  label="Set cover"
+                  onMobileOpen={() => onMobileOverflow(item.id)}
+                  desktopItems={[
+                    {
+                      label: isCover ? "Already the cover" : savingCover ? "Saving…" : "Set as cover",
+                      disabled: isCover || savingCover,
+                      onSelect: () => onSetCover(item.id),
+                    },
+                  ]}
+                />
               </div>
             </LazyMount>
           );

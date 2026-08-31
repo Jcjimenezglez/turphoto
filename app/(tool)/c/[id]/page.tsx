@@ -8,7 +8,7 @@ import { GarageCarResultsView } from "@/components/garage-car-results-view";
 import { getGarageCar, getGarageCarForClerkUser } from "@/lib/garage-persist";
 import { loadPhotoSetWithJobs, loadPhotoSetWithJobsForClerk } from "@/lib/photo-set-load";
 import type { PhotoSetResumeSeed } from "@/lib/photo-set-resume";
-import { loadPublicShareSet } from "@/lib/share-photo-set";
+import { loadPublicShare } from "@/lib/share-photo-set";
 import { requireToolPageAccess } from "@/lib/tool-access";
 
 type Props = { params: Promise<{ id: string }> };
@@ -51,7 +51,7 @@ async function SessionLoaded({ params }: Props) {
       return <GarageCarResultsView carId={garageDetail.car.id} title={title} photos={garageDetail.photos ?? []} />;
     }
 
-    const shared = await loadPublicShareSet(id);
+    const shared = await loadPublicShare(id);
     if (shared) {
       return (
         <div className="flex min-h-0 w-full flex-1 flex-col">
@@ -72,7 +72,7 @@ async function SessionLoaded({ params }: Props) {
     );
   }
 
-  const shared = await loadPublicShareSet(id);
+  const shared = await loadPublicShare(id);
   if (shared) {
     return (
       <div className="flex min-h-0 w-full flex-1 flex-col">
