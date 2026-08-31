@@ -58,17 +58,10 @@ export async function POST(req: Request) {
     const loaded = await loadToolApiWithJson<PhotoSetWriteInput>(req);
     if (loaded instanceof NextResponse) return loaded;
     const { access, body } = loaded;
-    if (!body.original_urls?.length) {
-      return NextResponse.json(
-        { error: "original_urls required", code: "input_missing_original_urls", source: "upload", requestId },
-        { status: 400 }
-      );
-    }
-
     logToolEvent("api/photo-sets:post", "request_started", {
       requestId,
       userId: access.userId,
-      originalCount: body.original_urls.length,
+      originalCount: Array.isArray(body.original_urls) ? body.original_urls.length : 0,
       status: body.status ?? "draft",
     });
 

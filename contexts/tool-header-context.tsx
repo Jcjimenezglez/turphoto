@@ -6,36 +6,27 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import type { ResizePresetId } from "@/lib/resize-presets";
 
 export type ToolHeaderState =
   | { type: "default" }
   | {
       type: "edition";
-      onClose: () => void;
       onEditTitle?: () => void;
       editTitleDisabled?: boolean;
-      onAdd?: () => void;
-      showAdd?: boolean;
-      addDisabled?: boolean;
-      onShare?: () => void;
-      onDownload?: () => void;
-      downloadDisabled?: boolean;
+      onImprove?: () => void;
+      improveDisabled?: boolean;
+      improveLabel?: string | null;
       title?: string | null;
     }
   | {
       type: "loading";
-      onStop: () => void;
-      onClose: () => void;
-      onShare?: () => void;
-      onDownload?: () => void;
-      downloadDisabled?: boolean;
       title?: string | null;
     }
   | {
       type: "results";
-      onClose: () => void;
       onShare?: () => void;
-      onDownload?: () => void;
+      onDownload?: (resizePresetId?: ResizePresetId) => void;
       downloadDisabled?: boolean;
       title?: string | null;
     };

@@ -3,12 +3,14 @@
 import { useRef, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAddPhotos } from "@/contexts/add-photos-context";
-import { ACTIVE_CREATE_SET_COOKIE, writeActiveCreateSetCookie } from "@/lib/photo-set-resume";
+import { createDraftPhotoSet, newPhotoSetId } from "@/lib/create-draft-session";
 import { rememberEditReturnPath } from "@/lib/edit-return";
+import { ACTIVE_CREATE_SET_COOKIE, writeActiveCreateSetCookie } from "@/lib/photo-set-resume";
+import { sessionPath } from "@/lib/session-url";
 
 /**
  * Global add-photos trigger. Always mounted in the tool layout so the + button
- * works from any page (Dashboard, History, etc.) without requiring navigation first.
+ * works from any page without requiring navigation first.
  */
 export function AddPhotosTrigger() {
   const router = useRouter();
@@ -36,9 +38,15 @@ export function AddPhotosTrigger() {
       // ignore
     }
     writeActiveCreateSetCookie(null);
-    const handled = addPhotos?.handleFilesSelected(fileList, origin, { newSession: true });
-    if (!handled || pathname !== "/home") router.push("/home");
-    setTimeout(() => { (e.target as HTMLInputElement).value = ""; }, 100);
+    addPhotos?.handleFilesSelected(fileList, origin, { newSession: true });
+    const id = newPhotoSetId();
+    router.push(sessionPath(id));
+    void createDraftPhotoSet(id).catch(() => {
+      // Stay on /c/[id]; persist will create the row if this insert is still in flight.
+    });
+    setTimeout(() => {
+      (e.target as HTMLInputElement).value = "";
+    }, 100);
   };
 
   return (

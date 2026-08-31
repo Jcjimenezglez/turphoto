@@ -33,6 +33,25 @@ async function SessionLoaded({ params }: Props) {
         />
       );
     }
+
+    const shared = await loadPublicShareSet(id);
+    if (shared) {
+      return (
+        <div className="flex min-h-0 w-full flex-1 flex-col">
+          <PublicResultsView set={shared} />
+        </div>
+      );
+    }
+
+    // Authenticated upload can land on /c/[id] before the empty draft row exists.
+    return (
+      <CarPhotoUploadLazy
+        resumeSetId={id}
+        remainingPhotos={access.credits}
+        canGenerate={access.canGenerate}
+        hasPaidEntitlement={access.hasPaidEntitlement}
+      />
+    );
   }
 
   const shared = await loadPublicShareSet(id);
@@ -44,8 +63,7 @@ async function SessionLoaded({ params }: Props) {
     );
   }
 
-  if (!clerkUserId) redirect("/sign-in");
-  redirect("/home");
+  redirect("/sign-in");
 }
 
 export default function SessionPage({ params }: Props) {

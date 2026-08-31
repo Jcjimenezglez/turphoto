@@ -1,13 +1,15 @@
 import "server-only";
 
 import { after } from "next/server";
+import { isPhotoSetId } from "@/lib/photo-set-resume";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isTransientSupabaseEdgeError, sleepMs } from "@/lib/public-api-error";
 import { cleanupExpiredUserPhotoAssets } from "@/lib/supabase-photo-retention";
 
 export type PhotoSetWriteInput = {
+  id?: string;
   title?: string;
-  original_urls: string[];
+  original_urls?: string[];
   enhanced_urls?: string[];
   background_preset?: string;
   background_country_slug?: string | null;
@@ -58,8 +60,8 @@ export async function insertPhotoSetForUser(
 
   let insertPayload: Record<string, unknown> = {
     user_id: userId,
-    title: body.title || "Untitled set",
-    original_urls: body.original_urls,
+    title: body.title || "Untitled",
+    original_urls: body.original_urls ?? [],
     enhanced_urls: body.enhanced_urls ?? [],
     background_preset: body.background_preset ?? null,
     background_country_slug: body.background_country_slug ?? null,
@@ -73,6 +75,9 @@ export async function insertPhotoSetForUser(
     enhanced_count: listEnhancedCount,
     last_activity_at: listActivityAt,
   };
+  if (isPhotoSetId(body.id)) {
+    insertPayload.id = body.id.trim();
+  }
 
   let data: { id?: string } | null = null;
   let error: { message?: string; details?: string } | null = null;
@@ -124,6 +129,10 @@ export async function insertPhotoSetForUser(
   }
 
   if (error || !data?.id) {
+    const message = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
+    if (isPhotoSetId(body.id) && (message.includes("duplicate") || message.includes("unique"))) {
+      return { id: body.id.trim() };
+    }
     console.error("Photo set insert error:", error);
     throw new Error("Failed to create session");
   }

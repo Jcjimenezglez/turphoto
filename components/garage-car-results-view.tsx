@@ -27,18 +27,6 @@ export function GarageCarResultsView({
   const displayTitle = title.trim() || "Untitled";
   const close = useCallback(() => router.push("/garage"), [router]);
 
-  useEffect(() => {
-    const setState = toolHeader?.setHeaderState;
-    if (!setState) return;
-    setState({
-      type: "results",
-      title: displayTitle,
-      onClose: close,
-    });
-    return () => setState({ type: "default" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- setHeaderState identity causes loop
-  }, [close, displayTitle]);
-
   const onDownload = useCallback(async () => {
     setDownloading(true);
     try {
@@ -71,6 +59,21 @@ export function GarageCarResultsView({
       setDownloading(false);
     }
   }, [displayTitle, photos]);
+
+  useEffect(() => {
+    const setState = toolHeader?.setHeaderState;
+    if (!setState) return;
+    setState({
+      type: "results",
+      title: displayTitle,
+      onDownload: () => {
+        void onDownload();
+      },
+      downloadDisabled: downloading,
+    });
+    return () => setState({ type: "default" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setHeaderState identity causes loop
+  }, [displayTitle, downloading, onDownload]);
 
   if (photos.length === 0) {
     return (
