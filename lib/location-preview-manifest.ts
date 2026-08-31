@@ -405,6 +405,54 @@ export const LOCATION_PREVIEW_MANIFEST: Record<string, LocationPreviewEntry> = {
     previewImage: "/locations/previews/sweetwater_sweetwater_fiu_area.webp",
     source: "generated",
   },
+  "toronto_distillery_district": {
+    previewImage: "/locations/previews/toronto_distillery_district.webp",
+    source: "generated",
+  },
+  "toronto_distillery_district_brick_courtyard": {
+    previewImage: "/locations/previews/toronto_distillery_district_brick_courtyard.webp",
+    source: "generated",
+  },
+  "toronto_distillery_district_parliament_street_edge": {
+    previewImage: "/locations/previews/toronto_distillery_district_parliament_street_edge.webp",
+    source: "generated",
+  },
+  "toronto_distillery_district_stone_lane_district": {
+    previewImage: "/locations/previews/toronto_distillery_district_stone_lane_district.webp",
+    source: "generated",
+  },
+  "toronto_toronto_waterfront": {
+    previewImage: "/locations/previews/toronto_toronto_waterfront.webp",
+    source: "generated",
+  },
+  "toronto_toronto_waterfront_harbourfront_promenade": {
+    previewImage: "/locations/previews/toronto_toronto_waterfront_harbourfront_promenade.webp",
+    source: "generated",
+  },
+  "toronto_toronto_waterfront_polson_pier_view": {
+    previewImage: "/locations/previews/toronto_toronto_waterfront_polson_pier_view.webp",
+    source: "generated",
+  },
+  "toronto_toronto_waterfront_queens_quay": {
+    previewImage: "/locations/previews/toronto_toronto_waterfront_queens_quay.webp",
+    source: "generated",
+  },
+  "toronto_yorkville": {
+    previewImage: "/locations/previews/toronto_yorkville.webp",
+    source: "generated",
+  },
+  "toronto_yorkville_bloor_luxury_row": {
+    previewImage: "/locations/previews/toronto_yorkville_bloor_luxury_row.webp",
+    source: "generated",
+  },
+  "toronto_yorkville_cumberland_street": {
+    previewImage: "/locations/previews/toronto_yorkville_cumberland_street.webp",
+    source: "generated",
+  },
+  "toronto_yorkville_hazelton_lanes": {
+    previewImage: "/locations/previews/toronto_yorkville_hazelton_lanes.webp",
+    source: "generated",
+  },
   "west_miami_west_miami": {
     previewImage: "/locations/previews/west_miami_west_miami.webp",
     source: "generated",
