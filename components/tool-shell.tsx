@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { X, ChevronLeft, Share, Pencil } from "lucide-react";
+import { X, Share, Pencil, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipProvider } from "@/components/ui/tooltip";
 import { useToolHeader, type ToolHeaderState } from "@/contexts/tool-header-context";
@@ -52,7 +52,7 @@ export function ToolShell({
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <header className="flex h-12 min-h-12 w-full shrink-0 items-center border-b border-border bg-background px-3 pt-[env(safe-area-inset-top)]">
             {showTopBar ? (
-              <MobileTopBar
+              <SessionTopBar
                 headerState={headerState as Exclude<ToolHeaderState, { type: "default" }>}
                 desktopSidebarOpen={desktopSidebarOpen}
                 onOpenSidebar={() => setDesktopSidebarOpen(true)}
@@ -90,7 +90,7 @@ export function ToolShell({
   );
 }
 
-function MobileTopBar({
+function SessionTopBar({
   headerState,
   desktopSidebarOpen,
   onOpenSidebar,
@@ -99,63 +99,79 @@ function MobileTopBar({
   desktopSidebarOpen: boolean;
   onOpenSidebar: () => void;
 }) {
-  const isResultsView = headerState.type === "results";
   const title = ("title" in headerState ? headerState.title?.trim() : null) || "Untitled";
   const canEditTitle =
     headerState.type === "edition" && "onEditTitle" in headerState && Boolean(headerState.onEditTitle);
   const editTitleDisabled = headerState.type === "edition" && Boolean(headerState.editTitleDisabled);
-  const canShare = headerState.type === "results" && "onShare" in headerState && Boolean(headerState.onShare);
+  const canShare = "onShare" in headerState && Boolean(headerState.onShare);
+  const canDownload = "onDownload" in headerState && Boolean(headerState.onDownload);
+  const downloadDisabled = "downloadDisabled" in headerState && Boolean(headerState.downloadDisabled);
 
   return (
     <div className="flex w-full items-center gap-2">
       {!desktopSidebarOpen ? (
         <ToolSidebarToggle className="hidden md:inline-flex" onOpen={onOpenSidebar} />
       ) : null}
-      <Tooltip label={isResultsView ? "Close" : "Back"}>
+      <Tooltip label="Close">
         <Button
           variant="ghost"
           size="icon"
           className="size-8 shrink-0 touch-manipulation text-foreground"
-          aria-label={isResultsView ? "Close" : "Back"}
+          aria-label="Close"
           onClick={() => {
             if (headerState.type === "edition") headerState.onClose();
-            if (headerState.type === "loading") headerState.onStop();
+            if (headerState.type === "loading") headerState.onClose();
             if (headerState.type === "results") headerState.onClose();
           }}
         >
-          {isResultsView ? <X className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+          <X className="h-4 w-4" />
         </Button>
       </Tooltip>
 
-      <div className="min-w-0 flex-1 text-left">
+      <div className="flex min-w-0 flex-1 items-center justify-center gap-1">
         <p className="truncate text-[13px] font-medium text-foreground">{title}</p>
+        {canEditTitle ? (
+          <Tooltip label="Edit vehicle details">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-7 shrink-0 touch-manipulation text-foreground"
+              aria-label="Edit vehicle details"
+              disabled={editTitleDisabled}
+              onClick={headerState.type === "edition" ? headerState.onEditTitle : undefined}
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </Button>
+          </Tooltip>
+        ) : null}
       </div>
 
-      {canEditTitle ? (
-        <Tooltip label="Edit vehicle details">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-8 shrink-0 touch-manipulation text-foreground"
-            aria-label="Edit vehicle details"
-            disabled={editTitleDisabled}
-            onClick={headerState.type === "edition" ? headerState.onEditTitle : undefined}
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
-        </Tooltip>
-      ) : canShare ? (
+      {canShare ? (
         <Tooltip label="Share">
           <Button
             variant="ghost"
             size="icon"
             className="size-8 shrink-0 touch-manipulation text-foreground"
             aria-label="Share"
-            onClick={headerState.type === "results" ? headerState.onShare : undefined}
+            onClick={headerState.onShare}
           >
             <Share className="h-4 w-4" />
           </Button>
         </Tooltip>
+      ) : null}
+
+      {canDownload ? (
+        <Button
+          variant="default"
+          size="sm"
+          className="h-8 shrink-0 gap-1.5 rounded-full bg-foreground px-3 text-[13px] font-medium text-background hover:bg-foreground/90"
+          aria-label="Download"
+          disabled={downloadDisabled}
+          onClick={headerState.onDownload}
+        >
+          <Download className="h-3.5 w-3.5" />
+          Download
+        </Button>
       ) : null}
     </div>
   );

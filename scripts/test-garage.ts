@@ -122,6 +122,7 @@ import {
 } from "../lib/history-photos";
 import { photoJobNeedsAdvance, photoJobsNeedAdvance } from "../lib/photo-job-status";
 import { isGarageNavPath, isHistoryListPath, isPhotosSectionPath } from "../lib/photos-nav";
+import { consumeEditReturnPath } from "../lib/edit-return";
 import { isSessionPath, sessionIdFromPath, sessionPath } from "../lib/session-url";
 import {
   photosDataCanOverlapAccess,
@@ -286,6 +287,7 @@ assert.equal(isSessionPath("/c/abc-123"), true);
 assert.equal(isSessionPath("/home"), false);
 assert.equal(sessionIdFromPath("/c/abc-123"), "abc-123");
 assert.equal(sessionIdFromPath("/home"), null);
+assert.equal(consumeEditReturnPath(), "/home");
 assert.equal(isPhotosSectionPath("/garage/abc"), true);
 assert.equal(isPhotosSectionPath("/home"), false);
 assert.equal(isHistoryListPath("/history"), true);
@@ -706,9 +708,20 @@ assert.equal(idleHomeFallbackKind(true), "examples");
   assert.match(src("components/tool-nav-drawer.tsx"), />Recents</);
   assert.doesNotMatch(src("components/tool-nav-drawer.tsx"), /href="\/history"/);
   assert.match(src("components/tool-shell.tsx"), /useDesktopSidebarOpen\(showTopBar\)/);
+  assert.match(src("components/tool-nav-drawer.tsx"), /autoClose/);
+  assert.doesNotMatch(src("components/tool-nav-drawer.tsx"), /if \(forceClosed\)/);
   assert.match(src("lib/seo/redirects.ts"), /\/history\/:id/);
   assert.match(src("components/car-photo-upload.tsx"), /sessionPath/);
+  assert.match(src("components/car-photo-upload.tsx"), /consumeEditReturnPath/);
+  assert.match(src("components/car-photo-upload.tsx"), /EditorOptionsToolbar/);
+  assert.match(src("components/car-photo-upload.tsx"), /variant="toolbar"/);
+  assert.match(src("components/car-photo-upload.tsx"), /queuePhotoSetPersist\(persistable\)/);
+  assert.doesNotMatch(src("components/car-photo-upload.tsx"), /w-\[340px\]/);
   assert.match(src("components/add-photos-trigger.tsx"), /newSession: true/);
+  assert.match(src("components/add-photos-trigger.tsx"), /rememberEditReturnPath/);
+  assert.match(src("components/tool-shell.tsx"), /Download\n/);
+  assert.match(src("components/tool-shell.tsx"), /aria-label="Close"/);
+  assert.match(src("components/share-modal.tsx"), /Copy this link to open the same session/);
 
   const creditsBadge = src("components/credits-badge.tsx");
   assert.match(creditsBadge, /BuyMorePhotosDialog/);

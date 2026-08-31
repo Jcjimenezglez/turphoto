@@ -52,9 +52,9 @@ export function ShareModal({ open, onOpenChange, shareUrl }: ShareModalProps) {
             document.body
           )}
         <DialogHeader>
-          <DialogTitle>Share results</DialogTitle>
+          <DialogTitle>Share</DialogTitle>
           <DialogDescription>
-            Share your enhanced car photos with this link.
+            Copy this link to open the same session.
           </DialogDescription>
         </DialogHeader>
         {shareUrl && (

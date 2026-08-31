@@ -4,6 +4,7 @@ import { useRef, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAddPhotos } from "@/contexts/add-photos-context";
 import { ACTIVE_CREATE_SET_COOKIE, writeActiveCreateSetCookie } from "@/lib/photo-set-resume";
+import { rememberEditReturnPath } from "@/lib/edit-return";
 
 /**
  * Global add-photos trigger. Always mounted in the tool layout so the + button
@@ -28,6 +29,7 @@ export function AddPhotosTrigger() {
     const fileList = Array.from(files).filter((f) => f.type.startsWith("image/"));
     if (fileList.length === 0) return;
     const origin = pathname?.startsWith("/garage") ? "garage" : "home";
+    rememberEditReturnPath(pathname);
     try {
       localStorage.removeItem(ACTIVE_CREATE_SET_COOKIE);
     } catch {

@@ -7,6 +7,7 @@ import { ChevronLeft, Images, MoreHorizontal } from "lucide-react";
 import type { MoveToFolderItem } from "@/components/photos-move-to-sheet";
 import { LazyMount } from "@/components/lazy-mount";
 import { useAddPhotos } from "@/contexts/add-photos-context";
+import { rememberEditReturnPath } from "@/lib/edit-return";
 import {
   buildContinueEditInputs,
   defaultContinueEditSelection,
@@ -298,6 +299,7 @@ export function PhotosScreen({
     ]);
     const inputs = buildContinueEditInputs(sources[0], defaultContinueEditSelection());
     if (!inputs.length) return;
+    rememberEditReturnPath(tab === "garage" ? "/garage" : "/history");
     addPhotos?.queueContinueEdit(inputs, "history");
     trackContinueEditStarted({
       photo_count: inputs.length,

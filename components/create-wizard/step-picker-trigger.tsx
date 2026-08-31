@@ -13,6 +13,7 @@ export function StepPickerTrigger({
   onClick,
   className,
   disabled = false,
+  variant = "row",
 }: {
   stepNumber?: number;
   /** Replaces "Step N" when set (e.g. Optional). */
@@ -23,8 +24,33 @@ export function StepPickerTrigger({
   onClick?: () => void;
   className?: string;
   disabled?: boolean;
+  variant?: "row" | "toolbar";
 }) {
   const topLabel = eyebrow ?? (stepNumber != null ? `Step ${stepNumber}` : null);
+
+  if (variant === "toolbar") {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          if (disabled) return;
+          onClick?.();
+        }}
+        disabled={disabled}
+        aria-disabled={disabled}
+        className={cn(
+          "inline-flex h-9 max-w-[220px] items-center gap-1.5 rounded-full border border-border bg-background px-3 text-left text-[13px] text-foreground shadow-sm transition-colors hover:bg-muted/60",
+          disabled && "cursor-not-allowed opacity-50 hover:bg-background",
+          className
+        )}
+      >
+        <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+        <span className="truncate font-medium">{title}</span>
+        <span className="min-w-0 truncate text-muted-foreground">{value}</span>
+        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+      </button>
+    );
+  }
 
   return (
     <button

@@ -16,6 +16,7 @@ export function LightingPickerTrigger({
   className,
   disabled = false,
   disabledHint = "Choose background first",
+  variant = "row",
 }: {
   options: LightingOption[];
   selected: string | null;
@@ -23,6 +24,7 @@ export function LightingPickerTrigger({
   className?: string;
   disabled?: boolean;
   disabledHint?: string;
+  variant?: "row" | "toolbar";
 }) {
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -90,6 +92,7 @@ export function LightingPickerTrigger({
         onClick={() => setOpen(true)}
         disabled={disabled}
         className={className}
+        variant={variant}
       />
 
       {isDesktop ? (

@@ -44,6 +44,7 @@ export function LocationPickerTrigger({
   enableBlackStudio = false,
   enableColorBackground = false,
   enableTransparentBackground = false,
+  variant = "row",
 }: {
   options: LocationPickerOption[];
   selected: string | null;
@@ -52,6 +53,7 @@ export function LocationPickerTrigger({
   enableBlackStudio?: boolean;
   enableColorBackground?: boolean;
   enableTransparentBackground?: boolean;
+  variant?: "row" | "toolbar";
 }) {
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -111,6 +113,7 @@ export function LocationPickerTrigger({
         icon={Images}
         onClick={() => setOpen(true)}
         className={className}
+        variant={variant}
       />
 
       {isDesktop ? (
