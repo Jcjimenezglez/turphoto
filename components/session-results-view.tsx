@@ -244,12 +244,15 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
     setState({
       type: "results",
       title: displayTitle,
-      onClose: () => router.push("/history"),
       onShare: () => setShareModalOpen(true),
+      onDownload: () => {
+        void onDownload();
+      },
+      downloadDisabled: downloading,
     });
     return () => setState({ type: "default" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- photos from set is stable; setHeaderState identity causes loop
-  }, [set.id, displayTitle]);
+  }, [set.id, displayTitle, downloading, onDownload]);
 
   if (photos.filter((p) => p.enhanced).length === 0) {
     return (

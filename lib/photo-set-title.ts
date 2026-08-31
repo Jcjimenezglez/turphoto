@@ -61,6 +61,12 @@ function getManualIdentityLabel(
     .join(" ");
 }
 
+export function isGenericSetTitle(title?: string | null) {
+  const value = title?.trim() ?? "";
+  if (!value || /^untitled/i.test(value)) return true;
+  return /^session\s+/i.test(value);
+}
+
 /**
  * Returns the preferred display title for a photo set: car label from manual identity
  * or analysis, falling back to the stored title or a generic fallback.
@@ -70,7 +76,7 @@ export function getPreferredSetTitle(set: PhotoSetForTitle): string {
     getManualIdentityLabel(set.photos_json?.find((photo) => photo?.manual_identity)?.manual_identity ?? null) ??
     getConservativeCarLabel(set.photos_json?.find((photo) => photo?.analysis)?.analysis ?? null) ??
     getConservativeCarLabel(set.photos_json?.[0]?.set_context?.canonical_analysis ?? null) ??
-    (set.title?.trim() || null) ??
-    "Shoturo Export"
+    (isGenericSetTitle(set.title) ? null : set.title?.trim()) ??
+    "Untitled"
   );
 }

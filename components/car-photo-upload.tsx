@@ -195,7 +195,7 @@ import {
   type PhotoSetResumeSeed,
 } from "@/lib/photo-set-resume";
 import { sessionPath, sessionIdFromPath } from "@/lib/session-url";
-import { consumeEditReturnPath } from "@/lib/edit-return";
+import { isGenericSetTitle } from "@/lib/photo-set-title";
 import { getTuroExportShotName } from "@/lib/turo-shots";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
 import { getTeslaEditPolicy, type EditPolicy } from "@/lib/brand-policies";
@@ -596,7 +596,6 @@ import {
 import {
   DeferredLightingPickerTrigger,
   DeferredLocationPickerTrigger,
-  DeferredStepMake,
   DeferredEnhanceCleanupToggle,
 } from "@/components/deferred-edit-controls";
 
@@ -1438,7 +1437,7 @@ export function CarPhotoUpload({
   const carouselRef = useRef<HTMLDivElement>(null);
   const justHidOverlayRef = useRef(false);
   const photosRef = useRef<UploadedPhoto[]>([]);
-  const activeSetIdRef = useRef<string | null>(null);
+  const activeSetIdRef = useRef<string | null>(resumeSetId ?? null);
   const creatingSetPromiseRef = useRef<Promise<string> | null>(null);
   const serverManagedQueueRef = useRef(false);
   const persistQueueRef = useRef(Promise.resolve());
@@ -1699,7 +1698,11 @@ export function CarPhotoUpload({
         const derivedAutoTitle = getPersistedAutoSessionTitle(entries, restoredPhotos);
         const trimmedPersistedTitle = set.title?.trim() ?? "";
         setCustomSessionTitle(
-          trimmedPersistedTitle && trimmedPersistedTitle !== derivedAutoTitle ? trimmedPersistedTitle : null
+          trimmedPersistedTitle &&
+            trimmedPersistedTitle !== derivedAutoTitle &&
+            !isGenericSetTitle(trimmedPersistedTitle)
+            ? trimmedPersistedTitle
+            : null
         );
         addPhotosRef.current?.setDraftOrigin("home");
         sceneAnchorRef.current = normalizeSceneAnchor(
@@ -1758,8 +1761,13 @@ export function CarPhotoUpload({
     let cancelled = false;
 
     const resumeHistorySet = async () => {
-      handledPendingSelectionRef.current = true;
-      addPhotosRef.current?.setDraftOrigin("history");
+      const hasPendingIncoming =
+        Boolean(addPhotosRef.current?.peekPendingSelection()?.files.length) ||
+        Boolean(addPhotosRef.current?.peekPendingContinueEdit()?.length);
+      if (!hasPendingIncoming) {
+        handledPendingSelectionRef.current = true;
+      }
+      addPhotosRef.current?.setDraftOrigin(hasPendingIncoming ? "home" : "history");
       logCreateFlowEvent("resume_set_requested", {
         resumeSetId,
         seeded: !shouldFetchPhotoSetResume(resumeSetId, initialResume),
@@ -1778,16 +1786,50 @@ export function CarPhotoUpload({
         } else {
           const res = await fetch(`/api/photo-sets/${resumeSetId}`, { cache: "no-store" });
           if (!res.ok) {
+            const pendingOnMiss =
+              Boolean(addPhotosRef.current?.peekPendingSelection()?.files.length) ||
+              Boolean(addPhotosRef.current?.peekPendingContinueEdit()?.length);
+            if (pendingOnMiss) {
+              activeSetIdRef.current = resumeSetId;
+              setView("edition");
+              didHydrateActiveCreateSessionRef.current = true;
+              return;
+            }
             setError("Could not load this session.");
             return;
           }
           data = (await res.json()) as { set?: PersistedPhotoSet; jobs?: PersistedPhotoJob[] };
         }
         const set = data.set;
-        if (!set || cancelled) return;
+        if (cancelled) return;
+        if (!set) {
+          const pendingOnMiss =
+            Boolean(addPhotosRef.current?.peekPendingSelection()?.files.length) ||
+            Boolean(addPhotosRef.current?.peekPendingContinueEdit()?.length);
+          if (pendingOnMiss) {
+            activeSetIdRef.current = resumeSetId;
+            setView("edition");
+            didHydrateActiveCreateSessionRef.current = true;
+            return;
+          }
+          setError("Could not load this session.");
+          return;
+        }
+
+        const originalUrls = Array.isArray(set.original_urls) ? set.original_urls : [];
+        const pendingAfterLoad =
+          Boolean(addPhotosRef.current?.peekPendingSelection()?.files.length) ||
+          Boolean(addPhotosRef.current?.peekPendingContinueEdit()?.length);
+        if (pendingAfterLoad && originalUrls.length === 0) {
+          activeSetIdRef.current = set.id;
+          setView("edition");
+          setResumeLoading(false);
+          didHydrateActiveCreateSessionRef.current = true;
+          return;
+        }
 
         const entries = set.photos_json ?? [];
-        const restoredPhotos: UploadedPhoto[] = set.original_urls.map((originalUrl, index) => {
+        const restoredPhotos: UploadedPhoto[] = originalUrls.map((originalUrl, index) => {
           const entry = entries[index];
           const enhancedUrl = entry?.enhanced_url ?? set.enhanced_urls?.[index] ?? undefined;
           return {
@@ -1860,7 +1902,7 @@ export function CarPhotoUpload({
         if (typeof firstLighting === "string" && firstLighting.trim()) {
           setLighting(firstLighting);
         }
-        if (set.title) setCustomSessionTitle(set.title);
+        if (set.title && !isGenericSetTitle(set.title)) setCustomSessionTitle(set.title);
         const hasEnhanced = hydratedPhotos.some((photo) => photo.enhanced);
         const hasProcessing = hydratedPhotos.some((photo) => photo.pending || photo.queued);
         setProcessing(hasProcessing);
@@ -1887,6 +1929,7 @@ export function CarPhotoUpload({
   }, [photos]);
 
   useEffect(() => {
+    if (resumeSetId) return;
     if (didHydrateActiveCreateSessionRef.current && photos.length === 0) {
       activeSetIdRef.current = null;
       creatingSetPromiseRef.current = null;
@@ -2536,7 +2579,10 @@ export function CarPhotoUpload({
     [canonicalBatchAnalysis, photos, primaryAnalysis, resolvePhotoAnalysis]
   );
 
-  const displayTitle = customSessionTitle ?? currentCarTitle;
+  const displayTitle =
+    (customSessionTitle && !isGenericSetTitle(customSessionTitle) ? customSessionTitle : null) ??
+    currentCarTitle ??
+    (detectingCar ? "Analyzing..." : null);
   const showBlockingCarAnalysisOverlay = detectingCar && !currentCarTitle;
   const openEditTitle = useCallback(() => {
     if (detectingCar && !currentCarTitle) return;
@@ -2578,77 +2624,39 @@ export function CarPhotoUpload({
   useEffect(() => {
     const setState = toolHeader?.setHeaderState;
     if (!setState) return;
-    const handleClose = () => {
-      const returnPath = consumeEditReturnPath();
-      if (resumeSetId) {
-        router.push(returnPath);
-        return;
-      }
-      setStoredActiveCreateSetId(null);
-      setCustomSessionTitle(null);
-      canonicalAnchorUrlsRef.current.clear();
-      addPhotos?.clearDraft();
-      setPhotos([]);
-      setView("home");
-      router.push(returnPath);
-    };
+    const headerTitle = displayTitle?.trim() && !isGenericSetTitle(displayTitle) ? displayTitle.trim() : currentCarTitle?.trim() || "Untitled";
 
     if (view === "edition") {
       setState({
         type: "edition",
-        title: displayTitle?.trim() || "Untitled",
-        onClose: handleClose,
+        title: headerTitle,
         onEditTitle: openEditTitle,
         editTitleDisabled: detectingCar && !currentCarTitle,
-        onShare: () => {
-          void handleShare();
+        onImprove: () => {
+          void processAll();
         },
-        onDownload: () => {
-          void downloadAll();
-        },
-        downloadDisabled: downloading || !photosRef.current.some((photo) => photo.url && !photo.url.startsWith("blob:")),
+        improveDisabled:
+          processing || uploading || (detectingCar && !currentCarTitle) || !photosRef.current.length,
+        improveLabel: detectingCar && !currentCarTitle ? "Analyzing..." : processing ? "Improving..." : "Improve",
       });
       return () => setState({ type: "default" });
     }
     if (view === "loading") {
       setState({
         type: "loading",
-        title: displayTitle?.trim() || "Untitled",
-        onStop: stopProcessing,
-        onClose: () => {
-          stopProcessing();
-          handleClose();
-        },
-        onShare: () => {
-          void handleShare();
-        },
-        onDownload: () => {
-          void downloadAll();
-        },
-        downloadDisabled: downloading || !photosRef.current.some((photo) => Boolean(photo.enhanced)),
+        title: headerTitle,
       });
       return () => setState({ type: "default" });
     }
     if (view === "results") {
       setState({
         type: "results",
-        title: displayTitle?.trim() || "Untitled",
-        onClose: () => {
-          if (photosRef.current.some((photo) => photo.pending || photo.queued || photo.qaPending)) {
-            void stopProcessing();
-            return;
-          }
-          const items = photosRef.current;
-          if (items.length > 0 && items.some((p) => p.enhanced)) {
-            void persistFnRef.current(items, displayTitle ?? undefined);
-          }
-          handleClose();
-        },
+        title: headerTitle,
         onShare: () => {
           void handleShare();
         },
-        onDownload: () => {
-          void downloadAll();
+        onDownload: (preset) => {
+          void downloadAll(preset);
         },
         downloadDisabled: downloading || !photosRef.current.some((photo) => Boolean(photo.enhanced)),
       });
@@ -2656,7 +2664,7 @@ export function CarPhotoUpload({
     }
     setState({ type: "default" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- toolHeader causes render loop if in deps
-  }, [addPhotos, displayTitle, view, photos, photos.length, uploading, detectingCar, currentCarTitle, openEditTitle, handleShare, resumeSetId, router]);
+  }, [displayTitle, view, photos, photos.length, uploading, detectingCar, currentCarTitle, openEditTitle, handleShare, processing, downloading]);
 
   const filePrefix = useMemo(() => {
     const first = (user?.firstName ?? "").trim();
@@ -3052,7 +3060,7 @@ export function CarPhotoUpload({
       return {
         nextStatus,
         payload: {
-          title: title?.trim() || carTitle || `Session ${new Date().toLocaleDateString()}`,
+          title: title?.trim() || carTitle || "Untitled",
           original_urls: items.map((photo) => photo.url),
           enhanced_urls: items.filter((photo) => photo.enhanced).map((photo) => photo.enhanced!),
           background_preset: background,
@@ -3104,20 +3112,23 @@ export function CarPhotoUpload({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        if (!res.ok) throw new Error("Failed to update session");
-        setStoredActiveCreateSetId(shouldTrackActiveSet ? activeSetIdRef.current : null);
-        return activeSetIdRef.current;
+        if (res.ok) {
+          setStoredActiveCreateSetId(shouldTrackActiveSet ? activeSetIdRef.current : null);
+          return activeSetIdRef.current;
+        }
+        if (res.status !== 404) throw new Error("Failed to update session");
       }
 
       if (creatingSetPromiseRef.current) {
         return creatingSetPromiseRef.current;
       }
 
+      const createId = activeSetIdRef.current;
       const createPromise = (async () => {
         const res = await fetch("/api/photo-sets", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
+          body: JSON.stringify(createId ? { ...payload, id: createId } : payload),
         });
         const data = await readJsonResponse<{ error?: string; set?: { id?: string } }>(res);
         if (!res.ok || !data.set?.id) throw new Error(data.error || "Failed to create session");
@@ -4033,7 +4044,7 @@ export function CarPhotoUpload({
   );
 
   useEffect(() => {
-    if (resumeSetId) return;
+    if (resumeSetId && resumeLoading) return;
     if (handledPendingSelectionRef.current) return;
     if (!addPhotosRef.current?.peekPendingContinueEdit()?.length) return;
 
@@ -4041,9 +4052,10 @@ export function CarPhotoUpload({
     didHydrateActiveCreateSessionRef.current = true;
     const inputs = addPhotosRef.current.consumePendingContinueEdit();
     if (inputs?.length) applyContinueEditInputsRef.current(inputs);
-  }, [addPhotos?.draftStage, resumeSetId]);
+  }, [addPhotos?.draftStage, resumeLoading, resumeSetId]);
 
   useEffect(() => {
+    if (resumeSetId && resumeLoading) return;
     if (handledPendingSelectionRef.current) return;
     if (addPhotosRef.current?.peekPendingContinueEdit()?.length) return;
     const selection = addPhotosRef.current?.consumePendingSelection();
@@ -4055,7 +4067,7 @@ export function CarPhotoUpload({
     addPhotosRef.current?.setDraftStage("editing");
     setView("edition");
     void handleDrop(createFileList(selection.files));
-  }, [addPhotos?.draftStage, handleDrop]);
+  }, [addPhotos?.draftStage, handleDrop, resumeLoading, resumeSetId]);
 
   useEffect(() => {
     if (!addPhotos) return;
@@ -4499,7 +4511,7 @@ export function CarPhotoUpload({
     try {
       await persistPhotoSet(
         photosRef.current.map((photo) => ({ ...photo, queued: false })),
-        `Session ${new Date().toLocaleDateString()}`
+        displayTitle ?? "Untitled"
       );
       setStoredActiveCreateSetId(null);
       router.push("/history");
@@ -4824,25 +4836,7 @@ export function CarPhotoUpload({
                   })()}
                 </div>
               </div>
-              <div className="flex-shrink-0 p-4 border-t border-border bg-background md:hidden">
-                  {!canGenerate && (
-                    <OutOfPhotosNotice remainingPhotos={remainingPhotos} />
-                  )}
-                <DeferredStepMake
-                    photoCount={photos.length}
-                    onMakePro={processAll}
-                    onViewResults={undefined}
-                    processing={processing}
-                    uploading={uploading}
-                    disabledReason={generationDisabledReason}
-                    disabledReasonDisplay={generationDisabledReasonDisplay}
-                    allDone={allDone}
-                    hasAnyEnhanced={hasAnyEnhanced}
-                    primaryActionLabel={detectingCar && !currentCarTitle ? "Analyzing..." : undefined}
-                  />
-                </div>
-
-              {/* Desktop: photo stage + edit sidebar */}
+              {/* Desktop: photo stage */}
               <div className="hidden md:flex md:min-h-0 md:min-w-0 md:flex-1 md:overflow-hidden">
                 <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
                   <DesktopEditorStage
@@ -4939,26 +4933,6 @@ export function CarPhotoUpload({
                       </DesktopEditorPhotoFrame>
                     )}
                   </DesktopEditorStage>
-                  <div className="shrink-0 border-t border-border bg-background px-4 py-4">
-                    {!canGenerate && (
-                      <div className="mb-4">
-                        <OutOfPhotosNotice remainingPhotos={remainingPhotos} />
-                      </div>
-                    )}
-                    <DeferredStepMake
-                      photoCount={photos.length}
-                      onMakePro={processAll}
-                      onViewResults={undefined}
-                      processing={processing}
-                      uploading={uploading}
-                      disabledReason={generationDisabledReason}
-                      disabledReasonDisplay={generationDisabledReasonDisplay}
-                      allDone={allDone}
-                      hasAnyEnhanced={hasAnyEnhanced}
-                      fullWidth
-                      primaryActionLabel={detectingCar && !currentCarTitle ? "Analyzing..." : undefined}
-                    />
-                  </div>
                 </div>
               </div>
             </div>
@@ -4987,14 +4961,7 @@ export function CarPhotoUpload({
                     ? getLightingDisplayLabel(resolvedSessionLighting)
                     : "Keep same"
                 }
-                onShare={handleShare}
-                title={displayTitle}
-                onClose={
-                  (() => {
-                    const s = toolHeader?.headerState;
-                    return s && "onClose" in s ? () => (s as { onClose: () => void }).onClose() : undefined;
-                  })()
-                }
+                hideDownloadButton
               />
             </div>
           </div>

@@ -131,6 +131,7 @@ import {
   photosTabNeedsClientFetch,
 } from "../lib/photos-tab-fetch";
 import { idleHomeFallbackKind, shouldMountHomeEditor } from "../lib/home-editor-gate";
+import { isGenericSetTitle, getPreferredSetTitle } from "../lib/photo-set-title";
 import { isToolHomePath, toolListHeaderTitle } from "../lib/tool-chrome";
 import { getHistoryListThumbnailUrl } from "../lib/photo-display-url";
 import { isGaragePublicPhotoUrl } from "../lib/supabase-photo-url";
@@ -644,10 +645,17 @@ assert.equal(shouldFetchPhotoSetRestore(null, { set: { id: "e841600c-58eb-4ed1-8
 
 assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", hasStoredActiveSet: false }), false);
 assert.equal(shouldMountHomeEditor({ hasResumeSeed: true, draftStage: "idle", hasStoredActiveSet: false }), true);
-assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "editing", hasStoredActiveSet: false }), true);
+assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "editing", hasStoredActiveSet: false }), false);
 assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", hasStoredActiveSet: true }), false);
 assert.equal(idleHomeFallbackKind(false), "examples");
 assert.equal(idleHomeFallbackKind(true), "examples");
+
+assert.equal(isGenericSetTitle("Untitled"), true);
+assert.equal(isGenericSetTitle("untitled session"), true);
+assert.equal(isGenericSetTitle("Session Aug 31, 2026"), true);
+assert.equal(isGenericSetTitle("Tesla Model Y White"), false);
+assert.equal(getPreferredSetTitle({ title: "Session Aug 31, 2026" }), "Untitled");
+assert.equal(getPreferredSetTitle({ title: "Tesla Model 3" }), "Tesla Model 3");
 
 {
   const src = (rel: string) => readFileSync(resolve(rel), "utf8");
@@ -703,24 +711,39 @@ assert.equal(idleHomeFallbackKind(true), "examples");
   assert.match(sessionPage, /CarPhotoUploadLazy/);
   assert.match(sessionPage, /PublicResultsView/);
   assert.match(sessionPage, /loadPhotoSetWithJobsForClerk/);
+  assert.equal((sessionPage.match(/CarPhotoUploadLazy/g) ?? []).length, 2);
 
   assert.match(src("proxy.ts"), /"\/c\(\.\*\)"/);
   assert.match(src("components/tool-nav-drawer.tsx"), />Recents</);
   assert.doesNotMatch(src("components/tool-nav-drawer.tsx"), /href="\/history"/);
+  assert.match(src("components/tool-nav-drawer.tsx"), /isGenericSetTitle/);
   assert.match(src("components/tool-shell.tsx"), /useDesktopSidebarOpen\(showTopBar\)/);
   assert.match(src("components/tool-nav-drawer.tsx"), /autoClose/);
   assert.doesNotMatch(src("components/tool-nav-drawer.tsx"), /if \(forceClosed\)/);
   assert.match(src("lib/seo/redirects.ts"), /\/history\/:id/);
   assert.match(src("components/car-photo-upload.tsx"), /sessionPath/);
-  assert.match(src("components/car-photo-upload.tsx"), /consumeEditReturnPath/);
   assert.match(src("components/car-photo-upload.tsx"), /EditorOptionsToolbar/);
   assert.match(src("components/car-photo-upload.tsx"), /variant="toolbar"/);
   assert.match(src("components/car-photo-upload.tsx"), /queuePhotoSetPersist\(persistable\)/);
+  assert.match(src("components/car-photo-upload.tsx"), /res.status !== 404/);
   assert.doesNotMatch(src("components/car-photo-upload.tsx"), /w-\[340px\]/);
+  assert.match(src("components/add-photos-trigger.tsx"), /createDraftPhotoSet/);
+  assert.match(src("components/add-photos-trigger.tsx"), /newPhotoSetId/);
+  assert.match(src("components/add-photos-trigger.tsx"), /router.push\(sessionPath\(id\)\)/);
   assert.match(src("components/add-photos-trigger.tsx"), /newSession: true/);
   assert.match(src("components/add-photos-trigger.tsx"), /rememberEditReturnPath/);
+  assert.match(src("components/photos-screen.tsx"), /newPhotoSetId/);
   assert.match(src("components/tool-shell.tsx"), /Download\n/);
-  assert.match(src("components/tool-shell.tsx"), /aria-label="Close"/);
+  assert.match(src("components/tool-shell.tsx"), /Improve/);
+  assert.doesNotMatch(src("components/tool-shell.tsx"), /aria-label="Close"/);
+  assert.match(src("components/results-section.tsx"), /ViewModeToolbar/);
+  assert.doesNotMatch(src("components/results-section.tsx"), /w-\[340px\]/);
+  assert.match(src("lib/create-draft-session.ts"), /original_urls: \[\]/);
+  assert.match(src("lib/create-draft-session.ts"), /body.id = id.trim/);
+  assert.match(src("lib/photo-set-title.ts"), /isGenericSetTitle/);
+  assert.doesNotMatch(src("components/home-recent-sessions.tsx"), /Session \$\{/);
+  assert.match(src("components/garage-car-results-view.tsx"), /onDownload: \(\) =>/);
+  assert.doesNotMatch(src("components/garage-car-results-view.tsx"), /onClose: close/);
   assert.match(src("components/share-modal.tsx"), /Copy this link to open the same session/);
 
   const creditsBadge = src("components/credits-badge.tsx");

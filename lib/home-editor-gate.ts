@@ -9,11 +9,9 @@ export function idleHomeFallbackKind(_hasResumeCookie: boolean): "examples" | "s
   return "examples";
 }
 
-/** Idle Home should not download the editor until the user starts a new upload. */
+/** Idle Home should not download the editor; new uploads go to `/c/[id]`. */
 export function shouldMountHomeEditor({
   hasResumeSeed,
-  draftStage,
 }: HomeEditorGateInput): boolean {
-  if (hasResumeSeed) return true;
-  return Boolean(draftStage && draftStage !== "idle");
+  return Boolean(hasResumeSeed);
 }

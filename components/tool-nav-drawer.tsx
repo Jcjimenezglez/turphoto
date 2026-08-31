@@ -18,6 +18,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { useAddPhotos } from "@/contexts/add-photos-context";
 import { isGarageNavPath } from "@/lib/photos-nav";
 import { HISTORY_RETENTION_DAYS } from "@/lib/history-photos";
+import { isGenericSetTitle } from "@/lib/photo-set-title";
 import { isSessionPath, sessionIdFromPath, sessionPath } from "@/lib/session-url";
 import { toolNavItemClassName } from "@/lib/tool-chrome";
 import { cn } from "@/lib/utils";
@@ -112,7 +113,7 @@ function SidebarRecents({ onNavigate }: { onNavigate?: () => void }) {
               )}
               aria-current={active ? "page" : undefined}
             >
-              {set.title?.trim() || "Untitled"}
+              {isGenericSetTitle(set.title) ? "Untitled" : set.title?.trim()}
             </Link>
           );
         })}

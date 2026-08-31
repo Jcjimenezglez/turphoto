@@ -7,7 +7,9 @@ import { ChevronLeft, Images, MoreHorizontal } from "lucide-react";
 import type { MoveToFolderItem } from "@/components/photos-move-to-sheet";
 import { LazyMount } from "@/components/lazy-mount";
 import { useAddPhotos } from "@/contexts/add-photos-context";
+import { createDraftPhotoSet, newPhotoSetId } from "@/lib/create-draft-session";
 import { rememberEditReturnPath } from "@/lib/edit-return";
+import { sessionPath } from "@/lib/session-url";
 import {
   buildContinueEditInputs,
   defaultContinueEditSelection,
@@ -306,7 +308,11 @@ export function PhotosScreen({
       sources: inputs.map((input) => input.from),
     });
     setActivePhoto(null);
-    router.push("/home");
+    const id = newPhotoSetId();
+    router.push(sessionPath(id));
+    void createDraftPhotoSet(id).catch(() => {
+      // Stay on /c/[id]; persist will create the row if this insert is still in flight.
+    });
   }, [activePhoto, addPhotos, router]);
 
   const handleDelete = useCallback(async () => {

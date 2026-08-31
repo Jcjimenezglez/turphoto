@@ -1,8 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { X, Share, Pencil, Download } from "lucide-react";
+import { Share, Pencil, Download, Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipProvider } from "@/components/ui/tooltip";
 import { useToolHeader, type ToolHeaderState } from "@/contexts/tool-header-context";
@@ -13,6 +14,7 @@ import {
   ToolSidebarToggle,
   useDesktopSidebarOpen,
 } from "@/components/tool-nav-drawer";
+import { RESIZE_PRESETS, type ResizePresetId } from "@/lib/resize-presets";
 import { toolListHeaderTitle } from "@/lib/tool-chrome";
 
 export function ToolShell({
@@ -103,30 +105,22 @@ function SessionTopBar({
   const canEditTitle =
     headerState.type === "edition" && "onEditTitle" in headerState && Boolean(headerState.onEditTitle);
   const editTitleDisabled = headerState.type === "edition" && Boolean(headerState.editTitleDisabled);
-  const canShare = "onShare" in headerState && Boolean(headerState.onShare);
-  const canDownload = "onDownload" in headerState && Boolean(headerState.onDownload);
-  const downloadDisabled = "downloadDisabled" in headerState && Boolean(headerState.downloadDisabled);
+  const canShare = headerState.type === "results" && Boolean(headerState.onShare);
+  const canDownload = headerState.type === "results" && Boolean(headerState.onDownload);
+  const downloadDisabled = headerState.type === "results" && Boolean(headerState.downloadDisabled);
+  const canImprove = headerState.type === "edition" && Boolean(headerState.onImprove);
+  const improveDisabled = headerState.type === "edition" && Boolean(headerState.improveDisabled);
+  const improveLabel =
+    headerState.type === "edition" ? headerState.improveLabel?.trim() || "Improve" : "Improve";
+  const [resizePresetId, setResizePresetId] = useState<ResizePresetId>("turo");
 
   return (
     <div className="flex w-full items-center gap-2">
       {!desktopSidebarOpen ? (
         <ToolSidebarToggle className="hidden md:inline-flex" onOpen={onOpenSidebar} />
-      ) : null}
-      <Tooltip label="Close">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-8 shrink-0 touch-manipulation text-foreground"
-          aria-label="Close"
-          onClick={() => {
-            if (headerState.type === "edition") headerState.onClose();
-            if (headerState.type === "loading") headerState.onClose();
-            if (headerState.type === "results") headerState.onClose();
-          }}
-        >
-          <X className="h-4 w-4" />
-        </Button>
-      </Tooltip>
+      ) : (
+        <div className="hidden size-8 shrink-0 md:block" aria-hidden />
+      )}
 
       <div className="flex min-w-0 flex-1 items-center justify-center gap-1">
         <p className="truncate text-[13px] font-medium text-foreground">{title}</p>
@@ -161,16 +155,48 @@ function SessionTopBar({
       ) : null}
 
       {canDownload ? (
+        <div className="flex shrink-0 items-center gap-1.5">
+          <select
+            value={resizePresetId}
+            onChange={(event) => setResizePresetId(event.target.value as ResizePresetId)}
+            aria-label="Download size"
+            className="h-8 max-w-[9.5rem] rounded-full border border-border bg-background px-2 text-[12px] text-foreground"
+          >
+            {RESIZE_PRESETS.map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                {preset.label}
+              </option>
+            ))}
+          </select>
+          <Button
+            variant="default"
+            size="sm"
+            className="h-8 shrink-0 gap-1.5 rounded-full bg-foreground px-3 text-[13px] font-medium text-background hover:bg-foreground/90"
+            aria-label="Download"
+            disabled={downloadDisabled}
+            onClick={() => headerState.onDownload?.(resizePresetId)}
+          >
+            <Download className="h-3.5 w-3.5" />
+            Download
+          </Button>
+        </div>
+      ) : null}
+
+      {canImprove ? (
         <Button
           variant="default"
           size="sm"
           className="h-8 shrink-0 gap-1.5 rounded-full bg-foreground px-3 text-[13px] font-medium text-background hover:bg-foreground/90"
-          aria-label="Download"
-          disabled={downloadDisabled}
-          onClick={headerState.onDownload}
+          aria-label={improveLabel}
+          disabled={improveDisabled}
+          onClick={headerState.onImprove}
         >
-          <Download className="h-3.5 w-3.5" />
-          Download
+          {improveDisabled && improveLabel === "Analyzing..." ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Sparkles className="h-3.5 w-3.5" />
+          )}
+          {improveLabel}
         </Button>
       ) : null}
     </div>

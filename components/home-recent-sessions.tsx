@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ImageIcon } from "lucide-react";
 import { HomeExamplesGallery } from "@/components/home-examples-gallery";
 import { getHistoryListThumbnailUrl } from "@/lib/photo-display-url";
+import { isGenericSetTitle } from "@/lib/photo-set-title";
 import { sessionPath } from "@/lib/session-url";
 
 const CACHE_KEY = "shoturo-history-list";
@@ -47,13 +48,8 @@ function hasEnhancedOutput(set: PhotoSet): boolean {
 
 function getDisplayTitle(set: PhotoSet): string {
   const preferred = set.title?.trim();
-  if (preferred) return preferred;
-  const formattedDate = new Date(set.created_at).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-  return `Session ${formattedDate}`;
+  if (preferred && !isGenericSetTitle(preferred)) return preferred;
+  return "Untitled";
 }
 
 function getThumbSrc(set: PhotoSet): string | null {
