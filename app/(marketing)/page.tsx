@@ -189,6 +189,8 @@ export default function LandingPage() {
  body={LANDING_EXAMPLES[0].caption}
  beforeSrc={LANDING_EXAMPLES[0].beforeSrc}
  afterSrc={LANDING_EXAMPLES[0].afterSrc}
+ beforeAlt={LANDING_EXAMPLES[0].beforeAlt}
+ afterAlt={LANDING_EXAMPLES[0].afterAlt}
  />
  <LandingFeatureStory
  eyebrow="Lighting"
@@ -196,6 +198,8 @@ export default function LandingPage() {
  body={LANDING_EXAMPLES[1].caption}
  beforeSrc={LANDING_EXAMPLES[1].beforeSrc}
  afterSrc={LANDING_EXAMPLES[1].afterSrc}
+ beforeAlt={LANDING_EXAMPLES[1].beforeAlt}
+ afterAlt={LANDING_EXAMPLES[1].afterAlt}
  reverse
  />
  <LandingFeatureStory
@@ -204,6 +208,8 @@ export default function LandingPage() {
  body={LANDING_EXAMPLES[2].caption}
  beforeSrc={LANDING_EXAMPLES[2].beforeSrc}
  afterSrc={LANDING_EXAMPLES[2].afterSrc}
+ beforeAlt={LANDING_EXAMPLES[2].beforeAlt}
+ afterAlt={LANDING_EXAMPLES[2].afterAlt}
  />
  </div>
  </section>

@@ -25,6 +25,7 @@ import { LANDING_CORE_STEPS, LANDING_PAIN_COPY } from "@/lib/seo/landing-content
 import type { SeoExample, SeoFact, SeoFaqItem, SeoLink } from "@/lib/seo/location-pages";
 import { getSiteUrl } from "@/lib/site-url";
 import { MARKETING_SHELL, MARKETING_SHELL_NARROW, MARKETING_SHELL_WIDE } from "@/lib/marketing-section";
+import { seoExampleImageAlts } from "@/lib/seo/example-alts";
 
 type BreadcrumbItem = {
   label: string;
@@ -97,6 +98,8 @@ function ExampleCard({ example }: { example: SeoExample }) {
             afterSrc={example.afterImage}
             beforeLabel="Original"
             afterLabel="Improved"
+            beforeAlt={seoExampleImageAlts(example).beforeAlt}
+            afterAlt={seoExampleImageAlts(example).afterAlt}
             sizes="(min-width: 1024px) 720px, 100vw"
           />
         </div>

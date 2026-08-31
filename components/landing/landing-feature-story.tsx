@@ -9,6 +9,8 @@ export type LandingFeatureStoryProps = {
   body: string;
   beforeSrc: string;
   afterSrc: string;
+  beforeAlt?: string;
+  afterAlt?: string;
   /** Flip text/visual on desktop */
   reverse?: boolean;
   className?: string;
@@ -20,6 +22,8 @@ export function LandingFeatureStory({
   body,
   beforeSrc,
   afterSrc,
+  beforeAlt,
+  afterAlt,
   reverse = false,
   className,
 }: LandingFeatureStoryProps) {
@@ -42,6 +46,8 @@ export function LandingFeatureStory({
             afterSrc={afterSrc}
             beforeLabel="Before"
             afterLabel="After"
+            beforeAlt={beforeAlt}
+            afterAlt={afterAlt}
             sizes="(min-width: 768px) 50vw, 100vw"
             variant="home"
           />

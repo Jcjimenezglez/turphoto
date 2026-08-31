@@ -31,10 +31,26 @@ function pair(
 }
 
 const SCENE_PAIRS: Record<CarKey, BeforeAfterPair> = {
-  cybertruck: pair("cybertruck", "after", "Car listing photo before and after scene replacement on a Cybertruck"),
-  silverado: pair("silverado", "after", "Car listing photo before and after scene replacement on a Silverado"),
-  classic: pair("classic", "after", "Car listing photo before and after scene replacement on a classic car"),
-  sedanMiami: pair("sedanMiami", "after", "Car listing photo before and after scene replacement on a Model Y"),
+  cybertruck: pair(
+    "cybertruck",
+    "after",
+    "Tesla Cybertruck, same front three-quarter view: original lot photo before, cleaner listing scene after"
+  ),
+  silverado: pair(
+    "silverado",
+    "after",
+    "Chevrolet Silverado, same front three-quarter view: original lot photo before, cleaner listing scene after"
+  ),
+  classic: pair(
+    "classic",
+    "after",
+    "Classic convertible, same front three-quarter view: original street photo before, cleaner listing scene after"
+  ),
+  sedanMiami: pair(
+    "sedanMiami",
+    "after",
+    "Tesla Model Y, same front three-quarter view: original driveway photo before, cleaner listing scene after"
+  ),
 };
 
 const STUDIO_WHITE_PAIRS: Record<CarKey, BeforeAfterPair> = {
@@ -395,162 +411,238 @@ function buildExample(assignment: ToolExampleAssignment): SeoExample {
     beforeImage: resolved.before,
     afterImage: resolved.after,
     alt: resolved.alt,
+    beforeAlt: `Before: ${resolved.alt}`,
+    afterAlt: `After: ${resolved.alt}`,
+  };
+}
+
+function listingPair(input: {
+  title: string;
+  description: string;
+  beforeImage: string;
+  afterImage: string;
+  car: string;
+  view: string;
+  beforeScene: string;
+  afterScene: string;
+}): SeoExample {
+  const beforeAlt = `Before: ${input.car}, ${input.view}, ${input.beforeScene}`;
+  const afterAlt = `After: the same ${input.car}, ${input.view}, ${input.afterScene}`;
+  return {
+    title: input.title,
+    description: input.description,
+    beforeImage: input.beforeImage,
+    afterImage: input.afterImage,
+    alt: `${input.car}, ${input.view}: ${input.beforeScene} before, ${input.afterScene} after`,
+    beforeAlt,
+    afterAlt,
   };
 }
 
 /** Tool starters and marketing pages share these regenerated listing stills. */
 const STARTER_TOOL_EXAMPLES: Record<string, SeoExample[]> = {
   "background-remover": [
-    {
+    listingPair({
       title: "Background remover: BMW M4 to transparent cutout",
       description:
         "Isolate a green BMW M4 from Art Deco street clutter onto a checkerboard cutout for ads, overlays, and marketplace layouts.",
-      beforeImage: "/gallery/ju_front_3_4-790d63e0-3d75-4d42-b4e8-3728616ce480.png",
+      beforeImage: "/starters/before-remove-background-bmw.webp",
       afterImage: "/starters/remove-background-bmw.webp",
-      alt: "BMW M4 before and after background removal",
-    },
-    {
+      car: "green BMW M4",
+      view: "front three-quarter view",
+      beforeScene: "on a sunny Art Deco street with palm trees",
+      afterScene: "isolated on a transparent checkerboard with a grounded shadow",
+    }),
+    listingPair({
       title: "Background remover: Porsche 911 to white studio",
       description:
         "Remove the waterfront driveway behind a Porsche 911 Cabriolet and place the same car on a clean white studio floor.",
-      beforeImage: "/gallery/ju_front_3_4-26c39404-a86d-4387-b6bb-c7a50466b841.png",
+      beforeImage: "/starters/before-studio-white-porsche.webp",
       afterImage: "/starters/studio-white-porsche.webp",
-      alt: "Porsche 911 before and after white studio background",
-    },
+      car: "gray Porsche 911 Cabriolet",
+      view: "front three-quarter view",
+      beforeScene: "on a sunny waterfront driveway",
+      afterScene: "on a white studio cyclorama",
+    }),
   ],
   "transparent-background": [
-    {
+    listingPair({
       title: "Transparent cutout: BMW M4 PNG base",
       description:
         "Export a checkerboard-ready BMW M4 cutout you can drop into ads, overlays, or multi-channel layouts.",
-      beforeImage: "/gallery/ju_front_3_4-790d63e0-3d75-4d42-b4e8-3728616ce480.png",
+      beforeImage: "/starters/before-remove-background-bmw.webp",
       afterImage: "/starters/remove-background-bmw.webp",
-      alt: "BMW M4 transparent background cutout",
-    },
-    {
+      car: "green BMW M4",
+      view: "front three-quarter view",
+      beforeScene: "on a sunny Art Deco street",
+      afterScene: "on a transparent checkerboard PNG base",
+    }),
+    listingPair({
       title: "Same background: Silverado kept in scene",
       description:
         "When you do not want a cutout, keep the original waterfront behind a Chevrolet Silverado and only clean the photo.",
       beforeImage: "/locations/chevy-silverado-original.webp",
       afterImage: "/starters/studio-same-background.webp",
-      alt: "Chevrolet Silverado enhanced on the same background",
-    },
+      car: "Chevrolet Silverado",
+      view: "front three-quarter view",
+      beforeScene: "in the original waterfront parking scene",
+      afterScene: "in the same waterfront scene with cleaner listing presentation",
+    }),
   ],
   "white-background": [
-    {
+    listingPair({
       title: "White studio: Porsche 911 classified hero",
       description:
         "Place a real Porsche 911 Cabriolet on a clean white studio cyclorama with a natural tire contact shadow.",
-      beforeImage: "/gallery/ju_front_3_4-26c39404-a86d-4387-b6bb-c7a50466b841.png",
+      beforeImage: "/starters/before-studio-white-porsche.webp",
       afterImage: "/starters/studio-white-porsche.webp",
-      alt: "Porsche 911 on a white studio background",
-    },
-    {
+      car: "gray Porsche 911 Cabriolet",
+      view: "front three-quarter view",
+      beforeScene: "on a waterfront driveway",
+      afterScene: "on a white studio background",
+    }),
+    listingPair({
       title: "Neutral studio: G-Class on light gray",
       description:
         "A Mercedes-Benz G-Class on light gray studio when you want classified-clean without a stark white floor.",
-      beforeImage: "/gallery/ju_front_3_4-d7cce60d-313d-4a1e-a2bd-06494d9d490d.png",
+      beforeImage: "/starters/before-studio-light-gray-g-class.webp",
       afterImage: "/starters/studio-light-gray-g-class.webp",
-      alt: "Mercedes-Benz G-Class on a light gray studio background",
-    },
+      car: "light gray Mercedes-Benz G-Class",
+      view: "front three-quarter view",
+      beforeScene: "on an outdoor dealer lot",
+      afterScene: "on a light gray studio background",
+    }),
   ],
   "black-background": [
-    {
+    listingPair({
       title: "Black studio: Thunderbird premium hero",
       description:
         "Frame a light-blue Ford Thunderbird on a pure black studio floor so chrome and silhouette pop in enthusiast feeds.",
-      beforeImage: "/locations/classic-street-original.webp",
+      beforeImage: "/starters/before-studio-black-thunderbird.webp",
       afterImage: "/starters/studio-black-thunderbird.webp",
-      alt: "Ford Thunderbird on a black studio background",
-    },
-    {
+      car: "powder-blue Ford Thunderbird convertible",
+      view: "front three-quarter view",
+      beforeScene: "on a residential street",
+      afterScene: "on a black studio background",
+    }),
+    listingPair({
       title: "Gray studio: Cybertruck contrast",
       description:
         "A stainless Cybertruck on medium gray studio with grounded tire shadows for a quieter classified look.",
-      beforeImage: "/gallery/ju_front_3_4-09196378-9198-4b77-b466-69b539dfe67e.png",
+      beforeImage: "/starters/before-studio-gray-cybertruck.webp",
       afterImage: "/starters/studio-gray-cybertruck.webp",
-      alt: "Tesla Cybertruck on a gray studio background",
-    },
+      car: "Tesla Cybertruck",
+      view: "front three-quarter view",
+      beforeScene: "on an outdoor industrial lot",
+      afterScene: "on a gray studio background",
+    }),
   ],
   "change-background-color": [
-    {
+    listingPair({
       title: "Navy studio: Mustang GT",
       description:
-        "Swap a busy scene for a solid navy studio behind a Ford Mustang GT, with contact shadows in the same color family.",
-      beforeImage: "/seo-proof/sedan-miami-before.webp",
+        "Swap a busy driveway for a solid navy studio behind a Ford Mustang GT, with contact shadows in the same color family.",
+      beforeImage: "/starters/before-studio-navy-mustang.webp",
       afterImage: "/starters/studio-navy-mustang.webp",
-      alt: "Ford Mustang GT on a navy studio background",
-    },
-    {
+      car: "red Ford Mustang GT",
+      view: "front three-quarter view",
+      beforeScene: "on a suburban driveway",
+      afterScene: "on a navy studio background",
+    }),
+    listingPair({
       title: "Forest studio: Hummer EV",
       description:
-        "Place a bronze GMC Hummer EV on a forest studio cyclorama instead of a tree-tunnel street.",
-      beforeImage: "/locations/use-case-hummer-trees.webp",
+        "Place a bronze GMC Hummer EV on a forest studio cyclorama instead of a residential driveway.",
+      beforeImage: "/starters/before-studio-forest-hummer.webp",
       afterImage: "/starters/studio-forest-hummer.webp",
-      alt: "GMC Hummer EV on a forest studio background",
-    },
-    {
+      car: "bronze GMC Hummer EV",
+      view: "front three-quarter view",
+      beforeScene: "on a residential driveway",
+      afterScene: "on a forest-green studio background",
+    }),
+    listingPair({
       title: "Plum studio: Range Rover Sport",
       description:
-        "A cream Range Rover Sport on plum studio color for a branded fleet or luxury listing thumbnail.",
-      beforeImage: "/gallery/ju_rear_3_4-00cbbdf9-81bd-4f25-afd1-13446bb3d47c.png",
+        "A white Range Rover Sport on plum studio color for a branded fleet or luxury listing thumbnail.",
+      beforeImage: "/starters/before-studio-plum-range-rover.webp",
       afterImage: "/starters/studio-plum-range-rover.webp",
-      alt: "Range Rover Sport on a plum studio background",
-    },
-    {
+      car: "white Range Rover Sport",
+      view: "side profile",
+      beforeScene: "in a sunny modern courtyard",
+      afterScene: "on a plum studio background",
+    }),
+    listingPair({
       title: "Sand studio: Jeep Wrangler",
       description:
         "Solid sand studio behind a Jeep Wrangler Rubicon—same real vehicle, deliberate listing palette.",
-      beforeImage: "/seo-proof/silverado-before.webp",
+      beforeImage: "/starters/before-studio-sand-jeep.webp",
       afterImage: "/starters/studio-sand-jeep.webp",
-      alt: "Jeep Wrangler on a sand studio background",
-    },
+      car: "tan Jeep Wrangler Rubicon",
+      view: "front three-quarter view",
+      beforeScene: "on an outdoor lot with trees and water behind it",
+      afterScene: "on a sand studio background",
+    }),
   ],
   "virtual-car-photo-studio": [
-    {
+    listingPair({
       title: "Virtual studio: Porsche on white",
       description:
         "Unify a gallery with a white-studio hero on a real Porsche 911 upload.",
-      beforeImage: "/gallery/ju_front_3_4-26c39404-a86d-4387-b6bb-c7a50466b841.png",
+      beforeImage: "/starters/before-studio-white-porsche.webp",
       afterImage: "/starters/studio-white-porsche.webp",
-      alt: "Porsche 911 virtual white studio",
-    },
-    {
+      car: "gray Porsche 911 Cabriolet",
+      view: "front three-quarter view",
+      beforeScene: "on a waterfront driveway",
+      afterScene: "in a virtual white studio",
+    }),
+    listingPair({
       title: "Virtual studio: G-Class on light gray",
       description:
         "A Mercedes-Benz G-Class on light gray studio for a consistent inventory look without a physical bay.",
-      beforeImage: "/gallery/ju_front_3_4-d7cce60d-313d-4a1e-a2bd-06494d9d490d.png",
+      beforeImage: "/starters/before-studio-light-gray-g-class.webp",
       afterImage: "/starters/studio-light-gray-g-class.webp",
-      alt: "Mercedes-Benz G-Class on a light gray studio background",
-    },
+      car: "light gray Mercedes-Benz G-Class",
+      view: "front three-quarter view",
+      beforeScene: "on an outdoor lot",
+      afterScene: "in a virtual light gray studio",
+    }),
   ],
   "instant-shadows": [
-    {
+    listingPair({
       title: "Instant shadows: Mustang on navy",
       description:
         "Ground a Ford Mustang GT on navy studio with tire-contact shadows—not a floating gray oval.",
-      beforeImage: "/seo-proof/sedan-miami-before.webp",
+      beforeImage: "/starters/before-studio-navy-mustang.webp",
       afterImage: "/starters/studio-navy-mustang.webp",
-      alt: "Ford Mustang GT with natural studio contact shadows",
-    },
-    {
+      car: "red Ford Mustang GT",
+      view: "front three-quarter view",
+      beforeScene: "on a suburban driveway",
+      afterScene: "on navy studio with natural contact shadows",
+    }),
+    listingPair({
       title: "Instant shadows: Jeep on sand",
       description:
         "A Jeep Wrangler sitting on sand studio with contact shadows in the same warm floor color.",
-      beforeImage: "/seo-proof/silverado-before.webp",
+      beforeImage: "/starters/before-studio-sand-jeep.webp",
       afterImage: "/starters/studio-sand-jeep.webp",
-      alt: "Jeep Wrangler with grounded sand studio shadows",
-    },
+      car: "tan Jeep Wrangler Rubicon",
+      view: "front three-quarter view",
+      beforeScene: "on an outdoor lot",
+      afterScene: "on sand studio with grounded contact shadows",
+    }),
   ],
   "photo-enhancer": [
-    {
+    listingPair({
       title: "Photo enhancer: Silverado kept in place",
       description:
         "Improve clarity on a Chevrolet Silverado while keeping the original waterfront — same background, cleaner listing photo.",
       beforeImage: "/locations/chevy-silverado-original.webp",
       afterImage: "/starters/studio-same-background.webp",
-      alt: "Chevrolet Silverado enhanced on the same background",
-    },
+      car: "Chevrolet Silverado",
+      view: "front three-quarter view",
+      beforeScene: "in the original waterfront scene",
+      afterScene: "in the same waterfront scene with cleaner listing presentation",
+    }),
   ],
 };
 
@@ -584,6 +676,8 @@ export function getHubExamples(path: string): SeoExample[] | undefined {
       beforeImage: pair.before,
       afterImage: pair.after,
       alt: pair.alt,
+      beforeAlt: `Before: ${pair.alt}`,
+      afterAlt: `After: ${pair.alt}`,
     },
   ];
 }

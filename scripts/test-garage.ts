@@ -1044,6 +1044,12 @@ assert.equal(getPreferredSetTitle({ title: "Tesla Model 3" }), "Tesla Model 3");
   assert.match(src("app/(tool)/studio/page.tsx"), /section="studio"/);
   assert.match(src("app/(tool)/lighting/page.tsx"), /section="lighting"/);
   assert.match(src("app/(tool)/examples/page.tsx"), /section="examples"/);
+  assert.match(src("components/home-starter-card.tsx"), /Start edit with/);
+  assert.match(src("components/home-starter-card.tsx"), /data-quick-action/);
+  assert.match(src("components/home-starter-row.tsx"), /suppressClick/);
+  assert.doesNotMatch(src("lib/home-starter-catalog.ts"), /if \(card\.kind === "example"\) return/);
+  assert.match(src("components/before-after-slider.tsx"), /beforeAlt \?\? beforeLabel/);
+  assert.match(src("lib/seo/blog-visuals.ts"), /MATCHED_BLOG_PAIRS/);
 }
 
 assert.deepEqual(
@@ -1090,7 +1096,17 @@ for (const section of HOME_STARTER_SECTIONS) {
 }
 assert.equal(getToolExamples("white-background")?.[0]?.afterImage, "/starters/studio-white-porsche.webp");
 assert.equal(getToolExamples("change-background-color")?.[0]?.afterImage, "/starters/studio-navy-mustang.webp");
+assert.equal(getToolExamples("change-background-color")?.[0]?.beforeImage, "/starters/before-studio-navy-mustang.webp");
 assert.equal(getToolExamples("background-remover")?.[0]?.afterImage, "/starters/remove-background-bmw.webp");
+assert.equal(getToolExamples("background-remover")?.[0]?.beforeImage, "/starters/before-remove-background-bmw.webp");
+assert.equal(getToolExamples("instant-shadows")?.[1]?.beforeImage, "/starters/before-studio-sand-jeep.webp");
+assert.match(getToolExamples("change-background-color")?.[0]?.alt ?? "", /red Ford Mustang GT/);
+assert.match(getToolExamples("change-background-color")?.[0]?.beforeAlt ?? "", /^Before:/);
+assert.match(getToolExamples("change-background-color")?.[0]?.afterAlt ?? "", /^After:/);
+assert.equal(
+  HOME_STARTER_SECTIONS[3]?.cards.find((card) => card.id === "night")?.image,
+  "/starters/lighting-night-white-bmw.webp"
+);
 
 console.log("ok - garage quota, history flatten, photos nav");
 

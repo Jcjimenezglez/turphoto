@@ -295,8 +295,8 @@ const LIGHTING_IMAGES: Record<string, { image: string; alt: string }> = {
     alt: "McLaren 720S with golden hour lighting",
   },
   night: {
-    image: "/starters/lighting-night-amg.webp",
-    alt: "Mercedes-AMG GT with night lighting",
+    image: "/starters/lighting-night-white-bmw.webp",
+    alt: "Pearl white BMW 8 Series Gran Coupe with night lighting and headlights on",
   },
 };
 
@@ -326,7 +326,7 @@ function exampleCards(): HomeStarterCard[] {
     id: `example-${index}`,
     label: exampleLabel(url),
     image: url,
-    imageAlt: "Edited car listing example",
+    imageAlt: `${exampleLabel(url)} edited car listing photo`,
     kind: "example",
   }));
 }
@@ -381,8 +381,6 @@ export function homeStarterSectionHasMore(section: HomeStarterSection): boolean 
 }
 
 export function rememberHomeStarterSelection(card: HomeStarterCard) {
-  if (card.kind === "example") return;
-
   const last = getLastEditSelection();
   const background = card.background ?? last?.background ?? KEEP_BACKGROUND_ID;
   const lighting = isTransparentBackgroundId(background)

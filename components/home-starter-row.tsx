@@ -11,7 +11,7 @@ import {
 } from "@/lib/home-starter-catalog";
 import { cn } from "@/lib/utils";
 
-const DRAG_THRESHOLD_PX = 8;
+const DRAG_THRESHOLD_PX = 14;
 
 export function HomeStarterRow({
   section,
@@ -28,6 +28,7 @@ export function HomeStarterRow({
     startX: 0,
     startScroll: 0,
     moved: false,
+    suppressClick: false,
   });
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -119,6 +120,7 @@ export function HomeStarterRow({
               startX: event.clientX,
               startScroll: el.scrollLeft,
               moved: false,
+              suppressClick: false,
             };
             el.setPointerCapture(event.pointerId);
           }}
@@ -136,19 +138,27 @@ export function HomeStarterRow({
             el.scrollLeft = drag.startScroll - delta;
           }}
           onPointerUp={(event) => {
-            if (dragRef.current.pointerId !== event.pointerId) return;
-            dragRef.current.pointerId = -1;
+            const drag = dragRef.current;
+            if (drag.pointerId !== event.pointerId) return;
+            if (drag.moved) drag.suppressClick = true;
+            drag.pointerId = -1;
+            drag.moved = false;
             setDragging(false);
+            window.setTimeout(() => {
+              drag.suppressClick = false;
+            }, 0);
           }}
           onPointerCancel={() => {
             dragRef.current.pointerId = -1;
+            dragRef.current.moved = false;
+            dragRef.current.suppressClick = false;
             setDragging(false);
           }}
           onClickCapture={(event) => {
-            if (!dragRef.current.moved) return;
+            if (!dragRef.current.suppressClick) return;
             event.preventDefault();
             event.stopPropagation();
-            dragRef.current.moved = false;
+            dragRef.current.suppressClick = false;
           }}
           className={cn(
             "-mx-4 overflow-x-auto overscroll-x-contain px-4 touch-pan-x select-none scrollbar-hide md:-mx-6 md:px-6",
