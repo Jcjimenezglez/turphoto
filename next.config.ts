@@ -38,6 +38,7 @@ const nextConfig: NextConfig = {
       { pathname: "/icon.png" },
       { pathname: "/demo/**" },
       { pathname: "/seo-proof/**" },
+      { pathname: "/starters/**" },
       { pathname: "/gallery/**" },
       { pathname: "/locations/**" },
       { pathname: "/testimonials/**" },

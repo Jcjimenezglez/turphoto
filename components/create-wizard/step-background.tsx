@@ -13,6 +13,7 @@ import {
   resolveBackgroundCategory,
   STUDIO_BLACK_LOCATION_ID,
   STUDIO_LOCATION_ID,
+  STUDIO_PICKER_COLOR_SWATCHES,
   TRANSPARENT_BACKGROUND_ID,
   type BackgroundCategory,
 } from "@/lib/background-modes";
@@ -53,17 +54,6 @@ const STUDIO_OPTIONS: StudioOption[] = [
     description: "Premium high-contrast black background.",
   },
 ];
-
-const COLOR_SWATCHES = [
-  { hex: "#FFFFFF", label: "White" },
-  { hex: "#F5F5F5", label: "Light gray" },
-  { hex: "#E5E5E5", label: "Gray" },
-  { hex: "#1A1A1A", label: "Near black" },
-  { hex: "#0B1F3A", label: "Navy" },
-  { hex: "#1F4E3D", label: "Forest" },
-  { hex: "#6B2D5C", label: "Plum" },
-  { hex: "#C4A574", label: "Sand" },
-] as const;
 
 function buildKeepSameSelectionMeta(): LocationSelectionMeta {
   return {
@@ -682,9 +672,7 @@ export function StepBackground({
               );
             })}
             {enableColorBackground
-              ? COLOR_SWATCHES.filter(
-                  (swatch) => swatch.hex !== "#FFFFFF" && swatch.hex !== "#1A1A1A"
-                ).map((swatch) => (
+              ? STUDIO_PICKER_COLOR_SWATCHES.map((swatch) => (
                   <ModeCard
                     key={swatch.hex}
                     selected={selectedColorHex === swatch.hex}

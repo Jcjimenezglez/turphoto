@@ -294,10 +294,10 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
         <p className="text-sm text-muted-foreground">This session has no improved photos yet.</p>
         <button
           type="button"
-          onClick={() => router.push("/history")}
+          onClick={() => router.push("/uploads")}
           className="text-sm font-medium text-primary hover:underline"
         >
-          Back to History
+          Back to Uploads
         </button>
       </div>
     );
@@ -318,7 +318,7 @@ export function SessionResultsView({ set }: { set: PhotoSet }) {
           lightingLabel={lightingLabel}
           onShare={() => setShareModalOpen(true)}
           title={displayTitle}
-          onClose={() => router.push("/history")}
+          onClose={() => router.push("/uploads")}
         />
       </div>
       <ShareModal

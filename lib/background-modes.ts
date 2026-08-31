@@ -5,6 +5,23 @@ export const STUDIO_BLACK_LOCATION_ID = "studio_black";
 export const TRANSPARENT_BACKGROUND_ID = "transparent";
 export const COLOR_BACKGROUND_PREFIX = "color:";
 
+/** Solid studio colors shown in the Background picker and /studio starters. */
+export const STUDIO_COLOR_SWATCHES = [
+  { hex: "#FFFFFF", label: "White" },
+  { hex: "#F5F5F5", label: "Light gray" },
+  { hex: "#E5E5E5", label: "Gray" },
+  { hex: "#1A1A1A", label: "Near black" },
+  { hex: "#0B1F3A", label: "Navy" },
+  { hex: "#1F4E3D", label: "Forest" },
+  { hex: "#6B2D5C", label: "Plum" },
+  { hex: "#C4A574", label: "Sand" },
+] as const;
+
+/** Color chips in the Studio picker (white/black use dedicated studio locations). */
+export const STUDIO_PICKER_COLOR_SWATCHES = STUDIO_COLOR_SWATCHES.filter(
+  (swatch) => swatch.hex !== "#FFFFFF" && swatch.hex !== "#1A1A1A"
+);
+
 export type BackgroundCategory = "keep" | "studio" | "locations";
 
 export function isColorBackgroundId(id: string | null | undefined): id is `color:${string}` {
