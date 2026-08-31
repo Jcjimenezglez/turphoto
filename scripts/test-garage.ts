@@ -711,7 +711,7 @@ assert.equal(getPreferredSetTitle({ title: "Tesla Model 3" }), "Tesla Model 3");
   assert.match(sessionPage, /CarPhotoUploadLazy/);
   assert.match(sessionPage, /PublicResultsView/);
   assert.match(sessionPage, /loadPhotoSetWithJobsForClerk/);
-  assert.equal((sessionPage.match(/CarPhotoUploadLazy/g) ?? []).length, 2);
+  assert.equal((sessionPage.match(/<CarPhotoUploadLazy/g) ?? []).length, 2);
 
   assert.match(src("proxy.ts"), /"\/c\(\.\*\)"/);
   assert.match(src("components/tool-nav-drawer.tsx"), />Recents</);
