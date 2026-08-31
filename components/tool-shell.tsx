@@ -58,6 +58,8 @@ export function ToolShell({
                 headerState={headerState as Exclude<ToolHeaderState, { type: "default" }>}
                 desktopSidebarOpen={desktopSidebarOpen}
                 onOpenSidebar={() => setDesktopSidebarOpen(true)}
+                credits={credits}
+                menu={menu}
               />
             ) : (
               <div className="flex w-full items-center gap-2">
@@ -96,10 +98,14 @@ function SessionTopBar({
   headerState,
   desktopSidebarOpen,
   onOpenSidebar,
+  credits,
+  menu,
 }: {
   headerState: Exclude<ToolHeaderState, { type: "default" }>;
   desktopSidebarOpen: boolean;
   onOpenSidebar: () => void;
+  credits?: ReactNode;
+  menu?: ReactNode;
 }) {
   const title = ("title" in headerState ? headerState.title?.trim() : null) || "Untitled";
   const canEditTitle =
@@ -116,14 +122,15 @@ function SessionTopBar({
 
   return (
     <div className="flex w-full items-center gap-2">
+      <ToolNavDrawer desktopCredits={credits} desktopMenu={menu} />
       {!desktopSidebarOpen ? (
         <ToolSidebarToggle className="hidden md:inline-flex" onOpen={onOpenSidebar} />
       ) : (
         <div className="hidden size-8 shrink-0 md:block" aria-hidden />
       )}
 
-      <div className="flex min-w-0 flex-1 items-center justify-center gap-1">
-        <p className="truncate text-[13px] font-medium text-foreground">{title}</p>
+      <div className="flex min-w-0 flex-1 items-center justify-start gap-1">
+        <p className="truncate text-left text-[13px] font-medium text-foreground">{title}</p>
         {canEditTitle ? (
           <Tooltip label="Edit vehicle details">
             <Button

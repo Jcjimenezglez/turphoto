@@ -67,6 +67,29 @@ export function isGenericSetTitle(title?: string | null) {
   return /^session\s+/i.test(value);
 }
 
+export function isTransientSetTitle(title?: string | null) {
+  return isGenericSetTitle(title) || /^analyzing\b/i.test(title?.trim() ?? "");
+}
+
+/** Recents/history can list a named draft before any enhanced output exists. */
+export function isListablePhotoSetRow(set: {
+  title?: string | null;
+  enhanced_count?: number | null;
+  enhanced_urls?: Array<string | null> | null;
+  enhanced_photos?: Array<{ url?: string } | null> | null;
+  list_thumb_enhanced_url?: string | null;
+}) {
+  if (typeof set.enhanced_count === "number" && set.enhanced_count > 0) return true;
+  if (set.enhanced_photos?.some((photo) => typeof photo?.url === "string" && photo.url.trim())) {
+    return true;
+  }
+  if (set.enhanced_urls?.some((url) => typeof url === "string" && url.trim())) return true;
+  if (typeof set.list_thumb_enhanced_url === "string" && set.list_thumb_enhanced_url.trim()) {
+    return true;
+  }
+  return !isGenericSetTitle(set.title);
+}
+
 /**
  * Returns the preferred display title for a photo set: car label from manual identity
  * or analysis, falling back to the stored title or a generic fallback.

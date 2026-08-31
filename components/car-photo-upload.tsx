@@ -195,7 +195,8 @@ import {
   type PhotoSetResumeSeed,
 } from "@/lib/photo-set-resume";
 import { sessionPath, sessionIdFromPath } from "@/lib/session-url";
-import { isGenericSetTitle } from "@/lib/photo-set-title";
+import { notifyPhotoSetsChanged } from "@/lib/photo-set-list-events";
+import { isGenericSetTitle, isTransientSetTitle } from "@/lib/photo-set-title";
 import { getTuroExportShotName } from "@/lib/turo-shots";
 import { getTeslaCueTuningHints } from "@/lib/tesla-cue-library";
 import { getTeslaEditPolicy, type EditPolicy } from "@/lib/brand-policies";
@@ -615,33 +616,41 @@ function EditorOptionsToolbar({
   onEnhanceChange: (mode: EnhanceModeId | null) => void;
 }) {
   return (
-    <div className="flex max-w-full flex-wrap items-center justify-center gap-2">
-      <DeferredLocationPickerTrigger
-        variant="toolbar"
-        options={TURO_BACKGROUND_OPTIONS}
-        selected={background}
-        onSelect={onBackgroundSelect}
-        enableBlackStudio
-        enableColorBackground
-        enableTransparentBackground
-      />
-      <DeferredLightingPickerTrigger
-        variant="toolbar"
-        options={TURO_LIGHTING_OPTIONS}
-        selected={isTransparentBackgroundId(background) ? null : lighting}
-        onSelect={onLightingSelect}
-        disabled={!background || isTransparentBackgroundId(background)}
-        disabledHint={
-          isTransparentBackgroundId(background)
-            ? "Not used for transparent PNG"
-            : "Choose background first"
-        }
-      />
-      <DeferredEnhanceCleanupToggle
-        variant="toolbar"
-        enabled={enhanceMode != null}
-        onChange={(on) => onEnhanceChange(on ? DEFAULT_ENHANCE_MODE : null)}
-      />
+    <div className="w-full max-w-full overflow-x-auto overscroll-x-contain scrollbar-hide [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex w-max min-w-full snap-x snap-mandatory items-center justify-start gap-2 px-1 md:justify-center">
+        <div className="snap-start shrink-0">
+          <DeferredLocationPickerTrigger
+            variant="toolbar"
+            options={TURO_BACKGROUND_OPTIONS}
+            selected={background}
+            onSelect={onBackgroundSelect}
+            enableBlackStudio
+            enableColorBackground
+            enableTransparentBackground
+          />
+        </div>
+        <div className="snap-start shrink-0">
+          <DeferredLightingPickerTrigger
+            variant="toolbar"
+            options={TURO_LIGHTING_OPTIONS}
+            selected={isTransparentBackgroundId(background) ? null : lighting}
+            onSelect={onLightingSelect}
+            disabled={!background || isTransparentBackgroundId(background)}
+            disabledHint={
+              isTransparentBackgroundId(background)
+                ? "Not used for transparent PNG"
+                : "Choose background first"
+            }
+          />
+        </div>
+        <div className="snap-start shrink-0">
+          <DeferredEnhanceCleanupToggle
+            variant="toolbar"
+            enabled={enhanceMode != null}
+            onChange={(on) => onEnhanceChange(on ? DEFAULT_ENHANCE_MODE : null)}
+          />
+        </div>
+      </div>
     </div>
   );
 }
@@ -3115,6 +3124,7 @@ export function CarPhotoUpload({
         });
         if (res.ok) {
           setStoredActiveCreateSetId(shouldTrackActiveSet ? activeSetIdRef.current : null);
+          notifyPhotoSetsChanged();
           return activeSetIdRef.current;
         }
         if (res.status !== 404) throw new Error("Failed to update session");
@@ -3135,6 +3145,7 @@ export function CarPhotoUpload({
         if (!res.ok || !data.set?.id) throw new Error(data.error || "Failed to create session");
         activeSetIdRef.current = data.set.id;
         setStoredActiveCreateSetId(shouldTrackActiveSet ? data.set.id : null);
+        notifyPhotoSetsChanged();
         const nextPath = sessionPath(data.set.id);
         if (typeof window !== "undefined" && window.location.pathname !== nextPath) {
           router.replace(nextPath);
@@ -3182,6 +3193,7 @@ export function CarPhotoUpload({
 
   useEffect(() => {
     if (!displayTitle || !activeSetIdRef.current) return;
+    if (isTransientSetTitle(displayTitle)) return;
     void queuePhotoSetPersist(photosRef.current, displayTitle);
   }, [displayTitle, queuePhotoSetPersist]);
 

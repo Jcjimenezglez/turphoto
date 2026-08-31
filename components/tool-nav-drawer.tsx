@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Home, PanelLeft, SquarePen, Warehouse } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,7 +18,9 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { useAddPhotos } from "@/contexts/add-photos-context";
 import { isGarageNavPath } from "@/lib/photos-nav";
 import { HISTORY_RETENTION_DAYS } from "@/lib/history-photos";
+import { PHOTO_SETS_CHANGED_EVENT } from "@/lib/photo-set-list-events";
 import { isGenericSetTitle } from "@/lib/photo-set-title";
+import { ACTIVE_CREATE_SET_COOKIE, writeActiveCreateSetCookie } from "@/lib/photo-set-resume";
 import { isSessionPath, sessionIdFromPath, sessionPath } from "@/lib/session-url";
 import { toolNavItemClassName } from "@/lib/tool-chrome";
 import { cn } from "@/lib/utils";
@@ -82,17 +84,24 @@ function SidebarRecents({ onNavigate }: { onNavigate?: () => void }) {
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/photo-sets?days=${HISTORY_RETENTION_DAYS}`, { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { sets?: Array<{ id: string; title?: string | null }> } | null) => {
-        if (cancelled || !Array.isArray(data?.sets)) return;
-        setSets(data.sets.map((set) => ({ id: set.id, title: set.title ?? null })));
-      })
-      .catch(() => {});
+    const load = () => {
+      fetch(`/api/photo-sets?days=${HISTORY_RETENTION_DAYS}`, { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { sets?: Array<{ id: string; title?: string | null }> } | null) => {
+          if (cancelled || !Array.isArray(data?.sets)) return;
+          setSets(data.sets.map((set) => ({ id: set.id, title: set.title ?? null })));
+        })
+        .catch(() => {});
+    };
+    load();
+    window.addEventListener(PHOTO_SETS_CHANGED_EVENT, load);
+    window.addEventListener("focus", load);
     return () => {
       cancelled = true;
+      window.removeEventListener(PHOTO_SETS_CHANGED_EVENT, load);
+      window.removeEventListener("focus", load);
     };
-  }, []);
+  }, [pathname]);
 
   if (sets.length === 0) return null;
 
@@ -198,10 +207,24 @@ function SidebarFooter({
 }
 
 function SidebarBrand({ onNavigate }: { onNavigate?: () => void }) {
+  const router = useRouter();
+  const pathname = usePathname();
+
   return (
     <Link
       href="/home"
-      onClick={onNavigate}
+      onClick={(event) => {
+        event.preventDefault();
+        onNavigate?.();
+        try {
+          localStorage.removeItem(ACTIVE_CREATE_SET_COOKIE);
+        } catch {
+          // ignore
+        }
+        writeActiveCreateSetCookie(null);
+        if (pathname === "/home") return;
+        router.push("/home");
+      }}
       className="flex min-w-0 items-center gap-2 px-1"
       aria-label="Shoturo Home"
     >

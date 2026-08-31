@@ -3,6 +3,7 @@ import "server-only";
 import { isMissingClerkToolRpc } from "@/lib/garage";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { compactEnhancedPhotos, dedupeHistoryListRowsBySignature } from "@/lib/history-photos";
+import { isListablePhotoSetRow } from "@/lib/photo-set-title";
 import { isTransientSupabaseEdgeError, sleepMs } from "@/lib/public-api-error";
 
 export const HISTORY_LIST_RETENTION_DAYS = 7;
@@ -99,7 +100,7 @@ export function toHistoryListSets(
     created_at?: string;
   }>
 ): HistoryListSet[] {
-  const withPhotos = raw.filter((set) => getEnhancedCount(set) > 0);
+  const withPhotos = raw.filter((set) => isListablePhotoSetRow(set));
   const deduped = dedupeHistoryListRowsBySignature(withPhotos);
   return dedupeSetsById(deduped).map((set) => ({
     id: set.id as string,
