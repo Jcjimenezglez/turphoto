@@ -390,7 +390,7 @@ export function selectionFromHomeStarterCard(
     return {
       background: KEEP_BACKGROUND_ID,
       lighting: KEEP_LIGHTING_ID,
-      locationSelectionMeta: createDefaultLastEditMeta("manual"),
+      locationSelectionMeta: locationMeta(KEEP_BACKGROUND_ID),
     };
   }
   const background = card.background ?? last?.background ?? KEEP_BACKGROUND_ID;
