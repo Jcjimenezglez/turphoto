@@ -131,10 +131,11 @@ export function prefetchSidebarRecents() {
 function SidebarRecents({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const activeId = sessionIdFromPath(pathname);
-  const [sets, setSets] = useState<SidebarRecentSet[]>(readCachedRecents);
+  const [sets, setSets] = useState<SidebarRecentSet[]>([]);
 
   useEffect(() => {
     let cancelled = false;
+    setSets(readCachedRecents());
     const apply = (next: SidebarRecentSet[]) => {
       if (!cancelled) setSets(next);
     };

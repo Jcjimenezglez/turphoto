@@ -32,7 +32,7 @@ export function HomeStarterCard({
       data-quick-action=""
       draggable={false}
       className={cn(
-        "group flex shrink-0 flex-col overflow-hidden rounded-2xl border border-black/[0.08] bg-background text-left transition-colors hover:border-black/[0.16]",
+        "group flex shrink-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-black/[0.08] bg-background text-left transition-colors hover:border-black/[0.16]",
         className
       )}
     >
