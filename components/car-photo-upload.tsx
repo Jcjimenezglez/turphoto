@@ -459,6 +459,7 @@ function DesktopEditorStage({
   onNext,
   showPrev,
   showNext,
+  dock,
 }: {
   children: React.ReactNode;
   toolbar?: React.ReactNode;
@@ -466,6 +467,7 @@ function DesktopEditorStage({
   onNext?: () => void;
   showPrev?: boolean;
   showNext?: boolean;
+  dock?: React.ReactNode;
 }) {
   const navButtonClassName =
     "flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background";
@@ -512,6 +514,7 @@ function DesktopEditorStage({
           )}
         </div>
       </div>
+      {dock ? <div className="shrink-0 border-t border-border bg-background">{dock}</div> : null}
     </div>
   );
 }
@@ -656,6 +659,7 @@ function EditorOptionsToolbar({
 }
 import { resolveNextEditImageUrl, type ContinueEditInput } from "@/lib/continue-edit";
 import { DeferredResultsSection } from "@/components/deferred-results-section";
+import { PhotoFilmstrip, toFilmstripItems } from "@/components/photo-filmstrip";
 import { ContainedMediaFrame } from "@/components/contained-media-frame";
 import { MobileAdaptivePhotoStage } from "@/components/mobile-adaptive-photo-stage";
 import { toUserFacingJobError } from "@/lib/user-facing-job-error";
@@ -4687,9 +4691,9 @@ export function CarPhotoUpload({
         ) : view === "edition" ? (
           <>
             <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-background md:flex-row">
-              {/* Mobile: single scroll area */}
-              <div className="flex flex-1 min-h-0 flex-col overflow-y-auto bg-background scrollbar-hide md:hidden">
-                <div className="flex justify-center px-3 pt-3 pb-1">
+              {/* Mobile: pills, photo, filmstrip dock */}
+              <div className="flex flex-1 min-h-0 flex-col overflow-hidden bg-background md:hidden">
+                <div className="flex shrink-0 justify-center px-3 py-3">
                   <EditorOptionsToolbar
                     background={background}
                     lighting={lighting}
@@ -4699,34 +4703,17 @@ export function CarPhotoUpload({
                     onEnhanceChange={setEnhanceMode}
                   />
                 </div>
-                <div className="w-full">
+                <div className="min-h-0 min-w-0 flex-1 overflow-hidden">
                   {(() => {
                     const activeIndex = photos.length === 1 ? 0 : carouselIndex;
                     const activePhoto = photos[activeIndex] ?? photos[0];
                     if (!activePhoto?.url) {
                       return (
-                        <div className="flex h-[min(50vh,420px)] w-full items-center justify-center bg-muted/30">
+                        <div className="flex h-full w-full items-center justify-center bg-muted/30">
                           <p className="text-sm text-muted-foreground">Select photos to edit</p>
                         </div>
                       );
                     }
-                    const photoPager = (
-                      <div className="flex items-center justify-center gap-2 px-4 py-3">
-                        <p className="text-xs tabular-nums text-muted-foreground">
-                          {Math.min(activeIndex, Math.max(photos.length - 1, 0)) + 1} / {photos.length}
-                        </p>
-                        {hasPaidEntitlement && photos.length < MAX_PHOTOS ? (
-                          <button
-                            type="button"
-                            onClick={() => fileInputRef.current?.click()}
-                            disabled={uploading}
-                            className="text-xs text-muted-foreground underline underline-offset-2 disabled:opacity-50"
-                          >
-                            Add photos
-                          </button>
-                        ) : null}
-                      </div>
-                    );
 
                     if (photos.length === 1) {
                       const photo = photos[0]!;
@@ -4779,7 +4766,6 @@ export function CarPhotoUpload({
                               )}
                             </ContainedMediaFrame>
                           </MobileAdaptivePhotoStage>
-                          {photoPager}
                         </>
                       );
                     }
@@ -4850,11 +4836,19 @@ export function CarPhotoUpload({
                             ))}
                           </div>
                         </MobileAdaptivePhotoStage>
-                        {photoPager}
                       </>
                     );
                   })()}
                 </div>
+                <PhotoFilmstrip
+                  className="shrink-0 border-t border-border pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+                  items={toFilmstripItems(photos)}
+                  activeIndex={Math.min(carouselIndex, Math.max(photos.length - 1, 0))}
+                  onSelect={scrollCarouselTo}
+                  onAddPhotos={() => fileInputRef.current?.click()}
+                  canAddPhotos={photos.length < maxPhotosInSet}
+                  addDisabled={uploading}
+                />
               </div>
               {/* Desktop: photo stage */}
               <div className="hidden md:flex md:min-h-0 md:min-w-0 md:flex-1 md:overflow-hidden">
@@ -4874,31 +4868,23 @@ export function CarPhotoUpload({
                     onNext={() => scrollCarouselTo(carouselIndex + 1)}
                     showPrev={photos.length > 1 && carouselIndex > 0}
                     showNext={photos.length > 1 && carouselIndex < photos.length - 1}
+                    dock={
+                      <PhotoFilmstrip
+                        items={toFilmstripItems(photos)}
+                        activeIndex={Math.min(carouselIndex, Math.max(photos.length - 1, 0))}
+                        onSelect={scrollCarouselTo}
+                        onAddPhotos={() => fileInputRef.current?.click()}
+                        canAddPhotos={photos.length < maxPhotosInSet}
+                        addDisabled={uploading}
+                      />
+                    }
                   >
                     {photos.length === 0 ? (
                       <div className="flex h-full w-full items-center justify-center bg-muted/30">
                         <p className="text-sm text-muted-foreground">Select photos to edit</p>
                       </div>
                     ) : (
-                      <DesktopEditorPhotoFrame
-                        footer={
-                          <div className="flex items-center justify-center gap-2">
-                            <p className="text-xs tabular-nums text-muted-foreground">
-                              {Math.min(carouselIndex, Math.max(photos.length - 1, 0)) + 1} / {photos.length}
-                            </p>
-                            {hasPaidEntitlement && photos.length < MAX_PHOTOS ? (
-                              <button
-                                type="button"
-                                onClick={() => fileInputRef.current?.click()}
-                                disabled={uploading}
-                                className="text-xs text-muted-foreground underline underline-offset-2 disabled:opacity-50"
-                              >
-                                Add photos
-                              </button>
-                            ) : null}
-                          </div>
-                        }
-                      >
+                      <DesktopEditorPhotoFrame>
                         {(() => {
                           const activeIndex = photos.length === 1 ? 0 : carouselIndex;
                           const photo = photos[activeIndex] ?? photos[0];
@@ -4981,6 +4967,9 @@ export function CarPhotoUpload({
                 onStop={stopProcessing}
                 onDownload={downloadAll}
                 downloading={downloading}
+                onAddPhotos={() => fileInputRef.current?.click()}
+                canAddPhotos={photos.length < maxPhotosInSet}
+                addPhotosDisabled={uploading}
                 defaultResizePresetId="turo"
                 locationLabel={getResolvedLocationDisplayLabel(background, resolvedSessionBackground)}
                 lightingLabel={

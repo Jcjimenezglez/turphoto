@@ -133,7 +133,7 @@ import {
 import { idleHomeFallbackKind, shouldMountHomeEditor } from "../lib/home-editor-gate";
 import { isGenericSetTitle, getPreferredSetTitle, isTransientSetTitle, isListablePhotoSetRow } from "../lib/photo-set-title";
 import { isToolHomePath, toolListHeaderTitle } from "../lib/tool-chrome";
-import { getHistoryListThumbnailUrl } from "../lib/photo-display-url";
+import { getFilmstripThumbnailUrl, getHistoryListThumbnailUrl } from "../lib/photo-display-url";
 import { isGaragePublicPhotoUrl } from "../lib/supabase-photo-url";
 import { toPublicApiError } from "../lib/public-api-error";
 import {
@@ -606,6 +606,13 @@ assert.equal(
   getHistoryListThumbnailUrl(falHistory),
   `/api/thumb?url=${encodeURIComponent(falHistory)}&w=480&q=72`
 );
+assert.equal(getFilmstripThumbnailUrl(""), "");
+assert.equal(getFilmstripThumbnailUrl("blob:http://localhost/1"), "blob:http://localhost/1");
+assert.equal(getFilmstripThumbnailUrl("data:image/png;base64,abc"), "data:image/png;base64,abc");
+assert.equal(
+  getFilmstripThumbnailUrl(falHistory),
+  `/api/thumb?url=${encodeURIComponent(falHistory)}&w=480&q=72`
+);
 
 assert.equal(
   toPublicApiError("<html><title>522</title></html>", "Could not load Garage"),
@@ -737,6 +744,19 @@ assert.equal(getPreferredSetTitle({ title: "Tesla Model 3" }), "Tesla Model 3");
   assert.match(src("components/car-photo-upload.tsx"), /sessionPath/);
   assert.match(src("components/car-photo-upload.tsx"), /EditorOptionsToolbar/);
   assert.match(src("components/car-photo-upload.tsx"), /variant="toolbar"/);
+  assert.match(src("components/car-photo-upload.tsx"), /flex shrink-0 justify-center px-3 py-3/);
+  assert.match(src("components/car-photo-upload.tsx"), /<PhotoFilmstrip/);
+  assert.match(src("components/car-photo-upload.tsx"), /canAddPhotos=\{photos\.length < maxPhotosInSet\}/);
+  assert.doesNotMatch(src("components/car-photo-upload.tsx"), /1 \/ \$\{photos\.length\}/);
+  assert.doesNotMatch(src("components/car-photo-upload.tsx"), /underline.*Add photos|Add photos.*underline/);
+  assert.match(src("components/photo-filmstrip.tsx"), /aria-label="Add photos"/);
+  assert.match(src("components/photo-filmstrip.tsx"), /Boolean\(onAddPhotos\) && canAddPhotos/);
+  assert.match(src("lib/photo-display-url.ts"), /export function getFilmstripThumbnailUrl/);
+  assert.match(src("components/results-section.tsx"), /<PhotoFilmstrip/);
+  assert.match(src("components/results-section.tsx"), /toFilmstripItems\(setPhotos/);
+  assert.match(src("components/results-section.tsx"), /canAddPhotos=\{canAddPhotos\}/);
+  assert.doesNotMatch(src("components/results-section.tsx"), /1 \/ \{enhancedPhotos\.length\}/);
+  assert.doesNotMatch(src("components/results-section.tsx"), /from ["']@\/components\/lazy-mount["']/);
   assert.match(src("components/car-photo-upload.tsx"), /queuePhotoSetPersist\(persistable\)/);
   assert.match(src("components/car-photo-upload.tsx"), /res.status !== 404/);
   assert.match(src("components/car-photo-upload.tsx"), /view === "edition" && photos.length === 0/);

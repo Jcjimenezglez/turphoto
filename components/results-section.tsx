@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Loader2, Square, ChevronLeft, ChevronRight } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
-import { LazyMount } from "@/components/lazy-mount";
 import { getResultsScreenPreviewUrl } from "@/lib/photo-display-url";
 import { getContainedImageRect } from "@/lib/contained-image-rect";
 import { ContainedMediaFrame } from "@/components/contained-media-frame";
@@ -11,6 +10,7 @@ import { MobileAdaptivePhotoStage } from "@/components/mobile-adaptive-photo-sta
 import { type ResizePresetId } from "@/lib/resize-presets";
 import { cn } from "@/lib/utils";
 import { type ContinueEditManualIdentity } from "@/lib/continue-edit";
+import { PhotoFilmstrip, toFilmstripItems } from "@/components/photo-filmstrip";
 
 type UploadedPhoto = {
   url: string;
@@ -195,7 +195,7 @@ function DesktopStage({
   onNext,
   showPrev,
   showNext,
-  footer,
+  dock,
 }: {
   children: React.ReactNode;
   toolbar?: React.ReactNode;
@@ -203,7 +203,7 @@ function DesktopStage({
   onNext?: () => void;
   showPrev?: boolean;
   showNext?: boolean;
-  footer?: React.ReactNode;
+  dock?: React.ReactNode;
 }) {
   const navButtonClassName =
     "flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background";
@@ -233,7 +233,6 @@ function DesktopStage({
           <div className="relative min-h-0 w-full flex-1">
             <div className="absolute inset-0 flex items-center justify-center">{children}</div>
           </div>
-          {footer ? <div className="flex shrink-0 justify-center py-4">{footer}</div> : null}
         </div>
 
         <div className="flex items-center justify-center">
@@ -252,6 +251,7 @@ function DesktopStage({
           )}
         </div>
       </div>
+      {dock ? <div className="shrink-0 border-t border-border bg-background">{dock}</div> : null}
     </div>
   );
 }
@@ -579,6 +579,9 @@ export function ResultsSection({
   processingStartTime,
   error,
   onStop,
+  onAddPhotos,
+  canAddPhotos,
+  addPhotosDisabled,
 }: {
   photos: UploadedPhoto[];
   processingIndices: number[];
@@ -595,22 +598,26 @@ export function ResultsSection({
   onClose?: () => void;
   title?: string | null;
   defaultResizePresetId?: ResizePresetId;
+  onAddPhotos?: () => void;
+  canAddPhotos?: boolean;
+  addPhotosDisabled?: boolean;
 }) {
   const [viewMode, setViewMode] = useState<"comparison" | "original" | "enhanced">("comparison");
   const [timeProgress, setTimeProgress] = useState(0);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [benefitIndex, setBenefitIndex] = useState(0);
   const [carouselIndex, setCarouselIndex] = useState(0);
-  const enhancedPhotos = photos
+  const setPhotos = photos
     .map((p, i) => ({ ...p, index: i }))
-    .filter((p) => p.enhanced);
-  const activeCarouselIndex = Math.min(carouselIndex, Math.max(0, enhancedPhotos.length - 1));
-  const activeEnhancedPhoto = enhancedPhotos[activeCarouselIndex] ?? enhancedPhotos[0] ?? null;
+    .filter((p) => Boolean(p.url));
+  const enhancedPhotos = setPhotos.filter((p) => p.enhanced);
+  const activeCarouselIndex = Math.min(carouselIndex, Math.max(0, setPhotos.length - 1));
+  const activeSetPhoto = setPhotos[activeCarouselIndex] ?? setPhotos[0] ?? null;
 
   const scrollCarouselTo = useCallback((index: number) => {
-    const target = Math.max(0, Math.min(index, enhancedPhotos.length - 1));
+    const target = Math.max(0, Math.min(index, setPhotos.length - 1));
     setCarouselIndex(target);
-  }, [enhancedPhotos.length]);
+  }, [setPhotos.length]);
 
   const remainingCount = processingIndices.filter((i) => !photos[i]?.enhanced).length;
   const doneCount = enhancedPhotos.length;
@@ -724,137 +731,130 @@ export function ResultsSection({
               toolbar={<ViewModeToolbar viewMode={viewMode} onChange={setViewMode} />}
               onPrev={() => scrollCarouselTo(activeCarouselIndex - 1)}
               onNext={() => scrollCarouselTo(activeCarouselIndex + 1)}
-              showPrev={enhancedPhotos.length > 1 && activeCarouselIndex > 0}
-              showNext={enhancedPhotos.length > 1 && activeCarouselIndex < enhancedPhotos.length - 1}
-              footer={
-                <div className="flex flex-col items-center gap-2">
-                  <p className="text-xs tabular-nums text-muted-foreground">
-                    {enhancedPhotos.length === 0 ? 0 : activeCarouselIndex + 1} / {enhancedPhotos.length}
-                  </p>
-                </div>
+              showPrev={setPhotos.length > 1 && activeCarouselIndex > 0}
+              showNext={setPhotos.length > 1 && activeCarouselIndex < setPhotos.length - 1}
+              dock={
+                <PhotoFilmstrip
+                  items={toFilmstripItems(setPhotos, { preferEnhanced: true })}
+                  activeIndex={activeCarouselIndex}
+                  onSelect={scrollCarouselTo}
+                  onAddPhotos={onAddPhotos}
+                  canAddPhotos={canAddPhotos}
+                  addDisabled={addPhotosDisabled}
+                />
               }
             >
-              {activeEnhancedPhoto ? (
-                <ResultPhotoView
-                  key={viewMode}
-                  photo={{
-                    url: activeEnhancedPhoto.url,
-                    enhanced: activeEnhancedPhoto.enhanced!,
-                    index: activeEnhancedPhoto.index,
-                    analysis: activeEnhancedPhoto.analysis,
-                  }}
-                  viewMode={viewMode}
-                  isLoading={isLoading}
-                  eager
-                />
-              ) : (
-                <div className="h-full w-full bg-muted/30" aria-hidden />
-              )}
+              <ActiveSetPhotoView photo={activeSetPhoto} viewMode={viewMode} isLoading={isLoading} />
             </DesktopStage>
           </div>
 
-          {/* Mobile: scroll area + Download fixed at bottom */}
+          {/* Mobile: toolbar, photo, filmstrip dock */}
           <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background md:hidden">
-            <div className="flex shrink-0 justify-center px-3 pt-3 pb-1">
+            <div className="flex shrink-0 justify-center px-3 py-3">
               <ViewModeToolbar viewMode={viewMode} onChange={setViewMode} />
             </div>
-            <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-background scrollbar-hide">
-              {isLoading ? (
-                <div className="flex shrink-0 items-center justify-between gap-4 border border-border bg-muted/30 px-4 py-3">
-                  <div className="min-w-0">
-                    {loadingStatus.title ? (
-                      <p className="text-sm font-medium text-foreground">{loadingStatus.title}</p>
-                    ) : null}
-                    {loadingStatus.detail ? (
-                      <p className="text-xs text-muted-foreground">{loadingStatus.detail}</p>
-                    ) : null}
-                    <p className="text-[11px] text-muted-foreground/90">
-                      {doneCount} of {totalProcessing} images complete
+            {isLoading ? (
+              <div className="flex shrink-0 items-center justify-between gap-4 border-y border-border bg-muted/30 px-4 py-3">
+                <div className="min-w-0">
+                  {loadingStatus.title ? (
+                    <p className="text-sm font-medium text-foreground">{loadingStatus.title}</p>
+                  ) : null}
+                  {loadingStatus.detail ? (
+                    <p className="text-xs text-muted-foreground">{loadingStatus.detail}</p>
+                  ) : null}
+                  <p className="text-[11px] text-muted-foreground/90">
+                    {doneCount} of {totalProcessing} images complete
+                  </p>
+                  {showDelayedMessage ? (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      This is taking longer than usual. Your remaining photos are still processing.
                     </p>
-                    {showDelayedMessage ? (
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        This is taking longer than usual. Your remaining photos are still processing.
-                      </p>
-                    ) : null}
-                    {error ? (
-                      <p className="mt-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-                        {error}
-                      </p>
-                    ) : null}
-                  </div>
-                  <div className="flex shrink-0 items-center gap-3">
-                    <span className="text-sm font-semibold tabular-nums">{progressPercent}%</span>
-                    <button
-                      type="button"
-                      onClick={onStop}
-                      className="flex items-center gap-2 rounded-[12px] border border-border bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
-                      aria-label="Stop"
-                    >
-                      <Square className="h-3.5 w-3.5 fill-current text-muted-foreground" />
-                      Stop
-                    </button>
-                  </div>
-                </div>
-              ) : null}
-              {enhancedPhotos.length === 1 ? (
-                <div className="w-full min-w-0 bg-background">
-                  <ResultPhotoView
-                    key={`${enhancedPhotos[0]!.index}-${viewMode}`}
-                    photo={{
-                      url: enhancedPhotos[0]!.url,
-                      enhanced: enhancedPhotos[0]!.enhanced!,
-                      index: enhancedPhotos[0]!.index,
-                    }}
-                    viewMode={viewMode}
-                    isLoading={isLoading}
-                    eager
-                  />
-                  <div className="flex items-center justify-center px-4 py-3">
-                    <p className="text-xs tabular-nums text-muted-foreground">
-                      1 / {enhancedPhotos.length}
+                  ) : null}
+                  {error ? (
+                    <p className="mt-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                      {error}
                     </p>
-                  </div>
+                  ) : null}
                 </div>
-              ) : (
-                <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto">
-                  <div className="flex min-w-0 flex-col gap-5">
-                    {enhancedPhotos.map((p, listIndex) => (
-                      <LazyMount
-                        key={p.index}
-                        className="min-w-0"
-                        eager={listIndex === 0}
-                        rootMargin="500px"
-                        fallback={
-                          <div
-                            className="h-[min(50vh,420px)] w-full rounded-none bg-muted/30"
-                            aria-hidden
-                          />
-                        }
-                      >
-                        <div className="w-full min-w-0 bg-background">
-                          <ResultPhotoView
-                            key={`${p.index}-${viewMode}`}
-                            photo={{ url: p.url, enhanced: p.enhanced!, index: p.index, analysis: p.analysis }}
-                            viewMode={viewMode}
-                            isLoading={isLoading}
-                            eager={listIndex === 0}
-                          />
-                          <div className="flex items-center justify-center px-4 py-3">
-                            <p className="text-xs tabular-nums text-muted-foreground">
-                              {listIndex + 1} / {enhancedPhotos.length}
-                            </p>
-                          </div>
-                        </div>
-                      </LazyMount>
-                    ))}
-                  </div>
+                <div className="flex shrink-0 items-center gap-3">
+                  <span className="text-sm font-semibold tabular-nums">{progressPercent}%</span>
+                  <button
+                    type="button"
+                    onClick={onStop}
+                    className="flex items-center gap-2 rounded-[12px] border border-border bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
+                    aria-label="Stop"
+                  >
+                    <Square className="h-3.5 w-3.5 fill-current text-muted-foreground" />
+                    Stop
+                  </button>
                 </div>
-              )}
+              </div>
+            ) : null}
+            <div className="min-h-0 min-w-0 flex-1 overflow-hidden bg-background">
+              <ActiveSetPhotoView
+                photo={activeSetPhoto}
+                viewMode={viewMode}
+                isLoading={isLoading}
+              />
             </div>
+            <PhotoFilmstrip
+              className="shrink-0 border-t border-border pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+              items={toFilmstripItems(setPhotos, { preferEnhanced: true })}
+              activeIndex={activeCarouselIndex}
+              onSelect={scrollCarouselTo}
+              onAddPhotos={onAddPhotos}
+              canAddPhotos={canAddPhotos}
+              addDisabled={addPhotosDisabled}
+            />
           </div>
         </div>
       )}
     </section>
+  );
+}
+
+function ActiveSetPhotoView({
+  photo,
+  viewMode,
+  isLoading,
+}: {
+  photo: (UploadedPhoto & { index: number }) | null;
+  viewMode: "comparison" | "original" | "enhanced";
+  isLoading?: boolean;
+}) {
+  if (!photo?.url) {
+    return <div className="h-full w-full bg-muted/30" aria-hidden />;
+  }
+
+  if (photo.enhanced) {
+    return (
+      <ResultPhotoView
+        key={`${photo.index}-${viewMode}`}
+        photo={{
+          url: photo.url,
+          enhanced: photo.enhanced,
+          index: photo.index,
+          analysis: photo.analysis,
+        }}
+        viewMode={viewMode}
+        isLoading={isLoading}
+        eager
+      />
+    );
+  }
+
+  const pending = Boolean(photo.pending || photo.queued || photo.qaPending);
+  return (
+    <ResultsMediaFrame fitSrc={photo.url}>
+      <ContainedMediaFrame src={photo.url} alt={`Photo ${photo.index + 1}`}>
+        {pending ? (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-black/50">
+            <Loader2 className="h-10 w-10 animate-spin text-white" />
+            <p className="text-sm text-white/90">{photo.queued ? "Queued" : "Improving…"}</p>
+          </div>
+        ) : null}
+      </ContainedMediaFrame>
+    </ResultsMediaFrame>
   );
 }
 
