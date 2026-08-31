@@ -130,7 +130,6 @@ import { idleHomeFallbackKind, shouldMountHomeEditor } from "../lib/home-editor-
 import { getHistoryListThumbnailUrl } from "../lib/photo-display-url";
 import { isGaragePublicPhotoUrl } from "../lib/supabase-photo-url";
 import { toPublicApiError } from "../lib/public-api-error";
-import { toolPageTitle } from "../lib/tool-chrome";
 import {
   isPhotoSetId,
   shouldFetchPhotoSetRestore,
@@ -624,13 +623,6 @@ assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "editing"
 assert.equal(shouldMountHomeEditor({ hasResumeSeed: false, draftStage: "idle", hasStoredActiveSet: true }), true);
 assert.equal(idleHomeFallbackKind(false), "examples");
 assert.equal(idleHomeFallbackKind(true), "skeleton");
-assert.equal(toolPageTitle("/home"), "Home");
-assert.equal(toolPageTitle("/photos"), "Garage");
-assert.equal(toolPageTitle("/photos?tab=history"), "Garage");
-assert.equal(toolPageTitle("/garage/abc"), "Garage");
-assert.equal(toolPageTitle("/history"), "History");
-assert.equal(toolPageTitle("/history/abc"), "History");
-assert.equal(toolPageTitle("/billing"), "Billing");
 
 {
   const src = (rel: string) => readFileSync(resolve(rel), "utf8");
@@ -775,8 +767,9 @@ assert.equal(toolPageTitle("/billing"), "Billing");
   assert.match(src("app/globals.css"), /--sidebar: #FAFAFA/);
   assert.doesNotMatch(src("components/tool-nav-drawer.tsx"), /text-brand/);
   assert.doesNotMatch(src("app/(tool)/layout.tsx"), /border-brand/);
-  assert.doesNotMatch(src("components/home-examples-showcase.tsx"), /"Examples"/);
-  assert.doesNotMatch(src("components/home-examples-showcase.tsx"), /Use New in the menu/);
+  assert.doesNotMatch(src("components/home-dashboard.tsx"), /HomeExamplesShowcase/);
+  assert.match(src("components/home-dashboard.tsx"), /HomeExamplesGallery/);
+  assert.doesNotMatch(src("lib/tool-chrome.ts"), /toolPageTitle/);
   assert.doesNotMatch(src("components/tool-nav-drawer.tsx"), /SquarePen/);
   assert.match(src("components/tool-nav-drawer.tsx"), /aria-label="Upload photos"/);
   assert.doesNotMatch(src("components/tool-shell.tsx"), /toolPageTitle/);
@@ -831,7 +824,7 @@ assert.equal(toolPageTitle("/billing"), "Billing");
   assert.match(src("components/home-examples-gallery.tsx"), /priority=\{index < 2\}/);
   assert.doesNotMatch(src("components/home-dashboard.tsx"), /^["']use client["']/m);
   assert.doesNotMatch(src("components/home-examples-gallery.tsx"), /^["']use client["']/m);
-  assert.doesNotMatch(src("components/home-examples-showcase.tsx"), /^["']use client["']/m);
+  assert.doesNotMatch(src("components/home-dashboard.tsx"), /from ["']@\/components\/home-examples-showcase["']/);
   assert.match(src("components/home-dashboard-client.tsx"), /["']use client["']/);
   assert.match(src("components/car-photo-upload.tsx"), /HomeDashboardClient/);
   assert.doesNotMatch(src("components/car-photo-upload.tsx"), /from ["']@\/components\/home-dashboard["']/);

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ImageIcon } from "lucide-react";
-import { HomeExamplesShowcase } from "@/components/home-examples-showcase";
+import { HomeExamplesGallery } from "@/components/home-examples-gallery";
 import { getHistoryListThumbnailUrl } from "@/lib/photo-display-url";
 
 const CACHE_KEY = "shoturo-history-list";
@@ -91,7 +91,7 @@ function RecentSessionThumb({ set }: { set: PhotoSet }) {
 function HomeEmptyState() {
   return (
     <div className="flex flex-1 flex-col py-2 md:py-4">
-      <HomeExamplesShowcase />
+      <HomeExamplesGallery />
     </div>
   );
 }

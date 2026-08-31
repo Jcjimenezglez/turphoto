@@ -33,10 +33,13 @@ export function ToolShell({
         {showTopBar ? (
           <MobileTopBar headerState={headerState as Exclude<ToolHeaderState, { type: "default" }>} />
         ) : (
-          <DefaultHeader
-            desktopCredits={desktopCredits ?? mobileCredits}
-            desktopMenu={desktopMenu ?? mobileMenu}
-          />
+          <div className="flex w-full items-center justify-between gap-2">
+            <ToolNavDrawer
+              desktopCredits={desktopCredits ?? mobileCredits}
+              desktopMenu={desktopMenu ?? mobileMenu}
+            />
+            <ToolNewButton />
+          </div>
         )}
       </header>
 
@@ -105,17 +108,3 @@ function MobileTopBar({ headerState }: { headerState: Exclude<ToolHeaderState, {
   );
 }
 
-function DefaultHeader({
-  desktopCredits,
-  desktopMenu,
-}: {
-  desktopCredits?: ReactNode;
-  desktopMenu?: ReactNode;
-}) {
-  return (
-    <div className="flex w-full items-center justify-between gap-2">
-      <ToolNavDrawer desktopCredits={desktopCredits} desktopMenu={desktopMenu} />
-      <ToolNewButton />
-    </div>
-  );
-}

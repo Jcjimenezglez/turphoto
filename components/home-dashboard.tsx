@@ -1,11 +1,11 @@
-import { HomeExamplesShowcase } from "@/components/home-examples-showcase";
+import { HomeExamplesGallery } from "@/components/home-examples-gallery";
 
 /** Home showcases examples only — recent edits live on Photos → History. */
 export function HomeDashboard() {
   return (
     <div className="flex flex-1 min-h-0 flex-col overflow-y-auto scrollbar-hide">
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-5 pb-20 md:px-6 md:py-6">
-        <HomeExamplesShowcase />
+        <HomeExamplesGallery />
       </div>
     </div>
   );
