@@ -222,13 +222,25 @@ export type LocationSeoLightingPage = {
 
 export const LOCATION_SEO_LAST_UPDATED = "2026-07-31";
 
-const MONTREAL_CITY_SLUG = "montreal";
-const MONTREAL_COUNTRY_SLUG = "canada";
-const MONTREAL_SCENE_NAMES = ["Old Montreal", "Mount Royal Edge", "Griffintown"] as const;
-const MONTREAL_COPY_UPDATED = "2026-08-27";
+type ListingPhotosCityHub = {
+  sceneNames: readonly string[];
+  copyUpdated: string;
+};
 
-function isMontrealCityHub(city: Pick<LocationCity, "slug" | "countrySlug">) {
-  return city.slug === MONTREAL_CITY_SLUG && city.countrySlug === MONTREAL_COUNTRY_SLUG;
+const LISTING_PHOTOS_CITY_HUBS: Record<string, ListingPhotosCityHub> = {
+  "canada:montreal": {
+    sceneNames: ["Old Montreal", "Mount Royal Edge", "Griffintown"],
+    copyUpdated: "2026-08-27",
+  },
+  "canada:toronto": {
+    // Toronto neighborhoods exist in geo data, but they are not in the editor picker.
+    sceneNames: [],
+    copyUpdated: "2026-08-31",
+  },
+};
+
+function getListingPhotosCityHub(city: Pick<LocationCity, "slug" | "countrySlug">) {
+  return LISTING_PHOTOS_CITY_HUBS[`${city.countrySlug}:${city.slug}`] ?? null;
 }
 
 function joinSceneNames(names: readonly string[]) {
@@ -236,6 +248,36 @@ function joinSceneNames(names: readonly string[]) {
   if (names.length === 2) return `${names[0]} and ${names[1]}`;
   return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
 }
+
+function joinSceneNamesOr(names: readonly string[]) {
+  if (names.length <= 1) return names[0] ?? "";
+  if (names.length === 2) return `${names[0]} or ${names[1]}`;
+  return `${names.slice(0, -1).join(", ")}, or ${names[names.length - 1]}`;
+}
+
+const LISTING_PHOTOS_RESOURCE_LINKS: SeoLink[] = [
+  {
+    href: "/pricing",
+    label: "Pricing",
+    description: "Casual host is $29.99 for 35 credits. One-time packs, no subscription, no free trial.",
+  },
+  {
+    href: "/product",
+    label: "How the editor works",
+    description: "Upload a real car photo, pick a background, fix the light, download.",
+  },
+  {
+    href: "/testimonials",
+    label: "Testimonials",
+    description: "Real hosts Carlos, Shaddai, and Yainery — already on the site.",
+  },
+];
+
+const LISTING_PHOTOS_PACKS_SENTENCE =
+  "Casual host is $29.99 for 35 credits. One-time packs, no subscription, credits do not expire, and one finished edit uses one credit. Other packs: Semi-pro $89.99 / 100, Fleet $219.99 / 250, Large fleet $499.99 / 600. There is no free trial.";
+
+const LISTING_PHOTOS_PACKS_FAQ =
+  "Casual host is $29.99 for 35 credits. One finished edit uses one credit. Credits do not expire, and there is no subscription. Other packs: Semi-pro $89.99 / 100, Fleet $219.99 / 250, Large fleet $499.99 / 600. There is no free trial.";
 
 const COUNTRY_REFERENCE_LINKS: Record<string, SeoLink[]> = {
   usa: [
@@ -326,18 +368,23 @@ function buildCityFacts(
   neighborhoodCount: number,
   spotCount: number
 ): SeoFact[] {
-  const facts: SeoFact[] = isMontrealCityHub(city)
+  const listingPhotos = getListingPhotosCityHub(city);
+  const facts: SeoFact[] = listingPhotos
     ? [
-        {
-          label: "Scenes in the editor",
-          value: joinSceneNames(MONTREAL_SCENE_NAMES),
-          detail: `${neighborhoodCount} Montreal neighborhoods you can pick today — not a future catalog.`,
-        },
-        {
-          label: "Spots across those scenes",
-          value: String(spotCount),
-          detail: `${spotCount} spots you can pick across ${joinSceneNames(MONTREAL_SCENE_NAMES)}.`,
-        },
+        ...(listingPhotos.sceneNames.length
+          ? [
+              {
+                label: "Scenes in the editor",
+                value: joinSceneNames(listingPhotos.sceneNames),
+                detail: `${neighborhoodCount} ${city.name} neighborhoods you can pick today — not a future catalog.`,
+              },
+              {
+                label: "Spots across those scenes",
+                value: String(spotCount),
+                detail: `${spotCount} spots you can pick across ${joinSceneNames(listingPhotos.sceneNames)}.`,
+              },
+            ]
+          : []),
         {
           label: "Casual host",
           value: "$29.99 / 35 credits",
@@ -451,16 +498,25 @@ function buildCityOverviewBody(
 ) {
   const bestWindow = describeBestPhotoWindow(cityFacts);
 
-  if (isMontrealCityHub(city)) {
-    const scenes = joinSceneNames(MONTREAL_SCENE_NAMES);
-    const weatherSentence = bestWindow
-      ? `Outdoor capture in Montreal is usually easier in ${bestWindow}, based on Open-Meteo sunshine and rain patterns. That is when to shoot the real car — then pick a Montreal scene already in the editor.`
-      : `Shoot the real car in usable light, then pick a Montreal scene already in the editor.`;
+  const listingPhotos = getListingPhotosCityHub(city);
+  if (listingPhotos) {
+    const scenes = joinSceneNames(listingPhotos.sceneNames);
+    const weatherSentence = listingPhotos.sceneNames.length
+      ? bestWindow
+        ? `Outdoor capture in ${city.name} is usually easier in ${bestWindow}, based on Open-Meteo sunshine and rain patterns. That is when to shoot the real car — then pick a ${city.name} scene already in the editor.`
+        : `Shoot the real car in usable light, then pick a ${city.name} scene already in the editor.`
+      : bestWindow
+        ? `Outdoor capture in ${city.name} is usually easier in ${bestWindow}, based on Open-Meteo sunshine and rain patterns. That is when to shoot the real car.`
+        : `Shoot the real car in usable light, then download a listing-ready still.`;
 
     return [
       "Shoturo is an AI editor for car listing photos. You send a photo of the actual car; we return a polished, enhanced image ready to publish. For sellers, marketplace listings, and dealers. Turo is one channel, not the whole page.",
-      `Montreal backgrounds already in the editor: ${scenes}. That is ${neighborhoodCount} scenes and ${spotCount} spots. Upload the real car, pick one of those scenes, and download a listing-ready still.`,
-      "Casual host is $29.99 for 35 credits. One-time packs, no subscription, credits do not expire, and one finished edit uses one credit. Other packs: Semi-pro $89.99 / 100, Fleet $219.99 / 250, Large fleet $499.99 / 600. There is no free trial.",
+      ...(listingPhotos.sceneNames.length
+        ? [
+            `${city.name} backgrounds already in the editor: ${scenes}. That is ${neighborhoodCount} scenes and ${spotCount} spots. Upload the real car, pick one of those scenes, and download a listing-ready still.`,
+          ]
+        : []),
+      LISTING_PHOTOS_PACKS_SENTENCE,
       weatherSentence,
     ];
   }
@@ -631,33 +687,42 @@ function getCityFaqs(
 ): SeoFaqItem[] {
   const bestWindow = describeBestPhotoWindow(cityFacts);
 
-  if (isMontrealCityHub(city)) {
-    const scenes = joinSceneNames(MONTREAL_SCENE_NAMES);
+  const listingPhotos = getListingPhotosCityHub(city);
+  if (listingPhotos) {
+    const scenes = joinSceneNames(listingPhotos.sceneNames);
+    const sceneCountLabel =
+      listingPhotos.sceneNames.length === 3 ? "those three" : `those ${listingPhotos.sceneNames.length}`;
     return [
       {
-        question: "How does Shoturo work for Montreal listing photos?",
-        answer:
-          "Upload a photo of the actual car. Pick a Montreal scene already in the editor, then download a polished image ready to publish. Shoturo is an AI editor for car listing photos — not a stock-car generator.",
+        question: `How does Shoturo work for ${city.name} listing photos?`,
+        answer: listingPhotos.sceneNames.length
+          ? `Upload a photo of the actual car. Pick a ${city.name} scene already in the editor, then download a polished image ready to publish. Shoturo is an AI editor for car listing photos — not a stock-car generator.`
+          : `Upload a photo of the actual car, then download a polished image ready to publish. Shoturo is an AI editor for car listing photos — not a stock-car generator.`,
       },
       {
-        question: "Which Montreal backgrounds can I pick?",
-        answer: `${scenes} are in the editor today — ${neighborhoodCount} scenes and ${spotCount} spots across those three. Previews on this page match those backgrounds. We do not list extra Montreal landmarks that are not in the product.`,
+        question: `Which ${city.name} backgrounds can I pick?`,
+        answer: listingPhotos.sceneNames.length
+          ? `${scenes} are in the editor today — ${neighborhoodCount} scenes and ${spotCount} spots across ${sceneCountLabel}. Previews on this page match those backgrounds. We do not list extra ${city.name} landmarks that are not in the product.`
+          : `We do not list extra ${city.name} landmarks that are not in the product. Upload a photo of the actual car and download a listing-ready still.`,
       },
       {
-        question: "How much does a Montreal listing edit cost?",
-        answer:
-          "Casual host is $29.99 for 35 credits. One finished edit uses one credit. Credits do not expire, and there is no subscription. Other packs: Semi-pro $89.99 / 100, Fleet $219.99 / 250, Large fleet $499.99 / 600. There is no free trial.",
+        question: `How much does a ${city.name} listing edit cost?`,
+        answer: LISTING_PHOTOS_PACKS_FAQ,
       },
       {
-        question: "Is this only for Turo hosts in Montreal?",
+        question: `Is this only for Turo hosts in ${city.name}?`,
         answer:
           "No. This page is for sellers, marketplace listings, and dealers. Turo is one channel. We do not claim Shoturo-edited photos are allowed on Turo — Turo Help restricts AI-altered listing photos.",
       },
       {
-        question: "When are the easiest months for outdoor car photos in Montreal?",
-        answer: bestWindow
-          ? `The strongest current photo window is ${bestWindow}, based on recent sunshine and precipitation patterns from Open-Meteo. Shoot the real car then; pick a Montreal scene in the editor after.`
-          : "The easiest months depend on light and rain. Shoot the real car in usable daylight, then pick a Montreal scene in the editor.",
+        question: `When are the easiest months for outdoor car photos in ${city.name}?`,
+        answer: listingPhotos.sceneNames.length
+          ? bestWindow
+            ? `The strongest current photo window is ${bestWindow}, based on recent sunshine and precipitation patterns from Open-Meteo. Shoot the real car then; pick a ${city.name} scene in the editor after.`
+            : `The easiest months depend on light and rain. Shoot the real car in usable daylight, then pick a ${city.name} scene in the editor.`
+          : bestWindow
+            ? `The strongest current photo window is ${bestWindow}, based on recent sunshine and precipitation patterns from Open-Meteo. Shoot the real car then.`
+            : "The easiest months depend on light and rain. Shoot the real car in usable daylight.",
       },
     ];
   }
@@ -908,9 +973,12 @@ export function getLocationSeoCountryPage(countrySlug: string) {
   return getLocationSeoCountryPages().find((page) => page.slug === countrySlug) ?? null;
 }
 
-function getMontrealCityCopy(args: {
+function getListingPhotosCityCopy(args: {
+  cityName: string;
+  sceneNames: readonly string[];
   neighborhoodCount: number;
   spotCount: number;
+  copyUpdated: string;
 }): Pick<
   LocationSeoCityPage,
   | "metaTitle"
@@ -927,45 +995,38 @@ function getMontrealCityCopy(args: {
   | "factsTitle"
   | "lastUpdated"
 > {
-  const scenes = joinSceneNames(MONTREAL_SCENE_NAMES);
+  const { cityName, sceneNames, neighborhoodCount, spotCount, copyUpdated } = args;
+  const scenes = joinSceneNames(sceneNames);
+  const scenesOr = joinSceneNamesOr(sceneNames);
+  const hasScenes = sceneNames.length > 0;
+
   return {
-    metaTitle: "Montreal Car Listing Photos | Shoturo",
-    metaDescription:
-      "Upload a real car photo, pick a Montreal scene (Old Montreal, Mount Royal Edge, or Griffintown), and download a listing-ready image. Casual host is $29.99 for 35 credits. No free trial.",
-    summary:
-      "Shoturo is an AI editor for car listing photos. Upload the actual car, pick a Montreal scene already in the editor, and buy a one-time credit pack starting at $29.99 / 35 credits.",
-    heroDescription:
-      "Upload a photo of the actual car. Pick Old Montreal, Mount Royal Edge, or Griffintown. Download a listing-ready still. Casual host is $29.99 for 35 credits — no free trial.",
-    overviewTitle: "Edit the real car into a Montreal listing photo",
+    metaTitle: `${cityName} Car Listing Photos | Shoturo`,
+    metaDescription: hasScenes
+      ? `Upload a real car photo, pick a ${cityName} scene (${scenesOr}), and download a listing-ready image. Casual host is $29.99 for 35 credits. No free trial.`
+      : `Upload a real car photo and download a listing-ready image. Casual host is $29.99 for 35 credits. No free trial.`,
+    summary: hasScenes
+      ? `Shoturo is an AI editor for car listing photos. Upload the actual car, pick a ${cityName} scene already in the editor, and buy a one-time credit pack starting at $29.99 / 35 credits.`
+      : `Shoturo is an AI editor for car listing photos. Upload the actual car and buy a one-time credit pack starting at $29.99 / 35 credits.`,
+    heroDescription: hasScenes
+      ? `Upload a photo of the actual car. Pick ${scenesOr}. Download a listing-ready still. Casual host is $29.99 for 35 credits — no free trial.`
+      : `Upload a photo of the actual car. Download a listing-ready still. Casual host is $29.99 for 35 credits — no free trial.`,
+    overviewTitle: `Edit the real car into a ${cityName} listing photo`,
     highlightItems: [
       "Upload a photo of the actual car — Shoturo returns a polished listing image",
-      `${scenes} are in the editor today (${args.neighborhoodCount} scenes, ${args.spotCount} spots)`,
+      ...(hasScenes
+        ? [`${scenes} are in the editor today (${neighborhoodCount} scenes, ${spotCount} spots)`]
+        : []),
       "Casual host is $29.99 for 35 credits — no subscription, credits do not expire",
       "One finished edit uses one credit. No free trial.",
     ],
-    examplesTitle: "Montreal scenes already in the editor",
-    examplesKicker: "Montreal listing photos",
+    examplesTitle: hasScenes ? `${cityName} scenes already in the editor` : `${cityName} listing photos`,
+    examplesKicker: `${cityName} listing photos`,
     internalLinksTitle: "Other Canadian listing-photo markets",
     resourceLinksTitle: "Pricing, editor, and host proof",
-    resourceLinks: [
-      {
-        href: "/pricing",
-        label: "Pricing",
-        description: "Casual host is $29.99 for 35 credits. One-time packs, no subscription, no free trial.",
-      },
-      {
-        href: "/product",
-        label: "How the editor works",
-        description: "Upload a real car photo, pick a background, fix the light, download.",
-      },
-      {
-        href: "/testimonials",
-        label: "Testimonials",
-        description: "Real hosts Carlos, Shaddai, and Yainery — already on the site.",
-      },
-    ],
-    factsTitle: "Montreal listing-photo facts",
-    lastUpdated: MONTREAL_COPY_UPDATED,
+    resourceLinks: LISTING_PHOTOS_RESOURCE_LINKS,
+    factsTitle: `${cityName} listing-photo facts`,
+    lastUpdated: copyUpdated,
   };
 }
 
@@ -975,7 +1036,7 @@ export function getLocationSeoCityPages(countrySlug: string): LocationSeoCityPag
     const spotCount = getPublicSpotPages(countrySlug, city.slug).length;
     const cityFacts = getCityFacts(countrySlug, city.slug);
     const featuredExamples = getCityPreviewExamples(city.slug, countrySlug, 6);
-    const montreal = isMontrealCityHub(city);
+    const listingPhotos = getListingPhotosCityHub(city);
     const siblingLinks = getSiblingCityLinks(countrySlug, city.slug);
 
     const page: LocationSeoCityPage = {
@@ -1002,7 +1063,7 @@ export function getLocationSeoCityPages(countrySlug: string): LocationSeoCityPag
       examplesKicker: `${city.name} examples`,
       examples: featuredExamples,
       internalLinksTitle: `Explore more active ${city.countryName} city hubs`,
-      internalLinks: montreal
+      internalLinks: listingPhotos
         ? siblingLinks.map((link) => ({
             ...link,
             description: `Listing photos in ${link.label.replace(/ car photo locations$/i, "")}.`,
@@ -1017,13 +1078,21 @@ export function getLocationSeoCityPages(countrySlug: string): LocationSeoCityPag
       neighborhoodCount,
       spotCount,
       lastUpdated: cityFacts?.lastUpdated ?? LOCATION_SEO_LAST_UPDATED,
-      ...(montreal ? getMontrealCityCopy({ neighborhoodCount, spotCount }) : {}),
+      ...(listingPhotos
+        ? getListingPhotosCityCopy({
+            cityName: city.name,
+            sceneNames: listingPhotos.sceneNames,
+            neighborhoodCount,
+            spotCount,
+            copyUpdated: listingPhotos.copyUpdated,
+          })
+        : {}),
     };
 
     page.structuredData = getCityStructuredData(page, cityFacts);
     const enriched = attachLocationPageSeo(
       applyLocationProblemHero(
-        montreal ? { ...page, cityName: city.name } : page,
+        listingPhotos ? { ...page, cityName: city.name } : page,
         "city"
       )
     );
