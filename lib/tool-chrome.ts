@@ -9,7 +9,7 @@ export function toolListHeaderTitle(pathname: string | null | undefined) {
   if (path === "/garage") return "Garage";
   if (path === "/locations") return "Locations";
   if (path === "/studio") return "Studio";
-  if (path === "/lighting") return "Studio Lighting";
+  if (path === "/lighting") return "Lighting";
   if (path === "/examples") return "Examples";
   return null;
 }

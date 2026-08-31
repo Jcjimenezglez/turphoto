@@ -27,20 +27,20 @@ export const TOOL_UPLOADS_PAGE_METADATA = buildPageMetadata({
 
 export const TOOL_LOCATIONS_PAGE_METADATA = buildPageMetadata({
   title: "Locations | Automotive Photo Editor | Shoturo",
-  description: "Place the car in listing-ready locations and neighborhoods.",
+  description: "Place the car in listing-ready locations, grouped by city.",
   path: "/locations",
   indexable: false,
 });
 
 export const TOOL_STUDIO_PAGE_METADATA = buildPageMetadata({
   title: "Studio | Automotive Photo Editor | Shoturo",
-  description: "Keep the original scene, or switch to white or black studio.",
+  description: "Remove the background, keep the original scene, or switch to white, black, and solid studio colors.",
   path: "/studio",
   indexable: false,
 });
 
 export const TOOL_LIGHTING_PAGE_METADATA = buildPageMetadata({
-  title: "Studio Lighting | Automotive Photo Editor | Shoturo",
+  title: "Lighting | Automotive Photo Editor | Shoturo",
   description: "Keep the original light, or switch to sunrise, day, sunset, golden hour, or night.",
   path: "/lighting",
   indexable: false,

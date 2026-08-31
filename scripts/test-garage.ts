@@ -139,6 +139,8 @@ import {
   getHomeStarterCarouselCards,
   homeStarterSectionHasMore,
 } from "../lib/home-starter-catalog";
+import { KEEP_BACKGROUND_ID, TURO_BACKGROUND_OPTIONS } from "../lib/create-options";
+import { STUDIO_PICKER_COLOR_SWATCHES, TRANSPARENT_BACKGROUND_ID } from "../lib/background-modes";
 import {
   getFilmstripThumbnailUrl,
   getHistoryListThumbnailUrl,
@@ -616,7 +618,7 @@ assert.equal(toolListHeaderTitle("/uploads"), "Uploads");
 assert.equal(toolListHeaderTitle("/garage"), "Garage");
 assert.equal(toolListHeaderTitle("/locations"), "Locations");
 assert.equal(toolListHeaderTitle("/studio"), "Studio");
-assert.equal(toolListHeaderTitle("/lighting"), "Studio Lighting");
+assert.equal(toolListHeaderTitle("/lighting"), "Lighting");
 assert.equal(toolListHeaderTitle("/examples"), "Examples");
 assert.equal(toolListHeaderTitle("/home"), null);
 assert.equal(isToolHomePath("/home"), true);
@@ -1046,11 +1048,32 @@ assert.deepEqual(
 );
 assert.equal(HOME_STARTER_SECTIONS[0]?.title, "Locations");
 assert.equal(HOME_STARTER_SECTIONS[1]?.title, "Studio");
-assert.equal(HOME_STARTER_SECTIONS[1]?.cards[0]?.label, "In place");
-assert.equal(HOME_STARTER_SECTIONS[1]?.cards[0]?.background, "none");
-assert.equal(HOME_STARTER_SECTIONS[2]?.title, "Studio Lighting");
+assert.equal(HOME_STARTER_SECTIONS[1]?.cards[0]?.label, "Remove background");
+assert.equal(HOME_STARTER_SECTIONS[1]?.cards[0]?.background, TRANSPARENT_BACKGROUND_ID);
+assert.equal(HOME_STARTER_SECTIONS[1]?.cards[1]?.label, "In place");
+assert.equal(HOME_STARTER_SECTIONS[1]?.cards[1]?.background, KEEP_BACKGROUND_ID);
+assert.equal(HOME_STARTER_SECTIONS[2]?.title, "Lighting");
 assert.equal(HOME_STARTER_SECTIONS[3]?.title, "Examples");
+const studioLabels = HOME_STARTER_SECTIONS[1]?.cards.map((card) => card.label) ?? [];
+for (const swatch of STUDIO_PICKER_COLOR_SWATCHES) {
+  assert.ok(studioLabels.includes(swatch.label), `studio starters include ${swatch.label}`);
+}
 assert.ok((HOME_STARTER_SECTIONS[0]?.cards.length ?? 0) > HOME_STARTER_CAROUSEL_LIMIT);
+const locationPreviewCount = TURO_BACKGROUND_OPTIONS.filter(
+  (option) => option.id !== "none" && option.previewImage
+).length;
+assert.equal(HOME_STARTER_SECTIONS[0]?.cards.length, locationPreviewCount);
+assert.ok((HOME_STARTER_SECTIONS[0]?.groups?.length ?? 0) > 1);
+assert.ok(HOME_STARTER_SECTIONS[0]?.groups?.some((group) => group.title === "Miami"));
+assert.equal(
+  HOME_STARTER_SECTIONS[0]?.groups?.reduce((sum, group) => sum + group.cards.length, 0),
+  locationPreviewCount
+);
+assert.ok(HOME_STARTER_SECTIONS[0]?.cards.every((card) => Boolean(card.subtitle)));
+const locationCarousel = getHomeStarterCarouselCards(HOME_STARTER_SECTIONS[0]!);
+assert.ok(new Set(locationCarousel.map((card) => card.subtitle)).size > 1);
+const lightingImages = new Set(HOME_STARTER_SECTIONS[2]?.cards.map((card) => card.image) ?? []);
+assert.equal(lightingImages.size, HOME_STARTER_SECTIONS[2]?.cards.length);
 for (const section of HOME_STARTER_SECTIONS) {
   assert.ok(getHomeStarterCarouselCards(section).length <= HOME_STARTER_CAROUSEL_LIMIT);
   assert.equal(homeStarterSectionHasMore(section), section.cards.length > HOME_STARTER_CAROUSEL_LIMIT);

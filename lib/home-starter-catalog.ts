@@ -3,6 +3,7 @@ import {
   KEEP_LIGHTING_ID,
   TURO_BACKGROUND_OPTIONS,
   TURO_LIGHTING_OPTIONS,
+  type LocationPickerOption,
 } from "@/lib/create-options";
 import { HOME_GALLERY_IMAGES } from "@/lib/home-gallery-images";
 import {
@@ -13,8 +14,18 @@ import {
 } from "@/lib/last-edit-selection";
 import {
   getLocationCatalogEntry,
+  getLocationCityPriority,
   type LocationSelectionMeta,
 } from "@/lib/location-catalog";
+import {
+  buildColorBackgroundId,
+  isColorBackgroundId,
+  isTransparentBackgroundId,
+  STUDIO_BLACK_LOCATION_ID,
+  STUDIO_LOCATION_ID,
+  STUDIO_PICKER_COLOR_SWATCHES,
+  TRANSPARENT_BACKGROUND_ID,
+} from "@/lib/background-modes";
 
 export const HOME_STARTER_CAROUSEL_LIMIT = 10;
 
@@ -25,6 +36,7 @@ export type HomeStarterSectionId = "locations" | "studio" | "lighting" | "exampl
 export type HomeStarterCard = {
   id: string;
   label: string;
+  subtitle?: string;
   image: string;
   imageAlt: string;
   kind: HomeStarterKind;
@@ -32,12 +44,39 @@ export type HomeStarterCard = {
   lighting?: string;
 };
 
+export type HomeStarterGroup = {
+  id: string;
+  title: string;
+  subtitle?: string;
+  cards: HomeStarterCard[];
+};
+
 export type HomeStarterSection = {
   id: HomeStarterSectionId;
   title: string;
   href: string;
   cards: HomeStarterCard[];
+  groups?: HomeStarterGroup[];
 };
+
+const STATE_ABBREVIATIONS: Record<string, string> = {
+  Alberta: "AB",
+  Arizona: "AZ",
+  Florida: "FL",
+  Indiana: "IN",
+  Ontario: "ON",
+  Quebec: "QC",
+};
+
+function cityHint(option: Pick<LocationPickerOption, "cityName" | "stateName">) {
+  const abbrev = option.stateName ? STATE_ABBREVIATIONS[option.stateName] : null;
+  const suffix = abbrev ?? option.stateName;
+  return suffix ? `${option.cityName}, ${suffix}` : option.cityName ?? "";
+}
+
+function cityKey(option: Pick<LocationPickerOption, "countrySlug" | "citySlug">) {
+  return `${option.countrySlug ?? "unknown"}:${option.citySlug ?? "unknown"}`;
+}
 
 function locationMeta(backgroundId: string): LocationSelectionMeta {
   if (backgroundId === KEEP_BACKGROUND_ID) {
@@ -46,6 +85,34 @@ function locationMeta(backgroundId: string): LocationSelectionMeta {
       citySlug: null,
       groupSlug: null,
       tagSlugs: [],
+      query: null,
+      sort: null,
+      usedSearch: false,
+      usedFilters: false,
+      usedSort: false,
+      selectionSource: "manual",
+    };
+  }
+  if (isTransparentBackgroundId(backgroundId)) {
+    return {
+      countrySlug: null,
+      citySlug: null,
+      groupSlug: "transparent",
+      tagSlugs: ["transparent", "png"],
+      query: null,
+      sort: null,
+      usedSearch: false,
+      usedFilters: false,
+      usedSort: false,
+      selectionSource: "manual",
+    };
+  }
+  if (isColorBackgroundId(backgroundId)) {
+    return {
+      countrySlug: null,
+      citySlug: null,
+      groupSlug: "color",
+      tagSlugs: ["color", backgroundId.slice("color:".length).toLowerCase()],
       query: null,
       sort: null,
       usedSearch: false,
@@ -69,80 +136,145 @@ function locationMeta(backgroundId: string): LocationSelectionMeta {
   };
 }
 
-function rankLocationOptions() {
-  return [...TURO_BACKGROUND_OPTIONS]
-    .filter((option) => Boolean(option.previewImage) && option.id !== KEEP_BACKGROUND_ID)
+function sortLocationOptions(a: LocationPickerOption, b: LocationPickerOption) {
+  return (
+    Number(b.featured) - Number(a.featured) ||
+    Number(b.iconic) - Number(a.iconic) ||
+    a.label.localeCompare(b.label)
+  );
+}
+
+function locationOptionToCard(option: LocationPickerOption): HomeStarterCard {
+  return {
+    id: option.id,
+    label: option.label,
+    subtitle: cityHint(option),
+    image: option.previewImage!,
+    imageAlt: `${option.label} listing background in ${cityHint(option)}`,
+    kind: "location",
+    background: option.id,
+  };
+}
+
+function pickerLocationsWithPreviews() {
+  return TURO_BACKGROUND_OPTIONS.filter(
+    (option) => Boolean(option.previewImage) && option.id !== KEEP_BACKGROUND_ID
+  );
+}
+
+function locationGroups(): HomeStarterGroup[] {
+  const byCity = new Map<string, LocationPickerOption[]>();
+
+  for (const option of pickerLocationsWithPreviews()) {
+    const key = cityKey(option);
+    const existing = byCity.get(key);
+    if (existing) existing.push(option);
+    else byCity.set(key, [option]);
+  }
+
+  return [...byCity.values()]
+    .map((options) => {
+      const representative = options[0]!;
+      return {
+        representative,
+        options: [...options].sort(sortLocationOptions),
+      };
+    })
     .sort((a, b) => {
-      if (Boolean(a.featured) !== Boolean(b.featured)) return a.featured ? -1 : 1;
-      if (Boolean(a.iconic) !== Boolean(b.iconic)) return a.iconic ? -1 : 1;
-      return a.label.localeCompare(b.label);
-    });
+      const cityPriority =
+        getLocationCityPriority(a.representative.countrySlug, a.representative.citySlug) -
+        getLocationCityPriority(b.representative.countrySlug, b.representative.citySlug);
+      return (
+        cityPriority ||
+        (a.representative.countryName ?? "").localeCompare(b.representative.countryName ?? "") ||
+        (a.representative.cityName ?? "").localeCompare(b.representative.cityName ?? "")
+      );
+    })
+    .map(({ representative, options }) => ({
+      id: cityKey(representative),
+      title: representative.cityName ?? "Locations",
+      subtitle: [representative.stateName, representative.countryName].filter(Boolean).join(" · ") || undefined,
+      cards: options.map(locationOptionToCard),
+    }));
 }
 
 function locationCards(): HomeStarterCard[] {
-  return rankLocationOptions().map((option) => ({
-    id: option.id,
-    label: option.label,
-    image: option.previewImage!,
-    imageAlt: `${option.label} listing background`,
-    kind: "location",
-    background: option.id,
-  }));
+  return locationGroups().flatMap((group) => group.cards);
+}
+
+function studioColorFile(label: string) {
+  return `/starters/studio-${label.toLowerCase().replaceAll(" ", "-")}.webp`;
 }
 
 function studioCards(): HomeStarterCard[] {
   return [
     {
+      id: TRANSPARENT_BACKGROUND_ID,
+      label: "Remove background",
+      image: "/starters/remove-background.webp",
+      imageAlt: "Real car cut out on a transparent background",
+      kind: "studio",
+      background: TRANSPARENT_BACKGROUND_ID,
+    },
+    {
       id: KEEP_BACKGROUND_ID,
       label: "In place",
-      image: "/seo-proof/sedan-miami-enhanced.webp",
+      image: "/starters/studio-in-place.webp",
       imageAlt: "Car photo enhanced in the original location",
       kind: "studio",
       background: KEEP_BACKGROUND_ID,
     },
     {
-      id: "studio",
+      id: STUDIO_LOCATION_ID,
       label: "White studio",
-      image: "/seo-proof/cybertruck-studio-white.webp",
-      imageAlt: "Car on a white studio background",
+      image: "/starters/studio-white.webp",
+      imageAlt: "Same car on a white studio background",
       kind: "studio",
-      background: "studio",
+      background: STUDIO_LOCATION_ID,
     },
     {
-      id: "studio_black",
+      id: STUDIO_BLACK_LOCATION_ID,
       label: "Black studio",
-      image: "/seo-proof/cybertruck-studio-black.webp",
-      imageAlt: "Car on a black studio background",
+      image: "/starters/studio-black.webp",
+      imageAlt: "Same car on a black studio background",
       kind: "studio",
-      background: "studio_black",
+      background: STUDIO_BLACK_LOCATION_ID,
     },
+    ...STUDIO_PICKER_COLOR_SWATCHES.map((swatch) => ({
+      id: buildColorBackgroundId(swatch.hex),
+      label: swatch.label,
+      image: studioColorFile(swatch.label),
+      imageAlt: `Same car on a ${swatch.label.toLowerCase()} studio background`,
+      kind: "studio" as const,
+      background: buildColorBackgroundId(swatch.hex),
+    })),
   ];
 }
 
 const LIGHTING_IMAGES: Record<string, { image: string; alt: string }> = {
   keep_same: {
-    image: "/seo-proof/sedan-miami-enhanced.webp",
-    alt: "Car photo with the original lighting kept",
+    image: "/starters/lighting-keep-same.webp",
+    alt: "Same car with the original lighting kept",
   },
   dawn: {
-    image: "/seo-proof/classic-beautified.webp",
-    alt: "Car photo with sunrise lighting",
+    image: "/starters/lighting-dawn.webp",
+    alt: "Same car with sunrise lighting",
   },
   daytime: {
-    image: "/seo-proof/sedan-miami-after.webp",
-    alt: "Car photo with daytime lighting",
+    image: "/starters/lighting-daytime.webp",
+    alt: "Same car with daytime lighting",
   },
   sunset: {
-    image: "/seo-proof/classic-after.webp",
-    alt: "Car photo with sunset lighting",
+    image: "/starters/lighting-sunset.webp",
+    alt: "Same car with sunset lighting",
   },
   golden_hour: {
-    image: "/seo-proof/silverado-after.webp",
-    alt: "Car photo with golden hour lighting",
+    image: "/starters/lighting-golden-hour.webp",
+    alt: "Same car with golden hour lighting",
   },
   night: {
-    image: "/seo-proof/cybertruck-studio-black.webp",
-    alt: "Car photo with night lighting",
+    image: "/starters/lighting-night.webp",
+    alt: "Same car with night lighting",
   },
 };
 
@@ -177,10 +309,18 @@ function exampleCards(): HomeStarterCard[] {
   }));
 }
 
+const LOCATION_GROUPS = locationGroups();
+
 export const HOME_STARTER_SECTIONS: HomeStarterSection[] = [
-  { id: "locations", title: "Locations", href: "/locations", cards: locationCards() },
+  {
+    id: "locations",
+    title: "Locations",
+    href: "/locations",
+    cards: locationCards(),
+    groups: LOCATION_GROUPS,
+  },
   { id: "studio", title: "Studio", href: "/studio", cards: studioCards() },
-  { id: "lighting", title: "Studio Lighting", href: "/lighting", cards: lightingCards() },
+  { id: "lighting", title: "Lighting", href: "/lighting", cards: lightingCards() },
   { id: "examples", title: "Examples", href: "/examples", cards: exampleCards() },
 ];
 
@@ -188,7 +328,28 @@ export function getHomeStarterSection(id: HomeStarterSectionId): HomeStarterSect
   return HOME_STARTER_SECTIONS.find((section) => section.id === id) ?? HOME_STARTER_SECTIONS[0]!;
 }
 
+function roundRobinCards(groups: HomeStarterGroup[], limit: number): HomeStarterCard[] {
+  const cards: HomeStarterCard[] = [];
+  let index = 0;
+  while (cards.length < limit) {
+    let added = false;
+    for (const group of groups) {
+      const card = group.cards[index];
+      if (!card) continue;
+      cards.push(card);
+      added = true;
+      if (cards.length >= limit) break;
+    }
+    if (!added) break;
+    index += 1;
+  }
+  return cards;
+}
+
 export function getHomeStarterCarouselCards(section: HomeStarterSection): HomeStarterCard[] {
+  if (section.groups && section.groups.length > 0) {
+    return roundRobinCards(section.groups, HOME_STARTER_CAROUSEL_LIMIT);
+  }
   return section.cards.slice(0, HOME_STARTER_CAROUSEL_LIMIT);
 }
 
@@ -200,8 +361,10 @@ export function rememberHomeStarterSelection(card: HomeStarterCard) {
   if (card.kind === "example") return;
 
   const last = getLastEditSelection();
-  const lighting = card.lighting ?? last?.lighting ?? KEEP_LIGHTING_ID;
   const background = card.background ?? last?.background ?? KEEP_BACKGROUND_ID;
+  const lighting = isTransparentBackgroundId(background)
+    ? KEEP_LIGHTING_ID
+    : card.lighting ?? last?.lighting ?? KEEP_LIGHTING_ID;
   const locationSelectionMeta =
     card.background != null
       ? locationMeta(card.background)
