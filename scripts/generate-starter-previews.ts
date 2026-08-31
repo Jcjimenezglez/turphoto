@@ -36,31 +36,31 @@ const LIGHTING_JOBS = [
   },
   {
     id: "dawn",
-    file: "lighting-dawn.webp",
+    file: "lighting-dawn-land-cruiser.webp",
     prompt:
       "Soft morning sunrise light with photographic white balance. Gentle sky warmth only; long soft shadows; avoid a heavy amber wash.",
   },
   {
     id: "daytime",
-    file: "lighting-daytime.webp",
+    file: "lighting-daytime-civic.webp",
     prompt:
       "Bright natural daylight with photographic white balance like a real outdoor phone photo. Clean natural contrast and realistic shadows that match a blue sky.",
   },
   {
     id: "sunset",
-    file: "lighting-sunset.webp",
+    file: "lighting-sunset-corvette.webp",
     prompt:
       "Natural late-afternoon sunset. Low sun with soft long shadows; peach, coral, and soft pink near the horizon. Warmth from directional sun, not a global orange filter.",
   },
   {
     id: "golden_hour",
-    file: "lighting-golden-hour.webp",
+    file: "lighting-golden-mclaren.webp",
     prompt:
       "Natural golden-hour directional sun. Warm highlights where light strikes surfaces; cooler shadows; sky shows a sunset gradient.",
   },
   {
     id: "night",
-    file: "lighting-night.webp",
+    file: "lighting-night-amg.webp",
     prompt:
       "Night lighting, neutral and realistic. The vehicle must stay dark with the environment — no studio fill that lifts the car brighter than the night scene.",
   },
@@ -360,31 +360,40 @@ async function generateStudio(force: boolean, useFal: boolean) {
     await copyCard(SOURCE_SAME_BACKGROUND, outPath("studio-same-background.webp"));
     console.log("  wrote studio-same-background.webp");
   }
-  if (shouldWrite("studio-white.webp", force) && useFal) {
+  if (shouldWrite("studio-white-porsche.webp", force) && useFal) {
     console.log("  fal.ai studio white…");
     const buffer = await falEdit(
       SOURCE_WHITE_STUDIO,
       studioColorPrompt("metallic grey Porsche 911 Cabriolet", "#FFFFFF", "White")
     );
-    await toCardWebp(buffer, outPath("studio-white.webp"));
-    console.log("  wrote studio-white.webp");
-  } else if (shouldWrite("studio-white.webp", force)) {
-    console.log("  skip studio-white.webp (no FAL_KEY; keeping committed Porsche preview)");
+    await toCardWebp(buffer, outPath("studio-white-porsche.webp"));
+    console.log("  wrote studio-white-porsche.webp");
+  } else if (shouldWrite("studio-white-porsche.webp", force)) {
+    console.log("  skip studio-white-porsche.webp (no FAL_KEY; keeping committed Porsche preview)");
   }
-  if (shouldWrite("studio-black.webp", force) && useFal) {
+  if (shouldWrite("studio-black-thunderbird.webp", force) && useFal) {
     console.log("  fal.ai studio black…");
     const buffer = await falEdit(
       SOURCE_BLACK_STUDIO,
       studioColorPrompt("light blue 1957 Ford Thunderbird", "#0A0A0A", "Black")
     );
-    await toCardWebp(buffer, outPath("studio-black.webp"));
-    console.log("  wrote studio-black.webp");
-  } else if (shouldWrite("studio-black.webp", force)) {
-    console.log("  skip studio-black.webp (no FAL_KEY; keeping committed Thunderbird preview)");
+    await toCardWebp(buffer, outPath("studio-black-thunderbird.webp"));
+    console.log("  wrote studio-black-thunderbird.webp");
+  } else if (shouldWrite("studio-black-thunderbird.webp", force)) {
+    console.log("  skip studio-black-thunderbird.webp (no FAL_KEY; keeping committed Thunderbird preview)");
   }
 
+  const STUDIO_COLOR_FILES: Record<string, string> = {
+    "Light gray": "studio-light-gray-g-class.webp",
+    Gray: "studio-gray-cybertruck.webp",
+    Navy: "studio-navy-mustang.webp",
+    Forest: "studio-forest-hummer.webp",
+    Plum: "studio-plum-range-rover.webp",
+    Sand: "studio-sand-jeep.webp",
+  };
+
   for (const swatch of STUDIO_PICKER_COLOR_SWATCHES) {
-    const file = `studio-${swatch.label.toLowerCase().replaceAll(" ", "-")}.webp`;
+    const file = STUDIO_COLOR_FILES[swatch.label] ?? `studio-${swatch.label.toLowerCase().replaceAll(" ", "-")}.webp`;
     if (!shouldWrite(file, force)) {
       console.log(`  skip ${file}`);
       continue;
@@ -409,11 +418,11 @@ async function generateStudio(force: boolean, useFal: boolean) {
 }
 
 async function generateCutout(force: boolean) {
-  if (!shouldWrite("remove-background.webp", force)) {
-    console.log("  skip remove-background.webp");
+  if (!shouldWrite("remove-background-bmw.webp", force)) {
+    console.log("  skip remove-background-bmw.webp");
     return;
   }
-  console.log("  skip remove-background.webp (keep committed BMW checkerboard preview)");
+  console.log("  skip remove-background-bmw.webp (keep committed BMW checkerboard preview)");
 }
 
 async function main() {

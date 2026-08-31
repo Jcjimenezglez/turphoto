@@ -1088,9 +1088,9 @@ for (const section of HOME_STARTER_SECTIONS) {
   assert.ok(getHomeStarterCarouselCards(section).length <= HOME_STARTER_CAROUSEL_LIMIT);
   assert.equal(homeStarterSectionHasMore(section), section.cards.length > HOME_STARTER_CAROUSEL_LIMIT);
 }
-assert.equal(getToolExamples("white-background")?.[0]?.afterImage, "/starters/studio-white.webp");
-assert.equal(getToolExamples("change-background-color")?.[0]?.afterImage, "/starters/studio-navy.webp");
-assert.equal(getToolExamples("background-remover")?.[0]?.afterImage, "/starters/remove-background.webp");
+assert.equal(getToolExamples("white-background")?.[0]?.afterImage, "/starters/studio-white-porsche.webp");
+assert.equal(getToolExamples("change-background-color")?.[0]?.afterImage, "/starters/studio-navy-mustang.webp");
+assert.equal(getToolExamples("background-remover")?.[0]?.afterImage, "/starters/remove-background-bmw.webp");
 
 console.log("ok - garage quota, history flatten, photos nav");
 

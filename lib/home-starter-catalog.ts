@@ -203,7 +203,15 @@ function locationCards(): HomeStarterCard[] {
 }
 
 function studioColorFile(label: string) {
-  return `/starters/studio-${label.toLowerCase().replaceAll(" ", "-")}.webp`;
+  const files: Record<string, string> = {
+    "Light gray": "/starters/studio-light-gray-g-class.webp",
+    Gray: "/starters/studio-gray-cybertruck.webp",
+    Navy: "/starters/studio-navy-mustang.webp",
+    Forest: "/starters/studio-forest-hummer.webp",
+    Plum: "/starters/studio-plum-range-rover.webp",
+    Sand: "/starters/studio-sand-jeep.webp",
+  };
+  return files[label] ?? `/starters/studio-${label.toLowerCase().replaceAll(" ", "-")}.webp`;
 }
 
 const STUDIO_COLOR_ALTS: Record<string, string> = {
@@ -220,7 +228,7 @@ function backgroundCards(): HomeStarterCard[] {
     {
       id: TRANSPARENT_BACKGROUND_ID,
       label: "Remove background",
-      image: "/starters/remove-background.webp",
+      image: "/starters/remove-background-bmw.webp",
       imageAlt: "Green BMW M4 cut out on a transparent checkerboard background",
       kind: "background",
       background: TRANSPARENT_BACKGROUND_ID,
@@ -241,7 +249,7 @@ function studioCards(): HomeStarterCard[] {
     {
       id: STUDIO_LOCATION_ID,
       label: "White studio",
-      image: "/starters/studio-white.webp",
+      image: "/starters/studio-white-porsche.webp",
       imageAlt: "Porsche 911 on a white studio background",
       kind: "studio",
       background: STUDIO_LOCATION_ID,
@@ -249,7 +257,7 @@ function studioCards(): HomeStarterCard[] {
     {
       id: STUDIO_BLACK_LOCATION_ID,
       label: "Black studio",
-      image: "/starters/studio-black.webp",
+      image: "/starters/studio-black-thunderbird.webp",
       imageAlt: "Ford Thunderbird on a black studio background",
       kind: "studio",
       background: STUDIO_BLACK_LOCATION_ID,
@@ -271,23 +279,23 @@ const LIGHTING_IMAGES: Record<string, { image: string; alt: string }> = {
     alt: "Tesla Model Y with the original lighting kept",
   },
   dawn: {
-    image: "/starters/lighting-dawn.webp",
+    image: "/starters/lighting-dawn-land-cruiser.webp",
     alt: "Toyota Land Cruiser with sunrise lighting",
   },
   daytime: {
-    image: "/starters/lighting-daytime.webp",
+    image: "/starters/lighting-daytime-civic.webp",
     alt: "Honda Civic Type R with daytime lighting",
   },
   sunset: {
-    image: "/starters/lighting-sunset.webp",
+    image: "/starters/lighting-sunset-corvette.webp",
     alt: "Chevrolet Corvette with sunset lighting",
   },
   golden_hour: {
-    image: "/starters/lighting-golden-hour.webp",
+    image: "/starters/lighting-golden-mclaren.webp",
     alt: "McLaren 720S with golden hour lighting",
   },
   night: {
-    image: "/starters/lighting-night.webp",
+    image: "/starters/lighting-night-amg.webp",
     alt: "Mercedes-AMG GT with night lighting",
   },
 };

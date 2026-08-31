@@ -406,7 +406,7 @@ const STARTER_TOOL_EXAMPLES: Record<string, SeoExample[]> = {
       description:
         "Isolate a green BMW M4 from Art Deco street clutter onto a checkerboard cutout for ads, overlays, and marketplace layouts.",
       beforeImage: "/gallery/ju_front_3_4-790d63e0-3d75-4d42-b4e8-3728616ce480.png",
-      afterImage: "/starters/remove-background.webp",
+      afterImage: "/starters/remove-background-bmw.webp",
       alt: "BMW M4 before and after background removal",
     },
     {
@@ -414,7 +414,7 @@ const STARTER_TOOL_EXAMPLES: Record<string, SeoExample[]> = {
       description:
         "Remove the waterfront driveway behind a Porsche 911 Cabriolet and place the same car on a clean white studio floor.",
       beforeImage: "/gallery/ju_front_3_4-26c39404-a86d-4387-b6bb-c7a50466b841.png",
-      afterImage: "/starters/studio-white.webp",
+      afterImage: "/starters/studio-white-porsche.webp",
       alt: "Porsche 911 before and after white studio background",
     },
   ],
@@ -424,7 +424,7 @@ const STARTER_TOOL_EXAMPLES: Record<string, SeoExample[]> = {
       description:
         "Export a checkerboard-ready BMW M4 cutout you can drop into ads, overlays, or multi-channel layouts.",
       beforeImage: "/gallery/ju_front_3_4-790d63e0-3d75-4d42-b4e8-3728616ce480.png",
-      afterImage: "/starters/remove-background.webp",
+      afterImage: "/starters/remove-background-bmw.webp",
       alt: "BMW M4 transparent background cutout",
     },
     {
@@ -442,7 +442,7 @@ const STARTER_TOOL_EXAMPLES: Record<string, SeoExample[]> = {
       description:
         "Place a real Porsche 911 Cabriolet on a clean white studio cyclorama with a natural tire contact shadow.",
       beforeImage: "/gallery/ju_front_3_4-26c39404-a86d-4387-b6bb-c7a50466b841.png",
-      afterImage: "/starters/studio-white.webp",
+      afterImage: "/starters/studio-white-porsche.webp",
       alt: "Porsche 911 on a white studio background",
     },
     {
@@ -450,7 +450,7 @@ const STARTER_TOOL_EXAMPLES: Record<string, SeoExample[]> = {
       description:
         "A Mercedes-Benz G-Class on light gray studio when you want classified-clean without a stark white floor.",
       beforeImage: "/gallery/ju_front_3_4-d7cce60d-313d-4a1e-a2bd-06494d9d490d.png",
-      afterImage: "/starters/studio-light-gray.webp",
+      afterImage: "/starters/studio-light-gray-g-class.webp",
       alt: "Mercedes-Benz G-Class on a light gray studio background",
     },
   ],
@@ -460,7 +460,7 @@ const STARTER_TOOL_EXAMPLES: Record<string, SeoExample[]> = {
       description:
         "Frame a light-blue Ford Thunderbird on a pure black studio floor so chrome and silhouette pop in enthusiast feeds.",
       beforeImage: "/locations/classic-street-original.webp",
-      afterImage: "/starters/studio-black.webp",
+      afterImage: "/starters/studio-black-thunderbird.webp",
       alt: "Ford Thunderbird on a black studio background",
     },
     {
@@ -468,7 +468,7 @@ const STARTER_TOOL_EXAMPLES: Record<string, SeoExample[]> = {
       description:
         "A stainless Cybertruck on medium gray studio with grounded tire shadows for a quieter classified look.",
       beforeImage: "/gallery/ju_front_3_4-09196378-9198-4b77-b466-69b539dfe67e.png",
-      afterImage: "/starters/studio-gray.webp",
+      afterImage: "/starters/studio-gray-cybertruck.webp",
       alt: "Tesla Cybertruck on a gray studio background",
     },
   ],
@@ -478,7 +478,7 @@ const STARTER_TOOL_EXAMPLES: Record<string, SeoExample[]> = {
       description:
         "Swap a busy scene for a solid navy studio behind a Ford Mustang GT, with contact shadows in the same color family.",
       beforeImage: "/seo-proof/sedan-miami-before.webp",
-      afterImage: "/starters/studio-navy.webp",
+      afterImage: "/starters/studio-navy-mustang.webp",
       alt: "Ford Mustang GT on a navy studio background",
     },
     {
@@ -486,7 +486,7 @@ const STARTER_TOOL_EXAMPLES: Record<string, SeoExample[]> = {
       description:
         "Place a bronze GMC Hummer EV on a forest studio cyclorama instead of a tree-tunnel street.",
       beforeImage: "/locations/use-case-hummer-trees.webp",
-      afterImage: "/starters/studio-forest.webp",
+      afterImage: "/starters/studio-forest-hummer.webp",
       alt: "GMC Hummer EV on a forest studio background",
     },
     {
@@ -494,7 +494,7 @@ const STARTER_TOOL_EXAMPLES: Record<string, SeoExample[]> = {
       description:
         "A cream Range Rover Sport on plum studio color for a branded fleet or luxury listing thumbnail.",
       beforeImage: "/gallery/ju_rear_3_4-00cbbdf9-81bd-4f25-afd1-13446bb3d47c.png",
-      afterImage: "/starters/studio-plum.webp",
+      afterImage: "/starters/studio-plum-range-rover.webp",
       alt: "Range Rover Sport on a plum studio background",
     },
     {
@@ -502,7 +502,7 @@ const STARTER_TOOL_EXAMPLES: Record<string, SeoExample[]> = {
       description:
         "Solid sand studio behind a Jeep Wrangler Rubicon—same real vehicle, deliberate listing palette.",
       beforeImage: "/seo-proof/silverado-before.webp",
-      afterImage: "/starters/studio-sand.webp",
+      afterImage: "/starters/studio-sand-jeep.webp",
       alt: "Jeep Wrangler on a sand studio background",
     },
   ],
@@ -512,7 +512,7 @@ const STARTER_TOOL_EXAMPLES: Record<string, SeoExample[]> = {
       description:
         "Unify a gallery with a white-studio hero on a real Porsche 911 upload.",
       beforeImage: "/gallery/ju_front_3_4-26c39404-a86d-4387-b6bb-c7a50466b841.png",
-      afterImage: "/starters/studio-white.webp",
+      afterImage: "/starters/studio-white-porsche.webp",
       alt: "Porsche 911 virtual white studio",
     },
     {
@@ -520,7 +520,7 @@ const STARTER_TOOL_EXAMPLES: Record<string, SeoExample[]> = {
       description:
         "A Mercedes-Benz G-Class on light gray studio for a consistent inventory look without a physical bay.",
       beforeImage: "/gallery/ju_front_3_4-d7cce60d-313d-4a1e-a2bd-06494d9d490d.png",
-      afterImage: "/starters/studio-light-gray.webp",
+      afterImage: "/starters/studio-light-gray-g-class.webp",
       alt: "Mercedes-Benz G-Class on a light gray studio background",
     },
   ],
@@ -530,7 +530,7 @@ const STARTER_TOOL_EXAMPLES: Record<string, SeoExample[]> = {
       description:
         "Ground a Ford Mustang GT on navy studio with tire-contact shadows—not a floating gray oval.",
       beforeImage: "/seo-proof/sedan-miami-before.webp",
-      afterImage: "/starters/studio-navy.webp",
+      afterImage: "/starters/studio-navy-mustang.webp",
       alt: "Ford Mustang GT with natural studio contact shadows",
     },
     {
@@ -538,7 +538,7 @@ const STARTER_TOOL_EXAMPLES: Record<string, SeoExample[]> = {
       description:
         "A Jeep Wrangler sitting on sand studio with contact shadows in the same warm floor color.",
       beforeImage: "/seo-proof/silverado-before.webp",
-      afterImage: "/starters/studio-sand.webp",
+      afterImage: "/starters/studio-sand-jeep.webp",
       alt: "Jeep Wrangler with grounded sand studio shadows",
     },
   ],
