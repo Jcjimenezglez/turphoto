@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useUser } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { fetchToolMe, seedToolMeFromUser, type ToolMeUser } from "@/lib/tool-me-client";
 
@@ -69,6 +70,7 @@ export function CreditsBadge({ className, compact = false, initialUser }: Credit
 
   return (
     <>
+      <Tooltip label="Buy more photos">
       <Button
         variant="outline"
         size="sm"
@@ -82,6 +84,7 @@ export function CreditsBadge({ className, compact = false, initialUser }: Credit
       >
         {credits}
       </Button>
+      </Tooltip>
       {modalOpen ? <BuyMorePhotosDialog open={modalOpen} onOpenChange={setModalOpen} /> : null}
     </>
   );

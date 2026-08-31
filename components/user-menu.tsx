@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { useClerk, useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
-import { CreditCard, LogOut, Mail, Settings } from "lucide-react";
+import { BadgePercent, CreditCard, LogOut, Mail, Settings } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +14,7 @@ import {
 import { useAffiliateModal } from "@/contexts/affiliate-modal-context";
 import { cn } from "@/lib/utils";
 import { CONTACT_EMAIL } from "@/lib/site-url";
-import { fetchToolMe, seedToolMeFromUser, type ToolMeUser } from "@/lib/tool-me-client";
+import { seedToolMeFromUser, type ToolMeUser } from "@/lib/tool-me-client";
 
 function UserAvatar({
   name,
@@ -57,58 +57,12 @@ export function UserMenu({
   const { openUserProfile, signOut } = useClerk();
   const router = useRouter();
   const affiliateModal = useAffiliateModal();
-  const [credits, setCredits] = useState<number | null>(
-    typeof initialUser?.credits === "number" ? initialUser.credits : null
-  );
-  const [affiliateEligible, setAffiliateEligible] = useState(false);
-  const [hasPaidEntitlement, setHasPaidEntitlement] = useState(
-    Boolean(initialUser?.hasPaidEntitlement)
-  );
-  const skipInitialFetchRef = useRef(typeof initialUser?.credits === "number");
 
   seedToolMeFromUser(initialUser);
 
   useEffect(() => {
     seedToolMeFromUser(initialUser);
   }, [initialUser]);
-
-  useEffect(() => {
-    if (!isLoaded || !user) return;
-    if (skipInitialFetchRef.current) {
-      skipInitialFetchRef.current = false;
-      return;
-    }
-    let cancelled = false;
-    fetchToolMe()
-      .then((data) => {
-        if (!cancelled) {
-          setCredits(data.user?.credits ?? null);
-          setHasPaidEntitlement(Boolean(data.user?.hasPaidEntitlement));
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setCredits(null);
-          setHasPaidEntitlement(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isLoaded, user]);
-
-  const loadAffiliateEligibility = () => {
-    if (affiliateEligible) return;
-    fetch("/api/affiliates/me", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: { eligible?: boolean } | null) => {
-        setAffiliateEligible(Boolean(data?.eligible));
-      })
-      .catch(() => {
-        setAffiliateEligible(false);
-      });
-  };
 
   const avatarSize = avatarClassName ?? "h-6 w-6";
 
@@ -135,7 +89,7 @@ export function UserMenu({
   const email = user.primaryEmailAddress?.emailAddress ?? "";
 
   return (
-    <DropdownMenu onOpenChange={(open) => { if (open) loadAffiliateEligibility(); }}>
+    <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
           "flex min-w-0 items-center rounded-md text-left ring-offset-background outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
@@ -156,53 +110,37 @@ export function UserMenu({
         className="min-w-[260px] rounded-xl p-1 shadow-sm ring-1 ring-border"
       >
         <div className="flex items-center gap-3 px-2 py-2">
+          <UserAvatar name={name} imageUrl={user.imageUrl} className="h-8 w-8" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-foreground">{handle}</p>
             {email ? <p className="truncate text-xs text-muted-foreground">{email}</p> : null}
           </div>
-          <UserAvatar name={name} imageUrl={user.imageUrl} className="h-8 w-8" />
         </div>
         <DropdownMenuSeparator />
-        <DropdownMenuItem className="justify-between" onClick={() => openUserProfile()}>
-          Settings
+        <DropdownMenuItem onClick={() => openUserProfile()}>
           <Settings className="size-4 text-muted-foreground" />
+          Settings
         </DropdownMenuItem>
-        {credits !== null ? (
-          <DropdownMenuItem className="justify-between" onClick={() => router.push("/pricing")}>
-            Credit
-            <span className="tabular-nums text-muted-foreground">{credits.toFixed(0)}</span>
-          </DropdownMenuItem>
-        ) : null}
-        {hasPaidEntitlement ? (
-          <DropdownMenuItem className="justify-between" onClick={() => router.push("/billing")}>
-            Billing
-            <CreditCard className="size-4 text-muted-foreground" />
-          </DropdownMenuItem>
-        ) : null}
-        <DropdownMenuItem className="justify-between" onClick={() => router.push("/pricing")}>
-          Pricing
+        <DropdownMenuItem onClick={() => router.push("/billing")}>
+          <CreditCard className="size-4 text-muted-foreground" />
+          Billing
         </DropdownMenuItem>
-        {affiliateEligible ? (
-          <DropdownMenuItem onClick={() => affiliateModal?.openAffiliateModal()}>
-            Affiliate
-          </DropdownMenuItem>
-        ) : null}
+        <DropdownMenuItem onClick={() => affiliateModal?.openAffiliateModal()}>
+          <BadgePercent className="size-4 text-muted-foreground" />
+          Affiliate
+        </DropdownMenuItem>
         <DropdownMenuItem
-          className="justify-between"
           onClick={() => {
             window.location.href = `mailto:${CONTACT_EMAIL}`;
           }}
         >
-          Feedback
           <Mail className="size-4 text-muted-foreground" />
+          Feedback
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem
-          className="justify-between"
-          onClick={() => signOut({ redirectUrl: "/" })}
-        >
-          Sign out
+        <DropdownMenuItem onClick={() => signOut({ redirectUrl: "/" })}>
           <LogOut className="size-4 text-muted-foreground" />
+          Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

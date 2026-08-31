@@ -1,24 +1,197 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clock, Home, PanelLeft, Plus, Warehouse, X } from "lucide-react";
+import { Clock, Home, PanelLeft, SquarePen, Warehouse } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
-  SheetClose,
   SheetContent,
   SheetTitle,
 } from "@/components/ui/sheet";
 import { CreditsBadge } from "@/components/credits-badge";
 import { UserMenu } from "@/components/user-menu";
+import { Tooltip } from "@/components/ui/tooltip";
 import { useAddPhotos } from "@/contexts/add-photos-context";
 import { isGarageNavPath, isHistoryListPath } from "@/lib/photos-nav";
 import { toolNavItemClassName } from "@/lib/tool-chrome";
 import { cn } from "@/lib/utils";
+
+const SIDEBAR_STORAGE_KEY = "shoturo-desktop-sidebar";
+/** Narrower than the previous 280px overlay; close to ChatGPT’s desktop rail. */
+export const TOOL_DESKTOP_SIDEBAR_WIDTH_CLASS = "w-56";
+
+export function useDesktopSidebarOpen() {
+  const [open, setOpen] = useState(true);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(SIDEBAR_STORAGE_KEY);
+      if (stored === "0") setOpen(false);
+      if (stored === "1") setOpen(true);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const setDesktopSidebarOpen = (next: boolean) => {
+    setOpen(next);
+    try {
+      localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? "1" : "0");
+    } catch {
+      // ignore
+    }
+  };
+
+  return { desktopSidebarOpen: open, setDesktopSidebarOpen };
+}
+
+function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+  const pathname = usePathname();
+  const addPhotos = useAddPhotos();
+  const homeActive = pathname === "/home";
+  const historyActive = isHistoryListPath(pathname);
+  const garageActive = isGarageNavPath(pathname);
+
+  const startNew = () => {
+    onNavigate?.();
+    addPhotos?.invokeAddPhotos?.();
+  };
+
+  return (
+    <>
+      <div className="px-2 pb-2">
+        <button
+          type="button"
+          onClick={startNew}
+          className="inline-flex h-9 w-full items-center gap-2 rounded-lg px-2 text-[13px] font-medium text-foreground hover:bg-sidebar-accent"
+          aria-label="Edit photos"
+        >
+          <SquarePen className="h-4 w-4" />
+          Edit
+        </button>
+      </div>
+
+      <nav className="flex flex-1 flex-col gap-0.5 px-2" aria-label="Tool navigation">
+        <Link
+          href="/home"
+          onClick={onNavigate}
+          className={cn(
+            "flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] transition-colors",
+            toolNavItemClassName(homeActive)
+          )}
+          aria-current={homeActive ? "page" : undefined}
+        >
+          <Home className="h-4 w-4 shrink-0" strokeWidth={homeActive ? 2.25 : 2} />
+          Home
+        </Link>
+        <Link
+          href="/history"
+          onClick={onNavigate}
+          className={cn(
+            "flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] transition-colors",
+            toolNavItemClassName(historyActive)
+          )}
+          aria-current={historyActive ? "page" : undefined}
+        >
+          <Clock className="h-4 w-4 shrink-0" strokeWidth={historyActive ? 2.25 : 2} />
+          History
+        </Link>
+        <Link
+          href="/garage"
+          onClick={onNavigate}
+          className={cn(
+            "flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] transition-colors",
+            toolNavItemClassName(garageActive)
+          )}
+          aria-current={garageActive ? "page" : undefined}
+        >
+          <Warehouse className="h-4 w-4 shrink-0" strokeWidth={garageActive ? 2.25 : 2} />
+          Garage
+        </Link>
+      </nav>
+    </>
+  );
+}
+
+function SidebarFooter({
+  desktopCredits,
+  desktopMenu,
+}: {
+  desktopCredits?: ReactNode;
+  desktopMenu?: ReactNode;
+}) {
+  return (
+    <div className="mt-auto flex items-center gap-1 border-t border-sidebar-border px-2 py-2">
+      <div className="min-w-0 flex-1">
+        {desktopMenu ?? <UserMenu variant="sidebar" avatarClassName="h-7 w-7" />}
+      </div>
+      {desktopCredits ?? <CreditsBadge compact />}
+    </div>
+  );
+}
+
+function SidebarBrand({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <Link
+      href="/home"
+      onClick={onNavigate}
+      className="flex min-w-0 items-center gap-2 px-1"
+      aria-label="Shoturo Home"
+    >
+      <Image
+        src="/icon.png?v=3"
+        alt=""
+        width={20}
+        height={20}
+        className="h-5 w-5 rounded-md object-contain"
+      />
+    </Link>
+  );
+}
+
+export function ToolDesktopSidebar({
+  open,
+  onClose,
+  desktopCredits,
+  desktopMenu,
+}: {
+  open: boolean;
+  onClose: () => void;
+  desktopCredits?: ReactNode;
+  desktopMenu?: ReactNode;
+}) {
+  if (!open) return null;
+  return (
+    <aside
+      className={cn(
+        "hidden h-full shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex",
+        TOOL_DESKTOP_SIDEBAR_WIDTH_CLASS
+      )}
+    >
+      <div className="flex h-12 shrink-0 items-center justify-between px-2">
+        <SidebarBrand />
+        <Tooltip label="Close sidebar">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-8 shrink-0 text-foreground"
+            aria-label="Close sidebar"
+            onClick={onClose}
+          >
+            <PanelLeft className="h-5 w-5" strokeWidth={1.75} />
+          </Button>
+        </Tooltip>
+      </div>
+      <SidebarNav />
+      <SidebarFooter desktopCredits={desktopCredits} desktopMenu={desktopMenu} />
+    </aside>
+  );
+}
 
 export function ToolNavDrawer({
   desktopCredits,
@@ -28,138 +201,88 @@ export function ToolNavDrawer({
   desktopMenu?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
-  const addPhotos = useAddPhotos();
-  const homeActive = pathname === "/home";
-  const historyActive = isHistoryListPath(pathname);
-  const garageActive = isGarageNavPath(pathname);
-
   const close = () => setOpen(false);
-
-  const startNew = () => {
-    close();
-    addPhotos?.invokeAddPhotos?.();
-  };
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="size-8 shrink-0 text-foreground"
-        aria-label="Open menu"
-        onClick={() => setOpen(true)}
-      >
-        <PanelLeft className="h-5 w-5" strokeWidth={1.75} />
-      </Button>
+      <Tooltip label="Open sidebar">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="size-8 shrink-0 text-foreground md:hidden"
+          aria-label="Open sidebar"
+          onClick={() => setOpen(true)}
+        >
+          <PanelLeft className="h-5 w-5" strokeWidth={1.75} />
+        </Button>
+      </Tooltip>
 
       <SheetContent
         side="left"
         showCloseButton={false}
-        className="w-[280px] max-w-[85vw] gap-0 p-0 sm:max-w-[280px]"
+        className="w-56 max-w-[85vw] gap-0 bg-sidebar p-0 sm:max-w-56"
       >
         <SheetTitle className="sr-only">Menu</SheetTitle>
-        <div className="flex h-12 shrink-0 items-center justify-between px-3">
-          <Link
-            href="/home"
-            onClick={close}
-            className="flex min-w-0 items-center gap-2"
-            aria-label="Shoturo Home"
-          >
-            <Image
-              src="/icon.png?v=3"
-              alt=""
-              width={20}
-              height={20}
-              className="h-5 w-5 rounded-md object-contain"
-            />
-            <span className="truncate text-[13px] font-medium text-foreground">Shoturo</span>
-          </Link>
-          <SheetClose
-            render={
-              <Button variant="ghost" size="icon" className="size-8 text-foreground" />
-            }
-          >
-            <X className="h-4 w-4" />
-            <span className="sr-only">Close menu</span>
-          </SheetClose>
+        <div className="flex h-12 shrink-0 items-center justify-between px-2">
+          <SidebarBrand onNavigate={close} />
+          <Tooltip label="Close sidebar">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-8 text-foreground"
+              aria-label="Close sidebar"
+              onClick={close}
+            >
+              <PanelLeft className="h-5 w-5" strokeWidth={1.75} />
+            </Button>
+          </Tooltip>
         </div>
-
-        <div className="px-3 pb-3">
-          <button
-            type="button"
-            onClick={startNew}
-            className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-[13px] font-medium text-background hover:bg-foreground/90"
-            aria-label="Edit photos"
-          >
-            <Plus className="h-4 w-4" />
-            Edit
-          </button>
-        </div>
-
-        <nav className="flex flex-1 flex-col gap-0.5 px-2" aria-label="Tool navigation">
-          <Link
-            href="/home"
-            onClick={close}
-            className={cn(
-              "flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] transition-colors",
-              toolNavItemClassName(homeActive)
-            )}
-            aria-current={homeActive ? "page" : undefined}
-          >
-            <Home className="h-4 w-4 shrink-0" strokeWidth={homeActive ? 2.25 : 2} />
-            Home
-          </Link>
-          <Link
-            href="/history"
-            onClick={close}
-            className={cn(
-              "flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] transition-colors",
-              toolNavItemClassName(historyActive)
-            )}
-            aria-current={historyActive ? "page" : undefined}
-          >
-            <Clock className="h-4 w-4 shrink-0" strokeWidth={historyActive ? 2.25 : 2} />
-            History
-          </Link>
-          <Link
-            href="/garage"
-            onClick={close}
-            className={cn(
-              "flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] transition-colors",
-              toolNavItemClassName(garageActive)
-            )}
-            aria-current={garageActive ? "page" : undefined}
-          >
-            <Warehouse className="h-4 w-4 shrink-0" strokeWidth={garageActive ? 2.25 : 2} />
-            Garage
-          </Link>
-        </nav>
-
-        <div className="mt-auto flex items-center gap-1 border-t border-sidebar-border px-2 py-2">
-          <div className="min-w-0 flex-1">
-            {desktopMenu ?? <UserMenu variant="sidebar" avatarClassName="h-6 w-6" />}
-          </div>
-          {desktopCredits ?? <CreditsBadge compact />}
-        </div>
+        <SidebarNav onNavigate={close} />
+        <SidebarFooter desktopCredits={desktopCredits} desktopMenu={desktopMenu} />
       </SheetContent>
     </Sheet>
+  );
+}
+
+export function ToolSidebarToggle({
+  onOpen,
+  className,
+}: {
+  onOpen: () => void;
+  className?: string;
+}) {
+  return (
+    <Tooltip label="Open sidebar">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className={cn("size-8 shrink-0 text-foreground", className)}
+        aria-label="Open sidebar"
+        onClick={onOpen}
+      >
+        <PanelLeft className="h-5 w-5" strokeWidth={1.75} />
+      </Button>
+    </Tooltip>
   );
 }
 
 export function ToolNewButton() {
   const addPhotos = useAddPhotos();
   return (
-    <Button
-      type="button"
-      variant="default"
-      className="h-8 shrink-0 gap-1 rounded-full bg-foreground px-3 text-[13px] font-medium text-background hover:bg-foreground/90"
-      aria-label="Edit photos"
-      onClick={() => addPhotos?.invokeAddPhotos?.()}
-    >
-      <Plus className="h-4 w-4" />
-      Edit
-    </Button>
+    <Tooltip label="Edit photos">
+      <Button
+        type="button"
+        variant="default"
+        className="ml-auto h-8 shrink-0 gap-1.5 rounded-full bg-foreground px-3 text-[13px] font-medium text-background hover:bg-foreground/90"
+        aria-label="Edit photos"
+        onClick={() => addPhotos?.invokeAddPhotos?.()}
+      >
+        <SquarePen className="h-4 w-4" />
+        Edit
+      </Button>
+    </Tooltip>
   );
 }

@@ -1,13 +1,19 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { X, ChevronLeft, Share, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipProvider } from "@/components/ui/tooltip";
 import { useToolHeader, type ToolHeaderState } from "@/contexts/tool-header-context";
-import { ToolNavDrawer, ToolNewButton } from "@/components/tool-nav-drawer";
-import { isToolHomePath, toolListHeaderTitle } from "@/lib/tool-chrome";
+import {
+  ToolDesktopSidebar,
+  ToolNavDrawer,
+  ToolNewButton,
+  ToolSidebarToggle,
+  useDesktopSidebarOpen,
+} from "@/components/tool-nav-drawer";
+import { toolListHeaderTitle } from "@/lib/tool-chrome";
 
 export function ToolShell({
   children,
@@ -26,7 +32,9 @@ export function ToolShell({
   const toolHeader = useToolHeader();
   const headerState = toolHeader?.headerState ?? { type: "default" as const };
   const listTitle = toolListHeaderTitle(pathname);
-  const showHomeLogo = isToolHomePath(pathname);
+  const { desktopSidebarOpen, setDesktopSidebarOpen } = useDesktopSidebarOpen();
+  const credits = desktopCredits ?? mobileCredits;
+  const menu = desktopMenu ?? mobileMenu;
 
   const showTopBar =
     headerState.type === "edition" ||
@@ -34,46 +42,48 @@ export function ToolShell({
     headerState.type === "results";
 
   return (
-    <div className="flex h-dvh sm:h-screen flex-col bg-background">
-      <header className="flex h-12 min-h-12 w-full shrink-0 items-center border-b border-border bg-background px-3 pt-[env(safe-area-inset-top)]">
-        {showTopBar ? (
-          <MobileTopBar headerState={headerState as Exclude<ToolHeaderState, { type: "default" }>} />
-        ) : (
-          <div className="flex w-full items-center gap-2">
-            <ToolNavDrawer
-              desktopCredits={desktopCredits ?? mobileCredits}
-              desktopMenu={desktopMenu ?? mobileMenu}
-            />
-            {showHomeLogo ? (
-              <Image
-                src="/logotipo.png?v=3"
-                alt="Shoturo"
-                width={110}
-                height={35}
-                className="h-8 w-auto object-contain object-left"
-                priority
-              />
-            ) : listTitle ? (
-              <h1 className="min-w-0 flex-1 truncate text-left text-[17px] font-semibold tracking-tight text-foreground md:hidden">
-                {listTitle}
-              </h1>
+    <TooltipProvider>
+      <div className="flex h-dvh sm:h-screen bg-background">
+        <ToolDesktopSidebar
+          open={desktopSidebarOpen}
+          onClose={() => setDesktopSidebarOpen(false)}
+          desktopCredits={credits}
+          desktopMenu={menu}
+        />
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <header className="flex h-12 min-h-12 w-full shrink-0 items-center border-b border-border bg-background px-3 pt-[env(safe-area-inset-top)]">
+            {showTopBar ? (
+              <MobileTopBar headerState={headerState as Exclude<ToolHeaderState, { type: "default" }>} />
             ) : (
-              <div className="min-w-0 flex-1" />
+              <div className="flex w-full items-center gap-2">
+                <ToolNavDrawer desktopCredits={credits} desktopMenu={menu} />
+                {!desktopSidebarOpen ? (
+                  <ToolSidebarToggle
+                    className="hidden md:inline-flex"
+                    onOpen={() => setDesktopSidebarOpen(true)}
+                  />
+                ) : null}
+                {listTitle ? (
+                  <h1 className="min-w-0 truncate text-left text-[17px] font-semibold tracking-tight text-foreground md:hidden">
+                    {listTitle}
+                  </h1>
+                ) : null}
+                <div className="min-w-0 flex-1" />
+                <ToolNewButton />
+              </div>
             )}
-            {showHomeLogo ? <div className="min-w-0 flex-1" /> : null}
-            <ToolNewButton />
-          </div>
-        )}
-      </header>
+          </header>
 
-      <main
-        id="main-content"
-        className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
-        role="main"
-      >
-        {children}
-      </main>
-    </div>
+          <main
+            id="main-content"
+            className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
+            role="main"
+          >
+            {children}
+          </main>
+        </div>
+      </div>
+    </TooltipProvider>
   );
 }
 
@@ -87,47 +97,52 @@ function MobileTopBar({ headerState }: { headerState: Exclude<ToolHeaderState, {
 
   return (
     <div className="flex w-full items-center gap-2">
-      <Button
-        variant="ghost"
-        size="icon"
-        className="size-8 shrink-0 touch-manipulation text-foreground"
-        aria-label={isResultsView ? "Close" : "Back"}
-        onClick={() => {
-          if (headerState.type === "edition") headerState.onClose();
-          if (headerState.type === "loading") headerState.onStop();
-          if (headerState.type === "results") headerState.onClose();
-        }}
-      >
-        {isResultsView ? <X className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-      </Button>
+      <Tooltip label={isResultsView ? "Close" : "Back"}>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-8 shrink-0 touch-manipulation text-foreground"
+          aria-label={isResultsView ? "Close" : "Back"}
+          onClick={() => {
+            if (headerState.type === "edition") headerState.onClose();
+            if (headerState.type === "loading") headerState.onStop();
+            if (headerState.type === "results") headerState.onClose();
+          }}
+        >
+          {isResultsView ? <X className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+        </Button>
+      </Tooltip>
 
       <div className="min-w-0 flex-1 text-left">
         <p className="truncate text-[13px] font-medium text-foreground">{title}</p>
       </div>
 
       {canEditTitle ? (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-8 shrink-0 touch-manipulation text-foreground"
-          aria-label="Edit vehicle details"
-          disabled={editTitleDisabled}
-          onClick={headerState.type === "edition" ? headerState.onEditTitle : undefined}
-        >
-          <Pencil className="h-4 w-4" />
-        </Button>
+        <Tooltip label="Edit vehicle details">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8 shrink-0 touch-manipulation text-foreground"
+            aria-label="Edit vehicle details"
+            disabled={editTitleDisabled}
+            onClick={headerState.type === "edition" ? headerState.onEditTitle : undefined}
+          >
+            <Pencil className="h-4 w-4" />
+          </Button>
+        </Tooltip>
       ) : canShare ? (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-8 shrink-0 touch-manipulation text-foreground"
-          aria-label="Share"
-          onClick={headerState.type === "results" ? headerState.onShare : undefined}
-        >
-          <Share className="h-4 w-4" />
-        </Button>
+        <Tooltip label="Share">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8 shrink-0 touch-manipulation text-foreground"
+            aria-label="Share"
+            onClick={headerState.type === "results" ? headerState.onShare : undefined}
+          >
+            <Share className="h-4 w-4" />
+          </Button>
+        </Tooltip>
       ) : null}
     </div>
   );
 }
-
