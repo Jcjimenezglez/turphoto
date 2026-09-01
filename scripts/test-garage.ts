@@ -916,6 +916,10 @@ assert.equal(getPreferredSetTitle({ title: "Tesla Model 3" }), "Tesla Model 3");
   assert.match(src("lib/photo-jobs.ts"), /fal\.queue\.cancel/);
   assert.match(src("supabase/migrations/019_clerk_keyed_tool_reads.sql"), /list_history_photo_sets_for_clerk_user/);
   assert.match(src("supabase/migrations/020_slim_history_clerk_list.sql"), /enhanced_photos jsonb/);
+  assert.match(
+    src("supabase/migrations/021_enable_rls_public_tables.sql"),
+    /alter table if exists public\.affiliate_commissions enable row level security/
+  );
   assert.doesNotMatch(src("lib/history-photo-sets.ts"), /listSelectWithSummary[\s\S]*original_urls/);
   assert.match(src("lib/history-photo-sets.ts"), /dedupeHistoryListRowsBySignature/);
   assert.match(src("lib/photo-set-write.ts"), /after\(\(\) =>/);
