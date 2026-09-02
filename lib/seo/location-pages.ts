@@ -1099,7 +1099,10 @@ export function getLocationSeoCityPages(countrySlug: string): LocationSeoCityPag
       href: getLocationCityHref(city),
       title: `Professional car photos in ${city.name}, ${city.stateName}`,
       metaTitle: `${city.name} Car Photo Locations in ${city.countryName} | Shoturo`,
-      metaDescription: `Browse Shoturo's ${city.name} city hub for location-ready car photo backgrounds in ${city.countryName}.`,
+      metaDescription:
+        city.countrySlug === "canada" && city.slug === "ottawa"
+          ? "Upload a real car photo, pick an Ottawa scene from the city hub, and download a listing-ready image. Casual host is $29.99 for 35 credits. No free trial."
+          : `Browse Shoturo's ${city.name} city hub for location-ready car photo backgrounds in ${city.countryName}.`,
       summary: `${city.name} now lives inside the shared ${city.countryName} location system, so future location pages can expand without rebuilding the whole site around one city.`,
       heroDescription: `Start with ${city.name}'s city hub, then branch into more specific locations as the new shared geo system rolls out.`,
       overviewTitle: `Use ${city.name} as the hub before drilling into specific locations`,
