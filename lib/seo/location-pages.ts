@@ -1104,7 +1104,9 @@ export function getLocationSeoCityPages(countrySlug: string): LocationSeoCityPag
           ? "Upload a real car photo, pick an Ottawa scene from the city hub, and download a listing-ready image. Casual host is $29.99 for 35 credits. No free trial."
           : city.countrySlug === "canada" && city.slug === "vancouver"
             ? "Upload a real car photo, pick a Vancouver scene from the city hub, and download a listing-ready image. Casual host is $29.99 for 35 credits. No free trial."
-            : `Browse Shoturo's ${city.name} city hub for location-ready car photo backgrounds in ${city.countryName}.`,
+            : city.countrySlug === "usa" && city.slug === "miami"
+              ? "Upload a real car photo, pick a Miami scene from the city hub, and download a listing-ready image. Casual host is $29.99 for 35 credits. No free trial."
+              : `Browse Shoturo's ${city.name} city hub for location-ready car photo backgrounds in ${city.countryName}.`,
       summary: `${city.name} now lives inside the shared ${city.countryName} location system, so future location pages can expand without rebuilding the whole site around one city.`,
       heroDescription: `Start with ${city.name}'s city hub, then branch into more specific locations as the new shared geo system rolls out.`,
       overviewTitle: `Use ${city.name} as the hub before drilling into specific locations`,
