@@ -1,5 +1,5 @@
 /**
- * Generate location picker preview images with fal openai/gpt-image-2 (text-to-image).
+ * Generate location picker preview images with fal openai/gpt-image-2.5/flare (text-to-image).
  * Targets picker entries (TURO_BACKGROUND_OPTIONS) that lack their own generated preview.
  *
  * Usage:
@@ -30,7 +30,7 @@ import {
 dotenv.config({ path: ".env.local" });
 dotenv.config();
 
-const PREVIEW_MODEL = "openai/gpt-image-2" as const;
+const PREVIEW_MODEL = "openai/gpt-image-2.5/flare/text-to-image" as const;
 const PREVIEW_IMAGE_SIZE = "landscape_4_3" as const;
 const PREVIEW_QUALITY = "medium" as const;
 const PREVIEW_OUTPUT_WIDTH = 1024;

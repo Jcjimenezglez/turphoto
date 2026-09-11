@@ -54,9 +54,9 @@ import {
 } from "@/lib/enhance-image-size";
 import sharp from "sharp";
 
-export type EnhanceModelId = "openai/gpt-image-2/edit";
+export type EnhanceModelId = "openai/gpt-image-2.5/flare/edit";
 
-const DEFAULT_MODEL: EnhanceModelId = "openai/gpt-image-2/edit";
+const DEFAULT_MODEL: EnhanceModelId = "openai/gpt-image-2.5/flare/edit";
 
 function resolveEnhanceModel(): EnhanceModelId {
   return DEFAULT_MODEL;
@@ -74,8 +74,8 @@ export const HARD_MODEL = resolveHardEnhanceModel();
  */
 export const ENHANCE_IMAGE_SIZE = "auto" as const;
 /**
- * fal `openai/gpt-image-2/edit` input.quality — API only accepts auto|low|medium|high
- * (not 0–100). `high` is the maximum.
+ * fal `openai/gpt-image-2.5/flare/edit` input.quality — auto|low|medium|high|xhigh|max
+ * (not 0–100). Default `high` is cheaper/faster than gpt-image-2 `high`; use `max` to match that token budget.
  */
 export const ENHANCE_QUALITY = "high" as const;
 /** Lossless output — avoid jpeg/webp compression on fal results. */

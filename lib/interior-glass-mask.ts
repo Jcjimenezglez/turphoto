@@ -2,9 +2,9 @@ import sharp from "sharp";
 import type { PhotoAnalysis, ShotType } from "@/lib/photo-analysis";
 
 /**
- * Heuristic windshield/side-glass mask for fal `openai/gpt-image-2/edit` `mask_url`.
+ * Heuristic windshield/side-glass mask for fal `openai/gpt-image-2.5/flare/edit` `mask_url`.
  *
- * OpenAI / gpt-image-2 mask semantics (alpha channel only):
+ * OpenAI image-edit mask semantics (alpha channel only):
  * - Transparent (alpha = 0) → editable / inpaint
  * - Opaque (alpha = 255) → preserve source pixels
  *

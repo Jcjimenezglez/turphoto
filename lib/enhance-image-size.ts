@@ -1,5 +1,5 @@
 /**
- * Resolve fal `openai/gpt-image-2/edit` image_size from the upload.
+ * Resolve fal `openai/gpt-image-2.5/flare/edit` image_size from the upload.
  * Constraints (OpenAI / fal): multiples of 16, long edge ≤ 2560 (reliable zone),
  * total pixels in [655_360, 8_294_400], aspect ≤ 3:1.
  */

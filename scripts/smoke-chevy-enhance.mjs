@@ -55,7 +55,7 @@ Do not paint scenery onto seats, plastics, or active screen UI.
 Style: real unfiltered phone listing photo, not CGI.
 No text, logos, watermarks, or people.`;
 
-const result = await fal.subscribe("openai/gpt-image-2/edit", {
+const result = await fal.subscribe("openai/gpt-image-2.5/flare/edit", {
   input: {
     image_urls: [workingUrl],
     prompt,

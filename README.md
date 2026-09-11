@@ -10,7 +10,7 @@ AI photo editor for car listings. Upload a real vehicle photo, replace the backg
 - **Clerk** — auth
 - **Supabase** — users, credits, photo jobs, history
 - **Stripe** — one-time plan checkout + credit top-ups (not a subscription)
-- **fal.ai** — car detection and image enhance (`openai/gpt-image-2/edit`)
+- **fal.ai** — car detection and image enhance (`openai/gpt-image-2.5/flare/edit`)
 
 ## Pricing model
 

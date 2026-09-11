@@ -47,7 +47,7 @@ cp .env.example .env.local
 
 ### Image generation
 - Required server-side key: `FAL_KEY`
-- The enhance pipeline is fixed to `openai/gpt-image-2/edit` (fal.ai)
+- The enhance pipeline is fixed to `openai/gpt-image-2.5/flare/edit` (fal.ai)
 - Do not set `FAL_ENHANCE_MODEL`
 - Do not set `FAL_ENHANCE_MODEL_HARD`
 - If those deprecated variables exist in Vercel, remove them with `vercel env rm`

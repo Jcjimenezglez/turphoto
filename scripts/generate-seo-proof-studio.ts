@@ -2,7 +2,7 @@
  * Regenerate HQ seo-proof befores/scene-afters + white-studio afters.
  *
  * Befores/scene-afters: from location originals + directory-kit 2x splits.
- * Studio whites: openai/gpt-image-2/edit (Shoturo enhance model) → white studio.
+ * Studio whites: openai/gpt-image-2.5/flare/edit (Shoturo enhance model) → white studio.
  *
  * Usage:
  *   npx tsx --env-file=.env.local scripts/generate-seo-proof-studio.ts
@@ -136,7 +136,7 @@ async function generateWhiteStudio(beforeBuf: Buffer, label: string): Promise<Bu
     new Blob([new Uint8Array(framed)], { type: "image/jpeg" })
   );
 
-  const result = await fal.subscribe("openai/gpt-image-2/edit", {
+  const result = await fal.subscribe("openai/gpt-image-2.5/flare/edit", {
     input: {
       image_urls: [uploaded],
       prompt: `Remove the entire background behind this exact ${label}. Place the same real vehicle on a clean pure white photography studio background with a soft natural ground shadow under the tires. Keep the car identical: paint, wheels, glass, geometry. No new background scenery, no text. Professional e-commerce product photo style like PhotoRoom white studio.`,
@@ -150,7 +150,7 @@ async function generateWhiteStudio(beforeBuf: Buffer, label: string): Promise<Bu
 
   const data = result.data as { images?: Array<{ url?: string }>; image?: { url?: string } };
   const url = data.images?.[0]?.url ?? data.image?.url;
-  if (!url) throw new Error("gpt-image-2 returned no image URL");
+  if (!url) throw new Error("gpt-image-2.5 flare returned no image URL");
 
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Failed to download studio result: ${res.status}`);
@@ -174,7 +174,7 @@ async function processCar(key: CarKey) {
     console.log(`  wrote ${path.relative(ROOT, afterOut)}`);
   }
 
-  console.log("  gpt-image-2 → white studio…");
+  console.log("  gpt-image-2.5 flare → white studio…");
   const studio = await generateWhiteStudio(beforeBuf, STUDIO_LABEL[key]);
   const studioOut = path.join(OUT_DIR, `${fileStem(key)}-studio-white.webp`);
   await toLandscapeHqWebp(studio, studioOut);

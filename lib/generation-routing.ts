@@ -1,7 +1,7 @@
 import { deriveEditStrategy, isInteriorCompositionFragile, type EditStrategy, type PhotoAnalysis, type PhotoQa } from "@/lib/photo-analysis";
 import { getDetailCloseupType } from "@/lib/vehicle-detail-closeup";
 
-export type AdaptiveEnhanceModelId = "openai/gpt-image-2/edit";
+export type AdaptiveEnhanceModelId = "openai/gpt-image-2.5/flare/edit";
 
 export type AnalysisRoutingProfile = "fast" | "hard";
 

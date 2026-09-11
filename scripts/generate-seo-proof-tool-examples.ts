@@ -196,7 +196,7 @@ async function generateVariant(
     new Blob([new Uint8Array(framed)], { type: "image/jpeg" })
   );
 
-  const result = await fal.subscribe("openai/gpt-image-2/edit", {
+  const result = await fal.subscribe("openai/gpt-image-2.5/flare/edit", {
     input: {
       image_urls: [uploaded],
       prompt: VARIANT_PROMPTS[variant](label),
@@ -210,7 +210,7 @@ async function generateVariant(
 
   const data = result.data as { images?: Array<{ url?: string }>; image?: { url?: string } };
   const url = data.images?.[0]?.url ?? data.image?.url;
-  if (!url) throw new Error(`gpt-image-2 returned no image URL for ${variant}`);
+  if (!url) throw new Error(`gpt-image-2.5 flare returned no image URL for ${variant}`);
 
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Failed to download ${variant} result: ${res.status}`);
@@ -232,7 +232,7 @@ async function writeBaseAssets(key: CarKey, beforeBuf: Buffer) {
 async function processVariant(key: CarKey, variant: VariantKey, beforeBuf: Buffer) {
   const stem = fileStem(key);
   const outPath = path.join(OUT_DIR, `${stem}-${VARIANT_SUFFIX[variant]}.webp`);
-  console.log(`  gpt-image-2 → ${variant}…`);
+  console.log(`  gpt-image-2.5 flare → ${variant}…`);
   const result = await generateVariant(beforeBuf, variant, CAR_LABEL[key]);
   await toLandscapeHqWebp(result, outPath);
   console.log(`  wrote ${path.relative(ROOT, outPath)}`);
