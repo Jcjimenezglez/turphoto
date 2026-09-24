@@ -70,7 +70,7 @@ const trunkPrompt = buildPresetEnhancePrompt({
   backgroundLabel: "Ottawa Parliament waterfront",
 });
 assert.match(trunkPrompt, /Ottawa Parliament waterfront/);
-assert.match(trunkPrompt, /Relight the vehicle/i);
+assert.match(trunkPrompt, /Do not keep the original illumination/i);
 assert.doesNotMatch(trunkPrompt, /Peace Tower|gothic revival|Ottawa River|Structural lock/i);
 
 const dashboardPrompt = buildPresetEnhancePrompt({

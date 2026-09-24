@@ -119,6 +119,20 @@ export function resolvePromptLocationSceneText(
   );
 }
 
+/** First visual sentences only — drop lines that tell the model to keep the upload's light. */
+export function compactLocationSceneCue(scene: string | null | undefined): string {
+  const raw = scene?.trim() ?? "";
+  if (!raw) return "";
+  const sentences = raw.split(/(?<=\.)\s+/).filter((sentence) => {
+    return !/lighting and sky must follow|directional light already|must never dominate|supporting cues only|listing-ready/i.test(
+      sentence
+    );
+  });
+  const cue = sentences.slice(0, 2).join(" ").trim();
+  if (cue.length <= 380) return cue;
+  return `${cue.slice(0, 377).trim()}…`;
+}
+
 export function resolvePromptLightingText(lightingId: string | null | undefined) {
   const normalized = normalizeLightingPresetId(lightingId);
   switch (normalized) {
@@ -1881,48 +1895,68 @@ export function buildPresetEnhancePrompt(options: {
   locationLabel?: string | null;
   lightingLabel?: string | null;
   backgroundLabel?: string | null;
+  /** Short visual of the chosen place. Omitted sentences that lock the upload's light. */
+  locationScene?: string | null;
+  /** Cabin shots: swap the view outside the glass, not the dashboard itself. */
+  surroundingsOnly?: boolean;
 }): string {
   const backgroundId = normalizeEnhanceBackgroundId(options.background);
   const keepSameBackground =
     backgroundId === KEEP_SAME_BACKGROUND_ID || backgroundId === "keep_same";
   const lightingId = normalizeLightingPresetId(options.lighting);
   const keepSameLighting = lightingId === "keep_same";
+  const changingScene = !keepSameBackground || !keepSameLighting;
   const locationLabel =
     options.locationLabel?.trim() ||
     resolvePromptLocationLabelText(backgroundId, {
       backgroundLabel: options.backgroundLabel ?? options.locationLabel,
     });
-  const lightingLabel =
-    options.lightingLabel?.trim() ||
-    (keepSameLighting ? "the original lighting" : humanizePromptToken(lightingId));
+  const sceneCue = keepSameBackground ? "" : compactLocationSceneCue(options.locationScene);
+  const lightingText = keepSameLighting
+    ? "the original lighting"
+    : options.lightingLabel?.trim() || resolvePromptLightingText(lightingId);
 
   const parts = [
-    "Keep this exact vehicle and framing from the upload.",
-    keepSameBackground
-      ? "Improve photo quality only; keep the same location."
-      : `Change the location/background to ${locationLabel}.`,
-    keepSameLighting
-      ? "Keep the same lighting."
-      : `Adjust lighting to ${lightingLabel}.`,
+    "Keep this exact vehicle from the upload: same make, model, color, wheels, and body shape. Keep the same camera angle and crop. Do not warp or stretch the car. Do not swap exterior↔interior framing.",
   ];
-  if (!keepSameBackground) {
-    parts.push(
-      "Relight the vehicle so paint, glass, and shadows match the new scene—do not leave the original daylight on the car."
-    );
-    parts.push(
-      "Keep the exact camera angle, crop, and perspective from the upload—do not warp, stretch, or restage."
-    );
-  }
-  const polish = getEnhanceModePromptInstruction(options.enhanceMode).trim();
-  if (polish) parts.push(polish);
-  // Identity lock must NOT freeze upload lighting — models often treat "same car" as same illumination.
+
   if (keepSameBackground) {
-    parts.push("Do not invent a different car. Do not swap exterior↔interior framing.");
+    parts.push(changingScene ? "Keep the same location." : "Keep the same location. Improve photo quality only.");
+  } else if (options.surroundingsOnly) {
+    parts.push(
+      `Replace the visible surroundings and the view through the windows with ${locationLabel}. ${sceneCue} Keep the cabin, dashboard, seats, and steering wheel unchanged. The original outdoor view must not remain.`.replace(
+        /\s+/g,
+        " "
+      )
+    );
   } else {
     parts.push(
-      "Keep the same make, model, color, and body shape—but updating light, shadows, and reflections on the car to match the new scene is required, not inventing a different car. Do not swap exterior↔interior framing."
+      `Replace the background with ${locationLabel}. ${sceneCue} The original location must not remain.`.replace(
+        /\s+/g,
+        " "
+      )
     );
   }
+
+  if (keepSameLighting) {
+    parts.push(
+      keepSameBackground
+        ? "Keep the same lighting."
+        : "Relight the vehicle so paint, glass, and shadows match the new scene. Do not leave the original daylight on the car."
+    );
+  } else {
+    parts.push(
+      `Change the lighting to ${lightingText}. Relight the vehicle, sky, and shadows to match this light. Do not keep the original illumination.`
+    );
+  }
+
+  // Polish says "do not change the scene / lighting". That cancels a location or light edit.
+  if (!changingScene) {
+    const polish = getEnhanceModePromptInstruction(options.enhanceMode).trim();
+    if (polish) parts.push(polish);
+    parts.push("Do not invent a different car.");
+  }
+
   return parts.join(" ");
 }
 

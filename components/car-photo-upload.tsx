@@ -3635,9 +3635,7 @@ export function CarPhotoUpload({
       const terminalErrors = nextPhotos
         .map((photo) => photo.error)
         .filter((message): message is string => Boolean(message));
-      const hasAnyGeneratedPhoto = nextPhotos.some((photo) => Boolean(photo.enhanced));
-      const shouldShowTerminalBatchError = !hasProcessing && !hasAnyGeneratedPhoto;
-      setError(shouldShowTerminalBatchError ? (terminalErrors[0] ?? null) : null);
+      setError(!hasProcessing ? (terminalErrors[0] ?? null) : null);
 
       logCreateFlowEvent("sync_completed", {
         photoSetId: activeSetIdRef.current,
@@ -4918,6 +4916,11 @@ export function CarPhotoUpload({
                               {photo.pending && (
                                 <div className="absolute inset-0 flex items-center justify-center bg-black/50">
                                   <Loader2 className="h-8 w-8 animate-spin text-white" />
+                                </div>
+                              )}
+                              {photo.error && !photo.pending && !photo.queued && (
+                                <div className="absolute inset-x-3 bottom-3 rounded-lg border border-destructive/30 bg-background/95 px-3 py-2 text-center text-sm text-destructive">
+                                  {photo.error}
                                 </div>
                               )}
                               {showBlockingCarAnalysisOverlay && !photo.uploading && !photo.pending && (

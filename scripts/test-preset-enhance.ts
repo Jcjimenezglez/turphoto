@@ -33,15 +33,29 @@ const canadaPrompt = buildPresetEnhancePrompt({
   backgroundLabel: canadaEntry.label,
 });
 assert.ok(canadaPrompt.length < 1000, `prompt too long: ${canadaPrompt.length}`);
-assert.match(canadaPrompt, /Keep this exact vehicle and framing/i);
-assert.match(canadaPrompt, new RegExp(`Change the location/background to ${canadaEntry.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
-assert.match(canadaPrompt, /Adjust lighting to Daytime|Adjust lighting to Day/i);
-assert.match(canadaPrompt, /Relight the vehicle so paint, glass, and shadows match/i);
-assert.match(canadaPrompt, /exact camera angle, crop, and perspective/i);
-assert.match(canadaPrompt, /updating light, shadows, and reflections on the car to match/i);
-assert.match(canadaPrompt, /not inventing a different car/i);
+assert.match(canadaPrompt, /Keep this exact vehicle from the upload/i);
+assert.match(canadaPrompt, new RegExp(`Replace the background with ${canadaEntry.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+assert.match(canadaPrompt, /neutral daytime lighting/i);
+assert.match(canadaPrompt, /Do not keep the original illumination/i);
+assert.match(canadaPrompt, /same camera angle and crop/i);
+assert.match(canadaPrompt, /original location must not remain/i);
+assert.doesNotMatch(canadaPrompt, /Secondary polish|without changing the scene/i);
 assert.doesNotMatch(canadaPrompt, /TASK:|Peace Tower|gothic revival|scenic|EXTERIOR_ENV_SWAP|Background:\s*/i);
 assert.doesNotMatch(canadaPrompt, /Structural lock|APPLY LOCATION THROUGH EXISTING OPENING/i);
+
+const locationBeatsEnhance = buildPresetEnhancePrompt({
+  background: canadaId,
+  lighting: "dawn",
+  enhanceMode: "photo-enhancer",
+  locationLabel: canadaEntry.label,
+  locationScene:
+    "Rickenbacker Causeway in Miami, Florida. A paved overlook with palms and the downtown skyline. Lighting and sky must follow the selected lighting preset and stay consistent with the directional light already on the vehicle.",
+});
+assert.match(locationBeatsEnhance, /Replace the background/i);
+assert.match(locationBeatsEnhance, /soft, neutral morning lighting/i);
+assert.match(locationBeatsEnhance, /Rickenbacker Causeway in Miami/i);
+assert.doesNotMatch(locationBeatsEnhance, /directional light already/i);
+assert.doesNotMatch(locationBeatsEnhance, /Secondary polish|without changing the scene|thumbnail punch/i);
 
 // keep_same / none unification
 assert.equal(normalizeEnhanceBackgroundId("keep_same"), "none");
@@ -54,7 +68,8 @@ const polishPrompt = buildPresetEnhancePrompt({
   lighting: "keep_same",
   enhanceMode: "photo-enhancer",
 });
-assert.match(polishPrompt, /Improve photo quality only; keep the same location/i);
+assert.match(polishPrompt, /Keep the same location/i);
+assert.match(polishPrompt, /Improve photo quality only/i);
 assert.match(polishPrompt, /Keep the same lighting/i);
 assert.match(polishPrompt, /clarity|contrast|thumbnail/i);
 assert.match(polishPrompt, /dirt|photographer|reflections/i);
@@ -153,7 +168,7 @@ assert.match(
     lighting: "night",
     locationLabel: canadaEntry.label,
   }),
-  /Change the location\/background/
+  /Replace the background/
 );
 
 const trunkPrompt = buildPresetEnhancePrompt({
@@ -161,8 +176,8 @@ const trunkPrompt = buildPresetEnhancePrompt({
   lighting: "daytime",
   locationLabel: canadaEntry.label,
 });
-assert.match(trunkPrompt, /Change the location\/background/);
-assert.match(trunkPrompt, /Relight the vehicle/i);
+assert.match(trunkPrompt, /Replace the background/);
+assert.match(trunkPrompt, /Do not keep the original illumination/i);
 assert.doesNotMatch(trunkPrompt, /Peace Tower|INTERIOR LIGHTING \+ CLEANUP ONLY|Structural lock/i);
 
 // Prompt builder itself still accepts a location; submitEnhanceJob forces keep_same upstream.
@@ -170,7 +185,8 @@ const dashPrompt = buildPresetEnhancePrompt({
   background: "none",
   lighting: "keep_same",
 });
-assert.match(dashPrompt, /Improve photo quality only; keep the same location/i);
+assert.match(dashPrompt, /Keep the same location/i);
+assert.match(dashPrompt, /Improve photo quality only/i);
 assert.match(dashPrompt, /Keep the same lighting/i);
 
 console.log("ok: preset enhance regressions passed");

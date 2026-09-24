@@ -26,6 +26,9 @@ export function toUserFacingJobError(error: string | null | undefined) {
   if (/completed provider output failed vehicle match checks/i.test(message)) {
     return "This edit finished, but we rejected it because the car no longer matched the upload closely enough. Try again.";
   }
+  if (/downstream service unavailable|service unavailable|internal error/i.test(message)) {
+    return "Image generation failed before it finished. Try again.";
+  }
   if (INTERNAL_ERROR_PATTERNS.some((pattern) => pattern.test(message))) {
     return "We couldn't finish this photo. Try again.";
   }

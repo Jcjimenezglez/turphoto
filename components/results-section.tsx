@@ -852,6 +852,10 @@ function ActiveSetPhotoView({
             <Loader2 className="h-10 w-10 animate-spin text-white" />
             <p className="text-sm text-white/90">{photo.queued ? "Queued" : "Improving…"}</p>
           </div>
+        ) : photo.error ? (
+          <div className="absolute inset-x-3 bottom-3 z-10 rounded-lg border border-destructive/30 bg-background/95 px-3 py-2 text-center text-sm text-destructive">
+            {photo.error}
+          </div>
         ) : null}
       </ContainedMediaFrame>
     </ResultsMediaFrame>

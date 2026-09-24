@@ -3,9 +3,11 @@ import "server-only";
 import { fal } from "@fal-ai/client";
 import {
   buildPresetEnhancePrompt,
+  compactLocationSceneCue,
   normalizeEnhanceBackgroundId,
   normalizeLightingPresetId,
   resolvePromptLocationLabelText,
+  resolvePromptLocationSceneText,
 } from "@/lib/turo-enhance";
 import { getTeslaEditPolicy } from "@/lib/brand-policies";
 import {
@@ -17,6 +19,8 @@ import {
   getLearningFeedbackSummary,
   mergePhotoWithCanonicalAnalysis,
   deriveEnhanceFrameKind,
+  isInteriorLightingOnlyEnhance,
+  isInteriorThroughGlassEnhance,
   shouldForceKeepSameEnhanceBackground,
   normalizePhotoAnalysis,
   type InputQualityAssessment,
@@ -1310,20 +1314,26 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
   const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
 
-  // Batch-safe: honor user location for exteriors/trunk/through-glass, but force Keep same
-  // on cockpit/detail shots so one shared Background doesn't warp steering-wheel macros.
-  const forceKeepSameBackground =
-    !policy.allowBackgroundSwap ||
-    shouldForceKeepSameEnhanceBackground(mergedAnalysis, { lowInputQuality });
-  const editBackground = forceKeepSameBackground
-    ? KEEP_SAME_BACKGROUND_ID
-    : normalizeEnhanceBackgroundId(params.background ?? "miami_beach");
-  const editLighting = forceKeepSameBackground
-    ? "keep_same"
-    : normalizeLightingPresetId(
-        params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
-      );
+  // The user's Background and Lighting always win. Cabin shots still keep the interior
+  // and only replace the view outside the glass — Enhance polish must not cancel that.
+  const editBackground = normalizeEnhanceBackgroundId(params.background ?? KEEP_SAME_BACKGROUND_ID);
+  const editLighting = normalizeLightingPresetId(
+    params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
+  );
   const keepSameBackground = editBackground === KEEP_SAME_BACKGROUND_ID;
+  const surroundingsOnly =
+    !keepSameBackground &&
+    Boolean(
+      mergedAnalysis &&
+        (mergedAnalysis.photoType === "interior" ||
+          mergedAnalysis.photoType === "dashboard" ||
+          mergedAnalysis.photoType === "seats" ||
+          mergedAnalysis.photoType === "trunk" ||
+          isInteriorLightingOnlyEnhance(mergedAnalysis) ||
+          isInteriorThroughGlassEnhance(mergedAnalysis) ||
+          !policy.allowBackgroundSwap ||
+          shouldForceKeepSameEnhanceBackground(mergedAnalysis, { lowInputQuality }))
+    );
 
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
   const locationSoftReferenceImage = getLocationSoftReferenceImage(catalogEntry);
@@ -1353,12 +1363,22 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const locationLabelText = resolvePromptLocationLabelText(editBackground, {
     backgroundLabel: catalogEntry?.label ?? null,
   });
+  const locationScene = keepSameBackground
+    ? null
+    : compactLocationSceneCue(
+        resolvePromptLocationSceneText(editBackground, {
+          backgroundPrompt: catalogEntry?.prompt ?? null,
+          backgroundLabel: catalogEntry?.label ?? null,
+        })
+      );
   const prompt = buildPresetEnhancePrompt({
     background: editBackground,
     lighting: editLighting,
-    enhanceMode: params.inputMeta?.enhanceMode ?? null,
+    enhanceMode: keepSameBackground && editLighting === "keep_same" ? params.inputMeta?.enhanceMode ?? null : null,
     locationLabel: locationLabelText,
     backgroundLabel: catalogEntry?.label ?? null,
+    locationScene,
+    surroundingsOnly,
   });
   const referenceImageUrls = locationReferenceImageUrls;
 
@@ -1368,7 +1388,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     referenceImageCount: referenceImageUrls.length,
     background: editBackground,
     requestedBackground: params.background ?? null,
-    forcedKeepSameBackground: forceKeepSameBackground,
+    surroundingsOnly,
     lighting: editLighting,
     requestedLighting: params.lighting ?? null,
     photoType: mergedAnalysis?.photoType ?? null,

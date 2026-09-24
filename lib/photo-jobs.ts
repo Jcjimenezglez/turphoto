@@ -251,6 +251,50 @@ function mergeJobPolicy(existing: unknown, patch: Partial<Record<string, unknown
   };
 }
 
+const ENHANCE_JOB_DEADLINE_MS = 120_000;
+const ENHANCE_JOB_DEADLINE_ERROR =
+  "This photo took too long to generate, so we stopped it. Try again.";
+
+function enhanceJobExceededDeadline(job: PhotoJobRow) {
+  if (job.status === "queued") return false;
+  const raw = job.started_at ?? (job.status === "submitting" ? job.updated_at : "") ?? "";
+  const started = Date.parse(raw);
+  if (!Number.isFinite(started)) return false;
+  return Date.now() - started >= ENHANCE_JOB_DEADLINE_MS;
+}
+
+async function failEnhanceJobPastDeadline(job: PhotoJobRow, now: string) {
+  if (job.request_id) {
+    try {
+      configureFalServer();
+      await fal.queue.cancel(getJobProviderModel(job.policy), { requestId: job.request_id });
+    } catch (error) {
+      logPhotoJobEvent("advance_deadline_cancel_failed", {
+        jobId: job.id,
+        photoSetId: job.photo_set_id,
+        userId: job.user_id,
+        photoIndex: job.photo_index,
+        requestId: job.request_id,
+        error: getErrorMessage(error),
+      });
+    }
+  }
+  await patchPhotoJob(job, {
+    provider_status: "CANCELLED",
+    status: "failed",
+    error: ENHANCE_JOB_DEADLINE_ERROR,
+    completed_at: now,
+    updated_at: now,
+  });
+  logPhotoJobEvent("advance_deadline_exceeded", {
+    jobId: job.id,
+    photoSetId: job.photo_set_id,
+    userId: job.user_id,
+    photoIndex: job.photo_index,
+    requestId: job.request_id,
+  });
+}
+
 function jobRecencyMs(job: PhotoJobRow): number {
   const raw = job.completed_at ?? job.updated_at ?? job.started_at ?? job.created_at ?? "";
   const t = Date.parse(raw);
@@ -746,6 +790,11 @@ async function advanceJob(job: PhotoJobRow) {
       updated_at: now,
       completed_at: now,
     });
+    return;
+  }
+
+  if (enhanceJobExceededDeadline(job)) {
+    await failEnhanceJobPastDeadline(job, now);
     return;
   }
 
