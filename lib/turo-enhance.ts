@@ -139,13 +139,13 @@ export function resolvePromptLightingText(lightingId: string | null | undefined)
     case "keep_same":
       return "the upload's overall time-of-day and exposure character, with the vehicle relit to match the active scene";
     case "daytime":
-      return "neutral daytime lighting with realistic white balance";
+      return "12pm midday. The sun is high overhead, the sky is bright blue, and shadows under the car are short. Neutral daylight white balance. Not sunrise, not sunset, and not golden.";
     case "dawn":
-      return "soft, neutral morning lighting";
+      return "7am sunrise. The sun is just above the horizon and still rising. Sky is cool blue overhead with pink and pale peach only at the horizon. Long soft shadows. Early morning light on the car, not noon daylight and not golden-hour amber.";
     case "sunset":
-      return "natural late-afternoon / golden-hour sunlight (directional warm sun, not flat overcast)";
+      return "5pm sunset. The sun is dropping but it is not golden hour yet. Late-afternoon light, longer shadows, sky still mostly blue with a warm orange band at the horizon. Mild warmth on sunlit surfaces only. Not the deep amber of golden hour and not midday.";
     case "golden_hour":
-      return "golden-hour directional sun with warm highlights, cooler shadows, and a believable sky gradient";
+      return "Golden hour, later and warmer than sunset. The sun is very low and the scene is bathed in strong gold. Amber highlights on the car, long golden shadows, orange-gold sky near the horizon fading to soft blue above. Not a mild 5pm afternoon and not neutral daylight.";
     case "blue_hour":
       return "cool blue-hour twilight with no warm global cast";
     case "night":
@@ -261,16 +261,16 @@ export const LIGHTING: Record<string, string> = {
   keep_same:
     "Preserve the original lighting from the upload exactly. Only improve clarity, sharpness, and color consistency. Do not add new lighting direction, warmth, yellow cast, orange cast, or new shadows that were not in the original. Keep the original white balance faithful to the upload.",
   sunset:
-    "Natural late-afternoon / golden-hour light. Low sun direction with soft long shadows; sun-facing foliage and building edges may read warm where the light actually hits; open sky shows peach, coral, and soft pink near the horizon fading upward. Avoid a flat overcast look and avoid a heavy global orange paste over the whole frame—warmth should come from believable directional sun and sky color, like a real camera at sunset.",
+    "5pm sunset, before golden hour. The sun is low and falling, shadows are getting long, and the sky is still mostly blue with a warm orange band at the horizon. Mild warmth only where the sun hits. Do not turn the whole frame amber or gold.",
   daytime:
-    "Bright natural daylight with photographic white balance like a real outdoor phone photo. Allow mild warm sun on sunlit surfaces and cooler fill in shade; do not force a clinical sterile grade or a heavy amber/golden filter. Clean natural contrast and realistic shadows that match the sky.",
+    "12pm midday. High sun, bright blue sky, short shadows under the car, neutral daylight white balance. Not sunrise, not sunset, and not golden.",
   golden_hour:
-    "Natural golden-hour / late-day directional sun. Warm highlights where light strikes surfaces; cooler shadows; sky shows a sunset gradient. Avoid flat overcast and avoid a single global orange filter.",
+    "Golden hour, later and warmer than a 5pm sunset. Very low sun, strong gold on the car and the scene, long golden shadows, orange-gold sky near the horizon. Not a mild late afternoon and not neutral noon light.",
   blue_hour:
     "Cool twilight, before sunrise or after sunset. The vehicle must dim with the ambient light — no bright front fill that makes the car pop colder or brighter than the scene. Warmth only as a faint horizon accent, not a global cast.",
   night:
     "Night lighting, neutral and realistic. The vehicle must stay dark with the environment — no studio fill that lifts the car brighter than the night scene. No yellow or sodium-vapor filter over the whole image.",
-  dawn: "Soft morning light with photographic white balance. Gentle sky warmth only; avoid a heavy amber wash on paint and pavement.",
+  dawn: "7am sunrise. The sun is just above the horizon and rising. Cool blue sky overhead, pink and pale peach only at the horizon, long soft shadows. Early morning light, not noon and not golden-hour amber.",
 };
 
 /**
@@ -1488,9 +1488,11 @@ function getInteriorThroughGlassAmbientWording(lightingId: string | null | undef
     return "sparse night-time exterior read and localized lamp or signage glow only where physically plausible";
   if (id === "blue_hour") return "cool twilight ambient entering where physically plausible";
   if (id === "studio") return "soft controlled wrap light entering where physically plausible";
-  if (id === "sunset" || id === "golden_hour")
-    return "late-day / golden-hour directional sun and sky cues entering where physically plausible";
-  if (id === "dawn") return "soft early-morning ambient entering where physically plausible";
+  if (id === "sunset")
+    return "5pm sunset light, warm but not yet golden, entering where physically plausible";
+  if (id === "golden_hour")
+    return "strong low golden-hour sun and an amber sky entering where physically plausible";
+  if (id === "dawn") return "7am sunrise, a low rising sun and a pink horizon, entering where physically plausible";
   return "neutral clear-sky daytime ambient entering where physically plausible";
 }
 

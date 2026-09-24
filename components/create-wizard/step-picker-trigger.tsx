@@ -14,6 +14,7 @@ export function StepPickerTrigger({
   className,
   disabled = false,
   variant = "row",
+  emphasizeValue = false,
 }: {
   stepNumber?: number;
   /** Replaces "Step N" when set (e.g. Optional). */
@@ -25,6 +26,8 @@ export function StepPickerTrigger({
   className?: string;
   disabled?: boolean;
   variant?: "row" | "toolbar";
+  /** Toolbar: show the selected value as the label so long place names stay readable. */
+  emphasizeValue?: boolean;
 }) {
   const topLabel = eyebrow ?? (stepNumber != null ? `Step ${stepNumber}` : null);
 
@@ -39,14 +42,16 @@ export function StepPickerTrigger({
         disabled={disabled}
         aria-disabled={disabled}
         className={cn(
-          "inline-flex h-9 max-w-[220px] items-center gap-1.5 rounded-full border border-border bg-background px-3 text-left text-[13px] text-foreground shadow-sm transition-colors hover:bg-muted/60",
+          "inline-flex h-9 max-w-[280px] items-center gap-1.5 rounded-full border border-border bg-background px-3 text-left text-[13px] text-foreground shadow-sm transition-colors hover:bg-muted/60",
           disabled && "cursor-not-allowed opacity-50 hover:bg-background",
           className
         )}
       >
         <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-        <span className="truncate font-medium">{title}</span>
-        <span className="min-w-0 truncate text-muted-foreground">{value}</span>
+        <span className="min-w-0 truncate font-medium">{emphasizeValue ? value : title}</span>
+        {emphasizeValue ? null : (
+          <span className="min-w-0 truncate text-muted-foreground">{value}</span>
+        )}
         <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
       </button>
     );

@@ -24,9 +24,7 @@ export function getBackgroundSummaryLabel(
   }
   const selectedOption = options.find((option) => option.id === selected);
   if (selectedOption) {
-    return selectedOption.kind === "spot" && selectedOption.neighborhoodName
-      ? `${selectedOption.neighborhoodName} / ${selectedOption.label}`
-      : selectedOption.label;
+    return selectedOption.label;
   }
   return getLocationDisplayPath(selected, { includeCountry: false });
 }

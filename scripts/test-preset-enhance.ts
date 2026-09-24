@@ -35,7 +35,7 @@ const canadaPrompt = buildPresetEnhancePrompt({
 assert.ok(canadaPrompt.length < 1000, `prompt too long: ${canadaPrompt.length}`);
 assert.match(canadaPrompt, /Keep this exact vehicle from the upload/i);
 assert.match(canadaPrompt, new RegExp(`Replace the entire location with ${canadaEntry.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
-assert.match(canadaPrompt, /neutral daytime lighting/i);
+assert.match(canadaPrompt, /12pm midday/i);
 assert.match(canadaPrompt, /Do not keep the original illumination/i);
 assert.match(canadaPrompt, /Keep the car's pose/i);
 assert.match(canadaPrompt, /original place must not remain/i);
@@ -53,7 +53,7 @@ const locationBeatsEnhance = buildPresetEnhancePrompt({
     "Rickenbacker Causeway in Miami, Florida. A paved overlook with palms and the downtown skyline. Lighting and sky must follow the selected lighting preset and stay consistent with the directional light already on the vehicle.",
 });
 assert.match(locationBeatsEnhance, /Replace the entire location/i);
-assert.match(locationBeatsEnhance, /soft, neutral morning lighting/i);
+assert.match(locationBeatsEnhance, /7am sunrise/i);
 assert.match(locationBeatsEnhance, /Rickenbacker Causeway in Miami/i);
 assert.doesNotMatch(locationBeatsEnhance, /directional light already/i);
 assert.doesNotMatch(locationBeatsEnhance, /Secondary polish|without changing the scene|thumbnail punch/i);

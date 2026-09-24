@@ -89,6 +89,7 @@ export function LocationPickerTrigger({
         onClick={() => setOpen(true)}
         className={className}
         variant={variant}
+        emphasizeValue={variant === "toolbar"}
       />
 
       {isDesktop ? (
