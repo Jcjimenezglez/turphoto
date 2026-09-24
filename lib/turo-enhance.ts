@@ -1901,6 +1901,8 @@ export function buildPresetEnhancePrompt(options: {
   locationScene?: string | null;
   /** Cabin shots: swap the view outside the glass, not the dashboard itself. */
   surroundingsOnly?: boolean;
+  /** Closed interior: no outdoor view. Change light only. Never cut the cabin open. */
+  lightingOnly?: boolean;
   /** A location preview image is attached and must define the place. */
   hasLocationPreview?: boolean;
 }): string {
@@ -1920,6 +1922,18 @@ export function buildPresetEnhancePrompt(options: {
     ? "the original lighting"
     : options.lightingLabel?.trim() || resolvePromptLightingText(lightingId);
 
+  if (options.lightingOnly) {
+    return [
+      "This is a closed interior with no outdoor view.",
+      "Keep the exact cabin from the upload: same doors, panels, screens, seats, console, crop, and camera angle.",
+      "Do not cut, crop, or open a door, pillar, or trim to reveal the outside.",
+      "Do not add a window or any exterior location.",
+      keepSameLighting
+        ? "Keep the same lighting."
+        : `Change only the interior lighting to ${lightingText}. Relight the cabin to match this light. Do not keep the original illumination.`,
+    ].join(" ");
+  }
+
   const parts = [
     keepSameBackground
       ? "Keep this exact vehicle from the upload: same make, model, color, wheels, and body shape. Keep the same camera angle and crop. Do not warp or stretch the car. Do not swap exterior↔interior framing."
@@ -1930,7 +1944,7 @@ export function buildPresetEnhancePrompt(options: {
     parts.push(changingScene ? "Keep the same location." : "Keep the same location. Improve photo quality only.");
   } else if (options.surroundingsOnly) {
     parts.push(
-      `Replace the view through the windows with ${locationLabel}. ${sceneCue} Keep the cabin unchanged. The original outdoor view must not remain.`.replace(
+      `Replace only the view already visible through existing windows with ${locationLabel}. ${sceneCue} Keep the cabin unchanged. Do not cut doors, pillars, or trim to create a new opening. If no window is visible, do not add one.`.replace(
         /\s+/g,
         " "
       )

@@ -190,6 +190,19 @@ assert.match(dashPrompt, /Keep the same location/i);
 assert.match(dashPrompt, /Improve photo quality only/i);
 assert.match(dashPrompt, /Keep the same lighting/i);
 
+const closedInterior = buildPresetEnhancePrompt({
+  background: canadaId,
+  lighting: "sunset",
+  locationLabel: canadaEntry.label,
+  locationScene: canadaEntry.prompt,
+  lightingOnly: true,
+  hasLocationPreview: true,
+});
+assert.match(closedInterior, /closed interior with no outdoor view/i);
+assert.match(closedInterior, /Do not cut, crop, or open a door/i);
+assert.match(closedInterior, /5pm sunset/i);
+assert.doesNotMatch(closedInterior, /Replace the entire location|location's preview/i);
+
 const causeway = LOCATION_CATALOG_BY_ID.get("rickenbacker_causeway");
 const bridge = LOCATION_CATALOG_BY_ID.get("rickenbacker_causeway_rickenbacker_bridge");
 const brickell = LOCATION_CATALOG_BY_ID.get("brickell");

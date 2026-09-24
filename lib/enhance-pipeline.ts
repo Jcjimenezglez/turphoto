@@ -19,6 +19,7 @@ import {
   getLearningFeedbackSummary,
   mergePhotoWithCanonicalAnalysis,
   deriveEnhanceFrameKind,
+  hasStrongThroughGlassEvidence,
   isInteriorLightingOnlyEnhance,
   isInteriorThroughGlassEnhance,
   shouldForceKeepSameEnhanceBackground,
@@ -1314,33 +1315,39 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
   const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
 
-  // The user's Background and Lighting always win. Cabin shots still keep the interior
-  // and only replace the view outside the glass — Enhance polish must not cancel that.
+  // Closed interiors have no outdoor view. Lighting may change; the cabin must not be cut open
+  // to paste a location. Through-glass shots may change only the view that is already visible.
   const editBackground = normalizeEnhanceBackgroundId(params.background ?? KEEP_SAME_BACKGROUND_ID);
   const editLighting = normalizeLightingPresetId(
     params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
   );
   const keepSameBackground = editBackground === KEEP_SAME_BACKGROUND_ID;
+  const cabinPhoto =
+    mergedAnalysis?.photoType === "interior" ||
+    mergedAnalysis?.photoType === "dashboard" ||
+    mergedAnalysis?.photoType === "seats";
+  const seesOutside =
+    Boolean(mergedAnalysis) &&
+    (isInteriorThroughGlassEnhance(mergedAnalysis) || hasStrongThroughGlassEvidence(mergedAnalysis));
+  const lightingOnlyInterior =
+    Boolean(mergedAnalysis) &&
+    !seesOutside &&
+    (isInteriorLightingOnlyEnhance(mergedAnalysis) ||
+      shouldForceKeepSameEnhanceBackground(mergedAnalysis, { lowInputQuality }) ||
+      cabinPhoto);
   const surroundingsOnly =
+    !lightingOnlyInterior &&
     !keepSameBackground &&
-    Boolean(
-      mergedAnalysis &&
-        (mergedAnalysis.photoType === "interior" ||
-          mergedAnalysis.photoType === "dashboard" ||
-          mergedAnalysis.photoType === "seats" ||
-          mergedAnalysis.photoType === "trunk" ||
-          isInteriorLightingOnlyEnhance(mergedAnalysis) ||
-          isInteriorThroughGlassEnhance(mergedAnalysis) ||
-          !policy.allowBackgroundSwap ||
-          shouldForceKeepSameEnhanceBackground(mergedAnalysis, { lowInputQuality }))
-    );
+    Boolean(mergedAnalysis && (seesOutside || mergedAnalysis.photoType === "trunk"));
 
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
   const locationSoftReferenceImage = getLocationSoftReferenceImage(catalogEntry);
-  const useSoftBackgroundReference = shouldAttachLocationSoftReference({
-    softReferenceImage: locationSoftReferenceImage,
-    keepSameBackground,
-  });
+  const useSoftBackgroundReference =
+    !lightingOnlyInterior &&
+    shouldAttachLocationSoftReference({
+      softReferenceImage: locationSoftReferenceImage,
+      keepSameBackground,
+    });
   let locationReferenceImageUrls: string[] = [];
   if (useSoftBackgroundReference && locationSoftReferenceImage) {
     try {
@@ -1363,7 +1370,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const locationLabelText = resolvePromptLocationLabelText(editBackground, {
     backgroundLabel: catalogEntry?.label ?? null,
   });
-  const locationScene = keepSameBackground
+  const locationScene = keepSameBackground || lightingOnlyInterior
     ? null
     : compactLocationSceneCue(
         resolvePromptLocationSceneText(editBackground, {
@@ -1379,6 +1386,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     backgroundLabel: catalogEntry?.label ?? null,
     locationScene,
     surroundingsOnly,
+    lightingOnly: lightingOnlyInterior,
     hasLocationPreview: locationReferenceImageUrls.length > 0,
   });
   const referenceImageUrls = locationReferenceImageUrls;
