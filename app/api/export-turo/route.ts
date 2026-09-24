@@ -85,6 +85,20 @@ export async function POST(req: Request) {
     const format = body.format === "png" ? "png" : "jpeg";
 
     if (Array.isArray(body.images) && body.images.length > 1) {
+      const extension = format === "png" ? "png" : "jpg";
+      const usedNames = new Map<string, number>();
+      const fileNames = body.images.map((item, index) => {
+        const fallback = `photo-${index + 1}.${extension}`;
+        const safeName = sanitizeDownloadName(item.fileName, fallback);
+        const withExt = safeName.toLowerCase().endsWith(`.${extension}`)
+          ? safeName
+          : `${safeName.replace(/\.(jpg|jpeg|png)$/i, "")}.${extension}`;
+        const key = withExt.toLowerCase();
+        const seen = usedNames.get(key) ?? 0;
+        usedNames.set(key, seen + 1);
+        if (seen === 0) return withExt;
+        return withExt.replace(new RegExp(`\\.${extension}$`, "i"), `-${seen + 1}.${extension}`);
+      });
       const zip = new JSZip();
       await Promise.all(
         body.images.map(async (item, index) => {
@@ -94,12 +108,7 @@ export async function POST(req: Request) {
             height: body.height,
             fit: body.fit,
           });
-          const fallback = `photo-${index + 1}.${exported.extension}`;
-          const safeName = sanitizeDownloadName(item.fileName, fallback);
-          const withExt = safeName.endsWith(`.${exported.extension}`)
-            ? safeName
-            : `${safeName.replace(/\.(jpg|jpeg|png)$/i, "")}.${exported.extension}`;
-          zip.file(withExt, exported.buffer);
+          zip.file(fileNames[index]!, exported.buffer);
         })
       );
       const archive = await zip.generateAsync({
