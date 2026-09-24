@@ -706,11 +706,15 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
     softReferenceStrength: "high_85",
   },
   brickell: {
+    prompt:
+      "Brickell in Miami, Florida. Match the location preview: a wide gray brick-paver street in a downtown canyon, modern glass condo towers and tall palms lining both sidewalks, bright sky with scattered clouds. No bay, no bridge, no guardrail, and no causeway. This is not Rickenbacker.",
     previewImage: "/locations/brickell-preview.png",
     softReferenceImage: "/locations/brickell-preview.png",
     softReferenceStrength: "high_75",
   },
   brickell_brickell_avenue_skyline: {
+    prompt:
+      "Brickell Avenue in Miami, Florida. Match the location preview: a wide asphalt avenue with white lane lines and a crosswalk, glass high-rises close on both sides, small street trees and planters. No bay, no bridge, no cobblestone plaza, and no causeway guardrail.",
     previewImage: "/locations/brickell-avenue-skyline-preview.png",
     softReferenceImage: "/locations/brickell-avenue-skyline-preview.png",
     softReferenceStrength: "high_75",
@@ -781,7 +785,7 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
   },
   rickenbacker_causeway: {
     prompt:
-      "Rickenbacker Causeway in Miami, Florida. Keep the image feeling like the real location: a paved cobblestone or paver viewpoint overlooking Biscayne Bay, bright green tropical shrubs and palm trees framing the scene, the Miami downtown skyline visible in the background. Lighting and sky must follow the selected lighting preset and stay consistent with the directional light already on the vehicle—for sunset or golden hour, show low warm sun, a colored sky gradient, and sunlit foliage (not flat grey overcast). The scene should stay open, spacious, and uncluttered with no traffic, pedestrians, or dramatic staging. Palm trees, shrubs, and skyline are supporting cues only and must never dominate. Professional automotive photography backdrop, realistic Miami causeway overlook, listing-ready.",
+      "Rickenbacker Causeway overlook in Miami, Florida. Match the location preview: a pink brick-paver plaza in the foreground, a dense green hedge wall across the middle, tall palms framing both sides, and the Miami skyline behind the hedges. No bridge span, no open bay in front of the car, and no roadway guardrail. This is not the Rickenbacker Bridge overlook.",
     editorialContext:
       "Treat Rickenbacker Causeway as prompt-only guidance. Generate a location-similar paved overlook scene around the uploaded vehicle, but do not force an exact copied composition if it would change the car.",
     groupSlug: "bridge",
@@ -810,7 +814,7 @@ const LOCATION_HIERARCHY_OVERRIDES: Record<string, Partial<LocationCatalogEntry>
   },
   rickenbacker_causeway_rickenbacker_bridge: {
     prompt:
-      "Rickenbacker Causeway in Miami, Florida. Keep the image feeling like the real location: a paved cobblestone or paver viewpoint overlooking Biscayne Bay, bright green tropical shrubs and palm trees framing the scene, the Miami downtown skyline visible in the background. Lighting and sky must follow the selected lighting preset and stay consistent with the directional light already on the vehicle—for sunset or golden hour, show low warm sun, a colored sky gradient, and sunlit foliage (not flat grey overcast). The scene should stay open, spacious, and uncluttered with no traffic, pedestrians, or dramatic staging. Palm trees, shrubs, and skyline are supporting cues only and must never dominate. Professional automotive photography backdrop, realistic Miami causeway overlook, listing-ready.",
+      "Rickenbacker Causeway Bridge overlook in Miami, Florida. Match the location preview: irregular cobblestones in the foreground, a glass railing, open Biscayne Bay, the long bridge spanning the water, palms and tropical plants on both sides, and the Miami skyline beyond the bridge. The car sits on the cobblestone plaza, not on the bridge deck. This is not the hedge-wall causeway plaza.",
     editorialContext:
       "Treat Rickenbacker Causeway as prompt-only guidance. Generate a location-similar paved overlook scene around the uploaded vehicle, but do not force an exact copied composition if it would change the car.",
     groupSlug: "bridge",

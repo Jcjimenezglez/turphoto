@@ -571,23 +571,18 @@ import {
 import {
   DeferredLightingPickerTrigger,
   DeferredLocationPickerTrigger,
-  DeferredEnhanceCleanupToggle,
 } from "@/components/deferred-edit-controls";
 
 function EditorOptionsToolbar({
   background,
   lighting,
-  enhanceMode,
   onBackgroundSelect,
   onLightingSelect,
-  onEnhanceChange,
 }: {
   background: string | null;
   lighting: string | null;
-  enhanceMode: EnhanceModeId | null;
   onBackgroundSelect: (id: string, meta?: LocationSelectionMeta) => void;
   onLightingSelect: (id: string) => void;
-  onEnhanceChange: (mode: EnhanceModeId | null) => void;
 }) {
   return (
     <div className="w-full max-w-full overflow-x-auto overscroll-x-contain scrollbar-hide [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
@@ -615,13 +610,6 @@ function EditorOptionsToolbar({
                 ? "Not used for transparent PNG"
                 : "Choose background first"
             }
-          />
-        </div>
-        <div className="snap-start shrink-0">
-          <DeferredEnhanceCleanupToggle
-            variant="toolbar"
-            enabled={enhanceMode != null}
-            onChange={(on) => onEnhanceChange(on ? DEFAULT_ENHANCE_MODE : null)}
           />
         </div>
       </div>
@@ -3537,7 +3525,7 @@ export function CarPhotoUpload({
             warnings: photo.warnings ?? [],
             instantShadows:
               isStudioBackgroundId(resolvedBackground) || isColorBackgroundId(resolvedBackground),
-            enhanceMode,
+            enhanceMode: null,
           },
         }),
       });
@@ -3716,7 +3704,7 @@ export function CarPhotoUpload({
               instantShadows:
                 isStudioBackgroundId(resolveBackgroundForPhoto(photo, resolvedAnalysis)) ||
                 isColorBackgroundId(resolveBackgroundForPhoto(photo, resolvedAnalysis)),
-              enhanceMode,
+              enhanceMode: null,
               ...(sourceImageUrl && sourceImageUrl !== photo.url ? { sourceImageUrl } : {}),
               },
           };
@@ -4680,10 +4668,8 @@ export function CarPhotoUpload({
                   <EditorOptionsToolbar
                     background={background}
                     lighting={lighting}
-                    enhanceMode={enhanceMode}
                     onBackgroundSelect={handleBackgroundSelect}
                     onLightingSelect={handleLightingSelect}
-                    onEnhanceChange={setEnhanceMode}
                   />
                 </div>
                 <div className="min-h-0 min-w-0 flex-1 overflow-hidden">
@@ -4841,10 +4827,8 @@ export function CarPhotoUpload({
                       <EditorOptionsToolbar
                         background={background}
                         lighting={lighting}
-                        enhanceMode={enhanceMode}
                         onBackgroundSelect={handleBackgroundSelect}
                         onLightingSelect={handleLightingSelect}
-                        onEnhanceChange={setEnhanceMode}
                       />
                     }
                     onPrev={() => scrollCarouselTo(carouselIndex - 1)}

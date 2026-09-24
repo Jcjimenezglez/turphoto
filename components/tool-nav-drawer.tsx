@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { GalleryHorizontal, Home, Images, LayoutGrid, MapPin, PanelLeft, SquarePen, Sun, Warehouse } from "lucide-react";
+import { GalleryHorizontal, Home, Images, LayoutGrid, MapPin, PanelLeft, Sun, Upload, Warehouse } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -199,11 +199,11 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
             "inline-flex h-9 w-full items-center gap-2 rounded-lg px-2 text-[13px] transition-colors",
             toolNavItemClassName(editActive)
           )}
-          aria-label="Edit photos"
+          aria-label="Upload photos"
           aria-current={editActive ? "page" : undefined}
         >
-          <SquarePen className="h-4 w-4" />
-          Edit
+          <Upload className="h-4 w-4" />
+          Upload
         </button>
         {SIDEBAR_LINKS.map((item) => {
           const active = item.isActive(pathname);
@@ -388,16 +388,16 @@ export function ToolSidebarToggle({
 export function ToolNewButton() {
   const addPhotos = useAddPhotos();
   return (
-    <Tooltip label="Edit photos">
+    <Tooltip label="Upload photos">
       <Button
         type="button"
         variant="default"
         className="ml-auto h-8 shrink-0 gap-1.5 rounded-full bg-foreground px-3 text-[13px] font-medium text-background hover:bg-foreground/90"
-        aria-label="Edit photos"
+        aria-label="Upload photos"
         onClick={() => addPhotos?.invokeAddPhotos?.()}
       >
-        <SquarePen className="h-4 w-4" />
-        Edit
+        <Upload className="h-4 w-4" />
+        Upload
       </Button>
     </Tooltip>
   );

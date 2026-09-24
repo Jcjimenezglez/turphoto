@@ -34,11 +34,12 @@ const canadaPrompt = buildPresetEnhancePrompt({
 });
 assert.ok(canadaPrompt.length < 1000, `prompt too long: ${canadaPrompt.length}`);
 assert.match(canadaPrompt, /Keep this exact vehicle from the upload/i);
-assert.match(canadaPrompt, new RegExp(`Replace the background with ${canadaEntry.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+assert.match(canadaPrompt, new RegExp(`Replace the entire location with ${canadaEntry.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
 assert.match(canadaPrompt, /neutral daytime lighting/i);
 assert.match(canadaPrompt, /Do not keep the original illumination/i);
-assert.match(canadaPrompt, /same camera angle and crop/i);
-assert.match(canadaPrompt, /original location must not remain/i);
+assert.match(canadaPrompt, /Keep the car's pose/i);
+assert.match(canadaPrompt, /original place must not remain/i);
+assert.match(canadaPrompt, /Do not keep the upload's road, bridge/i);
 assert.doesNotMatch(canadaPrompt, /Secondary polish|without changing the scene/i);
 assert.doesNotMatch(canadaPrompt, /TASK:|Peace Tower|gothic revival|scenic|EXTERIOR_ENV_SWAP|Background:\s*/i);
 assert.doesNotMatch(canadaPrompt, /Structural lock|APPLY LOCATION THROUGH EXISTING OPENING/i);
@@ -51,7 +52,7 @@ const locationBeatsEnhance = buildPresetEnhancePrompt({
   locationScene:
     "Rickenbacker Causeway in Miami, Florida. A paved overlook with palms and the downtown skyline. Lighting and sky must follow the selected lighting preset and stay consistent with the directional light already on the vehicle.",
 });
-assert.match(locationBeatsEnhance, /Replace the background/i);
+assert.match(locationBeatsEnhance, /Replace the entire location/i);
 assert.match(locationBeatsEnhance, /soft, neutral morning lighting/i);
 assert.match(locationBeatsEnhance, /Rickenbacker Causeway in Miami/i);
 assert.doesNotMatch(locationBeatsEnhance, /directional light already/i);
@@ -168,7 +169,7 @@ assert.match(
     lighting: "night",
     locationLabel: canadaEntry.label,
   }),
-  /Replace the background/
+  /Replace the entire location/
 );
 
 const trunkPrompt = buildPresetEnhancePrompt({
@@ -176,7 +177,7 @@ const trunkPrompt = buildPresetEnhancePrompt({
   lighting: "daytime",
   locationLabel: canadaEntry.label,
 });
-assert.match(trunkPrompt, /Replace the background/);
+assert.match(trunkPrompt, /Replace the entire location/);
 assert.match(trunkPrompt, /Do not keep the original illumination/i);
 assert.doesNotMatch(trunkPrompt, /Peace Tower|INTERIOR LIGHTING \+ CLEANUP ONLY|Structural lock/i);
 
@@ -188,5 +189,30 @@ const dashPrompt = buildPresetEnhancePrompt({
 assert.match(dashPrompt, /Keep the same location/i);
 assert.match(dashPrompt, /Improve photo quality only/i);
 assert.match(dashPrompt, /Keep the same lighting/i);
+
+const causeway = LOCATION_CATALOG_BY_ID.get("rickenbacker_causeway");
+const bridge = LOCATION_CATALOG_BY_ID.get("rickenbacker_causeway_rickenbacker_bridge");
+const brickell = LOCATION_CATALOG_BY_ID.get("brickell");
+assert.notEqual(causeway?.prompt, bridge?.prompt);
+assert.match(causeway?.prompt ?? "", /No bridge span/i);
+assert.match(bridge?.prompt ?? "", /bridge spanning the water/i);
+assert.match(brickell?.prompt ?? "", /No bay, no bridge/i);
+const causewayPrompt = buildPresetEnhancePrompt({
+  background: "rickenbacker_causeway",
+  lighting: "daytime",
+  locationLabel: causeway?.label,
+  locationScene: causeway?.prompt,
+  hasLocationPreview: true,
+});
+const bridgePrompt = buildPresetEnhancePrompt({
+  background: "rickenbacker_causeway_rickenbacker_bridge",
+  lighting: "daytime",
+  locationLabel: bridge?.label,
+  locationScene: bridge?.prompt,
+  hasLocationPreview: true,
+});
+assert.notEqual(causewayPrompt, bridgePrompt);
+assert.match(causewayPrompt, /extra image is that location's preview/i);
+assert.doesNotMatch(causewayPrompt, /No bridge span[\s\S]*bridge spanning the water/i);
 
 console.log("ok: preset enhance regressions passed");

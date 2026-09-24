@@ -128,9 +128,9 @@ export function compactLocationSceneCue(scene: string | null | undefined): strin
       sentence
     );
   });
-  const cue = sentences.slice(0, 2).join(" ").trim();
-  if (cue.length <= 380) return cue;
-  return `${cue.slice(0, 377).trim()}…`;
+  const cue = sentences.slice(0, 4).join(" ").trim();
+  if (cue.length <= 700) return cue;
+  return `${cue.slice(0, 697).trim()}…`;
 }
 
 export function resolvePromptLightingText(lightingId: string | null | undefined) {
@@ -1899,6 +1899,8 @@ export function buildPresetEnhancePrompt(options: {
   locationScene?: string | null;
   /** Cabin shots: swap the view outside the glass, not the dashboard itself. */
   surroundingsOnly?: boolean;
+  /** A location preview image is attached and must define the place. */
+  hasLocationPreview?: boolean;
 }): string {
   const backgroundId = normalizeEnhanceBackgroundId(options.background);
   const keepSameBackground =
@@ -1917,25 +1919,32 @@ export function buildPresetEnhancePrompt(options: {
     : options.lightingLabel?.trim() || resolvePromptLightingText(lightingId);
 
   const parts = [
-    "Keep this exact vehicle from the upload: same make, model, color, wheels, and body shape. Keep the same camera angle and crop. Do not warp or stretch the car. Do not swap exterior↔interior framing.",
+    keepSameBackground
+      ? "Keep this exact vehicle from the upload: same make, model, color, wheels, and body shape. Keep the same camera angle and crop. Do not warp or stretch the car. Do not swap exterior↔interior framing."
+      : "Keep this exact vehicle from the upload: same make, model, color, wheels, and body shape. Keep the car's pose. Do not warp or stretch the car. Do not swap exterior↔interior framing. Do not keep the upload's road, bridge, guardrail, water, skyline, or trees.",
   ];
 
   if (keepSameBackground) {
     parts.push(changingScene ? "Keep the same location." : "Keep the same location. Improve photo quality only.");
   } else if (options.surroundingsOnly) {
     parts.push(
-      `Replace the visible surroundings and the view through the windows with ${locationLabel}. ${sceneCue} Keep the cabin, dashboard, seats, and steering wheel unchanged. The original outdoor view must not remain.`.replace(
+      `Replace the view through the windows with ${locationLabel}. ${sceneCue} Keep the cabin unchanged. The original outdoor view must not remain.`.replace(
         /\s+/g,
         " "
       )
     );
   } else {
     parts.push(
-      `Replace the background with ${locationLabel}. ${sceneCue} The original location must not remain.`.replace(
+      `Replace the entire location with ${locationLabel}. ${sceneCue} The original place must not remain. Match this location's own preview, not a similar Miami backdrop.`.replace(
         /\s+/g,
         " "
       )
     );
+    if (options.hasLocationPreview) {
+      parts.push(
+        "The extra image is that location's preview. Rebuild the ground, buildings, water, bridge, and plants to match that preview. Ignore any car in the preview. If the preview has no bridge or bay, do not invent one."
+      );
+    }
   }
 
   if (keepSameLighting) {

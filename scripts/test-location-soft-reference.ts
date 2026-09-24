@@ -54,7 +54,7 @@ const prompt = buildPresetEnhancePrompt({
   backgroundLabel: keyBiscayne.label,
 });
 assert.ok(prompt.length < 1000);
-assert.match(prompt, /Replace the background with/i);
+assert.match(prompt, /Replace the entire location with/i);
 assert.doesNotMatch(prompt, /Mediterranean|residential street|TASK:/i);
 
 console.log("ok: location soft-reference regressions passed");

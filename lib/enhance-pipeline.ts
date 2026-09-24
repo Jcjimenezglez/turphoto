@@ -1379,6 +1379,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     backgroundLabel: catalogEntry?.label ?? null,
     locationScene,
     surroundingsOnly,
+    hasLocationPreview: locationReferenceImageUrls.length > 0,
   });
   const referenceImageUrls = locationReferenceImageUrls;
 
