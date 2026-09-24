@@ -1322,23 +1322,26 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
   );
   const keepSameBackground = editBackground === KEEP_SAME_BACKGROUND_ID;
-  const cabinPhoto =
-    mergedAnalysis?.photoType === "interior" ||
-    mergedAnalysis?.photoType === "dashboard" ||
-    mergedAnalysis?.photoType === "seats";
-  const seesOutside =
-    Boolean(mergedAnalysis) &&
-    (isInteriorThroughGlassEnhance(mergedAnalysis) || hasStrongThroughGlassEvidence(mergedAnalysis));
-  const lightingOnlyInterior =
-    Boolean(mergedAnalysis) &&
-    !seesOutside &&
-    (isInteriorLightingOnlyEnhance(mergedAnalysis) ||
-      shouldForceKeepSameEnhanceBackground(mergedAnalysis, { lowInputQuality }) ||
-      cabinPhoto);
-  const surroundingsOnly =
-    !lightingOnlyInterior &&
-    !keepSameBackground &&
-    Boolean(mergedAnalysis && (seesOutside || mergedAnalysis.photoType === "trunk"));
+  let seesOutside = false;
+  let lightingOnlyInterior = false;
+  let surroundingsOnly = false;
+  if (mergedAnalysis) {
+    const cabinPhoto =
+      mergedAnalysis.photoType === "interior" ||
+      mergedAnalysis.photoType === "dashboard" ||
+      mergedAnalysis.photoType === "seats";
+    seesOutside =
+      isInteriorThroughGlassEnhance(mergedAnalysis) || hasStrongThroughGlassEvidence(mergedAnalysis);
+    lightingOnlyInterior =
+      !seesOutside &&
+      (isInteriorLightingOnlyEnhance(mergedAnalysis) ||
+        shouldForceKeepSameEnhanceBackground(mergedAnalysis, { lowInputQuality }) ||
+        cabinPhoto);
+    surroundingsOnly =
+      !lightingOnlyInterior &&
+      !keepSameBackground &&
+      (seesOutside || mergedAnalysis.photoType === "trunk");
+  }
 
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
   const locationSoftReferenceImage = getLocationSoftReferenceImage(catalogEntry);
