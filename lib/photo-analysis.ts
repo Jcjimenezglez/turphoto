@@ -1346,12 +1346,19 @@ function isFullCarHeroShot(shotType: ShotType): boolean {
  */
 function isConfidentExteriorListingFrame(
   analysis: Pick<PhotoAnalysis, "photoType" | "shotType" | "cropState" | "sceneAndEditability"> &
-    Partial<Pick<PhotoAnalysis, "viewAngle">>
+    Partial<Pick<PhotoAnalysis, "viewAngle" | "observedFacts">>
 ): boolean {
   if (analysis.photoType !== "exterior") return false;
   if (analysis.viewAngle === "interior") return false;
   if (shotTypeImpliesCabin(analysis)) return false;
   if (analysis.shotType === "wheel_closeup" || analysis.shotType === "exterior_detail") return false;
+  const vis = analysis.observedFacts?.vehicleAreaVisibility;
+  if (vis) {
+    const extMax = exteriorBodyVisibilityMax(vis);
+    const wheelMax = Math.max(vis.wheelFront ?? 0, vis.wheelRear ?? 0);
+    // Door panels, cup holders, and consoles have no body side or wheels in frame.
+    if (extMax < 0.22 && wheelMax < 0.2) return false;
+  }
 
   const framing = analysis.sceneAndEditability?.framingClass;
   // Hero shot types (side / 3/4 / front / rear) are enough on their own.

@@ -18,9 +18,11 @@ import {
   getPreferredTeslaTrimId,
   getLearningFeedbackSummary,
   mergePhotoWithCanonicalAnalysis,
+  deriveEditStrategy,
   deriveEnhanceFrameKind,
   hasStrongThroughGlassEvidence,
   isInteriorLightingOnlyEnhance,
+  isInteriorOnlyMislabeledExterior,
   isInteriorThroughGlassEnhance,
   shouldForceKeepSameEnhanceBackground,
   normalizePhotoAnalysis,
@@ -1332,11 +1334,19 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       mergedAnalysis.photoType === "seats";
     seesOutside =
       isInteriorThroughGlassEnhance(mergedAnalysis) || hasStrongThroughGlassEvidence(mergedAnalysis);
+    const provenWindow =
+      seesOutside &&
+      mergedAnalysis.sceneAndEditability?.glassExposure === "large" &&
+      mergedAnalysis.cropState !== "tight_crop" &&
+      (mergedAnalysis.shotType === "back_seats_from_front_side" ||
+        mergedAnalysis.shotType === "view_from_front_door" ||
+        mergedAnalysis.shotType === "dashboard_mid_backseat");
     lightingOnlyInterior =
-      !seesOutside &&
+      !provenWindow &&
       (isInteriorLightingOnlyEnhance(mergedAnalysis) ||
         shouldForceKeepSameEnhanceBackground(mergedAnalysis, { lowInputQuality }) ||
-        cabinPhoto);
+        cabinPhoto ||
+        isInteriorOnlyMislabeledExterior(mergedAnalysis));
     surroundingsOnly =
       !lightingOnlyInterior &&
       !keepSameBackground &&
@@ -1345,8 +1355,14 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
 
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
   const locationSoftReferenceImage = getLocationSoftReferenceImage(catalogEntry);
+  const exteriorLocationSwap =
+    mergedAnalysis != null &&
+    deriveEditStrategy(mergedAnalysis) === "EXTERIOR_ENV_SWAP" &&
+    !lightingOnlyInterior;
+  // The location preview is a full scene photo. On interiors the model pastes it by cutting
+  // a door or panel. Only exterior swaps may receive that image.
   const useSoftBackgroundReference =
-    !lightingOnlyInterior &&
+    exteriorLocationSwap &&
     shouldAttachLocationSoftReference({
       softReferenceImage: locationSoftReferenceImage,
       keepSameBackground,
