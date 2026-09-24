@@ -18,6 +18,7 @@ type UploadedPhoto = {
   pending?: boolean;
   queued?: boolean;
   qaPending?: boolean;
+  error?: string;
   falStatus?: string;
   falRequestId?: string;
   shotId?: string;
