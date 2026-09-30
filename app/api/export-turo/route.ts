@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import JSZip from "jszip";
-import sharp from "sharp";
+import { renderExportImage } from "@/lib/export-resize";
 import { requireToolApiAccess } from "@/lib/tool-access";
 
 // Turo export target: 5000×3354 (≈3:2). Never upscale below this — export native if smaller.
@@ -32,35 +32,25 @@ async function buildExportImage(
   if (!res.ok) throw new Error(`Failed to fetch: ${res.status}`);
 
   const buffer = Buffer.from(await res.arrayBuffer());
-  let image = sharp(buffer).rotate();
-  const metadata = await image.metadata();
-  const width = metadata.width ?? 0;
-  const height = metadata.height ?? 0;
-
-  const targetWidth = options?.width ?? TURO_OUT_WIDTH;
-  const targetHeight = options?.height ?? TURO_OUT_HEIGHT;
-  const fit = options?.fit ?? "cover";
-
-  if (options?.width || options?.height) {
-    image = image.resize(targetWidth, targetHeight, {
-      fit,
-      position: "center",
-      background: format === "png" ? { r: 0, g: 0, b: 0, alpha: 0 } : { r: 255, g: 255, b: 255, alpha: 1 },
-    });
-  } else if (format === "jpeg" && width >= TURO_OUT_WIDTH && height >= TURO_OUT_HEIGHT) {
-    image = image.resize(TURO_OUT_WIDTH, TURO_OUT_HEIGHT, { fit: "cover", position: "center" });
-  }
+  const rendered = await renderExportImage(buffer, {
+    format,
+    width: options?.width,
+    height: options?.height,
+    fit: options?.fit,
+    fallbackWidth: TURO_OUT_WIDTH,
+    fallbackHeight: TURO_OUT_HEIGHT,
+  });
 
   if (format === "png") {
     return {
-      buffer: await image.png().toBuffer(),
+      buffer: rendered,
       contentType: "image/png" as const,
       extension: "png" as const,
     };
   }
 
   return {
-    buffer: await image.jpeg({ quality: 100, mozjpeg: true }).toBuffer(),
+    buffer: rendered,
     contentType: "image/jpeg" as const,
     extension: "jpg" as const,
   };

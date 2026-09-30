@@ -87,11 +87,77 @@ function inferSlotFromAnalysis(analysis?: PhotoAnalysis | null): SessionReferenc
   return null;
 }
 
+const EXTERIOR_REFERENCE_SLOTS = new Set<SessionReferenceSlot>([
+  "front_3_4",
+  "rear_3_4",
+  "front",
+  "driverside",
+  "rear",
+  "passengerside",
+  "detail_exterior",
+  "other_exterior",
+]);
+
+const INTERIOR_REFERENCE_SLOTS = new Set<SessionReferenceSlot>([
+  "fromfrontdoor",
+  "frontseats",
+  "dashboardbackseat",
+  "dashboardcloseup",
+  "backseats",
+  "other_interior",
+]);
+
+function isInteriorPhotoType(photoType: PhotoAnalysis["photoType"] | undefined) {
+  return photoType === "dashboard" || photoType === "interior" || photoType === "seats";
+}
+
+function referenceDomain(
+  analysis: PhotoAnalysis | null | undefined,
+  slot: SessionReferenceSlot | null
+): "exterior" | "interior" | "trunk" | "unknown" {
+  if (analysis?.photoType === "exterior") return "exterior";
+  if (isInteriorPhotoType(analysis?.photoType)) return "interior";
+  if (analysis?.photoType === "trunk" || slot === "trunk") return "trunk";
+  if (slot && EXTERIOR_REFERENCE_SLOTS.has(slot)) return "exterior";
+  if (slot && INTERIOR_REFERENCE_SLOTS.has(slot)) return "interior";
+  return "unknown";
+}
+
+function referenceDomainsCompatible(
+  currentAnalysis: PhotoAnalysis | null | undefined,
+  currentSlot: SessionReferenceSlot | null,
+  candidateAnalysis: PhotoAnalysis | null | undefined,
+  candidateSlot: SessionReferenceSlot | null
+) {
+  const current = referenceDomain(currentAnalysis, currentSlot);
+  const candidate = referenceDomain(candidateAnalysis, candidateSlot);
+  if (current === "unknown" || candidate === "unknown") return false;
+  if (current === candidate) return true;
+  // A trunk opening can borrow the rear exterior. An exterior must not borrow a cabin.
+  return current === "trunk" && candidate === "exterior";
+}
+
+/**
+ * Upload order assigns Turo interior filenames (photo 7+ → fromfrontdoor, seats, …)
+ * before vision runs. Those ids must never pull cabin references onto an exterior frame.
+ */
+function slotAllowedForAnalysis(slot: SessionReferenceSlot | null, analysis?: PhotoAnalysis | null) {
+  if (!slot || !analysis) return slot;
+  if (analysis.photoType === "exterior") {
+    return EXTERIOR_REFERENCE_SLOTS.has(slot) ? slot : "other_exterior";
+  }
+  if (isInteriorPhotoType(analysis.photoType)) {
+    return INTERIOR_REFERENCE_SLOTS.has(slot) ? slot : "other_interior";
+  }
+  if (analysis.photoType === "trunk") {
+    return slot === "trunk" || EXTERIOR_REFERENCE_SLOTS.has(slot) ? slot : "trunk";
+  }
+  return slot;
+}
+
 function shouldPreferAnalysisSlotOverShotId(analysis?: PhotoAnalysis | null) {
   if (!analysis) return false;
-  if (analysis.photoType === "dashboard" || analysis.photoType === "interior" || analysis.photoType === "seats") {
-    return true;
-  }
+  if (isInteriorPhotoType(analysis.photoType)) return true;
   if (analysis.photoType === "trunk") return true;
   if (analysis.photoType !== "exterior") return false;
   if (isExteriorDetailShotType(analysis.shotType)) return true;
@@ -103,42 +169,47 @@ function shouldPreferAnalysisSlotOverShotId(analysis?: PhotoAnalysis | null) {
   );
 }
 
+function slotFromShotKey(shotKey: string | null): SessionReferenceSlot | null {
+  switch (shotKey) {
+    case "front_3_4":
+    case "rear_3_4":
+    case "front":
+    case "driverside":
+    case "rear":
+    case "passengerside":
+    case "fromfrontdoor":
+    case "frontseats":
+    case "dashboardbackseat":
+    case "dashboardcloseup":
+    case "backseats":
+    case "trunk":
+      return shotKey;
+    default:
+      return null;
+  }
+}
+
+function isConcreteReferenceSlot(slot: SessionReferenceSlot | null) {
+  return Boolean(slot) && slot !== "other_exterior" && slot !== "other_interior";
+}
+
 export function getSessionReferenceSlot(input: {
   shotId?: string | null;
   analysis?: PhotoAnalysis | null;
 }): SessionReferenceSlot | null {
-  if (shouldPreferAnalysisSlotOverShotId(input.analysis)) {
-    return inferSlotFromAnalysis(input.analysis);
+  const fromAnalysis = inferSlotFromAnalysis(input.analysis);
+  // A named angle from vision wins over the upload-order Turo id.
+  // Otherwise photo 7+ (fromfrontdoor, seats, …) overwrote a real rear/side frame.
+  if (
+    isConcreteReferenceSlot(fromAnalysis) &&
+    (shouldPreferAnalysisSlotOverShotId(input.analysis) ||
+      slotFromShotKey(normalizeShotKey(input.shotId)) !== fromAnalysis)
+  ) {
+    return slotAllowedForAnalysis(fromAnalysis, input.analysis);
   }
-  const shotKey = normalizeShotKey(input.shotId);
-  switch (shotKey) {
-    case "front_3_4":
-      return "front_3_4";
-    case "rear_3_4":
-      return "rear_3_4";
-    case "front":
-      return "front";
-    case "driverside":
-      return "driverside";
-    case "rear":
-      return "rear";
-    case "passengerside":
-      return "passengerside";
-    case "fromfrontdoor":
-      return "fromfrontdoor";
-    case "frontseats":
-      return "frontseats";
-    case "dashboardbackseat":
-      return "dashboardbackseat";
-    case "dashboardcloseup":
-      return "dashboardcloseup";
-    case "backseats":
-      return "backseats";
-    case "trunk":
-      return "trunk";
-    default:
-      return inferSlotFromAnalysis(input.analysis);
-  }
+
+  const shotSlot = slotFromShotKey(normalizeShotKey(input.shotId));
+  return slotAllowedForAnalysis(shotSlot ?? fromAnalysis, input.analysis);
 }
 
 function getPreferredSlotsForTarget(slot: SessionReferenceSlot | null): SessionReferenceSlot[] {
@@ -281,6 +352,11 @@ export function buildSessionReferenceContext(options: {
     .map((photo) => {
       const slot = getSessionReferenceSlot({ shotId: photo.shotId, analysis: photo.analysis });
       if (!slot) return null;
+      if (
+        !referenceDomainsCompatible(options.currentAnalysis, currentSlot, photo.analysis, slot)
+      ) {
+        return null;
+      }
       const selected = chooseReferenceUrl(photo);
       return {
         compatibilityScore: getReferenceCompatibilityScore({

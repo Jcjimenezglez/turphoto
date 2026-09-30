@@ -367,20 +367,11 @@ function getShotIdFromAnalysis(analysis?: PhotoAnalysis | null): string | null {
   }
 }
 
-function shouldIgnoreDefaultShotId(analysis?: PhotoAnalysis | null) {
-  if (!analysis) return false;
-  if (isExteriorDetailShotType(analysis.shotType)) return true;
-  if (analysis.photoType === "dashboard" || analysis.photoType === "interior" || analysis.photoType === "seats") {
-    return analysis.shotType === "unknown";
-  }
-  if (analysis.photoType === "trunk") return analysis.shotType === "unknown";
-  if (analysis.photoType !== "exterior") return false;
-  return (
-    analysis.cropState === "tight_crop" ||
-    analysis.cropState === "partial_cutoff" ||
-    analysis.cropState === "occluded" ||
-    analysis.shotType === "unknown"
-  );
+/** Filename placeholder only. Photo 7+ on the Turo list is an interior slot — never a scene label. */
+function placeholderShotId(index: number) {
+  if (index < 6) return TURO_SHOTS[index]!;
+  const hero = index - 5;
+  return hero <= 5 ? `hero${hero}` : "hero5";
 }
 
 function shouldLoadCarouselAsset(index: number, activeIndex: number, radius = 1) {
@@ -1617,7 +1608,7 @@ export function CarPhotoUpload({
             pending: false,
             queued: false,
             qaPending: false,
-            shotId: entry?.shot_id ?? TURO_SHOTS[Math.min(index, TURO_SHOTS.length - 1)],
+            shotId: entry?.shot_id ?? placeholderShotId(index),
             width: entry?.width ?? undefined,
             height: entry?.height ?? undefined,
             warnings: entry?.warnings ?? undefined,
@@ -1831,7 +1822,7 @@ export function CarPhotoUpload({
             pending: false,
             queued: false,
             qaPending: false,
-            shotId: entry?.shot_id ?? TURO_SHOTS[Math.min(index, TURO_SHOTS.length - 1)],
+            shotId: entry?.shot_id ?? placeholderShotId(index),
             width: entry?.width ?? undefined,
             height: entry?.height ?? undefined,
             warnings: entry?.warnings ?? undefined,
@@ -2024,11 +2015,9 @@ export function CarPhotoUpload({
   );
   const getEffectiveShotId = useCallback(
     (photo: UploadedPhoto) => {
-      const resolvedAnalysis = resolvePhotoAnalysis(photo);
-      const inferredShotId = getShotIdFromAnalysis(resolvedAnalysis);
-      if (inferredShotId) return inferredShotId;
-      if (shouldIgnoreDefaultShotId(resolvedAnalysis)) return null;
-      return photo.shotId ?? null;
+      // Only vision (or a later user correction baked into analysis) may name the shot.
+      // The upload-order id is a Turo filename placeholder and mislabels later exteriors as cabins.
+      return getShotIdFromAnalysis(resolvePhotoAnalysis(photo));
     },
     [resolvePhotoAnalysis]
   );
@@ -2883,7 +2872,7 @@ export function CarPhotoUpload({
       const oldPhoto = photosRef.current[index];
       const placeholder: UploadedPhoto = {
         url: URL.createObjectURL(file),
-        shotId: TURO_SHOTS[Math.min(index, TURO_SHOTS.length - 1)],
+        shotId: placeholderShotId(index),
         width: 0 as number | undefined,
         height: 0 as number | undefined,
         warnings: [] as string[],
@@ -3251,7 +3240,7 @@ export function CarPhotoUpload({
         const manual = input.manualIdentity;
         return {
           url: input.url.trim(),
-          shotId: input.shotId?.trim() || TURO_SHOTS[Math.min(index, TURO_SHOTS.length - 1)],
+          shotId: input.shotId?.trim() || placeholderShotId(index),
           width: input.width,
           height: input.height,
           warnings: [],
@@ -3883,7 +3872,7 @@ export function CarPhotoUpload({
       // Optimistic: show photos immediately with local blob URLs
       const placeholderPhotos: UploadedPhoto[] = filesToUpload.map((file, i) => {
         const idx = countBeforeAdd + i;
-        const shotId = TURO_SHOTS[Math.min(idx, TURO_SHOTS.length - 1)];
+        const shotId = placeholderShotId(idx);
         return {
           url: URL.createObjectURL(file),
           shotId,
@@ -3934,7 +3923,7 @@ export function CarPhotoUpload({
               const idx = countBeforeAdd + i;
               return {
                 url,
-                shotId: TURO_SHOTS[Math.min(idx, TURO_SHOTS.length - 1)],
+                shotId: placeholderShotId(idx),
                 width: 0 as number | undefined,
                 height: 0 as number | undefined,
                 warnings: [] as string[],
@@ -4514,8 +4503,16 @@ export function CarPhotoUpload({
     const enhanced = photos.filter((p) => p.enhanced);
     const originals = photos.filter((p) => p.url && !p.url.startsWith("blob:"));
     const sources = enhanced.length
-      ? enhanced.map((photo) => ({ url: photo.enhanced!, shotId: photo.shotId, enhanced: true as const }))
-      : originals.map((photo) => ({ url: photo.url, shotId: photo.shotId, enhanced: false as const }));
+      ? enhanced.map((photo) => ({
+          url: photo.enhanced!,
+          shotId: getEffectiveShotId(photo),
+          enhanced: true as const,
+        }))
+      : originals.map((photo) => ({
+          url: photo.url,
+          shotId: getEffectiveShotId(photo),
+          enhanced: false as const,
+        }));
     if (!sources.length) return;
     setDownloading(true);
     setError(null);
@@ -4537,8 +4534,8 @@ export function CarPhotoUpload({
             format: exportAsPng ? "png" : "jpeg",
             ...resizePayload,
             images: sources.map((source, index) => {
-              const shotId = source.shotId ?? TURO_SHOTS[Math.min(index, TURO_SHOTS.length - 1)];
-              const exportName = getTuroExportShotName(shotId);
+              const shotId = source.shotId;
+              const exportName = shotId ? getTuroExportShotName(shotId) : `photo-${index + 1}`;
               return {
                 imageUrl: source.url,
                 fileName: `${filePrefix}_${exportName}.${extension}`,
@@ -4563,8 +4560,8 @@ export function CarPhotoUpload({
       for (let i = 0; i < sources.length; i++) {
         const source = sources[i]!;
         const url = source.url;
-        const shotId = source.shotId ?? TURO_SHOTS[Math.min(i, TURO_SHOTS.length - 1)];
-        const exportName = getTuroExportShotName(shotId);
+        const shotId = source.shotId;
+        const exportName = shotId ? getTuroExportShotName(shotId) : `photo-${i + 1}`;
         const fileName = `${filePrefix}_${exportName}.${extension}`;
 
         const res = await fetch("/api/export-turo", {
