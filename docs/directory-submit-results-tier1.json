@@ -1,0 +1,82 @@
+[
+  {
+    "directory": "Fazier",
+    "submitUrl": "https://fazier.com/submit",
+    "status": "Blocked-needs-human",
+    "liveUrl": null,
+    "blocker": "Login modal required (Google/Email authentication)",
+    "notes": "Submit page loaded with pricing tiers. Free tier requires account login to proceed with submission."
+  },
+  {
+    "directory": "PeerPush",
+    "submitUrl": "https://peerpush.net/submit",
+    "status": "Blocked-needs-human",
+    "liveUrl": null,
+    "blocker": "Login page redirect (email/Google/GitHub/Twitter authentication)",
+    "notes": "Submit URL redirected immediately to login page. No submission form accessible without authentication."
+  },
+  {
+    "directory": "Uneed",
+    "submitUrl": "https://www.uneed.best/submit-a-tool",
+    "status": "Blocked-needs-human",
+    "liveUrl": null,
+    "blocker": "Account creation required with Cloudflare CAPTCHA",
+    "notes": "Form initially accessible and scraped product data successfully from URL (name: Shoturo, tagline extracted). However, clicking 'Preview my product' redirected to account creation page requiring email/username/password plus CAPTCHA verification."
+  },
+  {
+    "directory": "Microlaunch",
+    "submitUrl": "https://microlaunch.net/submit",
+    "status": "Blocked-needs-human",
+    "liveUrl": null,
+    "blocker": "Payment required ($39 Pro Launch tier)",
+    "notes": "Submit URL redirected to pricing/premium page. No free submission option available - requires $39 payment for 'Pro Launch' package."
+  },
+  {
+    "directory": "TinyLaunch",
+    "submitUrl": "https://tinylaunch.com/submit",
+    "status": "Blocked-needs-human",
+    "liveUrl": null,
+    "blocker": "Login page redirect (email/Google/GitHub/Twitter authentication)",
+    "notes": "Submit URL redirected immediately to login page. No submission form accessible without authentication."
+  },
+  {
+    "directory": "BetaList",
+    "submitUrl": "https://betalist.com/submit",
+    "status": "Blocked-needs-human",
+    "liveUrl": null,
+    "blocker": "Cloudflare Turnstile CAPTCHA challenge immediately on page load",
+    "notes": "Page displayed security verification (Cloudflare) before showing any submission form. CAPTCHA challenge required before proceeding."
+  },
+  {
+    "directory": "PitchWall",
+    "submitUrl": "https://pitchwall.co/submit",
+    "status": "Blocked-needs-human",
+    "liveUrl": null,
+    "blocker": "Login required even for Free Launch tier (Google/GitHub/Microsoft/Discord authentication)",
+    "notes": "Submit page showed three pricing tiers including 'Free Launch'. However, clicking 'Select Plan' for free tier redirected to login page. No form accessible without authentication."
+  },
+  {
+    "directory": "OpenHunts",
+    "submitUrl": "https://openhunts.com/submit",
+    "status": "Blocked-needs-human",
+    "liveUrl": null,
+    "blocker": "Login page redirect with Cloudflare CAPTCHA (email/Google/GitHub authentication)",
+    "notes": "Submit URL redirected immediately to login page with CAPTCHA verification. No submission form accessible without authentication."
+  },
+  {
+    "directory": "Firsto",
+    "submitUrl": "https://firsto.co/submit",
+    "status": "Blocked-needs-human",
+    "liveUrl": null,
+    "blocker": "Login page redirect with Cloudflare CAPTCHA (email/Google/GitHub authentication)",
+    "notes": "Direct /submit URL returned 404 error. Navigation via 'Submit a Project' link in site header redirected to login page with CAPTCHA. No submission form accessible without authentication."
+  },
+  {
+    "directory": "BestOfWeb",
+    "submitUrl": "https://bestofweb.io/submit",
+    "status": "Failed",
+    "liveUrl": null,
+    "blocker": "DNS error - site unreachable (DNS_PROBE_FINISHED_NXDOMAIN)",
+    "notes": "Domain bestofweb.io failed DNS resolution. Site appears to be down or domain may have expired. Unable to access submit page."
+  }
+]
