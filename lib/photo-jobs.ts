@@ -251,7 +251,10 @@ function mergeJobPolicy(existing: unknown, patch: Partial<Record<string, unknown
   };
 }
 
-const ENHANCE_JOB_DEADLINE_MS = 120_000;
+// Measured from submit (includes fal queue time). Healthy GPT Image 2.5 Flare jobs were
+// observed finishing at ~118s, so 120s left no headroom. Only enforced while the provider
+// still reports the job as pending — a COMPLETED result is always accepted.
+const ENHANCE_JOB_DEADLINE_MS = 240_000;
 const ENHANCE_JOB_DEADLINE_ERROR =
   "This photo took too long to generate, so we stopped it. Try again.";
 
@@ -793,12 +796,10 @@ async function advanceJob(job: PhotoJobRow) {
     return;
   }
 
-  if (enhanceJobExceededDeadline(job)) {
-    await failEnhanceJobPastDeadline(job, now);
-    return;
-  }
-
   try {
+    // Read the provider status BEFORE enforcing the deadline. Jobs only advance when the
+    // browser polls; a backgrounded tab polls rarely, so a job that already finished at fal
+    // was being cancelled and marked "took too long" on the next late poll.
     const status = await getEnhanceJobStatus({
       requestId: job.request_id,
       userId: job.user_id,
@@ -892,6 +893,11 @@ async function advanceJob(job: PhotoJobRow) {
       return;
     }
 
+    if (enhanceJobExceededDeadline(job)) {
+      await failEnhanceJobPastDeadline(job, now);
+      return;
+    }
+
     await patchPhotoJob(job, {
       provider_status: status.status,
       status: status.status === "RESULT_PENDING" ? "result_pending" : "provider_pending",
@@ -908,6 +914,10 @@ async function advanceJob(job: PhotoJobRow) {
   } catch (error) {
     const errorMessage = getErrorMessage(error);
     if (isTransientJobSyncError(error)) {
+      if (enhanceJobExceededDeadline(job)) {
+        await failEnhanceJobPastDeadline(job, now);
+        return;
+      }
       logPhotoJobEvent("advance_transient_error", {
         jobId: job.id,
         photoSetId: job.photo_set_id,

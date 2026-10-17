@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
   getCanonicalBatchAnalysis,
+  isInteriorLightingOnlyEnhance,
   mergePhotoWithCanonicalAnalysis,
   normalizePhotoAnalysis,
   type PhotoAnalysis,
@@ -583,5 +584,38 @@ const ambiguousInterior = normalizePhotoAnalysis({
   },
 });
 assert.equal(ambiguousInterior.editStrategy, "INTERIOR_CONSTRAINED_AMBIENT");
+
+// Production failure (Oct 15 2026, Wynwood batch): vision returned photoType/shotType "unknown"
+// for every exterior, while two cabin photos were dashboard_mid_backseat. The batch canonical
+// became the cabin shot and the merge filled "unknown" composition from it, so all exteriors
+// ran the closed-interior lighting-only prompt and came back in a blank white room.
+const unknownExterior = minimalAnalysis({ photoType: "unknown" });
+assert.equal(unknownExterior.editStrategy, "EXTERIOR_ENV_SWAP");
+const dashboardCanonical = normalizePhotoAnalysis({
+  make: "Tesla",
+  model: "model_y",
+  photoType: "dashboard",
+  shotType: "dashboard_mid_backseat",
+  viewAngle: "interior",
+  cropState: "unknown",
+  sceneAndEditability: {
+    photoType: "dashboard",
+    shotType: "dashboard_mid_backseat",
+    viewAngle: "interior",
+    cropState: "unknown",
+    sceneDomain: "interior_cabin",
+    glassExposure: "moderate",
+    framingClass: "cabin_wide",
+    issues: ["reclassified_interior_from_exterior_vision"],
+    riskFlags: [],
+  },
+});
+const mergedUnknownExterior = mergePhotoWithCanonicalAnalysis(unknownExterior, dashboardCanonical);
+assert.ok(mergedUnknownExterior);
+assert.equal(mergedUnknownExterior!.photoType, "unknown");
+assert.equal(mergedUnknownExterior!.shotType, "unknown");
+assert.notEqual(mergedUnknownExterior!.viewAngle, "interior");
+assert.equal(mergedUnknownExterior!.editStrategy, "EXTERIOR_ENV_SWAP");
+assert.equal(isInteriorLightingOnlyEnhance(mergedUnknownExterior!), false);
 
 console.log("editStrategy tests passed");
