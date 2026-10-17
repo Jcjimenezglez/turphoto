@@ -3916,24 +3916,19 @@ export function mergePhotoWithCanonicalAnalysis(
   const rawIdentitySuggestions = userConfirmedIdentity
     ? analysis.rawIdentitySuggestions
     : mergeRawIdentitySuggestions(analysis.rawIdentitySuggestions, canonical.rawIdentitySuggestions);
-  const preserveAnalysisStructure =
-    isExteriorDetailShotType(analysis.shotType) || Boolean(getExteriorDetailShotType(analysis));
-
   // Composition is ALWAYS per-photo. Canonical is identity-only.
   // Spreading canonical.sceneAndEditability previously stamped interior_* sceneDomain /
   // reclassified_interior issues onto clear exterior heroes (and vice versa).
-  const mergedPhotoType = analysis.photoType !== "unknown" ? analysis.photoType : canonical.photoType;
-  const mergedShotType = preserveAnalysisStructure
-    ? analysis.shotType
-    : analysis.shotType !== "unknown"
-      ? analysis.shotType
-      : canonical.shotType;
-  const mergedCropState = preserveAnalysisStructure ? analysis.cropState : analysis.cropState ?? canonical.cropState;
-  const mergedViewAngle = preserveAnalysisStructure
-    ? analysis.viewAngle
-    : analysis.viewAngle !== "unknown"
-      ? analysis.viewAngle
-      : canonical.viewAngle;
+  //
+  // Never fall back to canonical photoType / shotType / viewAngle when this photo's vision
+  // says "unknown". In a mixed batch the canonical can be a cabin shot (e.g. dashboard_mid_backseat),
+  // and inheriting it turned every "unknown" exterior into a closed interior: the user's location
+  // (e.g. Wynwood) was dropped, the lighting-only interior prompt ran, and the model returned the
+  // car in a blank white room. An "unknown" photo keeps "unknown" and routes on its own evidence.
+  const mergedPhotoType = analysis.photoType;
+  const mergedShotType = analysis.shotType;
+  const mergedCropState = analysis.cropState;
+  const mergedViewAngle = analysis.viewAngle;
   const mergedObserved = analysis.observedFacts ?? null;
   const sceneFallbackDomain = inferSceneDomainFromPhotoType(mergedPhotoType);
   const photoScene = analysis.sceneAndEditability;
