@@ -228,4 +228,19 @@ assert.notEqual(causewayPrompt, bridgePrompt);
 assert.match(causewayPrompt, /extra image is that location's preview/i);
 assert.doesNotMatch(causewayPrompt, /No bridge span[\s\S]*bridge spanning the water/i);
 
+// Interior with visible glass and a location picked: the location goes through the windows.
+const throughGlassInterior = buildPresetEnhancePrompt({
+  background: "wynwood",
+  lighting: "daytime",
+  locationLabel: "Wynwood",
+  surroundingsOnly: true,
+  hasLocationPreview: true,
+});
+assert.match(throughGlassInterior, /Keep the cabin exactly as uploaded/i);
+assert.match(throughGlassInterior, /windshield, side windows[\s\S]*open door[\s\S]*with Wynwood/i);
+assert.match(throughGlassInterior, /Do not leave a blank white, grey, or blown-out glow/i);
+assert.match(throughGlassInterior, /Use it only for what is seen through the glass and door openings/i);
+assert.match(throughGlassInterior, /Do not cut doors, pillars, or trim/i);
+assert.doesNotMatch(throughGlassInterior, /closed interior with no outdoor view|Replace the entire location/i);
+
 console.log("ok: preset enhance regressions passed");
