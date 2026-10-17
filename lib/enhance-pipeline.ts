@@ -20,12 +20,9 @@ import {
   mergePhotoWithCanonicalAnalysis,
   deriveEditStrategy,
   deriveEnhanceFrameKind,
-  hasStrongThroughGlassEvidence,
-  isInteriorLightingOnlyEnhance,
-  isInteriorOnlyMislabeledExterior,
-  isInteriorThroughGlassEnhance,
   shouldForceKeepSameEnhanceBackground,
   normalizePhotoAnalysis,
+  resolveInteriorLocationRouting,
   type InputQualityAssessment,
   normalizePhotoQa,
   type PhotoAnalysis,
@@ -1324,34 +1321,13 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
   );
   const keepSameBackground = editBackground === KEEP_SAME_BACKGROUND_ID;
-  let seesOutside = false;
-  let lightingOnlyInterior = false;
-  let surroundingsOnly = false;
-  if (mergedAnalysis) {
-    const cabinPhoto =
-      mergedAnalysis.photoType === "interior" ||
-      mergedAnalysis.photoType === "dashboard" ||
-      mergedAnalysis.photoType === "seats";
-    seesOutside =
-      isInteriorThroughGlassEnhance(mergedAnalysis) || hasStrongThroughGlassEvidence(mergedAnalysis);
-    const provenWindow =
-      seesOutside &&
-      mergedAnalysis.sceneAndEditability?.glassExposure === "large" &&
-      mergedAnalysis.cropState !== "tight_crop" &&
-      (mergedAnalysis.shotType === "back_seats_from_front_side" ||
-        mergedAnalysis.shotType === "view_from_front_door" ||
-        mergedAnalysis.shotType === "dashboard_mid_backseat");
-    lightingOnlyInterior =
-      !provenWindow &&
-      (isInteriorLightingOnlyEnhance(mergedAnalysis) ||
-        shouldForceKeepSameEnhanceBackground(mergedAnalysis, { lowInputQuality }) ||
-        cabinPhoto ||
-        isInteriorOnlyMislabeledExterior(mergedAnalysis));
-    surroundingsOnly =
-      !lightingOnlyInterior &&
-      !keepSameBackground &&
-      (seesOutside || mergedAnalysis.photoType === "trunk");
-  }
+  // Interiors with a chosen location show it through their windows / open doors. Only frames
+  // that clearly show no glass (cockpit macros, tight crops) stay lighting-only.
+  const interiorRouting = resolveInteriorLocationRouting(mergedAnalysis, {
+    keepSameBackground,
+    lowInputQuality,
+  });
+  const { interiorFrame, lightingOnlyInterior, surroundingsOnly } = interiorRouting;
 
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
   const locationSoftReferenceImage = getLocationSoftReferenceImage(catalogEntry);
@@ -1359,10 +1335,12 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     mergedAnalysis != null &&
     deriveEditStrategy(mergedAnalysis) === "EXTERIOR_ENV_SWAP" &&
     !lightingOnlyInterior;
-  // The location preview is a full scene photo. On interiors the model pastes it by cutting
-  // a door or panel. Only exterior swaps may receive that image.
+  // The location preview is a full scene photo. Exterior swaps use it for the whole backdrop;
+  // interiors with visible glass use it only for the view through windows / door openings
+  // (the prompt forbids cutting panels to show it).
+  const interiorThroughGlassSwap = surroundingsOnly && interiorFrame;
   const useSoftBackgroundReference =
-    exteriorLocationSwap &&
+    (exteriorLocationSwap || interiorThroughGlassSwap) &&
     shouldAttachLocationSoftReference({
       softReferenceImage: locationSoftReferenceImage,
       keepSameBackground,
@@ -1417,6 +1395,9 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     background: editBackground,
     requestedBackground: params.background ?? null,
     surroundingsOnly,
+    lightingOnlyInterior,
+    interiorFrame,
+    seesOutside: interiorRouting.seesOutside,
     lighting: editLighting,
     requestedLighting: params.lighting ?? null,
     photoType: mergedAnalysis?.photoType ?? null,

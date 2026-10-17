@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import {
   getCanonicalBatchAnalysis,
+  interiorClearlyHasNoVisibleGlass,
   isInteriorLightingOnlyEnhance,
   mergePhotoWithCanonicalAnalysis,
   normalizePhotoAnalysis,
+  resolveInteriorLocationRouting,
   type PhotoAnalysis,
 } from "../lib/photo-analysis";
 
@@ -617,5 +619,81 @@ assert.equal(mergedUnknownExterior!.shotType, "unknown");
 assert.notEqual(mergedUnknownExterior!.viewAngle, "interior");
 assert.equal(mergedUnknownExterior!.editStrategy, "EXTERIOR_ENV_SWAP");
 assert.equal(isInteriorLightingOnlyEnhance(mergedUnknownExterior!), false);
+
+// Production failure (Oct 17 2026, Nissan Rogue driver-side dashboard shot, Wynwood selected):
+// vision said dashboard_mid_backseat + cabin_wide + glass=moderate (INTERIOR_GLASS_ENV_SWAP), but
+// submit forced every cabin photo without glass=large to "closed interior, no exterior location".
+// The windshield, side window, and open door came back as a blank white glow.
+const driverDashWithGlass = normalizePhotoAnalysis({
+  make: "Nissan",
+  model: "rogue",
+  photoType: "dashboard",
+  shotType: "dashboard_mid_backseat",
+  viewAngle: "unknown",
+  cropState: "unknown",
+  sceneAndEditability: {
+    photoType: "dashboard",
+    shotType: "dashboard_mid_backseat",
+    viewAngle: "unknown",
+    cropState: "unknown",
+    sceneDomain: "interior_cabin",
+    glassExposure: "moderate",
+    framingClass: "cabin_wide",
+    issues: ["reclassified_interior_from_exterior_vision"],
+    riskFlags: [],
+  },
+});
+assert.equal(interiorClearlyHasNoVisibleGlass(driverDashWithGlass), false);
+const dashWithLocation = resolveInteriorLocationRouting(driverDashWithGlass, { keepSameBackground: false });
+assert.equal(dashWithLocation.interiorFrame, true);
+assert.equal(dashWithLocation.lightingOnlyInterior, false);
+assert.equal(dashWithLocation.surroundingsOnly, true);
+// No location picked: keep the closed-interior lighting-only path.
+const dashKeepSame = resolveInteriorLocationRouting(driverDashWithGlass, { keepSameBackground: true });
+assert.equal(dashKeepSame.lightingOnlyInterior, true);
+assert.equal(dashKeepSame.surroundingsOnly, false);
+
+// Unknown glass on a cabin overview defaults to "glass visible" → location through the windows.
+const seatsUnknownGlass = normalizePhotoAnalysis({
+  make: "Nissan",
+  model: "rogue",
+  photoType: "seats",
+  shotType: "back_seats_from_front_side",
+  viewAngle: "interior",
+  cropState: "unknown",
+});
+assert.equal(interiorClearlyHasNoVisibleGlass(seatsUnknownGlass), false);
+assert.equal(resolveInteriorLocationRouting(seatsUnknownGlass, { keepSameBackground: false }).surroundingsOnly, true);
+
+// Cockpit macro with no glass in view stays lighting-only even with a location picked.
+const glasslessMacro = normalizePhotoAnalysis({
+  make: "Nissan",
+  model: "rogue",
+  photoType: "dashboard",
+  shotType: "dashboard_closeup",
+  viewAngle: "interior",
+  cropState: "tight_crop",
+  sceneAndEditability: {
+    photoType: "dashboard",
+    shotType: "dashboard_closeup",
+    viewAngle: "interior",
+    cropState: "tight_crop",
+    sceneDomain: "interior_macro",
+    glassExposure: "none",
+    framingClass: "control_macro",
+    issues: [],
+    riskFlags: [],
+  },
+});
+assert.equal(interiorClearlyHasNoVisibleGlass(glasslessMacro), true);
+const macroRouting = resolveInteriorLocationRouting(glasslessMacro, { keepSameBackground: false });
+assert.equal(macroRouting.lightingOnlyInterior, true);
+assert.equal(macroRouting.surroundingsOnly, false);
+
+// Exterior heroes are untouched: full location replacement, not the through-glass path.
+const exteriorRouting = resolveInteriorLocationRouting(exterior, { keepSameBackground: false });
+assert.equal(exteriorRouting.interiorFrame, false);
+assert.equal(exteriorRouting.lightingOnlyInterior, false);
+assert.equal(exteriorRouting.surroundingsOnly, false);
 
 console.log("editStrategy tests passed");

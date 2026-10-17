@@ -1944,11 +1944,16 @@ export function buildPresetEnhancePrompt(options: {
     parts.push(changingScene ? "Keep the same location." : "Keep the same location. Improve photo quality only.");
   } else if (options.surroundingsOnly) {
     parts.push(
-      `Replace only the view already visible through existing windows with ${locationLabel}. ${sceneCue} Keep the cabin unchanged. Do not cut doors, pillars, or trim to create a new opening. If no window is visible, do not add one.`.replace(
+      `This photo is taken inside or into the vehicle. Keep the cabin exactly as uploaded: same dashboard, steering wheel, screens, seats, console, door panels, trim, crop, and camera angle. Replace everything visible through the windshield, side windows, rear window, sunroof, and any open door or liftgate opening with ${locationLabel}. ${sceneCue} The outside view must clearly show that location in natural perspective from this camera position, with a believable horizon and scale. Do not leave a blank white, grey, or blown-out glow in the glass, and do not keep the original garage, parking lot, walls, or darkness outside. Do not cut doors, pillars, or trim to create a new opening. If no window or opening is visible, do not add one.`.replace(
         /\s+/g,
         " "
       )
     );
+    if (options.hasLocationPreview) {
+      parts.push(
+        "The extra image is that location's preview. Use it only for what is seen through the glass and door openings: match its buildings, ground, plants, and sky. Never paste it over the cabin or cut a panel to show it. Ignore any car in the preview."
+      );
+    }
   } else {
     parts.push(
       `Replace the entire location with ${locationLabel}. ${sceneCue} The original place must not remain. Match this location's own preview, not a similar Miami backdrop.`.replace(
@@ -1967,11 +1972,15 @@ export function buildPresetEnhancePrompt(options: {
     parts.push(
       keepSameBackground
         ? "Keep the same lighting."
-        : "Relight the vehicle so paint, glass, and shadows match the new scene. Do not leave the original daylight on the car."
+        : options.surroundingsOnly
+          ? "Light the cabin naturally so it matches the new outside view coming through the glass."
+          : "Relight the vehicle so paint, glass, and shadows match the new scene. Do not leave the original daylight on the car."
     );
   } else {
     parts.push(
-      `Change the lighting to ${lightingText}. Relight the vehicle, sky, and shadows to match this light. Do not keep the original illumination.`
+      options.surroundingsOnly
+        ? `Change the lighting to ${lightingText}. The outside view and the light entering the cabin must match this light. Do not keep the original illumination.`
+        : `Change the lighting to ${lightingText}. Relight the vehicle, sky, and shadows to match this light. Do not keep the original illumination.`
     );
   }
 

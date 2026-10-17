@@ -1595,6 +1595,81 @@ export function shouldForceKeepSameEnhanceBackground(
   return false;
 }
 
+/**
+ * Cabin frames: true only when vision clearly says no window glass or door opening is in view
+ * (cockpit macros, tight crops, glass=none). Unknown / sliver glass defaults to "glass visible",
+ * because dashboard and seat overviews almost always show a windshield, side window, or open door.
+ */
+export function interiorClearlyHasNoVisibleGlass(analysis: PhotoAnalysis): boolean {
+  const scene = analysis.sceneAndEditability;
+  const glass = scene?.glassExposure ?? "unknown";
+  if (glass === "moderate" || glass === "large") return false;
+  if (glass === "none") return true;
+  if (analysis.shotType === "dashboard_closeup") return true;
+  if (analysis.cropState === "tight_crop") return true;
+  const framing = scene?.framingClass ?? "unknown";
+  if (framing === "control_macro") return true;
+  if (isCabinOverviewShotType(analysis.shotType)) return false;
+  if (framing === "dashboard_detail" || scene?.sceneDomain === "interior_macro") return true;
+  return false;
+}
+
+export type InteriorLocationRouting = {
+  /** Cabin / interior-like frame (not an exterior listing shot). */
+  interiorFrame: boolean;
+  /** Vision found strong through-glass evidence. */
+  seesOutside: boolean;
+  /** Closed interior: change light only, never add an outside location. */
+  lightingOnlyInterior: boolean;
+  /** Swap only what is visible through glass / door openings with the chosen location. */
+  surroundingsOnly: boolean;
+};
+
+/**
+ * Decide how a chosen location applies to interior shots.
+ * - No location chosen (keep same): keep the previous closed-interior lighting-only routing.
+ * - Location chosen: interiors show it through their windows / open doors unless vision clearly
+ *   says no glass is visible. Previously every cabin photo without glass=large was forced to
+ *   lighting-only, so windows rendered as blank white glow instead of the picked place.
+ */
+export function resolveInteriorLocationRouting(
+  analysis: PhotoAnalysis | null | undefined,
+  options: { keepSameBackground: boolean; lowInputQuality?: boolean }
+): InteriorLocationRouting {
+  if (!analysis) {
+    return { interiorFrame: false, seesOutside: false, lightingOnlyInterior: false, surroundingsOnly: false };
+  }
+  const cabinPhoto =
+    analysis.photoType === "interior" || analysis.photoType === "dashboard" || analysis.photoType === "seats";
+  const seesOutside = isInteriorThroughGlassEnhance(analysis) || hasStrongThroughGlassEvidence(analysis);
+  const interiorLike =
+    cabinPhoto ||
+    isInteriorLightingOnlyEnhance(analysis) ||
+    shouldForceKeepSameEnhanceBackground(analysis, { lowInputQuality: options.lowInputQuality }) ||
+    isInteriorOnlyMislabeledExterior(analysis);
+  const interiorFrame = interiorLike || (seesOutside && analysis.photoType !== "trunk");
+
+  if (options.keepSameBackground) {
+    const provenWindow =
+      seesOutside &&
+      analysis.sceneAndEditability?.glassExposure === "large" &&
+      analysis.cropState !== "tight_crop" &&
+      (analysis.shotType === "back_seats_from_front_side" ||
+        analysis.shotType === "view_from_front_door" ||
+        analysis.shotType === "dashboard_mid_backseat");
+    return {
+      interiorFrame,
+      seesOutside,
+      lightingOnlyInterior: !provenWindow && interiorLike,
+      surroundingsOnly: false,
+    };
+  }
+
+  const lightingOnlyInterior = interiorFrame && interiorClearlyHasNoVisibleGlass(analysis);
+  const surroundingsOnly = !lightingOnlyInterior && (interiorFrame || analysis.photoType === "trunk");
+  return { interiorFrame, seesOutside, lightingOnlyInterior, surroundingsOnly };
+}
+
 /** True when enhance may swap catalog location only through real window glass. */
 export function isInteriorThroughGlassEnhance(analysis: PhotoAnalysis): boolean {
   return deriveEditStrategy(analysis) === "INTERIOR_GLASS_ENV_SWAP";
