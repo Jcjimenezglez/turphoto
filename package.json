@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx scripts/test-marketing-templates.ts && tsx scripts/test-package-invariants.ts",
     "eval:offline": "node scripts/run-offline-evals.mjs",
     "eval:mine": "node scripts/mine-golden-set-candidates.mjs",
     "eval:bootstrap": "node scripts/bootstrap-golden-set.mjs",
