@@ -49,20 +49,39 @@ import {
   type ShotContractId,
 } from "@/lib/generation-routing";
 import { getFalMediaLifecycle, getFalRequestHeaders } from "@/lib/fal-lifecycle";
+import { requestCarLockMask } from "@/lib/car-lock-mask-fal";
+import {
+  NANO_BANANA_3_MODEL,
+  buildNanoBanana3Input,
+  chooseProviderAttempt,
+  planEnhanceProvider,
+  resolveConfiguredEnhanceModel,
+  submitWithFallback,
+  NANO_BANANA_3_MAX_LONG_EDGE,
+  type EnhanceModelId,
+  type ProviderAttempt,
+} from "@/lib/enhance-models";
 import {
   ENHANCE_MAX_LONG_EDGE,
+  capEnhanceLongEdge,
   resolveEnhanceWorkingCopy,
   type EnhancePixelSize,
   type EnhanceWorkingFit,
 } from "@/lib/enhance-image-size";
 import sharp from "sharp";
 
-export type EnhanceModelId = "openai/gpt-image-2.5/flare/edit";
+export type { EnhanceModelId };
 
-const DEFAULT_MODEL: EnhanceModelId = "openai/gpt-image-2.5/flare/edit";
-
+/**
+ * New jobs use Nano Banana 3 Edit. Rollback is one env value: `SHOTURO_ENHANCE_MODEL=gpt-image-2.5`.
+ * Jobs already in flight keep polling the model saved in their policy, so flipping it is safe.
+ */
 function resolveEnhanceModel(): EnhanceModelId {
-  return DEFAULT_MODEL;
+  const { model, invalid } = resolveConfiguredEnhanceModel(process.env.SHOTURO_ENHANCE_MODEL);
+  if (invalid) {
+    console.warn("[enhance-submit]", { event: "invalid_enhance_model_env", value: invalid, using: model });
+  }
+  return model;
 }
 
 function resolveHardEnhanceModel(): AdaptiveEnhanceModelId | null {
@@ -1349,10 +1368,17 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     }
   }
 
-  const { source: sourceSize, requested: requestedImageSize, fit: workingFit } = await resolveSourcePixelSize(
-    params.imageUrl,
-    params.inputMeta
-  );
+  // Nano Banana 3 needs a car-lock mask on location swaps (see lib/enhance-models.ts).
+  const providerPlan = planEnhanceProvider({ configured: MODEL, locationSwap });
+  const {
+    source: sourceSize,
+    requested: fullRequestedSize,
+    fit: workingFit,
+  } = await resolveSourcePixelSize(params.imageUrl, params.inputMeta);
+  const requestedImageSize =
+    providerPlan.model === NANO_BANANA_3_MODEL
+      ? capEnhanceLongEdge(fullRequestedSize, NANO_BANANA_3_MAX_LONG_EDGE)
+      : fullRequestedSize;
   const falImageUrl = await uploadEnhanceWorkingImage(params.imageUrl, requestedImageSize, workingFit);
   const locationLabelText = resolvePromptLocationLabelText(editBackground, {
     backgroundLabel: catalogEntry?.label ?? null,
@@ -1377,8 +1403,29 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   });
   const referenceImageUrls = locationReferenceImageUrls;
 
+  // The cutout runs inline, inside the photo job's own deadline, and never throws.
+  const carLockMask =
+    providerPlan.model === NANO_BANANA_3_MODEL && providerPlan.carLock
+      ? await requestCarLockMask({ imageUrl: falImageUrl, size: requestedImageSize })
+      : null;
+  const chosen = chooseProviderAttempt(providerPlan, carLockMask);
+  const buildProviderInput = (attempt: ProviderAttempt) =>
+    attempt.model === NANO_BANANA_3_MODEL
+      ? buildNanoBanana3Input({
+          imageUrls: buildPresetEnhanceImageUrls(falImageUrl, referenceImageUrls),
+          prompt,
+          maskUrl: attempt.maskUrl,
+          size: requestedImageSize,
+        })
+      : buildEnhanceModelInput(attempt.model, falImageUrl, prompt, referenceImageUrls, {
+          imageSize: requestedImageSize,
+        });
+
   logEnhanceSubmitEvent("submit_prepared_preset", {
-    model: MODEL,
+    model: chosen.attempt.model,
+    configuredModel: MODEL,
+    carLock: chosen.attempt.model === NANO_BANANA_3_MODEL && chosen.attempt.maskUrl ? "mask" : "none",
+    fallbackReason: chosen.fallbackReason,
     promptLength: prompt.length,
     referenceImageCount: referenceImageUrls.length,
     background: editBackground,
@@ -1394,16 +1441,25 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     requestedImageSize,
   });
 
-  const job = await withTimeout(
-    fal.queue.submit(MODEL, {
-      input: buildEnhanceModelInput(MODEL, falImageUrl, prompt, referenceImageUrls, {
-        imageSize: requestedImageSize,
-      }),
-      headers: getFalRequestHeaders({ includeMediaLifecycle: true }),
-    }),
-    PROVIDER_SUBMIT_TIMEOUT_MS,
-    "Provider submit timed out"
+  const submission = await submitWithFallback(
+    chosen.attempt,
+    (attempt) =>
+      withTimeout(
+        fal.queue.submit(attempt.model, {
+          input: buildProviderInput(attempt),
+          headers: getFalRequestHeaders({ includeMediaLifecycle: true }),
+        }),
+        PROVIDER_SUBMIT_TIMEOUT_MS,
+        "Provider submit timed out"
+      ),
+    (error) =>
+      console.warn("[enhance-submit]", {
+        event: "nano_banana_3_submit_failed_using_gpt_image",
+        error: error instanceof Error ? error.message : String(error),
+      })
   );
+  const { job, attempt: usedAttempt } = submission;
+  const fallbackReason = chosen.fallbackReason ?? submission.fallbackReason;
   const requestId = getRequestId(job);
   if (!requestId) {
     throw new Error(GENERIC_GENERATION_ERROR);
@@ -1421,10 +1477,11 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
           retryMode: params.retryMode ?? false,
           requireStrictQa: false,
           allowBackgroundSwap: !keepSameBackground,
-          baseModel: MODEL,
+          baseModel: usedAttempt.model,
           hardModel: HARD_MODEL,
         }),
-        model: MODEL,
+        // The model that really took the job. getEnhanceJobStatus polls this one.
+        model: usedAttempt.model,
       },
       authorityParts: deriveAuthorityParts(mergedAnalysis),
       editFragilityScore: deriveEditFragilityScore(mergedAnalysis, { lowInputQuality }),
@@ -1436,6 +1493,12 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         locationSwap,
         background: editBackground,
         referenceImageCount: referenceImageUrls.length,
+        provider: {
+          configured: MODEL,
+          used: usedAttempt.model,
+          carLock: usedAttempt.model === NANO_BANANA_3_MODEL && usedAttempt.maskUrl ? "mask" : "none",
+          fallbackReason,
+        },
       },
     },
     inputQuality,
@@ -1533,6 +1596,8 @@ export async function getEnhanceJobStatus(params: {
   const data = result.data as {
     images?: { url: string; width?: number; height?: number }[];
     image?: { url: string; width?: number; height?: number };
+    /** Nano Banana 3 reports its list-price cost per request. */
+    usage?: { cost?: number };
   };
   const images = data?.images;
   const url = images?.[0]?.url ?? data?.image?.url;
@@ -1568,6 +1633,7 @@ export async function getEnhanceJobStatus(params: {
     model,
     outputWidth,
     outputHeight,
+    providerCostUsd: typeof data?.usage?.cost === "number" ? data.usage.cost : null,
     urlHost: (() => {
       try {
         return new URL(url).hostname;

@@ -47,7 +47,8 @@ cp .env.example .env.local
 
 ### Image generation
 - Required server-side key: `FAL_KEY`
-- The enhance pipeline is fixed to `openai/gpt-image-2.5/flare/edit` (fal.ai)
+- The enhance pipeline uses `google/nano-banana-3/edit` (fal.ai). Exterior and trunk location swaps first cut the car out with `fal-ai/bria/background/remove` and lock it with a mask.
+- Rollback to `openai/gpt-image-2.5/flare/edit`: set `SHOTURO_ENHANCE_MODEL=gpt-image-2.5` in Vercel and redeploy. Unset it (or set `nano-banana-3`) to use Nano Banana 3 again. Jobs already running finish on the model they started with.
 - Do not set `FAL_ENHANCE_MODEL`
 - Do not set `FAL_ENHANCE_MODEL_HARD`
 - If those deprecated variables exist in Vercel, remove them with `vercel env rm`
@@ -74,7 +75,7 @@ npx supabase db push
 2. Go to https://vercel.com/new
 3. Import the Shoturo repository
 4. Add all environment variables
-5. For image generation, set only `FAL_KEY` for this pipeline. Do not add `FAL_ENHANCE_MODEL` or `FAL_ENHANCE_MODEL_HARD`.
+5. For image generation, set `FAL_KEY` (and `SHOTURO_ENHANCE_MODEL` only to roll back, see above). Do not add `FAL_ENHANCE_MODEL` or `FAL_ENHANCE_MODEL_HARD`.
 6. Deploy
 
 For local development: `npm run dev`

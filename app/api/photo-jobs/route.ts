@@ -17,6 +17,9 @@ import { loadToolApiWithClerkRead, loadToolApiWithJson } from "@/lib/tool-overla
 import { type InputPhotoMeta } from "@/lib/photo-analysis";
 import { createToolRequestId, toolErrorResponse } from "@/lib/tool-observability";
 
+// Starting a photo can wait on the Bria cutout (up to 25 s) before the edit is submitted.
+export const maxDuration = 60;
+
 type PhotoJobRequest = {
   action?: "enqueue" | "cancel";
   reason?: string;

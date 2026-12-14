@@ -86,6 +86,16 @@ export function resolveEnhanceImageSize(sourceWidth: number, sourceHeight: numbe
   return { width: Math.max(16, width), height: Math.max(16, height) };
 }
 
+/** Same aspect, long edge at most `maxLongEdge`, snapped to multiples of 16. */
+export function capEnhanceLongEdge(size: EnhancePixelSize, maxLongEdge: number): EnhancePixelSize {
+  const long = Math.max(size.width, size.height);
+  if (long <= maxLongEdge) return size;
+  const scale = maxLongEdge / long;
+  const gridMax = Math.floor(maxLongEdge / 16) * 16;
+  const snapDown = (value: number) => Math.min(gridMax, Math.max(16, Math.round((value * scale) / 16) * 16));
+  return { width: snapDown(size.width), height: snapDown(size.height) };
+}
+
 export type EnhanceWorkingFit = "fill" | "cover" | "contain" | "inside";
 
 /**
