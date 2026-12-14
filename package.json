@@ -34,6 +34,7 @@
     "test:resize-presets": "tsx scripts/test-resize-presets.ts",
     "test:garage": "tsx scripts/test-garage.ts",
     "test:preset-enhance": "tsx scripts/test-preset-enhance.ts",
+    "test:enhance-model": "tsx scripts/test-enhance-model.ts",
     "test:photo-job-dedupe": "tsx scripts/test-photo-job-dedupe.ts",
     "deploy": "git push origin main",
     "stripe:setup": "node scripts/setup-stripe-and-vercel.mjs",
