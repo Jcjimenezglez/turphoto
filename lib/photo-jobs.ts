@@ -30,6 +30,7 @@ import {
   buildTeslaFailureCorpusEntry,
 } from "@/lib/tesla-failure-corpus";
 import { normalizeOriginalUrlKey } from "@/lib/photo-set-dedupe";
+import { isSameFinishedPhotoJob } from "@/lib/photo-job-dedupe";
 import { isMissingClerkToolRpc } from "@/lib/garage";
 import { isTransientSupabaseEdgeError, sleepMs } from "@/lib/public-api-error";
 import { photoJobsNeedAdvance } from "@/lib/photo-job-status";
@@ -121,6 +122,13 @@ export type StartPhotoJobInput = {
   canonicalAnalysis?: unknown;
   sceneAnchor?: unknown;
   inputMeta?: InputPhotoMeta | null;
+  /**
+   * The user explicitly asked to redo this photo (Regenerate / Continue edit). Without it, a slot
+   * that already finished with the same upload, location, and lighting is never re-submitted:
+   * automatic client re-enqueues (stale queued state after a reload, watchdog) used to overwrite
+   * the done job and generate (and charge) the same photo again.
+   */
+  regenerate?: boolean;
 };
 
 const ACTIVE_JOB_STATUSES = new Set<PhotoJobStatus>([
@@ -1024,15 +1032,24 @@ export async function enqueuePhotoJobs(params: {
   const now = new Date().toISOString();
   const existingJobs = await listPhotoJobsFull(params.photoSetId, params.userId);
   const activeJobByPhotoIndex = new Map<number, PhotoJobRow>();
+  const doneJobByPhotoIndex = new Map<number, PhotoJobRow>();
   for (const job of existingJobs) {
     if (job.status === "queued" || ACTIVE_JOB_STATUSES.has(job.status)) {
       activeJobByPhotoIndex.set(job.photo_index, job);
+    } else if (job.status === "done" && job.enhanced_url) {
+      doneJobByPhotoIndex.set(job.photo_index, job);
     }
   }
 
   const skippedPhotoIndexes: number[] = [];
+  const skippedDonePhotoIndexes: number[] = [];
   const payload = params.jobs
     .filter((job) => {
+      const doneJob = doneJobByPhotoIndex.get(job.photoIndex);
+      if (doneJob && !job.regenerate && isSameFinishedPhotoJob(doneJob, job)) {
+        skippedDonePhotoIndexes.push(job.photoIndex);
+        return false;
+      }
       const existingJob = activeJobByPhotoIndex.get(job.photoIndex);
       if (!existingJob) {
         return true;
@@ -1091,6 +1108,7 @@ export async function enqueuePhotoJobs(params: {
     photoIndexes: params.jobs.map((job) => job.photoIndex),
     existingActivePhotoIndexes: Array.from(activeJobByPhotoIndex.keys()),
     skippedPhotoIndexes,
+    skippedDonePhotoIndexes,
     enqueuedPhotoIndexes: payload.map((job) => job.photo_index),
     totalJobs: params.jobs.length,
     freshEnqueueCount: payload.length,

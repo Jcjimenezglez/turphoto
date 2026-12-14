@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
 import {
   getCanonicalBatchAnalysis,
-  interiorClearlyHasNoVisibleGlass,
   isInteriorLightingOnlyEnhance,
   mergePhotoWithCanonicalAnalysis,
   normalizePhotoAnalysis,
-  resolveInteriorLocationRouting,
+  resolveEnhanceShotKind,
   type PhotoAnalysis,
 } from "../lib/photo-analysis";
 
@@ -620,10 +619,76 @@ assert.notEqual(mergedUnknownExterior!.viewAngle, "interior");
 assert.equal(mergedUnknownExterior!.editStrategy, "EXTERIOR_ENV_SWAP");
 assert.equal(isInteriorLightingOnlyEnhance(mergedUnknownExterior!), false);
 
-// Production failure (Oct 17 2026, Nissan Rogue driver-side dashboard shot, Wynwood selected):
-// vision said dashboard_mid_backseat + cabin_wide + glass=moderate (INTERIOR_GLASS_ENV_SWAP), but
-// submit forced every cabin photo without glass=large to "closed interior, no exterior location".
-// The windshield, side window, and open door came back as a blank white glow.
+// Production failure (Dec 13 2026, Tesla Model Y batch of 15, Wynwood selected). Only the quick
+// vision pass landed for most photos: photoType "unknown" but real identity evidence of its own.
+// The canonical (a dashboard shot) carried cabin evidence text ("center console architecture"),
+// and the merge ran the exterior→interior reclassifier on the MERGED evidence. Every exterior
+// (front, rear, open trunk, wheel) became "dashboard" and got the closed-interior prompt: the
+// model returned an invented white cabin, a white garage, or a plain studio backdrop.
+const dec13Canonical = normalizePhotoAnalysis({
+  make: "Tesla",
+  model: "model_y",
+  photoType: "dashboard",
+  shotType: "dashboard_mid_backseat",
+  viewAngle: "unknown",
+  cropState: "unknown",
+  rawIdentitySuggestions: {
+    makeSuggestion: "tesla",
+    modelSuggestion: "model_y",
+    brandEvidence: ["distinctive Tesla center console architecture", "seat design and cabin layout consistent with Model Y"],
+  },
+  sceneAndEditability: {
+    photoType: "dashboard",
+    shotType: "dashboard_mid_backseat",
+    sceneDomain: "interior_cabin",
+    glassExposure: "moderate",
+    framingClass: "cabin_wide",
+    issues: [],
+    riskFlags: [],
+  },
+});
+function quickPass(brandEvidence: string[]) {
+  return normalizePhotoAnalysis({
+    make: "Tesla",
+    model: "model_y",
+    photoType: "unknown",
+    shotType: "unknown",
+    viewAngle: "unknown",
+    cropState: "unknown",
+    rawIdentitySuggestions: { makeSuggestion: "tesla", modelSuggestion: "model_y", brandEvidence },
+  });
+}
+const dec13Front = quickPass(["front fascia architecture", "headlight signature", "overall SUV proportions"]);
+const dec13Trunk = quickPass(["taillight signature", "liftgate profile", "crossover proportions"]);
+const dec13Wheel = quickPass(["Tesla logo on wheel center cap"]);
+const dec13Seat = quickPass(["seat architecture and headrest design consistent with Tesla Highland interior"]);
+const dec13Blank = quickPass([]);
+for (const [label, own] of [
+  ["front", dec13Front],
+  ["trunk-open rear", dec13Trunk],
+  ["wheel", dec13Wheel],
+] as const) {
+  const merged = mergePhotoWithCanonicalAnalysis(own, dec13Canonical)!;
+  assert.notEqual(merged.photoType, "dashboard", label + ": canonical evidence must not reclassify");
+  assert.notEqual(merged.viewAngle, "interior", label);
+  assert.equal(merged.editStrategy, "EXTERIOR_ENV_SWAP", label);
+  assert.equal(isInteriorLightingOnlyEnhance(merged), false, label);
+  assert.equal(resolveEnhanceShotKind(own), "exterior", label + " routes as exterior");
+  assert.equal(merged.model, "model_y", label + ": identity still shared");
+}
+assert.equal(resolveEnhanceShotKind(dec13Seat), "interior", "seat quick pass routes as interior");
+assert.equal(resolveEnhanceShotKind(dec13Blank), "unknown", "no evidence: let the model branch");
+assert.equal(resolveEnhanceShotKind(null), "unknown");
+
+// A photo with NO analysis (detect-car timed out) must not become a copy of the canonical's
+// composition: before, every such photo got shot_id dashboardbackseat and cabin routing.
+const mergedNoAnalysis = mergePhotoWithCanonicalAnalysis(null, dec13Canonical)!;
+assert.equal(mergedNoAnalysis.photoType, "unknown");
+assert.equal(mergedNoAnalysis.shotType, "unknown");
+assert.equal(mergedNoAnalysis.make, dec13Canonical.make);
+assert.equal(mergedNoAnalysis.model, "model_y");
+
+// Interiors NEVER get a location (Julio, Dec 2026; reverses PR #71's through-glass swap).
 const driverDashWithGlass = normalizePhotoAnalysis({
   make: "Nissan",
   model: "rogue",
@@ -634,66 +699,40 @@ const driverDashWithGlass = normalizePhotoAnalysis({
   sceneAndEditability: {
     photoType: "dashboard",
     shotType: "dashboard_mid_backseat",
-    viewAngle: "unknown",
-    cropState: "unknown",
     sceneDomain: "interior_cabin",
-    glassExposure: "moderate",
+    glassExposure: "large",
     framingClass: "cabin_wide",
-    issues: ["reclassified_interior_from_exterior_vision"],
+    issues: [],
     riskFlags: [],
   },
 });
-assert.equal(interiorClearlyHasNoVisibleGlass(driverDashWithGlass), false);
-const dashWithLocation = resolveInteriorLocationRouting(driverDashWithGlass, { keepSameBackground: false });
-assert.equal(dashWithLocation.interiorFrame, true);
-assert.equal(dashWithLocation.lightingOnlyInterior, false);
-assert.equal(dashWithLocation.surroundingsOnly, true);
-// No location picked: keep the closed-interior lighting-only path.
-const dashKeepSame = resolveInteriorLocationRouting(driverDashWithGlass, { keepSameBackground: true });
-assert.equal(dashKeepSame.lightingOnlyInterior, true);
-assert.equal(dashKeepSame.surroundingsOnly, false);
-
-// Unknown glass on a cabin overview defaults to "glass visible" → location through the windows.
-const seatsUnknownGlass = normalizePhotoAnalysis({
-  make: "Nissan",
-  model: "rogue",
+assert.equal(resolveEnhanceShotKind(driverDashWithGlass), "interior");
+const seatsWithWindows = normalizePhotoAnalysis({
+  make: "Tesla",
+  model: "model_y",
   photoType: "seats",
   shotType: "back_seats_from_front_side",
   viewAngle: "interior",
   cropState: "unknown",
 });
-assert.equal(interiorClearlyHasNoVisibleGlass(seatsUnknownGlass), false);
-assert.equal(resolveInteriorLocationRouting(seatsUnknownGlass, { keepSameBackground: false }).surroundingsOnly, true);
-
-// Cockpit macro with no glass in view stays lighting-only even with a location picked.
-const glasslessMacro = normalizePhotoAnalysis({
-  make: "Nissan",
-  model: "rogue",
-  photoType: "dashboard",
+assert.equal(resolveEnhanceShotKind(seatsWithWindows), "interior");
+const consoleMacro = normalizePhotoAnalysis({
+  make: "Tesla",
+  model: "model_y",
+  photoType: "unknown",
   shotType: "dashboard_closeup",
   viewAngle: "interior",
   cropState: "tight_crop",
-  sceneAndEditability: {
-    photoType: "dashboard",
-    shotType: "dashboard_closeup",
-    viewAngle: "interior",
-    cropState: "tight_crop",
-    sceneDomain: "interior_macro",
-    glassExposure: "none",
-    framingClass: "control_macro",
-    issues: [],
-    riskFlags: [],
-  },
 });
-assert.equal(interiorClearlyHasNoVisibleGlass(glasslessMacro), true);
-const macroRouting = resolveInteriorLocationRouting(glasslessMacro, { keepSameBackground: false });
-assert.equal(macroRouting.lightingOnlyInterior, true);
-assert.equal(macroRouting.surroundingsOnly, false);
-
-// Exterior heroes are untouched: full location replacement, not the through-glass path.
-const exteriorRouting = resolveInteriorLocationRouting(exterior, { keepSameBackground: false });
-assert.equal(exteriorRouting.interiorFrame, false);
-assert.equal(exteriorRouting.lightingOnlyInterior, false);
-assert.equal(exteriorRouting.surroundingsOnly, false);
+assert.equal(resolveEnhanceShotKind(consoleMacro), "interior");
+// Exterior heroes and trunk shots always get the location.
+assert.equal(resolveEnhanceShotKind(exterior), "exterior");
+assert.equal(
+  resolveEnhanceShotKind(normalizePhotoAnalysis({ photoType: "trunk", shotType: "trunk", viewAngle: "rear" })),
+  "trunk"
+);
+// Routing uses only the photo's own vision: an exterior is still exterior even if its merged
+// analysis was contaminated by a cabin canonical.
+assert.equal(resolveEnhanceShotKind(minimalAnalysis({ photoType: "exterior", shotType: "front_3_4" })), "exterior");
 
 console.log("editStrategy tests passed");

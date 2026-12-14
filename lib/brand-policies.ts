@@ -84,7 +84,10 @@ function inferPreservationRisk(analysis?: PhotoAnalysis | null) {
     score += 0.08;
   }
 
-  score += Math.min(0.18, analysis.issues.length * 0.04);
+  score += Math.min(
+    0.18,
+    analysis.issues.filter((issue) => issue !== "composition_from_photo_vision").length * 0.04
+  );
   score += Math.min(0.24, analysis.riskFlags.length * 0.06);
 
   const preservationRiskScore = clamp(score);

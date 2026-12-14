@@ -32,6 +32,7 @@ type PhotoJobRequest = {
     canonicalAnalysis?: unknown;
     sceneAnchor?: unknown;
     inputMeta?: InputPhotoMeta | null;
+    regenerate?: boolean;
   }>;
 };
 
@@ -133,6 +134,7 @@ export async function POST(req: Request) {
         canonicalAnalysis: job.canonicalAnalysis,
         sceneAnchor: job.sceneAnchor,
         inputMeta: job.inputMeta ?? null,
+        regenerate: job.regenerate === true,
       }];
     });
 
