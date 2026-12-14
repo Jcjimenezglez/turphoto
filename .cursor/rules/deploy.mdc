@@ -1,38 +1,6 @@
 ---
-description: Reglas de deploy a producción para evitar doble deploy en Vercel
+description: Production deploys from git push to main only
 alwaysApply: true
 ---
 
-# Deploy a producción
-
-El proyecto está conectado a Vercel con Git: cada push a `main` activa un deploy automático a producción.
-
-## Siempre commit y deploy tras cambios
-
-**Después de hacer cambios en el código, siempre haz commit y push a main para desplegar a producción.**
-
-Flujo: `git add -A` → `git commit -m "mensaje descriptivo"` → `git push origin main`
-
-## Regla importante: no doble deploy
-
-**Nunca ejecutes `vercel --prod` después de hacer push a main.**
-
-Si haces ambas cosas, Vercel despliega dos veces:
-1. El push activa el auto-deploy de Vercel
-2. `vercel --prod` lanza un segundo deploy manual
-
-## Flujo correcto
-
-```
-git add .
-git commit -m "mensaje"
-git push origin main
-```
-
-Solo el push. Vercel desplegará solo una vez.
-
-## Cuándo usar vercel --prod
-
-Usa `vercel --prod` únicamente cuando:
-- No vayas a hacer push (ej. probar deploy sin commitear)
-- El proyecto no esté conectado a Git en Vercel
+Push `main` (`npm run deploy`) to ship. Do not run `vercel --prod` after a push — Vercel already deploys from Git and a second CLI deploy duplicates it. Use `vercel --prod` only when you are not pushing.
