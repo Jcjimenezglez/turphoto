@@ -1087,6 +1087,16 @@ export function describeInteriorCameraRoll(analysis?: PhotoAnalysis | null): str
 }
 
 const RECLASSIFIED_INTERIOR_FROM_EXTERIOR_ISSUE = "reclassified_interior_from_exterior_vision";
+/**
+ * Stamped by mergePhotoWithCanonicalAnalysis: composition was already decided from this photo's
+ * own vision. Later strategy calls on the merged analysis must not re-run the exterior→interior
+ * reclassifier, because the merged identity evidence includes other photos' cabin evidence.
+ */
+export const COMPOSITION_FROM_PHOTO_VISION_ISSUE = "composition_from_photo_vision";
+
+function compositionLockedToPhotoVision(analysis: Pick<PhotoAnalysis, "issues">): boolean {
+  return (analysis.issues ?? []).includes(COMPOSITION_FROM_PHOTO_VISION_ISSUE);
+}
 
 /**
  * Exterior sheet metal + wheels only. `driverSide` / `passengerSide` are often high on between-seat
@@ -1170,6 +1180,7 @@ function shotTypeImpliesCabin(analysis: Pick<PhotoAnalysis, "shotType">): boolea
  */
 export function isInteriorOnlyMislabeledExterior(analysis: PhotoAnalysis): boolean {
   if (analysis.photoType !== "exterior" && analysis.photoType !== "unknown") return false;
+  if (compositionLockedToPhotoVision(analysis)) return false;
 
   // Clear exterior listing heroes must not be flipped by contaminated sceneDomain /
   // batch-canonical cabin evidence from other photos in the set.
@@ -1237,6 +1248,7 @@ export function isInteriorOnlyMislabeledExterior(analysis: PhotoAnalysis): boole
 function shouldReclassifyInteriorLedShot(analysis: PhotoAnalysis): boolean {
   const pt = analysis.photoType;
   if (pt === "trunk" || pt === "interior" || pt === "seats" || pt === "dashboard") return false;
+  if (compositionLockedToPhotoVision(analysis)) return false;
 
   // Never reclassify a confident exterior listing frame — even if a prior batch merge
   // stamped reclassified_interior_from_exterior_vision onto scene.issues.
@@ -1595,79 +1607,67 @@ export function shouldForceKeepSameEnhanceBackground(
   return false;
 }
 
-/**
- * Cabin frames: true only when vision clearly says no window glass or door opening is in view
- * (cockpit macros, tight crops, glass=none). Unknown / sliver glass defaults to "glass visible",
- * because dashboard and seat overviews almost always show a windshield, side window, or open door.
- */
-export function interiorClearlyHasNoVisibleGlass(analysis: PhotoAnalysis): boolean {
-  const scene = analysis.sceneAndEditability;
-  const glass = scene?.glassExposure ?? "unknown";
-  if (glass === "moderate" || glass === "large") return false;
-  if (glass === "none") return true;
-  if (analysis.shotType === "dashboard_closeup") return true;
-  if (analysis.cropState === "tight_crop") return true;
-  const framing = scene?.framingClass ?? "unknown";
-  if (framing === "control_macro") return true;
-  if (isCabinOverviewShotType(analysis.shotType)) return false;
-  if (framing === "dashboard_detail" || scene?.sceneDomain === "interior_macro") return true;
-  return false;
+export type EnhanceShotKind = "exterior" | "interior" | "trunk" | "unknown";
+
+const OWN_EVIDENCE_CABIN_CUE =
+  /\b(seat|seats|seating|headrest|upholstery|steering|dashboard|dash\b|instrument|cluster|infotainment|touchscreen|center (console|stack)|console|cockpit|cabin|interior|airbag|armrest|cup.?holder|door (card|panel)|headliner|gear selector|shifter|vent)/i;
+const OWN_EVIDENCE_EXTERIOR_CUE =
+  /\b(fascia|headlight|headlamp|taillight|tail light|tail-light|liftgate|tailgate|trunk lid|hood|grille|bumper|silhouette|proportions|profile|body ?(side|shape|line)|roofline|side mirror|wing mirror|paint|wheel (cap|caps|center|centre|design|spoke)|alloy|rim|rims|tire|tyre|front light|rear light|light bar|light signature|badge on the (hood|liftgate|trunk))/i;
+
+function ownIdentityEvidenceText(analysis: PhotoAnalysis): string {
+  const chunks: string[] = [];
+  const raw = analysis.rawIdentitySuggestions;
+  if (raw?.brandEvidence?.length) chunks.push(...raw.brandEvidence);
+  if (raw?.trimEvidence?.length) chunks.push(...raw.trimEvidence);
+  for (const hyp of analysis.identityHypotheses ?? []) {
+    if (hyp.positiveEvidence?.length) chunks.push(...hyp.positiveEvidence);
+  }
+  if (analysis.resolvedIdentity?.why?.length) chunks.push(...analysis.resolvedIdentity.why);
+  for (const feature of analysis.customFeatures ?? []) chunks.push(feature.label);
+  return chunks.join(" | ");
 }
 
-export type InteriorLocationRouting = {
-  /** Cabin / interior-like frame (not an exterior listing shot). */
-  interiorFrame: boolean;
-  /** Vision found strong through-glass evidence. */
-  seesOutside: boolean;
-  /** Closed interior: change light only, never add an outside location. */
-  lightingOnlyInterior: boolean;
-  /** Swap only what is visible through glass / door openings with the chosen location. */
-  surroundingsOnly: boolean;
-};
-
 /**
- * Decide how a chosen location applies to interior shots.
- * - No location chosen (keep same): keep the previous closed-interior lighting-only routing.
- * - Location chosen: interiors show it through their windows / open doors unless vision clearly
- *   says no glass is visible. Previously every cabin photo without glass=large was forced to
- *   lighting-only, so windows rendered as blank white glow instead of the picked place.
+ * How a preset enhance treats this upload. MUST be called with the photo's OWN vision analysis
+ * (never the batch-merged one): composition never comes from another photo in the batch.
+ *
+ * - interior: keep the cabin and whatever is visible through its glass exactly as shot; lighting
+ *   and cleanup only. No location is ever placed in or behind an interior (reverses PR #71).
+ * - exterior / trunk: the chosen location replaces the background.
+ * - unknown: vision gave no usable composition (quick pass only, analysis failed). The prompt
+ *   lets the edit model branch on the pixels instead of guessing a cabin or exterior here.
  */
-export function resolveInteriorLocationRouting(
-  analysis: PhotoAnalysis | null | undefined,
-  options: { keepSameBackground: boolean; lowInputQuality?: boolean }
-): InteriorLocationRouting {
-  if (!analysis) {
-    return { interiorFrame: false, seesOutside: false, lightingOnlyInterior: false, surroundingsOnly: false };
+export function resolveEnhanceShotKind(analysis: PhotoAnalysis | null | undefined): EnhanceShotKind {
+  if (!analysis) return "unknown";
+  const corrected = applyMislabeledExteriorInteriorCorrection(analysis);
+  const domain = corrected.sceneAndEditability?.sceneDomain ?? inferSceneDomainFromPhotoType(corrected.photoType);
+  if (corrected.photoType === "trunk" || domain === "trunk") return "trunk";
+  if (isCabinPhotoType(corrected.photoType)) return "interior";
+  if (corrected.viewAngle === "interior" && corrected.photoType !== "exterior") return "interior";
+  if (domain === "interior_cabin" || domain === "interior_macro") {
+    return isConfidentExteriorListingFrame(corrected) ? "exterior" : "interior";
   }
-  const cabinPhoto =
-    analysis.photoType === "interior" || analysis.photoType === "dashboard" || analysis.photoType === "seats";
-  const seesOutside = isInteriorThroughGlassEnhance(analysis) || hasStrongThroughGlassEvidence(analysis);
-  const interiorLike =
-    cabinPhoto ||
-    isInteriorLightingOnlyEnhance(analysis) ||
-    shouldForceKeepSameEnhanceBackground(analysis, { lowInputQuality: options.lowInputQuality }) ||
-    isInteriorOnlyMislabeledExterior(analysis);
-  const interiorFrame = interiorLike || (seesOutside && analysis.photoType !== "trunk");
+  if (corrected.photoType === "exterior") return "exterior";
 
-  if (options.keepSameBackground) {
-    const provenWindow =
-      seesOutside &&
-      analysis.sceneAndEditability?.glassExposure === "large" &&
-      analysis.cropState !== "tight_crop" &&
-      (analysis.shotType === "back_seats_from_front_side" ||
-        analysis.shotType === "view_from_front_door" ||
-        analysis.shotType === "dashboard_mid_backseat");
-    return {
-      interiorFrame,
-      seesOutside,
-      lightingOnlyInterior: !provenWindow && interiorLike,
-      surroundingsOnly: false,
-    };
+  // photoType unknown: use only this photo's own composition and evidence.
+  if (isFullCarHeroShot(corrected.shotType) || isExteriorDetailShotType(corrected.shotType)) {
+    return "exterior";
   }
-
-  const lightingOnlyInterior = interiorFrame && interiorClearlyHasNoVisibleGlass(analysis);
-  const surroundingsOnly = !lightingOnlyInterior && (interiorFrame || analysis.photoType === "trunk");
-  return { interiorFrame, seesOutside, lightingOnlyInterior, surroundingsOnly };
+  if (corrected.shotType === "trunk") return "trunk";
+  if (shotTypeImpliesCabin(corrected)) return "interior";
+  const vis = corrected.observedFacts?.vehicleAreaVisibility;
+  if (vis) {
+    const ext = exteriorBodyVisibilityMax(vis);
+    const cabin = Math.max(vis.dashboard ?? 0, vis.rearCabin ?? 0);
+    if (ext >= 0.35 && cabin < 0.2) return "exterior";
+    if (cabin >= 0.35 && ext < 0.2) return "interior";
+  }
+  const evidence = ownIdentityEvidenceText(corrected);
+  const cabinCue = OWN_EVIDENCE_CABIN_CUE.test(evidence);
+  const exteriorCue = OWN_EVIDENCE_EXTERIOR_CUE.test(evidence.replace(/steering wheel/gi, "steering"));
+  if (cabinCue && !exteriorCue) return "interior";
+  if (exteriorCue && !cabinCue) return "exterior";
+  return "unknown";
 }
 
 /** True when enhance may swap catalog location only through real window glass. */
@@ -3952,7 +3952,14 @@ export function mergePhotoWithCanonicalAnalysis(
   canonical: PhotoAnalysis | null | undefined
 ) {
   if (!analysis && !canonical) return null;
-  if (!analysis) return canonical ?? null;
+  if (!analysis) {
+    // No vision for THIS photo (detect-car timed out / failed). Returning the canonical as-is
+    // gave every such photo the canonical's composition: in the Dec 13 2026 Model Y batch the
+    // canonical was a dashboard shot, so all 14 other uploads (front, rear, trunk, wheel) were
+    // labeled dashboard_mid_backseat and edited as closed interiors. Identity may be shared;
+    // composition stays unknown so the photo routes on its own pixels.
+    analysis = normalizePhotoAnalysis({ photoType: "unknown", issues: [], riskFlags: [], customFeatures: [] });
+  }
   if (!canonical) return analysis;
 
   const customFeatures = mergeFeatureLists(analysis.customFeatures, canonical.customFeatures);
@@ -4118,19 +4125,40 @@ export function mergePhotoWithCanonicalAnalysis(
     editStrategy: analysis.editStrategy,
   } as PhotoAnalysis;
 
-  const correctedMerged = applyMislabeledExteriorInteriorCorrection(merged);
+  // Exterior→interior reclassification looks at identity evidence text and custom features.
+  // Those merged lists include the canonical photo's evidence ("center console architecture",
+  // "seat design"), which flipped every quick-pass "unknown" exterior in a batch into a
+  // dashboard shot. Decide composition from this photo's own evidence, then copy only the
+  // composition fields onto the merged (identity-enriched) analysis.
+  const ownEvidenceProbe = {
+    ...merged,
+    customFeatures: analysis.customFeatures,
+    rawIdentitySuggestions: analysis.rawIdentitySuggestions,
+    identityHypotheses: analysis.identityHypotheses,
+    resolvedIdentity: analysis.resolvedIdentity,
+  } as PhotoAnalysis;
+  const correctedProbe = applyMislabeledExteriorInteriorCorrection(ownEvidenceProbe);
+  const correctedMerged = {
+    ...merged,
+    photoType: correctedProbe.photoType,
+    viewAngle: correctedProbe.viewAngle,
+    shotType: correctedProbe.shotType,
+    sceneAndEditability: correctedProbe.sceneAndEditability,
+    issues: Array.from(new Set([COMPOSITION_FROM_PHOTO_VISION_ISSUE, ...(correctedProbe.issues ?? [])])).slice(0, 16),
+  } as PhotoAnalysis;
   const sceneFilled = correctedMerged.sceneAndEditability
     ? applySceneCompositionDefaults(correctedMerged, correctedMerged.sceneAndEditability)
     : null;
+  const ownStrategyProbe = { ...correctedProbe, sceneAndEditability: sceneFilled } as PhotoAnalysis;
   const withScene = {
     ...correctedMerged,
     sceneAndEditability: sceneFilled,
-    editStrategy: deriveEditStrategy({ ...correctedMerged, sceneAndEditability: sceneFilled } as PhotoAnalysis),
+    editStrategy: deriveEditStrategy(ownStrategyProbe),
   };
 
   return {
     ...withScene,
-    enhanceFrameKind: deriveEnhanceFrameKind(withScene as PhotoAnalysis),
+    enhanceFrameKind: deriveEnhanceFrameKind(ownStrategyProbe),
     generationContract: buildGenerationContract(withScene),
   };
 }

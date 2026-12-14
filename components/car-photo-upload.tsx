@@ -18,6 +18,7 @@ const SERVER_UPLOAD_SCALE_STEPS = [1, 0.9, 0.8, 0.72] as const;
 const CAR_ANALYSIS_PROGRESS_MS = 10_000;
 const DETECT_CAR_QUICK_TIMEOUT_MS = 30_000;
 const DETECT_CAR_FULL_TIMEOUT_MS = 75_000;
+const DETECT_CAR_BATCH_CHUNK_SIZE = 4;
 
 function sanitizeUploadName(value: string) {
   return value.replace(/[^a-zA-Z0-9._-]+/g, "-");
@@ -607,7 +608,7 @@ function EditorOptionsToolbar({
     </div>
   );
 }
-import { resolveNextEditImageUrl, type ContinueEditInput } from "@/lib/continue-edit";
+import { type ContinueEditInput } from "@/lib/continue-edit";
 import { DeferredResultsSection } from "@/components/deferred-results-section";
 import { PhotoFilmstrip, toFilmstripItems } from "@/components/photo-filmstrip";
 import { ContainedMediaFrame } from "@/components/contained-media-frame";
@@ -2306,6 +2307,21 @@ export function CarPhotoUpload({
     []
   );
 
+  // One /api/detect-car request for a whole 15-photo batch hit the client timeout, so the full
+  // pass never landed and most photos kept only the quick pass (photoType "unknown"). Small
+  // chunks finish in time; a failed chunk only loses its own photos.
+  const requestPhotoAnalysisChunked = useCallback(
+    async (photoUrls: string[], analysisMode: "quick" | "full") => {
+      const results: Awaited<ReturnType<typeof requestPhotoAnalysisBatch>> = [];
+      for (let start = 0; start < photoUrls.length; start += DETECT_CAR_BATCH_CHUNK_SIZE) {
+        const chunk = photoUrls.slice(start, start + DETECT_CAR_BATCH_CHUNK_SIZE);
+        results.push(...(await requestPhotoAnalysisBatch(chunk, analysisMode)));
+      }
+      return results;
+    },
+    [requestPhotoAnalysisBatch]
+  );
+
   const requestPhotoAnalysis = useCallback(
     async (photoUrl: string, analysisMode: "quick" | "full") => {
       const [result] = await requestPhotoAnalysisBatch([photoUrl], analysisMode);
@@ -2412,7 +2428,7 @@ export function CarPhotoUpload({
       let workingUrls = photos.map((photo) => photo.url);
       const latestByOriginal = new Map<string, PhotoAnalysis | null>();
 
-      const quickResults = await requestPhotoAnalysisBatch(workingUrls, "quick");
+      const quickResults = await requestPhotoAnalysisChunked(workingUrls, "quick");
       workingUrls = workingUrls.map((url, index) => {
         const result = quickResults[index];
         const originalUrl = photos[index]?.url ?? url;
@@ -2426,7 +2442,7 @@ export function CarPhotoUpload({
         });
       });
 
-      const fullResults = await requestPhotoAnalysisBatch(workingUrls, "full");
+      const fullResults = await requestPhotoAnalysisChunked(workingUrls, "full");
       workingUrls.forEach((url, index) => {
         const result = fullResults[index];
         const originalUrl = photos[index]?.url ?? url;
@@ -2445,7 +2461,7 @@ export function CarPhotoUpload({
     [
       applyDetectedAnalysisToPhoto,
       preferStableIdentityAcrossPasses,
-      requestPhotoAnalysisBatch,
+      requestPhotoAnalysisChunked,
       runPhotoAnalysisPipeline,
     ]
   );
@@ -3660,7 +3676,7 @@ export function CarPhotoUpload({
   );
 
   const enqueueServerPhotoJobs = useCallback(
-    async (indices: number[], options?: { fromGenerated?: boolean }) => {
+    async (indices: number[], options?: { fromGenerated?: boolean; regenerate?: boolean }) => {
       if (indices.length === 0) return;
       const existingSetId = activeSetIdRef.current;
       const createSet = existingSetId
@@ -3673,13 +3689,14 @@ export function CarPhotoUpload({
           if (!photo) return null;
           const resolvedAnalysis = resolvePhotoAnalysis(photo);
           const perPhotoAnalysis = applyUserConfirmedIdentityToAnalysis(photo.analysis, photo.manualIdentity);
-          const sourceImageUrl = options?.fromGenerated
-            ? resolveNextEditImageUrl({ originalUrl: photo.url, enhancedUrl: photo.enhanced })
-            : undefined;
+          // Every edit starts from the user's own upload. Editing the previous output compounded
+          // drift ("second" images showed a different car / angle / invented cabin).
+          const regenerate = options?.regenerate === true || options?.fromGenerated === true;
           return {
             photoIndex: index,
             shotId: getEffectiveShotId(photo),
             originalUrl: photo.url,
+            regenerate,
             background: resolveBackgroundForPhoto(photo, resolvedAnalysis),
             lighting: resolveLightingForPhoto(photo, resolvedAnalysis),
             // Per-photo vision only — canonical batch identity is passed separately for server merge.
@@ -3694,7 +3711,6 @@ export function CarPhotoUpload({
                 isStudioBackgroundId(resolveBackgroundForPhoto(photo, resolvedAnalysis)) ||
                 isColorBackgroundId(resolveBackgroundForPhoto(photo, resolvedAnalysis)),
               enhanceMode: null,
-              ...(sourceImageUrl && sourceImageUrl !== photo.url ? { sourceImageUrl } : {}),
               },
           };
         })
@@ -3702,6 +3718,7 @@ export function CarPhotoUpload({
         photoIndex: number;
         shotId: string;
         originalUrl: string;
+        regenerate: boolean;
         background: string | null;
         lighting: string | null;
         analysis: PhotoAnalysis | null;
@@ -4319,7 +4336,7 @@ export function CarPhotoUpload({
     const hadSet = Boolean(activeSetIdRef.current);
     if (hadSet) await queuePhotoSetPersist(queuedPhotos);
     try {
-      await enqueueServerPhotoJobs([i]);
+      await enqueueServerPhotoJobs([i], { regenerate: true });
     } catch (enqueueError) {
       serverManagedQueueRef.current = false;
       trackEnhanceFailed({

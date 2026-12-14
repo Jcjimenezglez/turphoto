@@ -1,4 +1,5 @@
 import "server-only";
+import { buildPresetEnhanceImageUrls, planPresetEnhance } from "@/lib/preset-enhance-plan";
 
 import { fal } from "@fal-ai/client";
 import {
@@ -18,11 +19,9 @@ import {
   getPreferredTeslaTrimId,
   getLearningFeedbackSummary,
   mergePhotoWithCanonicalAnalysis,
-  deriveEditStrategy,
   deriveEnhanceFrameKind,
   shouldForceKeepSameEnhanceBackground,
   normalizePhotoAnalysis,
-  resolveInteriorLocationRouting,
   type InputQualityAssessment,
   normalizePhotoQa,
   type PhotoAnalysis,
@@ -886,7 +885,7 @@ function buildEnhanceModelInput(
 ) {
   const imageSize = options?.imageSize ?? ENHANCE_IMAGE_SIZE;
   const input: Record<string, unknown> = {
-    image_urls: [falImageUrl, ...referenceImageUrls],
+    image_urls: buildPresetEnhanceImageUrls(falImageUrl, referenceImageUrls),
     prompt,
     num_images: 1,
     image_size: imageSize,
@@ -1314,37 +1313,28 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const inputQuality = deriveInputQualityAssessment(mergedAnalysis, params.inputMeta);
   const lowInputQuality = isLowInputQualityForGeneration(inputQuality);
 
-  // Closed interiors have no outdoor view. Lighting may change; the cabin must not be cut open
-  // to paste a location. Through-glass shots may change only the view that is already visible.
   const editBackground = normalizeEnhanceBackgroundId(params.background ?? KEEP_SAME_BACKGROUND_ID);
   const editLighting = normalizeLightingPresetId(
     params.lighting ?? (editBackground === KEEP_SAME_BACKGROUND_ID ? "keep_same" : "daytime")
   );
   const keepSameBackground = editBackground === KEEP_SAME_BACKGROUND_ID;
-  // Interiors with a chosen location show it through their windows / open doors. Only frames
-  // that clearly show no glass (cockpit macros, tight crops) stay lighting-only.
-  const interiorRouting = resolveInteriorLocationRouting(mergedAnalysis, {
-    keepSameBackground,
-    lowInputQuality,
-  });
-  const { interiorFrame, lightingOnlyInterior, surroundingsOnly } = interiorRouting;
-
+  // Route on THIS photo's own vision only. The batch canonical is identity (make/model/color);
+  // letting its composition or evidence in turned exteriors into "closed interiors" (white room,
+  // garage, invented cabin). Interiors never get a location: cabin and window view stay as shot.
   const catalogEntry = LOCATION_CATALOG_BY_ID.get(editBackground);
   const locationSoftReferenceImage = getLocationSoftReferenceImage(catalogEntry);
-  const exteriorLocationSwap =
-    mergedAnalysis != null &&
-    deriveEditStrategy(mergedAnalysis) === "EXTERIOR_ENV_SWAP" &&
-    !lightingOnlyInterior;
-  // The location preview is a full scene photo. Exterior swaps use it for the whole backdrop;
-  // interiors with visible glass use it only for the view through windows / door openings
-  // (the prompt forbids cutting panels to show it).
-  const interiorThroughGlassSwap = surroundingsOnly && interiorFrame;
-  const useSoftBackgroundReference =
-    (exteriorLocationSwap || interiorThroughGlassSwap) &&
-    shouldAttachLocationSoftReference({
+  // The location preview is a full scene photo. Only confirmed exterior / trunk swaps get it:
+  // never interiors (it leaked into windows) and never unknown shots (could be a cabin).
+  const plan = planPresetEnhance({
+    ownAnalysis: parsedAnalysis,
+    keepSameBackground,
+    hasLocationPreview: shouldAttachLocationSoftReference({
       softReferenceImage: locationSoftReferenceImage,
       keepSameBackground,
-    });
+    }),
+  });
+  const { shotKind, locationSwap } = plan;
+  const useSoftBackgroundReference = plan.attachLocationPreview;
   let locationReferenceImageUrls: string[] = [];
   if (useSoftBackgroundReference && locationSoftReferenceImage) {
     try {
@@ -1367,7 +1357,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
   const locationLabelText = resolvePromptLocationLabelText(editBackground, {
     backgroundLabel: catalogEntry?.label ?? null,
   });
-  const locationScene = keepSameBackground || lightingOnlyInterior
+  const locationScene = !plan.includeLocationScene
     ? null
     : compactLocationSceneCue(
         resolvePromptLocationSceneText(editBackground, {
@@ -1382,8 +1372,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     locationLabel: locationLabelText,
     backgroundLabel: catalogEntry?.label ?? null,
     locationScene,
-    surroundingsOnly,
-    lightingOnly: lightingOnlyInterior,
+    shotKind,
     hasLocationPreview: locationReferenceImageUrls.length > 0,
   });
   const referenceImageUrls = locationReferenceImageUrls;
@@ -1394,10 +1383,9 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     referenceImageCount: referenceImageUrls.length,
     background: editBackground,
     requestedBackground: params.background ?? null,
-    surroundingsOnly,
-    lightingOnlyInterior,
-    interiorFrame,
-    seesOutside: interiorRouting.seesOutside,
+    shotKind,
+    locationSwap,
+    ownPhotoType: parsedAnalysis?.photoType ?? null,
     lighting: editLighting,
     requestedLighting: params.lighting ?? null,
     photoType: mergedAnalysis?.photoType ?? null,
@@ -1442,6 +1430,13 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
       editFragilityScore: deriveEditFragilityScore(mergedAnalysis, { lowInputQuality }),
       simpleEnhanceFlow: true,
       presetEnhanceFlow: true,
+      // What the provider actually got, for debugging routing from photo_jobs.policy.
+      enhanceRouting: {
+        shotKind,
+        locationSwap,
+        background: editBackground,
+        referenceImageCount: referenceImageUrls.length,
+      },
     },
     inputQuality,
     previewResolution: requestedImageSize,

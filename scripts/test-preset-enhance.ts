@@ -8,6 +8,7 @@
 import assert from "node:assert/strict";
 import { getLocationSoftReferenceImage, LOCATION_CATALOG_BY_ID } from "../lib/location-catalog";
 import { shouldAttachLocationSoftReference } from "../lib/location-soft-reference";
+import { buildPresetEnhanceImageUrls, planPresetEnhance } from "../lib/preset-enhance-plan";
 import {
   normalizePhotoAnalysis,
   shouldForceKeepSameEnhanceBackground,
@@ -198,8 +199,8 @@ const closedInterior = buildPresetEnhancePrompt({
   lightingOnly: true,
   hasLocationPreview: true,
 });
-assert.match(closedInterior, /closed interior with no outdoor view/i);
-assert.match(closedInterior, /Do not cut, crop, or open a door/i);
+assert.match(closedInterior, /No location change for interiors/i);
+assert.match(closedInterior, /Do not add, open, or cut any window, door, or panel/i);
 assert.match(closedInterior, /5pm sunset/i);
 assert.doesNotMatch(closedInterior, /Replace the entire location|location's preview/i);
 
@@ -228,19 +229,83 @@ assert.notEqual(causewayPrompt, bridgePrompt);
 assert.match(causewayPrompt, /extra image is that location's preview/i);
 assert.doesNotMatch(causewayPrompt, /No bridge span[\s\S]*bridge spanning the water/i);
 
-// Interior with visible glass and a location picked: the location goes through the windows.
-const throughGlassInterior = buildPresetEnhancePrompt({
+// Interiors NEVER get a location (Dec 2026, reverses PR #71). Cabin and the real view through the
+// glass stay as shot; never a blank white/grey window, never a catalog scene in the glass.
+const interiorWynwood = buildPresetEnhancePrompt({
   background: "wynwood",
   lighting: "daytime",
   locationLabel: "Wynwood",
-  surroundingsOnly: true,
+  locationScene: "Colorful murals and street art",
+  shotKind: "interior",
+  hasLocationPreview: false,
+});
+assert.match(interiorWynwood, /No location change for interiors/i);
+assert.match(interiorWynwood, /Keep this exact cabin from the upload/i);
+assert.match(interiorWynwood, /dark interior stays dark/i);
+assert.match(interiorWynwood, /Keep everything visible through the windshield, windows[\s\S]*exactly as in the upload/i);
+assert.match(interiorWynwood, /do not turn it white, grey, or blank/i);
+assert.doesNotMatch(interiorWynwood, /Wynwood|murals|Replace the entire location|preview|closed interior with no outdoor view/i);
+
+// Exteriors with a selected location: always that location, never a garage / studio / white room.
+for (const [id, label] of [
+  ["wynwood", "Wynwood"],
+  ["brickell", "Brickell"],
+] as const) {
+  const exteriorPrompt = buildPresetEnhancePrompt({
+    background: id,
+    lighting: "daytime",
+    locationLabel: label,
+    shotKind: "exterior",
+    hasLocationPreview: true,
+  });
+  assert.match(exteriorPrompt, new RegExp("Replace the entire location with " + label));
+  assert.match(exteriorPrompt, new RegExp("The car must stand in " + label));
+  assert.match(exteriorPrompt, /never a garage, studio, showroom, or plain white or grey backdrop/i);
+  assert.match(exteriorPrompt, /never cut out onto an empty background/i);
+  assert.match(exteriorPrompt, /same camera angle, and the same crop/i);
+  assert.doesNotMatch(exteriorPrompt, /interior photo of the car|No location change/i);
+}
+const trunkWynwood = buildPresetEnhancePrompt({
+  background: "wynwood",
+  lighting: "daytime",
+  locationLabel: "Wynwood",
+  shotKind: "trunk",
   hasLocationPreview: true,
 });
-assert.match(throughGlassInterior, /Keep the cabin exactly as uploaded/i);
-assert.match(throughGlassInterior, /windshield, side windows[\s\S]*open door[\s\S]*with Wynwood/i);
-assert.match(throughGlassInterior, /Do not leave a blank white, grey, or blown-out glow/i);
-assert.match(throughGlassInterior, /Use it only for what is seen through the glass and door openings/i);
-assert.match(throughGlassInterior, /Do not cut doors, pillars, or trim/i);
-assert.doesNotMatch(throughGlassInterior, /closed interior with no outdoor view|Replace the entire location/i);
+assert.match(trunkWynwood, /Replace the entire location with Wynwood/);
+assert.match(trunkWynwood, /Keep the open trunk or liftgate and the cargo area exactly as uploaded/);
+assert.match(trunkWynwood, /never a garage/);
+
+// Unknown composition (no usable vision): the model branches on the pixels; never the old
+// "closed interior" prompt that turned exteriors into white rooms / invented cabins.
+const unknownWynwood = buildPresetEnhancePrompt({
+  background: "wynwood",
+  lighting: "daytime",
+  locationLabel: "Wynwood",
+  shotKind: "unknown",
+});
+assert.match(unknownWynwood, /If it shows the outside[\s\S]*replace only the background with Wynwood/i);
+assert.match(unknownWynwood, /If it shows the inside of the cabin[\s\S]*Keep this exact cabin/i);
+assert.match(unknownWynwood, /never a garage/i);
+assert.match(unknownWynwood, /Never turn an exterior photo into an interior/i);
+assert.doesNotMatch(unknownWynwood, /closed interior with no outdoor view/i);
+
+// --- Routing plan: per-photo vision, preview only for exterior swaps, own image first ---
+const seatOwn = normalizePhotoAnalysis({ photoType: "seats", shotType: "back_seats_from_front_side", viewAngle: "interior" });
+const seatPlan = planPresetEnhance({ ownAnalysis: seatOwn, keepSameBackground: false, hasLocationPreview: true });
+assert.deepEqual(seatPlan, { shotKind: "interior", locationSwap: false, attachLocationPreview: false, includeLocationScene: false });
+const exteriorOwn = normalizePhotoAnalysis({ photoType: "exterior", shotType: "front_3_4", viewAngle: "front_3_4" });
+const exteriorPlan = planPresetEnhance({ ownAnalysis: exteriorOwn, keepSameBackground: false, hasLocationPreview: true });
+assert.deepEqual(exteriorPlan, { shotKind: "exterior", locationSwap: true, attachLocationPreview: true, includeLocationScene: true });
+const unknownPlan = planPresetEnhance({ ownAnalysis: null, keepSameBackground: false, hasLocationPreview: true });
+assert.equal(unknownPlan.shotKind, "unknown");
+assert.equal(unknownPlan.attachLocationPreview, false, "unknown shots never get the preview image");
+assert.equal(planPresetEnhance({ ownAnalysis: exteriorOwn, keepSameBackground: true, hasLocationPreview: false }).locationSwap, false);
+
+const ownUpload = "https://v3b.fal.media/files/b/x/photo-7-own.png";
+assert.deepEqual(buildPresetEnhanceImageUrls(ownUpload, []), [ownUpload]);
+assert.deepEqual(buildPresetEnhanceImageUrls(ownUpload, ["https://cdn/loc/wynwood.png"]), [ownUpload, "https://cdn/loc/wynwood.png"]);
+assert.equal(buildPresetEnhanceImageUrls(ownUpload, ["https://a/1.png", "https://a/2.png"]).length, 2, "at most one extra (location) image");
+assert.throws(() => buildPresetEnhanceImageUrls("  ", ["https://cdn/loc/wynwood.png"]));
 
 console.log("ok: preset enhance regressions passed");
