@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import { fal } from "@fal-ai/client";
 import {
   GENERIC_INPUT_ERROR,
-  MODEL,
   getEnhanceJobStatus,
   getGenericEnhanceError,
   submitEnhanceJob,
 } from "@/lib/enhance-pipeline";
+import { GPT_IMAGE_2_5_MODEL, GPT_IMAGE_2_6_MODEL } from "@/lib/enhance-models";
 import { configureFalServer } from "@/lib/fal-server";
 import { type InputPhotoMeta } from "@/lib/photo-analysis";
 import { classifyToolFailure, createToolRequestId, logToolEvent, toolErrorResponse } from "@/lib/tool-observability";
@@ -65,7 +65,10 @@ export async function POST(req: Request) {
     if (action === "cancel") {
       const ids = Array.isArray(requestIds) ? requestIds : providerRequestId ? [providerRequestId] : [];
       await Promise.allSettled(
-        ids.map((id) => fal.queue.cancel(MODEL, { requestId: id }))
+        // The legacy cancel call does not say which model took the job, and a job can sit on either one.
+        ids.flatMap((id) =>
+          [GPT_IMAGE_2_6_MODEL, GPT_IMAGE_2_5_MODEL].map((model) => fal.queue.cancel(model, { requestId: id }))
+        )
       );
       return NextResponse.json({ cancelled: ids.length, traceId });
     }

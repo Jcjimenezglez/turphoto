@@ -50,6 +50,15 @@ import {
 } from "@/lib/generation-routing";
 import { getFalMediaLifecycle, getFalRequestHeaders } from "@/lib/fal-lifecycle";
 import {
+  GPT_IMAGE_2_6_MODEL,
+  buildGptImageEditInput,
+  resolveConfiguredEnhanceModel,
+  resolveReasoningEffort,
+  submitWithFallback,
+  type EnhanceModelId,
+  type ReasoningEffort,
+} from "@/lib/enhance-models";
+import {
   ENHANCE_MAX_LONG_EDGE,
   resolveEnhanceWorkingCopy,
   type EnhancePixelSize,
@@ -57,12 +66,27 @@ import {
 } from "@/lib/enhance-image-size";
 import sharp from "sharp";
 
-export type EnhanceModelId = "openai/gpt-image-2.5/flare/edit";
+export type { EnhanceModelId };
 
-const DEFAULT_MODEL: EnhanceModelId = "openai/gpt-image-2.5/flare/edit";
-
+/**
+ * New jobs use gpt-image-2.6 Flare. Rollback is one env value: `SHOTURO_ENHANCE_MODEL=gpt-image-2.5`.
+ * A job polls and cancels on the model saved in its policy, so jobs started on 2.5 finish on 2.5
+ * even after a deploy that flips this.
+ */
 function resolveEnhanceModel(): EnhanceModelId {
-  return DEFAULT_MODEL;
+  const { model, invalid } = resolveConfiguredEnhanceModel(process.env.SHOTURO_ENHANCE_MODEL);
+  if (invalid) {
+    console.warn("[enhance-submit]", { event: "invalid_enhance_model_env", value: invalid, using: model });
+  }
+  return model;
+}
+
+function resolveEnhanceReasoningEffort(): ReasoningEffort {
+  const { effort, invalid } = resolveReasoningEffort(process.env.SHOTURO_ENHANCE_REASONING_EFFORT);
+  if (invalid) {
+    console.warn("[enhance-submit]", { event: "invalid_reasoning_effort_env", value: invalid, using: effort });
+  }
+  return effort;
 }
 
 function resolveHardEnhanceModel(): AdaptiveEnhanceModelId | null {
@@ -70,6 +94,8 @@ function resolveHardEnhanceModel(): AdaptiveEnhanceModelId | null {
 }
 
 export const MODEL = resolveEnhanceModel();
+/** Only sent to 2.6. */
+export const ENHANCE_REASONING_EFFORT = resolveEnhanceReasoningEffort();
 export const HARD_MODEL = resolveHardEnhanceModel();
 /**
  * @deprecated Prefer explicit `{ width, height }` from `resolveEnhanceImageSize`.
@@ -874,7 +900,7 @@ async function resolveOptionalInteriorGlassMaskUrl(options: {
 }
 
 function buildEnhanceModelInput(
-  _model: AdaptiveEnhanceModelId,
+  model: AdaptiveEnhanceModelId,
   falImageUrl: string,
   prompt: string,
   referenceImageUrls: string[] = [],
@@ -883,19 +909,16 @@ function buildEnhanceModelInput(
     maskUrl?: string | null;
   }
 ) {
-  const imageSize = options?.imageSize ?? ENHANCE_IMAGE_SIZE;
-  const input: Record<string, unknown> = {
-    image_urls: buildPresetEnhanceImageUrls(falImageUrl, referenceImageUrls),
+  const input = buildGptImageEditInput({
+    model,
+    imageUrls: buildPresetEnhanceImageUrls(falImageUrl, referenceImageUrls),
     prompt,
-    num_images: 1,
-    image_size: imageSize,
+    imageSize: options?.imageSize ?? ENHANCE_IMAGE_SIZE,
     quality: ENHANCE_QUALITY,
-    output_format: ENHANCE_OUTPUT_FORMAT,
-  };
-  if (options?.maskUrl) {
-    input.mask_url = options.maskUrl;
-  }
-  return input;
+    outputFormat: ENHANCE_OUTPUT_FORMAT,
+    reasoningEffort: ENHANCE_REASONING_EFFORT,
+  });
+  return options?.maskUrl ? { ...input, mask_url: options.maskUrl } : input;
 }
 
 function getReferenceImageLimitForModel(model: AdaptiveEnhanceModelId) {
@@ -1379,6 +1402,7 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
 
   logEnhanceSubmitEvent("submit_prepared_preset", {
     model: MODEL,
+    reasoningEffort: MODEL === GPT_IMAGE_2_6_MODEL ? ENHANCE_REASONING_EFFORT : null,
     promptLength: prompt.length,
     referenceImageCount: referenceImageUrls.length,
     background: editBackground,
@@ -1394,16 +1418,26 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
     requestedImageSize,
   });
 
-  const job = await withTimeout(
-    fal.queue.submit(MODEL, {
-      input: buildEnhanceModelInput(MODEL, falImageUrl, prompt, referenceImageUrls, {
-        imageSize: requestedImageSize,
-      }),
-      headers: getFalRequestHeaders({ includeMediaLifecycle: true }),
-    }),
-    PROVIDER_SUBMIT_TIMEOUT_MS,
-    "Provider submit timed out"
+  const submission = await submitWithFallback(
+    MODEL,
+    (model) =>
+      withTimeout(
+        fal.queue.submit(model, {
+          input: buildEnhanceModelInput(model, falImageUrl, prompt, referenceImageUrls, {
+            imageSize: requestedImageSize,
+          }),
+          headers: getFalRequestHeaders({ includeMediaLifecycle: true }),
+        }),
+        PROVIDER_SUBMIT_TIMEOUT_MS,
+        "Provider submit timed out"
+      ),
+    (error) =>
+      console.warn("[enhance-submit]", {
+        event: "gpt_image_2_6_submit_failed_using_2_5",
+        error: error instanceof Error ? error.message : String(error),
+      })
   );
+  const { job, model: usedModel } = submission;
   const requestId = getRequestId(job);
   if (!requestId) {
     throw new Error(GENERIC_GENERATION_ERROR);
@@ -1421,10 +1455,11 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
           retryMode: params.retryMode ?? false,
           requireStrictQa: false,
           allowBackgroundSwap: !keepSameBackground,
-          baseModel: MODEL,
+          baseModel: usedModel,
           hardModel: HARD_MODEL,
         }),
-        model: MODEL,
+        // The model that really took the job. Polling and cancelling read this, not MODEL.
+        model: usedModel,
       },
       authorityParts: deriveAuthorityParts(mergedAnalysis),
       editFragilityScore: deriveEditFragilityScore(mergedAnalysis, { lowInputQuality }),
@@ -1436,6 +1471,12 @@ export async function submitEnhanceJob(params: SubmitEnhanceParams) {
         locationSwap,
         background: editBackground,
         referenceImageCount: referenceImageUrls.length,
+        provider: {
+          configured: MODEL,
+          used: usedModel,
+          reasoningEffort: usedModel === GPT_IMAGE_2_6_MODEL ? ENHANCE_REASONING_EFFORT : null,
+          fallbackReason: submission.fallbackReason,
+        },
       },
     },
     inputQuality,
@@ -1533,6 +1574,7 @@ export async function getEnhanceJobStatus(params: {
   const data = result.data as {
     images?: { url: string; width?: number; height?: number }[];
     image?: { url: string; width?: number; height?: number };
+    usage?: { cost?: number };
   };
   const images = data?.images;
   const url = images?.[0]?.url ?? data?.image?.url;
@@ -1568,6 +1610,7 @@ export async function getEnhanceJobStatus(params: {
     model,
     outputWidth,
     outputHeight,
+    providerCostUsd: typeof data?.usage?.cost === "number" ? data.usage.cost : null,
     urlHost: (() => {
       try {
         return new URL(url).hostname;
