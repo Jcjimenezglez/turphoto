@@ -43,6 +43,12 @@ next-env.d.ts
 # clerk configuration (can include secrets)
 /.clerk/
 
+# local verification evidence (screenshots, HTML dumps, logs)
+.cursor/skills/verify-shoturo/evidence/
+
+# accidental Playwright npx output
+/test-results/
+
 # eval review artifacts
 /evals/*.review.json
 /evals/reports/golden-set-*-run.json
