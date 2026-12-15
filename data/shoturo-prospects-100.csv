@@ -1,0 +1,101 @@
+id,name,email,segment,metro,website,source,confidence
+1,Amped Auto / Turo Miami Rentals,booking@ampedautorentals.com,turo_fleet,Miami,ampedautorentals.com,Official site contact,high
+2,BluStreet Miami,contactmiami@blustreetauto.com,turo_fleet,Miami,blustreetmiami.com,Official site + prior verification,high
+3,Rizz Rentals,info@rizzrentals.com,turo_fleet,Miami,rizzrentals.com,Official site + prior verification,high
+4,Forza Exotic Rentals,info@forzaexoticrentals.com,exotic_rental,Miami,forzaexoticrentals.com,Listed contact (not always visible on homepage),medium
+5,Miami Exotic Autos,VIP@MiamiExoticAutos.com,exotic_rental,Miami,miamiexoticautos.com,Official site,high
+6,Royal Rent A Car,reservations@royalrentacar.com,car_rental,Miami,royalrentacar.com,Official site,high
+7,Miami One Rent A Car,contact@miamionerentacar.com,car_rental,Miami,miamionerentacar.com,Listed contact,medium
+8,Car Rental Airport LLC,contact@carsrentalairport.com,car_rental,Miami,carsrentalairport.com,Listed contact (may be obfuscated on site),medium
+9,Embassy Rent-A-Car,support@embassyrentacar.com,car_rental,Miami,embassyrentacar.com,Official site,high
+10,Supreme Rent A Car,info@supremerentacar.com,car_rental,Miami,supremerentacar.com,Listed contact,medium
+11,Amani Miami,info@amanimiami.com,exotic_rental,Miami,amanimiami.com,Official site,high
+12,Miami Lusso,rent@miamilusso.com,exotic_rental,Miami,miamilusso.com,Official site,high
+13,Exotic Car Rentals Miami,info@exoticcarrentalsmiami.com,exotic_rental,Miami,exoticcarrentalsmiami.com,Listed contact,medium
+14,Rent & Paradise,info@rentandparadise.com,exotic_rental,Miami,rentandparadise.com,Official site,high
+15,Lux Rentals Miami,LUXRENTALSMIAMILLC@gmail.com,exotic_rental,Miami,luxrentalsmiami.com,Official site,high
+16,mph club,info@mphclub.com,exotic_rental,Miami,mphclub.com,Listed contact (often obfuscated),medium
+17,iRent Car Rental,info@irentcarrental.com,car_rental,Miami,irentcarrental.com,Listed contact,medium
+18,Flo Car Rental,Info@flocarrental.com,car_rental,Miami,flocarrental.com,Official site,high
+19,Miami Exotic Rentals LLC,miamiexoticcarrentalllc@gmail.com,exotic_rental,Miami,miamiexoticrentalsllc.com,Official site,high
+20,Miami VIP Exotics,miamibeachexoticrentalcars@gmail.com,exotic_rental,Miami,miamiexoticsvip.com,Official site,high
+21,Unique Exotics Miami,contact@uniquexoticsmiami.com,exotic_rental,Miami,uniquexoticsmiami.com,Official site,high
+22,OZ-Miami Luxury,Ozmiamiluxury@gmail.com,exotic_rental,Miami,oz-miamiluxury.com,Official site,high
+23,MIA Auto Rental,MIAAUTORENTALLLC@gmail.com,car_rental,Miami,305rentacar.com,Official site,high
+24,MEX Rent-A-Car Aventura,reservaciones@mexrentacar.com,car_rental,Miami,mexrentacar.com,Official site,high
+25,Colusa Rent A Car,support@colrac.com,car_rental,Fort Lauderdale,colrac.com,Listed contact,medium
+26,United Rent a Car Miami,customercare@united-rent-a-car.com,car_rental,Miami,united-rent-a-car.com,Official site,high
+27,HDC Rent A Car,info@hdcrentacar.com,car_rental,Miami,hdcrentacar.com,Official site,high
+28,Boutique Cars Miami,info@BoutiqueCarsMiami.com,exotic_rental,Miami,boutiquecarsmiami.com,Official site,high
+29,Miami Life Cars,info@mlcrentcars.com,exotic_rental,Miami,mlcrentcars.com,Official site,high
+30,Rushing Rentals,info@rushingrentals.co,turo_fleet,Florida,rushingrentals.co,Official site,high
+31,NexGen Luxe,info@nexgenluxe.com,exotic_rental,Miami,nexgenluxe.com,Listed contact (obfuscated),medium
+32,Sunset Exotics Miami,sunsetexoticsmiami@gmail.com,exotic_rental,Miami,sunsetexoticsmiami.com,Official site,high
+33,Lou La Vie,kristin.royal@loulavie.com,exotic_rental,Miami,loulavie.com,Listed contact,medium
+34,Miami Exotic Cars,info@miamiexoticcars.com,exotic_rental,Miami,miamiexoticcars.com,Official site,high
+35,AGEMBRAND,Support@AGEMBRAND.COM,exotic_rental,Miami,agembrand.com,Official site,high
+36,I95 Exotics,info@i95exotics.com,exotic_rental,Miami,i95exotics.com,Official site,high
+37,Archie's Rentals MIA,Eddy@archiesrentalsmia.com,turo_fleet,Miami,archiesrentalsmia.com,Official site,high
+38,WS Auto Rental,info@wsautorental.com,car_rental,Miami,wsautorental.com,Listed contact,medium
+39,Rovou Luxury & Exotic Rentals,Jason@rovou.com,exotic_rental,Miami,rovou.com,Official site,high
+40,Alpha Exotics Rental,alphaproexotics@gmail.com,exotic_rental,Miami,alphaexoticsrental.com,Official site,high
+41,VIP Miami Auto,vipmiamiauto@gmail.com,exotic_rental,Miami,vipmiamiauto.com,Official site,high
+42,Drive Autohouse,info@driveautohouse.com,exotic_rental,Miami,driveautohouse.com,Listed contact,medium
+43,Liv Exotic Rentals,contact@livexoticrentals.com,exotic_rental,Miami,livexoticrentals.com,Listed contact,medium
+44,Apex Exotics,apexexoticsllp@gmail.com,exotic_rental,South Florida,apexexotics561.com,Directory + prior verification,medium
+45,Flex Exotics Rental,flexexoticrentals@gmail.com,exotic_rental,South Florida,flexexoticrental.com,Official site,high
+46,Velocity Exotic Car Rentals,info@velocityexoticcars.com,exotic_rental,Los Angeles,velocityexoticcars.com,https://velocityexoticcars.com/faqs/,high
+47,777 Exotics,info@777exotics.com,exotic_rental,Los Angeles / Las Vegas,777exotics.com,https://777exotics.com/about-us/,high
+48,DT Exotics Las Vegas,contact@dtexoticslv.com,exotic_rental,Las Vegas,dtexoticslv.com,Official homepage mailto,high
+49,VSSR Exotic Car Rentals,vssrvegas@gmail.com,exotic_rental,Las Vegas,exotics.vssr.vegas,Official contact page,high
+50,LVC Exotic Car Rentals,lvcexotics@gmail.com,exotic_rental,Las Vegas,lvcexotics.com,Official site,high
+51,Gotham Dream Cars,info@gothamdreamcars.com,exotic_rental,New York / NJ,gothamdreamcars.com,Official site,high
+52,AAXOTICS,info@aaxotics.com,exotic_rental,New York / NJ / CT,aaxotics.com,Official site,high
+53,Modus Luxury Services,info@modusnyc.com,exotic_rental,New York,modusnyc.com,Official site,high
+54,Royal International Cars,rental@royalinternationalcars.com,exotic_rental,Orlando,royalinternationalcars.com,https://www.royalinternationalcars.com/pages/contact,high
+55,Axel Luxury,info@axelluxury.com,exotic_rental,Chicago,axelluxury.com,Official site,high
+56,CHI Exotic Performance,chiexoticperformance@gmail.com,exotic_rental,Chicago,chiexoticperformance.com,Official site,high
+57,Royal Exotics USA,sales@royalexoticsusa.com,exotic_rental,Houston,royalexoticsusa.com,Official site,high
+58,Pacific Luxe Rentals,bookings@pacificluxrentals.com,turo_fleet,Los Angeles,pacificluxrentals.com,https://pacificluxrentals.com/contact,high
+59,MTB Exotics,info@mtbexotics.com,exotic_rental,Dallas,mtbexotics.com,https://mtbexotics.com/contact-us/,high
+60,Roma Exotics,bookings@romaexoticrentals.com,exotic_rental,Dallas,romaexoticrentals.com,https://www.romaexoticrentals.com/contact,high
+61,Apex Exotic Rentals,reservations@apexexoticrentals.com,exotic_rental,Phoenix / Scottsdale,apexexoticrentals.com,Official site mailto,high
+62,Vertex Exotics,sales@vertexexotics.com,exotic_rental,Los Angeles,vertexexotics.com,Official site,high
+63,Elite Exotics Tampa,eliteexoticstampa@gmail.com,exotic_rental,Tampa,eliteexoticstampa.com,Official site,high
+64,Seattle Exotic Rentals,contact@seattleexoticrentals.com,exotic_rental,Seattle,seattleexoticrentals.com,Official site,high
+65,SD Exotic Rentals,info@sdexoticrentals.com,exotic_rental,San Diego,sdexoticrentals.com,Official site,high
+66,Rent Exotics San Diego,rent@rentxotic.com,exotic_rental,San Diego,rentxotic.com,https://www.rentxotic.com/contact,high
+67,Turo Photographer (Pablo Robles),staff@turophotographer.com,automotive_photographer,Tampa / Miami / Phoenix,turophotographer.com,Official site,high
+68,Kenneth Johnathan,kenj65000@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+69,Cyrus Ndolo,picsilated@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+70,Chris de Gail,chrisdegail@mac.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+71,Ed Koziarski,edmkoz@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+72,Shawn Silver,tshawn.silver@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+73,Yasar Awan,onceawanatime@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+74,Bernice Alvarez King,bjaking@me.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+75,Chase Hoffman,c.n.hoffman@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+76,Ed Serecky,ed.serecky@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+77,Erik Marroquin,erikmarroquintx@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+78,Raymond Sauceda,rsauceda@rsphotographyllc.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+79,Antoni Dabrowski,antonimdabrowski@outlook.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+80,Tom Rueby,whatthepuck@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+81,Guido Budani,budaniguido@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+82,Carlos Ramos,miamifever@gmail.com,automotive_photographer,Miami,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+83,Brook Harris,brookharrisphotography@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+84,Jimin Zheng,shutterspeedjz@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+85,John Baldwin,hello@johnybaldwin.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+86,Pablo Robles,pfrobles@yahoo.com,automotive_photographer,Tampa / Miami / Phoenix,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+87,Evan Taylor-Kramme,ekrammephotos@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+88,Tomas Patlan,patlantomas@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+89,David Crowther,dave@legacyimagesphotography.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+90,Jahshua Grover,jahshuaphotography@icloud.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+91,Jed Soriano,jedsmedia@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+92,Sid Vnksm,vnksm.photo@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+93,Katie Fisher,katiefisherphotography@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+94,Timothy Wong,tkwongdesigns@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+95,Ryan Bula,bula.ryan@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+96,Amanda Paszkiewicz,amanda@amandamariephoto.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+97,Jeremy Townsend,thejeremytownsend@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+98,Jessica Shaw,jessicashawphoto@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+99,Mohammad Siddiqui,info@snkworks.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
+100,Rod Erickson,rod.m.erickson@gmail.com,automotive_photographer,US,turo.com/us/en/car-rental/united-states/host-hub/resources/photography,Turo Host Hub photographer directory,high
